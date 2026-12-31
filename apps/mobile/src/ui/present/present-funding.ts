@@ -605,11 +605,6 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         name === OTHERS && outside.props !== null
           ? { text: t('funding:ui.outside.who'), sentence: false }
           : heading,
-      barNote: rows.some((row) => row.figure !== null && row.figure.share !== null)
-        ? name === OTHERS || name === 'state'
-          ? t('funding:ui.bars.amounts')
-          : t('funding:ui.bars.committees')
-        : null,
       rows,
       topicRows,
       showAll,

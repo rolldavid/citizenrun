@@ -48,10 +48,10 @@ const WORDS: Readonly<Record<(typeof STATE_NAMES)[number], readonly string[]>> =
     'City Council Ward 3',
     'People in office',
     'Dana Okafor',
-    'Get deadline alerts on your phone.',
+    'Last results',
   ],
   modulesLoading: ['Dates in the county', 'People in office'],
-  emptyModule: ['People in office', 'Luis Marrero', 'Get the app'],
+  emptyModule: ['People in office', 'Luis Marrero', 'Last results'],
 };
 
 const THREE = 'gallery.right-column-three-modules';
@@ -130,7 +130,7 @@ describe('RightColumn', () => {
       expect(card.style.width).toBe(`${String(size.actionCard)}px`);
       expect(size.actionCard).toBe(size.rightColumn);
       expect(card.style.rowGap).toBe(`${String(space.x4)}px`);
-      expect(card.children).toHaveLength(3);
+      expect(card.children).toHaveLength(2);
 
       // The actions, stacked: Run across the card, then Follow and Bookmark on one row.
       expect(card.children[0]).toBe(actions);
@@ -157,19 +157,6 @@ describe('RightColumn', () => {
       const line = card.children[1];
       expect(line instanceof HTMLElement ? line.style.flexDirection : '').toBe('row');
       expect(line instanceof HTMLElement ? line.style.columnGap : '').toBe(`${String(space.x2)}px`);
-
-      // The two meters, neither scored yet and neither opened.
-      const meters = card.children[2];
-      const ease = within(column).getByTestId(`${CARD}-ease`);
-      const impact = within(column).getByTestId(`${CARD}-impact`);
-      expect(meters?.contains(ease)).toBe(true);
-      expect(meters?.contains(impact)).toBe(true);
-      expect(ease.compareDocumentPosition(impact) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-      expect(ease.textContent).toContain('Ease');
-      expect(impact.textContent).toContain('Impact');
-      expect(ease.textContent).toContain('not known yet');
-      expect(impact.textContent).toContain('not known yet');
-      expect(ease.getAttribute('aria-expanded')).not.toBe('true');
     }
   });
 
@@ -209,14 +196,12 @@ describe('RightColumn', () => {
   it('separates modules by space.x6', () => {
     const container = draw(<RightColumn {...STATES.threeModules} />);
     const modules = modulesOf(container);
-    // Three modules: the dates, the people, then the get-the-app card. The column
-    // sets the space between them, and the same space over the first.
+    // Three modules: the dates, the people, then the results. The column sets the space between
+    // them, and the same space over the first.
     expect(modules.children).toHaveLength(3);
     expect(modules.children[0]).toBe(within(modules).getByTestId(`${THREE}-dates`));
     expect(modules.children[1]).toBe(within(modules).getByTestId(`${THREE}-people`));
-    expect(modules.children[2]?.contains(within(modules).getByTestId(`${THREE}-get-app`))).toBe(
-      true,
-    );
+    expect(modules.children[2]).toBe(within(modules).getByTestId(`${THREE}-results`));
     expect(modules.style.rowGap).toBe(`${String(space.x6)}px`);
     expect(modules.style.paddingTop).toBe(`${String(space.x6)}px`);
     // No module brings space of its own on top of the column's.
@@ -224,24 +209,25 @@ describe('RightColumn', () => {
       const drawn = module as HTMLElement;
       expect(drawn.style.marginTop).toBe('');
       expect(drawn.style.marginBottom).toBe('');
-      expect(drawn.style.paddingTop === '' || drawn === modules.children[2]).toBe(true);
+      expect(drawn.style.paddingTop).toBe('');
     }
-    // Each module starts with its head, but the card, which has none and comes last.
+    // Each module starts with its head.
     const heads = within(modules).getAllByRole('heading', { level: 2 });
     expect(heads.map((head) => head.textContent)).toEqual([
       'Dates in the county',
       'People in office',
+      'Last results',
     ]);
-    expect(modules.children[0]?.contains(heads[0] ?? null)).toBe(true);
-    expect(modules.children[1]?.contains(heads[1] ?? null)).toBe(true);
-    expect(within(modules.children[2] as HTMLElement).queryByRole('heading')).toBeNull();
+    for (const [place, head] of heads.entries()) {
+      expect(modules.children[place]?.contains(head)).toBe(true);
+    }
   });
 
   it('a module that renders nothing leaves no gap', () => {
     const container = draw(<RightColumn {...STATES.emptyModule} />);
     const modules = modulesOf(container);
     // The dates have no rows and draw nothing: the people module is the column's first child,
-    // under the top space alone, and the card follows it.
+    // under the top space alone, and the results follow it.
     expect(within(modules).queryByTestId(`${EMPTY}-dates`)).toBeNull();
     expect(within(modules).queryByText('Dates in the county')).toBeNull();
     expect(modules.children).toHaveLength(2);
@@ -250,9 +236,7 @@ describe('RightColumn', () => {
     expect(people.style.marginTop).toBe('');
     expect(people.style.paddingTop).toBe('');
     expect(modules.style.paddingTop).toBe(`${String(space.x6)}px`);
-    expect(modules.children[1]?.contains(within(modules).getByTestId(`${EMPTY}-get-app`))).toBe(
-      true,
-    );
+    expect(modules.children[1]).toBe(within(modules).getByTestId(`${EMPTY}-results`));
   });
 
   it('a loading module is its head over the skeletons of two rows', () => {
@@ -265,8 +249,6 @@ describe('RightColumn', () => {
       expect(within(module).getAllByRole('progressbar')).toHaveLength(2);
       expect(within(module).queryByRole('link')).toBeNull();
     }
-    // No get-the-app card while the column loads.
-    expect(within(modules).queryByRole('button')).toBeNull();
   });
 
   it('scrolls by itself when it is taller than the window', () => {

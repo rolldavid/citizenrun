@@ -16,6 +16,7 @@ export * from './notifications/notifications.ts';
 export * from './offices/offices.ts';
 export * from './people/people.ts';
 export * from './posts/posts.ts';
+export * from './protected-chats/protected-chats.ts';
 export * from './records/records.ts';
 export * from './reference/reference.ts';
 export * from './rooms/rooms.ts';

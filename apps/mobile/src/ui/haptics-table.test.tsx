@@ -7,13 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hapticsFake } from '@/test/platform/haptics';
 import type { HapticsFakeCall } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
-import { HeroSourceScope, HeroTransitionProvider } from '@/ui/transition';
 
 import { ActionRow } from './components/action-row';
 import type { ActionRowProps } from './components/action-row';
 import { STATES as ACTION_ROW } from './components/action-row.fixtures';
-import { CardShell } from './components/card-shell';
-import { STATES as CARD_SHELL } from './components/card-shell.fixtures';
 import { Checkbox } from './components/checkbox';
 import { STATES as CHECKBOX } from './components/checkbox.fixtures';
 import { ChecklistStep } from './components/checklist-step';
@@ -26,6 +23,7 @@ import { Composer } from './components/composer';
 import { STATES as COMPOSER } from './components/composer.fixtures';
 import { IssueChip } from './components/issue-chip';
 import { STATES as ISSUE_CHIP } from './components/issue-chip.fixtures';
+import { Pressable } from './components/pressable';
 import { RadioGroup } from './components/radio-group';
 import { STATES as RADIO_GROUP } from './components/radio-group.fixtures';
 import { SegmentedControl } from './components/segmented-control';
@@ -65,9 +63,6 @@ vi.mock('expo-image', () => {
   return { Image };
 });
 
-type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
-type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
-
 const SELECTION: HapticsFakeCall = { method: 'selection' };
 const LIGHT: HapticsFakeCall = { method: 'impact', weight: 'light' };
 const MEDIUM: HapticsFakeCall = { method: 'impact', weight: 'medium' };
@@ -97,7 +92,7 @@ function HeldOffice({
   fixture,
   heard,
 }: {
-  fixture: OfficeRowProps;
+  fixture: ActionRowProps;
   heard: (part: 'run' | 'follow' | 'bookmark') => void;
 }): JSX.Element {
   const [run, setRun] = useState(fixture.run);
@@ -120,33 +115,6 @@ function HeldOffice({
       onToggleBookmark={() => {
         heard('bookmark');
         setBookmarked(!bookmarked);
-      }}
-    />
-  );
-}
-
-/** A post's row held as a screen holds it: Like and Repost turn over. */
-function HeldPost({
-  fixture,
-  heard,
-}: {
-  fixture: PostRowProps;
-  heard: (part: 'like' | 'repost') => void;
-}): JSX.Element {
-  const [liked, setLiked] = useState(fixture.liked);
-  const [reposted, setReposted] = useState(fixture.reposted);
-  return (
-    <ActionRow
-      {...fixture}
-      liked={liked}
-      reposted={reposted}
-      onToggleLike={() => {
-        heard('like');
-        setLiked(!liked);
-      }}
-      onToggleRepost={() => {
-        heard('repost');
-        setReposted(!reposted);
       }}
     />
   );
@@ -255,7 +223,7 @@ describe('the haptics table', () => {
   });
 
   describe("an office's actions", () => {
-    const fixture = ACTION_ROW.rowRunIdle;
+    const fixture = ACTION_ROW.stickyRunIdle;
 
     it('Run plays success', () => {
       const heard = vi.fn();
@@ -295,41 +263,6 @@ describe('the haptics table', () => {
       expect(heard.mock.calls).toEqual([['follow']]);
       expect(follow().getAttribute('aria-pressed')).toBe('false');
       expect(hapticsFake.calls).toEqual([]);
-    });
-  });
-
-  describe("a post's actions", () => {
-    it('Like plays light', () => {
-      const heard = vi.fn();
-      const fixture = ACTION_ROW.postIdle;
-      draw(<HeldPost fixture={fixture} heard={heard} />);
-      press(`${fixture.testID}-like`);
-      expect(heard.mock.calls).toEqual([['like']]);
-      expect(hapticsFake.calls).toEqual([LIGHT]);
-    });
-
-    it('unlike plays nothing', () => {
-      const heard = vi.fn();
-      const fixture = ACTION_ROW.postLiked;
-      draw(<HeldPost fixture={fixture} heard={heard} />);
-      const like = (): HTMLElement => screen.getByTestId(`${fixture.testID}-like`);
-      expect(like().getAttribute('aria-pressed')).toBe('true');
-      press(`${fixture.testID}-like`);
-      // The press was heard and the like is gone; nothing was felt.
-      expect(heard.mock.calls).toEqual([['like']]);
-      expect(like().getAttribute('aria-pressed')).toBe('false');
-      expect(hapticsFake.calls).toEqual([]);
-    });
-
-    it('Repost plays medium', () => {
-      const heard = vi.fn();
-      // A post the viewer may repost and has not.
-      const fixture = { ...ACTION_ROW.postReposted, reposted: false, repostCount: 0 };
-      draw(<HeldPost fixture={fixture} heard={heard} />);
-      expect(hapticsFake.calls).toEqual([]);
-      press(`${fixture.testID}-repost`);
-      expect(heard.mock.calls).toEqual([['repost']]);
-      expect(hapticsFake.calls).toEqual([MEDIUM]);
     });
   });
 
@@ -385,34 +318,11 @@ describe('the haptics table', () => {
   });
 
   describe('navigation', () => {
-    it('opening a card plays nothing', () => {
-      vi.useFakeTimers();
-      const push = vi.fn<(href: string) => void>();
-      const fixture = CARD_SHELL.canvas;
+    it('opening a link plays nothing', () => {
       draw(
-        <HeroTransitionProvider
-          push={push}
-          release={() => undefined}
-          pathname="/"
-          viewTransitionsSupported={false}
-          runViewTransition={() => Promise.resolve('skipped')}
-        >
-          <HeroSourceScope testID="feed.item-hero">
-            <CardShell {...fixture} />
-          </HeroSourceScope>
-        </HeroTransitionProvider>,
+        <Pressable role="link" href="/office/fixture" label="Fixture office" testID="probe.link" />,
       );
-      // Where the page drew the card's canvas, for the measurement the transition asks for.
-      screen.getByTestId('feed.item-hero').getBoundingClientRect = () =>
-        new DOMRect(16, 120, 358, 447.5);
-      press(`${fixture.testID}-box`);
-      // The measurement comes back on the next turn, and the page is opened then.
-      act(() => {
-        vi.advanceTimersByTime(1);
-      });
-      // The card opened its page, and the transition is on its way; nothing was felt.
-      expect(push.mock.calls).toEqual([[fixture.href]]);
-      expect(screen.getByTestId('transition.overlay')).toBeDefined();
+      press('probe.link');
       expect(hapticsFake.calls).toEqual([]);
     });
   });

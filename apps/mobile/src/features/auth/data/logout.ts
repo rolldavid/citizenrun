@@ -1,3 +1,4 @@
+import { isSignedOutCode } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { logoutAll } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -101,7 +102,7 @@ export function useLogoutEverywhere(): {
     void (async () => {
       const result = await logoutEverywhere();
       sending.current = false;
-      if (!result.ok && result.code !== 'unauthenticated' && mounted.current) {
+      if (!result.ok && !isSignedOutCode(result.code) && mounted.current) {
         // A 401 has already taken the app's 401 path.
         setErrorCode(result.code);
       }

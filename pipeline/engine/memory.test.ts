@@ -113,7 +113,10 @@ describe('what the valve remembers', () => {
 
   it('has a sample of the form it has now: a new field needs a default and one more sample', () => {
     const { shape } = ValveStateSchema;
-    const state = JSON.parse(newest()) as Record<'turned_off' | 'cancelled' | 'queue', object[]>;
+    const state = JSON.parse(newest()) as Record<
+      'turned_off' | 'cancelled' | 'queue' | 'known',
+      object[]
+    >;
     const off = state.turned_off[0] as { timers: object[] };
     const keys = (value: object | undefined): string[] => Object.keys(value ?? {}).sort();
     expect(keys(state)).toEqual(keys(shape));
@@ -121,6 +124,10 @@ describe('what the valve remembers', () => {
     expect(keys(off.timers[0])).toEqual(keys(shape.turned_off.element.shape.timers.element.shape));
     expect(keys(state.cancelled[0])).toEqual(keys(shape.cancelled.element.shape));
     expect(keys(state.queue[0])).toEqual(keys(shape.queue.element.shape));
+    const known = state.known[0] as { timers: object[] };
+    const { shape: file } = shape.known.unwrap().element;
+    expect(keys(known)).toEqual(keys(file));
+    expect(keys(known.timers[0])).toEqual(keys(file.timers.element.shape));
   });
 
   it('keeps what a later valve wrote and this one does not know', async () => {
@@ -140,6 +147,54 @@ describe('what the valve remembers', () => {
     expect(kept.queue.some((item) => item.new_too === 7)).toBe(true);
   });
 
+  it('goes on with all it understands when an entry of the queue is strange, and names that one', async () => {
+    const state = JSON.parse(newest()) as { queue: Record<string, unknown>[] };
+    const [first, ...others] = state.queue;
+    const strange = [
+      { ...first, state: 'held' },
+      { ...first, file: 'b-monthly.yml', cron: '13 4 1 * *', state: 'waiting', mode: 'half' },
+      { ...first, file: 'pipeline-c-each.yml', tries: undefined, state: 'done' },
+      { ...first, state: 'held', timezone: 'Nowhere/Here' },
+      { file: 7 },
+      'a word',
+    ];
+    const text = JSON.stringify({ ...state, queue: [strange[0], ...others, ...strange.slice(1)] });
+    const { code, off, problem, bucket, look, github } = await turnedOn({
+      [VALVE_STATE_KEY]: text,
+    });
+    expect({ code, off, problem }).toEqual({ code: 0, off: [], problem: null });
+    for (let count = 0; count < 200; count += 1) {
+      github.advance(new Date(github.now.getTime() + 15 * 60_000));
+      expect(await look()).toBe(0);
+    }
+    const report = await bucket.getJson(ENGINE_REPORT_KEY, EngineReportSchema);
+    expect(report).toMatchObject({
+      state: 'on',
+      catch_up: {
+        waiting: [],
+        running: [],
+        failed: [
+          { name: 'a-daily', every: 'day' },
+          { name: 'b-monthly', every: 'month' },
+          { name: 'a-daily', every: 'other' },
+          { name: 'an unknown job', every: null },
+          { name: 'an unknown job', every: null },
+        ],
+      },
+    });
+    expect(report?.catch_up.done).toBeGreaterThan(2);
+    // As it was, for a valve that understands it, in both places.
+    for (const key of [VALVE_STATE_KEY, VALVE_STATE_BEFORE_KEY]) {
+      const kept = JSON.parse(
+        new TextDecoder().decode((await bucket.getBytes(key)) ?? new Uint8Array()),
+      ) as { queue: unknown[] };
+      expect(kept.queue).toEqual(
+        expect.arrayContaining(JSON.parse(JSON.stringify(strange)) as unknown[]),
+      );
+      expect(kept).not.toHaveProperty('strange');
+    }
+  });
+
   it.each([
     ['is gone', undefined],
     ['is cut off', '{"version":1,"on":fal'],
@@ -157,6 +212,19 @@ describe('what the valve remembers', () => {
     // Both places can be read again.
     expect(await bucket.getJson(VALVE_STATE_KEY, ValveStateSchema)).not.toBeNull();
     expect(await bucket.getJson(VALVE_STATE_BEFORE_KEY, ValveStateSchema)).not.toBeNull();
+  });
+
+  it('trusts the files more than an older picture of them', async () => {
+    // A valve that did not know the picture has followed the files since, and left it as it was.
+    const state = JSON.parse(newest()) as { known: object[] };
+    const text = JSON.stringify({ ...state, known: state.known.slice(0, 1) });
+    const { off, bucket } = await turnedOn({ [VALVE_STATE_KEY]: text });
+    expect(off).toEqual([]);
+    const queue = (await recall(bucket)).state?.queue ?? [];
+    expect(
+      queue.filter(({ file }) => file === 'c-each.yml').every(({ mode }) => mode === 'each'),
+    ).toBe(true);
+    expect(queue.filter(({ state: is }) => is === 'failed')).toEqual([]);
   });
 
   it('is in both places after one look', async () => {

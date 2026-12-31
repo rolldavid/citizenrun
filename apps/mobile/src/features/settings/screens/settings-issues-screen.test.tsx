@@ -95,15 +95,13 @@ describe('SettingsIssuesScreenView', () => {
     const root = draw(withData(fixtures.settingsIssuesFive, { onContinue }));
     // The step's grid, under its own ids; the helper line; and Save in place of Continue.
     expect(root.querySelectorAll('[data-testid^="onboarding.issue-"]').length).toBeGreaterThan(0);
-    expect(root.textContent).toContain(
-      'Like as many as you want, or none. Star up to three to rank them first.',
-    );
+    expect(root.textContent).toContain('Star up to three to rank them first.');
+    expect(root.textContent).not.toContain('Like as many as you want');
     const save = screen.getByTestId('settings.issues-save');
     expect(save.textContent).toBe('Save');
     // Sign-up's step bar is not part of this screen.
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(root.textContent).not.toMatch(/Step \d of \d/);
-    // The line that says the picks can be changed later belongs to sign-up.
     expect(root.textContent).not.toContain('You can change these later.');
     fireEvent.click(save);
     expect(onContinue).toHaveBeenCalledTimes(1);

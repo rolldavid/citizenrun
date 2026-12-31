@@ -50,7 +50,14 @@ type OpsAlertName =
   | 'sweepStopped'
   | 'pipelineJobAlarm'
   | 'moderationDigest'
-  | 'stuckItems';
+  | 'stuckItems'
+  | 'protectedChatsGrowing'
+  | 'protectedAnswerLeftOut'
+  | 'keyLogUnset'
+  | 'keyLogStopped'
+  | 'keyLogLate'
+  | 'keyLogRefused'
+  | 'keyLogDumpStale';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -83,7 +90,6 @@ type OpsAlertKey =
   | `${OpsAlertSection}.readsDegraded.${'subject' | 'bodyLastGood' | 'bodyLanding'}`
   | `${OpsAlertSection}.dataDigest.${DataDigestKey}`
   | `${OpsAlertSection}.dataEngine.${'off' | 'catchingUp'}`
-  | 'notifications:email.footerOps'
   | 'common:notKnownYet';
 
 /** The keys this file reads, with interpolation values known only at run time. */
@@ -237,6 +243,41 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.dataDigest.subject', options),
         body: dataDigestBody(options.replace, t),
+      };
+    case 'protected_chats_growing':
+      return {
+        subject: t('notifications:opsAlert.protectedChatsGrowing.subject', options),
+        body: t('notifications:opsAlert.protectedChatsGrowing.body', options),
+      };
+    case 'protected_answer_left_out':
+      return {
+        subject: t('notifications:opsAlert.protectedAnswerLeftOut.subject', options),
+        body: t('notifications:opsAlert.protectedAnswerLeftOut.body', options),
+      };
+    case 'key_log_unset':
+      return {
+        subject: t('notifications:opsAlert.keyLogUnset.subject', options),
+        body: t('notifications:opsAlert.keyLogUnset.body', options),
+      };
+    case 'key_log_stopped':
+      return {
+        subject: t('notifications:opsAlert.keyLogStopped.subject', options),
+        body: t('notifications:opsAlert.keyLogStopped.body', options),
+      };
+    case 'key_log_late':
+      return {
+        subject: t('notifications:opsAlert.keyLogLate.subject', options),
+        body: t('notifications:opsAlert.keyLogLate.body', options),
+      };
+    case 'key_log_refused':
+      return {
+        subject: t('notifications:opsAlert.keyLogRefused.subject', options),
+        body: t('notifications:opsAlert.keyLogRefused.body', options),
+      };
+    case 'key_log_dump_stale':
+      return {
+        subject: t('notifications:opsAlert.keyLogDumpStale.subject', options),
+        body: t('notifications:opsAlert.keyLogDumpStale.body', options),
       };
     default:
       return assertNever(kind);
@@ -507,23 +548,22 @@ function render(
   }
   const options = alertOptions({ ...values, env: input.env });
   const { subject, body } = subjectAndBody(input.kind, options, t);
-  const footer = t('notifications:email.footerOps', { env: input.env });
   return {
     subject,
-    text: `${body}\n\n${footer}\n`,
+    text: `${body}\n`,
     // One paragraph per line: a body of one line is one paragraph.
     html: renderLayout({
       title: subject,
       heading: subject,
       paragraphs: body.split('\n').filter((line) => line !== ''),
-      footer,
+      footer: null,
     }),
   };
 }
 
 /**
  * The operators' email for one ops alert, in English: a null value reads "not known yet", the
- * subject starts with the product name and `env`, and the footer names the environment. The text
+ * subject starts with the product name and `env`. The text
  * body is plain; the HTML escapes every value once, in the layout. No unsubscribe line.
  */
 export function renderOpsAlert(

@@ -4,6 +4,7 @@ import type { JSX, ReactElement } from 'react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
+import { partBodies } from '@/features/office/components/office-part-bodies-loader';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from '@/features/office/view-models/office.types';
 import { NowOverrideContext } from '@/lib/now';
@@ -83,7 +84,7 @@ const rows = (): HTMLElement[] => screen.getAllByTestId(/^office\.past-holder-\d
 const nameOf = (row: HTMLElement): string => row.getAttribute('aria-label') ?? row.textContent;
 
 beforeAll(async () => {
-  await loadOfficePage();
+  await Promise.all([loadOfficePage(), partBodies.load()]);
 });
 
 beforeEach(() => {

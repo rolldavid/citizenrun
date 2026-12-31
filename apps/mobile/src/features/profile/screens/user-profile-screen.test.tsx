@@ -12,6 +12,7 @@ import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
+import { shareMenuCode } from '@/test/share-menu';
 
 import { UserDocumentTitle } from '../components/user-document-title';
 import { loadUserPage } from '../components/user-page-loader';
@@ -208,7 +209,7 @@ afterEach(() => {
 
 // What draws a loaded account arrives on demand: loaded first, every case draws the page at once.
 beforeAll(async () => {
-  await loadUserPage();
+  await Promise.all([loadUserPage(), shareMenuCode.load()]);
 });
 
 describe('UserProfileScreenView', () => {

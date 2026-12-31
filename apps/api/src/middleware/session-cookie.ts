@@ -13,6 +13,8 @@ export type SessionOptions = {
   sameSite: 'Lax' | 'Strict';
   cookieOrigin: string;
   acceptBearer: boolean;
+  /** Whether a session that was ended on purpose is refused with a code of its own. */
+  tellsClosed?: true;
 };
 
 const HTTPS_PREFIX = 'https://';

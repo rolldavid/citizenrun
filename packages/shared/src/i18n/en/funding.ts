@@ -497,10 +497,6 @@ export const funding = {
       howTo: 'How to read these figures',
       noReason: 'This shows who gave. It does not show why anyone voted as they did.',
     },
-    bars: {
-      committees: 'Bars compare each committee with the largest.',
-      amounts: 'Bars compare each amount with the largest.',
-    },
     period: { soFar: '{{period}} so far' },
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',

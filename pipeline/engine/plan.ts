@@ -74,6 +74,20 @@ const CancelledSchema = kept({
   at: IsoInstantSchema,
 });
 
+const KnownFileSchema = kept({
+  file: z.string(),
+  timers: z.array(
+    kept({
+      cron: z.string(),
+      timezone: z.string().nullable(),
+      /** Null when it is not known. */
+      step: z.string().nullable(),
+      catch_up: z.string(),
+    }),
+  ),
+});
+export type KnownFile = z.infer<typeof KnownFileSchema>;
+
 export const ITEM_STATES = [
   'waiting',
   'starting',
@@ -84,7 +98,7 @@ export const ITEM_STATES = [
   'failed',
 ] as const;
 
-const ItemSchema = kept({
+export const ItemSchema = kept({
   file: z.string(),
   cron: z.string(),
   timezone: z.string().nullable(),
@@ -117,6 +131,10 @@ export const ValveStateSchema = kept({
   turned_off: z.array(TurnedOffSchema),
   cancelled: z.array(CancelledSchema),
   queue: z.array(ItemSchema),
+  /** The workflow files as the last look saw them: a timer that changed since is known by them. */
+  known: z.array(KnownFileSchema).default([]),
+  /** When that was. */
+  known_at: IsoInstantSchema.nullable().default(null),
   /** The step the queue is at, and since when. One that is no longer known begins anew. */
   step: kept({ name: z.enum(STEPS), since: IsoInstantSchema })
     .nullable()
@@ -128,7 +146,10 @@ export const ValveStateSchema = kept({
   /** When the next full look is due, if the switch does not change before. */
   look_again_at: IsoInstantSchema,
 });
-export type ValveState = z.infer<typeof ValveStateSchema>;
+export type ValveState = z.infer<typeof ValveStateSchema> & {
+  /** Entries of the queue that are not understood: kept as they are, for a valve that knows them. */
+  readonly strange?: readonly unknown[];
+};
 
 export type Run = {
   readonly id: number;
@@ -161,7 +182,7 @@ export type World = {
 
 const iso = (at: Date): string => at.toISOString();
 const ms = (instant: string): number => Date.parse(instant);
-const sameTimer = (a: TimerId, b: TimerId): boolean =>
+export const sameTimer = (a: TimerId, b: TimerId): boolean =>
   a.cron === b.cron && a.timezone === b.timezone;
 
 /** Whether an item of the queue still has something to do. */
@@ -178,6 +199,8 @@ export function firstState(now: Date, memoryLost = false): ValveState {
     turned_off: [],
     cancelled: [],
     queue: [],
+    known: [],
+    known_at: null,
     step: null,
     busy_at: null,
     memory_lost_at: memoryLost ? iso(now) : null,
@@ -211,7 +234,7 @@ const PART_TIMER: Timer = {
   step: 'data',
   looksBack: true,
 };
-const isPart = (item: { cron: string }): boolean => item.cron === PART_TIMER.cron;
+export const isPart = (item: { cron: string }): boolean => item.cron === PART_TIMER.cron;
 
 function timerOf(
   workflows: readonly EngineWorkflow[],
@@ -317,42 +340,27 @@ export function planOff(before: ValveState, world: World): TurnOffPlan {
     if (left.some((entry) => entry.file === file)) {
       continue;
     }
-    const timers = covered.get(file)?.timers ?? [];
-    // The same timers under another name: the file was renamed, and what it missed goes with it.
-    const old = left.findIndex(
-      (entry) =>
-        !covered.has(entry.file) &&
-        entry.timers.some((one) => timers.some((timer) => sameTimer(one, timer))),
-    );
-    const renamed = old < 0 ? undefined : left.splice(old, 1)[0];
-    left.push({ file, since: renamed?.since ?? now, timers: renamed?.timers ?? [] });
+    left.push({ file, since: now, timers: [] });
   }
   const turnedOff = left.map((entry) => {
     const timers = covered.get(entry.file)?.timers;
-    if (timers === undefined) {
+    if (timers === undefined || entry.timers.length > 0) {
       return entry;
     }
-    const first = entry.timers.length === 0;
-    const moved = timers.length === entry.timers.length;
-    const sinceOf = (timer: Timer): string => {
-      const at = missing.get(keyOf(entry.file, timer));
+    const sinceOf = ({ cron, timezone }: Timer): string => {
+      const at = missing.get(keyOf(entry.file, { cron, timezone }));
       if (at === undefined) {
         return entry.since;
       }
-      const { cron, timezone } = timer;
       noted.push({ file: entry.file, cron, timezone, at: iso(new Date(at)) });
       return iso(new Date(at - 1));
     };
     return {
       ...entry,
-      timers: timers.map((timer, index) => ({
+      timers: timers.map((timer) => ({
         cron: timer.cron,
         timezone: timer.timezone,
-        since:
-          entry.timers.find((old) => sameTimer(old, timer))?.since ??
-          // A timer that got another time keeps its gap; a new one has none before today.
-          (moved ? entry.timers[index]?.since : undefined) ??
-          (first ? sinceOf(timer) : now),
+        since: sinceOf(timer),
       })),
     };
   });
@@ -444,7 +452,8 @@ export function offElsewhere(state: ValveState, world: World): readonly string[]
     .filter((file) => !own.has(file) && !world.paused.has(file));
 }
 
-function merge(queue: readonly Item[], added: Item): Item[] {
+/** The queue with one more item; what waits for the same timer is one item, unless each time counts. */
+export function merge(queue: readonly Item[], added: Item): Item[] {
   if (added.mode === 'each') {
     return [...queue, added]; // The times between two gaps ran.
   }
@@ -456,11 +465,49 @@ function merge(queue: readonly Item[], added: Item): Item[] {
     return [...queue, added];
   }
   const first = ms(old.missed_since) <= ms(added.missed_since) ? old : added;
+  const last = ms(old.until) >= ms(added.until) ? old : added;
   return queue.with(at, {
     ...added,
     missed_since: first.missed_since,
+    until: last.until,
     missed: old.missed + added.missed,
   });
+}
+
+/** A missed timer that waits for its run: `times` are the times it was missed, in order. */
+export function itemOf(
+  file: string,
+  { cron, timezone }: TimerId,
+  mode: Item['mode'],
+  times: readonly number[],
+  now: string,
+): Item {
+  const first = new Date(times[0] ?? 0);
+  const before =
+    mode === 'each' ? null : lastFire({ cron, timezone }, new Date(first.getTime() - 1));
+  return {
+    file,
+    cron,
+    timezone,
+    mode,
+    missed_since: iso(before ?? first),
+    until: iso(new Date(times.at(-1) ?? 0)),
+    missed: times.length,
+    queued_at: now,
+    state: 'waiting',
+    changed_at: now,
+    run_id: null,
+    tries: 0,
+    refusals: 0,
+    failures: 0,
+    inputs: null,
+  };
+}
+
+/** Whether a run that was to be cancelled did nothing. One that ran after all did its work itself. */
+function neverRan(world: World, id: number): boolean {
+  const run = world.recent.find((one) => one.id === id);
+  return run === undefined || (run.conclusion !== null && NEVER_RAN.has(run.conclusion));
 }
 
 /** The due times of a timer that did not run while its workflow was off, in order. */
@@ -474,11 +521,7 @@ function missedTimes(
   const outcome = outcomesOf(workflow, world.recent);
   const lost = state.cancelled
     .filter((noted) => noted.file === workflow.file && noted.cron === timer.cron)
-    .filter(({ run_id }) => {
-      // One that was noted but not cancelled any more does its work itself.
-      const run = world.recent.find(({ id }) => id === run_id);
-      return run === undefined || (run.conclusion !== null && NEVER_RAN.has(run.conclusion));
-    })
+    .filter(({ run_id }) => neverRan(world, run_id))
     .map(({ at }) => ms(at));
   const from = Math.min(ms(since), ...lost.map((at) => at - 1));
   const due = dueTimes(timer, from, world.now.getTime());
@@ -530,29 +573,20 @@ export function queueMissed(
       }
       const times = missedTimes(state, world, workflow, timer, seen.since);
       for (const row of timer.catchUp === 'each' ? inRows(timer, times) : [times]) {
-        const [first] = row;
-        const last = row.at(-1);
-        if (first === undefined || last === undefined) {
-          continue;
+        if (row.length > 0) {
+          queue = merge(queue, itemOf(entry.file, timer, timer.catchUp, row, now));
         }
-        const before = lastFire(timer, new Date(first - 1));
-        queue = merge(queue, {
-          file: entry.file,
-          cron: timer.cron,
-          timezone: timer.timezone,
-          mode: timer.catchUp,
-          missed_since: iso(timer.catchUp === 'each' || before === null ? new Date(first) : before),
-          until: iso(new Date(last)),
-          missed: row.length,
-          queued_at: now,
-          state: 'waiting',
-          changed_at: now,
-          run_id: null,
-          tries: 0,
-          refusals: 0,
-          failures: 0,
-          inputs: null,
-        });
+      }
+    }
+    // A run that was cancelled for a timer that is nowhere any more: nobody can make up for it.
+    for (const { run_id: id, cron, at } of state.cancelled.filter(
+      (noted) =>
+        noted.file === entry.file &&
+        workflow?.timers.some((timer) => timer.cron === noted.cron) !== true,
+    )) {
+      if (neverRan(world, id)) {
+        const lost = itemOf(entry.file, { cron, timezone: null }, 'once', [ms(at)], now);
+        queue.push({ ...lost, state: 'failed' });
       }
     }
   }
@@ -713,7 +747,8 @@ export function settle(state: ValveState, world: World): ValveState {
     }
     const found = timerOf(world.workflows, item);
     if (found === null) {
-      return { ...item, state: 'gone', changed_at: now };
+      // Its timer is nowhere any more. That is said once the engine is on; until then it may return.
+      return state.on ? { ...item, state: 'failed', changed_at: now } : item;
     }
     return isPart(item) ? item : withoutRegular(item, found, world);
   });
@@ -845,6 +880,9 @@ export function planStarts(state: ValveState, world: World): StartPlan {
     if (world.states.get(item.file) === 'disabled_manually' && held.has(item.file)) {
       continue; // The valve itself has still to turn it on.
     }
+    if (!world.states.has(item.file)) {
+      continue; // A file that GitHub has still to take notice of.
+    }
     if (world.states.get(item.file) !== 'active' || world.paused.has(item.file)) {
       // Somebody turned it off or paused it since: it stays off, and so does what it missed.
       queue[queue.indexOf(item)] = { ...item, state: 'gone', changed_at: now };
@@ -950,6 +988,24 @@ function finishingFiles(state: ValveState, world: World): readonly string[] {
   return [...new Set([...running, ...keptOn])].sort();
 }
 
+const StrangeSchema = z.looseObject({
+  file: z.string().min(1).catch('an unknown job'),
+  cron: z.string().catch(PART_TIMER.cron),
+  timezone: z.string().nullable().catch(null),
+  state: z.string().catch(''),
+});
+
+/** The jobs of the entries that are not understood, except of those that say they are through. */
+export function strangeJobs(state: ValveState, now: Date): EngineJob[] {
+  return (state.strange ?? [])
+    .map((entry) => StrangeSchema.parse(typeof entry === 'object' && entry !== null ? entry : {}))
+    .filter((entry) => !['done', 'covered', 'gone'].includes(entry.state))
+    .map((entry) => ({
+      name: nameOf(entry.file).slice(0, 100),
+      every: isPart(entry) ? null : rhythmOf(entry, now),
+    }));
+}
+
 /** The report the admin shows. `world` holds what GitHub said before this look's own changes. */
 export function reportOf(state: ValveState, world: World): EngineReport {
   const job = (item: Item): EngineJob => ({
@@ -962,6 +1018,7 @@ export function reportOf(state: ValveState, world: World): EngineReport {
   );
   const jobs = (states: readonly Item['state'][]): EngineJob[] =>
     queue.filter((item) => states.includes(item.state)).map(job);
+  const strange = strangeJobs(state, world.now);
   return {
     version: 1,
     reported_at: iso(world.now),
@@ -977,11 +1034,11 @@ export function reportOf(state: ValveState, world: World): EngineReport {
     off_elsewhere: offElsewhere(state, world).map((file) => ({ name: nameOf(file), every: null })),
     memory_lost_at: state.memory_lost_at,
     catch_up: {
-      total: queue.filter((item) => item.state !== 'gone').length,
+      total: queue.filter((item) => item.state !== 'gone').length + strange.length,
       done: jobs(['done', 'covered']).length,
       waiting: jobs(['waiting']),
       running: jobs(['starting', 'started']),
-      failed: jobs(['failed']),
+      failed: [...jobs(['failed']), ...strange],
     },
   };
 }

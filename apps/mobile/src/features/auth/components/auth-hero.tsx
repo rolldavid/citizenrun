@@ -47,8 +47,6 @@ const HeroOffices = lazy(() =>
 // The gradient rounds two corners by itself; the panel stands free, so it cuts all four.
 const ROUND: ViewStyle = { borderRadius: radius.hero, overflow: 'hidden' };
 const COLUMN: ViewStyle = { alignSelf: 'center' };
-const WORDS: ViewStyle = { gap: space.x3 };
-const LINE: ViewStyle = { maxWidth: size.feedColumn };
 const PICTURES: ViewStyle = { marginTop: PICTURES_OVER };
 const MARK: ViewStyle = { position: 'absolute', left: 0, top: 0 };
 const BAND: ViewStyle = {
@@ -71,30 +69,29 @@ const IN_SPARE: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-const BAND_WORDS: ViewStyle = { gap: space.x2 };
 const NO_OFFICES: readonly OfficeSummary[] = [];
 /** A column narrower than this holds the headline in the smaller of its two sizes. */
 const WIDE_COLUMN = size.landing.text;
 
-/** The headline and its line for a step: what the step is for, in the place that stays. */
-function wordsOf(step: SignUpStep, t: AuthT): { title: string; line: string } {
+/** The headline for a step: what the step is for, in the place that stays. */
+function titleOf(step: SignUpStep, t: AuthT): string {
   switch (step) {
     case 1:
-      return { title: t('auth:hero.start.title'), line: t('auth:hero.start.line') };
+      return t('auth:hero.start.title');
     case 2:
-      return { title: t('auth:hero.photo.title'), line: t('auth:hero.photo.line') };
+      return t('auth:hero.photo.title');
     case 3:
-      return { title: t('auth:hero.handle.title'), line: t('auth:hero.handle.line') };
+      return t('auth:hero.handle.title');
     case 4:
-      return { title: t('auth:hero.issues.title'), line: t('auth:hero.issues.line') };
+      return t('auth:hero.issues.title');
     case 5:
-      return { title: t('auth:hero.location.title'), line: t('auth:hero.location.line') };
+      return t('auth:hero.location.title');
   }
 }
 
 /**
  * The left half of sign-in and of every sign-up step on a wide window: one gradient panel with the
- * lockup at its top and, in one column, a headline, its line and three offices. The headline starts
+ * lockup at its top and, in one column, a headline and three offices. The headline starts
  * on the line the step's own heading starts on. It is a picture's caption, not the page's heading:
  * each step has its own.
  */
@@ -118,7 +115,6 @@ export function AuthHeroHalf({
   const width = heroPictureWidth(half);
   const tile: BandTile = { kind: 'canvas', width, height: width * PICTURE_RATIO };
   const hasRoom = height >= top + words + PICTURES_OVER + tile.height + PANEL_FOOT;
-  const { title, line } = wordsOf(step, t);
   return (
     <View style={ROUND} testID="auth.hero-half">
       <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero">
@@ -129,13 +125,10 @@ export function AuthHeroHalf({
             <View style={[MARK, { top: PANEL_FOOT }]}>
               <Lockup form="full" capHeight={size.wordmarkCap.rail} />
             </View>
-            {/* As tall as two lines and two lines, so the offices stand still while the words change. */}
-            <View style={[WORDS, { minHeight: words }]}>
+            {/* As tall as two lines, so the offices stand still while the words change. */}
+            <View style={{ minHeight: words }}>
               <Text role={column < WIDE_COLUMN ? 'displayHeroMedium' : 'displayHero'} tone="onHero">
-                {title}
-              </Text>
-              <Text role="body" tone="onHeroSecondary">
-                {line}
+                {titleOf(step, t)}
               </Text>
             </View>
             {hasRoom ? (
@@ -168,7 +161,6 @@ export function AuthHeroBand({
   onRoom: () => void;
 }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
-  const { title, line } = wordsOf(1, t);
   const layout = useBreakpoint();
   const scale = Math.max(layout.fontScale, useTheme().textScale);
   const compact = layout.breakpoint === 'compact';
@@ -212,16 +204,9 @@ export function AuthHeroBand({
               </Animated.View>
             )}
           </View>
-          <View style={BAND_WORDS}>
-            <Text role={compact ? 'display' : 'displayHeroMedium'} tone="onHero">
-              {title}
-            </Text>
-            <View style={LINE}>
-              <Text role="body" tone="onHeroSecondary">
-                {line}
-              </Text>
-            </View>
-          </View>
+          <Text role={compact ? 'display' : 'displayHeroMedium'} tone="onHero">
+            {titleOf(1, t)}
+          </Text>
         </View>
       </GradientSurface>
     </View>

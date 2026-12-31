@@ -8,8 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import type { Metafile } from 'esbuild';
 
-/** Native binaries: never bundled, so they resolve from the built package's node_modules. */
-export const NATIVE_EXTERNALS = ['sharp', 'onnxruntime-node', '@resvg/resvg-js'] as const;
+/** Packages that load a binary of their own: never bundled, so they resolve from the built node_modules. */
+export const NATIVE_EXTERNALS = [
+  'sharp',
+  'onnxruntime-node',
+  '@resvg/resvg-js',
+  '@citizenrun/messaging-checks',
+] as const;
 
 /** Optional requires that are never installed; a bundle keeps their lazy require external. */
 export const OPTIONAL_EXTERNALS = ['pg-native', 'bufferutil', 'utf-8-validate'] as const;

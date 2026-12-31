@@ -13,12 +13,12 @@ import type { ReauthViewModel } from '@/features/auth/view-models/reauth.types';
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
-import { Text } from '@/ui/components/text';
 import { gutter, size, space } from '@/ui/tokens';
 
 type Code = NonNullable<ReauthViewModel['code']>;
 
-const CONTROL: ViewStyle = { marginTop: space.x4 };
+// The sheet's title has as much room under it already.
+const CONTROL: ViewStyle = { marginTop: space.x2 };
 const NOTICE: ViewStyle = { marginBottom: space.x4 };
 
 /**
@@ -68,9 +68,6 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
       }
       testID="auth.reauth-sheet"
     >
-      <Text role="body" tone="secondary">
-        {t('auth:reauth.body')}
-      </Text>
       <View style={CONTROL}>
         {notice === null ? null : (
           <View style={NOTICE}>

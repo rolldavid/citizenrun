@@ -5,6 +5,8 @@
  */
 export const PUBLIC_ROUTES = [
   'GET /v1/calendar/:file',
+  'GET /v1/chat-log/follow',
+  'GET /v1/chat-log/state',
   'GET /v1/comments/:id/replies',
   'GET /v1/committees/:fecId',
   'GET /v1/corrections',

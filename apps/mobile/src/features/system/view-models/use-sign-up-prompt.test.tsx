@@ -251,9 +251,7 @@ describe('useSignUpPrompt', () => {
       setSessionPresence('absent');
       press(draw(action));
       const { textContent } = await screen.findByTestId('signup.prompt');
-      expect(textContent.includes('We follow for you and add the discussion to your chats.')).toBe(
-        says,
-      );
+      expect(textContent.includes('We also add the discussion to your chats.')).toBe(says);
     },
   );
 
@@ -262,7 +260,7 @@ describe('useSignUpPrompt', () => {
     setSessionPresence('absent');
     press(draw(FOLLOW));
     const prompt = await screen.findByTestId('signup.prompt', {}, { timeout: JOINS_WAIT_MS * 5 });
-    expect(prompt.textContent).toContain('We bring you back here and follow for you.');
+    expect(prompt.textContent).toContain('Create an account to follow this office');
     expect(prompt.textContent).not.toContain('discussion');
   });
 

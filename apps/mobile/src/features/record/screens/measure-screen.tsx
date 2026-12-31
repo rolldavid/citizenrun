@@ -211,6 +211,8 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
   const shareAnchor = useRef<HostInstance>(null);
   const linkMenu: ComponentProps<typeof ShareMenu>['vm'] = {
     ...shareMenu,
+    // A link is prepared within the press: the menu opens with it.
+    opening: false,
     extraItems: [],
     onSelect: (id) => {
       if (id === 'shareLink' || id === 'copyLink') shareMenu.onSelect(id);

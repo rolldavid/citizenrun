@@ -6,8 +6,6 @@ import {
 } from '@citizenrun/shared/api';
 import { useMemo } from 'react';
 
-import { requestNudge } from '@/features/nudges';
-import { endSeatLine, offerSeat } from '@/features/share';
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
@@ -15,8 +13,8 @@ import { holdSession } from '@/lib/session-generation';
 
 import { OFFICE_CACHE_FILTERS, patchOfficeViewer } from './office-cache';
 
-/** The office a follow press names: its id for the request, its slug for the nudge's path. */
-export type FollowTarget = { id: string; slug: string };
+/** The office a follow press names. */
+export type FollowTarget = { id: string };
 
 export type OfficeToggles = {
   setFollowing: (office: FollowTarget, following: boolean) => void;
@@ -25,7 +23,6 @@ export type OfficeToggles = {
 
 type FollowVars = {
   id: string;
-  slug: string;
   following: boolean;
   /** Whether the session of the press is still the one the app is in. */
   isStillHere: () => boolean;
@@ -50,22 +47,15 @@ export function useOfficeToggles(): OfficeToggles {
       },
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS, { queryKey: CAMPAIGNS_KEY }],
-    // After the server has answered E-OFF-04, never E-OFF-05; the registry keeps the visit's first.
-    onSuccess: (response, { id, slug, following, isStillHere }) => {
+    onSuccess: (response, { id, following, isStillHere }) => {
       reportFollow({
         following,
         response,
         isStillHere,
         onUndo: () => {
-          follow({ id, slug, following: true, isStillHere: holdSession() });
+          follow({ id, following: true, isStillHere: holdSession() });
         },
       });
-      if (!following) {
-        endSeatLine();
-        return;
-      }
-      requestNudge('after_follow_office', `/office/${slug}`);
-      offerSeat(id);
     },
   });
   // E-OFF-06 / E-OFF-07
@@ -84,8 +74,8 @@ export function useOfficeToggles(): OfficeToggles {
   });
   return useMemo(
     () => ({
-      setFollowing: ({ id, slug }, following) => {
-        follow({ id, slug, following, isStillHere: holdSession() });
+      setFollowing: ({ id }, following) => {
+        follow({ id, following, isStillHere: holdSession() });
       },
       setBookmarked: (officeId, bookmarked) => {
         bookmark({ officeId, bookmarked });

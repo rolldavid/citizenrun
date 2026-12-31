@@ -5,7 +5,7 @@ export const BackupManifestSchema = z.strictObject({
   v: z.literal(1),
   createdAt: z.iso.datetime(),
   environment: z.enum(['local', 'ci', 'staging', 'production']),
-  objectKey: z.string().regex(/^pg\/\d{4}\/\d{2}\/\d{8}T\d{6}Z\.dump\.enc$/),
+  objectKey: z.string().regex(/^(?:pg|pg-keylog)\/\d{4}\/\d{2}\/\d{8}T\d{6}Z\.dump\.enc$/),
   plainBytes: z.int().nonnegative(),
   encryptedBytes: z.int().positive(),
   encryptedSha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -15,6 +15,8 @@ export const BackupManifestSchema = z.strictObject({
   migrationHead: z.object({ hash: z.string().min(1).max(128), createdAt: z.int() }).nullable(),
   tableEstimates: z.record(z.string().max(200), z.int().nonnegative()),
   durationMs: z.int().nonnegative(),
+  /** Of the key log's own database: the dump holds this epoch and all before it. */
+  keyLogEpoch: z.int().nonnegative().optional(),
 });
 
 export type BackupManifest = z.infer<typeof BackupManifestSchema>;
@@ -27,15 +29,22 @@ export function backupStamp(at: Date): string {
   return `${iso.slice(0, 19).replace(/[-:]/g, '')}Z`;
 }
 
+/** Where the dumps lie: those of the application's database, and those of the key log's own. */
+export const DUMP_FOLDERS = { app: 'pg/', keyLog: 'pg-keylog/' } as const;
+export type DumpFolder = (typeof DUMP_FOLDERS)[keyof typeof DUMP_FOLDERS];
+
 /** The object keys of a dump and its manifest: `pg/<YYYY>/<MM>/<stamp>.dump.enc` and `.json`. */
-export function backupObjectKeys(stamp: string): { dumpKey: string; manifestKey: string } {
+export function backupObjectKeys(
+  stamp: string,
+  folder: DumpFolder = DUMP_FOLDERS.app,
+): { dumpKey: string; manifestKey: string } {
   const match = STAMP_PATTERN.exec(stamp);
   const year = match?.[1];
   const month = match?.[2];
   if (year === undefined || month === undefined) {
     throw new RangeError('not a backup stamp');
   }
-  const base = `pg/${year}/${month}/${stamp}`;
+  const base = `${folder}${year}/${month}/${stamp}`;
   return { dumpKey: `${base}.dump.enc`, manifestKey: `${base}.json` };
 }
 

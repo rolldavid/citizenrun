@@ -12,22 +12,19 @@ import { t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
 import { waitForMapReady } from './helpers/map.ts';
-import { memberFor } from './helpers/messages.ts';
-import { anyNudge, boxOf, boxesIntersect, nudge, watchBeacons } from './helpers/nudges.ts';
+import { anyNudge, watchBeacons } from './helpers/nudges.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-public: what a visitor with no session finds on the web, Explore and the public
-// pages, the announcement bar, the keyboard, and where "Open in app" leads; and
-// that the inbox's nudge shows once a visit to a member. In all four projects.
+// pages, the announcement bar, the keyboard, and where "Open in app" leads. In all four projects.
 
-const { appbar, explore, landing, messages, office, person, profile, shell, system } = SELECTORS;
+const { appbar, explore, landing, office, person, profile, shell, system } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
 /** The address a visitor with no session sends (TC-26). */
 const VISITOR_ADDRESS = '198.51.100.200';
 const POSTER = 'seed_user_02';
-const MEMBER = 'seed_user_01';
 const NO_CANDIDACY = {
   type: 'owner-check',
   description:
@@ -295,53 +292,13 @@ test('announcement bar', async ({ page }) => {
   await expectNoA11yViolations(page);
 });
 
-test('nudges', async ({ page, browser }, testInfo) => {
+test('nudges', async ({ page }, testInfo) => {
   // A visitor sees none: an inline nudge follows what only a member can do.
   for (const target of publicPages(testInfo)) {
     await openPublic(page, target);
     await closeAppBar(page);
     await expect(anyNudge(page), target.name).toHaveCount(0);
     await expectNoA11yViolations(page);
-  }
-
-  const member = await memberFor(browser, MEMBER);
-  try {
-    const inbox = member.page;
-    await watchCsp(inbox);
-    await freezeClock(inbox);
-    // What a screen kept under another one still holds is hidden, and is not on screen.
-    const prompt = nudge(inbox, 'messages_inbox').filter({ visible: true });
-    const firstRow = inbox.getByTestId(messages.row).filter({ visible: true }).first();
-
-    await inbox.goto('/chats');
-    await expect(firstRow).toBeVisible();
-    await expect(inbox.getByTestId(appbar.close)).toBeVisible();
-    await closeAppBar(inbox);
-    await expect(prompt).toHaveCount(1);
-    await expect(prompt).toBeVisible();
-    expect(boxesIntersect(await boxOf(prompt), await boxOf(firstRow))).toBe(false);
-    await expectNoA11yViolations(inbox);
-
-    // Away and back without loading the page again: the same visit. The menu stands
-    // beside or under the inbox.
-    const menu = isDesktop(testInfo) ? shell.rail : shell.tab;
-    await inbox.getByTestId(menu.id('activity')).filter({ visible: true }).click();
-    await expect.poll(() => new URL(inbox.url()).pathname).toBe('/activity');
-    await inbox.getByTestId(menu.id('chats')).filter({ visible: true }).click();
-    await expect.poll(() => new URL(inbox.url()).pathname).toBe('/chats');
-    await expect(firstRow).toBeVisible();
-    await inbox.waitForLoadState('networkidle');
-    await expect(prompt).toHaveCount(0);
-    await expectNoA11yViolations(inbox);
-
-    // A page load starts a new visit.
-    await inbox.reload();
-    await expect(firstRow).toBeVisible();
-    await expect(prompt).toBeVisible();
-    await expectNoA11yViolations(inbox);
-    await expectNoCspViolations(inbox, 'the inbox');
-  } finally {
-    await member.context.close();
   }
 });
 

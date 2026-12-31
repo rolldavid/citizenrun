@@ -255,14 +255,6 @@ export const cards = {
     state: 'In your state',
     nation: 'Across the country',
   },
-  // The line over a reposted post and over a shared office.
-  repost: {
-    one: 'Reposted by {{name}}',
-    two: 'Reposted by {{first}} and {{second}}',
-    more_one: 'Reposted by {{name}} and {{count}} other',
-    more_other: 'Reposted by {{name}} and {{count}} others',
-    sharedOffice: '{{name}} shared an office',
-  },
   deadline: {
     unknown: 'Filing deadline not known yet',
     opensIn_one: 'Filing opens in {{count}} day',

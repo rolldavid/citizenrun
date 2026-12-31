@@ -14,35 +14,35 @@ export type AccountActionKind =
   | 'help'
   | 'like_issue';
 
-/** What the sign-up prompt says of an action: its heading, and what happens after. */
+/** What the sign-up prompt says of an action: its heading, and what comes of it that the heading leaves out. */
 export function signUpWords(
   t: TFunction,
   kind: AccountActionKind,
   name: string,
   /** Discussions can be joined: following an office or a person then adds its discussion to Chats. */
   joinsOpen: boolean,
-): { title: string; body: string } {
-  const follows = joinsOpen ? t('ui.signUp.followChatBody') : t('ui.signUp.followBody');
+): { title: string; body?: string } {
+  const follows = joinsOpen ? { body: t('ui.signUp.followChatBody') } : {};
   switch (kind) {
     case 'run':
-      return { title: t('ui.signUp.run'), body: t('ui.signUp.runBody') };
+      return { title: t('ui.signUp.run') };
     case 'follow_office':
-      return { title: t('ui.signUp.followOffice'), body: follows };
+      return { title: t('ui.signUp.followOffice'), ...follows };
     case 'bookmark_office':
-      return { title: t('ui.signUp.saveOffice'), body: t('ui.signUp.saveBody') };
+      return { title: t('ui.signUp.saveOffice') };
     case 'follow_person':
-      return { title: t('ui.signUp.followCandidate'), body: follows };
+      return { title: t('ui.signUp.followCandidate'), ...follows };
     case 'discuss_office':
     case 'discuss_person':
       return { title: t('ui.signUp.discuss'), body: t('ui.signUp.discussBody') };
     case 'follow_user':
-      return { title: t('ui.signUp.followUser', { name }), body: t('ui.signUp.followBody') };
+      return { title: t('ui.signUp.followUser', { name }) };
     case 'message':
-      return { title: t('ui.signUp.message', { name }), body: t('ui.signUp.messageBody') };
+      return { title: t('ui.signUp.message', { name }) };
     case 'help':
       return { title: t('ui.signUp.help', { name }), body: t('ui.signUp.helpBody') };
     case 'like_issue':
-      return { title: t('ui.signUp.saveIssue'), body: t('ui.signUp.saveBody') };
+      return { title: t('ui.signUp.saveIssue') };
     default:
       return assertNever(kind);
   }

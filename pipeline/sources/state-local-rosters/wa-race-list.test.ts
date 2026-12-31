@@ -582,4 +582,29 @@ describe('wa-race-list', () => {
     );
     expect(positionsOnJan11.get('King')?.get('casey lin')).toBe(1);
   });
+
+  it('preserves named Kahlotus duplicate over blank row, keeps Ritzville 2-year vs 4-year At-Large seats distinct, and classifies Cosmopolis bare positions as city', () => {
+    const csv = [
+      'District,Lead County,County,Office,Term,Incumbent,Filing Fee',
+      '"Town of Kahlotus","Franklin","Franklin","Mayor / Position 1","4-year Regular term, Nonpartisan","","$0.00"',
+      '"Town of Kahlotus","Franklin","Franklin","Mayor / Position 1","4-year Regular term, Nonpartisan","Alex Kahlotus","$0.00"',
+      '"City of Ritzville","Adams","Adams","Councilmember At-Large","2-year Regular term, Nonpartisan","Jordan TwoYear","$0.00"',
+      '"City of Ritzville","Adams","Adams","Councilmember At-Large","4-year Regular term, Nonpartisan","Casey FourYear","$0.00"',
+      '"City of Cosmopolis","Grays Harbor","Grays Harbor","Position 1","4-year Regular term, Nonpartisan","Morgan Cosmo","$0.00"',
+    ].join('\n');
+
+    const built = buildWaRaceListOutput([{ year: 2029, csvText: csv }], { readOn: '2026-12-30' });
+    const kahlotus = built.seats.filter((s) => s.district === 'Town of Kahlotus');
+    expect(kahlotus).toHaveLength(1);
+    expect(kahlotus[0]?.holder?.full).toBe('Alex Kahlotus');
+    expect(kahlotus[0]?.vacant).toBe(false);
+
+    const ritzville = built.seats.filter((s) => s.district === 'City of Ritzville');
+    expect(ritzville).toHaveLength(2);
+    expect(ritzville.map((s) => s.termYears).sort()).toEqual([2, 4]);
+
+    const cosmopolis = built.seats.find((s) => s.district === 'City of Cosmopolis');
+    expect(cosmopolis?.kind).toBe('city');
+    expect(cosmopolis?.seat).toBe('Position 1');
+  });
 });

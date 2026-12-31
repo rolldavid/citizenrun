@@ -12,10 +12,11 @@ import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import type { Fetcher, StreamMeta, StreamResult } from '../../../lib/fetch/types.ts';
 import {
   ME_ATTACHMENTS_URL,
+  ME_BASE_URL,
   ME_MIN_ATTACHMENT_BYTES,
   resolveMeFinanceOffice,
-  selectMeAttachments,
 } from '../../../sources/finance/me-summary.ts';
+import type { MeAttachment } from '../../../sources/finance/me-summary.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
@@ -54,9 +55,11 @@ export const ME_ETHICS_FORBIDDEN_COLUMNS: readonly string[] = [
 ];
 
 const MAX_BYTES = 48_000_000;
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/u;
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/u;
 const MDY_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s.*)?$/u;
 const YEAR_RE = /\b(20\d{2})\b/u;
+const NON_CANDIDATE_ATTACHMENT_RE =
+  /\b(?:transactions|independent\s+expenditures?|cash[- ]on[- ]hand)\b/iu;
 const ME_LOCAL_OFFICE_RE =
   /\b(?:mayor|city\s+council|town\s+council|council(?:or|lor|member)?|selectman|selectmen|select\s+board|board\s+of\s+selectmen|municipal|city|town|village|school\s+(?:board|committee)|board\s+of\s+education|county|sheriff|district\s+attorney|probate|register\s+of\s+(?:deeds|probate)|treasurer|assessor|trustee|water|fire|sewer)\b/iu;
 const ME_STATE_OR_FEDERAL_OFFICE_RE =
@@ -130,13 +133,102 @@ function pickCell(row: Readonly<Record<string, string>>, keys: readonly string[]
 function parseMeDate(raw: string): string | null {
   const value = raw.trim();
   if (value === '') return null;
-  if (ISO_DATE_RE.test(value) && IsoDateSchema.safeParse(value).success) return value;
+  const isoMatch = ISO_DATE_RE.exec(value);
+  if (isoMatch !== null) {
+    const iso = `${isoMatch[1] ?? ''}-${isoMatch[2] ?? ''}-${isoMatch[3] ?? ''}`;
+    return IsoDateSchema.safeParse(iso).success ? iso : null;
+  }
   const mdy = MDY_DATE_RE.exec(value);
   if (mdy !== null) {
     const iso = `${mdy[3] ?? ''}-${(mdy[1] ?? '').padStart(2, '0')}-${(mdy[2] ?? '').padStart(2, '0')}`;
     return IsoDateSchema.safeParse(iso).success ? iso : null;
   }
   return null;
+}
+
+/**
+ * Selects Maine Ethics Commission candidate-registration CSV attachments from the Confluence
+ * attachment index, preferring `All Active Filers` (which carries `Created Date`), then
+ * `All Active Candidates`, then generic `All Filers` exports, and skipping transaction ledgers,
+ * independent expenditure files, cash-on-hand summaries, and 1-byte placeholders.
+ */
+export function selectMeCandidateAttachments(text: string, today: string): MeAttachment[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  if (typeof raw !== 'object' || raw === null) {
+    return [];
+  }
+  const results = (raw as { results?: unknown }).results;
+  if (!Array.isArray(results)) {
+    return [];
+  }
+  const ranked: { readonly priority: number; readonly attachment: MeAttachment }[] = [];
+  for (const item of results) {
+    if (typeof item !== 'object' || item === null) {
+      continue;
+    }
+    const obj = item as Record<string, unknown>;
+    const id = typeof obj['id'] === 'string' ? obj['id'].trim() : '';
+    const title = typeof obj['title'] === 'string' ? clean(obj['title']) : '';
+    if (id === '' || title === '' || !/\.csv$/iu.test(title)) {
+      continue;
+    }
+    if (NON_CANDIDATE_ATTACHMENT_RE.test(title)) {
+      continue;
+    }
+    const priority = /\ball\s+active\s+filers\b/iu.test(title)
+      ? 0
+      : /\ball\s+active\s+candidates\b/iu.test(title)
+        ? 1
+        : /\ball\s+filers\b/iu.test(title)
+          ? 2
+          : -1;
+    if (priority < 0) {
+      continue;
+    }
+    const extensions =
+      typeof obj['extensions'] === 'object' && obj['extensions'] !== null
+        ? (obj['extensions'] as Record<string, unknown>)
+        : {};
+    const fileSize = typeof extensions['fileSize'] === 'number' ? extensions['fileSize'] : 0;
+    if (fileSize < ME_MIN_ATTACHMENT_BYTES) {
+      continue;
+    }
+    const links =
+      typeof obj['_links'] === 'object' && obj['_links'] !== null
+        ? (obj['_links'] as Record<string, unknown>)
+        : {};
+    const downloadPath = typeof links['download'] === 'string' ? links['download'].trim() : '';
+    if (downloadPath === '') {
+      continue;
+    }
+    const downloadUrl = downloadPath.startsWith('http')
+      ? downloadPath
+      : `${ME_BASE_URL}${downloadPath.startsWith('/') ? '' : '/'}${downloadPath}`;
+    const version =
+      typeof obj['version'] === 'object' && obj['version'] !== null
+        ? (obj['version'] as Record<string, unknown>)
+        : {};
+    const whenRaw = typeof version['when'] === 'string' ? version['when'] : '';
+    const parsedDate = parseMeDate(whenRaw);
+    const versionDate = parsedDate !== null && parsedDate <= today ? parsedDate : null;
+    ranked.push({
+      priority,
+      attachment: { id, title, downloadUrl, fileSize, versionDate },
+    });
+  }
+  return ranked
+    .sort(
+      (a, b) =>
+        a.priority - b.priority ||
+        byteOrder(b.attachment.versionDate ?? '', a.attachment.versionDate ?? '') ||
+        byteOrder(a.attachment.title, b.attachment.title),
+    )
+    .map((entry) => entry.attachment);
 }
 
 function mapMeParty(raw: string | null): string | null {
@@ -150,8 +242,14 @@ export function resolveMeEthicsOffice(
   record: Pick<MeEthicsCandidateRecord, 'office' | 'district' | 'county'>,
   parse: ParseContext,
 ): string | null {
+  const trimmedOffice = record.office.trim();
+  const mappedOffice = /^senator$/iu.test(trimmedOffice)
+    ? 'State Senator'
+    : /^representative$/iu.test(trimmedOffice)
+      ? 'State Representative'
+      : trimmedOffice;
   const fromSummary = resolveMeFinanceOffice(
-    `${record.office}|${record.district ?? ''}|${record.county ?? ''}`,
+    `${mappedOffice}|${record.district ?? ''}|${record.county ?? ''}`,
     parse.offices,
     parse.jurisdictions,
   );
@@ -232,12 +330,22 @@ export function extractMeEthicsCandidatesFromCsv(
     if (
       filerType !== '' &&
       (filerType.includes('pac') ||
+        filerType.includes('political action') ||
         filerType.includes('party') ||
-        filerType.includes('ballot question'))
+        filerType.includes('ballot question') ||
+        filerType.includes('personal financial') ||
+        filerType.includes('legislative personal') ||
+        filerType.includes('transition') ||
+        filerType.includes('inaugural'))
     ) {
       continue;
     }
-    const status = pickCell(raw, ['status', 'registration_status', 'filer_status']).toLowerCase();
+    const status = pickCell(raw, [
+      'status',
+      'registration_status',
+      'filer_status',
+      'active_status',
+    ]).toLowerCase();
     if (
       status.includes('terminated') ||
       status.includes('dissolved') ||
@@ -264,7 +372,13 @@ export function extractMeEthicsCandidatesFromCsv(
     const county = pickCell(raw, ['county', 'jurisdiction']) || null;
     const party = pickCell(raw, ['party', 'political_party', 'party_affiliation']) || null;
     const registeredOn = parseMeDate(
-      pickCell(raw, ['registration_date', 'registered_date', 'date_registered', 'filed_date']),
+      pickCell(raw, [
+        'registration_date',
+        'registered_date',
+        'date_registered',
+        'filed_date',
+        'created_date',
+      ]),
     );
     const yearRaw = pickCell(raw, ['election_year', 'election_cycle', 'cycle', 'year']);
     const yearMatch =
@@ -453,7 +567,7 @@ export async function fetchMeEthicsFinance(
 ): Promise<RawSnapshot | null> {
   const minYear = Number(ctx.parse.today.slice(0, 4));
   const listText = await readTransientText(fetcher, ME_ATTACHMENTS_URL);
-  const attachments = selectMeAttachments(listText, ctx.parse.today);
+  const attachments = selectMeCandidateAttachments(listText, ctx.parse.today);
   if (attachments.length === 0) {
     throw new FilingFormatError('ME Ethics attachment list contains no valid CSV attachments');
   }

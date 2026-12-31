@@ -1,6 +1,5 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FilingStatus, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { createElement, Fragment } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { closingAhead } from './office-closing';
@@ -8,7 +7,6 @@ import { officeRowClosing } from './office-row-parts';
 import { OFFICE_FIXTURES } from './office-summary.fixtures';
 import { presentMapPlaceOffice } from './present-map-place-office';
 import { presentMapSheetOffice } from './present-map-sheet-office';
-import { presentOfficeCard } from './present-office-card';
 
 // The closing text is pure; the parts that draw it load modules only a page or a phone can.
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
@@ -19,7 +17,6 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ZONE = 'America/New_York';
 // Noon on Sunday, January 3, in New York.
 const NOON = '2027-01-03T17:00:00.000Z';
-const noop = (): void => undefined;
 
 /** Filing closes on Thursday, January 7, at five in the afternoon. */
 function office(filingStatus: FilingStatus, over: Partial<OfficeSummary> = {}): OfficeSummary {
@@ -37,39 +34,12 @@ function said(of: OfficeSummary, now = NOON) {
   const ctx = { locale: 'en', now: new Date(now) };
   const row = officeRowClosing(of, t, ctx);
   const sheet = presentMapSheetOffice(of, t, ctx).deadline;
-  const card = presentOfficeCard(
-    {
-      office: of,
-      href: `/office/${of.slug}`,
-      actions: {
-        runState: 'idle',
-        runUnavailable: null,
-        following: false,
-        bookmarked: false,
-        onRun: noop,
-        onToggleFollow: noop,
-        onToggleBookmark: noop,
-      },
-      itemKey: `office:${of.id}`,
-    },
-    { element: createElement(Fragment), altText: 'A fixture canvas.' },
-    t,
-    ctx,
-    {
-      reason: 'Near you',
-      viewerIssueIds: [],
-      onOpenSources: noop,
-      onOpenEffort: noop,
-      testID: 'probe.card',
-    },
-  );
   expect(sheet === null ? null : [sheet.flagLabel, sheet.text]).toEqual(
     of.filingStatus === 'no_election' ? null : [row.flagLabel, row.text],
   );
   return {
     flag: row.flagLabel,
     row: row.text,
-    card: card.closingLine,
     map: presentMapPlaceOffice(of, of.jurisdiction.name, t, ctx).deadline,
   };
 }
@@ -79,7 +49,6 @@ describe('what the app says of filing, by the server’s status', () => {
     expect(said(office('open'))).toEqual({
       flag: '4 days to file',
       row: 'Closes Thu, Jan 7 at 5:00 pm Eastern',
-      card: 'Filing closes Thu, Jan 7 at 5:00 pm Eastern. Confirm with your election office.',
       map: {
         flagLabel: '4 days to file',
         text: 'closes Jan\u00a07 at 5:00 pm Eastern',
@@ -93,7 +62,6 @@ describe('what the app says of filing, by the server’s status', () => {
     expect(words).toMatchObject({
       flag: null,
       row: 'Opens Tue, Jan 5',
-      card: 'Filing opens Tue, Jan 5. Confirm with your election office.',
       map: { flagLabel: null, text: 'opens Jan\u00a05' },
     });
   });
@@ -105,7 +73,6 @@ describe('what the app says of filing, by the server’s status', () => {
       expect(words, status).toMatchObject({
         flag: null,
         row: 'Closes Thu, Jan 7 at 5:00 pm Eastern',
-        card: 'Filing closes Thu, Jan 7 at 5:00 pm Eastern. Confirm with your election office.',
         map: { flagLabel: null, text: 'closes Jan\u00a07 at 5:00 pm Eastern' },
       });
     }
@@ -115,21 +82,18 @@ describe('what the app says of filing, by the server’s status', () => {
     expect(said(office('dates_not_known', { filingDeadline: null }))).toMatchObject({
       flag: null,
       row: 'Filing closes: date unavailable',
-      card: 'Filing closes: date unavailable.',
       map: null,
     });
     expect(said(office('no_election', { filingDeadline: null, nextElection: null }))).toMatchObject(
       {
         flag: null,
         row: 'Next election not known yet',
-        card: 'Next election not known yet.',
         map: null,
       },
     );
     expect(said(office('closed'))).toMatchObject({
       flag: null,
       row: 'Closed Thu, Jan 7',
-      card: 'Filing closed Thu, Jan 7.',
     });
   });
 

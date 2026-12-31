@@ -58,6 +58,8 @@ type FlagKey =
   | 'shares_open'
   | 'uploads_open'
   | 'web_video_open'
+  | 'protected_chats'
+  | 'protected_files'
   | 'ai_screening_on';
 
 // Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
@@ -129,6 +131,23 @@ async function createShare(testApp: TestApp, viewer: Member): Promise<TestRespon
     client: IOS,
     ip: freshIp(),
     body: { id: idAt(testApp.deps.clock.now()), type: 'office', key: office.id },
+  });
+}
+
+function listDevices(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.get('/v1/chat-devices', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+  });
+}
+
+function askForFile(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.post('/v1/chat-files', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { chat: null, sealedBytes: 20 },
   });
 }
 
@@ -271,6 +290,28 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       },
     },
     {
+      key: 'protected_chats',
+      meKey: 'protectedChats',
+      whileOff: async (viewer) => {
+        await expectRefused(await listDevices(testApp, viewer), 'protected_paused');
+      },
+      whenOn: async (viewer) => {
+        // Open: there is only no list of devices yet.
+        await expectRefused(await listDevices(testApp, viewer), 'not_found');
+      },
+    },
+    {
+      key: 'protected_files',
+      meKey: 'protectedFiles',
+      whileOff: async (viewer) => {
+        await expectRefused(await askForFile(testApp, viewer), 'uploads_paused');
+      },
+      whenOn: async (viewer) => {
+        // Open: this session has only no device that could send one.
+        await expectRefused(await askForFile(testApp, viewer), 'device_not_active');
+      },
+    },
+    {
       key: 'uploads_open',
       meKey: 'uploadsOpen',
       whileOff: async (viewer) => {
@@ -332,6 +373,9 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
 const ME_KEYS = [
   'dmsOpen',
   'postingOpen',
+  'protectedChats',
+  'protectedFiles',
+  'protectedOnly',
   'sharesOpen',
   'signupsOpen',
   'uploadsOpen',
@@ -345,8 +389,10 @@ describe('the kill switches', () => {
     const admin = await insertUser(db, { role: 'admin' });
     const viewer = await member(testApp);
     const post = await insertPost(db, { caption: 'Fixture post.' });
-    // The one switch the database starts with off.
+    // The three switches the database starts with off.
     await setFlag(testApp, admin.id, 'shares_open', true, null);
+    await setFlag(testApp, admin.id, 'protected_chats', true, null);
+    await setFlag(testApp, admin.id, 'protected_files', true, null);
 
     for (const entry of switchCases(testApp, post.id)) {
       const message = `Fixture pause of ${entry.key}.`;
@@ -361,6 +407,9 @@ describe('the kill switches', () => {
         const state = me.flags[key as keyof KillSwitches]; // one of the keys checked above
         if (key === entry.meKey) {
           expect(state, entry.key).toEqual({ enabled: false, message });
+        } else if (key === 'protectedOnly' && entry.key === 'protected_chats') {
+          // Nobody has a protected chat here, so readable messages are taken again.
+          expect(state, entry.key).toEqual({ enabled: false, message: null });
         } else {
           expect(state, `${entry.key}: ${key}`).toEqual({ enabled: true, message: null });
         }

@@ -94,6 +94,14 @@ function tileOf(item: ExploreFirstItem, t: TFunction, ctx: CardContext): Tile {
   };
 }
 
+/**
+ * A drawing with its link laid over it, as the app has it: a link that held the drawing would hold the
+ * drawing's words too, which are not its name.
+ */
+function linked(drawing: string | undefined, href: string, alt: string): string {
+  return `${drawing ?? ''}<a href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}"></a>`;
+}
+
 // The cells of a kept list, drawn once and written into every page until the list is read again.
 const kept = new WeakMap<readonly ExploreFirstItem[], string>();
 
@@ -121,14 +129,14 @@ export function exploreCells(
   const cells = tiles
     .map(
       ({ href, alt }, index) =>
-        `<li class="os-explore__cell"><a href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[index] ?? ''}</a></li>`,
+        `<li class="os-explore__cell">${linked(drawn[index], href, alt)}</li>`,
     )
     .join('');
   kept.set(items, cells);
   return cells;
 }
 
-/** The first office of the list alone, as a link named by its tile's alt text; '' where there is none. */
+/** The first office of the list alone, with a link named by its tile's alt text; '' where there is none. */
 export function landingCard(office: OfficeSummary | null, { t }: PageContext, now: Date): string {
   if (office === null) {
     return '';
@@ -138,7 +146,7 @@ export function landingCard(office: OfficeSummary | null, { t }: PageContext, no
     width: landingScene.tile.expanded,
     prefix: 'os-first',
   });
-  return `<a class="os-landing__card" href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[0] ?? ''}</a>`;
+  return `<div class="os-landing__card">${linked(drawn[0], href, alt)}</div>`;
 }
 
 const SMALL = size.icon.small;
@@ -176,7 +184,8 @@ function field(
   empty: string,
   kind: string,
 ): string {
-  const icon = serverIcon(control === 'search' ? 'search' : 'pin', MEDIUM);
+  // The field for a ZIP code has no sign of a place: the button beside it has one.
+  const icon = control === 'search' ? serverIcon('search', MEDIUM) : '';
   return (
     `<label class="os-explore__${block}">${icon}<span class="os-explore__entry">` +
     `<input type="text" placeholder=" " aria-label="${label}" ${kind} ${FIRST_VIEW.control}="${EXPLORE_CONTROLS[control]}">` +
@@ -274,19 +283,8 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     button('button', 'sort', 'panel', order, sort) +
     button('button', 'filters', 'panel', filters, filter) +
     '</div>';
-  // Which topics a person with an account likes the app alone knows, and with it whether they still
-  // need the hint.
-  const issues =
-    '<div class="os-explore__issues">' +
-    `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
-    (topics === null
-      ? '<div class="os-explore__topics" aria-hidden="true"><i></i><i></i><i></i></div>'
-      : `<div class="os-explore__topics" role="group" aria-label="${words('explore:topics.label')}">${topics}</div>`) +
-    button('issues-all', 'topics', 'panel', null, words('explore:topics.open')) +
-    (visitor ? `<p class="os-explore__hint">${words('explore:topics.hint')}</p>` : '') +
-    '</div>';
-  const line =
-    `<div class="os-explore__line"><h1 class="os-explore__title">${words('explore:results.nation')}</h1>` +
+  // Shown on a phone alone, at the end of the topics' heading as in the app.
+  const views =
     `<div class="os-explore__views" role="group" aria-label="${words('explore:mode.label')}">` +
     button(
       'view',
@@ -304,18 +302,24 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       `${serverIcon('map', SMALL)}${words('explore:mode.map')}`,
       ' aria-pressed="false"',
     ) +
-    '</div></div>';
+    '</div>';
+  // Which topics a person with an account likes the app alone knows.
+  const issues =
+    '<div class="os-explore__issues">' +
+    `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
+    (topics === null
+      ? '<div class="os-explore__topics" aria-hidden="true"><i></i><i></i><i></i></div>'
+      : `<div class="os-explore__topics" role="group" aria-label="${words('explore:topics.label')}">${topics}</div>`) +
+    button('issues-all', 'topics', 'panel', null, words('explore:topics.open')) +
+    views +
+    '</div>';
+  // A visitor's list is the whole country's and has no line over it: only a screen reader reads its heading.
+  const title = `<h1 class="os-explore__title">${words('explore:results.nation')}</h1>`;
+  // The two ways to the offices near a visitor, on one line. On a phone an arrow stands for the words of
+  // the field's button.
+  const show = words('explore:filters.apply');
   const ask =
-    '<div class="os-explore__ask">' +
-    `<div class="os-explore__where"><p class="os-explore__prompt">${words('common:ui.zip.prompt')}</p>` +
-    button(
-      'near',
-      'near',
-      'place',
-      null,
-      `${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}`,
-    ) +
-    '</div><div class="os-explore__zip">' +
+    '<div class="os-explore__ask"><div class="os-explore__zip">' +
     field(
       'code',
       'zip',
@@ -323,13 +327,27 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       `<span>${words('common:ui.zip.label')}</span>`,
       `inputmode="numeric" autocomplete="postal-code" autocorrect="off" maxlength="10" enterkeyhint="go" ${FIRST_VIEW.group}="place"`,
     ) +
-    button('go', 'zipGo', 'place', null, words('explore:filters.apply')) +
-    '</div></div>';
+    button(
+      'go',
+      'zipGo',
+      'place',
+      show,
+      `<span class="os-explore__short">${serverIcon('arrow', size.icon.standard)}</span><span class="os-explore__long">${show}</span>`,
+    ) +
+    '</div>' +
+    button(
+      'near',
+      'near',
+      'place',
+      words('explore:visitor.nearMe'),
+      `${serverIcon('near', MEDIUM)}${words('explore:map.nearMe')}`,
+    ) +
+    '</div>';
   return (
     `<div id="os-hero" class="os-explore">${EARLY_PRESS}${frameBar(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
-    `<div class="os-explore__results">${visitor ? line + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
+    `<div class="os-explore__results">${visitor ? title + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
     (visitor
       ? ''
       : `<nav class="os-explore__tabs" aria-label="${words('common:ui.nav.main')}">${PLACES.map((one) => tab(one, t)).join('')}</nav>`) +

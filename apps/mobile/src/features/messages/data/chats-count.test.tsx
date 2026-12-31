@@ -312,6 +312,7 @@ describe('a room that is read', () => {
       requests: 0,
       invitations: 0,
       threads: 7,
+      waiting: false,
       refreshSeconds: 300,
     });
     answer();

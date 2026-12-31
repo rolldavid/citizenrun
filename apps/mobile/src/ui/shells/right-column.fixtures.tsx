@@ -2,9 +2,6 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 
 import { ActionRow } from '@/ui/components/action-row';
-import { GetAppCard } from '@/ui/components/get-app-card';
-import { STATES as GET_APP_STATES } from '@/ui/components/get-app-card.fixtures';
-import { Meter } from '@/ui/components/meter';
 import type { InteractionPreviewState } from '@/ui/components/pressable';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -16,6 +13,7 @@ import type { RightColumnProps } from './right-column';
 
 const DATES = 'Dates in the county';
 const PEOPLE = 'People in office';
+const RESULTS = 'Last results';
 
 /** A module as a page gives it: a head over its rows. With no rows it draws nothing. */
 function Module({
@@ -56,7 +54,7 @@ export const STATES = {
       </>
     ),
   },
-  // The action card of an office page: the actions, the day count with its date, the two meters.
+  // The action card of an office page: the actions, the day count with its date.
   officeActionCard: {
     children: (
       <View style={{ width: size.actionCard, gap: space.x4 }}>
@@ -78,28 +76,9 @@ export const STATES = {
             Closes Fri, Nov 27
           </Text>
         </View>
-        <View style={{ gap: space.x3 }}>
-          <Meter
-            form="page"
-            name="Ease"
-            score={null}
-            phrase={null}
-            onPress={() => undefined}
-            testID="gallery.right-column-office-action-card-ease"
-          />
-          <Meter
-            form="page"
-            name="Impact"
-            score={null}
-            phrase={null}
-            onPress={() => undefined}
-            testID="gallery.right-column-office-action-card-impact"
-          />
-        </View>
       </View>
     ),
   },
-  // Three modules: two with a head and, last, the get-the-app card, which has none.
   threeModules: {
     children: (
       <>
@@ -113,11 +92,15 @@ export const STATES = {
           rows={['Dana Okafor', 'Luis Marrero']}
           testID="gallery.right-column-three-modules-people"
         />
-        <GetAppCard {...GET_APP_STATES.card} testID="gallery.right-column-three-modules-get-app" />
+        <Module
+          label={RESULTS}
+          rows={['General election, Tue, Nov 3']}
+          testID="gallery.right-column-three-modules-results"
+        />
       </>
     ),
   },
-  // While a module's data loads: its head, then the skeletons of 2 rows. No get-the-app card.
+  // While a module's data loads: its head, then the skeletons of 2 rows.
   modulesLoading: {
     children: (
       <>
@@ -141,7 +124,11 @@ export const STATES = {
           rows={['Dana Okafor', 'Luis Marrero']}
           testID="gallery.right-column-empty-module-people"
         />
-        <GetAppCard {...GET_APP_STATES.card} testID="gallery.right-column-empty-module-get-app" />
+        <Module
+          label={RESULTS}
+          rows={['General election, Tue, Nov 3']}
+          testID="gallery.right-column-empty-module-results"
+        />
       </>
     ),
   },

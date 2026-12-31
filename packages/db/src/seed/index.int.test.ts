@@ -789,6 +789,14 @@ describe('runSeed', () => {
     await expect(
       runSeed(db, { appEnv: 'staging', allowStaging: true, now: NOW, ...options }),
     ).resolves.toEqual({ ran: SEED_STEPS.map((step) => step.name) });
+    // Nobody has a readable chat of two people there: those are for the tests of a stack.
+    const [chats] = await db.execute(
+      sql`select (select count(*)::int from conversations) as conversations,
+                 (select count(*)::int from messages) as messages,
+                 (select count(*)::int from posts where repost_of is not null) as reposts`,
+      'objects',
+    );
+    expect(chats).toEqual({ conversations: 0, messages: 0, reposts: 34 });
     // Once staging holds a bundle (the sample loaded above), the flag no longer lets it run.
     const ran: string[] = [];
     const recorder: SeedStep = {

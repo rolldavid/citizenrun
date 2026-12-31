@@ -1,3 +1,8 @@
+import {
+  KEY_LOG_PASSWORD_PATTERN,
+  KEY_LOG_SECRET_PATTERN,
+  keyLogDatabaseUrl,
+} from '@citizenrun/db';
 import { EnvError, parseEnv } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -54,6 +59,13 @@ export type WorkerEnv = Readonly<{
   LEGAL_ACCESS_KEY_ID: string;
   LEGAL_SECRET_ACCESS_KEY: string;
   S3_FORCE_PATH_STYLE: boolean;
+  /**
+   * The key log of protected chats: the URL of its own database, beside the application's on the same
+   * server, the secret that hides its names, and the key that signs its states. Null while neither of
+   * the two is set (KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY), and deployed also without the password
+   * of its own login (KEY_LOG_DB_PASSWORD).
+   */
+  keyLog: Readonly<{ databaseUrl: string; nameSecret: string; signingKey: string }> | null;
   /** 64 lower-case hex characters, the same value as the API's (D-244). */
   APP_SECRET: string;
   /** The secret in force before the last rotation, or null (no rotation). */
@@ -259,6 +271,45 @@ function geoCap(fallback: number) {
     .transform(Number)
     .pipe(z.number().int().min(1).max(GEO_CAP_MAX))
     .default(fallback);
+}
+
+// The two secrets of the key log, each 32 bytes in base64: a pair, or neither.
+const KEY_LOG_SECRETS = ['KEY_LOG_NAME_SECRET', 'KEY_LOG_SIGNING_KEY'] as const;
+// The password of the log's own login. On a developer's machine there is none, and the log is opened with the
+// application's. Deployed, a log without it is a log without its secrets.
+const KEY_LOG_PASSWORD = 'KEY_LOG_DB_PASSWORD';
+
+// A half or a malformed value is refused everywhere: a log under a wrong key would be another log.
+function parseKeyLog(
+  source: Source,
+  problems: Set<string>,
+  isDeployed: boolean,
+): WorkerEnv['keyLog'] {
+  const [nameSecret, signingKey] = KEY_LOG_SECRETS.map((name) => source[name]);
+  const password = source[KEY_LOG_PASSWORD];
+  if (password !== undefined && !KEY_LOG_PASSWORD_PATTERN.test(password)) {
+    problems.add(KEY_LOG_PASSWORD);
+  }
+  if (nameSecret === undefined && signingKey === undefined) {
+    return null;
+  }
+  for (const name of KEY_LOG_SECRETS) {
+    if (!KEY_LOG_SECRET_PATTERN.test(source[name] ?? '')) {
+      problems.add(name);
+    }
+  }
+  if (nameSecret !== undefined && nameSecret === signingKey) {
+    problems.add('KEY_LOG_SIGNING_KEY');
+  }
+  if (nameSecret === undefined || signingKey === undefined || source.DATABASE_URL === undefined) {
+    return null;
+  }
+  if (isDeployed && password === undefined) {
+    return null;
+  }
+  // One that is no URL is refused by the schema.
+  const databaseUrl = keyLogDatabaseUrl(source.DATABASE_URL, password);
+  return databaseUrl === null ? null : Object.freeze({ databaseUrl, nameSecret, signingKey });
 }
 
 const WorkerEnvSchema = z.object({
@@ -528,6 +579,8 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
 
   const infra = collect(problems, () => parseEnv(WorkerEnvSchema, values));
   const owner = parseOwnerInputs(appEnv, values, problems);
+  const isDeployed = appEnv === 'staging' || appEnv === 'production';
+  const keyLog = parseKeyLog(values, problems, isDeployed);
   if (infra !== null && !isHttpsOnDeployed(appEnv, infra.PUBLIC_URL)) {
     problems.add('PUBLIC_URL');
   }
@@ -537,7 +590,6 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
   // The screening budget: required on a deployed worker, and with the key in every environment
   // (D-283, D-557). A malformed budget is already named by the schema.
   const budgetUnset = values.AI_BUDGET_USD === undefined;
-  const isDeployed = appEnv === 'staging' || appEnv === 'production';
   const budgetWithKey = budgetUnset && owner.ANTHROPIC_API_KEY !== null;
   if (budgetUnset && (isDeployed || budgetWithKey)) {
     problems.add('AI_BUDGET_USD');
@@ -552,6 +604,7 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
 
   return Object.freeze({
     ...infra,
+    keyLog,
     APP_ENV: appEnv,
     RESEND_API_KEY: owner.RESEND_API_KEY,
     EMAIL_FROM: owner.EMAIL_FROM,

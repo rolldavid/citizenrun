@@ -75,6 +75,7 @@ export async function recordAgeSignal(
     const view = await startAccountDeletion(tx, enqueue, {
       userId,
       skipDeferral: band === 'under_13',
+      isByOwner: false,
     });
     // D-469: the suspension enters the replay log in this transaction, so a rollback leaves no
     // entry. No admin acted, so no admin_actions row is written and the id is null. The reason is

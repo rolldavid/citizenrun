@@ -8,7 +8,6 @@ import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
-import { memberFor, timeMasks } from './helpers/messages.ts';
 import {
   anyNudge,
   boxOf,
@@ -28,18 +27,16 @@ import { readSeedFacts } from './helpers/seed-facts.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-nudges, the web half: each inline nudge in its screen's one place after the action that asks
+// TEST-nudges, the web half: the inline nudge in the run plan after the Run that asks
 // for it, once a visit, held while the announcement bar shows (D-552), quiet for 30 days once
 // dismissed, over nothing, and measured with nothing about the person. In all four projects, which
 // share one seeded database: every test first leaves the office not followed and not run for.
 
-const { activity, appbar, auth, explore, messages, office, run, share, shell } = SELECTORS;
+const { appbar, auth, explore, office, run, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
 /** The member who follows and runs here; no other journey reads what it does. */
 const ACTOR = seedUser('seed_user_06');
-/** The member whose inbox holds conversations. */
-const READER = seedUser('seed_user_01');
 /** The address a visitor with no session sends (TC-26). */
 const VISITOR_ADDRESS = '198.51.100.200';
 const MINUTE_MS = 60_000;
@@ -48,6 +45,8 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const BAR_RETURNS_MS = 14 * DAY_MS;
 /** A dismissed nudge stays quiet this long. */
 const DISMISSED_MS = 30 * DAY_MS;
+/** Where the web keeps when it was dismissed. */
+const DISMISSED_KEY = 's1:nudge:dismissed:after_run';
 /** How far the deal line may stand from where it was: a rounding, never a move. */
 const STILL_PX = 1;
 /** The step rows' flags change with the date, inside rows whose ids are not live. */
@@ -63,18 +62,6 @@ async function openOffice(page: Page, slug: string): Promise<void> {
   await expect(page.getByTestId(office.runButton)).toBeEnabled();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await closeAppBar(page);
-}
-
-/** Opens the inbox and waits for its first conversation, which is when its nudge may stand. */
-async function openInbox(page: Page): Promise<void> {
-  await page.goto('/chats');
-  await inboxReady(page);
-  await expect(page.getByTestId(appbar.close)).toBeVisible();
-}
-
-async function inboxReady(page: Page): Promise<void> {
-  await expect(page.getByTestId(messages.row).first()).toBeVisible();
-  await page.waitForLoadState('networkidle');
 }
 
 /** Follows the office and waits until the button says so. */
@@ -116,19 +103,17 @@ test.describe('a member who acts', () => {
     await withdrawRun(page, officeWithDeadline);
   });
 
-  test('after a follow the page asks nothing, and the next office offers its seat', async ({
+  test('after a follow the page asks nothing and stands still, and neither does the next office', async ({
     page,
   }, testInfo) => {
     const { officeWithDeadline } = readSeedFacts();
     await freezeClock(page);
     await openOffice(page, officeWithDeadline);
     const now = page.getByTestId(office.now);
-    const seat = page.getByTestId(share.seatLine).filter({ visible: true });
     // Measured once the bar has gone: the page moves up when the bar leaves, not at the follow.
     const before = await boxOf(now);
     await follow(page);
     await page.waitForLoadState('networkidle');
-    await expect(seat).toHaveCount(0);
     await expect(anyNudge(page)).toHaveCount(0);
     const after = await boxOf(now);
     for (const side of ['x', 'y', 'width', 'height'] as const) {
@@ -146,21 +131,9 @@ test.describe('a member who acts', () => {
       .locator(`a[href^="/office/"]:not([href="/office/${officeWithDeadline}"])`);
     await others.first().click();
     await expect(page).toHaveURL((url) => url.pathname.startsWith('/office/'));
-    await expect(seat).toBeVisible();
+    await expect(page.getByTestId(office.actions).filter({ visible: true })).toBeVisible();
+    await page.waitForLoadState('networkidle');
     await expect(anyNudge(page)).toHaveCount(0);
-    const place = await boxOf(seat);
-    const actions = page.getByTestId(office.actions).filter({ visible: true });
-    const card = await boxOf(actions);
-    if (isDesktop(testInfo)) {
-      // Under the action card, in the card's column.
-      expect(place.y).toBeGreaterThanOrEqual(card.y + card.height);
-      expect(place.x).toBeLessThan(card.x + card.width);
-      expect(card.x).toBeLessThan(place.x + place.width);
-    } else {
-      expect(await precedes(seat, actions)).toBe(true);
-      expect(place.y + place.height).toBeLessThanOrEqual(card.y);
-    }
-    expect(await isUncovered(seat)).toBe(true);
     await expectNoCspViolations(page, 'the office page');
     await shot(page, 'nudges-after-follow-office');
     // Whichever office Explore shows first: it may have nobody running.
@@ -234,7 +207,6 @@ test.describe('a member who acts', () => {
     await openOffice(page, readSeedFacts().officeWithDeadline);
     await follow(page);
     await page.waitForLoadState('networkidle');
-    await expect(page.getByTestId(share.seatLine)).toHaveCount(0);
     await expect(anyNudge(page)).toHaveCount(0);
 
     await pressRun(page);
@@ -260,63 +232,54 @@ test.describe('a member who acts', () => {
     await expectNoCspViolations(visitor, '/sign-in');
     await visitor.context().close();
   });
-});
-
-test.describe('a member who reads', () => {
-  test.use({
-    extraHTTPHeaders: { 'x-real-ip': READER.address },
-    storageState: async ({ browser, baseURL }, use) => {
-      await use(await signedInState(browser, baseURL, READER));
-    },
-  });
-
-  test('messages_inbox at the top of the inbox', async ({ page }) => {
-    await freezeClock(page);
-    await openInbox(page);
-    await closeAppBar(page);
-    const prompt = nudge(page, 'messages_inbox');
-    await expect(prompt).toBeVisible();
-    await expect(anyNudge(page)).toHaveCount(1);
-    expect(await precedes(prompt, page.getByTestId(messages.row).first())).toBe(true);
-    await expectNoA11yViolations(page);
-    await expectNoCspViolations(page, 'the inbox');
-    await shot(page, 'nudges-messages-inbox', { mask: timeMasks(page) });
-  });
 
   test('dismissed stays quiet 30 days', async ({ page }) => {
-    const prompt = nudge(page, 'messages_inbox');
-    const reloadAt = async (offset: number): Promise<void> => {
-      await page.clock.setFixedTime(new Date(E2E_NOW.getTime() + offset));
-      await page.reload();
-      await inboxReady(page);
-      await closeAppBar(page);
+    const { officeWithDeadline } = readSeedFacts();
+    const prompt = nudge(page, 'after_run');
+    /** A new visit in which the member runs again, with the dismissal this old. */
+    const runAgain = async (age: number): Promise<void> => {
+      await leavePlan(page);
+      await withdrawRun(page, officeWithDeadline);
+      // The clock stays, so that the office is as open as before: the dismissal is made older.
+      await page.evaluate(
+        ([key, at]) => {
+          const stored = localStorage.getItem(key);
+          if (stored === null) throw new Error('nothing was dismissed');
+          localStorage.setItem(key, stored.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/, at));
+        },
+        [DISMISSED_KEY, new Date(E2E_NOW.getTime() - age).toISOString()] as const,
+      );
+      await page.goto(`/office/${officeWithDeadline}`);
       await expect(page.getByTestId(appbar.close)).toHaveCount(0);
+      await pressRun(page);
+      await page.waitForLoadState('networkidle');
     };
     await freezeClock(page);
-    await openInbox(page);
-    await closeAppBar(page);
+    await openOffice(page, officeWithDeadline);
+    await pressRun(page);
     await expect(prompt).toBeVisible();
     await prompt.getByTestId(SELECTORS.nudge.dismiss).click();
     await expect(prompt).toHaveCount(0);
     await expectNoA11yViolations(page);
 
-    await reloadAt(0);
+    await runAgain(0);
     await expect(prompt).toHaveCount(0);
-    await reloadAt(DISMISSED_MS - MINUTE_MS);
+    await runAgain(DISMISSED_MS - MINUTE_MS);
     await expect(prompt).toHaveCount(0);
-    await reloadAt(DISMISSED_MS + MINUTE_MS);
+    await runAgain(DISMISSED_MS + MINUTE_MS);
     await expect(prompt).toBeVisible();
     await expectNoA11yViolations(page);
-    await expectNoCspViolations(page, 'the inbox');
+    await expectNoCspViolations(page, 'the run plan');
   });
 
   test('measured', async ({ page, browser }) => {
+    const { officeWithDeadline } = readSeedFacts();
     await freezeClock(page);
     const sent = watchAppEvents(page);
-    const id = 'messages_inbox';
+    const id = 'after_run';
     const prompt = nudge(page, id);
-    await openInbox(page);
-    await closeAppBar(page);
+    await openOffice(page, officeWithDeadline);
+    await pressRun(page);
     await expect(prompt).toBeVisible();
     // The click goes at once and takes what was waiting with it.
     await prompt.getByTestId(`nudge.${id}-button`).click();
@@ -332,9 +295,10 @@ test.describe('a member who reads', () => {
     await page.keyboard.press('Escape');
     await expect(code).toHaveCount(0);
 
+    await leavePlan(page);
+    await withdrawRun(page, officeWithDeadline);
     await page.reload();
-    await inboxReady(page);
-    await closeAppBar(page);
+    await pressRun(page);
     await prompt.getByTestId(SELECTORS.nudge.dismiss).click();
     // Equality of the whole list: a key beside the name and the id, or an event more, fails it.
     await expect
@@ -348,7 +312,7 @@ test.describe('a member who reads', () => {
     await expect.poll(() => sent.statuses.length).toBeGreaterThanOrEqual(2);
     expect(sent.statuses.every((status) => status === 204)).toBe(true);
     await expectNoA11yViolations(page);
-    await expectNoCspViolations(page, 'the inbox');
+    await expectNoCspViolations(page, 'the run plan');
 
     // A visitor's click is one beacon with the device class and nothing else, and no event.
     const visitor = await visitorPage(browser);
@@ -368,31 +332,6 @@ test.describe('a member who reads', () => {
     await expectNoCspViolations(visitor, 'the office page');
     await visitor.context().close();
   });
-});
-
-test('activity_empty under the empty state', async ({ browser }) => {
-  const member = await memberFor(browser, readSeedFacts().userEmptyActivity);
-  const { page } = member;
-  try {
-    await watchCsp(page);
-    await freezeClock(page);
-    await page.goto('/activity');
-    const title = page.getByText(t('activity:empty.title'), { exact: true });
-    await expect(title, 'the account has no notification').toBeVisible();
-    await expect(page.getByTestId(activity.row)).toHaveCount(0);
-    await expect(page.getByTestId(appbar.close)).toBeVisible();
-    await closeAppBar(page);
-    const prompt = nudge(page, 'activity_empty');
-    await expect(prompt).toBeVisible();
-    await expect(anyNudge(page)).toHaveCount(1);
-    expect(await precedes(title, prompt)).toBe(true);
-    expect(await precedes(page.getByTestId(activity.emptyExplore), prompt)).toBe(true);
-    await expectNoA11yViolations(page);
-    await expectNoCspViolations(page, 'Activity');
-    await shot(page, 'nudges-activity-empty');
-  } finally {
-    await member.context.close();
-  }
 });
 
 test('the bar returns after 14 days', async ({ browser }) => {

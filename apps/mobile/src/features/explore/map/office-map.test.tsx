@@ -37,7 +37,6 @@ import type {
   OfficeMapHandle,
   OfficeMapProps,
 } from './office-map.types';
-import { resetPlaceHint } from './place-hint-session';
 
 // The navigation module reads the router's focus effect; the components read its link and focus.
 vi.mock('expo-router', async () => {
@@ -253,7 +252,6 @@ function surfaceCamera([width, height]: readonly [number, number]): MapCamera {
 
 beforeEach(() => {
   resetRouterMock();
-  resetPlaceHint();
 });
 
 describe('OfficeMap', () => {
@@ -2103,32 +2101,33 @@ describe('OfficeMap', () => {
   });
 
   it('a map too narrow for the words shows the icon alone, still named', () => {
-    draw({ wide: { on: false, onToggle: vi.fn() } }, { size: [280, 700] });
+    draw({ wide: { on: false, onToggle: vi.fn() }, impactFilterSet: true }, { size: [280, 700] });
     ready();
     const button = screen.getByTestId('explore.map-wide');
     expect(button.textContent).toBe('');
     expect(button.getAttribute('aria-label')).toBe('Wider map');
-    // The prompt stands over the controls, as wide as the map less its insets.
+    // A note stands over the controls, as wide as the map less its insets.
     expect(screen.getByTestId('explore.map-notes').style.maxWidth).toBe('256px');
   });
 
-  it('says what choosing a place gives until one is chosen', () => {
+  it('tells a screen reader what choosing a place gives, and draws nothing over the map for it', () => {
     const drawn = draw({ filter: levelFilter(null) });
     ready();
     const prompt = (): string | null | undefined =>
       screen.queryByTestId('explore.map-prompt')?.textContent;
     expect(prompt()).toBe('Choose a place to see its offices.');
+    expect(screen.queryByTestId('explore.map-notes')).toBeNull();
     drawn.redraw({ filter: levelFilter('county') });
     expect(prompt()).toBe('Choose a county to see its offices.');
     drawn.redraw({ filter: levelFilter('state') });
     expect(prompt()).toBe('Choose a state to see its offices.');
     drawn.redraw({ filter: levelFilter('special') });
     expect(prompt()).toBe('Choose a district to see its offices.');
-    // Once a place has been chosen it is not said again, chosen or cleared.
+    // Not while one is chosen.
     drawn.redraw({ filter: levelFilter('federal'), selection: DISTRICT });
     expect(prompt()).toBeUndefined();
     drawn.redraw({ filter: levelFilter('federal'), selection: null });
-    expect(prompt()).toBeUndefined();
+    expect(prompt()).toBe('Choose a district to see its offices.');
   });
 
   it('makes room on a phone for the place that is chosen: the notes go, and the controls keep under the screen’s own', () => {

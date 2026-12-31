@@ -25,6 +25,7 @@ import { LandingStep } from '../components/landing-step';
 import { LANDING_TEST_IDS } from '../components/landing-test-ids';
 import { SceneWords, STEP_NUMBER } from '../components/scene-words';
 import { stageIn } from '../components/stage';
+import type { Line } from '../scene/quiet';
 import type { Frame } from '../scene/story';
 import { useScene, useWideScene } from '../scene/use-scene';
 import type { WideFrame } from '../scene/wide/frame';
@@ -115,6 +116,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   const isStill = isReduced || isRead;
   const [measured, setMeasured] = useState<Box | null>(null);
   const [heroEnd, setHeroEnd] = useState<number | null>(null);
+  const [line, setLine] = useState<Line | null>(null);
   const [heights, setHeights] = useState<Partial<Record<LandingStepId, number>>>({});
   const offset = useSharedValue(0);
   const frame = useSharedValue<Frame | null>(null);
@@ -195,7 +197,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
   const hero =
     scene === null || heroEnd === null
       ? null
-      : scene.heroOf({ width: box.width, height: heroHeight, heroEnd });
+      : scene.heroOf({ width: box.width, height: heroHeight, heroEnd }, line);
   const [closeTop, setCloseTop] = useState<number | null>(null);
   const keep = useKeptStep({
     scroll,
@@ -255,13 +257,15 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
           frame={frame}
           rest={{ resting, wakeRef }}
           hero={{ office: vm.office, box: hero?.tile ?? null }}
+          quiet={hero?.quiet ?? null}
           end={route.length - 1}
         />
       )}
-      {wide === null || widePlan === null || stage === null ? null : (
+      {wide === null || widePlan === null || stage === null || line === null ? null : (
         <wide.WideScene
           plan={widePlan}
           stage={stage}
+          line={line}
           open={open}
           offset={offset}
           frame={wideFrame}
@@ -302,6 +306,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                   {scene === null || hero === null ? null : (
                     <scene.StillHero
                       view={isWideAsked ? null : hero.first}
+                      quiet={hero.quiet}
                       office={vm.office}
                       box={hero.tile}
                       onDrawn={setOwnCard}
@@ -313,7 +318,13 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
             </View>
           )}
           <OnGradientSurface>
-            <LandingHero vm={vm} stage={stage} frame={wideFrame} onEnd={setHeroEnd} />
+            <LandingHero
+              vm={vm}
+              stage={stage}
+              frame={wideFrame}
+              onLine={setLine}
+              onEnd={setHeroEnd}
+            />
           </OnGradientSurface>
         </View>
         {!isMoving || route === null ? (
@@ -335,13 +346,7 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
                   <LandingStep id={id} open={open} />
                 </View>
                 {scene === null ? null : (
-                  <scene.StillPicture
-                    step={id}
-                    open={open}
-                    width={pictureWidth}
-                    grown={grown}
-                    isFirst={index === 0}
-                  />
+                  <scene.StillPicture step={id} open={open} width={pictureWidth} grown={grown} />
                 )}
               </View>
             ))}

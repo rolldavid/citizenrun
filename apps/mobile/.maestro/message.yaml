@@ -38,8 +38,6 @@ onFlowComplete:
 - assertVisible:
     id: 'messages.inbox'
 - assertNotVisible:
-    id: 'nudge.messages_inbox'
-- assertNotVisible:
     id: 'appbar.close'
 - openLink: ${APP_SCHEME}://messages/${output.msg.conversationId}
 # The iOS simulator asks before it opens a link in the app.

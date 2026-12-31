@@ -33,6 +33,8 @@ export type SeedContext = {
   readonly media: SeedMedia;
   readonly enqueue: Enqueue;
   readonly log: Logger;
+  /** No chats of two people: the readable ones are test data of a local stack and of no other. */
+  readonly withoutChats?: boolean;
 };
 
 /**
@@ -133,6 +135,7 @@ export async function runSeed(
     media: options.media,
     enqueue: options.enqueue,
     log: options.log ?? createLogger({ service: 'api', level: 'info' }),
+    withoutChats: options.appEnv === 'staging',
   };
   for (const step of ordered) {
     if (step.ownTransactions === true) {

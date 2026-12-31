@@ -11,7 +11,6 @@ export const messages = {
   },
   pane: {
     empty: 'Choose a conversation',
-    body: 'Pick a chat on the left or start a new one.',
     campaigns: 'Campaigns',
   },
   share: { title: 'Send to', send: 'Send in a message' },
@@ -26,5 +25,4 @@ export const messages = {
     announce: 'New message from {{name}}.',
     unverified: 'Not verified as a candidate.',
   },
-  helpOffer: { firstMessage: "I'd like to help with your campaign" },
 } as const;

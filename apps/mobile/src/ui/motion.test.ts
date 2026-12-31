@@ -8,8 +8,6 @@ const MOTION_IDS: readonly MotionId[] = [
   'follow',
   'run',
   'celebrate',
-  'cardToPage',
-  'gridToPost',
   'meters',
   'meterFill',
   'deadlineRing',
@@ -30,7 +28,7 @@ const MOTION_IDS: readonly MotionId[] = [
 
 describe('motion presets', () => {
   it('every motion id has a preset', () => {
-    expect(MOTION_IDS).toHaveLength(23);
+    expect(MOTION_IDS).toHaveLength(21);
     expect(Object.keys(MOTION_SPECS).sort()).toEqual([...MOTION_IDS].sort());
   });
 
@@ -38,7 +36,6 @@ describe('motion presets', () => {
     expect(MOTION_SPECS.press.durationMs).toBe(180);
     expect(MOTION_SPECS.follow.durationMs).toBe(120);
     expect(MOTION_SPECS.sheet.durationMs).toBe(240);
-    expect(MOTION_SPECS.cardToPage.durationMs).toBe(280);
     expect(MOTION_SPECS.loading.durationMs).toBe(1200);
     expect(motion.duration.press).toBe(180);
     expect(motion.duration.pulse).toBe(1200);

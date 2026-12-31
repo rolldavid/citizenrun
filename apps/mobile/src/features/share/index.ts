@@ -3,8 +3,6 @@
 // The other names draw what somebody shared where people read it.
 export { ShareButton } from './components/share-button';
 export type { ShareButtonProps } from './components/share-button';
-export { SeatLine, useSeatOffer } from './components/seat-line';
-export { endSeatLine, offerSeat } from './view-models/seat-line';
 export { ShareRow } from './components/share-row';
 export type { ShareRowProps } from './components/share-row';
 export { SharedThingBox, useSharedWords } from './components/shared-thing';

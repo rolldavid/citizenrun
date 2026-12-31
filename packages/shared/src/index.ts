@@ -47,6 +47,7 @@ export * from './data-ops/index.ts';
 export * from './feed/index.ts';
 export * from './messages/index.ts';
 export * from './rooms/index.ts';
+export * from './protected-core.ts';
 export * from './realtime/index.ts';
 export * from './gbdt.ts';
 export * from './linear-model.ts';

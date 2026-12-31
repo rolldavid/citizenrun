@@ -233,8 +233,14 @@ describe('Alaska counties fragment', () => {
   });
 
   it('elections follow the schedules', () => {
-    // Fairbanks and Juneau elect part of their assemblies at every regular election.
-    expect(electionDates(FAIRBANKS, 'Fairbanks North Star Borough Assembly')).toEqual(OCTOBERS);
+    // Fairbanks moves from October to November starting in 2027 (Proposition 2, Oct. 6, 2026);
+    // Juneau elects part of its assembly every first Tuesday of October.
+    expect(electionDates(FAIRBANKS, 'Fairbanks North Star Borough Assembly')).toEqual([
+      '2026-10-06 general',
+      '2027-11-02 general',
+      '2028-11-07 general',
+      '2029-11-06 general',
+    ]);
     expect(electionDates(JUNEAU, 'Juneau Assembly')).toEqual(OCTOBERS);
     // Juneau's mayor was elected in 2024 for three years: 2027.
     expect(electionDates(JUNEAU, 'Mayor of Juneau')).toEqual(['2027-10-05 general']);
@@ -299,7 +305,18 @@ describe('Alaska counties fragment', () => {
         '^Fairbanks North Star Borough$',
         false,
       ],
-      ['borough-mayor', 'county-executive', '^(?!Matanuska-Susitna Borough$).*$', false],
+      [
+        'fairbanks-north-star-borough-mayor',
+        'county-executive',
+        '^Fairbanks North Star Borough$',
+        false,
+      ],
+      [
+        'borough-mayor',
+        'county-executive',
+        '^(?!(Matanuska-Susitna|Fairbanks North Star) Borough$).*$',
+        false,
+      ],
       ['borough-assembly', 'county-commission', null, true],
     ]);
   });
@@ -417,7 +434,12 @@ describe('Alaska statute pass, county', () => {
     // Juneau's mayor is one of the nine members of the Assembly, with no veto.
     [JUNEAU, 'Mayor of Juneau', 'juneau-mayor', ASSEMBLY],
     [MATSU, 'Matanuska-Susitna Borough Mayor', 'matanuska-susitna-borough-mayor', BOROUGH_MAYOR],
-    [FAIRBANKS, 'Fairbanks North Star Borough Mayor', 'borough-mayor', BOROUGH_MAYOR],
+    [
+      FAIRBANKS,
+      'Fairbanks North Star Borough Mayor',
+      'fairbanks-north-star-borough-mayor',
+      BOROUGH_MAYOR,
+    ],
     [HAINES, 'Haines Borough Mayor', 'borough-mayor', BOROUGH_MAYOR],
     [ANCHORAGE, 'Mayor of Anchorage', 'anchorage-mayor', ANCHORAGE_MAYOR],
   ];
@@ -576,6 +598,7 @@ describe('Alaska statute pass, county', () => {
       'matanuska-susitna-borough-assembly',
       'matanuska-susitna-borough-mayor',
       'fairbanks-north-star-borough-assembly',
+      'fairbanks-north-star-borough-mayor',
       'borough-mayor',
       'anchorage-assembly',
       'anchorage-mayor',

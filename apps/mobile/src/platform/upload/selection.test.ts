@@ -194,13 +194,10 @@ describe('both files', () => {
     const web = Object.keys(await load('web')).sort();
     expect(native).toEqual(web);
     expect(native).toEqual([
-      'capture',
-      'captureSupported',
       'dropSupported',
       'getCameraPermission',
       'pickAvatarPhoto',
       'pickFile',
-      'pickPostMedia',
       'pickVideo',
       'preparePhoto',
       'prepareVideo',
@@ -210,6 +207,13 @@ describe('both files', () => {
       'useFileDrop',
       'videoCompressionSupported',
     ]);
+  });
+
+  it('phones compress and have no drop, the web the other way round', async () => {
+    const native = await load('native');
+    expect([native.videoCompressionSupported, native.dropSupported]).toEqual([true, false]);
+    const web = await load('web');
+    expect([web.videoCompressionSupported, web.dropSupported]).toEqual([false, true]);
   });
 });
 
@@ -384,225 +388,6 @@ describe('the web picker', () => {
   });
 });
 
-describe('pickPostMedia', () => {
-  it('post picker options', async () => {
-    pick.mockResolvedValue({ canceled: true, assets: null });
-    const upload = await load('native');
-    await expect(upload.pickPostMedia()).resolves.toEqual({ kind: 'cancelled' });
-    expect(pick.mock.calls).toStrictEqual([
-      [
-        {
-          mediaTypes: ['images', 'videos'],
-          allowsMultipleSelection: true,
-          selectionLimit: 10,
-          orderedSelection: true,
-          quality: 1,
-          exif: false,
-        },
-      ],
-    ]);
-  });
-
-  it.each(['native', 'web'] as const)('a pick is classified (%s)', async (file) => {
-    pick.mockResolvedValue({
-      canceled: false,
-      assets: [
-        { ...ASSET, uri: 'blob:fixture/one' },
-        { ...ASSET, uri: 'blob:fixture/two', type: 'video', duration: 4_000 },
-      ],
-    });
-    await expect((await load(file)).pickPostMedia()).resolves.toEqual({
-      kind: 'invalid_selection',
-      reason: 'mixed',
-    });
-  });
-
-  it.each(['native', 'web'] as const)('a missing permission or a failure (%s)', async (file) => {
-    pick.mockRejectedValueOnce(
-      Object.assign(new Error('fixture'), { code: 'ERR_MISSING_MEDIA_LIBRARY_PERMISSION' }),
-    );
-    permission.mockResolvedValue({
-      status: PermissionStatus.DENIED,
-      canAskAgain: true,
-      granted: false,
-      expires: 'never',
-    });
-    const upload = await load(file);
-    await expect(upload.pickPostMedia()).resolves.toEqual({ kind: 'denied', state: 'denied' });
-    pick.mockRejectedValueOnce(new Error('fixture picker failure'));
-    await expect(upload.pickPostMedia()).resolves.toEqual({
-      kind: 'failed',
-      code: 'upload.picker_failed',
-    });
-  });
-
-  describe('on the web', () => {
-    class FakeFormData {
-      readonly entries: [string, unknown][] = [];
-      append(name: string, value: unknown): void {
-        this.entries.push([name, value]);
-      }
-    }
-
-    class FakeXhr {
-      static made: FakeXhr[] = [];
-      readonly upload = { onprogress: null };
-      onload: (() => void) | null = null;
-      withCredentials = false;
-      status = 0;
-      body: unknown = null;
-      constructor() {
-        FakeXhr.made.push(this);
-      }
-      open(): void {
-        // the URL is not what these cases check
-      }
-      send(body: unknown): void {
-        this.body = body;
-        this.status = 204;
-        this.onload?.();
-      }
-      abort(): void {
-        // never aborted here
-      }
-    }
-
-    const TICKET: UploadTicket = {
-      uploadId: '0b7e4bd8-62a4-4c8e-9a52-5d2f0c1e7a10',
-      key: 'posts/fixture-user/fixture-key.jpg',
-      method: 'POST',
-      url: 'https://media.example.test/',
-      fields: { key: 'posts/fixture-user/fixture-key.jpg' },
-      headers: {},
-      maxBytes: 8_388_608,
-      expiresAt: '2999-01-01T00:00:00.000Z',
-    };
-
-    beforeEach(() => {
-      FakeXhr.made = [];
-      vi.stubGlobal('XMLHttpRequest', FakeXhr);
-      vi.stubGlobal('FormData', FakeFormData);
-    });
-
-    afterEach(() => {
-      vi.unstubAllGlobals();
-    });
-
-    async function sentFile(upload: UploadModule, previewUri: string): Promise<unknown> {
-      const asPrepared: PreparedFile = {
-        kind: 'photo',
-        contentType: 'image/jpeg',
-        size: 1,
-        width: 1,
-        height: 1,
-        durationMs: null,
-        previewUri,
-      };
-      await upload.send(asPrepared, TICKET, {
-        onProgress: () => undefined,
-        signal: new AbortController().signal,
-      });
-      const form = FakeXhr.made.at(-1)?.body as FakeFormData | undefined; // the fake FormData stubbed above
-      return form?.entries.at(-1)?.[1];
-    }
-
-    it('web enforces the limit', async () => {
-      const files = Array.from(
-        { length: 12 },
-        (_, index) => new File([`fixture ${String(index)}`], `p${String(index)}.jpg`),
-      );
-      pick.mockResolvedValue({
-        canceled: false,
-        assets: files.map((file, index) => ({
-          ...ASSET,
-          uri: `blob:fixture/p${String(index)}`,
-          file,
-        })),
-      });
-      const upload = await load('web');
-      const outcome = await upload.pickPostMedia();
-      if (outcome.kind !== 'picked') {
-        throw new Error('the fixture photos were not picked');
-      }
-      expect(outcome.truncated).toBe(true);
-      expect(outcome.items.map((item) => item.previewUri)).toEqual(
-        files.slice(0, 10).map((_, index) => `blob:fixture/p${String(index)}`),
-      );
-      // Each picked file is kept against its URI until release.
-      expect(await sentFile(upload, 'blob:fixture/p0')).toBe(files[0]);
-      expect(await sentFile(upload, 'blob:fixture/p9')).toBe(files[9]);
-      expect(videoMetadata).not.toHaveBeenCalled();
-    });
-
-    it("web reads a picked video's seconds, and an unknown length as unknown", async () => {
-      const file = new File(['fixture video'], 'clip.webm', { type: 'video/webm' });
-      const asset = { width: 720, height: 1280, type: 'video' as const, mimeType: file.type, file };
-      videoMetadata.mockResolvedValue(null);
-      const upload = await load('web');
-      for (const [duration, durationMs] of [
-        [6.0404, 6040],
-        [90, 90_000],
-        [Number.POSITIVE_INFINITY, null],
-        [Number.NaN, null],
-        [0, null],
-      ]) {
-        const uri = `blob:fixture/clip-${String(duration)}`;
-        pick.mockResolvedValue({
-          canceled: false,
-          assets: [{ ...asset, uri, duration: duration ?? null }],
-        });
-        expect(await upload.pickPostMedia(), String(duration)).toMatchObject({
-          kind: 'picked',
-          items: [{ kind: 'video', durationMs }],
-        });
-      }
-    });
-
-    it("web fills a video's size", async () => {
-      const file = new File(['fixture video'], 'clip.mp4', { type: 'video/mp4' });
-      pick.mockResolvedValue({
-        canceled: false,
-        assets: [
-          {
-            uri: 'blob:fixture/clip',
-            width: 0,
-            height: 0,
-            type: 'video',
-            mimeType: 'video/mp4',
-            file,
-          },
-        ],
-      });
-      videoMetadata.mockResolvedValue({ width: 1280, height: 720, durationMs: 9000 });
-      const outcome = await (await load('web')).pickPostMedia();
-      expect(videoMetadata).toHaveBeenCalledWith(file, 5000);
-      expect(outcome).toEqual({
-        kind: 'picked',
-        items: [
-          {
-            kind: 'video',
-            previewUri: 'blob:fixture/clip',
-            width: 1280,
-            height: 720,
-            durationMs: 9000,
-            mimeType: 'video/mp4',
-            fileSize: null,
-          },
-        ],
-        truncated: false,
-      });
-
-      // Metadata the browser cannot read keeps what the picker said.
-      videoMetadata.mockResolvedValue(null);
-      const unread = await (await load('web')).pickPostMedia();
-      expect(unread).toMatchObject({
-        kind: 'picked',
-        items: [{ width: 0, height: 0, durationMs: null }],
-      });
-    });
-  });
-});
-
 describe.each(['native', 'web'] as const)('pickVideo (%s)', (file) => {
   it('takes one video from the library', async () => {
     pick.mockResolvedValue({
@@ -621,6 +406,94 @@ describe.each(['native', 'web'] as const)('pickVideo (%s)', (file) => {
     ]);
     pick.mockResolvedValue({ canceled: true, assets: null });
     await expect((await load(file)).pickVideo()).resolves.toEqual({ kind: 'cancelled' });
+  });
+
+  it('a missing permission or a failure', async () => {
+    pick.mockRejectedValueOnce(
+      Object.assign(new Error('fixture'), { code: 'ERR_MISSING_MEDIA_LIBRARY_PERMISSION' }),
+    );
+    permission.mockResolvedValue({
+      status: PermissionStatus.DENIED,
+      canAskAgain: true,
+      granted: false,
+      expires: 'never',
+    });
+    const upload = await load(file);
+    await expect(upload.pickVideo()).resolves.toEqual({ kind: 'denied', state: 'denied' });
+    pick.mockRejectedValueOnce(new Error('fixture picker failure'));
+    await expect(upload.pickVideo()).resolves.toEqual({
+      kind: 'failed',
+      code: 'upload.picker_failed',
+    });
+  });
+});
+
+describe('pickVideo on the web', () => {
+  it("web reads a picked video's seconds, and an unknown length as unknown", async () => {
+    const file = new File(['fixture video'], 'clip.webm', { type: 'video/webm' });
+    const asset = { width: 720, height: 1280, type: 'video' as const, mimeType: file.type, file };
+    videoMetadata.mockResolvedValue(null);
+    const upload = await load('web');
+    for (const [duration, durationMs] of [
+      [6.0404, 6040],
+      [90, 90_000],
+      [Number.POSITIVE_INFINITY, null],
+      [Number.NaN, null],
+      [0, null],
+    ]) {
+      const uri = `blob:fixture/clip-${String(duration)}`;
+      pick.mockResolvedValue({
+        canceled: false,
+        assets: [{ ...asset, uri, duration: duration ?? null }],
+      });
+      expect(await upload.pickVideo(), String(duration)).toMatchObject({
+        kind: 'picked',
+        items: [{ kind: 'video', durationMs }],
+      });
+    }
+  });
+
+  it("web fills a video's size", async () => {
+    const file = new File(['fixture video'], 'clip.mp4', { type: 'video/mp4' });
+    pick.mockResolvedValue({
+      canceled: false,
+      assets: [
+        {
+          uri: 'blob:fixture/clip',
+          width: 0,
+          height: 0,
+          type: 'video',
+          mimeType: 'video/mp4',
+          file,
+        },
+      ],
+    });
+    videoMetadata.mockResolvedValue({ width: 1280, height: 720, durationMs: 9000 });
+    const outcome = await (await load('web')).pickVideo();
+    expect(videoMetadata).toHaveBeenCalledWith(file, 5000);
+    expect(outcome).toEqual({
+      kind: 'picked',
+      items: [
+        {
+          kind: 'video',
+          previewUri: 'blob:fixture/clip',
+          width: 1280,
+          height: 720,
+          durationMs: 9000,
+          mimeType: 'video/mp4',
+          fileSize: null,
+        },
+      ],
+      truncated: false,
+    });
+
+    // Metadata the browser cannot read keeps what the picker said.
+    videoMetadata.mockResolvedValue(null);
+    const unread = await (await load('web')).pickVideo();
+    expect(unread).toMatchObject({
+      kind: 'picked',
+      items: [{ width: 0, height: 0, durationMs: null }],
+    });
   });
 });
 

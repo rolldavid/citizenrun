@@ -1,17 +1,13 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
-import { setViewerPresence } from '@/lib/viewer';
-import { resetNudgeVisitForTests } from '@/test/nudges';
-import { linksFake } from '@/test/platform/links';
-import { storage, storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setCanGoBack, setRoute } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { TABS_OVERHANG } from '@/ui/components/tabs';
 
@@ -406,7 +402,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     const row = screen.getByTestId('messages.requests-row');
     expect(row.getAttribute('href')).toBe('/chats/requests');
     expect(row.textContent).toContain('Requests');
-    expect(row.textContent).toContain('Messages and invitations');
+    expect(row.textContent).not.toContain('Messages and invitations');
     // Two wait, and the row's name says so.
     expect(row.getAttribute('aria-label')).toContain('2');
     // An invitation counts as a request does.
@@ -519,7 +515,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     const onNewChat = vi.fn();
     drawView(<InboxScreenView vm={fixtures.inboxEmpty} onNewChat={onNewChat} />);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No chats yet.');
-    expect(screen.getByText('Start a chat or join a discussion from Explore.')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/Start a chat|on the left/);
     fireEvent.click(screen.getByTestId('messages.empty-new'));
     expect(onNewChat).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('messages.empty-explore').getAttribute('href')).toBe('/explore');
@@ -532,15 +528,15 @@ describe('InboxScreenView and RequestsScreenView', () => {
     fireEvent.click(screen.getByTestId('messages.pane-new'));
     expect(onNewChat).toHaveBeenCalledTimes(2);
 
-    // Each kind says how one begins.
+    // Each kind says that it is empty, and its button is the way on.
     draw('inboxGroupsEmpty');
-    expect(screen.getByText('Create a named group to organize together.')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No groups yet.');
+    expect(document.body.textContent).not.toContain('Create a named group');
     expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
     expect(screen.queryByTestId('messages.empty-explore')).toBeNull();
     draw('inboxDiscussionsEmpty');
-    expect(
-      screen.getByText('Follow an office or person, or choose Discuss on their page.'),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No discussions yet.');
+    expect(document.body.textContent).not.toContain('choose Discuss');
     expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     expect(screen.getByTestId('messages.empty-explore')).toBeTruthy();
 
@@ -604,32 +600,29 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(rows().length).toBeGreaterThan(0);
   });
 
-  it('says in one quiet line that discussions and groups open soon, and offers neither', () => {
+  it('announces no discussions and groups before they open, and says where joining is paused', () => {
     draw('inboxSoon');
-    expect(screen.getByTestId('messages.rooms-soon').textContent).toBe(
-      'Discussions and groups open soon.',
-    );
+    expect(screen.queryByTestId('messages.rooms-paused')).toBeNull();
+    expect(document.body.textContent).not.toContain('open soon');
     expect(rows().length).toBeGreaterThan(0);
     draw('inboxJoinsPaused');
-    expect(screen.getByTestId('messages.rooms-soon').textContent).toBe(
+    expect(screen.getByTestId('messages.rooms-paused').textContent).toBe(
       'Joining discussions and groups is paused right now.',
     );
     draw('inboxReady');
-    expect(screen.queryByTestId('messages.rooms-soon')).toBeNull();
+    expect(screen.queryByTestId('messages.rooms-paused')).toBeNull();
 
     drawView(<InboxScreenView vm={fixtures.inboxSoonEmpty} onNewChat={vi.fn()} />);
-    expect(screen.getByText('Write to someone you know here.')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No chats yet.');
     expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
     expect(screen.queryByTestId('messages.empty-explore')).toBeNull();
-    // Under a kind of its own the page itself says it, once.
     drawView(<InboxScreenView vm={fixtures.inboxSoonGroups} onNewChat={vi.fn()} />);
-    expect(screen.getByText('Groups open soon.')).toBeTruthy();
-    expect(screen.queryByTestId('messages.rooms-soon')).toBeNull();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No groups yet.');
+    expect(document.body.textContent).not.toContain('open soon');
     expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     drawView(<InboxScreenView vm={fixtures.inboxSoonDiscussions} onNewChat={vi.fn()} />);
-    expect(
-      screen.getByText('Discussions open soon. Following an office or person keeps your place.'),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No discussions yet.');
+    expect(document.body.textContent).not.toContain('open soon');
     expect(screen.getByTestId('messages.empty-explore')).toBeTruthy();
   });
 
@@ -798,115 +791,11 @@ describe('InboxScreenView and RequestsScreenView', () => {
   });
 });
 
-describe('the inbox nudge', () => {
-  const NUDGE = 'nudge.messages_inbox';
-
-  /** Every nudge on the page and every part of one, by the ids they carry. */
-  function nudges(): Element[] {
-    return [...document.querySelectorAll('[data-testid^="nudge."]')];
-  }
-
-  /** True when `later` comes after `earlier` in the document. */
-  function follows(earlier: Element, later: Element): boolean {
-    return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-  }
-
-  function firstRow(): HTMLElement {
-    const [row] = rows();
-    if (row === undefined) {
-      throw new Error('the list draws no row');
-    }
-    return row;
-  }
-
-  beforeEach(() => {
-    resetNudgeVisitForTests();
-    linksFake.appPromotionSupported = true;
-    setViewerPresence('signedIn');
-    // The announcement bar was closed: nothing holds an inline nudge back.
-    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
-    setRoute('/chats');
-  });
-
-  afterEach(() => {
-    cleanup();
-    resetNudgeVisitForTests();
-    setViewerPresence('unknown');
-  });
-
-  it('the inbox nudge heads the list', () => {
-    for (const viewport of [COMPACT, EXPANDED]) {
-      resetNudgeVisitForTests();
-      draw('inboxReady', viewport);
-      const where = String(viewport[0]);
-      const nudge = screen.getByTestId(NUDGE);
-      expect(screen.getAllByTestId(NUDGE), where).toHaveLength(1);
-      // In the list's own header, over its first row; the filters stay above the list.
-      const list = screen.getByTestId('messages.inbox');
-      expect(list.querySelector('[data-part="header"]')?.contains(nudge), where).toBe(true);
-      expect(follows(nudge, firstRow()), where).toBe(true);
-      expect(follows(screen.getByTestId('messages.filter'), nudge), where).toBe(true);
-      // One sentence and two buttons, each named.
-      expect(within(nudge).getByText('Get replies the moment they arrive.'), where).toBeTruthy();
-      expect(within(nudge).getByRole('button', { name: 'Get the app' }), where).toBeTruthy();
-      expect(
-        within(nudge).getByRole('button', { name: 'Close' }).getAttribute('data-testid'),
-        where,
-      ).toBe('nudge.dismiss');
-    }
-  });
-
-  it('an empty inbox keeps the nudge above its empty state', () => {
-    draw('inboxEmpty');
-    expect(follows(screen.getByTestId(NUDGE), screen.getByText('No chats yet.'))).toBe(true);
-  });
-
-  it('loading is not eligible', () => {
-    for (const name of ['inboxLoading', 'inboxError', 'inboxOffline']) {
+describe('the head of the inbox', () => {
+  it('holds nothing that asks for the app', () => {
+    for (const name of ['inboxReady', 'inboxEmpty']) {
       draw(name);
-      expect(nudges(), name).toEqual([]);
+      expect(document.querySelector('[data-testid^="nudge."]'), name).toBeNull();
     }
-  });
-
-  it('one kind alone gets no slot', () => {
-    draw('inboxDms');
-    expect(nudges()).toEqual([]);
-  });
-
-  it('requests get no slot', () => {
-    setRoute('/chats/requests');
-    for (const name of ['requestsReady', 'requestsEmpty']) {
-      draw(name);
-      expect(nudges(), name).toEqual([]);
-    }
-    expect(screen.getByTestId('messages.requests')).toBeTruthy();
-  });
-
-  it('paused: banner first, then the nudge', () => {
-    draw('inboxPaused');
-    const banner = screen.getByTestId('messages.paused');
-    const nudge = screen.getByTestId(NUDGE);
-    expect(follows(banner, nudge)).toBe(true);
-    expect(follows(nudge, firstRow())).toBe(true);
-  });
-
-  it('the bar holds it', () => {
-    storageFake.reset();
-    draw('inboxReady');
-    expect(nudges()).toEqual([]);
-    expect(rows()).toHaveLength(7);
-  });
-
-  it('the dismiss button closes it', () => {
-    draw('inboxReady');
-    expect(storage.get('nudge:dismissed:messages_inbox')).toBeNull();
-    fireEvent.click(screen.getByTestId('nudge.dismiss'));
-    expect(nudges()).toEqual([]);
-    expect(storage.get('nudge:dismissed:messages_inbox')).not.toBeNull();
-    expect(storageFake.calls).toContainEqual({ op: 'set', key: 'nudge:dismissed:messages_inbox' });
-    // The rows keep their place under the tabs, and the next draw of the visit stays quiet.
-    expect(rows()).toHaveLength(7);
-    draw('inboxReady');
-    expect(nudges()).toEqual([]);
   });
 });

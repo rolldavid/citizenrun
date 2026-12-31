@@ -1,0 +1,130 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c53c4c7f-1da7-4ea4-9857-d89a775578a4",
+  "prevIds": [
+    "c030e792-9328-461a-b181-13dbf56faba1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "closed_sessions"
+      ],
+      "writes": [
+        "s|tbl|public.closed_sessions",
+        "n|tbl|public.closed_sessions",
+        "e|tbl|public.closed_sessions",
+        "n|rel|public.closed_sessions",
+        "n|type|public.closed_sessions",
+        "n|rel|public.closed_sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "closed_sessions",
+        "closed_sessions_expires"
+      ],
+      "writes": [
+        "s|idx|public.closed_sessions_expires",
+        "n|idx|public.closed_sessions_expires",
+        "e|idx|public.closed_sessions_expires",
+        "n|rel|public.closed_sessions_expires"
+      ],
+      "reads": [
+        "n|tbl|public.closed_sessions",
+        "n|sch|public",
+        "n|col|public.closed_sessions.expires_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "closed_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "closed_sessions_expires",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "expires_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "closed_sessions",
+        "name": "closed_sessions_pkey",
+        "columns": [
+          "token_hash"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

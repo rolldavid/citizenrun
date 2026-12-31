@@ -2,7 +2,6 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { size } from '@/ui/tokens';
 
 import * as fixtures from './__fixtures__/nudges.fixtures';
 import { NudgesSpecimenScreenView } from './nudges-specimen-screen';
@@ -30,11 +29,7 @@ const FIXTURES: Readonly<Record<string, NudgesSpecimen>> = fixtures;
 
 const NAMES = [
   'nudgeAfterRun',
-  'nudgeAfterFollowOffice',
-  'nudgeMessagesInbox',
-  'nudgeActivityEmpty',
   'nudgePublicPage',
-  'nudgeRightRail',
   'nudgeHeldByBar',
   'nudgeDismissed',
   'nudgeQrOpen',
@@ -51,7 +46,7 @@ const POPOVER_OF: Readonly<Partial<Record<(typeof NAMES)[number], string>>> = {
   getAppBarQrOpen: 'appbar.qr',
 };
 
-const POPOVER_IDS = ['nudge.after_run-qr', 'appbar.qr', 'nudge.right_rail-qr', 'public.qr'];
+const POPOVER_IDS = ['nudge.after_run-qr', 'appbar.qr', 'public.qr'];
 
 /** An id as the pieces write them: a namespace, a dot and a name that may be a nudge's own id. */
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9_-]+$/;
@@ -100,12 +95,10 @@ describe('NudgesSpecimenScreenView', () => {
           vm.bar !== null && !vm.bar.showing && vm.bar.reserveSlot,
         );
         expect(screen.queryByTestId('nudge.dismiss') !== null, said).toBe(vm.nudge !== null);
-        expect(screen.queryByTestId('nudge.right_rail') !== null, said).toBe(vm.card !== null);
         expect(screen.queryByTestId('public.footer') !== null, said).toBe(vm.footer !== null);
         expect(controls, said).toHaveLength(
           (vm.bar?.showing === true ? 2 : 0) +
             (vm.nudge === null ? 0 : 2) +
-            (vm.card === null ? 0 : 1) +
             (vm.footer === null ? 0 : 2),
         );
 
@@ -125,17 +118,6 @@ describe('NudgesSpecimenScreenView', () => {
     expect(warnings).not.toHaveBeenCalled();
     errors.mockRestore();
     warnings.mockRestore();
-  });
-
-  it('the card stands at the width of the right column', () => {
-    setViewport(1440, 900);
-    draw(fixtures.nudgeRightRail);
-    let column: HTMLElement | null = screen.getByTestId('nudge.right_rail');
-    while (column !== null && column.style.width !== `${String(size.rightColumn)}px`) {
-      column = column.parentElement;
-    }
-    expect(column).not.toBeNull();
-    expect(column?.style.maxWidth).toBe('100%');
   });
 
   it('the footer is the screen’s footer, outside what scrolls', () => {

@@ -59,6 +59,7 @@ import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
 import { activityRead } from './jobs/activity/read.ts';
 import { roomsFill } from './jobs/rooms/fill.ts';
+import { keyLogRun } from './jobs/keylog/run.ts';
 import { roomsReconcile } from './jobs/rooms/reconcile.ts';
 import { roomsRefreshAuthor } from './jobs/rooms/refresh-author.ts';
 import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
@@ -110,6 +111,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   roomsRefreshAuthor,
   roomsFill,
   mediaProcessFile,
+  keyLogRun,
   notifyEvent,
   notifyWalk,
   notifyPush,
@@ -337,6 +339,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     id: 'S-rooms.reconcile',
     queue: 'rooms.reconcile',
     cron: '55 7 * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // A change of a list of devices is in the key log a minute later. Does nothing while the log is off.
+  {
+    id: 'S-keylog.run',
+    queue: 'keylog.run',
+    cron: '* * * * *',
     data: {},
     key: '',
     missed: 'skip',

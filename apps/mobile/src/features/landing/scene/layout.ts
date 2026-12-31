@@ -6,6 +6,8 @@ import type { LandingOpen, LandingStepId } from '@citizenrun/shared';
 import { stageIn } from '../components/stage';
 import type { Stage } from '../components/stage';
 
+import { quietOn } from './quiet';
+import type { Line, Quiet } from './quiet';
 import { clamp } from './story';
 import type { Box, Place, PlaceId, Plan, Pose, View } from './story';
 
@@ -274,10 +276,17 @@ function cameraOf(
   return views;
 }
 
+/** `quiet` is in kilometres on the map: only on a wide window does the line stand before the country. */
+type Hero = { tile: Box | null; first: View; quiet: Quiet | null };
+
 /** On a wide window the country and the office stand beside the words. */
-function wideHeroOf({ width, height, scale, left, top }: Stage): { tile: Box; first: View } {
+function wideHeroOf(stage: Stage, line: Line | null): Hero {
+  const { width, height, scale, left, top } = stage;
   const { office } = landingWide;
   const zoom = Math.min((0.62 * width) / COUNTRY.width, (0.9 * height) / COUNTRY.height);
+  const x = width * 0.68 + (COUNTRY.homeX + 40) * zoom;
+  const y = (height + landingWide.header) / 2 + (COUNTRY.middleY - COUNTRY.homeY) * zoom;
+  const quiet = line === null ? null : quietOn(stage, line);
   return {
     tile: {
       x: left + office.x * scale,
@@ -285,24 +294,26 @@ function wideHeroOf({ width, height, scale, left, top }: Stage): { tile: Box; fi
       w: office.width * scale,
       h: office.width * ASPECT * scale,
     },
-    first: {
-      at: 0,
-      x: width * 0.68 + (COUNTRY.homeX + 40) * zoom,
-      y: (height + landingWide.header) / 2 + (COUNTRY.middleY - COUNTRY.homeY) * zoom,
-      zoom,
-      tilt: 0,
+    first: { at: 0, x, y, zoom, tilt: 0 },
+    quiet: quiet && {
+      x: COUNTRY.homeX + (quiet.x - x) / zoom,
+      y: COUNTRY.homeY - (quiet.y - y) / zoom,
+      halfWidth: quiet.halfWidth / zoom,
+      halfHeight: quiet.halfHeight / zoom,
+      easeX: quiet.easeX / zoom,
+      easeY: quiet.easeY / zoom,
     },
   };
 }
 
 /** The hero's picture: the country under the ZIP field, and the office's card on it where it is whole. */
-export function heroOf(measured: Pick<Measured, 'width' | 'height' | 'heroEnd'>): {
-  tile: Box | null;
-  first: View;
-} {
+export function heroOf(
+  measured: Pick<Measured, 'width' | 'height' | 'heroEnd'>,
+  line: Line | null = null,
+): Hero {
   const { width, height, heroEnd } = measured;
   const stage = stageIn(width, height);
-  if (stage !== null) return wideHeroOf(stage);
+  if (stage !== null) return wideHeroOf(stage, line);
   const below = Math.max(0, height - heroEnd);
   const { tile } = landingScene;
   const tileWidth = Math.min(
@@ -332,6 +343,7 @@ export function heroOf(measured: Pick<Measured, 'width' | 'height' | 'heroEnd'>)
       zoom,
       tilt: 0,
     },
+    quiet: null,
   };
 }
 

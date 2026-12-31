@@ -70,6 +70,7 @@ function UserStates({ vm }: { vm: UserProfileViewModel }): JSX.Element {
   useTakeOver(
     vm.status === 'ready' ? vm.data.publicPage : null,
     vm.status === 'ready' && (page.parts !== null || page.failed),
+    USER_TEST_IDS.screen,
   );
   switch (vm.status) {
     case 'loading':

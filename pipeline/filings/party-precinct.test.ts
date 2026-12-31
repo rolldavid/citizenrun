@@ -5,6 +5,11 @@ import { resolveOffice as id } from './adapters/id-sos/contest-map.ts';
 import { resolveOffice as tx } from './adapters/tx-sos/contest-map.ts';
 import { resolveTxOffice, txCounty } from './adapters/tx-common/office-text.ts';
 import { comparePrecinctFilings } from './precinct-replay.ts';
+import {
+  normalizePartyRegisterSupplement,
+  reconcilePartyRegisterEditions,
+  splitTwoColumnPartyPdfItems,
+} from './party-precinct.ts';
 import type { ParseContext } from './types.ts';
 import { resolveEnhancedCounty } from '../sources/state-results/enhanced-county.ts';
 import type { ContestTally } from '../sources/state-results/types.ts';
@@ -350,5 +355,160 @@ describe('Texas Legislative Council general precincts', () => {
         tx({ ...row, office_text: 'ANDERSON - PRECINCT CHAIR FOR PCHR_' + code + '_REP' }, context),
       ).toBeNull();
     expect(tx({ ...row, party: 'democratic' }, context)).toBeNull();
+  });
+
+  it('tracks Campbell WY Jan 4 appointee expiry, deduplicates repeated 06-01 vacancies, and bridges Lycoming May->Nov slots', () => {
+    const campbellNorm = normalizePartyRegisterSupplement([
+      {
+        state: 'WY',
+        county: 'Campbell',
+        party: 'Democratic',
+        role: 'Precinct Committeewoman',
+        precinct: '02-01',
+        cycle: '2026',
+        personName: 'Alex Appointee',
+        evidenceState: 'appointed',
+        editionDate: '2026-12-30',
+        termEnd: '2027-01-04',
+        sourceUrl: 'https://campbell.wyodems.net/precinct-committee-people/',
+      },
+      {
+        state: 'WY',
+        county: 'Campbell',
+        party: 'Democratic',
+        role: 'Precinct Committeeman',
+        precinct: '06-01',
+        cycle: '2026',
+        personName: 'Vacant',
+        evidenceState: 'explicit_open',
+        editionDate: '2026-12-30',
+        termEnd: null,
+        sourceUrl: 'https://campbell.wyodems.net/precinct-committee-people/',
+      },
+      {
+        // Duplicate 06-01 row (row 38 repeating row 26) must deduplicate.
+        state: 'WY',
+        county: 'Campbell',
+        party: 'Democratic',
+        role: 'Precinct Committeeman',
+        precinct: '06-01',
+        cycle: '2026',
+        personName: 'Vacant',
+        evidenceState: 'explicit_open',
+        editionDate: '2026-12-30',
+        termEnd: null,
+        sourceUrl: 'https://campbell.wyodems.net/precinct-committee-people/',
+      },
+      {
+        // Tioga-style Vacant (2) expands into 2 open slots; executive block is dropped.
+        state: 'PA',
+        county: 'Tioga',
+        party: 'Republican',
+        role: 'Committee Member',
+        precinct: 'District 04',
+        cycle: '2026',
+        personName: 'Vacant (2)',
+        evidenceState: 'explicit_open',
+        editionDate: '2026-11-24',
+        termEnd: '2030-05-21',
+        sourceUrl: 'https://www.tiogacountypa.gop/about-us',
+      },
+      {
+        state: 'PA',
+        county: 'Tioga',
+        party: 'Republican',
+        role: 'State Committee Member',
+        precinct: 'At-Large',
+        cycle: '2026',
+        personName: 'Pat StateIgnored',
+        evidenceState: 'named_member',
+        editionDate: '2026-11-24',
+        termEnd: '2030-05-21',
+        sourceUrl: 'https://www.tiogacountypa.gop/about-us',
+      },
+    ]);
+    // 1 Campbell appointee + 1 deduped 06-01 open + 2 expanded Tioga open = 4 (State Committee excluded).
+    expect(campbellNorm).toHaveLength(4);
+
+    // On 2027-01-05, the Campbell 02-01 appointee ending 2027-01-04 triggers appointment_expiry_review.
+    const campbellAfter = reconcilePartyRegisterEditions({
+      earlier: [],
+      later: campbellNorm.filter((r) => r.county === 'Campbell'),
+      asOfDate: '2027-01-05',
+    });
+    expect(campbellAfter.find((d) => d.precinct === '02-01')).toMatchObject({
+      status: 'appointment_expiry_review',
+      infersCivicAffiliation: false,
+    });
+
+    // Lycoming PA May zero-candidate slot filled in November register + missing prior member retained.
+    const lycomingBridge = reconcilePartyRegisterEditions({
+      earlier: [
+        {
+          state: 'PA',
+          county: 'Lycoming',
+          party: 'Democratic',
+          role: 'Committeeperson #1',
+          precinct: 'Muncy 1',
+          cycle: '2026',
+          personName: null,
+          evidenceState: 'explicit_open',
+          editionDate: '2026-05-19',
+          termEnd: '2030-05-21',
+          sourceUrl: 'https://lycomingcountypa.gov/DemocraticCommittee.pdf',
+        },
+        {
+          state: 'PA',
+          county: 'Lycoming',
+          party: 'Democratic',
+          role: 'Committeeperson #2',
+          precinct: 'Muncy 1',
+          cycle: '2026',
+          personName: 'Jordan MayWinner',
+          evidenceState: 'declared_winner',
+          editionDate: '2026-05-19',
+          termEnd: '2030-05-21',
+          sourceUrl: 'https://lycomingcountypa.gov/DemocraticCommittee.pdf',
+        },
+      ],
+      later: [
+        {
+          state: 'PA',
+          county: 'Lycoming',
+          party: 'Democratic',
+          role: 'Committeeperson #1',
+          precinct: 'Muncy 1',
+          cycle: '2026',
+          personName: 'Casey NovMember',
+          evidenceState: 'named_member',
+          editionDate: '2026-11-17',
+          termEnd: '2030-05-21',
+          sourceUrl: 'https://lycomingcountypa.gov/DemocraticCommittee.pdf',
+        },
+      ],
+      asOfDate: '2026-12-30',
+    });
+    expect(lycomingBridge.find((d) => d.role === 'Committeeperson #1')).toMatchObject({
+      status: 'current_named',
+      filledBetweenElections: true,
+      infersCivicAffiliation: false,
+    });
+    expect(lycomingBridge.find((d) => d.role === 'Committeeperson #2')).toMatchObject({
+      status: 'retained_prior_missing_in_later',
+      infersCivicAffiliation: false,
+    });
+
+    // Two-column PDF geometry split keeps left (x~40/135) and right (x~316/412) separate.
+    const cols = splitTwoColumnPartyPdfItems(
+      [
+        { x: 40, y: 700, text: 'Precinct A' },
+        { x: 316, y: 700, text: 'Precinct B' },
+        { x: 135, y: 690, text: 'Alex Left' },
+        { x: 412, y: 690, text: 'Jordan Right' },
+      ],
+      280,
+    );
+    expect(cols.left).toHaveLength(2);
+    expect(cols.right).toHaveLength(2);
   });
 });

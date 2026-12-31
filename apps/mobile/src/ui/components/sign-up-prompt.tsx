@@ -55,7 +55,7 @@ const CLEAR_OF_CLOSE: ViewStyle = { marginRight: size.target - space.x4 + space.
 
 /**
  * C-SignUpPrompt: asked in place when a visitor presses something that needs an account. What they
- * pressed is the first thing in it, then one sentence about what happens after, and the ways to
+ * pressed is the first thing in it, then what comes of it beyond that, if anything, and the ways to
  * sign up. A dialog from medium up and a sheet on a phone.
  */
 export function SignUpPrompt({
@@ -91,11 +91,13 @@ export function SignUpPrompt({
             {words.title}
           </Text>
         </View>
-        <View style={BODY}>
-          <Text role="body" tone="secondary">
-            {words.body}
-          </Text>
-        </View>
+        {words.body === undefined ? null : (
+          <View style={BODY}>
+            <Text role="body" tone="secondary">
+              {words.body}
+            </Text>
+          </View>
+        )}
         <View style={METHODS}>
           {providers.apple ? (
             <Button

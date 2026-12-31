@@ -129,13 +129,16 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
 /** How the block of a page's first view starts, whichever page it is. */
 const HERO_OPEN = '<div id="os-hero" ';
 
+/** The opening tag of that block, whole. */
+const HERO_TAG = /<div id="os-hero" ([^>]*>)/;
+
 /**
- * A page's body whose first view leaves the announcement bar its height, which `data-app-bar` asks
- * the hero's stylesheet for: written only for a visitor whom the app will show the bar. A body with
- * no hero stays as it is (the data block holds no `<`).
+ * A page's body with the announcement bar over its first view, and the bar's height kept, which
+ * `data-app-bar` asks the hero's stylesheet for: written only for a visitor whom the app will show the
+ * bar. A body with no hero stays as it is (the data block holds no `<`).
  */
-export function withAppBarPlace(body: string): string {
-  return body.replace(HERO_OPEN, `${HERO_OPEN}data-app-bar `);
+export function withAppBar(body: string, bar: string): string {
+  return body.replace(HERO_TAG, (_tag, rest: string) => `${HERO_OPEN}data-app-bar ${rest}${bar}`);
 }
 
 /** The end of the document's head. A page's own text holds no `<`, so the first one is the head's. */
