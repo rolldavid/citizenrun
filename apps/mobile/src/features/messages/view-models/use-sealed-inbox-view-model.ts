@@ -18,6 +18,7 @@ import {
   useSeenNames,
 } from '../data/use-sealed-chats';
 
+import { withAskingNear } from './inbox.build';
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
 import { asSilent, unnamedIn, withSealedRows } from './sealed-inbox.build';
 import { useInboxViewModel } from './use-inbox-view-model';
@@ -126,7 +127,7 @@ export function useSealedInboxViewModel(
     if (!isHere) return asSilent(rows);
     const personOf = (id: string) => recipientFor(id) ?? named?.[id] ?? null;
     const takesDms = filter === 'all' || filter === 'dm';
-    return asSilent(withSealedRows(rows, list, { takesDms, personOf }));
+    return asSilent(withAskingNear(withSealedRows(rows, list, { takesDms, personOf })));
   }, [rows, list, filter, isHere, named]);
   useSeenNames(open, askers, null);
   if (vm.status !== 'ready') return vm;

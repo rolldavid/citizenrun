@@ -10,7 +10,7 @@ export const sealed = {
     recovery: 'Passkey',
   },
   line: {
-    newDevice: "{{name}}'s numbers have changed.",
+    newDevice: "{{name}}'s encryption has changed.",
     compare: 'Compare',
     compareNamed: 'Compare with {{name}}',
     renamed: '{{from}} is now {{to}}.',
@@ -111,7 +111,7 @@ export const sealed = {
     account: 'Open Account',
     recovery: "Don't lose your chats",
     protect: 'Keep them',
-    signOut: 'Sign out',
+    signOut: 'Log out',
   },
   settings: {
     thisDevice: 'This device · added {{date}}',

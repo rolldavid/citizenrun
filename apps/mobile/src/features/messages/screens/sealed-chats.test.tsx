@@ -138,7 +138,7 @@ describe('a private chat of two', () => {
         }),
       }),
     );
-    expect(text()).toContain("Dana's numbers have changed.");
+    expect(text()).toContain("Dana's encryption has changed.");
     const button = screen.getByRole('button', { name: 'Compare with Dana' });
     fireEvent.click(button);
     expect(onCompare).toHaveBeenCalledTimes(1);

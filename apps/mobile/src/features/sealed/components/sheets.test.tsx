@@ -244,7 +244,7 @@ describe('the small parts', () => {
   });
 
   it.each([
-    ['signOut', 'Sign out'],
+    ['signOut', 'Log out'],
     ['remove', 'Remove'],
   ] as const)('asks before %s, and does only what was pressed', async (before, leave) => {
     const [onClose, onKeep, onLeave] = [vi.fn(), vi.fn(), vi.fn()];

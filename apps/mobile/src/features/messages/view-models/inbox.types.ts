@@ -14,6 +14,8 @@ export type { ChatKind, ChatThread, ChatsFilter };
 export type ChatEntry = {
   thread: ChatThread;
   href: Href;
+  /** Somebody who writes for the first time, and waits for an answer. */
+  asks?: boolean;
   /** Its first words are kept from sight until the person answers. */
   isHidden?: boolean;
   /** This device cannot open the chat, and holds no text of it. */
