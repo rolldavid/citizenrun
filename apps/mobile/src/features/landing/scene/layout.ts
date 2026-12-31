@@ -8,7 +8,7 @@ import type { Stage } from '../components/stage';
 
 import { quietOn } from './quiet';
 import type { Line, Quiet } from './quiet';
-import { clamp } from './story';
+import { clamp, HOLD } from './story';
 import type { Box, Place, PlaceId, Plan, Pose, View } from './story';
 
 const { card, page, room, row, object: WIDEST, side: SIDE } = landingScene;
@@ -35,6 +35,9 @@ export type Route = {
   /** Where each stands in the scroll, in windows: a place to go to when the window changes. */
   stops: readonly number[];
   edges: readonly number[];
+  /** From where each place after the first is the one that stands, on the way down and on the way up. */
+  down: readonly number[];
+  up: readonly number[];
   /** How long the scroll is before the end stands, in windows. */
   length: number;
 };
@@ -63,7 +66,9 @@ export function routeOf(open: LandingOpen): Route {
   const length = start - cut + END_AFTER;
   places.push(7);
   stops.push(length);
-  return { places, stops, edges, length };
+  const down = edges.map((edge) => edge + HOLD);
+  const up = edges.map((edge) => edge - HOLD);
+  return { places, stops, edges, down, up, length };
 }
 
 export type Shape = {

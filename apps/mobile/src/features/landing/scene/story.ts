@@ -86,7 +86,7 @@ const TINT = MS.tint / 1000;
 const SAY = MS.words / 1000;
 const HUSH = MS.wordsLeave / 1000;
 /** The scroll has to come back this much, in windows, before a place gives way to the one before it. */
-const HOLD = 0.012;
+export const HOLD = 0.012;
 const TURN = 0.03;
 const TOUCH = 1.6;
 const CAMERA = MS.camera / 1000;
