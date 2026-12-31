@@ -25,6 +25,8 @@ export type LockedChats = {
   scan: { code: ScanCode } | null;
   /** Null where the way is not offered. */
   startOver: StartOver | null;
+  /** "New chat" leads here: with each higher number the button takes the focus. */
+  led?: number;
 };
 
 /** The way on without the old chats, and the question before it. */
@@ -32,13 +34,14 @@ export type StartOver = {
   onAsk: () => void;
   isAsking: boolean;
   isBusy: boolean;
+  /** The last try did not go through. */
+  isFailed?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
 /** The quiet card over the list of chats: one at most. */
-export type KeepCard = {
-  kind: 'chats' | 'email';
+export type KeepCard = ({ kind: 'chats' } | { kind: 'email' }) & {
   onGo: () => void;
   onClose: () => void;
 };

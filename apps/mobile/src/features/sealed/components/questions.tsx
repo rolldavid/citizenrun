@@ -71,7 +71,8 @@ export function KeepChatsDialog({
       open={open}
       onClose={onClose}
       size="sm"
-      title={t('sealed:card.recovery')}
+      title={t('unlock:keep')}
+      {...(before === 'remove' ? { body: t('sealed:card.gone') } : {})}
       dismissible={busy === null}
       actions={[
         {
@@ -83,7 +84,7 @@ export function KeepChatsDialog({
           testID: 'sealed.keep-leave',
         },
         {
-          label: t('sealed:card.protect'),
+          label: t('unlock:keepThem'),
           variant: 'primary',
           onPress: onKeep,
           busy: busy === 'keep',

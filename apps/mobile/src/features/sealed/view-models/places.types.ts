@@ -48,8 +48,8 @@ export type LeavingHere = {
   /** 'keeping': the passkey is being made instead. */
   state: PressState | 'keeping';
   onCancel: () => void;
-  /** Makes the passkey; the chats stay. Asked for only where there is none. */
-  onKeep: () => void;
+  /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
+  onKeep: (() => void) | null;
   onConfirm: () => void;
 };
 

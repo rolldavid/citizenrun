@@ -157,11 +157,14 @@ describe('DetailsSheet', () => {
   });
 });
 
-describe('starting fresh', () => {
-  it('puts staying first', async () => {
+describe('starting over', () => {
+  it('asks one question, and puts staying first', async () => {
     const onFresh = vi.fn();
     const onClose = vi.fn();
     await draw(<FreshSheet vm={{ ...fixtures.fresh.asked, onFresh, onClose }} />);
+    expect(text()).toContain('Start over without your old chats?');
+    expect(screen.getByTestId('sealed.fresh-back').textContent).toBe('Cancel');
+    expect(screen.getByTestId('sealed.fresh').textContent).toBe('Start over');
     const follows = screen
       .getByTestId('sealed.fresh-back')
       .compareDocumentPosition(screen.getByTestId('sealed.fresh'));
@@ -284,9 +287,18 @@ describe('PlacesPage', () => {
     cleanup();
     await draw(pageOf('placesLeavingUnkept', { leaving }));
     expect(text()).toContain("Don't lose your chats");
+    expect(text()).toContain("They can't be brought back.");
     press('sealed.keep-chats');
     expect(onKeep).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('says what is lost where nothing can keep the chats, and leaves two answers', async () => {
+    const leaving = { ...must(dataOf('placesLeavingLost').leaving) };
+    await draw(pageOf('placesLeavingLost', { leaving }));
+    expect(screen.getByTestId('sealed.leave-dialog').textContent).toBe(
+      "Remove private chats from this browser?They can't be brought back.CancelRemove",
+    );
   });
 
   it.each([
@@ -411,7 +423,7 @@ describe('the small parts', () => {
     const onGo = vi.fn();
     const onClose = vi.fn();
     await draw(<ChatsCardRow card={{ ...card, onGo, onClose }} />);
-    const buttons = within(screen.getByTestId('sealed.card')).getAllByRole('button');
+    const buttons = within(document.body).getAllByRole('button');
     for (const button of buttons) fireEvent.click(button);
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);

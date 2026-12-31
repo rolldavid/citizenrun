@@ -79,7 +79,11 @@ function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JS
           },
         ]}
         testID="unlock.start-over-dialog"
-      />
+      >
+        {way.isFailed === true ? (
+          <Notice kind="error" text={t('errors:generic')} testID="unlock.start-over-failed" />
+        ) : null}
+      </Dialog>
     </View>
   );
 }
@@ -93,7 +97,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   const t = useUnlockT();
   const { state, scan, startOver } = vm;
   const isBusy = state === 'busy';
-  const button = useFocusBack(isBusy);
+  const button = useFocusBack(isBusy, vm.led);
 
   if (state === 'opening') {
     return <ChatsOnTheWay />;

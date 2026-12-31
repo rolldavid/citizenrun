@@ -19,9 +19,12 @@ export type CoreDevice = {
   isNew: boolean;
 };
 
+/** An entry of the own list, as far as the screens need it. */
+type Listed = Omit<CoreDevice, 'isNew'>;
+
 const SECOND = 1_000;
 
-function isoOf(seconds: number): string {
+export function isoOf(seconds: number): string {
   return new Date(seconds * SECOND).toISOString();
 }
 
@@ -96,7 +99,7 @@ export function placesOf({
   used,
   leaving,
 }: {
-  list: readonly CoreDevice[];
+  list: readonly Listed[];
   own: string;
   /** What each calls itself, where it has told. */
   names: Readonly<Record<string, string | null>>;
@@ -128,7 +131,7 @@ export function passkeysOf({
   madeOn = {},
   leaving = new Set(),
 }: {
-  list: readonly CoreDevice[];
+  list: readonly Listed[];
   /** The place each was made on, where that is known. */
   madeOn?: Readonly<Record<string, PlaceName | null>>;
   leaving?: ReadonlySet<string>;

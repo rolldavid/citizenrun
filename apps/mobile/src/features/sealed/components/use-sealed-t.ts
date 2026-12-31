@@ -1,7 +1,7 @@
 import type { TFunction } from '@citizenrun/shared';
 import { useTranslation } from 'react-i18next';
 
-const SEALED_NAMESPACES = ['sealed', 'places', 'common', 'errors'] as const;
+const SEALED_NAMESPACES = ['sealed', 'unlock', 'places', 'common', 'errors'] as const;
 
 /** The translate function of private chats, as the presenters take it, and the language it speaks. */
 export function useSealedT(): { t: TFunction; locale: string } {

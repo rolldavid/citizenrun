@@ -1,7 +1,10 @@
 // What the screens of private chats draw, and what a press on them asks for. Nothing here holds a
 // secret: a code is drawn from its modules, and the numbers are what two people may read aloud.
 
+import type { OpeningState } from '@/lib/chats-unlock';
+
 import type { NewPlace } from './places.types';
+import type { KeepCard, LockedChats } from './unlock.types';
 
 /** The modules of a QR code, row by row, true for a dark one. */
 export type CodeMatrix = readonly (readonly boolean[])[];
@@ -93,6 +96,8 @@ export type ChatSeal = {
   /** Why the bar gives way to a line; null where one may write. */
   shut:
     | { reason: 'notLinked'; onSync: () => void }
+    /** The chats are locked here, and a passkey opens them. */
+    | { reason: 'locked'; state: OpeningState; onOpen: () => void }
     | { reason: 'paused' | 'unsure' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' }
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */
@@ -131,25 +136,21 @@ export type ChatsCard =
       | { kind: 'sync' }
       /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
       | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
-      | { kind: 'recovery' }
     ) & { onGo: () => void; onClose: () => void })
+  | KeepCard
   | ({ kind: 'added' } & NewPlace);
 
 /** What the list of chats adds. */
 export type ChatsSeal = {
   /** This device is linked and does not have its chats yet. */
   arriving: boolean;
+  /** What stands in the place of the private chats while they are locked here. */
+  locked?: LockedChats | null;
+  /** Some of the messages that came back are missing; said until it is closed. */
+  missing?: { onClose: () => void } | null;
   card: ChatsCard | null;
   /** Null before the question was ever asked. */
   sync: FreshStart | null;
-};
-
-/** What this app knows of the passkey that brings somebody's private chats back. */
-export type Keeping = {
-  /** Null while it is not known. Who has one is never reminded of it. */
-  hasPasskey: boolean | null;
-  /** Makes the passkey. */
-  onKeep: () => void;
 };
 
 // ---- Export

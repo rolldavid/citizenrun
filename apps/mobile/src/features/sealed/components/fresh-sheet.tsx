@@ -18,10 +18,10 @@ const SCROLLS: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const WORDS: ViewStyle = { gap: space.x4, ...ROW_ROOM.content, paddingBottom: space.x2 };
 const FOOT: ViewStyle = { gap: space.x2 };
 
-/** The question before somebody begins again without their earlier chats. Going back comes first. */
+/** The question before somebody begins again without their earlier chats. Staying comes first. */
 export function FreshSheet({ vm }: { vm: FreshStart }): JSX.Element {
   const { t } = useSealedT();
-  const title = t('sealed:link.fresh');
+  const title = t('unlock:startOverTitle');
   return (
     <Sheet
       open={vm.open}
@@ -34,7 +34,7 @@ export function FreshSheet({ vm }: { vm: FreshStart }): JSX.Element {
             variant="secondary"
             size="lg"
             fullWidth={true}
-            label={t('sealed:link.freshBack')}
+            label={t('common:cancel')}
             disabled={vm.isBusy}
             onPress={vm.onClose}
             testID="sealed.fresh-back"
@@ -43,7 +43,7 @@ export function FreshSheet({ vm }: { vm: FreshStart }): JSX.Element {
             variant="destructive"
             size="lg"
             fullWidth={true}
-            label={t('sealed:link.freshConfirm')}
+            label={t('unlock:startOver')}
             busy={vm.isBusy}
             onPress={vm.onFresh}
             testID="sealed.fresh"
@@ -65,9 +65,7 @@ export function FreshSheet({ vm }: { vm: FreshStart }): JSX.Element {
           {vm.isBroken ? (
             <Notice kind="warning" text={t('sealed:link.broken')} testID="sealed.problem" />
           ) : null}
-          <Text role="body">
-            {vm.isHere ? t('sealed:link.freshHere') : t('sealed:link.freshBody')}
-          </Text>
+          {vm.isHere ? <Text role="body">{t('sealed:link.freshHere')}</Text> : null}
         </View>
       </ScrollView>
     </Sheet>
