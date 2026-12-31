@@ -140,6 +140,21 @@ afterEach(() => {
   build.variants = { variant: 'development', apiVariant: null };
 });
 
+// First of all, so that every request counted is its own.
+describe('the closed sheet', () => {
+  it('asks for no nonce while closed', async () => {
+    const hook = render();
+    await settle();
+    expect(nonceRequests()).toEqual([]);
+
+    act(() => {
+      hook.result.current.openFor(action);
+    });
+    await settle();
+    expect(nonceRequests()).toHaveLength(1);
+  });
+});
+
 describe('the Apple rule on the re-authentication sheet', () => {
   it("Apple is hidden when the build calls another variant's API", async () => {
     build.variants = { variant: 'production', apiVariant: 'staging' };
@@ -257,17 +272,5 @@ describe('useReauth', () => {
       stub.requests.filter((request) => request.path === '/v1/auth/email/verify'),
     ).toHaveLength(1);
     expect(action).not.toHaveBeenCalled();
-  });
-
-  it('asks for no nonce while closed', async () => {
-    const hook = render();
-    await settle();
-    expect(nonceRequests()).toEqual([]);
-
-    act(() => {
-      hook.result.current.openFor(action);
-    });
-    await settle();
-    expect(nonceRequests()).toHaveLength(1);
   });
 });
