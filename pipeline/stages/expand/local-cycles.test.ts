@@ -1487,10 +1487,11 @@ describe('mergeCycles', () => {
   });
 
   it('treats whole-unit parent_fallback:*:all district keys as at-large seats so IL township rows match', () => {
-    const ref: OfficeRefRow = {
+    const ref = supervisor({
       slug: 'il-fixture-township-assessor',
-      origin: 's04-expand',
+      identity: 'census:102889|township-assessor|parent_fallback:census:102889:all',
       jurisdiction_key: 'census:102889',
+      jurisdiction_kind: 'township',
       office_type_id: 'county-assessor',
       district_key: 'parent_fallback:census:102889:all',
       template_key: 'township-assessor',
@@ -1502,8 +1503,7 @@ describe('mergeCycles', () => {
       stagger_group: null,
       partisan: true,
       party: null,
-      derived_cycle: null,
-    };
+    });
     expect(seatKeyOf(ref)).toBeNull();
     expect(seatKeyOf({ district_key: 'parent_fallback:census:102889:district-2' })).toBe(
       'district-2',
@@ -1520,16 +1520,16 @@ describe('mergeCycles', () => {
         '(d) At the time of the regular township election provided in the general election law, there shall be elected by ballot one township or multi-township assessor, as the case may be, in the manner provided in the general election law.',
       read_on: '2026-12-26',
     };
-    const checks: LocalCycleChecksFile = {
-      schema_version: 1,
-      state: 'IL',
+    const checks = {
+      schema_version: 1 as const,
+      state: 'IL' as const,
       written_at: '2026-12-31T00:00:00.000Z',
       rows: {
         [localCycleKey(row)]: {
           source_url: row.source_url,
           quote_sha256: quoteSha256(row.quote),
           grounded: true,
-          reason: 'grounded',
+          reason: 'grounded' as const,
           checked_at: '2026-12-31T00:00:00.000Z',
           text_sha256: 'b'.repeat(64),
         },

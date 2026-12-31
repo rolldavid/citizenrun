@@ -274,7 +274,7 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
       return pickOne(
         officesIn(
           parse,
-          localityUnits(parse, row, true),
+          localityUnits(parse, row),
           (office) => office.officeTypeId === type.officeTypeId,
         ),
         row,

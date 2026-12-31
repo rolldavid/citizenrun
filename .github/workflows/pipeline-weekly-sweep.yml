@@ -25,6 +25,12 @@ on:
           - all
           - discovered
           - county-docs
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
 
 permissions:
   contents: read
@@ -33,9 +39,12 @@ concurrency:
   group: pipeline-weekly-sweep
   cancel-in-progress: false
 
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
 jobs:
   held-boards:
-    if: github.event_name == 'schedule' || inputs.mode == 'all' || inputs.mode == 'discovered'
+    if: (github.event.schedule == '23 6 * * *' || inputs.catch_up == '23 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.mode == 'all' || inputs.mode == 'discovered'))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
@@ -58,7 +67,7 @@ jobs:
           pnpm run pipeline weekly-sweep "${args[@]}"
 
   county-docs:
-    if: github.event_name == 'schedule' || inputs.mode == 'all' || inputs.mode == 'county-docs'
+    if: (github.event.schedule == '23 6 * * *' || inputs.catch_up == '23 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.mode == 'all' || inputs.mode == 'county-docs'))
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
