@@ -258,6 +258,7 @@ function chatsElsewhere(
     list: () => Promise.resolve([]),
     thread: () => Promise.resolve(null),
     sync: () => Promise.resolve(null),
+    inFront: () => Promise.resolve(null),
     startFresh,
     chatWith: refuse,
     send: refuse,
@@ -274,6 +275,7 @@ function chatsElsewhere(
       await onlyHere(blockUser)(person);
       return null;
     },
+    heardBlock: refuse,
     beforeBlocked: refuse,
     setBlocked: refuse,
     numbers: refuse,
@@ -366,9 +368,7 @@ function run(account: string, isFresh: boolean): void {
     },
   });
   const chats = chatsThrough(pages);
-  const waiting = tryWaiting(account, chats, () => {
-    fetching(() => chats.sync(null)).catch(nothing);
-  });
+  const waiting = tryWaiting(account, chats);
   // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
   const readBlocked = async (): Promise<void> => {
     const asked = await chats.beforeBlocked(null);

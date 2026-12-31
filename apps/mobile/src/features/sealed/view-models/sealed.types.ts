@@ -38,7 +38,8 @@ export type ChatNote = { key: string; after: string | null } &
 export type SendStanding =
   | 'waiting' // it has not left, for whatever reason, and goes by itself
   | 'unreadable' // it reached this device, and cannot be opened
-  | 'maybeUnread'; // it was sent, for keys that may not be theirs any more
+  | 'maybeUnread' // it was sent, for keys that may not be theirs any more
+  | 'wentAgain'; // the server had lost it, and it went once more by itself
 
 export type DetailsViewModel = {
   open: boolean;

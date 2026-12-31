@@ -196,6 +196,7 @@ function textEntry(
   // Refused, or it goes no more by itself: the person sends it again or drops it.
   const hasFailed = sent.local === 'failed';
   const mayBeUnread = isOutgoing && line.mayBeUnread;
+  const plain = isOutgoing && state === 'sent' && line.wentAgain ? 'wentAgain' : sent.standing;
   // Nothing makes these words whole: they can only be dropped.
   const isBroken = state === 'refused' && line.refusal === 'malformed';
   const isNew = isOwn ? input.sentHere.has(message) : place !== null && hasJustCome;
@@ -230,7 +231,7 @@ function textEntry(
             }
           : null,
     },
-    standing: isUnreadable ? 'unreadable' : mayBeUnread ? 'maybeUnread' : sent.standing,
+    standing: isUnreadable ? 'unreadable' : mayBeUnread ? 'maybeUnread' : plain,
   };
 }
 

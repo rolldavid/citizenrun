@@ -42,8 +42,8 @@ const SWITCHED_MS = 45_000;
 const LIVE_MS = 15_000;
 /** The first time a browser makes its keys. */
 const OPENED_MS = 30_000;
-/** A text that waits for a device is tried again once a minute. */
-const LEAVES_MS = 100_000;
+/** Whoever a text waits for is looked for every half minute. */
+const LEAVES_MS = 50_000;
 const JOURNEY_MS = 300_000;
 const SWITCHING_MS = 60_000;
 
@@ -774,11 +774,8 @@ async function blockedAndBack(browser: Browser): Promise<void> {
     await seen(page, messages.row).click();
     for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
     await say(page, AFTER);
-    // Their page of the chat was open while they were blocked, and was told that there is none.
-    await b.page.goto('/chats');
-    await expect(seen(b.page, messages.row)).toContainText(AFTER, { timeout: OPENED_MS });
-    await seen(b.page, messages.row).click();
-    await expect(bubble(b.page, AFTER)).toBeVisible();
+    // Their page of the chat stood open all the while.
+    await expect(bubble(b.page, AFTER)).toBeVisible({ timeout: OPENED_MS });
   });
 
   await test.step('blocked on their profile, the chat is gone from the list as well', async () => {

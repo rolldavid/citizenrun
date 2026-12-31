@@ -609,6 +609,19 @@ describe('a private chat on this device', () => {
     expect(open.chats.discard).toHaveBeenCalledWith({ message: FIRST });
   });
 
+  it('says of one that went once more by itself that it was sent again, and asks for nothing', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [
+        own({ message: FIRST, body: 'one', wentAgain: true }),
+        own({ message: SECOND, body: 'two', place: 2, wentAgain: true, mayBeUnread: true }),
+      ],
+    });
+    const { data } = await render(open);
+    expect(data().seal?.standing).toEqual({ [FIRST]: 'wentAgain', [SECOND]: 'maybeUnread' });
+    expect(data().messages.items[0]?.onRetry).toBeNull();
+  });
+
   it('says of a sent one that it may not have been read, and sends it again or takes it back', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
       chats: [known],
@@ -1132,7 +1145,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().block.onConfirm();
     });
-    expect(open.chats.block).toHaveBeenCalledWith({ person: OTHER_ID, isBlocked: true });
+    expect(open.chats.heardBlock).toHaveBeenCalledWith({ person: OTHER_ID, isBlocked: true });
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
   });
 
