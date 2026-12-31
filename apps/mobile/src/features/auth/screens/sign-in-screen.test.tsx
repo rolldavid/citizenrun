@@ -197,32 +197,19 @@ describe('SignInScreenView', () => {
     cleanup();
     draw(fixtures.signInForDiscussion);
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in to chat' })).toBeTruthy();
-    expect(screen.getByText('Anyone signed in can join this discussion.')).toBeTruthy();
     cleanup();
     draw(fixtures.signInForDiscuss);
-    expect(
-      screen.getByText(
-        'Anyone signed in can join. Other members will see your name when you send a message.',
-      ),
-    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in to chat' })).toBeTruthy();
   });
 
-  it('promises that anyone can join only while that is so', () => {
-    const plain = 'Sign in to see this discussion.';
-    for (const [fixture, joinsOpen] of [
-      [fixtures.signInForDiscussion, false],
-      // An address says nothing by itself; a press on Discuss was let through.
-      [fixtures.signInForDiscussion, null],
-      [fixtures.signInForDiscuss, false],
-    ] as const) {
-      const root = draw({ ...fixture, joinsOpen });
-      expect(within(root).getByText(plain)).toBeTruthy();
-      expect(within(root).queryByText(/can join/)).toBeNull();
-      cleanup();
+  it('says nothing under the heading of a chat', () => {
+    for (const vm of [fixtures.signInForDiscussion, fixtures.signInForDiscuss]) {
+      const { container, unmount } = renderWithProviders(<SignInScreenView vm={vm} />);
+      expect(container.textContent).toContain(
+        `Sign in to chatContinue with passkeyContinue with email${AGREE_SENTENCE}`,
+      );
+      unmount();
     }
-    expect(
-      within(draw({ ...fixtures.signInForDiscuss, joinsOpen: null })).getByText(/can join/),
-    ).toBeTruthy();
   });
 
   it('a passkey first, then the provider, then email, one button each under one heading', () => {

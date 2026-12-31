@@ -31,10 +31,6 @@ export const auth = {
       activity: 'Sign in to see your activity.',
       profile: 'Sign in to see your profile.',
       settings: 'Sign in to see your settings.',
-      discussion: 'Anyone signed in can join this discussion.',
-      seeDiscussion: 'Sign in to see this discussion.',
-      discuss:
-        'Anyone signed in can join. Other members will see your name when you send a message.',
     },
     documentTitle: 'Sign up or sign in',
     passkey: 'Continue with passkey',

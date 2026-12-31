@@ -51,7 +51,7 @@ function frameOf(vm: SignInViewModel): Pick<AuthScreenProps, 'step' | 'offline' 
 
 /** The first stage's heading, and what was asked for that needs an account. */
 function wordsFor(
-  { reason, joinsOpen }: Pick<SignInViewModel, 'reason' | 'joinsOpen'>,
+  { reason }: Pick<SignInViewModel, 'reason'>,
   t: AuthT,
 ): { title: string; body?: string } {
   const title = t('auth:methods.title');
@@ -69,23 +69,8 @@ function wordsFor(
     case 'settings':
       return { title, body: t('auth:methods.reason.settings') };
     case 'discussion':
-      // An address says nothing of who may join, so the page promises it only where it is known.
-      return {
-        title: t('auth:methods.chatTitle'),
-        body:
-          joinsOpen === true
-            ? t('auth:methods.reason.discussion')
-            : t('auth:methods.reason.seeDiscussion'),
-      };
     case 'discuss':
-      // A press on Discuss comes here only where joining was not known to be paused.
-      return {
-        title: t('auth:methods.chatTitle'),
-        body:
-          joinsOpen === false
-            ? t('auth:methods.reason.seeDiscussion')
-            : t('auth:methods.reason.discuss'),
-      };
+      return { title: t('auth:methods.chatTitle') };
     default:
       return assertNever(reason);
   }

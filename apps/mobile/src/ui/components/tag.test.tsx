@@ -73,6 +73,18 @@ describe('Tag', () => {
     warnings.mockRestore();
   });
 
+  it('is said with its meaning where one word alone does not tell it', () => {
+    const { box, words } = draw({
+      variant: 'outline',
+      label: 'Public',
+      said: 'Public, open to all',
+    });
+    expect(screen.getByRole('img', { name: 'Public, open to all' })).toBe(box);
+    expect(words.textContent).toBe('Public');
+    // Any other tag is read as its words.
+    expect(draw(STATES.solid).box.getAttribute('role')).toBeNull();
+  });
+
   it('the fixtures hold the five states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.outline).toEqual({ variant: 'outline', label: 'Not verified' });

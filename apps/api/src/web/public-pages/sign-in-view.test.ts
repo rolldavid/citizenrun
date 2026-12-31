@@ -59,7 +59,7 @@ describe('sign-in as the server writes it', () => {
 
   it('holds a room over the heading for a press that is kept, which only the browser knows of', () => {
     expect(PLAIN).toMatch(/<div class="os-sign-in__kept" [^>]* hidden><\/div><h1>/);
-    expect(PLAIN).toContain('data-title="Sign in to chat" data-line="Anyone signed in can join.');
+    expect(PLAIN).toContain('data-title="Sign in to chat"');
     expect(PLAIN).toContain(`${KEPT_PRESS}${EARLY_PRESS}`);
     const [row, long] = [2 * space.rowPadding + size.avatar.sm, 2 * space.rowPadding + 50];
     expect(SIGN_IN_HERO_CSS).toContain(
@@ -70,8 +70,8 @@ describe('sign-in as the server writes it', () => {
 
   it('says why a visitor was sent here and leads back, and holds nothing of the address', () => {
     expect(PLAIN).toContain('<h1>Sign up or sign in</h1>');
-    // Where nobody was sent here there is no line, only the place a press on Discuss fills.
-    expect(PLAIN).toContain('</h1><p class="os-sign-in__body" hidden></p>');
+    // Where nobody was sent here, and for a chat, the heading has no line under it.
+    expect(PLAIN).toContain('</h1><button');
     expect(PLAIN).not.toContain('start here');
     expect(PLAIN).toContain('<a class="os-sign-in__back" hidden href=');
     expect(CHATS).toContain('<a class="os-sign-in__back" href=');
@@ -79,8 +79,7 @@ describe('sign-in as the server writes it', () => {
     expect(linksOf(CHATS)[0]).toBe('/explore');
     const place = signInPlaceOf('/chats/discussion/secret-id?x="><script>');
     const discussion = signInView({ place, otherWays: 0 }, CTX);
-    expect(discussion).toContain('<h1>Sign in to chat</h1>');
-    expect(discussion).toContain('>Sign in to see this discussion.</p>');
+    expect(discussion).toContain('<h1>Sign in to chat</h1><button');
     expect(discussion).not.toContain('secret-id');
   });
 

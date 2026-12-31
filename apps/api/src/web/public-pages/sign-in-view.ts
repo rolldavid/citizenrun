@@ -71,17 +71,15 @@ export function signInView(
 ): string {
   const words = (key: string): string => escapeHtml(ctx.t(key));
   const title = place === 'discussion' ? 'auth:methods.chatTitle' : 'auth:methods.title';
-  // Whether a discussion can be joined is the app's to say, which asks for it.
-  const reason = place === 'discussion' ? 'seeDiscussion' : place;
-  // Without a reason there is nothing to say: only a press on Discuss that this tab keeps fills the line.
+  // The heading says it all for a chat, and where nobody was sent here.
   const line =
-    reason === null
-      ? '<p class="os-sign-in__body" hidden></p>'
-      : `<p class="os-sign-in__body">${words(`auth:methods.reason.${reason}`)}</p>`;
+    place === null || place === 'discussion'
+      ? ''
+      : `<p class="os-sign-in__body">${words(`auth:methods.reason.${place}`)}</p>`;
   // Hidden where nobody was sent here: a press on Discuss that this tab keeps shows it.
   const back = `<a class="os-sign-in__back"${place === null ? ' hidden' : ''} href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
   const kept =
-    `<div class="os-sign-in__kept" data-title="${words('auth:methods.chatTitle')}" data-line="${words('auth:methods.reason.discuss')}"` +
+    `<div class="os-sign-in__kept" data-title="${words('auth:methods.chatTitle')}"` +
     ' hidden></div>';
   return (
     `<div id="os-hero" class="os-sign-in${place === null ? '' : ' os-sign-in--asked'}">` +

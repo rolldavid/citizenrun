@@ -18,17 +18,23 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 
 describe('AudienceStrip', () => {
-  it.each([
-    ['any_member_signed_in', 'Anyone signed in can join.'],
-    ['invited_members', 'Everyone in this group can read it.'],
-  ] as const)('says who reads as the room itself says it (%s)', async (audience, words) => {
+  it('tags a discussion as public, and says what that means', () => {
     // The way to the record says nothing about who reads.
     for (const recordHref of [null, '/office/zz-example'] as const) {
       const { unmount } = renderWithProviders(
-        <AudienceStrip audience={audience} recordHref={recordHref} gutter={0} />,
+        <AudienceStrip audience="any_member_signed_in" recordHref={recordHref} gutter={0} />,
       );
-      expect((await screen.findByTestId('messages.audience')).textContent).toContain(words);
+      const tag = screen.getByRole('img', { name: 'Public, open to anyone signed in' });
+      expect(tag.textContent).toBe('Public');
       unmount();
     }
+  });
+
+  it('is not there in a group, whose kind says who reads', () => {
+    const { container } = renderWithProviders(
+      <AudienceStrip audience="invited_members" recordHref={null} gutter={0} />,
+    );
+    expect(screen.queryByTestId('messages.audience')).toBeNull();
+    expect(container.textContent).toBe('');
   });
 });

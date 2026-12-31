@@ -479,8 +479,6 @@ export const common = {
       help: 'Create an account to help {{name}}',
       // Following an office or a person while discussions can be joined.
       followChatBody: 'We also add the discussion to your chats.',
-      discussBody:
-        'Anyone signed in can join. Other members will see your name when you send a message.',
       helpBody: 'We tell them that you want to help.',
       haveAccount: 'Have an account?',
     },
