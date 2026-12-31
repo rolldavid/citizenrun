@@ -656,7 +656,10 @@ import {
   fultonCommissionOfficeTitle,
 } from '../sources/state-local-rosters/ga-fulton-commission.ts';
 import { CT_TOWN_COMMITTEE_CERTIFICATES } from '../sources/state-local-rosters/ct-town-committee-certificates.ts';
-import { MA_WARD_COMMITTEE_SOURCES } from '../sources/state-local-rosters/ma-ward-committees.ts';
+import {
+  MA_WARD_COMMITTEE_SOURCES,
+  maWardCommitteePeriod,
+} from '../sources/state-local-rosters/ma-ward-committees.ts';
 import {
   NJ_SOMERSET_BOARD_DEMOCRATIC_COMMITTEE,
   NJ_SOMERSET_BOARD_SOURCES,
@@ -664,6 +667,7 @@ import {
 import {
   PA_STATE_COMMITTEE,
   PA_STATE_COMMITTEE_SOURCES,
+  paStateCommitteePeriod,
 } from '../sources/state-local-rosters/pa-state-committee.ts';
 import {
   isPublicPartyReader,
@@ -1068,12 +1072,56 @@ import {
   waBatch4Title,
   waBatch4Unit,
 } from '../sources/state-local-rosters/wa-party-batch4.ts';
-import { AZ_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/az-party-batch14.ts';
-import { CA_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/ca-party-batch14.ts';
-import { IL_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/il-party-batch14.ts';
-import { MI_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  AZ_PARTY_BATCH14_SOURCES,
+  azPartyBatch14Period,
+} from '../sources/state-local-rosters/az-party-batch14.ts';
+import {
+  AZ_PRECINCT_COMMITTEEMEN_SOURCES,
+  azPrecinctCommitteemenPeriod,
+} from '../sources/state-local-rosters/az-precinct-committeemen.ts';
+import {
+  CA_DEM_DELEGATES,
+  caDemDelegatesPeriod,
+} from '../sources/state-local-rosters/ca-dem-delegates.ts';
+import {
+  CA_PARTY_BATCH14_SOURCES,
+  caPartyBatch14Period,
+} from '../sources/state-local-rosters/ca-party-batch14.ts';
+import {
+  FL_ENR_PARTY_ROSTERS,
+  flEnrPartyPeriod,
+} from '../sources/state-local-rosters/fl-enr-party-rosters.ts';
+import {
+  IL_PARTY_BATCH14_SOURCES,
+  ilPartyBatch14Period,
+} from '../sources/state-local-rosters/il-party-batch14.ts';
+import { IN_PRECINCT_COMMITTEEMEN } from '../sources/state-local-rosters/in-precinct-committeemen.ts';
+import {
+  LA_PARTY_COMMITTEE_CONFIGS,
+  laPartyCommitteePeriod,
+} from '../sources/state-local-rosters/la-party-committees.ts';
+import {
+  MI_PARTY_BATCH14_SOURCES,
+  miPartyBatch14Period,
+} from '../sources/state-local-rosters/mi-party-batch14.ts';
+import {
+  MT_PRECINCT_COMMITTEE_SOURCES,
+  mtPrecinctCommitteePeriod,
+} from '../sources/state-local-rosters/mt-precinct-committee.ts';
+import {
+  NH_SOS_REPUBLICAN_DELEGATES,
+  nhSosRepDelegatesPeriod,
+} from '../sources/state-local-rosters/nh-sos-republican-delegates.ts';
 import { OH_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/oh-party-batch14.ts';
-import { PA_PARTY_BATCH14_SOURCES } from '../sources/state-local-rosters/pa-party-batch14.ts';
+import {
+  PA_PARTY_BATCH14_SOURCES,
+  paPartyBatch14Period,
+} from '../sources/state-local-rosters/pa-party-batch14.ts';
+import {
+  WY_SCANNED_PRIMARY_PARTY_SOURCES,
+  wyScannedPrimaryPeriod,
+} from '../sources/state-local-rosters/wy-scanned-primary-party.ts';
 import { WA_SOS_COUNTY_OFFICES } from '../sources/state-local-rosters/wa.ts';
 import {
   WI_CIRCUIT_CLERKS,
@@ -3269,6 +3317,69 @@ function exactDirectorySeat(
   if (!only || records.get(only.slug)?.placeholder !== false) return { listed: 'no_office' };
   if (found.length !== 1 || only.seats !== 1) return { listed: 'seat_unknown' };
   return { slug: only.slug, seat: only.label };
+}
+
+/**
+ * True when any period-gated party-committee directory reader for `state` is active on `today`
+ * and has no recorded outcome in `stored` yet. Covers gated party-committee readers whose entries
+ * are excluded from the generic ungated new-reader sweep via `GATED_DIRECTORY_READERS`.
+ */
+export function gatedPartyDirectoryRefreshDue(
+  state: string,
+  today: string,
+  stored: RosterRead<StoredDirectories> | null,
+): boolean {
+  const missing = (key: string): boolean => stored?.payload.outcomes[key] === undefined;
+  switch (state) {
+    case 'AZ':
+      return (
+        (azPrecinctCommitteemenPeriod(today) &&
+          AZ_PRECINCT_COMMITTEEMEN_SOURCES.some((s) => missing(s.key))) ||
+        (azPartyBatch14Period(today) && AZ_PARTY_BATCH14_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'CA':
+      return (
+        (caDemDelegatesPeriod(today) && missing(CA_DEM_DELEGATES.key)) ||
+        (caPartyBatch14Period(today) && CA_PARTY_BATCH14_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'FL':
+      return flEnrPartyPeriod(today) && missing(FL_ENR_PARTY_ROSTERS.key);
+    case 'IL':
+      return ilPartyBatch14Period(today) && IL_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'IN':
+      return today >= '2026-05-06' && today < '2030-06-01' && missing(IN_PRECINCT_COMMITTEEMEN.key);
+    case 'LA':
+      return LA_PARTY_COMMITTEE_CONFIGS.some(
+        (cfg) => laPartyCommitteePeriod(cfg, today) && missing(cfg.key),
+      );
+    case 'MA':
+      return maWardCommitteePeriod(today) && MA_WARD_COMMITTEE_SOURCES.some((s) => missing(s.key));
+    case 'MI':
+      return miPartyBatch14Period(today) && MI_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'MT':
+      return (
+        mtPrecinctCommitteePeriod(today) &&
+        MT_PRECINCT_COMMITTEE_SOURCES.some((s) => missing(s.key))
+      );
+    case 'NH':
+      return nhSosRepDelegatesPeriod(today) && missing(NH_SOS_REPUBLICAN_DELEGATES.key);
+    case 'NJ':
+      return NJ_SOMERSET_BOARD_SOURCES.some((s) => missing(s.key));
+    case 'OH':
+      return OH_PARTY_BATCH14_SOURCES.some((s) => missing(s.key));
+    case 'PA':
+      return (
+        (paPartyBatch14Period(today) && PA_PARTY_BATCH14_SOURCES.some((s) => missing(s.key))) ||
+        (paStateCommitteePeriod(today) && PA_STATE_COMMITTEE_SOURCES.some((s) => missing(s.key)))
+      );
+    case 'WY':
+      return (
+        wyScannedPrimaryPeriod(today) &&
+        WY_SCANNED_PRIMARY_PARTY_SOURCES.some((s) => missing(s.key))
+      );
+    default:
+      return false;
+  }
 }
 
 /** Party committee office types whose unsized placeholders (`seats: 1` stub) hold multi-member rosters. */
@@ -12371,6 +12482,8 @@ async function runRosters(
           [TN_COMPTROLLER, TN_SHERIFFS].some(
             (s) => stored?.payload.outcomes[s.key] === undefined,
           )) ||
+        (deps.directories === LOCAL_ROSTERS.directories &&
+          gatedPartyDirectoryRefreshDue(state, ctx.today, stored)) ||
         txWaterDailyDue(stored) ||
         azMaricopaJusticesDue(stored) ||
         wiMunicipalJudgesDue(stored) ||

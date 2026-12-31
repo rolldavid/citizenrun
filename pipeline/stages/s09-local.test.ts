@@ -118,6 +118,7 @@ import {
   buildRecentTermStarts,
   collectPartyPrecinctOffices,
   directoryHolderOf,
+  gatedPartyDirectoryRefreshDue,
   reconcileWaRaceListAndDisclosureHoldings,
   directoryRole,
   directoryUnit,
@@ -14051,5 +14052,97 @@ describe('partial directory lists merge onto a chosen full board without replaci
     ]);
     expect(placed.counts['non_person_name']).toBe(2);
     expect(placed.counts['directory_single_seat_conflict_held']).toBe(2);
+  });
+
+  it('triggers incremental directory refreshes for newly-wired gated party-committee readers when absent from stored outcomes', () => {
+    const emptyStored = (state: string) => ({
+      state,
+      source: 'directories' as const,
+      read_on: '2026-12-30',
+      read_at: '2026-12-30T12:00:00.000Z',
+      payload: StoredDirectoriesSchema.parse({ rows: [], outcomes: {} }),
+    });
+    const withOutcomes = (state: string, keys: readonly string[]) => ({
+      state,
+      source: 'directories' as const,
+      read_on: '2026-12-30',
+      read_at: '2026-12-30T12:00:00.000Z',
+      payload: StoredDirectoriesSchema.parse({
+        rows: [],
+        outcomes: Object.fromEntries(keys.map((k) => [k, 'ok'])),
+      }),
+    });
+
+    const today = '2026-12-31';
+    for (const st of [
+      'AZ',
+      'CA',
+      'FL',
+      'IL',
+      'IN',
+      'LA',
+      'MA',
+      'MI',
+      'MT',
+      'NH',
+      'NJ',
+      'OH',
+      'PA',
+      'WY',
+    ]) {
+      expect(gatedPartyDirectoryRefreshDue(st, today, emptyStored(st)), st).toBe(true);
+    }
+
+    // Once recorded in stored outcomes, the refresh predicate returns false.
+    expect(
+      gatedPartyDirectoryRefreshDue('IN', today, withOutcomes('IN', ['in-precinct-committeemen'])),
+    ).toBe(false);
+    expect(
+      gatedPartyDirectoryRefreshDue('FL', today, withOutcomes('FL', ['fl-enr-party-rosters'])),
+    ).toBe(false);
+    expect(
+      gatedPartyDirectoryRefreshDue(
+        'MT',
+        today,
+        withOutcomes('MT', [
+          'mt-flathead-precinct-committee',
+          'mt-cascade-precinct-committee',
+          'mt-ravalli-precinct-committee',
+          'mt-fergus-precinct-committee',
+          'mt-carbon-precinct-committee',
+        ]),
+      ),
+    ).toBe(false);
+    expect(
+      gatedPartyDirectoryRefreshDue(
+        'AZ',
+        today,
+        withOutcomes('AZ', [
+          'az-maricopa-precinct-committeemen',
+          'az-pima-precinct-committeemen',
+          'az-pinal-precinct-committeemen',
+          'az-cochise-precinct-committeemen',
+          'az-yuma-precinct-committeemen',
+          'az-gila-precinct-committeemen',
+          'az-la-paz-precinct-committeemen',
+          'az-greenlee-precinct-committeemen',
+          'az-maricopa-republican-ld-chairs',
+        ]),
+      ),
+    ).toBe(false);
+
+    // Outside the active term window, period-gated readers stay quiet.
+    expect(gatedPartyDirectoryRefreshDue('IN', '2030-07-01', emptyStored('IN'))).toBe(false);
+    expect(gatedPartyDirectoryRefreshDue('FL', '2029-01-01', emptyStored('FL'))).toBe(false);
+    expect(gatedPartyDirectoryRefreshDue('MT', '2028-08-01', emptyStored('MT'))).toBe(false);
+    expect(gatedPartyDirectoryRefreshDue('AZ', '2030-08-01', emptyStored('AZ'))).toBe(false);
+    expect(
+      gatedPartyDirectoryRefreshDue(
+        'AZ',
+        '2028-11-01',
+        withOutcomes('AZ', ['az-maricopa-republican-ld-chairs']),
+      ),
+    ).toBe(false);
+    expect(gatedPartyDirectoryRefreshDue('CA', '2029-01-01', emptyStored('CA'))).toBe(false);
   });
 });
