@@ -212,6 +212,13 @@ function groupShown(): string {
   return larger.getAttribute('aria-selected') === 'true' ? 'larger' : 'votes';
 }
 
+/** The box a vote stands in within the list: the first round it that keeps to the column. */
+function cellOf(row: HTMLElement): HTMLElement | null {
+  let at = row.parentElement;
+  while (at !== null && at.style.maxWidth === '') at = at.parentElement;
+  return at;
+}
+
 describe('RecordIssueScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
@@ -473,7 +480,7 @@ describe('RecordIssueScreenView', () => {
       const card = row.firstElementChild;
       if (!(card instanceof HTMLElement)) throw new Error('a vote row draws nothing');
       expect(card.style.borderTopLeftRadius).toBe(`${String(radius.row)}px`);
-      expect(row.parentElement?.style.paddingBottom).toBe(`${String(space.x3)}px`);
+      expect(cellOf(row)?.style.paddingBottom).toBe(`${String(space.x3)}px`);
     }
   });
 
@@ -489,7 +496,7 @@ describe('RecordIssueScreenView', () => {
     expect(reach?.style.marginLeft).toBe(`-${step}`);
     expect(reach?.style.marginRight).toBe(`-${step}`);
     // Each part of the list keeps the column's edge: the same step inside, and the column's width.
-    const cell = screen.getByTestId('record.vote-0').parentElement;
+    const cell = cellOf(screen.getByTestId('record.vote-0'));
     expect(cell?.style.paddingLeft).toBe(step);
     expect(cell?.style.paddingRight).toBe(step);
     expect(cell?.style.maxWidth).toBe(`${String(size.officeContent + 2 * space.x2)}px`);

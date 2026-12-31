@@ -223,14 +223,16 @@ describe('ChatRow', () => {
     expect(cardOf(other).style.backgroundColor).toBe(written(color.light[colorAliases.hoverBg]));
   });
 
-  it('long words are cut, and no part holds the words to a height', () => {
+  it('long words are cut, but the place never in larger text, and no part holds the words to a height', () => {
     const { detail, preview } = STATES.longName;
-    const row = draw(STATES.longName, { textScale: 1.3 });
-    for (const words of [detail, preview]) {
+    const isCut = (row: HTMLElement, words: string): boolean => {
       const line = window.getComputedStyle(within(row).getByText(words));
-      expect(line.whiteSpace, words).toBe('nowrap');
-      expect(line.textOverflow, words).toBe('ellipsis');
-    }
+      return line.whiteSpace === 'nowrap' && line.textOverflow === 'ellipsis';
+    };
+    const usual = draw(STATES.longName);
+    expect([detail, preview].map((words) => isCut(usual, words))).toEqual([true, true]);
+    const row = draw(STATES.longName, { textScale: 1.3 });
+    expect([detail, preview].map((words) => isCut(row, words))).toEqual([false, true]);
     for (const part of [row, ...row.querySelectorAll<HTMLElement>('*')]) {
       if (part.style.width !== '' && part.style.width === part.style.height) continue;
       expect(part.style.height, part.tagName).toBe('');

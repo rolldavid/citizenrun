@@ -84,7 +84,7 @@ function draw(props: ProbeProps = {}, options: RenderWithProvidersOptions = {}) 
   return renderWithProviders(<Probe {...props} />, options);
 }
 
-/** A mouse pointer entering or leaving the carousel's root. */
+/** A mouse pointer entering or leaving the carousel's root. The enter comes with an over, as a page sends it. */
 function point(name: 'onPointerEnter' | 'onPointerLeave'): void {
   const root = screen.getByTestId(ROOT);
   if (name === 'onPointerEnter') {
@@ -292,6 +292,26 @@ describe('CarouselPagerButtons', () => {
     focus(NEXT);
     expect(shown()).toBe(true);
     blur(NEXT);
+    expect(shown()).toBe(false);
+  });
+
+  it('shows where it is drawn anew under a pointer that rests', () => {
+    const drawn = (key: string): JSX.Element => (
+      <View testID="probe.around">
+        <Probe key={key} start={1} />
+      </View>
+    );
+    cleanup();
+    const view = renderWithProviders(drawn('first'));
+    point('onPointerEnter');
+    expect(shown()).toBe(true);
+    view.rerender(drawn('second'));
+    // The page tells no leave of what has gone, and says that the pointer comes from the box round it.
+    fireEvent.pointerOver(screen.getByTestId(PAGE), {
+      relatedTarget: screen.getByTestId('probe.around'),
+    });
+    expect(shown()).toBe(true);
+    point('onPointerLeave');
     expect(shown()).toBe(false);
   });
 

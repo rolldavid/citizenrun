@@ -296,6 +296,29 @@ describe('sharing a vote of the list', () => {
     }
   });
 
+  it('a row stays the same row when sharing opens, with the pointer and the focus on it', () => {
+    draw(vm);
+    const row = screen.getByTestId('votes.row-0');
+    const receipt = screen.getByTestId('votes.row-0-receipt');
+    expect(screen.queryByTestId('votes.row-0-share')).toBeNull();
+    fireEvent.pointerEnter(receipt);
+    act(() => {
+      receipt.focus();
+    });
+    act(openSharing);
+    expect(screen.getByTestId('votes.row-0')).toBe(row);
+    expect(screen.getByTestId('votes.row-0-receipt')).toBe(receipt);
+    expect(document.activeElement).toBe(receipt);
+    act(() => {
+      receipt.blur();
+    });
+    // The pointer has rested on it since before there was an icon.
+    const place = screen.getByTestId('votes.row-0-share-place');
+    expect(getComputedStyle(place).opacity).toBe('1');
+    fireEvent.pointerLeave(receipt);
+    expect(getComputedStyle(place).opacity).toBe('0');
+  });
+
   it('while sharing is closed neither stands', () => {
     draw(vm);
     expect(screen.queryByTestId('votes.row-0-share')).toBeNull();

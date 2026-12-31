@@ -1,3 +1,4 @@
+import { civicId, personSlug } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../../client.ts';
@@ -16,12 +17,13 @@ import type { SeedUserKey } from '../ids.ts';
 import { SeedError } from '../step.ts';
 import type { SeedContext, SeedStep } from '../index.ts';
 
-// Seed step 080-candidates (TEST-seed-candidates): one approved claim by seed_user_09 on the first
-// sample candidacy in Durham or Orange County, the claimed person's three owner links, five help
-// offers, one setting and four notifications, all dated from the anchor. A sample with no
-// candidacy at all gets the no-candidacy form: the offers go to seed_user_02, only the help_offer
-// notification is written and one warn line names the missing owner input. The step never writes
-// a civic row other than the claimed person's owner columns. Step 060 builds the suggestions
+// Seed step 080-candidates (TEST-seed-candidates): one invented candidate in the race of the first
+// sample candidacy in Durham or Orange County, one approved claim by seed_user_09 on that candidate,
+// the candidate's three owner links, five help offers, one setting and four notifications, all dated
+// from the anchor. A sample with no candidacy at all gets the no-candidacy form: no candidate, the
+// offers go to seed_user_02, only the help_offer notification is written and one warn line names the
+// missing owner input. Nobody in the sample is ever claimed: they are real people, and a claim is
+// invented. The step writes no other civic row. Step 060 builds the suggestions
 // before this step runs, and the build leaves out a user who owns a claimed person, so the step
 // rebuilds the seed users' suggestions whenever it writes or clears an owner: a first run and a
 // re-run then leave the same rows. Logs carry counts only.
@@ -30,6 +32,17 @@ const STEP_NAME = '080-candidates';
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
+
+/** The filing that only the seed makes, and the candidate it names: nobody of the sample. */
+const FILING_KEY = 'seed:080-candidates:1';
+const PERSON_KEY = `filing:${FILING_KEY}`;
+const SEED_CANDIDATE = {
+  personId: civicId('people', PERSON_KEY),
+  candidacyId: civicId('candidacies', FILING_KEY),
+  name: 'Seed Candidate',
+  firstName: 'Seed',
+  lastName: 'Candidate',
+} as const;
 
 /** The claimed person's three owner links (example.test is the synthetic seed domain). */
 const SEED_CANDIDATE_LINKS = {
@@ -57,6 +70,8 @@ export const CANDIDATE_NOTIFICATION_TYPES = [
 ] as const;
 
 type Candidacy = { id: string; personId: string; electionId: string; officeId: string };
+/** The race the invented candidate joins, and the day the sample's own candidate in it filed. */
+type Race = { electionId: string; officeId: string; filedOn: string | null };
 
 function userId(key: SeedUserKey): string {
   return SEED_USER_IDS[key];
@@ -71,20 +86,20 @@ function at(anchor: Date, offsetMs: number): Date {
 }
 
 /**
- * The first candidacy by filing key whose office's district label point lies in one of `counties`
- * (state and county name); geometry is read inside SQL only.
+ * The race of the first sample candidacy by filing key whose office's district label point lies in
+ * one of `counties` (state and county name); geometry is read inside SQL only.
  */
-async function firstCandidacyIn(
+async function firstRaceIn(
   tx: Tx,
   counties: ReadonlyArray<readonly [string, string]>,
-): Promise<Candidacy | undefined> {
+): Promise<Race | undefined> {
   const match = sql.join(
     counties.map(([state, name]) => sql`(cj.state = ${state} and cty.name = ${name})`),
     sql` or `,
   );
-  const [row] = await tx.execute<Candidacy>(
-    sql`select c.id::text as id, c.person_id::text as "personId",
-               c.election_id::text as "electionId", e.office_id::text as "officeId"
+  const [row] = await tx.execute<Race>(
+    sql`select c.election_id::text as "electionId", e.office_id::text as "officeId",
+               c.filed_on::text as "filedOn"
         from candidacies c
         join elections e on e.id = c.election_id
         join offices o on o.id = e.office_id
@@ -92,6 +107,7 @@ async function firstCandidacyIn(
         join districts cty on cty.level = 'county'
         join jurisdictions cj on cj.id = cty.jurisdiction_id
         where (${match}) and st_covers(cty.geom, d.label_point)
+          and c.filing_key <> ${FILING_KEY}
         order by c.filing_key
         limit 1`,
     'objects',
@@ -99,21 +115,22 @@ async function firstCandidacyIn(
   return row;
 }
 
-/** The candidacy the claim names, or null when the sample holds no candidacy at all. */
-async function chooseCandidacy(tx: Tx): Promise<Candidacy | null> {
+/** The race the invented candidate joins, or null when the sample holds no candidacy at all. */
+async function chooseRace(tx: Tx): Promise<Race | null> {
   const [any] = await tx.execute<{ any_candidacy: boolean }>(
-    sql`select exists (select 1 from candidacies) as any_candidacy`,
+    sql`select exists (select 1 from candidacies
+                       where filing_key <> ${FILING_KEY}) as any_candidacy`,
     'objects',
   );
   if (any?.any_candidacy !== true) {
     return null;
   }
   const found =
-    (await firstCandidacyIn(tx, [
+    (await firstRaceIn(tx, [
       ['NC', 'Durham County'],
       ['NC', 'Orange County'],
     ])) ??
-    (await firstCandidacyIn(tx, [
+    (await firstRaceIn(tx, [
       ['NC', 'Durham County'],
       ['NC', 'Orange County'],
       ['WA', 'Thurston County'],
@@ -126,6 +143,54 @@ async function chooseCandidacy(tx: Tx): Promise<Candidacy | null> {
     );
   }
   return found;
+}
+
+/** The invented candidate and their filing, as the filing match writes them; a re-run moves both. */
+async function writeCandidate(tx: Tx, anchor: Date, race: Race): Promise<Candidacy> {
+  const { personId, candidacyId, name, firstName, lastName } = SEED_CANDIDATE;
+  const origin = JSON.stringify({ created_by: 'filing', key: FILING_KEY, datasets: [] });
+  const filedAt = at(anchor, -4 * DAY_MS).toISOString();
+  const history = JSON.stringify([
+    { status: 'filed', on: race.filedOn ?? filedAt.slice(0, 10), source_url: null },
+  ]);
+  await tx.execute(
+    sql`insert into people (id, source_key, slug, name, first_name, last_name, origin)
+        values (${personId}::uuid, ${PERSON_KEY}, ${personSlug(name, PERSON_KEY)}, ${name},
+                ${firstName}, ${lastName}, ${origin}::jsonb)
+        on conflict (id) do update set retired_at = null`,
+  );
+  await tx.execute(
+    sql`insert into candidacies (id, filing_key, source, person_id, election_id, status,
+                                 status_history, filed_on, raw_name, first_name, last_name,
+                                 created_at)
+        values (${candidacyId}::uuid, ${FILING_KEY}, 'seed', ${personId}::uuid,
+                ${race.electionId}::uuid, 'filed', ${history}::jsonb, ${race.filedOn}::date,
+                ${name}, ${firstName}, ${lastName}, ${filedAt}::timestamptz)
+        on conflict (id) do update set election_id = excluded.election_id,
+          status_history = excluded.status_history, filed_on = excluded.filed_on, created_at = excluded.created_at`,
+  );
+  await tx.execute(
+    sql`insert into candidacy_filings (filing_key, candidacy_id, source, status, last_seen_at,
+                                       created_at)
+        values (${FILING_KEY}, ${candidacyId}::uuid, 'seed', 'filed', ${filedAt}::timestamptz,
+                ${filedAt}::timestamptz)
+        on conflict (filing_key) do update set last_seen_at = excluded.last_seen_at,
+          created_at = excluded.created_at`,
+  );
+  return { id: candidacyId, personId, electionId: race.electionId, officeId: race.officeId };
+}
+
+/** The no-candidacy form after a claim form: the filing goes, and its candidate is not shown. */
+async function withdrawCandidate(tx: Tx, anchor: Date): Promise<void> {
+  const { personId, candidacyId } = SEED_CANDIDATE;
+  await tx.execute(
+    sql`update declarations set candidacy_id = null where candidacy_id = ${candidacyId}::uuid`,
+  );
+  await tx.execute(sql`delete from candidacies where id = ${candidacyId}::uuid`);
+  await tx.execute(
+    sql`update people set retired_at = ${anchor.toISOString()}::timestamptz
+        where id = ${personId}::uuid`,
+  );
 }
 
 /**
@@ -297,11 +362,12 @@ async function seedCandidates(tx: Tx, ctx: SeedContext): Promise<void> {
   const seedParam = sql`${sql.param(Object.values(SEED_USER_IDS))}::uuid[]`;
 
   const cleared = await deleteOwned(tx, seedParam);
-  const candidacy = await chooseCandidacy(tx);
+  const race = await chooseRace(tx);
   const seedUsers = Object.values(SEED_USER_IDS);
 
-  if (candidacy === null) {
-    // The no-candidacy form: no claim, declaration link, owner link or claim notice.
+  if (race === null) {
+    // The no-candidacy form: no candidate, claim, declaration link, owner link or claim notice.
+    await withdrawCandidate(tx, anchor);
     const recipient = userId('02');
     await writeHelpOffers(tx, anchor, recipient);
     await tx.execute(sql`update users set accepts_help = false where id = ${userId('43')}::uuid`);
@@ -313,6 +379,7 @@ async function seedCandidates(tx: Tx, ctx: SeedContext): Promise<void> {
     return;
   }
 
+  const candidacy = await writeCandidate(tx, anchor, race);
   const declarationId = await ownerDeclaration(tx, anchor, candidacy);
   const claimId = await approvedClaim(tx, anchor, candidacy, declarationId);
   // 1.5: no state_rules row; candidate tools are on in every state by the migration's value.

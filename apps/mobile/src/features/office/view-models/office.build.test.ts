@@ -68,11 +68,22 @@ describe('buildOffice', () => {
     expect(open.actions.runState).toBe('idle');
     expect(open.actions.runUnavailable).toBeNull();
     expect(open.actions.onRun).toBe(onRun);
-    const placeholder = buildOffice(input({ office: { ...OFFICE, placeholder: true } }));
-    expect(placeholder.actions).toMatchObject({
+    const placeholder = {
+      ...OFFICE,
+      placeholder: true,
+      filingDeadline: null,
+      filingStatus: 'dates_not_known' as const,
+    };
+    expect(buildOffice(input({ office: placeholder })).actions).toMatchObject({
       runState: 'unavailable',
       runUnavailable: 'placeholder',
     });
+    // With its closing day known, only the steps are missing, until that day has passed.
+    const dated = { ...OFFICE, placeholder: true };
+    const reasonAt = (now: Date): unknown =>
+      buildOffice(input({ now, office: dated })).actions.runUnavailable;
+    expect(reasonAt(BEFORE_CLOSING)).toBe('filingSteps');
+    expect(reasonAt(CLOSING)).toBe('closed');
     const running = buildOffice(
       input({ office: { ...OFFICE, viewer: { ...OFFICE.viewer, running: true } } }),
     );
