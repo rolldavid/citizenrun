@@ -288,6 +288,8 @@ sources:
   - url: https://www.wpcsd.org/board-of-education
     quote: Whitney Point Central School District official Board of Education page
       lists a complete 7-member elected school board.
+  - url: https://api.column.us/v1/column/default/search/public-notices
+    quote: 'New York annual school district election notices on Column (2024, 2025, 2026) stating full 3-year terms up for election each May: Lake Placid CSD (2+2+3=7), Sullivan West CSD (3+3+3=9), Whitesboro CSD (3+2+2=7).'
 sizes:
   - state: NY
     unit_key: census:109949
@@ -1239,4 +1241,34 @@ sizes:
       (7 elected seats; verified from the same board page)
     arrangement: at_large
     grade: A
+  - state: NY
+    unit_key: census:117819
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 95
+    derived_from: 'Column annual school election notices 2024 (2 seats, 3-yr), 2025 (2 seats, 3-yr), 2026 (3 seats, 3-yr): 2+2+3=7 seats'
+    arrangement: at_large
+    term_years: 3
+    as_of: 2026
+  - state: NY
+    unit_key: census:196262
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 95
+    derived_from: 'Column annual school election notices 2024 (3 seats, 3-yr), 2025 (3 seats, 3-yr), 2026 (3 seats, 3-yr): 3+3+3=9 seats'
+    arrangement: at_large
+    term_years: 3
+    as_of: 2026
+  - state: NY
+    unit_key: census:117869
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 95
+    derived_from: 'Column annual school election notices 2024 (3 seats, 3-yr), 2025 (2 seats, 3-yr), 2026 (2 seats, 3-yr): 3+2+2=7 seats'
+    arrangement: at_large
+    term_years: 3
+    as_of: 2026
 removals: []

@@ -208,6 +208,40 @@ describe('executable season watch exceptions', () => {
     expect(jan21[0]?.due_kind).toBe('follow_up_exception');
     expect(jan21[0]?.outside_ordinary_grace).toBe(true);
   });
+
+  it('schedules Honolulu neighborhood boards daily through Feb 19 close and fires the March 8 official-list follow-up outside ordinary grace', async () => {
+    const entries = await loadSeasonFilings();
+    const hi = entries.find((entry) => entry.id === 'hi-2027-honolulu-neighborhood-boards');
+    expect(hi).toBeDefined();
+    if (hi === undefined) return;
+
+    expect(hi.opens_on).toBe('2026-12-18');
+    expect(hi.closes_on).toBe('2027-02-19');
+    expect(hi.follow_up_dates).toEqual(['2027-03-08']);
+    expect(hi.office_count).toBe(33);
+    expect(hi.notes).toContain('web5.hnl.info/nbe');
+
+    // Inside open window (Jan 15, 2027): ordinary_window daily watch.
+    const jan15 = evaluateSeasonWatchSchedule({
+      entries: [hi],
+      now: new Date('2027-01-15T20:00:00.000Z'),
+      zoneOf: () => 'Pacific/Honolulu',
+    });
+    expect(jan15).toHaveLength(1);
+    expect(jan15[0]?.due_kind).toBe('ordinary_window');
+
+    // On March 8, 2027 (official candidate list release, outside 7-day post-close grace ending Feb 26):
+    // fires follow_up_exception!
+    const mar8 = evaluateSeasonWatchSchedule({
+      entries: [hi],
+      now: new Date('2027-03-08T20:00:00.000Z'),
+      zoneOf: () => 'Pacific/Honolulu',
+    });
+    expect(mar8).toHaveLength(1);
+    expect(mar8[0]?.due_kind).toBe('follow_up_exception');
+    expect(mar8[0]?.outside_ordinary_grace).toBe(true);
+    expect(mar8[0]?.local_date).toBe('2027-03-08');
+  });
 });
 
 describe('authority-scoped season calendar gap detection', () => {

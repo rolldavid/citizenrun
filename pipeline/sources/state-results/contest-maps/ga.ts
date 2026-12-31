@@ -782,6 +782,27 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
       );
     },
   },
+  {
+    id: 'jackson-fire-advisory-board',
+    test: rx(
+      String.raw`(?<district>arcade|east jackson|harrisburg|jackson trail|maysville|nicholson|north jackson|plainview|south jackson|west jackson) fire advisory board(?: post \d{1,2})?`,
+    ),
+    resolve: (m, row, parse) => {
+      const dist = m.groups?.['district'] ?? '';
+      if (dist === '') return null;
+      const expected = `${dist} fire advisory board`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'fire-district-board' &&
+            normaliseOfficeText(office.title) === expected,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
 ];
 
 export function resolveOfficeWithSeat(

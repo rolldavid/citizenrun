@@ -6,6 +6,10 @@ import {
   readNjFireDistricts,
 } from '../../../sources/state-local-rosters/nj-fire-districts.ts';
 import {
+  NJ_MUNIHUB_BONDS,
+  readNjMuniHubBonds,
+} from '../../../sources/state-local-rosters/small-public-rosters.ts';
+import {
   NJ_FIRE_DISTRICT_SITES,
   readNjFireDistrictSites,
 } from '../../../sources/state-local-rosters/nj-fire-district-sites.ts';
@@ -158,6 +162,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...countyLocalDirectoryReaders('NJ'),
   civicPatchVerifiedReader('NJ'),
   [NY_NJ_PARTY_DISTRICTS.key, (ctx) => readNyNjPartyDistricts(ctx, 'NJ')],
+  [NJ_MUNIHUB_BONDS.key, (ctx) => readNjMuniHubBonds(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

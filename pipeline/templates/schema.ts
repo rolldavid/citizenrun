@@ -440,6 +440,11 @@ export const OfficeEntrySchema = z.strictObject({
   per_precinct: z
     .union([z.literal(true), z.strictObject({ name_pattern: z.string().max(200) })])
     .optional(),
+  // Geographic expansion scope for an entry under `party_committee.offices`:
+  // - `'county'` (default when omitted): expands once per county party jurisdiction (`party:<ST>:<countyGeoid>:<party>`).
+  // - `'state'`: expands once per state party jurisdiction (`party:<ST>:state:<party>`) on `tiger:state:<FIPS>`.
+  // - `'sldu'`: expands once per state senate district (`tiger:sldu:*`) on the state party jurisdiction.
+  party_scope: z.enum(['county', 'state', 'sldu']).optional(),
   // Optional statutory electorate override when a specific board's voters are narrower than its
   // office_type default (for example landowners, water users, members, or farmers). Absent:
   // inherits the office type's electorate, defaulting to general_voters.

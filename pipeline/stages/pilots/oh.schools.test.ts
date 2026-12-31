@@ -225,7 +225,7 @@ describe('OH school and education boards', () => {
   });
 
   it('the fragment template stubs only the sections this family does not write', () => {
-    expect(fragment.stubbed).toContain('statewide');
+    expect(fragment.stubbed).not.toContain('statewide');
     expect(fragment.stubbed).not.toContain('government_types:school-district');
     expect(
       fragment.template.government_types.map((type) => [type.key, type.elected.value]),
@@ -493,18 +493,23 @@ describe('Ohio statute pass, school', () => {
     expect([celina.columns.pay_kind, celina.columns.pay_max_cents]).toEqual([null, null]);
   });
 
-  it('Ohio elects no superintendent, regent, state board or college trustee', () => {
+  it('Ohio elects 11 State Board of Education districts and no superintendent, regent or college trustee', () => {
     // Superintendents are appointed by their boards (R.C. 3319.01), the superintendent of public
     // instruction by the state board (Ohio Const. art. VI, sec. 4), university trustees by the
-    // governor (R.C. 3335.02), the state board by the governor (R.C. 3301.01) and community college
-    // trustees by the commissioners and the governor (R.C. 3354.05(A)).
+    // governor (R.C. 3335.02), and community college trustees by the commissioners and the
+    // governor (R.C. 3354.05(A)). The State Board of Education has 11 elected districts and 8
+    // governor-appointed members (R.C. 3301.01(A)); only the 11 elected districts are modeled.
     const notElected = new Set([
       'school-superintendent',
       'university-regent',
-      'state-education-board',
       'community-college-board',
     ]);
     expect([...entries.values()].filter((o) => notElected.has(o.office_type))).toEqual([]);
     expect(merged.expand.offices.filter((o) => notElected.has(o.office_type_id))).toEqual([]);
+    const sboe = merged.expand.offices.filter((o) => o.office_type_id === 'state-education-board');
+    expect(sboe).toHaveLength(11);
+    expect(
+      sboe.every((o) => o.partisan === false && o.term_years === 4 && o.body_size === 19),
+    ).toBe(true);
   });
 });

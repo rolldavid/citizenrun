@@ -18,6 +18,8 @@ export const PaBoardRoleSchema = z.enum([
   'majority_inspector',
   'minority_inspector',
   'inspector',
+  'constable',
+  'high_constable',
 ]);
 export type PaBoardRole = z.infer<typeof PaBoardRoleSchema>;
 
@@ -75,9 +77,12 @@ export function foldPaPersonName(raw: string): string {
   return raw.toLowerCase().replace(/[^a-z]/gu, '');
 }
 
-/** Maps a Pennsylvania election-board role caption (including print typos) to a canonical role. */
+/** Maps a Pennsylvania election-board or constable role caption (including print typos) to a canonical role. */
 export function normalizePaBoardRole(raw: string): PaBoardRole | null {
   const cleaned = collapseSpaces(raw).toLowerCase();
+  if (/\bdeputy\b/u.test(cleaned)) return null;
+  if (/^high[\s_]+constable\b/u.test(cleaned)) return 'high_constable';
+  if (/^constable\b/u.test(cleaned)) return 'constable';
   if (/^judge\b/u.test(cleaned)) return 'judge';
   if (/^majority[\s_]+in(?:spect|sepct)or\b/u.test(cleaned)) return 'majority_inspector';
   if (/^minority[\s_]+in(?:spect|sepct)or\b/u.test(cleaned)) return 'minority_inspector';

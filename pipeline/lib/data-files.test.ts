@@ -436,6 +436,7 @@ describe('the register files', () => {
       'ca-sos-results',
       'civera-archives',
       'clarity-enr',
+      'co-colorado-springs',
       'co-sos-results',
       'co-wbapc-abstracts',
       'county-archive-official',
@@ -499,6 +500,7 @@ describe('the register files', () => {
       'nv-sos-results',
       'ny-dutchess-results',
       'ny-greene-results',
+      'ny-monroe-villages',
       'ny-nyc-boe-results',
       'ny-oswego-results',
       'ny-otsego-results',
@@ -521,6 +523,7 @@ describe('the register files', () => {
       'sd-sos-results',
       'sd-sos-results-leg',
       'smartresults',
+      'tn-rutherford',
       'tn-sos-results',
       'tx-may-2026-districts',
       'tx-sos-results',
@@ -950,6 +953,7 @@ describe('sourceHostRules', () => {
       'co.taylor.wi.us',
       'co.trempealeau.wi.us',
       'co.washburn.wi.us',
+      'coloradosprings.gov',
       'columbiana.boe.ohio.gov',
       'county.milwaukee.gov',
       'countyelectionresults.nebraska.gov',
@@ -1021,6 +1025,7 @@ describe('sourceHostRules', () => {
       'mcleancountyil.gov',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
+      'monroecounty.gov',
       'montgomerycountyil.gov',
       'niobraracounty.org',
       'nm.elstats.civera.com',
@@ -1056,6 +1061,7 @@ describe('sourceHostRules', () => {
       's3.amazonaws.com',
       'salemcountyclerk.org',
       'scvotes.gov',
+      'secured.rutherfordcountytn.gov',
       'services1.arcgis.com',
       'silverstateelection.nv.gov',
       'sos-prod.tnsosgovfiles.com',
@@ -1111,6 +1117,7 @@ describe('sourceHostRules', () => {
       'www.co.sauk.wi.us',
       'www.co.shawano.wi.us',
       'www.collincountytx.gov',
+      'www.coloradosprings.gov',
       'www.contracostavote.gov',
       'www.cortlandcountyny.gov',
       'www.countyofcolusaca.gov',
@@ -1143,6 +1150,7 @@ describe('sourceHostRules', () => {
       'www.michigan.gov',
       'www.mijackson.org',
       'www.monocounty.ca.gov',
+      'www.monroecounty.gov',
       'www.nj.gov',
       'www.northumberlandcountypa.gov',
       'www.nvsos.gov',
@@ -4318,13 +4326,13 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(587);
+    expect(entries).toHaveLength(588);
     expect(ca).toHaveLength(18);
     expect(wi).toHaveLength(61);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(31);
     expect(il).toHaveLength(64);
-    expect(mn).toHaveLength(54);
+    expect(mn).toHaveLength(55);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(18);
     expect(ks).toHaveLength(41);
@@ -4354,7 +4362,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('TN')).toHaveLength(23);
     expect(byState('PA')).toHaveLength(25);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(587);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(588);
     expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
     expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
@@ -4484,6 +4492,7 @@ describe('data/county-local-directories.yaml', () => {
       'Grant',
       'Todd',
       'Stearns',
+      'Wadena',
     ]);
     expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
       'Alcona',
@@ -4852,9 +4861,9 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(8);
+    expect(entries).toHaveLength(9);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4933,6 +4942,22 @@ describe('data/filings/season-2027.yaml', () => {
       list_url: 'https://web.sos.ky.gov/CandidateFilings/Default.aspx',
       readers: ['ky-sos', 'ky-sos-statewide'],
     });
+
+    const hi = byId.get('hi-2027-honolulu-neighborhood-boards');
+    expect(hi).toMatchObject({
+      state: 'HI',
+      place: 'Honolulu, Hawaii',
+      jurisdiction_key: 'tiger:county:15003',
+      election_date: '2027-05-21',
+      election_kind: 'general',
+      office_count: 33,
+      opens_on: '2026-12-18',
+      closes_on: '2027-02-19',
+      follow_up_dates: ['2027-03-08'],
+      list_url: 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/',
+      readers: [],
+    });
+    expect(hi?.notes).toContain('web5.hnl.info/nbe');
 
     const sourceIds = new Set((await loadSources()).map((entry) => entry.id));
     for (const entry of entries) {

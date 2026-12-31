@@ -206,6 +206,8 @@ describe('New York, the merged template', () => {
       ['library-resources-council', false],
       ['county-public-library-system', false],
       ['school-district-or-special-district-library', true],
+      ['long-island-park-district', true],
+      ['nassau-sanitary-district', true],
     ]);
   });
 

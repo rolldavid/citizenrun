@@ -1045,8 +1045,12 @@ government_types:
         roster_url: null
       - key: ar-muni-second-class-attorney
         office_type: city-officer
+        # Optional under Ark. Code § 14-42-112 ("may elect a municipal attorney ... if it is not
+        # established by ordinance that the office ... will be appointed"): do not generate an
+        # elected seat for second-class cities until an official ballot or county list proves one.
+        # First-class cities (e.g., Berryville) remain covered by `ar-muni-first-class-attorney`.
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!.*)$'
           population_min: null
           population_max: 2499
         title: '{jurisdiction} City Attorney'
@@ -1359,8 +1363,10 @@ government_types:
         roster_url: null
       - key: ar-muni-town-attorney
         office_type: city-officer
+        # Optional under Ark. Code § 14-42-112: do not generate an elected town attorney seat
+        # until an official ballot or county list proves the office exists and is elected.
         applies_to:
-          name_pattern: ' town$'
+          name_pattern: '^(?!.*)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Town Attorney'

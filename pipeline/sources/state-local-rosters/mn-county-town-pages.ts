@@ -19,10 +19,7 @@ import {
   normalizeCase,
   streamTransient,
 } from './batch23-shared.ts';
-import {
-  unitBelongsToCounty,
-  type CountyScopedJurisdiction,
-} from './county-directory-block-readers.ts';
+import type { CountyScopedJurisdiction } from './county-directory-block-readers.ts';
 import {
   directoryRow,
   holderName,
@@ -196,6 +193,26 @@ const OTTER_TAIL_NOVEMBER_TOWNS = townSet([
   'Trondhjem',
 ]);
 
+const WADENA_ALL_TOWNS = townSet([
+  'Aldrich',
+  'Blueberry',
+  'Bullard',
+  'Huntersville',
+  'Leaf River',
+  'Lyons',
+  'Meadow',
+  'North Germany',
+  'Orton',
+  'Red Eye',
+  'Rockwood',
+  'Shell River',
+  'Thomastown',
+  'Wadena',
+  'Wing River',
+]);
+
+const WADENA_NOVEMBER_TOWNS = townSet([]);
+
 const COTTONWOOD_NOVEMBER_TOWNS = townSet([
   'Amboy',
   'Amo',
@@ -212,7 +229,6 @@ const COTTONWOOD_NOVEMBER_TOWNS = townSet([
   'Storden',
   'Westbrook',
 ]);
-
 export const MN_COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, MnCountyTownPageProfile>> = {
   'mn-otter-tail-townships-directory': {
     directory: 'mn-otter-tail-townships-directory',
@@ -293,6 +309,19 @@ export const MN_COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, MnCountyTownP
     novemberTowns: STEARNS_NOVEMBER_TOWNS,
     knownTowns: STEARNS_ALL_TOWNS,
   },
+  'mn-wadena-townships-directory': {
+    directory: 'mn-wadena-townships-directory',
+    county: 'Wadena',
+    countyGeoid: '27159',
+    indexUrl: 'https://www.wadenacounty.gov/273/Wadena-County-Townships',
+    indexKind: 'html',
+    marchTownsOnly: false,
+    allowedRoles: 'all_elected',
+    minLastMod: null,
+    turnoverHoldOn: '2027-03-09',
+    novemberTowns: WADENA_NOVEMBER_TOWNS,
+    knownTowns: WADENA_ALL_TOWNS,
+  },
   'mn-cottonwood-townships-directory': {
     directory: 'mn-cottonwood-townships-directory',
     county: 'Cottonwood',
@@ -313,6 +342,31 @@ export function getMnCountyTownPageProfile(directory: string): MnCountyTownPageP
 }
 
 /**
+ * Resolves a Minnesota township jurisdiction strictly within township unit context (`kind === 'township'`)
+ * and the profile's county (`county:<FIPS>`), preventing same-named townships (e.g. Aldrich, Wadena)
+ * from colliding with same-named cities.
+ */
+export function resolveMnTownshipUnit(
+  units: readonly BJurisdiction[],
+  profile: MnCountyTownPageProfile,
+  townName: string,
+): BJurisdiction | null {
+  const norm = normalizeTownKey(townName);
+  if (norm === '') return null;
+  const countyParent = `county:${profile.countyGeoid}`;
+  return (
+    units.find(
+      (u) =>
+        u.state === 'MN' &&
+        u.census_active &&
+        u.kind === 'township' &&
+        u.parent_key === countyParent &&
+        normalizeTownKey(u.name) === norm,
+    ) ?? null
+  );
+}
+
+/**
  * True when a township in `profile.county` votes in November of even years rather than March.
  * Checks both the authoritative `MN_NOVEMBER_TOWNS` Census-key set (when `units` are provided)
  * and the verified county November-town table.
@@ -325,15 +379,8 @@ export function isMnNovemberTown(
   const norm = normalizeTownKey(townName);
   if (norm === '') return false;
   if (units.length > 0) {
-    const matched = units.find(
-      (u) =>
-        u.state === 'MN' &&
-        u.census_active &&
-        u.kind === 'township' &&
-        unitBelongsToCounty(u, profile.countyGeoid) &&
-        normalizeTownKey(u.name) === norm,
-    );
-    if (matched !== undefined) {
+    const matched = resolveMnTownshipUnit(units, profile, townName);
+    if (matched !== null) {
       return MN_NOVEMBER_TOWNS.has(matched.source_key);
     }
   }
@@ -471,6 +518,21 @@ function parseTownNameFromLink(
     return formatTownDisplayName(candidate);
   }
 
+  if (profile.directory === 'mn-wadena-townships-directory') {
+    if (lowerPath.startsWith('/273/')) return null;
+    if (/\b(?:city|cities)\b/iu.test(cleanText) || /\bcity\b/iu.test(lowerPath)) return null;
+    const numMatch = /^\/(\d{2,5})\/([a-z0-9_-]+)\/?$/iu.exec(lowerPath);
+    const slugCandidate = numMatch?.[2] ?? lowerPath.split('/').filter(Boolean).at(-1) ?? '';
+    const candidate = cleanText !== '' ? cleanText : slugCandidate;
+    const norm = normalizeTownKey(candidate);
+    if (norm === '' || !WADENA_ALL_TOWNS.has(norm)) {
+      const slugNorm = normalizeTownKey(slugCandidate);
+      if (slugNorm === '' || !WADENA_ALL_TOWNS.has(slugNorm)) return null;
+      return formatTownDisplayName(slugCandidate);
+    }
+    return formatTownDisplayName(candidate);
+  }
+
   return null;
 }
 
@@ -601,7 +663,10 @@ const EXCLUDED_TOWN_ROLE_RE =
   /\b(?:appointed|appt\.?|deputy|assistant|asst\.?|assessor|road\s+(?:supervisor|overseer|maintenance|foreman)|maintenance|planning|zoning|fire\s+(?:chief|warden)|weed\s+inspector|attorney|lawyer|engineer|administrator|building\s+inspector|constable|cemetery|hall\s+(?:rental|contact|manager)|webmaster)\b/iu;
 
 const INLINE_PII_CUT_RE =
-  /(?:\b(?:p\.?o\.?\s*box|box\s+\d+|r\.?r\.?\s*#?\d+|h\.?c\.?\s*#?\d+|address|mailing|home|cell|phone|tel|fax|email|e-mail)\s*:?|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b|\S+@\S+|\b\d{1,5}\s+[A-Za-z][A-Za-z0-9.\s]+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|trl|trail|loop|cr\b|co\.?\s*rd)\b|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b|\b\d{5}(?:-\d{4})?\b)/iu;
+  /(?:\b(?:p\.?\s*o\.?\s*box|box\s+\d+|r\.?\s*r\.?\s*#?\d+|h\.?\s*c\.?\s*#?\d+|address|mailing|home|cell|phone|tel|fax|email|e-mail)\s*:?|\(\d{3}\)\s*\d{3}[-.\s]\d{4}\b|\b\d{3}[-.)]\s*\d{3}[-.]\d{4}\b|\S+@\S+|\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+\b(?:st\.?|street|rd\.?|road|ave\.?|avenue|blvd\.?|boulevard|dr\.?|drive|ln\.?|lane|way|ct\.?|court|pl\.?|place|cir\.?|circle|hwy\.?|highway|trl\.?|trail|loop|cr|co\.?\s*rd\.?)\b|\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b|\b\d{5}(?:-\d{4})?\b)/iu;
+
+const INLINE_NAME_ROLE_SUFFIX_RE =
+  /^([A-Z][A-Za-z'.-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z'.-]+){1,3})\s+((?:town(?:ship)?\s+)?(?:vice[\s-]+chair(?:person|man|woman)?|(?:town\s+board\s+)?chair(?:person|man|woman)?|supervisor(?:\s+(?:seat\s+)?(?:[A-E]|[1-5]))?|clerk\s*[-/&]\s*treasurer|clerk|treasurer))$/iu;
 
 function classifyMnTownRole(
   rawRole: string,
@@ -865,7 +930,16 @@ export function parseMnCountyTownPage(
     const line = textLines[i] ?? '';
     const colon = /^([^:]{2,70}):\s*(.+)$/u.exec(line);
     if (colon?.[1] !== undefined && colon[2] !== undefined) {
-      pairs.push({ roleRaw: words(colon[1]), valueRaw: words(colon[2]) });
+      const left = words(colon[1]);
+      const right = words(colon[2]);
+      if (
+        classifyMnTownRole(left, 'all_elected') === null &&
+        classifyMnTownRole(right, 'all_elected') !== null
+      ) {
+        pairs.push({ roleRaw: right, valueRaw: left });
+      } else {
+        pairs.push({ roleRaw: left, valueRaw: right });
+      }
       continue;
     }
     const glued =
@@ -878,7 +952,16 @@ export function parseMnCountyTownPage(
     }
     const dash = /^([A-Za-z][A-Za-z0-9 ./'-]{2,55}?)\s+[-–—]\s+(.+)$/u.exec(line);
     if (dash?.[1] !== undefined && dash[2] !== undefined) {
-      pairs.push({ roleRaw: words(dash[1]), valueRaw: words(dash[2]) });
+      const left = words(dash[1]);
+      const right = words(dash[2]);
+      if (
+        classifyMnTownRole(left, 'all_elected') === null &&
+        classifyMnTownRole(right, 'all_elected') !== null
+      ) {
+        pairs.push({ roleRaw: right, valueRaw: left });
+      } else {
+        pairs.push({ roleRaw: left, valueRaw: right });
+      }
       continue;
     }
     const standalone = classifyMnTownRole(line, 'all_elected');
@@ -886,6 +969,36 @@ export function parseMnCountyTownPage(
       const next = textLines[i + 1] ?? '';
       if (classifyMnTownRole(next, 'all_elected') === null && !EXCLUDED_TOWN_ROLE_RE.test(next)) {
         pairs.push({ roleRaw: line, valueRaw: next });
+        i += 1;
+        continue;
+      }
+    }
+    // Name-before-Role on adjacent lines (`Name` on line i, `Role` on line i+1).
+    if (standalone === null && !EXCLUDED_TOWN_ROLE_RE.test(line) && i + 1 < textLines.length) {
+      const next = textLines[i + 1] ?? '';
+      const nextRole = classifyMnTownRole(next, 'all_elected');
+      if (nextRole !== null) {
+        const candidate = stripPiiAndExtractTerm(line).nameText;
+        if (
+          candidate !== '' &&
+          (cleanHolder(candidate) !== null || holderName(normalizeCase(candidate)) !== null)
+        ) {
+          pairs.push({ roleRaw: next, valueRaw: line });
+          i += 1;
+          continue;
+        }
+      }
+    }
+    // Inline `Name Role` without colon or dash (e.g. `Jordan Averill Supervisor`, `Avery Quill Chair`).
+    const inlineNoSep = INLINE_NAME_ROLE_SUFFIX_RE.exec(
+      stripPiiAndExtractTerm(line).nameText !== ''
+        ? line.replace(INLINE_PII_CUT_RE, '').trim()
+        : line,
+    );
+    if (inlineNoSep?.[1] !== undefined && inlineNoSep[2] !== undefined) {
+      const roleCandidate = words(inlineNoSep[2]);
+      if (classifyMnTownRole(roleCandidate, 'all_elected') !== null) {
+        pairs.push({ roleRaw: roleCandidate, valueRaw: words(inlineNoSep[1]) });
       }
     }
   }
@@ -898,6 +1011,12 @@ export function parseMnCountyTownPage(
   const refusedPlaceNames: string[] = [];
   let heldTurnoverRows = 0;
   const seenRowKeys = new Set<string>();
+  const boardMemberIndexByName = new Map<string, number>();
+  let boardSeatCount = 0;
+  const hasFiveSeatMarker = pairs.some((p) =>
+    /\b(?:seat|position|supervisor)\s+[DE45]\b/iu.test(p.roleRaw),
+  );
+  const maxBoardSeats = hasFiveSeatMarker ? 5 : 3;
 
   for (const pair of pairs) {
     const classified = classifyMnTownRole(pair.roleRaw, profile.allowedRoles);
@@ -941,6 +1060,45 @@ export function parseMnCountyTownPage(
 
     const dedupKey = `${classified.officeTitle.toLowerCase()}|${(classified.seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
     if (seenRowKeys.has(dedupKey)) continue;
+
+    // Keep Chairperson/Chairman as 1 of the 3 board supervisors (never add a 4th seat):
+    // deduplicate the same person across Town Board Chair / Vice Chair / Supervisor, and never
+    // emit more Town Board rows than the board size.
+    const isBoardRow = classified.bodyName === 'Town Board';
+    if (isBoardRow) {
+      const personKey = holder.full.toLowerCase();
+      const existingIdx = boardMemberIndexByName.get(personKey);
+      if (existingIdx !== undefined) {
+        const existing = rows[existingIdx];
+        if (existing !== undefined && existing.role === null && classified.role !== null) {
+          rows[existingIdx] = directoryRow({
+            directory: profile.directory,
+            unit: {
+              state: 'MN',
+              name: townName,
+              kind: 'township',
+              county: profile.county,
+            },
+            officeTitle: classified.officeTitle,
+            bodyName: classified.bodyName,
+            seat: classified.seat ?? existing.seat,
+            holder,
+            role: classified.role,
+            termEnd: termEnd ?? existing.termEnd,
+            selection: 'elected',
+            sourceUrl,
+            quote: existing.quote,
+            readOn,
+            asOf: lastMod,
+          });
+        }
+        seenRowKeys.add(dedupKey);
+        continue;
+      }
+      if (boardSeatCount >= maxBoardSeats) continue;
+      boardSeatCount += 1;
+    }
+
     seenRowKeys.add(dedupKey);
 
     const quoteParts = [
@@ -972,6 +1130,9 @@ export function parseMnCountyTownPage(
       asOf: lastMod,
     });
     if (!rowCarriesContact(built)) {
+      if (isBoardRow) {
+        boardMemberIndexByName.set(holder.full.toLowerCase(), rows.length);
+      }
       rows.push(built);
     }
   }

@@ -168,4 +168,49 @@ describe('mn-county-townships-batch2', () => {
     expect(murray.kind).toBe('ok');
     if (murray.kind === 'ok') expect(murray.rows).toHaveLength(2);
   });
+
+  it('reconstructs Benton County split two-line township headings, consumes parenthesized chair titles, and reads term/appointment column (CR-84)', () => {
+    const page: PdfItem[] = [
+      // Split two-line township heading ("SAUK RAPIDS" on line 1, "TOWNSHIP:" on line 2)
+      item(62, 700, 'SAUK RAPIDS'),
+      item(210, 700, 'SUPERVISOR (CHAIR)'),
+      item(290, 700, 'RILEY PARK'),
+      item(475, 700, '(320) 555-0140'),
+      item(610, 700, '2028'),
+      item(62, 684, 'TOWNSHIP:'),
+      item(210, 684, 'SUPERVISOR'),
+      item(290, 684, 'JORDAN MERCER (VICE CHAIR)'),
+      item(610, 684, '2027'),
+      item(210, 668, 'CLERK'),
+      item(290, 668, 'MORGAN HALE'),
+      item(475, 668, 'mhale@example.org'),
+      item(610, 668, 'Appointed'),
+      item(210, 652, 'TREASURER (APPT)'),
+      item(290, 652, 'CASEY SUTTON'),
+      item(610, 652, 'APPT'),
+    ];
+    const read = parseMnBentonTownshipsPdf([page], {
+      sourceUrl: MN_BENTON_URL,
+      readOn: '2026-12-23',
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.counts.droppedContact).toBe(0);
+    expect(read.unreadLines).toEqual([]);
+    expect(
+      read.rows.map((r) => [
+        r.unit.name,
+        r.officeTitle,
+        r.holder?.full,
+        r.role,
+        r.selection,
+        r.termEnd,
+      ]),
+    ).toEqual([
+      ['Sauk Rapids', 'Clerk', 'Morgan Hale', null, 'appointed', null],
+      ['Sauk Rapids', 'Supervisor', 'Jordan Mercer', 'Vice Chair', 'elected', '2027'],
+      ['Sauk Rapids', 'Supervisor', 'Riley Park', 'Chair', 'elected', '2028'],
+      ['Sauk Rapids', 'Treasurer', 'Casey Sutton', null, 'appointed', null],
+    ]);
+  });
 });

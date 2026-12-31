@@ -15,12 +15,18 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import {
+  SD_EXPORT_CONTROL,
+  SD_SETTLE_CONTROL,
   SD_SOS_DATA_HOST,
   SD_SOS_HOST,
   SD_SOS_SOURCE_ID,
   SD_WHO_FILED_URL,
 } from '../../../collect/recipes/sd/sd-sos.ts';
+import { BrowserExportError, openBrowserSession } from '../../../lib/fetch/browser.ts';
+import type { FormBrowserSession } from '../../../lib/fetch/browser.ts';
+import type { PipelineFetcher } from '../../../lib/fetch/fetcher.ts';
 import type { Fetcher, StreamMeta, StreamResult } from '../../../lib/fetch/types.ts';
+import { assertHostAvailable, recordHostAccessStop } from '../../host-guard.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
@@ -408,47 +414,123 @@ function streamError(result: Exclude<StreamResult, { kind: 'streamed' }>): Filin
   }
 }
 
+export type SdSosSession = Pick<FormBrowserSession, 'exportAfterChoices' | 'close'>;
+
 export type SdSosDeps = {
   readonly fetcher?: Fetcher | null;
   readonly endpointUrl?: string;
+  readonly openSession?: (ctx: AdapterContext) => Promise<SdSosSession>;
 };
 
+function pipelineFetcher(fetcher: Fetcher): PipelineFetcher | null {
+  const candidate = fetcher as Partial<PipelineFetcher>;
+  return typeof candidate.robotsFor === 'function' &&
+    typeof candidate.acquireHostSlot === 'function' &&
+    typeof candidate.isForbidden === 'function'
+    ? (fetcher as PipelineFetcher)
+    : null;
+}
+
+function asBrowserFetchError(run: AdapterContext['run'], error: unknown): FilingFetchError {
+  if (error instanceof FilingFetchError) {
+    if (error.reason === 'disallowed' || error.reason === 'challenge') {
+      return recordHostAccessStop(run, SD_WHO_FILED_URL, error.reason);
+    }
+    return error;
+  }
+  if (error instanceof BrowserExportError) {
+    switch (error.result) {
+      case 'disallowed':
+        return recordHostAccessStop(run, SD_WHO_FILED_URL, 'disallowed');
+      case 'challenge':
+        return recordHostAccessStop(run, SD_WHO_FILED_URL, 'challenge');
+      case 'error':
+        return new FilingFetchError('fetch_failed');
+    }
+  }
+  return new FilingFetchError('fetch_failed');
+}
+
+async function openLiveSdSession(ctx: AdapterContext): Promise<SdSosSession> {
+  const fetcher = pipelineFetcher(ctx.run.fetcher);
+  if (fetcher === null) {
+    throw new FilingFetchError('fetch_failed', 'the run has no pipeline fetcher');
+  }
+  return openBrowserSession(fetcher, ctx.run.log, { hosts: SD_SOS_HOSTS });
+}
+
 /**
- * Fetches the public South Dakota candidate payload in memory (`transientStream: true`), extracts
- * only the 6 allow-listed non-PII columns, normalizes to deterministic CSV, and stores a raw
- * snapshot only when the sanitized body SHA-256 changes.
+ * Fetches the public South Dakota candidate payload — via the honest browser session on
+ * `vip.sdsos.gov/who-filed?eid=774` ("More Filters" + "Export to CSV") in live runs so the SPA
+ * uses its own anonymous session with `sd-prd-publicportalapi.totalvote.com`, or via transient
+ * stream when an explicit `fetcher`/`endpointUrl` override is supplied — extracts only the 6
+ * allow-listed non-PII columns, normalizes to deterministic CSV, and stores a raw snapshot only
+ * when the sanitized body SHA-256 changes.
  */
 export async function fetchSdSos(
   ctx: AdapterContext,
   deps: SdSosDeps = {},
 ): Promise<RawSnapshot | null> {
-  const fetcher = deps.fetcher ?? ctx.run.fetcher;
-  const endpointUrl = deps.endpointUrl ?? SD_SOS_DEFAULT_API_URL;
-  const chunks: Buffer[] = [];
+  let rawBytes: Uint8Array;
+  let sourceUrl: string;
   let status = 200;
 
-  const result = await fetcher.stream(
-    {
-      url: endpointUrl,
-      class: 'adapter',
-      state: SD_STATE,
-      purpose: `stream:${SD_SOS_SOURCE_ID}`,
-      maxBytes: MAX_BYTES,
-      transientStream: true,
-    },
-    async (body, meta: StreamMeta) => {
-      status = meta.status;
-      if (meta.status !== 200) return 'abort';
-      for await (const chunk of body as AsyncIterable<Uint8Array>) {
-        chunks.push(Buffer.from(chunk));
-      }
-      return 'done';
-    },
-  );
-  if (result.kind !== 'streamed') throw streamError(result);
-  if (result.aborted || result.status !== 200) throw new FilingFetchError('fetch_failed');
+  if (
+    deps.openSession !== undefined ||
+    (deps.fetcher === undefined && deps.endpointUrl === undefined)
+  ) {
+    assertHostAvailable(ctx.run, SD_WHO_FILED_URL);
+    const opener = deps.openSession ?? openLiveSdSession;
+    let session: SdSosSession;
+    try {
+      session = await opener(ctx);
+    } catch (error) {
+      throw asBrowserFetchError(ctx.run, error);
+    }
+    try {
+      const exported = await session.exportAfterChoices({
+        pageUrl: SD_WHO_FILED_URL,
+        state: SD_STATE,
+        choices: [],
+        buttonText: SD_EXPORT_CONTROL,
+        presses: [SD_SETTLE_CONTROL],
+      });
+      rawBytes = exported.bytes;
+      status = exported.status;
+      sourceUrl = SD_WHO_FILED_URL;
+    } catch (error) {
+      throw asBrowserFetchError(ctx.run, error);
+    } finally {
+      await session.close();
+    }
+  } else {
+    const fetcher = deps.fetcher ?? ctx.run.fetcher;
+    const endpointUrl = deps.endpointUrl ?? SD_SOS_DEFAULT_API_URL;
+    const chunks: Buffer[] = [];
+    const result = await fetcher.stream(
+      {
+        url: endpointUrl,
+        class: 'adapter',
+        state: SD_STATE,
+        purpose: `stream:${SD_SOS_SOURCE_ID}`,
+        maxBytes: MAX_BYTES,
+        transientStream: true,
+      },
+      async (body, meta: StreamMeta) => {
+        status = meta.status;
+        if (meta.status !== 200) return 'abort';
+        for await (const chunk of body as AsyncIterable<Uint8Array>) {
+          chunks.push(Buffer.from(chunk));
+        }
+        return 'done';
+      },
+    );
+    if (result.kind !== 'streamed') throw streamError(result);
+    if (result.aborted || result.status !== 200) throw new FilingFetchError('fetch_failed');
+    rawBytes = new Uint8Array(Buffer.concat(chunks));
+    sourceUrl = endpointUrl;
+  }
 
-  const rawBytes = new Uint8Array(Buffer.concat(chunks));
   const text = decodeUtf8(rawBytes);
   const trimmed = text.trimStart();
   const rows =
@@ -471,7 +553,7 @@ export async function fetchSdSos(
     now: ctx.run.now,
     ext: 'csv',
     body: normalized,
-    url: endpointUrl,
+    url: sourceUrl,
     status,
   });
 }

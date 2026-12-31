@@ -154,6 +154,10 @@ import {
   readCaBartBoard,
 } from '../../../sources/state-local-rosters/ca-bart-board.ts';
 import {
+  CA_CDIAC_BOND_STATEMENTS,
+  readCaCdiacBondStatements,
+} from '../../../sources/state-local-rosters/ca-cdiac-bond-statements.ts';
+import {
   CA_SACRAMENTO_SUPERVISORS,
   readCaSacramentoSupervisors,
 } from '../../../sources/state-local-rosters/ca-sacramento-supervisors.ts';
@@ -351,6 +355,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CA_COE_SCHOOL_BOARDS.key, (ctx) => readCaCoeSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('CA'),
   civicPatchVerifiedReader('CA'),
+  [CA_CDIAC_BOND_STATEMENTS.key, (ctx) => readCaCdiacBondStatements(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

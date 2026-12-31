@@ -716,6 +716,31 @@ describe('OH results contest map', () => {
     ).toBeNull();
   });
 
+  it('resolves Ohio State Board of Education Districts 1 through 11 and rejects out-of-range districts', () => {
+    const sboeCtx: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'oh-sboe-d6',
+          title: 'Ohio State Board of Education, District 6',
+          jurisdictionKey: 'state:OH',
+          districtKey: 'tiger:state:39',
+          officeTypeId: 'state-education-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('Member of State Board of Education, District 6'), sboeCtx)).toBe(
+      'oh-sboe-d6',
+    );
+    expect(resolveOffice(row('State Board of Education 6th District'), sboeCtx)).toBe('oh-sboe-d6');
+    expect(
+      resolveOffice(row('Member of State Board of Education, District 12'), sboeCtx),
+    ).toBeNull();
+  });
+
   it('resolves expanded Ohio county ballot title patterns while refusing cross-county ambiguity', () => {
     const extendedParse: ParseContext = {
       ...PARSE,

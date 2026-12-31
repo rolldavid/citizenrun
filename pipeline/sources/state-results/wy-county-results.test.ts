@@ -7,11 +7,16 @@ import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
 import {
+  WY_2026_PRIMARY_PBP_SOURCES,
+  WY_COUNTY_ALL_DATES,
   WY_COUNTY_GENERAL_DATES,
   WY_COUNTY_SOURCE_ID,
   WY_COUNTY_TEXT_SOURCES,
+  WY_PRIMARY_2026_DATE,
+  buildWy2026PrimaryPbPUrl,
   parseWyAlbanyRecountPdf,
   parseWyCountyTextPdf,
+  parseWyPrimaryPbPPrecinctCommittees,
   parseWyRotatedPrecinctPdf,
   resolveWyCounty,
   wyCountyResults,
@@ -597,6 +602,200 @@ describe('wy-county-results', () => {
     ).toMatchObject({
       officeSlug: 'wy-albany-county-board-of-county-commissioners',
       kind: 'general',
+    });
+  });
+
+  it('registers all 23 Wyoming county 2026 Primary PbP PDFs with _TBC suffix for Lincoln and Platte', async () => {
+    expect(WY_2026_PRIMARY_PBP_SOURCES).toHaveLength(23);
+    expect(WY_COUNTY_ALL_DATES).toEqual(['2024-11-05', '2026-08-18', '2026-11-03']);
+    expect(
+      await wyCountyResults.listDates({} as Parameters<typeof wyCountyResults.listDates>[0]),
+    ).toEqual(['2024-11-05', '2026-08-18', '2026-11-03']);
+    expect(wyCountyResults.expectedExportUrls?.(WY_PRIMARY_2026_DATE)).toHaveLength(23);
+
+    const expectedCounties = [
+      'Albany',
+      'Big Horn',
+      'Campbell',
+      'Carbon',
+      'Converse',
+      'Crook',
+      'Fremont',
+      'Goshen',
+      'Hot Springs',
+      'Johnson',
+      'Laramie',
+      'Lincoln',
+      'Natrona',
+      'Niobrara',
+      'Park',
+      'Platte',
+      'Sheridan',
+      'Sublette',
+      'Sweetwater',
+      'Teton',
+      'Uinta',
+      'Washakie',
+      'Weston',
+    ];
+    expect(WY_2026_PRIMARY_PBP_SOURCES.map((s) => s.countyName)).toEqual(expectedCounties);
+    expect(new Set(WY_2026_PRIMARY_PBP_SOURCES.map((s) => s.countyFips)).size).toBe(23);
+
+    for (const source of WY_2026_PRIMARY_PBP_SOURCES) {
+      const built = buildWy2026PrimaryPbPUrl(source.countyName);
+      expect(source.url).toBe(built);
+      expect(
+        source.url.startsWith('https://sos.wyo.gov/Elections/Docs/2026/Results/Primary/'),
+      ).toBe(true);
+      if (source.countyName === 'Lincoln' || source.countyName === 'Platte') {
+        expect(source.tbcSuffix).toBe(true);
+        expect(source.url).toBe(
+          `https://sos.wyo.gov/Elections/Docs/2026/Results/Primary/2026_${source.countyName}_County_Primary_PbP_TBC.pdf`,
+        );
+      } else {
+        expect(source.tbcSuffix).toBe(false);
+        expect(source.url).toBe(
+          `https://sos.wyo.gov/Elections/Docs/2026/Results/Primary/2026_${source.countyName.replace(/\s+/gu, '_')}_County_Primary_PbP.pdf`,
+        );
+      }
+
+      const stored: StoredExport = {
+        date: WY_PRIMARY_2026_DATE,
+        objectKey: `datasets/wy-county-results/${wyCountyStoredFileName(source)}`,
+        url: source.url,
+        sha256: 'b'.repeat(64),
+        etag: null,
+        lastModified: null,
+        fetchedAt: '2026-12-30T12:00:00.000Z',
+      };
+      expect(wyCountySourceFromStored(stored)?.key).toBe(source.key);
+    }
+  });
+
+  it('parses precinct committeeman and committeewoman contests by party and precinct from PbP text', () => {
+    const pbpText = [
+      '2026 Primary Election Precinct by Precinct Official Results',
+      'Laramie County, Wyoming',
+      '',
+      'REPUBLICAN PARTY',
+      'Precinct Committeeman 1-1',
+      'Vote For 2',
+      'Alex M. Porter                   48',
+      'Jordan K. Vance                  37',
+      'Write-In                          4',
+      '',
+      'Precinct Committeewoman 1-1',
+      'Vote For 1',
+      'Morgan L. Reed                   52',
+      'Write-In                          2',
+      '',
+      'DEMOCRATIC PARTY',
+      'Precinct Committeeman Precinct 2-3',
+      'Vote For 1',
+      'Casey R. Morales                 29',
+      'Write-In: Sam T. Brooks           6',
+      '',
+      'United States Representative',
+      'Vote For 1',
+      'Fixture Candidate               840',
+    ].join('\n');
+
+    const parsed = parseWyPrimaryPbPPrecinctCommittees(pbpText, 'Laramie', WY_PRIMARY_2026_DATE);
+    expect(parsed.hasPrecinctCommittees).toBe(true);
+    expect(parsed.reason).toBeNull();
+    expect(parsed.county).toBe('Laramie County');
+    expect(parsed.contests).toEqual([
+      {
+        county: 'Laramie County',
+        electionDate: WY_PRIMARY_2026_DATE,
+        party: 'republican',
+        role: 'committeeman',
+        precinct: '1-1',
+        voteFor: 2,
+        candidates: [
+          { name: 'Alex M. Porter', votes: 48, writeIn: false },
+          { name: 'Jordan K. Vance', votes: 37, writeIn: false },
+        ],
+        writeInTotal: 4,
+      },
+      {
+        county: 'Laramie County',
+        electionDate: WY_PRIMARY_2026_DATE,
+        party: 'republican',
+        role: 'committeewoman',
+        precinct: '1-1',
+        voteFor: 1,
+        candidates: [{ name: 'Morgan L. Reed', votes: 52, writeIn: false }],
+        writeInTotal: 2,
+      },
+      {
+        county: 'Laramie County',
+        electionDate: WY_PRIMARY_2026_DATE,
+        party: 'democratic',
+        role: 'committeeman',
+        precinct: '2-3',
+        voteFor: 1,
+        candidates: [
+          { name: 'Casey R. Morales', votes: 29, writeIn: false },
+          { name: 'Sam T. Brooks', votes: 6, writeIn: true },
+        ],
+        writeInTotal: 0,
+      },
+    ]);
+    expect(parsed.tallies).toHaveLength(3);
+  });
+
+  it('returns an explicit structured no-precinct-committees receipt when a county PbP omits them', async () => {
+    const noCommitteeText = [
+      '2026 Primary Election Precinct by Precinct Official Results',
+      'Platte County, Wyoming',
+      'REPUBLICAN PARTY',
+      'United States Senator',
+      'Vote For 1',
+      'Fixture Candidate One           412',
+      'County Commissioner',
+      'Vote For 2',
+      'Fixture Candidate Two           388',
+    ].join('\n');
+
+    const receipt = parseWyPrimaryPbPPrecinctCommittees(
+      noCommitteeText,
+      'Platte County',
+      WY_PRIMARY_2026_DATE,
+    );
+    expect(receipt).toEqual({
+      county: 'Platte County',
+      electionDate: WY_PRIMARY_2026_DATE,
+      hasPrecinctCommittees: false,
+      reason: 'no_precinct_committee_contests_in_pbp',
+      contests: [],
+      tallies: [],
+    });
+
+    const emptyReceipt = parseWyPrimaryPbPPrecinctCommittees('', 'Lincoln', WY_PRIMARY_2026_DATE);
+    expect(emptyReceipt).toEqual({
+      county: 'Lincoln County',
+      electionDate: WY_PRIMARY_2026_DATE,
+      hasPrecinctCommittees: false,
+      reason: 'empty_pbp_text',
+      contests: [],
+      tallies: [],
+    });
+
+    // End-to-end PDF dispatch through parseWyCountyTextPdf for a Primary PbP PDF.
+    const pdfBytes = await syntheticPortraitPages([noCommitteeText.split('\n')]);
+    const platteSource = WY_2026_PRIMARY_PBP_SOURCES.find((s) => s.countyName === 'Platte');
+    if (platteSource === undefined) throw new Error('missing Platte PbP source');
+    const pdfParsed = await parseWyCountyTextPdf(pdfBytes, platteSource);
+    expect(pdfParsed.tallies).toEqual([]);
+    expect(pdfParsed.certification).toMatchObject({
+      accepted: true,
+      certified: true,
+      reason: 'certified_official',
+    });
+    expect(pdfParsed.pbpReceipt).toMatchObject({
+      hasPrecinctCommittees: false,
+      reason: 'no_precinct_committee_contests_in_pbp',
     });
   });
 });

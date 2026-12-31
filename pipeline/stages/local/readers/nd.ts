@@ -33,6 +33,10 @@ import {
   readNdNdacoCountyWebsites,
 } from '../../../sources/state-local-rosters/nd-ndaco-county-websites.ts';
 import {
+  ND_NEWSPAPER_NOTICES,
+  readNdNewspaperNotices,
+} from '../../../sources/state-local-rosters/nd-newspaper-notices.ts';
+import {
   ND_DPI_SCHOOL_PRESIDENTS,
   readNdDpiSchoolPresidents,
 } from '../../../sources/state-local-rosters/nd-dpi-school-presidents.ts';
@@ -54,6 +58,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...ND_BATCH23_READERS,
   ...countyLocalDirectoryReaders('ND'),
   civicPatchVerifiedReader('ND'),
+  [ND_NEWSPAPER_NOTICES.key, (ctx) => readNdNewspaperNotices(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

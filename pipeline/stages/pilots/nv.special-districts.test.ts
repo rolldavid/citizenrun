@@ -203,6 +203,11 @@ describe('Nevada special districts', () => {
       ],
       ['library-district', false, []],
       ['housing-authority', false, []],
+      [
+        'county-hospital-district',
+        true,
+        [['hospital-district-board', 5, 4, 'nv_district_biennial', false]],
+      ],
     ]);
     // Each board is elected in parts with no split a source gives per district (D-993 item 1).
     for (const block of template.special_districts) {

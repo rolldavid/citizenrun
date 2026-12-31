@@ -56,6 +56,7 @@ import { SOURCE as caSosResults } from './ca.ts';
 import { civeraArchivesSource, njGloucesterCiveraResults } from './civera-archives.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
+import { coColoradoSpringsResults } from './co-colorado-springs.ts';
 import { isCountyScopedSource, resolveResultContests, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
 import {
@@ -134,6 +135,7 @@ import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
 import { nyDutchessResults } from './ny-dutchess.ts';
 import { nyGreeneResults } from './ny-greene.ts';
+import { nyMonroeVillagesResults } from './ny-monroe-villages.ts';
 import {
   nyOswegoResults,
   nySchoharieResults,
@@ -164,6 +166,7 @@ import {
 import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
+import { tnRutherfordResults } from './tn-rutherford.ts';
 import { SOURCE as txSosResults } from './tx.ts';
 import { SOURCE as txMay2026DistrictResults } from './tx-may-2026-districts.ts';
 import { SOURCE as txSosUnopposedResults } from './tx-sos-unopposed.ts';
@@ -254,7 +257,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AS: [asEoResults],
   AZ: [azSosResults, azEnhancedCountyResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
-  CO: [coSosResults],
+  CO: [coSosResults, coColoradoSpringsResults],
   CT: [ctSotsResults, ctCtemsResults],
   DC: [dcBoeResults],
   DE: [deSosResults],
@@ -302,6 +305,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     nySenecaResults,
     nyDutchessResults,
     nyWestchesterCanvassResults,
+    nyMonroeVillagesResults,
   ],
   OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
@@ -310,7 +314,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   RI: [riBoeResults],
   SC: [scResults],
   SD: SD_SOURCES,
-  TN: [tnSosResults],
+  TN: [tnSosResults, tnRutherfordResults],
   TX: [txSosResults, txTlcResults, txSosUnopposedResults, txMay2026DistrictResults],
   UT: [utLtgovResults],
   VA: [vaResults],

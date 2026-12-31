@@ -145,3 +145,15 @@ export const GATED_READERS: readonly string[] = [
   MA_BOSTON_REPUBLICAN_WARD_COMMITTEES.key,
   MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES.key,
 ];
+
+export {
+  detectMaWeekdayConflict,
+  evaluateMaFilingFormControl,
+  parseMaEarlyFilingNotice,
+} from './ma-early-filings.ts';
+export type {
+  MaEarlyFilingNotice,
+  MaEarlyOpening,
+  MaFormControlEvaluation,
+  MaWeekdayConflict,
+} from './ma-early-filings.ts';

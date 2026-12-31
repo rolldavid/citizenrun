@@ -4,7 +4,10 @@ import {
   ME_MIN_ATTACHMENT_BYTES,
   ME_SUMMARY_SOURCE_ID,
   SOURCE_IDS,
+  classifyMeAttachmentFamily,
+  parseMeEditionTimestamp,
   parseMeSummaryCsv,
+  parseMeVersionWhen,
   resolveMeFinanceOffice,
   selectMeAttachments,
 } from './me-summary.ts';
@@ -13,7 +16,7 @@ import { emptySummaryCounts } from './types.ts';
 
 const TODAY = '2026-12-24';
 
-describe('me-summary', () => {
+describe('me-summary (CR-60)', () => {
   it('declares registered source id', () => {
     expect(SOURCE_IDS).toEqual([ME_SUMMARY_SOURCE_ID]);
   });
@@ -40,8 +43,88 @@ describe('me-summary', () => {
     const selected = selectMeAttachments(json, TODAY);
     expect(selected).toHaveLength(1);
     expect(selected[0]?.id).toBe('att-good');
+    expect(selected[0]?.family).toBe('primary_cash_on_hand');
     expect(selected[0]?.versionDate).toBe('2026-12-21');
+    expect(selected[0]?.versionWhen).toBe('2026-12-21T12:00:00.000Z');
     expect(ME_MIN_ATTACHMENT_BYTES).toBeGreaterThan(1);
+  });
+
+  it('parses MMDDYYYY HHMMAM/PM edition timestamps, preserves full version.when, rejects stale re-uploads, and excludes Transactions dumps', () => {
+    expect(parseMeEditionTimestamp('All Filers 12212026 1130AM.csv', TODAY)).toBe(
+      '2026-12-21T11:30:00',
+    );
+    expect(parseMeEditionTimestamp('All Filers 12142026 915AM.csv', TODAY)).toBe(
+      '2026-12-14T09:15:00',
+    );
+    expect(parseMeEditionTimestamp('All Filers 12212026 145PM.csv', TODAY)).toBe(
+      '2026-12-21T13:45:00',
+    );
+    expect(parseMeVersionWhen('2026-12-21T16:45:12.000Z', TODAY)).toBe('2026-12-21T16:45:12.000Z');
+
+    expect(classifyMeAttachmentFamily('All Filers Transactions 12212026 1130AM.csv')).toBeNull();
+    expect(classifyMeAttachmentFamily('Primary Cash-on-Hand 12212026 1130AM.csv')).toBe(
+      'primary_cash_on_hand',
+    );
+    expect(classifyMeAttachmentFamily('2026 All Filers 12212026 1130AM.csv')).toBe(
+      'candidate_registrations',
+    );
+
+    const json = JSON.stringify({
+      results: [
+        // Transactions dump must be excluded even though it mentions All Filers.
+        {
+          id: 'att-tx',
+          title: 'All Filers Transactions 12222026 100PM.csv',
+          extensions: { fileSize: 90000 },
+          version: { when: '2026-12-22T18:00:00.000Z' },
+          _links: { download: '/download/attachments/2763390977/tx.csv' },
+        },
+        // Stale re-upload: newer version.when (Dec 22) but older embedded edition date (Dec 14).
+        {
+          id: 'att-stale-reupload',
+          title: '2026 All Filers 12142026 915AM.csv',
+          extensions: { fileSize: 55000 },
+          version: { when: '2026-12-22T15:00:00.000Z' },
+          _links: { download: '/download/attachments/2763390977/stale.csv' },
+        },
+        // Newer embedded edition (Dec 21 11:30AM) with earlier upload (Dec 21 16:00Z).
+        {
+          id: 'att-dec21-early',
+          title: '2026 All Filers 12212026 1130AM.csv',
+          extensions: { fileSize: 56000 },
+          version: { when: '2026-12-21T16:00:00.000Z' },
+          _links: { download: '/download/attachments/2763390977/dec21-early.csv' },
+        },
+        // Same Dec 21 11:30AM edition uploaded later the same day (17:45Z) — breaks tie using full version.when!
+        {
+          id: 'att-dec21-late',
+          title: '2026 All Filers 12212026 1130AM.csv',
+          extensions: { fileSize: 56100 },
+          version: { when: '2026-12-21T17:45:00.000Z' },
+          _links: { download: '/download/attachments/2763390977/dec21-late.csv' },
+        },
+        // Separate family: Primary Cash-on-Hand stays distinct from candidate registrations.
+        {
+          id: 'att-coh',
+          title: 'Primary Cash-on-Hand 12212026 1130AM.csv',
+          extensions: { fileSize: 48200 },
+          version: { when: '2026-12-21T17:00:00.000Z' },
+          _links: { download: '/download/attachments/2763390977/coh.csv' },
+        },
+      ],
+    });
+
+    const allSelected = selectMeAttachments(json, TODAY);
+    expect(allSelected.map((a) => a.id)).toEqual(['att-dec21-late', 'att-coh', 'att-dec21-early']);
+    expect(allSelected.some((a) => a.id === 'att-tx')).toBe(false);
+    expect(allSelected.some((a) => a.id === 'att-stale-reupload')).toBe(false);
+
+    const regsOnly = selectMeAttachments(json, TODAY, { family: 'candidate_registrations' });
+    expect(regsOnly.map((a) => a.id)).toEqual(['att-dec21-late', 'att-dec21-early']);
+    expect(regsOnly.every((a) => a.family === 'candidate_registrations')).toBe(true);
+
+    const cohOnly = selectMeAttachments(json, TODAY, { family: 'primary_cash_on_hand' });
+    expect(cohOnly.map((a) => a.id)).toEqual(['att-coh']);
   });
 
   it('ALWAYS keeps cashOnHandCents null (publisher-computed cash is not a filed balance) and publishes raised/spent only', () => {

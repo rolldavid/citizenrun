@@ -1385,4 +1385,72 @@ describe('mi-county-pdfs catalog and readers', () => {
       ]);
     });
   });
+
+  describe('CR-87 Montcalm November 2026 clerk URL and CR-88 unresolved write-in winner guard', () => {
+    it('points Montcalm clerkUrl to November 3, 2026 Election Results while isolating 2024 warning on 2024', () => {
+      const montcalm = findMiCountyPdfEntry('montcalm');
+      expect(montcalm?.clerkUrl).toBe(
+        'https://www.montcalm.us/957/November-3-2026-Election-Results',
+      );
+      expect(montcalm?.files['2024']?.verified).toBe(false);
+      expect(montcalm?.files['2024']?.electionNightPrint).toBe(true);
+      expect(montcalm?.files['2026']?.verified).toBe(true);
+      expect(montcalm?.files['2026']?.electionNightPrint).toBeUndefined();
+    });
+
+    it('never promotes write-in or ballot winners when unresolved writeInTotal >= top or cutoff candidate votes', () => {
+      // Single-seat named write-in 1 vs unresolved 79 -> HELD!
+      const singleWriteIn = selectContestWinners({
+        contestName: 'Village of Alpha President',
+        districtText: null,
+        jurisdictionText: 'Iron County',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 79,
+        noBallotCandidate: true,
+        candidates: [{ name: 'Alice Writein', partyText: null, votes: 1, writeIn: true }],
+      });
+      expect(singleWriteIn).toEqual({
+        status: 'held_unresolved_write_in',
+        seats: 1,
+        winners: [],
+      });
+
+      // Multi-seat named write-ins (4 and 3) vs unresolved 69 -> HELD!
+      const multiWriteIn = selectContestWinners({
+        contestName: 'Village of Alpha Trustee',
+        districtText: null,
+        jurisdictionText: 'Iron County',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 2,
+        writeInTotal: 69,
+        noBallotCandidate: true,
+        candidates: [
+          { name: 'Alice Writein', partyText: null, votes: 4, writeIn: true },
+          { name: 'Bob Writein', partyText: null, votes: 3, writeIn: true },
+        ],
+      });
+      expect(multiWriteIn).toEqual({
+        status: 'held_unresolved_write_in',
+        seats: 2,
+        winners: [],
+      });
+
+      // Regular ballot leader clearly ahead of small unresolved write-in tail -> RESOLVED!
+      const clearBallot = selectContestWinners({
+        contestName: 'Village of Alpha Clerk',
+        districtText: null,
+        jurisdictionText: 'Iron County',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 10,
+        candidates: [{ name: 'Clara Ballot', partyText: null, votes: 210, writeIn: false }],
+      });
+      expect(clearBallot.status).toBe('resolved');
+      expect(clearBallot.winners.map((w) => w.name)).toEqual(['Clara Ballot']);
+    });
+  });
 });

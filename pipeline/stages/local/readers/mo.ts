@@ -93,6 +93,7 @@ import {
   readMoNwmorcogDirectory,
   readMoOfrpcDirectory,
 } from '../../../sources/state-local-rosters/mo-rpc-municipal-directories.ts';
+import { MO_OATH_NEWS, readMoOathNews } from '../../../sources/state-local-rosters/mo-oath-news.ts';
 import {
   MO_SPECIAL_DISTRICTS,
   readMoSpecialDistricts,
@@ -156,6 +157,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MO_NWMORCOG_DIRECTORY.key, (ctx) => readMoNwmorcogDirectory(ctx)],
   [MO_MARKTWAINCOG_DIRECTORY.key, (ctx) => readMoMarkTwainCogDirectory(ctx)],
   [MO_OFRPC_DIRECTORY.key, (ctx) => readMoOfrpcDirectory(ctx)],
+  [MO_OATH_NEWS.key, (ctx) => readMoOathNews(ctx)],
   [MO_SPECIAL_DISTRICTS.key, (ctx) => readMoSpecialDistricts(ctx)],
 ];
 
@@ -167,3 +169,5 @@ export const GATED_READERS: readonly string[] = [
   MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key,
   MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key,
 ];
+
+export * from '../../../sources/state-local-rosters/mo-pwsd-filings.ts';

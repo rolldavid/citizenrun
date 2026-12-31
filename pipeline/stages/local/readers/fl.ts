@@ -174,6 +174,10 @@ import {
   FL_ZEPHYRHILLS_COUNCIL,
   readFlZephyrhillsCouncil,
 } from '../../../sources/state-local-rosters/fl-zephyrhills-council.ts';
+import {
+  FL_AUDITOR_MUNICIPAL,
+  readFlAuditorMunicipal,
+} from '../../../sources/audit-rosters/fl-auditor-municipal.ts';
 import { FL_CDD_SITES, readFlCddSites } from '../../../sources/state-local-rosters/fl-cdd-sites.ts';
 
 export const READERS: readonly DirectoryReader[] = [
@@ -222,6 +226,7 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_DOS_ELECTED.key, (ctx) => readFlDosElected(ctx)],
   [FL_ENR_PARTY_ROSTERS.key, (ctx) => readFlEnrPartyRosters(ctx)],
   [FL_ZEPHYRHILLS_COUNCIL.key, (ctx) => readFlZephyrhillsCouncil(ctx)],
+  [FL_AUDITOR_MUNICIPAL.key, (ctx) => readFlAuditorMunicipal(ctx)],
   [FL_CDD_SITES.key, (ctx) => readFlCddSites(ctx)],
 ];
 

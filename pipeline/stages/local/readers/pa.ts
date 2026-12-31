@@ -9,6 +9,14 @@ import {
   readPaErieSchoolDirectors,
 } from '../../../sources/state-local-rosters/pa-erie-school-directors.ts';
 import {
+  PA_ERIE_ARCGIS_OFFICIALS,
+  readPaErieArcgisOfficials,
+} from '../../../sources/state-local-rosters/pa-erie-arcgis-officials.ts';
+import {
+  PA_CLARION_TOWNSHIPS,
+  readPaClarionTownships,
+} from '../../../sources/state-local-rosters/pa-clarion-townships.ts';
+import {
   PA_LIQUID_FUELS_AUDITS,
   readPaLiquidFuelsAudits,
 } from '../../../sources/audit-rosters/pa-liquid-fuels-audits.ts';
@@ -116,9 +124,15 @@ import {
   readPaPccdConstables,
 } from '../../../sources/state-local-rosters/pa-pccd-constables.ts';
 import {
+  PA_COUNTY_CONSTABLE_RESULTS_2021,
   PA_ERIE_COURT_CONSTABLES,
+  collectPaCountyConstableResults,
+  readPaCountyConstableResults,
   readPaErieCourtConstables,
 } from '../../../sources/state-local-rosters/pa-constables-2021.ts';
+import type { ReadPaCountyConstableOptions } from '../../../sources/state-local-rosters/pa-constables-2021.ts';
+import type { RunContext } from '../../../lib/runner.ts';
+import type { DirectoryRead } from '../../../sources/state-local-rosters/types.ts';
 import {
   PA_APPELLATE_JUDGES,
   readPaAppellateJudges,
@@ -176,6 +190,30 @@ import {
   readPaPrecinctOfficers,
   readPhiladelphiaElectionBoard,
 } from '../../../sources/state-local-rosters/pa-precinct-officers.ts';
+
+/**
+ * Standalone reader entry for Pennsylvania county constable result files (2021/2023/2027) and
+ * acceptance-gated county write-in constable tallies.
+ */
+export const PA_COUNTY_CONSTABLE_RESULTS_READER: DirectoryReader = [
+  PA_COUNTY_CONSTABLE_RESULTS_2021.key,
+  (ctx) => readPaCountyConstableResults(ctx),
+];
+
+/**
+ * Reads PCCD certified elected constables paired with county election constable winners (including
+ * acceptance-gated write-in winners) from `pa-constables-2021.ts`.
+ */
+export async function readPaPccdWithCountyConstables(
+  ctx: RunContext,
+  options?: ReadPaCountyConstableOptions,
+): Promise<DirectoryRead> {
+  const collected = await collectPaCountyConstableResults(ctx, options);
+  return readPaPccdConstables(
+    ctx,
+    collected.countyWinners.length > 0 ? { countyWinners: collected.countyWinners } : undefined,
+  );
+}
 
 export const READERS: readonly DirectoryReader[] = [
   [PA_PLEAS.key, readPaPleas],
@@ -247,13 +285,15 @@ export const READERS: readonly DirectoryReader[] = [
     s.key,
     (ctx) => readPaCountyCommittee(ctx, s.key as PaCountyCommitteeSourceId),
   ]),
-  [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdConstables(ctx)],
+  [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdWithCountyConstables(ctx)],
   [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
   [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
   [PA_PHILADELPHIA_ELECTION_BOARD.key, (ctx) => readPhiladelphiaElectionBoard(ctx)],
   [PA_PRECINCT_OFFICERS.key, (ctx) => readPaPrecinctOfficers(ctx)],
   [PA_LANCASTER_BOARD_AGENDA.key, (ctx) => readLancasterBoardAgenda(ctx)],
   [PA_ERIE_SCHOOL_DIRECTORS.key, (ctx) => readPaErieSchoolDirectors(ctx)],
+  [PA_ERIE_ARCGIS_OFFICIALS.key, (ctx) => readPaErieArcgisOfficials(ctx)],
+  [PA_CLARION_TOWNSHIPS.key, (ctx) => readPaClarionTownships(ctx)],
   [PA_LIQUID_FUELS_AUDITS.key, (ctx) => readPaLiquidFuelsAudits(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
   ...countyLocalDirectoryReaders('PA'),

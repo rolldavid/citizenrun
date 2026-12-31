@@ -37,7 +37,9 @@ import {
   readSdSosRegistersOfDeeds,
 } from '../../../sources/state-local-rosters/sd-sos-county-officers.ts';
 import {
+  SD_PUBLIC_NOTICE_MINUTES,
   SD_VACANCY_NOTICES,
+  readSdPublicNoticeMinutes,
   readSdVacancyNotices,
 } from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
 import {
@@ -72,6 +74,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
   [SD_GRANT_COUNTY_REVIEW_MINUTES.key, (ctx) => readSdGrantCountyReviewMinutes(ctx)],
   [SD_CLARK_COUNTY_COURIER_MINUTES.key, (ctx) => readSdClarkCountyCourierMinutes(ctx)],
+  [SD_PUBLIC_NOTICE_MINUTES.key, (ctx) => readSdPublicNoticeMinutes(ctx)],
   [SD_CHARLES_MIX_TOWNSHIPS.key, (ctx) => readSdCharlesMixTownships(ctx)],
 ];
 

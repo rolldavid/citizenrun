@@ -6,22 +6,35 @@ import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts'
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   PA_2021_COUNTY_RESULT_SOURCES,
+  PA_2027_CONSTABLE_ELECTION_DATE,
+  PA_2027_COUNTY_RESULT_SOURCES,
+  PA_COUNTY_CONSTABLE_RESULTS_2021,
   PA_ERIE_COURT_CONSTABLES,
   PA_ERIE_COURT_CONSTABLES_LANDING_URL,
   PA_ERIE_COURT_CONSTABLES_URL,
+  buildPa2027CountyResultSource,
+  collectPaCountyConstableResults,
   derivePaConstableBoardSizes,
   discoverErieCourtConstablesPdfUrl,
   extractCountyWinnersForPccdJoin,
+  firstMondayOfJanuary,
+  gatePaWriteInConstables,
+  mergePaConstableWinnersWithWriteIns,
+  paConstableTermDates,
   parsePa2021LiveVoterTurnoutXml,
   parsePa2021ResultsHtml,
   parsePa2021ResultsText,
   parsePa2021WprdcCsv,
   parsePaCountyConstableListText,
+  parsePaCountyWriteInConstablesCsv,
+  parsePaCountyWriteInConstablesText,
   parsePaErieCourtConstablesPages,
+  readPaCountyConstableResults,
   readPaErieCourtConstables,
   selectSupplementalPaTownshipAuditors,
   stripPrivateContactDetails,
 } from './pa-constables-2021.ts';
+import { parsePaAcceptanceStatusCsv } from '../state-results/pa-writein-acceptance.ts';
 import {
   PA_PCCD_CONSTABLES_URL,
   extractPaPccdCertifiedRecords,
@@ -180,7 +193,9 @@ describe('Pennsylvania 2021/2023 county constable & township auditor unified rea
         unitKind: 'borough',
         electionYear: 2021,
         seatCount: 3,
+        arrangement: 'by_district',
         wards: ['Ward 1', 'Ward 2'],
+        wardSeatCounts: { 'Ward 1': 1, 'Ward 2': 1 },
         hasHighConstable: true,
         sourceUrl:
           'https://www.beavercountypa.gov/getmedia/32706371-5dab-436d-8241-c858d3bfa6bb/SummaryResults11022021.pdf',
@@ -583,5 +598,231 @@ describe('Erie County Court of Common Pleas & PA county certified constable list
       url: PA_ERIE_COURT_CONSTABLES_LANDING_URL,
       status: 403,
     });
+  });
+
+  it('computes 6-year constable terms from first Monday in January and registers 15 Nov 2027 county sources', () => {
+    expect(firstMondayOfJanuary(2028)).toBe('2028-01-03');
+    expect(firstMondayOfJanuary(2034)).toBe('2034-01-02');
+    expect(paConstableTermDates(2027)).toEqual({
+      termStart: '2028-01-03',
+      termEnd: '2034-01-02',
+    });
+    expect(paConstableTermDates(2021)).toEqual({
+      termStart: '2022-01-03',
+      termEnd: '2028-01-03',
+    });
+    expect(PA_2027_CONSTABLE_ELECTION_DATE).toBe('2027-11-02');
+    expect(PA_2027_COUNTY_RESULT_SOURCES.length).toBeGreaterThanOrEqual(15);
+    expect(PA_2027_COUNTY_RESULT_SOURCES.every((s) => s.electionYear === 2027)).toBe(true);
+    expect(PA_2027_COUNTY_RESULT_SOURCES.every((s) => s.url.startsWith('https://'))).toBe(true);
+  });
+
+  it('parses separate county write-in tally files and gates constable write-ins through acceptance/declination before seating', () => {
+    const regularText = [
+      'Official Results - November 2, 2027 Municipal Election',
+      'CONSTABLE BETHLEHEM CITY WARD 1',
+      'Vote For 1',
+      'DEM Jordan A. Morales                   510   100.0%',
+      'CONSTABLE BETHLEHEM CITY WARD 2',
+      'Vote For 1',
+      'Write-In                                 24   100.0%',
+      'CONSTABLE HANOVER TOWNSHIP',
+      'Vote For 1',
+      'Write-In                                 19   100.0%',
+      'CONSTABLE BETHLEHEM CITY WARD 10',
+      'Vote For 1',
+      'REP Avery L. Cooper                     340   100.0%',
+    ].join('\n');
+
+    const regular = parsePa2021ResultsText(regularText, {
+      county: 'Northampton',
+      electionYear: 2027,
+      officialStatus: 'official',
+      sourceUrl: 'https://www.norcopa.gov/elections-results/2027-official.pdf',
+    });
+
+    expect(regular.constables[0]).toMatchObject({
+      electionYear: 2027,
+      termStart: '2028-01-03',
+      termEnd: '2034-01-02',
+    });
+
+    // Numeric ward ordering puts Ward 1, Ward 2, Ward 10 in proper order with by_district arrangement.
+    const bethlehemCitySize = regular.boardSizes.find(
+      (b) => b.municipality === 'Bethlehem' && b.unitKind === 'city',
+    );
+    expect(bethlehemCitySize).toMatchObject({
+      seatCount: 3,
+      arrangement: 'by_district',
+      wards: ['Ward 1', 'Ward 2', 'Ward 10'],
+      wardSeatCounts: { 'Ward 1': 1, 'Ward 2': 1, 'Ward 10': 1 },
+    });
+
+    const writeInText = [
+      'Northampton County Write-In Tallies - November 2, 2027',
+      'CONSTABLE BETHLEHEM CITY WARD 2',
+      'Vote For 1',
+      'Write-In: Quinn R. Bennett               18',
+      'Write-In: Other Person                    6',
+      '',
+      'CONSTABLE HANOVER TOWNSHIP',
+      'Vote For 1',
+      'Write-In: Taylor S. Morgan               19',
+      '',
+      'CONSTABLE ALLEN TOWNSHIP',
+      'Vote For 1',
+      'Write-In: Casey N. Reed                  12',
+    ].join('\n');
+
+    const writeIns = parsePaCountyWriteInConstablesText(writeInText, {
+      county: 'Northampton',
+      electionYear: 2027,
+      officialStatus: 'official',
+      sourceUrl: 'https://www.norcopa.gov/elections-results/2027-writeins.pdf',
+    });
+    expect(writeIns.tallies.map((t) => [t.municipality, t.ward, t.winnerName, t.votes])).toEqual([
+      ['Bethlehem', 'Ward 2', 'Quinn R. Bennett', 18],
+      ['Hanover', null, 'Taylor S. Morgan', 19],
+      ['Allen', null, 'Casey N. Reed', 12],
+    ]);
+
+    const acceptanceCsv = [
+      'county,office,precinct_as_printed,status,page,line',
+      'Northampton,Constable,Bethlehem City Ward 2,accepted,1,2',
+      'Northampton,Constable,Hanover Township,declined,1,5',
+    ].join('\n');
+    const statusRows = parsePaAcceptanceStatusCsv(acceptanceCsv);
+
+    const gated = gatePaWriteInConstables(writeIns.tallies, statusRows);
+    expect(gated.seatedWinners).toHaveLength(1);
+    expect(gated.seatedWinners[0]).toMatchObject({
+      municipality: 'Bethlehem',
+      ward: 'Ward 2',
+      termStart: '2028-01-03',
+      termEnd: '2034-01-02',
+      seatingAuthority: 'write_in_acceptance',
+      holder: { full: 'Quinn R. Bennett' },
+    });
+    expect(gated.historicalDeclined.map((d) => d.winnerName)).toEqual(['Taylor S. Morgan']);
+    expect(gated.heldPendingAcceptance.map((d) => d.winnerName)).toEqual(['Casey N. Reed']);
+
+    const mergedWinners = mergePaConstableWinnersWithWriteIns(
+      regular.constables,
+      gated.seatedWinners,
+    );
+    expect(
+      mergedWinners.map((w) => [w.municipality, w.ward, w.rawCandidateName, w.electionYear]),
+    ).toEqual([
+      ['Bethlehem', 'Ward 1', 'DEM Jordan A. Morales', 2027],
+      ['Bethlehem', 'Ward 10', 'REP Avery L. Cooper', 2027],
+      ['Bethlehem', 'Ward 2', 'Quinn R. Bennett', 2027],
+    ]);
+
+    // CSV write-in parser works identically.
+    const csvWriteIns = parsePaCountyWriteInConstablesCsv(
+      [
+        'contest,candidate,votes,vote_for',
+        'High Constable Darlington Borough,Robin E. Foster,14,1',
+      ].join('\n'),
+      {
+        county: 'Beaver',
+        electionYear: 2027,
+        officialStatus: 'official',
+        sourceUrl: 'https://www.beavercountypa.gov/2027-writeins.csv',
+      },
+    );
+    expect(csvWriteIns.tallies).toHaveLength(1);
+    expect(csvWriteIns.tallies[0]).toMatchObject({
+      municipality: 'Darlington',
+      isHighConstable: true,
+      winnerName: 'Robin E. Foster',
+    });
+  });
+
+  it('streams regular and separate write-in county files via readPaCountyConstableResults and seats only accepted write-ins', async () => {
+    const regularUrl = 'https://data.wprdc.org/2027-allegheny-constables.csv';
+    const writeInUrl = 'https://data.wprdc.org/2027-allegheny-writeins.csv';
+    const regularCsv = [
+      'contest_name,choice_name,party_name,total_votes,vote_for',
+      'Constable Dormont Borough,Alex T. Harper,DEM,412,1',
+      'Constable Crafton Borough,Write-In,,15,1',
+    ].join('\n');
+    const writeInCsv = [
+      'contest,candidate,votes,vote_for',
+      'Constable Crafton Borough,Morgan P. Diaz,11,1',
+      'Constable Ingram Borough,Drew K. Lin,9,1',
+    ].join('\n');
+
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('not used')),
+      download: () => Promise.reject(new Error('not used')),
+      async stream(req, consume) {
+        const text =
+          req.url === regularUrl ? regularCsv : req.url === writeInUrl ? writeInCsv : null;
+        if (text === null) return { kind: 'error', status: 404, reason: 'http_status' };
+        const buf = Buffer.from(text, 'utf8');
+        const outcome = await consume(Readable.from([buf]), {
+          status: 200,
+          contentType: 'text/csv',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: buf.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: buf.length,
+          aborted: outcome === 'abort',
+        };
+      },
+    };
+
+    const source = buildPa2027CountyResultSource({
+      county: 'Allegheny',
+      format: 'csv',
+      url: regularUrl,
+      writeInUrl,
+      writeInFormat: 'csv',
+    });
+
+    const acceptanceStatusRows = parsePaAcceptanceStatusCsv(
+      [
+        'county,office,precinct_as_printed,status,page,line',
+        'Allegheny,Constable,Crafton Borough,accepted,1,1',
+        'Allegheny,Constable,Ingram Borough,declined,1,2',
+      ].join('\n'),
+    );
+
+    const ctx = fixtureContext({
+      bucket,
+      fetcher,
+      now: new Date('2027-12-10T12:00:00.000Z'),
+    });
+
+    const collected = await collectPaCountyConstableResults(ctx, {
+      sources: [source],
+      acceptanceStatusRows,
+    });
+    expect(collected.read.kind).toBe('ok');
+    expect(collected.countyWinners.map((w) => [w.municipality, w.rawCandidateName])).toEqual([
+      ['Dormont', 'DEM Alex T. Harper'],
+      ['Crafton', 'Morgan P. Diaz'],
+    ]);
+    expect(collected.historicalDeclinedWriteIns.map((d) => d.winnerName)).toEqual(['Drew K. Lin']);
+
+    const read = await readPaCountyConstableResults(ctx, {
+      sources: [source],
+      acceptanceStatusRows,
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.directory).toBe(PA_COUNTY_CONSTABLE_RESULTS_2021.key);
+      expect(read.rows.map((r) => [r.unit.name, r.holder?.full, r.termEnd])).toEqual([
+        ['Crafton', 'Morgan P. Diaz', '2034-01-02'],
+      ]);
+    }
   });
 });

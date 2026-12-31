@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { computeNextBodyReadOn } from '../crawl/body-freshness-clock.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { Sha256 } from '../extract/stage6-files.ts';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
@@ -66,6 +67,17 @@ type Page = {
   checked: number;
 };
 
+/** Per-body freshness schedule metadata replacing the flat 7-day-only check when supplied. */
+export type BodyRotationSchedule = {
+  readonly state: string;
+  /** Current UTC ISO day (`YYYY-MM-DD`); defaults to UTC day of `now`. */
+  readonly today?: string;
+  /** Per-unit seat-change / term handover day (`YYYY-MM-DD`) driving +7d/+21d/+45d re-reads. */
+  readonly seatChangeDayByUnit?: ReadonlyMap<string, string | null>;
+  /** Optional explicit per-unit `nextReadOn` overrides (`YYYY-MM-DD`). */
+  readonly nextReadOnByUnit?: ReadonlyMap<string, string>;
+};
+
 /** One turn per body within each tier. Stable ties retain the urgency/population interleave.
  * Earlier turns in this week count too, so a short repeated run moves on to a different body. */
 export function registeredRotation(input: {
@@ -79,6 +91,7 @@ export function registeredRotation(input: {
   /** Optional unit_key -> epoch ms threshold from handover meetings; lifts the 7-day rest until refreshed. */
   handoverRefreshSince?: ReadonlyMap<string, number>;
   now: number;
+  schedule?: BodyRotationSchedule;
 }) {
   const due: Page[] = [];
   let fresh = 0;
@@ -86,6 +99,7 @@ export function registeredRotation(input: {
   const roles = ['members', 'compensation', 'home', 'meetings', 'contact'];
   const compare = (a: Page, b: Page) =>
     a.tier - b.tier || a.round - b.round || a.role - b.role || a.checked - b.checked;
+  const today = input.schedule?.today ?? new Date(input.now).toISOString().slice(0, 10);
   for (const body of input.scheduled) {
     const pending: Page[] = [];
     let turns = 0;
@@ -97,13 +111,25 @@ export function registeredRotation(input: {
       const checkedMs = row?.checked_at ? Date.parse(row.checked_at) : 0;
       const handoverDue =
         handoverSince !== undefined && (!row?.checked_at || checkedMs < handoverSince);
-      if (
-        !shell &&
-        !handoverDue &&
-        row?.checked_at &&
-        row.raw_sha256 &&
-        recent(row.checked_at, input.now)
-      ) {
+      let isFresh = false;
+      if (!shell && !handoverDue && row?.checked_at && row.raw_sha256) {
+        if (input.schedule !== undefined) {
+          const nextReadOn =
+            input.schedule.nextReadOnByUnit?.get(body.unit_key) ??
+            computeNextBodyReadOn({
+              lastCheckedOn: row.checked_at.slice(0, 10),
+              seatChangeDay: input.schedule.seatChangeDayByUnit?.get(body.unit_key) ?? null,
+              state: input.schedule.state,
+              officeTypeId: body.office_type_ids[0] ?? null,
+              officeTypeIds: body.office_type_ids,
+              today,
+            });
+          isFresh = nextReadOn > today;
+        } else {
+          isFresh = recent(row.checked_at, input.now);
+        }
+      }
+      if (isFresh) {
         fresh++;
         turns++;
         continue;

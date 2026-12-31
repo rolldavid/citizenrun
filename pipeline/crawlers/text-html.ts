@@ -133,9 +133,24 @@ export function extractHtmlText(html: string): string {
       return el.closest('article[class]').length === 0;
     })
     .remove();
-  const main = $('main').first().get(0);
+  const mainEl = $('main').first();
+  const main = mainEl.get(0);
   if (main !== undefined) {
-    return textOf(main);
+    const mainText = textOf(main);
+    const hasHeadingOnly =
+      mainText.length <= 120 &&
+      mainEl.find('h1,h2,h3,h4,h5,h6').length > 0 &&
+      mainEl.find('p,table,ul,ol,dl,article,section').length === 0;
+    if (hasHeadingOnly) {
+      const body = $('body').first().get(0);
+      if (body !== undefined) {
+        const bodyText = textOf(body);
+        if (bodyText.length > mainText.length + 120) {
+          return bodyText;
+        }
+      }
+    }
+    return mainText;
   }
   const region = $('[role=main]').first().get(0);
   const articles = $('article');

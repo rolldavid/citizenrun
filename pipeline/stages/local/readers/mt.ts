@@ -43,6 +43,10 @@ import {
   readMtSilverBowPrecinctCommittee,
 } from '../../../sources/state-local-rosters/mt-silver-bow-party.ts';
 import {
+  MT_COUNTY_BOARDS_WAVE2,
+  readMtCountyBoardsWave2,
+} from '../../../sources/state-local-rosters/mt-county-boards-wave2.ts';
+import {
   MT_CASCADE_CANCELLATIONS,
   readMtCascadeCancellations,
 } from '../../../sources/state-local-rosters/declared-elected-cancellations.ts';
@@ -81,6 +85,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_FERGUS_PRECINCT_COMMITTEE.key, (ctx) => readMtFergusPrecinctCommittee(ctx)],
   [MT_CARBON_PRECINCT_COMMITTEE.key, (ctx) => readMtCarbonPrecinctCommittee(ctx)],
   [MT_COUNTY_SCHOOL_FILINGS_KEY, (ctx) => readMtCountySchoolFilingsDirectory(ctx)],
+  [MT_COUNTY_BOARDS_WAVE2.key, (ctx) => readMtCountyBoardsWave2(ctx)],
   ...countyLocalDirectoryReaders('MT'),
   [MT_CASCADE_CANCELLATIONS.key, (ctx) => readMtCascadeCancellations(ctx)],
 ];

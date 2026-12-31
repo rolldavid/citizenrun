@@ -30,8 +30,14 @@ import {
   NY_DISTRICT_FIRE_JULY,
   NY_DISTRICT_FIRE_NOVEMBER,
   NY_DISTRICT_FIRE_OTHER_DAY,
+  buildImprovementDistrictContests,
+  checkImprovementDistrictElectorate,
+  improvementDistrictElectionDay,
+  improvementDistrictFilingCutoff,
   nySpecialDistrictsPart,
+  townLaw215_21VacancyServiceEnd,
 } from './special-districts.ts';
+import type { NyImprovementDistrictSpec } from './special-districts.ts';
 import { NY_FIRE_DISTRICT_FILING_RULES, nyFireDistrictFilingRule } from './fire-district-rules.ts';
 
 const rules = partRulesForTest('NY', nySpecialDistrictsPart);
@@ -323,5 +329,174 @@ describe('NY special-district rules', () => {
 
   it('no computed 2027 or 2028 date in a fixture', () => {
     expect(JSON.stringify(NY_SPECIAL_DISTRICTS_FIXTURES)).not.toMatch(/2027-|2028-/);
+  });
+
+  describe('Town Law §§ 210–215 special improvement districts (CR-65)', () => {
+    const holidays = (year: number) => ({ state: 'NY', year, holidays: [] });
+
+    const waterSpec: NyImprovementDistrictSpec = {
+      districtKey: 'ny:nassau:albertson-water',
+      name: 'Albertson Water District',
+      kind: 'water',
+      electorate: 'resident_registered_voters',
+      boardSize: 3,
+      filingCutoff: {
+        daysBefore: 20,
+        closesTime: '16:00',
+        timeZone: 'America/New_York',
+        petitionSignatures: 25,
+      },
+    };
+
+    const parkSpecNoTime: NyImprovementDistrictSpec = {
+      districtKey: 'ny:nassau:great-neck-park',
+      name: 'Great Neck Park District',
+      kind: 'park',
+      electorate: 'resident_registered_voters',
+      boardSize: 3,
+      filingCutoff: {
+        daysBefore: 20,
+        closesTime: null,
+        timeZone: 'America/New_York',
+      },
+    };
+
+    it('accepts resident-voter improvement districts (water, sewer, park, refuse, public_parking) and holds landowner-only / unproved ferry districts', () => {
+      for (const kind of ['water', 'sewer', 'park', 'refuse', 'public_parking'] as const) {
+        expect(
+          checkImprovementDistrictElectorate({ kind, electorate: 'resident_registered_voters' }),
+        ).toMatchObject({ eligible: true, holdReason: null });
+      }
+      expect(
+        checkImprovementDistrictElectorate({ kind: 'ferry', electorate: 'landowner_only' }),
+      ).toMatchObject({
+        eligible: false,
+        holdReason: 'landowner_only_or_unproved_electorate',
+      });
+      expect(
+        checkImprovementDistrictElectorate({ kind: 'ferry', electorate: 'unproved' }),
+      ).toMatchObject({
+        eligible: false,
+        holdReason: 'landowner_only_or_unproved_electorate',
+      });
+    });
+
+    it('computes 2nd Tuesday in December (2027-12-14) unless a local act overrides and isolates § 215(20) filing cutoffs per district in America/New_York', () => {
+      expect(improvementDistrictElectionDay(waterSpec, 2027).date).toBe('2027-12-14');
+
+      const localOverrideSpec: NyImprovementDistrictSpec = {
+        ...waterSpec,
+        districtKey: 'ny:suffolk:custom-water',
+        localElectionDateOverride: (y) => `${String(y)}-08-10`,
+      };
+      expect(improvementDistrictElectionDay(localOverrideSpec, 2027).date).toBe('2027-08-10');
+
+      const waterCutoff = improvementDistrictFilingCutoff(waterSpec, '2027-12-14', holidays);
+      expect(waterCutoff).toMatchObject({
+        districtKey: 'ny:nassau:albertson-water',
+        closesOn: { value: '2027-11-24' },
+        closesTime: { value: '16:00' },
+        timeZone: 'America/New_York',
+        signatures: { value: { kind: 'fixed', count: 25 } },
+      });
+
+      // Another district without a published closing hour MUST NOT inherit waterSpec's 16:00 cutoff.
+      const parkCutoff = improvementDistrictFilingCutoff(parkSpecNoTime, '2027-12-14', holidays);
+      expect(parkCutoff?.closesOn.value).toBe('2027-11-24');
+      expect(parkCutoff?.closesTime).toBeNull();
+      expect(parkCutoff?.timeZone).toBe('America/New_York');
+    });
+
+    it('models multi-contest slates (2-yr unexpired + 3-yr full on the same date) keyed by (body, date, role, term_start, duration) without inflating board size', () => {
+      const slate = buildImprovementDistrictContests(waterSpec, 2027, [
+        {
+          role: 'Water Commissioner',
+          termStart: '2028-01-01',
+          durationYears: 3,
+          seats: 1,
+          isUnexpired: false,
+        },
+        {
+          role: 'Water Commissioner',
+          termStart: '2028-01-01',
+          durationYears: 2,
+          seats: 1,
+          isUnexpired: true,
+        },
+      ]);
+      expect(slate.ok).toBe(true);
+      expect(slate.boardSize).toBe(3);
+      expect(slate.totalContestSeats).toBe(2);
+      expect(slate.contests).toHaveLength(2);
+      expect(slate.contests.map((c) => c.contestKey)).toEqual([
+        'ny:nassau:albertson-water|2027-12-14|water commissioner|2028-01-01|3y',
+        'ny:nassau:albertson-water|2027-12-14|water commissioner|2028-01-01|2y',
+      ]);
+
+      // Exceeding boardSize is refused rather than inflating boardSize.
+      const inflated = buildImprovementDistrictContests(waterSpec, 2027, [
+        {
+          role: 'Water Commissioner',
+          termStart: '2028-01-01',
+          durationYears: 3,
+          seats: 2,
+          isUnexpired: false,
+        },
+        {
+          role: 'Water Commissioner',
+          termStart: '2028-01-01',
+          durationYears: 2,
+          seats: 2,
+          isUnexpired: true,
+        },
+      ]);
+      expect(inflated.ok).toBe(false);
+      expect(inflated.holdReason).toBe('exceeds_board_size');
+    });
+
+    it('enforces Town Law § 215(21) 59 / 60 / 61-day vacancy appointment boundaries and caps by original term expiry', () => {
+      // 2027 annual election = 2027-12-14.
+      // 60 days before 2027-12-14 is 2027-10-15.
+      // 59 days before = 2027-10-16 -> skips 2027 election, serves through 2028-12-31 (next election 2028-12-12).
+      const at59 = townLaw215_21VacancyServiceEnd({
+        vacancyDate: '2027-10-16',
+        originalTermEnd: '2029-12-31',
+      });
+      expect(at59.nextQualifyingElectionDate).toBe('2028-12-12');
+      expect(at59.appointeeServesThrough).toBe('2028-12-31');
+      expect(at59.cappedByOriginalTermEnd).toBe(false);
+      expect(at59.unexpiredContestRequired).toBe(true);
+      expect(at59.unexpiredDurationYears).toBe(1);
+
+      // Exactly 60 days before = 2027-10-15 -> qualifies for 2027-12-14 election, serves through 2027-12-31.
+      const at60 = townLaw215_21VacancyServiceEnd({
+        vacancyDate: '2027-10-15',
+        originalTermEnd: '2029-12-31',
+      });
+      expect(at60.daysUntilQualifyingElection).toBe(60);
+      expect(at60.nextQualifyingElectionDate).toBe('2027-12-14');
+      expect(at60.appointeeServesThrough).toBe('2027-12-31');
+      expect(at60.unexpiredContestRequired).toBe(true);
+      expect(at60.unexpiredTermStart).toBe('2028-01-01');
+      expect(at60.unexpiredDurationYears).toBe(2);
+
+      // 61 days before = 2027-10-14 -> qualifies for 2027-12-14 election, serves through 2027-12-31.
+      const at61 = townLaw215_21VacancyServiceEnd({
+        vacancyDate: '2027-10-14',
+        originalTermEnd: '2029-12-31',
+      });
+      expect(at61.daysUntilQualifyingElection).toBe(61);
+      expect(at61.nextQualifyingElectionDate).toBe('2027-12-14');
+      expect(at61.appointeeServesThrough).toBe('2027-12-31');
+
+      // Capped by original term expiry when the vacancy occurs within 59 days of the final year's election.
+      const capped = townLaw215_21VacancyServiceEnd({
+        vacancyDate: '2027-10-16',
+        originalTermEnd: '2027-12-31',
+      });
+      expect(capped.appointeeServesThrough).toBe('2027-12-31');
+      expect(capped.cappedByOriginalTermEnd).toBe(true);
+      expect(capped.unexpiredContestRequired).toBe(false);
+    });
   });
 });

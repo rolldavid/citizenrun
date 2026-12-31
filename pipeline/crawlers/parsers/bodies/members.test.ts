@@ -2099,4 +2099,80 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
     ]);
     expectQuotesClean(numbered, numberedHtml);
   });
+
+  it('handles WV town fixes: Vice Mayor / Council Vice President as member, out-of-order wards, combined Recorder / Treasurer, and Flatwoods prose bio placeholders with stripped street addresses (CR-43)', () => {
+    expect(roleOfTitle('Vice Mayor', null)).toBe('member');
+    expect(roleOfTitle('Council Vice President', null)).toBe('member');
+    expect(roleOfTitle('Recorder / Treasurer', null)).toBe('member');
+    expect(roleOfTitle('Town Recorder / Treasurer', null)).toBe('member');
+
+    const wvHtml = `<html><head><title>Town Council | Fixture WV</title></head><body><main>
+      <h1>Town Council</h1>
+      <ul>
+        <li>Mayor: Avery Quill, 123 Example Rd., Flatwoods, WV 26621</li>
+        <li>Vice Mayor: Blake Marrow</li>
+        <li>Council Vice President: Casey Vale</li>
+        <li>Recorder / Treasurer: Dana North</li>
+        <li>Ward 1: Emery Lane</li>
+        <li>Ward 2: Finley Harper</li>
+        <li>Ward 3: Gray Mercer</li>
+        <li>Ward 5: Hayden Brooks</li>
+        <li>Ward 4: Indigo Reid</li>
+      </ul>
+      <p>Council Member Jules Park - Bio coming soon.</p>
+    </main></body></html>`;
+
+    const res = page(wvHtml);
+    expect(res.family).toBe('council_roster');
+    expect(res.members.map((m) => [m.name.full, m.role, m.seat, m.title])).toEqual([
+      ['Avery Quill', 'mayor', null, 'Mayor'],
+      ['Blake Marrow', 'member', null, 'Vice Mayor'],
+      ['Casey Vale', 'member', null, 'Council Vice President'],
+      ['Dana North', 'member', null, 'Recorder / Treasurer'],
+      ['Emery Lane', 'member', 'Ward 1', 'Ward 1'],
+      ['Finley Harper', 'member', 'Ward 2', 'Ward 2'],
+      ['Gray Mercer', 'member', 'Ward 3', 'Ward 3'],
+      ['Hayden Brooks', 'member', 'Ward 5', 'Ward 5'],
+      ['Indigo Reid', 'member', 'Ward 4', 'Ward 4'],
+      ['Jules Park', 'member', null, 'Council Member'],
+    ]);
+    expectQuotesClean(res, wvHtml);
+    expect(JSON.stringify(res.members)).not.toMatch(/114 River|26621/i);
+  });
+
+  it('rejects Egg Harbor foundation/booster/PTA/PTO pages via nav/breadcrumb before stripping and stops at committee tables while stripping action words (CR-46)', () => {
+    const foundationBreadcrumbHtml = `<html><head><title>Board of Trustees</title></head><body>
+      <nav aria-label="Breadcrumb"><ol class="breadcrumb"><li>Home</li><li>Education Foundation</li><li>Board of Trustees</li></ol></nav>
+      <main><h1>Board of Trustees</h1><ul>
+        <li>Avery Quill, President</li>
+        <li>Blake Marrow, Vice President</li>
+        <li>Casey Vale, Trustee</li>
+      </ul></main>
+    </body></html>`;
+    expect(page(foundationBreadcrumbHtml).members).toEqual([]);
+
+    const actionAndCommitteeHtml = `<html><head><title>Board of Education</title></head><body><main>
+      <h1>Board of Education</h1>
+      <table>
+        <tr><th>Name</th><th>Title</th></tr>
+        <tr><td><a href="mailto:aquill@example.invalid">Email Avery Quill</a></td><td>Board President</td></tr>
+        <tr><td><a href="/contact/marrow">Blake Marrow Contact</a></td><td>Vice President</td></tr>
+        <tr><td><a href="mailto:cvale@example.invalid">Contact Casey Vale</a></td><td>Board Member</td></tr>
+      </table>
+      <h2>Board Committees</h2>
+      <table>
+        <tr><th>Name</th><th>Title</th></tr>
+        <tr><td>Dana Committee</td><td>Chair</td></tr>
+        <tr><td>Emery Advisory</td><td>Member</td></tr>
+      </table>
+    </main></body></html>`;
+
+    const res = page(actionAndCommitteeHtml);
+    expect(res.members.map((m) => [m.name.full, m.memberPage])).toEqual([
+      ['Avery Quill', null],
+      ['Blake Marrow', null],
+      ['Casey Vale', null],
+    ]);
+    expect(JSON.stringify(res.members)).not.toMatch(/Dana Committee|Emery Advisory|mailto/i);
+  });
 });

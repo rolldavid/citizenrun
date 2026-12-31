@@ -509,6 +509,23 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
     resolve: statewideByTitle('statewide-executive-other', 'ohio auditor of state'),
   },
   {
+    id: 'state-board-of-education',
+    test: rx(
+      String.raw`(?:member of (?:the )?)?(?:ohio )?state board of education(?: (?:district|dist) (?<n>\d{1,2})| (?<ord>\d{1,2})(?:st|nd|rd|th) district)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+      }) as RegExpExecArray;
+      const dist = readNumber(merged, row);
+      if (dist === null || dist < 1 || dist > 11) return null;
+      return statewideByTitle(
+        'state-education-board',
+        `ohio state board of education, district ${String(dist)}`,
+      )(merged, row, parse);
+    },
+  },
+  {
     id: 'state-senate',
     test: rx(
       String.raw`(?:ohio )?state senat(?:or|e)(?: (?:senate )?(?:district|dist) (?<n>\d{1,2}))?|(?<ord>\d{1,2})(?:st|nd|rd|th) (?:state )?senate district`,

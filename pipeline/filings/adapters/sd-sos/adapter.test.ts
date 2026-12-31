@@ -205,4 +205,33 @@ describe('the South Dakota SOS candidate list adapter', () => {
       parseSdSos(new TextEncoder().encode('<html><body>No table here</body></html>'), PARSE_CTX),
     ).toThrow(FilingFormatError);
   });
+
+  it('fetches official CSV via the honest browser session when no direct endpoint override is passed', async () => {
+    const bucket = memoryBucket();
+    const run = filingsRunContext({ bucket, now: '2026-12-31T12:00:00.000Z' });
+    let closed = 0;
+    const adapter = createSdSos({
+      openSession: () =>
+        Promise.resolve({
+          exportAfterChoices: () =>
+            Promise.resolve({
+              bytes: new TextEncoder().encode(SAMPLE_CSV),
+              finalUrl: SD_WHO_FILED_URL,
+              status: 200,
+              suggestedName: 'candidates.csv',
+            }),
+          close: () => {
+            closed += 1;
+            return Promise.resolve();
+          },
+        }),
+    });
+    const snap = await adapter.fetch({ run, parse: PARSE_CTX, previous: null });
+    expect(snap).not.toBeNull();
+    expect(closed).toBe(1);
+    const stored = await bucket.getBytes(snap?.bodyKey ?? '');
+    const parsed = adapter.parse(stored ?? new Uint8Array(), PARSE_CTX);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(3);
+  });
 });

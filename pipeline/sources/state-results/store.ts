@@ -72,6 +72,17 @@ const ContestTallySchema = z.strictObject({
       votes: z.int().min(0),
       writeIn: z.boolean(),
       isWinner: z.boolean().optional(),
+      ballotLines: z
+        .array(
+          z.strictObject({
+            candidateId: z.string().min(1).max(100),
+            partyCode: z.string().min(1).max(40).nullable(),
+            partyName: z.string().min(1).max(120).nullable(),
+            votes: z.int().min(0),
+            writeIn: z.boolean(),
+          }),
+        )
+        .optional(),
     }),
   ),
   writeInTotal: z.int().min(0),
@@ -107,6 +118,7 @@ const ContestTallySchema = z.strictObject({
   jointContestKey: z.string().min(1).max(1000).nullable().optional(),
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
   holdWinner: z.boolean().optional(),
+  noBallotCandidate: z.boolean().optional(),
   unitCode: z.string().min(1).max(30).nullable().optional(),
   certificationNote: z.string().min(1).max(300).optional(),
   vacancyAnnotation: z
