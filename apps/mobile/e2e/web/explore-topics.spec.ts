@@ -6,6 +6,7 @@ import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { operationPath } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
+import { openExplore } from './helpers/explore-list.ts';
 import { seedUser, signedInState } from './helpers/session.ts';
 
 // TEST-e2e-explore-topics: a topic's label filters Explore and saves nothing, its heart saves it and
@@ -23,17 +24,16 @@ test.use({
   },
 });
 
-/** The first page of Explore's own list, of one issue or, with null, of all of them. */
-function firstPage(issue: string | null) {
+/** The first page of Explore's own list, of one issue. */
+function firstPage(issue: string) {
   return (response: Response): boolean => {
     const { pathname, searchParams } = new URL(response.url());
     return (
       response.request().method() === 'GET' &&
       pathname === operationPath('listExplore') &&
       !searchParams.has('cursor') &&
-      (issue === null
-        ? searchParams.get('allIssues') === 'true' && !searchParams.has('issue')
-        : searchParams.get('issue') === issue && !searchParams.has('allIssues'))
+      searchParams.get('issue') === issue &&
+      !searchParams.has('allIssues')
     );
   };
 }
@@ -68,9 +68,7 @@ async function pressHeart(page: Page): Promise<string[]> {
 
 test('a label filters, a heart saves, and neither does the work of the other', async ({ page }) => {
   await freezeClock(page);
-  const opened = page.waitForResponse(firstPage(null));
-  await page.goto('/explore');
-  expect((await opened).ok(), 'GET /v1/explore of all issues answers').toBe(true);
+  await openExplore(page);
   const all = page.getByTestId(explore.issueChipAll.id('all'));
   await expect(all.first()).toBeChecked();
 

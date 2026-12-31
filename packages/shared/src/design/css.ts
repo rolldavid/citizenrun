@@ -502,7 +502,10 @@ function exploreHeroRules(): string[] {
     '.os-explore__map{display:none;flex:none;background:var(--well)}',
     '.os-explore__results{flex:1;min-height:0}',
     // An account's line, which only the app can write, and the heading only a screen reader reads.
-    `.os-explore__line{min-height:${px(size.target + space.x2)}}`,
+    `.os-explore__line{min-height:${px(size.target + space.x2)}}h1.os-explore__line{display:flex;align-items:center;padding:${px(space.x2)} calc(var(--side) - ${px(space.pip / 2)}) 0;${cssRole('label')}}`,
+    // What asks a person for their place: its button stands under the words on a narrow phone.
+    `.os-explore__notice{display:flex;flex-wrap:wrap;align-items:center;gap:${px(space.x3)};margin:${px(space.x2)} calc(var(--side) - ${px(space.pip / 2)}) ${px(space.x3)};padding:${px(space.x3)};border-radius:${px(radius.control)};background:var(--well)}.os-explore__notice p{display:flex;flex:1 1 100%;min-width:0;gap:${px(space.x3)}}.os-explore__notice p svg{flex:none;height:${px(typeRoles.body.lineHeight)}}`,
+    `.os-explore__notice a{display:flex;flex:none;align-items:center;min-height:${px(size.buttonSmall)};margin-left:${px(size.icon.medium + space.x3)};padding:0 ${px(space.x3)};border-radius:${px(radius.full)};${edged};${cssRole('label')}}`,
     `.os-explore__title{position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden}`,
     `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
@@ -525,11 +528,17 @@ function exploreHeroRules(): string[] {
     '.os-explore__cell a{position:absolute;inset:0}',
     `#os-hero .os-explore__cell:has(a:focus-visible){outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(-rule.focus)}}`,
     '.os-explore__cell svg{width:100%;height:auto}',
+    // Over the first tile of a later part of a person's own list.
+    `.os-explore__part{grid-column:1/-1;padding:${px(space.x4)} 0 ${px(space.x1)}}.os-explore__part h2{${cssRole('label')}}`,
+    '#os-hero[data-os-signed-out] :is(.os-explore__line,.os-explore__notice,.os-explore__grid){visibility:hidden}',
     '.os-explore__cell text{font-family:var(--font-sans)}',
-    from(gutter.narrowBelow, `#os-hero{--side:${px(gutter.regular)}}`),
+    from(
+      gutter.narrowBelow,
+      `#os-hero{--side:${px(gutter.regular)}}.os-explore__notice p{flex-basis:0}.os-explore__notice a{margin-left:0}`,
+    ),
     from(
       roomyFrom,
-      `.os-explore__grid{gap:${px(gap)};padding:0 var(--side)}.os-explore__cell{border-radius:var(--radius-row)}#os-hero .os-explore__cell:has(a:focus-visible){outline-offset:${px(rule.focusGap)}}.os-explore__ask{padding-left:var(--side);padding-right:var(--side)}`,
+      `.os-explore__notice{margin-left:var(--side);margin-right:var(--side)}h1.os-explore__line{padding-left:var(--side);padding-right:var(--side)}.os-explore__grid{gap:${px(gap)};padding:0 var(--side)}.os-explore__cell{border-radius:var(--radius-row)}#os-hero .os-explore__cell:has(a:focus-visible){outline-offset:${px(rule.focusGap)}}.os-explore__ask{padding-left:var(--side);padding-right:var(--side)}`,
     ),
     from(
       breakpoints.medium,
@@ -537,7 +546,7 @@ function exploreHeroRules(): string[] {
         // The topics that fit whole: the line after the first begins under what is cut.
         `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{grid-template-columns:minmax(0,1fr) auto;column-gap:${px(space.x3)};padding-bottom:${px(space.x3)}}` +
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
-        `.os-explore__results{padding-top:${px(space.x2)}}.os-explore__line{min-height:${px(size.target)}}` +
+        `.os-explore__results{padding-top:${px(space.x2)}}#os-hero .os-explore__line{min-height:${px(size.target)};padding-top:0}.os-explore__notice{margin-top:0}` +
         `.os-explore__ask{padding-top:${px(ring)}}.os-explore__go{width:auto;padding:0 ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)}}` +
         `.os-explore__grid{grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
     ),
@@ -546,7 +555,7 @@ function exploreHeroRules(): string[] {
       '.os-explore__word{display:inline}' +
         `.os-explore__issues{padding-bottom:${px(space.x4)}}` +
         `.os-explore__controls{gap:${px(space.x3)};padding-top:${px(space.x3)};padding-bottom:${px(space.x3)}}.os-explore__field{min-width:${px(size.explore.fieldMin)}}.os-explore__button{padding:0 ${px(space.x4)}}` +
-        `.os-explore__panes{flex-direction:row}.os-explore__results{order:0;flex:none;width:${px(two)};padding:0 ${px(space.x4)} 0 var(--side)}.os-explore__ask,.os-explore__grid{padding-left:0;padding-right:0}` +
+        `.os-explore__panes{flex-direction:row}.os-explore__results{order:0;flex:none;width:${px(two)};padding:0 ${px(space.x4)} 0 var(--side)}.os-explore__ask,.os-explore__grid,h1.os-explore__line{padding-left:0;padding-right:0}.os-explore__notice{margin-left:0;margin-right:0}` +
         `.os-explore__map{order:1;flex:1;height:auto;margin:0;border-radius:${px(radius.card)} 0 0 0}.os-explore__grid{grid-template-columns:1fr 1fr}`,
     ),
     from(

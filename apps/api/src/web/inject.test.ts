@@ -1,4 +1,5 @@
 import {
+  listOwnerMark,
   OFFICE_USER_CONTENT_KEYS,
   PERSON_USER_CONTENT_KEYS,
   PUBLIC_HERO_CSS,
@@ -252,14 +253,14 @@ describe('the head and the data block', () => {
   it("Explore's data carries the first page of the list and the topics", () => {
     const page = { items: [], nextCursor: null };
     const issues = [{ id: 'rent-housing', name: 'Housing and rent', icon: 'rent', sort: 1 }];
-    expect(buildPublicPageData({ route: 'explore', data: page, issues })).toEqual({
-      v: 1,
-      route: 'explore',
-      params: {},
-      mode: 'initial',
-      data: page,
-      issues,
-    });
+    const visitors = { v: 1, route: 'explore', params: {}, mode: 'initial', data: page, issues };
+    const source = { route: 'explore', data: page, issues } as const;
+    expect(buildPublicPageData({ ...source, ownerId: null })).toEqual(visitors);
+    // A person's own list says whose it is by a mark, never by the account.
+    const ownerId = '0190a1b2-0000-7000-8000-000000000001';
+    const own = buildPublicPageData({ ...source, ownerId });
+    expect(own).toEqual({ ...visitors, owner: listOwnerMark(ownerId) });
+    expect(JSON.stringify(own)).not.toContain(ownerId);
   });
 
   it('the not-found head is title and robots only', () => {

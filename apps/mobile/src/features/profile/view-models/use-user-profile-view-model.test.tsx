@@ -8,7 +8,7 @@ import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { takePendingAction } from '@/lib/pending-action';
 import { resetSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
-import { resetSessionPresence } from '@/lib/session-state';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { setSharesOpen } from '@/lib/shares-open';
 import { peekPendingShare, recipientFor, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
@@ -246,6 +246,51 @@ describe('useUserProfileViewModel', () => {
     });
     expect(dataOf(hook.result.current).profile.counts.followers).toBe(49);
     expect(requestsTo(FOLLOW_PATH, 'POST')).toHaveLength(1);
+  });
+
+  describe('Follow from before it is known who is here', () => {
+    afterEach(() => {
+      resetSignUpRequest();
+      linksFake.reset();
+    });
+
+    const early = async () => {
+      linksFake.scriptPageViewer('account');
+      stub.use(profileRoutes([{ method: 'POST', path: FOLLOW_PATH, reply: { kind: 'hang' } }]));
+      const hook = await mount({ signedIn: false });
+      act(() => {
+        dataOf(hook.result.current).onToggleFollow?.();
+      });
+      expect(dataOf(hook.result.current).profile.viewer.following).toBe(true);
+      expect(requestsTo(FOLLOW_PATH, 'POST')).toHaveLength(0);
+      expect(signUpRequest()).toBeNull();
+      return hook;
+    };
+
+    it('shows at once, and is sent once an account is here', async () => {
+      const hook = await early();
+      act(() => {
+        writeMeToCache(queryClient.get(), fixtureMe());
+      });
+      await waitFor(() => {
+        expect(requestsTo(FOLLOW_PATH, 'POST')).toHaveLength(1);
+      });
+      await settle();
+      expect(dataOf(hook.result.current).profile.viewer.following).toBe(true);
+      expect(signUpRequest()).toBeNull();
+    });
+
+    it('goes back where nobody is here, and asks for an account', async () => {
+      const hook = await early();
+      act(() => {
+        setSessionPresence('absent');
+      });
+      await waitFor(() => {
+        expect(signUpRequest()?.action).toMatchObject({ kind: 'follow_user', handle: HANDLE });
+      });
+      expect(dataOf(hook.result.current).profile.viewer.following).toBe(false);
+      expect(requestsTo(FOLLOW_PATH, 'POST')).toHaveLength(0);
+    });
   });
 
   it('the lists are fetched only when opened and signed in', async () => {

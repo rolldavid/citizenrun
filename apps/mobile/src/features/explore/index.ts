@@ -18,6 +18,6 @@ export type { DistrictReveal } from './map/use-district-reveal';
 export { ExploreScreen, ExploreScreenView } from './screens/explore-screen';
 export type { ExploreScreenProps } from './screens/explore-screen';
 export type { ExploreViewModel } from './view-models/explore.types';
-export { keepServerList } from './data/server-list';
+export { useServerList } from './data/server-list';
 export { useMapResources } from './data/use-map-resources';
 export { toMapViewerDistrict, toMapViewerDistricts } from './view-models/map-viewer-districts';

@@ -1,7 +1,7 @@
 // Explore's first view as the server writes it (E-WEB-05): the ways in, the row of controls, the
 // heading, and the first offices and candidates of the list, so a visitor reads and opens them before
 // the app has started. The app draws the same in the same places and removes this block. A person with
-// a session gets the frame alone: the destinations and empty tiles, and nothing of theirs.
+// a session gets the first of their own list, or the frame alone: the destinations and empty tiles.
 import {
   buildCandidateThumb,
   buildOfficeThumb,
@@ -29,13 +29,15 @@ import {
   radius,
   size,
   START_PATH,
+  STATE_CODES,
 } from '@citizenrun/shared';
-import type { ColorToken, Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { ColorToken, ExplorePhase, Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { landingScene } from '@citizenrun/shared/landing';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml } from '../escape.ts';
+import { SIGNED_OUT } from '../signed-out.ts';
 import type { PageContext } from './context.ts';
-import type { ExploreFirstItem } from './explore-first.ts';
+import type { ExploreFirstItem, ExploreFirstPage } from './explore-first.ts';
 import { serverIcon } from './explore-icons.ts';
 import { frameBar, frameRail, frameTabs } from './frame-view.ts';
 
@@ -105,11 +107,53 @@ function linked(drawing: string | undefined, href: string, alt: string): string 
 // The cells of a kept list, drawn once and written into every page until the list is read again.
 const kept = new WeakMap<readonly ExploreFirstItem[], string>();
 
+const STATE_NAMES: ReadonlySet<string> = new Set(STATE_CODES);
+
+/** The heading over the part of a list that begins at a cell. */
+function partHeading(text: string | null): string {
+  return text === null ? '' : `<li class="os-explore__part"><h2>${escapeHtml(text)}</h2></li>`;
+}
+
+/**
+ * What a person's own list says of itself, as the app does: the line it begins with, null where it is of the
+ * whole country, whether it asks for the place of a person who gave none, and the heading over the first cell of
+ * each later part. The count comes with the app.
+ */
+export function exploreParts(
+  { items, state }: Pick<ExploreFirstPage, 'items' | 'state'>,
+  { t }: PageContext,
+): { line: string | null; asksPlace: boolean; headings: readonly (string | null)[] } {
+  const code = state ?? items.find((item) => item.kind === 'office')?.office.state;
+  const place =
+    code !== undefined && STATE_NAMES.has(code) ? t(`common:state.${code.toLowerCase()}`) : null;
+  const inState = (key: 'state' | 'moreState'): string =>
+    place === null
+      ? t('explore:filterOption.whereState')
+      : t(`explore:results.${key}`, { state: place });
+  const [first] = items;
+  let part: ExplorePhase = first?.phase ?? 'nation';
+  const headings = items.map(({ phase }) => {
+    if (phase === undefined || phase === part) return null;
+    part = phase;
+    if (phase === 'nation') return null;
+    return phase === 'mine' ? t('explore:results.mine') : inState('moreState');
+  });
+  const begins = first?.phase ?? 'nation';
+  return {
+    line:
+      begins === 'nation' ? null : begins === 'mine' ? t('explore:results.mine') : inState('state'),
+    // The list names the state of a person who has a place.
+    asksPlace: (state ?? null) === null,
+    headings,
+  };
+}
+
 /** The list's first cells as links, each named by its tile's alt text; empty cells for no list. */
 export function exploreCells(
   items: readonly ExploreFirstItem[] | null,
   { t }: PageContext,
   now: Date,
+  headings: readonly (string | null)[] = [],
 ): string {
   if (items === null) {
     return '<li class="os-explore__cell"></li>'.repeat(EXPLORE_VIEW_TILES);
@@ -129,7 +173,7 @@ export function exploreCells(
   const cells = tiles
     .map(
       ({ href, alt }, index) =>
-        `<li class="os-explore__cell">${linked(drawn[index], href, alt)}</li>`,
+        `${partHeading(headings[index] ?? null)}<li class="os-explore__cell">${linked(drawn[index], href, alt)}</li>`,
     )
     .join('');
   kept.set(items, cells);
@@ -246,13 +290,21 @@ export type ExploreViewInput = {
   viewer: 'visitor' | 'account';
   /** What `exploreCells` drew. */
   cells: string;
+  /**
+   * The line over a person's own list, from `exploreParts`: null where that list has none, and undefined
+   * where the page holds no list of theirs.
+   */
+  line?: string | null;
+  /** Whether a person's own list asks for their place, from `exploreParts`. */
+  asksPlace?: boolean;
   /** What `exploreTopics` drew; null for an account, whose likes come first, and where there are none. */
   topics: string | null;
 };
 
 /** The `#os-hero` block of `/explore`. */
 export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
-  const { viewer, cells, topics } = input;
+  const { viewer, cells, topics, line, asksPlace = false } = input;
+  const isOwn = line !== undefined;
   const { t } = ctx;
   const visitor = viewer === 'visitor';
   const words = (key: string): string => escapeHtml(t(key));
@@ -306,6 +358,16 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     '</div>';
   // A visitor's list is the whole country's and has no line over it: only a screen reader reads its heading.
   const title = `<h1 class="os-explore__title">${words('explore:results.nation')}</h1>`;
+  const over =
+    line === undefined
+      ? '<div class="os-explore__line"></div>'
+      : line === null
+        ? title
+        : `<h1 class="os-explore__line">${escapeHtml(line)}</h1>`;
+  const place = asksPlace
+    ? `<div class="os-explore__notice"><p>${serverIcon('info', MEDIUM)}<span>${words('explore:locationOff')}</span></p>` +
+      `<a href="/settings/location">${words('feed:offices.setLocation')}</a></div>`
+    : '';
   // The two ways to the offices near a visitor, on one line. On a phone an arrow stands for the words of
   // the field's button.
   const show = words('explore:filters.apply');
@@ -335,10 +397,10 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     ) +
     '</div>';
   return (
-    `<div id="os-hero" class="os-explore">${EARLY_PRESS}${frameBar(viewer, START_PATH, ctx)}` +
+    `<div id="os-hero" class="os-explore">${EARLY_PRESS}${isOwn ? SIGNED_OUT : ''}${frameBar(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
-    `<div class="os-explore__results">${visitor ? title + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
+    `<div class="os-explore__results">${visitor ? title + ask : over + place}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
     `${visitor ? '' : frameTabs(START_PATH, ctx)}</div>`
   );
 }
