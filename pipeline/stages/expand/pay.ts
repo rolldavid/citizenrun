@@ -285,7 +285,10 @@ function citedMetaOf(evidence: Evidence): FieldMetaRow {
   return FieldMetaRowSchema.parse({
     source_url: evidence.source_url,
     quote: evidence.quote,
-    confidence: evidence.kind === 'statute' ? 'medium' : 'low',
+    confidence:
+      evidence.kind === 'statute' && evidence.source_url !== null && evidence.quote !== null
+        ? 'medium'
+        : 'low',
     checked_at: evidence.checked_at,
     rule_citation: evidence.rule_citation,
   });
