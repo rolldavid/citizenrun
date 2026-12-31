@@ -95,6 +95,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'api.iga.in.gov',
   'api.legiscan.com',
   'api.legmt.gov',
+  'api.media.atlassian.com',
   'api.ocpf.us',
   'api.open.fec.gov',
   'api.resultsnd.sos.nd.gov',

@@ -916,7 +916,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.pers.ms.gov/',
     'https://www.pghschools.org/about/board-of-directors/home',
     'https://www.phelpscounty.org/2026-election-calendar',
-    'https://www.phila.gov/departments/board-of-ethics/elections-and-campaign-finance/candidate-information/',
+    'https://www.phila.gov/documents/reported-candidate-committee-campaign-finance-information/',
     'https://www.phoenix.gov/cityclerk/elections',
     'https://www.piercecountywa.gov/',
     'https://www.pikecountyil.org/wp-content/uploads/2025/07/Road-Commissioners-by-Township-2025-2029-updated-07.25.2025.pdf',
