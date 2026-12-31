@@ -145,12 +145,15 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Claims of a candidate page, with the evidence, website and address:', 'until deletion'],
   ['Photos for a candidate page:', 'until deletion'],
   ['The log of merged and split candidate records:', 'permanently'],
-  ['Reports about wrong office facts:', '1 year after the decision'],
+  [
+    'Reports about wrong office facts, which older versions of the app could send:',
+    '1 year after the decision',
+  ],
   ['Notifications:', '180 days'],
   ['Prepared feeds:', '24 hours'],
   ['What you saw and did in the feed:', '180 days after the end of the month'],
   ['The list of items already shown to you:', '30 days'],
-  ['Items you hide:', 'until deletion'],
+  ['Items you hid while the app had a feed:', 'until deletion'],
   ['The numbers used to rank items:', '180 days after the end of the month'],
   ['Suggestions of accounts and offices to follow:', 'until deletion'],
   ['Search queries:', '90 days'],
@@ -172,7 +175,6 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Trained models:', 'permanently'],
   ['The register of models:', '90 days'],
   ['Candidate lists as officials published them:', '400 days'],
-  ["Answers you choose to give about an election's outcome:", 'permanently'],
   ['Reports about a wrong vote, amount or label:', '1 year after the decision'],
   ['Items hidden during a dispute, and corrections we apply:', '1 year'],
   ['Replies on a claimed candidate page:', 'the claim ends'],
@@ -764,7 +766,8 @@ describe('required content', () => {
     const privacy = draft('privacy.md');
     const provider = itemOf(section(privacy, 'Who receives data'), '**Anthropic**');
     for (const text of [
-      'captions, comments and bios',
+      'it screens bios that our keyword filter holds',
+      'When someone reports a comment on an earlier post',
       'messages in chats are never sent',
       'employer, occupation and organization',
       'officials, candidates and their campaigns publish',
@@ -778,6 +781,15 @@ describe('required content', () => {
     for (const page of LEGAL_PAGES) {
       expect(draft(page.file), page.file).not.toMatch(/with your permission|only if you agree/i);
     }
+  });
+
+  it('the privacy policy says what sign-up asks and what a device keeps of its own', () => {
+    const privacy = draft('privacy.md');
+    const state = itemOf(section(privacy, 'What we collect'), '**State or territory.**');
+    expect(state).toContain('do not store it');
+    expect(itemOf(section(privacy, 'How long we keep data'), 'On your device:')).toContain(
+      'the emojis you used last',
+    );
   });
 
   it('the privacy policy says how public records and donors are handled', () => {
@@ -943,8 +955,6 @@ describe('required content', () => {
       'from the menu of the chat. That blocks them',
     );
     for (const page of LEGAL_PAGES) {
-      // The privacy page still names the request as a place.
-      if (page.id === 'privacy') continue;
       expect(draft(page.file), page.file).not.toMatch(
         /under a request|among your requests|report the image in the app|use Report in the app/i,
       );

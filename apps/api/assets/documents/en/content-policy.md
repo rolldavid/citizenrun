@@ -88,7 +88,7 @@ False information about how, when or where to vote, and manipulated media of rea
 
 - A keyword filter holds some words and phrases for review before they are shown.
 - Uploaded photos and videos are screened automatically for nudity, sexual content and gore.
-- Anthropic's AI model screens public posts, comments and bios that the keyword filter holds, that someone reports or that come from a new account, and some photos the automatic check is unsure about. Private chats are encrypted, so nothing in them is screened, by AI or by anything else. The [privacy policy](/privacy) says what is sent.
+- Anthropic's AI model screens public bios that the keyword filter holds, that someone reports or that come from a new account, and some photos the automatic check is unsure about. Private chats are encrypted, so nothing in them is screened, by AI or by anything else. The [privacy policy](/privacy) says what is sent.
 - When three different people report a post or comment, it is hidden until an admin reviews it. One report about child safety or an intimate image can hide a post with a photo or video.
 - We decide on every report within 24 hours, and we tell the person who reported and the author the outcome. When the report is about child safety or an intimate image, we do not tell the author.
 - You can appeal a decision by email to {{supportEmail}}.
