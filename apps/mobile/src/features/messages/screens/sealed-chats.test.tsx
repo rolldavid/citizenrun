@@ -13,7 +13,7 @@ import { RemoveMessageDialog } from '../components/thread-dialogs';
 import * as groups from '../view-models/group.fixtures';
 import * as inboxes from '../view-models/inbox.fixtures';
 import * as rooms from '../view-models/room.fixtures';
-import type { RoomMember, RoomViewModel } from '../view-models/room.types';
+import type { RoomMember, RoomQuestion, RoomViewModel } from '../view-models/room.types';
 import * as threads from '../view-models/thread.fixtures';
 import type { ThreadReady, ThreadViewModel } from '../view-models/thread.types';
 
@@ -317,6 +317,75 @@ describe('a private group', () => {
     await draw(<RoomScreenView vm={rooms.roomSealedReport} />);
     expect(text()).toContain('Report Neighbors for Cedar Bend?');
     expect(screen.getByTestId('sealed.report-confirm').textContent).toBe('Report and leave');
+  });
+
+  const asking = (question: Partial<RoomQuestion>, vm = rooms.roomAskComesIn): RoomViewModel => {
+    if (vm.status !== 'ready' || vm.data.access !== 'member' || !vm.data.question) {
+      throw new Error('asks nothing');
+    }
+    return { ...vm, data: { ...vm.data, question: { ...vm.data.question, ...question } } };
+  };
+
+  it.each([
+    [
+      rooms.roomAskComesIn,
+      'Let Sam Reed (@sam.reed) into this group?',
+      'They can read new messages.',
+      'Let in',
+    ],
+    [
+      rooms.roomAskAdmin,
+      'Make Sam Reed (@sam.reed) an admin?',
+      'Admins can invite and remove people.',
+      'Make admin',
+    ],
+    [
+      rooms.roomAskLeads,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it.',
+      'Let them lead',
+    ],
+    [
+      rooms.roomAskLeadsAndIn,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. Sam Reed (@sam.reed) comes in as well.',
+      'Let them lead',
+    ],
+    [
+      rooms.roomAskLeadsYou,
+      'Should you lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, you decide who is in it.',
+      'Lead it',
+    ],
+  ])('asks one question in the place of the field, case %#', async (vm, question, means, yes) => {
+    await draw(<RoomScreenView vm={vm} />);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.getByTestId('messages.question-asked').textContent).toBe(question);
+    expect(screen.getByTestId('messages.question-means').textContent).toBe(means);
+    expect(screen.getByTestId('messages.question-yes').textContent).toBe(yes);
+    expect(screen.getByTestId('messages.question-no').textContent).toBe("Don't");
+  });
+
+  it('takes no press that was meant for the field, and then one for each answer', async () => {
+    const [onYes, onNo] = [vi.fn(), vi.fn()];
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    try {
+      await draw(<RoomScreenView vm={asking({ onYes, onNo })} />);
+      press('messages.question-yes');
+      expect(onYes).not.toHaveBeenCalled();
+      vi.setSystemTime(NOW.getTime() + 1_000);
+      press('messages.question-yes');
+      press('messages.question-no');
+      expect([onYes.mock.calls.length, onNo.mock.calls.length]).toEqual([1, 1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leads back to the question after a no to who leads', async () => {
+    await draw(<RoomScreenView vm={rooms.roomUndecided} />);
+    expect(text()).toContain('New messages wait for your answer.');
+    expect(screen.getByTestId('messages.answer').textContent).toBe('Answer');
   });
 
   it('offers to report one member, and only where the group is private', async () => {

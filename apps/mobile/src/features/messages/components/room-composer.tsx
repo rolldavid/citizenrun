@@ -12,6 +12,7 @@ import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { authorName, messageWords } from './present-room';
 import { presentSharedItem } from './present-shared-item';
+import { RoomQuestionBar } from './room-question';
 import { SealedBar } from './sealed-bar';
 
 const SECOND = 1_000;
@@ -74,11 +75,14 @@ function clockText(seconds: number): string {
 export function RoomComposerBar({
   vm,
   zone,
+  stale,
   readyFor,
   focusRequest,
 }: {
   vm: RoomMember;
   zone: string;
+  /** There is no connection: nothing can be answered. */
+  stale: boolean;
   /** The room's name where its field takes the focus as it opens; null where it waits for a press. */
   readyFor: string | null;
   focusRequest: number;
@@ -106,6 +110,7 @@ export function RoomComposerBar({
     );
   }
   if (shut !== null) return <SealedBar shut={shut} otherName={null} />;
+  if (vm.question != null) return <RoomQuestionBar question={vm.question} stale={stale} />;
   return <OpenBar composer={composer} readyFor={readyFor} focusRequest={focusRequest} />;
 }
 

@@ -215,6 +215,7 @@ function MemberRoom({
               <RoomComposerBar
                 vm={vm}
                 zone={zone}
+                stale={stale}
                 readyFor={fieldTakesFocus ? head.title : null}
                 focusRequest={focusRequest}
               />

@@ -25,6 +25,7 @@ import type {
   RoomMember,
   RoomMessageView,
   RoomOutside,
+  RoomQuestion,
   RoomReady,
   RoomViewModel,
 } from './room.types';
@@ -538,4 +539,49 @@ export const roomSealedStopped = member({
 export const roomSealedReport = member({
   ...SEALED_GROUP,
   seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.group }),
+});
+
+/** A question in the place of the message bar. */
+function asked(about: RoomQuestion['about'], more: Partial<RoomQuestion> = {}): RoomViewModel {
+  return member({
+    ...SEALED_GROUP,
+    room: { ...GROUP, role: 'member' },
+    onHandOver: null,
+    seal: sealedFixtures.sealIn({}),
+    question: { key: 'question', about, answering: null, onYes: noop, onNo: noop, ...more },
+  });
+}
+const SAM = person(5, 'sam.reed', 'Sam Reed');
+const CAROL = person(6, 'carol.wynn', 'Carol Wynn');
+const DANA = person(7, 'dana.okafor', 'Dana Okafor');
+
+export const roomAskComesIn = asked({ kind: 'comesIn', person: SAM });
+export const roomAskComesInHandle = asked({
+  kind: 'comesIn',
+  person: person(8, 'test_river', null),
+});
+export const roomAskComesInLong = asked({ kind: 'comesIn', person: LONG_PERSON });
+export const roomAskAnswering = asked({ kind: 'comesIn', person: SAM }, { answering: 'yes' });
+export const roomAskAdmin = asked({ kind: 'becomes', person: SAM, role: 'admin' });
+export const roomAskOwner = asked({ kind: 'becomes', person: SAM, role: 'owner' });
+export const roomAskLeads = asked({ kind: 'leads', now: DANA, next: CAROL, comeIn: [] });
+export const roomAskLeadsFromYou = asked({
+  kind: 'leads',
+  now: 'viewer',
+  next: CAROL,
+  comeIn: [],
+});
+export const roomAskLeadsYou = asked({ kind: 'leads', now: DANA, next: 'viewer', comeIn: [] });
+/** The yes takes somebody in as well, so the question says it. */
+export const roomAskLeadsAndIn = asked({ kind: 'leads', now: DANA, next: CAROL, comeIn: [SAM] });
+export const roomAskLeadsAndInMany = asked({
+  kind: 'leads',
+  now: DANA,
+  next: CAROL,
+  comeIn: [SAM, JO, LEE],
+});
+/** After a no to who leads. */
+export const roomUndecided = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'undecided', onAsk: noop } }),
 });

@@ -29,6 +29,20 @@ export function SealedBar({
       />
     );
   }
+  if (shut.reason === 'undecided') {
+    return (
+      <ClosedBar
+        text={t('sealed:ask.waits')}
+        action={{
+          label: t('sealed:ask.answer'),
+          onPress: shut.onAsk,
+          busy: false,
+          testID: 'messages.answer',
+        }}
+        testID="messages.composer-closed"
+      />
+    );
+  }
   return (
     <ClosedBar
       text={

@@ -70,6 +70,30 @@ export type RoomComposer = {
   onSend: (text: string) => void;
 };
 
+/** Who leads a group: the person of this device, or somebody else; null for somebody who is hidden. */
+export type GroupLead = 'viewer' | UserSummary | null;
+
+/** What only the person of this device can say about a private group. One at a time. */
+export type RoomQuestion = {
+  /** Another one for another question. */
+  key: string;
+  about:
+    /** Somebody is to come in whom nobody has named on a device of this group. */
+    | { kind: 'comesIn'; person: UserSummary | null }
+    /** Somebody is to have a role that this person has not given. */
+    | { kind: 'becomes'; person: UserSummary | null; role: 'admin' | 'owner' }
+    /** This device knows one lead, and is told another. A yes takes `comeIn` as well. */
+    | {
+        kind: 'leads';
+        now: GroupLead;
+        next: GroupLead;
+        comeIn: readonly (UserSummary | null)[];
+      };
+  answering: 'yes' | 'no' | null;
+  onYes: () => void;
+  onNo: () => void;
+};
+
 /** The sheet of a group over its chat; a new `seq` is a new sheet. */
 export type GroupPanel = {
   seq: number;
@@ -108,6 +132,8 @@ export type RoomMember = {
   atEnd: boolean;
   /** What a private group adds. A discussion has none, and nothing is said of it. */
   seal?: ChatSeal;
+  /** Stands in the place of the message bar until it is answered. In a private group alone. */
+  question?: RoomQuestion | null;
   attachments: AttachmentAccess;
   onNewest: () => void;
   /** The profile of somebody who wrote here. */

@@ -97,6 +97,8 @@ export type ChatSeal = {
   /** Why the bar gives way to a line; null where one may write. */
   shut:
     | { reason: 'notLinked'; onSync: () => void }
+    /** The person said no to who is to lead the group, and it has gone on elsewhere. */
+    | { reason: 'undecided'; onAsk: () => void }
     | { reason: 'paused' | 'unsure' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' }
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */

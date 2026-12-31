@@ -13,6 +13,8 @@ export const SEALED = {
   searchFrom: 20,
   /** How long the camera leaves a code alone that it has just told. */
   scanAgainMs: 3_000,
+  /** How long a question takes no press after it has taken the place of the message bar. */
+  questionRestMs: 600,
 } as const;
 
 /** A day as these screens write it: with its year only where that is not this one. */
