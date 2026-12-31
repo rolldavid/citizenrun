@@ -1,14 +1,21 @@
 import { dirname, join, resolve } from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { looksPersonal } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { parseAspxGridRows, parseColumnSearchResponse } from './notice-portals.ts';
 import {
+  ASPX_VACANCY_PORTALS,
+  CA_VACANCY_PHRASES,
+  DEFAULT_VACANCY_WINDOW_DAYS,
   MN_COUNTIES,
   MN_MARCH_2026_CLERK_TERM_END,
   MN_TOWNSHIP_ASPX_QUERIES,
+  NEWZ_VACANCY_PORTALS,
   STATUTORY_NOTICE_PORTALS,
+  UTAH_PMN_VACANCY_QUERIES,
+  UTAH_PMN_VACANCY_WINDOW_DAYS,
   WI_SPRING_2027_ELECTION_DATE,
   WI_SPRING_2027_EXTENDED_FILING_DEADLINE,
   WI_SPRING_2027_FILING_DEADLINE,
@@ -17,8 +24,13 @@ import {
   WI_SPRING_2027_PRIMARY_DATE,
   WI_SPRING_2027_SCHOOL_TERM_END,
   WI_SPRING_2027_WRITE_IN_DEADLINE,
+  buildAspxNextPageForm,
+  buildAspxVacancySearchForm,
+  buildCaVacancySearchUrl,
+  buildNewzVacancySearchForm,
   classifyMnTownshipBoardRole,
   classifyStatutoryNotice,
+  deduplicateVacancyNotices,
   extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
   extractMnPaperTownNoticeClerks,
@@ -27,12 +39,14 @@ import {
   extractNyFireDistrictNoticeDetails,
   extractNyVillageNotice,
   extractStatutoryNoticeOfficials,
+  extractVacancyNotice,
   extractVacancyOrSpecialElectionNotice,
   extractWisconsinLocalFilingCalendar,
   extractWisconsinNoncandidacyNotices,
   extractWisconsinSchoolFilingEvents,
   extractWisconsinSpringNotice,
   extractWisconsinTypeANotices,
+  fetchCaVacancyNotices,
   findStatutoryNoticePortalByUrl,
   inferMnCountyFromNewspaper,
   isSchoolBoardNotice,
@@ -43,6 +57,11 @@ import {
   mergeMnTownshipFilingNotices,
   mergeNyFireDistrictNotices,
   mnTownshipMarchElectionDate,
+  parseAspxVacancyListHtml,
+  parseCaVacancyListHtml,
+  parseNewzVacancyListHtml,
+  parseUtahPmnNoticeHtml,
+  vacancyNoticeWindow,
   mnTownshipMarchFilingWindow,
   normalizeNoticeLigatures,
   unglueNoticeText,
@@ -1492,6 +1511,356 @@ describe('New York fire district annual election notices (Column API)', () => {
     const initial = [...byId.values()];
     expect(mergeNyFireDistrictNotices(initial, null)).toEqual(initial);
     expect(mergeNyFireDistrictNotices(initial, [])).toEqual(initial);
+  });
+
+  it('parses Dolores School District RE-4A C.R.S. 1-5-208 cancellation notice for its two winners and enforces the odd-year watch window', async () => {
+    const {
+      CO_SCHOOL_CANCELLATION_WATCH_WINDOW,
+      coSchoolCancellationWatchWindowForYear,
+      extractCoSchoolBoardCancellationNotice,
+      extractUtahCancelledElectionNotice,
+      isCoSchoolCancellationWatchActive,
+    } = await import('./statutory-notices.ts');
+
+    const doloresNotice = `
+      NOTICE OF CANCELLATION OF REGULAR BIENNIAL SCHOOL ELECTION
+      DOLORES SCHOOL DISTRICT RE-4A
+      MONTEZUMA COUNTY, COLORADO
+      Pursuant to C.R.S. 1-5-208(1.5), notice is hereby given that the regular biennial school election
+      scheduled for November 4, 2025 is hereby cancelled because there were not more candidates than
+      offices to be filled.
+      The following candidates are hereby deemed elected to the Board of Education for four-year terms (2025-2029):
+      - Jordan Sample, District A, 4-Year Term (2025-2029)
+      - Morgan Sample, At-Large, 4-Year Term (2025-2029)
+      Dated this 8th day of September, 2025.
+      Signed by: Riley Official, Designated Election Official, 970-555-0188, deo@example.invalid
+    `;
+
+    const parsedCo = extractCoSchoolBoardCancellationNotice({
+      title: 'Notice of Cancellation of Election - Dolores School District RE-4A',
+      text: doloresNotice,
+      publishedDate: '2025-09-08',
+      readOn: '2026-12-29',
+      sourceUrl:
+        'https://montezumacounty.org/wp-content/uploads/2025/09/Re-4A-Notice-of-election-cancellation-.-9-2025.pdf',
+    });
+    expect(parsedCo.accepted).toBe(true);
+    expect(parsedCo.district).toBe('Dolores School District RE-4A');
+    expect(parsedCo.electionYear).toBe(2025);
+    expect(parsedCo.winners.map((w) => [w.name, w.seatLabel, w.termYears, w.termEnd])).toEqual([
+      ['Jordan Sample', 'District A', 4, '2029-11-30'],
+      ['Morgan Sample', 'At-Large', 4, '2029-11-30'],
+    ]);
+    // Designated Election Official and contact info must never appear
+    expect(JSON.stringify(parsedCo.winners)).not.toContain('Riley Official');
+    expect(JSON.stringify(parsedCo.winners)).not.toContain('970-555-0188');
+    expect(JSON.stringify(parsedCo.winners)).not.toContain('deo@example.invalid');
+
+    // Scheduled C.R.S. 1-5-208 odd-year watch window (Aug 25 - Sep 30, starting 2027)
+    expect(CO_SCHOOL_CANCELLATION_WATCH_WINDOW).toMatchObject({
+      state: 'CO',
+      statute: 'C.R.S. 1-5-208',
+      cadence: 'daily',
+      firstWindowStart: '2027-08-25',
+      firstWindowEnd: '2027-09-30',
+    });
+    expect(coSchoolCancellationWatchWindowForYear(2027)).toEqual({
+      start: '2027-08-25',
+      end: '2027-09-30',
+    });
+    expect(coSchoolCancellationWatchWindowForYear(2028)).toBeNull();
+    expect(coSchoolCancellationWatchWindowForYear(2025)).toBeNull();
+    expect(isCoSchoolCancellationWatchActive('2027-08-24')).toBe(false);
+    expect(isCoSchoolCancellationWatchActive('2027-08-25')).toBe(true);
+    expect(isCoSchoolCancellationWatchActive('2027-09-30')).toBe(true);
+    expect(isCoSchoolCancellationWatchActive('2027-10-01')).toBe(false);
+    expect(isCoSchoolCancellationWatchActive('2029-09-10')).toBe(true);
+
+    // Utah 2023 2-year cancelled-election winner is dropped by the 1-year reader floor on 2027-01-08,
+    // while 4-year 2023 winners (ending 2027-12-31) are retained.
+    const utExpiredCheck = extractUtahCancelledElectionNotice({
+      bodyName: 'Town of Sample',
+      title: 'Notice of Cancellation of 2023 Municipal Election',
+      text: `
+        Pursuant to Utah Code 20A-1-206, the 2023 election is cancelled.
+        Town Council:
+        4-Year Term - Casey Sample
+        2-Year Term - Pat Expired
+      `,
+      electionYear: 2023,
+      publishedDate: '2023-09-15',
+      readOn: '2027-01-08',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/866919.html',
+    });
+    expect(utExpiredCheck.status).toBe('extracted');
+    expect(utExpiredCheck.winners.map((w) => [w.name, w.termEnd])).toEqual([
+      ['Casey Sample', '2027-12-31'],
+    ]);
+    expect(utExpiredCheck.droppedExpiredCount).toBe(1);
+  });
+});
+
+describe('multi-state statutory vacancy notice extraction and portal builders', () => {
+  it('covers Iowa, Nebraska, and 19 additional ASPX portals with short 2-3 word queries and empty btnGo', () => {
+    expect(ASPX_VACANCY_PORTALS.length).toBe(21);
+    const states = new Set(ASPX_VACANCY_PORTALS.map((p) => p.state));
+    for (const st of [
+      'IA',
+      'NE',
+      'PA',
+      'WA',
+      'NJ',
+      'ID',
+      'OR',
+      'IL',
+      'TN',
+      'MA',
+      'AZ',
+      'AL',
+      'TX',
+      'NC',
+      'MS',
+      'MN',
+      'CO',
+      'MO',
+      'SC',
+      'GA',
+      'VA',
+    ]) {
+      expect(states.has(st)).toBe(true);
+    }
+
+    const win = vacancyNoticeWindow('2026-12-24', DEFAULT_VACANCY_WINDOW_DAYS);
+    expect(win).toEqual({ startDate: '2026-12-22', endDate: '2026-12-24' });
+
+    const form = buildAspxVacancySearchForm({
+      query: 'fill vacancy',
+      startDate: win.startDate,
+      endDate: win.endDate,
+    });
+    expect(form.get('dateRange')).toBe('rbRange');
+    expect(form.get('btnGo')).toBe('');
+    expect(form.get('ctl00$ContentPlaceHolder1$as1$btnGo')).toBe('');
+    expect(form.has('btnGo.x')).toBe(false);
+    expect(form.has('btnGo.y')).toBe(false);
+    expect(form.get('ctl00$ContentPlaceHolder1$as1$txtDateFrom')).toBe('12/22/2026');
+    expect(form.get('ctl00$ContentPlaceHolder1$as1$txtDateTo')).toBe('12/24/2026');
+
+    const next = buildAspxNextPageForm();
+    expect(next.get('btnNext.x')).toBe('1');
+    expect(next.get('btnNext.y')).toBe('1');
+  });
+
+  it('builds quoted California GET URLs and bare-host Kansas/North Dakota Newz POST forms', () => {
+    expect(CA_VACANCY_PHRASES).toContain('provisional appointment');
+    const url = buildCaVacancySearchUrl({
+      phrase: 'provisional appointment',
+      startDate: '2026-12-22',
+      endDate: '2026-12-24',
+      page: 1,
+    });
+    const parsed = new URL(url);
+    expect(parsed.hostname).toBe('www.capublicnotice.com');
+    expect(parsed.searchParams.get('keywords')).toBe('"provisional appointment"');
+    expect(parsed.searchParams.get('firstDate')).toBe('12/22/2026');
+    expect(parsed.searchParams.get('lastDate')).toBe('12/24/2026');
+    expect(parsed.searchParams.get('view')).toBe('list');
+    expect(parsed.searchParams.has('category')).toBe(false);
+
+    // Kansas and North Dakota MUST use bare hostnames without www (wrong TLS cert on www).
+    for (const portal of NEWZ_VACANCY_PORTALS) {
+      expect(new URL(portal.searchUrl).hostname.startsWith('www.')).toBe(false);
+    }
+    const ksPortal = NEWZ_VACANCY_PORTALS.find((p) => p.state === 'KS');
+    expect(ksPortal?.queries).toContain('25-2022');
+
+    const newzForm = buildNewzVacancySearchForm({
+      searchTerm: '25-2022',
+      startDate: '2026-12-22',
+      endDate: '2026-12-24',
+    });
+    expect(newzForm.get('rowsPerPage')).toBe('100');
+    expect(newzForm.get('searchTerm')).toBe('25-2022');
+    expect(newzForm.get('counties')).toBe('Any');
+    expect(newzForm.get('cities')).toBe('Any');
+    expect(newzForm.get('pubs')).toBe('Any');
+  });
+
+  it('extracts since date, vacancy reason, application deadline, fill meeting date, and term end while stripping PII', () => {
+    const notice = extractVacancyNotice({
+      portalId: 'ia-public-notices',
+      noticeId: '150381',
+      state: 'IA',
+      county: 'Clayton',
+      publishedDate: '2026-12-23',
+      sourceUrl: 'https://www.iowapublicnotices.com/',
+      title: 'NOTICE OF VACANCY ON CITY COUNCIL',
+      body:
+        'Public Notice: City of Sampleville City Council Ward 2 seat became vacant effective January 1, 2027 ' +
+        'after the sitting councilmember was elected Mayor. Interested residents may submit letters of interest ' +
+        'by January 15, 2027 to clerk@sampleville.example.invalid or 555-0142 at 123 Main St, Sampleville, IA 52156. ' +
+        'The council intends to fill the vacancy at its regular meeting on January 19, 2027 for the unexpired term ending December 31, 2027.',
+    });
+
+    expect(notice).not.toBeNull();
+    expect(notice?.state).toBe('IA');
+    expect(notice?.entityName).toBe('City of Sampleville');
+    expect(notice?.seatLabel).toBe('Ward 2');
+    expect(notice?.since).toBe('2027-01-01');
+    expect(notice?.reason).toBe('moved_to_another_office');
+    expect(notice?.applyUntil).toBe('2027-01-15');
+    expect(notice?.fillMeetingDate).toBe('2027-01-19');
+    expect(notice?.termEnd).toBe('2027-12-31');
+    expect(notice?.piiTokensStripped).toBeGreaterThanOrEqual(2);
+    expect(looksPersonal(notice?.quote ?? '')).toBe(false);
+    expect(notice?.quote).not.toContain('555-0142');
+    expect(notice?.quote).not.toContain('example.invalid');
+    expect(notice?.quote).not.toContain('123 Main St');
+
+    // Enriched extractVacancyOrSpecialElectionNotice also surfaces since, reason, and applyUntil
+    const classified = extractVacancyOrSpecialElectionNotice(
+      'NOTICE OF VACANCY',
+      'City of Maplewood City Council seat vacant due to resignation effective November 19, 2026. Applications due by December 10, 2026.',
+    );
+    expect(classified?.kind).toBe('vacancy');
+    expect(classified?.since).toBe('2026-11-19');
+    expect(classified?.reason).toBe('resigned');
+    expect(classified?.applyUntil).toBe('2026-12-10');
+  });
+
+  it('drops appointed boards, recall questions, and plain minutes without an open vacancy announcement', () => {
+    const planning = extractVacancyNotice({
+      portalId: 'pa-public-notices',
+      state: 'PA',
+      body: 'Notice of Vacancy on the Planning Commission of Sample Township. Apply by January 10, 2027.',
+    });
+    expect(planning).toBeNull();
+
+    const library = extractVacancyNotice({
+      portalId: 'wa-public-notices',
+      state: 'WA',
+      body: 'Notice of Vacancy: Library Board of Trustees has one open seat due to resignation effective December 1, 2026.',
+    });
+    expect(library).toBeNull();
+
+    const recall = extractVacancyNotice({
+      portalId: 'ne-public-notices',
+      state: 'NE',
+      body: 'Notice of Special Recall Election for City Council Ward 1 on May 11, 2027.',
+    });
+    expect(recall).toBeNull();
+
+    const plainMinutes = extractVacancyNotice({
+      portalId: 'ia-public-notices',
+      state: 'IA',
+      body: 'City of Sampleville City Council called to order at 7:00 pm. Members discussed a council vacancy from last summer. Motion carried. Adjourned at 8:15 pm.',
+    });
+    expect(plainMinutes).toBeNull();
+  });
+
+  it('parses ASPX list HTML, CA Ed Code 5092 provisional notices, KS Newz HTML, Utah PMN fixed labels, and deduplicates repeat printings', () => {
+    const aspxHtml = `<table>
+      <tr data-notice-id="148977">
+        <td>Sampleville City Council</td>
+        <td>12/17/2026</td>
+        <td>NOTICE OF VACANCY: City of Sampleville City Council seat vacant effective November 19, 2026 due to passing of member. Applications must be received by January 5, 2027. Clarke County.</td>
+      </tr>
+      <tr data-notice-id="149102">
+        <td>Sampleville City Council</td>
+        <td>12/20/2026</td>
+        <td>NOTICE OF VACANCY: City of Sampleville City Council seat vacant effective November 19, 2026 due to passing of member. Applications must be received by January 5, 2027. Clarke County.</td>
+      </tr>
+    </table>`;
+    const aspxRows = parseAspxVacancyListHtml(aspxHtml, 'ia-public-notices');
+    expect(aspxRows).toHaveLength(1);
+    expect(aspxRows[0]).toMatchObject({
+      state: 'IA',
+      since: '2026-11-19',
+      reason: 'died',
+      applyUntil: '2027-01-05',
+      publishedDate: '2026-12-17',
+      noticeIds: ['148977', '149102'],
+    });
+
+    const caHtml = `<div class="search-result">
+      <h3><a href="/notice/991042">Notice of Provisional Appointment</a></h3>
+      <p>12/23/2026 — Oakridge Unified School District Board of Education Education Code Section 5092 provisional appointment for Trustee Area 3 vacancy caused by resignation effective November 10, 2026.</p>
+    </div>`;
+    const caRows = parseCaVacancyListHtml(caHtml);
+    expect(caRows).toHaveLength(1);
+    expect(caRows[0]?.provisionalAppointment).toBe(true);
+    expect(caRows[0]?.since).toBe('2026-11-10');
+    expect(caRows[0]?.reason).toBe('resigned');
+
+    const ksHtml = `<div class="result-row">
+      <h3><a href="/notice/55012">Notice of School Board Vacancy</a></h3>
+      <p>12/15/2026 — Pursuant to K.S.A. 25-2022, Cedar Valley Unified School District 401 gives notice of vacancy on the School Board effective December 1, 2026 due to resignation. Apply until January 8, 2027.</p>
+    </div>`;
+    const ksRows = parseNewzVacancyListHtml(ksHtml, 'ks-public-notices');
+    expect(ksRows).toHaveLength(1);
+    expect(ksRows[0]).toMatchObject({
+      state: 'KS',
+      since: '2026-12-01',
+      reason: 'resigned',
+      applyUntil: '2027-01-08',
+    });
+
+    const utHtml = `<dl>
+      <dt>Entity</dt><dd>Cedar Ridge City</dd>
+      <dt>Public Body</dt><dd>City Council</dd>
+      <dt>Notice Title</dt><dd>Public Notice</dd>
+      <dt>Event Start Date</dt><dd>12/17/2026</dd>
+      <dt>Description</dt><dd>Midterm vacancy on the City Council District 2 effective January 1, 2027 due to resignation. Letters of interest due by January 12, 2027 for unexpired term ending December 31, 2027.</dd>
+    </dl>`;
+    const utRow = parseUtahPmnNoticeHtml(
+      utHtml,
+      'https://www.utah.gov/pmn/sitemap/notice/1132941.html',
+    );
+    expect(utRow).not.toBeNull();
+    expect(utRow).toMatchObject({
+      portalId: 'utah-pmn',
+      state: 'UT',
+      entityName: 'Cedar Ridge City',
+      since: '2027-01-01',
+      reason: 'resigned',
+      applyUntil: '2027-01-12',
+      termEnd: '2027-12-31',
+      noticeIds: ['1132941'],
+    });
+    expect(UTAH_PMN_VACANCY_WINDOW_DAYS).toBe(7);
+    expect(UTAH_PMN_VACANCY_QUERIES.titleQueries).toContain('vacancy');
+
+    const deduped = deduplicateVacancyNotices([...aspxRows, ...aspxRows]);
+    expect(deduped).toHaveLength(1);
+  });
+
+  it('streams California vacancy searches strictly in memory without persisting raw pages', async () => {
+    const requested: string[] = [];
+    let transientSeen = false;
+    const ctx = {
+      today: '2026-12-24',
+      fetcher: {
+        stream: async (
+          req: { url: string; transientStream?: boolean },
+          consume: (body: AsyncIterable<Uint8Array>) => Promise<'done' | 'abort'>,
+        ) => {
+          requested.push(req.url);
+          if (req.transientStream === true) transientSeen = true;
+          const html = `<article><a href="/notice/881122">Provisional Appointment</a> 12/23/2026 Pinecrest Unified School District Board of Education Education Code 5092 vacancy effective November 15, 2026 due to resignation.</article>`;
+          await consume(
+            Readable.from([new TextEncoder().encode(html)]) as AsyncIterable<Uint8Array>,
+          );
+          return { kind: 'streamed' as const, aborted: false, status: 200, finalUrl: req.url };
+        },
+      },
+    } as unknown as Parameters<typeof fetchCaVacancyNotices>[0];
+
+    const res = await fetchCaVacancyNotices(ctx, { phrases: ['provisional appointment'] });
+    expect(transientSeen).toBe(true);
+    expect(requested).toHaveLength(1);
+    expect(res.records).toHaveLength(1);
+    expect(res.records[0]?.provisionalAppointment).toBe(true);
+    expect(res.records[0]?.since).toBe('2026-11-15');
   });
 
   it('extracts unopposed winners from Georgia O.C.G.A. 21-2-291 cancellation notices while strictly excluding signing clerks and election superintendents', () => {

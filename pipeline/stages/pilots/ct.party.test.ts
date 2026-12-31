@@ -195,11 +195,12 @@ describe('Connecticut party family', () => {
     const parties = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => [j.source_key, j.name]);
-    expect(parties).toEqual(
-      REGIONS.flatMap(([geoid, region]) =>
+    expect(parties).toEqual([
+      ...REGIONS.flatMap(([geoid, region]) =>
         PARTIES.map(([key, label]) => [`party:CT:${geoid}:${key}`, `${region} ${label} Party`]),
       ),
-    );
+      ...PARTIES.map(([key, label]) => [`party:CT:state:${key}`, `Connecticut ${label} Party`]),
+    ]);
     for (const [geoid, region] of REGIONS) {
       for (const [key, label] of PARTIES) {
         const jurisdiction = `party:CT:${geoid}:${key}`;
@@ -227,9 +228,9 @@ describe('Connecticut party family', () => {
         ]);
       }
     }
-    // The family's offices only, one per party jurisdiction.
+    // The family's planning-region party offices only, one per planning-region party jurisdiction.
     const refs = run.expand.officeRefs
-      .filter((r) => r.jurisdiction_kind === 'party')
+      .filter((r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'))
       .map((r) => [r.party, r.template_key]);
     expect(refs).toEqual([
       ['democratic', KEY],

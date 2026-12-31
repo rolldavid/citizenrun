@@ -20,9 +20,9 @@ import {
   isCertifiedRetained,
   newestGeneral,
   newestGenerals,
-  resultSeatKey,
   requiresArkansasLocalRunoff,
   requiresGeorgiaMayNonpartisanRunoff,
+  resultSeatKey,
   seatClaim,
   startedVotes,
 } from './holders.ts';
@@ -5530,6 +5530,251 @@ describe('derived holders', () => {
         since: '2027-01-06',
         term_end: '2029-01-03',
       }),
+    ]);
+  });
+
+  it('stacks active MN November town supervisors across 2022, 2024, and 2026 cohorts without exceeding board seats', () => {
+    const slugFour = 'mn-acoma-township-board-of-supervisors';
+    const slugSix = 'mn-bruce-township-board-of-supervisors';
+    const mnJanStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const termStarts = new Map<string, TermStartRule>([
+      [slugFour, mnJanStart],
+      [slugSix, mnJanStart],
+    ]);
+
+    // 4-year 3-seat town: 2 elected in Nov 2024 (active to Jan 2029) + 1 elected in Nov 2026 (active Jan 4, 2027 to Jan 2031)
+    // plus an older 2022 winner whose 4-year term ended Jan 4, 2027.
+    const r2022Four = result(slugFour, '2022-11-08', {
+      candidates: [{ name: 'Jordan Outgoing', party: null, votes: 140, winner: true }],
+    });
+    const r2024Four = result(slugFour, '2024-11-05', {
+      candidates: [
+        { name: 'Avery First', party: null, votes: 210, winner: true },
+        { name: 'Casey Second', party: null, votes: 195, winner: true },
+      ],
+    });
+    const r2026Four = result(slugFour, '2026-11-03', {
+      candidates: [{ name: 'Morgan Third', party: null, votes: 225, winner: true }],
+    });
+
+    // 6-year 3-seat town: 1 elected in Nov 2022 (active to Jan 2029) + 1 in Nov 2024 (to Jan 2031) + 1 in Nov 2026 (to Jan 2033)
+    const r2022Six = result(slugSix, '2022-11-08', {
+      candidates: [{ name: 'Quinn SixOne', party: null, votes: 95, winner: true }],
+    });
+    const r2024Six = result(slugSix, '2024-11-05', {
+      candidates: [{ name: 'Riley SixTwo', party: null, votes: 105, winner: true }],
+    });
+    const r2026Six = result(slugSix, '2026-11-03', {
+      candidates: [{ name: 'Taylor SixThree', party: null, votes: 115, winner: true }],
+    });
+
+    const out = deriveHolders(
+      input({
+        state: 'MN',
+        today: '2027-01-10',
+        offices: [
+          office(slugFour, { office_type_id: 'township-board', seats: 3, term_years: 4 }),
+          office(slugSix, { office_type_id: 'township-board', seats: 3, term_years: 6 }),
+        ],
+        results: [r2022Four, r2024Four, r2026Four, r2022Six, r2024Six, r2026Six],
+        termStarts,
+      }),
+    );
+
+    const namesFor = (slug: string) =>
+      out.officeholders
+        .filter((h) => h.office_key === slug)
+        .map((h) => out.people.find((p) => p.source_key === h.person_key)?.name)
+        .sort();
+
+    // 4-year board: 2024 (2) + 2026 (1) = 3; expired 2022 winner is replaced.
+    expect(namesFor(slugFour)).toEqual(['Avery First', 'Casey Second', 'Morgan Third']);
+    // 6-year board: 2022 (1) + 2024 (1) + 2026 (1) = 3 active supervisors.
+    expect(namesFor(slugSix)).toEqual(['Quinn SixOne', 'Riley SixTwo', 'Taylor SixThree']);
+  });
+
+  it('a seat-labeled short-term contest ends only the older holder of its own seat on a multi-seat board', () => {
+    const boardSlug = 'mn-acoma-township-board-of-supervisors';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([[boardSlug, jan1]]);
+
+    const seatA2024 = result(boardSlug, '2024-11-05', {
+      source_key: `${boardSlug}|2024-11-05|general||seat-a`,
+      candidates: [{ name: 'Alex Mercer', party: null, votes: 410, winner: true }],
+    });
+    const seatB2024 = result(boardSlug, '2024-11-05', {
+      source_key: `${boardSlug}|2024-11-05|general||seat-b`,
+      candidates: [{ name: 'Blair Hollis', party: null, votes: 390, winner: true }],
+    });
+    const seatC2024 = result(boardSlug, '2024-11-05', {
+      source_key: `${boardSlug}|2024-11-05|general||seat-c`,
+      candidates: [{ name: 'Casey Rowan', party: null, votes: 375, winner: true }],
+    });
+    const seatCSpecial2026 = result(boardSlug, '2026-11-03', {
+      source_key: `${boardSlug}|2026-11-03|special||seat-c`,
+      kind: 'special',
+      candidates: [{ name: 'Dana Vance', party: null, votes: 430, winner: true }],
+    });
+    const contestTerms = new Map([
+      [
+        seatA2024.source_key,
+        { kind: 'full' as const, years: 4, start: null, end: null, seat_label: 'Seat A' },
+      ],
+      [
+        seatB2024.source_key,
+        { kind: 'full' as const, years: 4, start: null, end: null, seat_label: 'Seat B' },
+      ],
+      [
+        seatC2024.source_key,
+        { kind: 'full' as const, years: 4, start: null, end: null, seat_label: 'Seat C' },
+      ],
+      [
+        seatCSpecial2026.source_key,
+        {
+          kind: 'short' as const,
+          years: null,
+          start: '2027-01-01',
+          end: '2029-01-01',
+          end_year: 2029,
+          seat_label: 'Seat C',
+        },
+      ],
+    ]);
+
+    const out = deriveHolders(
+      input({
+        state: 'MN',
+        today: '2027-01-10',
+        offices: [office(boardSlug, { seats: 3, term_years: 4 })],
+        termStarts,
+        results: [seatA2024, seatB2024, seatC2024, seatCSpecial2026],
+        contestTerms,
+      }),
+    );
+
+    // Seat C's older holder (Casey Rowan) is replaced by Dana Vance; Seat A and Seat B stay seated.
+    expect(out.people.map((p) => p.name).sort()).toEqual([
+      'Alex Mercer',
+      'Blair Hollis',
+      'Dana Vance',
+    ]);
+    const seatByName = new Map(
+      out.officeholders.map((h) => [
+        out.people.find((p) => p.source_key === h.person_key)?.name ?? '',
+        h.seat_label,
+      ]),
+    );
+    expect(seatByName.get('Alex Mercer')).toBe('Seat A');
+    expect(seatByName.get('Blair Hollis')).toBe('Seat B');
+    expect(seatByName.get('Dana Vance')).toBe('Seat C');
+  });
+
+  it('derives all winners from multi-contest board results carrying distinct seat keys on the same date', () => {
+    const slug = 'va-spotsylvania-board-of-supervisors';
+    const districts = [
+      ['battlefield', 'Jordan Battlefield'],
+      ['berkeley', 'Morgan Berkeley'],
+      ['chancellor', 'Taylor Chancellor'],
+      ['courtland', 'Casey Courtland'],
+      ['lee-hill', 'Avery Leehill'],
+      ['livingston', 'Quinn Livingston'],
+      ['salem', 'Riley Salem'],
+    ] as const;
+    const results: BResult[] = districts.map(([seat, winner]) =>
+      result(slug, '2023-11-07', {
+        source_key: `${slug}|2023-11-07|general||${seat}`,
+        candidates: [
+          { name: winner, party: null, votes: 1500, winner: true },
+          { name: `${winner} Opponent`, party: null, votes: 900, winner: false },
+        ],
+      }),
+    );
+
+    expect(resultSeatKey(`${slug}|2023-11-07|general||chancellor`)).toBe('chancellor');
+    expect(resultSeatKey(`${slug}|2023-11-07|general|`)).toBeNull();
+    expect(newestGenerals(results)).toHaveLength(7);
+
+    const out = deriveHolders(
+      input({
+        today: '2026-12-29',
+        offices: [office(slug, { seats: 7, term_years: 4 })],
+        results,
+      }),
+    );
+    expect(out.officeholders).toHaveLength(7);
+    expect(out.people.map((p) => p.name).sort()).toEqual(districts.map(([, name]) => name).sort());
+
+    // A later special election for one named district replaces only that district's cohort.
+    const specialChancellor = result(slug, '2025-11-04', {
+      source_key: `${slug}|2025-11-04|special||chancellor-short-term`,
+      kind: 'special',
+      candidates: [{ name: 'Skyler Special', party: null, votes: 800, winner: true }],
+    });
+    const afterSpecial = deriveHolders(
+      input({
+        today: '2026-12-29',
+        offices: [office(slug, { seats: 7, term_years: 4 })],
+        results: [...results, specialChancellor],
+        contestTerms: new Map([
+          [
+            specialChancellor.source_key,
+            toContestTermRow(specialChancellor.source_key, {
+              kind: 'short',
+              years: 2,
+              start: null,
+              end: '2028-01-01',
+              endYear: 2028,
+            }),
+          ],
+        ]),
+        termStarts: new Map([[slug, { month: 1, day: 1, nth_weekday: null, year_offset: 1 }]]),
+      }),
+    );
+    const seatedNames = afterSpecial.people.map((p) => p.name).sort();
+    expect(seatedNames).toContain('Skyler Special');
+    expect(seatedNames).toContain('Jordan Battlefield');
+    expect(seatedNames).not.toContain('Taylor Chancellor');
+  });
+
+  it('emits pending elects for every distinct seat contest on an upcoming handover date', () => {
+    const slug = 'mn-sample-city-council';
+    const janStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const results: BResult[] = [
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|general||ward-1`,
+        candidates: [{ name: 'Jordan Electone', party: null, votes: 400, winner: true }],
+      }),
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|general||seat-2`,
+        candidates: [{ name: 'Morgan Electtwo', party: null, votes: 410, winner: true }],
+      }),
+      result(slug, '2026-11-03', {
+        source_key: `${slug}|2026-11-03|general||position-3`,
+        candidates: [{ name: 'Taylor Electthree', party: null, votes: 420, winner: true }],
+      }),
+    ];
+    const out = deriveHolders(
+      input({
+        today: '2026-12-29',
+        offices: [office(slug, { seats: 5, term_years: 4 })],
+        results,
+        termStarts: new Map([[slug, janStart]]),
+      }),
+    );
+    expect(out.elects.map((e) => e.name).sort()).toEqual([
+      'Jordan Electone',
+      'Morgan Electtwo',
+      'Taylor Electthree',
     ]);
   });
 

@@ -159,12 +159,15 @@ describe('Maine party family', () => {
     const parties = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => [j.source_key, j.name]);
-    // The output is in key order: one jurisdiction per county of the capture and party.
-    const expected = COUNTIES.flatMap(([geoid, county]) =>
-      PARTIES.map(([key, label]) => [`party:ME:${geoid}:${key}`, `${county} ${label} Party`]),
-    ).sort((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+    // The output is in key order: one jurisdiction per county of the capture plus state party units.
+    const expected = [
+      ...COUNTIES.flatMap(([geoid, county]) =>
+        PARTIES.map(([key, label]) => [`party:ME:${geoid}:${key}`, `${county} ${label} Party`]),
+      ),
+      ...PARTIES.map(([key, label]) => [`party:ME:state:${key}`, `Maine ${label} Party`]),
+    ].sort((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
     expect(parties).toEqual(expected);
-    for (const [key, name] of parties) {
+    for (const [key, name] of parties.filter(([k]) => !(k ?? '').includes(':state:'))) {
       const offices = officesOf(run, key ?? '')
         .map((o) => [
           o.title,

@@ -465,6 +465,7 @@ government_types:
             source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
             quote: 'The mayor shall approve or veto the ordinance or resolution within ten (10) business days after adoption, and no ordinance or resolution shall become effective without his or her approval except as provided herein.'
             citation: 'Athens-Clarke County Charter § 2-204(b)'
+            role: veto
         pay:
           local: true
         pay_range: null

@@ -404,6 +404,7 @@ export const DUMP_TABLES: readonly DumpTableSpec[] = [
       'from_organization_id',
       'first_action_date',
     ],
+    optionalColumns: ['latest_action_description', 'latest_action_date', 'latest_passage_date'],
     readsRows: true,
   },
   {

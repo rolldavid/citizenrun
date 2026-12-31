@@ -277,7 +277,6 @@ describe('New Jersey, the merged template', () => {
       [
         ['county-committee-member', 'party-precinct-committee', true],
         ['county-chair', 'party-committee', undefined],
-        ['state-committee-member', 'party-committee', undefined],
       ],
     ]);
     // The bodies each unit sets with no default (08 section 5.6 rule 2): the county board's size,
@@ -531,16 +530,16 @@ describe('New Jersey, the merged template', () => {
             `${name} County ${label} Party State Committee Member`,
             'party-committee',
             1,
-            false,
+            true,
             `county_approx:${key}`,
           ],
         ]);
-        // N.J.S.A. 19:5-3, 19:5-4: the primary elects the committee and state committee seats,
-        // and the county committee's annual meeting elects its chair.
+        // N.J.S.A. 19:5-3 and 19:5-4b: the primary elects the county committee, whose annual
+        // meeting elects its chair, alongside the county's state committee member.
         expect(officesOf(capture('party'), key).map((o) => o.party_selection)).toEqual([
           'party_meeting',
           'primary_ballot',
-          'primary_ballot',
+          'party_meeting',
         ]);
       }
     }

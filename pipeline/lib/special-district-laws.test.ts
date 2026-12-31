@@ -94,7 +94,7 @@ describe('special-district statutory laws and Connecticut chapter 105 sizing', (
     expect(unheldLandowner.success).toBe(false);
   });
 
-  it('sizes all 278 remaining Connecticut chapter 105 districts at 5 directors (1,390 seats)', () => {
+  it('sizes all 274 remaining Connecticut chapter 105 districts at 5 directors (1,370 seats)', () => {
     const ctPath = join(dataDir(), 'templates', 'ct', 'special-districts.yaml');
     const raw = parseYaml(readFileSync(ctPath, 'utf8'), ctPath) as {
       special_districts: {
@@ -110,13 +110,13 @@ describe('special-district statutory laws and Connecticut chapter 105 sizing', (
     };
     const ch105 = raw.special_districts.find((b) => b.key === 'district-under-chapter-105');
     expect(ch105).toBeDefined();
-    expect(ch105?.classifier.unit_keys).toHaveLength(278);
+    expect(ch105?.classifier.unit_keys).toHaveLength(274);
     const board = ch105?.offices.find((o) => o.key === 'district-under-chapter-105-board');
     expect(board?.seats.count?.value).toBe(5);
     expect(board?.body_size?.value).toBe(5);
     expect(board?.seat_count_known).toBeUndefined();
     expect((ch105?.classifier.unit_keys?.length ?? 0) * (board?.seats.count?.value ?? 0)).toBe(
-      1390,
+      1370,
     );
   });
 });

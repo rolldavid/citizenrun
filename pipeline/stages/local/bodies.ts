@@ -55,6 +55,11 @@ import { canonicalJson } from '../../lib/confidence.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay, checkSeats } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
+import { isWithheldContactRole } from '../../contacts/schema.ts';
+import {
+  extractUnitHomePageContacts,
+  sortUnitsByPopulationDesc,
+} from '../../crawl/unit-contact.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -111,7 +116,7 @@ const GOVERNING_BODY_HEADING_BY_TYPE: Readonly<Record<string, RegExp>> = {
   'township-board':
     /\b(?:(?:township|town)\s+(?:board|committee|council|trustees|supervisors?)|board\s+of\s+(?:trustees|supervisors|select(?:m[ae]n|wom[ae]n|persons?))|select\s?board|elected\s+officials?)\b/iu,
   'school-board':
-    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors))\b/iu,
+    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors)|(?:central|union\s+free|city|common|public|unified|independent)\s+school\s+district\b[^|]*\b(?:board(?:\s+members?)?|boe|trustees)\b)\b/iu,
 };
 
 /**
@@ -346,7 +351,7 @@ export function metropolitanDistrict(
 }
 
 const JURISDICTION_DISTRICT_NUMBER =
-  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high|special|rural|regional|local)\s+){0,2}(?:school|fire(?:\s+protection)?|community\s+development|water\s+supply|watershed|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|sanitary|hospital|health(?:\s+care)?|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|management|road|street|levee|reclamation|mosquito(?:\s+control)?|flood(?:\s+control)?|emergency\s+services?|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
+  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high|special|rural|regional|local)\s+){0,2}(?:school|fire(?:\s+protection)?|community\s+development|water\s+supply|watershed|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|sanitary|hospital|health(?:\s+care)?|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|development|management|road|street|levee|reclamation|mosquito(?:\s+control)?|flood(?:\s+control)?|emergency\s+services?|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
 
 const NAMED_SEAT_SUFFIX =
   /^([A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}?)\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district|ward|precinct|beat)$/iu;
@@ -2675,4 +2680,222 @@ export async function readBodyPages(
     }
   }
   return out;
+}
+
+/** Jurisdiction metadata needed to copy stored home-page contact links onto unit offices. */
+export type UnitHomePageJurisdiction = {
+  readonly source_key: string;
+  readonly name: string;
+  readonly state: string;
+  readonly kind: string;
+  readonly website: string | null;
+  readonly population: number | null;
+  readonly census_active?: boolean | null;
+};
+
+/**
+ * Loads stored home-page HTML for all units in `state` with an official website, reusing any pages
+ * already loaded in `existingPages` and fetching zero additional HTTP requests.
+ */
+export async function readUnitHomePages(
+  ctx: RunContext,
+  state: string,
+  jurisdictions: readonly UnitHomePageJurisdiction[],
+  existingPages: ReadonlyMap<string, StoredBodyPage> = new Map(),
+): Promise<ReadonlyMap<string, StoredBodyPage>> {
+  const out = new Map<string, StoredBodyPage>(existingPages);
+  const existingByIdentity = new Map<string, StoredBodyPage>();
+  for (const page of existingPages.values()) {
+    const id = linkIdentity(page.url);
+    if (id !== null && !existingByIdentity.has(id)) existingByIdentity.set(id, page);
+  }
+
+  const missingSites: string[] = [];
+  for (const unit of sortUnitsByPopulationDesc(jurisdictions)) {
+    if (unit.website === null || unit.website.trim() === '' || unit.census_active === false) {
+      continue;
+    }
+    if (out.has(unit.website)) continue;
+    const id = linkIdentity(unit.website);
+    if (id !== null && existingByIdentity.has(id)) continue;
+    missingSites.push(unit.website);
+  }
+  if (missingSites.length === 0) return out;
+
+  const index = await readPageIndex(ctx.bucket, state);
+  if (index.size === 0) return out;
+
+  const indexByIdentity = new Map<
+    string,
+    { readonly url: string; readonly sha: string; readonly checkedAt: string }
+  >();
+  for (const row of index.values()) {
+    if (row.kind !== 'html' || row.raw_sha256 === null || row.checked_at === null) continue;
+    const id = linkIdentity(row.url);
+    if (id === null) continue;
+    const prior = indexByIdentity.get(id);
+    if (prior === undefined || row.checked_at > prior.checkedAt) {
+      indexByIdentity.set(id, {
+        url: row.url,
+        sha: row.raw_sha256,
+        checkedAt: row.checked_at,
+      });
+    }
+  }
+
+  const toFetch: { readonly url: string; readonly sha: string; readonly checkedAt: string }[] = [];
+  for (const site of missingSites) {
+    const direct = index.get(site);
+    const hit =
+      direct !== undefined &&
+      direct.kind === 'html' &&
+      direct.raw_sha256 !== null &&
+      direct.checked_at !== null
+        ? { url: direct.url, sha: direct.raw_sha256, checkedAt: direct.checked_at }
+        : (() => {
+            const id = linkIdentity(site);
+            return id === null ? undefined : indexByIdentity.get(id);
+          })();
+    if (hit !== undefined) {
+      toFetch.push({ url: site, sha: hit.sha, checkedAt: hit.checkedAt });
+    }
+  }
+  if (toFetch.length === 0) return out;
+
+  const htmlBySha = new Map<string, string>();
+  const hashes = [...new Set(toFetch.map((item) => item.sha))];
+  const width = 8;
+  for (let i = 0; i < hashes.length; i += width) {
+    const batch = await Promise.allSettled(
+      hashes.slice(i, i + width).map(async (sha) => {
+        const found =
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'html'))) ??
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'bin')));
+        if (found !== null) {
+          htmlBySha.set(sha, decodeHtml(await buffer(found.body), found.contentType));
+        }
+      }),
+    );
+    for (const result of batch) {
+      if (result.status === 'rejected') throw result.reason;
+    }
+  }
+
+  for (const item of toFetch) {
+    const html = htmlBySha.get(item.sha);
+    if (html !== undefined) {
+      out.set(item.url, { url: item.url, html, checkedAt: item.checkedAt });
+    }
+  }
+  return out;
+}
+
+/**
+ * Copies clean, official own-site contact page URLs from stored unit home pages onto each unit's
+ * offices that do not already have a `contact_url`, processing the largest places first.
+ *
+ * Guardrails:
+ * - Any `contact_url` already found by `bodyFacts` (listed in `existingContactSlugs`) stays first.
+ * - Judicial, prosecutorial, and other withheld contact roles never receive a `contact_url`.
+ * - Side-department links, vendor hosts, query-string URLs, and personal/campaign links are
+ *   refused by `extractUnitHomePageContacts`.
+ */
+export function unitHomePageContactFacts(input: {
+  readonly jurisdictions: readonly UnitHomePageJurisdiction[];
+  readonly offices: readonly BodyOffice[];
+  readonly pages: ReadonlyMap<string, StoredBodyPage>;
+  readonly existingContactSlugs: ReadonlySet<string>;
+  readonly peopleByUnit?: ReadonlyMap<string, readonly string[]>;
+}): {
+  readonly facts: readonly Fact[];
+  readonly counts: Readonly<Record<string, number>>;
+} {
+  const officesByUnit = new Map<string, BodyOffice[]>();
+  for (const office of input.offices) {
+    const list = officesByUnit.get(office.jurisdictionKey) ?? [];
+    list.push(office);
+    officesByUnit.set(office.jurisdictionKey, list);
+  }
+
+  const pagesByIdentity = new Map<string, StoredBodyPage>();
+  for (const page of input.pages.values()) {
+    const id = linkIdentity(page.url);
+    if (id !== null && !pagesByIdentity.has(id)) pagesByIdentity.set(id, page);
+  }
+
+  const facts: Fact[] = [];
+  const counts: Record<string, number> = {
+    homepage_units_scanned: 0,
+    homepage_contact_url_units: 0,
+    homepage_contact_url_offices: 0,
+  };
+
+  const orderedUnits = sortUnitsByPopulationDesc(
+    input.jurisdictions.filter(
+      (u) =>
+        u.website !== null &&
+        u.website.trim() !== '' &&
+        u.census_active !== false &&
+        u.kind !== 'nation' &&
+        u.kind !== 'party',
+    ),
+  );
+
+  for (const unit of orderedUnits) {
+    const unitOffices = officesByUnit.get(unit.source_key);
+    if (unitOffices === undefined || unitOffices.length === 0) continue;
+
+    const eligibleOffices = unitOffices
+      .filter(
+        (office) =>
+          !input.existingContactSlugs.has(office.slug) &&
+          !CONTACT_EXCLUDED_OFFICE_TYPES.has(office.officeTypeId) &&
+          !isWithheldContactRole(office.title, unit.name),
+      )
+      .sort((a, b) => byString(a.slug, b.slug));
+    if (eligibleOffices.length === 0) continue;
+
+    const website = unit.website;
+    if (website === null) continue;
+    const id = linkIdentity(website);
+    const stored = input.pages.get(website) ?? (id === null ? undefined : pagesByIdentity.get(id));
+    if (stored === undefined) continue;
+
+    counts['homepage_units_scanned'] = (counts['homepage_units_scanned'] ?? 0) + 1;
+    const extracted = extractUnitHomePageContacts({
+      html: stored.html,
+      pageUrl: website,
+      ownerKey: unit.source_key,
+      unitName: unit.name,
+      unitState: unit.state,
+      checkedAt: stored.checkedAt.slice(0, 10),
+      people: input.peopleByUnit?.get(unit.source_key) ?? [],
+    });
+    if (extracted.hijacked || extracted.contactPageUrl === null) continue;
+
+    const contactPoint = extracted.contactPoints.find((point) => point.kind === 'contact_page');
+    if (contactPoint === undefined) continue;
+
+    counts['homepage_contact_url_units'] = (counts['homepage_contact_url_units'] ?? 0) + 1;
+    for (const office of eligibleOffices) {
+      facts.push({
+        table: 'offices',
+        key: office.slug,
+        field: 'contact_url',
+        value: contactPoint.value,
+        evidence: {
+          kind: 'page',
+          value: contactPoint.value,
+          source_url: stored.url,
+          quote: contactPoint.quote,
+          rule_citation: null,
+          checked_at: stored.checkedAt,
+        },
+        origin: 's09-local',
+      });
+      counts['homepage_contact_url_offices'] = (counts['homepage_contact_url_offices'] ?? 0) + 1;
+    }
+  }
+
+  return { facts, counts };
 }

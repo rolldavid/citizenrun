@@ -1,0 +1,11 @@
+{
+  "url": "https://www.tuckahoeschools.org/apps/pages/index.jsp?uREC_ID=4460582&type=d&pREC_ID=2726812",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "45c9b794a54ba930cd339918010f36197e5819d08acba70e65bed31b072534fb",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2a990de50b59183815699bd812452e306c3e1af4af40a00d7317e0ac715c7d6b",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and forms.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

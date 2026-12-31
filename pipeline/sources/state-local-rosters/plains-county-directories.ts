@@ -45,6 +45,10 @@ import {
   type PdfLine,
 } from './batch23-shared.ts';
 import {
+  extractEmbeddedDocumentDate,
+  formatUndatedProvenanceNote,
+} from './county-directory-block-readers.ts';
+import {
   extractKsFranklinCityLinks,
   MIDWEST_PLAINS_EXPLICIT_TERM_DIRS,
   parseKsFranklinCityPageHtml,
@@ -134,34 +138,93 @@ const MONTHS_MAP: Readonly<Record<string, string>> = {
   december: '12',
 };
 
+/**
+ * Ten Dakota township lists whose editions predate the March 2026 annual town meetings. Kept dark
+ * until an edition dated after the March 2027 annual township meeting arrives.
+ */
+export const DAKOTA_PRE_MARCH_2026_HELD_DIRECTORIES: ReadonlySet<string> = new Set([
+  'nd-foster-townships-directory',
+  'nd-burleigh-townships-directory',
+  'nd-lamoure-townships-directory',
+  'nd-bottineau-townships-directory',
+  'sd-codington-townships-directory',
+  'sd-brule-townships-directory',
+  'sd-brown-townships-directory',
+  'sd-moody-townships-directory',
+  'sd-clay-townships-directory',
+  'sd-grant-townships-directory',
+]);
+
 export type PlainsFreshnessStatus =
-  | { readonly ok: true; readonly editionDate: string; readonly proofSource: 'config' | 'document' }
+  | {
+      readonly ok: true;
+      readonly editionDate: string | null;
+      readonly proofSource: 'config' | 'document' | 'undated';
+      readonly undated: boolean;
+    }
   | { readonly ok: false; readonly reason: 'unproven_freshness' | 'stale_edition' };
 
 /**
- * Resolves and validates the proven freshness date for a plains county directory.
- * Never allows a list with no proven freshness date to emit holder rows, and never overrides a
- * verified configured `edition_date` with a stale CMS metadata date.
+ * Unified freshness rule for plains county directories:
+ * 1. Use configured `edition_date` when verified (never overridden by a stale CMS meta date such
+ *    as Williams County ND's 2020 header).
+ * 2. Otherwise use the embedded file date (PDF metadata or HTML modified date, e.g. Kingsbury SD
+ *    `2026-08-11`; dynamic site clock dates like Davison SD are ignored).
+ * 3. Otherwise allow an undated page (`editionDate: null`, `undated: true`) ONLY when no election
+ *    was held since the last known page change and no turnover handover date has passed.
  */
 export function resolvePlainsFreshness(input: {
-  readonly entry: Pick<CountyLocalDirectoryEntry, 'edition_date' | 'last_election_date'>;
+  readonly entry: Pick<CountyLocalDirectoryEntry, 'edition_date' | 'last_election_date'> & {
+    readonly turnover_hold_on?: string | null;
+  };
   readonly documentDate?: string | null;
+  readonly lastPageChangeDate?: string | null;
+  readonly readOn?: string;
   readonly hasExplicitRowTermEnds?: boolean;
 }): PlainsFreshnessStatus {
-  const editionDate = input.entry.edition_date ?? input.documentDate ?? null;
-  if (editionDate === null || editionDate.trim() === '') {
-    return { ok: false, reason: 'unproven_freshness' };
-  }
-  const proofSource: 'config' | 'document' =
-    input.entry.edition_date !== null ? 'config' : 'document';
+  const configured =
+    input.entry.edition_date !== null && input.entry.edition_date.trim() !== ''
+      ? input.entry.edition_date.trim()
+      : null;
+  const embedded =
+    input.documentDate !== undefined &&
+    input.documentDate !== null &&
+    input.documentDate.trim() !== ''
+      ? input.documentDate.trim()
+      : null;
+  const editionDate = configured ?? embedded;
   const lastElection = input.entry.last_election_date;
+
+  if (editionDate === null) {
+    const lastChange =
+      input.lastPageChangeDate !== undefined &&
+      input.lastPageChangeDate !== null &&
+      input.lastPageChangeDate.trim() !== ''
+        ? normalizePartialDateStart(input.lastPageChangeDate)
+        : null;
+    if (lastElection !== null && lastChange !== null && lastChange < lastElection) {
+      return { ok: false, reason: 'stale_edition' };
+    }
+    const turnoverHoldOn = input.entry.turnover_hold_on ?? null;
+    if (
+      turnoverHoldOn !== null &&
+      input.readOn !== undefined &&
+      input.readOn >= turnoverHoldOn &&
+      !input.hasExplicitRowTermEnds
+    ) {
+      return { ok: false, reason: 'unproven_freshness' };
+    }
+    return { ok: true, editionDate: null, proofSource: 'undated', undated: true };
+  }
+
+  const proofSource: 'config' | 'document' = configured !== null ? 'config' : 'document';
   if (lastElection !== null && !input.hasExplicitRowTermEnds) {
     const editionComparable = normalizePartialDateStart(editionDate);
     if (editionComparable !== null && editionComparable < lastElection) {
       return { ok: false, reason: 'stale_edition' };
     }
   }
-  return { ok: true, editionDate, proofSource };
+  return { ok: true, editionDate, proofSource, undated: false };
 }
 
 function normalizePartialDateStart(raw: string): string | null {
@@ -675,6 +738,7 @@ export type PlainsParseResult = {
   readonly heldBackUnits: readonly string[];
   readonly heldTurnoverRows: number;
   readonly expiredTermRows: number;
+  readonly placesPrinted?: number;
   readonly freshnessBlocked: 'unproven_freshness' | 'stale_edition' | null;
 };
 
@@ -690,12 +754,22 @@ export function finalizePlainsCandidates(input: {
   readonly sourceUrl: string;
   readonly readOn: string;
   readonly editionDate: string | null;
+  readonly undated?: boolean;
 }): PlainsParseResult {
   const { entry, sourceUrl, readOn, editionDate } = input;
+  const undated = input.undated === true || editionDate === null;
   const rows: DirectoryRow[] = [];
   const heldBackUnits: string[] = [];
   let heldTurnoverRows = 0;
   let expiredTermRows = 0;
+
+  // Keep the 10 pre-March-2026 Dakota town-meeting directories dark until an edition dated after
+  // the March 2027 annual township meeting arrives.
+  const dakotaMeeting2027 = entry.state === 'ND' ? ND_MARCH_2027_MEETING : SD_MARCH_2027_MEETING;
+  const editionComparable = editionDate !== null ? normalizePartialDateStart(editionDate) : null;
+  const holdPreMarch2026Dakota =
+    DAKOTA_PRE_MARCH_2026_HELD_DIRECTORIES.has(entry.directory) &&
+    (editionComparable === null || editionComparable < dakotaMeeting2027);
 
   // Group candidates by normalized unit key + kind for unit-level board-size & clerk-treasurer checks.
   const byUnit = new Map<string, CandidatePlainsRow[]>();
@@ -805,6 +879,12 @@ export function finalizePlainsCandidates(input: {
         continue;
       }
 
+      // Keep the 10 pre-March-2026 Dakota town-meeting lists dark until an edition after March 2027.
+      if (holdPreMarch2026Dakota && unitKind === 'township') {
+        heldTurnoverRows += 1;
+        continue;
+      }
+
       const supervisorLastKnown = isNdSupervisorLastKnown({
         state: entry.state,
         unitKind,
@@ -857,6 +937,7 @@ export function finalizePlainsCandidates(input: {
           : termEnd
             ? `term ends ${termEnd}`
             : null,
+        undated ? formatUndatedProvenanceNote(readOn) : null,
       ].filter((p): p is string => p !== null && p !== '');
 
       const built = directoryRow({
@@ -878,7 +959,7 @@ export function finalizePlainsCandidates(input: {
         sourceUrl,
         quote: words(quoteParts.join(' | ')),
         readOn,
-        asOf: editionDate,
+        asOf: undated ? null : editionDate,
       });
 
       if (!rowCarriesContact(built)) {
@@ -893,6 +974,7 @@ export function finalizePlainsCandidates(input: {
     heldBackUnits,
     heldTurnoverRows,
     expiredTermRows,
+    placesPrinted: byUnit.size,
     freshnessBlocked: null,
   };
 }
@@ -3046,11 +3128,16 @@ export async function parsePlainsCountyDirectoryBytes(input: {
     dir === 'ks-chase-townships-directory' ||
     MIDWEST_PLAINS_EXPLICIT_TERM_DIRS.has(dir);
 
-  const docDate =
-    entry.format === 'pdf' && isPdfBytes(bytes) ? extractPdfMetadataDate(bytes) : null;
+  const docDate = extractEmbeddedDocumentDate({
+    format: entry.format,
+    bytes,
+    readOn,
+    directory: dir,
+  });
   const freshness = resolvePlainsFreshness({
     entry,
     documentDate: docDate,
+    readOn,
     hasExplicitRowTermEnds,
   });
 
@@ -3396,6 +3483,7 @@ export async function parsePlainsCountyDirectoryBytes(input: {
     sourceUrl,
     readOn,
     editionDate: freshness.editionDate,
+    undated: freshness.undated,
   });
 }
 
@@ -3472,6 +3560,12 @@ export async function readPlainsCountyDirectory(
     parsed.rows,
     1,
     parsed.unreadLines,
+    {
+      audit: {
+        placesPrinted: parsed.placesPrinted ?? 0,
+        rowsHeld: parsed.heldTurnoverRows + parsed.expiredTermRows + parsed.heldBackUnits.length,
+      },
+    },
   );
 }
 

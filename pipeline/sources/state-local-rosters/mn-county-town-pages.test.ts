@@ -33,6 +33,7 @@ describe('Minnesota multi-page county township directory profiles', () => {
       'mn-todd-townships-directory',
       'mn-stearns-townships-directory',
       'mn-wadena-townships-directory',
+      'mn-cottonwood-townships-directory',
     ]);
     for (const profile of Object.values(MN_COUNTY_TOWN_PAGE_PROFILES)) {
       expect(profile.turnoverHoldOn).toBe('2027-03-09');
@@ -423,5 +424,46 @@ describe('Minnesota multi-page county township directory profiles', () => {
       'Quinn Parker',
     );
     expect(JSON.stringify(parsed.rows)).not.toMatch(/1420 Oak|56477|PO Box/i);
+  });
+
+  it('discovers Cottonwood County township pages and parses glued LabelName / Label:Name lines with zero PII', () => {
+    const cottonwood = getMnCountyTownPageProfile('mn-cottonwood-townships-directory');
+    if (cottonwood === null) throw new Error('missing Cottonwood profile');
+
+    const indexHtml = `
+      <ul>
+        <li><a href="/government/township_officials/carson.php">Carson Township</a></li>
+        <li><a href="/government/township_officials/delton.php">Delton Township</a></li>
+        <li><a href="/government/township_officials/index.php">Township Officials</a></li>
+      </ul>
+    `;
+    const discovered = discoverMnCountyTownLinks(cottonwood, indexHtml, cottonwood.indexUrl);
+    expect(discovered.links.map((l) => l.townName)).toEqual(['Carson', 'Delton']);
+
+    const townHtml = `
+      <div>
+        <p>ChairAlex Meadow 123 Main St 507-555-0101</p>
+        <p>SupervisorBailey Brook</p>
+        <p>Supervisor:Casey Ridge</p>
+        <p>ClerkDevin Valley clerk@example.org</p>
+        <p>TreasurerEli Prairie</p>
+      </div>
+    `;
+    const parsed = parseMnCountyTownPage(
+      cottonwood,
+      'Carson',
+      townHtml,
+      'https://www.cottonwoodcountymn.gov/government/township_officials/carson.php',
+      '2026-12-29',
+      null,
+    );
+    expect(parsed.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Carson', 'Town Board Chair', 'Alex Meadow'],
+      ['Carson', 'Supervisor', 'Bailey Brook'],
+      ['Carson', 'Supervisor', 'Casey Ridge'],
+      ['Carson', 'Clerk', 'Devin Valley'],
+      ['Carson', 'Treasurer', 'Eli Prairie'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

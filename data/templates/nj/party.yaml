@@ -5,12 +5,10 @@
 # committee's, so the entry carries no count (validator rule 3's party-committee clause), and the year
 # is each committee's, so the schedule gives an office its year only from its result-derived cycle
 # (D-330, D-923).
-# State committee members serve 4-year terms apportioned by county across New Jersey's 21 counties
-# (N.J.S.A. 19:5-4); P.L. 2025, c. 32 (N.J.S.A. 19:5-4b) transitions future selection from the
-# primary ballot to county committee members. The county-scoped entry below models the active
-# county-level State Committee seats for roster matching across all 21 counties without scheduling
-# future primary filings. The municipal committee is the county committee members resident in the
-# municipality (N.J.S.A. 19:5-2) and has no election of its own.
+# The members of each party's State committee are no longer elected at the primary: N.J.S.A. 19:5-4b
+# (P.L.2025, c.32, s.12) has them elected by the members of the county committee, so no
+# party-committee office is written. The municipal committee is the county committee members resident
+# in the municipality (N.J.S.A. 19:5-2) and has no election of its own.
 schema_version: 1
 state: 'NJ'
 party_committee:
@@ -145,42 +143,3 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
-    # County-scoped State committee members across all 21 NJ counties (N.J.S.A. 19:5-4; 4-year
-    # gubernatorial cycle; county seat counts vary by population under party bylaws; note P.L. 2025,
-    # c. 32 / N.J.S.A. 19:5-4b transitions future selection to county committee members).
-    - key: 'state-committee-member'
-      office_type: 'party-committee'
-      applies_to: null
-      title: '{jurisdiction} State Committee Member'
-      seats:
-        arrangement: 'at_large'
-        count: null
-        district_count: null
-        label_pattern: null
-      body_size: null
-      stagger: []
-      term_years:
-        value: 4
-        source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
-        quote: 'The members of the State committee of each of the political parties shall be elected at the primary for the general election of the year in which a Governor is to be elected.'
-        citation: 'N.J.S.A. 19:5-4 (four-year gubernatorial cycle; note P.L. 2025, c. 32 transition to county committee selection)'
-      term_limit_terms: null
-      term_start: null
-      schedule: 'nj_party_county_chair'
-      track_set: 'nj_party_no_filing'
-      partisan:
-        value: true
-        source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
-        quote: 'A political party may nominate candidates for public office at primary elections provided for in this Title, elect committees for the party within the State, county or municipality, as the case may be'
-        citation: 'N.J.S.A. 19:5-1; N.J.S.A. 19:5-4'
-      powers: []
-      pay:
-        local: true
-      pay_range: null
-      benefits: null
-      eligibility: []
-      job_restrictions: []
-      district: null
-      wikidata_position: null
-      roster_url: null
-      seat_count_known: false

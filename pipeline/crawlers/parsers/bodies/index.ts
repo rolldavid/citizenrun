@@ -12,8 +12,14 @@ import { parseSchoolBoardLines } from '../../../sources/state-local-rosters/scho
 import { looksPersonal } from '@citizenrun/shared';
 import { cmsFamilyToken, detectCmsFamily } from './cms.ts';
 import type { CmsFamily } from './cms.ts';
+import { readSchoolBoardBlock, verifySchoolBoardSizeFromPage } from './district-cms.ts';
+import type {
+  SchoolBoardBlockRead,
+  SchoolBoardBlockStatus,
+  VerifiedPageBoardSize,
+} from './district-cms.ts';
 import { schoolList } from './school.ts';
-import { readMembers, roleOfTitle, seatLabelOf } from './members.ts';
+import { AT_LARGE_LABEL, memberName, readMembers, roleOfTitle, seatLabelOf } from './members.ts';
 import type { BodyMember, MemberFamily } from './members.ts';
 import { refusesPartialOverVerifiedSize } from './district-cms.ts';
 import { readSentences } from './sentences.ts';
@@ -291,6 +297,9 @@ export type {
   Verdict as JoinedGateVerdict,
 } from './joined-gate.ts';
 
+export { readSchoolBoardBlock, verifySchoolBoardSizeFromPage };
+export type { SchoolBoardBlockRead, SchoolBoardBlockStatus, VerifiedPageBoardSize };
+
 /** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
 export type BodyFinding = {
   readonly field: SentenceField;
@@ -308,6 +317,8 @@ export type BodyPageRead = {
   readonly family: MemberFamily | null;
   readonly members: readonly BodyMember[];
   readonly findings: readonly BodyFinding[];
+  /** Verified board size proved directly from the same official school board page, when available. */
+  readonly verifiedBoardSize: VerifiedPageBoardSize | null;
   /** Entries and sentences not read, by reason. */
   readonly counts: Readonly<Record<string, number>>;
 };
@@ -534,11 +545,60 @@ export function readBodyPage(page: {
       }
     }
   }
+  const schoolBlockMembers: BodyMember[] = [];
+  let verifiedBoardSize: VerifiedPageBoardSize | null = null;
+  if (
+    primaryMembers.length === 0 &&
+    winnerKeyMembers.length === 0 &&
+    !list.tooMany &&
+    (page.role === 'members' || page.role === 'home')
+  ) {
+    const block = readSchoolBoardBlock(
+      load(page.html),
+      page.url,
+      keys,
+      {
+        memberName,
+        seatLabelOf,
+        roleOfTitle,
+        atLargeLabel: AT_LARGE_LABEL,
+      },
+      { today: page.today },
+    );
+    const sizeMatchesExpected =
+      block.verifiedBoardSize !== null &&
+      (page.schoolBoard === undefined || block.members.length === page.schoolBoard.seats);
+    if (block.status === 'ok' && sizeMatchesExpected) {
+      for (const found of block.members) {
+        const parsedName = memberName(found.nameText);
+        if (parsedName === null) continue;
+        if (looksPersonal(found.quote) || !isQuoteGrounded(found.quote, keys)) continue;
+        schoolBlockMembers.push({
+          family: 'district_cms',
+          name: parsedName.name,
+          role: roleOfTitle(found.titleText, found.seatText) ?? 'member',
+          title: found.titleText,
+          seat: found.seatText,
+          termStart: found.term?.start ?? null,
+          termEnd: found.term?.end ?? null,
+          memberPage: found.memberPage,
+          quote: found.quote,
+          termQuote: found.termQuote,
+        });
+      }
+      if (schoolBlockMembers.length === block.members.length) {
+        verifiedBoardSize = block.verifiedBoardSize;
+      } else {
+        schoolBlockMembers.length = 0;
+      }
+    }
+  }
   const schoolLineMembers: BodyMember[] = [];
   if (
     !negativeSchoolBoard &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
+    schoolBlockMembers.length === 0 &&
     !list.tooMany &&
     (page.role === 'members' || page.role === 'home') &&
     page.schoolBoard !== undefined &&
@@ -598,6 +658,7 @@ export function readBodyPage(page: {
   if (
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
+    schoolBlockMembers.length === 0 &&
     schoolLineMembers.length === 0 &&
     !list.tooMany &&
     (page.role === 'members' || page.role === 'home')
@@ -679,11 +740,39 @@ export function readBodyPage(page: {
   const resolvedMembers =
     winnerKeyMembers.length > 0
       ? winnerKeyMembers
-      : schoolLineMembers.length > 0
-        ? schoolLineMembers
-        : heldFallbackMembers.length > 0
-          ? heldFallbackMembers
-          : primaryMembers;
+      : schoolBlockMembers.length > 0
+        ? schoolBlockMembers
+        : schoolLineMembers.length > 0
+          ? schoolLineMembers
+          : heldFallbackMembers.length > 0
+            ? heldFallbackMembers
+            : primaryMembers;
+  if (
+    verifiedBoardSize === null &&
+    resolvedMembers.length >= 3 &&
+    (page.schoolBoard !== undefined ||
+      /\b(?:board\s+of\s+education|school\s+(?:board|committee|district))\b/iu.test(text) ||
+      (/\bschool\b/iu.test(text) && /\bboard\s+members?\b/iu.test(text)) ||
+      (/<title[^>]*>[^<]*\bschool\b/iu.test(page.html) && /\bboard\s+members?\b/iu.test(text)))
+  ) {
+    const presidents = resolvedMembers.filter(
+      (m) =>
+        m.title !== null &&
+        /\b(?:president|chair(?:man|woman|person)?)\b/iu.test(m.title) &&
+        !/\b(?:vice|v\.?\s?p\.?)\b/iu.test(m.title),
+    ).length;
+    const hasExpired = resolvedMembers.some(
+      (m) => m.termEnd !== null && m.termEnd < page.today.slice(0, m.termEnd.length),
+    );
+    const firstLine = text.split('\n')[0]?.trim() || 'Board of Education';
+    verifiedBoardSize = verifySchoolBoardSizeFromPage({
+      mainText: text,
+      memberCount: resolvedMembers.length,
+      presidentCount: presidents,
+      hasExpiredTerms: hasExpired,
+      headingQuote: looksPersonal(firstLine) ? 'Board of Education' : firstLine.slice(0, 140),
+    }).verifiedBoardSize;
+  }
   if (page.role === 'members' && resolvedMembers.length === 0 && !list.tooMany) {
     bump('body_no_members');
     bumpCms('body_no_members');
@@ -726,13 +815,16 @@ export function readBodyPage(page: {
     family:
       winnerKeyMembers.length > 0
         ? 'winner_key'
-        : school.length > 0 || schoolLineMembers.length > 0
-          ? 'school_board'
-          : heldFallbackFamily !== null
-            ? heldFallbackFamily
-            : list.family,
+        : schoolBlockMembers.length > 0
+          ? 'district_cms'
+          : school.length > 0 || schoolLineMembers.length > 0
+            ? 'school_board'
+            : heldFallbackFamily !== null
+              ? heldFallbackFamily
+              : list.family,
     members: resolvedMembers,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
+    verifiedBoardSize,
     counts,
   };
 }

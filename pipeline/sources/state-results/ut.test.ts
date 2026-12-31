@@ -851,4 +851,95 @@ describe('Utah official results reader', () => {
       },
     ]);
   });
+
+  it('enables backfillListedDates and handles ranked-choice duplicate choices and final rounds', () => {
+    expect(SOURCE.backfillListedDates).toBe(true);
+    const rcvMunicipalExport = JSON.stringify({
+      electionName: '2025 Municipal General Election',
+      localResults: [
+        {
+          name: 'Utah',
+          ballotItems: [
+            {
+              id: 'RcvMayor1',
+              name: 'Vineyard City Mayor - 1st Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Alex Carter', voteCount: 420 },
+                { name: 'Jordan Ellis', voteCount: 380 },
+                { name: 'Morgan Reed', voteCount: 250 },
+              ],
+            },
+            {
+              id: 'RcvMayor2',
+              name: 'Vineyard City Mayor - 2nd Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Alex Carter', voteCount: 210 },
+                { name: 'Jordan Ellis', voteCount: 460 },
+              ],
+            },
+            {
+              id: 'RcvCouncil1',
+              name: 'Genola Town Mayor - 1st Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Taylor Brooks', voteCount: 620 },
+                { name: 'Casey Kim', voteCount: 300 },
+              ],
+            },
+            {
+              id: 'RcvCouncil2',
+              name: 'Genola Town Mayor - 2nd Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [{ name: 'Casey Kim', voteCount: 200 }],
+            },
+            {
+              id: 'RcvPayson1',
+              name: 'Payson City Council - 1st Choice',
+              type: 'Local',
+              voteFor: 2,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Riley Fox', voteCount: 500 },
+                { name: 'Avery Quinn', voteCount: 480 },
+              ],
+            },
+            {
+              id: 'RcvPaysonFinal',
+              name: 'Payson City Council - Final Round',
+              type: 'Local',
+              voteFor: 2,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Riley Fox', voteCount: 720 },
+                { name: 'Avery Quinn', voteCount: 690 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const tallies = parseUtData(Buffer.from(rcvMunicipalExport, 'utf8'));
+    // Secondary choice items are dropped; Payson prefers Final Round over 1st Choice;
+    // Vineyard non-majority 1st Choice sets holdWinner; Genola outright majority does not.
+    expect(tallies.map((t) => [t.contestName, t.holdWinner ?? false])).toEqual([
+      ['Genola Town Mayor', false],
+      ['Payson City Council', false],
+      ['Vineyard City Mayor', true],
+    ]);
+    expect(tallies.find((t) => t.contestName === 'Payson City Council')?.candidates).toEqual([
+      { name: 'Avery Quinn', partyText: null, votes: 690, writeIn: false },
+      { name: 'Riley Fox', partyText: null, votes: 720, writeIn: false },
+    ]);
+  });
 });

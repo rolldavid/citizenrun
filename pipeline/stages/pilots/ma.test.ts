@@ -44,7 +44,7 @@ const HYANNIS_FIRE = 'census:185847';
 const WOBURN_GOLF = 'census:204642'; // no block classifies it
 
 /** Entries kept out of the template until a shape places them (08 section 5.6 rule 5). */
-const HELD_KEYS: readonly string[] = [];
+const HELD_KEYS = ['state-committee-member'];
 
 type Row = [string, string, number, boolean, string];
 type ElectionRow = [string, string, string | null];
@@ -188,7 +188,6 @@ describe('Massachusetts, the merged template', () => {
     expect(template.county_pay).toBe('mixed');
     expect(template.party_committee.offices.map((o) => o.key)).toEqual([
       'ward-town-committee-member',
-      'state-committee-member',
     ]);
     // The held entries are not in the template.
     const keys = [

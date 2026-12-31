@@ -483,7 +483,7 @@ describe('New Mexico courts family', () => {
       ]);
     };
     judge(LOS_RANCHOS, 'Los Ranchos de Albuquerque village', '3543930', false);
-    judge(CORRALES, 'Corrales village', '3517960', false);
+    expect(courtOffices(CORRALES)).toEqual([]);
     judge(RIO_RANCHO, 'Rio Rancho city', '3563460', true);
     judge(BERNALILLO_TOWN, 'Bernalillo town', '3506970', false);
     judge(CUBA, 'Cuba village', '3519150', false);
@@ -559,7 +559,6 @@ describe('New Mexico courts family', () => {
       '2025-11-04 general',
       '2029-11-06 general',
     ]);
-    expect(muni(CORRALES, 'Corrales village')).toEqual(['2027-11-02 general']);
     expect(muni(RIO_RANCHO, 'Rio Rancho city')).toEqual([
       '2026-03-03 general',
       '2030-03-05 general',
@@ -578,17 +577,17 @@ describe('New Mexico courts family', () => {
       ['party_primary', '2026-03-10', '2026-03-10'],
       ['write_in', '2026-03-17', '2026-03-17'],
     ]);
-    // Corrales's 2027 election: the declaration on the seventieth day before it and the write-in
-    // declaration on the sixty-third (§§ 1-22-7(A), 1-22-8.1(C)).
+    // Los Ranchos's 2029 election: the declaration on the seventieth day before it and the
+    // write-in declaration on the sixty-third (§§ 1-22-7(A), 1-22-8.1(C)).
     const local = electionsOf(
       run,
-      officeTitled(CORRALES, 'Corrales village Municipal Judge').slug,
-    )[0];
+      officeTitled(LOS_RANCHOS, 'Los Ranchos de Albuquerque village Municipal Judge').slug,
+    ).find((e) => e.election_date === '2029-11-06');
     expect(
       tracksOf(run, local?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([
-      ['nonpartisan', '2027-08-24', '2027-08-24'],
-      ['write_in', '2027-08-31', '2027-08-31'],
+      ['nonpartisan', '2029-08-28', '2029-08-28'],
+      ['write_in', '2029-09-04', '2029-09-04'],
     ]);
   });
 });
@@ -720,7 +719,6 @@ describe('New Mexico statute pass, court', () => {
     // County's included (§ 35-14-1(A)); no section read gives it evictions.
     for (const [key, title] of [
       [LOS_ALAMOS, 'Los Alamos County Municipal Judge'],
-      [CORRALES, 'Corrales village Municipal Judge'],
       [LOS_RANCHOS, 'Los Ranchos de Albuquerque village Municipal Judge'],
       [CUBA, 'Cuba village Municipal Judge'],
     ] as const) {

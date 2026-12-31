@@ -271,6 +271,7 @@ describe('Vermont justice register', () => {
         VT_SCHOOL_BOARDS_ID,
         NE_UNION_SCHOOL_BOARDS_VT.key,
         VT_TOWN_MEETINGS.key,
+        'vt-town-reports',
         OPEN_DATA_WORKS_OFFICIALS.key,
         'civicpatch-verified-vt',
       ]),

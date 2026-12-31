@@ -663,6 +663,7 @@ describe("an office whose body's records are live", () => {
       }
       return [officeData(source).featuredPerson?.id ?? null, source.photo !== null];
     };
+    await db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
     expect(await shown(live.id)).toEqual([person.id, true]);
     await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
     expect(await shown(live.id)).toEqual([null, false]);

@@ -25,11 +25,11 @@ async function setFunding(enabled: boolean): Promise<void> {
 }
 
 describe('resolveRecordContext', () => {
-  it('funding is off with the migration rows', async () => {
+  it('funding and records are on with the migration rows, and funding stays hidden without a loaded scope', async () => {
     const ctx = await context();
     expect(ctx.switches).toEqual({
-      fundingOn: false,
-      recordsOn: false,
+      fundingOn: true,
+      recordsOn: true,
       topicLinesOn: false,
       disclosuresOn: false,
       lobbyingOn: false,
@@ -72,6 +72,9 @@ describe('resolveRecordContext', () => {
   });
 
   it('the record switches and scope rules are read', async () => {
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = false where key in ('funding_on', 'records_on')`,
+    );
     const before = await context();
     expect(before.switches).toEqual({
       fundingOn: false,
@@ -128,6 +131,7 @@ describe('resolveRecordContext', () => {
   });
 
   it('lobbying_on is read as a switch of its own and shows nothing without funding', async () => {
+    await setFunding(false);
     const off = await context();
     expect(off.switches.lobbyingOn).toBe(false);
     expect(lobbyingShown(off)).toBe(false);
@@ -142,9 +146,9 @@ describe('resolveRecordContext', () => {
     expect(lobbyingShown(await turn('funding_on'))).toBe(true);
   });
 
-  it("records and topic lines are off with the migration's rows", async () => {
+  it("records is on and topic lines are off with the migration's rows", async () => {
     const ctx = await context();
-    expect(ctx.switches.recordsOn).toBe(false);
+    expect(ctx.switches.recordsOn).toBe(true);
     expect(ctx.switches.topicLinesOn).toBe(false);
     expect(topicListsPublished(ctx)).toBe(false);
   });

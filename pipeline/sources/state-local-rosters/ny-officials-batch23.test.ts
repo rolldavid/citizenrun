@@ -179,4 +179,30 @@ describe('New York batch 23 county municipal directory adapters', () => {
       ['city', 'Jamestown', 'City Court Judge', 'Jordan Mercer'],
     ]);
   });
+
+  it('recovers Chautauqua two-line Highway Superintendent titles (blank first-line mid and abbreviated forms)', () => {
+    const page = [
+      [item(33, 640, 'STOCKTON TOWN CLERK'), item(205, 640, 'CLARA SAMPLE'), item(439, 640, 'REP')],
+      [item(33, 620, 'STOCKTON TOWN HIGHWAY')],
+      [item(33, 606, 'SUPERINTENDENT'), item(205, 606, 'DANIEL SAMPLE'), item(439, 606, 'REP')],
+      [item(33, 580, 'SHERIDAN TOWN')],
+      [
+        item(33, 566, 'SUPERINTENDENT OF HIGHWAYS'),
+        item(205, 566, 'ELENA SAMPLE'),
+        item(439, 566, 'DEM'),
+      ],
+      [
+        item(33, 540, 'POMFRET TOWN HWY. SUPT.'),
+        item(205, 540, 'FRANK SAMPLE'),
+        item(439, 540, 'REP'),
+      ],
+    ];
+    const rows = parseChautauquaLines([page], 'https://example.gov/chautauqua.pdf', '2026-12-29');
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.party])).toEqual([
+      ['Stockton', 'Town Clerk', 'Clara Sample', 'Republican'],
+      ['Stockton', 'Highway Superintendent', 'Daniel Sample', 'Republican'],
+      ['Sheridan', 'Highway Superintendent', 'Elena Sample', 'Democratic'],
+      ['Pomfret', 'Highway Superintendent', 'Frank Sample', 'Republican'],
+    ]);
+  });
 });

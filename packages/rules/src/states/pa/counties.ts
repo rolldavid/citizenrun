@@ -32,6 +32,7 @@ import type {
 
 export const PA_COUNTY_MUNICIPAL = 'pa_county_municipal';
 export const PA_COUNTY_PARTISAN = 'pa_county_partisan';
+export const PA_COUNTY_ELECTION_BOARD = 'pa_county_election_board';
 
 const STATE = 'PA';
 
@@ -86,6 +87,21 @@ const PETITION_FEE = cite(
   '25 P.S. § 2873(b.1) (Election Code sec. 913(b.1), par. 4)',
   ELECTION_CODE,
   'If for the offices of Senator or Representative in the General Assembly, for any office to be filled by the electors of an entire county, for the office of district councilman in a city of the first class and for any office other than school district office to be filled by the electors of an entire city, the sum of one hundred dollars ($100.00), except as provided in paragraph 4.1.',
+);
+const ELECTION_BOARD_NO_FEE = cite(
+  '25 P.S. § 2873(b.2) (Election Code sec. 913(b.2))',
+  ELECTION_CODE,
+  'A filing fee shall not be paid for a nomination petition for any public office for which no compensation is provided by law, nor for any nomination petition for any public officer in any borough, town or township nor any party officer except as provided above nor for any nomination petition for judge of election or inspector of elections.',
+);
+const JUDGE_SIGNATURES = cite(
+  '25 P.S. § 2872.1(33) (Election Code sec. 912.1(33))',
+  ELECTION_CODE,
+  '(33) Office of judge of election: Ten.',
+);
+const INSPECTOR_SIGNATURES = cite(
+  '25 P.S. § 2872.1(34) (Election Code sec. 912.1(34))',
+  ELECTION_CODE,
+  '(34) Inspector of elections: Five.',
 );
 const WITHDRAWAL = cite(
   '25 P.S. § 2874 (Election Code sec. 914)',
@@ -270,10 +286,23 @@ const CITED_CYCLE_KEYS: ReadonlySet<string> = new Set([
   'sixth-seventh-class-auditors-a',
   'sixth-seventh-class-auditors-b',
   'eighth-class-auditors',
+  'judge-of-elections',
+  'inspector-of-elections',
   'philadelphia-district-attorney',
   'philadelphia-sheriff',
   'philadelphia-register-of-wills',
   'philadelphia-city-commissioners',
+  'philadelphia-judge-of-elections',
+  'philadelphia-inspector-of-elections',
+]);
+
+const JUDGE_KEYS: ReadonlySet<string> = new Set([
+  'judge-of-elections',
+  'philadelphia-judge-of-elections',
+]);
+const INSPECTOR_KEYS: ReadonlySet<string> = new Set([
+  'inspector-of-elections',
+  'philadelphia-inspector-of-elections',
 ]);
 
 /**
@@ -350,6 +379,14 @@ export function countyClass(countyGeoid: string): Computed<CountyClass> | null {
 function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
   const opens = daysBefore(primary, 13 * 7);
   const due = daysBefore(primary, 10 * 7);
+  const isElectionBoard = office.trackSet === PA_COUNTY_ELECTION_BOARD;
+  const signatures: Computed<SignatureRule> | null = isElectionBoard
+    ? JUDGE_KEYS.has(office.templateKey)
+      ? computed({ kind: 'fixed', count: 10 } as const, JUDGE_SIGNATURES)
+      : INSPECTOR_KEYS.has(office.templateKey)
+        ? computed({ kind: 'fixed', count: 5 } as const, INSPECTOR_SIGNATURES)
+        : null
+    : partySignatures(office.countyGeoid);
   return {
     track: 'party_primary',
     opensOn: computed(opens, PETITION_DATES),
@@ -357,8 +394,10 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
     closesTime: null,
     petitionOpens: computed(opens, PETITION_DATES),
     petitionDue: computed(due, PETITION_DATES),
-    fee: computed({ kind: 'fixed', cents: 10_000 } as const, PETITION_FEE),
-    signatures: partySignatures(office.countyGeoid),
+    fee: isElectionBoard
+      ? computed({ kind: 'none' } as const, ELECTION_BOARD_NO_FEE)
+      : computed({ kind: 'fixed', cents: 10_000 } as const, PETITION_FEE),
+    signatures,
     alternatives: [],
     whereToFile: computed('the county board of elections', COUNTY_BOARD),
     withdrawalDeadline: computed(addDays(due, 15), WITHDRAWAL),
@@ -369,13 +408,14 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate): TrackOut {
  * The independent or minor-party candidate's nomination papers: from the tenth Wednesday before the
  * primary to August 1, moved to the next business day when August 1 is not one (1 Pa.C.S. § 1908).
  */
-function independentTrack(year: number, holidays: StateHolidays): TrackOut {
+function independentTrack(office: OfficeRef, year: number, holidays: StateHolidays): TrackOut {
   const opens = daysBefore(municipalPrimary(year), 10 * 7 - 1);
   const unrolled: IsoDate = `${String(year)}-08-01`;
   const due = roll(unrolled, 'next_business_day', holidays(year));
   const dueCitation = due === unrolled ? PAPERS_DUE : NEXT_BUSINESS_DAY;
   const unrolledWithdrawal = addDays(due, 7);
   const withdrawal = roll(unrolledWithdrawal, 'next_business_day', holidays(year));
+  const isElectionBoard = office.trackSet === PA_COUNTY_ELECTION_BOARD;
   return {
     track: 'independent',
     opensOn: computed(opens, PAPERS_OPEN),
@@ -383,7 +423,9 @@ function independentTrack(year: number, holidays: StateHolidays): TrackOut {
     closesTime: null,
     petitionOpens: computed(opens, PAPERS_OPEN),
     petitionDue: computed(due, dueCitation),
-    fee: computed({ kind: 'fixed', cents: 10_000 } as const, PAPERS_FEE),
+    fee: isElectionBoard
+      ? computed({ kind: 'none' } as const, ELECTION_BOARD_NO_FEE)
+      : computed({ kind: 'fixed', cents: 10_000 } as const, PAPERS_FEE),
     // Election Code sec. 951(b): two per cent of the largest vote for an officer in the district,
     // a base no signature rule kind expresses, so the count is not given.
     signatures: null,
@@ -401,7 +443,7 @@ function filingTracks(
   contest: ContestRef,
   holidays: StateHolidays,
 ): readonly TrackOut[] {
-  assertKnown(office.trackSet, [PA_COUNTY_PARTISAN], 'track set');
+  assertKnown(office.trackSet, [PA_COUNTY_PARTISAN, PA_COUNTY_ELECTION_BOARD], 'track set');
   const year = Number(contest.date.slice(0, 4));
   assertServed(year);
   if (year % 2 === 0) {
@@ -411,7 +453,7 @@ function filingTracks(
     return [partyPrimaryTrack(office, municipalPrimary(year))];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(year, holidays)];
+    return [independentTrack(office, year, holidays)];
   }
   return [];
 }
@@ -471,6 +513,7 @@ function runPlanFor(filer: TrackKind): RunPlanTemplate {
 /** The office types whose run plan this part answers: the county offices of its fragment. */
 export const PA_COUNTY_RUN_PLAN_TYPES = [
   'county-commission',
+  'county-clerk',
   'sheriff',
   'district-attorney',
   'county-treasurer',
@@ -498,7 +541,7 @@ function runPlan(
 export const paCountiesPart: StateRulesPart = {
   family: 'counties',
   schedules: [PA_COUNTY_MUNICIPAL],
-  trackSets: [PA_COUNTY_PARTISAN],
+  trackSets: [PA_COUNTY_PARTISAN, PA_COUNTY_ELECTION_BOARD],
   runPlanOfficeTypes: PA_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),

@@ -15,6 +15,7 @@ import {
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { parseStatePrecinctKey, precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
 import {
   NEW_YORK_CITY,
@@ -985,7 +986,11 @@ export function applyPlausibility(
 /** A bundle's precinct offices may stand at most this many above the previous full bundle's. */
 export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
 
+const ELECTION_BOARD_OFFICE_TYPE = 'county-clerk';
 const PARTY_STATE = /^party:([A-Z]{2}):/;
+const STATE_CODE_BY_FIPS: ReadonlyMap<string, string> = new Map(
+  PIPELINE_STATES.map((row) => [row.fips, row.code]),
+);
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
 export type PreviousPrecincts = {
@@ -1014,11 +1019,30 @@ export class PreviousBundleUnreadable extends Error {
   override readonly name = 'PreviousBundleUnreadable';
 }
 
-/** A precinct committee office on a 2020 voting district. */
+/** A precinct committee or precinct election-board office on a voting district / state precinct. */
 export function isPrecinctOffice(
   office: Pick<BOffice, 'office_type_id' | 'district_key'>,
 ): boolean {
-  return office.office_type_id === PRECINCT_OFFICE_TYPE && precinctDistrictKey(office.district_key);
+  return (
+    (office.office_type_id === PRECINCT_OFFICE_TYPE ||
+      office.office_type_id === ELECTION_BOARD_OFFICE_TYPE) &&
+    precinctDistrictKey(office.district_key)
+  );
+}
+
+function precinctOfficeState(
+  office: Pick<BOffice, 'jurisdiction_key' | 'district_key'>,
+): string | undefined {
+  const fromParty = PARTY_STATE.exec(office.jurisdiction_key)?.[1];
+  if (fromParty !== undefined) return fromParty;
+  const parsed = parseStatePrecinctKey(office.district_key);
+  if (parsed !== null) return parsed.state;
+  if (office.district_key.startsWith('tiger:vtd:')) {
+    return STATE_CODE_BY_FIPS.get(
+      office.district_key.slice('tiger:vtd:'.length, 'tiger:vtd:'.length + 2),
+    );
+  }
+  return undefined;
 }
 
 const PublishedOfficeSchema = z.looseObject({
@@ -1067,7 +1091,7 @@ export async function previousPrecincts(
     )) {
       if (!isPrecinctOffice(row)) continue;
       offices += 1;
-      const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
+      const state = precinctOfficeState(row);
       if (state !== undefined) states.add(state);
       if (state === 'NY' && cityEd(row.district_key)) nycMap = true;
       if (state === 'WA' && washingtonPrecinct(row.district_key)) washingtonMap = true;
@@ -1076,6 +1100,7 @@ export async function previousPrecincts(
         if (county) oregonCounties.add(county);
       }
       if (
+        row.office_type_id === PRECINCT_OFFICE_TYPE &&
         state !== undefined &&
         state !== 'NY' &&
         state !== 'WA' &&
@@ -1409,10 +1434,14 @@ export function mergedValueOf(
 }
 
 export {
+  DIRECTORY_OUT_OF_SCOPE_ALARM_COUNT,
   STATE_HOLDER_DROP_ALARM_PERCENT,
+  detectDirectoryReaderAlarms,
   detectStateHolderDropAlarms,
   detectStateHolderDrops,
+  directoryReaderAlarmChecks,
   emitBundleDirectoryFunnelLogs,
+  formatDirectoryReaderAlarmLine,
   previousStateHolderCounts,
   reconcileBundleDirectoryFunnel,
   stateHolderDropAlarmChecks,
@@ -1422,6 +1451,9 @@ export type {
   BundleDirectoryFunnelRow,
   BundleDirectoryFunnelSummary,
   BundleStateFunnelInput,
+  DirectoryReaderAlarm,
+  DirectoryReaderAlarmCheck,
+  DirectoryReaderAlarmKind,
   PreviousStateHolderCountsResult,
   PreviousStateHolderUnavailableReason,
   StateHolderDrop,

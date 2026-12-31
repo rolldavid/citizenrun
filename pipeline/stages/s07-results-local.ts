@@ -130,9 +130,8 @@ export function inventoryOffices(
   refs: readonly (Pick<
     OfficeRefRow,
     'slug' | 'identity' | 'jurisdiction_key' | 'office_type_id' | 'district_key'
-  > & {
-    readonly seat_count_known?: boolean | undefined;
-  })[],
+  > &
+    Partial<Pick<OfficeRefRow, 'seats' | 'seat_count_known'>>)[],
   titles: ReadonlyMap<string, string>,
   metadata?: ReadonlyMap<string, InventoryOfficeMetadata>,
 ): readonly InventoryOfficeRef[] {
@@ -150,6 +149,7 @@ export function inventoryOffices(
       office_type_id: ref.office_type_id,
       district_key: ref.district_key,
       title: titles.get(ref.slug) ?? null,
+      ...(ref.seats !== undefined ? { seats: ref.seats } : {}),
       ...(meta?.placeholder !== undefined ? { placeholder: meta.placeholder } : {}),
       ...(seatCountKnown !== undefined ? { seat_count_known: seatCountKnown } : {}),
       ...(meta?.chosen_by !== undefined ? { chosen_by: meta.chosen_by } : {}),

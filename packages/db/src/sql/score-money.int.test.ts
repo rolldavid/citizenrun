@@ -112,7 +112,7 @@ describe('scoreBenchmarkRows', () => {
   it('money is shown only with funding_on and a loaded scope', async () => {
     const db = getTestDb();
     await insertMoneyWinBenchmark(db);
-    // funding_on is off after a reset.
+    await fundingOn(false);
     expect(
       (await scoreBenchmarkRows(db, { groups: [HOUSE] })).get(scoreBenchmarkKey(HOUSE)),
     ).toMatchObject({ fundingShown: false, state: { medianReceiptsCents: 30_000_000 } });

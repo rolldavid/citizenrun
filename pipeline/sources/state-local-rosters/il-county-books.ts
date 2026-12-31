@@ -3670,6 +3670,376 @@ export function parseIlIroquoisHighwayItems(
   return enforceIlTownshipSeatCaps(ctx.rows).rows;
 }
 
+// --- Dedicated library & park board section reader for 8 Illinois county books ---
+
+/**
+ * Illinois county yearbooks whose generic `block`/`inline` parser handles townships, cities, and
+ * villages while this dedicated section reader extracts their printed library and park boards
+ * (preventing false positives from widening generic `expected_kinds`).
+ */
+export const IL_SPECIAL_DISTRICT_SECTION_DIRECTORIES: ReadonlySet<string> = new Set([
+  'il-logan-local-directory',
+  'il-jo-daviess-local-directory',
+  'il-effingham-local-directory',
+  'il-grundy-local-directory',
+  'il-boone-local-directory',
+  'il-stark-local-directory',
+  'il-washington-local-directory',
+  'il-woodford-local-directory',
+]);
+
+const IL_SD_STAFF_TITLE_RE =
+  /\b(?:executive\s+director|library\s+director|park\s+director|director|librarian|administrator|superintendent|attorney|counsel|engineer|manager|coordinator|treasurer\s*\(non-?member\)|board\s+secretary\s*\(non-?member\)|clerk\s*\(non-?member\))\b/iu;
+
+const IL_SD_WILL_COUNTY_SKIP_RE =
+  /\b(?:fossil\s+ridge|three\s+rivers|channahon\s+park|godley\s+park)\b/iu;
+
+const IL_SD_NEIGHBOUR_COUNTY_OVERRIDES: readonly {
+  readonly pattern: RegExp;
+  readonly county: string;
+}[] = [
+  // Printed inside the Jo Daviess yearbook, seated in Stephenson County
+  { pattern: /\blena\s+community\b/iu, county: 'Stephenson' },
+  { pattern: /\bpearl\s+city\b/iu, county: 'Stephenson' },
+  // Printed inside the Grundy booklet, seated in Livingston / LaSalle Counties
+  { pattern: /\bprairie\s+creek\b/iu, county: 'Livingston' },
+  { pattern: /\bseneca\b/iu, county: 'LaSalle' },
+];
+
+const IL_SD_BOARD_HEADING_RE =
+  /^([A-Za-z0-9][A-Za-z0-9 .,'&/-]{1,60}?\s+(?:Public\s+Library\s+District|Community\s+(?:District\s+)?Library(?:\s+District)?|Library\s+District|District\s+Library|Township\s+Library|Public\s+Library|Park\s+District))(?:\s*(?:Board(?:\s+of\s+(?:Trustees|Commissioners))?|Trustees|Commissioners))?(?:\s*[:–—-].*)?$/iu;
+
+const IL_SD_ADDRESS_OR_NOISE_RE =
+  /^(?:P\.?\s*O\.?\s*Box|\d+\s+[A-Za-z]|RR\s*\d|Rt\.?\s*\d|Phone|Fax|Tel|Email|Website|http|www\.|Meetings?\b|Meets\b|Office\b|Hours\b|Page\s+\d)/iu;
+
+function resolveIlSpecialDistrictCounty(unitName: string, defaultCounty: string): string {
+  for (const override of IL_SD_NEIGHBOUR_COUNTY_OVERRIDES) {
+    if (override.pattern.test(unitName)) return override.county;
+  }
+  return defaultCounty;
+}
+
+function normalizeIlSpecialDistrictHeading(raw: string): {
+  readonly unitName: string;
+  readonly boardKind: 'library' | 'park';
+} | null {
+  const cleaned = words(
+    raw
+      .replace(/\s*\([^)]*\)\s*/gu, ' ')
+      .replace(/\s*[-–—:]\s*.*$/u, '')
+      .replace(/\s+Board(?:\s+of\s+(?:Trustees|Commissioners))?$/iu, ''),
+  );
+  const m = IL_SD_BOARD_HEADING_RE.exec(cleaned);
+  if (!m?.[1]) return null;
+  const name = normalizeCase(words(m[1]));
+  if (
+    /\b(?:county|state|illinois|association|system)\b/iu.test(name) &&
+    !/\b(?:park|library)\s+district\b/iu.test(name)
+  ) {
+    return null;
+  }
+  const boardKind: 'library' | 'park' = /\blibrary\b/iu.test(name) ? 'library' : 'park';
+  return { unitName: name, boardKind };
+}
+
+function extractIlSpecialDistrictRole(raw: string): {
+  readonly role: string | null;
+  readonly isNonMemberSecretary: boolean;
+  readonly isStaff: boolean;
+  readonly stripped: string;
+} {
+  if (IL_SD_STAFF_TITLE_RE.test(raw)) {
+    return { role: null, isNonMemberSecretary: false, isStaff: true, stripped: '' };
+  }
+  // Effingham/Mason trap: a standalone Secretary without commissioner/trustee/president wording is staff
+  const nonMemberSec =
+    /(?:[-–—,]|\s)\s*(?:Board\s+)?Secretary\s*$/iu.test(raw) &&
+    !/\b(?:Commissioner|Trustee|President|Vice\s*President|Member)\b/iu.test(raw);
+  let role: string | null = null;
+  if (/\bVice\s*[- ]?Pres(?:ident)?\b/iu.test(raw)) role = 'Vice President';
+  else if (/\bPres(?:ident)?\b/iu.test(raw)) role = 'President';
+  else if (/\bSec(?:retary)?\s*[/&-]\s*Treas(?:urer)?\b/iu.test(raw)) role = 'Secretary-Treasurer';
+  else if (/\bTreas(?:urer)?\b/iu.test(raw)) role = 'Treasurer';
+  else if (/\bSec(?:retary)?\b/iu.test(raw)) role = 'Secretary';
+
+  const stripped = words(
+    raw
+      .replace(
+        /\s*(?:,|[-–—])\s*(?:Vice\s*[- ]?Pres(?:ident)?|Pres(?:ident)?|Sec(?:retary)?\s*[/&-]\s*Treas(?:urer)?|Sec(?:retary)?|Treas(?:urer)?|Trustee|Commissioner|Board\s+Member|Member)\b.*$/iu,
+        '',
+      )
+      .replace(
+        /^(?:Vice\s*[- ]?Pres(?:ident)?|Pres(?:ident)?|Sec(?:retary)?\s*[/&-]\s*Treas(?:urer)?|Sec(?:retary)?|Treas(?:urer)?|Trustee|Commissioner)\s*[:–—-]\s*/iu,
+        '',
+      ),
+  );
+  return { role, isNonMemberSecretary: nonMemberSec, isStaff: false, stripped };
+}
+
+function parseIlSpecialDistrictTerm(raw: string): string | null {
+  // Stark format: "2027-6yr", "2029-4yr"
+  const stark = /\b(20\d{2})\s*[-–—]\s*\d+\s*yr\b/iu.exec(raw);
+  if (stark?.[1]) return parseIlTermEnd(stark[1], 'special_district');
+  return parseIlTermEnd(raw, 'special_district');
+}
+
+function stripSpecialDistrictTermTokens(raw: string): string {
+  return words(
+    raw
+      .replace(/\b20\d{2}\s*[-–—]\s*\d+\s*yr\b/giu, ' ')
+      .replace(/\b(?:Term\s+Expires?|Expires?|Exp\.?)\s*[:–—-]?\s*.*$/iu, ''),
+  );
+}
+
+/**
+ * Extracts library and park board rows from the 8 Illinois county yearbooks listed in
+ * `IL_SPECIAL_DISTRICT_SECTION_DIRECTORIES`, enforcing every county-specific trap:
+ * - Logan: 2-column split, drops home addresses, caps library boards at 7 seats and park boards at 5.
+ * - Jo Daviess: `"Name, role"` left/right split around dashes, skips `Director` staff and `Vacant`,
+ *   places Lena Community and Pearl City library boards in Stephenson County.
+ * - Effingham: 4 park boards with role after dash and printed end year, skips non-commissioner Secretary.
+ * - Grundy: ALL-CAPS names with end-year column, skips Will County districts (Fossil Ridge, Three
+ *   Rivers, Channahon Park, Godley Park), places Prairie Creek in Livingston and Seneca in LaSalle.
+ * - Boone: Belvidere park board with end years, skips staff Director.
+ * - Stark: 2 park boards with `YYYY-6yr` term format.
+ * - Washington: park board over-seat hold guard (withholds any board printing > 5 names until board
+ *   size is settled).
+ * - Woodford: park board presidents only (strips phones), skips director-only library blocks.
+ */
+export function parseIlCountyBookSpecialDistrictsPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): { readonly rows: readonly DirectoryRow[]; readonly unreadLines: readonly string[] } {
+  const ctx: EmitContext = {
+    entry,
+    sourceUrl,
+    readOn,
+    editionDate: entry.edition_date,
+    rows: [],
+    unreadLines: [],
+    seen: new Set(),
+    heldTurnoverRows: 0,
+    expiredTermRows: 0,
+  };
+
+  const dir = entry.directory;
+  const maxSeatsForBoard = (boardKind: 'library' | 'park'): number | null => {
+    if (dir === 'il-logan-local-directory') return boardKind === 'library' ? 7 : 5;
+    if (dir === 'il-washington-local-directory') return 5;
+    return null;
+  };
+
+  type BoardCandidate = {
+    readonly unitName: string;
+    readonly boardKind: 'library' | 'park';
+    readonly county: string;
+    readonly officeTitle: string;
+    readonly bodyName: string;
+    readonly role: string | null;
+    readonly holder: HolderName;
+    readonly termEnd: string | null;
+  };
+
+  const perBoard = new Map<string, BoardCandidate[]>();
+  const addCandidate = (cand: BoardCandidate): void => {
+    const key = `${cand.county}|${cand.unitName}`;
+    const list = perBoard.get(key) ?? [];
+    if (!list.some((x) => x.holder.full.toLowerCase() === cand.holder.full.toLowerCase())) {
+      list.push(cand);
+      perBoard.set(key, list);
+    }
+  };
+
+  const makeBoardTitle = (
+    boardKind: 'library' | 'park',
+  ): {
+    readonly officeTitle: string;
+    readonly bodyName: string;
+  } => {
+    if (dir === 'il-woodford-local-directory' && boardKind === 'park') {
+      return { officeTitle: 'President', bodyName: 'Board of Park Commissioners' };
+    }
+    return boardKind === 'library'
+      ? { officeTitle: 'Trustee', bodyName: 'Board of Library Trustees' }
+      : { officeTitle: 'Commissioner', bodyName: 'Board of Park Commissioners' };
+  };
+
+  // Build ordered text lines respecting 2-column layouts for Logan and Jo Daviess
+  const orderedLines: string[] = [];
+  for (const page of pages) {
+    if (dir === 'il-logan-local-directory') {
+      const leftLines = page.map((l) => bandText(l, 0, 306)).filter((s) => s !== '');
+      const rightLines = page.map((l) => bandText(l, 306, 650)).filter((s) => s !== '');
+      orderedLines.push(...leftLines, ...rightLines);
+    } else if (dir === 'il-jo-daviess-local-directory') {
+      for (const pdfLine of page) {
+        const full = words(pdfLine.map((it) => it.str).join(' '));
+        if (full === '') continue;
+        // Headings span across or sit alone; split left/right pairs joined by long dashes
+        if (normalizeIlSpecialDistrictHeading(full) !== null) {
+          orderedLines.push(full);
+          continue;
+        }
+        const dashSplit = full.split(/\s+-{3,}\s+/u);
+        if (dashSplit.length === 2 && dashSplit[0] && dashSplit[1]) {
+          orderedLines.push(words(dashSplit[0]), words(dashSplit[1]));
+          continue;
+        }
+        const left = bandText(pdfLine, 0, 300);
+        const right = bandText(pdfLine, 300, 650);
+        if (left !== '' && right !== '' && !/^(?:20\d{2}|Page\s+\d)/iu.test(right)) {
+          orderedLines.push(left, right);
+        } else {
+          orderedLines.push(full);
+        }
+      }
+    } else {
+      for (const pdfLine of page) {
+        const full = words(pdfLine.map((it) => it.str).join(' '));
+        if (full !== '') orderedLines.push(full);
+      }
+    }
+  }
+
+  let currentBoard: { readonly unitName: string; readonly boardKind: 'library' | 'park' } | null =
+    null;
+
+  for (const line of orderedLines) {
+    // Stop active board on non-special-district section headings
+    if (
+      /^(?:TOWNSHIPS?|CITIES|VILLAGES?|MUNICIPALITIES|SCHOOL\s+DISTRICTS?|COUNTY\s+OFFICERS?|COUNTY\s+BOARD|FIRE\s+PROTECTION|DRAINAGE|CEMETERY|PRECINCT|STATE\s+OFFICIALS|FEDERAL\s+OFFICIALS)\b/iu.test(
+        line,
+      )
+    ) {
+      currentBoard = null;
+      continue;
+    }
+
+    // Woodford single-line format: "Metamora Park District - President: Jane Doe (555-0100)"
+    if (dir === 'il-woodford-local-directory') {
+      const woodfordInline =
+        /^([A-Za-z][A-Za-z .'-]+?\s+Park\s+District)\s*[-–—:,]\s*(?:Pres(?:ident)?\s*[:–—-]?\s*)?([A-Za-z][A-Za-z .'-]{2,40})(?:\s+.*)?$/iu.exec(
+          line,
+        );
+      if (woodfordInline?.[1] && woodfordInline[2]) {
+        const unitName = normalizeCase(words(woodfordInline[1]));
+        if (IL_SD_STAFF_TITLE_RE.test(line)) continue;
+        const holder = parsePersonName(woodfordInline[2]);
+        if (holder !== null) {
+          const { officeTitle, bodyName } = makeBoardTitle('park');
+          addCandidate({
+            unitName,
+            boardKind: 'park',
+            county: resolveIlSpecialDistrictCounty(unitName, entry.county),
+            officeTitle,
+            bodyName,
+            role: 'President',
+            holder,
+            termEnd: null,
+          });
+        }
+        continue;
+      }
+    }
+
+    const heading = normalizeIlSpecialDistrictHeading(line);
+    if (heading !== null) {
+      // Woodford libraries print only a Director (staff); skip library headings in Woodford
+      if (dir === 'il-woodford-local-directory' && heading.boardKind === 'library') {
+        currentBoard = null;
+        continue;
+      }
+      // Grundy: skip Will County districts read by Will clerk feed
+      if (dir === 'il-grundy-local-directory' && IL_SD_WILL_COUNTY_SKIP_RE.test(heading.unitName)) {
+        currentBoard = null;
+        continue;
+      }
+      // Effingham, Boone, Stark, Washington only cover park boards in this section reader
+      if (
+        (dir === 'il-effingham-local-directory' ||
+          dir === 'il-boone-local-directory' ||
+          dir === 'il-stark-local-directory' ||
+          dir === 'il-washington-local-directory') &&
+        heading.boardKind !== 'park'
+      ) {
+        currentBoard = null;
+        continue;
+      }
+      // Grundy only covers library boards in this section reader
+      if (dir === 'il-grundy-local-directory' && heading.boardKind !== 'library') {
+        currentBoard = null;
+        continue;
+      }
+      currentBoard = heading;
+      continue;
+    }
+
+    if (currentBoard === null) continue;
+    if (IL_SD_ADDRESS_OR_NOISE_RE.test(line)) continue;
+    if (/@/u.test(line) || (/\b\d{5}(?:-\d{4})?\b/u.test(line) && !/\b20\d{2}\b/u.test(line))) {
+      continue;
+    }
+
+    const roleInfo = extractIlSpecialDistrictRole(line);
+    if (roleInfo.isStaff) continue;
+    if (dir === 'il-effingham-local-directory' && roleInfo.isNonMemberSecretary) continue;
+
+    // Woodford multi-line park block: emit President only
+    if (dir === 'il-woodford-local-directory') {
+      if (roleInfo.role !== 'President' && !/^Pres(?:ident)?\s*[:–—-]/iu.test(line)) continue;
+    }
+
+    const termEnd = parseIlSpecialDistrictTerm(line);
+    const cleanedName = stripSpecialDistrictTermTokens(roleInfo.stripped);
+    if (cleanedName === '' || VACANT_RE.test(cleanedName)) continue;
+
+    const holder = parsePersonName(cleanedName);
+    if (holder === null) continue;
+
+    const { officeTitle, bodyName } = makeBoardTitle(currentBoard.boardKind);
+    addCandidate({
+      unitName: currentBoard.unitName,
+      boardKind: currentBoard.boardKind,
+      county: resolveIlSpecialDistrictCounty(currentBoard.unitName, entry.county),
+      officeTitle,
+      bodyName,
+      role: roleInfo.role,
+      holder,
+      termEnd,
+    });
+  }
+
+  for (const [, list] of perBoard) {
+    const first = list[0];
+    if (first === undefined) continue;
+    const cap = maxSeatsForBoard(first.boardKind);
+    // Washington park board trap: 7 names printed for 5 seats -> hold whole board until size is settled
+    if (dir === 'il-washington-local-directory' && cap !== null && list.length > cap) {
+      ctx.unreadLines.push(
+        `held over-seat board ${first.unitName} (${String(list.length)} names for ${String(cap)} seats)`,
+      );
+      continue;
+    }
+    const kept = cap !== null && list.length > cap ? list.slice(0, cap) : list;
+    for (const item of kept) {
+      emitIlRow(ctx, {
+        unitName: item.unitName,
+        unitKind: 'special_district',
+        county: item.county,
+        officeTitle: item.officeTitle,
+        bodyName: item.bodyName,
+        role: item.role,
+        holder: item.holder,
+        termEnd: item.termEnd,
+      });
+    }
+  }
+
+  return { rows: ctx.rows, unreadLines: withoutContact(ctx.unreadLines) };
+}
+
 // --- Networked dispatcher for `shape: il_county_book` ---
 
 const HIGHWAY_PDF_IDS: ReadonlySet<string> = new Set([

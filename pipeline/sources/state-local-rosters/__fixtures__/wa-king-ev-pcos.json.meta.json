@@ -1,0 +1,10 @@
+{
+  "url": "https://results.votewa.gov/results/public/api/elections/king-county-wa/20260804/data",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "e9b8db61ffaf675de97b01518f5da85a03467632e61c223d922f8ad29be9569e",
+  "contentType": "application/json",
+  "originalSha256": "d1041359ce8451659e695759054b8c225ef2f65724740eafdc8be3be9ade420e",
+  "transformations": [
+    "trimmed to 5 representative King County ballotItems (Dem/Rep PCO winners, both tied PCO races, non-PCO race) and replaced all candidate names with synthetic placeholders"
+  ]
+}

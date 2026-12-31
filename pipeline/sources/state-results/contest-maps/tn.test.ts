@@ -1,7 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
-import { resolveOffice } from './tn.ts';
+import { resolveOffice, resolveOfficeWithSeat } from './tn.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
   return {
@@ -348,5 +348,157 @@ describe('TN results contest map', () => {
       expect(resolveOffice(row(label), PARSE), label).toBeNull();
     }
     expect(resolveOffice(row('Governor'), { ...PARSE, state: 'KY' })).toBeNull();
+  });
+
+  it('resolves county commission by district and all six Shelby County town school boards', () => {
+    const shelbyParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        {
+          key: 'census:470301',
+          kind: 'school_district',
+          name: 'Arlington Community Schools',
+          parentKey: null,
+        },
+        {
+          key: 'census:470302',
+          kind: 'school_district',
+          name: 'Bartlett City Schools',
+          parentKey: null,
+        },
+        {
+          key: 'census:470303',
+          kind: 'school_district',
+          name: 'Collierville Schools',
+          parentKey: null,
+        },
+        {
+          key: 'census:470304',
+          kind: 'school_district',
+          name: 'Germantown Municipal School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:470305',
+          kind: 'school_district',
+          name: 'Lakeland School System',
+          parentKey: null,
+        },
+        {
+          key: 'census:470306',
+          kind: 'school_district',
+          name: 'Millington Municipal Schools',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'tn-shelby-comm-1',
+          title: 'Shelby County Commission, District 1',
+          jurisdictionKey: 'census:470001',
+          districtKey: 'parent_fallback:census:470001:district-1',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'tn-arlington-sb',
+          title: 'Arlington Community Schools Board of Education',
+          jurisdictionKey: 'census:470301',
+          districtKey: 'census:470301',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'tn-bartlett-sb',
+          title: 'Bartlett City Schools Board of Education',
+          jurisdictionKey: 'census:470302',
+          districtKey: 'census:470302',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'tn-collierville-sb',
+          title: 'Collierville Schools Board of Education',
+          jurisdictionKey: 'census:470303',
+          districtKey: 'census:470303',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'tn-germantown-sb',
+          title: 'Germantown Municipal School District Board of Education',
+          jurisdictionKey: 'census:470304',
+          districtKey: 'census:470304',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'tn-lakeland-sb',
+          title: 'Lakeland School System Board of Education',
+          jurisdictionKey: 'census:470305',
+          districtKey: 'census:470305',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'tn-millington-sb',
+          title: 'Millington Municipal Schools Board of Education',
+          jurisdictionKey: 'census:470306',
+          districtKey: 'census:470306',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOfficeWithSeat(
+        row('County Commissioner District 1 (Vote for 1)', { jurisdiction_text: 'Shelby County' }),
+        shelbyParse,
+      ),
+    ).toEqual({ officeSlug: 'tn-shelby-comm-1', seatLabel: null });
+
+    expect(
+      resolveOfficeWithSeat(
+        row('Arlington Community Schools Board of Education Position 1'),
+        shelbyParse,
+      ),
+    ).toEqual({ officeSlug: 'tn-arlington-sb', seatLabel: 'position-1' });
+    expect(
+      resolveOfficeWithSeat(
+        row('Bartlett City Schools Board of Education Position 2'),
+        shelbyParse,
+      ),
+    ).toEqual({ officeSlug: 'tn-bartlett-sb', seatLabel: 'position-2' });
+    expect(
+      resolveOfficeWithSeat(row('Collierville Schools Board of Education Position 3'), shelbyParse),
+    ).toEqual({ officeSlug: 'tn-collierville-sb', seatLabel: 'position-3' });
+    expect(
+      resolveOfficeWithSeat(
+        row('Germantown Municipal School District Board of Education Position 4'),
+        shelbyParse,
+      ),
+    ).toEqual({ officeSlug: 'tn-germantown-sb', seatLabel: 'position-4' });
+    expect(
+      resolveOfficeWithSeat(
+        row('Lakeland School System Board of Education Position 1'),
+        shelbyParse,
+      ),
+    ).toEqual({ officeSlug: 'tn-lakeland-sb', seatLabel: 'position-1' });
+    expect(
+      resolveOfficeWithSeat(
+        row('Millington Municipal Schools Board of Education Position 5'),
+        shelbyParse,
+      ),
+    ).toEqual({ officeSlug: 'tn-millington-sb', seatLabel: 'position-5' });
   });
 });

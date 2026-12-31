@@ -1,0 +1,243 @@
+{
+  "jurisdiction": {
+    "name": [
+      {
+        "languageId": "en",
+        "text": "King County"
+      }
+    ]
+  },
+  "election": {
+    "name": [
+      {
+        "languageId": "en",
+        "text": "2026 Primary"
+      }
+    ],
+    "electionDate": "2026-08-04",
+    "isOfficialResults": true
+  },
+  "ballotItems": [
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "AUB 47-2700"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Precinct Committee Officer  - Democratic"
+        }
+      ],
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Alex Example"
+              }
+            ],
+            "voteCount": 23,
+            "party": {
+              "abbreviation": "iamdem"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          },
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Jordan Sample"
+              }
+            ],
+            "voteCount": 29,
+            "party": {
+              "abbreviation": "iamdem"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "BEL 41-3371"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Precinct Committee Officer  - Democratic"
+        }
+      ],
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Casey Tieone"
+              }
+            ],
+            "voteCount": 51,
+            "party": {
+              "abbreviation": "iamdem"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          },
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Riley Tietwo"
+              }
+            ],
+            "voteCount": 51,
+            "party": {
+              "abbreviation": "iamdem"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "SHL 32-0802"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Precinct Committee Officer  - Democratic"
+        }
+      ],
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Morgan Drawone"
+              }
+            ],
+            "voteCount": 49,
+            "party": {
+              "abbreviation": "iamdem"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          },
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Quinn Drawtwo"
+              }
+            ],
+            "voteCount": 49,
+            "party": {
+              "abbreviation": "iamdem"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "ENUMCLAW 31-0396"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Precinct Committee Officer  - Republican"
+        }
+      ],
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Taylor Repwinner"
+              }
+            ],
+            "voteCount": 64,
+            "party": {
+              "abbreviation": "iamrep"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          },
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Drew Runnerup"
+              }
+            ],
+            "voteCount": 41,
+            "party": {
+              "abbreviation": "iamrep"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          }
+        ]
+      }
+    },
+    {
+      "name": [
+        {
+          "languageId": "en",
+          "text": "U.S. Representative Congressional District 7"
+        }
+      ],
+      "voteFor": [
+        {
+          "languageId": "en",
+          "text": "Vote for 1"
+        }
+      ],
+      "partyName": null,
+      "summaryResults": {
+        "ballotOptions": [
+          {
+            "name": [
+              {
+                "languageId": "en",
+                "text": "Skyler Congress"
+              }
+            ],
+            "voteCount": 120000,
+            "party": {
+              "abbreviation": "DEM"
+            },
+            "isWriteIn": false,
+            "isQualifiedWriteIn": false
+          }
+        ]
+      }
+    }
+  ]
+}

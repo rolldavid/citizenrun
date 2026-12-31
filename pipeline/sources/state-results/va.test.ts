@@ -8,10 +8,13 @@ import {
   VA_RESULTS_COLUMNS,
   VA_RESULTS_COLUMNS_30,
   VA_SEARCH_URL,
+  detectVaCandidateIdCollisions,
   parseVaText,
+  parseVaTextWithDiagnostics,
   vaDownloadUrl,
   vaEvents,
   vaResults,
+  vaScopedCandidateId,
 } from './va.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
 
@@ -158,5 +161,66 @@ describe('va-results search page', () => {
     expect(dates).toContain('2025-11-04');
     expect(dates).toContain('2025-06-17');
     expect(dates?.every((d) => d >= '2018-01-01')).toBe(true);
+  });
+});
+
+describe('va-results scoped candidate_id collision guard', () => {
+  it('namespaces source candidate_id by issuer, election, contest, district, and term class so cross-election reuse never collides', () => {
+    const id2024 = vaScopedCandidateId({
+      election: '520',
+      contest: '1001',
+      district: 'Cedar District',
+      termClass: 'General',
+      candidateId: '4242',
+    });
+    const id2026 = vaScopedCandidateId({
+      election: '540',
+      contest: '2001',
+      district: 'Pine District',
+      termClass: 'General',
+      candidateId: '4242',
+    });
+    expect(id2024).not.toBeNull();
+    expect(id2026).not.toBeNull();
+    expect(id2024).not.toBe(id2026);
+
+    const crossElection = detectVaCandidateIdCollisions([
+      {
+        election: '520',
+        contest: '1001',
+        district: 'Cedar District',
+        termClass: 'General',
+        candidateId: '4242',
+        candidateName: 'Jordan River',
+      },
+      {
+        election: '540',
+        contest: '2001',
+        district: 'Pine District',
+        termClass: 'General',
+        candidateId: '4242',
+        candidateName: 'Morgan Vale',
+      },
+    ]);
+    expect(crossElection).toEqual([]);
+  });
+
+  it('holds incompatible names sharing the same scoped candidate_id within one contest while preserving clean candidates', () => {
+    const csv = [
+      VA_RESULTS_COLUMNS.join(','),
+      '9001,540,2025-11-04,General,,,,10,Town Council,,501,Town,Cedar Town,7777,Jordan River,,,101,Locality,Cedar County,Total,true,2,1,Nonpartisan,412',
+      '9001,540,2025-11-04,General,,,,10,Town Council,,501,Town,Cedar Town,7777,Morgan Vale,,,101,Locality,Cedar County,Total,true,2,1,Nonpartisan,390',
+      '9001,540,2025-11-04,General,,,,10,Town Council,,501,Town,Cedar Town,8888,Casey Brooks,,,101,Locality,Cedar County,Total,true,2,1,Nonpartisan,510',
+    ].join('\n');
+
+    const { tallies, heldCollisions } = parseVaTextWithDiagnostics(csv, '2025-11-04');
+    expect(heldCollisions).toHaveLength(1);
+    expect(heldCollisions[0]?.names).toEqual(['Jordan River', 'Morgan Vale']);
+    expect(tallies).toHaveLength(1);
+    const tally = tallies[0];
+    expect(tally).toBeDefined();
+    if (tally !== undefined) {
+      expect(votes(tally)).toEqual([['Casey Brooks', 510]]);
+    }
   });
 });

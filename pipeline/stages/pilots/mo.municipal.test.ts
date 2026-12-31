@@ -412,21 +412,9 @@ const VILLAGE_TRUSTEES: readonly PowerRow[] = [
   ['public-health-programs', 2],
   ['public-power-governance', 2],
 ];
-const CITY_MAYOR: readonly PowerRow[] = [
-  ['zoning-land-use', 2],
-  ['police-jail-budget', 2],
-  ['public-employee-bargaining', 2],
-];
-const CITY_COUNCIL: readonly PowerRow[] = [
-  ['zoning-land-use', 3],
-  ['property-tax-levy', 3],
-  ['public-health-programs', 2],
-  ['local-transport-funding', 2],
-];
-const CITY_ELECTED_OFFICERS: readonly PowerRow[] = [
-  ['public-fund-investment', 2],
-  ['jail-and-patrol', 2],
-];
+// General-law city council powers that apply across city classes (fourth-class Chapter 79 and
+// RSMo 94.200 powers sit in unquoted_powers on mixed, third-class, and charter city entries).
+const CITY_COUNCIL_GENERAL: readonly PowerRow[] = [['zoning-land-use', 3]];
 const CITY_EXTRA_SUFFIXES = [
   'third-class',
   'april-file',
@@ -436,18 +424,13 @@ const CITY_EXTRA_SUFFIXES = [
   'unmarked',
 ] as const;
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
-  ...Object.fromEntries([1, 2, 3, 4].map((n) => [`city-mayor-${String(n)}`, CITY_MAYOR])),
-  ...Object.fromEntries(CITY_EXTRA_SUFFIXES.map((s) => [`city-mayor-${s}`, CITY_MAYOR])),
-  ...Object.fromEntries([2, 3, 4].map((n) => [`city-council-${String(n)}`, CITY_COUNCIL])),
-  'city-council-1': [...CITY_COUNCIL, ['tax-abatements', 3]],
+  ...Object.fromEntries([2, 3, 4].map((n) => [`city-council-${String(n)}`, CITY_COUNCIL_GENERAL])),
+  'city-council-1': [...CITY_COUNCIL_GENERAL, ['tax-abatements', 3]],
   ...Object.fromEntries(
-    CITY_EXTRA_SUFFIXES.map((s) => [`city-council-${s}`, [...CITY_COUNCIL, ['tax-abatements', 3]]]),
-  ),
-  ...Object.fromEntries(
-    [1, 2, 3, 4].map((n) => [`city-elected-officers-${String(n)}`, CITY_ELECTED_OFFICERS]),
-  ),
-  ...Object.fromEntries(
-    CITY_EXTRA_SUFFIXES.map((s) => [`city-elected-officers-${s}`, CITY_ELECTED_OFFICERS]),
+    CITY_EXTRA_SUFFIXES.map((s) => [
+      `city-council-${s}`,
+      [...CITY_COUNCIL_GENERAL, ['tax-abatements', 3]],
+    ]),
   ),
   'st-louis-mayor': [['zoning-land-use', 2], ...ESTIMATE_BOARD],
   'st-louis-comptroller': ESTIMATE_BOARD,
@@ -543,14 +526,34 @@ describe('Missouri statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // Placeholder entries carry their statute powers in the template, while expanded placeholder
-    // offices get no power rows.
-    for (const key of ['city-mayor-1', 'city-council-1', 'city-elected-officers-1']) {
-      expect(
-        entry(key).powers.map((p): PowerRow => [p.power, p.relevance]),
-        key,
-      ).toEqual(STATUTE_POWERS[key]);
-    }
+    // Placeholder entries keep general-law quoted powers in `powers` and class-dependent powers in
+    // `unquoted_powers`, while expanded placeholder offices get no power rows.
+    expect(entry('city-council-1').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual(
+      STATUTE_POWERS['city-council-1'],
+    );
+    expect(
+      entry('city-council-1').unquoted_powers?.map((p): PowerRow => [p.power, p.relevance]),
+    ).toEqual([
+      ['property-tax-levy', 3],
+      ['public-health-programs', 2],
+      ['local-transport-funding', 2],
+    ]);
+    expect(
+      entry('city-mayor-1').unquoted_powers?.map((p): PowerRow => [p.power, p.relevance]),
+    ).toEqual([
+      ['zoning-land-use', 2],
+      ['police-jail-budget', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    expect(
+      entry('city-elected-officers-1').unquoted_powers?.map((p): PowerRow => [
+        p.power,
+        p.relevance,
+      ]),
+    ).toEqual([
+      ['public-fund-investment', 2],
+      ['jail-and-patrol', 2],
+    ]);
 
     // The expanded offices carry the entry's quoted rows in place of the national defaults.
     const cases: [string, string, string][] = [
@@ -785,15 +788,16 @@ describe('Missouri statute pass, municipal', () => {
       timezone: null,
     });
 
-    // Fourth-class default (-1 and -2 suffixes) and third-class default (-2 suffix and regular)
-    for (const [key, name, expectedCitation] of [
-      ['census:208658', 'Houston city', 'RSMo 79.035'],
-      ['census:168780', 'Amazonia village', 'RSMo 79.035'],
-      ['census:190678', 'Aurora city', 'RSMo 77.040'],
-      ['census:107676', 'Conception Junction town', 'RSMo 77.040'],
+    // Fourth-class default (-1 and -2 suffixes) and third-class default (-2 suffix and regular);
+    // Amazonia village has no elected city-officers entry (mayor + council = 2).
+    for (const [key, name, expectedCitation, expectedCount] of [
+      ['census:208658', 'Houston city', 'RSMo 79.035', 3],
+      ['census:168780', 'Amazonia village', 'RSMo 79.035', 2],
+      ['census:190678', 'Aurora city', 'RSMo 77.040', 3],
+      ['census:107676', 'Conception Junction town', 'RSMo 77.040', 3],
     ] as const) {
       const drafts = unitOffices(mkUnit(key, name), template, ctx).drafts;
-      expect(drafts, name).toHaveLength(3);
+      expect(drafts, name).toHaveLength(expectedCount);
       for (const draft of drafts) {
         expect(draft.office.partisan, name).toBe(false);
         expect(draft.office.field_meta['partisan']?.confidence, name).toBe('low');

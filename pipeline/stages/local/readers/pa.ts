@@ -174,6 +174,14 @@ import {
   readPaCountyCommittee,
 } from '../../../sources/state-local-rosters/pa-county-committees.ts';
 import type { PaCountyCommitteeSourceId } from '../../../sources/state-local-rosters/pa-county-committees.ts';
+import {
+  PA_LANCASTER_BOARD_AGENDA,
+  PA_PHILADELPHIA_ELECTION_BOARD,
+  PA_PRECINCT_OFFICERS,
+  readLancasterBoardAgenda,
+  readPaPrecinctOfficers,
+  readPhiladelphiaElectionBoard,
+} from '../../../sources/state-local-rosters/pa-precinct-officers.ts';
 
 /**
  * Standalone reader entry for Pennsylvania county constable result files (2021/2023/2027) and
@@ -272,6 +280,9 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_PCCD_CONSTABLES.key, (ctx) => readPaPccdWithCountyConstables(ctx)],
   [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
   [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
+  [PA_PHILADELPHIA_ELECTION_BOARD.key, (ctx) => readPhiladelphiaElectionBoard(ctx)],
+  [PA_PRECINCT_OFFICERS.key, (ctx) => readPaPrecinctOfficers(ctx)],
+  [PA_LANCASTER_BOARD_AGENDA.key, (ctx) => readLancasterBoardAgenda(ctx)],
   [PA_ERIE_SCHOOL_DIRECTORS.key, (ctx) => readPaErieSchoolDirectors(ctx)],
   [PA_LIQUID_FUELS_AUDITS.key, (ctx) => readPaLiquidFuelsAudits(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
@@ -315,4 +326,7 @@ export const GATED_READERS: readonly string[] = [
   PA_ELK_DEMOCRATIC_COMMITTEE.key,
   PA_SUSQUEHANNA_COUNTY_COMMITTEE.key,
   ...PA_COUNTY_COMMITTEES_SOURCES.map((s) => s.key),
+  PA_PHILADELPHIA_ELECTION_BOARD.key,
+  PA_PRECINCT_OFFICERS.key,
+  PA_LANCASTER_BOARD_AGENDA.key,
 ];

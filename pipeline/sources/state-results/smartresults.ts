@@ -44,7 +44,9 @@ export type SmartResultsParseResult = {
 };
 
 const SUMMARY_PATH = /\/summary(?:_\d+)?\.(?:xml|csv)$/iu;
-const NAMED_WRITE_IN = /^(.+?)\s*\(Write[\s-]*In\)$/iu;
+const NAMED_WRITE_IN = /^(.+?)\s*\(Write[\s-]*In\)\*?$/iu;
+const CANDIDATE_PARTY_SUFFIX =
+  /^(?<name>.+?)\s*\((?<party>DEM|REP|LIB|IND|GRN|NP|NON|D|R|I|L|G|Democratic|Republican|Libertarian|Independent|Nonpartisan)\)\*?$/iu;
 const CONTEST_PARTY_SUFFIX =
   /(?:\s-\s(Democratic|Republican|Libertarian|Green|Constitution|Nonpartisan|DEM|Dem|REP|Rep|LIB|Lib)|\s\((Democratic|Republican|Libertarian|Green|Constitution|DEM|Dem|REP|Rep|LIB|Lib)\))$/u;
 const VOTE_FOR_IN_TITLE = /\(\s*Vote\s+For\s*:?\s*(\d{1,3})\s*\)/iu;
@@ -322,11 +324,102 @@ export function parseSmartResultsXml(
   }
 
   const contestNodes = xmlChildren(root, ['Contests', 'Races'], ['Contest', 'Race']);
-  if (contestNodes.length === 0) {
-    throw new ResultsFormatError(SOURCE_NAME, 'SmartResults XML contains no Contest elements');
+  const tableNodes =
+    contestNodes.length === 0 ? xmlChildren(root, ['Tables', 'NewDataSet'], ['Table']) : [];
+  if (contestNodes.length === 0 && tableNodes.length === 0) {
+    throw new ResultsFormatError(
+      SOURCE_NAME,
+      'SmartResults XML contains no Contest or Table elements',
+    );
   }
 
   const accumulators = new Map<string, ContestAccumulator>();
+  let rowGeneratedDate = generatedDate;
+  let rowJurisdiction = jurisdiction;
+
+  if (tableNodes.length > 0) {
+    for (const row of tableNodes) {
+      if (
+        parseBooleanFlag(xmlField(row, ['ContestWithdrawn'])) ||
+        parseBooleanFlag(xmlField(row, ['ContestantWithdrawn']))
+      ) {
+        continue;
+      }
+      rowGeneratedDate ??= xmlField(row, ['GeneratedDate', 'Timestamp', 'LastUpdated', 'RunDate']);
+      const rawName = xmlField(row, ['RaceName', 'ContestName', 'Name', 'Title']);
+      const rawChoice = xmlField(row, [
+        'ContestantName',
+        'CandidateName',
+        'ChoiceName',
+        'Candidate',
+        'Choice',
+      ]);
+      if (rawName === null || rawChoice === null) continue;
+
+      const raceId = xmlField(row, ['RaceID', 'ContestID']);
+      const explicitMag = parsePositiveMagnitude(
+        xmlField(row, ['NumPositions', 'VoteFor', 'Seats', 'NumToElect', 'NumberToElect']),
+      );
+      const explicitParty = xmlField(row, ['ContestParty', 'RaceParty']);
+      const districtText = xmlField(row, ['District', 'DistrictName']);
+      const contestPlace =
+        xmlField(row, ['CountyName', 'County', 'Jurisdiction', 'JurisdictionName']) ??
+        rowJurisdiction;
+      rowJurisdiction ??= contestPlace;
+
+      const { contestName, partyText, magnitude } = extractContestPartyAndMagnitude(
+        rawName,
+        explicitParty,
+        explicitMag,
+      );
+
+      let choiceClean = cleanCell(rawChoice).replace(/\*+$/u, '').trim();
+      let party = xmlField(row, ['Party', 'PartyCode', 'PartyName', 'CandidateParty']);
+      const partySuffix = CANDIDATE_PARTY_SUFFIX.exec(choiceClean);
+      if (partySuffix?.groups?.['name'] !== undefined) {
+        choiceClean = cleanCell(partySuffix.groups['name']);
+        party ??= cleanCell(partySuffix.groups['party'] ?? '');
+      }
+
+      const votes = candidateVotesFromXml(row);
+      const writeInFlag = parseBooleanFlag(
+        xmlField(row, ['ContestantWriteIn', 'IsWriteIn', 'WriteIn']),
+      );
+      const namedWiMatch = NAMED_WRITE_IN.exec(choiceClean);
+      const isAggregateWi =
+        /^(?:write[\s-]*ins?|write[\s-]*in\s+(?:votes?|totals?)|unqualified\s+write[\s-]*in|unresolved\s+write[\s-]*in|scattered)$/iu.test(
+          choiceClean,
+        );
+      const namedWriteIn =
+        namedWiMatch?.[1] !== undefined
+          ? cleanCell(namedWiMatch[1])
+          : writeInFlag && !isAggregateWi
+            ? choiceClean
+            : null;
+
+      const accKey =
+        raceId !== null && raceId !== ''
+          ? `race:${raceId}\0${contestName}`
+          : `${contestName}\0${partyText ?? ''}\0${districtText ?? ''}`;
+      const acc =
+        accumulators.get(accKey) ??
+        new ContestAccumulator(contestName, {
+          districtText,
+          partyText,
+          electionLabel: electionName,
+        });
+      accumulators.set(accKey, acc);
+
+      acc.add({
+        choice: isAggregateWi ? 'Write-In' : choiceClean,
+        namedWriteIn,
+        partyText: party === '' ? null : party,
+        votes,
+        place: contestPlace,
+        magnitude,
+      });
+    }
+  }
 
   for (const contest of contestNodes) {
     const rawName = xmlField(contest, ['Name', 'Title', 'ContestName', 'Text', 'RaceName']);
@@ -396,8 +489,8 @@ export function parseSmartResultsXml(
     format: 'xml',
     electionName,
     electionDate,
-    generatedDate,
-    jurisdiction,
+    generatedDate: rowGeneratedDate,
+    jurisdiction: rowJurisdiction,
     statusText,
     isOfficial,
     tallies,

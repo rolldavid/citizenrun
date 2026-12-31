@@ -266,8 +266,10 @@ describe('the Texas pilot expansion', () => {
       'party:TX:48209:republican',
       'party:TX:48453:democratic',
       'party:TX:48453:republican',
+      'party:TX:state:democratic',
+      'party:TX:state:republican',
     ]);
-    for (const key of party) {
+    for (const key of party.filter((k) => !k.includes(':state:'))) {
       const partyKey = key.split(':')[3];
       const offices = officesOf(run, key);
       expect(offices.map((o) => o.office_type_id).sort()).toEqual([

@@ -267,6 +267,8 @@ describe('the past FEC cycles fetch', () => {
               officeState: 'NC',
               office: 'H',
               district: '10',
+              principalCommitteeId: 'C00000001',
+              status: 'C',
             },
           ],
         },

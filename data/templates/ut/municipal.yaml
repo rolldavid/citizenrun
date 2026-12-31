@@ -55,6 +55,7 @@ government_types:
             source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S204_1800010118000101.html
             quote: 'The mayor in a municipality operating under a council-mayor form of municipal government may veto an ordinance or tax levy or all or any part of an appropriation passed by the council.'
             citation: 'Utah Code 10-3b-204(2)(a)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S204_1800010118000101.html
@@ -202,7 +203,7 @@ government_types:
       - key: town-mayor
         office_type: mayor
         applies_to:
-          name_pattern: ' town$'
+          name_pattern: '^(?!(Fairfield town|Fayette town|Dutch John town|Manila town)$).* town$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -423,10 +424,187 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: town-mayor-odd-pre-presidential
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Fairfield town|Fayette town|Dutch John town|Manila town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S401_1800010118000101.html
+            quote: The powers of municipal government in a municipality operating under the five-member council form of municipal government are vested in a council consisting of five members, one of which is a mayor.
+            citation: Utah Code 10-3b-401
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S205_2024050120240501.html
+          quote: 'Each municipality operating under a five-member or six-member city council form of government shall hold municipal elections to fill, for a term of four years, the following offices in the following years:'
+          citation: Utah Code 10-3-205
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+          quote: "The officers so elected shall begin their term of office at 12 o'clock noon on the first Monday in January following their election."
+          citation: 'Utah Code 10-3-201(2)'
+        schedule: ut_muni_unanchored
+        track_set: ut_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://le.utah.gov/xcode/Title10/Chapter20/C10-20-S501_2026050620260506.html
+            quote: 'Only a legislative body, as the body authorized to weigh policy considerations, may enact a land use regulation.'
+            citation: 'Utah Code 10-20-501(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://le.utah.gov/xcode/Title10/Chapter5/C10-5-S112_2026050620260506.html
+            quote: 'the council, at a regular meeting or special meeting called for that purpose, shall by ordinance or resolution set the real and personal property tax levy for town purposes.'
+            citation: 'Utah Code 10-5-112(1)(a)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://le.utah.gov/xcode/Title10/Chapter8/C10-8-S22_2025050720250507.html
+            quote: 'The setting of municipal water rates is a legislative act.'
+            citation: 'Utah Code 10-8-22(3)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://le.utah.gov/xcode/Title10/Chapter8/C10-8-S14_2025050720250507.html
+            quote: 'construct, maintain, and operate waterworks, sewer collection, sewer treatment systems, gas works, electric light works, broadband services, telecommunications lines, cable television lines, public transportation systems, or communications service facilities;'
+            citation: 'Utah Code 10-8-14(2)(a)(i)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://le.utah.gov/xcode/Title10/Chapter8/C10-8-S8_2017092220170922.html
+            quote: 'A municipal legislative body may lay out, establish, open, alter, widen, narrow, extend, grade, pave, or otherwise improve streets, alleys, avenues, boulevards, sidewalks, parks, airports, parking lots, or other facilities for the parking of vehicles off streets, public grounds, and pedestrian malls'
+            citation: 'Utah Code 10-8-8'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://le.utah.gov/xcode/Title10/Chapter8/C10-8-S58_1800010118000101.html
+            quote: 'establish, erect, and maintain city jails, houses of correction, and workhouses for the temporary confinement, not to exceed 72 hours, of persons convicted of violating any city ordinances;'
+            citation: 'Utah Code 10-8-58(1)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://le.utah.gov/xcode/Title10/Chapter8/C10-8-S90_2023050320230503.html
+            quote: 'Each city of the third, fourth, or fifth class and each town of the state is authorized to construct, own, and operate hospitals and to join with other cities, towns, and counties in the construction, ownership, and operation of hospitals.'
+            citation: 'Utah Code 10-8-90(1)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S208_2026050620260506.html
+            quote: 'A municipality may adopt an ordinance establishing campaign finance disclosure requirements for a candidate that are more stringent than the requirements provided in Subsections (3) through (8).'
+            citation: 'Utah Code 10-3-208(2)(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S818_2024050120240501.html
+            quote: 'The elective and statutory officers of municipalities shall receive the compensation for their services that the governing body fixes by ordinance adopting compensation or compensation schedules enacted after public hearing.'
+            citation: 'Utah Code 10-3-818(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: '^(?!(Salt Lake City city|Lake Point city)$).* city$'
+          name_pattern: '^(?!(Salt Lake City city|Lake Point city|West Jordan city|Ogden city|Hooper city)$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S201_1800010118000101.html
+            quote: a mayor and, under the mayor's supervision, any executive or administrative departments, divisions, and offices and any executive or administrative officers provided for by statute or municipal ordinance.
+            citation: Utah Code 10-3b-201(2)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+          quote: The officers elected shall continue in the office to which they were elected for four years except in case of death, resignation, removal or disqualification from office.
+          citation: Utah Code 10-3-201(1)
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+          quote: "The officers so elected shall begin their term of office at 12 o'clock noon on the first Monday in January following their election."
+          citation: 'Utah Code 10-3-201(2)'
+        schedule: ut_muni_after_presidential
+        track_set: ut_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S404_2026050620260525.html'
+          quote: 'Municipal candidates are nominated through the nonpartisan municipal primary unless a third, fourth, or fifth class city or town adopts a party convention ordinance.'
+          citation: 'Utah Code §§ 20A-9-404(4)(a), 20A-6-402(3)'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S104_1800010118000101.html'
+            quote: 'is the chief executive officer of the municipality to whom all employees of the municipality report'
+            citation: 'Utah Code § 10-3b-104(1)(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S104_1800010118000101.html'
+            quote: 'keep the peace and enforce the laws of the municipality'
+            citation: 'Utah Code § 10-3b-104(1)(b)(i)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter in the municipality
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual elected to municipal office shall be a registered voter in the municipality in which the individual is elected.
+            citation: Utah Code 10-3-301(4)
+          - kind: residency
+            value: resided in the municipality for the 12 consecutive months immediately before the election
+            source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S203_2026050620260525.html
+            quote: the individual has resided within the municipality in which the individual seeks to hold elective office for the 12 consecutive months immediately before the date of the election;
+            citation: Utah Code 20A-9-203(1)(b)(i)
+          - kind: other
+            value: may not hold a county elected office at the same time
+            source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S301_2026050620260506.html
+            quote: An individual who holds a county elected office may not, at the same time, hold a municipal elected office.
+            citation: Utah Code 10-3-301(7)(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor-odd-pre-presidential
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(West Jordan city|Ogden city|Hooper city)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -505,14 +683,18 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
+          quote: The officers elected shall continue in the office to which they were elected for four years except in case of death, resignation, removal or disqualification from office.
+          citation: Utah Code 10-3-201(1)
         term_limit_terms: null
         term_start:
           value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
           source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html
           quote: "The officers so elected shall begin their term of office at 12 o'clock noon on the first Monday in January following their election."
           citation: 'Utah Code 10-3-201(2)'
-        schedule: ut_muni_unanchored
+        schedule: ut_muni_municipal
         track_set: ut_muni_nonpartisan
         partisan:
           value: false

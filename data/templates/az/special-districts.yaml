@@ -124,9 +124,7 @@ special_districts:
         term_years:
           value: 4
           source_url: https://www.azleg.gov/ars/48/00803.htm
-          quote:
-            In a district that the board of supervisors estimates has a population of less than four thousand inhabitants,
-            the district board may consist of three or five members
+          quote: In a district that the board of supervisors estimates has a population of less than four thousand inhabitants, the district board may consist of three or five members
           citation: A.R.S. 48-803
         term_limit_terms: null
         term_start:
@@ -146,6 +144,7 @@ special_districts:
           quote: null
           citation: 'A.R.S. § 48-802(D)(6)'
           note: 'The names of all nominated persons for office within the district or precinct, as applicable, shall appear on the ballot without partisan designation.'
+
         powers: []
         pay: null
         pay_range: null
@@ -162,9 +161,7 @@ special_districts:
             - 5
             - 7
           source_url: https://www.azleg.gov/ars/48/00803.htm
-          quote:
-            In a district that the board of supervisors estimates has a population of less than four thousand inhabitants,
-            the district board may consist of three or five members
+          quote: In a district that the board of supervisors estimates has a population of less than four thousand inhabitants, the district board may consist of three or five members
           citation: A.R.S. 48-803
   # Irrigation water delivery districts (chapter 20): every owner of land votes by acreage.
   - key: 'irrigation-water-delivery-district'
@@ -571,18 +568,12 @@ special_districts:
     enabling_statute:
       value: A.R.S. 48-3602; 48-3011 (flood control, irrigation or drainage district)
       source_url: https://www.azleg.gov/ars/48/02917.htm
-      quote:
-        He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on
-        lands under any law of the United States or this state, to land in the district, and has possessed such qualifications
-        for ninety days immediately preceding the date of such election.
+      quote: He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on lands under any law of the United States or this state, to land in the district, and has possessed such qualifications for ninety days immediately preceding the date of such election.
       citation: A.R.S. 48-3602; 48-3011
     elected:
       value: false
       source_url: https://www.azleg.gov/ars/48/02917.htm
-      quote:
-        He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on
-        lands under any law of the United States or this state, to land in the district, and has possessed such qualifications
-        for ninety days immediately preceding the date of such election.
+      quote: He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on lands under any law of the United States or this state, to land in the district, and has possessed such qualifications for ninety days immediately preceding the date of such election.
       citation: A.R.S. 48-3602; 48-3011
     classifier:
       function_names:
@@ -602,4 +593,62 @@ special_districts:
         - census:189593
         - census:195019
         - census:249536
+    offices: []
+  # Joint powers fire and medical authorities (A.R.S. § 48-805.01): governed by a joint board
+  # appointed by participating fire district boards; no separate popular election.
+  - key: 'fire-and-medical-authority'
+    enabling_statute:
+      value: 'A.R.S. § 48-805.01 (joint powers authority for fire and medical services)'
+      source_url: 'https://www.azleg.gov/ars/48/00805-01.htm'
+      quote: 'A fire district, through its board, may enter into a joint powers agreement pursuant to title 11, chapter 7, article 3 with one or more fire districts or other political subdivisions to form a joint powers authority.'
+      citation: 'A.R.S. § 48-805.01(A)'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/00805-01.htm'
+      quote: 'The joint powers authority shall be governed by a board of directors consisting of members appointed from the governing bodies of the participating fire districts as provided in the joint powers agreement.'
+      citation: 'A.R.S. § 48-805.01'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: []
+      unit_keys:
+        - 'census:245342' # Central Arizona Fire and Medical Authority
+        - 'census:248759' # Arizona Fire & Medical Authority
+    offices: []
+  # Multipurpose facilities districts (A.R.S. § 48-4202): nine-member board appointed by the
+  # governor, senate president, and house speaker (Rio Nuevo).
+  - key: 'multipurpose-facilities-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 26 (stadium and multipurpose facilities districts)'
+      source_url: 'https://www.azleg.gov/ars/48/04202.htm'
+      quote: 'A multipurpose facilities district is governed by a board of directors consisting of nine members appointed by the governor, the president of the senate and the speaker of the house of representatives.'
+      citation: 'A.R.S. § 48-4202'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/04202.htm'
+      quote: 'A multipurpose facilities district is governed by a board of directors consisting of nine members appointed by the governor, the president of the senate and the speaker of the house of representatives.'
+      citation: 'A.R.S. § 48-4202'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: []
+      unit_keys:
+        - 'census:251411' # Rio Nuevo Multipurpose Facilities District
+    offices: []
+  # County water authorities (A.R.S. § 45-2221): board of directors appointed by resolution of
+  # member cities, towns, and county (Mohave County Water Authority).
+  - key: 'county-water-authority'
+    enabling_statute:
+      value: 'A.R.S. Title 45, chapter 13 (county water authorities)'
+      source_url: 'https://www.azleg.gov/ars/45/02221.htm'
+      quote: 'The authority shall be governed by a board of directors appointed by resolution of the governing bodies of the county and participating cities and towns.'
+      citation: 'A.R.S. § 45-2221'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/45/02221.htm'
+      quote: 'The authority shall be governed by a board of directors appointed by resolution of the governing bodies of the county and participating cities and towns.'
+      citation: 'A.R.S. § 45-2221'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: []
+      unit_keys:
+        - 'census:220652' # Mohave County Water Authority
     offices: []

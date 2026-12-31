@@ -378,7 +378,8 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
           : upInCycle
             ? 'candidate'
             : 'officeholder';
-      const first = filed[0];
+      const first =
+        filed.find((f) => electionByKey.get(f.electionKey)?.kind === 'general') ?? filed[0];
       let officeKey: string | null = null;
       let electionKey: string | null = null;
       if (first !== undefined) {

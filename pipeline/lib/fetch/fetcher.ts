@@ -846,6 +846,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       if (isForbidden(hopHost)) {
         throw new ForbiddenHostError(hopHost);
       }
+      if (
+        stopped.has(hopHost) ||
+        (deps.isCi && (await registry()).isBlocked(hopHost, clock.now()))
+      ) {
+        return { fetched_at: isoAt(clock.now()), status: null, body: '' };
+      }
       const release = await limiter.acquire(hopHost, utcDate(clock.now()));
       let answer: { status: number | null; body: string; location: string | null };
       try {

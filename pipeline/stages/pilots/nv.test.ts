@@ -229,6 +229,7 @@ describe('Nevada, the merged template', () => {
       ['irrigation-district', false],
       ['water-conservancy-district', false],
       ['conservation-district', true],
+      ['general-improvement-district-ex-officio', false],
       ['general-improvement-district', true],
       ['library-district', false],
       ['housing-authority', false],

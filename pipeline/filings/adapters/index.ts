@@ -45,6 +45,8 @@ import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
 import { meEthicsFinance } from './me-ethics-finance/adapter.ts';
 import { mnCfbFinance } from './mn-cfb-finance/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
+import { moStLouis2027 } from './mo-st-louis-2027/adapter.ts';
+import { mtSchool2027 } from './mt-school-2027/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { ndSos } from './nd-sos/adapter.ts';
@@ -129,7 +131,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mnCfbFinance,
   notices('MO'),
   moSos,
+  moStLouis2027,
   notices('MS'),
+  mtSchool2027,
   mtSos,
   ncSbe,
   ndSos,

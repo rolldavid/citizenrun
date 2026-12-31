@@ -1,0 +1,10 @@
+{
+  "url": "https://vote.phila.gov/voting/current-elected-officials/current-election-board-workers/",
+  "fetchedAt": "2026-12-27T10:53:00.000Z",
+  "contentType": "text/html",
+  "transformations": [
+    "trimmed page HTML to main heading and current election board workbook link"
+  ],
+  "sha256": "40afdaefe94937c441edb40640e85b6902316c405589eda0e0c798e688f2a0ef",
+  "originalSha256": "fceff10bdcb000e412288af6d86d36f7a0bd074c6c72ee209a12d7c26bce2bd4"
+}

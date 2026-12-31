@@ -19,10 +19,28 @@ import type { TextKeys } from '../../../extract/grounding.ts';
 import { holderName, words } from '../../../sources/state-local-rosters/types.ts';
 import { registrableDomain } from '../../discover.ts';
 import { extractHtmlText } from '../../text-html.ts';
+import { extractBoardSizeHits } from './board-size.ts';
 import { normalizeTermLabelText, termFromText, WRITTEN_DATE } from './terms.ts';
 import type { WrittenTerm } from './terms.ts';
 
 type Selection = ReturnType<CheerioAPI>;
+
+export type VerifiedPageBoardSize = {
+  readonly size: number;
+  readonly basis: 'stated_and_matched' | 'complete_odd_board';
+  readonly statedOnPage: number | null;
+  readonly quote: string;
+};
+
+export type SchoolBoardBlockStatus =
+  'ok' | 'not_school_board' | 'count' | 'two_presidents' | 'no_president' | 'ended_term';
+
+export type SchoolBoardBlockRead = {
+  readonly status: SchoolBoardBlockStatus;
+  readonly members: readonly DistrictCmsFound[];
+  readonly statedSize: number | null;
+  readonly verifiedBoardSize: VerifiedPageBoardSize | null;
+};
 
 export type DistrictCmsFound = {
   readonly family: 'district_cms';
@@ -1059,6 +1077,762 @@ export function readDistrictCmsMembers(
   if (dl.length >= 2) return checkSize(dl);
 
   return checkSize(semanticBioCards($, root, pageUrl, keys, helpers));
+}
+
+// ---------------------------------------------------------------------------------------------
+// School-board block reader (ParentSquare Smart Sites, Edlio, SharpSchool, CampusSuite,
+// eSchoolView, WordPress, custom district HTML) with same-page verified board-size derivation.
+
+const SCHOOL_BOARD_PAGE_SIGNAL =
+  /\b(?:board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners|committee))|school\s+(?:board|committee|trustees|directors)|(?:central|union\s+free|city|common|public|unified|independent)\s+school\s+district\b|boe\b(?:\s+members)?)\b/iu;
+
+const SCHOOL_BOARD_HEADING_SIGNAL =
+  /\b(?:board\s+of\s+education|school\s+(?:board|committee)|board\s+members|meet\s+(?:the|your|our)\s+board|boe\b|trustees\b)\b/iu;
+
+const NON_SCHOOL_MUNICIPAL_HEADING =
+  /\b(?:town\s+(?:board|council)|city\s+council|village\s+(?:board|trustees)|township\s+(?:board|committee|trustees)|county\s+(?:board|legislature|commission(?:ers)?|supervisors)|select\s?board|board\s+of\s+(?:select(?:m[ae]n|persons?)|alder(?:m[ae]n|persons?)|supervisors|county\s+commissioners|elections?))\b/iu;
+
+const SCHOOL_YEAR_IN_HEADING = /\b(20\d{2})\s*[-–—/]\s*(?:(20\d{2})|(\d{2}))\b/gu;
+
+const BLOCK_ROLE_CORE = String.raw`(?:(?:school\s+)?board(?:\s+of\s+(?:education|trustees|directors))?(?:'s)?\s+|boe\s+|education\s+)?(?:(?:1st|2nd|first|second|co-?)\s+)?(?:vice[- ]?(?:president|chair(?:person|man|woman)?)|v\.?\s?p\.?|president|trustee|member|board\s+member|director|chair(?:person|man|woman)?|secretary)(?:,?\s+(?:of\s+the\s+)?(?:board(?:\s+of\s+(?:education|trustees|directors))?|boe))?`;
+
+const BLOCK_ROLE_ONLY = new RegExp(String.raw`^\W*(${BLOCK_ROLE_CORE})\W*$`, 'iu');
+const BLOCK_ROLE_PREFIX = new RegExp(String.raw`^(${BLOCK_ROLE_CORE})\s*[:–—-]\s*(.+)$`, 'iu');
+const BLOCK_ROLE_PREFIX_SPACE =
+  /^((?:vice[- ])?president|trustee|board\s+member)\s+(?=[A-Z][a-z]+\s+[A-Z])(.+)$/iu;
+const BLOCK_ROLE_SUFFIX = new RegExp(
+  String.raw`^(.+?)\s*[,:|–—(-]+\s*(${BLOCK_ROLE_CORE})\W*(?:[,&/].{0,40})?$`,
+  'iu',
+);
+const BLOCK_ROLE_SUFFIX_SPACE = new RegExp(String.raw`^(.+?)\s+(${BLOCK_ROLE_CORE})$`, 'iu');
+
+/** Appointed district officers, administrators, non-voting students, and non-current entries. */
+const SCHOOL_BOARD_STAFF =
+  /\b(?:superint\w*|district\s+clerk|board\s+clerk|\bclerk\b|treasurer|attorney|counsel|solicitor|auditor|business\s+(?:official|manager|administrator|office)|assistant\s+(?:superintendent|principal|director|clerk|treasurer|to\b)|administrative\s+assistant|executive\s+assistant|administrator|principal|director\s+of|student(?:\s+(?:board|representative|rep\.?|member|liaison|ex[- ]?officio))?|ex[- ]?officio|non[- ]?voting|liaison\s+to|\brep\.?\b|representative|deputy|purchasing|tax\s+collector|secretary\s+to(?:\s+the\s+board)?|recording\s+secretary|board\s+secretary|claims\s+auditor|former|past|retired|resigned|candidate|nominee|vacan(?:t|cy)|open\s+seat|unfilled|tbd\b|tba\b)\b/iu;
+
+const BLOCK_CONTACT_LINE =
+  /@|\[email|\/cdn-cgi\/l\/email-protection|^\W*(?:e-?mail|phone|tel(?:ephone)?|cell|fax|send(?:\s+message|\s+e-?mail)?|contact(?:\s+me|\s+us)?|call|bio(?:graphy)?|read\s+more|view\s+(?:bio|profile)|expand|photo|click\s+here)\b|^\W*\(?\d{3}\)?[ .-]*\d{3}[ .-]*\d{4}|^\W*(?:ext\.?|x)\W*\d+|^[A-Z][A-Za-z .'-]{1,40},\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/iu;
+
+const BLOCK_ELECTED_PREFIX = /^\W*(?:re-?)?(?:elected|appointed)\W*\d{4}\b/iu;
+const BLOCK_ELECTED_INLINE = /\s*(?:re-?)?(?:elected|appointed):?\s*\d{4}\b/giu;
+const BLOCK_EMBEDDED_ZIP = /\b\d{5}(?:-\d{4})?\b/gu;
+
+const BLOCK_STOP_WORDS: ReadonlySet<string> = new Set(
+  (
+    'board school schools district education trustee trustees member members president vice ' +
+    'clerk secretary treasurer term terms expires expire expiration email phone contact ' +
+    'meeting meetings agenda agendas minutes policy policies view profile read more home about ' +
+    'superintendent committee committees elected january february march april may june july ' +
+    'august september october november december street road avenue drive high middle elementary ' +
+    'public central community county city calendar staff skip main content our mission vision ' +
+    'statement department office information elections regular special click here meet council ' +
+    'services budget finance video live stream student students monday tuesday wednesday ' +
+    'thursday friday saturday sunday new york union free regents goals documents links news ' +
+    'upcoming events welcome archive presentation presentations audit safety plan code conduct ' +
+    'the of and for all to by reorganization workshop training resources handbook notice legal ' +
+    'quick facebook twitter instagram search menu athletics academics library transportation ' +
+    'directory forms how who what when where executive session open district-wide strategic ' +
+    'capital project town village notes occupation family reason serving years csd ufsd cabinet ' +
+    'file lists portal registration packet hotline manual mail prevention livestreams recordings ' +
+    'pre-k annual income tips clubs notification loading display settings security activity add ' +
+    'multi select calendars faq help map name title area period service boarddocs request letter ' +
+    'day picture job jobs link page pages button image appointment appointed ends ending ended ' +
+    'current voting serving since until through thru subdistrict'
+  ).split(' '),
+);
+
+const BLOCK_PERSON_NAME =
+  /^(?:(?:Dr|Mr|Mrs|Ms|Miss|Mx|Rev|Hon|Rabbi|Pastor)\.?\s+)?((?:[\p{Lu}][\p{L}\p{M}’'`.-]*|["“('][\p{Lu}][\p{L}\p{M}.’' ]*["”)'’]|de|del|la|van|von|der|di|St\.)(?:\s+(?:[\p{Lu}][\p{L}\p{M}’'`.-]*|["“('][\p{Lu}][\p{L}\p{M}.’' ]*["”)'’]|de|del|la|van|von|der|di|St\.)){1,4})(?:,?\s+(?:Jr|Sr|II|III|IV|V|VI|Esq|Ph\.?\s?D|Ed\.?\s?D|EdD|PhD|M\.?\s?D|J\.?\s?D|R\.?\s?N|CPA|P\.?\s?E|DVM|DDS|DPT|LCSW)\.?)*$/u;
+
+const BLOCK_SINGLE_WORD_NAME = /^[\p{Lu}][\p{L}\p{M}.’'-]+$/u;
+const BLOCK_HONORIFIC_FIRST = /^(?:Dr|Mr|Mrs|Ms|Mx|Rev|Hon)\.?\s+[\p{Lu}][\p{L}\p{M}.’'-]+$/u;
+const BLOCK_LAST_PART = /^[\p{Lu}][\p{L}\p{M}.’' -]{1,24}$/u;
+
+const BLOCK_PRESIDING = /\b(?:president|chair(?:man|woman|person)?)\b/iu;
+const BLOCK_VICE = /\b(?:vice|v\.?\s?p\.?)\b/iu;
+const BLOCK_TERM_CONTEXT =
+  /\b(?:term|appointment|expir|exp\.?|ends?|through|thru|until)\b|[(/|–—-]/iu;
+
+const BLOCK_TERM_SPLIT = new RegExp(
+  String.raw`^(.*?)[\s,;:|–—(-]*((?:\(|\b(?:terms?|appointment)\b|\bexp|\||[–—-]\s*(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)|\b(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s*20|\b\d{1,2}/\d{1,2}/|\b20\d{2}).*)$`,
+  'iu',
+);
+
+const BLOCK_TRAILING_DATE = new RegExp(
+  String.raw`^\(?\W*(?:(?:current\s+)?(?:terms?|appointment)\b[^a-z0-9]*(?:of\s+office)?\W*)?(?:(?:end(?:s|ing|ed)?|expir\w*|exp\.?|expiration(?:\s+date)?|through|thru|until|to|is|date)\W*(?:in|on|date)?\W*)*(${WRITTEN_DATE})\)?\W*$`,
+  'iu',
+);
+
+function titleCaseAllCaps(raw: string): string {
+  return raw.toLowerCase().replace(/\b[a-z]/gu, (ch) => ch.toUpperCase());
+}
+
+function isSchoolYearCurrentOrUnset(headingText: string, today?: string): boolean {
+  if (today === undefined) return true;
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  const activeStart = month >= 7 ? year : year - 1;
+  for (const match of headingText.matchAll(SCHOOL_YEAR_IN_HEADING)) {
+    const start = Number(match[1]);
+    const endYear = match[2] ? Number(match[2]) : Math.floor(start / 100) * 100 + Number(match[3]);
+    if (endYear === start + 1 && start < activeStart) return false;
+  }
+  return true;
+}
+
+const DISQUALIFYING_SCHOOL_URL_PATH =
+  /(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|(?<!school[-_/ ])committee|(?:^|[/_.-])(?:19|20)\d{2}(?:$|[/_.-]))/iu;
+
+function isSchoolBoardPageContext(
+  $: CheerioAPI,
+  pageUrl: string,
+  mainText: string,
+  today?: string,
+): boolean {
+  try {
+    const parsedUrl = new URL(pageUrl);
+    if (DISQUALIFYING_SCHOOL_URL_PATH.test(parsedUrl.pathname + parsedUrl.search)) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  const titleText = words($('title').first().text());
+  const headingNodes = $('h1, h2, h3')
+    .toArray()
+    .filter((node) => $(node).closest(EXCLUDED_CONTAINER).length === 0)
+    .map((node) => words($(node).text()))
+    .filter((t) => t !== '' && t.length <= 140);
+  const primaryHeadings = [titleText, ...headingNodes.slice(0, 4)].filter(Boolean);
+
+  if (
+    titleText !== '' &&
+    (DISQUALIFYING_HEADING.test(titleText) || !isSchoolYearCurrentOrUnset(titleText, today))
+  ) {
+    return false;
+  }
+  const firstH1 = headingNodes[0] ?? '';
+  if (
+    firstH1 !== '' &&
+    (DISQUALIFYING_HEADING.test(firstH1) || !isSchoolYearCurrentOrUnset(firstH1, today))
+  ) {
+    return false;
+  }
+
+  const combinedHeader = primaryHeadings.join(' ');
+  const hasExplicitSchoolHeader = SCHOOL_BOARD_PAGE_SIGNAL.test(combinedHeader);
+  if (NON_SCHOOL_MUNICIPAL_HEADING.test(combinedHeader) && !hasExplicitSchoolHeader) {
+    return false;
+  }
+  if (hasExplicitSchoolHeader) return true;
+  return (
+    SCHOOL_BOARD_PAGE_SIGNAL.test(mainText) &&
+    (SCHOOL_BOARD_HEADING_SIGNAL.test(combinedHeader) || SCHOOL_BOARD_HEADING_SIGNAL.test(mainText))
+  );
+}
+
+function extractSchoolBoardBlockLines($: CheerioAPI, root: Selection): string[] {
+  const clone = root.clone();
+  clone.find('button.ss-im-link, button.ss-lightbox-link').each((_, el) => {
+    const node = $(el);
+    if (node.find('.ss-icon-title, .ss-icon-text').length > 0) {
+      node.replaceWith(`<div>${node.html() ?? ''}</div>`);
+    }
+  });
+  clone
+    .find(
+      'script,style,noscript,svg,select,nav,footer,aside,[role=navigation],[hidden],[aria-hidden="true"],del,s,strike',
+    )
+    .remove();
+  clone
+    .find(
+      '.fsEmail,.fsPhone,.fsAddress,.fsContact,.email,.phone,.address,.contact-info,a[href^="tel:"],a[href^="sms:"]',
+    )
+    .remove();
+  clone.find('a[href^="mailto:"]').each((_, el) => {
+    const node = $(el);
+    node.removeAttr('href');
+    const txt = words(node.text());
+    if (txt === '' || BLOCK_CONTACT_LINE.test(txt) || looksPersonal(txt)) {
+      node.remove();
+    }
+  });
+  clone
+    .find(
+      'p,div,li,tr,h1,h2,h3,h4,h5,h6,br,td,th,ul,ol,table,section,article,figure,figcaption,button,dt,dd,a.dir_name,a.ss-im-link',
+    )
+    .each((_, el) => {
+      $(el).prepend('\n').append('\n');
+    });
+
+  const rawText = clone
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/(?:\u200b|\u00ad|\ufeff|\u200c|\u200d|\u2060)/gu, '');
+
+  const cleanedLines: string[] = [];
+  for (const raw of rawText.split('\n')) {
+    const line = raw
+      .replace(/\s+/gu, ' ')
+      .replace(/^[ •·*|\t]+|[ •·*|\t]+$/gu, '')
+      .trim();
+    if (line === '' || !/\w/u.test(line)) continue;
+    if (BLOCK_CONTACT_LINE.test(line) || looksPersonal(line)) continue;
+    cleanedLines.push(line);
+  }
+
+  // Rejoin honorific+first name on one line with surname on the next line (`Dr. Christina` / `Lee`).
+  const mergedHonorific: string[] = [];
+  for (let i = 0; i < cleanedLines.length; i += 1) {
+    const cur = cleanedLines[i] ?? '';
+    const next = cleanedLines[i + 1] ?? '';
+    if (
+      i + 1 < cleanedLines.length &&
+      BLOCK_HONORIFIC_FIRST.test(cur) &&
+      BLOCK_LAST_PART.test(next) &&
+      !BLOCK_ROLE_ONLY.test(next) &&
+      !BLOCK_STOP_WORDS.has(next.toLowerCase())
+    ) {
+      mergedHonorific.push(`${cur} ${next}`);
+      i += 1;
+    } else {
+      mergedHonorific.push(cur);
+    }
+  }
+
+  // Rejoin single-word first name + single-word surname split across adjacent lines (ParentSquare directory cards).
+  const isBareNameWord = (s: string): boolean =>
+    BLOCK_SINGLE_WORD_NAME.test(s) &&
+    !BLOCK_STOP_WORDS.has(s.toLowerCase()) &&
+    !BLOCK_ROLE_ONLY.test(s);
+
+  const out: string[] = [];
+  for (let i = 0; i < mergedHonorific.length; i += 1) {
+    const cur = mergedHonorific[i] ?? '';
+    const next = mergedHonorific[i + 1] ?? '';
+    if (i + 1 < mergedHonorific.length && isBareNameWord(cur) && isBareNameWord(next)) {
+      out.push(`${cur} ${next}`);
+      i += 1;
+    } else {
+      out.push(cur);
+    }
+  }
+  return out;
+}
+
+type SplitBlockLine = {
+  readonly name: string | null;
+  readonly role: string | null;
+  readonly term: WrittenTerm | null;
+  readonly staff: boolean;
+  readonly raw: string;
+};
+
+function parseBlockTerm(raw: string): WrittenTerm | null {
+  const direct = termFromText(raw);
+  if (direct !== null) return direct;
+  const trailing = BLOCK_TRAILING_DATE.exec(raw.trim());
+  if (trailing?.[1] !== undefined) {
+    return termFromText(`Term expires ${trailing[1]}`);
+  }
+  return null;
+}
+
+function normalizeBlockPersonName(raw: string, helpers: DistrictCmsHelpers): string | null {
+  let candidate = raw.replace(/^[ ,:–—-]+|[ ,:–—-]+$/gu, '').trim();
+  if (candidate === '' || candidate.length >= 52) return null;
+  if (candidate === candidate.toUpperCase() && /[A-Z]{2}/u.test(candidate)) {
+    candidate = titleCaseAllCaps(candidate);
+  }
+  const matched = BLOCK_PERSON_NAME.exec(candidate);
+  if (matched?.[1] === undefined) return null;
+  const core = matched[1];
+  if (!/[\p{Ll}]{2}/u.test(core)) return null;
+  const tokens = core.split(/\s+/u);
+  if (tokens.some((w) => BLOCK_STOP_WORDS.has(w.replace(/[.,'’]/gu, '').toLowerCase()))) {
+    return null;
+  }
+  const parsed = helpers.memberName(candidate);
+  return parsed === null ? null : candidate;
+}
+
+function splitSchoolBoardLine(raw: string, helpers: DistrictCmsHelpers): SplitBlockLine {
+  if (BLOCK_ELECTED_PREFIX.test(raw)) {
+    return { name: null, role: null, term: null, staff: false, raw };
+  }
+  let s = raw.replace(BLOCK_ELECTED_INLINE, ' ').replace(/\s+/gu, ' ').trim();
+  let term: WrittenTerm | null = null;
+
+  const termSplit = BLOCK_TERM_SPLIT.exec(s);
+  if (termSplit?.[2] !== undefined) {
+    const tail = termSplit[2].replace(/^[ |–—,-]+|[ |–—,-]+$/gu, '').trim();
+    const parsedTail = parseBlockTerm(tail);
+    if (parsedTail !== null && parsedTail.end !== null) {
+      term = parsedTail;
+      s = (termSplit[1] ?? '').trim();
+    }
+  }
+  if (term === null) {
+    const wholeTerm = parseBlockTerm(s);
+    if (wholeTerm !== null && wholeTerm.end !== null) {
+      term = wholeTerm;
+      s = words(s.replace(TERM_CLAUSE_STRIP, '')).trim();
+    }
+  }
+
+  // Strip standalone 5-digit ZIP codes placed between officer role and term (e.g. `President 14612`).
+  s = s.replace(BLOCK_EMBEDDED_ZIP, ' ').replace(/\s+/gu, ' ').trim();
+  if (s === '') {
+    return { name: null, role: null, term, staff: false, raw };
+  }
+
+  const staff = SCHOOL_BOARD_STAFF.test(s);
+  const roleOnly = BLOCK_ROLE_ONLY.exec(s);
+  if (roleOnly?.[1] !== undefined) {
+    return { name: null, role: words(roleOnly[1]), term, staff, raw };
+  }
+
+  let role: string | null = null;
+  let nm = s;
+  const pref = BLOCK_ROLE_PREFIX.exec(s) ?? BLOCK_ROLE_PREFIX_SPACE.exec(s);
+  const suff = BLOCK_ROLE_SUFFIX.exec(s) ?? BLOCK_ROLE_SUFFIX_SPACE.exec(s);
+  if (pref?.[1] !== undefined && pref[2] !== undefined) {
+    role = words(pref[1]);
+    nm = pref[2];
+  } else if (suff?.[1] !== undefined && suff[2] !== undefined) {
+    nm = suff[1];
+    role = words(suff[2]);
+  }
+
+  const normalizedName = normalizeBlockPersonName(nm, helpers);
+  return {
+    name: normalizedName,
+    role: normalizedName !== null ? role : null,
+    term,
+    staff,
+    raw,
+  };
+}
+
+function isSchoolTermExpired(termEnd: string, today: string): boolean {
+  if (termEnd.length === 4) {
+    const endYear = Number(termEnd);
+    const curYear = Number(today.slice(0, 4));
+    const curMonth = Number(today.slice(5, 7));
+    // NY school board terms expire June 30; a bare year matching the current year is expired from July onward.
+    return endYear < curYear || (endYear === curYear && curMonth >= 7);
+  }
+  return termEnd < today.slice(0, termEnd.length);
+}
+
+function personDedupeKey(name: string): string {
+  const parts = name
+    .replace(/^(?:Dr|Mr|Mrs|Ms|Miss|Mx|Rev|Hon|Rabbi|Pastor)\.?\s+/iu, '')
+    .replace(
+      /,?\s+(?:Jr|Sr|II|III|IV|V|VI|Esq|Ph\.?\s?D|Ed\.?\s?D|EdD|PhD|M\.?\s?D|J\.?\s?D)\.?$/iu,
+      '',
+    )
+    .trim()
+    .split(/\s+/u);
+  const first = (parts[0] ?? '')
+    .toLowerCase()
+    .replace(/[^a-z]/gu, '')
+    .slice(0, 3);
+  const last = (parts[parts.length - 1] ?? '').toLowerCase().replace(/[^a-z]/gu, '');
+  return `${first}${last}`;
+}
+
+function sanitizeGroundedQuote(candidates: readonly string[], keys: TextKeys): string | null {
+  for (const raw of candidates) {
+    const clean = words(raw);
+    if (clean === '' || clean.length > 260) continue;
+    if (looksPersonal(clean)) continue;
+    if (isQuoteGrounded(clean, keys)) return clean;
+  }
+  return null;
+}
+
+/**
+ * Derives a verified school board size strictly from the SAME official school board page:
+ * - Returns `stated_and_matched` when the page states an unambiguous size matching `members.length`.
+ * - Returns `complete_odd_board` when the page states no conflicting size, has an unambiguous
+ *   presiding officer, zero expired terms, and `members.length` is a standard NY odd board size (5, 7, or 9).
+ * - Returns `null` on conflicting statements, stated-size mismatch, or non-standard counts.
+ */
+export function verifySchoolBoardSizeFromPage(input: {
+  readonly mainText: string;
+  readonly memberCount: number;
+  readonly presidentCount: number;
+  readonly hasExpiredTerms: boolean;
+  readonly headingQuote: string;
+}): {
+  readonly statedSize: number | null;
+  readonly verifiedBoardSize: VerifiedPageBoardSize | null;
+} {
+  const hits = extractBoardSizeHits('school_district', input.mainText);
+  const strongCounts = new Set(
+    hits
+      .filter(
+        (h) =>
+          h.pattern !== 'n-serve' &&
+          h.pattern !== 'there-are' &&
+          h.pattern !== 'n-elected-to' &&
+          h.pattern !== 'n-make-up' &&
+          h.pattern !== 'members-of-body',
+      )
+      .map((h) => h.count),
+  );
+  const counts = strongCounts.size > 0 ? strongCounts : new Set(hits.map((h) => h.count));
+  const statedSize = counts.size === 1 ? ([...counts][0] ?? null) : null;
+  const hasConflict = counts.size > 1;
+
+  if (hasConflict || input.hasExpiredTerms) {
+    return { statedSize: null, verifiedBoardSize: null };
+  }
+
+  if (statedSize !== null) {
+    if (statedSize === input.memberCount) {
+      const hit = hits.find((h) => h.count === statedSize);
+      const quote =
+        hit !== undefined && !looksPersonal(hit.quote) ? words(hit.quote) : input.headingQuote;
+      return {
+        statedSize,
+        verifiedBoardSize: {
+          size: statedSize,
+          basis: 'stated_and_matched',
+          statedOnPage: statedSize,
+          quote,
+        },
+      };
+    }
+    return { statedSize, verifiedBoardSize: null };
+  }
+
+  if (
+    (input.memberCount === 5 || input.memberCount === 7 || input.memberCount === 9) &&
+    input.presidentCount === 1
+  ) {
+    return {
+      statedSize: null,
+      verifiedBoardSize: {
+        size: input.memberCount,
+        basis: 'complete_odd_board',
+        statedOnPage: null,
+        quote: input.headingQuote,
+      },
+    };
+  }
+
+  return { statedSize: null, verifiedBoardSize: null };
+}
+
+/**
+ * Reads a school board roster block from a district CMS page (ParentSquare Smart Sites, Edlio,
+ * SharpSchool, CampusSuite, eSchoolView, WordPress, custom HTML) with officer roles, term ends,
+ * zero PII, strict staff/student exclusion, and same-page verified board-size derivation.
+ */
+export function readSchoolBoardBlock(
+  $: CheerioAPI,
+  pageUrl: string,
+  keys: TextKeys,
+  helpers: DistrictCmsHelpers,
+  options?: { readonly today?: string },
+): SchoolBoardBlockRead {
+  const root = mainContentRoot($);
+  const mainText = extractHtmlText($.html());
+  if (!isSchoolBoardPageContext($, pageUrl, mainText, options?.today)) {
+    return { status: 'not_school_board', members: [], statedSize: null, verifiedBoardSize: null };
+  }
+
+  const lines = extractSchoolBoardBlockLines($, root);
+  if (lines.length < 3) {
+    return { status: 'count', members: [], statedSize: null, verifiedBoardSize: null };
+  }
+
+  const parsed = lines.map((line) => splitSchoolBoardLine(line, helpers));
+  const nameIndices = parsed
+    .map((p, idx) => (p.name !== null ? idx : -1))
+    .filter((idx) => idx !== -1);
+
+  const roleOnlyIndices = parsed
+    .map((p, idx) => (p.role !== null && p.name === null ? idx : -1))
+    .filter((idx) => idx !== -1);
+
+  const afterCount = roleOnlyIndices.filter(
+    (k) => k > 0 && parsed[k - 1]?.name !== null && parsed[k - 1]?.role === null,
+  ).length;
+  const beforeCount = roleOnlyIndices.filter(
+    (k) => k + 1 < parsed.length && parsed[k + 1]?.name !== null && parsed[k + 1]?.role === null,
+  ).length;
+  const firstRoleIdx = roleOnlyIndices[0];
+  const roleBefore =
+    beforeCount > afterCount ||
+    (beforeCount === afterCount &&
+      firstRoleIdx !== undefined &&
+      firstRoleIdx > 0 &&
+      parsed[firstRoleIdx - 1]?.name === null);
+
+  type BlockEntry = {
+    readonly k: number;
+    readonly name: string;
+    readonly rawNameLine: string;
+    role: string | null;
+    roleLine: string | null;
+    term: WrittenTerm | null;
+    termLine: string | null;
+    readonly staff: boolean;
+  };
+
+  const entries: BlockEntry[] = [];
+  for (let a = 0; a < nameIndices.length; a += 1) {
+    const k = nameIndices[a] as number;
+    const item = parsed[k] as SplitBlockLine;
+    const nxt = a + 1 < nameIndices.length ? (nameIndices[a + 1] as number) : parsed.length;
+    const prv = a > 0 ? (nameIndices[a - 1] as number) : -1;
+
+    let role = item.role;
+    let roleLine = item.role !== null ? item.raw : null;
+    let term = item.term;
+    let termLine = item.term !== null ? item.raw : null;
+    let staff = item.staff;
+
+    if (role === null) {
+      if (
+        roleBefore &&
+        k - 1 > prv &&
+        parsed[k - 1]?.role !== null &&
+        parsed[k - 1]?.name === null
+      ) {
+        role = parsed[k - 1]?.role ?? null;
+        roleLine = parsed[k - 1]?.raw ?? null;
+      } else if (!roleBefore) {
+        for (let j = k + 1; j < Math.min(nxt, k + 3); j += 1) {
+          if (parsed[j]?.role !== null && parsed[j]?.name === null) {
+            role = parsed[j]?.role ?? null;
+            roleLine = parsed[j]?.raw ?? null;
+            break;
+          }
+        }
+      }
+    }
+
+    if (role === null) {
+      const checkIndices = roleBefore
+        ? k - 1 > prv
+          ? [k - 1]
+          : []
+        : Array.from(
+            { length: Math.max(0, Math.min(nxt, k + 2) - (k + 1)) },
+            (_, idx) => k + 1 + idx,
+          );
+      for (const j of checkIndices) {
+        const lineText = lines[j] ?? '';
+        if (
+          lineText.length < 64 &&
+          SCHOOL_BOARD_STAFF.test(lineText) &&
+          !/[:,(|–—]| - |\bthe\b/iu.test(lineText)
+        ) {
+          staff = true;
+        }
+      }
+    }
+
+    if (term === null) {
+      for (let j = k + 1; j < Math.min(nxt, k + 4); j += 1) {
+        if (parsed[j]?.term !== null && parsed[j]?.name === null) {
+          term = parsed[j]?.term ?? null;
+          termLine = parsed[j]?.raw ?? null;
+          break;
+        }
+      }
+    }
+
+    entries.push({
+      k,
+      name: item.name as string,
+      rawNameLine: item.raw,
+      role,
+      roleLine,
+      term,
+      termLine,
+      staff,
+    });
+  }
+
+  const isPresiding = (role: string | null): boolean =>
+    role !== null && BLOCK_PRESIDING.test(role) && !BLOCK_VICE.test(role);
+
+  const presEntries = entries.filter((e) => !e.staff && isPresiding(e.role));
+  const keep = new Map<string, BlockEntry>();
+
+  const hasAnchor =
+    presEntries.length > 0 ||
+    entries.filter((e) => !e.staff && (e.role !== null || e.term !== null)).length >= 3;
+
+  if (hasAnchor) {
+    let lastk: number | null = null;
+    const start =
+      presEntries[0]?.k ??
+      entries.find((e) => !e.staff && (e.role !== null || e.term !== null))?.k ??
+      0;
+    let head = 0;
+    for (let j = 0; j <= start; j += 1) {
+      if (/\b(?:board|members|trustees|boe)\b/iu.test(lines[j] ?? '')) {
+        head = j;
+      }
+    }
+
+    for (const e of entries) {
+      if (e.staff) {
+        if (e.k > start) lastk = null;
+        continue;
+      }
+      let ev =
+        e.role !== null ||
+        (e.term !== null && (e.k > start || (e.k >= head && presEntries.length === 1)));
+      if (
+        e.term !== null &&
+        e.role === null &&
+        !BLOCK_TERM_CONTEXT.test(lines.slice(e.k, e.k + 4).join(' '))
+      ) {
+        ev = false;
+      }
+      if (
+        lastk !== null &&
+        e.k - lastk > 40 &&
+        e.role === null &&
+        !/\b(?:term|expir)/iu.test(lines.slice(e.k, e.k + 3).join(' '))
+      ) {
+        ev = false;
+      }
+      const prevK = lastk;
+      const chain =
+        prevK !== null &&
+        e.k > start &&
+        Array.from({ length: e.k - prevK - 1 }, (_, idx) => prevK + 1 + idx).every((j) => {
+          const item = parsed[j];
+          return (
+            item !== undefined &&
+            item.name === null &&
+            (item.role !== null || item.term !== null || (lines[j]?.length ?? 0) < 4)
+          );
+        });
+      if (ev || chain) {
+        const key = personDedupeKey(e.name);
+        const existing = keep.get(key);
+        if (existing === undefined) {
+          keep.set(key, { ...e });
+        } else {
+          if (existing.role === null && e.role !== null) {
+            existing.role = e.role;
+            existing.roleLine = e.roleLine;
+          }
+          if (existing.term === null && e.term !== null) {
+            existing.term = e.term;
+            existing.termLine = e.termLine;
+          }
+        }
+        lastk = e.k;
+      }
+    }
+  }
+
+  const keptEntries = [...keep.values()];
+  const presidentNames = new Set(
+    keptEntries.filter((e) => isPresiding(e.role)).map((e) => personDedupeKey(e.name)),
+  );
+  const termsCount = keptEntries.filter((e) => e.term !== null).length;
+
+  const today = options?.today;
+  let status: SchoolBoardBlockStatus = 'ok';
+  if (keptEntries.length < 3 || keptEntries.length > 15) {
+    status = 'count';
+  } else if (presidentNames.size > 1) {
+    status = 'two_presidents';
+  } else if (presidentNames.size === 0 && termsCount < 3) {
+    status = 'no_president';
+  } else if (
+    today !== undefined &&
+    keptEntries.some(
+      (e) =>
+        e.term?.end !== null && e.term?.end !== undefined && isSchoolTermExpired(e.term.end, today),
+    )
+  ) {
+    status = 'ended_term';
+  }
+
+  const headingQuote =
+    words($('h1').first().text()) || words($('title').first().text()) || 'Board of Education';
+
+  if (status !== 'ok') {
+    const sizeInfo = verifySchoolBoardSizeFromPage({
+      mainText,
+      memberCount: keptEntries.length,
+      presidentCount: presidentNames.size,
+      hasExpiredTerms: status === 'ended_term',
+      headingQuote,
+    });
+    return { status, members: [], statedSize: sizeInfo.statedSize, verifiedBoardSize: null };
+  }
+
+  const members: DistrictCmsFound[] = [];
+  for (const entry of keptEntries) {
+    const quoteCandidates: string[] = [];
+    if (entry.roleLine !== null && entry.roleLine !== entry.rawNameLine) {
+      quoteCandidates.push(`${entry.rawNameLine} ${entry.roleLine}`);
+    }
+    if (entry.termLine !== null && entry.termLine !== entry.rawNameLine) {
+      quoteCandidates.push(`${entry.rawNameLine} ${entry.termLine}`);
+    }
+    quoteCandidates.push(entry.rawNameLine);
+    quoteCandidates.push(entry.name);
+
+    const quote = sanitizeGroundedQuote(quoteCandidates, keys);
+    if (quote === null) continue;
+
+    let termQuote: string | null = null;
+    if (entry.term !== null && entry.termLine !== null) {
+      termQuote = sanitizeGroundedQuote(
+        [
+          entry.termLine !== entry.rawNameLine
+            ? `${entry.rawNameLine} ${entry.termLine}`
+            : entry.termLine,
+          entry.termLine,
+        ],
+        keys,
+      );
+    }
+
+    members.push({
+      family: 'district_cms',
+      nameText: entry.name,
+      titleText: entry.role ?? 'Board Member',
+      seatText: null,
+      term: termQuote === null ? null : entry.term,
+      memberPage: null,
+      quote,
+      termQuote,
+    });
+  }
+
+  if (members.length !== keptEntries.length || members.length < 3) {
+    return { status: 'count', members: [], statedSize: null, verifiedBoardSize: null };
+  }
+
+  const sizeInfo = verifySchoolBoardSizeFromPage({
+    mainText,
+    memberCount: members.length,
+    presidentCount: presidentNames.size,
+    hasExpiredTerms: false,
+    headingQuote,
+  });
+
+  return {
+    status: 'ok',
+    members,
+    statedSize: sizeInfo.statedSize,
+    verifiedBoardSize: sizeInfo.verifiedBoardSize,
+  };
 }
 
 // --- Nuxt Published-Page School Board Roster Parser (Data-Only, Strictly Bounded) ----------------

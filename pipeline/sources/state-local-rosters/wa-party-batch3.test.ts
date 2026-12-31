@@ -1,5 +1,7 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   WA_LD38_DEMOCRATIC_PCOS,
   ld38SheetCsvUrl,
@@ -10,6 +12,26 @@ import {
 } from './wa-party-batch3.ts';
 
 describe('Washington party batch 3 (Snohomish 38th LD Democratic PCOs)', () => {
+  it('uses the canonical www.38thlddemocrats.com address and host', () => {
+    expect(WA_LD38_DEMOCRATIC_PCOS.url).toBe('https://www.38thlddemocrats.com/pco');
+    expect(WA_LD38_DEMOCRATIC_PCOS.hosts).toEqual(['www.38thlddemocrats.com', 'docs.google.com']);
+  });
+
+  it('parses the redacted 38th LD PCO CSV fixture cleanly', async () => {
+    const { bytes, meta } = await readSavedSample(
+      join(import.meta.dirname, '__fixtures__', 'wa-snohomish-ld38-democratic-pcos.csv'),
+    );
+    const read = parseLd38PcoCsv(new TextDecoder().decode(bytes), meta.url, '2026-12-27');
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.counts.droppedContact).toBe(0);
+    expect(read.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['COHO', 'Alex Example'],
+      ['EVERETT 1', 'Jordan Sample'],
+      ['MARYSVILLE 4', 'Taylor Placeholder'],
+    ]);
+  });
+
   it('validates the 2026-2028 PCO term window', () => {
     expect(waBatch3Period('2026-12-22')).toBe(true);
     expect(waBatch3Period('2026-11-30')).toBe(false);

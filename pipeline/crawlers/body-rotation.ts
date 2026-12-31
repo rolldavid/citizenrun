@@ -88,6 +88,8 @@ export function registeredRotation(input: {
   index: ReadonlyMap<string, PageIndexRow>;
   failures: ReadonlyMap<string, string>;
   render?: ReadonlySet<string>;
+  /** Optional unit_key -> epoch ms threshold from handover meetings; lifts the 7-day rest until refreshed. */
+  handoverRefreshSince?: ReadonlyMap<string, number>;
   now: number;
   schedule?: BodyRotationSchedule;
 }) {
@@ -101,12 +103,16 @@ export function registeredRotation(input: {
   for (const body of input.scheduled) {
     const pending: Page[] = [];
     let turns = 0;
+    const handoverSince = input.handoverRefreshSince?.get(body.unit_key);
     for (const { url, role } of body.pages) {
       if (input.owners.get(url)?.body !== body || input.listed.has(url)) continue;
       const row = input.index.get(url);
       const shell = input.render?.has(url) && !row?.reason.endsWith(':rendered');
+      const checkedMs = row?.checked_at ? Date.parse(row.checked_at) : 0;
+      const handoverDue =
+        handoverSince !== undefined && (!row?.checked_at || checkedMs < handoverSince);
       let isFresh = false;
-      if (!shell && row?.checked_at && row.raw_sha256) {
+      if (!shell && !handoverDue && row?.checked_at && row.raw_sha256) {
         if (input.schedule !== undefined) {
           const nextReadOn =
             input.schedule.nextReadOnByUnit?.get(body.unit_key) ??
@@ -133,11 +139,12 @@ export function registeredRotation(input: {
         turns++;
         continue;
       }
-      // New member and pay pages first. A previous refusal isn't a never-visited page.
+      // New member and pay pages first; post-handover refreshes share top priority to capture
+      // newly seated boards the day after organizational or swearing-in meetings.
       const position = roles.indexOf(role);
       const tier =
         (input.eligible.has(body) ? 0 : 6) +
-        (row === undefined || shell ? 0 : row.checked_at ? 2 : 4) +
+        (row === undefined || shell || handoverDue ? 0 : row.checked_at ? 2 : 4) +
         (position < 2 ? 0 : 1);
       pending.push({
         url,
@@ -145,7 +152,7 @@ export function registeredRotation(input: {
         role: position,
         tier,
         round: 0,
-        checked: row?.checked_at ? Date.parse(row.checked_at) : 0,
+        checked: checkedMs,
       });
     }
     for (const page of pending.sort(compare)) {

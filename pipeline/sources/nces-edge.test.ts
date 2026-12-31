@@ -12,6 +12,7 @@ import {
   LEA_STATUS,
   NcesLayoutError,
   SOURCE_IDS,
+  loadCcdLeaDirectory,
   loadNces,
   ncesWebsite,
   readCcdLeaDirectory,
@@ -144,6 +145,25 @@ describe('the CCD LEA directory', () => {
     const text = JSON.stringify([...leas.values()]);
     expect(text).not.toContain('Fixture Way');
     expect(text).not.toContain('(000)');
+  });
+
+  it('captures ST_LEAID when present and loads only CCD_LEA via loadCcdLeaDirectory', async () => {
+    const ccdText = `${CCD_LEA_HEADER.join(',')}\r\n${leaLine({
+      FIPST: '05',
+      ST: 'AR',
+      LEAID: '0500001',
+      ST_LEAID: 'AR-0101000',
+      LEA_NAME: 'DEWITT SCHOOL DISTRICT',
+    })}\r\n`;
+    const ccdZip = storedZip([{ name: CCD_LEA.entry, data: Buffer.from(ccdText) }]);
+    const { ctx, fetcher } = scriptedRun((url) =>
+      url === CCD_LEA.url ? { kind: 'body', contentType: ZIP, body: ccdZip } : undefined,
+    );
+    const first = await loadCcdLeaDirectory(ctx);
+    const again = await loadCcdLeaDirectory(ctx);
+    expect(again).toBe(first);
+    expect(first?.get('0500001')?.stLeaid).toBe('AR-0101000');
+    expect(fetcher.requests.map((r) => [r.mode, r.url])).toEqual([['download', CCD_LEA.url]]);
   });
 
   it('refuses a header that is not the recorded one', async () => {

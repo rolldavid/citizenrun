@@ -108,6 +108,10 @@
   decision: allow
   sentence: 'Public official Washington County Supervisor of Elections website; non-CAPTCHA public government data allowed for civic collection.'
   read_on: '2026-12-24'
+- host: www.bighorncountywy.gov
+  decision: refuse
+  sentence: 'Big Horn County privacy policy copyright notice bars reproduction by any means without prior written permission.'
+  read_on: '2026-12-27'
 - host: www.calhouncountyil.gov
   decision: allow
   sentence: 'Public official Calhoun County, Illinois website; non-CAPTCHA public government data allowed for civic collection.'

@@ -129,4 +129,138 @@ describe('Ohio charter council expansion', () => {
       expect(expand(unit, current)).toEqual(expand(unit, previous));
     }
   });
+
+  it('expands all twelve corrected Ohio city council shapes with verified ward, at-large, and president counts', () => {
+    const cases: readonly {
+      readonly key: string;
+      readonly name: string;
+      readonly placeGeoid: string;
+      readonly population: number;
+      readonly wards: number;
+      readonly atLarge: number;
+      readonly hasPresident: boolean;
+    }[] = [
+      {
+        key: 'census:194856',
+        name: 'Ashtabula city',
+        placeGeoid: '3902638',
+        population: 17_775,
+        wards: 5,
+        atLarge: 2,
+        hasPresident: false,
+      },
+      {
+        key: 'census:132483',
+        name: 'Brunswick city',
+        placeGeoid: '3909680',
+        population: 35_166,
+        wards: 4,
+        atLarge: 3,
+        hasPresident: false,
+      },
+      {
+        key: 'census:172600',
+        name: 'Chillicothe city',
+        placeGeoid: '3914184',
+        population: 21_769,
+        wards: 6,
+        atLarge: 3,
+        hasPresident: true,
+      },
+      {
+        key: 'census:110765',
+        name: 'Heath city',
+        placeGeoid: '3934748',
+        population: 10_822,
+        wards: 3,
+        atLarge: 4,
+        hasPresident: false,
+      },
+      {
+        key: 'census:132431',
+        name: 'Lancaster city',
+        placeGeoid: '3941720',
+        population: 41_671,
+        wards: 6,
+        atLarge: 4,
+        hasPresident: true,
+      },
+      {
+        key: 'census:110801',
+        name: 'Mansfield city',
+        placeGeoid: '3947138',
+        population: 47_593,
+        wards: 6,
+        atLarge: 2,
+        hasPresident: true,
+      },
+      {
+        key: 'census:132482',
+        name: 'Medina city',
+        placeGeoid: '3948790',
+        population: 25_757,
+        wards: 4,
+        atLarge: 2,
+        hasPresident: true,
+      },
+      {
+        key: 'census:172535',
+        name: 'Piqua city',
+        placeGeoid: '3962848',
+        population: 20_940,
+        wards: 5,
+        atLarge: 0,
+        hasPresident: false,
+      },
+      {
+        key: 'census:172605',
+        name: 'Portsmouth city',
+        placeGeoid: '3964304',
+        population: 17_489,
+        wards: 6,
+        atLarge: 0,
+        hasPresident: false,
+      },
+      {
+        key: 'census:132467',
+        name: 'Steubenville city',
+        placeGeoid: '3974608',
+        population: 18_029,
+        wards: 6,
+        atLarge: 1,
+        hasPresident: false,
+      },
+      {
+        key: 'census:205118',
+        name: 'Urbana city',
+        placeGeoid: '3979072',
+        population: 11_211,
+        wards: 4,
+        atLarge: 2,
+        hasPresident: true,
+      },
+      {
+        key: 'census:132501',
+        name: 'Zanesville city',
+        placeGeoid: '3988084',
+        population: 24_916,
+        wards: 6,
+        atLarge: 3,
+        hasPresident: true,
+      },
+    ];
+
+    for (const c of cases) {
+      const drafts = expand(city(c.key, c.name, c.placeGeoid, c.population), current);
+      const council = drafts.filter((d) => d.office.office_type_id === 'city-council');
+      const wards = council.filter((d) => d.office.title.includes(', Ward '));
+      const atLargeSeats = council
+        .filter((d) => d.office.title.endsWith(', At Large'))
+        .reduce((sum, d) => sum + d.office.seats, 0);
+      const hasPresident = drafts.some((d) => d.office.title.endsWith(' President of Council'));
+      expect(wards, `${c.name} wards`).toHaveLength(c.wards);
+      expect(atLargeSeats, `${c.name} at-large`).toBe(c.atLarge);
+      expect(hasPresident, `${c.name} president`).toBe(c.hasPresident);
+    }
+  });
 });

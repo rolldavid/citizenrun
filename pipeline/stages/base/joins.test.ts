@@ -13,7 +13,9 @@ import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   cityCousubs,
   featureId,
+  iowaTownshipCousubs,
   joinUnits,
+  kansasTownshipCousubs,
   refusedPlaceOverrides,
   unjoinedConnecticutTowns,
 } from './joins.ts';
@@ -360,6 +362,29 @@ describe('the four joins match on each pilot state fixture', () => {
     expect(unjoinedConnecticutTowns('NH', cousubs, owners)).toEqual([]);
   });
 
+  it('supplements unjoined Kansas civil townships from TIGER COUSUB while excluding cities and undefined subdivisions', () => {
+    const cousubs = [
+      { geoid: '2010504550', namelsad: 'Battle Creek township' },
+      { geoid: '2011511625', namelsad: 'Center township' },
+      { geoid: '2012969925', namelsad: 'Taloga township' },
+      { geoid: '2014942875', namelsad: 'Louisville township' },
+      { geoid: '2009153775', namelsad: 'Overland Park city' },
+      { geoid: '2017700000', namelsad: 'County subdivisions not defined' },
+      { geoid: '1910900001', namelsad: 'Algona township' },
+    ];
+    const owners = new Map([['cousub:2014942875', '127001']]);
+
+    expect(kansasTownshipCousubs('KS', cousubs, owners)).toEqual([
+      { geoid: '2010504550', namelsad: 'Battle Creek township' },
+      { geoid: '2011511625', namelsad: 'Center township' },
+      { geoid: '2012969925', namelsad: 'Taloga township' },
+    ]);
+    expect(kansasTownshipCousubs('IA', cousubs, owners)).toEqual([]);
+    expect(iowaTownshipCousubs('IA', cousubs, owners)).toEqual([
+      { geoid: '1910900001', namelsad: 'Algona township' },
+    ]);
+  });
+
   it('an override fips_place replaces the listing code', () => {
     const row = {
       pid6: '990001',
@@ -634,5 +659,67 @@ describe('the four joins match on each pilot state fixture', () => {
     expect(addedKs?.active).toBe(true);
     expect(addedKs?.unit_type).toBe('3 - TOWNSHIP');
     expect(addedKs ? unitKind(addedKs) : null).toBe('township');
+  });
+
+  it('adds the five proven SD townships, transitions Northern (MN) from township to city on 2026-11-23, and excludes unorganized Odessa (ND)', async () => {
+    const overrides = await loadUnitOverrides();
+    const mk = (
+      pid6: string,
+      state: string,
+      unit_name: string,
+      unit_type: string,
+      fips_state: string,
+    ): ParsedListingRow => ({
+      tab: 'General Purpose',
+      pid6,
+      unit_name,
+      unit_type,
+      title: null,
+      city: null,
+      state,
+      zip: null,
+      web_address: null,
+      political_code_description: null,
+      population: null,
+      population_source_year: null,
+      fips_state,
+      fips_county: '007',
+      fips_place: '00000',
+      county_area_name: null,
+      active: true,
+      function_name: null,
+      school_enrollment: null,
+      enrollment_year: null,
+      school_level_description: null,
+      parent_pid6: null,
+      parent_unit_name: null,
+    });
+
+    const baseRows: ParsedListingRow[] = [
+      mk('208526', 'MN', 'TOWNSHIP OF NORTHERN', '3 - TOWNSHIP', '27'),
+      mk('171797', 'ND', 'TOWNSHIP OF ODESSA', '3 - TOWNSHIP', '38'),
+    ];
+
+    const beforeIncorporation = applyUnitOverrides(baseRows, overrides, '2026-11-22');
+    expect(beforeIncorporation.some((r) => r.pid6 === '208526')).toBe(true);
+    expect(beforeIncorporation.some((r) => r.pid6 === '992707')).toBe(false);
+    expect(beforeIncorporation.some((r) => r.pid6 === '171797')).toBe(false);
+
+    const afterIncorporation = applyUnitOverrides(baseRows, overrides, '2026-11-23');
+    expect(afterIncorporation.some((r) => r.pid6 === '208526')).toBe(false);
+    const northernCity = afterIncorporation.find((r) => r.pid6 === '992707');
+    expect(northernCity?.unit_name).toBe('Northern city');
+    expect(northernCity ? unitKind(northernCity) : null).toBe('city');
+
+    const addedSd = afterIncorporation
+      .filter((r) => r.fips_state === '46')
+      .map((r) => [r.pid6, r.unit_name, r.county_area_name, unitKind(r)]);
+    expect(addedSd).toEqual([
+      ['994601', 'Fairview Township', 'Hand', 'township'],
+      ['994602', 'Howell Township', 'Hand', 'township'],
+      ['994603', 'Ree Heights Township', 'Hand', 'township'],
+      ['994604', 'Spring Township', 'Hand', 'township'],
+      ['994605', 'Prospect Township', 'Mellette', 'township'],
+    ]);
   });
 });
