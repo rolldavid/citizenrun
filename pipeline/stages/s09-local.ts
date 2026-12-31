@@ -6267,20 +6267,25 @@ export function placeDirectoryRows(input: {
         unit.source_key.endsWith(`:${row.roster_party}`))
         ? row.roster_party
         : null;
+    const freshCarriedParty =
+      carried &&
+      original !== undefined &&
+      Date.parse(input.today) - Date.parse(row.read_on) <= ROSTER_KEEP_DAYS * 86_400_000;
+    const partyStatusOk = status === 'ok' || status === 'ok_partly_refused' || freshCarriedParty;
     const officeRecord = input.records?.get(placement.slug);
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party ?? carrollParty?.get(row)?.party;
-    if (status === 'ok' && parishParty && officeRecord?.partisan !== false)
+    if ((status === 'ok' || freshCarriedParty) && parishParty && officeRecord?.partisan !== false)
       rosterParty = parishParty;
     const countyParty = singleCounty?.get(row)?.party;
-    if (status === 'ok' && countyParty && officeRecord?.partisan !== false)
+    if ((status === 'ok' || freshCarriedParty) && countyParty && officeRecord?.partisan !== false)
       rosterParty = countyParty;
     if (
       unit?.kind !== 'party' &&
       row.directory !== MD_MANUAL.key &&
       row.directory !== PA_DCED_OFFICIALS.key &&
       isPublicPartyReader(row.directory) &&
-      (status === 'ok' || status === 'ok_partly_refused') &&
+      partyStatusOk &&
       row.roster_party !== undefined &&
       officeRecord?.partisan !== false
     ) {
@@ -6303,7 +6308,7 @@ export function placeDirectoryRows(input: {
           }
         } else {
           affiliationRows.set(identity, holdings.length);
-          if (status === 'ok' || status === 'ok_partly_refused')
+          if (partyStatusOk)
             rosterParty = verifiedOfficialParty(
               row,
               unit?.state,
