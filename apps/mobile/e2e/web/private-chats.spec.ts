@@ -875,8 +875,8 @@ async function mixedUp(browser: Browser): Promise<void> {
 
   await test.step('a Me that names somebody who did not sign in opens no field', async () => {
     const mine = `**${operationPath('getMe')}`;
-    await page.unroute(list);
-    await page.unroute(one);
+    // An answer that is still on its way through them comes first.
+    await page.unrouteAll({ behavior: 'wait' });
     await page.goto(chat);
     await expect(seen(page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
     await page.route(mine, async (route) => {
@@ -1113,7 +1113,9 @@ async function pause(browser: Browser): Promise<void> {
     await say(b.page, WHILE_AWAY);
     await expect(b.page.getByText(paused)).toBeVisible({ timeout: LIVE_MS });
     await expect(seen(b.page, messages.composer)).toHaveCount(0);
-    await expect(b.page.getByText(t('sealed:sending.waiting'))).toBeVisible();
+    // Its row in the list says the same.
+    const inChat = seen(b.page, messages.thread);
+    await expect(inChat.getByText(t('sealed:sending.waiting'))).toBeVisible();
   });
 
   await test.step('after a reload the chat is there to read, and has no field', async () => {
