@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import {
   bookmarks,
+  chatCopyKeys,
+  chatCopyPieces,
   chatEnvelopes,
   chatPairings,
   declarations,
@@ -19,6 +21,7 @@ import {
 } from '@citizenrun/db';
 import {
   insertBookmark,
+  insertChatCopy,
   insertChatDevice,
   insertChatQueue,
   insertComment,
@@ -71,6 +74,10 @@ const SEALED_ANSWERS: Readonly<Record<string, number>> = {
   getChatInvitation: 404,
   listChatPeople: 404,
   getMessageState: 200,
+  getChatCopy: 200,
+  listChatCopyKeys: 404,
+  listChatCopyFronts: 404,
+  listChatCopyPieces: 404,
 };
 
 /**
@@ -194,6 +201,13 @@ function explicitParameters(
     getChatInvitation: [{ path: { id: target.queueId }, query: { place: '1' } }],
     listChatPeople: [{ path: { id: target.queueId }, query: {} }],
     getMessageState: [{ path: { id: target.sealedMessageId }, query: {} }],
+    // A's own copy of the chats, which B asks for by its id.
+    ...Object.fromEntries(
+      ['listChatCopyKeys', 'listChatCopyFronts', 'listChatCopyPieces'].map((operation) => [
+        operation,
+        [{ query: { copy: target.copyId, before: '9' } }],
+      ]),
+    ),
     readChatLogState: [{ query: {} }],
     followChatLog: [{ query: { from: '0', to: '1' } }],
     readOwnChatLog: [{ query: { account: '0', handle: '0' } }],
@@ -356,6 +370,7 @@ type Target = {
   queueId: string;
   sealedMessageId: string;
   pairingId: string;
+  copyId: string;
   discussionId: string;
   groupId: string;
 };
@@ -538,6 +553,13 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     offer: bytes,
     expiresAt: new Date(now.getTime() + 600_000),
   });
+  // A's copy of the chats: its keys and the front piece are the marker too, and so is the name of the large one.
+  const copyId = await insertChatCopy(db, { userId: user.id, objectKey: `copies/${value}`, now });
+  await db.update(chatCopyKeys).set({ sealed: bytes }).where(eq(chatCopyKeys.copyId, copyId));
+  await db
+    .update(chatCopyPieces)
+    .set({ data: bytes })
+    .where(and(eq(chatCopyPieces.copyId, copyId), eq(chatCopyPieces.number, 0)));
   // A's chats: in the discussion of the office, with a message, and in a group with A's own name.
   const entered = await db.transaction((tx) =>
     enterDiscussion(tx, {
@@ -589,6 +611,7 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     queueId,
     sealedMessageId: messageIds[0] ?? '',
     pairingId,
+    copyId,
     discussionId,
     groupId,
   };
@@ -663,7 +686,8 @@ describe('the private columns', () => {
   it('private columns stay private', async () => {
     const testApp = await createTestApp();
     await testApp.deps.db.execute(
-      sql`update app_flags set enabled = true where key = 'protected_chats'`,
+      sql`update app_flags set enabled = true
+          where key in ('protected_chats', 'protected_linking', 'protected_recovery')`,
     );
     const issueRows = await testApp.deps.db
       .select({ id: issues.id })
