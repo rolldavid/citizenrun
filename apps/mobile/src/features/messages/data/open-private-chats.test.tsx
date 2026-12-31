@@ -160,9 +160,12 @@ describe('opening the private chats', () => {
         await chats.list(null),
         await read(),
       ];
-      await chats.setBlocked({ people: [OTHER_ID] });
+      const block = async (people: string[]): Promise<void> => {
+        await chats.setBlocked({ asked: await chats.beforeBlocked(null), people });
+      };
+      await block([OTHER_ID]);
       answers.push(await read());
-      await chats.setBlocked({ people: [] });
+      await block([]);
       said.push([...answers, await read()]);
     }
     const there = [OTHER_ID, [], [OTHER_ID]];

@@ -93,6 +93,24 @@ async function dropAll(account: string, isAlone: boolean): Promise<boolean> {
 }
 
 /**
+ * Opens a store of private chats. One from before the first version anybody was given cannot be read any
+ * more: it is taken away with its keys, and the chats begin here as on a new device. `isAlone` as below.
+ */
+export async function openOrBeginAnew<Store>(
+  account: string,
+  isAlone: boolean,
+  open: () => Promise<Store>,
+): Promise<Store> {
+  try {
+    return await open();
+  } catch (error) {
+    if ((error as { code?: unknown } | null)?.code !== 'too_old') throw error;
+    await dropAll(account, isAlone);
+    return open();
+  }
+}
+
+/**
  * Takes the private chats of an account out of this browser: at once, and again when every page that
  * had them open has let go, for what one of them still wrote on its way out. The browser grants the
  * name in turn, so whoever opens private chats after this waits for the second time and loses nothing.
