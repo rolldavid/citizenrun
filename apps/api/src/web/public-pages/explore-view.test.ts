@@ -47,6 +47,11 @@ function linksOf(html: string): string[] {
   return [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1] ?? '');
 }
 
+/** What each link holds. */
+function heldByLinks(html: string): string[] {
+  return [...html.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) => match[1] ?? '');
+}
+
 /** A document's own words, without the drawings and the script in it. */
 function wordsOf(html: string): string {
   return html.replace(/<(svg|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
@@ -62,6 +67,15 @@ describe('exploreCells', () => {
     // Each drawing keeps the names of its own gradients.
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('lays each link over its drawing, whose words are not in it and are told to no one', () => {
+    const html = exploreCells([office('first-office'), office('second-office')], CTX, NOW);
+    expect(heldByLinks(html)).toEqual(['', '']);
+    expect(html.match(/<li class="os-explore__cell"><svg [^>]*aria-hidden="true"/g)).toHaveLength(
+      2,
+    );
+    expect(html.match(/<\/svg><a href="[^"]+" aria-label="[^"]+"><\/a><\/li>/g)).toHaveLength(2);
   });
 
   it('says an open seat only where a source states it, never where it is only likely', () => {

@@ -518,8 +518,10 @@ function exploreHeroRules(): string[] {
     `@media (hover:hover){#os-hero :is(.os-explore__button,.os-explore__near,.os-explore__chip[aria-checked=false],.os-explore__heart):hover:not(:active,[data-os-pressed]){background:var(--hover-bg)}}`,
     // The tiles, edge to edge on a narrow phone.
     `.os-explore__grid{display:grid;grid-template-columns:1fr 1fr;gap:${px(space.pip)};padding:0;list-style:none}`,
-    '.os-explore__cell{aspect-ratio:4/5;overflow:hidden;background:var(--well)}',
-    '.os-explore__cell a{display:block}',
+    '.os-explore__cell{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--well)}',
+    // The link lies over the drawing. Its ring is the cell's, inside where the cells touch the edges.
+    '.os-explore__cell a{position:absolute;inset:0}',
+    `#os-hero .os-explore__cell:has(a:focus-visible){outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(-rule.focus)}}`,
     '.os-explore__cell svg{width:100%;height:auto}',
     '.os-explore__cell text{font-family:var(--font-sans)}',
     // What a person with an account has at the foot of a phone.
@@ -535,7 +537,7 @@ function exploreHeroRules(): string[] {
     from(gutter.narrowBelow, `#os-hero{--side:${px(gutter.regular)}}`),
     from(
       roomyFrom,
-      `.os-explore__grid{gap:${px(gap)};padding:0 var(--side)}.os-explore__cell{border-radius:var(--radius-row)}.os-explore__ask{padding-left:var(--side);padding-right:var(--side)}`,
+      `.os-explore__grid{gap:${px(gap)};padding:0 var(--side)}.os-explore__cell{border-radius:var(--radius-row)}#os-hero .os-explore__cell:has(a:focus-visible){outline-offset:${px(rule.focusGap)}}.os-explore__ask{padding-left:var(--side);padding-right:var(--side)}`,
     ),
     from(
       breakpoints.medium,
@@ -669,7 +671,10 @@ function landingHeroRules(): string[] {
     `.os-landing__show{display:flex;align-items:center;justify-content:center;min-height:${px(size.button)};padding:0 ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)};background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:${cssFont('bodyStrong')}}`,
     '#os-hero .os-landing__show:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
     '@media (scripting:none){.os-landing__or,.os-landing__zip{display:none}}',
-    `.os-landing__card{display:block;${cardUnder(endCompact, landingScene.tile.compact)};margin:auto;border-radius:${px(radius.card)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
+    `.os-landing__card{display:block;position:relative;${cardUnder(endCompact, landingScene.tile.compact)};margin:auto;border-radius:${px(radius.card)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
+    // The link lies over the drawing. Its ring is the card's: the card cuts off what leaves it.
+    '.os-landing__card a{position:absolute;inset:0}',
+    `#os-hero .os-landing__card:has(a:focus-visible){outline:${px(rule.focus)} solid var(--on-hero);outline-offset:${px(rule.focusGap)}}`,
     `@media (scripting:enabled) and (max-height:${px(endCompact + landingFirst.room + landingFirst.least)}){.os-landing__card{display:none}}`,
     `.os-landing__step{max-width:${px(size.landingMax.base)};margin:0 auto;padding:${px(2 * space.x12)} var(--side) 0}`,
     `.os-landing__step h2{margin:${px(space.x3)} 0;${cssRole('display')}}`,
