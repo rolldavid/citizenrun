@@ -4069,6 +4069,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings/settingsRowLocationApprox',
     auth: 'none',
   },
+  { id: 'settings-losing', path: '/dev/screens/settings/settingsLosing', auth: 'none' },
   {
     id: 'settings-profile-profile-edit',
     path: '/dev/screens/settings-profile/profileEdit',
@@ -4362,6 +4363,22 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-export-export-stale',
     path: '/dev/screens/settings-export/exportStale',
+    auth: 'none',
+  },
+  { id: 'settings-export-own', path: '/dev/screens/settings-export/exportOwn', auth: 'none' },
+  {
+    id: 'settings-export-own-making',
+    path: '/dev/screens/settings-export/exportOwnMaking',
+    auth: 'none',
+  },
+  {
+    id: 'settings-export-own-ready',
+    path: '/dev/screens/settings-export/exportOwnReady',
+    auth: 'none',
+  },
+  {
+    id: 'settings-export-own-failed',
+    path: '/dev/screens/settings-export/exportOwnFailed',
     auth: 'none',
   },
   {
@@ -6795,6 +6812,12 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'dev-safety-share-copied', path: '/dev/screens/dev-safety/shareCopied', auth: 'none' },
   { id: 'dev-safety-share-failed', path: '/dev/screens/dev-safety/shareFailed', auth: 'none' },
+  { id: 'dev-safety-block-shared', path: '/dev/screens/dev-safety/blockShared', auth: 'none' },
+  {
+    id: 'dev-safety-block-shared-leave',
+    path: '/dev/screens/dev-safety/blockSharedLeave',
+    auth: 'none',
+  },
   // SCR-u-handle: another user's profile, its lists and its overlays.
   { id: 'u-handle-user-loading', path: '/dev/screens/u-handle/userLoading', auth: 'none' },
   { id: 'u-handle-user-default', path: '/dev/screens/u-handle/userDefault', auth: 'none' },
@@ -7584,6 +7607,61 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxHelpThread',
     auth: 'none',
   },
+  { id: 'messages-inbox-seal-sync', path: '/dev/screens/messages/inboxSealSync', auth: 'none' },
+  { id: 'messages-inbox-seal-added', path: '/dev/screens/messages/inboxSealAdded', auth: 'none' },
+  {
+    id: 'messages-inbox-seal-replaced',
+    path: '/dev/screens/messages/inboxSealReplaced',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-arriving',
+    path: '/dev/screens/messages/inboxSealArriving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-arriving-first',
+    path: '/dev/screens/messages/inboxSealArrivingFirst',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-recovery',
+    path: '/dev/screens/messages/inboxSealRecovery',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-sync-code', path: '/dev/screens/messages/inboxSyncCode', auth: 'none' },
+  {
+    id: 'messages-inbox-sync-code-passkey',
+    path: '/dev/screens/messages/inboxSyncCodePasskey',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-sync-code-making',
+    path: '/dev/screens/messages/inboxSyncCodeMaking',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-sync-refused',
+    path: '/dev/screens/messages/inboxSyncRefused',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-sync-broken', path: '/dev/screens/messages/inboxSyncBroken', auth: 'none' },
+  {
+    id: 'messages-inbox-sync-connected',
+    path: '/dev/screens/messages/inboxSyncConnected',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-sync-connected-browser',
+    path: '/dev/screens/messages/inboxSyncConnectedBrowser',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-sync-fresh', path: '/dev/screens/messages/inboxSyncFresh', auth: 'none' },
+  {
+    id: 'messages-inbox-sync-fresh-busy',
+    path: '/dev/screens/messages/inboxSyncFreshBusy',
+    auth: 'none',
+  },
   {
     id: 'messages-requests-requests-loading',
     path: '/dev/screens/messages-requests/requestsLoading',
@@ -7972,6 +8050,27 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-room/roomNoAccess',
     auth: 'none',
   },
+  { id: 'messages-room-sealed', path: '/dev/screens/messages-room/roomSealed', auth: 'none' },
+  {
+    id: 'messages-room-sealed-details',
+    path: '/dev/screens/messages-room/roomSealedDetails',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-not-linked',
+    path: '/dev/screens/messages-room/roomSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-stopped',
+    path: '/dev/screens/messages-room/roomSealedStopped',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-report',
+    path: '/dev/screens/messages-room/roomSealedReport',
+    auth: 'none',
+  },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
   {
     id: 'messages-new-new-chat-paused',
@@ -8040,6 +8139,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-new/newChatCreating',
     auth: 'none',
   },
+  {
+    id: 'messages-new-new-chat-group-full',
+    path: '/dev/screens/messages-new/newChatGroupFull',
+    auth: 'none',
+  },
   { id: 'messages-group', path: '/dev/screens/messages-group/group', auth: 'none' },
   {
     id: 'messages-group-as-member',
@@ -8068,6 +8172,12 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'messages-group-invite', path: '/dev/screens/messages-group/groupInvite', auth: 'none' },
   { id: 'messages-group-rename', path: '/dev/screens/messages-group/groupRename', auth: 'none' },
+  { id: 'messages-group-many', path: '/dev/screens/messages-group/groupMany', auth: 'none' },
+  {
+    id: 'messages-group-sealed-person',
+    path: '/dev/screens/messages-group/groupSealedPerson',
+    auth: 'none',
+  },
   {
     id: 'messages-id-thread-not-found',
     path: '/dev/screens/messages-id/threadNotFound',
@@ -8093,6 +8203,107 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-help-candidate',
     path: '/dev/screens/messages-id/threadHelpCandidate',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },
+  {
+    id: 'messages-id-thread-sealed-not-sent',
+    path: '/dev/screens/messages-id/threadSealedNotSent',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-old',
+    path: '/dev/screens/messages-id/threadSealedOld',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-shares',
+    path: '/dev/screens/messages-id/threadSealedShares',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-only-read',
+    path: '/dev/screens/messages-id/threadOnlyRead',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-new-unavailable',
+    path: '/dev/screens/messages-id/threadNewUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-lines',
+    path: '/dev/screens/messages-id/threadSealedLines',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-details',
+    path: '/dev/screens/messages-id/threadSealedDetails',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-details-browser',
+    path: '/dev/screens/messages-id/threadSealedDetailsBrowser',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-details-changed',
+    path: '/dev/screens/messages-id/threadSealedDetailsChanged',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-compare',
+    path: '/dev/screens/messages-id/threadSealedCompare',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-compare-scan',
+    path: '/dev/screens/messages-id/threadSealedCompareScan',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-comparing',
+    path: '/dev/screens/messages-id/threadSealedComparing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-differs',
+    path: '/dev/screens/messages-id/threadSealedDiffers',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-not-linked',
+    path: '/dev/screens/messages-id/threadSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-stopped',
+    path: '/dev/screens/messages-id/threadSealedStopped',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-not-in-chat',
+    path: '/dev/screens/messages-id/threadSealedNotInChat',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-outdated',
+    path: '/dev/screens/messages-id/threadSealedOutdated',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-report',
+    path: '/dev/screens/messages-id/threadSealedReport',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-report-failed',
+    path: '/dev/screens/messages-id/threadSealedReportFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-request',
+    path: '/dev/screens/messages-id/threadSealedRequest',
     auth: 'none',
   },
   // The two panes of a wide screen with a thread open.

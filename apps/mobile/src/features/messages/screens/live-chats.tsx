@@ -18,7 +18,11 @@ import { useSealedScreens } from './sealed-screens';
 
 type Props = { input: InboxRouteInput; variant: InboxListPaneProps['variant'] };
 
-function PlainInbox({ input, variant, seal }: Props & { seal?: ChatsSeal | undefined }): JSX.Element {
+function PlainInbox({
+  input,
+  variant,
+  seal,
+}: Props & { seal?: ChatsSeal | undefined }): JSX.Element {
   const vm = useInboxViewModel(input);
   const shown =
     seal === undefined || vm.status !== 'ready' ? vm : { ...vm, data: { ...vm.data, seal } };
