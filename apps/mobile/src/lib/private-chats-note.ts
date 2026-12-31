@@ -25,8 +25,12 @@ function noteOf(person: string): PrivateChatsNote | null {
 }
 
 /** What of a note outlasts all that is written in the same session. */
-const askedOf = (note: PrivateChatsNote | null): Pick<PrivateChatsNote, 'isEndAsked'> =>
-  note?.isEndAsked === true ? { isEndAsked: true } : {};
+const lasting = (
+  note: PrivateChatsNote | null,
+): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting'> => ({
+  ...(note?.isEndAsked === true ? { isEndAsked: true } : {}),
+  ...(note?.hasWaiting === true ? { hasWaiting: true } : {}),
+});
 
 /** Whether a note stands for that person: private chats have begun for them on this device. */
 export function isNoted(person: string): boolean {
@@ -51,7 +55,7 @@ export function hasRunOut(person: string): boolean {
  */
 export function noteEndAsked(person: string): void {
   if (storage.isSessionElsewhere() || noteOf(person)?.until !== null) return;
-  storage.set(keyOf(person), { until: STAYS, isEndAsked: true });
+  storage.set(keyOf(person), { ...lasting(noteOf(person)), until: STAYS, isEndAsked: true });
 }
 
 export function isEndAsked(person: string): boolean {
@@ -60,9 +64,12 @@ export function isEndAsked(person: string): boolean {
 
 /** The server has refused it: the session goes on as before. */
 export function noteEndRefused(person: string): void {
-  if (!storage.isSessionElsewhere() && isEndAsked(person)) {
-    storage.set(keyOf(person), { until: null });
-  }
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note?.isEndAsked !== true) return;
+  storage.set(keyOf(person), {
+    until: null,
+    ...(note.hasWaiting === true ? { hasWaiting: true } : {}),
+  });
 }
 
 /** They are open for this person, who is here. Those of anybody else are not any more. */
@@ -73,7 +80,7 @@ export function noteOpen(person: string): void {
   // opened again.
   const note = noteOf(person);
   if (note === null || (note.until !== null && !goes(note.until))) {
-    storage.set(keyOf(person), { until: null, ...askedOf(note) });
+    storage.set(keyOf(person), { until: null, ...lasting(note) });
   }
 }
 
@@ -89,7 +96,28 @@ export function isSettled(person: string): boolean {
 export function noteSettled(person: string): void {
   const note = noteOf(person);
   if (storage.isSessionElsewhere() || note?.until !== null || note.isSettled === true) return;
-  storage.set(keyOf(person), { until: null, isSettled: true, ...askedOf(note) });
+  storage.set(keyOf(person), { until: null, isSettled: true, ...lasting(note) });
+}
+
+/**
+ * Whether a text of that person waits on this device. Then their chats open on every page: it leaves only
+ * from here.
+ */
+export function hasWaiting(person: string): boolean {
+  return noteOf(person)?.hasWaiting === true;
+}
+
+/** As above, of the person who is here. */
+export function noteWaiting(person: string, isWaiting: boolean): void {
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note?.until !== null) return;
+  if ((note.hasWaiting === true) === isWaiting) return;
+  storage.set(keyOf(person), {
+    until: null,
+    ...(note.isSettled === true ? { isSettled: true } : {}),
+    ...(note.isEndAsked === true ? { isEndAsked: true } : {}),
+    ...(isWaiting ? { hasWaiting: true } : {}),
+  });
 }
 
 /** Somebody signed in: theirs are open again, and nobody else's are. */
