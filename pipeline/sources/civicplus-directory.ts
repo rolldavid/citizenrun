@@ -220,19 +220,25 @@ const EXCLUDED_BOARD_DEPT_RE =
   /\b(?:planning|zoning|appeals?|adjustment|library|parks?|recreation|health|aging|senior|advisory|youth|student|historic(?:al)?|heritage|arts?|ethics|human\s+rights|housing|redevelopment|airport|transit|cemetery|museum|golf|tourism|economic\s+development|beautification|sustainability|tree|bicycle|pedestrian|charter\s+review|civil\s+service|pension|retirement|merit|licensing|liquor|architectural|design\s+review|code\s+enforcement|parking|downtown|main\s+street|cable|broadband|conservation|environmental|open\s+space|trails?|animal|welfare|diversity|equity|inclusion)\b|\b(?:(?!(?:township|school)\s+committee\b)[a-z]+\s+committee|committee\s+on)\b/iu;
 
 const GOVERNING_BODY_DEPT_RE =
-  /\b(?:(?:city|town|village|borough|township|county|common|municipal|metro(?:politan)?|parish)\s+(?:council|commission|board|legislature)|mayor\s*(?:&|and|\/)\s*(?:city\s+|town\s+|village\s+)?council|board\s+of\s+(?:commissioners|supervisors|trustees|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|legislators|freeholders)|county\s+(?:commissioners|supervisors)|select\s?board|township\s+(?:board|committee)|village\s+board|town\s+board|commissioners'?\s+court|fiscal\s+court|police\s+jury|governing\s+body|elected\s+officials|alder(?:m[ae]n|persons?)|council\s*members?)\b/iu;
+  /\b(?:(?:city|town|village|borough|township|county|common|municipal|metro(?:politan)?|parish)\s+(?:council|commission|board|legislature)|mayor\s*(?:&|and|\/)\s*(?:(?:city|town|village)\s+)?(?:council|board\s+of\s+(?:alder(?:m[ae]n|persons?)|trustees|commissioners))|board\s*[-–—:]\s*village\s+president\s+and\s+trustees|village\s+president\s+and\s+(?:board\s+of\s+)?trustees|board\s+of\s+(?:mayor\s+and\s+alder(?:m[ae]n|persons?)|commissioners|supervisors|trustees|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|legislators|freeholders|education|school\s+(?:directors|trustees|commissioners))|county\s+(?:commissioners|supervisors)|select\s?board|township\s+(?:board|committee)|village\s+board|town\s+board|school\s+(?:board|committee)|commissioners'?\s+court|fiscal\s+court|police\s+jury|governing\s+body|elected\s+officials|alder(?:m[ae]n|persons?)|council\s*members?)\b/iu;
 
 const EXACT_COUNCIL_TITLE_RE =
-  /^(?:mayor|vice\s+mayor|deputy\s+mayor|mayor\s+pro\s+tem(?:pore)?|(?:(?:city|town|village|borough|county|common|municipal)\s+)?council\s*(?:member|woman|man|person)|council(?:or|lor)|council\s+(?:president|vice\s+president)|alder(?:man|woman|person)|select(?:man|woman|person)|select\s?board\s+member|(?:county|parish)\s+(?:commissioner|supervisor|legislator)|township\s+(?:supervisor|trustee)|(?:village|town)\s+(?:trustee|president)|borough\s+(?:president|councilor|councilmember)|police\s+juror|freeholder|burgess)$/iu;
+  /^(?:mayor|vice\s+mayor|deputy\s+mayor|mayor\s+pro\s+tem(?:pore)?|(?:(?:city|town|village|borough|county|common|municipal|metro(?:politan)?|parish)\s+)?council\s*(?:member|woman|man|person)|council(?:or|lor)|(?:(?:city|town|village|borough|county|common|municipal|metro(?:politan)?|parish)\s+)?council\s+(?:president|vice\s+president|pro\s+tem(?:pore)?)|(?:president|vice\s+president)\s+of\s+(?:the\s+)?(?:(?:city|town|village|borough|county|common|municipal)\s+)?(?:council|board\s+of\s+(?:trustees|alder(?:m[ae]n|persons?)|commissioners|supervisors))|sole\s+commissioner|alder(?:man|woman|person)|select(?:man|woman|person)|select\s?board\s+member|(?:county|parish)\s+(?:commissioner|supervisor|legislator)|township\s+(?:supervisor|trustee)|(?:village|town)\s+(?:trustee|president)|borough\s+(?:president|councilor|councilmember)|(?:school\s+board|board\s+of\s+education)\s+(?:member|president|vice\s+president|chair(?:man|woman|person)?|trustee|director)|police\s+juror|freeholder|burgess)$/iu;
+
+const SEATED_GOVERNING_BODY_TITLE_RE =
+  /^(?:(?:city|town|village|borough|county|common|municipal|metro(?:politan)?|parish|township)\s+(?:council|commission|board|legislature)|board\s+of\s+(?:commissioners|supervisors|trustees|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|education|directors|legislators)|select\s?board|school\s+(?:board|committee)|council)$/iu;
 
 const DEPT_SCOPED_MEMBER_TITLE_RE =
   /^(?:commissioner|supervisor|trustee|member|board\s+member|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?|president|vice\s+president|director|representative|legislator)$/iu;
+
+const DEPT_SCOPED_PORTFOLIO_MEMBER_RE =
+  /^[A-Za-z][A-Za-z\s&/-]{1,48}\s+(?:trustee|council\s*(?:member|woman|man|person)|alder(?:man|woman|person))$/iu;
 
 const SEAT_PATTERN_RE =
   /\b(\d{1,2}(?:st|nd|rd|th)\s+(?:District|Ward|Precinct|Division)|(?:District|Ward|Seat|Position|Place|Post|Precinct|Zone|Area|Division|Sub-?district)\s*(?:No\.?\s*|#\s*)?(?:\d{1,4}[A-Za-z]?|[A-Z](?![a-z]))|At[- ]Large(?:\s+(?:Seat|Position|Place|Post)\s*(?:\d{1,4}[A-Za-z]?|[A-Z](?![a-z])))?)\b/iu;
 
 const LEADERSHIP_ROLE_RE =
-  /^(?:vice\s+mayor|deputy\s+mayor|mayor\s+pro\s+tem(?:pore)?|council\s+(?:president|vice\s+president)|president|vice\s+president|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?)$/iu;
+  /^(?:vice\s+mayor|deputy\s+mayor|mayor\s+pro\s+tem(?:pore)?|(?:(?:city|town|village|borough|county|common|municipal|metro(?:politan)?|parish)\s+)?council\s+(?:president|vice\s+president|pro\s+tem(?:pore)?)|(?:president|vice\s+president)\s+of\s+(?:the\s+)?(?:(?:city|town|village|borough|county|common|municipal)\s+)?(?:council|board\s+of\s+(?:trustees|alder(?:m[ae]n|persons?)|commissioners|supervisors))|president|vice\s+president|chair(?:man|woman|person)?|vice\s+chair(?:man|woman|person)?)$/iu;
 
 const INLINE_EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
 const INLINE_PHONE_RE =
@@ -268,7 +274,11 @@ function extractSeatAndBaseTitle(rawTitle: string): {
       /\b(?:current\s+)?term(?:\s+of\s+office)?\s*(?:expires?|expiration(?:\s+date)?|exp\.?|ends?|ending|began|begins|starts?|started|:)?[^,;|•–—]*/giu,
       ' ',
     )
-    .replace(/\b(?:19|20)\d{2}\s*(?:-|–|—|to|through|thru)\s*(?:19|20)\d{2}\b/giu, ' ');
+    .replace(/\b(?:19|20)\d{2}\s*(?:-|–|—|to|through|thru)\s*(?:19|20)\d{2}\b/giu, ' ')
+    .replace(
+      /(?:[,;|•–—]\s*)?(?:present\s+(?:through|thru|to)\s+\d{1,2}\/\d{1,2}\/\d{2,4}|\d{1,2}\/(?:\d{1,2}\/)?\d{2,4}\s*[-–—]\s*\d{1,2}\/(?:\d{1,2}\/)?\d{2,4})\b/giu,
+      ' ',
+    );
   if (seat !== null) {
     stripped = stripped.replace(SEAT_PATTERN_RE, ' ');
   }
@@ -317,6 +327,24 @@ function parseCleanHolderName(rawName: string): HolderName | null {
   if (parsed === null || parsed.first === null || parsed.last === null) return null;
   if (hasUnsafeComma(cleaned, parsed)) return null;
   return parsed;
+}
+
+function seatedBodyMemberTitle(baseTitle: string, unit: DirectoryUnit): string {
+  if (/board\s+of\s+education|school\s+(?:board|committee)/iu.test(baseTitle)) {
+    return 'School Board Member';
+  }
+  if (/board\s+of\s+supervisors/iu.test(baseTitle)) return 'Supervisor';
+  if (/board\s+of\s+alder/iu.test(baseTitle)) return 'Alderman';
+  if (/board\s+of\s+trustees/iu.test(baseTitle)) return 'Trustee';
+  if (/select\s?board|board\s+of\s+select/iu.test(baseTitle)) return 'Selectboard Member';
+  if (/county\s+(?:commission|board)|board\s+of\s+commissioners/iu.test(baseTitle)) {
+    return 'County Commissioner';
+  }
+  if (/township\s+board/iu.test(baseTitle)) return 'Township Trustee';
+  if (/common\s+council/iu.test(baseTitle)) return 'Councilmember';
+  if (unit.kind === 'county') return 'County Commissioner';
+  if (unit.kind === 'school_district') return 'School Board Member';
+  return 'Councilmember';
 }
 
 function defaultBodyName(unit: DirectoryUnit): string {
@@ -389,13 +417,22 @@ function buildCivicPlusResult(
     }
 
     const isExactCouncilTitle = baseTitle !== '' && EXACT_COUNCIL_TITLE_RE.test(baseTitle);
+    const isSeatedBodyTitle =
+      seat !== null && baseTitle !== '' && SEATED_GOVERNING_BODY_TITLE_RE.test(baseTitle);
     const isDeptScopedMember =
       governingDept !== null &&
-      ((baseTitle !== '' && DEPT_SCOPED_MEMBER_TITLE_RE.test(baseTitle)) ||
+      ((baseTitle !== '' &&
+        (DEPT_SCOPED_MEMBER_TITLE_RE.test(baseTitle) ||
+          DEPT_SCOPED_PORTFOLIO_MEMBER_RE.test(baseTitle))) ||
         (baseTitle === '' && seat !== null));
     const isUntitledGoverningMember = governingDept !== null && safeTitle === '';
 
-    if (!isExactCouncilTitle && !isDeptScopedMember && !isUntitledGoverningMember) {
+    if (
+      !isExactCouncilTitle &&
+      !isSeatedBodyTitle &&
+      !isDeptScopedMember &&
+      !isUntitledGoverningMember
+    ) {
       if (hasOnlyExcludedDepts(departments)) {
         skippedExcludedDept += 1;
       } else if (safeTitle !== '') {
@@ -430,10 +467,18 @@ function buildCivicPlusResult(
       (part): part is string => part !== null && part !== '',
     );
 
+    const resolvedOfficeTitle = isMayor
+      ? 'Mayor'
+      : isSeatedBodyTitle
+        ? seatedBodyMemberTitle(baseTitle, opts.unit)
+        : baseTitle !== ''
+          ? baseTitle
+          : null;
+
     const row = directoryRow({
       directory: CIVICPLUS_DIRECTORY_KEY,
       unit: opts.unit,
-      officeTitle: isMayor ? 'Mayor' : baseTitle !== '' ? baseTitle : null,
+      officeTitle: resolvedOfficeTitle,
       bodyName: isChiefExecutive ? null : resolvedBodyName,
       seat,
       holder,

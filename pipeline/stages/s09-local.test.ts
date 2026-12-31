@@ -8408,7 +8408,9 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           bodies: async (ctx, st) => {
             const out = await LOCAL_ROSTERS.bodies(ctx, st);
             // Provide our fixture body alongside the real readPriorPageIndex + readBodyPages path.
-            const realBodies = out.bodies.length > 0 ? out.bodies : [townBody];
+            const realBodies = out.bodies.some((b) => b.unit_key === townBody.unit_key)
+              ? out.bodies
+              : [...out.bodies, townBody];
             const priorSnap = await readPageIndexSnapshot(ctx.bucket, '2026-12-31', st);
             const { readBodyPages } = await import('./local/bodies.ts');
             return {

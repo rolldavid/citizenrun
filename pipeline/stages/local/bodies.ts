@@ -23,7 +23,12 @@ import {
 } from '@citizenrun/shared';
 import type { BOffice } from '@citizenrun/shared';
 import { z } from 'zod';
-import { GoverningBodyRowSchema, loadGoverningBodies } from '../../crawl/registry-schema.ts';
+import {
+  GoverningBodyRowSchema,
+  REGISTRY_PAGES_MAX,
+  loadGoverningBodies,
+} from '../../crawl/registry-schema.ts';
+import { discoveredBodiesForState, loadExcludedDiscoveredHosts } from './discovered-bodies.ts';
 import type {
   GoverningBodyEntry,
   GoverningBodyRole,
@@ -2499,9 +2504,11 @@ function addFindings(
 // Loaders
 
 /**
- * The state's governing bodies: the discovered bodies of `s09-bodies`, each replaced by the
- * verified entry of `governing-bodies.yaml` for its unit, and the entries for units discovery did
- * not list. By unit key.
+ * The state's governing bodies: the discovered bodies of `s09-bodies`, supplemented with verified
+ * direct roster URLs from `data/discovered/` (for units not yet in `s09-bodies` or still lacking a
+ * `members` page), each replaced by the verified entry of `governing-bodies.yaml` for its unit.
+ * By unit key. When explicit `entries` are passed (tests), committed discovered registries are
+ * skipped so callers control the exact body list.
  */
 export async function loadStateBodies(
   ctx: RunContext,
@@ -2510,6 +2517,31 @@ export async function loadStateBodies(
 ): Promise<readonly GoverningBodyRow[]> {
   const discovered = (await loadStoredBodies(ctx, state)) ?? [];
   const byUnit = new Map(discovered.map((body) => [body.unit_key, body]));
+  if (entries === undefined) {
+    const excludedHosts = await loadExcludedDiscoveredHosts();
+    for (const extra of discoveredBodiesForState(state, { excludedHosts })) {
+      const existing = byUnit.get(extra.unit_key);
+      if (existing === undefined) {
+        byUnit.set(extra.unit_key, extra);
+        continue;
+      }
+      if (!existing.pages.some((page) => page.role === 'members')) {
+        const seenUrls = new Set(existing.pages.map((page) => page.url));
+        const additions = extra.pages.filter((page) => !seenUrls.has(page.url));
+        if (additions.length > 0) {
+          const mergedPages = [...existing.pages, ...additions].slice(0, REGISTRY_PAGES_MAX);
+          const mergedTypes = [
+            ...new Set([...existing.office_type_ids, ...extra.office_type_ids]),
+          ].slice(0, 10);
+          byUnit.set(existing.unit_key, {
+            ...existing,
+            office_type_ids: mergedTypes,
+            pages: mergedPages,
+          });
+        }
+      }
+    }
+  }
   for (const entry of entries ?? (await loadGoverningBodies())) {
     if (entry.state !== state) continue;
     // The entry less its `state` and `notes`: the strict row schema refuses both.
