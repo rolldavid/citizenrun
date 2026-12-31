@@ -38,6 +38,30 @@ describe('runStateFor', () => {
     ).toEqual({ runState: 'unavailable', runUnavailable: 'placeholder' });
   });
 
+  it('a placeholder says the same of filing as its dates do', () => {
+    const reasons = Object.fromEntries(
+      FILING_STATUSES.map((filingStatus) => [
+        filingStatus,
+        runStateFor(office({ placeholder: true, filingStatus }), true).runUnavailable,
+      ]),
+    );
+    expect(reasons).toEqual({
+      // The closing day is known: only the steps are missing.
+      not_open_yet: 'filingSteps',
+      open: 'filingSteps',
+      opens_not_known: 'filingSteps',
+      closed: 'closed',
+      no_election: 'placeholder',
+      dates_not_known: 'placeholder',
+    });
+    // What is gone has no steps to wait for.
+    for (const gone of [{ retiredAt: RETIRED_AT }, { endedOn: '2026-06-30' }]) {
+      expect(runStateFor(office({ placeholder: true, ...gone }), true).runUnavailable).toBe(
+        'placeholder',
+      );
+    }
+  });
+
   it('a retired office cannot be run', () => {
     expect(runStateFor(office({ retiredAt: RETIRED_AT }), true)).toEqual({
       runState: 'unavailable',

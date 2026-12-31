@@ -33,6 +33,7 @@ describe('presentRunSlot', () => {
     const labels = (
       [
         ['placeholder', 'No filing details yet'],
+        ['filingSteps', 'No filing steps yet'],
         ['ended', 'Government ended'],
         ['retired', 'No longer listed'],
         ['caucus', 'Filled at a caucus'],
