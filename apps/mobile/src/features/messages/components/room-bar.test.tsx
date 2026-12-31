@@ -18,16 +18,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 
 describe('AudienceStrip', () => {
-  it.each([
-    ['any_member_signed_in', 'Anyone signed in can join.'],
-    ['invited_members', 'Everyone in this group can read it.'],
-  ] as const)('says who reads as the room itself says it (%s)', async (audience, words) => {
-    // The way to the record says nothing about who reads.
+  it('says who reads, with and without a way to the record', async () => {
     for (const recordHref of [null, '/office/zz-example'] as const) {
-      const { unmount } = renderWithProviders(
-        <AudienceStrip audience={audience} recordHref={recordHref} gutter={0} />,
+      const { unmount } = renderWithProviders(<AudienceStrip recordHref={recordHref} gutter={0} />);
+      expect((await screen.findByTestId('messages.audience')).textContent).toContain(
+        'Anyone signed in can join.',
       );
-      expect((await screen.findByTestId('messages.audience')).textContent).toContain(words);
       unmount();
     }
   });

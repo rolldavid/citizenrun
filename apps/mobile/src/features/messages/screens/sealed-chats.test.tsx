@@ -437,7 +437,8 @@ describe('a private group', () => {
     const people = screen.getAllByTestId('messages.question-person').map((one) => one.textContent);
     expect(people).toHaveLength(7);
     expect(people[0]).toContain('@sam.reed');
-    expect(people[4]).toBe('You');
+    expect(people[4]).toContain('Morgan Fixture');
+    expect(people[4]).toContain('@test_viewer · You');
     expect(people[6]).toContain('Hidden person');
   });
 

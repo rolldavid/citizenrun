@@ -558,6 +558,7 @@ function asked(
     seal: sealedFixtures.sealIn({}),
     question: {
       key: 'question',
+      viewer: person(0, 'test_viewer', 'Morgan Fixture'),
       lead,
       changes: { ...NO_CHANGES, ...changes },
       answering,

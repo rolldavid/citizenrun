@@ -234,7 +234,6 @@ export const messages = {
     menu: 'Chat options',
     record: 'View record',
     audience: 'Anyone signed in can join. Only send what you want members to see.',
-    audienceGroup: 'Everyone in this group can read it.',
     empty: 'No messages yet. Write the first one.',
     newMessages: 'New messages',
     newest: 'Newest message',

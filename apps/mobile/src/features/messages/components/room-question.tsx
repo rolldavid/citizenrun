@@ -1,3 +1,4 @@
+import type { UserSummary } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -36,12 +37,6 @@ const ROWS: ViewStyle = { ...ROW_ROOM.area, ...ROW_ROOM.content, paddingBottom: 
 const MANY: ViewStyle = { flex: 1, minHeight: 0, ...ROW_ROOM.area };
 const BESIDE: ViewStyle = { paddingHorizontal: ROW_ROOM.content.paddingHorizontal };
 const HEADING: ViewStyle = { paddingTop: space.x4 };
-// The viewer has no face in the list: their line begins where the names of the others do.
-const YOU: ViewStyle = {
-  justifyContent: 'center',
-  minHeight: size.listRowMin,
-  paddingLeft: size.avatar.sm + space.x3,
-};
 
 /** Holds back presses that were meant for what stood in this place a moment before. */
 function useSettled(): (press: () => void) => () => void {
@@ -57,7 +52,7 @@ function useSettled(): (press: () => void) => () => void {
   );
 }
 
-function Line({ line }: { line: ChangeLine }): JSX.Element {
+function Line({ line, viewer }: { line: ChangeLine; viewer: UserSummary }): JSX.Element {
   const { t } = useInboxT();
   if (line.heading !== null) {
     return (
@@ -69,9 +64,7 @@ function Line({ line }: { line: ChangeLine }): JSX.Element {
     );
   }
   return line.somebody === 'viewer' ? (
-    <View style={YOU} testID="messages.question-person">
-      <Text role="label">{t('messages:row.you')}</Text>
-    </View>
+    <PersonLine user={viewer} note={t('messages:row.you')} testID="messages.question-person" />
   ) : (
     <PersonLine user={line.somebody} testID="messages.question-person" />
   );
@@ -80,10 +73,12 @@ function Line({ line }: { line: ChangeLine }): JSX.Element {
 /** Everybody a yes is about, by name and handle. It is read here, and answered in the question. */
 function ChangesSheet({
   changes,
+  viewer,
   open,
   onClose,
 }: {
   changes: GroupChanges;
+  viewer: UserSummary;
   open: boolean;
   onClose: () => void;
 }): JSX.Element {
@@ -114,7 +109,7 @@ function ChangesSheet({
               items={lines}
               renderItem={(line) => (
                 <View style={BESIDE}>
-                  <Line line={line} />
+                  <Line line={line} viewer={viewer} />
                 </View>
               )}
               keyOf={({ key }) => key}
@@ -127,7 +122,7 @@ function ChangesSheet({
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={ROWS}>
               {lines.map((line) => (
-                <Line key={line.key} line={line} />
+                <Line key={line.key} line={line} viewer={viewer} />
               ))}
             </View>
           </ScrollView>
@@ -151,7 +146,7 @@ export function RoomQuestionBar(props: {
 }
 
 function Asked({
-  question: { key: asked, lead, changes, answering, onYes, onNo },
+  question: { key: asked, viewer, lead, changes, answering, onYes, onNo },
   stale,
 }: {
   question: RoomQuestion;
@@ -237,6 +232,7 @@ function Asked({
       {words.toList === null ? null : (
         <ChangesSheet
           changes={changes}
+          viewer={viewer}
           open={isListOpen}
           onClose={() => {
             setListOpen(false);

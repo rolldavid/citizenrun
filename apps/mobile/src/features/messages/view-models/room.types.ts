@@ -86,6 +86,8 @@ export type GroupChanges = {
 export type RoomQuestion = {
   /** Another one as soon as anything of what is asked is another: an answer is for this one alone. */
   key: string;
+  /** The person of this device, for the line that is about them. */
+  viewer: UserSummary;
   /** This device knows one lead, and is told another; null where the lead stays. */
   lead: { now: GroupSomebody; next: GroupSomebody } | null;
   /** Besides the lead. What the old lead does from then on stands here too. */
