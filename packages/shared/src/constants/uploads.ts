@@ -57,6 +57,9 @@ export const DAILY_SEALED_FILE_QUOTA = {
 /** Seconds a link to an encrypted file is good for: long enough for the largest on a slow line. */
 export const SEALED_FILE_LINK_SECONDS = 900;
 
+/** So long the same request for the packages of others gets the same answer again. */
+export const PACKAGE_ANSWER_KEPT_MINUTES = 15;
+
 /** Avatar upload tickets one user may take in a rolling 24 hours (L-upload-policy). */
 export const AVATAR_UPLOADS_PER_DAY = 20;
 

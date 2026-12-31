@@ -11,6 +11,7 @@ import {
   chatDeviceProofs,
   chatDevices,
   chatEnvelopes,
+  chatKeyClaims,
   chatQueues,
   chatSealedFiles,
   chatInvitations,
@@ -386,6 +387,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_identities: 'until_account_deleted',
   chat_device_lists: 'until_account_deleted',
   chat_key_packages: { rules: ['H14'] },
+  chat_key_claims: { rules: ['H14'] },
   chat_pairings: { rules: ['H14'] },
   chat_device_proofs: { rules: ['H14'] },
   chat_queues: { rules: ['H14'] },
@@ -3719,6 +3721,21 @@ describe('J-cleanup.retention', () => {
     expect(left).toEqual([{ chat: chat.id, place: 4 }]);
     expect(await db.$count(chatDeviceProofs, eq(chatDeviceProofs.accountId, ann.id))).toBe(1);
     expect(ruleRows()['H14']).toBe(3 + 3 + 1);
+  });
+
+  it('H14 a kept answer to a request for keys goes after fifteen minutes', async () => {
+    const clock = new FakeClock();
+    const kept = (mark: string, ageMs: number) => ({
+      mark,
+      answer: randomBytes(40),
+      createdAt: shift(clock.now(), -ageMs),
+    });
+    await getTestDb()
+      .insert(chatKeyClaims)
+      .values([kept('over', 15 * MINUTE_MS), kept('good', 15 * MINUTE_MS - 1)]);
+    await runScope('hourly', clock);
+    const left = await getTestDb().select({ mark: chatKeyClaims.mark }).from(chatKeyClaims);
+    expect(left).toEqual([{ mark: 'good' }]);
   });
 
   it('H14 a request in a protected chat waits for its answer, thirty days and no longer', async () => {

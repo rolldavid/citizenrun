@@ -11,4 +11,5 @@ export interface ProtectedClaimBody {
    * @maxItems 100
    */
   devices: ProtectedClaimBodyDevicesItem[];
+  request?: string;
 }

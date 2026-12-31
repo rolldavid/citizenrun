@@ -60,23 +60,54 @@ export const CLAIMS_PER_DAY = 3;
 export const CLAIMED_PEOPLE_PER_DAY = 50;
 
 /**
- * Counts that somebody takes keys of another person's devices: each taking uses some up. The two stand in
- * the counter as one keyed hash, so that it tells nobody who asked for whom. How many different people it
- * were stands under the one who asks. `isTalking`: the two are in an accepted chat.
+ * How often a day one person may be told that another one's devices have no keys. That takes nothing from
+ * anybody: a new device comes onto its list first and leaves its keys a moment later.
+ */
+export const EMPTY_CLAIMS_PER_DAY = 30;
+
+/** Two people who ask and are asked. `isTalking`: they are in an accepted chat. */
+export type Claim = { from: string; to: string; isTalking: boolean };
+
+/** The two stand in the counters as one keyed hash, so that they tell nobody who asked for whom. */
+function claimKeys(keyRing: KeyRing, { from, to }: Claim): { taken: string; empty: string } {
+  const pair = keyedHash(keyRing, { kind: 'pair', from, to });
+  return { taken: `pc:${pair}:1d`, empty: `pe:${pair}:1d` };
+}
+
+const later = (now: Date): ApiError =>
+  new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+
+/** Refuses whoever has taken keys of this person often enough today. Two at once wait for each other here. */
+export async function requireClaim(
+  tx: Tx,
+  keyRing: KeyRing,
+  claim: Claim,
+  now: Date,
+): Promise<void> {
+  if ((await countWindow(tx, claimKeys(keyRing, claim).taken, '1d', now, 0)) >= CLAIMS_PER_DAY) {
+    throw later(now);
+  }
+}
+
+/**
+ * Counts what somebody was given of another person's devices, after `requireClaim`: keys, of which each taking
+ * uses some up, or the word that there are none. How many different people it were in a day stands under the
+ * one who asks, whatever they were given: so nobody looks who of all has a device that left no keys.
  */
 export async function countClaim(
   tx: Tx,
   keyRing: KeyRing,
-  between: { from: string; to: string; isTalking: boolean },
+  claim: Claim & { hasKeys: boolean },
   now: Date,
 ): Promise<void> {
-  const { from, to, isTalking } = between;
-  const key = `pc:${keyedHash(keyRing, { kind: 'pair', from, to })}:1d`;
-  const times = await countWindow(tx, key, '1d', now);
-  if (times > CLAIMS_PER_DAY) {
-    throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  const { from, isTalking, hasKeys } = claim;
+  const { taken, empty } = claimKeys(keyRing, claim);
+  const times = await countWindow(tx, taken, '1d', now, hasKeys ? 1 : 0);
+  const empties = await countWindow(tx, empty, '1d', now, hasKeys ? 0 : 1);
+  if (empties > EMPTY_CLAIMS_PER_DAY) {
+    throw later(now);
   }
-  if (times > 1 || isTalking) {
+  if (times + empties > 1 || isTalking) {
     return;
   }
   const people = await countWindow(tx, userKey(from, 'claimed_people', '1d'), '1d', now);

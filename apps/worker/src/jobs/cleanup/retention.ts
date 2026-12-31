@@ -26,6 +26,7 @@ import {
   BLOCKED_PHOTO_KEEP_HOURS,
   BundleManifestSchema,
   EXPORT_FILE_TTL_MS,
+  PACKAGE_ANSWER_KEPT_MINUTES,
   REMOVED_CONTENT_KEEP_DAYS,
   ROOM_ENDED_KEEP_DAYS,
   ROOM_HISTORY_KEEP_DAYS,
@@ -68,7 +69,8 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { RETENTION_BATCH_MAX, runBatches } from './retention-loop.ts';
 
-const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 
 /** Rate-limit windows are kept a day after they end. */
@@ -2054,8 +2056,8 @@ async function dropSealedFiles(ctx: JobContext, now: Date): Promise<number> {
 }
 
 // T-chat_envelopes: what every device of the people in a protected chat has fetched, and what nobody
-// fetched for sixty days. T-chat_device_proofs, T-chat_pairings, T-chat_key_packages, T-chat_invitations:
-// what has run out; T-chat_queues: a request that nobody answered for thirty days. T-chat_sealed_files:
+// fetched for sixty days. T-chat_device_proofs, T-chat_pairings, T-chat_key_packages, T-chat_key_claims,
+// T-chat_invitations: what has run out; T-chat_queues: a request that nobody answered for thirty days. T-chat_sealed_files:
 // what was taken back, what no text took in a day, and what one took sixty days ago.
 const H14: RetentionRule = {
   id: 'H14',
@@ -2065,6 +2067,7 @@ const H14: RetentionRule = {
     'chat_device_proofs',
     'chat_pairings',
     'chat_key_packages',
+    'chat_key_claims',
     'chat_invitations',
     'chat_queues',
     'chat_sealed_files',
@@ -2090,7 +2093,19 @@ const H14: RetentionRule = {
       );
       return Object.values(rows).reduce((sum, count) => sum + count, 0);
     }, ctx);
-    return ended + dropped + (await dropSealedFiles(ctx, now));
+    const before = new Date(now.getTime() - PACKAGE_ANSWER_KEPT_MINUTES * MINUTE_MS);
+    const answers = await runBatches(
+      // index: chat_key_claims_age
+      () =>
+        changed(
+          ctx,
+          sql`delete from chat_key_claims where mark in (
+                select mark from chat_key_claims where created_at <= ${before.toISOString()}
+                order by created_at limit ${PROTECTED_ROWS_BATCH} for update skip locked)`,
+        ),
+      ctx,
+    );
+    return ended + dropped + answers + (await dropSealedFiles(ctx, now));
   },
 };
 
