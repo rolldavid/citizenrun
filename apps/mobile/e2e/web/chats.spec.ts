@@ -354,7 +354,7 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
           groups: 1,
           discussions: 0,
           requests: 1,
-          invitations: 0,
+          invitations: server.invited ? 1 : 0,
           threads: 3,
           refreshSeconds: 60,
         });
