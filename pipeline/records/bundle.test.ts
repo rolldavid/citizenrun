@@ -270,7 +270,7 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
   it('a body is written with all its files or with none, and so is a measure part', () => {
     const rows: FinalRows = {
       ...emptyRows(),
-      measures: fixtureScopeRows().NC.measures,
+      measures: [...fixtureScopeRows().NC.measures],
       record_body_members: fixtureScopeRows().NC.record_body_members.filter(
         (row) => row.body_key === 'nc-house',
       ),
@@ -357,7 +357,7 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
     const quiet = Array.from({ length: 6000 }, (_, n) => `legistar:minutes-fixture-${String(n)}`);
     const rows: FinalRows = {
       ...emptyRows(),
-      record_body_members: fixtureScopeRows().NC.record_body_members,
+      record_body_members: [...fixtureScopeRows().NC.record_body_members],
     };
     const bodies = ['nc-house', ...quiet];
     const encoded = encodeRecordsFiles(rows, {
@@ -383,7 +383,7 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
   });
 
   it('each row is asked for its part once, however many bodies there are', () => {
-    const rows: FinalRows = { ...emptyRows(), roll_calls: fixtureScopeRows().US.roll_calls };
+    const rows: FinalRows = { ...emptyRows(), roll_calls: [...fixtureScopeRows().US.roll_calls] };
     const { partOf } = rowParts(rows, new Map());
     let asked = 0;
     encodeRecordsFiles(rows, {
