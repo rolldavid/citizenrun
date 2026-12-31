@@ -44,7 +44,7 @@ const EMAIL = 'auth.email-continue';
 /** The time the fixtures are written at: a code fixture may be sent again 30 seconds later. */
 const FIXTURE_TIME = Date.parse('2027-01-15T12:00:00.000Z');
 const STEP = 'Step 1 of 5';
-const AGREE_SENTENCE = 'I agree to the Terms and the Privacy Policy';
+const AGREE_SENTENCE = 'By continuing, you agree to the Terms and the Privacy Policy.';
 
 type Code = NonNullable<SignInViewModel['code']>;
 
@@ -163,7 +163,7 @@ describe('SignInScreenView', () => {
       [1440, 900],
       [1920, 1080],
     ] as const)('at %i by %i', (width, height) => {
-      expect(Object.keys(FIXTURES)).toHaveLength(29);
+      expect(Object.keys(FIXTURES)).toHaveLength(28);
       setViewport(width, height);
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {
@@ -335,7 +335,7 @@ describe('SignInScreenView', () => {
     const band = 'auth.hero-band';
     const shown = (id: string): boolean => screen.queryByTestId(id) !== null;
     setViewport(1440, 900);
-    for (const vm of [fixtures.signInMethods, fixtures.signInCode, fixtures.signInAgreements]) {
+    for (const vm of [fixtures.signInMethods, fixtures.signInCode, fixtures.signInFinishing]) {
       draw(vm);
       expect([shown(half), shown(band)]).toEqual([true, false]);
       expect(button(half).textContent).toContain('See who represents you.');
@@ -359,9 +359,16 @@ describe('SignInScreenView', () => {
     expect([shown(half), shown(band)]).toEqual([false, false]);
   });
 
-  it('methods name the terms and the privacy policy under the options', () => {
+  it('every form of the first stage says under the ways in what going on agrees to', () => {
     for (const [name, vm] of [
       ['signInMethods', fixtures.signInMethods],
+      ['signInMethodsNoApple', fixtures.signInMethodsNoApple],
+      ['signInEmail', fixtures.signInEmail],
+      ['signInAppleFirst', fixtures.signInAppleFirst],
+      ['signInGoogleFirst', fixtures.signInGoogleFirst],
+      ['signInMethodsSignupsClosed', fixtures.signInMethodsSignupsClosed],
+      ['signInEmailError', fixtures.signInEmailError],
+      ['signInOffline', fixtures.signInOffline],
       ['signInMethodsEmailOnly', fixtures.signInMethodsEmailOnly],
       ['signInMethodsBusy', fixtures.signInMethodsBusy],
       ['signInMethodsNotice', fixtures.signInMethodsNotice],
@@ -369,12 +376,12 @@ describe('SignInScreenView', () => {
       const root = draw(vm);
       const terms = screen.getByTestId('auth.methods-terms');
       const privacy = screen.getByTestId('auth.methods-privacy');
-      // One small line, whole, with a link on each document's name.
+      // One small sentence, whole, with a link on each document's name.
       let line = terms.parentElement;
       while (line !== null && !line.contains(privacy)) {
         line = line.parentElement;
       }
-      expect(line?.textContent, name).toBe('Terms · Privacy policy');
+      expect(line?.textContent, name).toBe(AGREE_SENTENCE);
       expect(root.contains(line), name).toBe(true);
       expect(terms.getAttribute('href'), name).toBe('https://example.test/terms');
       expect(terms.getAttribute('target'), name).toBe('_blank');
@@ -382,7 +389,7 @@ describe('SignInScreenView', () => {
       expect(privacy.getAttribute('href'), name).toBe('https://example.test/privacy');
       expect(privacy.getAttribute('target'), name).toBe('_blank');
       expect(
-        screen.getByRole('link', { name: 'Privacy policy, opens in your browser' }),
+        screen.getByRole('link', { name: 'Privacy Policy, opens in your browser' }),
         name,
       ).toBe(privacy);
       // The line stands under the last option, the terms before the privacy policy.
@@ -836,10 +843,12 @@ describe('SignInScreenView', () => {
     expect(Object.keys(FIXTURES).filter((name) => /dob|aiConsent|aiScreening/i.test(name))).toEqual(
       [],
     );
-    // The one box is all a new account is asked.
-    draw(fixtures.signInAgreements);
-    expect(title()).toBe('Create your account');
-    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    // Nothing is ticked anywhere: the sentence of the first stage is the agreement.
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      cleanup();
+      renderWithProviders(<SignInScreenView vm={vm} />);
+      expect(screen.queryAllByRole('checkbox'), name).toEqual([]);
+    }
   });
 
   it('state picker', () => {
@@ -885,75 +894,15 @@ describe('SignInScreenView', () => {
     ).toEqual(['California', 'Texas']);
   });
 
-  it('one box to agree: unticked, and Continue waits for it', () => {
-    const onAgree = vi.fn<() => void>();
-    const vm: SignInViewModel = {
-      ...fixtures.signInAgreements,
-      agreements: { ...fixtures.signInAgreements.agreements, onAgree },
-    };
-    const root = draw(vm);
-    expect(title()).toBe('Create your account');
-    // One box with its role, its name and its state. Nothing ticks it for the person.
-    const box = (): HTMLElement => button('onboarding.terms-agree');
-    expect(screen.getByRole('checkbox', { name: AGREE_SENTENCE })).toBe(box());
-    expect(root.querySelectorAll('input, [role="checkbox"], [role="switch"]')).toHaveLength(1);
-    expect(box().getAttribute('aria-checked')).toBe('false');
-    expect(root.textContent).toContain(AGREE_SENTENCE);
-    // Both documents are linked from the sentence.
-    const links = [
-      ['auth.agree-terms', 'https://example.test/terms', 'Terms, opens in your browser'],
-      [
-        'auth.agree-privacy',
-        'https://example.test/privacy',
-        'Privacy Policy, opens in your browser',
-      ],
-    ] as const;
-    for (const [testID, href, name] of links) {
-      const link = screen.getByTestId(testID);
-      expect(link.getAttribute('href'), testID).toBe(href);
-      expect(link.getAttribute('target'), testID).toBe('_blank');
-      expect(screen.getByRole('link', { name }), testID).toBe(link);
-    }
-    expect(screen.getAllByRole('link')).toHaveLength(2);
-
-    // Continue takes no press until the box is ticked, and says why.
-    const proceed = (): HTMLElement => button('onboarding.terms-continue');
-    expect(isDisabled(proceed())).toBe(true);
-    expect(proceed().textContent).toBe('Check the box to continue');
-    fireEvent.click(proceed());
-    expect(onAgree).not.toHaveBeenCalled();
-
-    // The tick alone makes nothing: the account waits for Continue.
-    fireEvent.click(box());
-    expect(box().getAttribute('aria-checked')).toBe('true');
-    expect(isDisabled(proceed())).toBe(false);
-    expect(proceed().textContent).toBe('Continue');
-    expect(onAgree).not.toHaveBeenCalled();
-
-    // Unticked again, Continue waits again.
-    fireEvent.click(box());
-    expect(box().getAttribute('aria-checked')).toBe('false');
-    expect(isDisabled(proceed())).toBe(true);
-    fireEvent.click(proceed());
-    expect(onAgree).not.toHaveBeenCalled();
-
-    fireEvent.click(box());
-    fireEvent.click(proceed());
-    expect(onAgree).toHaveBeenCalledTimes(1);
-
-    // The tick lives in the stage and goes with it: drawn again, the box is empty.
-    draw(vm);
-    expect(box().getAttribute('aria-checked')).toBe('false');
-    expect(isDisabled(proceed())).toBe(true);
-  });
-
   it('signing up shows the step bar', () => {
     const signingUp = Object.entries(FIXTURES).filter(
       ([, vm]) => vm.signingUp && vm.blocked === null,
     );
-    expect(signingUp.map(([name]) => name).sort()).toEqual(
-      ['signInAgreements', 'signInCheckingAge', 'signInFinishing', 'signInState'].sort(),
-    );
+    expect(signingUp.map(([name]) => name).sort()).toEqual([
+      'signInCheckingAge',
+      'signInFinishing',
+      'signInState',
+    ]);
     for (const [name, vm] of signingUp) {
       draw(vm);
       const bar = screen.getByRole('progressbar', { name: STEP });
@@ -1029,52 +978,27 @@ describe('SignInScreenView', () => {
     fireEvent.click(proceed());
     fireEvent.keyDown(field('auth.email-field'), { key: 'Enter' });
     expect(onSubmit).not.toHaveBeenCalled();
-
-    // A ticked box makes no account without a connection.
-    const onAgree = vi.fn<() => void>();
-    draw({
-      ...fixtures.signInAgreements,
-      offline: true,
-      agreements: { ...fixtures.signInAgreements.agreements, onAgree },
-    });
-    fireEvent.click(button('onboarding.terms-agree'));
-    expect(button('onboarding.terms-agree').getAttribute('aria-checked')).toBe('true');
-    expect(isDisabled(button('onboarding.terms-continue'))).toBe(true);
-    expect(button('onboarding.terms-continue').textContent).toBe('Needs a connection');
-    fireEvent.click(button('onboarding.terms-continue'));
-    expect(onAgree).not.toHaveBeenCalled();
   });
 
   it('legal links need https', () => {
     const root = draw({
-      ...fixtures.signInAgreements,
-      agreements: {
-        ...fixtures.signInAgreements.agreements,
-        links: {
-          terms: 'http://api.test/terms',
-          privacyPolicy: 'https://example.test/privacy',
-        },
-      },
+      ...fixtures.signInMethodsEmailOnly,
+      legalLinks: { terms: 'http://api.test/terms', privacyPolicy: 'https://example.test/privacy' },
     });
     // The sentence is whole; the document with no https address is words, not a link.
     expect(root.textContent).toContain(AGREE_SENTENCE);
-    expect(screen.queryByTestId('auth.agree-terms')).toBeNull();
+    expect(screen.queryByTestId('auth.methods-terms')).toBeNull();
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
       'https://example.test/privacy',
     ]);
     expect(root.innerHTML).not.toContain('http://api.test');
 
-    draw(fixtures.signInAgreements);
-    expect(screen.getByTestId('auth.agree-terms').getAttribute('href')).toBe(
-      'https://example.test/terms',
-    );
-
-    // The line under the sign-in options follows the same rule.
+    // Neither: the sentence stands without a link.
     const methods = draw({
       ...fixtures.signInMethodsEmailOnly,
       legalLinks: { terms: 'http://api.test/terms', privacyPolicy: '/privacy' },
     });
-    expect(methods.textContent).toContain('Terms · Privacy policy');
+    expect(methods.textContent).toContain(AGREE_SENTENCE);
     expect(screen.queryByTestId('auth.methods-terms')).toBeNull();
     expect(screen.queryByTestId('auth.methods-privacy')).toBeNull();
     expect(screen.queryAllByRole('link')).toEqual([]);

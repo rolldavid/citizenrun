@@ -15,9 +15,7 @@ const PICKS = ['rent-housing', 'climate', 'schools'] as const;
 export async function signUpAfterPress(
   page: Page,
   { email, handle }: { email: string; handle: string },
-  onStep: (
-    step: 'email' | 'code' | 'terms' | 'photo' | 'handle' | 'issues' | 'location',
-  ) => Promise<void>,
+  onStep: (step: 'email' | 'code' | 'photo' | 'handle' | 'issues' | 'location') => Promise<void>,
 ): Promise<void> {
   // In place where the page opens the prompt, whose email choice leads straight to the email field,
   // and at sign-in elsewhere.
@@ -35,12 +33,6 @@ export async function signUpAfterPress(
   await expect(page.getByTestId(auth.codeField)).toBeFocused();
   await onStep('code');
   await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
-
-  const agree = page.getByTestId(onboarding.termsAgree);
-  await expect(agree).toBeVisible();
-  await onStep('terms');
-  await agree.press('Space');
-  await page.getByTestId(onboarding.termsContinue).click();
 
   await expect(page.getByTestId(onboarding.photoSkip)).toBeVisible();
   await onStep('photo');

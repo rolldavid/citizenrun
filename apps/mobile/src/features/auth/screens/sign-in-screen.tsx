@@ -17,7 +17,7 @@ import {
   verifyButton,
 } from '@/features/auth/components/code-control';
 import { EmailField, isEmailAddress } from '@/features/auth/components/email-field';
-import { LegalLine, LinkedSentence } from '@/features/auth/components/legal-line';
+import { LegalLine } from '@/features/auth/components/legal-line';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
 import { ProviderButtons } from '@/features/auth/components/provider-buttons';
 import { stateNameKey } from '@/features/auth/components/state-name';
@@ -32,7 +32,6 @@ import { useFacesSettled } from '@/ui/use-faces-settled';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
-import { Checkbox } from '@/ui/components/checkbox';
 import { Select } from '@/ui/components/select';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -117,8 +116,8 @@ type MethodsStageProps = StageProps & {
 
 /**
  * `methods`: the first screen of sign-in and of sign-up. The email field and its button, which
- * always work, then the providers' own buttons where they are offered, and one small line that names
- * the terms and the privacy policy. A provider chosen in the sign-up prompt comes first and has the
+ * always work, then the providers' own buttons where they are offered, and one small sentence that says
+ * what whoever goes on agrees to: an account can begin with every way in (D-1220). A provider chosen in the sign-up prompt comes first and has the
  * focus: its own button is what its rules let start it.
  */
 function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.Element {
@@ -185,7 +184,6 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
   const legal = (
     <View style={LEGAL}>
       <LegalLine
-        i18nKey="auth:methods.legal"
         links={vm.legalLinks}
         testIDs={{ terms: 'auth.methods-terms', privacy: 'auth.methods-privacy' }}
       />
@@ -369,55 +367,6 @@ function StateStage({ vm, statePicker }: StateStageProps): JSX.Element {
   );
 }
 
-type AgreementsStageProps = StageProps & {
-  agreements: NonNullable<SignInViewModel['agreements']>;
-};
-
-/**
- * `agreements`: the one box of sign-up (D-900). It opens unticked, nothing ticks it for the person,
- * and the button waits for it. The tick lives here and goes when the stage does.
- */
-function AgreementsStage({ vm, agreements }: AgreementsStageProps): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
-  const [agreed, setAgreed] = useState(false);
-  const { links } = agreements;
-  return (
-    <AuthScreen
-      {...frameOf(vm)}
-      onBack={vm.onBack}
-      title={t('auth:agree.title')}
-      action={{
-        label: agreed ? t('auth:agree.continue') : t('auth:agree.needTick'),
-        onPress: () => {
-          if (agreed) {
-            agreements.onAgree();
-          }
-        },
-        disabled: !agreed,
-        testID: 'onboarding.terms-continue',
-      }}
-    >
-      <Checkbox
-        checked={agreed}
-        onChange={setAgreed}
-        label={
-          <LinkedSentence
-            i18nKey="auth:agree.label"
-            role="body"
-            tone="primary"
-            links={{
-              terms: { href: links.terms, testID: 'auth.agree-terms' },
-              privacy: { href: links.privacyPolicy, testID: 'auth.agree-privacy' },
-            }}
-          />
-        }
-        labelText={t('auth:agree.labelText')}
-        testID="onboarding.terms-agree"
-      />
-    </AuthScreen>
-  );
-}
-
 /**
  * One stage at a time; a stage whose own part of the view-model is missing asks nothing. The address
  * typed lives here, so the way back from the code finds it in its field. It is in memory alone and
@@ -438,12 +387,6 @@ function Stage({ vm }: StageProps): JSX.Element {
         <WaitingStage vm={vm} />
       ) : (
         <StateStage vm={vm} statePicker={vm.statePicker} />
-      );
-    case 'agreements':
-      return vm.agreements === null ? (
-        <WaitingStage vm={vm} />
-      ) : (
-        <AgreementsStage vm={vm} agreements={vm.agreements} />
       );
     default:
       return assertNever(vm.stage);

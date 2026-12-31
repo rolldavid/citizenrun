@@ -47,17 +47,11 @@ onFlowComplete:
     id: 'auth.code-field'
 # The field sends the code at the sixth digit.
 - inputText: ${output.code}
-# Sign-up asks no age: the one box to agree follows the code. Continue takes no press before the tick.
+# Sign-up asks no age and shows no stage for the agreement: the photo step follows the code.
 - extendedWaitUntil:
     visible:
-      id: 'onboarding.terms-agree'
+      id: 'onboarding.photo-skip'
     timeout: 15000
-# The sentence's words keep their links for themselves: the tap lands on the box at the row's start.
-- tapOn:
-    id: 'onboarding.terms-agree'
-    point: '6%,50%'
-- tapOn:
-    id: 'onboarding.terms-continue'
 - tapOn:
     id: 'onboarding.photo-skip'
 - tapOn:

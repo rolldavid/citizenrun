@@ -32,16 +32,11 @@ export const SELECTORS = {
       (code: string) => `auth.state-select-options-${code}`,
     ),
     stateContinue: 'auth.state-continue',
-    agreeTerms: 'auth.agree-terms',
-    agreePrivacy: 'auth.agree-privacy',
     reauthSheet: 'auth.reauth-sheet',
     reauthEmail: 'auth.reauth-email',
     addEmailSheet: 'auth.add-email-sheet',
   },
   onboarding: {
-    // The first step of sign-up is drawn by the sign-in screen.
-    termsAgree: 'onboarding.terms-agree',
-    termsContinue: 'onboarding.terms-continue',
     photo: 'onboarding.photo',
     photoChoose: 'onboarding.photo-choose',
     photoSkip: 'onboarding.photo-skip',

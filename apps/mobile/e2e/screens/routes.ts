@@ -3018,11 +3018,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'sign-in-sign-in-agreements',
-    path: '/dev/screens/sign-in/signInAgreements',
-    auth: 'none',
-  },
-  {
     id: 'sign-in-sign-in-adults-only',
     path: '/dev/screens/sign-in/signInAdultsOnly',
     auth: 'none',

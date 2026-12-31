@@ -133,44 +133,16 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
   await untimed(() => shot(page, 'signup-code'));
 
   // Step 3: the code from the dev mailbox; the field sends it at the sixth digit. The web has no
-  // store signal and sign-up asks no age (D-897): the one box to agree follows (D-900), and no
-  // session exists yet.
+  // store signal and sign-up asks no age (D-897), so the account is made at once and its first step
+  // follows: no box and no stage stands between (D-1220). No session exists before the code.
+  expect((await readMe(page)).status, 'no session before the code').toBe(401);
   const code = await readCode(page.request, email);
   await page.getByTestId(auth.codeField).fill(code);
-  const agree = page.getByTestId(onboarding.termsAgree);
-  const proceedToAccount = page.getByTestId(onboarding.termsContinue);
-  await expect(agree).toBeVisible();
-  expect((await readMe(page)).status, 'no session before the sign-up details').toBe(401);
-  await expect(page.locator('[data-testid^="onboarding.age"]'), 'no age is asked').toHaveCount(0);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(t('auth:agree.title'));
-
-  // Step 4: the box is a checkbox with the sentence as its name. It is not ticked for the person,
-  // and Continue waits for the tick. The sentence names both documents; they are links only where
-  // the pages are served over https, which this stack does not do.
-  await expect(page.getByRole('checkbox', { name: t('auth:agree.labelText') })).toHaveCount(1);
-  await expect(agree).toHaveRole('checkbox');
-  await expect(agree).toHaveAccessibleName(t('auth:agree.labelText'));
-  await expect(agree).not.toBeChecked();
-  await expect(proceedToAccount).toBeDisabled();
-  await expect(page.getByText(t('auth:agree.labelText'), { exact: true })).toBeVisible();
-  await expect(page.locator('[data-testid*="ai-consent"]'), 'no AI question').toHaveCount(0);
-  await expect(page.getByText(/\bAI\b|Anthropic/), 'no AI notice').toHaveCount(0);
-  await untimed(() => expectNoA11yViolations(page));
-  await untimed(() => shot(page, 'signup-consent'));
-
-  // Step 5: tick the box, then Continue. The sentence's words take no press, so the links in them
-  // are pressed alone: the press lands on the box, the square at the row's start. The three
-  // documents are recorded with the account (D-351, D-900).
-  const row = await agree.boundingBox();
-  if (row === null) {
-    throw new Error('the box to agree has no place on the page');
-  }
-  await agree.click({ position: { x: row.height / 2, y: row.height / 2 } });
-  await expect(agree).toBeChecked();
-  expect((await readMe(page)).status, 'the tick alone makes no account').toBe(401);
-  await expect(proceedToAccount).toBeEnabled();
-  await proceedToAccount.click();
   await expect(page.getByTestId(onboarding.photoSkip)).toBeVisible();
+  await expect(page.locator('[data-testid^="onboarding.age"]'), 'no age is asked').toHaveCount(0);
+  await expect(page.getByRole('checkbox'), 'nothing to tick').toHaveCount(0);
+
+  // Step 4: the three documents are recorded with the account (D-351).
   await expect(page.locator('[data-testid*="ai-consent"]'), 'no AI question').toHaveCount(0);
   const consented = await signedInMe(page);
   for (const agreement of [

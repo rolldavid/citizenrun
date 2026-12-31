@@ -37,7 +37,6 @@ export const signInMethods = {
   email: { status: 'idle', errorCode: null, retryAfterSeconds: null, onSubmit: noop },
   code: null,
   statePicker: null,
-  agreements: null,
   blocked: null,
   offline: false,
   canLeave: false,
@@ -187,19 +186,6 @@ export const signInState = {
   stage: 'state',
   signingUp: true,
   statePicker: { codes: STATE_CODES, onSubmit: noop },
-} satisfies SignInViewModel;
-
-export const signInAgreements = {
-  ...signInMethods,
-  stage: 'agreements',
-  signingUp: true,
-  agreements: {
-    links: {
-      terms: 'https://example.test/terms',
-      privacyPolicy: 'https://example.test/privacy',
-    },
-    onAgree: noop,
-  },
 } satisfies SignInViewModel;
 
 export const signInAdultsOnly = {
