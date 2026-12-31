@@ -15,35 +15,48 @@ export const LARGE_BODIES_AT_ONCE = 8;
 /** When another try is worth it. */
 const AGAIN_AFTER_SECONDS = 5;
 
-/** So long any large body may be on its way, and a second more for each hundred kilobytes. */
-const ARRIVES_WITHIN_SECONDS = 10;
+/** So long a large body may be on its way at first, and a second more for each hundred kilobytes that came. */
+const FIRST_SECONDS = 10;
 const SLOWEST_BYTES_PER_SECOND = 100 * 1024;
 const arrivesWithin = (bytes: number): number =>
-  1_000 * (ARRIVES_WITHIN_SECONDS + Math.ceil(bytes / SLOWEST_BYTES_PER_SECOND));
+  1_000 * (FIRST_SECONDS + bytes / SLOWEST_BYTES_PER_SECOND);
 
 const tooMany = (): ApiError =>
   new ApiError('rate_limited', { retryAfterSeconds: AGAIN_AFTER_SECONDS });
 
-/** All of a body, or 413 above `most` bytes and 429 when it takes too long. `grown` hears how much is there. */
-async function bodyOf(
-  request: Request,
-  { most, withinMs, grown }: { most: number; withinMs: number; grown: (bytes: number) => void },
-): Promise<Buffer> {
-  if (request.body === null) {
-    return Buffer.alloc(0);
-  }
-  const reader = (request.body as ReadableStream<Uint8Array>).getReader(); // a request's body is bytes
+/** What comes within so many milliseconds, or 429. */
+async function inTime<T>(coming: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   const late = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => {
       reject(tooMany());
-    }, withinMs);
+    }, ms);
   });
+  try {
+    return await Promise.race([coming, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * All of a body, or 413 above `most` bytes. `grown` hears how much is there, and says how many
+ * milliseconds the next part may take.
+ */
+async function bodyOf(
+  request: Request,
+  { most, grown }: { most: number; grown: (bytes: number) => Promise<number> },
+): Promise<Buffer<ArrayBuffer>> {
+  let left = await grown(0);
+  if (request.body === null) {
+    return Buffer.alloc(0);
+  }
+  const reader = (request.body as ReadableStream<Uint8Array>).getReader(); // a request's body is bytes
   const chunks: Uint8Array[] = [];
   let bytes = 0;
   try {
     for (;;) {
-      const { done, value } = await Promise.race([reader.read(), late]);
+      const { done, value } = await inTime(reader.read(), left);
       if (done) {
         return Buffer.concat(chunks, bytes);
       }
@@ -51,11 +64,13 @@ async function bodyOf(
       if (bytes > most) {
         throw new ApiError('payload_too_large');
       }
-      grown(bytes);
+      left = await grown(bytes);
       chunks.push(value);
     }
-  } finally {
-    clearTimeout(timer);
+  } catch (error) {
+    // Nothing more of it is taken in. Nobody waits for that: whoever sends may never end.
+    void reader.cancel().catch(() => undefined);
+    throw error;
   }
 }
 
@@ -71,8 +86,9 @@ type Parts = {
  * groups need. It comes after the session and the rate limits, and before anything is read the length
  * counts to what one account sends in a day, since reading alone costs time: so nobody fills the memory
  * of the server without an account, and one account does it for a moment. While private groups are closed
- * there is no such body: 413 `payload_too_large`. One too many at once, or one that takes too long to
- * arrive, is 429 `rate_limited`. A body whose length nobody said is a usual one until more has come.
+ * there is no such body: 413 `payload_too_large`. One too many at once, or one that comes too slowly, is
+ * 429 `rate_limited`. A body whose length nobody said is a usual one until more has come; from then on it
+ * holds a place and counts as it grows, whatever becomes of it.
  */
 export function largeBody(
   deps: Deps,
@@ -123,23 +139,23 @@ export function largeBody(
       return holdBodyTo(usual)(c, next);
     }
     const { userId } = viewer;
-    const place = { isHeld: false };
-    const grown = (bytes: number): void => {
-      if (bytes > usual && !place.isHeld) {
-        take(userId);
-        place.isHeld = true;
+    const since = performance.now();
+    const place = { isHeld: false, counted: 0 };
+    const grown = async (bytes: number): Promise<number> => {
+      const { counted } = place;
+      if ((said ?? bytes) > Math.max(usual, counted)) {
+        if (!place.isHeld) {
+          take(userId);
+          place.isHeld = true;
+        }
+        place.counted = said ?? Math.ceil(bytes / usual) * usual;
+        await count(userId, place.counted - counted);
       }
+      return since + within(bytes) - performance.now();
     };
     try {
-      grown(said ?? 0);
-      if (said !== null) {
-        await count(userId, said);
-      }
-      const body = await bodyOf(c.req.raw, { most, withinMs: within(said ?? most), grown });
-      if (said === null && body.length > usual) {
-        await count(userId, body.length);
-      }
-      c.req.raw = new Request(c.req.raw, { body: new Uint8Array(body) });
+      const body = await bodyOf(c.req.raw, { most, grown });
+      c.req.raw = new Request(c.req.raw, { body });
       await next();
     } finally {
       if (place.isHeld) {

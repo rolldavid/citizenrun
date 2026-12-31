@@ -20,8 +20,13 @@ function buildApp({
   isOpen = true,
   held,
   aDay = Infinity,
-  withinMs = 60_000,
-}: { isOpen?: boolean; held?: Promise<void>; aDay?: number; withinMs?: number } = {}) {
+  within = () => 60_000,
+}: {
+  isOpen?: boolean;
+  held?: Promise<void>;
+  aDay?: number;
+  within?: (bytes: number) => number;
+} = {}) {
   const deps = createUnitDeps();
   const index = createRouteMetaIndex();
   const app = createRouter();
@@ -44,7 +49,7 @@ function buildApp({
         const sum = seen.counted.reduce((all, each) => all + each, 0);
         return sum > aDay ? Promise.reject(new ApiError('daily_limit_reached')) : Promise.resolve();
       },
-      arrivesWithin: () => withinMs,
+      arrivesWithin: within,
     }),
   );
   const route = defineRoute({
@@ -167,9 +172,9 @@ describe('a large body', () => {
     expect(await sendUnsaid(app, USUAL, 'ann')).toEqual({ status: 200, read: USUAL });
     expect(seen.counted).toEqual([]);
     expect((await send(app, LARGE, 'ann')).status).toBe(200);
-    // Nobody said how long it is, so it counts once all of it is there, before anybody works with it.
+    // Nobody said how long it is, so it counts as it grows, before anybody works with it.
     expect((await sendUnsaid(app, LARGE, 'ann')).status).toBe(200);
-    expect(seen.counted).toEqual([LARGE, LARGE]);
+    expect(seen.counted).toEqual([LARGE, 2 * USUAL, USUAL, USUAL, USUAL]);
     const { handled } = seen;
     expect((await send(app, LARGE, 'ann')).status).toBe(429);
     expect((await sendUnsaid(app, LARGE, 'ann')).status).toBe(429);
@@ -198,8 +203,37 @@ describe('a large body', () => {
     for (const each of waiting) expect((await each).status).toBe(200);
   });
 
+  /** A body that brings its parts at once and then never ends. */
+  const stalled = (app: App, bytes: number, headers: Record<string, string> = {}) => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let sent = 0; sent < bytes; sent += 100) controller.enqueue(new Uint8Array(100));
+      },
+    });
+    const init = { method: 'POST', headers: { 'x-user': 'ann', ...headers }, body, duplex: 'half' };
+    return app.request(new Request('http://localhost/v1/things', init));
+  };
+
+  it('that never ends counts all the same, so its places are not free to hold', async () => {
+    const { app, seen } = buildApp({ aDay: 4 * USUAL, within: () => 20 });
+    for (let n = 0; n < 2; n += 1) {
+      expect((await stalled(app, 2 * USUAL)).status).toBe(429);
+    }
+    const sum = () => seen.counted.reduce((all, each) => all + each, 0);
+    expect(sum()).toBe(4 * USUAL);
+    const last = await stalled(app, 2 * USUAL);
+    expect(await last.json()).toMatchObject({ error: { code: 'daily_limit_reached' } });
+    expect(seen.handled).toBe(0);
+  });
+
+  it('has time for what came and not for what it says is to come', async () => {
+    const { app } = buildApp({ within: (bytes) => (bytes >= LARGE ? 60_000 : 20) });
+    const answer = await stalled(app, 2 * USUAL, { 'Content-Length': String(LARGE) });
+    expect(answer.status).toBe(429);
+  });
+
   it('has to arrive in time over a real connection, and gives its place back', async () => {
-    const { app, seen } = buildApp({ withinMs: 200 });
+    const { app, seen } = buildApp({ within: () => 200 });
     const server = await startTestServer(app);
     onTestFinished(() => server.close());
     const url = `${server.url}/v1/things`;
