@@ -354,11 +354,11 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     expect(reveal).toMatchObject({
       exactDistrictCount: 14,
       officeCount: 38,
-      approximateCount: 2,
       precision: 'exact',
       sequence: true,
     });
     expect(reveal.districts).toHaveLength(14);
+    expect(reveal.mayInclude).toHaveLength(2);
     await waitFor(() => {
       expect(revealOf(hook.result.current.vm).map).toEqual({
         status: 'ready',

@@ -2,6 +2,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -12,7 +13,9 @@ import type { RevealMapState } from '@/features/onboarding/components/reveal-map
 import { HELD, RevealRows } from '@/features/onboarding/components/reveal-rows';
 import { RevealSummary } from '@/features/onboarding/components/reveal-summary';
 import { StepFooter } from '@/features/onboarding/components/step-footer';
+import { useMayInclude } from '@/features/onboarding/components/use-may-include';
 import type { DistrictRevealViewModel } from '@/features/onboarding/view-models/reveal.types';
+import { MoreRows } from '@/ui/components/more-rows';
 import { Text } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
 import { motion, useFade, useReducedMotion, useRise } from '@/ui/motion';
@@ -24,7 +27,10 @@ const REVEAL_NAMESPACES = ['onboarding', 'common', 'explore'] as const;
 
 const TEST_IDS = {
   screen: 'onboarding.reveal',
+  row: 'onboarding.reveal-row',
   mayInclude: 'onboarding.reveal-may-include',
+  mayRow: 'onboarding.reveal-may-row',
+  more: 'onboarding.reveal-may-more',
   continue: 'onboarding.reveal-continue',
 } as const;
 
@@ -42,7 +48,7 @@ const AFTER_ROWS: ViewStyle = { marginTop: space.x4, gap: space.x4 };
  * sentence with the two real numbers, a card for each district, and one button. The districts are
  * drawn one at a time, smallest first, in the color of their level, and each one's card rises as it
  * lands; the map then settles on the person's own districts (D-1100). The sentence, the cards
- * of districts with no outline and the notes rise with the last district. Under reduced motion, and when the map
+ * of districts with no outline and the districts that may include the person rise with the last district. Under reduced motion, and when the map
  * cannot join in, everything arrives at once. No figure counts up, and the button never waits. Drawn by
  * the location step in place of its content: it has no route of its own.
  */
@@ -132,7 +138,8 @@ export function OnboardingRevealScreenView({ vm }: { vm: DistrictRevealViewModel
     onPress: vm.onDone,
     testID: TEST_IDS.continue,
   };
-  const mayInclude = vm.approximateCount > 0;
+  const columns = compact || tight ? 1 : 2;
+  const may = useMayInclude(vm.mayInclude, (row) => row.level);
 
   return (
     <AuthScreen
@@ -159,18 +166,37 @@ export function OnboardingRevealScreenView({ vm }: { vm: DistrictRevealViewModel
         <RevealRows
           rows={vm.rows}
           isShown={(row) => reveal.done || drawn.has(row.id)}
-          columns={compact || tight ? 1 : 2}
+          columns={columns}
           t={words}
+          testID={TEST_IDS.row}
         />
-        {mayInclude ? (
+        {vm.mayInclude.length > 0 ? (
           <Animated.View style={[AFTER_ROWS, rise]} {...(reveal.done ? {} : HELD)}>
             <Text
               role="caption"
               tone="secondary"
               {...(reveal.done ? { testID: TEST_IDS.mayInclude } : {})}
             >
-              {t('onboarding:reveal.mayInclude', { count: vm.approximateCount })}
+              {t('onboarding:reveal.mayInclude', { count: vm.mayInclude.length })}
             </Text>
+            <View>
+              <RevealRows
+                rows={may.shown}
+                isShown={() => reveal.done}
+                columns={columns}
+                t={words}
+                landing={may.landing}
+                testID={TEST_IDS.mayRow}
+              />
+              <MoreRows
+                label={t('common:device.location.showMore', { count: may.waiting })}
+                accessibilityLabel={t('common:device.location.showMoreName', {
+                  count: may.waiting,
+                })}
+                onMore={may.onMore}
+                testID={TEST_IDS.more}
+              />
+            </View>
           </Animated.View>
         ) : null}
       </Animated.View>

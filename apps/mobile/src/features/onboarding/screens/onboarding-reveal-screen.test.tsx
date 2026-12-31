@@ -40,6 +40,7 @@ const MAP = 'onboarding.reveal-map';
 const MAP_WAIT = 'onboarding.reveal-map-loading';
 const SUMMARY = 'onboarding.reveal-summary';
 const ROW = 'onboarding.reveal-row';
+const MORE = 'onboarding.reveal-may-more';
 const CONTINUE = 'onboarding.reveal-continue';
 const FOURTEEN = 'You live in 14 districts with 38\u00a0elected\u00a0offices.';
 const SETTLE = 240;
@@ -108,6 +109,13 @@ function levelOf(name: string): string {
 /** The rows' texts, top to bottom; none when no row is drawn. */
 function rowNames(): string[] {
   return screen.queryAllByTestId(ROW).map((row) => row.getAttribute('aria-label') ?? '');
+}
+
+/** The same for the districts that may include the person. */
+function mayNames(): string[] {
+  return screen
+    .queryAllByTestId('onboarding.reveal-may-row')
+    .map((row) => row.getAttribute('aria-label') ?? '');
 }
 
 /** The map reports that it has loaded. */
@@ -301,21 +309,49 @@ describe('OnboardingRevealScreenView', () => {
     );
   });
 
-  it('names the districts that may include the person in one line, and asks for no address', () => {
+  it('lists the districts that may include the person after the certain ones, and asks for no address', () => {
     draw(fixtures.revealApproximate, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
       '2 more districts may include you.',
     );
+    expect(mayNames()).toEqual([
+      'Fixture Fire District, Special district',
+      'Fixture Library District, Special district',
+    ]);
+    expect(screen.queryByTestId(MORE)).toBeNull();
     expect(document.body.textContent).not.toMatch(/address/i);
-    // They are named in that one line: neither drawn, nor counted, nor given a row.
+    // They are neither drawn, nor counted, nor among the certain ones.
     expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
     expect(screen.getAllByTestId(ROW)).toHaveLength(14);
     expect(outlines()).toHaveLength(14);
 
-    draw({ ...fixtures.revealApproximate, approximateCount: 1 }, STILL);
+    const [one] = fixtures.revealApproximate.mayInclude;
+    draw({ ...fixtures.revealApproximate, mayInclude: one === undefined ? [] : [one] }, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
       '1 more district may include you.',
     );
+  });
+
+  it('shows three of a level that may include the person, and the others after one press', () => {
+    draw(fixtures.revealZip, STILL);
+    const first = mayNames();
+    const levels = first.map((name) => name.slice(name.indexOf(', ') + 2));
+    expect(levels.filter((level) => level === 'State')).toHaveLength(3);
+    expect(levels.filter((level) => level === 'Special district')).toHaveLength(3);
+    const all = fixtures.revealZip.mayInclude.length;
+    const more = screen.getByTestId(MORE);
+    expect(more.textContent).toBe(`Show ${String(all - first.length)} more`);
+    expect(more.getAttribute('aria-label')).toBe(
+      `Show ${String(all - first.length)} more districts that may include you`,
+    );
+
+    fireEvent.click(more);
+    const names = mayNames();
+    expect(names).toHaveLength(all);
+    // Nothing that stood moves; the first one that came has the focus.
+    expect(names.slice(0, first.length)).toEqual(first);
+    expect(screen.queryByTestId(MORE)).toBeNull();
+    expect(document.activeElement?.textContent).toContain(names[first.length]?.split(', ')[0]);
   });
 
   it('the dark theme passes the dark style', () => {
@@ -421,7 +457,7 @@ describe('OnboardingRevealScreenView', () => {
         { status: 'loading', data: null },
         () => undefined,
       ),
-      approximateCount: 2,
+      mayInclude: fixtures.revealApproximate.mayInclude,
       map: fixtures.revealFourteen.map,
     };
     expect(vm.districts).toHaveLength(14);
