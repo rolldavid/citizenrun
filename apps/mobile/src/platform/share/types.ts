@@ -18,6 +18,16 @@ export type ShareOutcome =
 /** A file behind an address the API issued for this one use. */
 export type IssuedFile = { url: string; fileName: string; mimeType: string };
 
+/** A file of a private chat, opened on this device and nowhere else. */
+export type OpenedFile = {
+  /** A blob: address in a browser, a file of the app's cache on a phone. */
+  uri: string;
+  fileName: string;
+  mimeType: string;
+  /** Called once, when nothing reads the address any more. On a phone the file has left it by then. */
+  release: () => void;
+};
+
 export interface ShareModule {
   // PM-share
   /** Phones: always true. Web: whether navigator.share and navigator.canShare exist; a file share also needs
@@ -50,4 +60,6 @@ export interface ShareModule {
    *  it where they choose. The app opens nothing of it and keeps no copy. The address is a secret:
    *  never logged or kept. */
   saveFile(file: IssuedFile): Promise<'saved' | 'failed'>;
+  /** The same for a file that this device has opened itself. */
+  saveOpened(file: OpenedFile): Promise<'saved' | 'failed'>;
 }

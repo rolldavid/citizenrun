@@ -3,7 +3,14 @@ import { newId } from '@citizenrun/shared';
 import { isIssuedUrlAllowed } from '@/platform/links/issued-url';
 
 import { shareImageUrl } from './image-url';
-import type { IssuedFile, PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
+import type {
+  IssuedFile,
+  OpenedFile,
+  PreparedShare,
+  ShareModule,
+  ShareOutcome,
+  ShareRequest,
+} from './types';
 
 // PM-share and PM-share-image on the web: the Web Share API where the browser has it, else the
 // clipboard and a download of the office image, fetched when the menu opens (D-184). Each action
@@ -173,6 +180,21 @@ function saveFile({ url, fileName }: IssuedFile): Promise<'saved' | 'failed'> {
   }
 }
 
+/** A browser begins to read a download some time after the press, and does not say when it is done. */
+const READ_AFTER_MS = 60_000;
+
+function saveOpened({ uri, fileName, release }: OpenedFile): Promise<'saved' | 'failed'> {
+  try {
+    if (!uri.startsWith('blob:')) throw new Error('not a file of this page');
+    startDownload(uri, fileName);
+  } catch {
+    release();
+    return Promise.resolve('failed');
+  }
+  setTimeout(release, READ_AFTER_MS);
+  return Promise.resolve('saved');
+}
+
 function downloadImage(prepared: PreparedShare): Promise<ShareOutcome> {
   const image = heldImage(prepared);
   if (image === null || typeof document === 'undefined') {
@@ -213,6 +235,7 @@ export const share: ShareModule = {
   shareImage,
   downloadImage,
   saveFile,
+  saveOpened,
   release,
 };
 

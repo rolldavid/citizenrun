@@ -9,7 +9,14 @@ import { isIssuedUrlAllowed } from '@/platform/links/issued-url';
 import { session } from '@/platform/session';
 
 import { shareImageUrl } from './image-url';
-import type { IssuedFile, PreparedShare, ShareModule, ShareOutcome, ShareRequest } from './types';
+import type {
+  IssuedFile,
+  OpenedFile,
+  PreparedShare,
+  ShareModule,
+  ShareOutcome,
+  ShareRequest,
+} from './types';
 
 // PM-share and PM-share-image on iOS and Android: a link through the system share sheet, and an
 // office's image downloaded to the cache when the menu opens and shared as a PNG file (D-184, D-541).
@@ -26,6 +33,7 @@ type CacheFile = {
   readonly uri: string;
   readonly exists: boolean;
   delete(): void;
+  move(destination: File): Promise<void>;
 };
 
 // the web type-check reads the library's web typing, whose File declares none of these members
@@ -179,6 +187,8 @@ function removeFolder(...parts: string[]): void {
 /** The files being handed over; what else lies in the folder an ended process left. */
 const saving = new Set<string>();
 
+// What a process left that ended while another app could still read: the app's start loads this module.
+removeFolder();
 onSessionEnd(() => {
   saving.clear();
   removeFolder();
@@ -189,8 +199,11 @@ function nameIn(fileName: string): string {
   return fileName.replace(/[/\\:]/g, '-').replace(/^\.+/, '') || 'file';
 }
 
-async function saveFile({ url, fileName, mimeType }: IssuedFile): Promise<'saved' | 'failed'> {
-  if (!isIssuedUrlAllowed(url)) return 'failed';
+/** Has a file brought into a folder of its own, under its name, and gives it to the system's sheet. */
+async function handOver(
+  { fileName, mimeType }: Pick<IssuedFile, 'fileName' | 'mimeType'>,
+  bringTo: (file: File) => Promise<unknown>,
+): Promise<'saved' | 'failed'> {
   if (saving.size === 0) removeFolder();
   const isSameSession = holdSession();
   const id = newId();
@@ -203,8 +216,7 @@ async function saveFile({ url, fileName, mimeType }: IssuedFile): Promise<'saved
     const { directory, members } = folder(id);
     members.create({ intermediates: true });
     const file = new File(directory, nameIn(fileName));
-    // No headers: the address alone opens it.
-    await File.downloadFileAsync(url, file);
+    await bringTo(file);
     if (!isSameSession()) {
       forget();
       return 'failed';
@@ -217,6 +229,27 @@ async function saveFile({ url, fileName, mimeType }: IssuedFile): Promise<'saved
   if (Platform.OS === 'ios') forget();
   else setTimeout(forget, READ_AFTER_MS);
   return 'saved';
+}
+
+async function saveFile(issued: IssuedFile): Promise<'saved' | 'failed'> {
+  if (!isIssuedUrlAllowed(issued.url)) return 'failed';
+  // No headers: the address alone opens it.
+  return handOver(issued, (file) => File.downloadFileAsync(issued.url, file));
+}
+
+/** Moved, not copied: there is one readable copy at any time. */
+async function saveOpened(opened: OpenedFile): Promise<'saved' | 'failed'> {
+  let isReleased = false;
+  const release = (): void => {
+    if (!isReleased) opened.release();
+    isReleased = true;
+  };
+  const outcome = await handOver(opened, async (file) => {
+    await asCacheFile(new File(opened.uri)).move(file);
+    release();
+  });
+  release();
+  return outcome;
 }
 
 export const share: ShareModule = {
@@ -236,6 +269,7 @@ export const share: ShareModule = {
   shareImage,
   downloadImage: () => Promise.resolve('unsupported'),
   saveFile,
+  saveOpened,
   release,
 };
 
