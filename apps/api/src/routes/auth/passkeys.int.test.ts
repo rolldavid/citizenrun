@@ -2,12 +2,13 @@ import { authChallenges, authIdentities, passkeys, sessions, users } from '@citi
 import { insertUser } from '@citizenrun/db/testing';
 import { BRAND, ERROR_CODES, PASSKEYS_MAX, PASSKEY_PROOF_MS } from '@citizenrun/shared';
 import type { ErrorCode, PasskeyList, SessionInfo } from '@citizenrun/shared';
+import { newEmailCode } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { passkeyProof } from '../../services/auth/passkey-proof.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { insertIdentity, insertSession } from '../../testing/factories.ts';
+import { insertEmailCode, insertIdentity, insertSession } from '../../testing/factories.ts';
 import { FakePasskey, UNCHECKED_TOUCH } from '../../testing/fakes/passkey.ts';
 import type { PasskeyTweaks } from '../../testing/fakes/passkey.ts';
 import { findTextInTables } from '../../testing/find-in-tables.ts';
@@ -464,6 +465,50 @@ describe('the passkeys of an account', () => {
     const other = await passkeyAccount(testApp);
     await expectError(await remove(own.auth, other.key.id), 'not_found');
     await expectStatus(await touchToSignIn(testApp, other.key), 200);
+  });
+});
+
+describe('an old session of an account with a passkey alone', () => {
+  async function verifyEmail(email: string, intent: string, auth: TestAuth | null) {
+    const now = testApp.deps.clock.now();
+    const code = newEmailCode();
+    const { pendingToken } = await insertEmailCode(testApp.deps.db, testApp.deps.keyRing, {
+      email,
+      code,
+      expiresAt: new Date(now.getTime() + 10 * MINUTE_MS),
+      lastSentAt: now,
+    });
+    const body = { pendingToken, code, intent };
+    const send = (as: TestAuth | null) => postAs(testApp, '/v1/auth/email/verify', as, body);
+    return { response: await send(auth), send };
+  }
+
+  it('adds no way in, and so opens no door to the others', async () => {
+    const { userId, auth, key } = await passkeyAccount(testApp);
+    testApp.deps.clock.advance(30 * 24 * 60 * MINUTE_MS);
+    await expectError(await touchToAdd(testApp, auth, newKey()), 'recent_sign_in_required');
+    const added = await verifyEmail('another@example.test', 'add_email', auth);
+    await expectError(added.response, 'recent_sign_in_required');
+    // The address signs nobody in to this account.
+    const { response } = await verifyEmail('another@example.test', 'sign_in', null);
+    await expectError(response, 'signup_details_required');
+    await expectStatus(await touchToSignIn(testApp, key), 200);
+    const { db } = testApp.deps;
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    expect(user?.email).toBeNull();
+    expect(await db.select().from(authIdentities)).toEqual([]);
+  });
+
+  it('adds the address with the same code after one touch', async () => {
+    const { auth, key } = await passkeyAccount(testApp);
+    testApp.deps.clock.advance(16 * MINUTE_MS);
+    const added = await verifyEmail('own@example.test', 'add_email', auth);
+    await expectError(added.response, 'recent_sign_in_required');
+    const again = await touchToSignIn(testApp, key, { auth, intent: 'reauth' });
+    expect(again.status).toBe(200);
+    const { token } = await again.json<SessionInfo>();
+    const answer = await added.send({ kind: 'bearer', token: token ?? '' });
+    expect((await answer.json<SessionInfo>()).me.email).toBe('own@example.test');
   });
 });
 

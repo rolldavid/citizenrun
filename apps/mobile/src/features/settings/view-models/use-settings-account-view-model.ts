@@ -96,7 +96,10 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
-            onOpenAddEmail: flow.open,
+            // Signed in anew before the address is typed, as nobody should be sent a code for nothing.
+            onOpenAddEmail: () => {
+              reauth.run(me.session.sensitiveActionsUntil, flow.open);
+            },
             onCloseAddEmail: flow.close,
             onLogoutAll: logoutAll.run,
           },

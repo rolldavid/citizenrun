@@ -43,7 +43,16 @@ const START = {
   expiresAt: '2027-01-15T12:10:00.000Z',
   resendAvailableAt: '2020-01-01T00:00:00.000Z',
 };
-const NO_EMAIL = fixtureMe({ email: null, signInMethods: ['apple'] });
+const LATE = '2099-01-01T00:00:00.000Z';
+const LONG_AGO = '2020-01-01T00:00:00Z';
+
+/** Somebody who signed in a moment ago, or, with `until`, whenever. */
+function person(over: Partial<Me>, until = LATE): Me {
+  const me = fixtureMe(over);
+  return { ...me, session: { ...me.session, sensitiveActionsUntil: until } };
+}
+
+const NO_EMAIL = person({ email: null, signInMethods: ['apple'] });
 
 let stub: ApiStub;
 
@@ -240,13 +249,7 @@ describe('the ways in', () => {
     ],
     expiresAt: '2099-01-15T12:05:00.000Z',
   };
-  const LATE = '2099-01-01T00:00:00.000Z';
   const done = { kind: 'empty', status: 204 } as const;
-
-  function person(over: Partial<Me>): Me {
-    const me = fixtureMe(over);
-    return { ...me, session: { ...me.session, sensitiveActionsUntil: LATE } };
-  }
 
   function open(me: Me, after: Me, routes: Parameters<ApiStub['use']>[0]) {
     passkeyFake.support();
@@ -312,11 +315,7 @@ describe('the ways in', () => {
   });
 
   it('asks for a sign-in first where the last one is too long ago', () => {
-    const me = fixtureMe({ signInMethods: ['email'] });
-    const old = {
-      ...me,
-      session: { ...me.session, sensitiveActionsUntil: '2020-01-01T00:00:00Z' },
-    };
+    const old = person({ signInMethods: ['email'] }, LONG_AGO);
     const hook = open(old, old, []);
     act(() => {
       dataOf(hook.result.current).ways.onAddPasskey?.();
@@ -324,6 +323,90 @@ describe('the ways in', () => {
     expect(dataOf(hook.result.current).reauth.open).toBe(true);
     expect(passkeyFake.calls).toEqual([]);
     expect(requestsTo('POST', '/v1/auth/passkey/challenge')).toEqual([]);
+  });
+
+  describe('an email for an account with a passkey alone', () => {
+    const TOUCH = '/v1/auth/passkey/sign-in';
+    const alone: Partial<Me> = { email: null, signInMethods: [], passkeyCount: 1 };
+    const withEmail = person({ ...alone, email: NEW_EMAIL, signInMethods: ['email'] });
+    const answer = (me: Me) => json(200, fixtureSessionInfo({ token: null, me }));
+
+    async function start(until: string, verified: StubReply[]): Promise<Hook> {
+      const me = person(alone, until);
+      const hook = open(me, me, [
+        { method: 'POST', path: TOUCH, reply: answer(person(alone)) },
+        { method: 'POST', path: '/v1/auth/email/start', reply: json(200, START) },
+        ...verified.map((reply) => ({
+          method: 'POST' as const,
+          path: '/v1/auth/email/verify',
+          reply,
+        })),
+      ]);
+      // The page waits for the list of the passkeys.
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+      });
+      return hook;
+    }
+
+    function touch(hook: Hook): void {
+      act(() => {
+        dataOf(hook.result.current).reauth.onPasskey?.();
+      });
+    }
+
+    it('takes one touch and then the code, where the last sign-in is long ago', async () => {
+      const hook = await start(LONG_AGO, [answer(withEmail)]);
+      act(() => {
+        dataOf(hook.result.current).onOpenAddEmail();
+      });
+      // No address is asked for yet, and nobody is sent a code for nothing.
+      expect(dataOf(hook.result.current).addEmail.stage).toBe('closed');
+      expect(dataOf(hook.result.current).reauth.open).toBe(true);
+      touch(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).addEmail.stage).toBe('email');
+      });
+      expect(dataOf(hook.result.current).reauth.open).toBe(false);
+      act(() => {
+        dataOf(hook.result.current).addEmail.email.onSubmit(NEW_EMAIL);
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).addEmail.stage).toBe('code');
+      });
+      submitCode(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).me.email).toBe(NEW_EMAIL);
+      });
+      expect(dataOf(hook.result.current).addEmail.stage).toBe('closed');
+      expect(requestsTo('POST', TOUCH)).toHaveLength(1);
+      expect(requestsTo('POST', TOUCH)[0]?.body).toMatchObject({ intent: 'reauth' });
+      expect(requestsTo('POST', '/v1/auth/email/verify')).toHaveLength(1);
+    });
+
+    it('sends the same code again after the touch, where the time ran out meanwhile', async () => {
+      const hook = await start(LATE, [apiError(403, 'recent_sign_in_required')]);
+      await toCode(hook);
+      submitCode(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).reauth.open).toBe(true);
+      });
+      stub.use([
+        { method: 'POST', path: TOUCH, reply: answer(person(alone)) },
+        { method: 'POST', path: '/v1/auth/passkey/challenge', reply: json(200, CHALLENGE) },
+        { method: 'POST', path: '/v1/auth/email/verify', reply: answer(withEmail) },
+      ]);
+      touch(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).me.email).toBe(NEW_EMAIL);
+      });
+      expect(dataOf(hook.result.current).reauth.open).toBe(false);
+      expect(dataOf(hook.result.current).addEmail.stage).toBe('closed');
+      expect(requestsTo('POST', '/v1/auth/email/verify').map(({ body }) => body)).toEqual([
+        { pendingToken: START.pendingToken, code: '123456', intent: 'add_email' },
+        { pendingToken: START.pendingToken, code: '123456', intent: 'add_email' },
+      ]);
+    });
   });
 
   it('takes a passkey off after the touch of one', async () => {
