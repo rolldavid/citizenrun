@@ -2,8 +2,9 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { sealedFixtures } from '@/features/sealed/fixtures';
 import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { hapticsFake } from '@/test/platform/haptics';
@@ -457,9 +458,11 @@ describe('ThreadScreenView', () => {
     const accept = screen.getByTestId('messages.request-accept');
     expect(accept.textContent).toBe('Accept');
     expect(screen.queryByText('Decline')).toBeNull();
-    // No composer and no photo button in a request.
-    expect(screen.queryByTestId('messages.composer')).toBeNull();
-    expect(screen.queryByTestId('messages.send')).toBeNull();
+    const bar = screen.getByRole('group', { name: 'Sam Fixture wants to chat' });
+    expect(bar.contains(accept)).toBe(true);
+    // It stands over the messages, and an answer can be written under them, without a photo.
+    expect(follows(bar, screen.getByTestId('messages.thread'))).toBe(true);
+    expect(await field()).toBeTruthy();
     expect(screen.queryByTestId('messages.attach')).toBeNull();
     // A link in a request is plain text: nothing in the thread can be followed.
     const list = screen.getByTestId('messages.thread');
@@ -485,15 +488,23 @@ describe('ThreadScreenView', () => {
     expect(onAccept).toHaveBeenCalledTimes(1);
   });
 
-  it('replaces the composer on a request', async () => {
-    await draw('threadRequestIncoming');
-    expect(screen.getByTestId('messages.request-accept')).toBeTruthy();
-    expect(screen.getByTestId('messages.request-block')).toBeTruthy();
-    expect(screen.getByTestId('messages.request-report')).toBeTruthy();
-    expect(screen.queryByTestId('messages.composer')).toBeNull();
-    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+  it('says once who asks, and leaves the focus where it is', async () => {
+    const announce = vi.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    onTestFinished(() => {
+      announce.mockRestore();
+    });
+    const vm = withComposer('threadRequestIncoming', {});
+    const view = await drawView(<ThreadScreenView vm={vm} />);
+    view.rerender(at(withComposer('threadRequestIncoming', { answering: 'accept' })));
+    expect(announce.mock.calls).toEqual([['Sam Fixture wants to chat']]);
+    // On the name of the chat, as on every page that opens.
+    expect(document.activeElement?.getAttribute('aria-level')).toBe('1');
+    view.rerender(at(withData('threadRequestIncoming', { seal: sealedFixtures.sealIn() })));
+    expect(screen.queryByTestId('messages.sealed-request')).toBeNull();
+    expect(await field()).toBeTruthy();
+  });
 
-    // Where no message can be sent, one line of text stands in the composer's place.
+  it('has one line in place of the field where nothing can be sent', async () => {
     await draw('threadBlocked');
     expect(await screen.findAllByText(CLOSED)).toHaveLength(1);
     expect(screen.queryByTestId('messages.composer')).toBeNull();
@@ -509,7 +520,6 @@ describe('ThreadScreenView', () => {
     };
     await drawView(<ThreadScreenView vm={stale} />);
     const accept = screen.getByTestId('messages.request-accept');
-    expect(accept.textContent).toBe('Needs a connection');
     expect(accept.getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(accept);
     expect(onAccept).not.toHaveBeenCalled();
@@ -664,23 +674,15 @@ describe('ThreadScreenView', () => {
 
   it('new pair', async () => {
     await draw('threadNew');
-    expect(screen.getByTestId('messages.thread-new').textContent).toBe(
-      "They don't follow you, so this goes to their requests as text only.",
-    );
+    // Nothing is explained: only who can read it.
+    expect(screen.getByTestId('messages.encrypted').textContent).toBe('End-to-end encrypted');
     expect(screen.queryByTestId('messages.seen')).toBeNull();
     expect(bubbles()).toHaveLength(0);
     // The composer is there, with no photo button in what will be a request.
     expect(await field()).toBeTruthy();
     expect(screen.queryByTestId('messages.attach')).toBeNull();
-    // A pair that will talk at once says so.
     await draw('threadNewActive');
-    expect(screen.getByTestId('messages.thread-new').textContent).toBe(
-      'This starts a conversation.',
-    );
     expect(await screen.findByTestId('messages.attach')).toBeTruthy();
-    // An existing conversation with messages has no such line.
-    await draw('threadActive');
-    expect(screen.queryByTestId('messages.thread-new')).toBeNull();
   });
 
   it('waiting', async () => {

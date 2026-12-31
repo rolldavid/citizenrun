@@ -21,6 +21,7 @@ import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import type { ChatKind, ChatThread, ChatsPage, ChatsUnread } from '../data/chat-types';
 import { chatsKeys } from '../data/use-chats';
+import { groupKeys } from '../data/use-groups';
 
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
 import { forgetFilterForTests } from './kept-filter';
@@ -74,7 +75,12 @@ function conversation(n: number, other: UserSummary): ConversationView {
   };
 }
 
-const WITH_DANA = conversation(1, DANA);
+const WITH_DANA: ConversationView = {
+  ...conversation(1, DANA),
+  state: 'request_incoming',
+  unread: true,
+  createdAt: '2026-11-16T12:08:30.000Z',
+};
 
 function thread(n: number, kind: ChatKind, minute: number): ChatThread {
   return {
@@ -126,13 +132,13 @@ type Routes = {
   list?: (request: RecordedRequest) => StubReply;
 };
 
-function firstPage(): StubReply {
-  return json(200, { items: [WITH_DANA], nextCursor: null });
+function asking(...items: ConversationView[]): StubReply {
+  return json(200, { items, nextCursor: null });
 }
 
 function answer(routes: Routes = {}): void {
   stub.use([
-    { method: 'GET', path: LIST, reply: routes.list ?? (() => firstPage()) },
+    { method: 'GET', path: LIST, reply: routes.list ?? (() => asking()) },
     {
       method: 'GET',
       path: CHATS,
@@ -184,12 +190,10 @@ function data(vm: InboxViewModel) {
 }
 
 const INBOX: InboxRouteInput = {
-  box: 'inbox',
   selectedId: null,
   selectedKind: null,
   share: false,
 };
-const REQUESTS: InboxRouteInput = { ...INBOX, box: 'requests' };
 
 async function render(input: InboxRouteInput = INBOX, me: Me | null = fixtureMe()) {
   if (me !== null) writeMeToCache(queryClient.get(), me);
@@ -255,31 +259,18 @@ describe('useInboxViewModel', () => {
 
     queryClientFake.setOnline(true);
     answer();
-    const before = requestsTo(LIST).length;
     const ready = await render({
-      ...REQUESTS,
-      selectedId: WITH_DANA.id,
-      selectedKind: 'dm',
+      ...INBOX,
+      selectedId: OFFICE_CHAT.id,
+      selectedKind: 'discussion',
     });
     const vm = ready.result.current;
     expect(vm.status === 'ready' ? vm.stale : null).toBe(false);
     const ok = data(vm);
-    expect(ok.box).toBe('requests');
-    expect(ok.selectedId).toBe(WITH_DANA.id);
-    expect(ok.conversations.items).toEqual([
-      { conversation: WITH_DANA, href: `/chats/dm/${WITH_DANA.id}` },
-    ]);
-    expect(ok.conversations.status).toBe('end');
+    expect(ok.selectedId).toBe(OFFICE_CHAT.id);
     expect(ok.dmsOpen).toEqual({ enabled: true, message: null });
     expect(ok.inboxHref).toBe('/chats');
-    expect(ok.requestsHref).toBe('/chats/requests');
     expect(ok.toast).toBeNull();
-    // On Requests the inbox is not asked for.
-    expect(
-      requestsTo(LIST)
-        .slice(before)
-        .map((request) => request.query),
-    ).toEqual([{ box: 'requests' }]);
   });
 
   it('hears of groups that are not open while it is on screen, and only then', async () => {
@@ -309,15 +300,57 @@ describe('useInboxViewModel', () => {
     expect(liveRooms.reader()).toBeNull();
   });
 
-  it('counts default to zero', async () => {
+  it('knows how many invitations wait, and none until that is known', async () => {
     answer();
     const hook = await render();
-    expect(data(hook.result.current).counts).toEqual({ requests: 0, invitations: 0 });
+    expect(data(hook.result.current).invited).toBe(0);
     hook.unmount();
     queryClient.get().clear();
     answer({ unread: { requests: 2, invitations: 100 } });
     const known = await render();
-    expect(data(known.result.current).counts).toEqual({ requests: 2, invitations: 100 });
+    expect(data(known.result.current).invited).toBe(100);
+  });
+
+  it('somebody new stands among the chats, with the direct messages alone where a filter is on', async () => {
+    answer({ list: () => asking(WITH_DANA) });
+    const hook = await render();
+    const shown = () =>
+      data(hook.result.current).chats.list.items.map(({ thread: { id: each } }) => each);
+    expect(shown()).toEqual([OFFICE_CHAT.id, WITH_DANA.id, GROUP_CHAT.id]);
+    expect(data(hook.result.current).chats.list.items[1]).toMatchObject({
+      thread: { title: '@dana.okafor', unread: true, personId: DANA.id },
+      href: `/chats/dm/${WITH_DANA.id}`,
+    });
+    expect(data(hook.result.current).askers).toEqual([DANA]);
+    expect(requestsTo(LIST).map(({ query }) => query)).toEqual([{ box: 'requests' }]);
+    await run(() => {
+      data(hook.result.current).chats.onFilter('group');
+    });
+    expect(shown()).not.toContain(WITH_DANA.id);
+    await run(() => {
+      data(hook.result.current).chats.onFilter('dm');
+    });
+    expect(shown()).toContain(WITH_DANA.id);
+  });
+
+  it('says so where those who ask did not come, and asks again', async () => {
+    let fails = true;
+    answer({ list: () => (fails ? apiError(500, 'internal') : asking(WITH_DANA)) });
+    const hook = await render();
+    await advance(10_000);
+    const { list } = data(hook.result.current).chats;
+    expect([list.status, list.items.length]).toEqual(['moreFailed', 2]);
+    fails = false;
+    await run(list.onRetryMore);
+    const after = data(hook.result.current).chats.list;
+    expect([after.status, after.items.length]).toEqual(['end', 3]);
+  });
+
+  it('does not say that there are no chats before it knows whether somebody asks', async () => {
+    answer({ chats: () => chatsPage([]), list: () => ({ kind: 'hang' }) });
+    const hook = await render();
+    const { list } = data(hook.result.current).chats;
+    expect([list.status, list.items]).toEqual(['loading', []]);
   });
 
   it('the inbox shows every kind, and a filter one kind of it at once', async () => {
@@ -333,8 +366,6 @@ describe('useInboxViewModel', () => {
       `/chats/group/${GROUP_CHAT.id}`,
     ]);
     expect(ready.chats.list.status).toBe('ready');
-    // On the inbox with the picker closed, no box of messages is asked for.
-    expect(requestsTo(LIST)).toEqual([]);
 
     await run(() => {
       ready.chats.onFilter('group');
@@ -454,9 +485,6 @@ describe('useInboxViewModel', () => {
     at = '2026-11-17T12:00:00.000Z';
     await run(data(second.result.current).onRefresh);
     expect(data(second.result.current).added).not.toBeNull();
-    second.unmount();
-    // Requests say nothing of it.
-    expect(data((await render(REQUESTS)).result.current).added).toBeNull();
   });
 
   it('keeps in mind what was told also where it is known late who is here', async () => {
@@ -480,14 +508,14 @@ describe('useInboxViewModel', () => {
           ? json(200, { items: [WITH_DANA], nextCursor: 'cursor-2' })
           : { kind: 'hang' },
     });
-    const hook = await render(REQUESTS);
-    expect(data(hook.result.current).conversations.status).toBe('ready');
+    const hook = await render();
+    expect(data(hook.result.current).chats.list.status).toBe('ready');
     await run(() => {
-      data(hook.result.current).conversations.onEndReached();
+      data(hook.result.current).chats.list.onEndReached();
     });
-    expect(data(hook.result.current).conversations.status).toBe('loadingMore');
+    expect(data(hook.result.current).chats.list.status).toBe('loadingMore');
     await run(() => {
-      data(hook.result.current).conversations.onEndReached();
+      data(hook.result.current).chats.list.onEndReached();
     });
     const nextPages = requestsTo(LIST).filter((request) => request.query.cursor === 'cursor-2');
     expect(nextPages).toHaveLength(1);
@@ -504,6 +532,7 @@ describe('useInboxViewModel', () => {
     });
     expect(requestsTo(CHATS)).toHaveLength(2);
     expect(refetch).toHaveBeenCalledWith({ queryKey: chatsKeys.unread(), type: 'active' });
+    expect(refetch).toHaveBeenCalledWith({ queryKey: groupKeys.invitations(), type: 'active' });
   });
 
   it('knows whether groups and discussions let anybody in, and for whom that is new', async () => {

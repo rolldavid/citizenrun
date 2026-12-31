@@ -7,7 +7,7 @@ import { markNavigationReady } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
 import { TABS_OVERHANG } from '@/ui/components/tabs';
 
@@ -15,7 +15,7 @@ import * as fixtures from '../view-models/inbox.fixtures';
 import type { InboxReady, InboxViewModel } from '../view-models/inbox.types';
 import * as threadFixtures from '../view-models/thread.fixtures';
 
-import { InboxScreenView, RequestsScreenView } from './inbox-screen';
+import { InboxScreenView } from './inbox-screen';
 import { MessagesSplitPreview } from './thread-screen-preview';
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
@@ -126,8 +126,6 @@ vi.mock('@/ui/components/toast', async (importOriginal) => {
 type Ready = Extract<InboxViewModel, { status: 'ready' }>;
 
 const FIXTURES: Readonly<Record<string, InboxViewModel>> = fixtures;
-const INBOX_NAMES = Object.keys(FIXTURES).filter((name) => name.startsWith('inbox'));
-const REQUESTS_NAMES = Object.keys(FIXTURES).filter((name) => name.startsWith('requests'));
 /** Under an hour after the fixtures' newest message, so every age is a fixed one. */
 const NOW = new Date('2026-11-16T17:00:00.000Z');
 const COMPACT = [390, 844] as const;
@@ -136,8 +134,8 @@ const EXPANDED = [1440, 900] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PRESSABLE = '[role="button"], [role="link"], [role="tab"], a, input';
 
-function viewOf(name: string, vm: InboxViewModel): ReactElement {
-  return name.startsWith('requests') ? <RequestsScreenView vm={vm} /> : <InboxScreenView vm={vm} />;
+function viewOf(vm: InboxViewModel): ReactElement {
+  return <InboxScreenView vm={vm} />;
 }
 
 /** Renders one view in a window, in place of whatever was drawn before. */
@@ -164,7 +162,7 @@ function fixture(name: string): InboxViewModel {
 
 /** Draws one named fixture with the view its name asks for. */
 function draw(name: string, viewport: readonly [number, number] = COMPACT): void {
-  drawView(viewOf(name, fixture(name)), viewport);
+  drawView(viewOf(fixture(name)), viewport);
 }
 
 function readyOf(vm: InboxViewModel): Ready {
@@ -203,13 +201,12 @@ function expectFixture(name: string, viewport: readonly [number, number]): void 
   const vm = fixture(name);
   draw(name, viewport);
   const said = `${name} ${String(viewport[0])}`;
-  // The bar's title is the one level 1 heading, and says which list it is.
-  const isInbox = !name.startsWith('requests');
+  // The bar's title is the one level 1 heading.
   expect(
     screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent),
     said,
-  ).toEqual([isInbox ? 'Chats' : 'Requests']);
-  // The filters stand over the chats in every state, and never over the requests.
+  ).toEqual(['Chats']);
+  // The filters stand over the chats in every state.
   const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
   expect(
     screen
@@ -217,13 +214,13 @@ function expectFixture(name: string, viewport: readonly [number, number]): void 
       .filter((tab) => tab.getAttribute('aria-selected') === 'true')
       .map((tab) => tab.getAttribute('data-testid')),
     said,
-  ).toEqual(isInbox ? [`messages.filter-${filter}`] : []);
+  ).toEqual([`messages.filter-${filter}`]);
   expectControlsNamed(said);
   if (vm.status === 'ready') {
-    // One row for each chat, or for each request.
-    const list = screen.getByTestId(isInbox ? 'messages.inbox' : 'messages.requests');
+    // One row for each chat.
+    const list = screen.getByTestId('messages.inbox');
     expect(within(list).queryAllByTestId('messages.row'), said).toHaveLength(
-      (isInbox ? vm.data.chats.list : vm.data.conversations).items.length,
+      vm.data.chats.list.items.length,
     );
   } else {
     expect(rows(), said).toHaveLength(0);
@@ -258,9 +255,9 @@ function expectNamedControls(said: string): void {
   }
 }
 
-describe('InboxScreenView and RequestsScreenView', () => {
+describe('InboxScreenView', () => {
   it('the fixtures hold the states', () => {
-    expect(INBOX_NAMES).toEqual(
+    expect(Object.keys(FIXTURES)).toEqual(
       expect.arrayContaining([
         'inboxLoading',
         'inboxReady',
@@ -271,16 +268,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
         'inboxError',
         'inboxOffline',
         'inboxStale',
-      ]),
-    );
-    expect(REQUESTS_NAMES).toEqual(
-      expect.arrayContaining([
-        'requestsLoading',
-        'requestsReady',
-        'requestsEmpty',
-        'requestsError',
-        'requestsOffline',
-        'requestsStale',
       ]),
     );
   });
@@ -311,9 +298,9 @@ describe('InboxScreenView and RequestsScreenView', () => {
 
   it('renders in the dark theme', () => {
     const errors = vi.spyOn(console, 'error');
-    for (const name of ['inboxReady', 'inboxExpanded', 'requestsReady']) {
+    for (const name of ['inboxReady', 'inboxExpanded', 'inboxAsked']) {
       for (const viewport of [COMPACT, EXPANDED]) {
-        drawView(viewOf(name, fixture(name)), viewport, { theme: 'dark' });
+        drawView(viewOf(fixture(name)), viewport, { theme: 'dark' });
         expect(rows().length, name).toBeGreaterThan(0);
       }
     }
@@ -397,22 +384,17 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(onRetryMore).toHaveBeenCalledTimes(1);
   });
 
-  it('requests stand in a quiet row over the chats, with what waits', () => {
-    draw('inboxReady');
-    const row = screen.getByTestId('messages.requests-row');
-    expect(row.getAttribute('href')).toBe('/chats/requests');
-    expect(row.textContent).toContain('Requests');
-    expect(row.textContent).not.toContain('Messages and invitations');
-    // Two wait, and the row's name says so.
-    expect(row.getAttribute('aria-label')).toContain('2');
-    // An invitation counts as a request does.
-    drawView(
-      <InboxScreenView vm={withData('inboxReady', { counts: { requests: 2, invitations: 3 } })} />,
+  it('somebody new stands among the chats, with the words, and there is no other place for them', () => {
+    draw('inboxAsked');
+    const previews = rows().map(
+      (row) => within(row).getByTestId('messages.row-preview').textContent,
     );
-    expect(screen.getByTestId('messages.requests-row').textContent).toContain('5');
-    // Nothing waits: the way there stays, with no number.
-    draw('inboxEmpty');
-    expect(screen.getByTestId('messages.requests-row').textContent).not.toMatch(/\d/);
+    expect(previews).toHaveLength(9);
+    expect(previews).toContain('Hello, are you the one running for the school board here?');
+    // Words that are kept from sight are not shown before the person answers.
+    expect(previews).toContain('Hidden message');
+    expect(document.querySelector('a[href$="/requests"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Requests');
   });
 
   it('the filters end where the chats begin, so a phone reads them first', () => {
@@ -427,22 +409,9 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(box).toBeDefined();
   });
 
-  it('the inbox is a place of its own, and Requests leads back to it', () => {
+  it('the inbox is a place of its own', () => {
     draw('inboxReady');
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
-    // Opened by its address: Back leads to the chats.
-    draw('requestsReady');
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
-    resetRouterMock();
-    setCanGoBack(true);
-    draw('requestsReady');
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
-    resetRouterMock();
-    draw('requestsReady', EXPANDED);
-    fireEvent.click(screen.getByTestId('messages.requests-back'));
-    expect(routerCalls.map(({ path }) => path)).toEqual(['/chats']);
   });
 
   it('new chat', () => {
@@ -456,9 +425,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
     // It stands there from the first moment, so the arriving list moves nothing.
     draw('inboxLoading');
     expect(screen.getByTestId('messages.new')).toBeTruthy();
-    // Requests are answered, not begun.
-    draw('requestsReady');
-    expect(screen.queryByTestId('messages.new')).toBeNull();
   });
 
   it('paused', () => {
@@ -491,26 +457,6 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(screen.queryByTestId('messages.paused')).toBeNull();
   });
 
-  it('requests note', () => {
-    draw('requestsReady');
-    expect(screen.getByTestId('messages.requests-note').textContent).toBe(
-      'Requests are text only. The sender is not told whether you saw them.',
-    );
-    // A hidden first message never shows its words, and a link in a preview is plain text.
-    expect(
-      rows().map((row) => within(row).getByTestId('messages.row-preview').textContent),
-    ).toEqual([
-      'Hello, are you the one running for the school board here?',
-      'Hidden message',
-      'The meeting notes are at https://example.test/a if you want them.',
-    ]);
-    expect(
-      screen.getByTestId('messages.requests').querySelectorAll('a[href^="http"]'),
-    ).toHaveLength(0);
-    draw('inboxReady');
-    expect(screen.queryByTestId('messages.requests-note')).toBeNull();
-  });
-
   it('empty states', () => {
     const onNewChat = vi.fn();
     drawView(<InboxScreenView vm={fixtures.inboxEmpty} onNewChat={onNewChat} />);
@@ -539,29 +485,15 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(document.body.textContent).not.toContain('choose Discuss');
     expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     expect(screen.getByTestId('messages.empty-explore')).toBeTruthy();
-
-    draw('requestsEmpty');
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No requests.');
-    expect(
-      screen.getByText(
-        "Messages from people you don't follow and invitations to groups show up here.",
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
-    expect(within(screen.getByTestId('messages.requests')).queryAllByRole('button')).toHaveLength(
-      0,
-    );
-    // The note stays above an empty box.
-    expect(screen.getByTestId('messages.requests-note')).toBeTruthy();
   });
 
-  it('invitations stand over the requests and tell of a group only its name and who invites', () => {
+  it('invitations stand over the chats and tell of a group only its name and who invites', () => {
     const onAccept = vi.fn();
     const onDecline = vi.fn();
-    const vm = fixture('requestsInvited');
+    const vm = fixture('inboxInvited');
     if (vm.status !== 'ready' || vm.data.invitations === null) throw new Error('no invitations');
     drawView(
-      <RequestsScreenView
+      <InboxScreenView
         vm={{
           ...vm,
           data: { ...vm.data, invitations: { ...vm.data.invitations, onAccept, onDecline } },
@@ -586,18 +518,21 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect((over ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
 
-  it('says that nothing waits only once requests and invitations are both known', () => {
-    for (const [name, none] of [
-      ['requestsEmpty', true],
-      ['requestsInvitedOnly', false],
-      ['requestsInvitedLoading', false],
-    ] as const) {
-      drawView(<RequestsScreenView vm={fixture(name)} />);
-      expect(screen.queryAllByText('No requests.'), name).toHaveLength(none ? 1 : 0);
-    }
-    drawView(<RequestsScreenView vm={fixture('requestsInvitedFailed')} />);
+  it('says that the invitations did not come, and leaves them out where no groups stand', () => {
+    draw('inboxInvitedFailed');
     expect(screen.getByTestId('messages.invitations-failed')).toBeTruthy();
     expect(rows().length).toBeGreaterThan(0);
+    const { data } = readyOf(fixtures.inboxInvited);
+    for (const [filter, count] of [
+      ['all', 2],
+      ['group', 2],
+      ['dm', 0],
+      ['discussion', 0],
+    ] as const) {
+      const vm = withData('inboxInvited', { chats: { ...data.chats, filter } });
+      drawView(<InboxScreenView vm={vm} />);
+      expect(screen.queryAllByTestId('messages.invitation'), filter).toHaveLength(count);
+    }
   });
 
   it('announces no discussions and groups before they open, and says where joining is paused', () => {
@@ -770,13 +705,13 @@ describe('InboxScreenView and RequestsScreenView', () => {
       fireEvent.click(retry);
       expect(onRetry).toHaveBeenCalledTimes(1);
 
-      drawView(<RequestsScreenView vm={{ status: 'offline', onRetry }} />, viewport);
+      drawView(<InboxScreenView vm={{ status: 'offline', onRetry }} />, viewport);
       expect(screen.getAllByRole('heading', { level: 2 })[0]?.textContent).toBe('No connection.');
       expect(screen.getByText('This screen needs a connection the first time.')).toBeTruthy();
       fireEvent.click(screen.getByTestId('messages.retry'));
       expect(onRetry).toHaveBeenCalledTimes(2);
       // The title still says which list failed.
-      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Requests');
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chats');
     }
   });
 

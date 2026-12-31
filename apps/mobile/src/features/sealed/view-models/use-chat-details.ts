@@ -2,7 +2,6 @@ import { encodeQr } from '@citizenrun/shared/qr';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { OpenChats, PersonView } from '@/lib/protected-chats';
-import { scan } from '@/platform/scan';
 
 import { comparedOf, halvesOf } from './from-core';
 import type { CodeMatrix, DetailsViewModel } from './sealed.types';
@@ -133,8 +132,6 @@ export function useChatDetails({
       isGroup: false,
       other: { name: other.name, handle: other.handle },
       compared: comparedOf(person?.compared ?? null),
-      // What reads codes is not there in a browser alone.
-      inBrowser: !scan.supported,
       numbers: state.numbers,
       differs: state.differs,
       hasNewNumbers: state.hasNewNumbers,

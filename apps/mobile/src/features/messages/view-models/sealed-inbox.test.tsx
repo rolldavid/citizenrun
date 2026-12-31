@@ -5,11 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { privateChat } from '@/test/private-chats';
 
-import { presentChatRow, presentRequestRow } from '../components/present-chat-row';
+import { presentChatRow } from '../components/present-chat-row';
 import type { ChatThread } from '../data/chat-types';
 
-import type { ChatEntry, ConversationEntry } from './inbox.types';
-import { asElsewhere, asSilent, withSealedRequests, withSealedRows } from './sealed-inbox.build';
+import type { ChatEntry } from './inbox.types';
+import { asSilent, withSealedRows } from './sealed-inbox.build';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -143,53 +143,25 @@ describe('the list with private chats', () => {
   });
 
   it('shows the first words of a request only from the person who asks', () => {
-    const asks = { conversation: { id: 'a', other: DANA, lastMessage: null } };
-    const rows = [asks] as unknown as readonly ConversationEntry[];
+    const rows = [row({ unread: true })];
     const chat = privateChat({
       chat: 'c',
       conversation: 'a',
       other: 'dana',
       last: last('2026-11-16T12:00:00.000Z', 'Hello'),
     });
-    expect(withSealedRequests(rows, [chat])[0]?.conversation.lastMessage?.preview).toBe('Hello');
-    expect(withSealedRequests(rows, [{ ...chat, other: 'mallory' }])).toEqual(rows);
+    const shown = (more: Partial<typeof chat>) =>
+      withSealedRows(rows, [{ ...chat, ...more }], OPTIONS)[0]?.thread;
+    expect(shown({})?.preview?.text).toBe('Hello');
+    expect(shown({ other: 'mallory' })).toEqual(rows[0]?.thread);
     // It is new until it was looked at. The server does not know which.
-    for (const unread of [1, 0]) {
-      const [only] = withSealedRequests(rows, [{ ...chat, unread }]);
-      expect(only?.conversation.unread).toBe(unread > 0);
-    }
-  });
-
-  it('says on a device without the chats that their texts are not here, and never that there are none', () => {
-    const preview = {
-      text: 'From before',
-      own: false,
-      author: null,
-      attachment: null,
-      shared: false,
-    };
-    const rows = [row({}), row({ preview }), row({ kind: 'group' })];
-    const words = asElsewhere(rows).map((entry) => presentChatRow(entry, t, CTX, false).preview);
-    expect(words).toEqual(['Not on this device.', 'From before', 'Start the conversation']);
-    const asks = { conversation: { id: 'a', other: DANA, lastMessage: null } };
-    const requests = asElsewhere([asks] as unknown as readonly ConversationEntry[]);
-    expect(requests.map(({ isElsewhere }) => isElsewhere)).toEqual([true]);
+    for (const unread of [1, 0]) expect(shown({ unread })?.unread).toBe(unread > 0);
   });
 
   it('says nothing of a private chat whose words this device has not read yet', () => {
     const rows = asSilent([row({}), row({ kind: 'group' })]);
     const words = rows.map((entry) => presentChatRow(entry, t, CTX, false).preview);
     expect(words).toEqual(['', 'Start the conversation']);
-    const asks = {
-      conversation: {
-        id: 'a',
-        other: DANA,
-        lastMessage: null,
-        createdAt: '2026-11-16T12:00:00.000Z',
-      },
-    };
-    const [asked] = asSilent([asks] as unknown as readonly ConversationEntry[]);
-    expect(asked === undefined ? null : presentRequestRow(asked, t, CTX, false).preview).toBe('');
   });
 
   it('holds a chat whose first text has not left yet, where direct messages stand', () => {

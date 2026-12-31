@@ -6656,11 +6656,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'messages-requests-requests-long-text-x130',
-    path: '/dev/screens/messages-requests/requestsLongText?textScale=1.3',
-    auth: 'none',
-  },
-  {
     id: 'messages-room-long-text-x130',
     path: '/dev/screens/messages-room/roomLongText?textScale=1.3',
     auth: 'none',
@@ -7504,7 +7499,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeRaceOutside',
     auth: 'none',
   },
-  // Messages: the inbox and Requests, in the app's shell with Messages active.
+  // Messages: the inbox, in the app's shell with Messages active.
   { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
   { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
   { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
@@ -7604,59 +7599,26 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSyncFreshBusy',
     auth: 'none',
   },
+  { id: 'messages-inbox-asked', path: '/dev/screens/messages/inboxAsked', auth: 'none' },
+  { id: 'messages-inbox-invited', path: '/dev/screens/messages/inboxInvited', auth: 'none' },
   {
-    id: 'messages-requests-requests-loading',
-    path: '/dev/screens/messages-requests/requestsLoading',
+    id: 'messages-inbox-invited-answering',
+    path: '/dev/screens/messages/inboxInvitedAnswering',
     auth: 'none',
   },
   {
-    id: 'messages-requests-requests-ready',
-    path: '/dev/screens/messages-requests/requestsReady',
+    id: 'messages-inbox-invited-loading',
+    path: '/dev/screens/messages/inboxInvitedLoading',
     auth: 'none',
   },
   {
-    id: 'messages-requests-invited',
-    path: '/dev/screens/messages-requests/requestsInvited',
+    id: 'messages-inbox-invited-failed',
+    path: '/dev/screens/messages/inboxInvitedFailed',
     auth: 'none',
   },
   {
-    id: 'messages-requests-invited-only',
-    path: '/dev/screens/messages-requests/requestsInvitedOnly',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-invited-loading',
-    path: '/dev/screens/messages-requests/requestsInvitedLoading',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-invited-failed',
-    path: '/dev/screens/messages-requests/requestsInvitedFailed',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-requests-empty',
-    path: '/dev/screens/messages-requests/requestsEmpty',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-requests-long-text',
-    path: '/dev/screens/messages-requests/requestsLongText',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-requests-error',
-    path: '/dev/screens/messages-requests/requestsError',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-requests-offline',
-    path: '/dev/screens/messages-requests/requestsOffline',
-    auth: 'none',
-  },
-  {
-    id: 'messages-requests-requests-stale',
-    path: '/dev/screens/messages-requests/requestsStale',
+    id: 'messages-inbox-invited-long-text',
+    path: '/dev/screens/messages/inboxInvitedLongText',
     auth: 'none',
   },
   // A thread, each state of it; on a wide screen beside the list of conversations.
@@ -8246,6 +8208,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-sealed-request',
     path: '/dev/screens/messages-id/threadSealedRequest',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-request-long-name',
+    path: '/dev/screens/messages-id/threadSealedRequestLongName',
     auth: 'none',
   },
   // The two panes of a wide screen with a thread open.

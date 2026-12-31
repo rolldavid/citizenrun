@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useAccountReport, useChatDetails } from '@/features/sealed';
-import type { ChatSeal } from '@/features/sealed';
+import type { ChatNote, ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
@@ -15,6 +15,7 @@ import type { ChatOnScreen, ChatView, LineView, OpenChats } from '@/lib/protecte
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
+import { dropYes, noteYes } from '@/lib/private-chats-note';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
@@ -84,8 +85,10 @@ type Local = {
   sentHere: ReadonlySet<string>;
   answering: 'accept' | null;
   toast: ThreadToast | null;
-  /** What is to go with the next words. */
-  sharing: SharedItem | null;
+  /** What is to go with the next words, and to whom. */
+  sharing: { person: string; item: SharedItem } | null;
+  /** Whom the page was with as it was drawn first. */
+  firstWith: string | null;
   begun: Begun | null;
   /** The message that could not be discarded, while it is asked whether to delete it for both. */
   removing: string | null;
@@ -104,6 +107,7 @@ const FRESH: Local = {
   answering: null,
   toast: null,
   sharing: null,
+  firstWith: null,
   begun: null,
   removing: null,
   returned: 0,
@@ -245,6 +249,7 @@ export function useSealedThreadViewModel(
   const conversationId = route.kind === 'conversation' ? route.id : null;
   const newPairUserId = route.kind === 'newPair' ? route.userId : null;
   const { me, source: meSource } = useMe();
+  const account = me?.id ?? null;
   const online = useIsOnline();
   const isPaused = me !== null && privateStandingOf(me) === 'paused';
   const appFocused = useAppFocused();
@@ -318,12 +323,6 @@ export function useSealedThreadViewModel(
     if (foundId === null || newPairUserId === null) return;
     // The new address names nobody.
     heldPrivately().meant.set(foundId, newPairUserId);
-    // What was typed since the first message goes along.
-    const typed = privateDraft(routeId);
-    if (typed !== '') {
-      keepPrivateDraft(foundId, typed);
-      keepPrivateDraft(routeId, '');
-    }
     if (!isDrawn || known === null) {
       replaceWith(router, dmPath(foundId));
       return;
@@ -331,7 +330,7 @@ export function useSealedThreadViewModel(
     // Drawn at once from what the server said of the pair, and asked for again all the same.
     client.setQueryData<ConversationView>(liveKeys.conversation(foundId), known, { updatedAt: 0 });
     router.setParams({ id: foundId });
-  }, [client, foundId, isDrawn, known, newPairUserId, routeId, router]);
+  }, [client, foundId, isDrawn, known, newPairUserId, router]);
 
   const showToast = useCallback((toast: FilesNotice | { kind: 'unsendable' }) => {
     setLocal((now) => ({ ...now, toast: { ...toast, seq: (now.toast?.seq ?? 0) + 1 } }));
@@ -353,6 +352,16 @@ export function useSealedThreadViewModel(
   // the one with this person, or closes.
   const { refetch: refetchLookup } = lookup;
   const { refetch: refetchConversation } = conversationQuery;
+  // Somebody who blocks closes the chat for the other one too, and it is there again after that. A text
+  // that arrives in it says so: the server is asked once for each, and never by the clock.
+  const isClosedHere = conversationQuery.error?.code === 'not_found';
+  const here = list.data?.find((one) => one.conversation === conversationId);
+  const newest = conversationId === null ? null : (here?.last?.message ?? null);
+  const closedAt = useRef(newest);
+  useEffect(() => {
+    if (isClosedHere && newest !== closedAt.current) void refetchConversation();
+    closedAt.current = newest;
+  }, [isClosedHere, newest, refetchConversation]);
   const onSomebodyElse = useCallback(() => {
     setLocal(losing);
   }, []);
@@ -488,7 +497,12 @@ export function useSealedThreadViewModel(
     [lines, local.openedWith],
   );
   if (hasData && local.openedWith === null) {
-    setLocal((now) => ({ ...now, openedWith, openedWithout: opened === null }));
+    setLocal((now) => ({
+      ...now,
+      openedWith,
+      openedWithout: opened === null,
+      firstWith: otherId,
+    }));
   }
 
   const drawn = useMemo(
@@ -516,9 +530,30 @@ export function useSealedThreadViewModel(
   const onRemovingClose = useCallback(() => {
     setLocal((now) => ({ ...now, removing: null }));
   }, []);
+  const startMode = conversation === null ? (lookup.data?.startMode ?? null) : null;
+  const plain = composerState({
+    suspended: me?.status === 'suspended',
+    dmsOpen: me?.flags.dmsOpen ?? { enabled: true, message: null },
+    // Photos, videos and files of private chats come with a later step.
+    uploadsOpen: false,
+    conversation,
+    startMode,
+    refusal: refusedFor(lines),
+  });
+  // Whether it is a request is what this device knows: the server's answer may still be the one before.
+  const isAsked = chat?.isRequest ?? plain.mode === 'request';
+  const asks = isAsked && plain.closedReason !== 'suspended' && shut === null;
+  const isPausedForAll = me?.flags.dmsOpen.enabled === false;
+  // The field stays open under somebody who asks: an answer is a yes.
+  const composer: typeof plain = isPausedForAll
+    ? { ...plain, mode: 'closed', closedReason: plain.closedReason ?? 'dms_paused' }
+    : plain.mode === 'request' || (isAsked && plain.closedReason !== 'suspended')
+      ? { ...plain, mode: 'open', closedReason: null }
+      : plain;
   const seal: ChatSeal = {
     notes: drawn.notes,
     isRequest: chat?.isRequest ?? null,
+    asks,
     canDelete: chat === null || chat.isRequest || !chat.isNotOpened,
     removing:
       removing === null
@@ -542,25 +577,6 @@ export function useSealedThreadViewModel(
     onReport,
     details,
   };
-
-  const startMode = conversation === null ? (lookup.data?.startMode ?? null) : null;
-  const plain = composerState({
-    suspended: me?.status === 'suspended',
-    dmsOpen: me?.flags.dmsOpen ?? { enabled: true, message: null },
-    // Photos, videos and files of private chats come with a later step.
-    uploadsOpen: false,
-    conversation,
-    startMode,
-    refusal: refusedFor(lines),
-  });
-  // Whether it is a request is what this device knows: the server's answer may still be the one before.
-  const isShutForAll = plain.closedReason === 'suspended' || plain.closedReason === 'dms_paused';
-  const composer: typeof plain =
-    chat?.isRequest === true && !isShutForAll
-      ? { ...plain, mode: 'request', closedReason: null }
-      : plain.mode === 'closed'
-        ? plain
-        : { ...plain, mode: plain.mode === 'request' && chat !== null ? 'open' : plain.mode };
 
   const toConfirm = isLost ? null : (opened?.chat ?? null);
   const isConfirmed = useConfirmed(appFocused, toConfirm, thread);
@@ -590,7 +606,7 @@ export function useSealedThreadViewModel(
   useBegin(open, isToBegin ? other : null, onBegun);
 
   // What the picker handed to this chat, taken once and only where it can go.
-  const { sharing } = local;
+  const sharing = local.sharing?.person === otherId ? local.sharing.item : null;
   const shareTakenFor = useRef<string | null>(null);
   const takenShare = useRef<SharedItem | null>(null);
   const takesShare = hasData && foundId === null && shut === null && otherId !== null;
@@ -607,13 +623,41 @@ export function useSealedThreadViewModel(
       mode,
     });
     takenShare.current = null;
-    if (keep !== null) setLocal((now) => ({ ...now, sharing: keep }));
+    if (keep !== null) {
+      setLocal((now) => ({ ...now, sharing: { person: otherId, item: keep } }));
+    }
     if (toastCode !== null) showToast({ kind: 'error', code: toastCode });
   }, [conversation, conversationId, mode, otherId, routeId, showToast, startMode, takesShare]);
   const onDropShare = useCallback(() => {
     setLocal((now) => ({ ...now, sharing: null }));
   }, []);
 
+  const { accept: acceptOld, setMuted, deleteConversation } = actions;
+  const acceptAsker = useCallback(async (): Promise<void> => {
+    // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
+    await (listed === null ? acceptOld() : chats.accept({ chat: listed }));
+    if (listed !== null && account !== null) dropYes(account, listed.chat);
+    invalidateConversationLists(client);
+    if (conversationId === null) return;
+    void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
+  }, [account, acceptOld, chats, client, conversationId, listed]);
+  // One yes for all that is pressed while it is on its way, and until the chat asks no more.
+  const yes = useRef<{ to: string; said: Promise<void> } | null>(null);
+  const sayYes = useCallback((): Promise<void> => {
+    const to = `${listed?.chat ?? conversationId ?? ''} ${otherId ?? ''}`;
+    if (yes.current?.to === to) return yes.current.said;
+    const said = acceptAsker();
+    yes.current = { to, said };
+    said.catch(() => {
+      if (yes.current?.said === said) yes.current = null;
+    });
+    return said;
+  }, [acceptAsker, conversationId, listed, otherId]);
+  useEffect(() => {
+    if (!asks) yes.current = null;
+  }, [asks]);
+  // What is sent here goes one after the other, in the order of the presses.
+  const line = useRef<Promise<void>>(Promise.resolve());
   const canSend = mode === 'open' && shut === null;
   const onSend = useCallback(
     (text: string) => {
@@ -626,58 +670,79 @@ export function useSealedThreadViewModel(
       );
       if (parts.length === 0) return;
       const ids = parts.map(({ message }) => message);
+      const shared = sharing === null ? null : { person: otherId, item: sharing };
       setLocal((now) => ({
         ...now,
         sentHere: new Set([...now.sentHere, ...ids]),
         sharing: null,
       }));
+      // An answer to somebody who asks is stored first, where it waits by itself and outlasts this page.
+      // Then the yes is said, and with it the answer goes. One that asked with ordinary words, before
+      // chats were private, has no private chat that could hold it back: there the yes comes first.
+      const asking = asks ? listed : null;
+      let isRefused = false;
       const send = async (): Promise<void> => {
+        if (asks && asking === null) {
+          await sayYes().catch((error: unknown) => {
+            isRefused = true;
+            throw error;
+          });
+        }
         const into = opened ?? (await chats.chatWith({ person: otherId }));
-        for (const part of parts) await chats.send({ chat: into, ...part, replyTo: null });
+        for (const part of parts) {
+          await chats.send({ chat: into, ...part, replyTo: null });
+          if (asking !== null && account !== null) {
+            noteYes(account, { chat: asking.chat, message: part.message });
+          }
+        }
         void refreshSealed(client);
+        // It is said again by itself where it does not arrive now.
+        if (asking !== null) sayYes().catch(onFailed);
       };
-      send().catch((error: unknown) => {
+      const sent = line.current.then(send);
+      line.current = sent.catch(nothing);
+      sent.catch((error: unknown) => {
         const isElsewhere = isSomebodyElse(error);
-        if (!isElsewhere && (error as { code?: unknown }).code !== 'content_invalid') {
+        const isUnsendable = (error as { code?: unknown }).code === 'content_invalid';
+        if (!isElsewhere && !isUnsendable && !isRefused) {
           showFailure(error);
           return;
         }
         // Nothing was stored: the words stand in the bar again, before what was typed since.
-        const typed = privateDraft(routeId);
-        keepPrivateDraft(routeId, typed === '' ? text : `${text}\n${typed}`);
-        setLocal((now) => ({ ...now, sharing, returned: now.returned + 1 }));
+        const typed = privateDraft(otherId);
+        keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
+        setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
         if (isElsewhere) onSomebodyElse();
-        else showToast({ kind: 'unsendable' });
+        else if (isUnsendable) showToast({ kind: 'unsendable' });
+        else showFailure(error);
       });
     },
     [
+      account,
+      asks,
       canSend,
       chats,
       client,
+      listed,
+      onFailed,
       onSomebodyElse,
       opened,
       otherId,
-      routeId,
+      sayYes,
       sharing,
       showFailure,
       showToast,
     ],
   );
 
-  const { accept: acceptOld, setMuted, deleteConversation } = actions;
   const onAccept = useCallback(() => {
     setLocal((now) => ({ ...now, answering: 'accept' }));
-    // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
-    (listed === null ? acceptOld() : chats.accept({ chat: listed }))
-      .then(() => {
-        invalidateConversationLists(client);
-        if (conversationId === null) return;
-        void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
-      }, onFailed)
+    sayYes()
+      .catch(onFailed)
       .finally(() => {
         setLocal((now) => ({ ...now, answering: null }));
       });
-  }, [acceptOld, chats, client, conversationId, listed, onFailed]);
+  }, [onFailed, sayYes]);
 
   // Reading: the furthest message on screen, while the app and this chat are in front.
   const visible = useRef<ReadonlySet<string>>(new Set());
@@ -718,17 +783,20 @@ export function useSealedThreadViewModel(
     }, [conversationId, maybeMark]),
   );
 
-  // Words typed before this chat was private are still there, and leave the disk with the next key.
+  // What is typed is for this one person: under another name the field is another one, and empty. Words
+  // typed before this chat was private are still there, and leave the disk with the next key. They are
+  // for whom the page was drawn with first.
+  const hasOldDraft = conversationId !== null && (local.firstWith ?? otherId) === otherId;
   const readDraft = useCallback((): string => {
-    const now = privateDraft(routeId);
-    return now === '' && conversationId !== null ? storedDraft(conversationId) : now;
-  }, [conversationId, routeId]);
+    const now = otherId === null ? '' : privateDraft(otherId);
+    return now === '' && hasOldDraft ? storedDraft(conversationId) : now;
+  }, [conversationId, hasOldDraft, otherId]);
   const onDraftChange = useCallback(
     (text: string) => {
-      keepPrivateDraft(routeId, text);
-      if (conversationId !== null) dropDraft(conversationId);
+      if (otherId !== null) keepPrivateDraft(otherId, text);
+      if (hasOldDraft) dropDraft(conversationId);
     },
-    [conversationId, routeId],
+    [conversationId, hasOldDraft, otherId],
   );
 
   const muted = conversation?.muted ?? false;
@@ -779,8 +847,11 @@ export function useSealedThreadViewModel(
   const otherHandle = other?.handle ?? '';
   const isClockWrong = device.data?.isClockWrong === true;
   const hasWaitedLong = useWaitedLong(chat?.unconfirmed?.since ?? null) && online;
+  // It is said of the private part alone, and only where that is what the two have.
+  const isEncrypted = !isUnsure && (chat !== null || canSend);
   const notes = useMemo(() => {
-    const all = [
+    const all: ChatNote[] = [
+      ...(isEncrypted ? [{ key: 'encrypted', after: null, kind: 'encrypted' } as const] : []),
       ...drawn.notes,
       ...standingNotes({
         chat: chat ?? pages?.[0]?.chat ?? null,
@@ -796,6 +867,7 @@ export function useSealedThreadViewModel(
     ];
     return !isAtOld || newestOld === null ? all : withOld(all, newestOld);
   }, [
+    isEncrypted,
     drawn.notes,
     chat,
     pages,
@@ -851,6 +923,7 @@ export function useSealedThreadViewModel(
       onRemoveAttachment: onDropShare,
       onSend,
       returned: local.returned,
+      ...(otherId === null ? {} : { writesTo: otherId }),
       onAccept,
       answering: local.answering,
     },

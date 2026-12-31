@@ -27,8 +27,6 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
       return t('sealed:line.alsoNamed', { handle: note.handle });
     case 'formerDevice':
       return t('sealed:line.formerDevice');
-    case 'orderDiffers':
-      return t('sealed:line.orderDiffers');
     case 'notOpened':
       return t('sealed:line.notOpened');
     case 'notOpenedNow':
@@ -43,10 +41,10 @@ function noteText(note: ChatNote, ctx: StampCtx): string {
       return t('sealed:line.unreachable');
     case 'askInPerson':
       return t('sealed:line.askInPerson', { name: note.name });
+    case 'encrypted':
+      return t('sealed:encrypted');
     case 'old':
       return t('sealed:line.old');
-    case 'restarted':
-      return t('sealed:line.restarted');
     case 'missed': {
       const [from, to] = [dayText(note.from, ctx), dayText(note.to, ctx)];
       return from === to
@@ -73,6 +71,8 @@ export type NoteRow = {
   kind: 'note';
   key: string;
   text: string;
+  /** Whether the small lock stands before it. */
+  hasLock: boolean;
   /** Where the line leads to; null where it only says something. */
   compare: { label: string; onPress: () => void } | null;
 };
@@ -99,6 +99,7 @@ export function withNotes<Row extends { kind: string; key: string }>(
           kind: 'note',
           key: `note:${note.key}`,
           text: noteText(note, ctx),
+          hasLock: note.kind === 'encrypted',
           compare:
             way === null
               ? null

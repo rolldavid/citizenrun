@@ -27,6 +27,7 @@ import { threadRows } from './present-message-rows';
 import { withNotes } from './seal-rows';
 import { threadAppBarProps } from './thread-app-bar';
 import { THREAD_COLUMN } from './thread-column';
+import { SealedRequest } from './sealed-request';
 import { ThreadComposer } from './thread-composer';
 import { DeleteConversationDialog, RemoveMessageDialog } from './thread-dialogs';
 import { ThreadList } from './thread-list';
@@ -44,7 +45,6 @@ const NO_NOTES: NonNullable<ThreadReady['seal']>['notes'] = [];
 type Ready = Extract<ThreadViewModel, { status: 'ready' }>;
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-const NEW_PAIR: ViewStyle = { paddingTop: space.x4 };
 // One quiet line under the bar.
 const UNVERIFIED: ViewStyle = { paddingVertical: space.x2 };
 // What stands at the foot draws a hairline over itself: it lies on the foot's own, which runs the
@@ -207,18 +207,16 @@ export function ReadyThread({
     id === null ? null : (messages.items.find((entry) => entry.message.id === id) ?? null);
   const menuMessage = byId(menuMessageId);
 
-  // A pair with no conversation yet: one line says what the first message will start.
   const canWrite = seal !== null && seal.shut === null && composer.mode === 'open';
-  const empty =
-    conversation === null && canWrite ? (
-      <View style={[NEW_PAIR, { paddingHorizontal: layout.gutter }]}>
-        <Text role="caption" tone="secondary" testID="messages.thread-new">
-          {data.startMode === 'request'
-            ? t('messages:thread.newRequest')
-            : t('messages:thread.newActive')}
-        </Text>
-      </View>
-    ) : null;
+  // Somebody new waits for an answer. A screen reader hears it once, and the focus stays where it is.
+  const asks = seal?.asks === true;
+  const question = asks ? t('messages:request.question', { name: otherName }) : null;
+  const wasAsked = useRef(false);
+  useEffect(() => {
+    if (question === null || wasAsked.current) return;
+    wasAsked.current = true;
+    AccessibilityInfo.announceForAccessibility(question);
+  }, [question]);
 
   // A help thread whose candidate holds no approved claim says so once, in plain words.
   const unverified = data.unverifiedCandidate ? (
@@ -231,7 +229,7 @@ export function ReadyThread({
 
   // Beside the list a conversation opens ready to type in where there is a desktop's keyboard. On a
   // touch screen the field waits for a press: the focus would bring up a keyboard over the messages.
-  const fieldTakesFocus = inPane && hasFinePointer() && canWrite;
+  const fieldTakesFocus = inPane && hasFinePointer() && canWrite && !asks;
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,
@@ -251,12 +249,8 @@ export function ReadyThread({
       composer={composer}
       seal={seal}
       hasMessages={messages.items.length > 0}
-      onBlock={() => {
-        block.onOpen({ userId: other.user.id, handle: other.user.handle });
-      }}
       otherName={otherName}
       isFirst={vm.data.conversation === null}
-      stale={vm.stale}
       readyFor={fieldTakesFocus ? otherName : null}
       onSent={() => {
         setSent((count) => count + 1);
@@ -279,6 +273,18 @@ export function ReadyThread({
         onRetry={data.onRefresh}
         testID="messages.thread-screen"
       >
+        {asks ? (
+          <View style={{ marginHorizontal: -layout.gutter }}>
+            <SealedRequest
+              composer={composer}
+              otherName={otherName}
+              stale={vm.stale}
+              onBlock={() => {
+                block.onOpen({ userId: other.user.id, handle: other.user.handle });
+              }}
+            />
+          </View>
+        ) : null}
         {unverified}
         {/* The list runs the whole width of the column, and each line of it keeps the gutter. */}
         <View style={[FILL, { marginHorizontal: -layout.gutter }]}>
@@ -290,7 +296,7 @@ export function ReadyThread({
             onVisibleChange={data.onVisibleChange}
             scrollToEndRequest={sent}
             renderBubble={renderBubble}
-            empty={empty}
+            empty={null}
             bubbleRefs={bubbleRefs}
           />
         </View>

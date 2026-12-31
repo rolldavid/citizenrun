@@ -16,7 +16,6 @@ export type ChatNote = { key: string; after: string | null } &
   /** Somebody has another identity now. It is the only sign of it, so it leads to comparing. */
   (
     | { kind: 'newDevice'; name: string; onCompare: () => void }
-    | { kind: 'restarted' }
     /** The person goes by another name now than when this device first saw them. */
     | { kind: 'renamed'; from: string; to: string }
     /** Two accounts are known here by one name. It is true for both, and says nothing against either. */
@@ -24,13 +23,15 @@ export type ChatNote = { key: string; after: string | null } &
     /** The first text came from a device that is not on the person's list any more. */
     | { kind: 'formerDevice' }
     /** Of the whole chat, so these stand under its newest message. */
-    | { kind: 'orderDiffers' | 'notOpened' | 'notOpenedNow' | 'ended' | 'unreachable' | 'clock' }
+    | { kind: 'notOpened' | 'notOpenedNow' | 'ended' | 'unreachable' | 'clock' }
     /** Their devices could not be confirmed for an hour and more. */
     | { kind: 'askInPerson'; name: string }
     /** Something was written from a device this one does not take. `onCompare` leads on, where it is theirs. */
     | { kind: 'setAside'; name: string; onCompare: (() => void) | null }
     /** What stands above was written before the chat was private. */
     | { kind: 'old' }
+    /** From here on nobody but the people in the chat can read it. It stands once, over the first of it. */
+    | { kind: 'encrypted' }
     | { kind: 'missed'; from: string; to: string }
   );
 
@@ -53,8 +54,6 @@ export type DetailsViewModel = {
     /** What was compared is not what stands there now. */
     | { state: 'changed' }
     | null;
-  /** It runs in a browser, whose code comes from the server at each visit. */
-  inBrowser: boolean;
   /** What both people compare, a half for each; null until it is worked out. */
   numbers: {
     you: readonly string[];
@@ -101,6 +100,8 @@ export type ChatSeal = {
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */
   isRequest: boolean | null;
+  /** Whether the bar over the chat asks this person to accept or block. An answer accepts as well. */
+  asks: boolean;
   /** Whether "Delete" is offered. Not in a known chat that cannot be opened: its history would go. */
   canDelete: boolean;
   /** A message that could not be discarded, for it may have been had: whether to delete it for both. */
