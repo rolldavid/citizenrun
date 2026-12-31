@@ -4,7 +4,8 @@
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { BundleManifestSchema } from '@citizenrun/shared';
-import type { BPersonDocument } from '@citizenrun/shared/kinds';
+import type { BPersonDocument, BPersonQuote } from '@citizenrun/shared/kinds';
+import { personQuoteKey } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -16,8 +17,11 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  PERSONAL_DATA_HOLD_MAX_PERCENT,
+  PERSONAL_DATA_HOLD_MAX_ROWS,
   UNKNOWN_PERSON_MAX_PERCENT,
   executiveGate,
+  filterPersonalDataRows,
   filterUnknownPeople,
   reconcileExecutiveParts,
 } from './bundle.ts';
@@ -54,6 +58,8 @@ import { buildLocalBodies } from './build-local.ts';
 import { LOCAL_STAGE, localTagJobs } from './local.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import {
+  FAMILY_PLAN,
+  FM1,
   fixtureChecks,
   fixtureDatasets,
   fixtureQuotes,
@@ -817,3 +823,303 @@ describe('records-bundle: unknown-person tolerance guard', { timeout: 60_000 }, 
     });
   });
 });
+
+describe(
+  'records-bundle: personal_data safe diagnostics and bounded holdback',
+  { timeout: 60_000 },
+  () => {
+    function makeCleanQuote(index: number): BPersonQuote {
+      const quote = `Fixture policy remark number ${String(index)} supporting the public health proposal.`;
+      return {
+        source_key: personQuoteKey({ personKey: FM1, issueId: 'medicare-for-all', quote }),
+        person_key: FM1,
+        issue_id: 'medicare-for-all',
+        roll_call_key: null,
+        quote,
+        source_kind: 'official_site',
+        source_url: `https://www.fm1.example.test/statements/${String(index)}`,
+        page_date: '2026-10-01',
+        checked_at: NOW,
+        replaced_by_key: null,
+      };
+    }
+
+    function makeDocument(
+      index: number,
+      over: Partial<BPersonDocument> = {},
+    ): { doc: BPersonDocument; text: string } {
+      const text =
+        over.quote ??
+        `The Committee on Ethics closed fixture review number ${String(index)} with no further action.`;
+      const sha = createHash('sha256').update(text, 'utf8').digest('hex');
+      const hexIndex = index.toString(16).padStart(40, '0');
+      return {
+        text,
+        doc: {
+          source_key: `doc:house-ethics:${hexIndex}`,
+          person_key: FM1,
+          scope: 'US',
+          family: 'ethics',
+          kind: 'committee_statement',
+          publisher: 'house-ethics',
+          title: `Statement regarding fixture matter ${String(index)}`,
+          quote: text,
+          report_year: null,
+          filed_on: null,
+          published_on: '2026-11-20',
+          disposition: null,
+          filing_type_code: null,
+          document_url: `https://ethics.house.gov/press-releases/fixture-${String(index)}/`,
+          source_url: 'https://ethics.house.gov/press-releases/',
+          match_basis: 'title_name',
+          checked_at: NOW,
+          quote_text_sha256: sha,
+          ...over,
+        },
+      };
+    }
+
+    it('holds back an isolated quote containing a synthetic phone/email without breaking Gate 01 or leaking content into logs', async () => {
+      expect(PERSONAL_DATA_HOLD_MAX_PERCENT).toBe(2);
+      expect(PERSONAL_DATA_HOLD_MAX_ROWS).toBe(50);
+
+      const cleanQuotes = Array.from({ length: 59 }, (_, i) => makeCleanQuote(i + 1));
+      const taintedText =
+        'Reach our fixture campaign desk at 202-555-0199 or test@example.test about the proposal.';
+      const taintedQuote: BPersonQuote = {
+        source_key: personQuoteKey({
+          personKey: FM1,
+          issueId: 'medicare-for-all',
+          quote: taintedText,
+        }),
+        person_key: FM1,
+        issue_id: 'medicare-for-all',
+        roll_call_key: null,
+        quote: taintedText,
+        source_kind: 'official_site',
+        source_url: 'https://www.fm1.example.test/statements/tainted',
+        page_date: '2026-10-02',
+        checked_at: NOW,
+        replaced_by_key: null,
+      };
+      // Chain an older clean quote to the tainted quote to prove relinkQuotes restores history cleanly.
+      const firstClean = cleanQuotes[0];
+      if (firstClean === undefined) throw new Error('expected clean quote');
+      const chainedClean: BPersonQuote = {
+        ...firstClean,
+        replaced_by_key: taintedQuote.source_key,
+      };
+      const allQuotes = [chainedClean, ...cleanQuotes.slice(1), taintedQuote];
+
+      // Also cite the tainted quote in a position_claims evidence entry to prove Gate 01 stays valid.
+      const us = fixtureScopeRows().US;
+      const claimKey = `${FM1}|us-house|${FAMILY_PLAN}|votes`;
+      const usWithQuoteEvidence = {
+        ...us,
+        position_claims: us.position_claims.map((claim) =>
+          claim.source_key === claimKey
+            ? {
+                ...claim,
+                evidence: [
+                  ...claim.evidence,
+                  { type: 'quote' as const, key: taintedQuote.source_key, counted: false as const },
+                ],
+              }
+            : claim,
+        ),
+      };
+
+      const bucket = createMemoryBucket();
+      await writeHome(bucket, { quotes: allQuotes, rows: { US: usWithQuoteEvidence } });
+      const { log, lines } = captureLogger();
+      const outcome = await runBundle(bucket, { log });
+
+      expect(failedNames(outcome)).toEqual([]);
+      expect(outcome.published).toMatch(/-records$/);
+      if (outcome.published === null) throw new Error('expected published bundle');
+
+      const heldLog = lines.find(
+        (line) => line.parsed.event === 'records.personal_data_rows_held_back',
+      )?.parsed;
+      expect(heldLog).toMatchObject({
+        heldQuotes: 1,
+        totalQuotes: 60,
+        heldDocuments: 0,
+        strippedClaimEvidence: 1,
+        byFile: { person_quotes: 1 },
+        keys: [`person_quotes ${taintedQuote.source_key} quote`],
+      });
+      const allRawLogs = lines.map((line) => line.raw).join('\n');
+      expect(allRawLogs).not.toContain('202-555-0199');
+      expect(allRawLogs).not.toContain('test@example.test');
+
+      const publishedQuotes = await bundleRows(bucket, outcome.published, 'person_quotes');
+      expect(publishedQuotes).toHaveLength(59);
+      expect(publishedQuotes.some((row) => row.source_key === taintedQuote.source_key)).toBe(false);
+      expect(
+        publishedQuotes.find((row) => row.source_key === chainedClean.source_key)?.replaced_by_key,
+      ).toBeNull();
+
+      const publishedClaims = await bundleRows(
+        bucket,
+        outcome.published,
+        'position_claims',
+        'us-house',
+      );
+      const updatedClaim = publishedClaims.find((row) => row.source_key === claimKey) as
+        { evidence: readonly { type: string; key: string }[] } | undefined;
+      expect(updatedClaim?.evidence.some((entry) => entry.key === taintedQuote.source_key)).toBe(
+        false,
+      );
+    });
+
+    it('holds back an isolated person_documents row with personal data while publishing remaining documents cleanly', async () => {
+      const cleanDocs = Array.from({ length: 59 }, (_, i) => makeDocument(i + 1));
+      const taintedDoc = makeDocument(60, {
+        title: 'Fixture statement, contact 202-555-0199 for office details',
+      });
+      const all = [...cleanDocs, taintedDoc];
+
+      const bucket = createMemoryBucket();
+      await writeHome(bucket);
+      await writeStageOutput(bucket, DOCUMENTS_STAGE, 'US', {
+        person_documents: all.map((entry) => entry.doc),
+        document_texts: all.map((entry) => ({
+          sha256: entry.doc.quote_text_sha256 ?? '',
+          text: entry.text,
+        })),
+      });
+
+      const { log, lines } = captureLogger();
+      const outcome = await runBundle(bucket, { log });
+      expect(failedNames(outcome)).toEqual([]);
+      expect(outcome.published).toMatch(/-records$/);
+      if (outcome.published === null) throw new Error('expected published bundle');
+
+      const heldLog = lines.find(
+        (line) => line.parsed.event === 'records.personal_data_rows_held_back',
+      )?.parsed;
+      expect(heldLog).toMatchObject({
+        heldQuotes: 0,
+        heldDocuments: 1,
+        totalDocuments: 60,
+        byFile: { person_documents: 1 },
+        keys: [expect.stringMatching(/^person_documents doc:house-ethics:.+ title$/)],
+      });
+      expect(lines.map((line) => line.raw).join('\n')).not.toContain('202-555-0199');
+
+      const manifest = await readManifest(bucket, outcome.published);
+      const heldCheck = manifest.checks.find((c) => c.name === 'personal_data_rows_held_back');
+      expect(heldCheck?.passed).toBe(true);
+      expect(heldCheck?.detail).toContain(`person_documents ${taintedDoc.doc.source_key} title`);
+
+      const publishedDocs = await bundleRows(bucket, outcome.published, 'person_documents');
+      expect(publishedDocs).toHaveLength(59);
+      expect(publishedDocs.some((row) => row.source_key === taintedDoc.doc.source_key)).toBe(false);
+    });
+
+    it('still hard-refuses personal_data and logs safe gateDetails (zero content) when above threshold or in record_bodies/roll_calls', async () => {
+      // 1. Over the 2% quote threshold (1 of 3 = 33.3%) -> refuses and logs safe gateDetails.
+      const quoteBucket = createMemoryBucket();
+      const badQuote = personalQuote();
+      await writeHome(quoteBucket, { quotes: [...fixtureQuotes(), badQuote] });
+      const quoteLog = captureLogger();
+      const quoteOutcome = await runBundle(quoteBucket, { log: quoteLog.log });
+      expect(quoteOutcome.published).toBeNull();
+      expect(failedNames(quoteOutcome)).toEqual(['personal_data']);
+      const quoteRefusal = quoteLog.lines.find(
+        (line) => line.parsed.event === 'records.bundle_refused',
+      )?.parsed;
+      expect(quoteRefusal).toMatchObject({
+        reason: 'gates',
+        gates: ['personal_data'],
+        gateDetails: {
+          personal_data: expect.stringContaining(`person_quotes ${badQuote.source_key} quote`),
+        },
+      });
+      expect(quoteLog.lines.map((line) => line.raw).join('\n')).not.toContain('Main Street');
+
+      // 2. Over the 50-row absolute cap even when <= 2% (51 bad out of 3,000 = 1.7%) -> over_threshold.
+      const manyClean = Array.from({ length: 2949 }, (_, i) => makeCleanQuote(i + 1));
+      const manyBad = Array.from({ length: 51 }, (_, i) => ({
+        ...makeCleanQuote(3000 + i),
+        source_key: personQuoteKey({
+          personKey: FM1,
+          issueId: 'medicare-for-all',
+          quote: `Contact fixture${String(i)}@example.test about remark ${String(i)}.`,
+        }),
+        quote: `Contact fixture${String(i)}@example.test about remark ${String(i)}.`,
+      }));
+      const capped = filterPersonalDataRows({
+        rows: { ...emptyRows(), person_quotes: [...manyClean, ...manyBad] },
+        documents: [],
+      });
+      expect(capped).toMatchObject({
+        kind: 'over_threshold',
+        heldQuotes: 51,
+        totalQuotes: 3000,
+      });
+
+      // 3. A single hit in roll_calls.motion_text -> ALWAYS hard-refuses with safe gateDetails.
+      const rollCallBucket = createMemoryBucket();
+      const us = fixtureScopeRows().US;
+      await writeHome(rollCallBucket, {
+        rows: {
+          US: {
+            ...us,
+            roll_calls: us.roll_calls.map((rc) =>
+              rc.source_key === RC.R1
+                ? { ...rc, motion_text: 'On Passage, call 202-555-0199 for fixture clerk' }
+                : rc,
+            ),
+          },
+        },
+      });
+      const rcLog = captureLogger();
+      const rcOutcome = await runBundle(rollCallBucket, { log: rcLog.log });
+      expect(rcOutcome.published).toBeNull();
+      expect(failedNames(rcOutcome)).toEqual(['personal_data']);
+      const rcRefusal = rcLog.lines.find(
+        (line) => line.parsed.event === 'records.bundle_refused',
+      )?.parsed;
+      expect(rcRefusal).toMatchObject({
+        reason: 'gates',
+        gates: ['personal_data'],
+        gateDetails: {
+          personal_data: expect.stringContaining(`roll_calls ${RC.R1} motion_text`),
+        },
+      });
+      expect(rcLog.lines.map((line) => line.raw).join('\n')).not.toContain('202-555-0199');
+
+      // 4. A single hit in record_bodies.name -> ALWAYS hard-refuses with safe gateDetails.
+      const bodyBucket = createMemoryBucket();
+      await writeHome(bodyBucket, {
+        rows: {
+          US: {
+            ...us,
+            record_bodies: us.record_bodies.map((body) =>
+              body.source_key === 'us-house'
+                ? { ...body, name: 'Fixture House test@example.test' }
+                : body,
+            ),
+          },
+        },
+      });
+      const bodyLog = captureLogger();
+      const bodyOutcome = await runBundle(bodyBucket, { log: bodyLog.log });
+      expect(bodyOutcome.published).toBeNull();
+      expect(failedNames(bodyOutcome)).toEqual(['personal_data']);
+      const bodyRefusal = bodyLog.lines.find(
+        (line) => line.parsed.event === 'records.bundle_refused',
+      )?.parsed;
+      expect(bodyRefusal).toMatchObject({
+        reason: 'gates',
+        gates: ['personal_data'],
+        gateDetails: {
+          personal_data: expect.stringContaining('record_bodies us-house name'),
+        },
+      });
+      expect(bodyLog.lines.map((line) => line.raw).join('\n')).not.toContain('test@example.test');
+    });
+  },
+);
