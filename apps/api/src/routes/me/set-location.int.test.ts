@@ -1,12 +1,19 @@
 import { appEvents, userDistricts, users } from '@citizenrun/db';
 import {
   insertDistrict,
+  insertJurisdiction,
+  insertOffice,
   insertRateCounter,
   insertUser,
   insertZipCentroid,
   setUserDistricts,
 } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, LocationResultSchema } from '@citizenrun/shared';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  GetMyDistrictsResponseSchema,
+  LocationResultSchema,
+} from '@citizenrun/shared';
 import type { ErrorCode, LocationResult } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
@@ -263,13 +270,116 @@ describe('PUT /v1/me/location', () => {
     expect((await userRow(user.id)).locationPrecision).toBe('approx');
   });
 
-  it('a bare ZIP needs a street address', async () => {
+  it('a typed ZIP code stores the districts at its centre, by our own table', async () => {
+    await insertZipCentroid(testApp.deps.db, { zip: '99001', ...ZIP_POINT });
+    for (const address of ['99001', ' 99001 ', '99001-1234']) {
+      const { user, auth } = await signedInUser({ onboardingStep: 'location', onboardedAt: null });
+      const result = await expectResult(await put({ address }, { auth }));
+      expect(result.outcome).toBe('matched');
+      expect(result.me.location.precision).toBe('approx');
+      expect(result.me.onboardingStep).toBe('done');
+      expect(await storedIds(user.id)).toEqual(pointDistrictIds());
+      expect((await userRow(user.id)).locationPrecision).toBe('approx');
+    }
+    expect(testApp.fakes.outbound.calls).toEqual([]);
+  });
+
+  it('of a ZIP code only the districts that cover the whole state are certain', async () => {
+    const { db } = testApp.deps;
+    await insertZipCentroid(db, { zip: '99001', ...ZIP_POINT });
+    const square = 'POLYGON((-40.1 29.9,-39.8 29.9,-39.8 30.2,-40.1 30.2,-40.1 29.9))';
+    // The only seat in Congress of a state, and one of several: both hold the centre.
+    const atLarge = await insertDistrict(db, {
+      sourceKey: 'tiger:cd:9900',
+      level: 'federal',
+      name: 'Fixture At-large District',
+      wkt: square,
+    });
     const { user, auth } = await signedInUser();
-    for (const address of ['27601', '27601-1234']) {
-      await expectEnvelope(await put({ address }, { auth }), 'need_street_address');
+    const result = await expectResult(await put({ address: '99001' }, { auth }));
+    const own = [fixture.state.id, atLarge.id];
+    expect(
+      result.districts.filter((entry) => !entry.approximate).map((entry) => entry.district.id),
+    ).toEqual(own);
+    // The city, the county and the senate district hold the centre and may not hold the person.
+    expect(
+      result.districts.filter((entry) => entry.approximate).map((entry) => entry.district.id),
+    ).toEqual([fixture.city.id, fixture.countyA.id, fixture.special.id, fixture.senate.id]);
+    expect(result.exactDistrictCount).toBe(2);
+    // No office of the city or the county is counted.
+    expect(result.officeCount).toBe(0);
+    expect(result.me.location).toMatchObject({ districtCount: 6, officeCount: 0 });
+    expect(await storedIds(user.id)).toEqual([...pointDistrictIds(), atLarge.id].sort());
+
+    // E-ME-18 says the same later.
+    const mine = GetMyDistrictsResponseSchema.parse(
+      await (await testApp.request.get('/v1/me/districts', { auth })).json(),
+    );
+    expect(mine.districts).toEqual(result.districts);
+
+    // The address says it exactly, and every district is the person's own again.
+    const exact = await expectResult(await put({ address: FIXTURE_ADDRESS }, { auth }));
+    expect(exact.exactDistrictCount).toBe(5);
+    expect(exact.officeCount).toBe(3);
+  });
+
+  it('a rough position of the device says as little as a ZIP code', async () => {
+    const { auth } = await signedInUser();
+    const result = await expectResult(await put(pointBody('approx'), { auth }));
+    expect(
+      result.districts.filter((entry) => !entry.approximate).map((entry) => entry.district.id),
+    ).toEqual([fixture.state.id]);
+    expect(result.exactDistrictCount).toBe(1);
+  });
+
+  it('a ZIP code we do not know stores nothing', async () => {
+    const { user, auth } = await signedInUser({ onboardingStep: 'location', onboardedAt: null });
+    for (const address of ['99002', '99002-1234']) {
+      await expectEnvelope(await put({ address }, { auth }), 'address_not_found');
     }
     expect(testApp.fakes.outbound.calls).toEqual([]);
     expect(await storedIds(user.id)).toEqual([]);
+    expect((await userRow(user.id)).onboardingStep).toBe('location');
+  });
+
+  it('a ZIP code of a territory we do not cover says which one', async () => {
+    const { user, auth } = await signedInUser({ onboardingStep: 'location', onboardedAt: null });
+    const result = await expectResult(await put({ address: '00901' }, { auth }));
+    expect(result).toMatchObject({
+      outcome: 'not_covered_yet',
+      territory: 'PR',
+      districts: [],
+      exactDistrictCount: 0,
+    });
+    expect((await userRow(user.id)).locationPrecision).toBeNull();
+    expect(result.me.onboardingStep).toBe('done');
+    // Once we cover it, a code with no centre is one we do not know.
+    const jurisdiction = await insertJurisdiction(testApp.deps.db, { kind: 'state', state: 'PR' });
+    const district = await insertDistrict(testApp.deps.db, { jurisdictionId: jurisdiction.id });
+    await insertOffice(testApp.deps.db, {
+      jurisdictionId: jurisdiction.id,
+      districtId: district.id,
+    });
+    testApp.deps.clock.advance(60 * MINUTE_MS);
+    await expectEnvelope(await put({ address: '00901' }, { auth }), 'address_not_found');
+  });
+
+  it('a ZIP code counts against the same limit as an address, and is never kept or logged', async () => {
+    const zip = '99081';
+    await insertZipCentroid(testApp.deps.db, { zip, ...ZIP_POINT });
+    const { auth } = await signedInUser();
+    for (let call = 0; call < LOCATION_PER_MINUTE; call += 1) {
+      // One that is not known counts as well: the lookup is no way to read our table.
+      const address = call % 2 === 0 ? zip : '99082';
+      expect((await put({ address }, { auth })).status).toBe(call % 2 === 0 ? 200 : 422);
+    }
+    await expectEnvelope(await put({ address: zip }, { auth }), 'rate_limited');
+    for (const line of testApp.logs) {
+      const said = Object.entries(line.parsed).filter(([key]) => key !== 'time');
+      expect(JSON.stringify(said)).not.toMatch(/9908[12](?![0-9a-f])/);
+    }
+    // Only the table of ZIP codes itself holds it.
+    expect(await findTextInTables(testApp.deps.db, zip)).toEqual(['zip_centroids.zip']);
   });
 
   it('an address stores the GEOID districts', async () => {
@@ -572,7 +682,7 @@ describe('PUT /v1/me/location', () => {
     await expectEnvelope(await put(pointBody()), 'unauthenticated');
     const { auth } = await signedInUser();
     await expectEnvelope(await put({}, { auth }), 'invalid_request');
-    await expectEnvelope(await put({ address: '27601' }, { auth }), 'need_street_address');
+    await expectEnvelope(await put({ address: '27601' }, { auth }), 'address_not_found');
     await expectEnvelope(await put(locationBody(35.0, -50.0), { auth }), 'outside_us');
     await expectEnvelope(
       await put({ address: '2 Nowhere Fixture Lane, ZZ' }, { auth }),

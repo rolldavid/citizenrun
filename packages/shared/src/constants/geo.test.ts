@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { TIGER_LAYERS } from '../bundle/keys.ts';
-import { CENSUS_LAYER_NAMES, STATE_CODES, TERRITORY_BOUNDS, territoryAt } from './geo.ts';
+import {
+  CENSUS_LAYER_NAMES,
+  STATE_CODES,
+  TERRITORY_BOUNDS,
+  territoryAt,
+  territoryOfZip,
+} from './geo.ts';
 
 describe('STATE_CODES', () => {
   it('56 unique codes', () => {
@@ -17,6 +23,27 @@ describe('STATE_CODES', () => {
   it('every code is two upper-case letters', () => {
     for (const code of STATE_CODES) {
       expect(code).toMatch(/^[A-Z]{2}$/);
+    }
+  });
+});
+
+describe('territoryOfZip', () => {
+  it('names the territory of a ZIP code, and none for a state or another country', () => {
+    const places = [
+      ['00601', 'PR'], // Adjuntas
+      ['00901', 'PR'], // San Juan
+      ['00802', 'VI'], // Charlotte Amalie
+      ['96799', 'AS'], // Pago Pago
+      ['96910', 'GU'], // Hagåtña
+      ['96950', 'MP'], // Saipan
+      ['96813', null], // Honolulu
+      ['96939', null], // Palau
+      ['96960', null], // the Marshall Islands
+      ['01001', null], // Massachusetts
+      ['00501', null], // New York
+    ] as const;
+    for (const [zip, territory] of places) {
+      expect(territoryOfZip(zip), zip).toBe(territory);
     }
   });
 });

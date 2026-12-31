@@ -13,16 +13,24 @@ const COORDINATE_DECIMALS = 6;
 /** The state and the districts at the centre of a ZIP code. */
 export type ZipHome = { state: string; districtIds: string[] };
 
-/** The home of a ZIP code; one we hold no centre for is 400 on the field `zip`. */
-export async function zipHome(db: Db, zip: string): Promise<ZipHome> {
+/** The centre of a ZIP code and its state; null for one we hold none for. */
+export async function zipCentre(
+  db: Db,
+  zip: string,
+): Promise<{ state: string; lat: number; lng: number } | null> {
   // index: zip_centroids_pkey
   const rows = await db.execute<{ state: string; lat: number; lng: number }>(
     sql`select state::text as state, st_y(point) as lat, st_x(point) as lng
         from zip_centroids where zip = ${zip}`,
     'objects',
   );
-  const [row] = rows;
-  if (row === undefined) {
+  return rows[0] ?? null;
+}
+
+/** The home of a ZIP code; one we hold no centre for is 400 on the field `zip`. */
+export async function zipHome(db: Db, zip: string): Promise<ZipHome> {
+  const row = await zipCentre(db, zip);
+  if (row === null) {
     throw new ApiError('invalid_request', { fields: { zip: 'invalid_value' } });
   }
   const districts = await lookupDistrictsAtPoint(db, { lng: row.lng, lat: row.lat });
@@ -65,7 +73,8 @@ async function areaOf(db: Db, ids: readonly string[]): Promise<AreaRow | undefin
 /** E-GEO-02: what the app shows of a ZIP code before it opens the list. */
 export async function lookupZip(db: Db, zip: string): Promise<ZipPlace> {
   const home = await zipHome(db, zip);
-  const districts = await viewerDistricts(db, home.districtIds);
+  // Every district at the centre: the map draws what a ZIP code stands for, and says that it is no more.
+  const districts = await viewerDistricts(db, home.districtIds, 'exact');
   const area = await areaOf(db, home.districtIds);
   const exact = districts.filter((row) => !row.approximate).map((row) => row.district.id);
   const bbox: ZipPlace['bbox'] =

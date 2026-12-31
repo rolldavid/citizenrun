@@ -43345,7 +43345,7 @@
             }
           },
           "422": {
-            "description": "The address is a bare ZIP or was not found, the place is outside the United States, or the state needs the store age signal.",
+            "description": "The address or the ZIP code was not found, the place is outside the United States, or the state needs the store age signal.",
             "content": {
               "application/json": {
                 "schema": {

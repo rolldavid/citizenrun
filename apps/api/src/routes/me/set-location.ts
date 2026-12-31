@@ -16,7 +16,7 @@ import { signedInOf } from './get-me.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
-/** E-ME-13 `PUT /v1/me/location`: stores the districts of a point or a typed address; both travel only in the body. */
+/** E-ME-13 `PUT /v1/me/location`: stores the districts of a point, a typed ZIP code or a typed address; each travels only in the body. */
 export const setLocationRoute = defineRoute({
   method: 'put',
   path: '/me/location',
@@ -42,7 +42,7 @@ export const setLocationRoute = defineRoute({
     },
     422: {
       description:
-        'The address is a bare ZIP or was not found, the place is outside the United States, or the state needs the store age signal.',
+        'The address or the ZIP code was not found, the place is outside the United States, or the state needs the store age signal.',
       content: ERROR_RESPONSE,
     },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
@@ -55,6 +55,7 @@ export const setLocationRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'unavailable_in_state',
+    // No longer answered: kept for apps that know it (D-1220).
     'need_street_address',
     'address_not_found',
     'outside_us',
@@ -84,7 +85,7 @@ export function setLocationHandler(deps: Deps): Handler<RouterEnv, string, SetLo
     return respond(c, LocationResultSchema, {
       outcome: result.outcome,
       territory: result.territory,
-      districts: await viewerDistricts(deps.db, result.districtIds),
+      districts: await viewerDistricts(deps.db, result.districtIds, result.precision),
       exactDistrictCount: result.exactIds.length,
       officeCount: await countOfficesInDistricts(deps.db, result.exactIds),
       me: await loadMe(deps, { userId, sessionId, now, client }),
