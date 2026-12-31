@@ -230,7 +230,8 @@ describe('a private chat of two', () => {
   it('gives way to a line where this device cannot take part', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedNotLinked} />);
     expect(screen.queryByTestId('messages.composer')).toBeNull();
-    expect(screen.getByTestId('messages.sync').textContent).toBe('Sync');
+    expect(text()).toContain('Your private chats are not in this browser.');
+    expect(screen.getByTestId('messages.sync').textContent).toBe('Start fresh');
     await draw(<ThreadScreenView vm={threads.threadSealedStopped} />);
     expect(text()).toContain('This chat has stopped.');
     await draw(<ThreadScreenView vm={threads.threadSealedNotInChat} />);
@@ -551,7 +552,7 @@ describe('a private group', () => {
 });
 
 describe('deleting in a private chat', () => {
-  it('says what goes from the own devices and what the other person keeps', async () => {
+  it('says what goes from here and what the other person keeps', async () => {
     const onDeleteConversation = vi.fn();
     await draw(thread(threads.threadSealed, { onDeleteConversation }));
     await screen.findAllByTestId('messages.bubble');
@@ -559,7 +560,7 @@ describe('deleting in a private chat', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete conversation' }));
     const dialog = await screen.findByTestId('messages.delete-dialog');
     expect(dialog.textContent).toContain(
-      'Its messages and files are deleted from all your devices and your recovery copy. Dana Okafor keeps theirs.',
+      'Its messages are deleted from this device. Dana Okafor keeps theirs.',
     );
     press('messages.delete-confirm');
     expect(onDeleteConversation).toHaveBeenCalledOnce();
@@ -585,6 +586,14 @@ describe('the list of chats', () => {
   ])('has one line at a time for %s', async (_name, vm) => {
     await draw(<InboxScreenView vm={vm} />);
     expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);
+  });
+
+  it('names no other device while none can be connected', async () => {
+    await draw(<InboxScreenView vm={inboxes.inboxSealSync} />);
+    const card = screen.getByTestId('sealed.card').textContent;
+    expect(card).toContain('Your private chats are not in this browser.');
+    expect(card).toContain('Start fresh');
+    expect(text()).not.toMatch(/other device|Sync/);
   });
 
   it('says that the chats are on their way, and never that there are none', async () => {

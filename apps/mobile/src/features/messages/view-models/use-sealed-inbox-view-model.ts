@@ -8,6 +8,7 @@ import { recipientFor } from '@/lib/share-handoff';
 import { storage } from '@/platform/storage';
 
 import {
+  useNamesHere,
   useSealedDevice,
   useSealedList,
   useSealedNews,
@@ -15,7 +16,13 @@ import {
 } from '../data/use-sealed-chats';
 
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
-import { asElsewhere, asSilent, withSealedRequests, withSealedRows } from './sealed-inbox.build';
+import {
+  asElsewhere,
+  asSilent,
+  unnamedIn,
+  withSealedRequests,
+  withSealedRows,
+} from './sealed-inbox.build';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
@@ -80,11 +87,14 @@ export function useSealedInboxViewModel(
   const requests = vm.status === 'ready' ? vm.data.conversations.items : NO_CHATS;
   const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
   const isHere = open.place === 'here';
+  // A reload forgets whom the person pressed on. The device has their name.
+  const named = useNamesHere(open, unnamedIn(list, recipientFor)).data;
   const items = useMemo(() => {
     if (!isHere) return asElsewhere(rows);
+    const personOf = (id: string) => recipientFor(id) ?? named?.[id] ?? null;
     const takesDms = filter === 'all' || filter === 'dm';
-    return asSilent(withSealedRows(rows, list, { takesDms, personOf: recipientFor }));
-  }, [rows, list, filter, isHere]);
+    return asSilent(withSealedRows(rows, list, { takesDms, personOf }));
+  }, [rows, list, filter, isHere, named]);
   const askers = useMemo(() => requests.map(({ conversation }) => conversation.other), [requests]);
   useSeenNames(open, askers, null);
   const asked = useMemo(

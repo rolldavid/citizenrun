@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 
 import { useReauth } from '@/features/auth';
 import { useMe } from '@/features/system';
+import { privateStandingOf } from '@/lib/protected-chats';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
@@ -116,6 +117,7 @@ export function useSettingsExportViewModel(): SettingsExportViewModel {
       downloading,
       errorCode,
       reauth: reauth.vm,
+      isWithoutPrivate: privateStandingOf(view.data.me) !== 'none',
       onRequest,
       onDownload,
     },

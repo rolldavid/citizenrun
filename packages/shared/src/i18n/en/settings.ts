@@ -136,6 +136,8 @@ export const settings = {
   },
   export: {
     body: 'Get a copy of your profile, issues, follows, runs and messages as one file.',
+    bodyWithout:
+      'Get a copy of your profile, issues, follows, runs and messages as one file. Your private messages are not in it.',
     request: 'Request my data',
     building: 'Building your file',
     download: 'Download',

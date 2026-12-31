@@ -1032,12 +1032,12 @@ describe('ActivityScreenView', () => {
       const given = [...pinned, ...listed].map((row) => row.notification);
       expect(all).toHaveLength(given.length);
       // At the default size each row's sentence under a day is cut at three lines; with larger text
-      // it is drawn whole (06a section 9 rule 6). The three other limits are the app bar's title and
-      // the labels of the claim prompt's button and of "Mark all as read".
+      // it is drawn whole (06a section 9 rule 6). The three other limits are the app bar's title and,
+      // at the default size alone, the labels of the claim prompt's button and of "Mark all as read".
       const limits = texts.props
         .map((props) => props['numberOfLines'])
         .filter((lines) => lines !== undefined);
-      expect(limits).toEqual(textScale === 1 ? [1, 2, 2, ...listed.map(() => 3)] : [1, 2, 2]);
+      expect(limits).toEqual(textScale === 1 ? [1, 2, 2, ...listed.map(() => 3)] : [1]);
       for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
         expect(sentence['style']).not.toHaveProperty('height');
         expect(sentence['style']).not.toHaveProperty('maxHeight');

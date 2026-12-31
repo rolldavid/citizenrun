@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 
 import type { ChatSeal } from '@/features/sealed';
+import { SEALED_OPEN } from '@/lib/protected-chats';
 
 import { useInboxT } from './inbox-t';
 import { ClosedBar } from './message-bar';
@@ -18,9 +19,9 @@ export function SealedBar({
   if (shut.reason === 'notLinked') {
     return (
       <ClosedBar
-        text={t('sealed:shut.notLinked')}
+        text={SEALED_OPEN ? t('sealed:shut.notLinked') : t('sealed:card.notHere')}
         action={{
-          label: t('sealed:sync'),
+          label: SEALED_OPEN ? t('sealed:sync') : t('sealed:link.freshConfirm'),
           onPress: shut.onSync,
           busy: false,
           testID: 'messages.sync',

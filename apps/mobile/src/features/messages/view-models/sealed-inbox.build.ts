@@ -1,7 +1,9 @@
 import type { UserSummary } from '@citizenrun/shared';
 
+import { outgoingOf } from '@/features/sealed';
+
 import type { ChatThread } from '../data/chat-types';
-import type { ChatView, ProtectedContent } from '@/lib/protected-chats';
+import type { ChatOnScreen, ChatView, ProtectedContent } from '@/lib/protected-chats';
 import { dmPath } from '@/lib/chat-paths';
 
 import type { ChatEntry, ConversationEntry } from './inbox.types';
@@ -44,6 +46,14 @@ function withLast(thread: ChatThread, { last, unread }: ListedChat): ChatThread 
   };
 }
 
+/** Where the newest text is an own one that is still here, the row says so in place of its words. */
+function unsentOf({ last }: ListedChat): Pick<ChatEntry, 'unsent'> {
+  if (last?.isOwn !== true || last.state === null) return {};
+  const { local, standing } = outgoingOf(last.state);
+  if (local === 'failed') return { unsent: 'failed' };
+  return standing === 'waiting' ? { unsent: 'waiting' } : {};
+}
+
 const byActivity = (a: ChatEntry, b: ChatEntry): number =>
   a.thread.activityAt === b.thread.activityAt
     ? 0
@@ -65,8 +75,21 @@ export function withSealedRows(
       chat.conversation === null ? [] : [[chat.conversation, chat] as const],
     ),
   );
+  // The device may hear only later which conversation the server made of one it has begun.
+  const unheard = new Map(
+    chats.flatMap((chat) =>
+      chat.kind === 'dm' && chat.conversation === null && chat.other !== null
+        ? [[chat.other, chat] as const]
+        : [],
+    ),
+  );
+  const chatOf = ({ kind, id, personId }: ChatThread): ListedChat | undefined => {
+    if (kind !== 'dm') return undefined;
+    return known.get(id) ?? (personId === null ? undefined : unheard.get(personId));
+  };
+  const named = new Set(rows.map(({ thread }) => thread.personId));
   const merged = rows.map((row) => {
-    const chat = row.thread.kind === 'dm' ? known.get(row.thread.id) : undefined;
+    const chat = chatOf(row.thread);
     // Which conversation a chat belongs to is the server's word: the person has to be the same as well.
     const isTheirs =
       chat !== undefined && chat.other !== null && chat.other === row.thread.personId;
@@ -77,13 +100,16 @@ export function withSealedRows(
       ...row,
       thread: withLast(row.thread, chat),
       ...(isNotOpened ? { isNotOpened } : {}),
+      ...unsentOf(chat),
     };
   });
   const begun = !takesDms
     ? []
     : chats.flatMap((chat): ChatEntry[] => {
         if (chat.kind !== 'dm' || chat.conversation !== null || chat.last === null) return [];
-        const person = chat.other === null ? null : personOf(chat.other);
+        // Everybody stands here once: whom the server names has a row already.
+        if (chat.other === null || named.has(chat.other)) return [];
+        const person = personOf(chat.other);
         if (person === null) return [];
         const thread: ChatThread = {
           kind: 'dm',
@@ -98,9 +124,29 @@ export function withSealedRows(
           subject: null,
           personId: person.id,
         };
-        return [{ thread: withLast(thread, chat), href: dmPath(`to-${person.id}`) }];
+        return [
+          {
+            thread: withLast(thread, chat),
+            href: dmPath(`to-${person.id}`),
+            ...unsentOf(chat),
+          },
+        ];
       });
   return [...begun, ...merged].sort(byActivity);
+}
+
+/** The chats with somebody whom the server does not name yet, nor this app since it was opened. */
+export function unnamedIn(
+  chats: readonly Pick<ChatView, 'kind' | 'conversation' | 'last' | 'other' | 'onScreen'>[],
+  personOf: (id: string) => UserSummary | null,
+): ChatOnScreen[] {
+  return chats.flatMap(({ kind, conversation, last, other, onScreen }) =>
+    kind === 'dm' && conversation === null && last !== null && other !== null
+      ? personOf(other) === null
+        ? [onScreen]
+        : []
+      : [],
+  );
 }
 
 type Entry = ChatEntry | ConversationEntry;

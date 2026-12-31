@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 
+import { SEALED_OPEN } from '@/lib/protected-chats';
 import { Dialog } from '@/ui/components/dialog';
 
 import { useInboxT } from './inbox-t';
@@ -26,7 +27,11 @@ export function DeleteConversationDialog({
       size="sm"
       title={t('messages:delete.title')}
       body={
-        sealedWith === null ? t('messages:delete.body') : t('sealed:delete', { name: sealedWith })
+        sealedWith === null
+          ? t('messages:delete.body')
+          : SEALED_OPEN
+            ? t('sealed:delete', { name: sealedWith })
+            : t('sealed:deleteHere', { name: sealedWith })
       }
       actions={[
         {

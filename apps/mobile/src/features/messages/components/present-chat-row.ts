@@ -95,6 +95,12 @@ function unheld(
   return isSilent === true ? '' : null;
 }
 
+/** What stands in place of an own text that is still on this device, as under its bubble. */
+function unsentText({ unsent }: ChatEntry, t: TFunction): string | null {
+  if (unsent === undefined) return null;
+  return unsent === 'failed' ? t('messages:bubble.failed') : t('sealed:sending.waiting');
+}
+
 export function presentChatRow(
   entry: ChatEntry,
   t: TFunction,
@@ -106,7 +112,7 @@ export function presentChatRow(
     picture: pictureOf(thread),
     detail: kindOf(thread, t),
     title: thread.title,
-    preview: unheld(entry, t) ?? chatPreview(thread, t),
+    preview: unheld(entry, t) ?? unsentText(entry, t) ?? chatPreview(thread, t),
     time: chatTime(thread.activityAt, t, ctx),
     // What is open is being read.
     unread: thread.unread && !selected,
