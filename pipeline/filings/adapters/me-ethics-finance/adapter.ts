@@ -42,9 +42,10 @@ export const ME_ETHICS_FINANCE_STATE = 'ME';
 export const ME_ETHICS_DATA_DOWNLOAD_URL =
   'https://mainecampaignfinance.com/index.html#/dataDownload';
 
-/** Hosts allowed for Maine Ethics candidate-registration attachment downloads (no cross-host redirects). */
+/** Hosts allowed for Maine Ethics candidate-registration attachment downloads (including Confluence media CDN). */
 export const ME_ETHICS_ALLOWED_HOSTS: ReadonlySet<string> = new Set([
   'maplight.atlassian.net',
+  'api.media.atlassian.com',
   'mainecampaignfinance.com',
 ]);
 

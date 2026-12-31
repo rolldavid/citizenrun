@@ -305,8 +305,19 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/u;
 
 const OFFICE_LINE_RE =
   /\b(?:mayor|city\s+council|alderman|alderperson|councilmember|council\s+member|trustee|board\s+of\s+trustees|place\s+\d+|district\s+\d+|position\s+\d+|director|commissioner|school\s+board|hospital\s+district|water\s+district|mud\b|esd\b|isd\b|at[\s-]large)\b/iu;
+const PROSE_BOILERPLATE_RE =
+  /\b(?:whereas|therefore|hereby|ordered|carried|motion|discussion|scheduled|following|section|chapter|texas\s+election|receipt\s+of|aye|nay|resolution|presiding|authority|pursuant|amended)\b/iu;
 const NOISE_LINE_RE =
   /^(?:page\s+\d+|certificate\s+of\s+unopposed|certification\s+of\s+unopposed|order\s+of\s+cancellation|notice\s+of\s+drawing|to\s+the\s+presiding\s+officer|as\s+the\s+authority\s+responsible|hereby\s+certif(?:y|ies)|election\s+date|date\s+of\s+election|candidate\s+name|office\s+sought|signature\s+of|secretary|presiding\s+officer|state\s+of\s+texas|county\s+of\s+)/iu;
+
+function looksLikeTxCandidateName(name: string): boolean {
+  if (name === '' || name.length > 60 || looksPersonal(name)) return false;
+  if (/[0-9":;/?*\\]/u.test(name)) return false;
+  if (PROSE_BOILERPLATE_RE.test(name)) return false;
+  const words = name.split(/\s+/u).filter(Boolean);
+  if (words.length < 2 || words.length > 6) return false;
+  return /^[A-Za-zÀ-ÿ]/u.test(name);
+}
 
 function clean(text: string | null | undefined): string {
   return (text ?? '').replace(/\s+/gu, ' ').trim();
@@ -327,6 +338,19 @@ function validIsoDate(year: number, month: number, day: number): string | null {
     return null;
   }
   return dt.toISOString().slice(0, 10);
+}
+
+/** Strips emails, phones, and street/ZIP tails from an office heading without truncating columns. */
+function stripTxOfficePersonalData(raw: string): string {
+  return clean(
+    raw
+      .replace(EMAIL_RE, '')
+      .replace(PHONE_RE, '')
+      .replace(STREET_TAIL_RE, '')
+      .replace(TX_CITY_ZIP_TAIL_RE, ''),
+  )
+    .replace(/^[,;|:\-–—\s]+|[,;|]+$/gu, '')
+    .trim();
 }
 
 /** Strips personal addresses, PO boxes, city/state/ZIP tails, emails, and phones in memory. */
@@ -418,13 +442,13 @@ export function classifyTxDocument(label: string, url: string, bodySample = ''):
     return 'unopposed_certificate';
   }
   if (
-    /\b(?:notice\s+of\s+deadline|deadline\s+to\s+file|order\s+of\s+election|notice\s+of\s+election|early\s+voting|polling\s+locations?|election\s+results|canvass|precinct\s+map)\b/iu.test(
+    /\b(?:notice\s+of\s+deadline|deadline\s+to\s+file|order\s+of\s+election|notice\s+of\s+election|early\s+voting|polling\s+locations?|election\s+results|canvass|precinct\s+map|sample\s+ballots?|contributions?\s+by\s+candidate|notice\s+of\s+address|campaign\s+treasurer|filing\s+exemp)\b/iu.test(
       hay,
     )
   ) {
     return 'ignored_notice';
   }
-  if (/\b(?:candidate|write[\s-]?in|sample\s+ballot|ballot\s+list|filings?)\b/iu.test(hay)) {
+  if (/\b(?:candidate|write[\s-]?in|ballot\s+list|filings?)\b/iu.test(hay)) {
     return 'candidate_list';
   }
   return 'ignored_notice';
@@ -545,13 +569,15 @@ export function parseTxLocalDocumentText(
     // Inline "Office: Candidate Name" or "Place 1 - Candidate Name" (common on Certificates of Unopposed)
     const inline = /^([^:\-–—]+?)\s*(?::|\s+[-–—]\s+)\s*(.+)$/u.exec(trimmed);
     if (inline !== null && OFFICE_LINE_RE.test(inline[1] ?? '')) {
-      const office = clean(inline[1]);
+      const office = stripTxOfficePersonalData(inline[1] ?? '');
       const name = stripTxPersonalData(inline[2] ?? '');
       if (
-        name !== '' &&
-        !looksPersonal(name) &&
-        !OFFICE_LINE_RE.test(name) &&
-        name.split(/\s+/u).length >= 2
+        office !== '' &&
+        office.length <= 120 &&
+        !PROSE_BOILERPLATE_RE.test(office) &&
+        !looksPersonal(office) &&
+        looksLikeTxCandidateName(name) &&
+        !OFFICE_LINE_RE.test(name)
       ) {
         currentOffice = office;
         records.push({
@@ -572,13 +598,21 @@ export function parseTxLocalDocumentText(
     }
 
     if (OFFICE_LINE_RE.test(trimmed) && !rawLine.includes('\t')) {
-      currentOffice = trimmed;
+      const sanitizedOffice = stripTxOfficePersonalData(trimmed);
+      if (
+        sanitizedOffice !== '' &&
+        sanitizedOffice.length <= 120 &&
+        !PROSE_BOILERPLATE_RE.test(sanitizedOffice) &&
+        !looksPersonal(sanitizedOffice)
+      ) {
+        currentOffice = sanitizedOffice;
+      }
       continue;
     }
 
     if (currentOffice === '') continue;
     const name = stripTxPersonalData(rawLine);
-    if (name === '' || looksPersonal(name) || name.split(/\s+/u).length < 2) continue;
+    if (!looksLikeTxCandidateName(name)) continue;
     records.push({
       county: meta.county,
       entity: meta.entity,
@@ -674,7 +708,8 @@ export function parseTxCountyLocal(raw: Uint8Array): TxCountyLocalParseResult {
     sourceUrl: string;
   }[] = [];
   const statusLabels = new Set<string>();
-  const seen = new Map<string, string>();
+  const seenIndex = new Map<string, number>();
+  const seenUnopposed = new Set<string>();
   let errors = 0;
 
   for (const record of data) {
@@ -686,7 +721,7 @@ export function parseTxCountyLocal(raw: Uint8Array): TxCountyLocalParseResult {
     const entity = clean(record[COLUMN.entity]);
     const sourceUrlRaw = clean(record[COLUMN.sourceUrl]);
     const electionDate = clean(record[COLUMN.electionDate]);
-    const officeText = clean(record[COLUMN.officeText]);
+    const officeText = stripTxOfficePersonalData(clean(record[COLUMN.officeText]));
     const candidateName = stripTxPersonalData(clean(record[COLUMN.candidateName]));
     const unopposed = clean(record[COLUMN.unopposed]).toUpperCase() === 'Y';
 
@@ -737,15 +772,29 @@ export function parseTxCountyLocal(raw: Uint8Array): TxCountyLocalParseResult {
       officeText: row.office_text,
       rawName: row.name,
     });
-    const plain = JSON.stringify({ row, electionKind, officeHint: null });
-    const before = seen.get(key);
-    if (before !== undefined) {
-      if (before !== plain) errors += 1;
+    const existingIdx = seenIndex.get(key);
+    if (existingIdx !== undefined) {
+      const existing = rows[existingIdx];
+      if (existing !== undefined && unopposed && existing.row.status !== 'qualified') {
+        rows[existingIdx] = { ...existing, row };
+      }
+      if (unopposed && !seenUnopposed.has(key)) {
+        seenUnopposed.add(key);
+        unopposedContests.push({
+          county,
+          entity: entity !== '' ? entity : county,
+          officeText,
+          candidateName,
+          electionDate,
+          sourceUrl,
+        });
+      }
       continue;
     }
-    seen.set(key, plain);
+    seenIndex.set(key, rows.length);
     rows.push({ row, electionKind, officeHint: null, facts: [] });
     if (unopposed) {
+      seenUnopposed.add(key);
       unopposedContests.push({
         county,
         entity: entity !== '' ? entity : county,

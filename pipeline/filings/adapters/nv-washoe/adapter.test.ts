@@ -414,4 +414,68 @@ describe('nv-washoe filing adapter (CR-30)', () => {
       adapter.fetch({ run, parse: buildParseContext(), previous: null }),
     ).rejects.toThrow(FilingFetchError);
   });
+
+  it('parses the live 2026 Washoe workbook header layout (Name on Ballot, Office Sought, Filing Office, Filed)', async () => {
+    const workbook = await writeXlsx([
+      {
+        name: '2026 Candidates',
+        rows: [
+          ['2026 Candidates Filed for Office'],
+          [
+            'Name on Ballot',
+            'Party or Nonpartisan Office',
+            'Office Sought',
+            'Office Type',
+            'Filing Office',
+            'Filed',
+            'In Primary',
+          ],
+          [
+            'Rivera, Alex F.',
+            'Democratic Party',
+            'Governor',
+            'Statewide Partisan Offices',
+            'Secretary of State',
+            46092,
+            'YES',
+          ],
+          [
+            'Vance, Jordan',
+            'Libertarian Party of Nevada',
+            'Governor',
+            'Statewide Partisan Offices',
+            'Secretary of State',
+            46093,
+            'NO',
+          ],
+          [
+            'Ellis, Morgan',
+            'Nonpartisan',
+            'Mayor',
+            'City of Sparks Offices',
+            'City Of Sparks',
+            46094,
+            'Elected',
+          ],
+        ],
+      },
+    ]);
+
+    const parsed = parseNvWashoe(workbook, buildParseContext());
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(3);
+    expectNoPersonalData(parsed.rows);
+    expect(parsed.rows.find((r) => r.row.name === 'Rivera, Alex F.')?.row).toMatchObject({
+      party: 'democratic',
+      jurisdiction_text: 'State',
+      filed_on: '2026-03-11',
+      status: 'on_ballot',
+    });
+    expect(parsed.rows.find((r) => r.row.name === 'Vance, Jordan')?.row.party).toBe('libertarian');
+    expect(parsed.rows.find((r) => r.row.name === 'Ellis, Morgan')?.row).toMatchObject({
+      party: 'nonpartisan',
+      jurisdiction_text: 'City of Sparks',
+      status: 'qualified',
+    });
+  });
 });

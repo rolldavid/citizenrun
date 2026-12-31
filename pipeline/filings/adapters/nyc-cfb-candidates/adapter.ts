@@ -337,14 +337,24 @@ export function parseNycCfbCycleLabels(jsonText: string, minYear: number): strin
   } catch {
     throw new FilingFormatError('NYC CFB cycle-labels response is not valid JSON');
   }
-  const items: unknown[] = Array.isArray(parsed)
-    ? parsed
-    : typeof parsed === 'object' && parsed !== null
-      ? ((parsed as { cycles?: unknown[]; data?: unknown[]; items?: unknown[] }).cycles ??
-        (parsed as { data?: unknown[] }).data ??
-        (parsed as { items?: unknown[] }).items ??
-        [])
-      : [];
+  let items: unknown[];
+  if (Array.isArray(parsed)) {
+    items = parsed;
+  } else if (typeof parsed === 'object' && parsed !== null) {
+    const obj = parsed as { cycles?: unknown[]; data?: unknown[]; items?: unknown[] };
+    if (Array.isArray(obj.cycles)) {
+      items = obj.cycles;
+    } else if (Array.isArray(obj.data)) {
+      items = obj.data;
+    } else if (Array.isArray(obj.items)) {
+      items = obj.items;
+    } else {
+      // Live NYC CFB `cycle-labels` endpoint returns a JSON map: `{ "2026": "...", "2029": "..." }`.
+      items = Object.keys(obj);
+    }
+  } else {
+    items = [];
+  }
 
   const cycles = new Set<string>();
   for (const item of items) {
@@ -411,7 +421,16 @@ export function extractNycCfbCandidatesFromApi(
       return '';
     };
 
-    const rawOffice = str(['office', 'officeCode', 'officeCd', 'officeSought', 'office_sought']);
+    const rawOffice = str([
+      'office_cd',
+      'office',
+      'officeCode',
+      'officeCd',
+      'office_name',
+      'officeName',
+      'officeSought',
+      'office_sought',
+    ]);
     const officeCode = officeCodeFromRaw(rawOffice);
     if (nycOfficeType(officeCode) === null) continue;
     const officeLabel = OFFICE_LABELS[officeCode] ?? OFFICE_LABELS[rawOffice.toUpperCase()] ?? '';
@@ -427,7 +446,12 @@ export function extractNycCfbCandidatesFromApi(
     const candId =
       str(['candId', 'candidateId', 'cand_id', 'id']) ||
       `NYC-${normalizedCycle}-${candidateName.toLowerCase()}`;
-    const rawDistrict = str(['boroDist', 'boro_dist', 'district', 'borough', 'boroughDistrict']);
+    const rawDistrict =
+      officeLabel === 'City Council'
+        ? str(['district_cd', 'boroDist', 'boro_dist', 'district', 'boroughDistrict'])
+        : officeLabel === 'Borough President'
+          ? str(['boro_cd', 'boro_name', 'boroDist', 'boro_dist', 'borough', 'boroughDistrict'])
+          : str(['boroDist', 'boro_dist', 'district', 'borough', 'boroughDistrict']);
     const district =
       officeLabel === 'City Council'
         ? (() => {
@@ -442,7 +466,14 @@ export function extractNycCfbCandidatesFromApi(
     const rawStatus = str(['status', 'registrationStatus', 'candStatus']).toLowerCase();
     const terminated =
       rec['terminated'] === true || rawTermDate !== '' || /\bterminated\b/iu.test(rawStatus);
-    const participationClass = str(['classification', 'participationClass', 'class']) || null;
+    const participationClass =
+      str([
+        'class_name',
+        'classification',
+        'participationClass',
+        'candidate_classification_cd',
+        'class',
+      ]) || null;
     const receivedDate = str(['receivedDate', 'dateFiled', 'registrationDate']) || null;
     const effectiveDate = str(['effectiveDate']) || null;
 

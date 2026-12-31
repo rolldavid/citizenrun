@@ -187,4 +187,28 @@ describe('pa-phila-boe-candidates adapter', () => {
     );
     expect(snap2).toBeNull();
   });
+
+  it('attaches wrapped (District N) continuation lines to the previous candidate instead of emitting a bogus row', () => {
+    const wrappedPdf = [
+      'Filings of Candidate Information Forms for 2027 Election',
+      'City Council (District)',
+      'Alex Mercer\tCity Council\tD\t2027\tFriends of Alex\talex@example.invalid\tSam Terry',
+      '(District 1)\tMercer Committee',
+      '1',
+      'Alex Mercer withdrew from race on 11/25/26, reentered on 11/28/26.',
+      'As of 12/30/26',
+    ].join('\n');
+
+    const parsed = parsePhilaBoePdfText(wrappedPdf, {
+      sourceUrl: 'https://www.phila.gov/media/20261230101514/BOE-candidate-information-2027.pdf',
+      electionYear: 2027,
+    });
+    expect(parsed.records).toHaveLength(1);
+    expect(parsed.records[0]).toMatchObject({
+      candidateName: 'Alex Mercer',
+      office: 'City Council',
+      district: 'District 1',
+      party: 'D',
+    });
+  });
 });

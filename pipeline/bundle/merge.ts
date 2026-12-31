@@ -1127,6 +1127,7 @@ function withoutForm(
   state: AssembledState,
   offices: ReadonlySet<string>,
   dropDistrict: (key: string) => boolean,
+  onDroppedKeys?: (gone: Readonly<Record<string, ReadonlySet<string>>>) => void,
 ): AssembledState {
   const { rows } = state;
   const districts = new Set(
@@ -1153,6 +1154,7 @@ function withoutForm(
     officeholders: holders,
     districts,
   };
+  onDroppedKeys?.(gone);
   return {
     ...state,
     rows: {
@@ -1205,7 +1207,15 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
   precinctMaps: readonly StatePrecinctMapCheckSpec[] = DEFAULT_STATE_PRECINCT_MAPS,
-  opts: { readonly holdFailedMaps?: boolean; readonly consumeAssembled?: boolean } = {},
+  opts: {
+    readonly holdFailedMaps?: boolean;
+    readonly consumeAssembled?: boolean;
+    /** Called per state when precinct ramp drops rows, so spilled facts can apply the exact same filter. */
+    readonly onStateDroppedKeys?: (
+      state: string,
+      gone: Readonly<Record<string, ReadonlySet<string>>>,
+    ) => void;
+  } = {},
 ): {
   assembled: Assembled;
   ramp: PrecinctRamp;
@@ -1344,7 +1354,16 @@ export function applyPrecinctRamp(
       geometry.set(state.state, nextGeometry);
       if (mutableGeometry !== null) mutableGeometry.delete(state.state);
     }
-    const result = withoutForm(state, offices, dropDistrict);
+    const result = withoutForm(
+      state,
+      offices,
+      dropDistrict,
+      opts.onStateDroppedKeys === undefined
+        ? undefined
+        : (gone) => {
+            opts.onStateDroppedKeys?.(state.state, gone);
+          },
+    );
     // S01 may contain a newly reviewed county while S04 still carries county offices.
     states.push(
       keep && state.state === 'OR'
@@ -1385,15 +1404,13 @@ export type FieldReportMerge = {
 };
 
 /**
- * Reads `pipeline-state/field-reports/processed.json` (PIPE-field-report-loop "Into the bundle")
- * and splits its facts and notices by the state whose rows hold each report's office; a report on
- * an office no state holds adds nothing. An invalid file throws FieldReportStateError.
+ * Splits a pre-loaded `FieldReportState` into per-state facts and notices for the offices each
+ * state carries.
  */
-export async function readFieldReportMerge(
-  bucket: DataBucket,
+export function splitFieldReportMerge(
+  state: FieldReportState | null,
   states: readonly Pick<AssembledState, 'state' | 'rows'>[],
-): Promise<FieldReportMerge> {
-  const state = await readFieldReportState(bucket);
+): FieldReportMerge {
   const facts = new Map<string, readonly Fact[]>();
   const notices = new Map<string, readonly NoticeRow[]>();
   if (state === null) return { state, facts, notices };
@@ -1415,6 +1432,19 @@ export async function readFieldReportMerge(
     notices.set(st, fieldReportNotices(part));
   }
   return { state, facts, notices };
+}
+
+/**
+ * Reads `pipeline-state/field-reports/processed.json` (PIPE-field-report-loop "Into the bundle")
+ * and splits its facts and notices by the state whose rows hold each report's office; a report on
+ * an office no state holds adds nothing. An invalid file throws FieldReportStateError.
+ */
+export async function readFieldReportMerge(
+  bucket: DataBucket,
+  states: readonly Pick<AssembledState, 'state' | 'rows'>[],
+): Promise<FieldReportMerge> {
+  const state = await readFieldReportState(bucket);
+  return splitFieldReportMerge(state, states);
 }
 
 /** The merged value of a row's column over the merged offices, elections and filing tracks. */
