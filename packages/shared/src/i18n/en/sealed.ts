@@ -109,8 +109,8 @@ export const sealed = {
     twoLists: 'Something is wrong with your account. Starting fresh ends that.',
     wasReplaced: 'Somebody else may have had access to your account.',
     account: 'Open Account',
-    recovery: 'Keep your private chats when you change phones.',
-    protect: 'Protect',
+    recovery: "Don't lose your chats",
+    protect: 'Keep them',
   },
   settings: {
     thisDevice: 'This device · added {{date}}',

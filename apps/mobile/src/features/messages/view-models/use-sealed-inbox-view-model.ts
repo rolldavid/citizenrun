@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
-import type { ChatsCard, ChatsSeal } from '@/features/sealed';
+import type { ChatsCard, ChatsSeal, Keeping } from '@/features/sealed';
+import { useMe } from '@/features/system';
 import type { OpenChats } from '@/lib/protected-chats';
+import type { ReminderKind } from '@/lib/reminder-rhythm';
 import { assertRouterPath } from '@/lib/router-path';
 import { recipientFor } from '@/lib/share-handoff';
+import { useReminder } from '@/lib/use-reminder';
 import { storage } from '@/platform/storage';
 
 import {
@@ -21,6 +24,8 @@ import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
 const NO_CHATS = [] as const;
+const NOTHING_DUE: readonly ReminderKind[] = [];
+const CHATS_DUE: readonly ReminderKind[] = ['chats'];
 const SECOND_MS = 1_000;
 
 /** The inbox with what this device holds of the private chats. */
@@ -28,6 +33,7 @@ export function useSealedInboxViewModel(
   input: InboxRouteInput,
   open: OpenChats,
   { sync, onSync }: { sync: ChatsSeal['sync']; onSync: (isHere: boolean) => void },
+  keeping: Keeping | null = null,
 ): InboxViewModel {
   const vm = useInboxViewModel(input);
   useSealedNews(open);
@@ -36,6 +42,7 @@ export function useSealedInboxViewModel(
   const state = device?.state ?? null;
   const isElsewhere = state === 'new' && device?.hasOthers === true;
   const router = useRouter();
+  const { me } = useMe();
   const [isClosed, setIsClosed] = useState(false);
   const [toldOf, setToldOf] = useState(() => storage.get('privateChats.listSeen'));
   const hasTwoLists = device?.isListForged === true;
@@ -57,6 +64,14 @@ export function useSealedInboxViewModel(
     storage.set('privateChats.listSeen', listChangedAt);
     setToldOf(listChangedAt);
   }, [listChangedAt]);
+  // Whoever has private messages and no passkey is reminded of it here, and not beside an open chat.
+  const isUnkept =
+    keeping?.hasPasskey === false &&
+    state === 'active' &&
+    input.selectedKind === null &&
+    list.some(({ last }) => last !== null);
+  const reminder = useReminder(me?.id ?? null, isUnkept ? CHATS_DUE : NOTHING_DUE);
+  const onKeep = keeping?.onKeep;
   const seal = useMemo<ChatsSeal>(() => {
     const goFresh = (isHere: boolean) => ({
       onGo: () => {
@@ -73,9 +88,33 @@ export function useSealedInboxViewModel(
             ? { kind: 'sync', ...goFresh(false) }
             : null;
     const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
-    const card = isClosed || lasting === null ? news : lasting;
+    const recovery: ChatsCard | null =
+      reminder === null || onKeep === undefined
+        ? null
+        : {
+            kind: 'recovery',
+            onGo: () => {
+              reminder.onDone();
+              onKeep();
+            },
+            onClose: reminder.onDone,
+          };
+    const card = (isClosed ? null : lasting) ?? news ?? recovery;
     return { arriving: state === 'waiting', card, sync, toast: null };
-  }, [state, hasTwoLists, isElsewhere, isNews, isClosed, onGo, onTold, onSync, onClose, sync]);
+  }, [
+    state,
+    hasTwoLists,
+    isElsewhere,
+    isNews,
+    isClosed,
+    reminder,
+    onKeep,
+    onGo,
+    onTold,
+    onSync,
+    onClose,
+    sync,
+  ]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
   const askers = vm.status === 'ready' ? vm.data.askers : NO_CHATS;

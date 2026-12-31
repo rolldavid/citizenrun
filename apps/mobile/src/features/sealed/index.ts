@@ -15,6 +15,7 @@ export type {
   ChatSeal,
   ChatsSeal,
   DevicesReady,
+  Keeping,
   OwnExport,
   SendStanding,
 } from './view-models/sealed.types';

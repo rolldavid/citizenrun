@@ -212,6 +212,14 @@ export type ChatsSeal = {
   toast: SealedToast | null;
 };
 
+/** What this app knows of the passkey that brings somebody's private chats back. */
+export type Keeping = {
+  /** Null while it is not known. Who has one is never reminded of it. */
+  hasPasskey: boolean | null;
+  /** Makes the passkey. */
+  onKeep: () => void;
+};
+
 // ---- Export
 
 export type OwnExport = {
