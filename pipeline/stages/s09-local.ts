@@ -273,6 +273,10 @@ import {
   preferWyBudgetFormDirectoryHolders,
   preferWyBudgetFormHoldings,
 } from '../sources/state-local-rosters/wy-budget-forms.ts';
+import {
+  GA_ATLANTA_COUNCIL,
+  atlantaCouncilOfficeTitle,
+} from '../sources/state-local-rosters/ga-atlanta-council.ts';
 import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
 import {
@@ -2517,6 +2521,7 @@ export type LocalRosterDeps = {
     michigan?: readonly MtaTarget[],
     league?: readonly LeagueTarget[],
     txWaterTargets?: readonly TxTceqWaterDistrictTarget[],
+    seatCountByUnit?: ReadonlyMap<string, number>,
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -2929,6 +2934,7 @@ const exactTitles = new Map<
   [NYC_POLICYMAKERS.key, (unit, title) => nycPolicymakersOfficeTitle(unit, title)],
   [CA_LA_OFFICIALS.key, laCityOfficeTitle],
   [GA_FULTON_COMMISSION.key, fultonCommissionOfficeTitle],
+  [GA_ATLANTA_COUNCIL.key, atlantaCouncilOfficeTitle],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
   ...ohioBatch5Sources.map((s) => [s.key, ohioBatch5Title] as const),
   ...ohioBatch4Sources.map((s) => [s.key, ohioBatch4Title] as const),
@@ -12461,6 +12467,15 @@ async function runRosters(
         txWaterTargets.length > 0 &&
         !skip.has(TX_TCEQ_WATER_REPORTS.key);
       const readerUnits = enrichUnitsWithCountyKey(units, input.refs);
+      const seatCountByUnit = new Map<string, number>();
+      for (const ref of input.refs) {
+        if (!PLACEHOLDER_BODY_OFFICE_TYPES.has(ref.office_type_id)) continue;
+        if (titles.get(ref.slug)?.placeholder === true) continue;
+        seatCountByUnit.set(
+          ref.jurisdiction_key,
+          (seatCountByUnit.get(ref.jurisdiction_key) ?? 0) + ref.seats,
+        );
+      }
       const reads = await deps.directories(
         ctx,
         state,
@@ -12472,6 +12487,7 @@ async function runRosters(
           ? municipalMayorTargets({ units, refs: input.refs, records: titles }, state)
           : [],
         state === 'TX' && !runTxWater ? txWaterTargets : [],
+        seatCountByUnit,
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
@@ -15399,6 +15415,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     michigan = [],
     league = [],
     txWaterTargets = [],
+    seatCountByUnit = new Map<string, number>(),
   ) {
     const browser = browsers.get(ctx) ?? null;
     const sourceHosts = await directoryHostsMap();
@@ -15517,7 +15534,9 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });
     appendAll(reads, registered.reads);
-    const shared = await readSharedSystemDirectories(ctx, state, units, skip);
+    const shared = await readSharedSystemDirectories(ctx, state, units, skip, {
+      seatCountByUnit,
+    });
     appendAll(reads, shared);
     if (state === 'TX' && txWaterTargets.length > 0 && !skip.has(TX_TCEQ_WATER_REPORTS.key)) {
       try {
