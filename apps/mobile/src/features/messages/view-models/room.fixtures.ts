@@ -543,7 +543,13 @@ export const roomSealedReport = member({
   seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.group }),
 });
 
-const NO_CHANGES: GroupChanges = { comeIn: [], admins: [], noAdmins: [], gone: [] };
+const NO_CHANGES: GroupChanges = {
+  comeIn: [],
+  admins: [],
+  noAdmins: [],
+  gone: [],
+  back: [],
+};
 
 /** A question in the place of the message bar. */
 function asked(
@@ -599,6 +605,17 @@ export const roomAskLeadsAndMore = asked(
   { comeIn: [SAM, JO, LEE], admins: [DANA, 'viewer'], noAdmins: [LONG_PERSON], gone: [null] },
   TO_CAROL,
 );
+const backOf = (...people: UserSummary[]): Partial<GroupChanges> => ({
+  back: people.map((somebody) => ({ somebody, names: [] })),
+});
+export const roomAskBack = asked(backOf(SAM));
+export const roomAskBackLong = asked(backOf(LONG_PERSON));
+export const roomAskBackSeveral = asked(backOf(SAM, RIVER, LONG_PERSON));
+/** The own devices have names here. */
+export const roomAskBackYou = asked({
+  back: [{ somebody: 'viewer', names: ['Old iPhone', 'Library computer'] }],
+});
+export const roomAskLeadsAndBack = asked(backOf(SAM), TO_CAROL);
 /** After a no to who leads. */
 export const roomUndecided = member({
   ...SEALED_GROUP,

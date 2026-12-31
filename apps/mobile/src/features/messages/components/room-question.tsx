@@ -37,6 +37,7 @@ const ROWS: ViewStyle = { ...ROW_ROOM.area, ...ROW_ROOM.content, paddingBottom: 
 const MANY: ViewStyle = { flex: 1, minHeight: 0, ...ROW_ROOM.area };
 const BESIDE: ViewStyle = { paddingHorizontal: ROW_ROOM.content.paddingHorizontal };
 const HEADING: ViewStyle = { paddingTop: space.x4 };
+const DEVICE: ViewStyle = { paddingVertical: space.x2 };
 
 /** Holds back presses that were meant for what stood in this place a moment before. */
 function useSettled(): (press: () => void) => () => void {
@@ -59,6 +60,15 @@ function Line({ line, viewer }: { line: ChangeLine; viewer: UserSummary }): JSX.
       <View style={HEADING}>
         <Text role="label" heading={3} testID="messages.question-group">
           {line.heading}
+        </Text>
+      </View>
+    );
+  }
+  if ('device' in line) {
+    return (
+      <View style={DEVICE}>
+        <Text role="body" testID="messages.question-device">
+          {line.device}
         </Text>
       </View>
     );
@@ -180,9 +190,11 @@ function Asked({
           <Text role="label" heading={2} testID="messages.question-asked">
             {words.question}
           </Text>
-          <Text role="caption" tone="secondary" testID="messages.question-means">
-            {words.meaning}
-          </Text>
+          {words.meaning === null ? null : (
+            <Text role="caption" tone="secondary" testID="messages.question-means">
+              {words.meaning}
+            </Text>
+          )}
         </View>
       </View>
       {words.toList === null ? null : (

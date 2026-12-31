@@ -73,13 +73,18 @@ export type RoomComposer = {
 /** Somebody of a group: the person of this device, or somebody else; null for somebody who is hidden. */
 export type GroupSomebody = 'viewer' | UserSummary | null;
 
-/** What a yes changes in a private group, all of it: nobody agrees to what is not named here. */
+/**
+ * What a yes changes in a private group, all of it: nobody agrees to what is not named here. The names of
+ * devices are known of the own ones alone: nobody else is told them.
+ */
 export type GroupChanges = {
   comeIn: readonly (UserSummary | null)[];
   /** They become admins; somebody who comes in as one stands in both. */
   admins: readonly GroupSomebody[];
   noAdmins: readonly GroupSomebody[];
   gone: readonly (UserSummary | null)[];
+  /** Devices these people may have taken off come in again. */
+  back: readonly { somebody: GroupSomebody; names: readonly string[] }[];
 };
 
 /** What only the person of this device can say about a private group. One at a time. */

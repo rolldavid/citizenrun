@@ -5,6 +5,7 @@ import type { GroupChanges, GroupSomebody, RoomQuestion } from '../view-models/r
 
 const AT = '@';
 const KINDS = ['comeIn', 'admins', 'noAdmins', 'gone'] as const;
+const isText = (part: string | null): part is string => part !== null;
 const ROLES = ['admins', 'noAdmins'] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -12,7 +13,8 @@ export type QuestionWords = {
   /** Whose face stands beside it; undefined where it is about several, or about the viewer. */
   face: UserSummary | null | undefined;
   question: string;
-  meaning: string;
+  /** Null where the question says it all. */
+  meaning: string | null;
   /** Leads to the list of everybody it is about; null where all of them are named already. */
   toList: string | null;
   yes: string;
@@ -40,6 +42,11 @@ function calledOf(user: UserSummary | null, t: TFunction): string {
 /** A count as the words take it: for their form, and as it is written. */
 export function countOf(count: number, locale: string): { count: number; n: string } {
   return { count, n: formatNumber(count, locale) };
+}
+
+/** Whether there is more to see than the sentence says: several people, or names of devices. */
+function hasBackList(back: GroupChanges['back']): boolean {
+  return back.length > 1 || back.some(({ names }) => names.length > 0);
 }
 
 /** One change that comes with what is asked, by name. */
@@ -71,7 +78,7 @@ function moreText(changes: GroupChanges, kinds: readonly Kind[], ctx: Ctx): stri
     roles === 0 ? null : ctx.t('sealed:ask.moreRoles', countOf(roles, ctx.locale)),
     sizeOf('gone') === 0 ? null : ctx.t('sealed:ask.moreGo', countOf(sizeOf('gone'), ctx.locale)),
   ]
-    .filter((part) => part !== null)
+    .filter(isText)
     .join(' ');
 }
 
@@ -149,9 +156,36 @@ function aboutRoles({ admins, noAdmins }: GroupChanges, ctx: Ctx): Asked {
       };
 }
 
+function aboutBack(back: GroupChanges['back'], ctx: Ctx): Asked {
+  const { t } = ctx;
+  const [first] = back;
+  const answers = { meaning: null, yes: t('sealed:ask.yes'), no: t('sealed:ask.noLead') };
+  if (first === undefined || back.length > 1) {
+    const question = t('sealed:ask.backs', { n: formatNumber(back.length, ctx.locale) });
+    return { ...answers, face: undefined, question };
+  }
+  return first.somebody === 'viewer'
+    ? { ...answers, face: undefined, question: t('sealed:ask.backYou') }
+    : {
+        ...answers,
+        face: first.somebody,
+        question: t('sealed:ask.back', { who: whoOf(first.somebody, t) }),
+      };
+}
+
+/** The same beside another question: never only a count of changes. */
+function alsoBack(back: GroupChanges['back'], { t, locale }: Ctx): string | null {
+  const [first] = back;
+  if (first === undefined) return null;
+  if (back.length > 1) return t('sealed:ask.moreBack', { n: formatNumber(back.length, locale) });
+  return first.somebody === 'viewer'
+    ? t('sealed:ask.alsoBackYou')
+    : t('sealed:ask.alsoBack', { who: whoOf(first.somebody, t) });
+}
+
 /**
- * What is asked: who leads, else who comes in, else the roles, else who is out. The rest of what a yes
- * changes is said with it, by name where it is one and as a count that leads to the list where it is
+ * What is asked: who leads, else who comes in, else the roles, else who is out, else whose
+ * removed devices could read along. The rest of what a yes changes is said with it, by name where it is one and as a count that leads to the list where it is
  * more.
  */
 export function presentQuestion(
@@ -166,7 +200,10 @@ export function presentQuestion(
         ? [['comeIn'], aboutPeople('comeIn', changes.comeIn, ctx)]
         : roles > 0
           ? [ROLES, aboutRoles(changes, ctx)]
-          : [['gone'], aboutPeople('gone', changes.gone, ctx)];
+          : changes.gone.length > 0
+            ? [['gone'], aboutPeople('gone', changes.gone, ctx)]
+            : [[], aboutBack(changes.back, ctx)];
+  const isBackAsked = lead === null && KINDS.every((kind) => changes[kind].length === 0);
   const others = KINDS.filter((kind) => !asked.includes(kind));
   const more = others.flatMap((kind) => changes[kind].map((somebody) => ({ kind, somebody })));
   const [first] = more;
@@ -176,14 +213,20 @@ export function presentQuestion(
   const isAboutMany = asked.reduce((sum, kind) => sum + changes[kind].length, 0) > 1;
   return {
     ...about,
-    meaning: besides === null ? about.meaning : `${about.meaning} ${besides}`,
-    toList: more.length > 1 || isAboutMany ? ctx.t('sealed:ask.see') : null,
+    meaning:
+      [about.meaning, besides, isBackAsked ? null : alsoBack(changes.back, ctx)]
+        .filter(isText)
+        .join(' ') || null,
+    toList:
+      more.length > 1 || isAboutMany || hasBackList(changes.back) ? ctx.t('sealed:ask.see') : null,
   };
 }
 
-/** A line of the list of changes: the words over a group of people, or one of them. */
+/** A line of the list of changes: the words over a group of people, one of them, or a device of theirs. */
 export type ChangeLine =
-  { key: string; heading: string } | { key: string; heading: null; somebody: GroupSomebody };
+  | { key: string; heading: string }
+  | { key: string; heading: null; somebody: GroupSomebody }
+  | { key: string; heading: null; device: string };
 
 /** Everybody whom a yes is about, group by group; a group with nobody is left out. */
 export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
@@ -193,7 +236,7 @@ export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
     noAdmins: t('sealed:ask.listNoAdmins'),
     gone: t('sealed:ask.listGone'),
   };
-  return KINDS.flatMap((kind): ChangeLine[] =>
+  const people = KINDS.flatMap((kind): ChangeLine[] =>
     changes[kind].length === 0
       ? []
       : [
@@ -205,4 +248,17 @@ export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
           })),
         ],
   );
+  if (changes.back.length === 0) return people;
+  return [
+    ...people,
+    { key: 'back', heading: t('sealed:ask.listBack') },
+    ...changes.back.flatMap(({ somebody, names }, at): ChangeLine[] => [
+      { key: `back-${String(at)}`, heading: null, somebody },
+      ...names.map((device, index) => ({
+        key: `back-${String(at)}-${String(index)}`,
+        heading: null,
+        device,
+      })),
+    ]),
+  ];
 }

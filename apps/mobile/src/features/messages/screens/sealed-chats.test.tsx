@@ -426,6 +426,47 @@ describe('a private group', () => {
     expect(said()).toEqual([question, means, see, 'Yes', 'No']);
   });
 
+  it.each([
+    [
+      rooms.roomAskBack,
+      'Go on, even if a device Sam Reed (@sam.reed) removed could read along again?',
+      null,
+      null,
+    ],
+    [
+      rooms.roomAskBackSeveral,
+      'Go on, even if devices 3 people removed could read along again?',
+      null,
+      'See who',
+    ],
+    [
+      rooms.roomAskBackYou,
+      'Go on, even if a device you removed could read along again?',
+      null,
+      'See who',
+    ],
+    [
+      rooms.roomAskLeadsAndBack,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. A device Sam Reed (@sam.reed) removed could read along again.',
+      null,
+    ],
+  ])('says that a removed device could read again, case %#', async (vm, question, means, see) => {
+    await draw(<RoomScreenView vm={vm} />);
+    expect(said()).toEqual([question, means, see, 'Yes', 'No']);
+  });
+
+  it('names the devices that this device has names for', async () => {
+    await draw(<RoomScreenView vm={rooms.roomAskBackYou} />);
+    press('messages.question-see');
+    await vi.waitFor(() => {
+      expect(screen.getByTestId('messages.question-group').textContent).toBe('Removed devices');
+    });
+    expect(screen.getAllByTestId('messages.question-device').map((one) => one.textContent)).toEqual(
+      ['Old iPhone', 'Library computer'],
+    );
+  });
+
   it('shows everybody a yes is about, group by group', async () => {
     await draw(<RoomScreenView vm={rooms.roomAskLeadsAndMore} />);
     press('messages.question-see');
