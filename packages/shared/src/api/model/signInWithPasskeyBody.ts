@@ -9,4 +9,6 @@ export interface SignInWithPasskeyBody {
   challenge: string;
   credential: PasskeyAssertion;
   intent?: SignInWithPasskeyBodyIntent;
+  /** @pattern ^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$ */
+  confirms?: string;
 }

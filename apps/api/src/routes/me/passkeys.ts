@@ -106,7 +106,7 @@ export function addPasskeyHandler(deps: Deps): Handler<RouterEnv, string, AddPas
   };
 }
 
-/** `DELETE /v1/me/passkeys/{id}`: takes a passkey off the account, after the touch of one. */
+/** `DELETE /v1/me/passkeys/{id}`: takes a passkey off the account, after a sign-in made for it. */
 export const removePasskeyRoute = defineRoute({
   method: 'delete',
   path: '/me/passkeys/{id}',
@@ -118,7 +118,8 @@ export const removePasskeyRoute = defineRoute({
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or no passkey was touched.',
+      description:
+        'The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.',
       content: ERROR_RESPONSE,
     },
     404: { description: 'The account has no such passkey.', content: ERROR_RESPONSE },
@@ -131,7 +132,8 @@ export const removePasskeyRoute = defineRoute({
     'unauthenticated',
     'origin_rejected',
     'account_suspended',
-    'passkey_touch_required',
+    'recent_sign_in_required',
+    'way_in_too_new',
     'not_found',
     'last_sign_in_method',
     'rate_limited',
@@ -167,7 +169,8 @@ export const removeSignInMethodRoute = defineRoute({
     },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or the sign-in is not recent enough.',
+      description:
+        'The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.',
       content: ERROR_RESPONSE,
     },
     404: { description: 'The account does not have it.', content: ERROR_RESPONSE },
@@ -184,6 +187,7 @@ export const removeSignInMethodRoute = defineRoute({
     'unauthenticated',
     'origin_rejected',
     'recent_sign_in_required',
+    'way_in_too_new',
     'account_suspended',
     'not_found',
     'last_sign_in_method',

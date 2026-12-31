@@ -842,6 +842,7 @@ async function noticeHolds(
         ? null
         : 'gone';
     case 'way_in_added':
+    case 'way_in_requested':
     case 'way_in_removed':
     case 'profile_reset':
       return (await exists(sql`select 1 as one from users where id = ${userId}::uuid`))
@@ -1174,6 +1175,7 @@ const NOTICE_TELLS_OF_A_POST: Record<AccountNoticeKind, boolean> = {
   chat_removed: false,
   chat_read_only: false,
   way_in_added: false,
+  way_in_requested: false,
   way_in_removed: false,
 };
 

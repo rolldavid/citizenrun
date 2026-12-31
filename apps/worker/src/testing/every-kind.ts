@@ -69,6 +69,7 @@ import {
   insertRecordReport,
   insertReport,
   insertPasskey,
+  insertWaitingWayIn,
   insertRestoreCredential,
   insertRoomMessageRow,
   insertRepost,
@@ -80,7 +81,7 @@ import {
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { newId, officeItemKey } from '@citizenrun/shared';
+import { newId, officeItemKey, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import {
   emailCodeHash,
   encryptRefreshToken,
@@ -1473,6 +1474,19 @@ export async function everyKindPasskeys(build: EveryKindBuild): Promise<void> {
   }
 }
 
+/** `waiting_ways_in`: a passkey the user asked for, and an address the other user did. */
+export async function everyKindWaitingWaysIn(build: EveryKindBuild): Promise<void> {
+  const { db, now, user, other, forbidden } = build;
+  const startsAt = new Date(now.getTime() + WAY_IN_WAIT_MS);
+  const own = await insertWaitingWayIn(db, { userId: user.id, startsAt });
+  for (const bytes of [own.userHandle, own.publicKey]) {
+    forbidden.push(Buffer.from(bytes ?? []).toString('base64url'));
+  }
+  const email = `waiting-${other.handle ?? other.id}@example.test`;
+  await insertWaitingWayIn(db, { userId: other.id, email, startsAt });
+  forbidden.push(email);
+}
+
 /**
  * The rooms: the user and the other user are in the discussion of the followed office, the user has
  * left another one and waits for a third, was read-only once in the first, and each has invited the
@@ -1678,6 +1692,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindCandidates,
   everyKindRestoreCredentials,
   everyKindPasskeys,
+  everyKindWaitingWaysIn,
   everyKindRooms,
   everyKindProtected,
 ];

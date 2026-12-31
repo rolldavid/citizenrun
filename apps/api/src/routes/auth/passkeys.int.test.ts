@@ -1,11 +1,12 @@
 import { authChallenges, authIdentities, users } from '@citizenrun/db';
 import { BRAND } from '@citizenrun/shared';
-import type { SessionInfo } from '@citizenrun/shared';
+import type { Confirms, SessionInfo } from '@citizenrun/shared';
 import { newEmailCode } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { confirmAs } from '../../testing/auth.ts';
 import { insertEmailCode } from '../../testing/factories.ts';
 import { FakePasskey } from '../../testing/fakes/passkey.ts';
 import { findTextInTables } from '../../testing/find-in-tables.ts';
@@ -19,18 +20,20 @@ import {
   passkeyIp,
   passkeySignup,
   postAs,
-  removePasskeyAs,
+  removeAfterTouch,
   touchToAdd,
-  touchToProve,
+  touchToConfirm,
   touchToSignIn,
 } from '../../testing/passkeys.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
 const MINUTE_MS = 60 * 1000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 const SIGN_UP = '/v1/auth/passkey/sign-up';
 const SIGN_IN = '/v1/auth/passkey/sign-in';
 const PROVE = '/v1/auth/passkey/prove';
 const MINE = '/v1/me/passkeys';
+const WAITING = '/v1/me/waiting-way-in';
 
 let testApp: TestApp;
 
@@ -40,10 +43,13 @@ beforeEach(async () => {
 
 const newKey = (options?: ConstructorParameters<typeof FakePasskey>[1]) =>
   new FakePasskey(testApp.deps.env.PUBLIC_URL, options);
-const remove = (auth: TestAuth, id: string) => removePasskeyAs(testApp, auth, id);
 const emailAccount = (provider?: 'email' | 'google') => addressAccount(testApp, provider);
 
-function removeMethod(auth: TestAuth, method: string): Promise<TestResponse> {
+/** Takes a way off in a session whose sign-in was made for it, with a way that is old enough. */
+async function removeMethod(auth: TestAuth, method: string): Promise<TestResponse> {
+  if (method === 'email' || method === 'google') {
+    await confirmAs(testApp.deps.db, auth, method);
+  }
   return testApp.request.delete(`/v1/me/sign-in-methods/${method}`, { auth, ip: passkeyIp() });
 }
 
@@ -60,19 +66,19 @@ describe('the sessions a removed passkey opened', () => {
     const lost = newKey();
     await expectStatus(await touchToAdd(testApp, auth, lost), 204);
     const [byLost, byOwn] = [await sessionBy(lost), await sessionBy(key)];
-    await expectStatus(await touchToProve(testApp, auth, key), 204);
-    await expectStatus(await remove(auth, lost.id), 204);
+    const removed = await removeAfterTouch(testApp, auth, key, lost.id);
+    await expectStatus(removed.response, 204);
     expect(await read(byLost)).toBe(401);
     expect(await read(byOwn)).toBe(200);
-    expect(await read(auth)).toBe(200);
+    expect(await read(removed.auth)).toBe(200);
   });
 
   it('leave out the one that removes it', async () => {
     const { auth, key } = await passkeyAccount(testApp);
     await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
-    await expectStatus(await touchToProve(testApp, auth, key), 204);
-    await expectStatus(await remove(auth, key.id), 204);
-    expect(await read(auth)).toBe(200);
+    const removed = await removeAfterTouch(testApp, auth, key, key.id);
+    await expectStatus(removed.response, 204);
+    expect(await read(removed.auth)).toBe(200);
   });
 });
 
@@ -233,6 +239,50 @@ describe('DELETE /v1/me/sign-in-methods/{method}', () => {
     });
   });
 
+  it('needs a sign-in made for it, with a way that is old enough, before the address is told', async () => {
+    const { userId, auth, email } = await emailAccount('google');
+    const { db, clock } = testApp.deps;
+    const ago = (ms: number) => new Date(clock.now().getTime() - ms);
+    await db.update(authIdentities).set({ createdAt: ago(30 * DAY_MS) });
+    const key = newKey();
+    await expectStatus(await touchToAdd(testApp, auth, key), 204);
+    const off = (as: TestAuth, method: string) =>
+      testApp.request.delete(`/v1/me/sign-in-methods/${method}`, { auth: as, ip: passkeyIp() });
+    await expectError(await off(auth, 'google'), 'recent_sign_in_required');
+    const young = await touchToConfirm(testApp, auth, key, 'google');
+    await expectError(await off(young, 'google'), 'way_in_too_new');
+    // The address came with Google and is as old.
+    const { response } = await verifyEmail(email, young, 'google');
+    const { token } = await response.json<SessionInfo>();
+    const own: TestAuth = { kind: 'bearer', token: token ?? '' };
+    await expectStatus(await off(own, 'google'), 204);
+    await expectError(await off(own, 'email'), 'recent_sign_in_required');
+    const stillYoung = await touchToConfirm(testApp, own, key, 'email');
+    await expectError(await off(stillYoung, 'email'), 'way_in_too_new');
+    expect(testApp.fakes.mailer.sent).toEqual([]);
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    expect(user?.email).toBe(email);
+  });
+
+  async function verifyEmail(email: string, auth: TestAuth, confirms: Confirms) {
+    const now = testApp.deps.clock.now();
+    const code = newEmailCode();
+    const { pendingToken } = await insertEmailCode(testApp.deps.db, testApp.deps.keyRing, {
+      email,
+      code,
+      expiresAt: new Date(now.getTime() + 10 * MINUTE_MS),
+      lastSentAt: now,
+    });
+    const response = await postAs(testApp, '/v1/auth/email/verify', auth, {
+      pendingToken,
+      code,
+      intent: 'reauth',
+      confirms,
+    });
+    await expectStatus(response, 200);
+    return { response };
+  }
+
   it('needs a recent sign-in, and knows no way to remove Apple', async () => {
     const { auth } = await emailAccount();
     await expectError(await removeMethod(auth, 'apple'), 'invalid_request');
@@ -289,6 +339,15 @@ describe('a request that carries the secret of a passkey', () => {
         const { auth, key } = await passkeyAccount(testApp);
         const { challenge } = await passkeyChallenge(testApp, 'prove', auth);
         return { auth, body: { challenge, credential: key.get(challenge) } };
+      },
+    },
+    {
+      path: WAITING,
+      make: async () => {
+        const { auth } = await passkeyAccount(testApp);
+        const asked = await passkeyChallenge(testApp, 'add', auth);
+        const { challenge } = asked;
+        return { auth, body: { challenge, credential: newKey().create(asked), givesSecret: true } };
       },
     },
     {

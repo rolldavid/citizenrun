@@ -22,6 +22,13 @@ import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { onPasskeyRemoved } from '../protected/on-passkey-removed.ts';
 import { finishSignIn } from './complete-sign-in.ts';
+import {
+  addressSince,
+  madeFor,
+  requireConfirmation,
+  spendConfirmation,
+  waySinceOf,
+} from './confirmations.ts';
 import { sendEmailRemoved } from './email-removed-mail.ts';
 import {
   consumePasskeyChallenge,
@@ -31,7 +38,7 @@ import {
 import { checkAssertion, checkRegistration, passkeySite } from './passkey-check.ts';
 import type { NewPasskey } from './passkey-check.ts';
 import { PASSKEY_MANAGERS } from './passkey-managers.ts';
-import { notePasskeyProof, passkeyProof } from './passkey-proof.ts';
+import { notePasskeyProof } from './passkey-proof.ts';
 import type { ProviderSignInResult } from './provider-sign-in.ts';
 import { deleteSession } from './sessions.ts';
 import {
@@ -40,6 +47,12 @@ import {
   readStateRulesAhead,
 } from './sign-up.ts';
 import { tellDevices } from './tell-devices.ts';
+import {
+  endWaitingWayIn,
+  requireNoneWaiting,
+  stillWaiting,
+  waitingPasskey,
+} from './waiting-way-in.ts';
 
 const HANDLE_BYTES = 32;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -253,7 +266,8 @@ async function noteUse(
 /**
  * Signs in with a passkey, or confirms with one who is there (`reauth`). One we do not know is
  * `passkey_unknown`. One that was removed is `passkey_removed`, said only to who can touch it, as its
- * password manager is to keep it (D-1235). The challenge is spent by every refusal after its check.
+ * password manager is to keep it (D-1235), and one that does not work yet is `way_in_waiting` in the
+ * same way. The challenge is spent by every refusal after its check.
  */
 export async function signInWithPasskey(
   deps: Deps,
@@ -270,13 +284,18 @@ export async function signInWithPasskey(
   const { credential, challenge, intent } = body;
   const answered = { challenge, purpose: 'sign_in', sessionId: null, now } as const;
   await requirePasskeyChallenge(deps.db, answered);
-  const refuse = async (code: ErrorCode): Promise<never> => {
+  const refuse = async (why: ErrorCode | ApiError): Promise<never> => {
     await deps.db.transaction((tx) => consumePasskeyChallenge(tx, answered));
-    throw new ApiError(code);
+    throw typeof why === 'string' ? new ApiError(why) : why;
   };
   const stored = await readPasskey(deps.db, credential.id);
   if (stored === null) {
-    return refuse('passkey_unknown');
+    const waiting = await waitingPasskey(deps.db, credential.id);
+    if (waiting === null) {
+      return refuse('passkey_unknown');
+    }
+    await checkAssertion(env, credential, challenge, waiting);
+    return refuse(stillWaiting(waiting.startsAt, now));
   }
   const use = await checkAssertion(env, credential, challenge, stored);
   if (stored.removedAt !== null) {
@@ -300,6 +319,7 @@ export async function signInWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+      made: madeFor(body, { kind: 'passkey', credentialId: credential.id }),
     });
     await notePasskeyProof(tx, { sessionId: session.sessionId, credentialId: credential.id, now });
     return { userId, created: false, session, promoted };
@@ -335,11 +355,14 @@ export async function provePasskey(
       throw new ApiError('identity_token_invalid');
     }
     await notePasskeyProof(tx, { sessionId, credentialId: credential.id, now });
+    if (stored.removedAt === null) {
+      await endWaitingWayIn(tx, viewer.userId);
+    }
   });
 }
 
-// Holds the account's row, so that two changes of its ways in follow each other.
-async function lockAccount(
+/** Holds the account's row, so that two changes of its ways in follow each other. */
+export async function lockAccount(
   tx: Tx,
   userId: string,
 ): Promise<{ email: string | null; address: string | null }> {
@@ -365,7 +388,7 @@ async function tellOfPasskey(
   const { userId, added } = input;
   const template = added ? 'signin_method_added' : 'signin_method_removed';
   await enqueueOf(deps)('notify.email', { template, userId, provider: 'passkey' }, { tx });
-  await tellDevices(deps, tx, { userId, added });
+  await tellDevices(deps, tx, { userId, change: added ? 'way_in_added' : 'way_in_removed' });
 }
 
 /** Adds a passkey to the account of the session, which counts as its touch too. */
@@ -382,6 +405,7 @@ export async function addPasskey(
   await deps.db.transaction(async (tx) => {
     const userHandle = await consumePasskeyChallenge(tx, answered);
     await lockAccount(tx, userId);
+    await requireNoneWaiting(tx, userId);
     if ((await tx.$count(passkeys, ofUser(userId))) >= PASSKEYS_MAX) {
       throw new ApiError('passkey_limit_reached');
     }
@@ -410,7 +434,8 @@ export async function listPasskeys(db: Db, userId: string): Promise<PasskeyList>
   };
 }
 
-async function identitiesOf(tx: Db | Tx, userId: string): Promise<Set<string>> {
+/** The ways in of the account that are no passkeys. */
+export async function identitiesOf(tx: Db | Tx, userId: string): Promise<Set<string>> {
   // index: auth_identities_user
   const rows = await tx
     .select({ provider: authIdentities.provider })
@@ -442,7 +467,8 @@ async function endSessionsOf(
 
 /**
  * Takes a passkey off its account, with the other sessions it opened. It signs in no more, and its row
- * stays for a while to open what was sealed to it. Needs the touch of one that still signs in, and another way in (D-1231, D-1232).
+ * stays for a while to open what was sealed to it. Needs a sign-in made for it, and another way in
+ * (D-1231, D-1235).
  */
 export async function removePasskey(
   deps: Deps,
@@ -452,10 +478,12 @@ export async function removePasskey(
   const { userId, sessionId } = viewer;
   await deps.db.transaction(async (tx) => {
     const { email } = await lockAccount(tx, userId);
-    const proof = await passkeyProof(tx, { sessionId, now });
-    if (proof === null || proof.isRemoved) {
-      throw new ApiError('passkey_touch_required');
-    }
+    await spendConfirmation(tx, {
+      sessionId,
+      confirms: `passkey:${credentialId}`,
+      goes: await waySinceOf(tx, { userId, way: { kind: 'passkey', credentialId } }),
+      now,
+    });
     // index: passkeys_pkey
     const removed = await tx
       .update(passkeys)
@@ -504,13 +532,49 @@ async function requireRemovable(
   }
 }
 
+async function keepAddress(
+  tx: Tx,
+  { userId, address, since }: { userId: string; address: string; since: Date },
+): Promise<void> {
+  // index: auth_identities_pkey
+  await tx
+    .insert(authIdentities)
+    .values({
+      userId,
+      provider: 'email',
+      subject: address,
+      email: address,
+      emailVerified: true,
+      createdAt: since,
+    })
+    .onConflictDoUpdate({
+      target: [authIdentities.provider, authIdentities.subject],
+      set: { createdAt: since },
+      setWhere: eq(authIdentities.userId, userId),
+    });
+}
+
+async function methodSince(
+  db: Db | Tx,
+  input: { userId: string; method: RemovableSignInMethod; address: string | null },
+): Promise<Date | null> {
+  const { userId, method, address } = input;
+  if (method === 'google') {
+    return waySinceOf(db, { userId, way: { kind: 'google' } });
+  }
+  return address === null ? null : waySinceOf(db, { userId, way: { kind: 'email', address } });
+}
+
 /**
  * The last email to an address that is about to leave the account. It goes first, and the address
  * stays when it cannot be sent: nobody loses the address without hearing of it. It is sent from here
  * and not by a job, so the address is written nowhere for it. It names a passkey of the last day too:
  * the email about that one finds no address once this one is gone. Answers the address it is about.
  */
-async function tellRemovedAddress(deps: Deps, userId: string): Promise<string | null> {
+async function tellRemovedAddress(
+  deps: Deps,
+  { userId, sessionId }: Viewer,
+): Promise<string | null> {
   // index: users_pkey
   const [own] = await deps.db
     .select({ email: users.email, emailStatus: users.emailStatus, locale: users.locale })
@@ -520,10 +584,12 @@ async function tellRemovedAddress(deps: Deps, userId: string): Promise<string | 
     throw new ApiError('unauthenticated');
   }
   await requireRemovable(deps.db, { userId, method: 'email', email: own.email });
+  const now = deps.clock.now();
+  const goes = await methodSince(deps.db, { userId, method: 'email', address: own.email });
+  await requireConfirmation(deps.db, { sessionId, confirms: 'email', goes, now });
   if (own.email === null || own.emailStatus !== 'ok') {
     return own.email;
   }
-  const now = deps.clock.now();
   // index: passkeys_user
   const [added] = await deps.db
     .select({ at: passkeys.createdAt })
@@ -542,7 +608,7 @@ async function tellRemovedAddress(deps: Deps, userId: string): Promise<string | 
 
 /**
  * Takes the address or Google off the account while another way in is left. The address stays while
- * Google or Apple is connected: their next sign-in would bring it back.
+ * Google or Apple is connected: their next sign-in would bring it back. Needs a sign-in made for it.
  */
 export async function removeSignInMethod(
   deps: Deps,
@@ -550,7 +616,7 @@ export async function removeSignInMethod(
 ): Promise<void> {
   const { viewer, method } = input;
   const { userId, sessionId } = viewer;
-  const told = method === 'email' ? await tellRemovedAddress(deps, userId) : null;
+  const told = method === 'email' ? await tellRemovedAddress(deps, viewer) : null;
   await deps.db.transaction(async (tx) => {
     const { email, address } = await lockAccount(tx, userId);
     // The email took its time: the session may have ended meanwhile, and the address may be another.
@@ -561,14 +627,22 @@ export async function removeSignInMethod(
       throw new ApiError('not_found');
     }
     await requireRemovable(tx, { userId, method, email: method === 'email' ? address : email });
+    const goes = await methodSince(tx, { userId, method, address });
+    await spendConfirmation(tx, { sessionId, confirms: method, goes, now: deps.clock.now() });
     if (method === 'email') {
       // index: users_pkey
       await tx.update(users).set({ email: null, emailStatus: 'ok' }).where(eq(users.id, userId));
     }
+    // The address may have come with Google: it stays, and stays as old as it was.
+    const left = method === 'google' && address !== null ? address : null;
+    const since = left === null ? null : await addressSince(tx, userId, left);
     // index: auth_identities_user
     await tx
       .delete(authIdentities)
       .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, method)));
+    if (left !== null && since !== null) {
+      await keepAddress(tx, { userId, address: left, since });
+    }
     if (method === 'google') {
       await enqueueOf(deps)(
         'notify.email',
@@ -576,6 +650,6 @@ export async function removeSignInMethod(
         { tx },
       );
     }
-    await tellDevices(deps, tx, { userId, added: false });
+    await tellDevices(deps, tx, { userId, change: 'way_in_removed' });
   });
 }

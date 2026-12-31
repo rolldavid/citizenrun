@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SignInIntentSchema, SignupDetailsSchema } from './auth.ts';
+import { ConfirmsSchema, SignInIntentSchema, SignupDetailsSchema } from './auth.ts';
 import { InstantSchema } from './common.ts';
 
 // What a browser says of a passkey, written out member by member (D-1231, D-1232). Every object here is
@@ -88,6 +88,7 @@ export const SignInWithPasskeyBodySchema = z
     challenge: ChallengeSchema,
     credential: PasskeyAssertionSchema,
     intent: SignInIntentSchema.default('sign_in'),
+    confirms: ConfirmsSchema.optional(),
   })
   .meta({ id: 'SignInWithPasskeyBody' });
 
@@ -144,6 +145,22 @@ export const PasskeyListSchema = z
   .meta({ id: 'PasskeyList' });
 
 export type PasskeyList = z.infer<typeof PasskeyListSchema>;
+
+/**
+ * The body of `POST /v1/me/waiting-way-in`: a new passkey, or the code sent to an address, for an
+ * account whose only passkey is lost.
+ */
+export const WaitForWayInBodySchema = z
+  .union([
+    AddPasskeyBodySchema,
+    z.strictObject({
+      pendingToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+      code: z.string().regex(/^[0-9]{6}$/),
+    }),
+  ])
+  .meta({ id: 'WaitForWayInBody' });
+
+export type WaitForWayInBody = z.infer<typeof WaitForWayInBodySchema>;
 
 /** The ways in that can be taken off besides a passkey. */
 export const RemovableSignInMethodSchema = z.enum(['email', 'google']);

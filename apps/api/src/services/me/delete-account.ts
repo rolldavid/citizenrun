@@ -5,6 +5,7 @@ import type { AccountDeletionView } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { enqueueOf } from '../../deps.ts';
+import { oldestWaySince, spendConfirmation } from '../auth/confirmations.ts';
 
 /**
  * The request's part of L-account-deletion inside the caller's transaction: marks the user
@@ -37,18 +38,17 @@ export async function startAccountDeletion(
 
 /**
  * E-ME-03: marks the account deleting, ends every session and enqueues account.delete, in one
- * transaction. Answers when the deletion was asked for and when it completes (24 hours later).
+ * transaction. Needs a sign-in made for it (D-1241). Answers when the deletion was asked for and when it completes (24 hours later).
  */
 export async function requestAccountDeletion(
   deps: Deps,
-  input: { userId: string; now: Date },
+  input: { userId: string; sessionId: string; now: Date },
 ): Promise<AccountDeletionView> {
+  const { userId, sessionId, now } = input;
   const enqueue = enqueueOf(deps);
-  return deps.db.transaction((tx) =>
-    startAccountDeletion(tx, enqueue, {
-      userId: input.userId,
-      skipDeferral: false,
-      isByOwner: true,
-    }),
-  );
+  return deps.db.transaction(async (tx) => {
+    const goes = await oldestWaySince(tx, userId);
+    await spendConfirmation(tx, { sessionId, confirms: 'account', goes, now });
+    return startAccountDeletion(tx, enqueue, { userId, skipDeferral: false, isByOwner: true });
+  });
 }

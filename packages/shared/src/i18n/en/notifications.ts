@@ -133,6 +133,7 @@ export const notifications = {
     chatRemovedAppeal:
       'You can no longer take part in one of your chats. To appeal, email {{supportEmail}}.',
     wayInAdded: 'A way to sign in was added to your account.',
+    wayInRequested: 'A new way to sign in was requested. Not you? Sign in with your passkey.',
     wayInRemoved: 'A way to sign in was removed from your account.',
     chatReadOnly: 'You can no longer write in one of your chats.',
     chatReadOnlyAppeal:

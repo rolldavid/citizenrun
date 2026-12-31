@@ -42,6 +42,8 @@ export const ERROR_STATUSES = {
   passkey_limit_reached: 409,
   passkey_touch_required: 403,
   last_sign_in_method: 409,
+  way_in_too_new: 403,
+  way_in_waiting: 409,
   handle_taken: 409,
   handle_reserved: 409,
   handle_change_too_soon: 422,

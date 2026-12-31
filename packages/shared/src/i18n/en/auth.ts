@@ -108,6 +108,18 @@ export const auth = {
   reauth: {
     title: 'Sign in again to continue',
     sendCode: 'Email me a code',
+    lost: 'I lost my passkey',
+  },
+  lost: {
+    title: 'New way to sign in',
+    when: 'It works after 7 days.',
+    passkey: 'New passkey',
+    email: 'Email',
+  },
+  requested: {
+    title: 'A new way to sign in was requested.',
+    body: 'Not you? Sign in with your passkey.',
+    signIn: 'Sign in',
   },
   waiting: {
     tooOld:

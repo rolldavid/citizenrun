@@ -236,6 +236,9 @@ export const sessions = pgTable(
     /** The passkey last touched in this session, and when. */
     passkeyCredentialId: text('passkey_credential_id'),
     passkeyProvedAt: timestamp('passkey_proved_at', { withTimezone: true, mode: 'date' }),
+    /** The one thing this sign-in was made for, until it is done, and since when the way it used is the account's. */
+    confirms: text('confirms'),
+    waySince: timestamp('way_since', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -253,11 +256,64 @@ export const sessions = pgTable(
     check('sessions_platform_check', sql`${table.platform} in ('ios', 'android', 'web')`),
     index('sessions_user').on(table.userId),
     index('sessions_expires').on(table.expiresAt),
+    check(
+      'sessions_confirms_check',
+      sql`(${table.confirms} is null) = (${table.waySince} is null)`,
+    ),
     index('sessions_passkey')
       .on(table.passkeyCredentialId)
       .where(sql`${table.passkeyCredentialId} is not null`),
   ],
 );
+
+/**
+ * A new way to sign in that an account whose only passkey is lost has asked for: a passkey or an
+ * address (T-waiting_ways_in, D-1235, D-1241). It signs nobody in and counts nowhere before
+ * `starts_at`, when it moves to the account; any sign-in ends it before.
+ */
+export const waitingWaysIn = pgTable(
+  'waiting_ways_in',
+  {
+    userId: uuid('user_id').primaryKey(),
+    sessionId: uuid('session_id'),
+    email: citext('email'),
+    credentialId: text('credential_id'),
+    userHandle: bytea('user_handle'),
+    publicKey: bytea('public_key'),
+    algorithm: integer('algorithm'),
+    counter: bigint('counter', { mode: 'number' }),
+    transports: text('transports').array(),
+    backupEligible: boolean('backup_eligible'),
+    backedUp: boolean('backed_up'),
+    aaguid: uuid('aaguid'),
+    givesSecret: boolean('gives_secret'),
+    startsAt: timestamp('starts_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'waiting_ways_in_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'waiting_ways_in_session_id_fkey',
+      columns: [table.sessionId],
+      foreignColumns: [sessions.id],
+    }).onDelete('set null'),
+    unique('waiting_ways_in_credential_id_key').on(table.credentialId),
+    check(
+      'waiting_ways_in_kind_check',
+      sql`num_nonnulls(${table.credentialId}, ${table.userHandle}, ${table.publicKey}, ${table.algorithm}, ${table.counter}, ${table.transports}, ${table.backupEligible}, ${table.backedUp}) = case when ${table.email} is null then 8 else 0 end`,
+    ),
+    index('waiting_ways_in_session').on(table.sessionId),
+    index('waiting_ways_in_email').on(table.email),
+    index('waiting_ways_in_starts').on(table.startsAt),
+  ],
+);
+
+export type WaitingWayInRow = typeof waitingWaysIn.$inferSelect;
+export type NewWaitingWayInRow = typeof waitingWaysIn.$inferInsert;
 
 /**
  * The hash of the token of a session that was ended on purpose, until it would have run out

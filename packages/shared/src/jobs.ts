@@ -245,8 +245,10 @@ export const AccountNoticeKindSchema = z.enum([
   // The platform took the person out of a room, or lets them only read in it.
   'chat_removed',
   'chat_read_only',
-  // A way to sign in was added to the account, or taken off it (D-1230, D-1231).
+  // A way to sign in was added to the account, asked for by who has lost theirs, or taken off it
+  // (D-1230, D-1231, D-1235).
   'way_in_added',
+  'way_in_requested',
   'way_in_removed',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;

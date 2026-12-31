@@ -38,7 +38,7 @@ import { eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { isCaptureMailer } from '../lib/mailer.ts';
-import { signIn } from '../testing/auth.ts';
+import { confirmAs, signIn } from '../testing/auth.ts';
 import { insertSession } from '../testing/factories.ts';
 import { createReplicaPair } from '../testing/replicas.ts';
 import type { Replica, ReplicaPair } from '../testing/replicas.ts';
@@ -634,6 +634,7 @@ describe('event rows across replicas', () => {
     const conversation = await insertConversation(db(pair), { users: [w.A.id, w.B.id] });
     await insertMessage(db(pair), { conversationId: conversation.id, senderId: w.B.id });
     const capture = await startCapture();
+    await confirmAs(db(pair), w.B.auth, 'account');
     expect((await pair.b.request.delete('/v1/me', { auth: w.B.auth })).status).toBe(202);
     await expectClose(w.B1, WS_CLOSE.sessionEnded);
     await expectClose(w.B2, WS_CLOSE.sessionEnded);

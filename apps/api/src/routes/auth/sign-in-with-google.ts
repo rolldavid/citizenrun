@@ -119,6 +119,7 @@ export function signInWithGoogleHandler(
       nonceClaimOk: claims.nonce === sha256Hex(body.nonce),
       intent: body.intent,
       signup: body.signup ?? null,
+      confirms: body.confirms ?? null,
       name: null,
       clientId: null,
       exchange: null,

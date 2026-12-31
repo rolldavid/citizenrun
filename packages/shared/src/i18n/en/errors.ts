@@ -43,6 +43,8 @@ export const errors = {
   passkey_limit_reached: 'You have the most passkeys you can have. Remove one first.',
   passkey_touch_required: 'Use one of your passkeys to continue.',
   last_sign_in_method: 'This is your only way to sign in. Add another one first.',
+  way_in_too_new: 'You can do this from {{date}}.',
+  way_in_waiting: 'This works from {{date}}.',
   handle_taken: 'That handle is taken. Try another one.',
   handle_reserved: "That handle isn't available. Try another one.",
   handle_change_too_soon: 'You changed your handle recently. You can change it again on {{date}}.',

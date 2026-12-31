@@ -57,6 +57,7 @@ function accountNoticePath(notice: AccountNoticeKind, personSlug: string | null)
     case 'export_ready':
       return '/settings';
     case 'way_in_added':
+    case 'way_in_requested':
     case 'way_in_removed':
       return '/settings/account';
     case 'content_removed':

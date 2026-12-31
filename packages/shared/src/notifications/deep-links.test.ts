@@ -106,6 +106,7 @@ const NOTICE_PATHS = {
   chat_removed: '/activity',
   chat_read_only: '/activity',
   way_in_added: '/settings/account',
+  way_in_requested: '/settings/account',
   way_in_removed: '/settings/account',
 } as const;
 

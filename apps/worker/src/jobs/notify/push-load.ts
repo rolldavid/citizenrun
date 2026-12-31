@@ -148,6 +148,7 @@ const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'chat_removed',
   'chat_read_only',
   'way_in_added',
+  'way_in_requested',
   'way_in_removed',
 ]);
 

@@ -1188,6 +1188,7 @@ describe('the notification vocabularies', () => {
       'chat_removed',
       'chat_read_only',
       'way_in_added',
+      'way_in_requested',
       'way_in_removed',
     ]);
     expect(AdminAlertKindSchema.options).toEqual([

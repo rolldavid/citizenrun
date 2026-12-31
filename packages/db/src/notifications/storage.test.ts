@@ -233,6 +233,7 @@ describe('notification storage builders', () => {
       'content_removed',
       'post_failed',
       'way_in_added',
+      'way_in_requested',
       'way_in_removed',
     ] as const) {
       const row = accountNoticeRow({

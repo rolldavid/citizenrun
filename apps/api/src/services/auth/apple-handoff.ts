@@ -1,7 +1,7 @@
 import { authChallenges, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
-import type { SignInIntent, SignupDetails } from '@citizenrun/shared';
+import type { Confirms, SignInIntent, SignupDetails } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
@@ -9,6 +9,7 @@ import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { finishSignIn } from './complete-sign-in.ts';
+import { madeFor } from './confirmations.ts';
 import type { NewSession } from './sessions.ts';
 import { checkCreationPreconditions, completeDeferredSignup, creationFlagsOf } from './sign-up.ts';
 
@@ -79,6 +80,7 @@ export async function appleHandoff(
     nonce: string;
     intent: SignInIntent;
     signup: SignupDetails | null;
+    confirms: Confirms | null;
     viewer: Viewer | null;
     session: { id: string } | null;
     platform: Platform;
@@ -161,6 +163,7 @@ export async function appleHandoff(
       platform: ANDROID,
       now,
       adminEmails,
+      made: madeFor(input, { kind: 'apple' }),
     });
     return { ...signedIn, completed };
   });

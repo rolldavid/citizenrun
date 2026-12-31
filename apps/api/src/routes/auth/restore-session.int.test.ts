@@ -15,6 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as completeSignIn from '../../services/auth/complete-sign-in.ts';
 import { createSession, deleteAllSessions, deleteSession } from '../../services/auth/sessions.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { confirmAs } from '../../testing/auth.ts';
 import { insertIdentity } from '../../testing/factories.ts';
 import { FakeIdentityProviders } from '../../testing/fakes/identity.ts';
 import { FIXTURE_UPLOAD_FINGERPRINT, FakeRestoreKey } from '../../testing/fakes/restore-key.ts';
@@ -301,6 +302,7 @@ describe('POST /v1/auth/restore', () => {
     [
       'an account deletion',
       async ({ auth }) => {
+        await confirmAs(testApp.deps.db, auth, 'account');
         expect((await testApp.request.delete('/v1/me', { auth, body: {} })).status).toBe(202);
       },
     ],

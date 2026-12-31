@@ -11,6 +11,7 @@ import {
 import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
 import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
 import type { Platform } from '../../middleware/session.ts';
+import { endWaitingWayIn } from './waiting-way-in.ts';
 
 /** A session made by a sign-in: the raw token is returned once and never stored (L-session). */
 export type NewSession = {
@@ -87,7 +88,7 @@ export async function deleteSession(
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
  * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
  * of a session does, so a session restored at the same moment is either seen here or refused there.
- * `isClosed`: as with one session.
+ * `isClosed`: as with one session. A new way in that waits ends with them (D-1235).
  */
 export async function deleteAllSessions(
   tx: Tx,
@@ -95,6 +96,7 @@ export async function deleteAllSessions(
   { isClosed = false }: { isClosed?: boolean } = {},
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
+  await endWaitingWayIn(tx, userId);
   const deleted = await endSessions(tx, { userId }, { isClosed });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
