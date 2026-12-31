@@ -80300,6 +80300,35 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   notes: 'Streams April 6, 2027 Wisconsin clerk candidate filing PDFs (Neenah Common Council and Eau Claire City Council), refuses to report empty without a clerk filing list, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
+- id: mo-county-filings
+  kind: adapter
+  name: 'Missouri County April 2027 Municipal Candidate Filings'
+  publisher: 'Missouri County Clerks and Boards of Election Commissioners'
+  url: https://lacledecountyclerk.org/candidate-filings/
+  terms_url: https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority
+  terms_read_on: 2026-12-31
+  basis: 'Official Missouri county clerk and election authority April 6, 2027 candidate filing lists published under RSMo 115.125 and 115.127 (including Laclede County HTML and Jefferson County PDF). Personal home addresses, phone numbers, and emails are stripped in memory before storing sanitized snapshots.'
+  licence_spdx: null
+  attribution: 'Missouri County Clerks and Boards of Election Commissioners'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: MO
+  hosts:
+    [
+      lacledecountyclerk.org,
+      www.jeffcomo.gov,
+      www.boonemo.gov,
+      daviesscoelections.com,
+      www.jocomo.gov,
+      mcdonaldcountymo.gov,
+      perrycountymo.us,
+      pettisclerk.gov,
+      kceb.org,
+    ]
+  fetch_class: adapter
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+  notes: 'Reads live April 6, 2027 Missouri county candidate filing pages and PDFs via parseMoCountyFilingList, enforces the printed election-date guard, drops residential addresses/phones in memory, and isolates per-county failures.'
 - id: mo-st-louis-2027
   kind: adapter
   name: 'City of St. Louis 2027 Municipal and School Candidate Filings'
@@ -82442,6 +82471,7 @@
       results.enr.clarityelections.com,
       data.wprdc.org,
       elections.dauphincounty.gov,
+      delcopa.gov,
     ]
   fetch_class: adapter
   notes: 'Live-checked 2026-12-27 across all 49 listed hosts; robots-disallowed hosts (schuylkillcountypa.gov, www.co.somerset.pa.us) and 503 hosts (records.ccpa.net) are excluded from live fetching. Enforces all five election-board safety rules: duplicate contest deduplication, one seat per person per precinct, strict precinct code-and-name join rejecting dissolved/reused 2025 precincts, deterministic top-1 Judge / top-2 Inspector winner selection with tie and write-in guards, and strict zero-PII column filtering.'

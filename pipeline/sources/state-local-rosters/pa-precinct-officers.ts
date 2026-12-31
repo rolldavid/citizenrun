@@ -329,8 +329,11 @@ export function stripPersonalContactFromCandidateText(raw: string): string {
 export function normalizeOfficerName(raw: string): HolderName | null {
   const cleaned = stripPersonalContactFromCandidateText(raw)
     .replace(/^write[- ]?in\s*:\s*/iu, '')
-    .replace(/^(?:DEM|REP|D\/R|R\/D|DEM\/REP|REP\/DEM|LIB|GRN|IND|NON)\s+/u, '')
-    .replace(/\s*-\s*(?:DEM|REP|D\/R|R\/D|DEM\/REP|REP\/DEM|LIB|GRN|IND|NON)$/iu, '')
+    .replace(
+      /^(?:DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+/u,
+      '',
+    )
+    .replace(/\s*-\s*(?:DEM|REP|D\/R|R\/D|DEM\/REP|REP\/DEM|LIB|LBR|GRN|IND|NON)$/iu, '')
     .replace(/\s*=\s*appointed\s*$/iu, '')
     .trim();
   if (
@@ -456,7 +459,7 @@ export function parseBoardContestHeading(rawTitle: string): {
   readonly rawPrecinct: string;
   readonly precinctCode: string | null;
 } | null {
-  const text = words(rawTitle)
+  let text = words(rawTitle)
     .replace(/\s*\(Vote\s+for\s+\d+\)\s*/giu, ' ')
     .replace(/\s*Vote\s+for\s+\d+\s*/giu, ' ')
     .replace(/\s*\(?\s*4\s*[-]?\s*(?:year|yr\.?)(?:\s+term)?\s*\)?\s*/giu, ' ')
@@ -464,6 +467,11 @@ export function parseBoardContestHeading(rawTitle: string): {
     .replace(/\s*-\s*vote\s+for\s+one\s*$/giu, '')
     .trim();
   if (text === '') return null;
+  text = text
+    .replace(/\bclick here for\b.*$/iu, '')
+    .replace(/[\s,(]*[\d,]+\s+registered voters\b.*$/iu, '')
+    .replace(/[\s(]*\bvote(?:\s+for)?(?:\s+(?:one|\d+))?\)?\s*$/iu, '')
+    .trim();
   // Reject primary/party contests or non-board contests.
   if (
     /\b(?:primary|democratic\s+primary|republican\s+primary|committee|constable|auditor|supervisor|council|mayor|tax\s+collector|school\s+director|common\s+pleas|superior\s+court|commonwealth\s+court|supreme\s+court|magisterial)\b/iu.test(
@@ -483,11 +491,13 @@ export function parseBoardContestHeading(rawTitle: string): {
     .slice(0, match.index)
     .replace(/[\s,:-]+$/u, '')
     .trim();
-  const after = text
+  let after = text
     .slice(match.index + match[0].length)
-    .replace(/^[\s,:-]*(?:for|of|in)?\s*/iu, '')
+    .replace(/^[\s,:-]*(?:(?:for|of|in)\s+)?/iu, '')
     .replace(/^[\s,:-]+/u, '')
     .trim();
+
+  if (before !== '' && /^\(?4$/u.test(after)) after = '';
 
   // Some counties put a numeric code before and name after, or place the full precinct on one side.
   let rawPrecinct = [before, after]
@@ -599,7 +609,20 @@ export function normalizeCountyPrecinctLabel(
   if (alias !== undefined) {
     normalized = alias;
   }
-  return { normalized, stateCodeHint: null };
+  const kind = municipalityKind(rawPrecinct);
+  return {
+    normalized: kind === null ? normalized : `${normalized} ~${kind}`,
+    stateCodeHint: null,
+  };
+}
+
+/** The kind of municipality the paper prints: B borough, T township, C city; null when it prints none. */
+export function municipalityKind(raw: string): 'B' | 'T' | 'C' | null {
+  const has = (rx: RegExp) => rx.test(raw);
+  const b = has(/\bBORO(?:UGH)?\b/iu);
+  const t = has(/\b(?:TWP|TWSP|TOWNSHIP)\b/iu);
+  const c = has(/\bCITY\b/iu);
+  return Number(b) + Number(t) + Number(c) !== 1 ? null : b ? 'B' : t ? 'T' : 'C';
 }
 
 /**
@@ -611,15 +634,16 @@ export function isDissolvedOrReused2025Precinct(
   normalizedPrecinctName: string,
   statePrecinctCode?: string | null,
 ): boolean {
+  const baseName = normalizedPrecinctName.replace(/ ~[BTC]$/u, '');
   const dissolved = DISSOLVED_NORMALIZED_BY_COUNTY.get(countyGeoid);
-  if (dissolved?.has(normalizedPrecinctName)) return true;
+  if (dissolved?.has(baseName)) return true;
   if (statePrecinctCode !== null && statePrecinctCode !== undefined) {
     const reused = PA_REUSED_CODES_2025_2026[countyGeoid]?.[String(Number(statePrecinctCode))];
     if (reused !== undefined) {
       const expectedNew = normalizePaPrecinctNameForVtdMatch(reused.newName, {
         dropMuniKind: true,
       });
-      if (normalizedPrecinctName !== expectedNew) {
+      if (baseName !== expectedNew) {
         return true;
       }
     }
@@ -673,8 +697,12 @@ export function matchPrecinctStrictly(
   const { normalized, stateCodeHint } = normalizeCountyPrecinctLabel(countyGeoid, rawPrecinct);
   if (normalized === '') return { kind: 'rejected', reason: 'unmatched_precinct' };
 
+  const kindMatch = / ~([BTC])$/u.exec(normalized);
+  const kind = (kindMatch?.[1] as 'B' | 'T' | 'C' | undefined) ?? null;
+  const baseNormalized = kind === null ? normalized : normalized.slice(0, -3);
+
   const effectiveStateCode = stateCodeProvided ?? stateCodeHint;
-  if (isDissolvedOrReused2025Precinct(countyGeoid, normalized, effectiveStateCode)) {
+  if (isDissolvedOrReused2025Precinct(countyGeoid, baseNormalized, effectiveStateCode)) {
     return { kind: 'rejected', reason: 'dissolved_or_reused_precinct' };
   }
 
@@ -696,7 +724,7 @@ export function matchPrecinctStrictly(
       return { kind: 'rejected', reason: 'dissolved_or_reused_precinct' };
     }
     const currentNorm = normalizePaPrecinctNameForVtdMatch(byCode.name, { dropMuniKind: true });
-    if (currentNorm !== normalized) {
+    if (currentNorm !== baseNormalized) {
       return { kind: 'rejected', reason: 'dissolved_or_reused_precinct' };
     }
     return {
@@ -707,8 +735,16 @@ export function matchPrecinctStrictly(
     };
   }
 
+  const narrowByKind = (list: readonly PaPrecinctLookupRef[]): readonly PaPrecinctLookupRef[] => {
+    if (kind === null || list.length <= 1) return list;
+    const filtered = list.filter((p) => municipalityKind(p.name) === kind);
+    return filtered.length > 0 ? filtered : list;
+  };
+
   // Otherwise require a unique exact normalized-name match in the current county inventory.
-  const candidates = index.byCountyAndName.get(`${countyGeoid}|${normalized}`) ?? [];
+  const candidates = narrowByKind(
+    index.byCountyAndName.get(`${countyGeoid}|${baseNormalized}`) ?? [],
+  );
   if (candidates.length === 1 && candidates[0] !== undefined) {
     return {
       kind: 'matched',
@@ -719,7 +755,7 @@ export function matchPrecinctStrictly(
   }
 
   // Also try a compact token match stripping Ward/District/Precinct words when unique.
-  const strippedWanted = normalized
+  const strippedWanted = baseNormalized
     .replace(/\b(?:WARD|DISTRICT|PRECINCT)\b/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
@@ -735,12 +771,13 @@ export function matchPrecinctStrictly(
       fuzzy.push(...list);
     }
   }
-  if (fuzzy.length === 1 && fuzzy[0] !== undefined) {
+  const narrowedFuzzy = narrowByKind(fuzzy);
+  if (narrowedFuzzy.length === 1 && narrowedFuzzy[0] !== undefined) {
     return {
       kind: 'matched',
-      name: fuzzy[0].name,
-      code: fuzzy[0].precinctCode,
-      districtKey: fuzzy[0].districtKey,
+      name: narrowedFuzzy[0].name,
+      code: narrowedFuzzy[0].precinctCode,
+      districtKey: narrowedFuzzy[0].districtKey,
     };
   }
 
@@ -924,12 +961,14 @@ export function resolvePaPrecinctContests(
       const pKey = nameKey(parsed.first, parsed.last);
       if (pKey === null) continue;
       const existing = byPerson.get(pKey);
+      // A party mark on a write-in list indicates who wrote the name in, never the person's party.
+      const effectiveParty = c.isWriteIn ? null : c.party;
       if (existing === undefined) {
         byPerson.set(pKey, {
           holder: parsed,
           personKey: pKey,
           votes: c.votes,
-          party: c.party,
+          party: effectiveParty,
           isWriteIn: c.isWriteIn,
           acceptedOrLotWinner: c.acceptedOrLotWinner === true,
           lotNumber: c.lotNumber ?? null,
@@ -937,7 +976,7 @@ export function resolvePaPrecinctContests(
         });
       } else {
         existing.votes += c.votes;
-        if (existing.party === null && c.party !== null) existing.party = c.party;
+        if (existing.party === null && effectiveParty !== null) existing.party = effectiveParty;
         if (!c.isWriteIn) existing.isWriteIn = false;
         if (c.acceptedOrLotWinner === true) existing.acceptedOrLotWinner = true;
         if (
@@ -1063,8 +1102,13 @@ export function resolvePaPrecinctContests(
         continue;
       }
 
-      // Minimum write-in votes check (default >= 2 votes unless accepted in writing / lot-drawn).
-      if (winner.isWriteIn && !winner.acceptedOrLotWinner && winner.votes < minWriteInVotes) {
+      // Minimum write-in votes check (default >= 2 votes unless accepted in writing / lot-drawn / declared winner).
+      if (
+        winner.isWriteIn &&
+        !winner.acceptedOrLotWinner &&
+        !contest.declaredWinnersOnly &&
+        winner.votes < minWriteInVotes
+      ) {
         held.push({
           countyGeoid: contest.countyGeoid,
           countyName: contest.countyName,
@@ -1467,6 +1511,7 @@ export function parseElectionwareSummaryLines(
     candidates: PaCandidateTally[];
     writeInTotals: number;
     notAssigned: number;
+    scattered: number;
     hasNamedWriteIns: boolean;
   } | null = null;
 
@@ -1480,8 +1525,11 @@ export function parseElectionwareSummaryLines(
       .reduce((sum, c) => sum + c.votes, 0);
     const unresolved = Math.max(
       current.notAssigned,
-      Math.max(0, current.writeInTotals - namedWriteInVotes),
+      Math.max(0, current.writeInTotals - namedWriteInVotes - current.scattered),
     );
+    const openSeats =
+      (current.role === 'judge' ? 1 : 2) - current.candidates.filter((c) => !c.isWriteIn).length;
+    const fits = current.candidates.filter((c) => c.isWriteIn).length <= Math.max(0, openSeats);
     contests.push({
       countyGeoid: spec.countyGeoid,
       countyName: spec.countyName,
@@ -1491,7 +1539,7 @@ export function parseElectionwareSummaryLines(
       candidates: current.candidates,
       unresolvedWriteInVotes: unresolved,
       hasNamedWriteIns: current.hasNamedWriteIns,
-      declaredWinnersOnly: spec.declaredWinners === true,
+      declaredWinnersOnly: spec.declaredWinners === true && fits,
       sourceUrl: spec.url,
       asOf,
     });
@@ -1499,10 +1547,10 @@ export function parseElectionwareSummaryLines(
   };
 
   const NOISE_HEADER =
-    /^(?:Summary Results Report|Election Summary|OFFICIAL RESULTS|UNOFFICIAL RESULTS|CERTIFIED RESULTS|STATISTICS|Statistics|Precincts Reporting|Vote For \d+|TOTAL\b|Provisional|Absentee|Mail|Election Day|Overvotes|Undervotes|Contest Totals|Total Votes Cast|Page \d+|Run Date|Report Generated|MUNICIPAL|GENERAL ELECTION|November \d|4 November)/iu;
+    /^(?:Summary Results Report|Election Summary|OFFICIAL RESULTS|UNOFFICIAL RESULTS|CERTIFIED RESULTS|STATISTICS|Statistics|Precincts Reporting|Vote For \d+|TOTAL\b|Provisional|Absentee|Mail|Election Day|Overvotes|Undervotes|Contest Totals|Total Votes Cast|Page \d+|Run Date|Report Generated|MUNICIPAL|GENERAL ELECTION|General\s+November|November \d|4 November)/iu;
 
   for (let i = 0; i < lines.length; i += 1) {
-    const line = words(lines[i] ?? '');
+    let line = words(lines[i] ?? '');
     if (line === '') continue;
 
     // Detect start of any contest (either a board contest we keep, or a non-board contest that
@@ -1517,6 +1565,7 @@ export function parseElectionwareSummaryLines(
         candidates: [],
         writeInTotals: 0,
         notAssigned: 0,
+        scattered: 0,
         hasNamedWriteIns: false,
       };
       continue;
@@ -1554,12 +1603,50 @@ export function parseElectionwareSummaryLines(
       continue;
     }
 
-    // Named write-in line: `Write-In: Jane Doe 12 10 2 0` or `Write-In: MATTHEW AHN (Majority) 2 2 0 0`
-    const wiNamed = /^Write[- ]?In\s*:\s*(.+?)\s+([\d,]+)(?:\s+[\d,.%]+)*$/iu.exec(line);
+    // A long write-in name breaks across lines: `Write-In: JANE 12 10 2 0` / `DOE`, or `Write-In: 12 10 2 0` / `JANE DOE`.
+    if (
+      /^(?:(?:DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+)?Write[- ]?In\s*:/iu.test(
+        line,
+      )
+    ) {
+      let joined = '';
+      let k = i + 1;
+      while (k < lines.length && k <= i + 3) {
+        const more = words(lines[k] ?? '');
+        if (
+          !/^[A-Za-z][A-Za-z'’.,\-\s()]*$/u.test(more) ||
+          NOISE_HEADER.test(more) ||
+          /^(?:Write|Not Assigned|Total|Contest|JUDGE|INSPECTOR|REP\b|DEM\b)/iu.test(more) ||
+          parseBoardContestHeading(more) !== null ||
+          /^Vote\s+For/iu.test(words(lines[k + 1] ?? ''))
+        ) {
+          break;
+        }
+        joined += ` ${more}`;
+        k += 1;
+      }
+      if (joined !== '') {
+        const parts =
+          /^((?:(?:DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+)?Write[- ]?In\s*:)\s*(.*?)\s*((?:[\d,]+)(?:\s+[\d,.%]+)*)$/iu.exec(
+            line,
+          );
+        if (parts?.[1] !== undefined && parts[2] !== undefined && parts[3] !== undefined) {
+          line = `${parts[1]} ${parts[2]}${joined} ${parts[3]}`;
+        }
+      }
+    }
+
+    // Named write-in line: `Write-In: Jane Doe 12 10 2 0` or `Rep Write-In: Jane Doe 12 10 2 0`.
+    // A party mark on a write-in line reflects who wrote the name in, never the person's party.
+    const wiNamed =
+      /^(?:(?:DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+)?Write[- ]?In\s*:\s*(.+?)\s+([\d,]+)(?:\s+[\d,.%]+)*$/iu.exec(
+        line,
+      );
     if (wiNamed?.[1] !== undefined && wiNamed[2] !== undefined) {
       const rawCandidate = wiNamed[1].trim();
       const votes = parseVoteInt(wiNamed[2]);
       current.hasNamedWriteIns = true;
+      if (/^scat(?:tered)?\b/iu.test(rawCandidate)) current.scattered += votes;
       if (!isUnnamedWriteInLabel(rawCandidate)) {
         const declaredPosition = /\(Majority\)/iu.test(rawCandidate)
           ? 'majority'
@@ -1577,16 +1664,16 @@ export function parseElectionwareSummaryLines(
       continue;
     }
 
-    // Ballot candidate line: `[DEM|REP|D/R|LIB|GRN] CANDIDATE NAME <TOTAL> <ED> <MAIL> <PROV>`
+    // Ballot candidate line: `[DEM|REP|Dem|Rep|D/R|LIB|GRN] CANDIDATE NAME <TOTAL> <ED> <MAIL> <PROV>`
     const candMatch =
-      /^(?:(?<party>DEM|REP|D\/R|R\/D|DEM\/REP|REP\/DEM|LIB|LBR|GRN|IND|NON)\s+)?(?<name>[A-Za-z][A-Za-z'’.,\-\s()]+?)\s+(?<votes>[\d,]+)(?:\s+[\d,.%]+){1,4}$/u.exec(
+      /^(?:(?<party>DEM|REP|Dem|Rep|D\/R|R\/D|DEM\/REP|REP\/DEM|Dem\/Rep|Rep\/Dem|LIB|Lib|LBR|GRN|IND|NON)\s+)?(?<name>[A-Za-z][A-Za-z'’.,\-\s()]+?)\s+(?<votes>[\d,]+)(?:\s+[\d,.%]+){1,4}$/u.exec(
         line,
       );
     if (candMatch?.groups?.['name'] !== undefined && candMatch.groups['votes'] !== undefined) {
       const rawName = candMatch.groups['name'].trim();
       if (NOISE_HEADER.test(rawName) || isUnnamedWriteInLabel(rawName)) continue;
       const votes = parseVoteInt(candMatch.groups['votes']);
-      const party = normalizePaParty(candMatch.groups['party']);
+      const party = normalizePaParty(candMatch.groups['party']?.toUpperCase());
       const declaredPosition = /\(Majority\)/iu.test(rawName)
         ? 'majority'
         : /\(Minority\)/iu.test(rawName)
@@ -1790,7 +1877,7 @@ export function parseDominionSummaryLines(
       current.candidates.push({
         rawName,
         votes: total,
-        party: normalizePaParty(partyRaw),
+        party: isWriteIn ? null : normalizePaParty(partyRaw),
         isWriteIn,
       });
     }
@@ -2094,21 +2181,31 @@ export function mergeLotsIntoContests(
   if (lots.length === 0) return contests;
 
   const lotsByKey = new Map<string, PaLotDrawEntry[]>();
+  const lotsByBaseKey = new Map<string, PaLotDrawEntry[]>();
   for (const lot of lots) {
     const { normalized } = normalizeCountyPrecinctLabel(lot.countyGeoid, lot.rawPrecinct);
     const key = `${lot.countyGeoid}|${normalized}|${lot.role}`;
     const list = lotsByKey.get(key) ?? [];
     list.push(lot);
     lotsByKey.set(key, list);
+
+    const baseKey = `${lot.countyGeoid}|${normalized.replace(/ ~[BTC]$/u, '')}|${lot.role}`;
+    const baseList = lotsByBaseKey.get(baseKey) ?? [];
+    baseList.push(lot);
+    lotsByBaseKey.set(baseKey, baseList);
   }
 
   const matchedKeys = new Set<string>();
   const updated: PaBoardContest[] = contests.map((c) => {
     const { normalized } = normalizeCountyPrecinctLabel(c.countyGeoid, c.rawPrecinct);
     const key = `${c.countyGeoid}|${normalized}|${c.role}`;
-    const group = lotsByKey.get(key);
+    const baseKey = `${c.countyGeoid}|${normalized.replace(/ ~[BTC]$/u, '')}|${c.role}`;
+    const group = lotsByKey.get(key) ?? lotsByBaseKey.get(baseKey);
     if (group === undefined) return c;
-    matchedKeys.add(key);
+    for (const lot of group) {
+      const lotNorm = normalizeCountyPrecinctLabel(lot.countyGeoid, lot.rawPrecinct).normalized;
+      matchedKeys.add(`${lot.countyGeoid}|${lotNorm}|${lot.role}`);
+    }
 
     const sortedLots = [...group].sort((a, b) => a.lotNumber - b.lotNumber);
     const isSinglePositionLot =
@@ -2186,17 +2283,33 @@ export function mergeWriteInContests(
 ): readonly PaBoardContest[] {
   if (writeInContests.length === 0) return summaryContests;
   const wiByKey = new Map<string, PaBoardContest>();
+  const wiByBaseKey = new Map<string, { readonly key: string; readonly contest: PaBoardContest }>();
   for (const wi of writeInContests) {
     const { normalized } = normalizeCountyPrecinctLabel(wi.countyGeoid, wi.rawPrecinct);
-    wiByKey.set(`${wi.countyGeoid}|${normalized}|${wi.role}`, wi);
+    const exactKey = `${wi.countyGeoid}|${normalized}|${wi.role}`;
+    wiByKey.set(exactKey, wi);
+    const baseKey = `${wi.countyGeoid}|${normalized.replace(/ ~[BTC]$/u, '')}|${wi.role}`;
+    if (!wiByBaseKey.has(baseKey)) {
+      wiByBaseKey.set(baseKey, { key: exactKey, contest: wi });
+    }
   }
   const seen = new Set<string>();
   const merged = summaryContests.map((c) => {
     const { normalized } = normalizeCountyPrecinctLabel(c.countyGeoid, c.rawPrecinct);
-    const key = `${c.countyGeoid}|${normalized}|${c.role}`;
-    const wi = wiByKey.get(key);
+    const exactKey = `${c.countyGeoid}|${normalized}|${c.role}`;
+    let wi = wiByKey.get(exactKey);
+    let matchedKey = exactKey;
+    if (wi === undefined) {
+      const fallback = wiByBaseKey.get(
+        `${c.countyGeoid}|${normalized.replace(/ ~[BTC]$/u, '')}|${c.role}`,
+      );
+      if (fallback !== undefined) {
+        wi = fallback.contest;
+        matchedKey = fallback.key;
+      }
+    }
     if (wi === undefined) return c;
-    seen.add(key);
+    seen.add(matchedKey);
     return {
       ...c,
       candidates: [...c.candidates, ...wi.candidates],
@@ -2477,7 +2590,7 @@ export function parseLancasterApiJson(
       candidates.push({
         rawName: optName,
         votes,
-        party: normalizePaParty(partyText),
+        party: isWriteIn ? null : normalizePaParty(partyText),
         isWriteIn,
       });
     }
@@ -3593,7 +3706,9 @@ export async function readPaPrecinctOfficers(
         }
       }
 
-      if (spec.format === 'electionware-summary') {
+      if (spec.format === 'verity-cumulative') {
+        countyContests = parseVerityCumulativeLines(lines, spec);
+      } else if (spec.format === 'electionware-summary') {
         countyContests = parseElectionwareSummaryLines(lines, spec);
       } else if (spec.format === 'dominion-summary') {
         countyContests = parseDominionSummaryLines(lines, spec);
@@ -3689,4 +3804,68 @@ export async function readPaPrecinctOfficers(
         ? [`${String(resolved.held.length)} precinct seats held under safety rules`]
         : [],
   };
+}
+
+/** Hart Verity "Cumulative Results with Aliases" (Delaware County): ballot names and every write-in, `(W)`. */
+export function parseVerityCumulativeLines(
+  lines: readonly string[],
+  spec: Pick<PaCountySourceSpec, 'countyGeoid' | 'countyName' | 'url'>,
+  asOf: string = PA_ELECTION_BOARD_ELECTION_DATE,
+): readonly PaBoardContest[] {
+  const byKey = new Map<
+    string,
+    { role: PaBoardRole; rawPrecinct: string; candidates: PaCandidateTally[]; unresolved: number }
+  >();
+  let cur: {
+    role: PaBoardRole;
+    rawPrecinct: string;
+    candidates: PaCandidateTally[];
+    unresolved: number;
+  } | null = null;
+  for (const raw of lines) {
+    const line = words(raw);
+    if (/\(Vote for /iu.test(line)) {
+      const h = /^(.*?)\s+(Judge|Inspector) of Elections?\s+-\s+\(Vote for/iu.exec(line);
+      if (h?.[1] === undefined || h[2] === undefined) {
+        cur = null;
+        continue;
+      }
+      const role: PaBoardRole = /judge/iu.test(h[2]) ? 'judge' : 'inspector';
+      const key = `${role}|${h[1]}`;
+      cur = byKey.get(key) ?? { role, rawPrecinct: h[1], candidates: [], unresolved: 0 };
+      byKey.set(key, cur);
+      continue;
+    }
+    if (cur === null) continue;
+    const u = /^Unresolved write-in votes:.*\s([\d,]+)$/iu.exec(line);
+    if (u?.[1] !== undefined) {
+      cur.unresolved += parseVoteInt(u[1]);
+      continue;
+    }
+    const c =
+      /^(?:\(\d+\)\s+)?(.+?)\s+(?:(DEM|REP|D\/R|R\/D|LIB|GRN|IND|NON)\s+)?(?:(\(W\))\s+)?[\d,]+ [\d.]+% [\d,]+ [\d.]+% [\d,]+ [\d.]+% ([\d,]+) [\d.]+%$/u.exec(
+        line,
+      );
+    if (c?.[1] === undefined || c[4] === undefined || /^Cast Votes/iu.test(c[1])) continue;
+    const isWriteIn = c[3] !== undefined;
+    // A party mark on a write-in entry reflects who wrote the name in, never the person's party.
+    cur.candidates.push({
+      rawName: c[1],
+      votes: parseVoteInt(c[4]),
+      party: isWriteIn ? null : normalizePaParty(c[2]),
+      isWriteIn,
+    });
+  }
+  return [...byKey.values()].map((v) => ({
+    countyGeoid: spec.countyGeoid,
+    countyName: spec.countyName,
+    role: v.role,
+    rawPrecinct: v.rawPrecinct,
+    precinctCode: null,
+    candidates: v.candidates,
+    unresolvedWriteInVotes: v.unresolved,
+    hasNamedWriteIns: v.candidates.some((c) => c.isWriteIn),
+    sourceUrl: spec.url,
+    asOf,
+  }));
 }

@@ -829,6 +829,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'delcode.delaware.gov',
   'delcodems.com',
   'delcony.gov',
+  'delcopa.gov',
   'deldems.org',
   'delnortelafco.org',
   'deltahealthco.org',
