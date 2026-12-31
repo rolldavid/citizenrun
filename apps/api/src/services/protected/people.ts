@@ -181,7 +181,7 @@ export async function claim(
   body: ProtectedClaimBody,
 ): Promise<ProtectedClaimed> {
   const people = [...new Set(body.devices.map(({ account }) => account))];
-  return writeProtected(deps, async (tx, now) => {
+  const packages = await writeProtected(deps, async (tx, now) => {
     const { id: deviceId } = await requireDevice(tx, viewer);
     const allowed = await whoMayBeAdded(tx, deps, {
       viewerId: viewer.userId,
@@ -193,20 +193,20 @@ export async function claim(
       throw new ApiError('not_found');
     }
     const from = viewer.userId;
-    const answer = async (): Promise<ProtectedClaimed> => {
+    const answer = async (): Promise<ProtectedClaimed['packages']> => {
       // In one order for all, so that two who ask for the same people never wait for each other.
       const talking = await whoTalksTo(tx, from, people);
       for (const to of people.filter((person) => person !== from).sort()) {
         await countClaim(tx, deps.keyRing, { from, to, isTalking: talking.has(to) }, now);
       }
       const claimed = await claimPackages(tx, { devices: body.devices, now });
-      const packages = claimed.map((one) => ({ ...one, package: textOf(one.package) }));
-      const { element } = wire.ProtectedClaimedSchema.shape.packages;
-      return { packages: await sayable(deps, 'device', element, packages) };
+      return claimed.map((one) => ({ ...one, package: textOf(one.package) }));
     };
     // Nobody counts what somebody takes for their own devices, so no answer about them alone is kept.
     return people.some((person) => person !== from)
       ? onceFor(tx, deps.keyRing, { deviceId, body, now }, answer)
       : answer();
   });
+  const { element } = wire.ProtectedClaimedSchema.shape.packages;
+  return { packages: await sayable(deps, 'device', element, packages) };
 }

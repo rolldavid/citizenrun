@@ -9,9 +9,10 @@ import {
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
+import { ProtectedClaimedSchema } from '@citizenrun/messaging/schemas/protected';
 import { chatKeyClaims, chatKeyPackages, rateLimits } from '@citizenrun/db';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
@@ -1097,6 +1098,34 @@ describe('the devices of others', () => {
     // Whether somebody may ask is looked at each time.
     await insertBlock(db, { blockerId: ada.account, blockedId: eve.account });
     await refused(await take(eve), 'not_found');
+  });
+
+  it('are left out where no answer can carry them, once the write is over', async () => {
+    const [ada, eve] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const { db, logger } = testApp.deps;
+    const { element } = ProtectedClaimedSchema.shape.packages;
+    vi.spyOn(element, 'safeParse').mockReturnValue(element.safeParse(null));
+    // An alert goes over a connection of its own, and no write may wait for one.
+    let open = 0;
+    const openAtAlert: number[] = [];
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, 'transaction').mockImplementation(async (...given) => {
+      open += 1;
+      try {
+        return await transaction(...given);
+      } finally {
+        open -= 1;
+      }
+    });
+    vi.spyOn(logger, 'error').mockImplementation(() => {
+      openAtAlert.push(open);
+    });
+    const devices = [{ account: ada.account, device: ada.device }];
+    const body = { chat: null, devices, request: randomUUID() };
+    for (let n = 0; n < 2; n += 1) {
+      expect(await eve.took(await eve.post('/chat-packages', body))).toEqual({ packages: [] });
+    }
+    expect(openAtAlert).toEqual([0, 0]);
   });
 
   it('lose keys to somebody who asks for those of fifty others a day, and to no longer list', async () => {
