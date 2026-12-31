@@ -1,6 +1,6 @@
 import { AnswerTooLarge, Engine, httpPost } from '@citizenrun/messaging/protected/client';
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
-import { newId } from '@citizenrun/shared';
+import { CHAT_DEVICE_HEADER, newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -430,6 +430,25 @@ describe('opening the private chats', () => {
       isElsewhere.mockRestore();
     }
     await expect(host.block(OTHER_ID, true)).resolves.not.toThrow();
+  });
+
+  it('names its device in every request, and in no other of the app', async () => {
+    answer(devices([]));
+    const asked = vi.spyOn(globalThis, 'fetch');
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    const [, thisDevice] = vi.mocked(httpPost).mock.lastCall ?? [];
+    const own = thisDevice?.().device;
+    expect(own).toBeTypeOf('string');
+    const namedIn = (isOfChats: boolean) =>
+      asked.mock.calls
+        .filter(([url]) => /\/v1\/(chat-|protected-)/.test(url as string) === isOfChats)
+        .map(([, init]) => new Headers(init?.headers).get(CHAT_DEVICE_HEADER));
+    // The first question of all is asked before there is a device here.
+    const [before, ...named] = namedIn(true);
+    expect(before).toBeNull();
+    expect(new Set(named)).toEqual(new Set([own]));
+    expect(new Set(namedIn(false))).toEqual(new Set([null]));
   });
 
   it('reads no more of an answer than the client allows', async () => {
