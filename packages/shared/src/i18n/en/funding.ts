@@ -521,7 +521,6 @@ export const funding = {
       registrant: 'Lobbying registration',
       reportedCaption: 'As the committee reported',
       reachCaption: 'Current officeholders with a row of {{floorCents, money}} or more',
-      reachNote: 'Counts of officeholders, by chamber. No names are listed here.',
       topics: 'Topics',
       sources: 'Where money comes from',
       campaignOf:

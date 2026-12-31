@@ -185,7 +185,6 @@ export const run = {
     edit: 'Update count',
     dialogTitle: 'Signatures collected',
     field: 'Signatures so far',
-    helper: 'A whole number from 0 to 1,000,000.',
     invalid: 'Enter a whole number from 0 to 1,000,000.',
     save: 'Save',
   },

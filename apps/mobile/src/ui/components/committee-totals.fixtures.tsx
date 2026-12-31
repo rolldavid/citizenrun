@@ -24,7 +24,6 @@ const REACH_COLUMNS = [
 const TITLE = 'Reported totals';
 const REPORTED_CAPTION = 'As the committee reported';
 const REACH_CAPTION = 'Current officeholders with a row of $1,000 or more';
-const NOTE = 'Counts of officeholders, by chamber. No names are listed here.';
 const DIRECT = "A committee's own contribution";
 const SUPPORTING = 'Independent spending, supporting';
 
@@ -90,7 +89,6 @@ export const STATES = {
           },
         },
       ],
-      note: NOTE,
       testID: 'gallery.committee-totals-ready-reach',
     },
     partTestIDs: parts('ready'),
@@ -130,7 +128,6 @@ export const STATES = {
           },
         },
       ],
-      note: NOTE,
       testID: 'gallery.committee-totals-unknown-reach',
     },
     partTestIDs: parts('unknown'),
@@ -149,7 +146,6 @@ export const STATES = {
       caption: REACH_CAPTION,
       columns: REACH_COLUMNS,
       rows: [],
-      note: NOTE,
       testID: 'gallery.committee-totals-empty-reach',
     },
     partTestIDs: parts('empty'),
