@@ -4,6 +4,7 @@
 import type { RunContext } from '../../lib/runner.ts';
 import {
   BOARDBOOK_KEY,
+  DEFAULT_BOARDBOOK_MAX_BOARDS,
   KEYSTONE_AGENDA_KEY,
   readBoardBookStateRosters,
   readKeystonePaSchoolBoards,
@@ -283,6 +284,7 @@ export async function readSharedSystemDirectories(
         state: u.state,
         name: u.name,
       })),
+      { maxBoards: DEFAULT_BOARDBOOK_MAX_BOARDS },
     ).catch(() => null);
     if (boardBookRead !== null) out.push(boardBookRead);
   }
@@ -295,6 +297,7 @@ export async function readSharedSystemDirectories(
         state: u.state,
         name: u.name,
       })),
+      { maxBoards: DEFAULT_BOARDBOOK_MAX_BOARDS },
     ).catch(() => null);
     if (keystoneRead !== null) out.push(keystoneRead);
   }
