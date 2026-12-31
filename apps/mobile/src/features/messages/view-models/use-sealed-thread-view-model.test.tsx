@@ -9,6 +9,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import { noteOpen, yesesOf } from '@/lib/private-chats-note';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { ChatOnScreen, ChatView, OpenChats } from '@/lib/protected-chats';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -1025,6 +1026,8 @@ describe('a private chat on this device', () => {
         });
         expect(open.chats[call]).toHaveBeenCalledOnce();
         expect(data().toast).toBeNull();
+        // Still with the one they were written to.
+        expect(data().other.user).toMatchObject({ id: OTHER_ID });
         if (call === 'send') expect(data().composer.readDraft()).toBe('For Dana');
         unmount();
       }
@@ -1125,26 +1128,109 @@ describe('a private chat on this device', () => {
     expect([data().seal?.asks, data().composer.mode]).toEqual([false, 'open']);
   });
 
-  it('takes an answer for a yes: it is accepted first, and what cannot be is not sent', async () => {
+  it('stores an answer before it says the yes, which stays noted until the server has it', async () => {
     answer(conversation({ state: 'request_incoming' }));
+    noteOpen(FIXTURE_USER_ID);
     const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }] });
-    const { data } = await render(open);
+    const { data } = await render(open, ID, meWith(true));
     open.chats.accept.mockRejectedValueOnce(new Error('offline'));
     await run(() => {
       data().composer.onSend('Hello back');
     });
-    expect(open.chats.accept).toHaveBeenCalledWith({ chat: ON_SCREEN });
-    expect(open.chats.send).not.toHaveBeenCalled();
-    // The words stand in the field again.
-    expect(data().composer.readDraft()).toBe('Hello back');
-    expect(data().composer.returned).toBeTruthy();
-    expect(data().messages.items).toEqual([]);
+    const [stored = 0] = open.chats.send.mock.invocationCallOrder;
+    expect(open.chats.accept).toHaveBeenCalledExactlyOnceWith({ chat: ON_SCREEN });
+    expect(stored).toBeLessThan(open.chats.accept.mock.invocationCallOrder[0] ?? 0);
+    // It waits in the chat now, and not in the field a second time.
+    expect(data().composer.readDraft()).toBe('');
+    expect(data().composer.returned).toBe(0);
+    const message = open.chats.send.mock.calls[0]?.[0].message;
+    expect(yesesOf(FIXTURE_USER_ID)).toEqual([{ chat: CHAT, message }]);
+    await run(() => {
+      data().composer.onSend('Are you there?');
+    });
+    expect(open.chats.accept).toHaveBeenCalledTimes(2);
+    expect(yesesOf(FIXTURE_USER_ID)).toEqual([]);
+  });
+
+  it('says one yes for all answers pressed while it is on its way, and keeps their order', async () => {
+    answer(conversation({ state: 'request_incoming' }));
+    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }] });
+    const { data } = await render(open);
+    let arrive = (): void => undefined;
+    open.chats.accept.mockReturnValue(
+      new Promise((resolve) => {
+        arrive = () => {
+          resolve(null);
+        };
+      }),
+    );
+    let store = (): void => undefined;
+    open.chats.send.mockReturnValueOnce(
+      new Promise((resolve) => {
+        store = () => {
+          resolve(null);
+        };
+      }),
+    );
+    const words = () =>
+      open.chats.send.mock.calls.map(([{ content }]) => 'body' in content && content.body);
+    await run(() => {
+      data().composer.onSend('one');
+      data().composer.onSend('two');
+    });
+    // The second waits for the first, and nobody has said yes to anything that is not stored.
+    expect(words()).toEqual(['one']);
+    expect(open.chats.accept).not.toHaveBeenCalled();
+    await run(store);
+    expect(words()).toEqual(['one', 'two']);
+    await run(arrive);
+    expect(open.chats.accept).toHaveBeenCalledOnce();
+  });
+
+  it('gives the words back where an answer cannot be stored, and says no yes', async () => {
+    answer(conversation({ state: 'request_incoming' }));
+    noteOpen(FIXTURE_USER_ID);
+    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }] });
+    const { data } = await render(open, ID, meWith(true));
+    open.chats.send.mockRejectedValueOnce(
+      Object.assign(new Error('refused'), { code: 'content_invalid' }),
+    );
     await run(() => {
       data().composer.onSend('Hello back');
     });
-    const [, accepted = 0] = open.chats.accept.mock.invocationCallOrder;
-    expect(accepted).toBeLessThan(open.chats.send.mock.invocationCallOrder[0] ?? 0);
-    expect(open.chats.send).toHaveBeenCalledOnce();
+    expect(open.chats.accept).not.toHaveBeenCalled();
+    expect(yesesOf(FIXTURE_USER_ID)).toEqual([]);
+    expect(data().composer.readDraft()).toBe('Hello back');
+  });
+
+  it('has another field, and nothing to share in it, once the server names another person', async () => {
+    const office = fixtureOfficeSummary();
+    setPendingShare({ type: 'office', office });
+    addressPendingShare({ userId: OTHER_ID });
+    const { data } = await render(privateChats(FIXTURE_USER_ID));
+    expect(data().composer.sharing).toMatchObject({ type: 'office' });
+    await run(() => {
+      data().composer.onDraftChange('For Dana alone');
+    });
+    const [forDana, writeToDana] = [data().composer.writesTo, data().composer.onDraftChange];
+    answer(conversation({ other: STRANGER }));
+    await run(() => {
+      data().onRefresh();
+    });
+    expect(data().other.user).toMatchObject({ id: STRANGER.id });
+    expect(data().composer.readDraft()).toBe('');
+    expect(data().composer.sharing).toBeNull();
+    expect(data().composer.writesTo).not.toBe(forDana);
+    // The field that goes may still say what stood in it. They stay the words for the first one.
+    await run(() => {
+      writeToDana('For Dana alone!');
+    });
+    expect(data().composer.readDraft()).toBe('');
+    answer();
+    await run(() => {
+      data().onRefresh();
+    });
+    expect(data().composer.readDraft()).toBe('For Dana alone!');
   });
 
   it('comes back once a new text arrives in a chat the server had closed', async () => {

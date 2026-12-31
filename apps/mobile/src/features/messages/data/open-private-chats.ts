@@ -368,7 +368,9 @@ function run(account: string, isFresh: boolean): void {
     },
   });
   const chats = chatsThrough(pages);
-  const waiting = tryWaiting(account, chats);
+  const waiting = tryWaiting(account, chats, () => {
+    refreshConversationLists(queryClient.get(), null);
+  });
   // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
   const readBlocked = async (): Promise<void> => {
     const asked = await chats.beforeBlocked(null);

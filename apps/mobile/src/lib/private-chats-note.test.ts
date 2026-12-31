@@ -4,6 +4,7 @@ import { storage } from '@/platform/storage';
 import { storageFake } from '@/test/platform/storage';
 
 import {
+  dropYes,
   hasWaiting,
   isEndAsked,
   isSettled,
@@ -14,6 +15,8 @@ import {
   noteSettled,
   noteSignedIn,
   noteWaiting,
+  noteYes,
+  yesesOf,
 } from './private-chats-note';
 
 const ADA = '01890000-0000-7000-8000-000000004101';
@@ -66,4 +69,31 @@ it('is of one person, and somebody else ends it', () => {
   expect(isSettled(BEN)).toBe(false);
   noteSignedIn(BEN);
   expect(isSettled(ADA)).toBe(false);
+});
+
+it('keeps the answers that wait for their yes, also through a sign-out, until it is said', () => {
+  const [one, two] = [
+    { chat: 'chat-one', message: 'text-one' },
+    { chat: 'chat-two', message: 'text-two' },
+  ];
+  noteYes(ADA, one);
+  expect(yesesOf(ADA)).toEqual([]);
+  noteOpen(ADA);
+  noteYes(ADA, one);
+  noteYes(ADA, two);
+  noteWaiting(ADA, true);
+  noteSettled(ADA);
+  noteOpen(ADA);
+  expect(yesesOf(ADA)).toEqual([one, two]);
+  expect([hasWaiting(ADA), isSettled(ADA)]).toEqual([true, true]);
+  noteRunOut(ADA);
+  // Nobody says anything for somebody who is not here.
+  dropYes(ADA, one.chat);
+  expect(yesesOf(ADA)).toEqual([one, two]);
+  noteSignedIn(ADA);
+  dropYes(ADA, one.chat);
+  expect(yesesOf(ADA)).toEqual([two]);
+  expect(yesesOf(BEN)).toEqual([]);
+  dropYes(ADA, two.chat);
+  expect(storage.privateChatsNotes()).toEqual([{ person: ADA, until: null }]);
 });

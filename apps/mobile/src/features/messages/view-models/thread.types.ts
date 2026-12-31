@@ -85,6 +85,7 @@ export type ThreadViewModel = ViewState<{
     onRetryAttachment: () => void; // what was stopped or did not go up, once more
     onRemoveAttachment: () => void; // stops what is on its way, takes off anything else
     onSend: (text: string) => void;
+    writesTo?: string; // the person a private field is for: under another one it is another field
     returned?: number; // how often words that were sent came back into the draft: the bar is drawn anew with them
     onAccept: () => void; // E-MSG-07
     answering: 'accept' | null; // the answer to a request while its call is in flight: that button is busy and none can be pressed

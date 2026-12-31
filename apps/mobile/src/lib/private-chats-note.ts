@@ -1,5 +1,5 @@
 import { storage } from '@/platform/storage';
-import type { PrivateChatsNote } from '@/platform/storage';
+import type { PrivateChatsNote, SaidYes } from '@/platform/storage';
 
 // What this device notes of whose private chats it has, or had: one note for a person. It stands from
 // the first time they are open for that person until they are taken away, so the word of the server
@@ -20,14 +20,19 @@ const goes = (until: string | null | undefined): boolean =>
 
 const keyOf = (person: string) => `privateChats:of:${person}` as const;
 
-function noteOf(person: string): PrivateChatsNote | null {
+function noteOf(person: string): (PrivateChatsNote & { person: string }) | null {
   return storage.privateChatsNotes().find((note) => note.person === person) ?? null;
 }
+
+/** The answers that wait for their yes. They wait through a sign-out as well, with the chats. */
+const answers = (note: PrivateChatsNote | null): Pick<PrivateChatsNote, 'saidYes'> =>
+  note?.saidYes === undefined || note.saidYes.length === 0 ? {} : { saidYes: note.saidYes };
 
 /** What of a note outlasts all that is written in the same session. */
 const lasting = (
   note: PrivateChatsNote | null,
-): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting'> => ({
+): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting' | 'saidYes'> => ({
+  ...answers(note),
   ...(note?.isEndAsked === true ? { isEndAsked: true } : {}),
   ...(note?.hasWaiting === true ? { hasWaiting: true } : {}),
 });
@@ -68,6 +73,7 @@ export function noteEndRefused(person: string): void {
   if (storage.isSessionElsewhere() || note?.isEndAsked !== true) return;
   storage.set(keyOf(person), {
     until: null,
+    ...answers(note),
     ...(note.hasWaiting === true ? { hasWaiting: true } : {}),
   });
 }
@@ -114,16 +120,43 @@ export function noteWaiting(person: string, isWaiting: boolean): void {
   if ((note.hasWaiting === true) === isWaiting) return;
   storage.set(keyOf(person), {
     until: null,
+    ...answers(note),
     ...(note.isSettled === true ? { isSettled: true } : {}),
     ...(note.isEndAsked === true ? { isEndAsked: true } : {}),
     ...(isWaiting ? { hasWaiting: true } : {}),
   });
 }
 
+/** The answers of that person to somebody who asks, whose yes the server has not taken yet. */
+export function yesesOf(person: string): readonly SaidYes[] {
+  return noteOf(person)?.saidYes ?? [];
+}
+
+function keepYeses(person: string, change: (now: readonly SaidYes[]) => readonly SaidYes[]): void {
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note?.until !== null) return;
+  const { person: _whose, saidYes = [], ...rest } = note;
+  const next = change(saidYes);
+  if (next.length === saidYes.length) return;
+  storage.set(keyOf(person), { ...rest, ...(next.length === 0 ? {} : { saidYes: next }) });
+}
+
+/** That text is an answer, and so a yes. It is noted once the text is stored, and before the yes is said. */
+export function noteYes(person: string, yes: SaidYes): void {
+  keepYeses(person, (now) => [...now, yes]);
+}
+
+/** The yes in that chat was taken, or there is nothing to say it for any more. */
+export function dropYes(person: string, chat: string): void {
+  keepYeses(person, (now) => now.filter((one) => one.chat !== chat));
+}
+
 /** Somebody signed in: theirs are open again, and nobody else's are. */
 export function noteSignedIn(person: string | null): void {
   noteOnlyHere(person);
-  if (person !== null && isNoted(person)) storage.set(keyOf(person), { until: null });
+  if (person !== null && isNoted(person)) {
+    storage.set(keyOf(person), { until: null, ...answers(noteOf(person)) });
+  }
 }
 
 /** Who is here now: what stands for somebody else is closed. */
@@ -135,8 +168,9 @@ export function noteOnlyHere(person: string | null): void {
 
 /** The session of that person is over: they stay, closed, until the same person signs in. */
 export function noteRunOut(person: string): void {
-  if (storage.isSessionElsewhere() || noteOf(person)?.until !== null) return;
-  storage.set(keyOf(person), { until: STAYS });
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note?.until !== null) return;
+  storage.set(keyOf(person), { until: STAYS, ...answers(note) });
 }
 
 /** This device holds chats of that person and knows nothing of them: they stay, closed. */

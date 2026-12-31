@@ -141,8 +141,8 @@ export function ThreadComposer({
   }
   return (
     <OpenBar
-      // Words that could not be taken stand in it again.
-      key={composer.returned ?? 0}
+      // Words that could not be taken stand in it again, and words for one person never under another.
+      key={`${composer.writesTo ?? ''} ${String(composer.returned ?? 0)}`}
       composer={composer}
       isFirst={isFirst}
       readyFor={readyFor}
