@@ -335,6 +335,77 @@ describe('buildBodyMembers', () => {
     expect(rows.map((row) => row.person_key)).toEqual([A]);
   });
 
+  it('partial-session special-election winner sworn in mid-year is measured from swear-in date, not session start', () => {
+    const specialWinner = 'bioguide:Z000607';
+    // 50 roll calls in 2025-2026 before 2026-06-10, plus 5 roll calls from 2026-06-10 onward.
+    const earlyCalls = Array.from({ length: 50 }, (_, index) => ({
+      key: `house:119:1:${String(index + 1)}`,
+      date: new Date(Date.UTC(2025, 1, 1 + index)).toISOString().slice(0, 10),
+      hasMemberVotes: true,
+    }));
+    const postSwearInCalls = [
+      { key: 'house:119:2:201', date: '2026-06-10', hasMemberVotes: true },
+      { key: 'house:119:2:202', date: '2026-06-11', hasMemberVotes: true },
+      { key: 'house:119:2:203', date: '2026-06-12', hasMemberVotes: true },
+      { key: 'house:119:2:204', date: '2026-06-15', hasMemberVotes: true },
+      { key: 'house:119:2:205', date: '2026-06-18', hasMemberVotes: true },
+    ];
+    const allCalls = [...earlyCalls, ...postSwearInCalls];
+    const postVotes = postSwearInCalls.map((rc) => ({
+      rollCallKey: rc.key,
+      personKey: specialWinner,
+      option: 'yes' as const,
+    }));
+    // Even if a session-wide service start (`2025-01-03`) or a prior non-contiguous term vote
+    // predates the special-election swear-in (`2026-06-10`), `currentSince` scopes completeness
+    // strictly to roll calls on or after `2026-06-10`.
+    const member = one(
+      {
+        body: BODY,
+        chamberRollCalls: allCalls,
+        votes: [
+          { rollCallKey: 'house:119:1:1', personKey: specialWinner, option: 'yes' },
+          ...postVotes,
+        ],
+        service: [{ personKey: specialWinner, firstDay: '2025-01-03', lastDay: null }],
+        current: new Map([[specialWinner, 'us-house-zz-01']]),
+        currentSince: new Map([[specialWinner, '2026-06-10']]),
+      },
+      specialWinner,
+    );
+    expect(member).toMatchObject({
+      person_key: specialWinner,
+      first_day: '2026-06-10',
+      last_day: null,
+      is_current: true,
+      roll_calls_in_service: 5,
+      roll_calls_linked: 5,
+      complete: true,
+      votes_cast: 5,
+    });
+
+    // A continuous multi-term member who never missed a session keeps full history even when
+    // redistricting updated their `currentSince`.
+    const continuous = one(
+      {
+        body: BODY,
+        chamberRollCalls: allCalls,
+        votes: allCalls.map((rc) => ({
+          rollCallKey: rc.key,
+          personKey: A,
+          option: 'yes' as const,
+        })),
+        service: [{ personKey: A, firstDay: '2025-01-03', lastDay: null }],
+        current: new Map([[A, 'us-house-zz-02']]),
+        currentSince: new Map([[A, '2026-06-10']]),
+      },
+      A,
+    );
+    expect(continuous?.first_day).toBe('2025-01-03');
+    expect(continuous?.roll_calls_in_service).toBe(55);
+    expect(continuous?.complete).toBe(true);
+  });
+
   it('rebuilds the six members fixture rows from their votes', () => {
     const { bodies, rows } = loadSixMembers();
     for (const body of bodies) {

@@ -110,6 +110,7 @@ async function holdVote(f: RecordFixture, index: number): Promise<void> {
 
 describe('buildWinPathRecord', () => {
   it('records_on off gives not_shown', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const f = await fixture('listed');
     const part = await partFor(f, [f.issueId]);
     expect(part).toEqual({
@@ -512,6 +513,7 @@ describe('the position summary of the record part', () => {
   });
 
   it('records_on off sends no summary', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const f = await fixture('listed');
     await summary(f);
     const part = await partFor(f, [f.issueId]);
@@ -521,6 +523,7 @@ describe('the position summary of the record part', () => {
   });
 
   it('the public page sends the summary exactly when it sends the record part', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const f = await fixture('listed');
     await summary(f);
     await setOfficeIssues(db, f.officeId, [{ issueId: f.issueId, relevance: 3 }]);
@@ -538,6 +541,7 @@ describe('the position summary of the record part', () => {
 
 describe('buildWinLineRecord', () => {
   it('records_on off shows no item and reads no record table', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const f = await fixture('listed');
     const { result, statements } = await captureStatements(() =>
       buildWinLineRecord(testApp.deps, {

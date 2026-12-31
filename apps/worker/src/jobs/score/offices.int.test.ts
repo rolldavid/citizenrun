@@ -2134,7 +2134,7 @@ describe('J-score.offices on every field', () => {
     await insertStateMoneyScope();
     await insertCouncilBenchmark(10 * MILLION);
     const { officeId } = await insertScoredOffice(getTestDb(), e3WithCash(days, 5 * MILLION));
-    // CA5: the switch is off after a reset.
+    await fundingOn(false);
     await runJob(scoreOffices, NIGHTLY, { clock });
     const off = await storedScores(officeId);
     expect(row(off, 'cash_advantage')).toEqual({

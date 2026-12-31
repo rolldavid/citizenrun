@@ -67,6 +67,15 @@ export async function turnFundingOn(app: {
   app.deps.clock.advance(FLAG_CACHE_ADVANCE_MS);
 }
 
+/** Turns `funding_on` off as a test does: the row, the record context cache, and the flag helper's 30 seconds. */
+export async function turnFundingOff(app: {
+  deps: { db: Db; clock: { advance(ms: number): void } };
+}): Promise<void> {
+  await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
+  resetRecordContextCache();
+  app.deps.clock.advance(FLAG_CACHE_ADVANCE_MS);
+}
+
 /** The federal money scope: 2024 and 2026, 2026 current, spending loaded through SPENDING_THROUGH in 2026. */
 export async function insertFederalScope(
   db: Db,
