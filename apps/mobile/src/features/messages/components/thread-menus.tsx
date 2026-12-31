@@ -32,6 +32,20 @@ export function ConversationMenu({
   const { t } = useInboxT();
   const { conversation, other } = vm;
 
+  const seal = vm.seal ?? null;
+  // Whether it is a request is what this device knows. Without a chat of its own the server says it.
+  const isRequest = seal?.isRequest ?? conversation?.state === 'request_incoming';
+  const encrypted: Item[] =
+    seal === null
+      ? []
+      : [
+          {
+            id: 'encrypted',
+            label: t('sealed:encrypted'),
+            icon: 'lock',
+            onSelect: seal.onDetails,
+          },
+        ];
   const block: Item = {
     id: 'block',
     label: t('common:block', { handle: other.user.handle }),
@@ -41,35 +55,40 @@ export function ConversationMenu({
     },
   };
   let items: Item[] = [block];
-  if (conversation !== null) {
+  if (conversation !== null || isRequest) {
     const report: Item = {
       id: 'report',
-      label: t('messages:menu.report'),
+      // A private chat is reported by its person, never by what is in it.
+      label: seal === null ? t('messages:menu.report') : t('sealed:report.report'),
       icon: 'report',
       onSelect: () => {
-        vm.report.onOpen({ type: 'conversation', id: conversation.id });
+        if (seal !== null) seal.onReport();
+        else if (conversation !== null) {
+          vm.report.onOpen({ type: 'conversation', id: conversation.id });
+        }
       },
     };
-    items =
-      conversation.state === 'request_incoming'
-        ? [report, block]
-        : [
-            {
-              id: 'mute',
-              label: vm.muted ? t('messages:menu.unmute') : t('messages:menu.mute'),
-              icon: 'mute',
-              onSelect: vm.onToggleMute,
-            },
-            report,
-            block,
-            {
-              id: 'delete',
-              label: t('messages:menu.delete'),
-              icon: 'trash',
-              destructive: true,
-              onSelect: onAskDelete,
-            },
-          ];
+    const remove: Item = {
+      id: 'delete',
+      label: t('messages:menu.delete'),
+      icon: 'trash',
+      destructive: true,
+      onSelect: onAskDelete,
+    };
+    items = isRequest
+      ? // Who asked is not told that a request was deleted.
+        [report, block, remove]
+      : [
+          {
+            id: 'mute',
+            label: vm.muted ? t('messages:menu.unmute') : t('messages:menu.mute'),
+            icon: 'mute',
+            onSelect: vm.onToggleMute,
+          },
+          report,
+          block,
+          ...(seal?.canDelete === false ? [] : [remove]),
+        ];
   }
 
   return (
@@ -77,7 +96,7 @@ export function ConversationMenu({
       open={open}
       onClose={onClose}
       anchor={anchor}
-      items={items}
+      items={[...encrypted, ...items]}
       label={t('messages:menu.open')}
       testID="messages.menu-list"
     />
@@ -90,11 +109,14 @@ export function ConversationMenu({
  */
 export function BubbleMenu({
   message,
+  isSealed,
   open,
   onClose,
   anchor,
   onAskRemove,
 }: {
+  /** No single message of a private chat can be reported. */
+  isSealed: boolean;
   /** Null before a menu was ever opened. A menu that is closing keeps its message. */
   message: ThreadMessage | null;
   open: boolean;
@@ -104,7 +126,7 @@ export function BubbleMenu({
 }): JSX.Element {
   const { t } = useInboxT();
   const items: Item[] = [];
-  const onReport = message?.onReport ?? null;
+  const onReport = isSealed ? null : (message?.onReport ?? null);
   if (onReport !== null) {
     items.push({
       id: 'report',

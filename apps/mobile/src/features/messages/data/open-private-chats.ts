@@ -1,0 +1,503 @@
+import {
+  AskedError,
+  Engine,
+  ServerRefusal,
+  askedEngine,
+  chatsThrough,
+  httpPost,
+  oneOfMany,
+} from '@citizenrun/messaging/protected/client';
+import type { HttpPostHost, PostRequest } from '@citizenrun/messaging/protected/client';
+import { ApiError, apiFetch, newId, readingBodyWith } from '@citizenrun/shared';
+import type { ConversationView, Me } from '@citizenrun/shared';
+import {
+  acceptConversation,
+  blockUser,
+  listChatDevices,
+  listMyBlocks,
+  unblockUser,
+} from '@citizenrun/shared/api';
+import { focusManager, onlineManager } from '@tanstack/react-query';
+
+import { reportStaticCode } from '@/lib/client-errors';
+import { getI18n } from '@/lib/i18n';
+import {
+  isPrivateOnly,
+  isStranger,
+  privateStandingOf,
+  showPrivateChats,
+} from '@/lib/protected-chats';
+import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
+import { noteOpen } from '@/lib/private-chats-note';
+import { isCount, isId } from '@/lib/realtime/frame';
+import { chatsMark } from '@/lib/realtime/chats-mark';
+import { liveRooms } from '@/lib/realtime/live-rooms';
+import { liveThread } from '@/lib/realtime/live-thread';
+import { liveKeys } from '@/lib/realtime/query-keys';
+import { readAgain } from '@/lib/realtime/read-again';
+import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
+import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
+import { privateCore } from '@/platform/private-core';
+import type { Keep, PrivateParts } from '@/platform/private-core';
+import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
+
+import { readAtMost } from './read-at-most';
+
+// Runs the private chats of the person who is signed in: the engine of the messaging package, with the
+// app's own requests, clock and socket. One runs for an account in a browser, whatever the tabs.
+
+const SECOND_MS = 1_000;
+const BLOCKS_PER_PAGE = 50;
+const nothing = (): null => null;
+const seconds = (): number => Math.floor(Date.now() / SECOND_MS);
+
+/** What runs now, and how it ends. */
+let end: (() => void) | null = null;
+/** The last time they were opened: an earlier one that is still looking shows nothing any more. */
+let turn = 0;
+
+/** The switch went off since Me was read: the screens are to say so, and not at Me's next turn. */
+function heardPaused(): void {
+  const client = queryClient.get();
+  const me = client.getQueryData<Me>(liveKeys.me());
+  if (me !== undefined && privateStandingOf(me) === 'open') readAgain(client, liveKeys.me());
+}
+
+async function request({ method, path, query, body, mostBytes }: PostRequest): Promise<unknown> {
+  const asked = new URLSearchParams(query).toString();
+  const init: RequestInit = {
+    method,
+    ...(method === 'GET'
+      ? {}
+      : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  };
+  try {
+    return await apiFetch<unknown>(
+      `/v1${path}${asked === '' ? '' : `?${asked}`}`,
+      readingBodyWith(init, async (answer): Promise<unknown> =>
+        JSON.parse(new TextDecoder().decode(await readAtMost(answer, mostBytes))),
+      ),
+    );
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    if (isPrivateOnly(error)) heardPaused();
+    throw new ServerRefusal(error.status, error.code, error.retryAfterSeconds);
+  }
+}
+
+function later(after: number, work: () => void): () => void {
+  const timer = setTimeout(work, after * SECOND_MS);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
+const connection: HttpPostHost = {
+  request,
+  now: seconds,
+  later,
+  download: async (url, mostBytes) => {
+    const answer = await fetch(url, { credentials: 'omit' });
+    if (!answer.ok) throw new Error('no_answer');
+    return readAtMost(answer, mostBytes);
+  },
+  accept: async (conversation) => {
+    // Without its conversation the server has not heard of it: it is not accepted.
+    if (conversation === null) throw new Error('no_conversation');
+    await acceptConversation(conversation);
+  },
+  block: async (person, isBlocked) => {
+    await (isBlocked ? blockUser(person) : unblockUser(person));
+  },
+};
+
+type OnlyHere = <Asked extends unknown[], Answer>(
+  ask: (...asked: Asked) => Promise<Answer>,
+) => (...asked: Asked) => Promise<Answer>;
+
+/**
+ * Asks the server only while the person of these chats is here. Another tab may have signed somebody
+ * else in, and it is their cookie that would go with it.
+ */
+function onlyWhile(isStillHere: () => boolean): OnlyHere {
+  const check = (): void => {
+    if (!isStillHere()) throw new AskedError('closed');
+  };
+  return (ask) =>
+    async (...asked) => {
+      check();
+      const answer = await ask(...asked);
+      check();
+      return answer;
+    };
+}
+
+function connectionOf(onlyHere: OnlyHere): HttpPostHost {
+  return {
+    ...connection,
+    request: onlyHere(connection.request),
+    download: onlyHere(connection.download),
+    accept: onlyHere(connection.accept),
+    block: onlyHere(connection.block),
+  };
+}
+
+async function blockedPeople(onlyHere: OnlyHere): Promise<string[]> {
+  const people: string[] = [];
+  const read = onlyHere(listMyBlocks);
+  let cursor: string | undefined;
+  do {
+    const page = await read({
+      limit: BLOCKS_PER_PAGE,
+      ...(cursor === undefined ? {} : { cursor }),
+    });
+    people.push(...page.items.map(({ user }) => user.id));
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor !== undefined);
+  return people;
+}
+
+const NO_LIST = 404;
+
+/** Whether the account has them on any device. The server knows no list before the first one. */
+async function hasOwnDevices(): Promise<boolean> {
+  try {
+    return (await listChatDevices()).entries.length > 0;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === NO_LIST) return false;
+    if (isPrivateOnly(error)) heardPaused();
+    throw error;
+  }
+}
+
+/** The server says with the same frame that a request was accepted: the one on screen is asked for again. */
+function refreshRequestOnScreen(): void {
+  const id = liveThread.get();
+  if (id === null) return;
+  const client = queryClient.get();
+  const held = client.getQueryData<ConversationView>(liveKeys.conversation(id));
+  if (held !== undefined && held.state !== 'active') refreshConversation(client, id);
+}
+
+/** On a page outside of Chats the mark in the menu asks first whether something waits. */
+async function fetching(fetch: () => Promise<null>): Promise<null> {
+  await chatsMark.beforeFetch(queryClient.get()).catch(nothing);
+  return fetch();
+}
+
+/** A frame about private chats. It is a hint: what counts is what the engine then reads. */
+function take(raw: unknown, chats: ProtectedChats): void {
+  if (typeof raw !== 'object' || raw === null) return;
+  const frame: Readonly<Record<string, unknown>> = { ...raw };
+  const { type, chat, head, own, message, isOwn } = frame;
+  const tell = (told: Promise<null>): void => {
+    told.catch(nothing);
+  };
+  switch (type) {
+    case 'chat_queue':
+      if (!isId(chat) || !isCount(head, Number.MAX_SAFE_INTEGER)) return;
+      // The own doing of the person counts nowhere: nothing is asked for it.
+      tell(
+        own === true ? chats.heard({ chat, head }) : fetching(() => chats.heard({ chat, head })),
+      );
+      refreshConversationLists(queryClient.get(), null, own !== true && chatsMark.isInChats());
+      refreshRequestOnScreen();
+      return;
+    case 'chat_devices':
+      tell(chats.heardDevices(null));
+      refreshConversationLists(queryClient.get(), null);
+      return;
+    case 'chat_out':
+      tell(chats.sync(null));
+      refreshConversationLists(queryClient.get(), null);
+      return;
+    case 'chat_read':
+      if (isId(chat) && isId(message) && typeof isOwn === 'boolean') {
+        tell(chats.heardRead({ chat, message, isOwn }));
+      }
+  }
+}
+
+function stop(): void {
+  end?.();
+  end = null;
+}
+
+/** Chats this device has none of: every screen of them says why, and nothing is sent. */
+function chatsElsewhere(
+  account: string,
+  state: ThisDevice['state'],
+  startFresh: () => Promise<null>,
+): ProtectedChats {
+  const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
+  return {
+    device: () =>
+      Promise.resolve({
+        account,
+        state,
+        hasOthers: state === 'new',
+        hasReader: false,
+        hasPasskey: null,
+        listEntries: 0,
+        isClockWrong: false,
+        isListForged: false,
+        listChangedAt: null,
+        hasCodeFailed: false,
+        round: 'ready' as const,
+      }),
+    list: () => Promise.resolve([]),
+    thread: () => Promise.resolve(null),
+    sync: () => Promise.resolve(null),
+    startFresh,
+    chatWith: refuse,
+    send: refuse,
+    sendAgain: refuse,
+    discard: refuse,
+    remove: refuse,
+    markRead: refuse,
+    deleteChat: refuse,
+    accept: refuse,
+    block: refuse,
+    report: refuse,
+    beforeBlocked: refuse,
+    setBlocked: refuse,
+    numbers: refuse,
+    match: refuse,
+    scan: refuse,
+    heard: refuse,
+    heardRead: refuse,
+    sawNames: () => Promise.resolve(null),
+    heardDevices: refuse,
+    showCode: refuse,
+    readCode: refuse,
+    connect: refuse,
+    devices: () => Promise.resolve([]),
+    removeDevice: refuse,
+  };
+}
+
+/** What the person's other devices call this one. The words go to them alone, encrypted. */
+function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
+  const { t } = getI18n();
+  return runsIn === null ? t('sealed:device.web') : t('sealed:device.browserOn', runsIn);
+}
+
+const NEVER = (): (() => void) => () => undefined;
+
+/** Opens them on this device, as a new one of the account where it is none yet. */
+function run(account: string, keep: Keep, isFresh: boolean): void {
+  // An answer to a question from an earlier session: nothing begins, and nothing is noted.
+  if (sessionOwner() !== account) return;
+  stop();
+  showPrivateChats({ status: 'opening' });
+  noteOpen(account);
+  const parts = privateCore.parts(account, keep);
+  const listeners = new Set<() => void>();
+  let isOver = false;
+  let isShown = false;
+  // This page may be the next to run them just as another one signs out: nothing is begun again then.
+  const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
+  const onlyHere = onlyWhile(isStillHere);
+  const post = connectionOf(onlyHere);
+
+  const pages = oneOfMany({
+    host: { locks: parts.locks, openChannel: parts.openChannel, newId },
+    name: parts.name,
+    ...(parts.shared === undefined ? {} : { shared: parts.shared }),
+    open: async (tell) => {
+      try {
+        if (!isStillHere()) throw new AskedError('closed');
+        const store = await parts.openStore();
+        if (!isStillHere()) {
+          await store.close();
+          throw new AskedError('closed');
+        }
+        const engine = await Engine.open(
+          {
+            openCore: parts.openCore,
+            store,
+            openPost: (device) => httpPost(post, device),
+            now: seconds,
+            later,
+            newId,
+            newMessageId: newId,
+            deviceName: deviceNameOf(parts.runsIn),
+            // Its words may hold what a person wrote: the static code alone is told.
+            onUnforeseen: () => {
+              reportStaticCode(null, 'private_core.unforeseen');
+            },
+          },
+          { account, deviceClass: parts.deviceClass, onNews: tell },
+        );
+        return askedEngine(engine);
+      } catch (error) {
+        if (!isOver) {
+          stop();
+          showPrivateChats({
+            status: 'failed',
+            onRetry: () => {
+              openPrivateChats(account);
+            },
+          });
+        }
+        throw error;
+      }
+    },
+    onNews: () => {
+      void showOnceKnown();
+      for (const listener of [...listeners]) listener();
+    },
+  });
+  const chats = chatsThrough(pages);
+  const open: OpenChats = {
+    chats,
+    place: 'here',
+    onNews: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+  const show = (): void => {
+    if (isShown || isOver) return;
+    isShown = true;
+    showPrivateChats({ status: 'open', open });
+  };
+  // What is stored here is drawn before the server has answered.
+  const showOnceKnown = async (): Promise<void> => {
+    if (isShown || isFresh) return;
+    const device = await chats.device(null).catch(nothing);
+    if (device !== null && device.state !== 'new') show();
+  };
+  // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
+  const readBlocked = async (): Promise<void> => {
+    const asked = await chats.beforeBlocked(null);
+    await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
+  };
+  const sync = (): void => {
+    fetching(() => chats.sync(null)).catch(nothing);
+    readBlocked().catch(nothing);
+  };
+  const stopFocus = focusManager.subscribe((isFocused) => {
+    if (isFocused) sync();
+  });
+  const stopOnline = onlineManager.subscribe((isOnline) => {
+    if (isOnline) sync();
+  });
+  liveRooms.readBeside({
+    opened: sync,
+    closed: () => undefined,
+    frame: (raw) => {
+      take(raw, chats);
+    },
+  });
+  const stopSession = onSessionEnd(stop);
+  end = () => {
+    isOver = true;
+    stopFocus();
+    stopOnline();
+    stopSession();
+    liveRooms.readBeside(null);
+    void pages.close();
+  };
+
+  void (async () => {
+    await chats.sync(null).catch(nothing);
+    if (isFresh) await chats.startFresh(null).catch(nothing);
+    show();
+    sync();
+  })();
+}
+
+/** Asks what this browser is to keep for a fresh start; closing the question opens nothing. */
+function askForFresh(account: string, onClose: () => void): void {
+  if (sessionOwner() !== account) return;
+  showPrivateChats({
+    status: 'asking',
+    isWanted: true,
+    onKeep: (keep) => {
+      run(account, keep, true);
+    },
+    onClose,
+  });
+}
+
+/** The account has them on other devices: from here one can only start fresh. */
+function showElsewhere(account: string): void {
+  // The question of an earlier session may close, or be pressed, in the next one.
+  if (sessionOwner() !== account) return;
+  const startFresh = (): Promise<null> => {
+    askForFresh(account, () => {
+      showElsewhere(account);
+    });
+    return Promise.resolve(null);
+  };
+  showPrivateChats({
+    status: 'open',
+    open: { chats: chatsElsewhere(account, 'new', startFresh), onNews: NEVER, place: 'elsewhere' },
+  });
+}
+
+function showNowhere(account: string): void {
+  const chats = chatsElsewhere(account, 'active', () =>
+    Promise.reject(new AskedError('device_not_active')),
+  );
+  showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nowhere' } });
+}
+
+function askFirst(account: string): void {
+  showPrivateChats({
+    status: 'asking',
+    isWanted: false,
+    onKeep: (keep) => {
+      run(account, keep, false);
+    },
+    onClose: () => undefined,
+  });
+}
+
+/** Opens the private chats of who is signed in, or shows what stands in the way. */
+export function openPrivateChats(account: string, isPaused = false): void {
+  stop();
+  turn += 1;
+  const own = turn;
+  const isHere = (): boolean => sessionOwner() === account && turn === own;
+  if (!isHere()) return;
+  if (!privateCore.supported) {
+    const chats = chatsElsewhere(account, 'active', () =>
+      Promise.reject(new AskedError('device_not_active')),
+    );
+    showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nextVersion' } });
+    return;
+  }
+  showPrivateChats({ status: 'opening' });
+  const look = async (): Promise<void> => {
+    // What this browser keeps for somebody opens for nobody else, whoever the server names.
+    const kept = isStranger(account) ? null : await privateCore.kept(account);
+    if (kept !== null) {
+      if (isHere()) run(account, kept, false);
+      return;
+    }
+    if (isPaused || isStranger(account)) {
+      // Nothing can be asked now, and nothing begun: the chats stand without their words.
+      if (isHere()) showNowhere(account);
+      return;
+    }
+    const onlyHere = onlyWhile(() => isHere() && !storage.isSessionElsewhere());
+    const hasDevices = await onlyHere(hasOwnDevices)();
+    if (!isHere()) return;
+    if (hasDevices) showElsewhere(account);
+    else askFirst(account);
+  };
+  look().catch(() => {
+    if (!isHere()) return;
+    showPrivateChats({
+      status: 'failed',
+      onRetry: () => {
+        openPrivateChats(account, isPaused);
+      },
+    });
+  });
+}

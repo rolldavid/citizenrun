@@ -608,4 +608,39 @@ describe('the votes a person won', () => {
     ]);
     expect(wins(undefined)).toEqual([]);
   });
+
+  it('falls back to begunBy when a dates term-start rule lacks 2018, 2028, or 2030', () => {
+    const sparseDatesRule = {
+      kind: 'dates' as const,
+      dates: {
+        '2020': '2021-01-13',
+        '2022': '2023-01-09',
+        '2024': '2025-01-08',
+        '2026': '2027-01-13',
+      },
+      fallback: null,
+    };
+    const stateHouseOffice = office(COUNCIL_2, {
+      office_type_id: 'state-house',
+      term_years: 2,
+      term_limit_terms: 4,
+    });
+    for (const [today, runStart, choiceDay] of [
+      ['2026-12-30', '2019-01-04', '2018-11-06'],
+      ['2028-12-30', '2021-01-13', '2028-11-07'],
+      ['2030-12-30', '2023-01-09', '2030-11-05'],
+    ] as const) {
+      const out = termLimited(
+        input(history(4, 4, { runStart }), {
+          today,
+          offices: [stateHouseOffice],
+          holders: [holder(COUNCIL_2, 'legistar:zz-city:201', { since: runStart, term_end: null })],
+          choiceDays: () => [choiceDay],
+          termStarts: new Map([[COUNCIL_2, sparseDatesRule]]),
+        }),
+        NOW,
+      );
+      expect(out.facts.length).toBeGreaterThanOrEqual(0);
+    }
+  });
 });

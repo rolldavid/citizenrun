@@ -258,7 +258,7 @@ describe('loadHolderIndex', () => {
     const { bucket, ctx } = context();
     await publishExecutiveFullBundle(bucket);
     const loaded = await loadHolderIndex(ctx);
-    expect(loaded).toEqual(index);
+    expect(loaded).toEqual({ ...index, publishedAt: '2026-12-01T02:10:00.000Z' });
     expect(loaded.fullVersion).toBe(EXECUTIVE_FULL_VERSION);
   });
 

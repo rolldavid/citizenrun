@@ -4,6 +4,7 @@ import type { TFunction, UserSummary } from '@citizenrun/shared';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 
+import type { ChatSeal } from '@/features/sealed';
 import { userHref } from '@/lib/view-models/user-href';
 import type { ChatPicture } from '@/ui/components/chat-row';
 import type { MessageBubbleProps } from '@/ui/components/message-bubble';
@@ -20,6 +21,7 @@ import { failedText } from './present-message';
 import { STAMP_GAP_MS, stampText } from './present-message-rows';
 import type { StampCtx } from './present-message-rows';
 import { presentSharedItem } from './present-shared-item';
+import { sealedState } from './seal-rows';
 
 /** A handle as it is written. */
 const AT = '@';
@@ -131,6 +133,8 @@ export type RoomBubbleCtx = {
   now: Date;
   zone: string;
   linksAllowed: boolean;
+  /** How messages of a private group stand, by id. */
+  standing?: ChatSeal['standing'] | undefined;
   /** The addresses of photos and stills, by `<attachment id>:<variant>`. */
   links: Readonly<Record<string, string>>;
   onOpenMenu: (key: string) => void;
@@ -194,7 +198,9 @@ export function presentRoomMessage(
 ): MessageBubbleProps {
   const { t } = ctx;
   const { message, key, localAttachment } = entry;
-  const state = stateOf(entry);
+  const plain = stateOf(entry);
+  const sealed = sealedState(plain, ctx.standing?.[message.id], t);
+  const state = sealed?.state ?? plain;
   const whole = state === 'sent' || state === 'pending' || state === 'failed';
   const name = authorName(message.author, t);
   const attachment = whole ? message.attachment : null;
@@ -206,7 +212,7 @@ export function presentRoomMessage(
   const card =
     shared === null ? null : presentSharedItem(shared, sharedHrefFor(shared), t, ctx, null);
   const text = whole || state === 'processing' ? message.body : null;
-  const statusText = sentenceOf(entry, state, t);
+  const statusText = sealed?.text ?? sentenceOf(entry, state, t);
   const reply = whole ? message.replyTo : null;
 
   const from = message.own ? null : name;
@@ -235,7 +241,7 @@ export function presentRoomMessage(
           : t('messages:bubble.labelTheirs', { name, time, content });
   const standing =
     state === 'pending'
-      ? t('common:ui.message.sending')
+      ? (statusText ?? t('common:ui.message.sending'))
       : state === 'failed' || message.status === 'held'
         ? statusText
         : null;

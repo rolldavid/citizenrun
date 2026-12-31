@@ -46,7 +46,16 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
   };
 });
 
-const STATE_NAMES = ['one', 'nine', 'ninetyNine', 'overflow', 'zero', 'row', 'withTestID'] as const;
+const STATE_NAMES = [
+  'one',
+  'nine',
+  'ninetyNine',
+  'overflow',
+  'zero',
+  'some',
+  'row',
+  'withTestID',
+] as const;
 
 type Drawn = {
   /** The view that hides the badge from screen readers; null when nothing is drawn. */
@@ -96,20 +105,21 @@ describe('CountBadge', () => {
           </InteractionPreview>,
           { theme },
         );
-        expect(view.container.textContent !== '', state).toBe(state !== 'zero');
+        expect(view.container.textContent !== '', state).toBe(state !== 'zero' && state !== 'some');
       }
     }
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the eight states', () => {
     expect(STATES).toEqual({
       one: { count: 1 },
       nine: { count: 9 },
       ninetyNine: { count: 99 },
       overflow: { count: 100 },
       zero: { count: 0 },
+      some: { count: 'some' },
       row: { count: 14, size: 'row' },
       withTestID: { count: 3, testID: 'gallery.count-badge-with-test-id' },
     });
@@ -136,6 +146,17 @@ describe('CountBadge', () => {
       expect(document.querySelectorAll('[data-testid]'), state).toHaveLength(
         state === 'withTestID' ? 1 : 0,
       );
+    }
+  });
+
+  it('is a plain dot without words where nobody knows how many', () => {
+    for (const place of ['corner', 'row'] as const) {
+      draw({ count: 'some', size: place, testID: 'probe.count' });
+      const dot = document.querySelector<HTMLElement>('[data-testid="probe.count"]');
+      expect(dot?.textContent).toBe('');
+      expect(dot?.style.width).toBe('8px');
+      expect(dot?.style.height).toBe(dot?.style.width);
+      expect(dot?.closest('[aria-hidden="true"]')).not.toBeNull();
     }
   });
 

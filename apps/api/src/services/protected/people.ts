@@ -20,6 +20,7 @@ import { protectedOf } from './host.ts';
 import { proofBytesOf, proofsOf } from './key-log.ts';
 import { countClaim } from './limits.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
+import { onceFor } from './same-again.ts';
 import { sayable } from './sayable.ts';
 import type {
   ProtectedClaimBody,
@@ -202,15 +203,18 @@ async function whoTalksTo(
   return new Set(rows.map(({ id }) => id));
 }
 
-/** One package of each device, of people the viewer may write to; 404 for anybody else. */
+/**
+ * One package of each device, of people the viewer may write to; 404 for anybody else. The same request
+ * sent again gets the same ones for some minutes, but whether the viewer may ask is looked at each time.
+ */
 export async function claim(
   deps: Deps,
   viewer: Viewer,
   body: ProtectedClaimBody,
 ): Promise<ProtectedClaimed> {
   const people = [...new Set(body.devices.map(({ account }) => account))];
-  const claimed = await writeProtected(deps, async (tx, now) => {
-    await requireDevice(tx, viewer);
+  return writeProtected(deps, async (tx, now) => {
+    const { id: deviceId } = await requireDevice(tx, viewer);
     const { may, together } = await whoMayBeAdded(tx, deps, {
       viewerId: viewer.userId,
       queueId: body.chat,
@@ -220,16 +224,22 @@ export async function claim(
     if (!people.every((person) => may.has(person))) {
       throw new ApiError('not_found');
     }
-    // In one order for all, so that two who ask for the same people never wait for each other.
     const from = viewer.userId;
-    const talking = await whoTalksTo(tx, from, people);
-    for (const to of people.filter((person) => person !== from).sort()) {
-      const between = { from, to, isTalking: talking.has(to), isTogether: together.has(to) };
-      await countClaim(tx, deps.keyRing, between, now);
-    }
-    return claimPackages(tx, { devices: body.devices, now });
+    const answer = async (): Promise<ProtectedClaimed> => {
+      // In one order for all, so that two who ask for the same people never wait for each other.
+      const talking = await whoTalksTo(tx, from, people);
+      for (const to of people.filter((person) => person !== from).sort()) {
+        const between = { from, to, isTalking: talking.has(to), isTogether: together.has(to) };
+        await countClaim(tx, deps.keyRing, between, now);
+      }
+      const claimed = await claimPackages(tx, { devices: body.devices, now });
+      const packages = claimed.map((one) => ({ ...one, package: textOf(one.package) }));
+      const { element } = wire.ProtectedClaimedSchema.shape.packages;
+      return { packages: await sayable(deps, 'device', element, packages) };
+    };
+    // Nobody counts what somebody takes for their own devices, so no answer about them alone is kept.
+    return people.some((person) => person !== from)
+      ? onceFor(tx, deps.keyRing, { deviceId, body, now }, answer)
+      : answer();
   });
-  const packages = claimed.map((one) => ({ ...one, package: textOf(one.package) }));
-  const { element } = wire.ProtectedClaimedSchema.shape.packages;
-  return { packages: await sayable(deps, 'device', element, packages) };
 }

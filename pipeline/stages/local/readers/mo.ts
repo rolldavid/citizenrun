@@ -77,6 +77,22 @@ import {
   MO_MCTA_TREASURERS,
   readMoMctaTreasurers,
 } from '../../../sources/state-local-rosters/mo-mcta-treasurers.ts';
+import {
+  MO_EXTENSION_COUNCILS,
+  readMoExtensionCouncils,
+} from '../../../sources/state-local-rosters/mo-extension-councils.ts';
+import {
+  RURAL_WATER_IMPACT_SOURCE,
+  readRuralWaterImpactBoards,
+} from '../../../sources/state-local-rosters/rural-water-impact.ts';
+import {
+  MO_MARKTWAINCOG_DIRECTORY,
+  MO_NWMORCOG_DIRECTORY,
+  MO_OFRPC_DIRECTORY,
+  readMoMarkTwainCogDirectory,
+  readMoNwmorcogDirectory,
+  readMoOfrpcDirectory,
+} from '../../../sources/state-local-rosters/mo-rpc-municipal-directories.ts';
 
 /**
  * Omits county-section rows from the Missouri SOS Roster reader while its
@@ -118,10 +134,16 @@ export const READERS: readonly DirectoryReader[] = [
       readMoAuditorAfrs(ctx, {
         districtSubtypes: ['e911'],
         enforceElectedE911Guard: true,
+        includeMunicipalities: true,
       }),
   ],
   [MO_ST_CHARLES_REPUBLICAN_COMMITTEE.key, (ctx) => readMoStCharlesRepublicanCommittee(ctx)],
   [MO_ST_CHARLES_DEMOCRATIC_COMMITTEE.key, (ctx) => readMoStCharlesDemocraticCommittee(ctx)],
+  [MO_EXTENSION_COUNCILS.key, (ctx) => readMoExtensionCouncils(ctx)],
+  [RURAL_WATER_IMPACT_SOURCE.key, (ctx) => readRuralWaterImpactBoards(ctx, 'MO')],
+  [MO_NWMORCOG_DIRECTORY.key, (ctx) => readMoNwmorcogDirectory(ctx)],
+  [MO_MARKTWAINCOG_DIRECTORY.key, (ctx) => readMoMarkTwainCogDirectory(ctx)],
+  [MO_OFRPC_DIRECTORY.key, (ctx) => readMoOfrpcDirectory(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

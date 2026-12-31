@@ -1,7 +1,7 @@
 import { assertNever } from '@citizenrun/shared';
 import { useTranslation } from 'react-i18next';
 
-import type { NavItemId } from '@/lib/nav-items';
+import type { NavBadge, NavItemId } from '@/lib/nav-items';
 import type { IconName } from '@/ui/icons';
 
 /** The icon of a destination: filled where the person is. The bar and both rails draw the same. */
@@ -24,8 +24,8 @@ export function navIcon(item: NavItemId, active: boolean): IconName {
 
 export type NavWords = {
   label: (item: NavItemId) => string;
-  /** What a screen reader says: the label, with the count where something waits. */
-  name: (item: NavItemId, count: number) => string;
+  /** What a screen reader says: the label, with the count where something waits, or that something does. */
+  name: (item: NavItemId, badge: NavBadge) => string;
 };
 
 export function useNavWords(): NavWords {
@@ -48,8 +48,10 @@ export function useNavWords(): NavWords {
   };
   return {
     label,
-    name: (item, count) =>
-      count > 0 ? t('ui.nav.itemUnread', { item: label(item), count }) : label(item),
+    name: (item, badge) => {
+      if (badge === 'some') return t('ui.nav.itemNew', { item: label(item) });
+      return badge > 0 ? t('ui.nav.itemUnread', { item: label(item), count: badge }) : label(item);
+    },
   };
 }
 

@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { replaceWith } from '@/lib/navigation';
+import { PRIVATE_CHATS_PATH, SEALED_OPEN } from '@/lib/protected-chats';
 import { Dialog } from '@/ui/components/dialog';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
@@ -14,6 +15,7 @@ import { radius, space } from '@/ui/tokens';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { PaneLinkContext } from './pane-link';
+import { LosingQuestion } from './private-chats-late';
 import { newRowKeys } from './row-keys';
 import type { RowKeys } from './row-keys';
 import { SettingsRow } from './settings-row';
@@ -100,6 +102,16 @@ function groupsOf(t: SettingsT): readonly { label: string; rows: readonly RowSpe
           href: '/settings/privacy',
           testID: 'settings.row-privacy',
         },
+        ...(SEALED_OPEN
+          ? [
+              {
+                icon: 'qr',
+                label: t('settings:row.devices'),
+                href: PRIVATE_CHATS_PATH,
+                testID: 'settings.row-private-chats',
+              } as const,
+            ]
+          : []),
         {
           icon: 'block',
           label: t('settings:row.blocked'),
@@ -272,6 +284,7 @@ export function SettingsList({
           </Text>
         </View>
       )}
+      {data?.loses === undefined ? null : <LosingQuestion {...data.loses} />}
       <Dialog
         open={question}
         onClose={close}

@@ -4323,6 +4323,8 @@
   name: 'Dunklin County Clerk elections office'
   site: 'https://dunklincounty.gov/'
   pages:
+    - url: 'https://dunklincounty.gov/election/'
+      page_kind: candidate_list_page
     - url: 'https://dunklincounty.gov/wp-content/uploads/2026/04/Summary-report-1.html'
       page_kind: notice
   listed_by:
@@ -9393,6 +9395,200 @@
     read_on: '2026-12-05'
     decision: no_terms_found
   notes: 'The host answered with a challenge page on 2026-12-05; the office page and its terms were not read, and the crawl reports the host as blocked.'
+- key: wi-brown-county-clerk
+  state: WI
+  name: 'Brown County Clerk elections office'
+  site: 'https://www.browncountywi.gov/departments/county-clerk/elections/'
+  pages:
+    - url: 'https://www.browncountywi.gov/departments/county-clerk/elections/spring-2027-brown-county-candidate-tracking/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk spring 2027 candidate tracking page (county executive and judicial offices); verified reachable on 2026-12-30.'
+- key: wi-crawford-county-clerk
+  state: WI
+  name: 'Crawford County Clerk elections office'
+  site: 'https://www.crawfordcountywi.gov/departments/countyclerk/Elections/'
+  pages:
+    - url: 'https://www.crawfordcountywi.gov/departments/countyclerk/Elections/SampleBallots'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk sample ballots page covering towns, villages, cities, and school districts.'
+- key: wi-douglas-county-clerk
+  state: WI
+  name: 'Douglas County Clerk elections office'
+  site: 'https://www.douglascountywi.gov/'
+  pages:
+    - url: 'https://www.douglascountywi.gov/1286/Candidates'
+      page_kind: candidate_list_page
+    - url: 'https://www.douglascountywi.gov/1131/Sample-Ballots'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk candidate listing and per-town sample ballots; verified reachable on 2026-12-30.'
+- key: wi-forest-county-clerk
+  state: WI
+  name: 'Forest County Clerk elections office'
+  site: 'https://co.forest.wi.gov/elections-1'
+  pages:
+    - url: 'https://co.forest.wi.gov/elections-1'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk elections page posting Type A spring election notices and sample ballots; verified reachable on 2026-12-30.'
+- key: wi-kewaunee-county-clerk
+  state: WI
+  name: 'Kewaunee County Clerk elections office'
+  site: 'https://www.kewauneeco.org/departments/county-clerk/elections/'
+  pages:
+    - url: 'https://www.kewauneeco.org/departments/county-clerk/elections/candidate-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk candidate information page; verified reachable on 2026-12-30.'
+- key: wi-lincoln-county-clerk
+  state: WI
+  name: 'Lincoln County Clerk elections office'
+  site: 'https://www.co.lincoln.wi.us/departments/county-clerk/election-information/'
+  pages:
+    - url: 'https://www.co.lincoln.wi.us/departments/county-clerk/election-information/candidate-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk spring 2027 candidate information page; verified reachable on 2026-12-30.'
+- key: wi-oneida-county-clerk
+  state: WI
+  name: 'Oneida County Clerk elections office'
+  site: 'https://www.oneidacountywi.gov/'
+  pages:
+    - url: 'https://www.oneidacountywi.gov/wp-content/uploads/Sample-Ballots-All-Towns-2.pdf'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk combined multi-town sample ballot file covering all 20 towns and Rhinelander; verified reachable on 2026-12-30.'
+- key: wi-pepin-county-clerk
+  state: WI
+  name: 'Pepin County Clerk elections office'
+  site: 'https://www.co.pepin.wi.us/election'
+  pages:
+    - url: 'https://www.co.pepin.wi.us/election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk elections page with combined candidate listings and spring sample ballots; verified reachable on 2026-12-30.'
+- key: wi-sauk-county-clerk
+  state: WI
+  name: 'Sauk County Clerk elections office'
+  site: 'https://www.co.sauk.wi.us/countyclerk/election-candidates-results'
+  pages:
+    - url: 'https://www.co.sauk.wi.us/countyclerk/election-candidates-results'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk combined April Candidate Listing covering every town, village, city, and school district seat in the county; verified reachable on 2026-12-30.'
+- key: wi-sawyer-county-clerk
+  state: WI
+  name: 'Sawyer County Clerk elections office'
+  site: 'https://www.sawyercounty.gov/324/Election-Information'
+  pages:
+    - url: 'https://www.sawyercounty.gov/324/Election-Information'
+      page_kind: notice
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk Type B notices and per-town sample ballots; verified reachable on 2026-12-30.'
+- key: wi-washburn-county-clerk
+  state: WI
+  name: 'Washburn County Clerk elections office'
+  site: 'https://co.washburn.wi.us/departments/county-clerk/election-information/'
+  pages:
+    - url: 'https://co.washburn.wi.us/departments/county-clerk/election-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk candidate and election information page; verified reachable on 2026-12-30.'
+- key: wi-waukesha-county-clerk
+  state: WI
+  name: 'Waukesha County Clerk elections office'
+  site: 'https://www.waukeshacounty.gov/county-clerks-office/election-information/'
+  pages:
+    - url: 'https://www.waukeshacounty.gov/county-clerks-office/election-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: wi-wec-clerks
+    page: 'https://elections.wi.gov/clerks/directory'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'County clerk spring election candidate tracking page; verified reachable on 2026-12-30.'
 - key: wv-state-election-office
   state: WV
   name: 'West Virginia state election office'
@@ -9439,3 +9635,3494 @@
     url: null
     read_on: '2026-12-05'
     decision: no_terms_found
+
+- key: ms-desoto-county-elections
+  state: MS
+  name: 'DeSoto Circuit Clerk Elections Office'
+  site: 'https://www.desotocountyms.gov/'
+  pages:
+    - url: 'https://www.desotocountyms.gov/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: CivicPlus document number.'
+- key: ms-rankin-county-elections
+  state: MS
+  name: 'Rankin Circuit Clerk Elections Office'
+  site: 'https://www.rankincounty.org/topic/index.php?topicid=14&structureid=12'
+  pages:
+    - url: 'https://www.rankincounty.org/egov/apps/document/center.egov?eGov_searchDepartment=12'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: eGov document center.'
+- key: ms-lauderdale-county-elections
+  state: MS
+  name: 'Lauderdale Circuit Clerk Elections Office'
+  site: 'https://www.lauderdalecounty.org/'
+  pages:
+    - url: 'https://www.lauderdalecounty.org/wp-json/wp/v2/media?search=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-lamar-county-elections
+  state: MS
+  name: 'Lamar Circuit Clerk Elections Office'
+  site: 'https://lamarcountyms.gov/ms/'
+  pages:
+    - url: 'https://lamarcountyms.gov/ms/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-lafayette-county-elections
+  state: MS
+  name: 'Lafayette Circuit Clerk Elections Office'
+  site: 'https://www.lafayettems.com/voting/'
+  pages:
+    - url: 'https://www.lafayettems.com/wp-json/wp/v2/media?search=qualif'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-pearl-river-county-elections
+  state: MS
+  name: 'Pearl River Circuit Clerk Elections Office'
+  site: 'https://pearlrivercounty.net/200/Elections'
+  pages:
+    - url: 'https://pearlrivercounty.net/200/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: CivicPlus document number.'
+- key: in-lake-county-elections
+  state: IN
+  name: 'Lake County Clerk Election Board'
+  site: 'https://www.lakecountyin.gov/departments/voters/2027-ELECTION'
+  pages:
+    - url: 'https://www.lakecountyin.gov/departments/voters/election-candidates/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-grant-county-elections
+  state: IN
+  name: 'Grant County Clerk Election Board'
+  site: 'https://www.in.gov/counties/grant/Elections/'
+  pages:
+    - url: 'https://www.in.gov/counties/grant/Elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-hendricks-county-elections
+  state: IN
+  name: 'Hendricks County Clerk Election Board'
+  site: 'https://www.co.hendricks.in.us/department/division.php?structureid=132'
+  pages:
+    - url: 'https://www.co.hendricks.in.us/egov/apps/document/center.egov?eGov_searchTitle=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: eGov document center.'
+- key: in-johnson-county-elections
+  state: IN
+  name: 'Johnson County Clerk Election Board'
+  site: 'https://johnsoncounty.in.gov/egov/apps/document/center.egov?eGov_searchDepartment=77'
+  pages:
+    - url: 'https://johnsoncounty.in.gov/egov/apps/document/center.egov?eGov_searchDepartment=77'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-hancock-county-elections
+  state: IN
+  name: 'Hancock County Clerk Election Board'
+  site: 'https://www.hancockin.gov/203/Election-Office'
+  pages:
+    - url: 'https://www.hancockin.gov/203/Election-Office'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: CivicPlus document number.'
+- key: in-randolph-county-elections
+  state: IN
+  name: 'Randolph County Clerk Election Board'
+  site: 'https://www.in.gov/counties/randolph/departments/clerk/candidates-upcoming-elections'
+  pages:
+    - url: 'https://www.in.gov/counties/randolph/departments/clerk/candidates-upcoming-elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-delaware-county-elections
+  state: IN
+  name: 'Delaware County Clerk Election Board'
+  site: 'https://delawarecounty.in.gov/candidate-filing-information/'
+  pages:
+    - url: 'https://delawarecounty.in.gov/wp-json/wp/v2/media?search=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: WordPress.'
+- key: in-dekalb-county-elections
+  state: IN
+  name: 'DeKalb County Clerk Election Board'
+  site: 'https://www.co.dekalb.in.us/department/index.php?structureid=39'
+  pages:
+    - url: 'https://www.co.dekalb.in.us/egov/apps/document/center.egov?eGov_searchTitle=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: eGov document center.'
+- key: in-harrison-county-elections
+  state: IN
+  name: 'Harrison County Clerk Election Board'
+  site: 'https://www.in.gov/counties/harrison/departments/voter-information/'
+  pages:
+    - url: 'https://www.in.gov/counties/harrison/departments/voter-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-white-county-elections
+  state: IN
+  name: 'White County Clerk Election Board'
+  site: 'https://www.in.gov/counties/white/departments/voter-information/'
+  pages:
+    - url: 'https://www.in.gov/counties/white/departments/voter-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-dearborn-county-elections
+  state: IN
+  name: 'Dearborn County Clerk Election Board'
+  site: 'https://www.dearborncounty.org/department/index.php?structureid=149'
+  pages:
+    - url: 'https://www.dearborncounty.org/egov/apps/document/center.egov?eGov_searchTitle=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: eGov document center.'
+- key: in-huntington-county-elections
+  state: IN
+  name: 'Huntington County Clerk Election Board'
+  site: 'https://www.huntington.in.us/county/government/elections/2027_election_information.php'
+  pages:
+    - url: 'https://www.huntington.in.us/county/government/elections/2027_election_information.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-adams-county-elections
+  state: IN
+  name: 'Adams County Clerk Election Board'
+  site: 'https://www.co.adams.in.us/'
+  pages:
+    - url: 'https://www.co.adams.in.us/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-cass-county-elections
+  state: IN
+  name: 'Cass County Clerk Election Board'
+  site: 'https://www.in.gov/counties/cass/'
+  pages:
+    - url: 'https://www.in.gov/counties/cass/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana form CAN-17.'
+- key: in-vigo-county-elections
+  state: IN
+  name: 'Vigo County Clerk Election Board'
+  site: 'https://www.vigocounty.in.gov/'
+  pages:
+    - url: 'https://www.vigocounty.in.gov/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-crawford-county-elections
+  state: IN
+  name: 'Crawford County Clerk Election Board'
+  site: 'https://www.in.gov/counties/crawford/2026-elections/election-information/'
+  pages:
+    - url: 'https://www.in.gov/counties/crawford/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-howard-county-elections
+  state: IN
+  name: 'Howard County Clerk Election Board'
+  site: 'https://www.in.gov/counties/howard/elections/2026-general'
+  pages:
+    - url: 'https://www.in.gov/counties/howard/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: oh-wood-county-elections
+  state: OH
+  name: 'Wood County Board of Elections'
+  site: 'https://boe.woodcountyohio.gov/31/Campaigns'
+  pages:
+    - url: 'https://votertools.woodcountyohio.gov/TEDElectionLink/ElectionVault/files'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: vendor file vault.'
+- key: oh-trumbull-county-elections
+  state: OH
+  name: 'Trumbull County Board of Elections'
+  site: 'https://boe.co.trumbull.oh.gov/'
+  pages:
+    - url: 'https://boe.co.trumbull.oh.gov/pdfs/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: own site.'
+- key: oh-lorain-county-elections
+  state: OH
+  name: 'Lorain County Board of Elections'
+  site: 'https://www.voteloraincountyohio.gov/'
+  pages:
+    - url: 'https://www.voteloraincountyohio.gov/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: Wix.'
+- key: oh-wayne-county-elections
+  state: OH
+  name: 'Wayne County Board of Elections'
+  site: 'https://www.waynecountyoh.gov/resources-candidate-local-issue-information/'
+  pages:
+    - url: 'https://www.waynecountyoh.gov/resources-candidate-local-issue-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: Ohio notice, Form 120.'
+- key: oh-mahoning-county-elections
+  state: OH
+  name: 'Mahoning County Board of Elections'
+  site: 'https://vote.mahoningcountyoh.gov/212/CANDIDATES-AND-ISSUES'
+  pages:
+    - url: 'https://vote.mahoningcountyoh.gov/212/CANDIDATES-AND-ISSUES'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: CivicPlus document number.'
+- key: oh-hancock-county-elections
+  state: OH
+  name: 'Hancock County Board of Elections'
+  site: 'https://hancockcountyohioelections.gov/'
+  pages:
+    - url: 'https://hancockcountyohioelections.gov/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: WordPress.'
+- key: oh-guernsey-county-elections
+  state: OH
+  name: 'Guernsey County Board of Elections'
+  site: 'https://boe.guernseycounty.gov/notice-category/election-information/'
+  pages:
+    - url: 'https://boe.guernseycounty.gov/notice-category/election-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: WordPress.'
+- key: oh-crawford-county-elections
+  state: OH
+  name: 'Crawford County Board of Elections'
+  site: 'https://crawfordcountyohioboe.gov/'
+  pages:
+    - url: 'https://crawfordcountyohioboe.gov/wp-json/wp/v2/media?search=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: WordPress.'
+- key: oh-henry-county-elections
+  state: OH
+  name: 'Henry County Board of Elections'
+  site: 'https://www.henrycountyohio.gov/237/Voter-Registration'
+  pages:
+    - url: 'https://www.henrycountyohio.gov/237/Voter-Registration'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: CivicPlus document number.'
+- key: oh-sandusky-county-elections
+  state: OH
+  name: 'Sandusky County Board of Elections'
+  site: 'https://sanduskycountyoh.gov/index.php?page=board-of-elections'
+  pages:
+    - url: 'https://sanduskycountyoh.gov/index.php?page=board-of-elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: oh-sos-county-boards-of-elections
+    page: 'https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing closes Feb 3 (primary) and Aug 4 (general); platform: own site.'
+- key: ks-jefferson-county-elections
+  state: KS
+  name: 'Jefferson County Clerk Election Office'
+  site: 'https://www.jfcountyks.com/955/Candidate-Filing'
+  pages:
+    - url: 'https://www.jfcountyks.com/955/Candidate-Filing'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus document number.'
+- key: ks-montgomery-county-elections
+  state: KS
+  name: 'Montgomery County Clerk Election Office'
+  site: 'https://www.mgcountyks.org/326/2026-Candidate-Filings'
+  pages:
+    - url: 'https://www.mgcountyks.org/326/2026-Candidate-Filings'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus document number.'
+- key: ks-cowley-county-elections
+  state: KS
+  name: 'Cowley County Clerk Election Office'
+  site: 'https://www.cowleycountyks.gov/202/Election-Services'
+  pages:
+    - url: 'https://www.cowleycountyks.gov/202/Election-Services'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: candidatefiling.us.'
+- key: ks-labette-county-elections
+  state: KS
+  name: 'Labette County Clerk Election Office'
+  site: 'https://www.labettecounty.com/election-office'
+  pages:
+    - url: 'https://www.labettecounty.com/election-notices'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1.'
+- key: ks-lyon-county-elections
+  state: KS
+  name: 'Lyon County Clerk Election Office'
+  site: 'https://www.lyoncountyks.gov/Archive.aspx?AMID=42'
+  pages:
+    - url: 'https://www.lyoncountyks.gov/Archive.aspx?AMID=42'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus archive.'
+- key: ks-harvey-county-elections
+  state: KS
+  name: 'Harvey County Clerk Election Office'
+  site: 'https://www.hvcoksvote.gov/2025-candidate-information'
+  pages:
+    - url: 'https://www.hvcoksvote.gov/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: candidatefiling.us.'
+- key: ks-greenwood-county-elections
+  state: KS
+  name: 'Greenwood County Clerk Election Office'
+  site: 'https://www.greenwoodcounty.org/'
+  pages:
+    - url: 'https://www.greenwoodcounty.org/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: WordPress.'
+- key: ks-shawnee-county-elections
+  state: KS
+  name: 'Shawnee County Clerk Election Office'
+  site: 'https://www.snco.gov/election/candidate_filing_information.php'
+  pages:
+    - url: 'https://www.snco.gov/election/candidate_filing_information.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: candidatefiling.us.'
+- key: ks-coffey-county-elections
+  state: KS
+  name: 'Coffey County Clerk Election Office'
+  site: 'https://coffeycountyks.org/'
+  pages:
+    - url: 'https://coffeycountyks.org/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus document number.'
+- key: ks-bourbon-county-elections
+  state: KS
+  name: 'Bourbon County Clerk Election Office'
+  site: 'https://www.bourboncountyks.org/'
+  pages:
+    - url: 'https://www.bourboncountyks.org/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: WordPress.'
+- key: ga-fulton-county-elections
+  state: GA
+  name: 'Fulton County Board of Elections'
+  site: 'https://www.fultoncountyga.gov/Inside-Fulton-County/Fulton-County-Departments/Registration-and-Elections/Candidate-Information'
+  pages:
+    - url: 'https://www.fultoncountyga.gov/Inside-Fulton-County/Fulton-County-Departments/Registration-and-Elections/Candidate-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: own site.'
+- key: ga-dekalb-county-elections
+  state: GA
+  name: 'DeKalb County Board of Elections'
+  site: 'https://dekalbcountyga.gov/departments/voter-registration-and-elections'
+  pages:
+    - url: 'https://dekalbcountyga.gov/departments/voter-registration-and-elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: own site.'
+- key: ga-jackson-county-elections
+  state: GA
+  name: 'Jackson County Board of Elections'
+  site: 'https://www.jacksoncountygov.com/193/Voter-Information'
+  pages:
+    - url: 'https://www.jacksoncountygov.com/645/Qualified-Candidates-for-County-Election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus document number.'
+- key: ga-habersham-county-elections
+  state: GA
+  name: 'Habersham County Board of Elections'
+  site: 'https://www.habershamga.com/election-information.cfm'
+  pages:
+    - url: 'https://www.habershamga.com/qualifying.cfm'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: own site.'
+- key: ga-wilkinson-county-elections
+  state: GA
+  name: 'Wilkinson County Board of Elections'
+  site: 'https://www.wilkinsoncounty.net/'
+  pages:
+    - url: 'https://www.wilkinsoncounty.net/wp-json/wp/v2/media?search=qualif'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-carroll-county-elections
+  state: GA
+  name: 'Carroll County Board of Elections'
+  site: 'https://carrollcountyga.gov/'
+  pages:
+    - url: 'https://carrollcountyga.gov/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus document number.'
+- key: ga-bulloch-county-elections
+  state: GA
+  name: 'Bulloch County Board of Elections'
+  site: 'https://bullochcounty.net/elections/'
+  pages:
+    - url: 'https://bullochcounty.net/wp-json/wp/v2/media?search=qualif'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-pickens-county-elections
+  state: GA
+  name: 'Pickens County Board of Elections'
+  site: 'https://pickensgaelections.com/'
+  pages:
+    - url: 'https://pickensgaelections.com/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: own site.'
+- key: ga-berrien-county-elections
+  state: GA
+  name: 'Berrien County Board of Elections'
+  site: 'https://berriencountygeorgia.com/'
+  pages:
+    - url: 'https://berriencountygeorgia.com/wp-json/wp/v2/media?search=qualif'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-jasper-county-elections
+  state: GA
+  name: 'Jasper County Board of Elections'
+  site: 'https://jaspercountyga.org/'
+  pages:
+    - url: 'https://jaspercountyga.org/wp-json/wp/v2/media?search=qualif'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-columbia-county-elections
+  state: GA
+  name: 'Columbia County Board of Elections'
+  site: 'https://tax.columbiacountyga.gov/318/Board-of-Elections'
+  pages:
+    - url: 'https://tax.columbiacountyga.gov/724/2027-Election-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus document number.'
+- key: ia-woodbury-county-elections
+  state: IA
+  name: 'Woodbury County Auditor Election Office'
+  site: 'https://elections.woodburycountyiowa.gov/candidates/'
+  pages:
+    - url: 'https://elections.woodburycountyiowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-clayton-county-elections
+  state: IA
+  name: 'Clayton County Auditor Election Office'
+  site: 'https://elections.claytoncountyia.gov/candidates/'
+  pages:
+    - url: 'https://elections.claytoncountyia.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-dallas-county-elections
+  state: IA
+  name: 'Dallas County Auditor Election Office'
+  site: 'https://www.dallascountyiowa.gov/491/Candidate-Filing'
+  pages:
+    - url: 'https://www.dallascountyiowa.gov/491/Candidate-Filing'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: CivicPlus document number.'
+- key: ia-warren-county-elections
+  state: IA
+  name: 'Warren County Auditor Election Office'
+  site: 'https://www.warrencountyia.gov/'
+  pages:
+    - url: 'https://www.warrencountyia.gov/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: WordPress.'
+- key: ia-marshall-county-elections
+  state: IA
+  name: 'Marshall County Auditor Election Office'
+  site: 'https://elections.marshallcountyia.gov/candidates/'
+  pages:
+    - url: 'https://elections.marshallcountyia.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-tama-county-elections
+  state: IA
+  name: 'Tama County Auditor Election Office'
+  site: 'https://tamacounty.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://tamacounty.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-bremer-county-elections
+  state: IA
+  name: 'Bremer County Auditor Election Office'
+  site: 'https://bremercountyelections.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://bremercountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-black-hawk-county-elections
+  state: IA
+  name: 'Black Hawk County Auditor Election Office'
+  site: 'https://blackhawkcountyelections.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://blackhawkcountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-cedar-county-elections
+  state: IA
+  name: 'Cedar County Auditor Election Office'
+  site: 'https://elections.cedarcounty.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://elections.cedarcounty.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-ringgold-county-elections
+  state: IA
+  name: 'Ringgold County Auditor Election Office'
+  site: 'https://ringgoldcountyelections.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://ringgoldcountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-winneshiek-county-elections
+  state: IA
+  name: 'Winneshiek County Auditor Election Office'
+  site: 'https://winneshiekcounty.iowa.gov/'
+  pages:
+    - url: 'https://winneshiekcounty.iowa.gov/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: WordPress.'
+- key: ia-wapello-county-elections
+  state: IA
+  name: 'Wapello County Auditor Election Office'
+  site: 'https://wapellocounty.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://wapellocounty.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-hancock-county-elections
+  state: IA
+  name: 'Hancock County Auditor Election Office'
+  site: 'https://elections.hancockcountyia.gov/candidates/'
+  pages:
+    - url: 'https://elections.hancockcountyia.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-wayne-county-elections
+  state: IA
+  name: 'Wayne County Auditor Election Office'
+  site: 'https://waynecountyelections.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://waynecountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-worth-county-elections
+  state: IA
+  name: 'Worth County Auditor Election Office'
+  site: 'https://elections.worthcountyiowa.gov/candidates/'
+  pages:
+    - url: 'https://elections.worthcountyiowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-allamakee-county-elections
+  state: IA
+  name: 'Allamakee County Auditor Election Office'
+  site: 'https://allamakeecountyelections.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://allamakeecountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-adair-county-elections
+  state: IA
+  name: 'Adair County Auditor Election Office'
+  site: 'https://adaircounty.iowa.gov/elections/info/2025_cityschool_election_2025_11_04/'
+  pages:
+    - url: 'https://adaircounty.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-davis-county-elections
+  state: IA
+  name: 'Davis County Auditor Election Office'
+  site: 'https://www.daviscountyiowa.gov/'
+  pages:
+    - url: 'https://www.daviscountyiowa.gov/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: WordPress.'
+- key: ia-clarke-county-elections
+  state: IA
+  name: 'Clarke County Auditor Election Office'
+  site: 'https://clarkecounty.iowa.gov/'
+  pages:
+    - url: 'https://clarkecounty.iowa.gov/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: WordPress.'
+- key: ms-lincoln-county-elections
+  state: MS
+  name: 'Lincoln Circuit Clerk Elections Office'
+  site: 'https://www.golincolnms.com/election-commission'
+  pages:
+    - url: 'https://www.golincolnms.com/election-commission'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: own site.'
+- key: ms-bolivar-county-elections
+  state: MS
+  name: 'Bolivar Circuit Clerk Elections Office'
+  site: 'https://co.bolivar.ms.us/elections.html'
+  pages:
+    - url: 'https://co.bolivar.ms.us/elections.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: Wix.'
+- key: ms-george-county-elections
+  state: MS
+  name: 'George Circuit Clerk Elections Office'
+  site: 'https://www.georgecountyms.com/election_commission.html'
+  pages:
+    - url: 'https://www.georgecountyms.com/election_commission.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: own site.'
+- key: ms-marion-county-elections
+  state: MS
+  name: 'Marion Circuit Clerk Elections Office'
+  site: 'https://www.marioncountyms.com/election-commission'
+  pages:
+    - url: 'https://www.marioncountyms.com/election-commission'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: own site.'
+- key: ms-newton-county-elections
+  state: MS
+  name: 'Newton Circuit Clerk Elections Office'
+  site: 'https://www.newtoncountyms.net/election-commission/'
+  pages:
+    - url: 'https://www.newtoncountyms.net/election-commission/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-wayne-county-elections
+  state: MS
+  name: 'Wayne Circuit Clerk Elections Office'
+  site: 'https://www.waynecounty.ms/election-commission/'
+  pages:
+    - url: 'https://www.waynecounty.ms/election-commission/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-stone-county-elections
+  state: MS
+  name: 'Stone Circuit Clerk Elections Office'
+  site: 'https://www.stonecountyms.gov/election-commission/'
+  pages:
+    - url: 'https://www.stonecountyms.gov/election-commission/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-tishomingo-county-elections
+  state: MS
+  name: 'Tishomingo Circuit Clerk Elections Office'
+  site: 'https://co.tishomingo.ms.us/election-commission/'
+  pages:
+    - url: 'https://co.tishomingo.ms.us/election-commission/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-covington-county-elections
+  state: MS
+  name: 'Covington Circuit Clerk Elections Office'
+  site: 'https://www.covingtoncountyms.gov/government/circuit-clerk'
+  pages:
+    - url: 'https://www.covingtoncountyms.gov/government/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: own site.'
+- key: ms-winston-county-elections
+  state: MS
+  name: 'Winston Circuit Clerk Elections Office'
+  site: 'https://www.winstoncountyms.org/election-commisioners.html'
+  pages:
+    - url: 'https://www.winstoncountyms.org/election-commisioners.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: Weebly.'
+- key: ms-chickasaw-county-elections
+  state: MS
+  name: 'Chickasaw Circuit Clerk Elections Office'
+  site: 'https://chickasawcountyms.gov/circuit-clerk'
+  pages:
+    - url: 'https://chickasawcountyms.gov/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: own site.'
+- key: ms-jasper-county-elections
+  state: MS
+  name: 'Jasper Circuit Clerk Elections Office'
+  site: 'https://co.jasper.ms.us/circuit-clerk/'
+  pages:
+    - url: 'https://co.jasper.ms.us/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-holmes-county-elections
+  state: MS
+  name: 'Holmes Circuit Clerk Elections Office'
+  site: 'https://holmescountyms.org/circuit-clerk'
+  pages:
+    - url: 'https://holmescountyms.org/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-clarke-county-elections
+  state: MS
+  name: 'Clarke Circuit Clerk Elections Office'
+  site: 'https://www.clarkecountyms.gov/circuit-clerk/'
+  pages:
+    - url: 'https://www.clarkecountyms.gov/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-greene-county-elections
+  state: MS
+  name: 'Greene Circuit Clerk Elections Office'
+  site: 'https://www.greenecountyms.gov/about-5-1'
+  pages:
+    - url: 'https://www.greenecountyms.gov/about-5-1'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: own site.'
+- key: ms-amite-county-elections
+  state: MS
+  name: 'Amite Circuit Clerk Elections Office'
+  site: 'https://amitecounty.ms/circuit-clerk'
+  pages:
+    - url: 'https://amitecounty.ms/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-perry-county-elections
+  state: MS
+  name: 'Perry Circuit Clerk Elections Office'
+  site: 'https://perrycountyms.gov/circuit-clerk/'
+  pages:
+    - url: 'https://perrycountyms.gov/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-jefferson-davis-county-elections
+  state: MS
+  name: 'Jefferson Davis Circuit Clerk Elections Office'
+  site: 'https://www.jeffersondaviscountyms.com/circuit-clerk'
+  pages:
+    - url: 'https://www.jeffersondaviscountyms.com/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-montgomery-county-elections
+  state: MS
+  name: 'Montgomery Circuit Clerk Elections Office'
+  site: 'https://montgomerycountyms.com/circuit-clerk'
+  pages:
+    - url: 'https://montgomerycountyms.com/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-kemper-county-elections
+  state: MS
+  name: 'Kemper Circuit Clerk Elections Office'
+  site: 'https://kempercountyms.gov/circuit-clerk/'
+  pages:
+    - url: 'https://kempercountyms.gov/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-wilkinson-county-elections
+  state: MS
+  name: 'Wilkinson Circuit Clerk Elections Office'
+  site: 'https://www.wilkinson.co.ms.gov/circuit-clerk/'
+  pages:
+    - url: 'https://www.wilkinson.co.ms.gov/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-benton-county-elections
+  state: MS
+  name: 'Benton Circuit Clerk Elections Office'
+  site: 'https://www.bentoncountyms.gov/cloud-desktop'
+  pages:
+    - url: 'https://www.bentoncountyms.gov/support-consulting'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: Wix.'
+- key: ms-franklin-county-elections
+  state: MS
+  name: 'Franklin Circuit Clerk Elections Office'
+  site: 'https://www.franklincountyms.gov/circuit-clerk'
+  pages:
+    - url: 'https://www.franklincountyms.gov/circuit-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: Wix.'
+- key: ms-jefferson-county-elections
+  state: MS
+  name: 'Jefferson Circuit Clerk Elections Office'
+  site: 'https://www.jeffersoncountyms.com/circuit-clerk/'
+  pages:
+    - url: 'https://www.jeffersoncountyms.com/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: ms-sharkey-county-elections
+  state: MS
+  name: 'Sharkey Circuit Clerk Elections Office'
+  site: 'https://www.sharkeycounty.net/circuit-clerk/'
+  pages:
+    - url: 'https://www.sharkeycounty.net/circuit-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ms-sos-site
+    page: 'https://www.sos.ms.gov/elections-voting'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 filing opens Jan 4 and closes Feb 1; platform: WordPress.'
+- key: in-spencer-county-elections
+  state: IN
+  name: 'Spencer County Clerk Election Board'
+  site: 'https://www.in.gov/counties/spencer/government/agendas-and-minutes/election-board'
+  pages:
+    - url: 'https://www.in.gov/counties/spencer/government/agendas-and-minutes/election-board'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-greene-county-elections
+  state: IN
+  name: 'Greene County Clerk Election Board'
+  site: 'https://co.greene.in.us/departments/clerk/'
+  pages:
+    - url: 'https://co.greene.in.us/departments/clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: WordPress.'
+- key: in-clinton-county-elections
+  state: IN
+  name: 'Clinton County Clerk Election Board'
+  site: 'https://www.clintoncountyin.gov/Clerk/election'
+  pages:
+    - url: 'https://www.clintoncountyin.gov/Clerk/election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-sullivan-county-elections
+  state: IN
+  name: 'Sullivan County Clerk Election Board'
+  site: 'https://www.sullivancounty.in.gov/council-administration/elections/'
+  pages:
+    - url: 'https://www.sullivancounty.in.gov/council-administration/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-jay-county-elections
+  state: IN
+  name: 'Jay County Clerk Election Board'
+  site: 'https://jaycounty.net/plugins/content/content.php?content.24'
+  pages:
+    - url: 'https://jaycounty.net/plugins/content/content.php?content.24'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-putnam-county-elections
+  state: IN
+  name: 'Putnam County Clerk Election Board'
+  site: 'https://co.putnam.in.us/clerk'
+  pages:
+    - url: 'https://co.putnam.in.us/clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-wabash-county-elections
+  state: IN
+  name: 'Wabash County Clerk Election Board'
+  site: 'https://www.in.gov/counties/wabash/departments/clerk'
+  pages:
+    - url: 'https://www.in.gov/counties/wabash/departments/clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-daviess-county-elections
+  state: IN
+  name: 'Daviess County Clerk Election Board'
+  site: 'https://daviess.org/1505/Candidate-Filing-Information'
+  pages:
+    - url: 'https://daviess.org/1505/Candidate-Filing-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: CivicPlus site map.'
+- key: in-decatur-county-elections
+  state: IN
+  name: 'Decatur County Clerk Election Board'
+  site: 'https://decaturcounty.in.gov/election/'
+  pages:
+    - url: 'https://decaturcounty.in.gov/election/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: WordPress.'
+- key: in-posey-county-elections
+  state: IN
+  name: 'Posey County Clerk Election Board'
+  site: 'https://www.poseycountyin.gov/our-county/election-information/'
+  pages:
+    - url: 'https://www.poseycountyin.gov/our-county/election-information/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: WordPress.'
+- key: in-wells-county-elections
+  state: IN
+  name: 'Wells County Clerk Election Board'
+  site: 'https://wellscounty.org/elections/'
+  pages:
+    - url: 'https://wellscounty.org/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana Summary and Detailed Candidate report.'
+- key: in-clay-county-elections
+  state: IN
+  name: 'Clay County Clerk Election Board'
+  site: 'https://www.in.gov/counties/clay/county-offices/county-clerk/election-office/'
+  pages:
+    - url: 'https://www.in.gov/counties/clay/county-offices/county-clerk/election-office/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-lawrence-county-elections
+  state: IN
+  name: 'Lawrence County Clerk Election Board'
+  site: 'https://lawrencecounty.in.gov/208/County-Clerk'
+  pages:
+    - url: 'https://lawrencecounty.in.gov/208/County-Clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: CivicPlus site map.'
+- key: in-floyd-county-elections
+  state: IN
+  name: 'Floyd County Clerk Election Board'
+  site: 'https://www.floydcountyclerk.org/'
+  pages:
+    - url: 'https://www.floydcountyclerk.org/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-jefferson-county-elections
+  state: IN
+  name: 'Jefferson County Clerk Election Board'
+  site: 'https://jeffersoncounty.in.gov/376/Voter-Registration-Office'
+  pages:
+    - url: 'https://jeffersoncounty.in.gov/376/Voter-Registration-Office'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: CivicPlus.'
+- key: in-ripley-county-elections
+  state: IN
+  name: 'Ripley County Clerk Election Board'
+  site: 'https://ripleycounty.in.gov/election/'
+  pages:
+    - url: 'https://ripleycounty.in.gov/election/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: WordPress.'
+- key: in-scott-county-elections
+  state: IN
+  name: 'Scott County Clerk Election Board'
+  site: 'https://www.scottcounty.in.gov/200/Candidate-Filing-Summary'
+  pages:
+    - url: 'https://www.scottcounty.in.gov/200/Candidate-Filing-Summary'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: CivicPlus site map.'
+- key: in-vermillion-county-elections
+  state: IN
+  name: 'Vermillion County Clerk Election Board'
+  site: 'https://www.vermilliongov.us/circuit-court-clerk/election-information/'
+  pages:
+    - url: 'https://www.vermilliongov.us/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-warrick-county-elections
+  state: IN
+  name: 'Warrick County Clerk Election Board'
+  site: 'https://www.warrickcounty.gov/election'
+  pages:
+    - url: 'https://www.warrickcounty.gov/election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-bartholomew-county-elections
+  state: IN
+  name: 'Bartholomew County Clerk Election Board'
+  site: 'https://bartholomew.in.gov/index.php/government/voting-elections/voter-registration-office'
+  pages:
+    - url: 'https://bartholomew.in.gov/index.php/government/voting-elections/voter-registration-office'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-lagrange-county-elections
+  state: IN
+  name: 'LaGrange County Clerk Election Board'
+  site: 'https://www.lagrangecounty.org/'
+  pages:
+    - url: 'https://www.lagrangecounty.org/egov/apps/document/center.egov?eGov_searchTitle=candidate'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: eGov document center.'
+- key: in-jennings-county-elections
+  state: IN
+  name: 'Jennings County Clerk Election Board'
+  site: 'https://jenningscounty-in.gov/clerk-home'
+  pages:
+    - url: 'https://jenningscounty-in.gov/clerk-home'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: own site.'
+- key: in-fulton-county-elections
+  state: IN
+  name: 'Fulton County Clerk Election Board'
+  site: 'https://co.fulton.in.us/207/Voting-Elections'
+  pages:
+    - url: 'https://co.fulton.in.us/207/Voting-Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Indiana state voter report.'
+- key: in-owen-county-elections
+  state: IN
+  name: 'Owen County Clerk Election Board'
+  site: 'https://www.owencounty.in.gov/departments/clerk/'
+  pages:
+    - url: 'https://www.owencounty.in.gov/departments/clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: WordPress.'
+- key: in-parke-county-elections
+  state: IN
+  name: 'Parke County Clerk Election Board'
+  site: 'https://www.in.gov/counties/parke/election-board'
+  pages:
+    - url: 'https://www.in.gov/counties/parke/election-board'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-switzerland-county-elections
+  state: IN
+  name: 'Switzerland County Clerk Election Board'
+  site: 'https://www.in.gov/counties/switzerland/departments-a-e/circuit-court-clerk'
+  pages:
+    - url: 'https://www.in.gov/counties/switzerland/departments-a-e/circuit-court-clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: in.gov county page.'
+- key: in-brown-county-elections
+  state: IN
+  name: 'Brown County Clerk Election Board'
+  site: 'https://www.browncounty-in.gov/268/Elections'
+  pages:
+    - url: 'https://www.browncounty-in.gov/268/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: CivicPlus site map.'
+- key: in-warren-county-elections
+  state: IN
+  name: 'Warren County Clerk Election Board'
+  site: 'https://warrencounty.in.gov/government/offices/clerk.php'
+  pages:
+    - url: 'https://warrencounty.in.gov/government/offices/clerk.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: in-election-division
+    page: 'https://indianavoters.in.gov/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal primary filing opens Jan 6 and closes Feb 5; platform: Revize.'
+- key: ks-doniphan-county-elections
+  state: KS
+  name: 'Doniphan County Clerk Election Office'
+  site: 'https://dpcountyks.com/dept/election-office/'
+  pages:
+    - url: 'https://dpcountyks.com/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: WordPress.'
+- key: ks-republic-county-elections
+  state: KS
+  name: 'Republic County Clerk Election Office'
+  site: 'https://republic-county.cichosting.com/main/elections'
+  pages:
+    - url: 'https://republic-county.cichosting.com/main/elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas county sites of cichosting.'
+- key: ks-rush-county-elections
+  state: KS
+  name: 'Rush County Clerk Election Office'
+  site: 'https://rushcountykansas.org/rush-county-clerk/rush-county-clerk-election-results/'
+  pages:
+    - url: 'https://rushcountykansas.org/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: WordPress.'
+- key: ks-cherokee-county-elections
+  state: KS
+  name: 'Cherokee County Clerk Election Office'
+  site: 'https://cherokee-county.cichosting.com/main/elected-offices/county-clerk/voting-elections'
+  pages:
+    - url: 'https://cherokee-county.cichosting.com/main/elected-offices/county-clerk/voting-elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas county sites of cichosting.'
+- key: ks-neosho-county-elections
+  state: KS
+  name: 'Neosho County Clerk Election Office'
+  site: 'https://neoshocountyks.org/166/Elections'
+  pages:
+    - url: 'https://neoshocountyks.org/166/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas notice of election with candidates.'
+- key: ks-russell-county-elections
+  state: KS
+  name: 'Russell County Clerk Election Office'
+  site: 'https://russellcountykansas.com/314/Current-Candidates'
+  pages:
+    - url: 'https://russellcountykansas.com/314/Current-Candidates'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus document number.'
+- key: ks-phillips-county-elections
+  state: KS
+  name: 'Phillips County Clerk Election Office'
+  site: 'https://www.phillipscountyks.org/elections-candidatelist'
+  pages:
+    - url: 'https://www.phillipscountyks.org/elections-candidatelist'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas state filing table.'
+- key: ks-wilson-county-elections
+  state: KS
+  name: 'Wilson County Clerk Election Office'
+  site: 'https://wilson-county.cichosting.com/main/county-offices/county-clerk/election-info'
+  pages:
+    - url: 'https://wilson-county.cichosting.com/main/county-offices/county-clerk/election-info'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas county sites of cichosting.'
+- key: ks-barber-county-elections
+  state: KS
+  name: 'Barber County Clerk Election Office'
+  site: 'https://barber.ks.gov/elections.html'
+  pages:
+    - url: 'https://barber.ks.gov/elections.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Weebly.'
+- key: ks-thomas-county-elections
+  state: KS
+  name: 'Thomas County Clerk Election Office'
+  site: 'https://www.thomascountyks.gov/1279/Election-Information'
+  pages:
+    - url: 'https://www.thomascountyks.gov/1279/Election-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas notice of election with candidates.'
+- key: ks-mitchell-county-elections
+  state: KS
+  name: 'Mitchell County Clerk Election Office'
+  site: 'https://www.mitchellcountykansas.com/election-notices.html'
+  pages:
+    - url: 'https://www.mitchellcountykansas.com/election-notices.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas notice of election with candidates.'
+- key: ks-clay-county-elections
+  state: KS
+  name: 'Clay County Clerk Election Office'
+  site: 'https://www.claycountykansas.org/197/Upcoming-Elections'
+  pages:
+    - url: 'https://www.claycountykansas.org/197/Upcoming-Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus.'
+- key: ks-smith-county-elections
+  state: KS
+  name: 'Smith County Clerk Election Office'
+  site: 'https://smith-county.cichosting.com/main/elected-officials/county-clerk/election-notices'
+  pages:
+    - url: 'https://smith-county.cichosting.com/main/elected-officials/county-clerk/election-notices'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas notice of election with candidates.'
+- key: ks-anderson-county-elections
+  state: KS
+  name: 'Anderson County Clerk Election Office'
+  site: 'https://andersoncountyks.org/elections.html'
+  pages:
+    - url: 'https://andersoncountyks.org/elections.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas notice of election with candidates.'
+- key: ks-harper-county-elections
+  state: KS
+  name: 'Harper County Clerk Election Office'
+  site: 'https://www.harpercountyks.gov/s-projects-basic'
+  pages:
+    - url: 'https://www.harpercountyks.gov/s-projects-basic'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Wix.'
+- key: ks-morris-county-elections
+  state: KS
+  name: 'Morris County Clerk Election Office'
+  site: 'https://morriscountyks.org/1220/Candidate-Filings'
+  pages:
+    - url: 'https://morriscountyks.org/1220/Candidate-Filings'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-ottawa-county-elections
+  state: KS
+  name: 'Ottawa County Clerk Election Office'
+  site: 'https://ottawa-county.cichosting.com/main/elected-officials/county-clerk/election-info'
+  pages:
+    - url: 'https://ottawa-county.cichosting.com/main/elected-officials/county-clerk/election-info'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas county sites of cichosting.'
+- key: ks-atchison-county-elections
+  state: KS
+  name: 'Atchison County Clerk Election Office'
+  site: 'https://www.atchisoncountyks.org/43/Election'
+  pages:
+    - url: 'https://www.atchisoncountyks.org/43/Election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas state filing table.'
+- key: ks-ellis-county-elections
+  state: KS
+  name: 'Ellis County Clerk Election Office'
+  site: 'https://ellisco.net/626/Candidate-Filings'
+  pages:
+    - url: 'https://ellisco.net/626/Candidate-Filings'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-lincoln-county-elections
+  state: KS
+  name: 'Lincoln County Clerk Election Office'
+  site: 'https://lincoln-county.cichosting.com/main/elected-officials/county-clerk/elections/election-publications'
+  pages:
+    - url: 'https://lincoln-county.cichosting.com/main/elected-officials/county-clerk/elections/election-publications'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas county sites of cichosting.'
+- key: ks-edwards-county-elections
+  state: KS
+  name: 'Edwards County Clerk Election Office'
+  site: 'https://www.edwardscountyks.org/election-department'
+  pages:
+    - url: 'https://www.edwardscountyks.org/election-department'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: own site.'
+- key: ks-elk-county-elections
+  state: KS
+  name: 'Elk County Clerk Election Office'
+  site: 'https://elkcountyks.org/index.php/elected-officials/election-information'
+  pages:
+    - url: 'https://elkcountyks.org/index.php/elected-officials/election-information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: own site.'
+- key: ks-chase-county-elections
+  state: KS
+  name: 'Chase County Clerk Election Office'
+  site: 'https://chasecountyks.com/index.php/elections'
+  pages:
+    - url: 'https://chasecountyks.com/index.php/elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: own site.'
+- key: ks-miami-county-elections
+  state: KS
+  name: 'Miami County Clerk Election Office'
+  site: 'https://miamicountyks.gov/162/County-Clerk-Elections'
+  pages:
+    - url: 'https://miamicountyks.gov/1114/Candidate-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-douglas-county-elections
+  state: KS
+  name: 'Douglas County Clerk Election Office'
+  site: 'https://www.dgcoks.gov/county-clerk/voting-and-elections/current-candidates'
+  pages:
+    - url: 'https://www.dgcoks.gov/county-clerk/voting-and-elections/current-candidates'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: candidatefiling.us.'
+- key: ks-meade-county-elections
+  state: KS
+  name: 'Meade County Clerk Election Office'
+  site: 'https://www.meadeco.org/315/Elections'
+  pages:
+    - url: 'https://www.meadeco.org/315/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-morton-county-elections
+  state: KS
+  name: 'Morton County Clerk Election Office'
+  site: 'https://mtcoks.com/166/Local-Election-Information'
+  pages:
+    - url: 'https://mtcoks.com/279/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-seward-county-elections
+  state: KS
+  name: 'Seward County Clerk Election Office'
+  site: 'https://www.sewardcountyks.org/72/Election-Information'
+  pages:
+    - url: 'https://www.sewardcountyks.org/72/Election-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-cheyenne-county-elections
+  state: KS
+  name: 'Cheyenne County Clerk Election Office'
+  site: 'https://cncoks.us/county-clerk/'
+  pages:
+    - url: 'https://cncoks.us/county-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: WordPress.'
+- key: ks-wallace-county-elections
+  state: KS
+  name: 'Wallace County Clerk Election Office'
+  site: 'https://wallacecountyks.gov/218/Elections'
+  pages:
+    - url: 'https://wallacecountyks.gov/218/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-woodson-county-elections
+  state: KS
+  name: 'Woodson County Clerk Election Office'
+  site: 'https://woodson-county.cichosting.com/main/departments/clerk/election-page'
+  pages:
+    - url: 'https://woodson-county.cichosting.com/main/departments/clerk/election-page'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Kansas county sites of cichosting.'
+- key: ks-comanche-county-elections
+  state: KS
+  name: 'Comanche County Clerk Election Office'
+  site: 'https://www.comanchecoks.org/election-information.html'
+  pages:
+    - url: 'https://www.comanchecoks.org/election-information.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Weebly.'
+- key: ks-stevens-county-elections
+  state: KS
+  name: 'Stevens County Clerk Election Office'
+  site: 'https://www.stevenscoks.org/departments/clerk/elections/important_election_notices.php'
+  pages:
+    - url: 'https://www.stevenscoks.org/departments/clerk/elections/important_election_notices.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: Revize.'
+- key: ks-lane-county-elections
+  state: KS
+  name: 'Lane County Clerk Election Office'
+  site: 'https://www.lanecountyks.org/elections.htm'
+  pages:
+    - url: 'https://www.lanecountyks.org/elections.htm'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: own site.'
+- key: ks-geary-county-elections
+  state: KS
+  name: 'Geary County Clerk Election Office'
+  site: 'https://www.gearycounty.gov/210/Election-Information'
+  pages:
+    - url: 'https://www.gearycounty.gov/1488/Geary-County-Candidate-List'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus.'
+- key: ks-greeley-county-elections
+  state: KS
+  name: 'Greeley County Clerk Election Office'
+  site: 'https://www.greeleycountyks.gov/departments/clerk/elections.html'
+  pages:
+    - url: 'https://www.greeleycountyks.gov/departments/clerk/elections.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: own site.'
+- key: ks-wichita-county-elections
+  state: KS
+  name: 'Wichita County Clerk Election Office'
+  site: 'https://www.wichitacounty.org/208/Elections'
+  pages:
+    - url: 'https://www.wichitacounty.org/208/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus.'
+- key: ks-grant-county-elections
+  state: KS
+  name: 'Grant County Clerk Election Office'
+  site: 'https://www.grantcoks.org/60/Elections'
+  pages:
+    - url: 'https://www.grantcoks.org/60/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: CivicPlus site map.'
+- key: ks-scott-county-elections
+  state: KS
+  name: 'Scott County Clerk Election Office'
+  site: 'https://scottcountyks.com/departments/election-office.html'
+  pages:
+    - url: 'https://scottcountyks.com/departments/election-office.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ks-sos-county-clerks
+    page: 'https://sos.ks.gov/elections/elections.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 local filing closes Jun 1; platform: own site.'
+- key: ia-pottawattamie-county-elections
+  state: IA
+  name: 'Pottawattamie County Auditor Election Office'
+  site: 'https://www.pottcounty-ia.gov/auditor/elections/'
+  pages:
+    - url: 'https://www.pottcounty-ia.gov/auditor/upcoming_elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa auditor pages, second form.'
+- key: ia-jasper-county-elections
+  state: IA
+  name: 'Jasper County Auditor Election Office'
+  site: 'https://jaspercountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://jaspercountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-buena-vista-county-elections
+  state: IA
+  name: 'Buena Vista County Auditor Election Office'
+  site: 'https://bvcountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://bvcountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-delaware-county-elections
+  state: IA
+  name: 'Delaware County Auditor Election Office'
+  site: 'https://delawarecountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://delawarecountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-butler-county-elections
+  state: IA
+  name: 'Butler County Auditor Election Office'
+  site: 'https://butlercounty.iowa.gov/departments/elections/ballots'
+  pages:
+    - url: 'https://butlercounty.iowa.gov/departments/elections/ballots'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: own site.'
+- key: ia-boone-county-elections
+  state: IA
+  name: 'Boone County Auditor Election Office'
+  site: 'https://boonecounty.iowa.gov/auditor/elections/'
+  pages:
+    - url: 'https://boonecounty.iowa.gov/auditor/upcoming_elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa auditor pages, second form.'
+- key: ia-louisa-county-elections
+  state: IA
+  name: 'Louisa County Auditor Election Office'
+  site: 'https://elections.louisacountyia.gov/candidates/'
+  pages:
+    - url: 'https://elections.louisacountyia.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-cerro-gordo-county-elections
+  state: IA
+  name: 'Cerro Gordo County Auditor Election Office'
+  site: 'https://cerrogordo.gov/auditor/elections/'
+  pages:
+    - url: 'https://cerrogordo.gov/auditor/upcoming_elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa auditor pages, second form.'
+- key: ia-shelby-county-elections
+  state: IA
+  name: 'Shelby County Auditor Election Office'
+  site: 'https://shelbycounty.iowa.gov/auditor/elections/'
+  pages:
+    - url: 'https://shelbycounty.iowa.gov/auditor/upcoming_elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa auditor pages, second form.'
+- key: ia-mahaska-county-elections
+  state: IA
+  name: 'Mahaska County Auditor Election Office'
+  site: 'https://elections.mahaskacountyia.gov/elections/'
+  pages:
+    - url: 'https://elections.mahaskacountyia.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-muscatine-county-elections
+  state: IA
+  name: 'Muscatine County Auditor Election Office'
+  site: 'https://www.muscatinecountyiowa.gov/auditor/elections/'
+  pages:
+    - url: 'https://www.muscatinecountyiowa.gov/auditor/upcoming_elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa auditor pages, second form.'
+- key: ia-poweshiek-county-elections
+  state: IA
+  name: 'Poweshiek County Auditor Election Office'
+  site: 'https://poweshiekcounty.iowa.gov/elections/'
+  pages:
+    - url: 'https://poweshiekcounty.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-franklin-county-elections
+  state: IA
+  name: 'Franklin County Auditor Election Office'
+  site: 'https://elections.franklincountyia.gov/elections/'
+  pages:
+    - url: 'https://elections.franklincountyia.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-fremont-county-elections
+  state: IA
+  name: 'Fremont County Auditor Election Office'
+  site: 'https://www.fremontcountyia.gov/vnews/display.v/SEC/County%7CAuditor%3E%3EAuditor%20Elections'
+  pages:
+    - url: 'https://www.fremontcountyia.gov/vnews/display.v/SEC/County%7CAuditor%3E%3EAuditor%20Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: own site.'
+- key: ia-chickasaw-county-elections
+  state: IA
+  name: 'Chickasaw County Auditor Election Office'
+  site: 'https://chickasawcountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://chickasawcountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-mitchell-county-elections
+  state: IA
+  name: 'Mitchell County Auditor Election Office'
+  site: 'https://mitchellcountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://mitchellcountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-floyd-county-elections
+  state: IA
+  name: 'Floyd County Auditor Election Office'
+  site: 'https://www.floydco.iowa.gov/159/Auditor-Elections'
+  pages:
+    - url: 'https://www.floydco.iowa.gov/159/Auditor-Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: CivicPlus.'
+- key: ia-mills-county-elections
+  state: IA
+  name: 'Mills County Auditor Election Office'
+  site: 'https://www.millscountyiowa.gov/173/Voting-Election'
+  pages:
+    - url: 'https://www.millscountyiowa.gov/383/Upcoming-Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: CivicPlus.'
+- key: ia-des-moines-county-elections
+  state: IA
+  name: 'Des Moines County Auditor Election Office'
+  site: 'https://dmcountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://dmcountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-lucas-county-elections
+  state: IA
+  name: 'Lucas County Auditor Election Office'
+  site: 'https://lucascountyelections.iowa.gov/elections/'
+  pages:
+    - url: 'https://lucascountyelections.iowa.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa county election pages.'
+- key: ia-ida-county-elections
+  state: IA
+  name: 'Ida County Auditor Election Office'
+  site: 'https://idacounty.iowa.gov/'
+  pages:
+    - url: 'https://idacounty.iowa.gov/wp-json/wp/v2/media?search=cand'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: WordPress.'
+- key: ia-adams-county-elections
+  state: IA
+  name: 'Adams County Auditor Election Office'
+  site: 'https://adamscounty.iowa.gov/auditor/elections/'
+  pages:
+    - url: 'https://adamscounty.iowa.gov/auditor/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ia-sos-site
+    page: 'https://sos.iowa.gov/elections/voterinformation/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 city and school filing in Aug-Sep; platform: Iowa auditor pages, second form.'
+- key: ga-city-south-fulton-elections
+  state: GA
+  name: 'City of South Fulton Election Office'
+  site: 'https://www.cityofsouthfultonga.gov/2231/Elections'
+  pages:
+    - url: 'https://www.cityofsouthfultonga.gov/2231/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-stonecrest-elections
+  state: GA
+  name: 'City of Stonecrest Election Office'
+  site: 'https://www.stonecrestga.gov/211/Elections'
+  pages:
+    - url: 'https://www.stonecrestga.gov/211/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-valdosta-elections
+  state: GA
+  name: 'City of Valdosta Election Office'
+  site: 'https://www.valdostacity.com/election-information'
+  pages:
+    - url: 'https://www.valdostacity.com/election-information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-newnan-elections
+  state: GA
+  name: 'City of Newnan Election Office'
+  site: 'https://www.newnanga.gov/170/City-Clerk'
+  pages:
+    - url: 'https://www.newnanga.gov/170/City-Clerk'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus site map.'
+- key: ga-city-peachtree-corners-elections
+  state: GA
+  name: 'City of Peachtree Corners Election Office'
+  site: 'https://www.peachtreecornersga.gov/390/Candidates'
+  pages:
+    - url: 'https://www.peachtreecornersga.gov/390/Candidates'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-rome-elections
+  state: GA
+  name: 'City of Rome Election Office'
+  site: 'https://www.romega.gov/161/City-Clerks-Office'
+  pages:
+    - url: 'https://www.romega.gov/161/City-Clerks-Office'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus site map.'
+- key: ga-city-east-point-elections
+  state: GA
+  name: 'City of East Point Election Office'
+  site: 'https://eastpointga.gov/elections/'
+  pages:
+    - url: 'https://eastpointga.gov/wp-json/wp/v2/media?search=qualif'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-tucker-elections
+  state: GA
+  name: 'City of Tucker Election Office'
+  site: 'https://www.tuckerga.gov/elections/'
+  pages:
+    - url: 'https://www.tuckerga.gov/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-statesboro-elections
+  state: GA
+  name: 'City of Statesboro Election Office'
+  site: 'https://www.statesboroga.gov/departments/city_clerk/elections.php'
+  pages:
+    - url: 'https://www.statesboroga.gov/departments/city_clerk/elections.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-dalton-elections
+  state: GA
+  name: 'City of Dalton Election Office'
+  site: 'https://www.daltonga.gov/CivicAlerts.aspx'
+  pages:
+    - url: 'https://www.daltonga.gov/CivicAlerts.aspx'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus news.'
+- key: ga-city-lawrenceville-elections
+  state: GA
+  name: 'City of Lawrenceville Election Office'
+  site: 'https://www.lawrencevillega.org/448/Election-Notices-Avisos-Electorales'
+  pages:
+    - url: 'https://www.lawrencevillega.org/448/Election-Notices-Avisos-Electorales'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-pooler-elections
+  state: GA
+  name: 'City of Pooler Election Office'
+  site: 'https://www.pooler-ga.gov/government/elections/'
+  pages:
+    - url: 'https://www.pooler-ga.gov/government/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-sugar-hill-elections
+  state: GA
+  name: 'City of Sugar Hill Election Office'
+  site: 'https://cityofsugarhill.com/government/city-clerk/elections-elecciones/'
+  pages:
+    - url: 'https://cityofsugarhill.com/government/city-clerk/elections-elecciones/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-cartersville-elections
+  state: GA
+  name: 'City of Cartersville Election Office'
+  site: 'https://www.cartersvillega.gov/270/Municipal-Elections'
+  pages:
+    - url: 'https://www.cartersvillega.gov/270/Municipal-Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-snellville-elections
+  state: GA
+  name: 'City of Snellville Election Office'
+  site: 'https://www.snellville.gov/elections'
+  pages:
+    - url: 'https://www.snellville.gov/electionselecciones/election-notices-avisos-electorales'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-kingsland-elections
+  state: GA
+  name: 'City of Kingsland Election Office'
+  site: 'https://www.kingslandgeorgia.com/478/Elections'
+  pages:
+    - url: 'https://www.kingslandgeorgia.com/478/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus site map.'
+- key: ga-city-winder-elections
+  state: GA
+  name: 'City of Winder Election Office'
+  site: 'https://www.cityofwinder.com/government/elected_officials_elections/elections.php'
+  pages:
+    - url: 'https://www.cityofwinder.com/government/elected_officials_elections/elections.php'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-richmond-hill-elections
+  state: GA
+  name: 'City of Richmond Hill Election Office'
+  site: 'https://www.richmondhill-ga.gov/195/Elections'
+  pages:
+    - url: 'https://www.richmondhill-ga.gov/195/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-powder-springs-elections
+  state: GA
+  name: 'City of Powder Springs Election Office'
+  site: 'https://www.powderspringsga.gov/77/Election-Information'
+  pages:
+    - url: 'https://www.powderspringsga.gov/77/Election-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-tifton-elections
+  state: GA
+  name: 'City of Tifton Election Office'
+  site: 'https://www.tiftonga.gov/267/Voting'
+  pages:
+    - url: 'https://www.tiftonga.gov/267/Voting'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: CivicPlus site map.'
+- key: ga-city-milledgeville-elections
+  state: GA
+  name: 'City of Milledgeville Election Office'
+  site: 'https://www.milledgevillega.us/index.php/city-clerk/'
+  pages:
+    - url: 'https://www.milledgevillega.us/index.php/city-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-dublin-elections
+  state: GA
+  name: 'City of Dublin Election Office'
+  site: 'https://www.cityofdublin.org/government/voting-and-elections-information'
+  pages:
+    - url: 'https://www.cityofdublin.org/government/voting-and-elections-information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: own site.'
+- key: ga-city-moultrie-elections
+  state: GA
+  name: 'City of Moultrie Election Office'
+  site: 'https://www.moultriega.com/government/city-clerk/'
+  pages:
+    - url: 'https://www.moultriega.com/government/city-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-clarkston-elections
+  state: GA
+  name: 'City of Clarkston Election Office'
+  site: 'https://www.clarkstonga.gov/elections-voter-registration/november-4-2025-general-election-information'
+  pages:
+    - url: 'https://www.clarkstonga.gov/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: Georgia city election page.'
+- key: ga-city-fort-oglethorpe-elections
+  state: GA
+  name: 'City of Fort Oglethorpe Election Office'
+  site: 'https://fortogov.com/city-clerk/'
+  pages:
+    - url: 'https://fortogov.com/city-clerk/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: WordPress.'
+- key: ga-city-austell-elections
+  state: GA
+  name: 'City of Austell Election Office'
+  site: 'https://www.austellga.gov/CityClerk.aspx'
+  pages:
+    - url: 'https://www.austellga.gov/CityClerk.aspx'
+      page_kind: candidate_list_page
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 municipal qualifying in Aug; platform: own site.'
+- key: mt-yellowstone-county-elections
+  state: MT
+  name: 'Yellowstone County Elections Office'
+  site: 'https://www.yellowstonecountymt.gov/elections/'
+  pages:
+    - url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mt-sos-forms
+    page: 'https://sosmt.gov/elections/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 school trustee filing open Dec 10, 2026 to Feb 8, 2027 at 5:00 p.m.; platform: county school and special district filing sheets.'
+- key: mt-flathead-county-elections
+  state: MT
+  name: 'Flathead County Elections Office'
+  site: 'https://flatheadcounty.gov/department-directory/election'
+  pages:
+    - url: 'https://flatheadcounty.gov/department-directory/election/candidate-filling'
+      page_kind: candidate_list_page
+  listed_by:
+    source: mt-sos-forms
+    page: 'https://sosmt.gov/elections/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 school trustee filing open Dec 10, 2026 to Feb 8, 2027 at 5:00 p.m.; platform: county school and special district filing sheets.'
+- key: me-penobscot-town-clerk
+  state: ME
+  name: 'Town of Penobscot Clerk Office'
+  site: 'https://penobscotmaine.org/'
+  pages:
+    - url: 'https://penobscotmaine.org/news/town-of-penobscot-nomination-papers-available'
+      page_kind: notice
+  listed_by:
+    source: me-maine-gov-sos-cec-elec-index
+    page: 'https://www.maine.gov/sos/cec/elec/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 nomination papers open Dec 10, 2026 and due Saturday, Jan 2, 2027 (no closing time stated; do not shift weekend deadline).'
+- key: me-limington-town-clerk
+  state: ME
+  name: 'Town of Limington Clerk Office'
+  site: 'https://limingtonmaine.gov/'
+  pages:
+    - url: 'https://limingtonmaine.gov/news/info-for-limington-residents'
+      page_kind: notice
+  listed_by:
+    source: me-maine-gov-sos-cec-elec-index
+    page: 'https://www.maine.gov/sos/cec/elec/'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 nomination papers due Monday, Jan 4, 2027 (no closing time stated).'
+- key: ma-natick-town-clerk
+  state: MA
+  name: 'Town of Natick Clerk Office'
+  site: 'https://natickma.gov/478/Voting-Election-Information'
+  pages:
+    - url: 'https://natickma.gov/2413/Annual-Town-Election-3302027'
+      page_kind: candidate_list_page
+    - url: 'https://natickma.gov/DocumentCenter/View/17967/Political-Calendar-2027'
+      page_kind: notice
+  listed_by:
+    source: ma-mass-gov-offices
+    page: 'https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: '2027 townwide nomination papers open Nov 30, 2026 and due Jan 5, 2027 at 5:00 p.m.; Annual Town Election March 30, 2027.'

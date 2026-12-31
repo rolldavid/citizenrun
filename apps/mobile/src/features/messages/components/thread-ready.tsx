@@ -5,6 +5,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useSharedWords } from '@/features/share';
 import { SafetyOverlays } from '@/features/safety';
+import { DetailsLayer, ReportDialog } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { hasFinePointer } from '@/lib/pointer';
 import { sharedOf } from '@/lib/shared-of';
@@ -16,13 +17,14 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, space } from '@/ui/tokens';
 
-import type { ThreadMessage, ThreadViewModel } from '../view-models/thread.types';
+import type { ThreadMessage, ThreadReady, ThreadViewModel } from '../view-models/thread.types';
 
 import { useInboxT } from './inbox-t';
 import { MessageAttachment } from './message-attachment';
 import { presentMessage } from './present-message';
 import type { BubbleCtx } from './present-message';
 import { threadRows } from './present-message-rows';
+import { withNotes } from './seal-rows';
 import { threadAppBarProps } from './thread-app-bar';
 import { THREAD_COLUMN } from './thread-column';
 import { ThreadComposer } from './thread-composer';
@@ -36,6 +38,8 @@ import { useUnsentFelt } from './use-unsent-felt';
 
 // What a thread draws once it has loaded: its messages, its composer, its menus and its dialogs.
 // The screen loads it on demand, by './ready-parts' (D-448).
+
+const NO_NOTES: NonNullable<ThreadReady['seal']>['notes'] = [];
 
 type Ready = Extract<ThreadViewModel, { status: 'ready' }>;
 
@@ -60,6 +64,9 @@ export function ReadyThread({
   const now = useNow();
   const { data } = vm;
   const { conversation, other, composer, messages, attachments, block, toast, zone } = data;
+  const seal = data.seal ?? null;
+  const notes = seal?.notes ?? NO_NOTES;
+  const removing = seal?.removing ?? null;
   const otherName = other.user.name ?? other.user.handle;
   const panes = useMessagePanes();
   const theme = useTheme();
@@ -110,14 +117,30 @@ export function ReadyThread({
   const hasOlder = messages.status !== 'end';
   const rows = useMemo(
     () =>
-      threadRows(
-        messages.items,
-        data.seenMessageId,
-        conversation?.state === 'request_outgoing',
-        { t, locale, now, zone },
+      withNotes(
+        threadRows(
+          messages.items,
+          data.seenMessageId,
+          conversation?.state === 'request_outgoing',
+          { t, locale, now, zone },
+          hasOlder,
+        ),
+        notes,
+        (row) => (row.kind === 'bubble' ? row.key : null),
         hasOlder,
+        { t, locale, now, zone },
       ),
-    [messages.items, hasOlder, data.seenMessageId, conversation?.state, t, locale, now, zone],
+    [
+      notes,
+      messages.items,
+      hasOlder,
+      data.seenMessageId,
+      conversation?.state,
+      t,
+      locale,
+      now,
+      zone,
+    ],
   );
 
   const openBubbleMenu = useCallback((messageId: string): void => {
@@ -141,6 +164,7 @@ export function ReadyThread({
       otherName,
       linksAllowed: composer.linksAllowed,
       sharedWords,
+      standing: seal?.standing,
       onOpenMenu: openBubbleMenu,
       onBlock: () => {
         openBlock({ userId: otherId, handle: otherHandle });
@@ -166,6 +190,7 @@ export function ReadyThread({
       otherName,
       composer.linksAllowed,
       sharedWords,
+      seal?.standing,
       openBubbleMenu,
       openBlock,
       otherId,
@@ -183,8 +208,9 @@ export function ReadyThread({
   const menuMessage = byId(menuMessageId);
 
   // A pair with no conversation yet: one line says what the first message will start.
+  const canWrite = seal !== null && seal.shut === null && composer.mode === 'open';
   const empty =
-    conversation === null ? (
+    conversation === null && canWrite ? (
       <View style={[NEW_PAIR, { paddingHorizontal: layout.gutter }]}>
         <Text role="caption" tone="secondary" testID="messages.thread-new">
           {data.startMode === 'request'
@@ -205,7 +231,7 @@ export function ReadyThread({
 
   // Beside the list a conversation opens ready to type in where there is a desktop's keyboard. On a
   // touch screen the field waits for a press: the focus would bring up a keyboard over the messages.
-  const fieldTakesFocus = inPane && hasFinePointer() && composer.mode === 'open';
+  const fieldTakesFocus = inPane && hasFinePointer() && canWrite;
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,
@@ -223,6 +249,12 @@ export function ReadyThread({
   const foot = (
     <ThreadComposer
       composer={composer}
+      seal={seal}
+      hasMessages={messages.items.length > 0}
+      onBlock={() => {
+        block.onOpen({ userId: other.user.id, handle: other.user.handle });
+      }}
+      otherName={otherName}
       isFirst={vm.data.conversation === null}
       stale={vm.stale}
       readyFor={fieldTakesFocus ? otherName : null}
@@ -276,6 +308,7 @@ export function ReadyThread({
       />
       <BubbleMenu
         message={menuMessage}
+        isSealed={seal !== null}
         open={bubbleMenuOpen}
         onClose={() => {
           setBubbleMenuOpen(false);
@@ -288,6 +321,7 @@ export function ReadyThread({
       />
       <DeleteConversationDialog
         open={deleteOpen}
+        sealedWith={seal === null ? null : otherName}
         onCancel={() => {
           setDeleteOpen(false);
         }}
@@ -297,15 +331,20 @@ export function ReadyThread({
         }}
       />
       <RemoveMessageDialog
-        open={removeOpen}
+        open={removeOpen || removing !== null}
+        sealedWith={seal === null ? null : otherName}
         onCancel={() => {
           setRemoveOpen(false);
+          removing?.onClose();
         }}
         onConfirm={() => {
           setRemoveOpen(false);
-          byId(removeId)?.onRemove?.();
+          if (removing === null) byId(removeId)?.onRemove?.();
+          else removing.onConfirm();
         }}
       />
+      {seal?.details == null ? null : <DetailsLayer vm={seal.details} />}
+      {seal == null ? null : <ReportDialog report={seal.report} />}
       <SafetyOverlays report={data.report} block={block} />
     </>
   );

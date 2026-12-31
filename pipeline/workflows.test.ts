@@ -961,8 +961,8 @@ describe('pipeline-bundle.yml', () => {
     expect(deadlinesStep?.['timeout-minutes']).toBe(35);
     const deriveStep = stages.steps.find((step) => step.run?.includes('pipeline derive'));
     expect(deriveStep?.if).toContain('!cancelled()');
-    expect(deriveStep?.['continue-on-error']).toBe(true);
-    expect(deriveStep?.['timeout-minutes']).toBe(15);
+    expect(deriveStep?.['continue-on-error']).toBeUndefined();
+    expect(deriveStep?.['timeout-minutes']).toBe(45);
     const bundleJob = job(bundle, 'bundle');
     expect(bundleJob.needs).toEqual(['plan', 'stages']);
     expect(bundleJob.if).toContain("needs.stages.result != 'cancelled'");
@@ -3825,25 +3825,70 @@ describe('pipeline-ops.yml', () => {
   };
 
   /**
-   * Whether a job condition of `a == 'b'` and `a != 'b'` terms joined by `&&` holds for the
-   * context; a value the context lacks is '' (GitHub reads a missing input on a schedule so).
+   * Evaluates a GitHub Actions `if` expression composed of `==`, `!=`, `startsWith(...)`, `&&`,
+   * `||`, and parentheses against `context`; missing values read as ''.
    */
   function holds(condition: string, context: Readonly<Record<string, string>>): boolean {
-    return condition.split(' && ').every((term) => {
-      const prefix = /^(!?)startsWith\(([a-z_.A-Z]+), '([^']*)'\)$/.exec(term.trim());
+    const evalExpr = (raw: string): boolean => {
+      let expr = raw.trim();
+      while (expr.startsWith('(') && expr.endsWith(')')) {
+        let depth = 0;
+        let wrapsAll = true;
+        for (let i = 0; i < expr.length - 1; i += 1) {
+          if (expr[i] === '(') depth += 1;
+          else if (expr[i] === ')') depth -= 1;
+          if (depth === 0) {
+            wrapsAll = false;
+            break;
+          }
+        }
+        if (!wrapsAll) break;
+        expr = expr.slice(1, -1).trim();
+      }
+      const splitTop = (op: '||' | '&&'): string[] => {
+        const parts: string[] = [];
+        let depth = 0;
+        let start = 0;
+        for (let i = 0; i < expr.length; i += 1) {
+          if (expr[i] === '(') depth += 1;
+          else if (expr[i] === ')') depth -= 1;
+          else if (depth === 0 && expr.slice(i, i + op.length) === op) {
+            parts.push(expr.slice(start, i));
+            i += op.length - 1;
+            start = i + 1;
+          }
+        }
+        parts.push(expr.slice(start));
+        return parts;
+      };
+      const orParts = splitTop('||');
+      if (orParts.length > 1) return orParts.some(evalExpr);
+      const andParts = splitTop('&&');
+      if (andParts.length > 1) return andParts.every(evalExpr);
+      const prefix = /^(!?)startsWith\(([a-z_.A-Z]+), '([^']*)'\)$/.exec(expr);
       if (prefix !== null) {
         const [, not = '', name = '', start = ''] = prefix;
         return (context[name] ?? '').startsWith(start) !== (not === '!');
       }
-      const match = /^([a-z_.A-Z]+) (==|!=) '([^']*)'$/.exec(term.trim());
-      expect(match, term).not.toBeNull();
+      const match = /^([a-z_.A-Z]+) (==|!=) '([^']*)'$/.exec(expr);
+      expect(match, expr).not.toBeNull();
       const [, name = '', op, value] = match ?? [];
       const actual = context[name] ?? '';
       return op === '==' ? actual === value : actual !== value;
-    });
+    };
+    return evalExpr(condition);
   }
   const STAGING = { 'vars.RAILWAY_STAGING_READY': 'true' };
-  const SCHEDULE = { ...STAGING, 'github.event_name': 'schedule' };
+  const SCHEDULE = {
+    ...STAGING,
+    'github.event_name': 'schedule',
+    'github.event.schedule': '43 10 * * *',
+  };
+  const HOURLY_ALARMS = {
+    ...STAGING,
+    'github.event_name': 'schedule',
+    'github.event.schedule': '13 * * * *',
+  };
   const dispatch = (fields: Record<string, string>) => ({
     ...STAGING,
     'github.event_name': 'workflow_dispatch',
@@ -3852,7 +3897,7 @@ describe('pipeline-ops.yml', () => {
 
   it('ops workflow', () => {
     expect(ops.name).toBe('pipeline-ops');
-    expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
+    expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }, { cron: '13 * * * *' }]);
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
     expect(ops.concurrency).toEqual({
@@ -3863,6 +3908,7 @@ describe('pipeline-ops.yml', () => {
     expect(Object.keys(ops.jobs)).toEqual([
       'ops',
       'daily-exception-report',
+      'job-alarms',
       'coverage-diff',
       'office-coverage',
       'results-rekey',
@@ -3870,7 +3916,7 @@ describe('pipeline-ops.yml', () => {
     ]);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')",
+      "vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 10 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command != 'job-alarms' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')))",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -3883,12 +3929,27 @@ describe('pipeline-ops.yml', () => {
       'pnpm run pipeline owner-saves load --from bucket',
       'pnpm run pipeline ops-snapshot',
       'pnpm run pipeline ops-reconcile',
+      'pnpm run pipeline adapter-health --from-bucket --summary',
       'pnpm run pipeline daily-exception-report --summary',
     ]);
     expect(steps[3]?.env).toEqual({
       GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}',
       GITHUB_REPOSITORY: '${{ github.repository }}',
     });
+    const alarmsJob = ops.jobs['job-alarms'];
+    expect(alarmsJob?.environment).toBe('staging');
+    expect(alarmsJob?.['timeout-minutes']).toBe(10);
+    expect(alarmsJob?.env).toEqual(ENV);
+    expect((alarmsJob?.steps ?? []).map((step) => step.uses ?? step.run)).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'pnpm run pipeline job-alarms --lookback-hours 3',
+    ]);
+    expect(holds(alarmsJob?.if ?? '', HOURLY_ALARMS)).toBe(true);
+    expect(holds(alarmsJob?.if ?? '', SCHEDULE)).toBe(false);
+    expect(holds(alarmsJob?.if ?? '', dispatch({ 'inputs.command': 'job-alarms' }))).toBe(true);
+    expect(holds(entry?.if ?? '', HOURLY_ALARMS)).toBe(false);
+    expect(holds(entry?.if ?? '', dispatch({ 'inputs.command': 'job-alarms' }))).toBe(false);
     for (const line of body.split('\n').filter((row) => /uses: (?!\.\/)/.test(row))) {
       expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
     }
@@ -3912,6 +3973,8 @@ describe('pipeline-ops.yml', () => {
         options: [
           'ops-snapshot',
           'ops-reconcile',
+          'adapter-health',
+          'job-alarms',
           'daily-exception-report',
           'coverage-diff',
           'office-coverage',
@@ -5655,6 +5718,15 @@ describe('pipeline-crawl-daily.yml', () => {
       'fail-fast': false,
     });
     expect(job(daily, 'crawl')['timeout-minutes']).toBe(150);
+  });
+
+  it('reground runs daily law watch plus Missouri and Minnesota filing notice collectors', () => {
+    expect(runs(daily, 'reground')).toEqual([
+      'pnpm run pipeline templates-reground --state all --since "$(pnpm -s run engine:look-back since 1)"',
+      'pnpm run pipeline law-watch',
+      'pnpm run pipeline mo-filing-notices',
+      'pnpm run pipeline mn-filing-notices',
+    ]);
   });
 });
 

@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { noteStorageHydrated, useAppBarPlace } from '@/features/nudges/root';
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
 import {
@@ -23,6 +24,7 @@ import {
 import type { GuardSession } from '@/lib/navigation';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
+import { followPrivateStanding, isStranger, privateStandingOf } from '@/lib/protected-chats';
 import { holdSession } from '@/lib/session-generation';
 import {
   getSessionPresence,
@@ -35,6 +37,7 @@ import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
 import { askWithPress } from '@/lib/visitor-press';
 import { clearVisitorZip } from '@/lib/visitor-zip';
+import { auth } from '@/platform/auth';
 import { links } from '@/platform/links';
 import { usePushWiring } from '@/platform/push/wiring';
 import { queryClient } from '@/platform/query-client';
@@ -86,11 +89,17 @@ export function useRootViewModel(): RootViewModel {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
-  // What somebody else wrote does not stay on the device (CTL-11).
+  // What somebody else wrote does not stay on the device (CTL-11), and only a sign-in makes one of them.
   const personId = me?.id ?? null;
   useEffect(() => {
-    if (personId !== null || g.presence === 'absent') storage.dropOthersData();
+    const isKnown = personId === null ? g.presence === 'absent' : !isStranger(personId);
+    if (isKnown) storage.dropOthersData();
   }, [personId, g.presence]);
+
+  // Once private chats have begun for somebody, this device knows it whatever a later Me says.
+  useEffect(() => {
+    if (me !== null) followPrivateStanding(me);
+  }, [me]);
 
   const { checkFailed } = g;
   useEffect(() => {
@@ -129,8 +138,18 @@ export function useRootViewModel(): RootViewModel {
   }, [routeClass]);
 
   // What the person pressed before they had an account runs once, now that they have one (D-1088).
+  // Where private chats may follow, first in a page without the scripts of the sign-in.
+  const hasLeft = useRef(false);
   useEffect(() => {
-    if (isReady && landed) void runPendingAction(me, client);
+    if (!isReady || !landed) {
+      hasLeft.current = false;
+      return;
+    }
+    if (!hasLeft.current) {
+      if (privateStandingOf(me) !== 'none' && auth.leaveScripts()) return;
+      hasLeft.current = true;
+    }
+    void runPendingAction(me, client);
   }, [isReady, landed, me, client]);
 
   const system = systemScreenFor({
@@ -154,6 +173,7 @@ export function useRootViewModel(): RootViewModel {
   // The counts answer 403 until onboarding is done.
   const unreadChats = useChatsUnread(
     guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
+    path === CHATS_PATH || path.startsWith(`${CHATS_PATH}/`),
   );
   // The announcement bar: on the web, not on dev routes, not over the update screen; a closed bar keeps
   // the top bar only for its reserved slot on a taken-over public page.

@@ -102,7 +102,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(9);
+    expect(Object.keys(FIXTURES)).toHaveLength(10);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');

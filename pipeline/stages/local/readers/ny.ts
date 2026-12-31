@@ -80,6 +80,7 @@ import {
   NYC_EDUCATION_COUNCILS,
   readNycEducationCouncils,
 } from '../../../sources/state-local-rosters/nyc-education-councils.ts';
+import { NY_TOWN_HIGHWAYS, readNyTownHighways } from '../../../sources/ny-town-highways.ts';
 import {
   NY_OSC_LOCAL_OFFICIALS,
   readNyOscLocalOfficials,
@@ -133,6 +134,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_OSC_LOCAL_OFFICIALS.key, (ctx) => readNyOscLocalOfficials(ctx)],
   [NY_BOCES_SCHOOL_BOARDS.key, (ctx) => readNyBocesSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('NY'),
+  [NY_TOWN_HIGHWAYS.key, (ctx) => readNyTownHighways(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

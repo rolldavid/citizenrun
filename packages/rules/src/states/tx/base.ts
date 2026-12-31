@@ -465,14 +465,23 @@ function txHolidays(year: number): HolidayCalendar {
   return { state: STATE, year, holidays };
 }
 
-/** The calendars of `year` and the year after, for a roll that can cross December 31. */
+const rollCalendars = new Map<number, HolidayCalendar>();
+
+/**
+ * The calendars of `year` and the year after, for a roll that can cross December 31. Made once a year:
+ * a calendar depends on nothing else, and no roll changes it.
+ */
 function rollCalendar(year: number): HolidayCalendar {
+  const made = rollCalendars.get(year);
+  if (made !== undefined) return made;
   const years = year < LAST_HOLIDAY_YEAR ? [year, year + 1] : [year];
-  return {
+  const calendar: HolidayCalendar = {
     state: STATE,
     year,
     holidays: years.flatMap((y) => txHolidays(y).holidays),
   };
+  rollCalendars.set(year, calendar);
+  return calendar;
 }
 
 /** § 1.006(a): a last day that is a Saturday, Sunday or holiday moves to the next business day. */

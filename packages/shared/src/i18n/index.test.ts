@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BRAND } from '../brand.ts';
-import { ERROR_CODES } from '../errors.ts';
+import { ERROR_STATUSES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
 import { NAMESPACES, RESOURCES, createI18n, formatDate, formatShare } from './index.ts';
 import { RESOURCES as APP_RESOURCES } from './index.app.ts';
@@ -14,7 +14,9 @@ const NOT_RESOLVED = 'fixture key not resolved';
 describe('the words only the server writes', () => {
   it('join the catalogs of the full root, beside the words of the same group', () => {
     const { t } = createI18n();
-    expect(t('notifications:holderChanged.title')).toBe('New in office');
+    expect(t('notifications:resultCertified.single', { date: 'Nov 3' })).toBe(
+      'The results of the Nov 3 election are certified.',
+    );
     expect(t('notifications:holderChanged.row', { person: 'A. Person' })).toBe(
       'A. Person is new in office.',
     );
@@ -23,7 +25,7 @@ describe('the words only the server writes', () => {
 
   it('stay out of the app, which holds every other word of the four catalogs', () => {
     expect(Object.keys(APP_RESOURCES.en.notifications)).not.toContain('opsAlert');
-    expect(Object.keys(APP_RESOURCES.en.notifications.holderChanged)).not.toContain('title');
+    expect(Object.keys(APP_RESOURCES.en.notifications.resultCertified)).not.toContain('single');
     expect(Object.keys(APP_RESOURCES.en.common)).not.toContain('legalPages');
     for (const namespace of ['common', 'notifications', 'office', 'profile'] as const) {
       expect(RESOURCES.en[namespace]).toMatchObject(APP_RESOURCES.en[namespace]);
@@ -41,7 +43,7 @@ describe('createI18n', () => {
 
   it('has a key for every error code', () => {
     const { t } = createI18n();
-    const codes = Object.keys(ERROR_CODES) as ErrorCode[]; // the keys of an as-const object
+    const codes = Object.keys(ERROR_STATUSES) as ErrorCode[]; // the keys of an as-const object
     for (const code of codes) {
       const key = `errors:${code}` as const;
       // `errors:handle_change_too_soon` interpolates a date, so the typed `t` needs it for this union of keys.
@@ -58,7 +60,7 @@ describe('createI18n', () => {
     expect(t('errors:generic')).toBe('Something went wrong. Try again.');
     // It blames no side: a failed request may never have reached the server.
     expect(t('errors:generic')).not.toBe(t('errors:internal'));
-    expect(Object.keys(ERROR_CODES)).not.toContain('generic');
+    expect(Object.keys(ERROR_STATUSES)).not.toContain('generic');
   });
 
   it('says of nobody that they withdrew', () => {

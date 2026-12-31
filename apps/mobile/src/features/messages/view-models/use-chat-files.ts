@@ -28,6 +28,33 @@ function kindOf(outcome: PickOutcome | PickFileOutcome): ChatAttachmentKind | nu
   return 'item' in outcome ? 'file' : (outcome.items[0]?.kind ?? null);
 }
 
+type SeenEntries = readonly { key: string; picture: AttachmentLinkInput | null }[];
+
+/** The photos, stills and files of the messages of one chat: their addresses, and saving one. */
+export function useChatPictures(onNotice: (notice: FilesNotice) => void): {
+  /** The messages on screen, whose pictures are needed. */
+  onSeen: (entries: SeenEntries, visible: ReadonlySet<string>) => void;
+  access: AttachmentAccess;
+} {
+  const [pictures, setPictures] = useState(NO_PICTURES);
+  const { urls, onBroken } = useAttachmentLinks(pictures);
+  const onSeen = useCallback((entries: SeenEntries, visible: ReadonlySet<string>) => {
+    setPictures((held) => samePictures(held, picturesOf(entries, visible)));
+  }, []);
+  const access = useMemo<AttachmentAccess>(
+    () => ({
+      links: urls,
+      onBrokenLink: onBroken,
+      onAskVideo: (id) => linkOf(id).catch(() => null),
+      onSaveFile: async (file) => {
+        if (!(await saveAttachment(file))) onNotice({ kind: 'notSaved' });
+      },
+    }),
+    [urls, onBroken, onNotice],
+  );
+  return { onSeen, access };
+}
+
 /**
  * The photos, videos and files of one open chat: the one in its bar, from the picker, a drop or a
  * paste, and those of its messages.
@@ -50,10 +77,7 @@ export function useChatFiles(input: {
   onTakeOff: () => void;
   handOff: (messageKey: string) => TakenAttachment | null;
   /** The messages on screen, whose pictures are needed. */
-  onSeen: (
-    entries: readonly { key: string; picture: AttachmentLinkInput | null }[],
-    visible: ReadonlySet<string>,
-  ) => void;
+  onSeen: (entries: SeenEntries, visible: ReadonlySet<string>) => void;
   access: AttachmentAccess;
 } {
   const { isRoom, kinds, inFront, onChoose, onNotice } = input;
@@ -110,28 +134,7 @@ export function useChatFiles(input: {
     guards: inFront,
   });
 
-  const [pictures, setPictures] = useState(NO_PICTURES);
-  const { urls, onBroken } = useAttachmentLinks(pictures);
-  const onSeen = useCallback(
-    (
-      entries: readonly { key: string; picture: AttachmentLinkInput | null }[],
-      visible: ReadonlySet<string>,
-    ) => {
-      setPictures((held) => samePictures(held, picturesOf(entries, visible)));
-    },
-    [],
-  );
-  const access = useMemo<AttachmentAccess>(
-    () => ({
-      links: urls,
-      onBrokenLink: onBroken,
-      onAskVideo: (id) => linkOf(id).catch(() => null),
-      onSaveFile: async (file) => {
-        if (!(await saveAttachment(file))) onNotice({ kind: 'notSaved' });
-      },
-    }),
-    [urls, onBroken, onNotice],
-  );
+  const { onSeen, access } = useChatPictures(onNotice);
   return {
     chosen,
     dragging,

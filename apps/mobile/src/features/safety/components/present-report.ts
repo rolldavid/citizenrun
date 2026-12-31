@@ -21,10 +21,6 @@ const COPIES_MESSAGES: ReadonlySet<ReportTarget['type']> = new Set<ReportTarget[
 
 function titleOf(type: ReportTarget['type'], t: TFunction): string {
   switch (type) {
-    case 'post':
-      return t('safety:report.title.post');
-    case 'comment':
-      return t('safety:report.title.comment');
     case 'user':
       return t('safety:report.title.user');
     case 'message':

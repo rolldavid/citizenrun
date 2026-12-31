@@ -1,4 +1,4 @@
-/** The eighteen module names, in the form used in error codes' first segment. */
+/** The module names, in the form used in error codes' first segment. */
 export type PlatformModuleName =
   | 'session'
   | 'map'
@@ -17,8 +17,10 @@ export type PlatformModuleName =
   | 'query_client'
   | 'head'
   | 'restore_key'
+  | 'scan'
   | 'lights'
-  | 'first_view';
+  | 'first_view'
+  | 'private_core';
 
 /**
  * A permission as the caller must treat it.

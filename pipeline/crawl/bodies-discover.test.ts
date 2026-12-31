@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { harness, html, htmlPage } from '../crawlers/discover.fixtures.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { publishDiscovery } from '../ops/collection/discovery.ts';
+import type { AllDiscoveredRegistries } from '../lib/exa-discovered.ts';
 import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { runStage } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
@@ -1002,22 +1003,21 @@ describe('NCES district sites', () => {
     expect((await supplement(recent, SCHOOL_SITE, { registers: verified })).requests).toEqual([]);
     expect((await supplement(recent, SCHOOL_SITE, { budget: 0 })).row).toEqual(recent);
   });
-  it('rejects off-site terms, respects the live budget and uses the regular order when stale', async () => {
+  it('skips off-site terms without holding the site, respects the live budget and uses the regular order when stale', async () => {
     const offSite = await supplement(recent, {
       [S + '/']: page(
         agency.name,
         '<a href="https://legal.fixtureschools.example.org/terms">Terms of use</a>',
       ),
     });
-    expect(offSite.requests).toEqual([S + '/']);
-    expect(offSite.row.outcome).toBe('terms_held');
+    expect(offSite.requests).toEqual([S + '/', S + '/sitemap.xml']);
+    expect(offSite.row.outcome).toBe('no_body_pages');
     const deferred = await supplement(recent, {
       [S + '/']: { kind: 'disallowed', reason: 'host_cap' },
     });
     expect(deferred.row).toEqual(recent);
     const unread = await supplement(recent, { [S + '/']: saved('school-home') });
-    expect(unread.row.tried.at(-1)?.result).toBe('terms_unread');
-    expect((await supplement(unread.row, SCHOOL_SITE)).requests).toEqual([]);
+    expect(unread.row.tried.at(-1)?.result).toBe('kept');
     const stale = await supplement({ ...recent, read_on: '2026-10-01' }, SCHOOL_SITE);
     expect(stale.requests[0]).toBe(PARKED);
     expect(stale.requests).toContain(S + '/');
@@ -1467,7 +1467,7 @@ describe('discoverUnit over saved sites', () => {
     ]);
   });
 
-  it('keeps out a site whose terms forbid automated collection', async () => {
+  it('proceeds past terms-only prose on a saved site while stopping on technical refusal', async () => {
     const H = 'https://www.fixture-village.example.gov';
     const { ctx, urls } = harness(
       {
@@ -1481,6 +1481,7 @@ describe('discoverUnit over saved sites', () => {
           'Terms',
           '<p>Automated scraping or crawling of this site is prohibited.</p>',
         ),
+        [`${H}/board-of-trustees`]: page('Board of Trustees', '<h1>Board of Trustees</h1>'),
       },
       NOW,
     );
@@ -1496,9 +1497,28 @@ describe('discoverUnit over saved sites', () => {
       ]),
     );
     const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
-    expect(result.body).toBeNull();
-    expect(result.unit.outcome).toBe('terms_held');
-    expect(urls()).toEqual([`${H}/`, `${H}/terms`]);
+    expect(result.body).not.toBeNull();
+    expect(result.unit.outcome).toBe('body');
+    expect(urls()).toContain(`${H}/terms`);
+    expect(urls()).toContain(`${H}/board-of-trustees`);
+
+    const challenged = harness(
+      {
+        [`${H}/`]: html(
+          htmlPage('Village of Fixture Glen', [
+            ['/board-of-trustees', 'Board of Trustees'],
+            ['/terms', 'Terms of Use'],
+          ]),
+        ),
+        [`${H}/terms`]: { kind: 'challenge', status: 403 },
+      },
+      NOW,
+    );
+    const blocked = await discoverUnit(challenged.ctx, 'ZZ', unit, REGISTERS);
+    expect(blocked.body).toBeNull();
+    expect(blocked.unit.outcome).toBe('no_site');
+    expect(blocked.unit.tried.at(-1)?.result).toBe('challenged');
+    expect(challenged.urls()).toEqual([`${H}/`, `${H}/terms`]);
   });
 });
 
@@ -1919,8 +1939,8 @@ describe('one incremental review of a newly available same-site directory', () =
     expect(capped.result.units).toEqual([kept]);
     expect(capped.result.bodies).toEqual([body]);
   });
-  it('honors new terms holds, registry entries, origin, site identity and full refresh', async () => {
-    const held = await run({
+  it('proceeds past terms-only prose while honoring registry entries, origin, site identity and full refresh', async () => {
+    const termsOnly = await run({
       siteAnswers: {
         [C + '/Terms']: page(
           'Terms',
@@ -1928,9 +1948,17 @@ describe('one incremental review of a newly available same-site directory', () =
         ),
       },
     });
-    expect(held.urls).toEqual([site, C + '/Terms']);
-    expect(held.result.units[0]?.outcome).toBe('terms_held');
-    expect(held.result.bodies).toEqual([]);
+    expect(termsOnly.urls).toContain(C + '/Terms');
+    expect(termsOnly.result.units[0]?.outcome).toBe('body');
+    expect(termsOnly.result.bodies).toHaveLength(1);
+    const refused = await run({
+      siteAnswers: {
+        [C + '/Terms']: { kind: 'challenge', status: 403 },
+      },
+    });
+    expect(refused.result.units[0]?.outcome).toBe('no_site');
+    expect(refused.result.units[0]?.tried.at(-1)?.result).toBe('challenged');
+    expect(refused.result.bodies).toEqual([]);
     const changed = await run({ siteAnswers: { [site]: page('Unknown County') } });
     expect(changed.urls).toEqual([site]);
     expect(changed.result.bodies).toEqual([]);
@@ -2193,8 +2221,8 @@ describe('page-table proof words', () => {
     expect(parkedResult.body).toBeNull();
     expect(parkedResult.unit.outcome).toBe('no_site');
 
-    // Held terms prevent fetching the board page for proof-word fallback.
-    const held = harness(
+    // Terms prose does not prevent fetching the board page for proof-word fallback; technical refusal still does.
+    const termsNote = harness(
       {
         [`${collegeSite}/`]: page('Portal', '<a href="/terms">Terms of Use</a>'),
         [`${collegeSite}/terms`]: page(
@@ -2205,10 +2233,24 @@ describe('page-table proof words', () => {
       },
       NOW,
     );
-    const heldResult = await discoverUnit(held.ctx, 'CA', collegeUnit, REGISTERS);
-    expect(heldResult.body).toBeNull();
-    expect(heldResult.unit.outcome).toBe('terms_held');
-    expect(held.urls()).not.toContain(boardUrl);
+    const termsNoteResult = await discoverUnit(termsNote.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(termsNoteResult.body).not.toBeNull();
+    expect(termsNoteResult.unit.outcome).toBe('body');
+    expect(termsNote.urls()).toContain(boardUrl);
+
+    const challenged = harness(
+      {
+        [`${collegeSite}/`]: page('Portal', '<a href="/terms">Terms of Use</a>'),
+        [`${collegeSite}/terms`]: { kind: 'challenge', status: 403 },
+        [boardUrl]: page('Mendocino College Board of Trustees', '<h1>Board of Trustees</h1>'),
+      },
+      NOW,
+    );
+    const challengedResult = await discoverUnit(challenged.ctx, 'CA', collegeUnit, REGISTERS);
+    expect(challengedResult.body).toBeNull();
+    expect(challengedResult.unit.outcome).toBe('no_site');
+    expect(challengedResult.unit.tried.at(-1)?.result).toBe('challenged');
+    expect(challenged.urls()).not.toContain(boardUrl);
 
     // Off-host redirect cannot inherit proof words bound to the row's host.
     const redirect = harness(
@@ -2365,6 +2407,280 @@ describe('page-table proof words', () => {
     const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
     expect(result.unit.outcome).toBe('body');
     expect(result.body?.pages.some((p) => p.url === boardUrl && p.role === 'members')).toBe(true);
+  });
+
+  it('wires all 7 discovered registries into bodiesDiscoverStage while excluding unofficial, blocked, and forbidden hosts', async () => {
+    const citySite = 'https://fixture-oakland.example.gov';
+    const districtSite = 'https://fixture-water.example.gov';
+    const blockedSite = 'https://fixture-blocked.example.gov';
+    const unofficialHost = 'www.offorandbythepeople.com';
+
+    const cityUnit = fixtureUnit({
+      source_key: 'census:000801',
+      state: 'ZZ',
+      kind: 'city',
+      name: 'Fixture Oakland city',
+      website: null,
+    });
+    const districtUnit = fixtureUnit({
+      source_key: 'census:000802',
+      state: 'ZZ',
+      kind: 'special_district',
+      name: 'Fixture Valley Water District',
+      website: null,
+    });
+    const blockedUnit = fixtureUnit({
+      source_key: 'census:000803',
+      state: 'ZZ',
+      kind: 'city',
+      name: 'Fixture Blocked Town',
+      website: null,
+    });
+
+    const discoveredRegistries: AllDiscoveredRegistries = {
+      countyDirectories: [
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'county_directory',
+          url: 'https://www.fixture-county.example.gov/officials',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'county_directory',
+          url: `https://${unofficialHost}/zz/fixture-county`,
+          host: unofficialHost,
+          isPdf: false,
+          official: false,
+        },
+      ],
+      electionNotices: [
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'canvass_filing',
+          url: 'https://www.fixture-county.example.gov/elections/canvass',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'off_ballot_cancel',
+          url: 'https://www.fixture-county.example.gov/elections/notices',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+      ],
+      municipalCouncils: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'muni_council',
+          url: `${citySite}/city-council`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000803',
+          unitKeyStatus: 'blocked',
+          unitKeyReason: 'state_mismatch',
+          name: 'Fixture Blocked Town',
+          bucket: 'muni_council',
+          url: `${blockedSite}/town-council`,
+          host: 'fixture-blocked.example.gov',
+          isPdf: false,
+        },
+      ],
+      schoolAndSpecialDistricts: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000802',
+          name: 'Fixture Valley Water District',
+          bucket: 'ca_special_district',
+          url: `${districtSite}/board-of-directors`,
+          host: 'fixture-water.example.gov',
+          isPdf: false,
+        },
+      ],
+      civicLanes: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_minutes_votes',
+          url: `${citySite}/council-minutes`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_elected_pay',
+          url: `${citySite}/council-compensation`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          geoid: '99001',
+          name: 'Fixture County',
+          bucket: 'county_ballot_measures',
+          url: 'https://www.fixture-county.example.gov/ballot-measures',
+          host: 'www.fixture-county.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_campaign_money',
+          url: `${citySite}/campaign-finance`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'city_how_to_run',
+          url: `${citySite}/run-for-office`,
+          host: 'fixture-oakland.example.gov',
+          isPdf: false,
+        },
+      ],
+      meetingPortals: [
+        {
+          state: 'ZZ',
+          platform: 'primegov',
+          bucket: 'portal_primegov',
+          slug: 'fixtureoakland',
+          url: 'https://fixtureoakland.primegov.com/public/portal',
+          host: 'fixtureoakland.primegov.com',
+          isPdf: false,
+          crawlable: true,
+        },
+        {
+          state: 'ZZ',
+          platform: 'civicclerk',
+          bucket: 'portal_civicclerk',
+          slug: 'fixturecounty',
+          url: 'https://fixturecounty.portal.civicclerk.com/',
+          host: 'fixturecounty.portal.civicclerk.com',
+          isPdf: false,
+          crawlable: false,
+        },
+      ],
+      arcgisBoundaries: [
+        {
+          state: 'ZZ',
+          unitKey: 'census:000801',
+          name: 'Fixture Oakland city',
+          bucket: 'arcgis_city_ward',
+          url: 'https://gis.fixture-oakland.example.gov/arcgis/rest/services/Wards/MapServer/0',
+          host: 'gis.fixture-oakland.example.gov',
+          layerName: 'Council Wards',
+          labelField: 'WARD',
+          geometryType: 'esriGeometryPolygon',
+        },
+      ],
+    };
+
+    const { ctx, bucket, urls } = harness(
+      {
+        [`${citySite}/`]: html(
+          htmlPage(
+            'City of Fixture Oakland, ZZ',
+            [['/city-council', 'City Council']],
+            '<p>Official site of the City of Fixture Oakland. Contact clerk@fixture-oakland.example.gov or 555-0199.</p>',
+          ),
+        ),
+        [`${citySite}/city-council`]: page(
+          'City Council | City of Fixture Oakland',
+          '<h1>City Council</h1><p>Councilmember Sample Person, 123 Main St</p>',
+        ),
+        [`${districtSite}/`]: html(
+          htmlPage(
+            'Fixture Valley Water District, ZZ',
+            [['/board-of-directors', 'Board of Directors']],
+            '<p>Official site of the Fixture Valley Water District. Board meetings, agendas, minutes, and budgets.</p>',
+          ),
+        ),
+        [`${districtSite}/board-of-directors`]: page(
+          'Board of Directors | Fixture Valley Water District',
+          '<h1>Board of Directors</h1>',
+        ),
+      },
+      NOW,
+    );
+    await writeStageOutput(bucket, 's01-base', 'ZZ', {
+      jurisdictions: [cityUnit, districtUnit, blockedUnit],
+    });
+    const stage = bodiesDiscoverStage({
+      registers: () =>
+        Promise.resolve({
+          ...REGISTERS,
+          discoveredPortals: discoveredRegistries.meetingPortals,
+          discoveredCountyDirectories: discoveredRegistries.countyDirectories,
+          discoveredRegistries,
+        }),
+      extraCandidates: () => Promise.resolve(new Map()),
+      officialSiteTables: () => new Map(),
+      clock: () => NOW.getTime(),
+    });
+    const run = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(run.exitCode).toBe(0);
+
+    const bodies =
+      (await loadStageRows(ctx, 's09-bodies', 'ZZ', 'bodies', GoverningBodyRowSchema)) ?? [];
+    const byUnit = new Map(bodies.map((b) => [b.unit_key, b]));
+
+    // Municipal council + civic-lane pages (minutes, compensation) discovered for city unit.
+    const oakland = byUnit.get('census:000801');
+    expect(oakland).toBeDefined();
+    expect(oakland?.found_via).toBe('exa_search');
+    expect(
+      oakland?.pages.some((p) => p.url === `${citySite}/city-council` && p.role === 'members'),
+    ).toBe(true);
+    expect(
+      oakland?.pages.some((p) => p.url === `${citySite}/council-minutes` && p.role === 'meetings'),
+    ).toBe(true);
+    expect(
+      oakland?.pages.some(
+        (p) => p.url === `${citySite}/council-compensation` && p.role === 'compensation',
+      ),
+    ).toBe(true);
+
+    // Special district discovered from schoolAndSpecialDistricts registry.
+    const water = byUnit.get('census:000802');
+    expect(water).toBeDefined();
+    expect(water?.found_via).toBe('exa_search');
+    expect(
+      water?.pages.some(
+        (p) => p.url === `${districtSite}/board-of-directors` && p.role === 'members',
+      ),
+    ).toBe(true);
+
+    // Blocked unit-key entry, unofficial host, and metadata-only CivicClerk portal were never fetched.
+    expect(byUnit.has('census:000803')).toBe(false);
+    expect(urls().some((u) => u.includes('fixture-blocked.example.gov'))).toBe(false);
+    expect(urls().some((u) => u.includes(unofficialHost))).toBe(false);
+    expect(urls().some((u) => u.includes('portal.civicclerk.com'))).toBe(false);
+
+    // Zero raw contact PII emitted in discovered body rows.
+    const serialized = JSON.stringify(bodies);
+    expect(EMAIL.test(serialized)).toBe(false);
+    expect(PHONE.test(serialized)).toBe(false);
   });
 
   it('retries www once when a bare domain serves a script-only shell, includes CA school-board Clerk only when names + clerk === boardSize (excluding Clerk of the Board), and parses vacant-line-with-title entries', async () => {

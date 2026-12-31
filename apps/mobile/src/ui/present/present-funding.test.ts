@@ -607,7 +607,6 @@ describe('presentFundingPeriod', () => {
     expect(drawn({ focusedRowKey: last.key }).rows).toHaveLength(4);
     // A bar keeps its measure, the largest of every row sent.
     expect(drawn().rows[1]?.figure?.share).toBe(0.9);
-    expect(drawn().barNote).toBe('Bars compare each committee with the largest.');
     // Open, a group sent whole has every row and nothing more to ask for.
     const open = drawn({ expanded: new Set(['campaign']) });
     expect(open.rows).toHaveLength(6);

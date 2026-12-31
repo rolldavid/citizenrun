@@ -51,6 +51,7 @@ const PLATFORM_BOUND = [
   'expo-notifications',
   'expo-location',
   'expo-calendar',
+  'expo-camera',
   'expo-image-picker',
   'expo-image-manipulator',
   'react-native-compressor',
@@ -675,6 +676,18 @@ export const ROWS: readonly RestrictedRow[] = [
       {
         regex: mod('@citizenrun/shared/forms'),
         message: 'Only the pdf platform module fills forms.',
+      },
+    ],
+  },
+  {
+    id: 'private-chats-stand-in',
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    ignores: TEST_CODE,
+    patterns: [
+      {
+        regex: '^@citizenrun/messaging/(?:.*/)?testing(?:/|$)',
+        message:
+          'This stands in for the encryption and protects nothing: only test code imports it.',
       },
     ],
   },

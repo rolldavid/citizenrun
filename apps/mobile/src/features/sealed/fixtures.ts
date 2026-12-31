@@ -1,0 +1,4 @@
+// The feature's fixtures, for the screen registry, other fixtures and tests only: no screen,
+// view-model or other production module imports this file, so no fixture reaches a route's
+// bundle.
+export * as sealedFixtures from './view-models/__fixtures__/sealed';

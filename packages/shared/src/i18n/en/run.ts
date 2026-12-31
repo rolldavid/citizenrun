@@ -39,7 +39,6 @@ export const run = {
     offer: 'Get deadline alerts on your phone.',
     email: 'Email me deadline reminders',
     nameOffice: 'Name this office in alerts',
-    nameOfficeHelper: 'Off: alerts about this run stay generic.',
   },
   eligibility: {
     hatch:
@@ -85,7 +84,7 @@ export const run = {
     },
     chooseBallotLine: {
       title: 'Choose your ballot line',
-      body: 'Pick the primary you would run in, or run as an independent. Only you can see this choice.',
+      body: 'Pick the primary you would run in, or run as an independent.',
     },
     writeInRoute: {
       title: 'Check the write-in route',
@@ -214,7 +213,6 @@ export const run = {
   },
   public: {
     label: 'Show that I am running',
-    helper: 'Your name appears on the office page, marked Not verified.',
     confirmTitle: 'Make this run public?',
     confirmBody:
       'Your name will show on the office page, marked Not verified. People who follow the office are told once.',
@@ -225,7 +223,7 @@ export const run = {
   },
   survey: {
     title: 'Did you file using {{appName}}?',
-    body: 'We count answers, not people. Your answer is not linked to you.',
+    body: 'Your answer is not linked to you.',
     yes: 'Yes',
     no: 'No',
     skip: 'Skip',

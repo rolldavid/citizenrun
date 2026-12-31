@@ -25,7 +25,12 @@ import {
   pageTitle,
   registrableDomain,
 } from '../crawlers/discover.ts';
-import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
+import { isRefusalRedirectUrl } from '../crawlers/parsers/bodies/held-block.ts';
+import {
+  MUNICIPAL_GOVERNANCE_SLUG_VARIANTS,
+  isBlankRosterPage,
+  routeContentPages,
+} from '../crawlers/parsers/bodies/index.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import { evaluateSiteIdentity } from '../crawlers/website-confirm.ts';
 import type { SiteIdentityUnit } from '../crawlers/website-confirm.ts';
@@ -40,20 +45,35 @@ import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import {
-  loadDiscoveredCountyDirectories,
-  loadDiscoveredMeetingPortals,
+  isOfficialDiscoveredEntry,
+  loadAllDiscoveredRegistries,
+  routeDiscoveredRegistriesForState,
 } from '../lib/exa-discovered.ts';
-import type { DiscoveredCountyDirectory, DiscoveredMeetingPortal } from '../lib/exa-discovered.ts';
+import type {
+  AllDiscoveredRegistries,
+  DiscoveredCountyDirectory,
+  DiscoveredMeetingPortal,
+} from '../lib/exa-discovered.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { officialSiteTableCandidatesForState } from '../lib/official-site-tables.ts';
 import { loadHeldDiscoveriesSync, type HeldDiscoveriesIndex } from '../lib/held-discoveries.ts';
+import {
+  loadNewEnglandBoardPagesSync,
+  newEnglandElectedBoardKindsForState,
+  type NewEnglandBoardPagesFile,
+} from '../lib/new-england-boards.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readDiscovery } from '../ops/collection/discovery.ts';
-import { extractBoardSitemapUrls } from '../ops/collection/site-vendor.ts';
+import {
+  NEW_ENGLAND_TOWN_STATES,
+  extractBoardSitemapUrls,
+  extractSitemapIndexUrls,
+  isBrowserChallengeHtml,
+} from '../ops/collection/site-vendor.ts';
 import { prioritizeBodies } from '../ops/office-priority.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import { DatasetFileMissingError, datasetEntry } from '../sources/dataset.ts';
@@ -233,6 +253,8 @@ export type BodyUnit = {
   readonly legistarPages: readonly CandidatePage[];
   /** Official body pages named by state/county directories, joined when on the kept site. */
   readonly directoryPages?: readonly CandidatePage[];
+  /** Verified elected board kinds for New England town sitemap discovery (never guessed). */
+  readonly electedBoardKinds?: readonly string[];
 };
 
 /** The listing columns discovery reads. */
@@ -243,6 +265,7 @@ export type ListingFacts = {
   readonly school?: SchoolSite;
   readonly city?: string | null;
   readonly county?: string | null;
+  readonly county_geoid?: string | null;
   readonly zip?: string | null;
 };
 
@@ -594,6 +617,9 @@ export function planBodyUnits(
   registered: ReadonlyMap<string, string> = new Map(),
 ): readonly BodyUnit[] {
   const paths = activeDirectoryEntries(state, jurisdictions);
+  const newEnglandElectedKinds = NEW_ENGLAND_TOWN_STATES.has(state.toUpperCase())
+    ? newEnglandElectedBoardKindsForState(state)
+    : new Map<string, readonly string[]>();
   const clients = new Map<string, string>();
   for (const client of legistar) {
     if (client.state === state && client.answer === 'ok' && !clients.has(client.jurisdiction)) {
@@ -758,6 +784,7 @@ export function planBodyUnits(
             zip: facts.zip ?? null,
           }
         : undefined;
+    const electedBoardKinds = newEnglandElectedKinds.get(unit.source_key);
     units.push({
       key: unit.source_key,
       kind: unit.kind,
@@ -773,6 +800,7 @@ export function planBodyUnits(
       candidates,
       legistarPages,
       ...(directoryPages.length > 0 ? { directoryPages } : {}),
+      ...(electedBoardKinds !== undefined ? { electedBoardKinds } : {}),
     });
   }
   const countiesByName = new Map<string, Set<string>>();
@@ -992,6 +1020,14 @@ function schoolAliases(unitName: string, agencyName: string): ReadonlySet<string
 
 const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/gi;
 
+function foldUnitPlurals(value: string): string {
+  return value
+    .replace(/\bservices\b/gu, 'service')
+    .replace(/\butilities\b/gu, 'utility')
+    .replace(/\bschools\b/gu, 'school')
+    .replace(/\bdistricts\b/gu, 'district');
+}
+
 /** True when the page's title, site name, headings, logo, header or footer name the unit. */
 export function namesUnit(
   html: string,
@@ -1004,6 +1040,7 @@ export function namesUnit(
     unit.kind === 'school_district' && schoolName ? normalise(schoolName).trim() : null;
   if (rule.core.length < 3 && !agency) return false;
   const core = ` ${rule.core} `;
+  const foldedCore = ` ${foldUnitPlurals(rule.core)} `;
   const { texts, ownerCount } = namingTexts(html);
   const aliases = requireSchoolName && agency ? schoolAliases(unit.name, agency) : null;
   if (aliases?.size) {
@@ -1024,7 +1061,13 @@ export function namesUnit(
       .replace(/ home$/, '');
     if (index < ownerCount && aliases?.has(title)) return true;
     if (rule.needs !== null && !rule.needs.test(value)) return false;
-    if (!requireSchoolName && rule.core.length >= 3 && value.includes(core)) return true;
+    if (
+      !requireSchoolName &&
+      rule.core.length >= 3 &&
+      (value.includes(core) || foldUnitPlurals(value).includes(foldedCore))
+    ) {
+      return true;
+    }
     // Match the full agency name, including every district number. An
     // incidental mention, a different district or a single school isn't enough.
     if (!agency || index >= ownerCount) return false;
@@ -1081,13 +1124,13 @@ const BODY_NOUN = /\b(?:council|board|commission)\b/i;
 const NOT_THE_BODY =
   /\b(?:polic(?:y|ies)|bylaws?|scholarships?|foundation|planning|zoning|historic|preservation|parks?|recreation|library|housing|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|health|review|equalization|elections?|canvass\w*|realtors?|chamber|funeral|nursing|medical|pharmacy|licens\w*|examiners|boards\s+(?:and|&)\s+commissions|staff|employment|jobs?|careers?)\b/i;
 const MEMBERSHIP =
-  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+(?:officials|officers)|directory\s+of\s+(?:elected\s+)?officials|(?:elected\s+)?officials\s+directory|council\s?members?|council(?:l)?ors?|alder(?:m[ae]n|wom[ae]n|persons?)|board\s+members?|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const BODY_DIRECTORY =
   /\b(?:board|council|commission|trustee|regent|supervisor|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?|board)|governing\s+body)\s+(?:directory|bios|biographies|profiles)\b/i;
 const TITLE_PLURALS =
-  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
+  /\b(?:council\s?members|council(?:l)?ors|alder(?:m[ae]n|wom[ae]n|persons?)|board\s+members|commissioners|supervisors|trustees|regents|directors|legislators|select(?:m[ae]n|wom[ae]n|persons)|freeholders|burgesses|police\s+jurors)\b/i;
 const OFFICIALS_LIST =
-  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+officials|officials\s+directory)\b/iu;
+  /\b(?:elected\s+(?:(?:and|&)\s+appointed\s+)?officials|directory\s+of\s+(?:(?:elected|town|city|village|county|borough|township|municipal|public|local)\s+)?officials|(?:town|city|village|county|borough|township|parish|municipal|public|local)\s+(?:officials|office)|officials\s+directory|officials\s+(?:and|&)\s+staff)\b/iu;
 const NOT_CURRENT_OFFICIALS =
   /\b(?:former|past|prior|historical|candidates?|archive|legislation|recall|lobbying|guide|training|handbook|ethics)\b/iu;
 const MEETINGS_STRONG =
@@ -1125,7 +1168,7 @@ const DEFAULT_UNIT_BODY_NAME: Readonly<Record<BodyUnitKind, string>> = Object.fr
 });
 /** Pages worth opening to reach the body's pages one level further. */
 const HUB =
-  /\b(?:government|elected\s+officials|officials|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+hall|city\s+hall|village\s+hall|borough\s+hall|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
+  /\b(?:government|elected\s+officials|officials|directory|leadership|governance|our\s+(?:district|town|city|village|county|borough|township|parish|government|community)|about(?:\s+(?:us|the\s+(?:town|city|village|county|borough|township|parish|district)|our\s+(?:town|city|village|county|district)))?|administration|departments?|town\s+(?:hall|office)|city\s+(?:hall|office)|village\s+(?:hall|office|contacts?)|borough\s+(?:hall|office)|township\s+(?:hall|office)|municipal\s+building|boards?\s+(?:and|&)\s+(?:commissions?|committees?)|who\s+we\s+are)\b/i;
 const NOT_HUB =
   /\b(?:staff\s+directory|jobs?|careers?|employment|parks?|recreation|library|police\s+department|fire\s+department|public\s+works|utilities|billing|pay\s+(?:online|bill|your\s+bill)|permits?|forms?|calendar|news|events?)\b/i;
 
@@ -1509,6 +1552,8 @@ export type BodiesRegisters = {
   readonly discoveredPortals?: readonly DiscoveredMeetingPortal[];
   /** Live-verified county directories from `data/discovered/exa-county-directories.json`. */
   readonly discoveredCountyDirectories?: readonly DiscoveredCountyDirectory[];
+  /** All 7 live-verified discovered registries from `data/discovered/exa-*.json`. */
+  readonly discoveredRegistries?: AllDiscoveredRegistries;
 };
 
 function isLinkOnly(entry: SourceEntry): boolean {
@@ -1516,7 +1561,7 @@ function isLinkOnly(entry: SourceEntry): boolean {
 }
 
 /**
- * Returns crawlable discovered meeting portal URLs matching a state code.
+ * Returns crawlable official discovered meeting portal URLs matching a state code.
  * CivicClerk portals are metadata-only (`crawlable: false`) and are never returned as crawl targets.
  */
 export function discoveredCrawlablePortalsForState(
@@ -1524,18 +1569,19 @@ export function discoveredCrawlablePortalsForState(
   portals: readonly DiscoveredMeetingPortal[],
 ): readonly DiscoveredMeetingPortal[] {
   const code = state.toUpperCase();
-  return portals.filter((portal) => portal.crawlable && portal.state === code);
+  return portals.filter(
+    (portal) => portal.crawlable && portal.state === code && isOfficialDiscoveredEntry(portal),
+  );
 }
 
 /** The registers from `data/`. */
 export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
-  const sources = await loadSources();
-  const registries = await loadCrawlRegistries();
-  const verified = await loadGoverningBodies();
-  const legistar = await loadLegistarDiscovery();
-  const [discoveredPortals, discoveredCountyDirectories] = await Promise.all([
-    loadDiscoveredMeetingPortals(),
-    loadDiscoveredCountyDirectories(),
+  const [sources, registries, verified, legistar, discoveredRegistries] = await Promise.all([
+    loadSources(),
+    loadCrawlRegistries(),
+    loadGoverningBodies(),
+    loadLegistarDiscovery(),
+    loadAllDiscoveredRegistries(),
   ]);
   return {
     termsDecisions: new Map(registries.termsDecisions.map((row) => [row.host, row.decision])),
@@ -1544,8 +1590,9 @@ export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
     ),
     verifiedUnits: new Set(verified.map((entry) => entry.unit_key)),
     legistarClients: legistar.clients,
-    discoveredPortals,
-    discoveredCountyDirectories,
+    discoveredPortals: discoveredRegistries.meetingPortals,
+    discoveredCountyDirectories: discoveredRegistries.countyDirectories,
+    discoveredRegistries,
   };
 }
 
@@ -1575,12 +1622,21 @@ function pageHeadings(html: string): readonly string[] {
 }
 
 type TermsRead =
-  | { readonly kind: 'read'; readonly terms: GoverningBodyRow['terms'] }
-  | { readonly kind: 'refused'; readonly result: 'terms_held' | 'terms_unread' };
+  | {
+      readonly kind: 'read';
+      readonly terms: GoverningBodyRow['terms'];
+      readonly termsNote?: string | null;
+    }
+  | {
+      readonly kind: 'refused';
+      readonly result: 'excluded' | 'challenged' | 'blocked' | 'deferred';
+    };
 
 /**
- * The site's terms (D-331 rule 6): a recorded `allow` takes the terms link as found; otherwise the
- * terms page the home page links to is read and screened, and a held page keeps the site out.
+ * Reads a public site's terms page when reachable on the site and records any automation-prohibition
+ * sentence as a note without blocking crawling. A terms page that fails to open or lies off-site
+ * never holds back a site; only a technical refusal (block, challenge, login, forbidden host, or
+ * daily cap) stops the read.
  */
 async function readTerms(
   ctx: RunContext,
@@ -1594,27 +1650,56 @@ async function readTerms(
   const link = findTermsLink(home.html, home.url);
   const found = link === null ? null : safeHttpsUrl(link);
   const noTerms = { url: null, read_on: ctx.today, decision: 'no_terms_found' as const };
-  // A newly discovered school site must not lead back to another source,
-  // even through a direct off-site terms link before the redirect checks.
-  if (sameHostOnly && link !== null && (!found || !follow(found)))
-    return { kind: 'refused', result: 'terms_held' };
+  // Never follow an off-site terms link from a newly discovered school site; proceed on-site.
+  if (sameHostOnly && link !== null && (!found || !follow(found))) {
+    return { kind: 'read', terms: noTerms, termsNote: null };
+  }
   if (decision === 'allow') {
     return {
       kind: 'read',
       terms: found === null ? noTerms : { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
     };
   }
-  if (found === null) return { kind: 'read', terms: noTerms };
-  if (budget.remaining < 1) return { kind: 'refused', result: 'terms_unread' };
+  if (found === null) return { kind: 'read', terms: noTerms, termsNote: null };
+  if (budget.remaining < 1) {
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
+  }
   budget.remaining -= 1;
   const answer = await request(ctx, state, found, follow);
-  if (answer.kind !== 'page' || answer.bytes === null) {
-    return { kind: 'refused', result: 'terms_unread' };
+  if (answer.kind !== 'page') {
+    if (
+      answer.result === 'excluded' ||
+      answer.result === 'challenged' ||
+      answer.result === 'blocked' ||
+      answer.result === 'deferred'
+    ) {
+      return { kind: 'refused', result: answer.result };
+    }
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
+  }
+  if (answer.bytes === null) {
+    return {
+      kind: 'read',
+      terms: { url: found, read_on: ctx.today, decision: 'allow' },
+      termsNote: null,
+    };
   }
   const text = await mainText(answer.contentType, found, answer.bytes);
-  if (text === null) return { kind: 'refused', result: 'terms_unread' };
-  if (screenTerms(text).held) return { kind: 'refused', result: 'terms_held' };
-  return { kind: 'read', terms: { url: found, read_on: ctx.today, decision: 'allow' } };
+  const termsNote = text === null ? null : screenTerms(text, { hold: false }).sentence;
+  return {
+    kind: 'read',
+    terms: { url: found, read_on: ctx.today, decision: 'allow' },
+    termsNote,
+  };
 }
 
 type Ranked = FoundPage & { readonly role: GoverningBodyRole; readonly score: number };
@@ -1641,6 +1726,7 @@ async function walkSite(
   directoryOnly = false,
   unitKind?: BodyUnitKind,
   prefetchedDirectory?: { readonly url: string; readonly html: string },
+  electedBoardKinds?: readonly string[],
 ): Promise<{
   readonly directoryReviewed: boolean;
   readonly pages: readonly FoundPage[];
@@ -1698,6 +1784,10 @@ async function walkSite(
       return null;
     }
     if (answer.html === null) return null;
+    if (isBrowserChallengeHtml(answer.html)) {
+      walk.stopped = true;
+      return null;
+    }
     const finalUrl = safeHttpsUrl(answer.finalUrl) ?? link.url;
     pages.push({
       url: finalUrl,
@@ -1788,14 +1878,19 @@ async function walkSite(
       evaluateDirectoryHtml(directory, found.html);
     }
   }
-  // When the ordinary HTML walk found no members page (and no explicit directory hint was
-  // provided), try sitemap board-page discovery using spare budget strictly within site bounds.
+  // When the ordinary HTML walk found no members page (or for New England towns with verified
+  // elected board lists, even after finding the select board), run sitemap board-page discovery
+  // using spare budget strictly within site bounds. Supports one child sitemap when `/sitemap.xml`
+  // is a `<sitemapindex>` and lifts the 3-page cap for New England elected boards.
+  const hasNewEnglandElectedBoards =
+    NEW_ENGLAND_TOWN_STATES.has(state.toUpperCase()) && (electedBoardKinds?.length ?? 0) > 0;
   if (
-    directory === undefined &&
+    (directory === undefined || hasNewEnglandElectedBoards) &&
     !directoryOnly &&
     !walk.stopped &&
     budget.remaining >= 2 &&
-    !pages.some((p) => classifyPage(p, unitKind)?.role === 'members')
+    (!pages.some((p) => classifyPage(p, unitKind)?.role === 'members') ||
+      hasNewEnglandElectedBoards)
   ) {
     let sitemapUrl: string | null = null;
     try {
@@ -1817,28 +1912,141 @@ async function walkSite(
         sitemapAnswer.status === 200 &&
         sitemapAnswer.bytes !== null
       ) {
-        const xml = new TextDecoder('utf-8', { fatal: false }).decode(sitemapAnswer.bytes);
-        const sitemapCandidates = extractBoardSitemapUrls(xml, hostOf(home.url));
-        let openedFromSitemap = 0;
-        const isWalkStopped = (): boolean => walk.stopped;
-        for (const candidate of sitemapCandidates) {
-          if (budget.remaining < 1 || isWalkStopped() || openedFromSitemap >= 3) break;
-          const safeUrl = safeHttpsUrl(candidate.url);
-          if (
-            safeUrl === null ||
-            seen.has(safeUrl) ||
-            attempted.has(safeUrl) ||
-            !follow(safeUrl) ||
-            !crawlable(safeUrl) ||
-            looksLikePdf(safeUrl)
-          ) {
-            continue;
+        let xml = new TextDecoder('utf-8', { fatal: false }).decode(sitemapAnswer.bytes);
+        if (!isBrowserChallengeHtml(xml)) {
+          const indexChildren = extractSitemapIndexUrls(xml, hostOf(home.url));
+          if (indexChildren.length > 0 && budget.remaining >= 2) {
+            const childSitemap = indexChildren[0];
+            if (
+              childSitemap !== undefined &&
+              !attempted.has(childSitemap) &&
+              follow(childSitemap) &&
+              crawlable(childSitemap)
+            ) {
+              budget.remaining -= 1;
+              attempted.add(childSitemap);
+              const childAnswer = await request(ctx, state, childSitemap, follow);
+              if (
+                childAnswer.kind === 'page' &&
+                childAnswer.status === 200 &&
+                childAnswer.bytes !== null
+              ) {
+                const childXml = new TextDecoder('utf-8', { fatal: false }).decode(
+                  childAnswer.bytes,
+                );
+                if (!isBrowserChallengeHtml(childXml)) {
+                  xml = childXml;
+                }
+              }
+            }
           }
-          seen.add(safeUrl);
-          openedFromSitemap += 1;
-          await open({ url: safeUrl, anchor: '', depth: 1 });
+          const sitemapCandidates = extractBoardSitemapUrls(
+            xml,
+            hostOf(home.url),
+            null,
+            hasNewEnglandElectedBoards && electedBoardKinds !== undefined
+              ? { electedBoardKinds }
+              : undefined,
+          );
+          const maxSitemapOpens = hasNewEnglandElectedBoards ? 12 : 3;
+          let openedFromSitemap = 0;
+          const isWalkStopped = (): boolean => walk.stopped;
+          for (const candidate of sitemapCandidates) {
+            if (budget.remaining < 1 || isWalkStopped() || openedFromSitemap >= maxSitemapOpens) {
+              break;
+            }
+            const safeUrl = safeHttpsUrl(candidate.url);
+            if (
+              safeUrl === null ||
+              seen.has(safeUrl) ||
+              attempted.has(safeUrl) ||
+              !follow(safeUrl) ||
+              !crawlable(safeUrl) ||
+              looksLikePdf(safeUrl)
+            ) {
+              continue;
+            }
+            seen.add(safeUrl);
+            openedFromSitemap += 1;
+            await open({ url: safeUrl, anchor: '', depth: 1 });
+          }
         }
       }
+    }
+  }
+  // When a municipal site still has no members/home board page (or every discovered roster page
+  // is blank of names), probe singular/plural municipal governance slug variants and `/agendas-minutes/`
+  // within spare request budget strictly on the same site.
+  const hasBoardPage = pages.some((p) => {
+    const role = classifyPage(p, unitKind)?.role;
+    return role === 'members' || role === 'home';
+  });
+  const hasBlankBoardPage =
+    hasBoardPage &&
+    pages.some((p) => {
+      const role = classifyPage(p, unitKind)?.role;
+      return (
+        (role === 'members' || role === 'home') &&
+        p.html !== undefined &&
+        isBlankRosterPage(p.html, p.url)
+      );
+    });
+  if (
+    unitKind === 'city' &&
+    directory === undefined &&
+    !directoryOnly &&
+    !walk.stopped &&
+    budget.remaining >= 1 &&
+    !hasBoardPage
+  ) {
+    let probedVariants = 0;
+    const isWalkStopped = (): boolean => walk.stopped;
+    for (const slug of MUNICIPAL_GOVERNANCE_SLUG_VARIANTS) {
+      if (budget.remaining < 1 || isWalkStopped() || probedVariants >= 3) break;
+      let candidateUrl: string | null = null;
+      try {
+        candidateUrl = safeHttpsUrl(new URL(slug, home.url).href);
+      } catch {
+        candidateUrl = null;
+      }
+      if (
+        candidateUrl === null ||
+        seen.has(candidateUrl) ||
+        attempted.has(candidateUrl) ||
+        !follow(candidateUrl) ||
+        !crawlable(candidateUrl)
+      ) {
+        continue;
+      }
+      seen.add(candidateUrl);
+      probedVariants += 1;
+      const opened = await open({ url: candidateUrl, anchor: '', depth: 1 });
+      if (opened !== null) break;
+    }
+  }
+  if (
+    unitKind === 'city' &&
+    !directoryOnly &&
+    !walk.stopped &&
+    budget.remaining >= 1 &&
+    hasBlankBoardPage &&
+    !pages.some((p) => classifyPage(p, unitKind)?.role === 'meetings')
+  ) {
+    let minutesUrl: string | null = null;
+    try {
+      minutesUrl = safeHttpsUrl(new URL('/agendas-minutes/', home.url).href);
+    } catch {
+      minutesUrl = null;
+    }
+    if (
+      minutesUrl !== null &&
+      !seen.has(minutesUrl) &&
+      !attempted.has(minutesUrl) &&
+      follow(minutesUrl) &&
+      crawlable(minutesUrl)
+    ) {
+      seen.add(minutesUrl);
+      await open({ url: minutesUrl, anchor: 'Agendas & Minutes', depth: 1 });
     }
   }
   return {
@@ -2160,6 +2368,10 @@ export async function discoverUnit(
       continue;
     }
     const finalUrl = safeHttpsUrl(answer.finalUrl) ?? candidate.url;
+    if (isRefusalRedirectUrl(candidate.url, finalUrl)) {
+      note(candidate, 'blocked');
+      continue;
+    }
     const finalHost = hostOf(finalUrl);
     if (registers.excludedHosts.has(finalHost)) {
       note(candidate, 'excluded');
@@ -2316,6 +2528,7 @@ export async function discoverUnit(
             directoryOnly,
             unit.kind,
             prefetchedDirectory,
+            unit.electedBoardKinds,
           );
     const sameSiteDirectoryPages = (unit.directoryPages ?? []).filter((page) => {
       const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
@@ -2910,6 +3123,7 @@ export async function stateListing(
         school_level_description: row.school_level_description,
         city: row.city,
         county: row.county_area_name,
+        county_geoid: row.fips_county !== null ? `${row.fips_state}${row.fips_county}` : null,
         zip: row.zip,
       });
     }
@@ -2963,6 +3177,7 @@ export function mergeExtraCandidates(
 export function heldDiscoveryCandidatesForState(
   state: string,
   index: HeldDiscoveriesIndex = loadHeldDiscoveriesSync(),
+  newEnglandBoards: NewEnglandBoardPagesFile = loadNewEnglandBoardPagesSync(),
 ): ReadonlyMap<string, readonly SiteCandidate[]> {
   const upper = state.trim().toUpperCase();
   const byUnit = new Map<string, SiteCandidate[]>();
@@ -2999,6 +3214,18 @@ export function heldDiscoveryCandidatesForState(
       addCandidate(entry.unit_key, entry.url);
     }
   }
+  for (const entry of index.singleBoardWatches.entries) {
+    if (
+      entry.state === upper &&
+      entry.free_recurring &&
+      entry.check_verdict !== 'refused' &&
+      entry.check_verdict !== 'gone_404' &&
+      entry.page_kind !== 'login_walled_news'
+    ) {
+      const role = entry.page_kind === 'minutes_or_agenda' ? 'meetings' : 'members';
+      addCandidate(entry.unit_key, entry.url, [{ url: entry.url, role }]);
+    }
+  }
   for (const entry of index.councilMinutes.entries) {
     if (entry.state === upper) {
       addCandidate(entry.unit_key, entry.url, [{ url: entry.url, role: 'meetings' }]);
@@ -3007,6 +3234,30 @@ export function heldDiscoveryCandidatesForState(
   for (const entry of index.otherLanes.entries) {
     if (entry.state === upper && /^census:\d{6}$/u.test(entry.unit_key)) {
       addCandidate(entry.unit_key, entry.url);
+    }
+  }
+  for (const entry of newEnglandBoards.school_boards) {
+    if (entry.state === upper) {
+      const safe = safeHttpsUrl(entry.url);
+      if (safe !== null) {
+        addCandidate(entry.unit_key, safe, [{ url: safe, role: 'members' }]);
+      }
+    }
+  }
+  for (const entry of newEnglandBoards.town_officer_pages) {
+    if (entry.state === upper) {
+      const safe = safeHttpsUrl(entry.url);
+      if (safe !== null) {
+        addCandidate(entry.unit_key, safe, [{ url: safe, role: 'members' }]);
+      }
+    }
+  }
+  for (const entry of newEnglandBoards.elected_board_pages) {
+    if (entry.state === upper && entry.unit_key !== undefined) {
+      const safe = safeHttpsUrl(entry.url);
+      if (safe !== null) {
+        addCandidate(entry.unit_key, safe, [{ url: safe, role: 'members' }]);
+      }
     }
   }
   return byUnit;
@@ -3074,10 +3325,58 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
       const fromHeldDiscoveries = (options.heldDiscoveries ?? heldDiscoveryCandidatesForState)(
         state,
       );
-      const extra = mergeExtraCandidates(
+      let extra = mergeExtraCandidates(
         mergeExtraCandidates(fromExtra, fromSiteTables),
         fromHeldDiscoveries,
       );
+      const discovered = registers.discoveredRegistries;
+      if (discovered !== undefined) {
+        const countyUnitByGeoid = new Map<string, string>();
+        for (const unit of jurisdictions) {
+          if (unit.state !== state || unit.kind !== 'county') continue;
+          if (!unit.source_key.startsWith('census:')) continue;
+          const geoid = listing.get(unit.source_key.slice('census:'.length))?.county_geoid ?? null;
+          if (geoid !== null && !countyUnitByGeoid.has(geoid)) {
+            countyUnitByGeoid.set(geoid, unit.source_key);
+          }
+        }
+        const routed = routeDiscoveredRegistriesForState(state, discovered, {
+          countyUnitByGeoid,
+          excludedHosts: registers.excludedHosts,
+        });
+        const crawlablePortalsAll = discoveredCrawlablePortalsForState(
+          state,
+          registers.discoveredPortals ?? discovered.meetingPortals,
+        );
+        extra = mergeExtraCandidates(extra, routed.bodyCandidatesByUnit);
+        const blockedByReason = new Map<string, number>();
+        for (const item of routed.blockedUnitKeys) {
+          blockedByReason.set(item.reason, (blockedByReason.get(item.reason) ?? 0) + 1);
+        }
+        ctx.log.info('bodies.discovered_registries', {
+          state,
+          body_candidate_units: routed.bodyCandidatesByUnit.size,
+          county_directories: routed.countyDirectories.length,
+          election_notices: routed.electionNotices.length,
+          unverified_cancellation_leads: routed.unverifiedCancellationLeads.length,
+          minutes_and_votes: routed.minutesAndVotes.length,
+          compensation_schedules: routed.compensationSchedules.length,
+          ballot_measures: routed.ballotMeasures.length,
+          campaign_finance: routed.campaignFinance.length,
+          how_to_run: routed.howToRun.length,
+          party_precincts: routed.partyPrecincts.length,
+          crawlable_portals: routed.crawlablePortals.length,
+          crawlable_portals_total: crawlablePortalsAll.length,
+          vendor_mirrors: routed.vendorMirrors.length,
+          metadata_only_portals: routed.metadataOnlyPortals.length,
+          gis_boundary_layers: routed.gisBoundaryLayers.length,
+          blocked_unit_keys: routed.blockedUnitKeys.length,
+          unofficial_skipped: routed.unofficialSkipped,
+          ...Object.fromEntries(
+            [...blockedByReason.entries()].map(([reason, count]) => [`blocked_${reason}`, count]),
+          ),
+        });
+      }
       const directory = await storedUnitDomains(ctx);
       const registered = directory
         ? unitDomains(state, jurisdictions, directory.rows)

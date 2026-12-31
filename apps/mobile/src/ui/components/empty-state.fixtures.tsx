@@ -6,7 +6,6 @@ import type { InteractionPreviewState } from './pressable';
 export const STATES = {
   empty: {
     title: 'Nothing saved yet.',
-    body: 'Bookmark an office and it stays here with its filing date.',
     action: {
       label: 'Explore offices',
       onPress: () => undefined,
@@ -20,7 +19,6 @@ export const STATES = {
   // The button is a link.
   emptyHref: {
     title: 'Nothing saved yet.',
-    body: 'Bookmark an office and it stays here with its filing date.',
     action: { label: 'Explore offices', href: '/', testID: 'gallery.empty-state-href' },
   },
   // The button reads "Try again" whatever its label holds.

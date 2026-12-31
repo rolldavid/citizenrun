@@ -172,7 +172,8 @@ export function useLocationFlow(options: LocationFlowOptions): LocationFlow {
       return AGE_SIGNAL_REQUIRED;
     }
     const recorded = await recordAdultSignal(signal.tier);
-    if (!recorded.ok) {
+    // The person may have gone while the answer was read.
+    if (!recorded.ok || !isSameSession()) {
       return AGE_SIGNAL_REQUIRED;
     }
     writeMeToCache(queryClient.get(), recorded.value);

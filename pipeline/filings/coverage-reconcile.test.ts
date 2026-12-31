@@ -53,13 +53,12 @@ describe('national filing-authority and 51-jurisdiction candidate-route reconcil
       expect(row.nextAction.length).toBeGreaterThan(20);
     }
 
-    // Indiana's explicit in-sos schedule gap is surfaced both on IN and in unscheduledHourlySources.
+    // Indiana's in-sos adapter is on active hourly cron and no longer in unscheduledHourlySources.
     const indiana = report.statesAndDc.find((row) => row.code === 'IN');
     expect(indiana?.routeClass).toBe('direct_adapter');
     expect(indiana?.directAdapterIds).toContain('in-sos');
-    expect(indiana?.unscheduledHourlySourceIds).toContain('in-sos');
-    expect(indiana?.disposition).toContain('in-sos');
-    expect(report.unscheduledHourlySources.some((gap) => gap.id === 'in-sos')).toBe(true);
+    expect(indiana?.unscheduledHourlySourceIds).not.toContain('in-sos');
+    expect(report.unscheduledHourlySources.some((gap) => gap.id === 'in-sos')).toBe(false);
 
     // Massachusetts has its direct campaign-finance adapter alongside its snapshot-only ma-sos path.
     const ma = report.statesAndDc.find((row) => row.code === 'MA');

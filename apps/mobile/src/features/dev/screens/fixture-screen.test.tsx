@@ -48,6 +48,7 @@ import {
   revealFixtures,
 } from '@/features/onboarding/fixtures';
 import {
+  PRIVATE_CHATS_PAGES,
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -343,6 +344,7 @@ describe('the registry', () => {
       'settings-account': Object.keys(settingsAccountFixtures).sort(),
       'settings-appearance': Object.keys(settingsAppearanceFixtures).sort(),
       'settings-privacy': Object.keys(settingsPrivacyFixtures).sort(),
+      'settings-private-chats': Object.keys(PRIVATE_CHATS_PAGES).sort(),
       'settings-export': Object.keys(settingsExportFixtures).sort(),
       'settings-delete-account': Object.keys(settingsDeleteAccountFixtures).sort(),
       'settings-about': Object.keys(settingsAboutFixtures).sort(),

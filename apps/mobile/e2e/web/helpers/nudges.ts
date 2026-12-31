@@ -129,7 +129,7 @@ export async function leavePlan(page: Page): Promise<void> {
   await expect(page.getByTestId(office.runButton)).toBeVisible();
 }
 
-/** The C-Nudge, or the get-app card, with this id. */
+/** The C-Nudge with this id. */
 export function nudge(page: Page, id: NudgeId): Locator {
   return page.getByTestId(`nudge.${id}`);
 }

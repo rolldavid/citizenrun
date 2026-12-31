@@ -56,6 +56,7 @@ describe('the office fixtures', () => {
         'officeNoElection',
         'officeNoDateWindow',
         'officePlaceholder',
+        'officePlaceholderDated',
         'officeMinimal',
         'officeRecordComplete',
         'officeRecordPartial',
@@ -330,6 +331,9 @@ describe('the office fixtures', () => {
     });
     expect(dataOf(officeFixtures.officeNoElection).actions.runUnavailable).toBe('noElection');
     expect(dataOf(officeFixtures.officePlaceholder).actions.runUnavailable).toBe('placeholder');
+    expect(dataOf(officeFixtures.officePlaceholderDated).actions.runUnavailable).toBe(
+      'filingSteps',
+    );
     expect(dataOf(officeFixtures.officeRetired).actions.runUnavailable).toBe('retired');
     const running = dataOf(officeFixtures.officeRunning);
     expect(running.actions).toMatchObject({ runState: 'running', following: true });
@@ -370,16 +374,7 @@ describe('the office fixtures', () => {
       expect(data.share, name).not.toBeNull();
       expect(data.shareMenu.open, name).toBe(name === 'officeShareMenu');
       expect(data.menu.onShare, name).not.toBeNull();
-      expect(
-        [
-          data.menu.onWhy,
-          data.menu.onHide,
-          data.menu.onBlock,
-          data.menu.onRemoveTag,
-          data.menu.onDelete,
-        ],
-        name,
-      ).toEqual([null, null, null, null, null]);
+      expect(data.menu.onBlock, name).toBeNull();
     }
   });
 

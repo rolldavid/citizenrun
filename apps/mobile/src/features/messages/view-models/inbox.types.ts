@@ -1,3 +1,4 @@
+import type { ChatsSeal } from '@/features/sealed';
 import type { ConversationView, ErrorCode, FlagState, InvitationView } from '@citizenrun/shared';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
@@ -10,10 +11,26 @@ import type { SheetToast } from './new-chat.types';
 export type { ChatKind, ChatThread, ChatsFilter };
 
 // SCR-messages, SCR-messages-requests
-export type ConversationEntry = { conversation: ConversationView; href: Href }; // '/chats/dm/<id>'
+export type ConversationEntry = {
+  conversation: ConversationView;
+  href: Href; // '/chats/dm/<id>'
+  /** As in the inbox. */
+  isNotOpened?: boolean;
+  isElsewhere?: boolean;
+  isSilent?: boolean;
+};
 
 /** One row of the inbox: a direct message, a group or a discussion. */
-export type ChatEntry = { thread: ChatThread; href: Href };
+export type ChatEntry = {
+  thread: ChatThread;
+  href: Href;
+  /** This device cannot open the chat, and holds no text of it. */
+  isNotOpened?: boolean;
+  /** Its texts are on other devices of the person alone. */
+  isElsewhere?: boolean;
+  /** A private chat this device has no word of, or not yet: nothing is said about its texts. */
+  isSilent?: boolean;
+};
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it
 
@@ -45,6 +62,8 @@ export type InboxViewModel = ViewState<{
   invitations: InvitationsViewModel | null;
   /** Discussions came to the list from what the person follows, and nobody has said so yet. */
   added: { onClose: () => void } | null;
+  /** What private chats add to the list; without it nothing is said of them. */
+  seal?: ChatsSeal;
   /**
    * Whether groups and discussions let anybody in: 'soon' for somebody who is in none yet, 'paused' for
    * somebody who is.

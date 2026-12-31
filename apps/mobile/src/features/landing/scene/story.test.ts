@@ -243,6 +243,16 @@ describe('the route', () => {
     ).toBeNull();
   });
 
+  it('gives larger text the still page, whose panels grow with their words', () => {
+    const { words, ...window } = WINDOWS[4];
+    const laid = (grown: number): unknown =>
+      layOut(routeOf(ALL), { ...window, words, insets: NO_INSETS, grown });
+    expect(laid(1)).toEqual(layOut(routeOf(ALL), { ...window, words, insets: NO_INSETS }));
+    expect(laid(1.1)).not.toBeNull();
+    expect(laid(1.15)).toBeNull();
+    expect(laid(1.3)).toBeNull();
+  });
+
   it('keeps the name on its line in larger text, and changes nothing in text of the usual size', () => {
     const room = { page: 560, room: 420 };
     const usual = drawnAt(350, room, true).places;

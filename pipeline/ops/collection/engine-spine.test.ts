@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { dataDir } from '../../lib/paths.ts';
 import {
   ENGINE_SPINE_DATA_LANES,
   ENGINE_SPINE_TO_OFFICE_WATCH_FIELD,
@@ -541,12 +545,19 @@ describe('planDailyEngineDispatch', () => {
     expect(sweepPlan.summary.promoted_fallbacks).toBe(1);
     expect(sweepPlan.promoted_fallbacks[0]?.fallback_source_id).toBe('oh-auditor-hinkle');
 
+    // The dispatch reads the turnover windows alone; daily-plan.test.ts audits the whole folder.
+    const root = mkdtempSync(join(tmpdir(), 'engine-spine-'));
+    onTestFinished(() => {
+      rmSync(root, { recursive: true, force: true });
+    });
+    cpSync(join(dataDir(), 'turnover-windows.yaml'), join(root, 'data', 'turnover-windows.yaml'));
     const dailyPlan = await buildDailyPlan({
+      repoRoot: root,
       maxWorkItems: 5,
       engineWatches: [watch],
       today: '2026-08-15',
     });
     expect(dailyPlan.engineDispatch?.summary.promoted_fallbacks).toBe(1);
     expect(dailyPlan.engineDispatch?.dispatches[0]?.action).toBe('promote_fallback_and_refresh');
-  });
+  }, 30_000);
 });

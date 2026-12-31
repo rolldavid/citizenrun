@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { loadAuthSheets } from '@/features/auth';
 import * as fixtures from '@/features/settings/view-models/settings-account.fixtures';
 import type { SettingsAccountViewModel } from '@/features/settings/view-models/settings-account.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -36,6 +37,10 @@ vi.mock('@/ui/components/toast', async (importOriginal) => ({
   ...(await importOriginal<typeof Toast>()),
   showToast: toasts.show,
 }));
+
+beforeAll(async () => {
+  await loadAuthSheets();
+});
 
 const FIXTURES: Readonly<Record<string, SettingsAccountViewModel>> = fixtures;
 type Ready = Extract<SettingsAccountViewModel, { status: 'ready' }>;

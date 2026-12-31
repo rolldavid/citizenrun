@@ -58,6 +58,10 @@ import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
 import { isCountyScopedSource, resolveResultContests, siteCountyFips } from './contest.ts';
 import { COUNTY_ARCHIVE_STATES, countyArchiveOfficialSource } from './county-archive-loader.ts';
+import {
+  COUNTY_LOCAL_VOTE_PAPER_STATES,
+  countyLocalVotePapersSource,
+} from './county-local-vote-papers.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import { parseIdRetainMagistrateTitle } from './contest-maps/id.ts';
 import { SOURCE as ctCtemsResults } from './ct-ctems.ts';
@@ -138,6 +142,7 @@ import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as orSosResults } from './or.ts';
 import { orCountyResults } from './or-county.ts';
 import { SOURCE as paDosResults } from './pa.ts';
+import { paCountySchoolPdfResults } from './pa-county-schools.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
 import { SD_SOURCES } from './sd.ts';
@@ -289,7 +294,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
   OR: [orSosResults, orCountyResults],
-  PA: [paDosResults],
+  PA: [paDosResults, paCountySchoolPdfResults],
   RI: [riBoeResults],
   SC: [scResults],
   SD: SD_SOURCES,
@@ -354,6 +359,7 @@ function sourcesOf(state: StateCode): readonly StateResultsSource[] {
   const list: StateResultsSource[] = (STATEWIDE[state] ?? []).map(withGeneralDate);
   if (listed(COUNTY_TABLE_STATES, state))
     list.push({ ...countyTableSource(state), severalPerDate: true });
+  if (listed(COUNTY_LOCAL_VOTE_PAPER_STATES, state)) list.push(countyLocalVotePapersSource(state));
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
   if (listed(ENHANCED_VOTING_STATES, state)) list.push(enhancedVotingSource(state));
   if (listed(CIVERA_ARCHIVE_STATES, state)) list.push(civeraArchivesSource(state));

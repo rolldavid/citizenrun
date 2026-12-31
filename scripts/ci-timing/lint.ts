@@ -25,7 +25,11 @@ export const WORKER_HEAP = '--max-old-space-size=6144';
 export const SOLO_HEAP = '--max-old-space-size=10240';
 
 /** The buckets whose types need more than `WORKER_HEAP` when nothing of them is cached. */
-export const SOLO_SLUGS: ReadonlySet<string> = new Set(['root', 'apps-api-apps-worker']);
+export const SOLO_SLUGS: ReadonlySet<string> = new Set([
+  'root',
+  'pipeline',
+  'apps-api-apps-worker',
+]);
 
 /** Metadata file stored inside the cache folder recording the commit SHA that populated it. */
 export const CACHE_META_FILE = 'cache-meta.json';
@@ -392,7 +396,8 @@ export function invalidatedBuckets(
       }
       addMatching(consumers);
     } else if (path.startsWith('pipeline/')) {
-      // `pipeline` is one TypeScript project split across 5 buckets whose files cross-import.
+      // `pipeline` is one TypeScript project split across 5 buckets whose files cross-import, and
+      // `scripts/` (in `.`) imports from it.
       addMatching(['pipeline/', '.']);
     } else if (path.startsWith('apps/mobile/')) {
       // `scripts/` (in `.`) imports a few e2e helpers from `apps/mobile`.

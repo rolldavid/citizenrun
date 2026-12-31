@@ -16,7 +16,11 @@ import {
   signInDevice,
 } from '../../services/protected/devices.ts';
 import { claim, readIdentities } from '../../services/protected/people.ts';
-import { IdentitiesBodySchema, IdentitiesSchema } from '../../services/protected/wire.ts';
+import {
+  ClaimBodySchema,
+  IdentitiesBodySchema,
+  IdentitiesSchema,
+} from '../../services/protected/wire.ts';
 import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
 
 // The devices of protected chats: the own ones, and what others need of them.
@@ -336,7 +340,7 @@ const claimChatPackagesRoute = protectedRoute({
   operationId: 'claimChatPackages',
   says: 'One package of each device that has any.',
   rateLimit: 'protected.packages',
-  body: wire.ProtectedClaimBodySchema,
+  body: ClaimBodySchema,
   answer: wire.ProtectedClaimedSchema,
   errors: ['not_found', 'device_not_active', 'later'],
 });
@@ -349,7 +353,7 @@ const claimChatPackagesHandler =
     string,
     {
       in: { json: unknown };
-      out: { json: z.infer<typeof wire.ProtectedClaimBodySchema> };
+      out: { json: z.infer<typeof ClaimBodySchema> };
     }
   > =>
   async (c) => {

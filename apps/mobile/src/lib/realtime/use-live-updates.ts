@@ -10,6 +10,7 @@ import { session } from '@/platform/session';
 import { createRealtimeConnection } from './connection';
 import type { RealtimeConnection } from './connection';
 import { createDispatcher } from './dispatch';
+import { chatsMark } from './chats-mark';
 import { liveRooms } from './live-rooms';
 import { liveSocket, liveThread, showWhileForeground } from './live-thread';
 import { createPoller } from './polling';
@@ -74,7 +75,10 @@ function createRuntime(queryClient: QueryClient): Runtime {
       }
       liveRooms.reader()?.opened();
     },
-    onOther: (raw) => liveRooms.reader()?.frame(raw),
+    onOther: (raw) => {
+      chatsMark.heard(raw, queryClient);
+      liveRooms.reader()?.frame(raw);
+    },
     onClosed: (code) => liveRooms.reader()?.closed(code),
     onSessionEnded,
     random: () => Math.random(),

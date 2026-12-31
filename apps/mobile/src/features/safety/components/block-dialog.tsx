@@ -3,7 +3,9 @@ import type { JSX } from 'react';
 
 import type { BlockFlow } from '@/lib/view-models/common.types';
 import { Dialog } from '@/ui/components/dialog';
+import { Checkbox } from '@/ui/components/checkbox';
 import { Notice } from '@/ui/components/notice';
+import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
 
 import { useSafetyT } from './use-safety-t';
@@ -36,6 +38,9 @@ export function BlockDialog({ flow }: { flow: BlockFlow }): JSX.Element {
     status.current = flow.status;
   }, [flow.status]);
 
+  const groups = flow.groups ?? null;
+  const leave = groups?.leave ?? null;
+  const leaveLabel = t('sealed:group.leave');
   return (
     <Dialog
       open={flow.target !== null}
@@ -60,6 +65,21 @@ export function BlockDialog({ flow }: { flow: BlockFlow }): JSX.Element {
       ]}
       testID="safety.block-dialog"
     >
+      {groups === null ? null : (
+        <Text role="body" tone="secondary" testID="safety.block-groups">
+          {t('sealed:group.blocked')}
+        </Text>
+      )}
+      {leave === null ? null : (
+        <Checkbox
+          checked={leave.on}
+          onChange={leave.onChange}
+          label={leaveLabel}
+          labelText={leaveLabel}
+          disabled={flow.status === 'sending'}
+          testID="safety.block-leave"
+        />
+      )}
       {flow.status === 'error' ? (
         <Notice kind="error" text={t('errors:generic')} testID="safety.block-error" />
       ) : null}

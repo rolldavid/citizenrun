@@ -4565,7 +4565,6 @@
                   "members_changed",
                   "list_changed",
                   "list_ahead",
-                  "clock_wrong",
                   "list_full",
                   "state_old",
                   "tree_missing",
@@ -15176,6 +15175,7 @@
                 "enum": [
                   "set_locally",
                   "window",
+                  "statutory_days",
                   "year_unknown",
                   "part_unknown"
                 ]
@@ -15191,12 +15191,60 @@
                   "string",
                   "null"
                 ]
+              },
+              "dates": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "minItems": 1
+              },
+              "filingWindows": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "electionDate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "opensOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "closesOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    }
+                  },
+                  "required": [
+                    "electionDate",
+                    "opensOn",
+                    "closesOn"
+                  ]
+                },
+                "minItems": 1
               }
             },
             "required": [
               "reason",
               "from",
-              "to"
+              "to",
+              "dates",
+              "filingWindows"
             ]
           },
           "incomingWinners": {
@@ -19983,15 +20031,6 @@
           },
           "isRenewal": {
             "type": "boolean"
-          },
-          "roster": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 131072,
-            "pattern": "^[A-Za-z0-9_-]*$"
           }
         },
         "required": [
@@ -20080,6 +20119,10 @@
             },
             "minItems": 1,
             "maxItems": 100
+          },
+          "request": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -20181,9 +20224,6 @@
           },
           "handleProof": {
             "$ref": "#/components/schemas/ProtectedLogProof"
-          },
-          "provenHandle": {
-            "type": "string"
           },
           "devices": {
             "type": "array",
@@ -20340,26 +20380,6 @@
                         "type": [
                           "string",
                           "null"
-                        ]
-                      },
-                      "sender": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "account": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "device": {
-                            "type": "string",
-                            "format": "uuid"
-                          }
-                        },
-                        "required": [
-                          "account",
-                          "device"
                         ]
                       },
                       "createdAt": {
@@ -21055,16 +21075,6 @@
                 },
                 "isClosed": {
                   "type": "boolean"
-                },
-                "isSuspended": {
-                  "type": "boolean"
-                },
-                "since": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 0
                 }
               },
               "required": [
@@ -21188,14 +21198,6 @@
           },
           "period": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 2147483647
-          },
-          "nextPeriod": {
-            "type": [
-              "integer",
-              "null"
-            ],
             "minimum": 1,
             "maximum": 2147483647
           },
@@ -21444,15 +21446,6 @@
           },
           "invitation": {
             "$ref": "#/components/schemas/ProtectedInvitationBody"
-          },
-          "roster": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 131072,
-            "pattern": "^[A-Za-z0-9_-]*$"
           },
           "text": {
             "$ref": "#/components/schemas/ProtectedTextBody"
@@ -25877,28 +25870,6 @@
         },
         "required": [
           "invitations"
-        ]
-      },
-      "SentInvitationsPage": {
-        "type": "object",
-        "properties": {
-          "invitations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SentInvitation"
-            }
-          },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 512
-          }
-        },
-        "required": [
-          "invitations",
-          "nextCursor"
         ]
       },
       "SessionInfo": {
@@ -32464,7 +32435,6 @@
           "account_suspended",
           "payload_too_large",
           "signature_invalid",
-          "clock_wrong",
           "device_not_active",
           "daily_limit_reached"
         ],
@@ -32519,16 +32489,6 @@
           },
           "403": {
             "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: clock_wrong.",
             "content": {
               "application/json": {
                 "schema": {
@@ -51493,7 +51453,6 @@
           "client_header_required",
           "unauthenticated",
           "onboarding_incomplete",
-          "invalid_cursor",
           "not_found",
           "upgrade_required",
           "rate_limited",
@@ -51515,15 +51474,6 @@
             "required": true,
             "name": "id",
             "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "required": false,
-            "name": "cursor",
-            "in": "query"
           }
         ],
         "responses": {
@@ -51532,7 +51482,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentInvitationsPage"
+                  "$ref": "#/components/schemas/SentInvitations"
                 }
               }
             }
@@ -51907,7 +51857,6 @@
           "client_header_required",
           "unauthenticated",
           "onboarding_incomplete",
-          "invalid_cursor",
           "not_found",
           "upgrade_required",
           "rate_limited",
@@ -51929,15 +51878,6 @@
             "required": true,
             "name": "id",
             "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "required": false,
-            "name": "cursor",
-            "in": "query"
           }
         ],
         "responses": {

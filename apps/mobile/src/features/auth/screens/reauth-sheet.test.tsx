@@ -138,9 +138,9 @@ describe('ReauthSheet', () => {
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {
           const sheet = draw(vm, { theme });
-          // The sheet is a dialog named by its title, and says why it asks.
+          // The sheet is a dialog named by its title, and its title is all it says.
           expect(screen.getByRole('dialog', { name: TITLE }), name).toBe(sheet);
-          expect(within(sheet).getByText('This keeps your account safe.'), name).toBeTruthy();
+          expect(sheet.textContent, name).not.toContain('keeps your account safe');
           expect(sheet.textContent, name).not.toContain('{{');
           expect(sheet.textContent, name).not.toContain('<');
           // The options and the code are never on screen together.
@@ -222,9 +222,7 @@ describe('ReauthSheet', () => {
     expect(within(sheet).queryByTestId('auth.reauth-email')).toBeNull();
     expect(within(sheet).queryByTestId('auth.apple-button')).toBeNull();
     expect(sheet.textContent).toContain('fixture@example.test');
-    expect(within(sheet).getByTestId('auth.code-no-email').textContent).toBe(
-      'No email after a few minutes? Check your spam folder, or\u00a0try\u00a0again\u00a0tomorrow.',
-    );
+    expect(within(sheet).queryByTestId('auth.code-no-email')).toBeNull();
     expect(within(sheet).getByTestId('auth.code-resend-live').textContent).toBe(
       'Send a new code in 30 seconds',
     );

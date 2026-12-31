@@ -6,8 +6,7 @@ import * as fixtures from './safety.fixtures';
 
 const REPORT = [
   'reportClosed',
-  'reportChoosingPost',
-  'reportChoosingComment',
+  'reportChoosingMessage',
   'reportChoosingUser',
   'reportChoosingPerson',
   'reportChoosingDeclaration',
@@ -16,7 +15,15 @@ const REPORT = [
   'reportError',
   'reportRateLimited',
 ] as const;
-const BLOCK = ['blockClosed', 'blockOpen', 'blockSending', 'blockError', 'blockDone'] as const;
+const BLOCK = [
+  'blockClosed',
+  'blockOpen',
+  'blockSending',
+  'blockError',
+  'blockDone',
+  'blockShared',
+  'blockSharedLeave',
+] as const;
 const SHARE = [
   'shareClosed',
   'shareOpenPhone',
@@ -45,7 +52,7 @@ describe('safety fixtures', () => {
       REPORT.filter((name) => name.startsWith('reportChoosing')).map(
         (name) => reports[name].target?.type,
       ),
-    ).toEqual(['post', 'comment', 'user', 'person', 'declaration']);
+    ).toEqual(['message', 'user', 'person', 'declaration']);
     expect(reports.reportError.errorCode).toBe('unavailable');
     expect(reports.reportRateLimited.errorCode).toBe('rate_limited');
 
@@ -55,6 +62,8 @@ describe('safety fixtures', () => {
       'sending',
       'error',
       'done',
+      'idle',
+      'idle',
     ]);
     expect(blocks.blockOpen.target?.handle).toBe('test_bell');
     expect(blocks.blockClosed.target).toBeNull();

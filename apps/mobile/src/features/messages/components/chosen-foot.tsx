@@ -1,7 +1,9 @@
+import { formatNumber } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { SEALED } from '@/lib/private-chats';
 import type { UserEntry } from '@/lib/view-models/common.types';
 import { Button } from '@/ui/components/button';
 import { Chip } from '@/ui/components/chip';
@@ -39,7 +41,7 @@ export function ChosenFoot({
   onGo: () => void;
   testID: string;
 }): JSX.Element {
-  const { t } = useInboxT();
+  const { t, locale } = useInboxT();
   const refused = chosen.entries.filter(({ user }) => chosen.refused.includes(user.id));
   const [first] = refused;
   return (
@@ -88,7 +90,11 @@ export function ChosenFoot({
           </ScrollView>
         )}
       </View>
-      {chosen.isFull ? (
+      {chosen.groupIsFull === true ? (
+        <Text role="caption" tone="secondary" aria-live="polite" testID="messages.group-full">
+          {t('sealed:group.full', { n: formatNumber(SEALED.groupMost, locale) })}
+        </Text>
+      ) : chosen.isFull ? (
         <Text role="caption" tone="secondary" aria-live="polite">
           {t('messages:newChat.full')}
         </Text>

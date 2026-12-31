@@ -10,6 +10,8 @@ import {
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, StoredList } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
@@ -161,13 +163,36 @@ export async function addEntry(
   });
 }
 
-/** A new identity, for somebody who has no device left. It needs a recent sign-in. */
+/**
+ * Whether devices went off the list at `now`, which is the time of the running transaction. It is asked
+ * after the write, which holds the list: before it another start may still be under way.
+ */
+async function hasRemovedAt(tx: Tx, accountId: string, now: Date): Promise<boolean> {
+  // index: chat_devices_account_all
+  const gone = await tx.execute<{ one: number }>(
+    sql`select 1 as one from chat_devices
+        where account_id = ${accountId}::uuid and status = 'removed'
+          and removed_at = ${now.toISOString()}::timestamptz
+        limit 1`,
+    'objects',
+  );
+  return gone.length > 0;
+}
+
+/**
+ * A new identity, for somebody who has no device left. It needs a recent sign-in. Whoever had a device is
+ * told by email (D-1208): those devices are signed out by now, so no screen could say it.
+ */
 export async function resetIdentity(deps: Deps, viewer: Viewer, entry: string): Promise<void> {
   const input = { ...personOf(viewer), entry: bytesOf(entry), signedInAt: viewer.authenticatedAt };
   await writeEntry(deps, viewer, true, async (store, tx, now) => {
     const done = await store.resetIdentity(tx, { ...input, now });
     if (!done.ok) {
       throw refused(done.code, now);
+    }
+    const { userId } = viewer;
+    if (await hasRemovedAt(tx, userId, now)) {
+      await enqueueOf(deps)('notify.email', { template: 'chats_fresh_start', userId }, { tx });
     }
   });
 }

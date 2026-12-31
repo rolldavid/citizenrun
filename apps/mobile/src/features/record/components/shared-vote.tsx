@@ -41,13 +41,16 @@ export function voteShare(
 /**
  * A row of votes as its list draws it. While sharing is open the share icon stands in the line of its
  * receipt under a pointer or the keyboard's focus, and a long press on that line shares it too: the
- * words over it can be selected, which a long press on them does.
+ * words over it can be selected, which a long press on them does. Sharing often opens once the rows
+ * stand already: a row takes the icon in then and stays the same row, with the pointer and the focus
+ * on it.
  */
 export function SharedVoteRow({ of, ...row }: VoteRowProps & { of: RecordVoteRow }): JSX.Element {
   const target = voteShareTarget(of);
   const { t } = useTranslation('record');
   const { receipt } = row;
-  if (!useShareOffer() || target === null || receipt === null) return <VoteRow {...row} />;
+  const isOpen = useShareOffer();
+  if (target === null || receipt === null) return <VoteRow {...row} />;
   return (
     <ShareRow
       target={target}
@@ -59,7 +62,16 @@ export function SharedVoteRow({ of, ...row }: VoteRowProps & { of: RecordVoteRow
       testID={`${row.testID}-share`}
       own={true}
     >
-      {({ icon, ...press }) => <VoteRow {...row} receipt={{ ...receipt, ...press, over: icon }} />}
+      {({ icon, onLongPress, onFocusChange }) => (
+        <VoteRow
+          {...row}
+          receipt={{
+            ...receipt,
+            onFocusChange,
+            ...(isOpen ? { onLongPress, over: icon } : {}),
+          }}
+        />
+      )}
     </ShareRow>
   );
 }

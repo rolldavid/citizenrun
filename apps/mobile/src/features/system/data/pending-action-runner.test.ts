@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { listenToFollows } from '@/lib/follow-notices';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import {
   askForAccount,
@@ -81,6 +82,44 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()).toMatchObject({ action, status: 'done', errorCode: null });
     pendingActionResult()?.onDismiss();
     expect(pendingActionResult()).toBeNull();
+  });
+
+  describe('a follow the server ties to a chat', () => {
+    const FOLLOWS = writes.filter(
+      ([{ kind }]) => kind === 'follow_office' || kind === 'follow_person',
+    );
+    const heard = vi.fn();
+    beforeEach(() => {
+      heard.mockReset();
+      onTestFinished(listenToFollows(heard));
+    });
+
+    it.each(FOLLOWS)(
+      'says what became of the chat, and nothing beside it: %o',
+      async (action, path) => {
+        for (const state of ['joined', 'pending', 'full', 'chat_limit', 'left']) {
+          heard.mockReset();
+          const response = { following: true, chat: { state, roomId: ID } };
+          answer(path, json(200, response));
+          await press(action, '/');
+          expect(heard, state).toHaveBeenCalledTimes(1);
+          expect(heard, state).toHaveBeenCalledWith(
+            expect.objectContaining({ following: true, response }),
+          );
+          expect(pendingActionResult(), state).toBeNull();
+        }
+      },
+    );
+
+    it('names what is followed where there is no chat to speak of', async () => {
+      const [action, path] = FOLLOWS[0] ?? expect.unreachable();
+      for (const state of ['paused', 'none', 'closed', 'unavailable']) {
+        answer(path, json(200, { following: true, chat: { state, roomId: null } }));
+        await press(action, '/');
+        expect(pendingActionResult(), state).toMatchObject({ action, status: 'done' });
+      }
+      expect(heard).not.toHaveBeenCalled();
+    });
   });
 
   it('likes the one issue that was pressed, by name, and nothing else', async () => {
@@ -250,7 +289,7 @@ describe('runPendingAction', () => {
     expect(pendingActionResult()).toMatchObject({ status: 'failed', errorCode: 'forbidden' });
   });
 
-  it('an offer of help is sent once and opens the thread it made', async () => {
+  it('an offer of help is sent once and leads to the person, where the two have a chat', async () => {
     const thread = '01890000-0000-7000-8000-0000007000aa';
     const action = { kind: 'help', userId: ID, handle: 'test_bell' } as const;
     const path = `/v1/users/${ID}/help`;
@@ -260,7 +299,7 @@ describe('runPendingAction', () => {
     expect(stub.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
       `POST ${path}`,
     ]);
-    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${thread}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${ID}` }]);
     expect(pendingActionResult()).toMatchObject({ action, status: 'done' });
 
     // With no thread to open, the page stays; a person who takes no offers is said to take none.

@@ -73,6 +73,18 @@ const CONFIRM: GroupViewModel = {
 };
 
 export const group = OWNED;
+/** So many people that they are searched. */
+export const groupMany: GroupViewModel = {
+  ...OWNED,
+  people: groupPeople(
+    Array.from({ length: 40 }, (_person, n) => ({
+      ref: fixtureId(1_000 + n),
+      user: n === 0 ? VIEWER : person(2_000 + n, `test_${String(n)}`, `Neighbor ${String(n)}`),
+      role: n === 0 ? 'owner' : 'member',
+    })),
+    { id: VIEWER.id, role: 'owner' },
+  ),
+};
 /** As somebody sees it who does not run it. */
 export const groupAsMember: GroupViewModel = {
   ...OWNED,
@@ -96,6 +108,7 @@ export const groupPerson: GroupViewModel = {
   person: MEMBER,
   onBack: noop,
 };
+export const groupSealedPerson: GroupViewModel = { ...groupPerson, onReport: noop };
 export const groupAdmin: GroupViewModel = { ...groupPerson, person: ADMIN };
 export const groupRemove = CONFIRM;
 export const groupNewOwner: GroupViewModel = { ...CONFIRM, question: 'owner' };

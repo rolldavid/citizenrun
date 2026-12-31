@@ -307,6 +307,19 @@ export function bundleProblems(
   return problems;
 }
 
+/** What stands in for the encryption in tests: it protects nothing. */
+const STAND_IN =
+  /@citizenrun\/messaging\/(?:dist|src)\/(?:.*\/)?testing\/|\/src\/test\/platform\//u;
+
+/** One line for each chunk of the export that holds a stand-in, whichever page loads it and when. */
+export function standInProblems(chunks: readonly Pick<Chunk, 'name' | 'modules'>[]): string[] {
+  return chunks.flatMap(({ name, modules }) =>
+    modules
+      .filter((module) => STAND_IN.test(module))
+      .map((module) => `chunk ${name}: holds ${module}, which is for tests alone`),
+  );
+}
+
 /** A source path as the source map writes it, made relative to the repository root. */
 export function normaliseSource(source: string, root: string): string {
   const path = source.startsWith('file://') ? fileURLToPath(source) : source;
@@ -741,6 +754,7 @@ export async function main(args: readonly string[]): Promise<number> {
   const problems = [
     ...bundleProblems(measures, config.limitBytes, config.settled, config.lazy),
     ...coldLoadProblems(coldLoads, ceilings),
+    ...standInProblems(readChunks(distDir, root)),
   ];
   for (const problem of problems) {
     console.error(problem);

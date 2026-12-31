@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stageIn } from '../../components/stage';
 import type { Stage } from '../../components/stage';
+import { quietOn } from '../quiet';
 
 import { wideFrameOf } from './frame';
 import type { WideFrame } from './frame';
@@ -27,6 +28,7 @@ function stageOf(width: number, height: number): Stage {
   return stage;
 }
 const STAGE = stageOf(1440, 900);
+const QUIET = quietOn(STAGE, { y: 247, width: 560, height: 72 });
 
 type Seen = { at: number; story: WideStory; frame: WideFrame };
 /** Plays a scroll: `where` answers its place at a second. */
@@ -39,7 +41,7 @@ function play(plan: WidePlan, seconds: number, where: (time: number) => number):
     seen.push({
       at,
       story: structuredClone(story),
-      frame: wideFrameOf(plan, story, STAGE, LETTERS),
+      frame: wideFrameOf(plan, story, STAGE, LETTERS, QUIET),
     });
   }
   return seen;
@@ -212,6 +214,21 @@ describe.each(OPEN)('the wide story with $name', ({ open }) => {
     ];
     for (const { frame } of seen) expect(shown(frame, closed)).toEqual([]);
   });
+});
+
+it('keeps the map quiet behind the small line, goes with it and is gone when it is', () => {
+  const plan = widePlanOf(OPEN[0].open);
+  const there = play(plan, 4, (time) => time / 4);
+  const back = play(plan, 4, (time) => 1 - time / 4);
+  for (const { frame, at } of [...there, ...back]) {
+    const said = `at ${String(at)}`;
+    const words = frame.parts['hero'];
+    expect(frame.map.quiet.x, said).toBe(QUIET.x);
+    expect(frame.map.quiet.y, said).toBeCloseTo(QUIET.y - at * HEIGHT + (words?.y ?? 0), 6);
+    expect(frame.map.quietShare, said).toBeCloseTo(words?.o ?? 0, 2);
+  }
+  expect(lastOf(back).frame.map).toMatchObject({ quiet: QUIET, quietShare: 1 });
+  expect(lastOf(there).frame.map.quietShare).toBe(0);
 });
 
 it('stands still when nothing changes, so its clock can stop', () => {

@@ -18,7 +18,7 @@ export const pgChatSize: ChatSizeReader = async (db) => {
   const [row] = await db.execute<{ bytes: string }>(
     sql`select sum(pg_total_relation_size(name::regclass))::text as bytes
         from unnest(array['chat_envelopes', 'chat_tree_pieces', 'chat_invitations', 'chat_welcomes',
-                          'chat_key_packages', 'chat_device_lists', 'chat_pairings',
+                          'chat_key_packages', 'chat_key_claims', 'chat_device_lists', 'chat_pairings',
                           'chat_device_proofs', 'chat_queues', 'chat_cursors', 'chat_people',
                           'chat_devices', 'chat_identities', 'chat_sealed_files']) as t (name)`,
     'objects',

@@ -25,6 +25,15 @@ describe('FakeClock', () => {
     expect(clock.now().toISOString()).toBe('2028-01-01T00:00:00.000Z');
   });
 
+  it('goes on to the next UTC day only when too little of this one is left', () => {
+    const clock = new FakeClock('2027-03-05T23:50:00.000Z');
+    clock.leaveOfDay(10 * 60_000);
+    expect(clock.now().toISOString()).toBe('2027-03-05T23:50:00.000Z');
+    clock.advance(1_000);
+    clock.leaveOfDay(10 * 60_000);
+    expect(clock.now().toISOString()).toBe('2027-03-06T00:00:00.000Z');
+  });
+
   it('refuses an invalid date', () => {
     expect(() => new FakeClock('not a date')).toThrow(RangeError);
   });

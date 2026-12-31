@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Page, Route, WebSocketRoute } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
+import { storeOrigin } from '../store-origin.ts';
 
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 
@@ -185,7 +186,7 @@ function members(): Json[] {
 const INVITATION = idOf(8005, 1);
 const FILE_UPLOAD = idOf(8008, 1);
 /** The stack's own object store: the page's policy lets a browser send a file to no other. */
-const BUCKET = new URL(process.env.TEST_S3_ENDPOINT || 'http://localhost:8333').origin;
+const BUCKET = storeOrigin(process.env.TEST_S3_ENDPOINT);
 /** Where a file is saved from: the app opens an address of a store only over https, or on this machine. */
 const FILES = 'https://files.example.test';
 const AGENDA: Json = {
@@ -643,6 +644,27 @@ test('what is written stands at the end at once, and once', async ({ page }) => 
   ).toHaveLength(2);
 });
 
+test('who sends with the arrow goes on writing', async ({ page }) => {
+  await serve(page);
+  await page.goto(`/chats/discussion/${ROOM}`);
+  const field = page.getByTestId(messages.composer);
+  await field.click();
+  // The next words need no press.
+  for (const words of ['First of mine', 'Second of mine']) {
+    await page.keyboard.type(words);
+    await page.getByTestId(messages.send).click();
+    await expect(page.getByText(words, { exact: true })).toBeInViewport();
+    await expect(field).toBeFocused();
+  }
+  // Whoever put the keyboard away before the press does not get it back; a mouse has none.
+  await page.keyboard.type('Third of mine');
+  await field.blur();
+  await page.getByTestId(messages.send).click();
+  await expect(page.getByText('Third of mine', { exact: true })).toBeInViewport();
+  const isMouse = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+  await (isMouse ? expect(field) : expect(field).not).toBeFocused();
+});
+
 test('the socket says that something is new, and what was missed without it is read afterwards', async ({
   page,
 }) => {
@@ -793,19 +815,16 @@ async function inView(page: Page): Promise<{ position: number; top: number }[]> 
   );
 }
 
-test('while discussions and groups are closed, direct messages work and one line says the rest', async ({
+test('while discussions and groups are closed, direct messages work and a discussion says so', async ({
   page,
 }) => {
   const server = await serve(page);
   server.joinsOpen = false;
   await page.goto('/chats');
   await expect(page.getByTestId(messages.row).first()).toBeVisible();
-  await expect(page.getByTestId(messages.roomsSoon)).toHaveText(
-    'Discussions and groups open soon.',
-  );
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.filterGroup).click();
-  await expect(page.getByText('Groups open soon.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No groups yet.' })).toBeVisible();
 
   await page.goto(`/chats/discussion/office-${OFFICE}`);
   await expect(page.getByTestId(messages.outsideSentence)).toHaveText(

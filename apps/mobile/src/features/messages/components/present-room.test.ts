@@ -21,6 +21,7 @@ vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
 vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 vi.mock('@/ui/components/office-tile', () => ({ OfficeTile: (): null => null }));
 vi.mock('@/ui/components/avatar', () => ({ Avatar: (): null => null }));
+vi.mock('@/ui/components/icon', () => ({ Icon: (): null => null }));
 vi.mock('@/ui/components/shared-item-card', () => ({
   SharedItemCard: (): null => null,
   SharedItemThumb: (): null => null,

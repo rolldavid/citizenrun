@@ -427,7 +427,12 @@ describe('the celebration', () => {
 
   it('on the plan itself it leaves the page as it is', async () => {
     await celebrate({ openPlan: false });
-    expect(celebration()?.textContent).toContain('Your run plan is ready.');
+    // What comes next is told only to a screen reader.
+    expect(celebration()?.textContent).not.toContain('Your run plan is ready.');
+    await pass(motion.duration.sheet);
+    expect(screen.getByTestId('run.celebration-said').textContent).toContain(
+      'Your run plan is ready.',
+    );
     await pass(motion.duration.celebrationHold);
     await pass(motion.duration.fade);
     expect(celebration()).toBeNull();

@@ -12,6 +12,7 @@ import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
+import { privateCoreFake } from '@/test/platform/private-core';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -133,6 +134,36 @@ describe('useSettingsViewModel', () => {
       ]);
     });
     expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
+  });
+
+  it('asks first where signing out removes the private chats of this browser', async () => {
+    const me = fixtureMe();
+    const flags = { ...me.flags, protectedChats: { enabled: true, message: null } };
+    writeMeToCache(queryClient.get(), { ...me, flags });
+    const hook = renderHookWithClient(() => useSettingsViewModel());
+    const loses = () => dataOf(hook.result.current).loses;
+    const leave = () => {
+      act(() => {
+        dataOf(hook.result.current).onLogout();
+      });
+    };
+    sessionFake.setCredential('cookie');
+    privateCoreFake.keep(me.id);
+    leave();
+    await waitFor(() => {
+      expect(loses()).toMatchObject({ open: true, inBrowser: true });
+    });
+    act(() => loses()?.onCancel());
+    expect(loses()?.open).toBe(false);
+    expect(sessionFake.calls).toEqual([]);
+    leave();
+    await waitFor(() => {
+      expect(loses()?.open).toBe(true);
+    });
+    act(() => loses()?.onConfirm());
+    await waitFor(() => {
+      expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
+    });
   });
 
   it('logs out while offline', async () => {

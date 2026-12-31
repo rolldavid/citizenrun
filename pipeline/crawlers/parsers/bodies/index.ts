@@ -22,6 +22,25 @@ import { readAndSecondCheckBoard } from './winner-key-scorer.ts';
 
 export type { CmsFamily } from './cms.ts';
 export { CMS_FAMILIES, cmsFamilyFromToken, cmsFamilyToken, detectCmsFamily } from './cms.ts';
+export {
+  MUNICIPAL_GOVERNANCE_SLUG_VARIANTS,
+  buildMinutesFallbackProbeUrls,
+  extractMeetingDate,
+  extractMeetingLinksFromMinutesIndex,
+  extractMinutesRollCallOfficials,
+  isBlankRosterPage,
+  parseTribeEventsResponse,
+  parseWpMediaPdfResponse,
+  probeBlankRosterMinutesFallback,
+  subtractMonthsIso,
+} from './blank-roster-minutes-fallback.ts';
+export type {
+  BlankRosterMinutesResult,
+  MinutesFallbackProbePlan,
+  MinutesMeetingCandidate,
+  MinutesOfficial,
+  MinutesRollCallResult,
+} from './blank-roster-minutes-fallback.ts';
 export type { BodyMember, MemberFamily, MemberRole } from './members.ts';
 export {
   AT_LARGE_LABEL,
@@ -51,6 +70,23 @@ export type {
   BoardSizeUnitKind,
   NumberedSeatMatch,
 } from './board-size.ts';
+export {
+  ServerPacingGuard,
+  evaluateBoardFreshness,
+  extractPlainLineBoardBlock,
+  hasHeldAddressCountyProof,
+  inferBoardSizeFromProvedBlock,
+  isRefusalRedirectUrl,
+} from './held-block.ts';
+export type {
+  BoardFreshnessInput,
+  BoardFreshnessVerdict,
+  HeldAddressCandidate,
+  HeldBlockExtractOptions,
+  HeldBlockExtractResult,
+  HeldBlockLayout,
+  HeldBlockMember,
+} from './held-block.ts';
 export {
   checkElectedNotAppointed,
   checkMemberNotStaff,

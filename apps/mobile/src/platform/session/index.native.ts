@@ -4,7 +4,14 @@ import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { advanceSession, endSession, sessionGeneration } from '@/lib/session-generation';
+import { noteGone, noteOnlyHere, noteSignedIn } from '@/lib/private-chats-note';
+import {
+  advanceSession,
+  endSession,
+  resumeSession,
+  sessionGeneration,
+} from '@/lib/session-generation';
+import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
 import { push } from '@/platform/push';
@@ -263,10 +270,15 @@ async function hydrate(): Promise<SessionPresence> {
     return 'absent';
   }
   token = stored;
+  resumeSession(storage.signedInPerson());
   return 'present';
 }
 
-async function adopt(info: { token: string | null; expiresAt: string }): Promise<void> {
+async function adopt(info: {
+  token: string | null;
+  expiresAt: string;
+  person?: SessionPerson;
+}): Promise<void> {
   const next = info.token;
   if (next === null) {
     return; // E-AUTH-02 intent 'add_email': the session is unchanged
@@ -274,7 +286,14 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
   if (!TOKEN_PATTERN.test(next)) {
     throw new PlatformError('session', 'session.store_failed');
   }
-  advanceSession();
+  advanceSession(info.person?.id);
+  try {
+    storage.announceSession(info.person ?? null);
+    // Those of anybody else have only run out: who is here now is known by the sign-in.
+    noteSignedIn(info.person?.id ?? null);
+  } catch {
+    // dropped: the session is taken over all the same
+  }
   const generation = sessionGeneration();
   // Both marks are about the session before this one.
   restoreKey.setRegistered(false);
@@ -305,6 +324,14 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   void push.clearDelivered();
   try {
     storage.clearUserData();
+  } catch {
+    // dropped
+  }
+  try {
+    storage.announceSession(null);
+    // The notes go with every end but one that nobody asked for.
+    if (reason === 'unauthorized' || reason === 'replaced') noteOnlyHere(null);
+    else noteGone();
   } catch {
     // dropped
   }

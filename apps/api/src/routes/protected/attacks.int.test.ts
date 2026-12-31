@@ -9,8 +9,8 @@ import {
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
-import { rateLimits } from '@citizenrun/db';
-import { sql } from 'drizzle-orm';
+import { chatKeyClaims, chatKeyPackages, rateLimits } from '@citizenrun/db';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -45,6 +45,7 @@ const open = (enabled: boolean) =>
 beforeEach(async () => {
   await open(true);
   testApp = await createTestApp();
+  testApp.deps.clock.leaveOfDay(7 * 60_000); // many of the limits below are of a day
 });
 
 async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
@@ -958,8 +959,7 @@ describe('bytes that nobody can read', () => {
         .poll(async () => {
           const [row] = await tx.execute<{ n: number }>(
             sql`select count(*)::int as n from pg_locks where not granted
-                and database = (select oid from pg_database where datname = current_database())
-                or not granted and database is null`,
+                and pg_backend_pid() = any(pg_blocking_pids(pid))`,
             'objects',
           );
           return row?.n ?? 0;
@@ -1046,6 +1046,69 @@ describe('the devices of others', () => {
     for (const { account } of [ada, ben, eve]) {
       expect(keys.join()).not.toContain(account);
     }
+  });
+
+  it('lose no second key to a request that is sent again because its answer was lost', async () => {
+    const [ada, ben, eve] = [
+      await TestPhone.ready(testApp),
+      await TestPhone.ready(testApp),
+      await TestPhone.ready(testApp),
+    ];
+    const { db, clock } = testApp.deps;
+    const refOf = ({ account, device }: TestPhone) => ({ account, device });
+    const [adas, bens] = [refOf(ada), refOf(ben)];
+    const body = { chat: null, devices: [adas, bens], request: randomUUID() };
+    type Given = { packages: unknown[] };
+    const take = (by: TestPhone, change: object = {}) =>
+      by.post('/chat-packages', { ...body, ...change });
+    const keysOf = async (one: TestPhone): Promise<number> =>
+      db.$count(chatKeyPackages, eq(chatKeyPackages.deviceId, one.device));
+    const before = await keysOf(ada);
+
+    // Two at once, and more after them: one answer, one key of each, one of the three of the day.
+    const [one, two] = await Promise.all([take(eve), take(eve)]);
+    const first = await eve.took<Given>(one);
+    expect(first.packages).toHaveLength(2);
+    expect(await eve.took(two)).toEqual(first);
+    clock.advance(15 * 60_000 - 1);
+    for (let n = 0; n < CLAIMS_PER_DAY + 1; n += 1) {
+      expect(await eve.took(await take(eve, { devices: [bens, adas] }))).toEqual(first);
+    }
+    expect(await keysOf(ada)).toBe(before - 1);
+
+    // What is kept names nobody and cannot be read without the id.
+    const [row, ...more] = await db.select().from(chatKeyClaims);
+    expect(more).toEqual([]);
+    const plain = `${row?.mark ?? ''} ${Buffer.from(row?.answer ?? []).toString('latin1')}`;
+    for (const { account, device } of [ada, ben, eve]) {
+      expect(plain).not.toContain(account);
+      expect(plain).not.toContain(device);
+    }
+    expect(plain).not.toContain(body.request);
+
+    // The id is of no use to anybody else, nor to the same one for something else.
+    const theirs = await ben.took<Given>(await take(ben));
+    const other = await eve.took<Given>(await take(eve, { devices: [adas] }));
+    for (const taken of [...theirs.packages, ...other.packages]) {
+      expect(first.packages).not.toContainEqual(taken);
+    }
+
+    // Keys of the own devices are not counted, so an answer with nothing else is not kept.
+    const own = await eve.took<Given>(await take(eve, { devices: [refOf(eve)] }));
+    expect(own.packages).toHaveLength(1);
+    expect(await db.$count(chatKeyClaims)).toBe(3);
+
+    // After its time it is a new one, which counts: the third for Ada.
+    clock.advance(1);
+    const third = await eve.took<Given>(await take(eve));
+    expect(third).not.toEqual(first);
+    await refused(await take(eve, { request: randomUUID() }), 'later');
+    // A request that was refused leaves nothing, and the one before it is still answered.
+    expect(await db.$count(chatKeyClaims)).toBe(3);
+    expect(await eve.took(await take(eve))).toEqual(third);
+    // Whether somebody may ask is looked at each time.
+    await insertBlock(db, { blockerId: ada.account, blockedId: eve.account });
+    await refused(await take(eve), 'not_found');
   });
 
   it('lose keys to somebody who asks for those of fifty others a day, and to no longer list', async () => {

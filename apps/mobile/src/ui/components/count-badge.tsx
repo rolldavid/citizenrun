@@ -18,7 +18,8 @@ export function countBadgeOverflows(count: number): boolean {
 }
 
 export type CountBadgeProps = {
-  count: number;
+  /** 'some' draws a plain dot: something is new, and how much is not known. */
+  count: number | 'some';
   /** Default 'corner': on an icon's corner. 'row': at the end of a rail row. */
   size?: 'corner' | 'row';
   /** Set on the pill, so a test can read the count a control shows. */
@@ -37,7 +38,7 @@ export function CountBadge({
   const theme = useTheme();
   const { fontScale } = useBreakpoint();
   const { t } = useTranslation('common');
-  if (!(count > 0)) {
+  if (count !== 'some' && !(count > 0)) {
     return null;
   }
   // The line of the count grows with the text size, the app's and the system's, and the badge
@@ -53,22 +54,34 @@ export function CountBadge({
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
     >
-      <View
-        {...(testID === undefined ? {} : { testID })}
-        style={{
-          minWidth: side,
-          minHeight: side,
-          borderRadius: radius.full,
-          backgroundColor: theme.color.brand,
-          paddingHorizontal: space.x1,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Text role="meta" tone="onBrand" tabular>
-          {countBadgeOverflows(count) ? t('ui.badge.overflow') : String(count)}
-        </Text>
-      </View>
+      {count === 'some' ? (
+        <View
+          {...(testID === undefined ? {} : { testID })}
+          style={{
+            width: size.unreadDot,
+            height: size.unreadDot,
+            borderRadius: radius.full,
+            backgroundColor: theme.color.brand,
+          }}
+        />
+      ) : (
+        <View
+          {...(testID === undefined ? {} : { testID })}
+          style={{
+            minWidth: side,
+            minHeight: side,
+            borderRadius: radius.full,
+            backgroundColor: theme.color.brand,
+            paddingHorizontal: space.x1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text role="meta" tone="onBrand" tabular>
+            {countBadgeOverflows(count) ? t('ui.badge.overflow') : String(count)}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

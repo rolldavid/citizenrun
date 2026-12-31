@@ -85,17 +85,28 @@ function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
   return subtitle === null ? word : t('messages:row.detail', { kind: word, place: subtitle });
 }
 
+/** What stands in place of the newest text of a private chat this device has no text of. */
+function unheld(
+  { isNotOpened, isElsewhere, isSilent }: ChatEntry | ConversationEntry,
+  t: TFunction,
+): string | null {
+  if (isNotOpened === true) return t('sealed:line.notOpened');
+  if (isElsewhere === true) return t('sealed:line.elsewhere');
+  return isSilent === true ? '' : null;
+}
+
 export function presentChatRow(
-  { thread, href }: ChatEntry,
+  entry: ChatEntry,
   t: TFunction,
   ctx: RowCtx,
   selected: boolean,
 ): ChatRowProps {
+  const { thread, href } = entry;
   return {
     picture: pictureOf(thread),
     detail: kindOf(thread, t),
     title: thread.title,
-    preview: chatPreview(thread, t),
+    preview: unheld(entry, t) ?? chatPreview(thread, t),
     time: chatTime(thread.activityAt, t, ctx),
     // What is open is being read.
     unread: thread.unread && !selected,
@@ -125,14 +136,16 @@ function requestText(last: LastMessage, t: TFunction): string {
 
 /** A message request: the person who asks, with the handle, and the first words. */
 export function presentRequestRow(
-  { conversation, href }: ConversationEntry,
+  entry: ConversationEntry,
   t: TFunction,
   ctx: RowCtx,
   selected: boolean,
 ): ChatRowProps {
+  const { conversation, href } = entry;
   const { other, lastMessage: last } = conversation;
   const handle = AT + other.handle;
-  const text = last === null ? t('common:ui.message.removed') : requestText(last, t);
+  const text =
+    unheld(entry, t) ?? (last === null ? t('common:ui.message.removed') : requestText(last, t));
   return {
     picture: {
       kind: 'person',

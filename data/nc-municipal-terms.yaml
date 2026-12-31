@@ -13,6 +13,9 @@ sources:
   - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
   - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2025/Candidate%20Filing/Candidate_Listing_2025.csv
   - url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  - url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-25.html
+  - url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-18.html
+  - url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2025-13.html
 entries:
   - unit_key: census:110034
     office_type_id: city-council
@@ -246,11 +249,11 @@ entries:
   - unit_key: census:110072
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF SNOW HILL TOWN COMMISSIONER'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 2
   - unit_key: census:110076
@@ -338,21 +341,21 @@ entries:
   - unit_key: census:110093
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF ABERDEEN BOARD OF COMMISSIONERS'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:110094
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF TAYLORTOWN COUNCIL MEMBER'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:110095
     office_type_id: city-council
@@ -714,11 +717,11 @@ entries:
   - unit_key: census:131707
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF LONG VIEW ALDERMAN WARD 02'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:131708
     office_type_id: city-council
@@ -1069,31 +1072,31 @@ entries:
   - unit_key: census:131746
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF PINEBLUFF BOARD OF COMMISSIONERS'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:131747
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF VASS BOARD OF COMMISSIONERS'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:131748
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'FOXFIRE VILLAGE COUNCIL MEMBER'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:131749
     office_type_id: city-council
@@ -1474,9 +1477,12 @@ entries:
   - unit_key: census:139457
     office_type_id: city-council
     term_years: 4
-    source: 3
-    election_date: '2023-11-07'
+    source: 9
+    election_date: '2025-06-26'
     contest: 'TOWN OF GRANTSBORO COUNCILMAN'
+    schedule: nc_municipal
+    cycle_first: 2028
+    cycle_every: 2
   - unit_key: census:139458
     office_type_id: city-council
     term_years: 4
@@ -1835,11 +1841,11 @@ entries:
   - unit_key: census:171162
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF MAIDEN COUNCILMEN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:171163
     office_type_id: city-council
@@ -2515,50 +2521,50 @@ entries:
   - unit_key: census:171238
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF CAMERON BOARD OF COMMISSIONERS'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:171239
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF CARTHAGE BOARD OF COMMISSIONERS'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 2
   - unit_key: census:171240
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF ROBBINS BOARD OF COMMISSIONERS'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 2
   - unit_key: census:171241
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'TOWN OF SOUTHERN PINES COUNCIL MEMBER'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:171242
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'VILLAGE OF PINEHURST COUNCIL MEMBER'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:171244
     office_type_id: city-council
@@ -3216,11 +3222,11 @@ entries:
   - unit_key: census:186779
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'CITY OF CLAREMONT COUNCILMEN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:186780
@@ -3363,11 +3369,11 @@ entries:
   - unit_key: census:191043
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF BELVILLE COMMISSIONER'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:191044
     office_type_id: city-council
@@ -3568,11 +3574,11 @@ entries:
   - unit_key: census:193815
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'VILLAGE OF WHISPERING PINES COUNCIL MEMBER'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 2
   - unit_key: census:193816
@@ -3842,11 +3848,11 @@ entries:
   - unit_key: census:202302
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'CITY OF NEW BERN ALDERMAN WARD 04'
-    schedule: nc_municipal_runoff
-    cycle_first: 2025
+    schedule: nc_municipal
+    cycle_first: 2030
     cycle_every: 4
   - unit_key: census:202303
     office_type_id: city-council
@@ -3921,12 +3927,12 @@ entries:
     cycle_every: 2
   - unit_key: census:205060
     office_type_id: city-council
-    term_years: 2
-    source: 5
-    election_date: '2025-11-04'
+    term_years: 4
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF BOLIVIA ALDERMAN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:205061
     office_type_id: city-council
@@ -3969,11 +3975,11 @@ entries:
   - unit_key: census:205065
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF CATAWBA COUNCILMEN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:205066
     office_type_id: city-council
@@ -4063,21 +4069,21 @@ entries:
   - unit_key: census:205075
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF PINK HILL BOARD OF COMMISSIONERS'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 1
   - unit_key: census:205076
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'CITY OF MARION CITY COUNCIL'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 2
   - unit_key: census:205077
@@ -4259,11 +4265,11 @@ entries:
   - unit_key: census:208949
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'CITY OF KANNAPOLIS COUNCIL MEMBER'
-    schedule: nc_municipal
-    cycle_first: 2025
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:208950
     office_type_id: city-council
@@ -4296,29 +4302,29 @@ entries:
   - unit_key: census:208953
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF BROOKFORD ALDERMEN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:208954
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'CITY OF HICKORY ALDERMAN WARD 04'
-    schedule: nc_municipal_primary
-    cycle_first: 2025
+    schedule: nc_municipal
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:208955
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'CITY OF NEWTON COUNCIL'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:208956
     office_type_id: city-council
@@ -4489,11 +4495,11 @@ entries:
   - unit_key: census:208974
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'TOWN OF OLD FORT ALDERMAN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:208975
@@ -4633,11 +4639,11 @@ entries:
   - unit_key: census:208990
     office_type_id: city-council
     term_years: 4
-    source: 6
-    election_date: '2026-11-03'
+    source: 7
+    election_date: '2026-07-02'
     contest: 'CITY OF ALBEMARLE CITY COUNCIL MEMBER AT-LARGE'
-    schedule: nc_municipal
-    cycle_first: 2026
+    schedule: nc_municipal_partisan
+    cycle_first: 2028
     cycle_every: 2
   - unit_key: census:208991
     office_type_id: city-council
@@ -4878,11 +4884,11 @@ entries:
   - unit_key: census:212978
     office_type_id: city-council
     term_years: 4
-    source: 5
-    election_date: '2025-11-04'
+    source: 8
+    election_date: '2026-06-24'
     contest: 'CITY OF CONOVER COUNCILMEN'
     schedule: nc_municipal
-    cycle_first: 2025
+    cycle_first: 2028
     cycle_every: 2
     seats_up: 3
   - unit_key: census:212979

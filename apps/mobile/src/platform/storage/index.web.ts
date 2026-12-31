@@ -2,7 +2,15 @@ import { sessionOwner } from '@/lib/session-generation';
 import { PlatformError } from '@/platform/shared';
 
 import { createStorageCore } from './core';
-import { hasOwner, isOwnedValue, isSessionEpoch, ruleFor, WEB_KEY_PREFIX } from './keys';
+import {
+  hasOwner,
+  isOwnedValue,
+  isSessionEpoch,
+  PRIVATE_CHATS_OF,
+  privateChatsNotesIn,
+  ruleFor,
+  WEB_KEY_PREFIX,
+} from './keys';
 import type { StorageKeyRule, StorageScope } from './keys';
 import type { AppStorage, SessionEpoch, StorageEntries, StorageKey, Unsubscribe } from './types';
 
@@ -141,6 +149,48 @@ function onSessionChangedElsewhere(listener: () => void): Unsubscribe {
   return stop;
 }
 
+function privateChatsNotes(): ReturnType<AppStorage['privateChatsNotes']> {
+  try {
+    const area = browserArea('persistent');
+    if (area !== null) {
+      return privateChatsNotesIn(
+        namesIn(area)
+          .filter((name) => name.startsWith(WEB_KEY_PREFIX + PRIVATE_CHATS_OF))
+          .map((name) => [
+            name.slice(WEB_KEY_PREFIX.length),
+            JSON.parse(area.getItem(name) ?? 'null'),
+          ]),
+      );
+    }
+  } catch {
+    // what this tab knows
+  }
+  return privateChatsNotesIn(core.entries('persistent'));
+}
+
+/** Written and removed at once: the write itself is the word to the other tabs. */
+const CHATS_SEEN = WEB_KEY_PREFIX + 'chats.seen';
+
+function announceChatsSeen(): void {
+  try {
+    const area = browserArea('persistent');
+    area?.setItem(CHATS_SEEN, newMark());
+    area?.removeItem(CHATS_SEEN);
+  } catch {
+    // dropped: the other tabs keep their mark until Chats is opened there
+  }
+}
+
+function onChatsSeenElsewhere(listener: () => void): Unsubscribe {
+  const hear = ({ key, newValue }: StorageEvent): void => {
+    if (key === CHATS_SEEN && newValue !== null) listener();
+  };
+  window.addEventListener('storage', hear);
+  return () => {
+    window.removeEventListener('storage', hear);
+  };
+}
+
 function hydrateScope(scope: StorageScope, now: Date): void {
   const area = areaOf(scope);
   if (area === null) {
@@ -175,6 +225,19 @@ function hydrateScope(scope: StorageScope, now: Date): void {
   }
 }
 
+/**
+ * Who was here is not left standing where the browser takes no other word for it: a store that is full,
+ * or has refused a write earlier, still lets go of what it holds.
+ */
+function dropPersonIn(key: StorageKey): void {
+  if (key !== EPOCH_KEY && !key.startsWith(PRIVATE_CHATS_OF)) return;
+  try {
+    browserArea('persistent')?.removeItem(WEB_KEY_PREFIX + key);
+  } catch {
+    // the browser gives nothing back
+  }
+}
+
 function writeThrough(key: StorageKey, value: unknown): void {
   const rule = ruleFor(key);
   if (rule === null) {
@@ -183,6 +246,7 @@ function writeThrough(key: StorageKey, value: unknown): void {
   onDevice.delete(key);
   const area = areaOf(rule.scope);
   if (area === null) {
+    dropPersonIn(key);
     return;
   }
   try {
@@ -195,6 +259,7 @@ function writeThrough(key: StorageKey, value: unknown): void {
     lastWriteError = null;
   } catch {
     unavailable.add(rule.scope);
+    dropPersonIn(key);
     lastWriteError = new PlatformError('storage', 'storage.write_failed');
   }
 }
@@ -261,11 +326,19 @@ export const storage: AppStorage = {
     }
   },
   isSessionElsewhere,
-  announceSession: (signedInAt, isSamePerson = false) => {
-    storage.set(EPOCH_KEY, { id: isSamePerson ? storedEpoch().id : newMark(), signedInAt });
+  announceSession: (signIn, isSamePerson = false) => {
+    storage.set(EPOCH_KEY, {
+      id: isSamePerson ? storedEpoch().id : newMark(),
+      signedInAt: signIn?.signedInAt ?? null,
+      person: signIn?.id ?? null,
+    });
     knownEpoch = storedEpoch().id;
   },
   lastSignIn: () => storedEpoch().signedInAt,
+  signedInPerson: () => storedEpoch().person ?? null,
+  privateChatsNotes,
+  announceChatsSeen,
+  onChatsSeenElsewhere,
   onSessionChangedElsewhere,
   flush: () => (lastWriteError === null ? Promise.resolve() : Promise.reject(lastWriteError)),
   isPersisted: (key) => onDevice.has(key),

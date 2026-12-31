@@ -1505,6 +1505,22 @@ export function neCountyOfficialPdfUrl(
   return `${NE_COUNTY_INDEX_URL}election_files/${encodeURIComponent(entry.indexSlug)}/${String(year)}_${kindLabel}_official_results.pdf`;
 }
 
+/**
+ * Secondary county-site results index URL (`<origin>/election-office/local-election-results`)
+ * used when a Nebraska county publishes its local results archive on its own `.ne.gov` or
+ * `*countyne.gov` website in addition to or instead of `countyelectionresults.nebraska.gov`.
+ */
+export function neCountySiteResultsPageUrl(countySiteUrl: string): string | null {
+  try {
+    const parsed = new URL(countySiteUrl);
+    if (parsed.protocol !== 'https:') return null;
+    if (!/(?:countyne\.gov|\.ne\.gov)$/iu.test(parsed.hostname)) return null;
+    return `${parsed.origin}/election-office/local-election-results`;
+  } catch {
+    return null;
+  }
+}
+
 /** Stored bucket filename for one Nebraska county export (`<countyFips>-<slug>-<date>.<ext>`). */
 export function neCountyStoredFileName(
   entry: Pick<NeCountyIndexEntry, 'countyFips' | 'indexSlug'>,

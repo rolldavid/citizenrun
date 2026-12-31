@@ -139,6 +139,8 @@ export type ApiEnv = Readonly<{
   devRoutes: boolean;
   captureMail: boolean;
   isIndexable: boolean;
+  /** Known robots are refused and no sitemap is served. */
+  closedToRobots: boolean;
   mapUrlsFromRequestOrigin: boolean;
   redirectHttp: boolean;
   strictResponses: boolean;
@@ -811,6 +813,7 @@ export function loadEnv(
     devRoutes: infra.ENABLE_DEV_ROUTES,
     captureMail: (appEnv === 'local' || appEnv === 'ci') && owner.RESEND_API_KEY === null,
     isIndexable: appEnv === 'production',
+    closedToRobots: appEnv === 'staging',
     mapUrlsFromRequestOrigin: appEnv === 'local',
     redirectHttp: appEnv === 'staging' || appEnv === 'production',
     strictResponses: infra.NODE_ENV === 'test',

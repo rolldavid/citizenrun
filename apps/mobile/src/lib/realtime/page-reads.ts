@@ -14,4 +14,4 @@ export {
   showMessages,
 } from './page-events';
 export { pageAt } from './thread-history';
-export { noteInserted, threadPageFn } from './thread-pages';
+export { threadPageFn } from './thread-pages';

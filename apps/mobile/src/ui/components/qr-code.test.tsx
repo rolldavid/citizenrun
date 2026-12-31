@@ -115,6 +115,17 @@ describe('QrCode', () => {
     warnings.mockRestore();
   });
 
+  it('a large code is dark on light in both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const box = draw({ ...ALL.version7, large: true }, { theme, textScale: 1 });
+      expect(box.style.width).toBe(`${String(size.qrCode * 1.5)}px`);
+      expect(written(box.querySelector('rect')?.getAttribute('fill') ?? '')).toBe(
+        written(color.light.surface),
+      );
+      expect(written(pathOf(box).getAttribute('fill') ?? '')).toBe(written(color.light.text));
+    }
+  });
+
   it('the fixtures hold the two states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     // A version 2 code is 25 modules a side, a version 7 code 45.

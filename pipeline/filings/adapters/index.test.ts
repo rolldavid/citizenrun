@@ -6,6 +6,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { PIPELINE_STATES } from '../../lib/states.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import type { FetchResult, Fetcher } from '../../lib/fetch/types.ts';
+import { localOnlySources } from '../local-only.ts';
+import { FilingFetchError } from '../types.ts';
+import type { AdapterContext, ParseContext } from '../types.ts';
 import { CLASS_C_STATES, CRAWL_NOTICE_ADAPTERS } from './crawl-notices/adapter.ts';
 import {
   DuplicateAdapterError,
@@ -123,6 +128,7 @@ describe('the filing adapter registry', () => {
       'hi-csc-finance',
       'ia-ecdb-finance',
       'id-sos',
+      'il-county-2027',
       'il-sbe-finance',
       'in-sos',
       'ks-sos',
@@ -199,6 +205,7 @@ describe('the filing adapter registry', () => {
       'ga-notices',
       'il-notices',
       'mi-notices',
+      'mo-notices',
       'ms-notices',
       'nj-notices',
       'oh-notices',
@@ -286,9 +293,11 @@ describe('the filing adapter registry', () => {
     // Ohio's host refused automation; Illinois's Board is a crawl host with no filing adapter.
     expect(noneIds).toContain('oh-sos');
     expect(none.find((entry) => entry.id === 'oh-sos')?.reason).toBe('blocked');
-    // Pennsylvania's database answered a challenge; Hawaii's terms forbid automated collection.
+    // Pennsylvania's database answered a challenge; Hawaii's terms note is recorded while its adapter remains pending.
     expect(none.find((entry) => entry.id === 'pa-dos')?.reason).toBe('blocked');
-    expect(none.find((entry) => entry.id === 'hi-elections')?.reason).toBe('terms');
+    const hiEntry = (await loadSources()).find((entry) => entry.id === 'hi-elections');
+    expect(hiEntry?.schedule).toBeDefined();
+    expect(hiEntry?.schedule !== undefined && 'none' in hiEntry.schedule).toBe(true);
     // Massachusetts's and New York's lists answered a challenge.
     expect(none.find((entry) => entry.id === 'ma-sos')?.reason).toBe('blocked');
     expect(none.find((entry) => entry.id === 'ny-sbe')?.reason).toBe('blocked');
@@ -567,5 +576,81 @@ describe('table configurations', () => {
       'fixture',
     );
     expect(buildFilingRegistry([statewide]).jurisdictions.size).toBe(0);
+  });
+});
+
+describe('scheduled adapter live-fetch guard', () => {
+  it('never allows a scheduled non-local-only filing adapter to reject with disallowed without issuing a request', async () => {
+    const sources = await loadSources();
+    const localOnly = localOnlySources(FILING_ADAPTERS, sources, {});
+    const emptyParse: ParseContext = {
+      state: 'US',
+      today: '2026-12-30',
+      checkedAt: '2026-12-30T09:29:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const scheduledHttpAdapters = FILING_ADAPTERS.filter(
+      (adapter) =>
+        !NOTICES.has(adapter.id) &&
+        !localOnly.has(adapter.id) &&
+        sources.some((s) => s.id === adapter.id && s.mode !== 'browser'),
+    );
+    expect(scheduledHttpAdapters.map((a) => a.id)).toEqual(
+      expect.arrayContaining([
+        'co-sos',
+        'co-tracer-candidates',
+        'il-county-2027',
+        'in-sos',
+        'ne-sos',
+      ]),
+    );
+    for (const adapter of scheduledHttpAdapters) {
+      let requests = 0;
+      const fetcher = {
+        userAgent: 'test-agent',
+        fetch(): Promise<FetchResult> {
+          requests += 1;
+          return Promise.resolve({ kind: 'error', status: 500, reason: 'network' });
+        },
+        download(): Promise<FetchResult> {
+          requests += 1;
+          return Promise.resolve({ kind: 'error', status: 500, reason: 'network' });
+        },
+        stream() {
+          requests += 1;
+          return Promise.resolve({ kind: 'error', status: 500, reason: 'network' } as const);
+        },
+      } as unknown as Fetcher;
+      const ctx: AdapterContext = {
+        run: {
+          bucket: createMemoryBucket(),
+          fetcher,
+          now: new Date('2026-12-30T09:29:00.000Z'),
+          today: '2026-12-30',
+          runId: `guard-${adapter.id}`,
+          dryRun: false,
+          log: { info: () => undefined, warn: () => undefined, error: () => undefined },
+        } as unknown as AdapterContext['run'],
+        parse: { ...emptyParse, state: adapter.state },
+        previous: null,
+      };
+      let error: unknown = null;
+      try {
+        await adapter.fetch(ctx);
+      } catch (caught) {
+        error = caught;
+      }
+      if (error instanceof FilingFetchError && error.reason === 'disallowed') {
+        expect(
+          requests,
+          `${adapter.id} rejected disallowed without issuing a request`,
+        ).toBeGreaterThan(0);
+      }
+    }
   });
 });

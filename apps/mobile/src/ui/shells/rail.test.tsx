@@ -546,6 +546,14 @@ describe('Rail', () => {
     expect(seenText(item('activity'))).toBe('Activity');
   });
 
+  it('says that something is new in Chats where there is no number, in both variants', () => {
+    for (const variant of ['labeled', 'icons'] as const) {
+      drawRail({ variant, unread: { chats: 'some', activity: 0 } });
+      expect(item('chats').getAttribute('aria-label')).toBe('Chats, something new');
+      expect(screen.getByTestId(CHATS_BADGE).textContent).toBe('');
+    }
+  });
+
   it('the Chats item carries messages.unread-badge in both variants', () => {
     for (const theme of ['light', 'dark'] as const) {
       // On the icon's corner in the icons rail.

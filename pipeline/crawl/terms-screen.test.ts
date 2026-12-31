@@ -2,16 +2,24 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { extractHtmlText } from '../crawlers/text-html.ts';
-import { findTermsLink, screenTerms } from './terms-screen.ts';
+import { findTermsLink, noteTermsProse, screenTerms } from './terms-screen.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'change');
 const fixture = (file: string): string => readFileSync(join(FIXTURES, file), 'utf8');
 const HOME = 'https://www.zz-fixture.example.test/';
 
 describe('screenTerms', () => {
-  it('a prohibition holds the host', () => {
+  it('a prohibition holds when hold is enabled (default) and records only a note when hold is false', () => {
     expect(screenTerms('Automated scraping of this site is prohibited.')).toEqual({
       held: true,
+      sentence: 'Automated scraping of this site is prohibited.',
+    });
+    expect(screenTerms('Automated scraping of this site is prohibited.', { hold: false })).toEqual({
+      held: false,
+      sentence: 'Automated scraping of this site is prohibited.',
+    });
+    expect(noteTermsProse('Automated scraping of this site is prohibited.')).toEqual({
+      held: false,
       sentence: 'Automated scraping of this site is prohibited.',
     });
   });

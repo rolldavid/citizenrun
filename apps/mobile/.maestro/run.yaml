@@ -153,21 +153,23 @@ onFlowComplete:
 - tapOn:
     text: 'Open'
     optional: true
-- extendedWaitUntil:
-    visible:
-      id: 'settings.push-device-status'
-    timeout: 15000
+# A device that gets notifications has nothing to say about itself: the page begins with its switches.
 - runFlow:
     when:
       true: ${PUSH_CONFIGURED == 'true'}
     commands:
-      - assertVisible:
+      - extendedWaitUntil:
+          visible:
+            id: 'settings.notify-offices'
+          timeout: 15000
+      - assertNotVisible:
           id: 'settings.push-device-status'
-          text: 'This device gets notifications.'
 - runFlow:
     when:
       true: ${PUSH_CONFIGURED != 'true'}
     commands:
-      - assertVisible:
-          id: 'settings.push-device-status'
-          text: "This device doesn't get notifications."
+      - extendedWaitUntil:
+          visible:
+            id: 'settings.push-device-status'
+            text: "This device doesn't get notifications."
+          timeout: 15000

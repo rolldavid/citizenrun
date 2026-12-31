@@ -12,6 +12,7 @@ export type RoomsReader = {
 
 let reader: RoomsReader | null = null;
 let elsewhere: RoomsReader | null = null;
+let beside: RoomsReader | null = null;
 let sender: (text: string) => boolean = () => false;
 
 export const liveRooms: {
@@ -21,6 +22,8 @@ export const liveRooms: {
   read(next: RoomsReader | null): void;
   /** Who reads while no page of Chats does. */
   readElsewhere(next: RoomsReader | null): void;
+  /** Who hears the same as well: the private chats, wherever the person is. */
+  readBeside(next: RoomsReader | null): void;
   reader(): RoomsReader | null;
 } = {
   carry: (send) => {
@@ -33,5 +36,25 @@ export const liveRooms: {
   readElsewhere: (next) => {
     elsewhere = next;
   },
-  reader: () => reader ?? elsewhere,
+  readBeside: (next) => {
+    beside = next;
+  },
+  reader: () => {
+    const [first, second] = [reader ?? elsewhere, beside];
+    if (first === null || second === null) return first ?? second;
+    return {
+      opened: () => {
+        first.opened();
+        second.opened();
+      },
+      closed: (code) => {
+        first.closed(code);
+        second.closed(code);
+      },
+      frame: (raw) => {
+        first.frame(raw);
+        second.frame(raw);
+      },
+    };
+  },
 };

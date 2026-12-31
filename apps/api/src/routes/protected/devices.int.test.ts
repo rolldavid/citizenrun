@@ -8,8 +8,11 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { fakeProof } from '../../testing/fakes/signature-checks.ts';
+import { duringChange } from '../../testing/held-writes.ts';
+import { queuedJobs } from '../../testing/jobs.ts';
 import { asking, openProtected, refused, two } from '../../testing/protected-chats.ts';
-import { TestPhone, hashOfText, wire } from '../../testing/protected-phone.ts';
+import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
+import type { TestResponse } from '../../testing/request.ts';
 
 // The devices of a person: their signed list, their codes and their sign-ins.
 
@@ -154,5 +157,89 @@ describe('devices', () => {
     expect(await ann.took(await ask(ann, ben.account))).toEqual({ lists: [] });
     const devices = [{ account: ben.account, device: ben.device }];
     await refused(await ann.post('/chat-packages', { chat: null, devices }), 'not_found');
+  });
+});
+
+describe('a fresh start', () => {
+  /** What is told by email, by whose account. */
+  const told = async () =>
+    (await queuedJobs(testApp.deps.db, 'notify.email')).map(({ data }) => data);
+  const mailTo = ({ account }: TestPhone) => ({ template: 'chats_fresh_start', userId: account });
+  const anew = (phone: TestPhone) => phone.entry({ identity: hashOfText(some()) });
+  const startsFresh = (phone: TestPhone, entry = anew(phone)) =>
+    phone.post('/chat-devices/reset', { entry });
+
+  it('is told to a person who had a device, and says nothing of any device', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const phone = await ann.another();
+    await phone.took(await startsFresh(phone));
+    await refused(await ann.get('/chat-devices'), 'session_closed');
+    expect(await told()).toEqual([mailTo(ann)]);
+  });
+
+  it('is told each time, however many devices went', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const { path, answer } = await asking(ann);
+    await ann.took(await ann.post(path, answer));
+    const [phone, next] = [await ann.another(), await ann.another()];
+    await phone.took(await startsFresh(phone));
+    expect(await told()).toEqual([mailTo(ann)]);
+    testApp.deps.clock.advance(60_000);
+    await next.took(await startsFresh(next));
+    expect(await told()).toEqual([mailTo(ann), mailTo(ann)]);
+  });
+
+  it('is told of no first device, and of none that joins, changes or goes', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const { tablet, path, answer } = await asking(ann);
+    await ann.took(await ann.post(path, answer));
+    const off = { number: 3, previous: hashOfText(answer.entry), action: 'remove' } as const;
+    const entry = ann.entry({ ...off, device: tablet.device });
+    await ann.took(await ann.post('/chat-devices/entries', { entry, expected: 2, device: null }));
+    // Nobody had a device here, so nothing was taken from them.
+    const ben = await TestPhone.signedIn(testApp);
+    await ben.took(await startsFresh(ben));
+    expect(await told()).toEqual([]);
+  });
+
+  it('that is refused is told to nobody', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const [phone, ben] = [await ann.another(), await TestPhone.signedIn(testApp)];
+    await refused(await startsFresh(phone, some()), 'signature_invalid');
+    await refused(await startsFresh(phone, anew(ben)), 'signature_invalid');
+    await refused(await startsFresh(phone, ann.firstEntry().entry), 'list_changed');
+    testApp.deps.clock.advance(60 * 60_000);
+    await refused(await startsFresh(phone), 'recent_sign_in_required');
+    await ann.took(await ann.get('/chat-devices'));
+    expect(await told()).toEqual([]);
+  });
+
+  /** Both are sent while the list of the account is held, and go on one after the other. */
+  const atOnce = (ann: TestPhone, sends: () => Promise<TestResponse>[]) =>
+    duringChange(
+      (tx) =>
+        tx.execute(
+          sql`select 1 from chat_identities where account_id = ${ann.account}::uuid for update`,
+        ),
+      () => Promise.all(sends()),
+    );
+
+  it('is told once when the same one comes twice at the same time', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const phone = await ann.another();
+    const entry = anew(phone);
+    const answers = await atOnce(ann, () => [startsFresh(phone, entry), startsFresh(phone, entry)]);
+    expect(answers.map(({ status }) => status).sort()).toEqual([204, 409]);
+    expect(await told()).toEqual([mailTo(ann)]);
+  });
+
+  it('is told for each of two at the same time, for the second ends the first', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const phones = [await ann.another(), await ann.another()];
+    const answers = await atOnce(ann, () => phones.map((phone) => startsFresh(phone)));
+    expect(answers.map(({ status }) => status)).toEqual([204, 204]);
+    expect(await told()).toEqual([mailTo(ann), mailTo(ann)]);
+    const open = await Promise.all(phones.map((phone) => phone.get('/chat-devices')));
+    expect(open.map(({ status }) => status).sort()).toEqual([200, 401]);
   });
 });

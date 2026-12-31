@@ -9,9 +9,6 @@ import type { RecordTopicProps } from './record-topic';
 const MONEY_FOOTER =
   'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.';
 
-const TOPICS_NOTE =
-  'Recorded votes we could match to an issue. Each row says which side it counts. Press a row to see every vote.';
-
 const EMPTY_TOPIC = {
   families: [],
   largerBills: [],
@@ -127,7 +124,6 @@ export const STATES = {
         composition: [SENATE_COMPOSITION],
       },
     ],
-    topicsNote: TOPICS_NOTE,
     topics: [
       countedTopic('gallery.record-section-directed-topic-0', 'A', null, 'for'),
       countedTopic('gallery.record-section-directed-topic-1', 'B', null, 'against'),
@@ -138,7 +134,6 @@ export const STATES = {
   listed: {
     ...frame('listed'),
     bodies: [{ id: 'zz-house', name: null, lines: [], summary: null, composition: null }],
-    topicsNote: null,
     topics: [
       listedTopic('gallery.record-section-listed-topic-0', 'A', 4),
       listedTopic('gallery.record-section-listed-topic-1', 'B', 2),
@@ -154,7 +149,6 @@ export const STATES = {
       testID: 'gallery.record-section-fixed-state-coverage',
     },
     bodies: [],
-    topicsNote: null,
     topics: [
       {
         ...EMPTY_TOPIC,
@@ -208,7 +202,6 @@ export const STATES = {
         composition: null,
       },
     ],
-    topicsNote: TOPICS_NOTE,
     topics: [
       countedTopic('gallery.record-section-two-bodies-topic-0', 'A', 'Fixture Senate', 'for'),
     ],
@@ -239,7 +232,6 @@ export const STATES = {
         ],
       },
     ],
-    topicsNote: TOPICS_NOTE,
     topics: [
       {
         ...PRIOR_TOPIC,
@@ -267,7 +259,6 @@ export const STATES = {
       testID: 'gallery.record-section-documents-only-coverage',
     },
     bodies: [],
-    topicsNote: null,
     topics: [],
     note: null,
   },

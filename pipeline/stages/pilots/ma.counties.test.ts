@@ -57,11 +57,12 @@ const DELEGATE_TOWNS = [
   'Yarmouth',
 ];
 
-/**
- * The keys of the county offices still held in the family record (Berkshire's northern and southern
- * registry districts, whose towns are not derived): none may reach an office.
- */
-const HELD_KEYS = ['berkshire-register-of-deeds-northern', 'berkshire-register-of-deeds-southern'];
+/** All 21 Massachusetts registry of deeds districts are now present (including all three Berkshire districts). */
+const BERKSHIRE_REGISTRY_KEYS = [
+  'berkshire-register-of-deeds-northern',
+  'berkshire-register-of-deeds-middle',
+  'berkshire-register-of-deeds-southern',
+];
 
 /** The state's jurisdiction, which holds the counties fragment's statewide entries. */
 const STATE = 'state:MA';
@@ -209,10 +210,10 @@ describe('Massachusetts counties fragment', () => {
       expect(set.counties, set.id).toEqual([expect.stringMatching(/^25001\d{5}$/)]);
     }
     // The county offices of the counties with no government and the districts of towns:
-    // 14 sheriffs, 14 registers of probate, 16 clerks, 15 registers of deeds and 11 district
-    // attorneys, each on a county set of the fragment, with the county schedule and party tracks.
+    // 14 sheriffs, 14 registers of probate, 16 clerks, 17 registers of deeds (including all 3
+    // Berkshire districts) and 11 district attorneys, each on a county set of the fragment.
     const statewide = whole.template.statewide.filter((o) => o.schedule === MA_COUNTY_STATE);
-    expect(statewide).toHaveLength(70);
+    expect(statewide).toHaveLength(72);
     const types = new Map<string, number>();
     for (const o of statewide) {
       types.set(o.office_type, (types.get(o.office_type) ?? 0) + 1);
@@ -221,11 +222,11 @@ describe('Massachusetts counties fragment', () => {
     }
     expect(Object.fromEntries(types)).toEqual({
       sheriff: 14,
-      'county-row-other': 45,
+      'county-row-other': 47,
       'district-attorney': 11,
     });
-    for (const key of HELD_KEYS) {
-      expect(statewide.map((o) => o.key)).not.toContain(key);
+    for (const key of BERKSHIRE_REGISTRY_KEYS) {
+      expect(statewide.map((o) => o.key)).toContain(key);
     }
   });
 
@@ -336,11 +337,20 @@ describe('Massachusetts counties fragment', () => {
     );
   });
 
-  it('held county offices are absent', () => {
-    const keys = new Set(run.expand.officeRefs.map((r) => r.template_key));
-    for (const key of HELD_KEYS) {
-      expect(keys.has(key), key).toBe(false);
-    }
+  it('all three Berkshire registry of deeds districts are distinct in the fragment', async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const berkshireSets = whole.template.county_sets.filter((s) =>
+      s.id.startsWith('ma-registry-berkshire-'),
+    );
+    expect(berkshireSets.map((s) => [s.id, s.counties.length])).toEqual([
+      ['ma-registry-berkshire-northern', 11],
+      ['ma-registry-berkshire-middle', 12],
+      ['ma-registry-berkshire-southern', 9],
+    ]);
+    // All 32 Berkshire municipalities appear in exactly one Berkshire registry district.
+    const allTowns = berkshireSets.flatMap((s) => s.counties);
+    expect(new Set(allTowns).size).toBe(32);
+    expect(allTowns).toHaveLength(32);
   });
 
   it('elections follow the schedules', () => {

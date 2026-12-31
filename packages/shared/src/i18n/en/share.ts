@@ -3,11 +3,6 @@
 export const share = {
   button: 'Share',
   buttonNamed: 'Share {{name}}',
-  // After a person follows an office, once in a visit.
-  seat: {
-    ask: 'Know someone who should run?',
-    share: 'Share this seat',
-  },
   cardFailed: 'The card did not load.',
   // In a thread, under the words of a shared card.
   by: 'Shared by @{{handle}}',

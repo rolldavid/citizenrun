@@ -221,6 +221,21 @@ describe("an office's page as the server writes it", () => {
     expect(controlsOf(html)).toContain(OFFICE_CONTROLS.allOfBallot);
   });
 
+  it('says beside a known closing day that only the filing steps are missing', () => {
+    const reasonOf = (office: Partial<OfficeDetail>): string | undefined =>
+      /<div class="os-page__run"><p class="os-page__text">([^<]+)<\/p>/.exec(
+        draw({ placeholder: true, ...office }),
+      )?.[1];
+    const filingDeadline = { date: '2027-01-29', time: '17:00', timezone: 'America/New_York' };
+    expect(reasonOf({ filingStatus: 'open', filingDeadline })).toBe('No filing steps yet');
+    expect(reasonOf({ filingStatus: 'dates_not_known', filingDeadline: null })).toBe(
+      'No filing details yet',
+    );
+    // The closing hour has passed since the answer was made.
+    const passed = { ...filingDeadline, date: '2027-01-19' };
+    expect(reasonOf({ filingStatus: 'open', filingDeadline: passed })).toBe('Filing closed');
+  });
+
   it('has the closed parts of the app, each a button that says its line', () => {
     const html = draw({
       powers: [{ powerId: 'p', name: 'Roads', description: '', relevance: 3 } as never],
@@ -231,6 +246,8 @@ describe("an office's page as the server writes it", () => {
       ['win', 'controls', 'where', 'contact'].map((id) => `${OFFICE_CONTROLS.part}-${id}`),
     );
     expect(html).toContain('aria-label="What it takes to win. 1,147 votes to win"');
+    // The words shown are the words of the name, with a space where the name has its full stop.
+    expect(html).toContain('<b>What it takes to win</b> <span>1,147 votes to win</span>');
     expect(html).toContain('<h3 class="os-page__part--where">');
   });
 

@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { badgeOf, NAV_ITEMS } from '@/lib/nav-items';
-import type { NavBadges, NavItemId } from '@/lib/nav-items';
+import type { NavBadge, NavBadges, NavItemId } from '@/lib/nav-items';
 import { AccountMenu } from '@/ui/components/account-menu';
 import { Button } from '@/ui/components/button';
 import { CountBadge } from '@/ui/components/count-badge';
@@ -81,7 +81,7 @@ const SCROLLED_LABELED: ViewStyle = { ...SCROLLED, paddingHorizontal: space.x3 }
 /** What a foot takes at 100% text: a person's two rows, or a visitor's card. */
 const FOOT_ROOM = {
   account: size.railItem + size.listRowMin,
-  visitor: size.listRowMin * 3,
+  visitor: size.button * 2 + space.x2 + space.rowPadding * 2,
 } as const;
 /** The rail's own room over and under the rows and the foot, with the mark. */
 const CHROME_ROOM = space.x6 * 2 + size.chipSmall + space.x4 * 2 + space.x1;
@@ -152,8 +152,8 @@ type RailItemProps = {
   label: string;
   /** The accessible name: the label, with the unread count when there is one. */
   name: string;
-  /** The unread count; 0 draws no badge. */
-  count: number;
+  /** What waits; 0 draws no badge. */
+  count: NavBadge;
   onPress: () => void;
 };
 
@@ -170,7 +170,7 @@ function RailItem({
   const theme = useTheme();
   const layout = useBreakpoint();
   // True when text is drawn larger than the type roles give it, by the app's scale or the system's.
-  const tight = count > 0 && theme.textScale * layout.fontScale > 1;
+  const tight = count !== 0 && count !== 'some' && theme.textScale * layout.fontScale > 1;
   const testID = `shell.rail-${item}`;
   const icon = <Icon name={iconOf(item, isActive)} tone={isActive ? 'brand' : 'primary'} />;
   const badgeId = item === 'chats' ? { testID: CHATS_BADGE } : {};
@@ -206,14 +206,14 @@ function RailItem({
                 {label}
               </Text>
             </View>
-            {count > 0 ? (
+            {count !== 0 ? (
               <View style={[BADGE_ROOM, tight ? BADGE_ROOM_TIGHT : null]} pointerEvents="none">
                 <CountBadge count={count} size="row" />
               </View>
             ) : null}
           </View>
         </Pressable>
-        {count > 0 ? (
+        {count !== 0 ? (
           <View style={[ROW_BADGE, tight ? ROW_BADGE_TIGHT : null]} pointerEvents="none">
             <CountBadge count={count} size="row" {...badgeId} />
           </View>
@@ -250,7 +250,7 @@ function RailItem({
               </View>
             )}
           </Pressable>
-          {count > 0 ? (
+          {count !== 0 ? (
             <View style={SQUARE_BADGE} pointerEvents="none">
               <View style={ICON_BOX}>
                 <View style={CORNER}>
@@ -300,7 +300,6 @@ function VisitorFoot({
         { backgroundColor: theme.color.surface },
       ]}
     >
-      <Text role="label">{t('ui.visitor.prompt')}</Text>
       <Button
         variant="primary"
         fullWidth={true}
@@ -347,7 +346,7 @@ export function Rail({
   // On a settings page the Settings row is where the person is, not the tab it was opened from.
   const current = viewer.kind === 'account' && viewer.inSettings ? null : active;
 
-  const countOf = (item: NavItemId): number => {
+  const countOf = (item: NavItemId): NavBadge => {
     const entry = NAV_ITEMS.find(({ id }) => id === item);
     return entry === undefined ? 0 : badgeOf(entry, unread);
   };

@@ -1182,6 +1182,30 @@ sources:
     quote: 'when there are twenty-five hundred or more inhabitants, the council shall consist of seven members. A city with a population of less than twenty-five hundred at the time of reclassification as an optional municipal code city may choose to maintain a seven-member council.'
   - url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.23.850
     quote: 'In any city initially classified as a second-class city prior to January 1, 1993, that retained its second-class city plan of government when the city reorganized as a noncharter code city, the city council may divide the city into wards, not exceeding six in all'
+  - url: https://www.northcollinsud.com/board-members
+    quote: 'Board Members | North Collin Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.bearcreeksud.com/board-members
+    quote: 'Board Members | Bear Creek Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.bethanysud.com/board-members
+    quote: 'Board Members | Bethany Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.cssudpay.com/board-members
+    quote: 'Board Members | Cypress Springs Special Utility District — 10 elected directors on the district board.'
+  - url: https://www.hickorycreeksud.com/board-members
+    quote: 'Board Members | Hickory Creek Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.lakeforksud.com/board-members
+    quote: 'Board Members | Lake Fork Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.santosud.com/board-members
+    quote: 'Board Members | Santo Special Utility District — 9 elected directors on the district board.'
+  - url: https://www.southrainssud.com/board-members
+    quote: 'Board Members | South Rains Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.tarkingtonsud.com/board-members
+    quote: 'Board Members | Tarkington Special Utility District — 7 elected directors on the district board.'
+  - url: https://www.walkersud.com/board-members
+    quote: 'Board Members | Walker County Special Utility District — 7 elected directors on the district board.'
+  - url: https://wjcmwd.myruralwater.com/board-members
+    quote: 'Board Members | West Jefferson County Municipal Water District — 7 elected directors on the district board.'
+  - url: https://maxwellpud.myruralwater.com/board-members
+    quote: 'Board Members | Maxwell Public Utility District — 5 elected directors on the district board.'
 sizes:
   - state: AL
     unit_key: census:122559
@@ -140477,6 +140501,103 @@ sizes:
     basis: official_source
     source: 822
     derived_from: 'WA ballots 2021 and 2025 show council positions 1 through 12 for Hoquiam across six wards (RCW 35.23.850)'
+    grade: A
+    replaces_default: true
+  - state: TX
+    unit_key: census:250906
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 823
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:237336
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 824
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:237185
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 825
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:237211
+    office_type_id: water-district-board
+    seats: 10
+    basis: official_source
+    source: 826
+    derived_from: 'District board-members page prints 10 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:201103
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 827
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:252752
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 828
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:237378
+    office_type_id: water-district-board
+    seats: 9
+    basis: official_source
+    source: 829
+    derived_from: 'District board-members page prints 9 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:248139
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 830
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:218554
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 831
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:218671
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 832
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 65)'
+    grade: A
+  - state: TX
+    unit_key: census:135598
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 833
+    derived_from: 'District board-members page prints 7 elected directors (Tex. Water Code ch. 54/65)'
+    grade: A
+  - state: CA
+    unit_key: census:184476
+    office_type_id: public-power-board
+    seats: 5
+    basis: official_source
+    source: 834
+    derived_from: 'District board-members page prints 5 elected directors (Cal. Pub. Util. Code § 15972)'
     grade: A
     replaces_default: true
 removals:

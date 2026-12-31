@@ -93,6 +93,23 @@ describe('GroupSheet', () => {
     expect(onPerson).toHaveBeenCalledWith(fixtures.group.people[2]?.ref);
   });
 
+  it('gives a large group a list of its own, and finds a member by name', () => {
+    const onPerson = vi.fn();
+    draw({ ...fixtures.groupMany, onPerson });
+    expect(screen.getByTestId('messages.group-invite')).toBeTruthy();
+    // The list that draws only what is near its view; without a layout it draws all.
+    expect(screen.getByTestId('messages.members-list')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('messages.members-search'), {
+      target: { value: 'neighbor 37' },
+    });
+    expect(said('messages.member')).toEqual(['Neighbor 37. @test_37']);
+    expect(screen.queryByTestId('messages.group-invite')).toBeNull();
+    fireEvent.click(screen.getByTestId('messages.member'));
+    expect(onPerson).toHaveBeenCalledWith(fixtures.groupMany.people[37]?.ref);
+    fireEvent.change(screen.getByTestId('messages.members-search'), { target: { value: 'zz' } });
+    expect(screen.getByTestId('messages.members-none')).toBeTruthy();
+  });
+
   it('keeps initials out of the words of a row, which its name repeats', () => {
     draw(fixtures.group);
     const [first] = screen.getAllByTestId('messages.member');

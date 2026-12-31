@@ -1,5 +1,5 @@
 import type { OfficeSummary } from '@citizenrun/shared';
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import type { ComponentType, JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -35,7 +35,11 @@ import type { AuthT } from './auth-translation';
 // The pictures' drawing code is asked for only where a window has the room to show them, and
 // sign-in goes on without them where it does not come.
 type Pictures = {
-  default: ComponentType<{ offices: readonly OfficeSummary[] | null; tile: BandTile }>;
+  default: ComponentType<{
+    offices: readonly OfficeSummary[] | null;
+    tile: BandTile;
+    onScale?: (scale: number) => void;
+  }>;
 };
 const HeroOffices = lazy(() =>
   import('./hero-offices').then(
@@ -47,8 +51,6 @@ const HeroOffices = lazy(() =>
 // The gradient rounds two corners by itself; the panel stands free, so it cuts all four.
 const ROUND: ViewStyle = { borderRadius: radius.hero, overflow: 'hidden' };
 const COLUMN: ViewStyle = { alignSelf: 'center' };
-const WORDS: ViewStyle = { gap: space.x3 };
-const LINE: ViewStyle = { maxWidth: size.feedColumn };
 const PICTURES: ViewStyle = { marginTop: PICTURES_OVER };
 const MARK: ViewStyle = { position: 'absolute', left: 0, top: 0 };
 const BAND: ViewStyle = {
@@ -71,30 +73,29 @@ const IN_SPARE: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
 };
-const BAND_WORDS: ViewStyle = { gap: space.x2 };
 const NO_OFFICES: readonly OfficeSummary[] = [];
 /** A column narrower than this holds the headline in the smaller of its two sizes. */
 const WIDE_COLUMN = size.landing.text;
 
-/** The headline and its line for a step: what the step is for, in the place that stays. */
-function wordsOf(step: SignUpStep, t: AuthT): { title: string; line: string } {
+/** The headline for a step: what the step is for, in the place that stays. */
+function titleOf(step: SignUpStep, t: AuthT): string {
   switch (step) {
     case 1:
-      return { title: t('auth:hero.start.title'), line: t('auth:hero.start.line') };
+      return t('auth:hero.start.title');
     case 2:
-      return { title: t('auth:hero.photo.title'), line: t('auth:hero.photo.line') };
+      return t('auth:hero.photo.title');
     case 3:
-      return { title: t('auth:hero.handle.title'), line: t('auth:hero.handle.line') };
+      return t('auth:hero.handle.title');
     case 4:
-      return { title: t('auth:hero.issues.title'), line: t('auth:hero.issues.line') };
+      return t('auth:hero.issues.title');
     case 5:
-      return { title: t('auth:hero.location.title'), line: t('auth:hero.location.line') };
+      return t('auth:hero.location.title');
   }
 }
 
 /**
  * The left half of sign-in and of every sign-up step on a wide window: one gradient panel with the
- * lockup at its top and, in one column, a headline, its line and three offices. The headline starts
+ * lockup at its top and, in one column, a headline and three offices. The headline starts
  * on the line the step's own heading starts on. It is a picture's caption, not the page's heading:
  * each step has its own.
  */
@@ -118,7 +119,6 @@ export function AuthHeroHalf({
   const width = heroPictureWidth(half);
   const tile: BandTile = { kind: 'canvas', width, height: width * PICTURE_RATIO };
   const hasRoom = height >= top + words + PICTURES_OVER + tile.height + PANEL_FOOT;
-  const { title, line } = wordsOf(step, t);
   return (
     <View style={ROUND} testID="auth.hero-half">
       <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero">
@@ -129,13 +129,10 @@ export function AuthHeroHalf({
             <View style={[MARK, { top: PANEL_FOOT }]}>
               <Lockup form="full" capHeight={size.wordmarkCap.rail} />
             </View>
-            {/* As tall as two lines and two lines, so the offices stand still while the words change. */}
-            <View style={[WORDS, { minHeight: words }]}>
+            {/* As tall as two lines, so the offices stand still while the words change. */}
+            <View style={{ minHeight: words }}>
               <Text role={column < WIDE_COLUMN ? 'displayHeroMedium' : 'displayHero'} tone="onHero">
-                {title}
-              </Text>
-              <Text role="body" tone="onHeroSecondary">
-                {line}
+                {titleOf(step, t)}
               </Text>
             </View>
             {hasRoom ? (
@@ -168,15 +165,31 @@ export function AuthHeroBand({
   onRoom: () => void;
 }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
-  const { title, line } = wordsOf(1, t);
   const layout = useBreakpoint();
-  const scale = Math.max(layout.fontScale, useTheme().textScale);
+  const told = Math.max(layout.fontScale, useTheme().textScale);
+  // Larger where only the browser enlarges its letters: the offices measure it.
+  const [scale, setScale] = useState(told);
+  const room = useRef<{ width: number; height: number } | null>(null);
   const compact = layout.breakpoint === 'compact';
   // The last size that had room is kept, so the tiles leave as they were.
   const [tiles, setTiles] = useState<{ tile: BandTile; fit: boolean } | null>(null);
   const shown = tiles?.fit === true;
   const shownOffices = tiles?.tile.kind === 'drawing' ? NO_OFFICES : offices;
   const fade = useFade(shown, useReducedMotion() ? 0 : undefined);
+  const settle = (drawnAs: number, isNewScale: boolean): void => {
+    if (room.current === null) return;
+    const { width, height } = room.current;
+    const tile = bandTile(width, height, compact, Math.max(told, drawnAs));
+    // Drawings need no office to be read.
+    if (tile !== null && tile.kind !== 'drawing') onRoom();
+    setTiles((last) => {
+      // Offices that a keyboard sends away leave their place empty while a person types.
+      const fits =
+        tile !== null &&
+        (isNewScale || tile.kind !== 'drawing' || last === null || last.tile.kind === 'drawing');
+      return fits ? { tile, fit: true } : last === null ? null : { ...last, fit: false };
+    });
+  };
   return (
     <View style={[ROUND, GROW]} testID="auth.hero-band">
       <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero" grows={true}>
@@ -186,16 +199,8 @@ export function AuthHeroBand({
             style={SPARE}
             onLayout={(event) => {
               const { width, height } = event.nativeEvent.layout;
-              const tile = bandTile(width, height, compact, scale);
-              // Drawings need no office to be read.
-              if (tile !== null && tile.kind !== 'drawing') onRoom();
-              setTiles((last) => {
-                // Offices that a keyboard sends away leave their place empty while a person types.
-                const fits =
-                  tile !== null &&
-                  (tile.kind !== 'drawing' || last === null || last.tile.kind === 'drawing');
-                return fits ? { tile, fit: true } : last === null ? null : { ...last, fit: false };
-              });
+              room.current = { width, height };
+              settle(scale, false);
             }}
             testID="auth.hero-spare"
           >
@@ -207,21 +212,22 @@ export function AuthHeroBand({
                 importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
               >
                 <Suspense fallback={null}>
-                  <HeroOffices offices={shownOffices} tile={tiles.tile} />
+                  <HeroOffices
+                    offices={shownOffices}
+                    tile={tiles.tile}
+                    onScale={(next) => {
+                      if (next === scale) return;
+                      setScale(next);
+                      settle(next, true);
+                    }}
+                  />
                 </Suspense>
               </Animated.View>
             )}
           </View>
-          <View style={BAND_WORDS}>
-            <Text role={compact ? 'display' : 'displayHeroMedium'} tone="onHero">
-              {title}
-            </Text>
-            <View style={LINE}>
-              <Text role="body" tone="onHeroSecondary">
-                {line}
-              </Text>
-            </View>
-          </View>
+          <Text role={compact ? 'display' : 'displayHeroMedium'} tone="onHero">
+            {titleOf(1, t)}
+          </Text>
         </View>
       </GradientSurface>
     </View>

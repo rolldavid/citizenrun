@@ -1,5 +1,6 @@
 export * from './ids.ts';
 export * from './errors.ts';
+export { ERROR_CODES } from './error-messages.ts';
 export * from './env.ts';
 export type * from './clock.ts';
 export * from './log/index.ts';

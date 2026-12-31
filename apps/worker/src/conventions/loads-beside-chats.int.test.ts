@@ -1,258 +1,204 @@
-import { noteJoinIntent } from '@citizenrun/db';
 import { insertLoadingBundle } from '@citizenrun/db/bundle';
 import {
   fixtureFilingRow,
   fixtureFilingSource,
   fixtureVersion,
   getTestDb,
+  insertDiscussion,
   insertFollow,
+  insertRoomMember,
   insertRoomMessage,
   insertUser,
-  resetDb,
   resetStorage,
   writeFixtureBundle,
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
-import type { FixtureRows } from '@citizenrun/db/testing';
-import type { BFiling, JobName } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { afterEach, expect, it, vi } from 'vitest';
-import { activityRead } from '../jobs/activity/read.ts';
+import { expect, it } from 'vitest';
 import { bundleLoad } from '../jobs/bundle/load.ts';
-import { roomsReconcile } from '../jobs/rooms/reconcile.ts';
-import { roomsSweepJoins } from '../jobs/rooms/sweep-joins.ts';
-import { QUEUE_REGISTRY } from '../queues.ts';
-import { createFakeOutbound } from '../testing/fakes/outbound.ts';
 import { runJob, runQueued } from '../testing/job.ts';
 
-// What is on file of offices, elections and people is the same whether the chats are closed, in use, or
-// open while the jobs of the rooms and of Activity stand still; and no load asks a source for more.
+// Chats and the loads of public data share a database and nothing else: the same loads leave the same
+// rows, whether the chats are closed, open with people writing while a load runs, or paused.
 
 const TODAY = '2027-01-15';
-const START = Date.parse('2027-01-15T06:00:00Z');
-const HOUR_MS = 3_600_000;
 const SEAT = 'zz-fixture-seat-001';
-const GENERAL = '2027-08-03';
+const SWITCHES = ['room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on'];
+const PEOPLE = 5;
 
-type Chats = 'closed' | 'open' | 'stopped';
+type Chats = 'closed' | 'open' | 'paused';
+/** The rows of a table, each as its text, in one order. */
+type Rows = Record<string, string[]>;
 
-/** The jobs of the rooms and of Activity. */
-const isOfChats = (name: JobName): boolean => name.startsWith('rooms.') || name === 'activity.read';
+const clock = new FakeClock(new Date(`${TODAY}T06:00:00Z`));
 
-// The tiles and what overlaps on the map are drawn from the rows compared here.
-const EVERY_QUEUE = QUEUE_REGISTRY.map(({ name }) => name).filter(
-  (name) => name !== 'tiles.prewarm' && name !== 'places.overlaps',
-);
+async function setSwitches(open: Chats): Promise<void> {
+  for (const key of SWITCHES) {
+    const enabled = open === 'open' || (open === 'paused' && key === 'activity_reader_on');
+    await getTestDb().execute(sql`update app_flags set enabled = ${enabled} where key = ${key}`);
+  }
+}
 
-function filing(last: string, status: BFiling['raw']['status']): BFiling {
-  return fixtureFilingRow({
-    officeHint: SEAT,
-    raw: {
-      name: `Fixture ${last}`,
-      first_name: 'Fixture',
-      last_name: last,
-      election_date: GENERAL,
-      status,
-    },
+async function load(
+  minute: number,
+  status: 'committee_registered' | 'filed' | 'withdrawn' | null,
+): Promise<void> {
+  const filings =
+    status === null
+      ? []
+      : [
+          fixtureFilingRow({
+            officeHint: SEAT,
+            raw: {
+              name: 'Fixture Quill',
+              first_name: 'Fixture',
+              last_name: 'Quill',
+              election_date: '2027-08-03',
+              status,
+            },
+          }),
+        ];
+  const version = fixtureVersion(`${TODAY}T06:0${String(minute)}:00Z`, 'full');
+  await writeFixtureBundle({
+    version,
+    files: { ...zzBundle({ today: TODAY, results: 1 }), filings },
+    geometry: zzGeometry(),
+    filingSources: status === null ? [] : [fixtureFilingSource('zz-list', 1)],
   });
-}
-
-/** A first bundle, and one after it in which one withdrew, one is new and an office has another title. */
-function bundles(): [FixtureRows, FixtureRows] {
-  const before = { ...zzBundle({ today: TODAY, results: 1 }), filings: [filing('Quill', 'filed')] };
-  const after = {
-    ...zzBundle({ today: TODAY, results: 1 }),
-    filings: [filing('Quill', 'withdrawn'), filing('Marrow', 'filed')],
-  };
-  after.offices = (after.offices ?? []).map((office) =>
-    office.source_key === SEAT ? { ...office, title: 'Fixture Seat Renamed' } : office,
-  );
-  return [before, after];
-}
-
-async function publish(minute: number, files: FixtureRows): Promise<string> {
-  const version = fixtureVersion(`2027-01-15T06:0${String(minute)}:00Z`, 'full');
-  const filingSources = [fixtureFilingSource('zz-list', files.filings?.length ?? 0)];
-  await writeFixtureBundle({ version, files, geometry: zzGeometry(), filingSources });
-  const id = await getTestDb().transaction((tx) =>
+  const bundleId = await getTestDb().transaction((tx) =>
     insertLoadingBundle(tx, { version, kind: 'full' }),
   );
-  if (id === null) {
-    throw new Error('A bundle of this version already exists.');
-  }
-  return id;
+  if (bundleId === null) throw new Error('A bundle of this version already exists.');
+  const { outcome, error } = await runJob(bundleLoad, { bundleId, mode: 'new' }, { clock });
+  expect(outcome, String(error)).toBe('completed');
+  const matched = await runQueued({ queues: ['filings.match'], clock });
+  expect(matched.map((run) => run.outcome)).toEqual(['completed']);
 }
 
-/** What belongs to accounts, chats and Activity; every other table that holds a row is compared. */
-const OF_PEOPLE = new Set([
-  'activity_reads',
+/** What the test itself writes: who there is, what they follow and say, and the switches. */
+const NOT_LOADED = [
   'app_flags',
   'auth_identities',
   'follows',
-  'notifications',
-  'room_join_intents',
   'room_members',
   'room_messages',
   'room_seats',
   'rooms',
+  // Rows of the migrations, which every test sets again.
+  'state_rules',
   'users',
-]);
+];
+/** The id a load draws, new in each run whatever the chats do. */
+const DRAWN: Readonly<Record<string, string>> = {
+  data_bundles: 'id',
+  bundle_changes: 'bundle_id',
+};
 
-// When a row was written, and the numbers the database counts up as rows are first written, in an order
-// no load promises.
-const OF_THE_RUN = ['created_at', 'updated_at', 'tile_id'];
-
-/** Every row of every table that holds one, by table, with each load named by its place. */
-async function everyRow(loads: readonly string[]): Promise<Map<string, string[]>> {
+/** Every table of the application with its rows, but for those the test writes. */
+async function everything(): Promise<Rows> {
   const db = getTestDb();
-  const tables = await db.execute<{ name: string; shapes: string[] }>(
-    sql`select t.table_name as name,
-               array(select c.column_name::text from information_schema.columns c
-                     where c.table_schema = 'public' and c.table_name = t.table_name
-                       and c.udt_name = 'geometry') as shapes
-        from information_schema.tables t
-        where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
-          and t.table_name <> 'spatial_ref_sys'`,
+  // The rows of one statement get their running numbers in the order they happen to be written. An
+  // area may be drawn from any of its corners: each is read in the one form equal areas share.
+  const tables = await db.execute<{ name: string; numbers: string[]; areas: string[] }>(
+    sql`select c.relname as name,
+               array(select a.attname::text from pg_attribute a
+                     where a.attrelid = c.oid and a.attidentity <> '') as numbers,
+               array(select a.attname::text from pg_attribute a join pg_type y on y.oid = a.atttypid
+                     where a.attrelid = c.oid and y.typname = 'geometry' and not a.attisdropped
+                     order by a.attnum) as areas
+        from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relispartition
+          and not exists (select 1 from pg_depend d where d.classid = 'pg_class'::regclass
+                            and d.objid = c.oid and d.deptype = 'e')
+        order by c.relname`,
     'objects',
   );
-  const all = new Map<string, string[]>();
-  for (const { name, shapes } of tables) {
-    // One shape can be written from any of its corners on.
-    const drawn = shapes.map(
-      (shape) =>
-        sql` || jsonb_build_object(${shape}::text, st_astext(st_normalize(t.${sql.identifier(shape)})))`,
+  const rows: Rows = {};
+  for (const { name, numbers, areas } of tables) {
+    if (NOT_LOADED.includes(name)) continue;
+    // The clock of the database is as new in each run.
+    const drawn = ['created_at', ...numbers, DRAWN[name] ?? ''];
+    const inOneForm = areas.map(
+      (area) =>
+        sql`|| jsonb_build_object(${area}::text, st_astext(st_normalize(t.${sql.identifier(area)})))`,
     );
-    const rows = await db.execute<{ row: Record<string, unknown> }>(
-      sql`select (to_jsonb(t) - ${sql.param(OF_THE_RUN)}::text[])${sql.join(drawn)} as row
+    const found = await db.execute<{ row: string }>(
+      sql`select ((to_jsonb(t) - ${sql.param(drawn)}::text[])
+                  ${sql.join(inOneForm, sql` `)})::text as row
           from ${sql.identifier(name)} t`,
       'objects',
     );
-    if (rows.length === 0) {
-      continue;
-    }
-    const written = rows.map(({ row }) => {
-      const { id, ...rest } = row;
-      return loads.reduce(
-        (text, load, n) => text.replaceAll(load, `load ${String(n + 1)}`),
-        JSON.stringify(typeof id === 'number' ? rest : row),
-      );
-    });
-    all.set(name, written.sort());
+    rows[name] = found.map(({ row }) => row).sort();
   }
-  return all;
+  return rows;
 }
 
-/** The first bundle and then the second one, with what their jobs do, while people follow and write. */
-async function twoLoads(chats: Chats) {
-  await resetDb();
-  await resetStorage();
+/** The three loads in a database of its own state, and what stands in it after them. */
+async function run(chats: Chats): Promise<Rows> {
   const db = getTestDb();
-  const clock = new FakeClock(new Date(START));
-  const outbound = createFakeOutbound();
-  if (chats !== 'closed') {
-    await db.execute(
-      sql`update app_flags set enabled = true
-          where key in ('room_joins_open', 'room_sends_open', 'activity_reader_on')`,
-    );
-  }
-  const queues = EVERY_QUEUE.filter((name) => chats !== 'stopped' || !isOfChats(name));
-  const work = async (): Promise<void> => {
-    const ran = await runQueued({ queues, clock, max: 500 });
-    expect(ran.filter(({ outcome }) => outcome === 'failed')).toEqual([]);
-  };
-  const loads: string[] = [];
-  const load = async (minute: number, files: FixtureRows): Promise<void> => {
-    const bundleId = await publish(minute, files);
-    loads.push(bundleId);
-    const payload = { bundleId, mode: 'new' as const };
-    const { outcome, error } = await runJob(bundleLoad, payload, {
-      clock,
-      outbound: outbound.fetch,
-    });
-    expect(outcome, String(error)).toBe('completed');
-  };
-  const ofChats = async (): Promise<void> => {
-    if (chats !== 'stopped') {
-      for (const job of [roomsSweepJoins, roomsReconcile, activityRead]) {
-        expect((await runJob(job, {}, { clock, outbound: outbound.fetch })).outcome).toBe(
-          'completed',
-        );
-      }
-    }
-  };
-  const [before, after] = bundles();
-
-  await load(1, before);
-  await work();
-  await ofChats();
-
+  await resetStorage();
+  clock.set(new Date(`${TODAY}T06:00:00Z`));
+  await setSwitches(chats);
+  await load(1, null);
   const [office] = await db.execute<{ id: string }>(
     sql`select id from offices where slug = ${SEAT}`,
     'objects',
   );
-  const officeId = office?.id ?? '';
+  if (office === undefined) throw new Error('The office was not loaded.');
   const people: string[] = [];
-  for (let n = 0; n < 5; n += 1) {
-    const userId = (await insertUser(db)).id;
-    people.push(userId);
-    await insertFollow(db, { followerId: userId, targetType: 'office', targetId: officeId });
-    await db.transaction((tx) =>
-      noteJoinIntent(tx, {
-        userId,
-        subject: { kind: 'office', id: officeId },
-        source: 'follow',
-        now: clock.now(),
-      }),
-    );
+  for (let n = 0; n < PEOPLE; n += 1) {
+    const { id } = await insertUser(db);
+    await insertFollow(db, { followerId: id, targetType: 'office', targetId: office.id });
+    people.push(id);
   }
-  await ofChats();
-  const [room] = await db.execute<{ id: string }>(sql`select id from rooms`, 'objects');
-  const talk = async (): Promise<void> => {
-    if (chats === 'open' && room !== undefined) {
-      for (let n = 0; n < 50; n += 1) {
-        await insertRoomMessage(db, { roomId: room.id, senderId: people[n % 5] ?? '' });
-      }
-    }
+  if (chats === 'closed') {
+    await load(2, 'filed');
+    await load(3, 'withdrawn');
+    return everything();
+  }
+  const room = await insertDiscussion(db, { kind: 'office', id: office.id });
+  for (const userId of people) await insertRoomMember(db, room.id, userId);
+  let written = 0;
+  const say = async (): Promise<void> => {
+    await insertRoomMessage(db, { roomId: room.id, senderId: people[written % PEOPLE] ?? '' });
+    written += 1;
   };
-
-  clock.set(new Date(START + HOUR_MS));
-  // The second bundle loads while people write.
-  await Promise.all([load(2, after), talk()]);
-  await work();
-  clock.set(new Date(START + 2 * HOUR_MS));
-  await ofChats();
-  await work();
-  return { rows: await everyRow(loads), calls: outbound.calls };
+  await say();
+  await load(2, 'filed');
+  // While the chats are open somebody writes for as long as the load takes.
+  let loading = chats === 'open';
+  const writing = (async () => {
+    while (loading) await say();
+  })();
+  await load(3, 'withdrawn');
+  loading = false;
+  await writing;
+  if (chats === 'open') expect(written).toBeGreaterThan(5);
+  return everything();
 }
 
-afterEach(() => {
-  vi.restoreAllMocks();
+const left = new Map<string, Rows>();
+
+it.each([
+  ['closed', 'closed'],
+  ['closed again', 'closed'],
+  ['open', 'open'],
+  ['paused', 'paused'],
+] as const)('the loads with chats %s', { timeout: 120_000 }, async (name, chats) => {
+  left.set(name, await run(chats));
 });
 
-it('two loads write the same rows with the chats closed, in use, and with their jobs stopped', async () => {
-  const asked = vi.spyOn(globalThis, 'fetch');
-  const closed = await twoLoads('closed');
-  const open = await twoLoads('open');
-  const stopped = await twoLoads('stopped');
-
-  // Each run was what its name says.
-  const countOf = ({ rows }: typeof closed, name: string): number => rows.get(name)?.length ?? 0;
-  const lived = ['room_members', 'room_messages', 'room_join_intents', 'activity_reads'];
-  expect(lived.map((name) => countOf(closed, name))).toEqual([0, 0, 5, 0]);
-  expect(lived.map((name) => countOf(open, name))).toEqual([5, 50, 0, 2]);
-  expect(lived.map((name) => countOf(stopped, name))).toEqual([0, 0, 5, 0]);
-  expect(open.rows.get('notifications')?.join()).toContain('candidacy_changed');
-  expect(closed.rows.get('offices')?.join()).toContain('Fixture Seat Renamed');
-  expect(closed.rows.get('candidacies')?.join()).toContain('withdrawn');
-
-  const civic = ({ rows }: typeof closed) =>
-    Object.fromEntries([...rows].filter(([name]) => !OF_PEOPLE.has(name)));
-  expect(civic(open)).toEqual(civic(closed));
-  expect(civic(stopped)).toEqual(civic(closed));
-
-  // The bundle is all a load reads: no source is asked for anything, in none of the three.
-  expect([closed, open, stopped].map(({ calls }) => calls)).toEqual([[], [], []]);
-  expect(asked).not.toHaveBeenCalled();
-}, 60_000);
+it('the loads left the same rows, down to the last column', () => {
+  const closed = left.get('closed');
+  if (closed === undefined) throw new Error('The first run left nothing.');
+  // The tables a page about an office reads are among them, and the last load is in them.
+  for (const table of ['offices', 'elections', 'officeholders', 'people', 'results', 'districts']) {
+    expect(closed[table]?.length, table).toBeGreaterThan(0);
+  }
+  expect(closed['candidacies']?.join()).toContain('"status": "withdrawn"');
+  for (const name of ['closed again', 'open', 'paused']) {
+    expect(left.get(name), name).toEqual(closed);
+  }
+});

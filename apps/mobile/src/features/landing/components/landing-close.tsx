@@ -33,10 +33,8 @@ const PICTURE_SHARE = 0.28;
 const MIDDLE: ViewStyle = { alignItems: 'center' };
 const FOOT: ViewStyle = {
   flexDirection: 'row',
-  flexWrap: 'wrap',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  columnGap: space.x8,
+  justifyContent: 'center',
   paddingVertical: space.x4,
 };
 const LINKS: ViewStyle = { flexDirection: 'row', gap: space.x6 };
@@ -125,9 +123,6 @@ export function LandingClose({
         </LandingGround>
       )}
       <View style={[FOOT, { paddingHorizontal: side, backgroundColor: theme.color.bg }]}>
-        <Text role="caption" tone="secondary">
-          {t('example.footer')}
-        </Text>
         <View style={LINKS}>
           <Link
             href={publicPageUrl('/privacy')}

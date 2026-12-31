@@ -118,6 +118,9 @@
     "apps/mobile/src/features/post/components/post-ready.tsx",
     "apps/mobile/src/features/profile/components/person-page.tsx",
     "apps/mobile/src/features/office/components/office-page.tsx",
+    "apps/mobile/src/features/office/components/office-part-bodies.tsx",
+    "apps/mobile/src/features/safety/components/share-menu-rows.tsx",
+    "apps/mobile/src/features/nudges/screens/nudge-slot.tsx",
     "apps/mobile/src/features/profile/components/user-page.tsx",
     "apps/mobile/src/ui/components/qr-code.tsx",
     "apps/mobile/src/features/nudges/data/qr-matrix.ts",
@@ -341,9 +344,10 @@
       "question": "D-822"
     },
     "settings/account": {
-      "bytes": 650000,
-      "date": "2026-12-29",
-      "question": "D-822"
+      "bytes": 666000,
+      "date": "2026-12-30",
+      "question": "D-822",
+      "note": "grew with added official source-cadences URLs"
     },
     "settings/appearance": {
       "bytes": 547000,
@@ -361,14 +365,16 @@
       "question": "D-822"
     },
     "settings/delete-account": {
-      "bytes": 643000,
-      "date": "2026-12-29",
-      "question": "D-822"
+      "bytes": 659000,
+      "date": "2026-12-30",
+      "question": "D-822",
+      "note": "grew with added official source-cadences URLs"
     },
     "settings/export": {
-      "bytes": 644000,
-      "date": "2026-12-29",
-      "question": "D-822"
+      "bytes": 660000,
+      "date": "2026-12-30",
+      "question": "D-822",
+      "note": "grew with added official source-cadences URLs"
     },
     "settings/index": {
       "bytes": 581000,
@@ -407,9 +413,9 @@
       "index": 540537,
       "(tabs)/explore?view|office": 1229051,
       "(tabs)/explore": 788325,
-      "office/[slug]/index": 735818,
-      "c/[slug]/index": 678861,
-      "u/[handle]": 563531,
+      "office/[slug]/index": 656054,
+      "c/[slug]/index": 668181,
+      "u/[handle]": 536002,
       "(tabs)/campaigns": 605785,
       "(tabs)/activity": 614135,
       "(tabs)/profile": 711208,

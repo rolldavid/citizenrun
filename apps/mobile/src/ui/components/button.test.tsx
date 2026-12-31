@@ -686,6 +686,14 @@ describe('Button', () => {
     expect(drawState('twoLines').label.textContent).toBe(STATES.twoLines.label);
   });
 
+  it('a label takes as many lines as it needs in larger text', () => {
+    for (const larger of [1.15, 1.3]) {
+      draw(STATES.twoLines, { textScale: larger });
+      const label = screen.getByText(STATES.twoLines.label);
+      expect(window.getComputedStyle(label).webkitLineClamp, String(larger)).toBe('');
+    }
+  });
+
   it('is never wider than the room it stands in', () => {
     // In a row that wraps, a button as wide as a long label would run off a narrow screen.
     for (const state of ['quiet', 'twoLines'] as const) {

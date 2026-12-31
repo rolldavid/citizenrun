@@ -84,12 +84,13 @@ export const SELECTORS = {
     close: 'share.close',
     message: 'share.message',
     copy: 'share.copy',
-    seatLine: 'share.seat-line',
   },
   votes: {
     list: 'votes.list',
     rowReceipt: derived('votes.row', (n: string) => `votes.row-${n}-receipt`),
     rowShare: derived('votes.row', (n: string) => `votes.row-${n}-share`),
+    // What brings the icon into view and takes it out again.
+    rowSharePlace: derived('votes.row', (n: string) => `votes.row-${n}-share-place`),
     detail: 'votes.detail',
     detailShare: derived<'share'>('votes.detail', () => 'votes.detail-share'),
   },
@@ -242,6 +243,7 @@ export const SELECTORS = {
       (kind: 'office' | 'candidate' | 'post') => `explore.filter-show-${kind}`,
     ),
     resultsSentence: 'explore.results-sentence',
+    resultsLine: 'explore.results-line',
     locationOff: 'explore.location-off',
     locationOffSet: 'explore.location-off-set',
     // Above a visitor's grid: the ZIP field, or what the ZIP code covers.
@@ -339,6 +341,8 @@ export const SELECTORS = {
     // What stands over the bar until it is sent, and a file in a message.
     attachment: 'messages.attachment',
     file: 'messages.file',
+    // The card of an office, a person, a post or an account in a message.
+    shared: 'messages.shared',
     emoji: 'messages.emoji',
     emojiPanel: 'messages.emoji-panel',
     emojiItem: 'messages.emoji-item',
@@ -346,9 +350,8 @@ export const SELECTORS = {
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.
     unverified: 'messages.unverified',
-    // Accept and Decline, in the composer's place in a request.
+    // Accept, in the composer's place in a private request.
     requestAccept: 'messages.request-accept',
-    requestDecline: 'messages.request-decline',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',
     // In a room: the line over what is new, the way to the newest message, the way in for somebody
@@ -358,7 +361,6 @@ export const SELECTORS = {
     join: 'messages.join',
     outsideSentence: 'messages.outside-sentence',
     // The line over the chats while groups and discussions let nobody in.
-    roomsSoon: 'messages.rooms-soon',
     leaveDialog: 'messages.leave-dialog',
     leaveStay: 'messages.leave-stay',
     leaveConfirm: 'messages.leave-confirm',
@@ -385,6 +387,22 @@ export const SELECTORS = {
     // The ways on from an empty list.
     emptyNew: 'messages.empty-new',
     emptyExplore: 'messages.empty-explore',
+    // The question before one deletes a chat.
+    deleteConfirm: 'messages.delete-confirm',
+  },
+  sealed: {
+    // What a browser is to keep of private chats: the card over the list and the sheet before a chat.
+    card: 'sealed.card',
+    cardKeep: 'sealed.card-keep-trusted',
+    cardSession: 'sealed.card-keep-session',
+    keepSheet: 'sealed.keep-sheet',
+    // Where the chats are on another device: the sheet, and its way to begin anew.
+    noOther: 'sealed.no-other',
+    fresh: 'sealed.fresh',
+    // The question before a sign-out takes them away.
+    signOutConfirm: 'sealed.sign-out-confirm',
+    // The one press that tells of an account and blocks it.
+    reportConfirm: 'sealed.report-confirm',
   },
   profile: {
     screen: 'profile.screen',
@@ -843,10 +861,6 @@ export const SELECTORS = {
     rollCall: derived('measure.roll-call', (n: string) => `measure.roll-call-${n}`),
     notFound: 'measure.not-found',
   },
-  // The copy a shared transition flies over the pages.
-  transition: {
-    overlay: 'transition.overlay',
-  },
   // The prompt that asks a visitor for an account over the page they are on.
   signUp: {
     prompt: 'signup.prompt',
@@ -861,13 +875,10 @@ export const SELECTORS = {
     getApp: 'appbar.get-app',
     qr: 'appbar.qr',
   },
-  // The prompts to get the app: each inline nudge by its own id, and an
-  // inline nudge's close button. An id keeps its own spelling.
+  // The prompt to get the app on the run plan, by its own id, and its close button. The id keeps its
+  // own spelling.
   nudge: {
     afterRun: 'nudge.after_run',
-    afterFollowOffice: 'nudge.after_follow_office',
-    messagesInbox: 'nudge.messages_inbox',
-    activityEmpty: 'nudge.activity_empty',
     dismiss: 'nudge.dismiss',
   },
   // The list of active shortcuts that `?` opens.

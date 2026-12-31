@@ -16,7 +16,7 @@ function viewWith(getItem: (key: string) => string | null) {
     kept: { className: 'kept', hidden: true, getAttribute: (name: string) => DATA[name] ?? null },
     back: { hidden: true },
     title: { textContent: 'Sign up or sign in' },
-    body: { textContent: 'Start here.' },
+    body: { hidden: true, textContent: '' },
     focus: 'wide',
   };
   const view = {
@@ -43,7 +43,7 @@ function viewWith(getItem: (key: string) => string | null) {
     kept: parts.kept.hidden ? null : parts.kept.className,
     back: !parts.back.hidden,
     title: parts.title.textContent,
-    body: parts.body.textContent,
+    body: parts.body.hidden ? null : parts.body.textContent,
     focus: parts.focus,
   };
 }
@@ -57,7 +57,7 @@ const PLAIN = {
   kept: null,
   back: false,
   title: 'Sign up or sign in',
-  body: 'Start here.',
+  body: null,
   focus: 'wide',
 };
 const CHAT = {

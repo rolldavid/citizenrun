@@ -164,8 +164,9 @@ function heroOf(html: string): string {
 function summaryOf(html: string): string {
   const hero = heroOf(html);
   const end = '</script></div>';
-  expect(hero.split(end)).toHaveLength(2);
-  return hero.slice(hero.indexOf(end) + end.length);
+  // The announcement bar ends in the same way, and then the first screen does.
+  expect(hero.split(end)).toHaveLength(3);
+  return hero.slice(hero.lastIndexOf(end) + end.length);
 }
 
 function metaContent(html: string, attribute: 'name' | 'property', key: string): string | null {
@@ -1355,7 +1356,10 @@ describe('every page', () => {
         const { status, html } = await page(path, { app, headers: { 'User-Agent': agent } });
         expect(status, path).toBe(200);
         expect(html, path).toMatch(/<div id="os-hero" (?:data-app-bar )?class="/);
-        answers.push(html.includes('<div id="os-hero" data-app-bar '));
+        const hasPlace = html.includes('<div id="os-hero" data-app-bar ');
+        // The bar itself stands where its place is kept, and is the same for every visitor.
+        expect(html.includes('<div class="os-app-bar" data-os-bar>'), path).toBe(hasPlace);
+        answers.push(hasPlace);
       }
       return answers;
     };

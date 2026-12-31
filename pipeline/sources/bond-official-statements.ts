@@ -112,12 +112,35 @@ export type BondOfficialRosterRow = {
 
 export type BondRosterRejectionReason =
   | 'stale_pre_election_os'
+  | 'pre_effective_service_window'
   | 'expired_term'
   | 'excluded_staff_role'
+  | 'excluded_unconfirmed_voting_role'
   | 'excluded_organization'
   | 'vacant_placeholder'
   | 'invalid_name'
   | 'personal_data_detected';
+
+export type BondBoardElectionMethod = 'elected' | 'appointed' | 'mixed' | 'unconfirmed';
+
+export type BondBoardMetadata = {
+  readonly boardYear: string | null;
+  readonly explicitBoardSize: number | null;
+  readonly annualElectionCount: number | null;
+  readonly termYears: number | null;
+  readonly electionMethod: BondBoardElectionMethod;
+};
+
+export type BondRosterCompletenessStatus = 'complete' | 'shortfall' | 'excess' | 'unknown_capacity';
+
+export type BondRosterCompleteness = {
+  readonly status: BondRosterCompletenessStatus;
+  readonly explicitBoardSize: number | null;
+  readonly observedCount: number;
+  readonly shortfall: number;
+};
+
+export type BondServiceWindowStatus = 'current' | 'outgoing_pre_effective' | 'unverified';
 
 export type BondRosterRejection = {
   readonly rawLine: string;
@@ -134,6 +157,15 @@ export type ParseBondOsOptions = {
   readonly lastElectionDate?: IsoDate | null;
   /** Explicit bond sale or Official Statement dated date (`YYYY-MM-DD`); extracted if omitted. */
   readonly saleDate?: IsoDate | null;
+  /**
+   * Optional statutory effective date (`YYYY-MM-DD`) for the newly elected class (for example
+   * `2026-07-01` for NY school boards elected in May). When set and `saleDate < serviceEffectiveDate`,
+   * rows without an explicit future `termEnd > today` are rejected as `pre_effective_service_window`
+   * so May-to-June statements do not overwrite post-July service.
+   */
+  readonly serviceEffectiveDate?: IsoDate | null;
+  /** Allow standalone `Secretary` rows when local evidence confirms voting board-member status. */
+  readonly allowUnconfirmedSecretary?: boolean;
   /** Issuer / jurisdiction display name (e.g. "Smithtown Central School District"). */
   readonly issuerName: string;
   /** Two-letter state code (e.g. "NY", "WI", "IL"). */
@@ -149,7 +181,12 @@ export type ParseBondOsResult = {
   readonly issuerName: string;
   readonly state: string;
   readonly saleDate: IsoDate | null;
+  readonly evidenceDate: IsoDate | null;
+  readonly boardYear: string | null;
   readonly lastElectionDate: IsoDate | null;
+  readonly serviceWindowStatus: BondServiceWindowStatus;
+  readonly metadata: BondBoardMetadata;
+  readonly completeness: BondRosterCompleteness;
   readonly records: readonly BondOfficialRosterRow[];
   readonly rejected: readonly BondRosterRejection[];
   readonly counts: {
@@ -196,11 +233,14 @@ const MONTH_NAME_RE =
 
 /** Governing body headings whose roster tables represent elected officials. */
 const GOVERNING_BOARD_HEADING_RE =
-  /^\s*(?:(?:the\s+)?(?:board\s+of\s+(?:trustees|education|directors|fire\s+commissioners|commissioners|selectmen|supervisors|aldermen)|town\s+board|village\s+board(?:\s+of\s+trustees)?|school\s+board|city\s+council|town\s+council|common\s+council|village\s+trustees|fire\s+commissioners))(?:\s*(?:[-–—:]|members|officers|and\s+terms|\([^)]*\)))?\s*$/iu;
+  /^\s*(?:(?:20\d{2}\s*[-–—/]\s*(?:20)?\d{2}|20\d{2})\s+)?(?:(?:the\s+)?(?:board\s+of\s+(?:trustees|education|directors|fire\s+commissioners|commissioners|selectmen|supervisors|aldermen)|town\s+board|village\s+board(?:\s+of\s+trustees)?|school\s+board|city\s+council|town\s+council|common\s+council|village\s+trustees|fire\s+commissioners))(?:\s*(?:[-–—:]|members|officers|and\s+terms|\([^)]*\)|20\d{2}\s*[-–—/]\s*(?:20)?\d{2}|20\d{2}))*\s*$/iu;
+
+const BOARD_YEAR_LINE_RE = /^\s*\(?\s*(20\d{2}(?:\s*[-–—/]\s*(?:20)?\d{2})?)\s*\)?\s*$/u;
+const BOARD_YEAR_INLINE_RE = /\b(20\d{2}\s*[-–—/]\s*(?:20)?\d{2}|20\d{2})\b/u;
 
 /** Headings that terminate a governing-board roster section (staff, consultants, or next chapter). */
 const STOP_SECTION_HEADING_RE =
-  /^\s*(?:(?:district\s+|school\s+|village\s+|town\s+|city\s+)?(?:administration|administrative\s+officials?|management|key\s+personnel|executive\s+officers?|appointed\s+officials?|other\s+officials?|district\s+officials?|professionals?|consultants?)|bond\s+counsel|special\s+counsel|general\s+counsel|municipal\s+advisor|financial\s+advisor|fiscal\s+advisor|independent\s+auditors?|auditors?|underwriter|paying\s+agent|depository|table\s+of\s+contents|summary\s+of\s+(?:the\s+)?offering|the\s+bonds|the\s+notes|security\s+and\s+source|introduction|purpose\s+of\s+issue)\b/iu;
+  /^\s*(?:(?:district\s+|school\s+|village\s+|town\s+|city\s+)?(?:administration|administrative\s+officials?|management|key\s+personnel|executive\s+officers?|appointed\s+officials?|other\s+officials?|district\s+officials?|school\s+district\s+officials?|professionals?|consultants?)|bond\s+counsel|special\s+counsel|general\s+counsel|municipal\s+advisor|financial\s+advisor|fiscal\s+advisor|independent\s+auditors?|auditors?|underwriter|paying\s+agent|depository|table\s+of\s+contents|summary\s+of\s+(?:the\s+)?offering|the\s+bonds|the\s+notes|security\s+and\s+source|introduction|purpose\s+of\s+issue)\b/iu;
 
 /** Table column header patterns indicating Name / Office / Term Expires columns. */
 const TABLE_HEADER_RE =
@@ -208,11 +248,23 @@ const TABLE_HEADER_RE =
 
 /** Administrative staff, appointed clerks, and bond-deal professionals to reject. */
 const EXCLUDED_STAFF_ROLE_RE =
-  /\b(?:superintendent|asst\.?\s+supt|assistant\s+superintendent|deputy\s+superintendent|business\s+manager|business\s+administrator|school\s+business\s+official|chief\s+financial\s+officer|cfo|finance\s+director|director\s+of\s+finance|bond\s+counsel|special\s+counsel|general\s+counsel|legal\s+counsel|school\s+attorney|district\s+attorney|town\s+attorney|village\s+attorney|city\s+attorney|solicitor|municipal\s+advisor|financial\s+advisor|fiscal\s+advisor|underwriter|independent\s+auditor|auditor|district\s+clerk|board\s+clerk|deputy\s+clerk|clerk[\s-]staff|clerk\s+to\s+the\s+board|secretary\s+to\s+the\s+board|recording\s+secretary|administrative\s+assistant|executive\s+director|district\s+manager|village\s+administrator|town\s+administrator|city\s+administrator|village\s+manager|town\s+manager|city\s+manager|treasurer[\s-]staff|district\s+treasurer|school\s+treasurer|engineer|architect|paying\s+agent|registrar|escrow\s+agent|principal|fire\s+chief|assistant\s+chief)\b/iu;
+  /\b(?:superintendent|asst\.?\s+supt|assistant\s+superintendent|deputy\s+superintendent|associate\s+superintendent|business\s+manager|business\s+administrator|school\s+business\s+official|chief\s+financial\s+officer|cfo|finance\s+director|director\s+of\s+finance|bond\s+counsel|special\s+counsel|general\s+counsel|legal\s+counsel|school\s+attorney|district\s+attorney|town\s+attorney|village\s+attorney|city\s+attorney|solicitor|municipal\s+advisor|financial\s+advisor|fiscal\s+advisor|underwriter|independent\s+auditor|auditor|district\s+clerk|board\s+clerk|deputy\s+clerk|clerk[\s-]staff|clerk\s+to\s+the\s+board|secretary\s+to\s+the\s+board|recording\s+secretary|administrative\s+assistant|executive\s+director|district\s+manager|village\s+administrator|town\s+administrator|city\s+administrator|village\s+manager|town\s+manager|city\s+manager|treasurer[\s-]staff|district\s+treasurer|school\s+treasurer|engineer|architect|paying\s+agent|registrar|escrow\s+agent|principal|fire\s+chief|assistant\s+chief|student\s+(?:representative|member|liaison|ex[- ]?officio)|ex[- ]?officio)\b/iu;
+
+/** Standalone secretary roles whose voting status must be confirmed before admission. */
+const UNCONFIRMED_SECRETARY_ROLE_RE = /^(?:(?:board|district|school)\s+)?secretary$/iu;
 
 /** Elected governing-board roles recognized in OS tables. */
 const ELECTED_ROLE_RE =
-  /\b(?:president|vice[\s-]president|vice\s+chair(?:man|woman|person)?|chair(?:man|woman|person)?|mayor|deputy\s+mayor|supervisor|deputy\s+supervisor|council(?:man|woman|member|person)|trustee|board\s+member|member|director|fire\s+commissioner|commissioner|alder(?:man|woman|person)|select(?:man|woman|person)|secretary|treasurer|clerk)\b/iu;
+  /\b(?:(?:first|second|1st|2nd)\s+vice[\s-]president|president|vice[\s-]president|vice\s+chair(?:man|woman|person)?|chair(?:man|woman|person)?|mayor|deputy\s+mayor|supervisor|deputy\s+supervisor|council(?:man|woman|member|person)|trustee|board\s+member|member|director|fire\s+commissioner|commissioner|alder(?:man|woman|person)|select(?:man|woman|person)|secretary|treasurer|clerk)\b/iu;
+
+/** Exact standalone role tokens (for multi-column projection and stacked title pairing). */
+const BARE_ROLE_ONLY_RE =
+  /^(?:(?:(?:first|second|1st|2nd|deputy|assistant|asst\.?|board|village|town|city|school|district|fire)\s+){0,2}(?:president|vice[\s-]president|chair(?:man|woman|person)?|vice[\s-]chair(?:man|woman|person)?|mayor|supervisor|council(?:man|woman|member|person)|trustee|member|director|commissioner|alder(?:man|woman|person)|select(?:man|woman|person)|secretary|treasurer|clerk|superintendent|administrator|manager|business\s+manager|business\s+administrator|counsel|attorney|auditor|advisor|underwriter|engineer|architect|chief|registrar|officers?))(?:\s*(?:\/|&|and)\s*(?:secretary|treasurer|clerk|trustee|member))?$/iu;
+
+const DOTTED_LEADER_RE = /(?:\.{3,}|(?:\.\s){3,}\.?)/gu;
+
+const NON_NAME_FILLER_WORDS_RE =
+  /\b(?:the|and|for|with|from|that|this|will|shall|elected|appointed|members|trustees|board|education|terms?|years?|residency|district|school|county|state|voters|annual|meeting|overlapping|staggered|official|statement|preliminary|notes?|bonds?|section|page)\b/iu;
 
 /** Law-firm / corporate / advisory organization tokens rejected even without standard corp suffixes. */
 const PROFESSIONAL_FIRM_RE =
@@ -574,9 +626,182 @@ export function parseHtmlBondListings(
 
 function normalizeBodyHeading(line: string): string {
   return line
+    .replace(/\b20\d{2}\s*[-–—/]\s*(?:20)?\d{2}\b/gu, ' ')
+    .replace(/\(\s*\)/gu, ' ')
     .replace(/\s*[:–—-]\s*$/u, '')
+    .replace(/^\s*[:–—-]\s*/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
+}
+
+function extractBoardYearFromHeading(line: string): string | null {
+  const match = BOARD_YEAR_INLINE_RE.exec(line);
+  if (match?.[1] === undefined) return null;
+  return match[1].replace(/\s+/gu, '');
+}
+
+const NUMBER_WORD_MAP: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+});
+
+function parseSmallCountToken(raw: string | undefined): number | null {
+  if (raw === undefined) return null;
+  const cleaned = raw.trim().toLowerCase();
+  if (/^\d{1,2}$/u.test(cleaned)) {
+    const num = Number(cleaned);
+    return num >= 1 && num <= 25 ? num : null;
+  }
+  return NUMBER_WORD_MAP[cleaned] ?? null;
+}
+
+/**
+ * Extracts explicit board capacity, annual contest allotment, term length (ignoring residency
+ * requirements), board year, and election-method proof from Official Statement text.
+ * Never infers election status from a heading alone.
+ */
+export function extractBondBoardMetadata(pdfText: string): BondBoardMetadata {
+  const normalized = pdfText.replace(/\r\n?/gu, '\n');
+  const lines = normalized.split('\n');
+  let boardYear: string | null = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = (lines[i] ?? '').trim();
+    if (!GOVERNING_BOARD_HEADING_RE.test(trimmed)) continue;
+    boardYear = extractBoardYearFromHeading(trimmed);
+    if (boardYear === null && i > 0) {
+      const prevYear = BOARD_YEAR_LINE_RE.exec((lines[i - 1] ?? '').trim());
+      if (prevYear?.[1] !== undefined) boardYear = prevYear[1].replace(/\s+/gu, '');
+    }
+    if (boardYear === null && i + 1 < lines.length) {
+      const nextYear = BOARD_YEAR_LINE_RE.exec((lines[i + 1] ?? '').trim());
+      if (nextYear?.[1] !== undefined) boardYear = nextYear[1].replace(/\s+/gu, '');
+    }
+    break;
+  }
+
+  const compact = normalized.replace(/\s+/gu, ' ');
+  const countToken =
+    '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|\\d{1,2})';
+
+  let explicitBoardSize: number | null = null;
+  const sizePatterns = [
+    new RegExp(
+      `\\b(?:board\\s+of\\s+(?:education|trustees|directors|fire\\s+commissioners|commissioners)|school\\s+board|town\\s+board|village\\s+board)\\s+(?:consists?\\s+of|is\\s+composed\\s+of|comprises?|has|of)\\s+(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?\\s+(?:elected\\s+|voting\\s+)?(?:members?|trustees?|commissioners?|directors?)\\b`,
+      'iu',
+    ),
+    new RegExp(
+      `\\b(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?[-\\s]+member\\s+(?:board\\s+of\\s+(?:education|trustees|directors|fire\\s+commissioners|commissioners)|school\\s+board|town\\s+board|village\\s+board)\\b`,
+      'iu',
+    ),
+    new RegExp(
+      `\\bgoverned\\s+by\\s+(?:a\\s+)?(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?[-\\s]+(?:member\\s+)?(?:board\\s+of\\s+(?:education|trustees|directors|fire\\s+commissioners|commissioners)|school\\s+board)\\b`,
+      'iu',
+    ),
+  ];
+  for (const re of sizePatterns) {
+    const match = re.exec(compact);
+    if (match !== null) {
+      const candidate = parseSmallCountToken(match[2] ?? match[1]);
+      if (candidate !== null && candidate >= 3) {
+        explicitBoardSize = candidate;
+        break;
+      }
+    }
+  }
+
+  let annualElectionCount: number | null = null;
+  const annualPatterns = [
+    new RegExp(
+      `\\b(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?\\s+(?:members?\\s+|trustees?\\s+|seats?\\s+)?(?:are\\s+)?elected\\s+(?:annually|each\\s+year)\\b`,
+      'iu',
+    ),
+    new RegExp(
+      `\\belection\\s+of\\s+(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?\\s+(?:members?|trustees?)\\s+(?:annually|each\\s+year)\\b`,
+      'iu',
+    ),
+  ];
+  for (const re of annualPatterns) {
+    const match = re.exec(compact);
+    if (match !== null) {
+      annualElectionCount = parseSmallCountToken(match[2] ?? match[1]);
+      if (annualElectionCount !== null) break;
+    }
+  }
+
+  let termYears: number | null = null;
+  const termClauses = compact.match(/[^.;!?]+/gu) ?? [];
+  const termPatterns = [
+    new RegExp(
+      `\\b(?:serve|served|serving|elected|appointed)\\s+(?:for\\s+)?(?:overlapping\\s+|staggered\\s+)?(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?[-\\s]+year\\s+(?:overlapping\\s+|staggered\\s+)?terms?\\b`,
+      'iu',
+    ),
+    new RegExp(
+      `\\b(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?[-\\s]+year\\s+(?:overlapping|staggered)\\s+terms?\\b`,
+      'iu',
+    ),
+    new RegExp(
+      `\\bterms?\\s+of\\s+(?:office\\s+(?:are|is)\\s+)?(${countToken})(?:\\s*\\(\\s*(\\d{1,2})\\s*\\))?\\s+years?\\b`,
+      'iu',
+    ),
+  ];
+  for (const clause of termClauses) {
+    if (/\bresiden(?:t|cy)\b/iu.test(clause) && !/\bterms?\b/iu.test(clause)) {
+      continue;
+    }
+    const strippedClause = clause.replace(
+      /\b(?:one|two|three|1|2|3)[-\s]+year\s+residen(?:t|cy)\b/giu,
+      ' ',
+    );
+    for (const re of termPatterns) {
+      const match = re.exec(strippedClause);
+      if (match !== null) {
+        const years = parseSmallCountToken(match[2] ?? match[1]);
+        if (years !== null && years >= 1 && years <= 10) {
+          termYears = years;
+          break;
+        }
+      }
+    }
+    if (termYears !== null) break;
+  }
+
+  const hasElectedLang =
+    /\b(?:elected\s+by\s+(?:the\s+)?(?:qualified\s+)?(?:voters|electors|residents)|elected\s+(?:at[- ]large|annually|each\s+year|at\s+the\s+annual\s+(?:district\s+)?(?:meeting|election)|by\s+district\s+voters)|popularly\s+elected)\b/iu.test(
+      compact,
+    );
+  const hasAppointedBoardLang =
+    /\b(?:board\s+of\s+(?:education|trustees|directors)\s+(?:is|are)\s+appointed|members?\s+(?:of\s+the\s+board\s+)?are\s+appointed\s+by\s+(?:the\s+)?(?:mayor|governor|city\s+council|county))\b/iu.test(
+      compact,
+    );
+  const electionMethod: BondBoardElectionMethod =
+    hasElectedLang && hasAppointedBoardLang
+      ? 'mixed'
+      : hasElectedLang
+        ? 'elected'
+        : hasAppointedBoardLang
+          ? 'appointed'
+          : 'unconfirmed';
+
+  return {
+    boardYear,
+    explicitBoardSize,
+    annualElectionCount,
+    termYears,
+    electionMethod,
+  };
 }
 
 function looksLikeValidPersonName(candidate: string): boolean {
@@ -624,25 +849,223 @@ type ParsedCandidateRow = {
   readonly termEnd: ParsedTermEnd | null;
 };
 
+function isBareBoardRole(token: string): boolean {
+  const cleaned = token
+    .replace(/^[-–—:•·]+\s*/u, '')
+    .replace(/\s*[-–—:•·]+$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (cleaned === '' || cleaned.length > 60) return false;
+  return BARE_ROLE_ONLY_RE.test(cleaned);
+}
+
+function isBareDateOrNa(token: string): boolean {
+  const cleaned = token.trim();
+  if (cleaned === '') return true;
+  if (/^(?:n\/a|none|indefinite|ongoing|tbd|—|-+)$/iu.test(cleaned)) return true;
+  return parseBondTermEnd(cleaned) !== null;
+}
+
+function looksLikeStandaloneTrusteeName(raw: string): boolean {
+  const candidate = cleanNameToken(raw);
+  if (!looksLikeValidPersonName(candidate)) return false;
+  if (isBareBoardRole(candidate) || isOrganizationOrFirm(candidate)) return false;
+  if (NON_NAME_FILLER_WORDS_RE.test(candidate)) return false;
+  const parts = candidate.split(/\s+/u).filter((tok) => tok !== '');
+  if (parts.length < 2 || parts.length > 5) return false;
+  return true;
+}
+
+function looksLikeProjectedTrusteeCell(cell: string): boolean {
+  const trimmed = cell.trim();
+  if (trimmed === '' || isBareBoardRole(trimmed) || isBareDateOrNa(trimmed)) return false;
+  if (VACANCY_RE.test(trimmed)) return true;
+  if (looksLikeStandaloneTrusteeName(trimmed)) return true;
+  const commaSep = /^(.+),\s*([^,]+)$/u.exec(trimmed);
+  if (commaSep !== null) {
+    const left = (commaSep[1] ?? '').trim();
+    const right = (commaSep[2] ?? '').trim();
+    if (looksLikeStandaloneTrusteeName(left) && isBareBoardRole(right)) return true;
+    if (isBareBoardRole(left) && looksLikeStandaloneTrusteeName(right)) return true;
+  }
+  const sep = /^(.+?)\s*(?:[-–—:])\s*(.+)$/u.exec(trimmed);
+  if (sep !== null) {
+    const left = (sep[1] ?? '').trim();
+    const right = (sep[2] ?? '').trim();
+    if (looksLikeStandaloneTrusteeName(left) && isBareBoardRole(right)) return true;
+    if (isBareBoardRole(left) && looksLikeStandaloneTrusteeName(right)) return true;
+  }
+  return false;
+}
+
+function normalizeProjectedCellText(raw: string): string {
+  return raw
+    .replace(DOTTED_LEADER_RE, '\t')
+    .replace(/,\s*[-–—]+\s*/gu, ', ')
+    .replace(/\s*[-–—]+\s*,\s*/gu, ', ')
+    .trim();
+}
+
+/**
+ * Projects multi-column Official Statement board tables (paired names across 2-3 columns,
+ * stacked role rows above paired name rows, dotted-leader lines, and standalone role lines
+ * paired with an adjacent member name) into one normalized line per trustee cell.
+ */
+export function projectBondBoardLines(blockLines: readonly string[]): readonly string[] {
+  const projected: string[] = [];
+  let pendingColumnRoles: readonly string[] | null = null;
+  let pendingSingleRole: string | null = null;
+
+  for (const rawLine of blockLines) {
+    const normalizedLine = normalizeProjectedCellText(rawLine);
+    if (normalizedLine === '') {
+      pendingColumnRoles = null;
+      pendingSingleRole = null;
+      continue;
+    }
+
+    if (
+      BOARD_YEAR_LINE_RE.test(normalizedLine) ||
+      isTableHeaderLine(normalizedLine) ||
+      /^(?:\*+|†|‡|note\s*:|source\s*:|page\s+\d+)/iu.test(normalizedLine)
+    ) {
+      pendingColumnRoles = null;
+      pendingSingleRole = null;
+      projected.push(normalizedLine);
+      continue;
+    }
+
+    const cols = normalizedLine
+      .split(/\t+|\s*\|\s*|\s{2,}/u)
+      .map((c) => c.trim())
+      .filter((c) => c !== '');
+
+    if (
+      cols.length >= 2 &&
+      cols.every((col) => isBareBoardRole(col)) &&
+      !isTableHeaderLine(normalizedLine)
+    ) {
+      pendingColumnRoles = cols;
+      pendingSingleRole = null;
+      continue;
+    }
+
+    const firstCol = cols[0];
+    if (cols.length === 1 && firstCol !== undefined && isBareBoardRole(firstCol)) {
+      if (
+        projected.length > 0 &&
+        pendingSingleRole === null &&
+        looksLikeStandaloneTrusteeName(projected[projected.length - 1] ?? '')
+      ) {
+        const prevName = projected.pop() ?? '';
+        projected.push(`${prevName}\t${firstCol}`);
+      } else {
+        pendingSingleRole = firstCol;
+      }
+      pendingColumnRoles = null;
+      continue;
+    }
+
+    if (
+      pendingColumnRoles !== null &&
+      cols.length >= 1 &&
+      cols.length <= pendingColumnRoles.length &&
+      cols.every((col) => looksLikeProjectedTrusteeCell(col))
+    ) {
+      cols.forEach((col, idx) => {
+        const role = pendingColumnRoles?.[idx];
+        projected.push(role !== undefined ? `${col}\t${role}` : col);
+      });
+      pendingColumnRoles = null;
+      continue;
+    }
+    pendingColumnRoles = null;
+
+    if (
+      pendingSingleRole !== null &&
+      cols.length === 1 &&
+      firstCol !== undefined &&
+      looksLikeStandaloneTrusteeName(firstCol)
+    ) {
+      projected.push(`${firstCol}\t${pendingSingleRole}`);
+      pendingSingleRole = null;
+      continue;
+    }
+    pendingSingleRole = null;
+
+    if (cols.length >= 4 && cols.length % 2 === 0) {
+      const evenRoles = cols.filter((_, i) => i % 2 === 0).every((c) => isBareBoardRole(c));
+      const oddRoles = cols.filter((_, i) => i % 2 === 1).every((c) => isBareBoardRole(c));
+      const evenCells = cols
+        .filter((_, i) => i % 2 === 0)
+        .every((c) => looksLikeProjectedTrusteeCell(c));
+      const oddCells = cols
+        .filter((_, i) => i % 2 === 1)
+        .every((c) => looksLikeProjectedTrusteeCell(c));
+
+      if (evenCells && oddRoles) {
+        for (let i = 0; i < cols.length; i += 2) {
+          const left = cols[i];
+          const right = cols[i + 1];
+          if (left !== undefined && right !== undefined) {
+            projected.push(`${left}\t${right}`);
+          }
+        }
+        continue;
+      }
+      if (evenRoles && oddCells) {
+        for (let i = 0; i < cols.length; i += 2) {
+          const left = cols[i];
+          const right = cols[i + 1];
+          if (left !== undefined && right !== undefined) {
+            projected.push(`${right}\t${left}`);
+          }
+        }
+        continue;
+      }
+    }
+
+    if (
+      cols.length >= 2 &&
+      cols.every((col) => looksLikeProjectedTrusteeCell(col)) &&
+      cols.every((col) => !isBareBoardRole(col) && !isBareDateOrNa(col))
+    ) {
+      for (const col of cols) {
+        projected.push(col);
+      }
+      continue;
+    }
+
+    projected.push(normalizedLine);
+  }
+
+  return projected;
+}
+
 function cleanNameToken(raw: string): string {
   return raw
     .replace(/^(?:Hon\.?|Dr\.?|Mr\.?|Mrs\.?|Ms\.?)\s+/iu, '')
     .replace(/[*,†‡]+$/gu, '')
+    .replace(/[-–—:]+\s*$/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
 }
 
 function cleanRoleToken(raw: string): string | null {
   const cleaned = raw
-    .replace(/^[–—-]+\s*/u, '')
-    .replace(/\s*[–—-]+$/u, '')
+    .replace(/^[,–—-]+\s*/u, '')
+    .replace(/\s*[,–—-]+$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
   return cleaned === '' ? null : cleaned;
 }
 
-function parseBoardTableRow(line: string, columnOrder: ColumnOrder): ParsedCandidateRow | null {
-  const trimmed = line.trim();
+function parseBoardTableRow(
+  line: string,
+  columnOrder: ColumnOrder,
+  allowBareName = false,
+): ParsedCandidateRow | null {
+  const trimmed = normalizeProjectedCellText(line);
   if (trimmed === '' || trimmed.length < 4) {
     return null;
   }
@@ -721,23 +1144,35 @@ function parseBoardTableRow(line: string, columnOrder: ColumnOrder): ParsedCandi
       .trim();
   }
 
-  const colonOrDash = /^([^:–—-]+?)\s*[:–—-]\s*(.+)$/u.exec(head);
+  const colonOrDash = /^([^:–—]+?)\s*(?::|\s[-–—]\s|\s*[–—]\s*)\s*(.+)$/u.exec(head);
   if (colonOrDash !== null) {
     const left = colonOrDash[1]?.trim() ?? '';
     const right = colonOrDash[2]?.trim() ?? '';
     const leftIsRole = ELECTED_ROLE_RE.test(left) || EXCLUDED_STAFF_ROLE_RE.test(left);
-    if (leftIsRole) {
+    const rightIsRole = ELECTED_ROLE_RE.test(right) || EXCLUDED_STAFF_ROLE_RE.test(right);
+    if (leftIsRole && !rightIsRole) {
       return { name: cleanNameToken(right), role: cleanRoleToken(left), termEnd };
     }
-    return { name: cleanNameToken(left), role: cleanRoleToken(right), termEnd };
+    if (rightIsRole && !leftIsRole) {
+      return { name: cleanNameToken(left), role: cleanRoleToken(right), termEnd };
+    }
   }
 
-  const commaSplit = /^([^,]+),\s*(.+)$/u.exec(head);
+  const commaSplit = /^(.+),\s*([^,]+)$/u.exec(head);
   if (commaSplit !== null) {
     const left = commaSplit[1]?.trim() ?? '';
     const right = commaSplit[2]?.trim() ?? '';
     if (ELECTED_ROLE_RE.test(right) || EXCLUDED_STAFF_ROLE_RE.test(right)) {
       return { name: cleanNameToken(left), role: cleanRoleToken(right), termEnd };
+    }
+  }
+
+  if (allowBareName) {
+    if (VACANCY_RE.test(head)) {
+      return { name: head, role: null, termEnd };
+    }
+    if (looksLikeStandaloneTrusteeName(head)) {
+      return { name: cleanNameToken(head), role: null, termEnd };
     }
   }
 
@@ -797,218 +1232,314 @@ export function parseBondOfficialStatementRoster(
   if (lastElectionDate !== null && !isValidIsoDate(lastElectionDate)) {
     throw new RangeError(`Invalid lastElectionDate ISO date: ${lastElectionDate}`);
   }
+  const serviceEffectiveDate = options.serviceEffectiveDate ?? null;
+  if (serviceEffectiveDate !== null && !isValidIsoDate(serviceEffectiveDate)) {
+    throw new RangeError(`Invalid serviceEffectiveDate ISO date: ${serviceEffectiveDate}`);
+  }
 
   const state = options.state.trim().toUpperCase();
   const issuerName = stripBondContactPii(options.issuerName).cleaned;
   const portalId = options.portalId ?? null;
   const documentUrl = options.documentUrl ?? null;
+  const allowUnconfirmedSecretary = options.allowUnconfirmedSecretary ?? false;
+  const metadata = extractBondBoardMetadata(pdfText);
 
   const saleAfterLastElection =
     saleDate !== null && lastElectionDate !== null && saleDate > lastElectionDate;
+  const inPreEffectiveServiceWindow =
+    saleDate !== null && serviceEffectiveDate !== null && saleDate < serviceEffectiveDate;
+  const serviceWindowStatus: BondServiceWindowStatus = inPreEffectiveServiceWindow
+    ? 'outgoing_pre_effective'
+    : saleAfterLastElection
+      ? 'current'
+      : 'unverified';
 
-  const lines = pdfText.replace(/\r\n?/gu, '\n').split('\n');
+  const rawLines = pdfText.replace(/\r\n?/gu, '\n').split('\n');
   const records: BondOfficialRosterRow[] = [];
   const rejected: BondRosterRejection[] = [];
   const seenKeys = new Set<string>();
 
-  let currentBody: string | null = null;
-  let columnOrder: ColumnOrder = 'name_first';
+  // Partition lines into governing-board sections so 2D column projection runs cleanly per block.
+  const sections: { readonly bodyName: string; readonly lines: string[] }[] = [];
+  let activeSection: { readonly bodyName: string; readonly lines: string[] } | null = null;
   let blankRun = 0;
-  let piiLinesScrubbed = 0;
-  let staleRejected = 0;
-  let expiredTermRejected = 0;
-  let staffRejected = 0;
 
-  for (const rawLine of lines) {
+  for (const rawLine of rawLines) {
     const trimmedRaw = rawLine.trim();
     if (trimmedRaw === '') {
       blankRun += 1;
       if (blankRun >= 3) {
-        currentBody = null;
+        activeSection = null;
+      } else if (activeSection !== null) {
+        activeSection.lines.push('');
       }
       continue;
     }
     blankRun = 0;
 
     if (GOVERNING_BOARD_HEADING_RE.test(trimmedRaw)) {
-      currentBody = normalizeBodyHeading(trimmedRaw);
-      columnOrder = 'name_first';
+      activeSection = { bodyName: normalizeBodyHeading(trimmedRaw), lines: [] };
+      sections.push(activeSection);
       continue;
     }
 
-    if (currentBody === null) {
+    if (activeSection === null) {
       continue;
     }
 
     if (STOP_SECTION_HEADING_RE.test(trimmedRaw)) {
-      currentBody = null;
+      activeSection = null;
       continue;
     }
 
-    // Skip footnote lines such as "* Appointed to fill unexpired term."
-    if (/^(?:\*+|†|‡|note\s*:|source\s*:|page\s+\d+)/iu.test(trimmedRaw)) {
-      continue;
-    }
+    activeSection.lines.push(rawLine);
+  }
 
-    if (isTableHeaderLine(trimmedRaw)) {
-      columnOrder = detectColumnOrder(trimmedRaw);
-      continue;
-    }
+  let piiLinesScrubbed = 0;
+  let staleRejected = 0;
+  let expiredTermRejected = 0;
+  let staffRejected = 0;
 
-    const { cleaned: scrubbedLine, stripped } = stripBondContactPii(rawLine);
-    if (stripped) {
-      piiLinesScrubbed += 1;
-    }
-    if (scrubbedLine === '') {
-      continue;
-    }
+  for (const section of sections) {
+    const currentBody = section.bodyName;
+    let columnOrder: ColumnOrder = 'name_first';
+    const projectedLines = projectBondBoardLines(section.lines);
 
-    const parsed = parseBoardTableRow(scrubbedLine, columnOrder);
-    if (parsed === null) {
-      continue;
-    }
+    for (const rawLine of projectedLines) {
+      const trimmedRaw = rawLine.trim();
+      if (trimmedRaw === '' || BOARD_YEAR_LINE_RE.test(trimmedRaw)) {
+        continue;
+      }
 
-    if (isExcludedStaffRole(parsed.role, scrubbedLine)) {
-      staffRejected += 1;
-      rejected.push({
-        rawLine: scrubbedLine,
-        bodyName: currentBody,
-        reason: 'excluded_staff_role',
-        candidateName: parsed.name,
-        role: parsed.role,
-      });
-      continue;
-    }
+      // Skip footnote lines such as "* Appointed to fill unexpired term."
+      if (/^(?:\*+|†|‡|note\s*:|source\s*:|page\s+\d+)/iu.test(trimmedRaw)) {
+        continue;
+      }
 
-    if (
-      isOrganizationOrFirm(parsed.name) ||
-      (parsed.role !== null && isOrganizationOrFirm(parsed.role))
-    ) {
-      staffRejected += 1;
-      rejected.push({
-        rawLine: scrubbedLine,
-        bodyName: currentBody,
-        reason: 'excluded_organization',
-        candidateName: parsed.name,
-        role: parsed.role,
-      });
-      continue;
-    }
+      if (isTableHeaderLine(trimmedRaw)) {
+        columnOrder = detectColumnOrder(trimmedRaw);
+        continue;
+      }
 
-    if (VACANCY_RE.test(parsed.name)) {
-      rejected.push({
-        rawLine: scrubbedLine,
-        bodyName: currentBody,
-        reason: 'vacant_placeholder',
-        candidateName: parsed.name,
-        role: parsed.role,
-      });
-      continue;
-    }
+      const { cleaned: scrubbedLine, stripped } = stripBondContactPii(rawLine);
+      if (stripped) {
+        piiLinesScrubbed += 1;
+      }
+      if (scrubbedLine === '') {
+        continue;
+      }
 
-    if (looksPersonal(parsed.name) || (parsed.role !== null && looksPersonal(parsed.role))) {
-      rejected.push({
-        rawLine: scrubbedLine,
-        bodyName: currentBody,
-        reason: 'personal_data_detected',
-        candidateName: null,
-        role: null,
-      });
-      continue;
-    }
+      const parsed = parseBoardTableRow(scrubbedLine, columnOrder, true);
+      if (parsed === null) {
+        continue;
+      }
 
-    if (!looksLikeValidPersonName(parsed.name)) {
-      rejected.push({
-        rawLine: scrubbedLine,
-        bodyName: currentBody,
-        reason: 'invalid_name',
-        candidateName: parsed.name,
-        role: parsed.role,
-      });
-      continue;
-    }
-
-    // Mandatory freshness guard:
-    // 1) If an explicit termEnd is present and already expired (<= today), reject as expired_term.
-    // 2) Otherwise accept only when saleDate > lastElectionDate OR explicit termEnd > today.
-    let freshnessBasis: FreshnessBasis | null = null;
-    if (parsed.termEnd !== null) {
-      const termState = evaluateTermFreshness(parsed.termEnd, options.today);
-      if (termState === 'expired') {
-        expiredTermRejected += 1;
+      if (isExcludedStaffRole(parsed.role, scrubbedLine)) {
+        staffRejected += 1;
         rejected.push({
           rawLine: scrubbedLine,
           bodyName: currentBody,
-          reason: 'expired_term',
+          reason: 'excluded_staff_role',
           candidateName: parsed.name,
           role: parsed.role,
         });
         continue;
       }
-      freshnessBasis = saleAfterLastElection
-        ? 'post_election_sale_and_unexpired_term'
-        : 'unexpired_term_end';
-    } else if (saleAfterLastElection) {
-      freshnessBasis = 'post_election_sale_date';
-    } else {
-      staleRejected += 1;
-      rejected.push({
-        rawLine: scrubbedLine,
+
+      if (
+        !allowUnconfirmedSecretary &&
+        parsed.role !== null &&
+        UNCONFIRMED_SECRETARY_ROLE_RE.test(parsed.role)
+      ) {
+        staffRejected += 1;
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'excluded_unconfirmed_voting_role',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      }
+
+      if (
+        isOrganizationOrFirm(parsed.name) ||
+        (parsed.role !== null && isOrganizationOrFirm(parsed.role))
+      ) {
+        staffRejected += 1;
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'excluded_organization',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      }
+
+      if (VACANCY_RE.test(parsed.name)) {
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'vacant_placeholder',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      }
+
+      if (looksPersonal(parsed.name) || (parsed.role !== null && looksPersonal(parsed.role))) {
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'personal_data_detected',
+          candidateName: null,
+          role: null,
+        });
+        continue;
+      }
+
+      if (!looksLikeValidPersonName(parsed.name)) {
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'invalid_name',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      }
+
+      // Mandatory freshness guard:
+      // 1) If an explicit termEnd is present and already expired (<= today), reject as expired_term.
+      // 2) If serviceEffectiveDate is set and saleDate precedes it, require an explicit future termEnd.
+      // 3) Otherwise accept only when saleDate > lastElectionDate OR explicit termEnd > today.
+      let freshnessBasis: FreshnessBasis | null = null;
+      if (parsed.termEnd !== null) {
+        const termState = evaluateTermFreshness(parsed.termEnd, options.today);
+        if (termState === 'expired') {
+          expiredTermRejected += 1;
+          rejected.push({
+            rawLine: scrubbedLine,
+            bodyName: currentBody,
+            reason: 'expired_term',
+            candidateName: parsed.name,
+            role: parsed.role,
+          });
+          continue;
+        }
+        freshnessBasis =
+          saleAfterLastElection && !inPreEffectiveServiceWindow
+            ? 'post_election_sale_and_unexpired_term'
+            : 'unexpired_term_end';
+      } else if (inPreEffectiveServiceWindow) {
+        staleRejected += 1;
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'pre_effective_service_window',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      } else if (saleAfterLastElection) {
+        freshnessBasis = 'post_election_sale_date';
+      } else {
+        staleRejected += 1;
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'stale_pre_election_os',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      }
+
+      const nameParts = parseName(parsed.name, 'first_last');
+      if (
+        nameParts.first === null ||
+        nameParts.first === '' ||
+        nameParts.last === null ||
+        nameParts.last === ''
+      ) {
+        rejected.push({
+          rawLine: scrubbedLine,
+          bodyName: currentBody,
+          reason: 'invalid_name',
+          candidateName: parsed.name,
+          role: parsed.role,
+        });
+        continue;
+      }
+
+      const dedupeKey = `${currentBody.toLowerCase()}|${parsed.name.toLowerCase()}`;
+      if (seenKeys.has(dedupeKey)) {
+        continue;
+      }
+      seenKeys.add(dedupeKey);
+
+      records.push({
+        portalId,
+        issuerName,
+        state,
         bodyName: currentBody,
-        reason: 'stale_pre_election_os',
-        candidateName: parsed.name,
+        name: parsed.name,
+        first: nameParts.first,
+        middle: nameParts.middle,
+        last: nameParts.last,
         role: parsed.role,
+        termEnd: parsed.termEnd?.isoDate ?? null,
+        termEndPrecision: parsed.termEnd?.precision ?? null,
+        saleDate,
+        freshnessBasis,
+        documentUrl,
       });
-      continue;
     }
-
-    const nameParts = parseName(parsed.name, 'first_last');
-    if (
-      nameParts.first === null ||
-      nameParts.first === '' ||
-      nameParts.last === null ||
-      nameParts.last === ''
-    ) {
-      rejected.push({
-        rawLine: scrubbedLine,
-        bodyName: currentBody,
-        reason: 'invalid_name',
-        candidateName: parsed.name,
-        role: parsed.role,
-      });
-      continue;
-    }
-
-    const dedupeKey = `${currentBody.toLowerCase()}|${parsed.name.toLowerCase()}`;
-    if (seenKeys.has(dedupeKey)) {
-      continue;
-    }
-    seenKeys.add(dedupeKey);
-
-    records.push({
-      portalId,
-      issuerName,
-      state,
-      bodyName: currentBody,
-      name: parsed.name,
-      first: nameParts.first,
-      middle: nameParts.middle,
-      last: nameParts.last,
-      role: parsed.role,
-      termEnd: parsed.termEnd?.isoDate ?? null,
-      termEndPrecision: parsed.termEnd?.precision ?? null,
-      saleDate,
-      freshnessBasis,
-      documentUrl,
-    });
   }
+
+  const observedCount = records.length;
+  const explicitBoardSize = metadata.explicitBoardSize;
+  const completeness: BondRosterCompleteness =
+    explicitBoardSize === null
+      ? {
+          status: 'unknown_capacity',
+          explicitBoardSize: null,
+          observedCount,
+          shortfall: 0,
+        }
+      : observedCount === explicitBoardSize
+        ? {
+            status: 'complete',
+            explicitBoardSize,
+            observedCount,
+            shortfall: 0,
+          }
+        : observedCount < explicitBoardSize
+          ? {
+              status: 'shortfall',
+              explicitBoardSize,
+              observedCount,
+              shortfall: explicitBoardSize - observedCount,
+            }
+          : {
+              status: 'excess',
+              explicitBoardSize,
+              observedCount,
+              shortfall: 0,
+            };
 
   return {
     portalId,
     issuerName,
     state,
     saleDate,
+    evidenceDate: saleDate,
+    boardYear: metadata.boardYear,
     lastElectionDate,
+    serviceWindowStatus,
+    metadata,
+    completeness,
     records,
     rejected,
     counts: {

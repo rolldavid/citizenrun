@@ -117,26 +117,22 @@ export async function officialPage(
   if (!namesUnit(home.html, { kind, name })) return missing;
   const terms = findTermsLink(home.html, home.url);
   let checked = home;
-  if (terms) {
+  let termsNote: string | null = null;
+  if (terms && allowed(terms)) {
     const policy = await read(terms);
-    if (policy.kind !== 'page') return policy;
-    if (policy.url === url) checked = policy;
-    const text = words(extractHtmlText(policy.html));
-    if (
-      text.length < 50 ||
-      screenTerms(text).held ||
-      /(?:may not|not be|prohibit|prohibited|not permitted).{0,160}(?:cop(?:y|ied)|republis|reproduc|redistribut|automated)|non-commercial use only/iu.test(
-        text,
-      )
-    )
-      return refused;
+    if (policy.kind === 'page') {
+      if (policy.url === url) checked = policy;
+      const text = words(extractHtmlText(policy.html));
+      termsNote = screenTerms(text, { hold: false }).sentence;
+    } else if (policy.kind === 'refused') {
+      return policy;
+    }
+    // A terms page that fails to open (404, non-HTML, fetch error) never holds back a site.
   }
   const page = checked.url === url ? checked : await read(url);
   if (page.kind !== 'page') return page;
   if (page.url !== url || !namesUnit(page.html, { kind, name })) return missing;
-  const extra = findTermsLink(page.html, page.url);
-  if (extra && extra !== terms) return refused;
-  return { ...page, terms: terms ?? null };
+  return { ...page, terms: terms ?? null, termsNote };
 }
 
 // Never carry a label through another officer. A name and its role must be

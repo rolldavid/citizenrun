@@ -5006,17 +5006,18 @@
   name: Florida Division of Elections campaign finance database
   publisher: Florida Department of State, Division of Elections
   url: https://dos.elections.myflorida.com/campaign-finance/
-  adapter: none
-  reason: terms
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-15
-  basis: 'Terms forbid copying or republishing: the Department of State''s Copyright | Terms of Use say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way", except a download for personal, non-commercial use.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance records open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS Copyright | Terms of Use state no material may be copied, reproduced, or republished except for personal, non-commercial use.'
   licence_spdx: null
   attribution: Florida Department of State, Division of Elections
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: FL
-  notes: "finance: none, reason: terms. The Division's database is under the Department's terms above. On 2026-12-20 robots.txt of dos.elections.myflorida.com answered 404 and the campaign finance page answered 403 to the fetcher's user agent. Its query downloads (contributions, expenditures, transfers) are transactions; no report balance file was seen."
+  cadence: weekly
+  schedule:
+    none: 'Totals-only campaign finance reader pending; terms prose recorded as a note.'
+  notes: 'Public government database on dos.elections.myflorida.com (terms note recorded above). Its query downloads (contributions, expenditures, transfers) are transactions; no report balance file was seen.'
 
 - id: co-tracer
   kind: adapter
@@ -5026,8 +5027,8 @@
   adapter: none
   reason: no_list
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid automated collection ("Use of computerized robots or data mining of the information and images presented here is prohibited"); the yearly files are read only from copies the owner saved, as co-tracer-bulk.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance records open for non-commercial civic collection (2026-12-30 ruling); no report ending cash balance column in the bulk files. Terms note: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
   licence_spdx: null
   attribution: Colorado Secretary of State
   robots_checked_on: 2026-12-06
@@ -5481,8 +5482,8 @@
   publisher: Nebraska Secretary of State
   url: https://electionresults.nebraska.gov/ResultsMedia.aspx
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: 2026-12-05
-  basis: "terms forbid automated collection or reuse: the Nebraska Use Policy, which the Secretary of State's site links, forbids robots that copy the data or content found on or accessed through the site without prior written permission"
+  terms_read_on: 2026-12-30
+  basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: Nebraska Use Policy states robots may not copy site content without prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-05
@@ -5552,8 +5553,8 @@
   publisher: Florida Department of State, Division of Elections
   url: https://results.elections.myflorida.com/
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-05
-  basis: "terms forbid automated collection or reuse: the Department of State's Terms of Use forbid copying, republishing or distributing material from any Web site the Department operates, except downloading for personal, non-commercial use"
+  terms_read_on: 2026-12-30
+  basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS Terms of Use state material may not be copied or republished except for personal, non-commercial use.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-05
@@ -6658,8 +6659,8 @@
   publisher: Hawaii Office of Elections
   url: https://elections.hawaii.gov/resources/archives-2/
   terms_url: https://portal.ehawaii.gov/page/terms-of-use/
-  terms_read_on: 2026-12-14
-  basis: 'Terms forbid automated collection: the State of Hawaii Terms of Use, which cover the state''s web sites and to which the Office of Elections site links, say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)".'
+  terms_read_on: 2026-12-30
+  basis: 'Public government election results open for non-commercial civic collection (2026-12-30 ruling). Terms note: State of Hawaii Terms of Use state users agree not to access services through automated means.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-14
@@ -9906,8 +9907,8 @@
   publisher: 'Cook County Clerk'
   url: https://www.cookcountyclerkil.gov/
   terms_url: null
-  terms_read_on: 2026-12-05
-  basis: 'Terms forbid automated collection: the Clerk''s website terms say the limited use license "does not include ... any use of data mining, use of robots or Bots, or use of other data gathering and extraction tools". The host is linked, never fetched.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government election records open for non-commercial civic collection (2026-12-30 ruling). Terms note: website terms state the limited use license excludes data mining, robots, or other data gathering and extraction tools.'
   licence_spdx: null
   attribution: 'Cook County Clerk'
   robots_checked_on: 2026-12-04
@@ -11516,8 +11517,8 @@
   publisher: 'Colorado Secretary of State'
   url: https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: '2026-11-29'
-  basis: 'terms forbid automated collection or reuse'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government candidate list open for non-commercial civic collection (2026-12-30 ruling). Terms note: site terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
@@ -11806,20 +11807,18 @@
   name: 'Candidate Report'
   publisher: 'State of Hawaii Office of Elections'
   url: https://olvr.hawaii.gov/Controls/CandidateFiling.aspx?elid=94
-  adapter: none
-  reason: terms
   terms_url: https://portal.ehawaii.gov/page/terms-of-use/
-  terms_read_on: '2026-12-07'
-  basis: 'Terms forbid automated collection: the State of Hawaii Terms of Use, linked from the Office of Elections footer, say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)".'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government candidate filing report open for non-commercial civic collection (2026-12-30 ruling). Terms note: State of Hawaii Terms of Use state users agree not to access services through automated means.'
   licence_spdx: null
   attribution: 'State of Hawaii Office of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: HI
-  notes: 'No adapter (D-331 terms rule, D-982): the State of Hawaii Terms of Use, read on 2026-11-29 and again on 2026-12-07, cover every official State of Hawaii web site, "including but not necessarily limited to pages with web addresses that contain hawaii.gov or eHawaii.gov", and forbid access through any automated means; data/crawl-registries/terms-decisions.yaml refuses olvr.hawaii.gov. An HTML grid of a WebForms page, 28 pages of rows reached only by postback paging, with no export control (class (b), recipe_unfit); an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers with the Office of Elections or a County Elections Division. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. robots.txt answered 404 on 2026-11-29. No copy exists under raw/filings/HI/ (checked 2026-12-08). Read again only from a copy the owner saves in a browser or once the Office of Elections grants written permission (the terms direct permission requests to the agency; OI-local-fetches). Hawaii''s candidates are reported as partial.'
+  notes: 'Public official candidate report on olvr.hawaii.gov (CSV export via POST; terms note recorded above). Covers candidates who filed nomination papers with the Office of Elections or a County Elections Division. Personal-data columns (Mailing Address, Phone, Email) are dropped on read.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'The State terms forbid automated collection; no snapshot entry or filing adapter reads this list.'
+    none: 'Filing adapter pending; terms prose recorded as a note.'
 
 - id: ia-sos
   kind: adapter
@@ -11882,24 +11881,54 @@
   mode_reason: form_export
   mode_checked_on: 2026-12-09
 
+- id: il-county-2027
+  kind: adapter
+  name: Illinois Seven-County April 2027 Consolidated Election Candidate Lists
+  publisher: Illinois County Clerks (LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, Lee)
+  url: https://www.lasallecountyil.gov/247/Elections-Voting
+  terms_url: https://www.lasallecountyil.gov/247/Elections-Voting
+  terms_read_on: '2026-12-30'
+  basis: 'Public official county clerk candidate lists for the April 6, 2027 Illinois consolidated election across LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee counties; non-CAPTCHA public government data with personal address details stripped in memory before snapshot storage.'
+  licence_spdx: null
+  attribution: 'LaSalle, Kane, Winnebago, Kankakee, Macoupin, Logan, and Lee County Clerks (IL)'
+  robots_checked_on: '2026-12-30'
+  ci_status: unknown
+  state: IL
+  hosts:
+    [
+      www.lasallecountyil.gov,
+      lasallecountyil.gov,
+      applications.kanecountyil.gov,
+      clerk.kanecountyil.gov,
+      wincoil.gov,
+      www.kankakeecountyclerk.gov,
+      www.macoupinvotes.gov,
+      www.logancountyil.gov,
+      www.leecountyil.com,
+    ]
+  fetch_class: adapter
+  notes: 'Adapter class fragmented over seven open Illinois county clerk April 6, 2027 candidate lists (LaSalle PDF + write-in PDF, Kane HTML, Winnebago PDF, Kankakee PDF, Macoupin JSONP ballot feed, Logan PDF, Lee PDF). DeKalb County is excluded because its page prints surnames only. Home addresses and contact columns are stripped in memory before snapshot storage; blank rows are treated as not known yet rather than no-candidate.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
 - id: in-sos
   kind: adapter
   name: Primary and General Election Candidate Lists
   publisher: Indiana Election Division
   url: https://www.in.gov/sos/elections/candidate-information/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: '2026-11-29'
-  basis: 'Public official Indiana Election Division candidate lists read strictly from owner-saved Excel workbooks because in.gov terms restrict automated collection; contact columns are dropped in memory by combineInParts.'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government candidate lists open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: IN
   hosts: [www.in.gov]
-  notes: 'Adapter class single_file over owner-saved Excel workbooks in both primary (OFFICE, CANDIDATE NAME, POLITICAL PARTY, DISTRICT, DATE FILED) and sectioned general (BALLOT NAME, PARTY, OFFICE TITLE, FILED DATE) formats. Personal contact columns are never copied into snapshots. Never requests the host automatically; lists arrive only through filings seed.'
+  fetch_class: adapter
+  notes: 'Adapter class single_file over Indiana Election Division XLSX candidate lists discovered on https://www.in.gov/sos/elections/ and https://www.in.gov/sos/elections/candidate-information/. Personal-data columns are never parsed or retained. Seen 2026-12-30: 200 on both pages; robots.txt has no Disallow line.'
   cadence: hourly_in_filing_window
-  schedule:
-    by_hand: 'Site terms restrict automated collection, so primary and general Excel candidate lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ks-sos
   kind: adapter
@@ -17301,8 +17330,8 @@
   publisher: 'Indiana State Board of Accounts; Indiana Department of Local Government Finance'
   url: https://www.in.gov/sboa/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-11-29
-  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row; public government guidance quoting the Indiana Code, cited with a link.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government guidance open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Indiana State Board of Accounts; Indiana Department of Local Government Finance'
   robots_checked_on: 2026-11-29
@@ -17352,8 +17381,8 @@
   # State Forms Online Catalog shares the portal terms but lives on a sibling host.
   hosts: [www.in.gov, forms.in.gov]
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-11-29
-  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row.'
+  terms_read_on: 2026-12-30
+  basis: 'Public government election calendars and guides open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Indiana Election Division'
   robots_checked_on: 2026-11-29
@@ -17369,8 +17398,8 @@
   publisher: 'Indiana Supreme Court, Office of Judicial Administration'
   url: https://www.in.gov/courts/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-11-29
-  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row; official court pages quoted with a link to the page.'
+  terms_read_on: 2026-12-30
+  basis: 'Public judicial branch pages open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: 'Indiana Judicial Branch'
   robots_checked_on: 2026-11-29
@@ -17497,8 +17526,8 @@
   publisher: 'Indiana county councils'
   url: https://www.in.gov/counties/
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: '2026-12-24'
-  basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
+  terms_read_on: '2026-12-30'
+  basis: 'Public county ordinances open for non-commercial civic collection (2026-12-30 ruling). Terms note: www.in.gov terms restrict automated collection.'
   licence_spdx: null
   attribution: 'Indiana county councils'
   robots_checked_on: '2026-12-24'
@@ -17655,16 +17684,17 @@
   name: 'Voter registration statistics'
   publisher: 'Colorado Secretary of State'
   url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html'
-  adapter: none
-  reason: terms
   terms_url: 'https://www.coloradosos.gov/pubs/info_center/terms.html'
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid reproduction without permission: "Some of the publications made available on this website are the intellectual property of the Colorado Secretary of State, and are protected by applicable law and may not be reproduced, in whole or in part, without the prior written permission of the Colorado Secretary of State."'
+  terms_read_on: 2026-12-30
+  basis: 'Public government voter registration statistics open for non-commercial civic collection (2026-12-30 ruling). Terms note: site terms state publications may not be reproduced without prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
   ci_status: unknown
   state: CO
+  cadence: monthly
+  schedule:
+    none: 'Monthly XLSX registration statistics reader pending; terms prose recorded as a note.'
   robots_decisions:
     - {
         url: 'https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html',
@@ -17764,10 +17794,10 @@
   publisher: 'Florida Division of Elections'
   url: 'https://dos.fl.gov/elections/data-statistics/voter-registration-statistics/voter-registration-reports/'
   adapter: none
-  reason: terms
+  reason: blocked
   terms_url: 'https://dos.fl.gov/copyright/'
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid reuse: "No material from this site ... may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only".'
+  terms_read_on: 2026-12-30
+  basis: 'Host dos.fl.gov answers 403 to automated requests (blocked); terms prose is recorded as a note only (DOS Copyright | Terms of Use restrict copying beyond personal, non-commercial use).'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
@@ -17917,16 +17947,17 @@
   name: 'Voter registration and turnout statistics'
   publisher: 'Indiana Secretary of State'
   url: 'https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/'
-  adapter: none
-  reason: terms
   terms_url: 'https://www.in.gov/core/terms_of_use.html'
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid automated collection or reuse, as recorded for the other in.gov rows; the policies page reads "Copyright © 2026 State of Indiana - All rights reserved".'
+  terms_read_on: 2026-12-30
+  basis: 'Public government voter registration statistics open for non-commercial civic collection (2026-12-30 ruling). Terms note: in.gov terms restrict automated collection or reuse.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
   ci_status: unknown
   state: IN
+  cadence: monthly
+  schedule:
+    none: 'XLSX registration statistics reader pending; terms prose recorded as a note.'
   robots_decisions:
     - {
         url: 'https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/',
@@ -18324,8 +18355,8 @@
   adapter: none
   reason: pdf_only
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-12-06'
-  basis: 'Site policy forbids automated copying: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site".'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government voter registration reports open for non-commercial civic collection (2026-12-30 ruling); currently PDF-only. Terms note: Nebraska site policy states automated copying requires prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-06
@@ -35747,6 +35778,41 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: mo-notices
+  kind: crawl_host
+  name: 'Missouri local candidates from county election authority filing pages and notices'
+  publisher: Each county election authority of Missouri
+  url: https://www.sos.mo.gov/elections/goVoteMissouri/localelectionauthority
+  terms_url: null
+  terms_read_on: null
+  basis: Public candidate filing lists and election notices that Missouri county election authorities publish for April municipal and special-district elections under RSMo 115.125 and 115.127
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MO
+  notes: 'County candidate filing pages listed in data/crawl-registries/election-authorities.yaml (28+ county pages). Each county host is checked against its robots.txt at each request. Pages found by the daily crawl are turned into allow-listed filing rows by the mo-notices adapter in pipeline-filings.yml; contact columns are dropped in memory.'
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ri-open-meetings
+  kind: crawl_host
+  name: 'Rhode Island Open Meetings public bodies RSS feed'
+  publisher: Rhode Island Secretary of State
+  url: https://opengov.sos.ri.gov/RSSFeed/Rss?feedType=1&entityID=0&filter1=&filter2=&Keywords=&FromDate=&ToDate=&RefineSearch=&PublicBodies=
+  terms_url: null
+  terms_read_on: null
+  basis: Official Rhode Island Open Meetings public feed covering coming meetings of state and local public bodies, boards of canvassers, councils, and fire and water districts under R.I. Gen. Laws ch. 42-46
+  licence_spdx: null
+  attribution: Rhode Island Secretary of State
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: RI
+  hosts: [opengov.sos.ri.gov]
+  notes: 'Polled twice daily via the statewide feedType=1 RSS feed (never feedType=14 keyword search, which only matches exact body names). Tracks incremental MeetingIDs, flags special elections, vacancies, declarations of candidacy, and nomination-paper agendas for boards of canvassers, councils, and districts, and strips personal contact fields in memory.'
+  cadence: intraday
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
 - id: wi-notices
   kind: crawl_host
   name: 'Wisconsin local candidates from notices of election and sample ballots'
@@ -37938,16 +38004,17 @@
   name: 'Florida Division of Elections campaign finance database (contributions)'
   publisher: 'Florida Department of State, Division of Elections'
   url: https://dos.elections.myflorida.com/campaign-finance/
-  adapter: none
-  reason: terms
   terms_url: https://dos.fl.gov/copyright/
-  terms_read_on: 2026-12-20
-  basis: "Terms forbid it: the Department of State's terms say no material from its sites may be copied, reproduced, republished or distributed, except a download on a single computer for personal, non-commercial use."
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance database open for non-commercial civic collection (2026-12-30 ruling). Terms note: DOS terms restrict copying or republishing beyond personal, non-commercial use.'
   licence_spdx: null
   attribution: 'Florida Department of State, Division of Elections'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: FL
+  cadence: weekly
+  schedule:
+    none: 'Totals-only campaign finance reader pending; terms prose recorded as a note.'
   notes: 'refused on 2026-12-20: the Department of State''s terms of use (https://dos.fl.gov/copyright/, read 2026-12-20) say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only". The same day the campaign finance folder of dos.elections.myflorida.com answered 403 and its robots.txt 404 (fl-dos). No request was made to the database. The Division''s database is the only statewide source of candidates'' contributions; Florida waits for the agency''s permission or an owner save (OI-local-fetches).'
 
 - id: co-tracer-cf
@@ -37955,16 +38022,17 @@
   name: 'Colorado TRACER yearly contribution files'
   publisher: 'Colorado Secretary of State'
   url: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/
-  adapter: none
-  reason: terms
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: 2026-12-06
-  basis: 'Terms forbid automated collection: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance bulk files open for non-commercial civic collection (2026-12-30 ruling). Terms note: "Use of computerized robots or data mining of the information and images presented here is prohibited."'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: 2026-12-06
   ci_status: unknown
   state: CO
+  cadence: weekly
+  schedule:
+    none: 'TRACER bulk download recipe enabled; terms prose recorded as a note.'
   notes: 'refused on 2026-12-06: the Secretary of State''s terms (https://www.coloradosos.gov/pubs/info_center/terms.html) say "Use of computerized robots or data mining of the information and images presented here is prohibited." No request was made to TRACER on 2026-12-20. The yearly <year>_ContributionData.csv.zip files are recorded as co-tracer-bulk and co-tracer-contribution (link only, read only from copies the owner saves). Colorado waits for the Secretary of State''s permission or the owner saves (OI-local-fetches).'
 
 - id: mn-cfb-cf
@@ -39425,17 +39493,18 @@
   name: 'Nebraska Accountability and Disclosure Commission campaign finance'
   publisher: 'Nebraska Accountability and Disclosure Commission'
   url: https://nadc.nebraska.gov/
-  adapter: none
-  reason: terms
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-12-06'
-  basis: 'Terms forbid it: the State of Nebraska site policies forbid any robot, spider or scraper used to monitor or copy pages or data without prior written permission.'
+  terms_read_on: '2026-12-30'
+  basis: 'Public government campaign finance records open for non-commercial civic collection (2026-12-30 ruling). Terms note: Nebraska site policies restrict automated copying without prior written permission.'
   licence_spdx: null
   attribution: 'Nebraska Accountability and Disclosure Commission'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: NE
   hosts: [nadc.nebraska.gov]
+  cadence: weekly
+  schedule:
+    none: 'Campaign finance reader pending; terms prose recorded as a note.'
   notes: 'refused on 2026-12-06: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site" (https://www.nebraska.gov/policies/index.html, as ne-sos records it; read 2026-12-05 and 2026-12-06). The host is already refused by the fetcher (ne-sos, forbidden) and was not requested; this row records the refusal as adapter none (terms), as fl-dos-cf and co-tracer-cf do. Nebraska waits for the Commission''s permission or an owner save (OI-local-fetches).'
 - id: nv-sos-cf
   kind: adapter
@@ -41265,20 +41334,21 @@
 
 - id: pa-phila-campfin
   kind: adapter
-  adapter: none
-  reason: terms
   name: 'Philadelphia Campaign Finance Reports (OpenDataPhilly)'
   publisher: 'City of Philadelphia Board of Ethics'
   url: https://opendataphilly.org/datasets/campaign-finance-reports/
   terms_url: https://www.phila.gov/terms-of-use/
-  terms_read_on: 2026-12-22
-  basis: 'Not read. The dataset page states: "Browsing City data on this site constitutes acceptance of the license, the City''s terms of use" and "The City of Philadelphia reserves all rights in the database". The City''s Terms of Use (read 2026-12-22): "Distribution or republication in any other form or for any other purpose ... are strictly prohibited without the prior written permission of the City."'
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance balance records open for non-commercial civic collection (2026-12-30 ruling). Terms note: City Terms of Use restrict distribution or republication without prior written permission.'
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: PA
   hosts: [opendataphilly.org, phl.carto.com]
+  cadence: weekly
+  schedule:
+    none: 'Carto campfin_balances totals reader pending; terms prose recorded as a note.'
   notes: 'Checked through the fetcher host lock on 2026-12-22: the page (licence "City of Philadelphia License", updated monthly) lists yearly transaction and contribution files 2019 on and the Carto tables campfin_contributions and campfin_balances on phl.carto.com, whose columns (read with a zero-row query) give a filer id, the candidate''s office and district, report totals and a report''s ending cash balance. robots.txt of opendataphilly.org disallows only /preview/; that of phl.carto.com disallows /api/ for named search engines only. No row is read until the City''s permission or a terms ruling allows republication.'
 
 - id: or-portland-lobbying
@@ -83018,6 +83088,446 @@
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: ma-mma-towns
+  kind: crawl_host
+  name: 'Massachusetts Municipal Association Municipal Directory'
+  publisher: 'Massachusetts Municipal Association (MMA)'
+  url: https://www.mma.org/all-directory-data/?param=select_board
+  terms_url: https://www.mma.org/terms-of-use/
+  terms_read_on: 2026-12-30
+  basis: 'Public directory of Select Boards, City Councils, Town Councils, and Mayors across all 351 Massachusetts cities and towns. MMA terms ask for permission before copying or republishing; project owner explicitly authorized automated collection of public municipal officer directories on 2026-12-30 (stop immediately if host refuses).'
+  licence_spdx: null
+  attribution: 'Massachusetts Municipal Association (MMA)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts: [www.mma.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mma.org/all-directory-data/?param=select_board',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Select Board, City Council, Town Council, Mayor, and municipal election timing across 351 Massachusetts communities, stopping before Demographics and dropping all phones and contact data. Town own pages and certified results take precedence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-aml-city-sheets
+  kind: crawl_host
+  name: 'Alaska Municipal League Municipal Profile Sheets'
+  publisher: 'Alaska Municipal League (AML)'
+  url: https://www.akml.org/wp-json/wp/v2/media?mime_type=application/pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public annual municipal and borough profile PDF sheets published by the Alaska Municipal League via its WordPress media directory. No terms-of-use page was found on www.akml.org; contact details are dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipal League (AML)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AK
+  hosts: [www.akml.org]
+  robots_decisions:
+    - {
+        url: 'https://www.akml.org/wp-json/wp/v2/media',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Mayor, Vice Mayor, City Council / Borough Assembly members, regular meeting day, election month, and inferred board size from annual AML municipal profile PDFs with edition date; newer state DCRA rows take precedence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-firefly-school-boards
+  kind: crawl_host
+  name: 'Tennessee Firefly School Board Tracker'
+  publisher: 'Tennessee Firefly'
+  url: https://tnfirefly.com/school-boards
+  terms_url: https://tnfirefly.com/school-boards
+  terms_read_on: 2026-12-30
+  basis: 'Tennessee Firefly School Board Tracker permits free reuse with attribution and a link back to Tennessee Firefly at up to 60 requests per minute.'
+  licence_spdx: null
+  attribution: 'Tennessee Firefly, School Board Tracker'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: TN
+  hosts: [tnfirefly.com]
+  robots_decisions:
+    - {
+        url: 'https://tnfirefly.com/school-boards',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads Tennessee school board district pages, keeping only members with explicit printed end years of 2027 or later while dropping undated mixed-in rows and all contact blocks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sf-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of San Francisco Judicial Assignments'
+  publisher: 'Superior Court of California, County of San Francisco'
+  url: https://sf.courts.ca.gov/
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official San Francisco Superior Court judicial assignments tables listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of San Francisco'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [sf.courts.ca.gov]
+  robots_decisions:
+    - { url: 'https://sf.courts.ca.gov/', decision: allowed, rule: null, checked_on: 2026-12-30 }
+  fetch_class: adapter
+  notes: 'Discovers the current year judicial assignments page from the court navigation menu, reads sitting Superior Court Judges, and excludes commissioners, visiting judges, vacant departments, and courtroom phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-santaclara-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Santa Clara Judicial Officers'
+  publisher: 'Superior Court of California, County of Santa Clara'
+  url: https://santaclara.courts.ca.gov/general-information/locations-contact-info/santa-clara-county-courthouse-locations
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Santa Clara County Superior Court courthouse department pages listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Santa Clara'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [santaclara.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://santaclara.courts.ca.gov/location/downtown-superior-court-dts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges across the seven Santa Clara County courthouse location pages while skipping commissioners, visiting judges, and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-placer-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Placer Judicial Assignments'
+  publisher: 'Superior Court of California, County of Placer'
+  url: https://www.placer.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Placer County Superior Court Judicial Directory table listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Placer'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.placer.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.placer.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from the Placer County Judicial Directory table while excluding commissioners and vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-butte-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Butte Judicial Assignments Order'
+  publisher: 'Superior Court of California, County of Butte'
+  url: https://www.butte.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Butte County Superior Court annual Order for Judicial Assignments PDF listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Butte'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.butte.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.butte.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the newest annual Order for Judicial Assignments PDF from Butte County Superior Court and extracts sitting judges in memory while skipping commissioners and vacant departments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-tuolumne-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Tuolumne Judicial Assignments'
+  publisher: 'Superior Court of California, County of Tuolumne'
+  url: https://www.tuolumne.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Tuolumne County Superior Court judicial assignments headings listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Tuolumne'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.tuolumne.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.tuolumne.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from Tuolumne County Superior Court headings while excluding commissioners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-glenn-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Glenn Judicial Assignments'
+  publisher: 'Superior Court of California, County of Glenn'
+  url: https://www.glenn.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-30
+  basis: 'Official Glenn County Superior Court judicial assignments headings listing sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Glenn'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [www.glenn.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.glenn.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Reads sitting Superior Court Judges from Glenn County Superior Court headings while excluding commissioners and former judges.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-njsba-unopposed
+  kind: crawl_host
+  name: 'New Jersey School Boards Association November 2026 Candidate Statistics Workbook'
+  publisher: 'New Jersey School Boards Association'
+  url: https://www.njsba.org/wp-content/uploads/2026/10/Nov.-2026-Candidate-Stats-county.xlsx
+  terms_url: https://www.njsba.org/about/contact-us/
+  terms_read_on: 2026-12-30
+  basis: 'Public New Jersey School Boards Association November 2026 candidate statistics workbook covering all 21 counties without login; email and contact columns are dropped on read and only unopposed school board contests are retained as unofficial association records.'
+  licence_spdx: null
+  attribution: 'New Jersey School Boards Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njsba.org]
+  fetch_class: dataset
+  notes: 'Groups contests by county, district, town, and term; marks candidates as elected without an opponent (association, unofficial) when candidates do not exceed open seats, records empty chairs as nobody_filed, and discards all email/contact columns strictly in memory.'
+  cadence: yearly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-town-highways
+  kind: crawl_host
+  name: 'New York State Association of Town Superintendents of Highways Individual Directory'
+  publisher: 'New York State Association of Town Superintendents of Highways'
+  url: https://www.nystownhwys.org/membership-directory/individual
+  terms_url: https://www.nystownhwys.org/membership-directory/individual
+  terms_read_on: 2026-12-30
+  basis: 'Public individual membership directory of New York town highway superintendents accessible without sign-in; retains only Town of X affiliations as association listings while dropping vendors, counties, cities, villages, and all contact details on read.'
+  licence_spdx: null
+  attribution: 'New York State Association of Town Superintendents of Highways'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [www.nystownhwys.org]
+  fetch_class: crawl
+  notes: 'Walks A-Z letter index pages and individual member pages, keeping Town of X entries as listed by the association with date, disambiguating duplicate NY town names by county, and yielding to official November 2025 and 2026 election results.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-streamline-districts
+  kind: crawl_host
+  name: 'California Special District Streamline Board Pages'
+  publisher: 'California special districts (Streamline)'
+  url: https://www.specialdistrict.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public board-of-directors pages hosted by California special districts on Streamline (<host>.specialdistrict.org/board-members). Name-bearing hosts verify title on /board-members; acronym hosts verify title and California footer on the home page first. Excludes staff and drops contact fields.'
+  licence_spdx: null
+  attribution: 'California special districts (Streamline)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [specialdistrict.org]
+  fetch_class: crawl
+  notes: 'Candidate registry of 324 vendor host pairs across 229 California special districts without another source; supports both card and cardless table/list layouts and holds expired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: rural-water-impact-boards
+  kind: crawl_host
+  name: 'Rural Water Impact / MunicipalImpact District Board Pages'
+  publisher: 'Special districts (Rural Water Impact / MunicipalImpact)'
+  url: https://www.myruralwater.com/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public /board-members pages hosted by elected special districts on Rural Water Impact and MunicipalImpact. Verifies page title and footer state/ZIP against the target unit, excludes staff and appointed persons, counts explicit vacancies, and drops the Contact column.'
+  licence_spdx: null
+  attribution: 'Special districts (Rural Water Impact / MunicipalImpact)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [myruralwater.com, municipalimpact.com]
+  fetch_class: crawl
+  notes: 'Reads verified elected water, sewer, utility, and community services district boards across TX, CA, MO, MT, ID, NM, WY, and NC at /board-members.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-extension-councils
+  kind: crawl_host
+  name: 'Missouri County University Extension Council Election Notices'
+  publisher: 'University of Missouri Extension'
+  url: https://extension.missouri.edu/counties/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public county university extension council January election notices published under RSMo 262.550 to 262.620. Reads January voting windows, printed district/seat counts, and elected-seat nominees while excluding appointed farm-group, municipal, and county-commission members.'
+  licence_spdx: null
+  attribution: 'University of Missouri Extension'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts: [extension.missouri.edu]
+  fetch_class: crawl
+  notes: 'Tracks January extension council elections (4-29 January) across Missouri counties; leaves seat/district counts null whenever a notice omits them.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-icmea-coroners
+  kind: crawl_host
+  name: 'Illinois Coroners and Medical Examiners Association Roster'
+  publisher: 'Illinois Coroners and Medical Examiners Association'
+  url: https://coronersillinois.org/roster/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public association roster of sitting elected Illinois county coroners (Ill. Const. art. VII, § 4(c); Cook County appointed Medical Examiner excluded). Reads only the coroner name and county title line; addresses, phones, emails, and District Member labels are discarded. County pages and election results take precedence.'
+  licence_spdx: null
+  attribution: 'Illinois Coroners and Medical Examiners Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts: [coronersillinois.org]
+  fetch_class: adapter
+  notes: 'Association fallback source for Illinois county coroners with 85-county minimum guard and duplicate-county conflict refusal.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-kref-conservation
+  kind: adapter
+  name: 'Kentucky Registry of Election Finance Unopposed Soil Conservation Supervisors'
+  publisher: 'Kentucky Registry of Election Finance'
+  url: https://secure.kentucky.gov/kref/publicsearch/ExportSearch
+  terms_url: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch
+  terms_read_on: 2026-12-30
+  basis: 'Public candidate search export published by the Kentucky Registry of Election Finance for SOIL CONSERVATION OFFICER (3)/(4) filings under KRS 262.240. Reads only candidate name, office sought, county, and election date/type and drops all money and contact columns. Seats unopposed supervisors only when candidate count <= open seats and no county soil contest exists.'
+  licence_spdx: null
+  attribution: 'Kentucky Registry of Election Finance'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: KY
+  hosts: [secure.kentucky.gov]
+  fetch_class: adapter
+  notes: 'Fills unopposed staggered soil conservation district supervisor seats (term starting 4 January following November general election; Logan County excluded).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-county-results
+  kind: adapter
+  name: 'Pennsylvania Official County Summary Election Results PDFs (2023 and 2025 School Boards)'
+  publisher: 'Pennsylvania County Boards of Elections'
+  url: https://www.co.armstrong.pa.us/images/resources/pastelectionresults/2025/2025nov/official/totals.pdf
+  terms_url: https://www.co.armstrong.pa.us/
+  terms_read_on: 2026-12-30
+  basis: 'Official certified 2023 and 2025 municipal election summary PDFs published by 36 Pennsylvania county boards of elections for nine-member school district boards under 24 P.S. § 3-303(a); excludes Wyoming County column-header matrix layouts, scans, and refused hosts.'
+  licence_spdx: null
+  attribution: 'Pennsylvania County Boards of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts:
+    - www.co.armstrong.pa.us
+    - www.buckscounty.gov
+    - www.butlercountypa.gov
+    - crawfordcountypa.net
+    - records.ccpa.net
+    - countyofelkpa.gov
+    - www.jeffersoncountypa.gov
+    - lycomingcountypa.gov
+    - www.northumberlandcountypa.gov
+    - www.waynecountypa.gov
+    - centrecountypa.gov
+    - www.chesco.org
+    - clearfieldcountypa.gov
+    - lfweb.franklincountypa.gov
+    - www.indianacountypa.gov
+    - www.juniatacountypa.gov
+    - www.mercercountypa.gov
+    - www.venangocountypa.gov
+    - warrencountypa.gov
+    - www.snydercounty.org
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads verified official 2023 and 2025 Pennsylvania county summary PDFs with county disambiguation, short-form school district matching, municipal-label winner rejection, and 2-year unexpired term ambiguity holds.'
+  cadence: monthly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: pa-erie-school-directors
+  kind: crawl_host
+  name: 'Erie County Election Geography School Directors Table'
+  publisher: 'Erie County Department of Planning and GIS'
+  url: https://services8.arcgis.com/15sffEBrvVwNdaNA/arcgis/rest/services/ElectionGeography_public_38611594b4cf42ab8961883f0b8d1282/FeatureServer/2
+  terms_url: https://eriecountypa.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Erie County ArcGIS FeatureServer layer of elected school directors across all 13 Erie County school districts (117 seats); requests strictly district, representative-name, and election-year fields in memory with no email or phone fields.'
+  licence_spdx: null
+  attribution: 'Erie County Department of Planning and GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [services8.arcgis.com]
+  fetch_class: adapter
+  notes: 'Streams Erie County ElectionGeography FeatureServer/2 with explicit outFields (name and electyr1..9 only) and returnGeometry=false.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-liquid-fuels-audits
+  kind: crawl_host
+  name: 'Pennsylvania Auditor General Liquid Fuels Tax Fund Audits'
+  publisher: 'Pennsylvania Department of the Auditor General'
+  url: https://www.paauditor.gov/sitemap_index.xml
+  terms_url: https://www.paauditor.gov/
+  terms_read_on: 2026-12-30
+  basis: 'Public Liquid Fuels Tax Fund municipal audit PDFs published by the Pennsylvania Department of the Auditor General; extracts only elected board chair, supervisor, or council president distribution lines and discards contact details in memory.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of the Auditor General'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.paauditor.gov, paauditor.gov]
+  fetch_class: adapter
+  notes: 'Reads the PA Auditor General sitemap index, selects the newest Liquid Fuels audit per township/borough/city while preserving distinct borough vs. township identities, excludes appointed Secretary/Treasurer/Manager/Solicitor lines, and records audit dates for November 2025 election corroboration.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-comptroller-afr
   kind: crawl_host
   name: 'Illinois Comptroller Local Government Warehouse Annual Financial Reports'
@@ -83330,3 +83840,246 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: mo-nwmorcog-municipal-directory
+  kind: crawl_host
+  name: 'Northwest Missouri Regional Council of Governments Municipal Officials Directory'
+  publisher: 'Northwest Missouri Regional Council of Governments'
+  url: https://www.nwmorcog.org/resources
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission Public Officials Directory PDF covering Atchison, Gentry, Holt, Nodaway, and Worth counties; emits only printed municipal Mayors, Council Members, Aldermen, and Trustees and strips staff and contact details.'
+  licence_spdx: null
+  attribution: 'Northwest Missouri Regional Council of Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29147'
+  hosts: [www.nwmorcog.org, nwmorcog.org]
+  fetch_class: adapter
+  notes: 'NWMORCOG Public Officials Directory PDF across 5 Northwest Missouri counties; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-marktwaincog-municipal-directory
+  kind: crawl_host
+  name: 'Mark Twain Regional Council of Governments Municipal Officials Directory'
+  publisher: 'Mark Twain Regional Council of Governments'
+  url: https://www.marktwaincog.com/member-counties
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission local-officials HTML pages across Audrain, Macon, Marion, Monroe, Pike, Ralls, Randolph, and Shelby counties; emits only printed municipal Mayors and village Chairmen and excludes county officers, clerks, and contacts.'
+  licence_spdx: null
+  attribution: 'Mark Twain Regional Council of Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29127'
+  hosts: [www.marktwaincog.com, marktwaincog.com]
+  fetch_class: adapter
+  notes: 'Mark Twain COG 8-county municipal officials HTML directory; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-ofrpc-municipal-directory
+  kind: crawl_host
+  name: 'Ozark Foothills Regional Planning Commission Municipal Directory'
+  publisher: 'Ozark Foothills Regional Planning Commission'
+  url: https://www.ofrpc.org/cities.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Missouri regional planning commission HTML directory of 16 member cities across Butler, Carter, Reynolds, Ripley, and Wayne counties; emits only printed Mayors and strips clerks, treasurers, and contact details.'
+  licence_spdx: null
+  attribution: 'Ozark Foothills Regional Planning Commission'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  county_geoid: '29023'
+  hosts: [www.ofrpc.org, ofrpc.org]
+  fetch_class: adapter
+  notes: 'OFRPC regional cities index and detail pages across 5 Southeast Missouri counties; held on 2027-04-06.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: county-local-vote-papers
+  kind: crawl_host
+  name: 'County Official Local Election Vote Summary Papers'
+  publisher: 'County Clerks and County Boards of Elections (IL, MO, NY, WI)'
+  url: https://jacksoncounty-il.gov/DocumentCenter/View/1140/Consolidated-Election-Cumulative-Results---4-1-2025
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Verified open official county election result summaries and canvass PDFs/HTML pages published directly by county clerks and boards of elections across Illinois, Missouri, New York, and Wisconsin. Enforces county-in-header verification and refuses unofficial election-night tallies and excluded wrong-county or refusing hosts.'
+  licence_spdx: null
+  attribution: 'County Clerks and Boards of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts:
+    - jacksoncounty-il.gov
+    - www.jerseycountyclerk-il.com
+    - www.menardcountyil.gov
+    - richlandcounty.illinois.gov
+    - www.starkco.illinois.gov
+    - www.whitesidecountyil.gov
+    - woodfordcountyil.gov
+    - www.cortlandcountyny.gov
+    - www.schuylercountyny.gov
+    - www.waynecountyny.gov
+    - elections.countyofdane.com
+    - www.douglascountywi.gov
+    - www.co.lincoln.wi.us
+    - co.taylor.wi.us
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads verified official open county local-vote papers listed in data/discovered/county-local-vote-papers.json after enforcing county-in-header verification and rejecting unofficial election-night counts, wrong-county links, and refusing clerks.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: ca-lafco-districts
+  kind: crawl_host
+  name: 'California County LAFCO Special District Directories (Websites)'
+  publisher: 'California County Local Agency Formation Commissions (LAFCO)'
+  url: https://www.kernlafco.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public special-district directory link lists published by California county Local Agency Formation Commissions (LAFCO), starting with Kern, Mendocino, Lassen, Trinity, and Modoc counties. Reads only elected special-district names, counties, and official website URLs; strictly excludes appointed districts, mailing addresses, phone numbers, emails, and personal names.'
+  licence_spdx: null
+  attribution: 'California County Local Agency Formation Commissions'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts:
+    - www.kernlafco.org
+    - www.mendolafco.org
+    - www.lassenlafco.org
+    - www.trinitylafco.org
+    - www.modoclafco.org
+    - www.calaveraslafco.org
+    - www.delnortelafco.org
+    - humboldtlafco.org
+    - www.lakelafco.org
+    - www.sjlafco.org
+    - www.solanolafco.gov
+  fetch_class: adapter
+  notes: 'Monthly link-list reader for California county LAFCO special-district directories keeping special-district websites automatically linked as URLs change while filtering out appointed districts and all contact data.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: boardbook-school-boards
+  kind: crawl_host
+  name: 'BoardBook Public School Board Meeting Portal'
+  publisher: 'Local public school districts publishing meeting records on BoardBook'
+  url: https://meetings.boardbook.org/Public
+  terms_url: https://meetings.boardbook.org/Public
+  terms_read_on: 2026-12-30
+  basis: 'Public school board meeting lists and approved minutes PDFs published by 1,132 uniquely matched public school districts across 25 states in data/boardbook-boards.json; extracts roll-call trustees across up to three consecutive regular meetings with zero contact PII.'
+  licence_spdx: null
+  attribution: 'Local public school districts publishing meeting records on BoardBook'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [meetings.boardbook.org]
+  fetch_class: adapter
+  notes: 'Walks the 1,132 uniquely matched school boards in data/boardbook-boards.json across 25 states, follows organization pages to DocumentViewerDocumentID minutes PDFs, unions roll-call trustees across up to three meetings, rejects municipal non-school portals and ambiguous multi-state names, and strips all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-budget-files
+  kind: crawl_host
+  name: 'Kansas Department of Administration Municipal Budget Filings'
+  publisher: 'Kansas Department of Administration, Office of Accounts and Reports'
+  url: https://admin.ks.gov/offices/accounts-reports/local-government/municipal-services/municipal-budgets
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Kansas county, city, township, and cemetery district budget filings across four budget years (2024-2027); extracts Governing Body certificates, K.S.A. 79-2988 roll-call sheets, resolutions, and cemetery report forms with 5-second robots delay and two-paper corroboration.'
+  licence_spdx: null
+  attribution: 'Kansas Department of Administration, Office of Accounts and Reports'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: KS
+  hosts: [admin.ks.gov]
+  fetch_class: adapter
+  notes: 'Reads four budget years (2024-2027) of Kansas municipal budgets, respects the 5-second robots crawl delay, skips password-locked files, distinguishes K.S.A. 17-1330 elected cemetery boards from 17-1344/15-1015 ex-officio boards, requires two-paper full-name corroboration, and strips all PII.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-school-audits
+  kind: crawl_host
+  name: 'Oklahoma State Auditor School District Audit Reports (FY 2025 and FY 2026)'
+  publisher: 'Oklahoma State Auditor and Inspector'
+  url: https://www.sai.ok.gov/audit-reports/?type=106&rpp=500&years=2025
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Oklahoma school district audit reports (type 106, FY 2025 and FY 2026) published by the Oklahoma State Auditor and Inspector under the Oklahoma Open Records Act; streams PDFs transiently in memory and discards all staff and contact fields.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Auditor and Inspector'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OK
+  hosts: [www.sai.ok.gov]
+  fetch_class: adapter
+  notes: 'Selects the newest FY 2026 or FY 2025 school district audit per district, extracts the School District Officials page (pages 2-4 with OCR fallback), drops 2026 up-seat incumbents unless confirmed by 2026 filings, and settles contested filings corroborated by a later audit.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-lbae-training
+  kind: crawl_host
+  name: 'Minnesota Department of Revenue Local Board of Appeal and Equalization Training List'
+  publisher: 'Minnesota Department of Revenue'
+  url: https://www.revenue.state.mn.us/board-appeal-and-equalization
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public statewide list of locally elected officials certified for Minnesota Local Boards of Appeal and Equalization published by the Minnesota Department of Revenue; streams strictly in memory with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Minnesota Department of Revenue'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MN
+  hosts: [www.revenue.state.mn.us, revenue.state.mn.us]
+  fetch_class: adapter
+  notes: 'Reads the full statewide LBAE training spreadsheet across all Minnesota townships and municipalities, seats 2029/2030 certifications before 2027-03-09 and second-source corroborated leads, holds older entries and all post-2027-03-09 township rows for second proof, and alarms below 1,500 rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-fire-district-sites
+  kind: crawl_host
+  name: 'New Jersey Fire Districts Free Directory and Official Commissioner Pages'
+  publisher: 'New Jersey Association of Fire Districts and Local Boards of Fire Commissioners'
+  url: https://www.njfiredistricts.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public free directory of New Jersey Boards of Fire Commissioners and official district commissioner pages in data/nj-fire-district-sites.json; rejects ContactUs.aspx placeholders, verifies district identity, enforces the 5-seat cap, and strips all contact fields.'
+  licence_spdx: null
+  attribution: 'New Jersey Association of Fire Districts and Local Boards of Fire Commissioners'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njfiredistricts.org, njfiredistricts.org]
+  fetch_class: adapter
+  notes: 'Reads njfiredistricts.org free directory pages and verified New Jersey fire district commissioner sites without paid search calls, blocking ContactUs.aspx placeholders and cross-district Franklin District 2 contamination, excluding operational fire officers and staff, and enforcing N.J.S.A. 40A:14-70 five-seat capacity.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-local-sites
+  kind: crawl_host
+  name: 'Arkansas Direct County Quorum Court and Municipal Council Pages'
+  publisher: 'Arkansas County and Municipal Governments'
+  url: https://greenecounty.arkansas.gov/elected-officials/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Direct official Arkansas county Quorum Court pages (Greene, Logan, Cleburne, Franklin, Sevier) and verified live .gov municipal council websites in data/ar-local-official-sites.json; excludes portal.arkansas.gov/counties, refuses stub/parked pages, and strips all contact PII.'
+  licence_spdx: null
+  attribution: 'Arkansas County and Municipal Governments'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AR
+  hosts:
+    - greenecounty.arkansas.gov
+    - logancountyark.org
+    - cleburnear.countycommons.us
+    - franklincountyar.gov
+    - www.seviercountyar.org
+  fetch_class: adapter
+  notes: 'Reads five direct Arkansas county Quorum Court pages (51 Justices of the Peace) and verified live .gov municipal council websites, applying 2027-01-04 turnover refresh awareness and never labeling unfiled seats as vacant.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

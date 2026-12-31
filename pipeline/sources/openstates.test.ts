@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { Fetcher } from '../lib/fetch/types.ts';
 import { coloradoDistricts, savedText } from '../stages/s02-known.fixtures.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { filingsRunContext } from '../testing/filings.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { mapperFor } from './openstates-districts/index.ts';
 import {
+  OPENSTATES_DATASET,
+  OPENSTATES_FALLBACK_MAX_AGE_DAYS,
   OPENSTATES_HEADER,
   evaluateOpenStatesStaleness,
+  loadOpenStates,
   parseOpenStatesCsv,
   wikipediaUrls,
 } from './openstates.ts';
@@ -181,5 +189,87 @@ describe('wikipediaUrls', () => {
       'archive_members_missing_from_csv',
       'csv_seat_mismatch',
     ]);
+  });
+});
+
+describe('loadOpenStates 403 fallback', () => {
+  it('falls back to the last good stored file on HTTP 403, fetches at most once per day across states, and flags stale age > 3 days', async () => {
+    const bucket = createMemoryBucket();
+    const header = OPENSTATES_HEADER.join(',');
+    const blank = ','.repeat(OPENSTATES_HEADER.length - 7);
+    const sampleCsv = `${header}\nocd-person/1,Fixture One,Democratic,1,upper,Fixture,One${blank}\n`;
+
+    // Stored files from 5 days earlier (exceeds 3-day stale threshold).
+    await bucket.putBytes(
+      bucketKeys.dataset(OPENSTATES_DATASET, '2026-12-25', 'nc.csv'),
+      Buffer.from(sampleCsv, 'utf8'),
+      'text/csv',
+    );
+    await bucket.putBytes(
+      bucketKeys.dataset(OPENSTATES_DATASET, '2026-12-25', 'wa.csv'),
+      Buffer.from(sampleCsv, 'utf8'),
+      'text/csv',
+    );
+
+    let downloads = 0;
+    const refusingFetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected fetch')),
+      stream: () => Promise.reject(new Error('unexpected stream')),
+      download: () => {
+        downloads += 1;
+        return Promise.resolve({
+          kind: 'error',
+          reason: 'http_status',
+          status: 403,
+        });
+      },
+    };
+
+    const captured = captureLogger();
+    const ctx = {
+      ...filingsRunContext({
+        bucket,
+        now: new Date('2026-12-30T06:00:00.000Z'),
+        log: captured.log,
+      }),
+      fetcher: refusingFetcher,
+    };
+
+    const nc = await loadOpenStates(ctx, 'NC');
+    expect(nc.fromStoredFallback).toBe(true);
+    expect(nc.edition).toBe('2026-12-25');
+    expect(nc.ageDays).toBe(5);
+    expect(nc.ageDays).toBeGreaterThan(OPENSTATES_FALLBACK_MAX_AGE_DAYS);
+    expect(nc.text).toBe(sampleCsv);
+    expect(downloads).toBe(1);
+
+    // Second state on the same day must NOT hit data.openstates.org again.
+    const wa = await loadOpenStates(ctx, 'WA');
+    expect(wa.fromStoredFallback).toBe(true);
+    expect(wa.edition).toBe('2026-12-25');
+    expect(downloads).toBe(1);
+
+    // Even a fresh RunContext on the same day respects the persisted daily host refusal.
+    const freshCtx = {
+      ...filingsRunContext({
+        bucket,
+        now: new Date('2026-12-30T08:00:00.000Z'),
+        log: captured.log,
+      }),
+      fetcher: refusingFetcher,
+    };
+    const ncAgain = await loadOpenStates(freshCtx, 'NC');
+    expect(ncAgain.fromStoredFallback).toBe(true);
+    expect(downloads).toBe(1);
+
+    const warn = captured.lines.find(
+      (line) => line.parsed['event'] === 'openstates.stored_edition_fallback',
+    );
+    expect(warn?.parsed).toMatchObject({
+      state: 'NC',
+      edition: '2026-12-25',
+      ageDays: 5,
+      stale: true,
+    });
   });
 });

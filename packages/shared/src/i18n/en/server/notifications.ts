@@ -22,7 +22,6 @@ export const notifications = {
     generic: 'New messages in a group chat.',
   },
   email: {
-    footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',
     footerUnsubscribe: 'Unsubscribe from these emails',
     footerSettings: 'Manage notifications in Settings',
@@ -113,42 +112,33 @@ export const notifications = {
     grouped_other: 'New campaign money reports for {{count}} people.',
   },
   resultCertified: {
-    title: 'Results are in',
-    single: 'The {{date}} election for {{office}} has certified results.',
-  },
-  holderChanged: {
-    title: 'New in office',
-    single: '{{person}}, {{office}}.',
-    more_one: '{{person}} and {{count}} more person, {{office}}.',
-    more_other: '{{person}} and {{count}} more people, {{office}}.',
+    single: 'The results of the {{date}} election are certified.',
   },
   claimPrompt: {
     generic: "Someone filed for an office you're running for. Is this you?",
   },
+  // Under the name of the office, which is the title of the push; a generic form names none.
   deadlineReminder: {
-    title: 'Filing deadline',
-    body_one: 'Filing for {{office}} closes in {{count}} day.',
-    body_other: 'Filing for {{office}} closes in {{count}} days.',
-    bodyToday: 'Filing for {{office}} closes today.',
+    body_one: 'Filing closes in {{count}} day.',
+    body_other: 'Filing closes in {{count}} days.',
+    bodyToday: 'Filing closes today.',
     generic_one: "A filing deadline for an office you're running for is in {{count}} day.",
     generic_other: "A filing deadline for an office you're running for is in {{count}} days.",
     genericToday: "A filing deadline for an office you're running for is today.",
     genericAfterRun_one: 'A filing deadline for one of your offices is in {{count}} day.',
     genericAfterRun_other: 'A filing deadline for one of your offices is in {{count}} days.',
     genericAfterRunToday: 'A filing deadline for one of your offices is today.',
-    unsettled:
-      'The filing day for {{office}} is not settled. Ask the election office before you plan.',
+    unsettled: 'The filing day is not settled. Ask the election office before you plan.',
     genericUnsettled:
       "The filing day for an office you're running for is not settled. Ask the election office before you plan.",
   },
   deadlineChanged: {
-    title: 'Filing details changed',
+    single: 'The filing details changed. Check your run plan.',
     generic: "Filing details changed for an office you're running for. Check your run plan.",
   },
   governmentEnds: {
-    title: 'A government ends',
-    ends: 'The government of {{office}} ends on {{date}}. No later election will be held.',
-    ended: 'The government of {{office}} ended on {{date}}. No one can run for this office.',
+    ends: 'This government ends on {{date}}. No later election will be held.',
+    ended: 'This government ended on {{date}}. No one can run for this office.',
     generic: "The government of an office you're running for has an end date. Check your run plan.",
   },
   accountNotice: {
@@ -188,9 +178,15 @@ export const notifications = {
     bodyEmail: 'Sign-in with an email code was added to your account on {{date}}.',
     notYou: "If this wasn't you, email {{supportEmail}} right away.",
   },
+  emailChatsFreshStart: {
+    subject: 'Your private chats were started fresh',
+    when: 'This was on {{date}} at {{time}} UTC.',
+    notYou:
+      "If this wasn't you, someone else can sign in to your account. Secure your email account first, then log out everywhere in Settings.",
+    cta: 'Open account settings',
+  },
   emailAccountDeleted: {
     subject: 'Your {{appName}} account has been deleted',
-    body: 'Your account, posts, messages and other data have been deleted.',
     retained:
       'We keep only what the law or our policy requires: reports you filed with your name removed, moderation records, and material preserved under a legal hold. Backups age out within 27 days.',
   },
@@ -202,20 +198,16 @@ export const notifications = {
     subjectGeneric_other: "A filing deadline for an office you're running for is in {{count}} days",
     subjectUnsettled: 'The filing day for {{office}} is not settled',
     subjectUnsettledGeneric: "The filing day for an office you're running for is not settled",
-    unsettledBody:
-      'The filing day for this office is not settled. Ask the election office before you plan.',
+    unsettledBody: 'Ask the election office before you plan.',
     date: 'The filing deadline is {{date}}.',
     time: 'Filing closes at {{time}}.',
     timeUnknown: 'The closing time is not known yet.',
-    genericBody: 'Open {{appName}} to see the deadline.',
     cta: 'Open your run plan',
-    why: "You get this email because you turned on deadline emails for offices you're running for.",
+    why: 'You get this because you turned on deadline emails.',
   },
   emailDeadlineChanged: {
     subject: 'The filing details for {{office}} changed',
     subjectGeneric: "Filing details changed for an office you're running for",
-    intro: 'The filing details for {{office}} changed.',
-    introGeneric: "The filing details for an office you're running for changed.",
     changedElectionDate: 'The election date changed.',
     changedOpensOn: 'The date filing opens changed.',
     changedClosesOn: 'The filing deadline changed.',
@@ -228,15 +220,16 @@ export const notifications = {
     changedEligibility: 'The eligibility rules changed.',
     changedFormStatus: 'A filing form changed.',
     cta: 'See what changed',
-    why: "You get this email because you're running for this office.",
+    why: "You get this because you're running for this office.",
   },
   emailGovernmentEnds: {
     subjectEnds: 'The government of {{office}} ends on {{date}}',
     subjectEnded: 'The government of {{office}} ended on {{date}}',
     subjectGeneric: "The government of an office you're running for has an end date",
-    genericBody: 'Open {{appName}} to see the date and your run plan.',
+    ends: 'No later election will be held.',
+    ended: 'No one can run for this office.',
     cta: 'Open your run plan',
-    why: "You get this email because you're running for this office.",
+    why: "You get this because you're running for this office.",
   },
   emailAccountNotice: {
     subjectSuspended: 'Your {{appName}} account is suspended',
@@ -269,7 +262,7 @@ export const notifications = {
       body: 'The database is {{gb}} GB, {{pct}} of the volume.',
     },
     dbLoggingPaused: {
-      subject: '[{{appName}} {{env}}] Feed logging paused: {{flag}}',
+      subject: '[{{appName}} {{env}}] Logging paused: {{flag}}',
       body: 'The database reached {{pct}} of the volume, so {{flag}} was turned off. Turn it back on in the admin app-flags screen once space is freed.',
     },
     partitionMissing: {
@@ -365,7 +358,7 @@ export const notifications = {
       bodyLastGood:
         'In {{minutes}} minutes of today (UTC) the database was too busy to answer a public list of offices, so visitors got its last answer, up to an hour old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is read.last_good.',
       bodyLanding:
-        'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old and its strip of posts empty. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
+        'In {{minutes}} minutes of today (UTC) a part of the landing page could not be read, so its offices may be old. This alert is sent at {{threshold}} minutes. Check whether a data load is running or a query has become slow. The log line is explore.landing_failed.',
     },
     // `place` is the folder of the store the sweep read: chats or incoming.
     sweepStopped: {

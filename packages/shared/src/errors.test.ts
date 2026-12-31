@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, ERROR_CODES, FIELD_CODES, assertNever } from './errors.ts';
+import { ERROR_CODES } from './error-messages.ts';
+import { ApiError, FIELD_CODES, assertNever } from './errors.ts';
 import type { ErrorCode } from './errors.ts';
 import { errors } from './i18n/en/errors.ts';
 
@@ -882,7 +883,7 @@ describe('ApiError', () => {
     expect(err.fields.handle).toBe('too_short');
     expect(err.retryAfterSeconds).toBeNull();
     expect(err.name).toBe('ApiError');
-    expect(err.message).toBe('The request is not valid.');
+    expect(err.message).toBe('invalid_request');
     expect(err).toBeInstanceOf(Error);
   });
 

@@ -5,6 +5,8 @@ on:
   schedule:
     # daily, after the daily crawl's window and the nightly bundle (PIPE-wf-ops)
     - cron: '43 10 * * *'
+    # hourly lightweight job-alarms check looking back 3 hours
+    - cron: '13 * * * *'
   workflow_dispatch:
     inputs:
       command:
@@ -14,6 +16,8 @@ on:
           [
             ops-snapshot,
             ops-reconcile,
+            adapter-health,
+            job-alarms,
             daily-exception-report,
             coverage-diff,
             office-coverage,
@@ -84,8 +88,8 @@ jobs:
   ops:
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
     # Logs print counts only, and the job uploads no artifact (D-116).
-    # The schedule has no inputs, so it always runs the existing steps.
-    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')
+    # Runs on the daily 10:43 schedule or ops-snapshot/ops-reconcile dispatch (not the hourly alarm cron).
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '43 10 * * *' || inputs.catch_up == '43 10 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command != 'job-alarms' && inputs.command != 'daily-exception-report' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')))
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -104,20 +108,23 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - if: ${{ inputs.command != 'ops-reconcile' }}
+      - if: ${{ inputs.command != 'ops-reconcile' && inputs.command != 'adapter-health' }}
         run: pnpm run pipeline owner-saves load --from bucket
       # The snapshot still reports when the load fails; the job fails either way.
-      - if: ${{ !cancelled() && inputs.command != 'ops-reconcile' }}
+      - if: ${{ !cancelled() && inputs.command != 'ops-reconcile' && inputs.command != 'adapter-health' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: pnpm run pipeline ops-snapshot
       # Explicit small reconciliation: post-load edition readback, independent missing-report
       # wall-clock alarm, and post-cutoff late-arrival comparison against the cutoff manifest.
-      - if: ${{ !cancelled() }}
+      - if: ${{ !cancelled() && inputs.command != 'adapter-health' }}
         run: pnpm run pipeline ops-reconcile
-      # Emit the zero-PII daily exception summary after the nightly snapshot.
+      # Daily adapter drift, silent zero-row, and failure-streak diagnostics from bucket reports.
       - if: ${{ !cancelled() && inputs.command != 'ops-reconcile' }}
+        run: pnpm run pipeline adapter-health --from-bucket --summary
+      # Emit the zero-PII daily exception summary after the nightly snapshot.
+      - if: ${{ !cancelled() && inputs.command != 'ops-reconcile' && inputs.command != 'adapter-health' }}
         run: pnpm run pipeline daily-exception-report --summary
 
   # Zero-PII daily exception report (directory loss work orders, immediate safety stops, and
@@ -140,6 +147,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm run pipeline daily-exception-report --summary
+
+  # Lightweight hourly job-alarms check at minute 13: looks back 3 hours, reports root/blocking
+  # failures first, and writes reports/ops/job-alarms.json for operator alerting.
+  job-alarms:
+    if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '13 * * * *' || inputs.catch_up == '13 * * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'job-alarms'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    environment: staging
+    timeout-minutes: 10
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: pnpm run pipeline job-alarms --lookback-hours 3
 
   # Two coverage reports compared per state and office level (D-1005). Dispatch only; the report
   # goes to the staging bucket and the log prints counts only.

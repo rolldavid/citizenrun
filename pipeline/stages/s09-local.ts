@@ -1345,6 +1345,7 @@ import {
   IL_ISA_SHERIFFS,
   ilIsaSheriffTitle,
 } from '../sources/state-local-rosters/il-isa-sheriffs.ts';
+import { IL_CORONERS_ROSTER, ilCoronerTitle } from '../sources/state-local-rosters/il-coroners.ts';
 import { LA_LCCA_CLERKS, laLccaClerkTitle } from '../sources/state-local-rosters/la-lcca-clerks.ts';
 import {
   LA_LSA_SHERIFFS,
@@ -2983,6 +2984,7 @@ const exactTitles = new Map<
   [GA_CPCJ_PROBATE_JUDGES.key, gaCpcjProbateJudgeTitle],
   [IA_ILR_RECORDERS.key, iaIlrRecorderTitle],
   [IL_ISA_SHERIFFS.key, ilIsaSheriffTitle],
+  [IL_CORONERS_ROSTER.key, ilCoronerTitle],
   [LA_LCCA_CLERKS.key, laLccaClerkTitle],
   [LA_LSA_SHERIFFS.key, laLsaSheriffTitle],
   [MI_MSA_SHERIFFS.key, miMsaSheriffTitle],
@@ -11974,6 +11976,7 @@ async function runRosters(
         }
       }
       let dropped = 0;
+      const silentEmptyAlarms: SilentEmptyDirectoryAlarm[] = [];
       const ingestDirectoryRead = async (
         read: DirectoryRead,
         txWaterSucceeded?: ReadonlySet<string>,
@@ -11986,6 +11989,30 @@ async function runRosters(
         attemptedAt[key] = ctx.now.toISOString();
         outcomes[key] = outcomeOf(read);
         const previous = prior.get(key) ?? [];
+        const silentEmpty = detectSilentEmptyDirectoryRead(read);
+        if (silentEmpty !== null) {
+          silentEmptyAlarms.push(silentEmpty);
+          outcomes[key] = 'format';
+          ctx.log.warn('local.directory_silent_empty_alarm', {
+            state,
+            directory: key,
+            fetchedBytes: silentEmpty.fetchedBytes,
+            documents: silentEmpty.documents,
+            previousRows: previous.length,
+          });
+          const priorStatus = stored?.payload.outcomes[key];
+          const priorAt =
+            priorStatus === 'ok' || priorStatus === 'ok_partly_refused'
+              ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
+              : stored?.payload.retained_checks?.[key];
+          if (priorAt !== undefined && previous.length > 0) {
+            retainedChecks[key] = priorAt;
+            const priorChanges = stored?.payload.person_key_changes?.[key];
+            if (priorChanges && priorChanges.length > 0) personKeyChanges[key] = priorChanges;
+            appendAll(rows, previous);
+          }
+          return;
+        }
         if (read.kind !== 'ok') {
           const status = stored?.payload.outcomes[key];
           const at =
@@ -12365,6 +12392,16 @@ async function runRosters(
       counts['directory_rows_unkept'] = dropped;
       counts['directory_retries'] = retry.size;
       counts['directory_reused'] = skip.size;
+      counts['directory_silent_empty_alarms'] = silentEmptyAlarms.length;
+      if (silentEmptyAlarms.length > 0) {
+        checks.push({
+          name: 'directory_silent_empty',
+          passed: false,
+          detail: silentEmptyAlarms
+            .map((a) => `${a.directory}(bytes=${String(a.fetchedBytes)})`)
+            .join(', '),
+        });
+      }
       return {
         rows,
         outcomes,
@@ -12731,6 +12768,20 @@ async function runRosters(
         pushHeldCandidate(entry.unit_key, entry.url);
       }
     }
+    let singleBoardWatchSites = 0;
+    for (const entry of held.singleBoardWatches.entries) {
+      if (
+        entry.state === state &&
+        entry.free_recurring &&
+        entry.check_verdict !== 'refused' &&
+        entry.check_verdict !== 'gone_404' &&
+        entry.page_kind !== 'login_walled_news'
+      ) {
+        const beforeCount = heldCandidateSites;
+        pushHeldCandidate(entry.unit_key, entry.url);
+        if (heldCandidateSites > beforeCount) singleBoardWatchSites += 1;
+      }
+    }
     for (const entry of held.councilMinutes.entries) {
       if (entry.state === state) {
         pushHeldCandidate(entry.unit_key, entry.url);
@@ -12745,12 +12796,14 @@ async function runRosters(
     const stateRssFeeds = vacancyRssFeedsForState(state, held);
     if (
       heldCandidateSites > 0 ||
+      singleBoardWatchSites > 0 ||
       stateCountyPapers.countyPapers.length > 0 ||
       stateCountyPapers.multiBoardDirectories.length > 0 ||
       stateRssFeeds.length > 0
     ) {
       add('held_', {
         candidate_sites: heldCandidateSites,
+        single_board_watches: singleBoardWatchSites,
         county_papers: stateCountyPapers.countyPapers.length,
         multi_board_directories: stateCountyPapers.multiBoardDirectories.length,
         vacancy_rss_feeds: stateRssFeeds.length,
@@ -13293,6 +13346,11 @@ async function runRosters(
   }
 
   if (hasStateJudgeBatch2(state) && directories.read) {
+    // Uncorroborated CourtListener rows from the frozen national dump must not block a live,
+    // authoritative state court or judicial district directory from seating the full bench.
+    const isCourtListenerOnly = (h: (typeof officeholders)[number]): boolean =>
+      h.person_key.startsWith('courtlistener:') &&
+      h.field_meta['person']?.second_source_url === undefined;
     const found = stateJudgeSeatsBatch2({
       read: directories.read,
       now: ctx.now,
@@ -13303,12 +13361,16 @@ async function runRosters(
         ...duplicateKeys,
         ...input.vacancies.map((v) => v.office_key),
         ...officeholders
-          .filter((h) => h.until === null || h.until >= ctx.today)
+          .filter((h) => (h.until === null || h.until >= ctx.today) && !isCourtListenerOnly(h))
           .map((h) => h.office_key),
         ...holdings.map((h) => h.officeKey),
       ]),
     });
     if (found.length > 0) {
+      const replacedOffices = new Set(found.map((h) => h.officeKey));
+      officeholders = officeholders.filter(
+        (h) => !(replacedOffices.has(h.office_key) && isCourtListenerOnly(h)),
+      );
       counts['state_judges_batch2_supplemental'] = found.length;
       for (const h of found) {
         if (h.directory !== undefined) {
@@ -14436,6 +14498,49 @@ const browsers = new WeakMap<RunContext, LocalBrowser>();
 /** Gives the process's runs with `ctx` a browser form session (the command opens and closes it). */
 export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void {
   browsers.set(ctx, browser);
+}
+
+/** Minimum response body size (bytes) that makes a zero-row active directory read an alarm. */
+export const SUBSTANTIAL_EMPTY_PAGE_BYTES = 1024;
+
+/** Directory wrappers that intentionally emit zero officeholders (for example candidate-only feeds). */
+export const NON_SEATING_DIRECTORY_READERS: ReadonlySet<string> = new Set([
+  'mn-rice-town-candidates',
+  'mt-county-school-filings',
+]);
+
+export type SilentEmptyDirectoryAlarm = {
+  readonly directory: string;
+  readonly fetchedBytes: number;
+  readonly documents: number;
+};
+
+/**
+ * Treats a fetched page of substantial size yielding zero rows from an active directory reader
+ * as a reader failure/alarm rather than a silent green pass.
+ */
+export function detectSilentEmptyDirectoryRead(
+  read: DirectoryRead,
+  opts: {
+    readonly minBytes?: number;
+    readonly exemptDirectories?: ReadonlySet<string>;
+    readonly knownReasons?: Readonly<Record<string, string>>;
+  } = {},
+): SilentEmptyDirectoryAlarm | null {
+  if (read.kind !== 'ok') return null;
+  if (read.rows.length > 0) return null;
+  const exempt = opts.exemptDirectories ?? NON_SEATING_DIRECTORY_READERS;
+  if (exempt.has(read.directory)) return null;
+  if (opts.knownReasons !== undefined && Object.hasOwn(opts.knownReasons, read.directory)) {
+    return null;
+  }
+  const minBytes = opts.minBytes ?? SUBSTANTIAL_EMPTY_PAGE_BYTES;
+  if (read.fetchedBytes === undefined || read.fetchedBytes < minBytes) return null;
+  return {
+    directory: read.directory,
+    fetchedBytes: read.fetchedBytes,
+    documents: read.counts.documents,
+  };
 }
 
 /** True when an office has no known seat count (placeholder or explicitly unsized). */

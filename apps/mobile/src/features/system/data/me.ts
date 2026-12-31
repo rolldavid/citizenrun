@@ -66,6 +66,11 @@ export function useMe(): {
   };
 }
 
+/** An answer asked for before a change does not know of it: it is dropped, and Me is asked for again. */
+function dropOlderAnswer(client: QueryClient): void {
+  void client.refetchQueries({ queryKey: meQueryKey(), fetchStatus: 'fetching' });
+}
+
 /**
  * Puts a changed Me into the cache. Only of the person who is here: a Me of somebody else, or one that
  * comes when nobody is here any more, is a late answer and changes nothing.
@@ -74,6 +79,7 @@ export function writeMeToCache(client: QueryClient, me: Me): void {
   const cached = readMeFromCache(client);
   if (getSessionPresence() === 'absent' || (cached !== null && cached.id !== me.id)) return;
   client.setQueryData<Me>(meQueryKey(), me);
+  dropOlderAnswer(client);
 }
 
 /** Puts the Me of a session that has just begun into the cache, whoever was here before. */
@@ -81,11 +87,18 @@ export function adoptMe(client: QueryClient, me: Me): void {
   client.setQueryData<Me>(meQueryKey(), me);
 }
 
+/** The account an answer holds, or null when it is not one. The schemas are loaded only for this. */
+export async function meFromAnswer(answer: unknown): Promise<Me | null> {
+  const parts = await import('./me-answer').catch(() => null);
+  return parts?.meOf(answer) ?? null;
+}
+
 /** Replaces the cached Me's consents; leaves the cache alone when no Me is cached. */
 export function writeConsentsToCache(client: QueryClient, consents: ConsentState): void {
   client.setQueryData<Me>(meQueryKey(), (cached) =>
     cached === undefined ? undefined : { ...cached, consents },
   );
+  dropOlderAnswer(client);
 }
 
 export function readMeFromCache(client: QueryClient): Me | null {

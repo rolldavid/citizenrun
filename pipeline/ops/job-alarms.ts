@@ -17,6 +17,12 @@ export const JOB_ALARM_MAX_AGE_HOURS = 26;
 /** Maximum age (hours) for daily money jobs (two money runs can lie up to 29 hours apart). */
 export const MONEY_JOB_ALARM_MAX_AGE_HOURS = 36;
 
+/** Maximum age (hours) for weekly scheduled jobs (7 days plus a 4-hour grace window). */
+export const WEEKLY_JOB_ALARM_MAX_AGE_HOURS = 172;
+
+/** Lookback window (hours) for the lightweight hourly job-alarms check. */
+export const HOURLY_JOB_ALARM_LOOKBACK_HOURS = 3;
+
 /** Minimum consecutive good reads before a healed known-failure row is eligible for removal. */
 export const HEALED_REMOVAL_GOOD_READS = 3;
 
@@ -259,9 +265,21 @@ export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
     workflow: 'pipeline-crawl-daily.yml',
     job: 'crawl',
     perMatrixItem: true,
-    maxAgeHours: null,
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
   },
   { workflow: 'pipeline-crawl-daily.yml', job: 'reground', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
+    workflow: 'pipeline-crawl.yml',
+    job: 'crawl',
+    perMatrixItem: true,
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-crawl-registered.yml',
+    job: 'crawl',
+    perMatrixItem: true,
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
   { workflow: 'pipeline-local.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
   {
     workflow: 'pipeline-local.yml',
@@ -309,9 +327,19 @@ export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
   },
   {
     workflow: 'pipeline-records.yml',
+    job: 'states-plan',
+    maxAgeHours: WEEKLY_JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-records.yml',
     job: 'states-ingest',
     perMatrixItem: true,
     maxAgeHours: null,
+  },
+  {
+    workflow: 'pipeline-records.yml',
+    job: 'states-build',
+    maxAgeHours: WEEKLY_JOB_ALARM_MAX_AGE_HOURS,
   },
   {
     workflow: 'pipeline-records.yml',
@@ -320,18 +348,36 @@ export const DEFAULT_MONITORED_JOBS: readonly MonitoredJobSpec[] = [
     maxAgeHours: null,
   },
   {
+    workflow: 'pipeline-records.yml',
+    job: 'documents-bundle',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-records.yml',
+    job: 'promote',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
+  },
+  { workflow: 'pipeline-bundle.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-bundle.yml', job: 'pay-repair', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  {
     workflow: 'pipeline-bundle.yml',
     job: 'stages',
     perMatrixItem: true,
     maxAgeHours: null,
   },
   { workflow: 'pipeline-bundle.yml', job: 'bundle', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
+  { workflow: 'pipeline-bundle.yml', job: 'promote', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
   { workflow: 'pipeline-results.yml', job: 'plan', maxAgeHours: JOB_ALARM_MAX_AGE_HOURS },
   {
     workflow: 'pipeline-results.yml',
     job: 'results',
     perMatrixItem: true,
-    maxAgeHours: null,
+    maxAgeHours: WEEKLY_JOB_ALARM_MAX_AGE_HOURS,
+  },
+  {
+    workflow: 'pipeline-results.yml',
+    job: 'history',
+    maxAgeHours: JOB_ALARM_MAX_AGE_HOURS,
   },
   {
     workflow: 'pipeline-results.yml',
@@ -601,6 +647,121 @@ export function evaluateWorkflowJobAlarms(input: {
   return {
     health,
     alarms: health.filter((entry) => !entry.ok),
+  };
+}
+
+const ROOT_PLANNER_JOBS: ReadonlySet<string> = new Set([
+  'plan',
+  'states-plan',
+  'documents-plan',
+  'finance-links-plan',
+  'bodies-plan',
+  'forms-plan',
+  'collect-plan',
+  'known',
+]);
+
+const BUNDLER_JOBS: ReadonlySet<string> = new Set([
+  'bundle',
+  'states-build',
+  'congress-build',
+  'documents-bundle',
+  'publish',
+  'money',
+]);
+
+/** Base job ID with any matrix label (` (TX)`) removed. */
+export function baseJobName(jobName: string): string {
+  const idx = jobName.indexOf(' (');
+  return idx === -1 ? jobName : jobName.slice(0, idx);
+}
+
+/**
+ * Ordering priority for reporting alarms root-cause first:
+ * 0 = root planners/upstream blockers, 1 = stage/worker jobs, 2 = bundlers/builders, 3 = promote.
+ */
+export function jobAlarmPriority(jobName: string): number {
+  const base = baseJobName(jobName);
+  if (ROOT_PLANNER_JOBS.has(base)) return 0;
+  if (base === 'promote') return 3;
+  if (BUNDLER_JOBS.has(base)) return 2;
+  return 1;
+}
+
+/**
+ * Sorts firing alarms with blocking root jobs first, then earliest observed failure timestamp
+ * (first failure first), then workflow and job name.
+ */
+export function sortJobAlarmsRootFirst(alarms: readonly WorkflowJobHealth[]): WorkflowJobHealth[] {
+  return [...alarms].sort((a, b) => {
+    const prio = jobAlarmPriority(a.jobName) - jobAlarmPriority(b.jobName);
+    if (prio !== 0) return prio;
+    const aMs = a.lastAttemptAt === null ? Number.POSITIVE_INFINITY : Date.parse(a.lastAttemptAt);
+    const bMs = b.lastAttemptAt === null ? Number.POSITIVE_INFINITY : Date.parse(b.lastAttemptAt);
+    if (aMs !== bMs) return aMs - bMs;
+    return a.workflow.localeCompare(b.workflow) || a.jobName.localeCompare(b.jobName);
+  });
+}
+
+/**
+ * Evaluates the lightweight hourly job-alarms window (default 3 hours):
+ * - Checks actual failures, timeouts, and cancellations within the lookback window without
+ *   false-alarming daily/weekly jobs whose last success fell before the short lookback window.
+ * - Still enforces staleness age limits for any job whose threshold fits inside the lookback.
+ * - Reports root/blocking jobs first and keeps only the root failure for a workflow when its
+ *   root planner failed (first/root failure first).
+ */
+export function evaluateHourlyJobAlarms(input: {
+  readonly jobs: readonly WorkflowJobObservation[];
+  readonly specs?: readonly MonitoredJobSpec[];
+  readonly now: Date;
+  readonly lookbackHours?: number;
+}): {
+  readonly health: readonly WorkflowJobHealth[];
+  readonly alarms: readonly WorkflowJobHealth[];
+} {
+  const lookbackHours = input.lookbackHours ?? HOURLY_JOB_ALARM_LOOKBACK_HOURS;
+  const cutoffMs = input.now.getTime() - lookbackHours * HOUR_MS;
+  const specs = (input.specs ?? DEFAULT_MONITORED_JOBS).map((spec) => {
+    const threshold = spec.maxAgeHours === undefined ? JOB_ALARM_MAX_AGE_HOURS : spec.maxAgeHours;
+    if (threshold !== null && threshold <= lookbackHours) {
+      return spec;
+    }
+    return { ...spec, maxAgeHours: null };
+  });
+
+  const evaluated = evaluateWorkflowJobAlarms({
+    jobs: input.jobs,
+    specs,
+    now: input.now,
+  });
+
+  const recentAlarms = evaluated.alarms.filter((alarm) => {
+    if (alarm.reason === 'never_succeeded' || alarm.reason === 'stale') return true;
+    if (alarm.lastAttemptAt === null) return false;
+    const ms = Date.parse(alarm.lastAttemptAt);
+    return !Number.isNaN(ms) && ms >= cutoffMs;
+  });
+
+  const sorted = sortJobAlarmsRootFirst(recentAlarms);
+  const workflowsWithRootFailure = new Set(
+    sorted.filter((alarm) => jobAlarmPriority(alarm.jobName) === 0).map((alarm) => alarm.workflow),
+  );
+  const seenJobKeys = new Set<string>();
+  const filtered: WorkflowJobHealth[] = [];
+  for (const alarm of sorted) {
+    if (workflowsWithRootFailure.has(alarm.workflow) && jobAlarmPriority(alarm.jobName) > 0) {
+      continue;
+    }
+    const key = `${alarm.workflow}\u0000${alarm.jobName}`;
+    if (seenJobKeys.has(key)) continue;
+    seenJobKeys.add(key);
+    filtered.push(alarm);
+  }
+
+  return {
+    health: evaluated.health,
+    alarms: filtered,
   };
 }
 

@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
-
 import { expect } from '@playwright/test';
-import type { BrowserContext, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { closeAppBar } from '../web/helpers/app-bar.ts';
 import { afterMapIdle } from '../web/helpers/map.ts';
 import { nudge, pressRun, unfollowOffice, withdrawRun } from '../web/helpers/nudges.ts';
 import { readSeedFacts } from '../web/helpers/seed-facts.ts';
-import { seedUser, signedInState } from '../web/helpers/session.ts';
 
 /** A viewport of the capture, as its projects name it. */
 export type ScreenViewport = '360x740' | '430x932' | '820x1180' | '1440x900';
@@ -322,47 +319,11 @@ async function openSeededOffice(page: Page): Promise<void> {
   await closeAppBar(page);
 }
 
-/** The office page once its Follow has gone through, with the nudge that follows it. */
-async function nudgeAfterFollowOffice(page: Page): Promise<void> {
-  await openSeededOffice(page);
-  await page.getByTestId('office.follow-button').click();
-  await expect(nudge(page, 'after_follow_office')).toBeVisible();
-}
-
 /** The run plan just opened by Run, with the nudge that follows it. */
 async function nudgeAfterRun(page: Page): Promise<void> {
   await openSeededOffice(page);
   await pressRun(page);
   await expect(nudge(page, 'after_run')).toBeVisible();
-}
-
-/** The inbox with its nudge over the first conversation. */
-async function nudgeMessagesInbox(page: Page): Promise<void> {
-  await closeAppBar(page);
-  await expect(nudge(page, 'messages_inbox')).toBeVisible();
-}
-
-/** Activity as the seeded account with no notification sees it, with the nudge under the empty state. */
-async function nudgeActivityEmpty(page: Page): Promise<void> {
-  const context = page.context();
-  const browser = context.browser();
-  if (browser === null) {
-    throw new Error('The page has no browser to sign in with');
-  }
-  const file = await signedInState(
-    browser,
-    new URL(page.url()).origin,
-    seedUser(readSeedFacts().userEmptyActivity),
-  );
-  const state = JSON.parse(readFileSync(file, 'utf8')) as {
-    cookies: Parameters<BrowserContext['addCookies']>[0];
-  };
-  await context.clearCookies();
-  await context.addCookies(state.cookies);
-  await page.reload();
-  await expect(page.getByTestId('activity.empty-explore')).toBeVisible();
-  await closeAppBar(page);
-  await expect(nudge(page, 'activity_empty')).toBeVisible();
 }
 
 /** Explore's live map at the county level, with the county under its centre pressed and its sheet open. */
@@ -814,12 +775,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter',
-    path: '/dev/gallery?only=meter',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary',
     path: '/dev/gallery?only=position-summary',
     auth: 'none',
@@ -886,12 +841,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell',
-    path: '/dev/gallery?only=card-shell',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row',
     path: '/dev/gallery?only=action-row',
     auth: 'none',
@@ -900,18 +849,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button',
     path: '/dev/gallery?only=follow-button',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card',
-    path: '/dev/gallery?only=office-card',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header',
-    path: '/dev/gallery?only=repost-header',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -948,12 +885,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider',
     path: '/dev/gallery?only=slider',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots',
-    path: '/dev/gallery?only=page-dots',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1086,12 +1017,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-store-badges',
     path: '/dev/gallery?only=store-badges',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-get-app-card',
-    path: '/dev/gallery?only=get-app-card',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1794,12 +1719,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-meter-x130',
-    path: '/dev/gallery?only=meter&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-position-summary-x130',
     path: '/dev/gallery?only=position-summary&textScale=1.3',
     auth: 'none',
@@ -1866,12 +1785,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-card-shell-x130',
-    path: '/dev/gallery?only=card-shell&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-action-row-x130',
     path: '/dev/gallery?only=action-row&textScale=1.3',
     auth: 'none',
@@ -1880,18 +1793,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-follow-button-x130',
     path: '/dev/gallery?only=follow-button&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-office-card-x130',
-    path: '/dev/gallery?only=office-card&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-repost-header-x130',
-    path: '/dev/gallery?only=repost-header&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1928,12 +1829,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-slider-x130',
     path: '/dev/gallery?only=slider&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-page-dots-x130',
-    path: '/dev/gallery?only=page-dots&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2066,12 +1961,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-store-badges-x130',
     path: '/dev/gallery?only=store-badges&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-get-app-card-x130',
-    path: '/dev/gallery?only=get-app-card&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3329,6 +3218,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-placeholder-dated',
+    path: '/dev/screens/office-slug/officePlaceholderDated',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-minimal',
     path: '/dev/screens/office-slug/officeMinimal',
     auth: 'none',
@@ -4175,6 +4069,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings/settingsRowLocationApprox',
     auth: 'none',
   },
+  { id: 'settings-losing', path: '/dev/screens/settings/settingsLosing', auth: 'none' },
   {
     id: 'settings-profile-profile-edit',
     path: '/dev/screens/settings-profile/profileEdit',
@@ -4468,6 +4363,22 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-export-export-stale',
     path: '/dev/screens/settings-export/exportStale',
+    auth: 'none',
+  },
+  { id: 'settings-export-own', path: '/dev/screens/settings-export/exportOwn', auth: 'none' },
+  {
+    id: 'settings-export-own-making',
+    path: '/dev/screens/settings-export/exportOwnMaking',
+    auth: 'none',
+  },
+  {
+    id: 'settings-export-own-ready',
+    path: '/dev/screens/settings-export/exportOwnReady',
+    auth: 'none',
+  },
+  {
+    id: 'settings-export-own-failed',
+    path: '/dev/screens/settings-export/exportOwnFailed',
     auth: 'none',
   },
   {
@@ -6431,13 +6342,8 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/explorePhases',
     auth: 'none',
   },
-  // The topics: the first visit, a heart that was not saved, a changed order, no match, no catalog,
+  // The topics: a heart that was not saved, a changed order, no match, no catalog,
   // and all of them open.
-  {
-    id: 'explore-explore-topics-hint',
-    path: '/dev/screens/explore/exploreTopicsHint',
-    auth: 'none',
-  },
   {
     id: 'explore-explore-heart-failed',
     path: '/dev/screens/explore/exploreHeartFailed',
@@ -6783,8 +6689,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'dev-safety-report-choosing-post-x130',
-    path: '/dev/screens/dev-safety/reportChoosingPost?textScale=1.3',
+    id: 'dev-safety-report-choosing-message-x130',
+    path: '/dev/screens/dev-safety/reportChoosingMessage?textScale=1.3',
     auth: 'none',
   },
   {
@@ -6860,13 +6766,8 @@ export const SCREENS: ScreenEntry[] = [
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
   {
-    id: 'dev-safety-report-choosing-post',
-    path: '/dev/screens/dev-safety/reportChoosingPost',
-    auth: 'none',
-  },
-  {
-    id: 'dev-safety-report-choosing-comment',
-    path: '/dev/screens/dev-safety/reportChoosingComment',
+    id: 'dev-safety-report-choosing-message',
+    path: '/dev/screens/dev-safety/reportChoosingMessage',
     auth: 'none',
   },
   {
@@ -6911,6 +6812,12 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'dev-safety-share-copied', path: '/dev/screens/dev-safety/shareCopied', auth: 'none' },
   { id: 'dev-safety-share-failed', path: '/dev/screens/dev-safety/shareFailed', auth: 'none' },
+  { id: 'dev-safety-block-shared', path: '/dev/screens/dev-safety/blockShared', auth: 'none' },
+  {
+    id: 'dev-safety-block-shared-leave',
+    path: '/dev/screens/dev-safety/blockSharedLeave',
+    auth: 'none',
+  },
   // SCR-u-handle: another user's profile, its lists and its overlays.
   { id: 'u-handle-user-loading', path: '/dev/screens/u-handle/userLoading', auth: 'none' },
   { id: 'u-handle-user-default', path: '/dev/screens/u-handle/userDefault', auth: 'none' },
@@ -7700,6 +7607,61 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxHelpThread',
     auth: 'none',
   },
+  { id: 'messages-inbox-seal-sync', path: '/dev/screens/messages/inboxSealSync', auth: 'none' },
+  { id: 'messages-inbox-seal-added', path: '/dev/screens/messages/inboxSealAdded', auth: 'none' },
+  {
+    id: 'messages-inbox-seal-replaced',
+    path: '/dev/screens/messages/inboxSealReplaced',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-arriving',
+    path: '/dev/screens/messages/inboxSealArriving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-arriving-first',
+    path: '/dev/screens/messages/inboxSealArrivingFirst',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-recovery',
+    path: '/dev/screens/messages/inboxSealRecovery',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-sync-code', path: '/dev/screens/messages/inboxSyncCode', auth: 'none' },
+  {
+    id: 'messages-inbox-sync-code-passkey',
+    path: '/dev/screens/messages/inboxSyncCodePasskey',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-sync-code-making',
+    path: '/dev/screens/messages/inboxSyncCodeMaking',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-sync-refused',
+    path: '/dev/screens/messages/inboxSyncRefused',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-sync-broken', path: '/dev/screens/messages/inboxSyncBroken', auth: 'none' },
+  {
+    id: 'messages-inbox-sync-connected',
+    path: '/dev/screens/messages/inboxSyncConnected',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-sync-connected-browser',
+    path: '/dev/screens/messages/inboxSyncConnectedBrowser',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-sync-fresh', path: '/dev/screens/messages/inboxSyncFresh', auth: 'none' },
+  {
+    id: 'messages-inbox-sync-fresh-busy',
+    path: '/dev/screens/messages/inboxSyncFreshBusy',
+    auth: 'none',
+  },
   {
     id: 'messages-requests-requests-loading',
     path: '/dev/screens/messages-requests/requestsLoading',
@@ -8088,6 +8050,27 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-room/roomNoAccess',
     auth: 'none',
   },
+  { id: 'messages-room-sealed', path: '/dev/screens/messages-room/roomSealed', auth: 'none' },
+  {
+    id: 'messages-room-sealed-details',
+    path: '/dev/screens/messages-room/roomSealedDetails',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-not-linked',
+    path: '/dev/screens/messages-room/roomSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-stopped',
+    path: '/dev/screens/messages-room/roomSealedStopped',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-report',
+    path: '/dev/screens/messages-room/roomSealedReport',
+    auth: 'none',
+  },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
   {
     id: 'messages-new-new-chat-paused',
@@ -8156,6 +8139,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-new/newChatCreating',
     auth: 'none',
   },
+  {
+    id: 'messages-new-new-chat-group-full',
+    path: '/dev/screens/messages-new/newChatGroupFull',
+    auth: 'none',
+  },
   { id: 'messages-group', path: '/dev/screens/messages-group/group', auth: 'none' },
   {
     id: 'messages-group-as-member',
@@ -8184,6 +8172,12 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'messages-group-invite', path: '/dev/screens/messages-group/groupInvite', auth: 'none' },
   { id: 'messages-group-rename', path: '/dev/screens/messages-group/groupRename', auth: 'none' },
+  { id: 'messages-group-many', path: '/dev/screens/messages-group/groupMany', auth: 'none' },
+  {
+    id: 'messages-group-sealed-person',
+    path: '/dev/screens/messages-group/groupSealedPerson',
+    auth: 'none',
+  },
   {
     id: 'messages-id-thread-not-found',
     path: '/dev/screens/messages-id/threadNotFound',
@@ -8209,6 +8203,107 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-help-candidate',
     path: '/dev/screens/messages-id/threadHelpCandidate',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },
+  {
+    id: 'messages-id-thread-sealed-not-sent',
+    path: '/dev/screens/messages-id/threadSealedNotSent',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-old',
+    path: '/dev/screens/messages-id/threadSealedOld',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-shares',
+    path: '/dev/screens/messages-id/threadSealedShares',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-only-read',
+    path: '/dev/screens/messages-id/threadOnlyRead',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-new-unavailable',
+    path: '/dev/screens/messages-id/threadNewUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-lines',
+    path: '/dev/screens/messages-id/threadSealedLines',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-details',
+    path: '/dev/screens/messages-id/threadSealedDetails',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-details-browser',
+    path: '/dev/screens/messages-id/threadSealedDetailsBrowser',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-details-changed',
+    path: '/dev/screens/messages-id/threadSealedDetailsChanged',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-compare',
+    path: '/dev/screens/messages-id/threadSealedCompare',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-compare-scan',
+    path: '/dev/screens/messages-id/threadSealedCompareScan',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-comparing',
+    path: '/dev/screens/messages-id/threadSealedComparing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-differs',
+    path: '/dev/screens/messages-id/threadSealedDiffers',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-not-linked',
+    path: '/dev/screens/messages-id/threadSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-stopped',
+    path: '/dev/screens/messages-id/threadSealedStopped',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-not-in-chat',
+    path: '/dev/screens/messages-id/threadSealedNotInChat',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-outdated',
+    path: '/dev/screens/messages-id/threadSealedOutdated',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-report',
+    path: '/dev/screens/messages-id/threadSealedReport',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-report-failed',
+    path: '/dev/screens/messages-id/threadSealedReportFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-request',
+    path: '/dev/screens/messages-id/threadSealedRequest',
     auth: 'none',
   },
   // The two panes of a wide screen with a thread open.
@@ -8241,23 +8336,7 @@ export const SCREENS: ScreenEntry[] = [
   heroEntry('public-hero-user', 'user', () => '/u/seed_user_02'),
   // The get-the-app pieces, each alone.
   { id: 'nudges-nudge-after-run', path: '/dev/screens/nudges/nudgeAfterRun', auth: 'none' },
-  {
-    id: 'nudges-nudge-after-follow-office',
-    path: '/dev/screens/nudges/nudgeAfterFollowOffice',
-    auth: 'none',
-  },
-  {
-    id: 'nudges-nudge-messages-inbox',
-    path: '/dev/screens/nudges/nudgeMessagesInbox',
-    auth: 'none',
-  },
-  {
-    id: 'nudges-nudge-activity-empty',
-    path: '/dev/screens/nudges/nudgeActivityEmpty',
-    auth: 'none',
-  },
   { id: 'nudges-nudge-public-page', path: '/dev/screens/nudges/nudgePublicPage', auth: 'none' },
-  { id: 'nudges-nudge-right-rail', path: '/dev/screens/nudges/nudgeRightRail', auth: 'none' },
   { id: 'nudges-nudge-held-by-bar', path: '/dev/screens/nudges/nudgeHeldByBar', auth: 'none' },
   { id: 'nudges-nudge-dismissed', path: '/dev/screens/nudges/nudgeDismissed', auth: 'none' },
   { id: 'nudges-nudge-qr-open', path: '/dev/screens/nudges/nudgeQrOpen', auth: 'none' },
@@ -8342,15 +8421,7 @@ export const SCREENS: ScreenEntry[] = [
   },
   // The announcement bar above the signed-in shell.
   { id: 'app-bar-explore-live', path: '/explore', auth: 'user' },
-  // The nudges in their slots, on the live pages. They change what
-  // the signed-in account follows and runs for, so they stay after every other entry.
-  {
-    id: 'nudge-slot-after-follow-office',
-    path: '/',
-    auth: 'user',
-    prepare: nudgeAfterFollowOffice,
-  },
+  // The nudge in its slot, on the live run plan. It changes what the signed-in account runs for, so it
+  // stays after every other entry.
   { id: 'nudge-slot-after-run', path: '/', auth: 'user', prepare: nudgeAfterRun },
-  { id: 'nudge-slot-messages-inbox', path: '/chats', auth: 'user', prepare: nudgeMessagesInbox },
-  { id: 'nudge-slot-activity-empty', path: '/activity', auth: 'user', prepare: nudgeActivityEmpty },
 ];

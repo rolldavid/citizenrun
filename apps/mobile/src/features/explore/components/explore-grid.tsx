@@ -1,7 +1,6 @@
 import { canvasColorsFrom } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
-import type { ExplorePhase } from '@citizenrun/shared';
 import { useContext, useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
@@ -26,6 +25,7 @@ import { levelOffices } from '../map/level-words';
 import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types';
 
 import { candidateCellPresenter } from './candidate-cell';
+import { ExploreResultsLine } from './explore-results-bar';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ExploreVisitorNotice } from './explore-visitor-notice';
 import { exploreCellPresenter, presentPhaseHeadings } from './present-explore';
@@ -40,13 +40,10 @@ export type ExploreGridProps = {
   columns: 2 | 3 | 4 | 5;
   /** 'edge': from edge to edge with a pip between the tiles, on narrow phones. 'column': a step apart. */
   form: 'edge' | 'column';
-  /** Told the part of the list being read, once its heading has gone up out of view; null before any. */
-  onReading: (phase: ExplorePhase | null) => void;
 };
 
 /** What the id of a part's heading begins with. */
 const PHASE_ID = 'phase-';
-const PHASES: readonly ExplorePhase[] = ['mine', 'state', 'nation'];
 
 /** Where the grid keeps its scroll offset, each run its own: a new one opens at its top. */
 const RESTORE_KEY = '/explore#grid';
@@ -110,9 +107,8 @@ function LimitNotice({ data }: { data: ExploreReadyData }): JSX.Element {
  * the device cannot draw the map; then a visitor's ZIP code, or for a person with an account and no
  * place, the notice that says the offices are the whole country's.
  */
-function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): JSX.Element | null {
+function GridNotices({ data }: { data: ExploreReadyData }): JSX.Element | null {
   const { t } = useExploreT();
-  const { gutter } = useBreakpoint();
   const { visitor } = data;
   const noMap = data.map.status === 'unsupported';
   const limited =
@@ -122,9 +118,7 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
     return null;
   }
   return (
-    // An edge to edge grid runs to the screen's edges; what stands above it keeps to the gutter. Else
-    // it is as wide as the row of tiles, whose list reaches half a gap past them at both sides.
-    <View style={[UNDER_NOTICE, { paddingHorizontal: edge ? gutter : space.x1 }]}>
+    <View style={UNDER_NOTICE}>
       {limited ? <LimitNotice data={data} /> : null}
       {noMap ? (
         <Notice
@@ -163,9 +157,6 @@ function VisitorListEnd({ data }: { data: ExploreReadyData }): JSX.Element | nul
       <Text role="bodyStrong" align="center">
         {t('explore:visitor.listEnd')}
       </Text>
-      <Text role="caption" tone="secondary" align="center">
-        {t('explore:visitor.listEndBody')}
-      </Text>
       <View style={LIST_END_BUTTON}>
         <Button variant="primary" {...signUp} />
       </View>
@@ -202,7 +193,6 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
         kind="empty"
         art="chair"
         title={t('explore:topics.emptyTitle')}
-        body={t('explore:topics.emptyBody')}
         action={{
           label: t('explore:topics.clear'),
           onPress: () => {
@@ -227,7 +217,6 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
             ? t('explore:empty.openSeat')
             : t('explore:levelEmpty.title', { offices: levelOffices(level, t) })
         }
-        body={t('explore:levelEmpty.body')}
         action={{
           label: t('explore:map.showAllLevels'),
           onPress: () => {
@@ -246,7 +235,6 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       kind="empty"
       art="chair"
       title={openSeat ? t('explore:empty.openSeat') : title}
-      body={t('explore:empty.body')}
       action={{
         label: t('explore:empty.clear'),
         onPress: data.onClearFilters,
@@ -269,10 +257,10 @@ export function ExploreGrid({
   ctx,
   columns,
   form,
-  onReading,
 }: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
   const theme = useTheme();
+  const { gutter } = useBreakpoint();
   const fontsReady = useFontsReady();
   const { grid } = data;
   const edge = form === 'edge';
@@ -321,7 +309,16 @@ export function ExploreGrid({
     });
   }, [drawnCells, grid.items, data, t]);
 
-  const header = <GridHeader data={data} edge={edge} />;
+  // An edge to edge grid runs to the screen's edges; what stands above it keeps to the gutter. Else it
+  // is as wide as the row of tiles, whose list reaches half a gap past them at both sides.
+  const headerRoom = edge ? gutter : space.x1;
+  const reach = (edge ? space.pip : space.x2) / 2;
+  const header = (
+    <View style={{ paddingHorizontal: headerRoom }}>
+      <ExploreResultsLine data={data} />
+      <GridNotices data={data} />
+    </View>
+  );
   // The day's reading is done: trying again helps no one, so the grid ends where it stands.
   const usedUp = grid.errorCode === 'daily_limit_reached';
   const status = usedUp ? 'end' : grid.status;
@@ -343,14 +340,24 @@ export function ExploreGrid({
   );
   return (
     <ListUnderContext.Provider value={under}>
+      {/* While its tiles are on their way, what the list begins with stands where the list has it:
+          under what covers the list's top, as far as that has not slid away. */}
+      {status === 'loading' ? (
+        <View
+          style={{
+            paddingHorizontal: headerRoom - reach,
+            paddingTop: above === null ? 0 : above.room - (above.away ?? 0),
+          }}
+        >
+          <ExploreResultsLine data={data} />
+          <GridNotices data={data} />
+        </View>
+      ) : null}
       <MediaGrid
         columns={columns}
         gap={edge ? 'pip' : 'x2'}
         cells={cells}
         onCellHover={data.onHoverCell}
-        onHeadingPassed={(id) => {
-          onReading(PHASES.find((phase) => id === `${PHASE_ID}${phase}`) ?? null);
-        }}
         marked={data.markedCells}
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : status}

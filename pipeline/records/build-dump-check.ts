@@ -8,6 +8,7 @@ import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DumpNotFound, locateDump } from '../sources/openstates-dump/locate.ts';
 import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
+import { DumpFetchFailed } from '../sources/openstates-dump/range.ts';
 import {
   isReaderScope,
   isWindowExpanded,
@@ -57,10 +58,28 @@ export async function runDumpCheck(
   try {
     located = await (opts.locate ?? locateDump)(ctx);
   } catch (error) {
-    // A requested repair cannot succeed without a source. The weekly poll may find no release.
-    if (!(error instanceof DumpNotFound) || opts.scope !== undefined) throw error;
-    ctx.log.warn('records.dump_not_found', {});
-    return { isNew: false, states };
+    // A requested repair cannot succeed without a source. The weekly poll may find no release,
+    // or the host may refuse automated reads (403 / blocked_host / challenge).
+    if (opts.scope === undefined && error instanceof DumpNotFound) {
+      ctx.log.warn('records.dump_not_found', {});
+      return { isNew: false, states };
+    }
+    if (
+      opts.scope === undefined &&
+      error instanceof DumpFetchFailed &&
+      (error.status === 403 ||
+        error.reason === 'blocked_host' ||
+        error.reason === 'forbidden_host' ||
+        error.reason === 'challenge' ||
+        error.reason === 'http_403')
+    ) {
+      ctx.log.warn('records.dump_host_refused', {
+        reason: error.reason,
+        status: error.status,
+      });
+      return { isNew: false, states };
+    }
+    throw error;
   }
   const cursor = (await ctx.bucket.getJson(
     recordsStateKey('dump-cursor.json'),

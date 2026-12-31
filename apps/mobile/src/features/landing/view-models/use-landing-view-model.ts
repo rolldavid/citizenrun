@@ -25,7 +25,7 @@ const LEAVE_MS = 150;
 const NOT_KNOWN: LandingOpen = { dms: false, rooms: false, activity: false };
 
 /** The page gives way to Explore in this time, over a press that has opened it already. */
-const FLIGHT = { moveMs: 0, fadeMs: 200, easing: motion.easing.out } as const;
+const FADE = { fadeMs: 200, easing: motion.easing.out } as const;
 
 /**
  * Opens Explore at once: over it the page fades, where Explore's code is there and the browser can.
@@ -37,9 +37,7 @@ function openExplore(path: Href, isStill: boolean, drawn: () => Promise<null>): 
     return;
   }
   void links.runViewTransition({
-    name: null,
-    source: null,
-    timing: FLIGHT,
+    timing: FADE,
     update: () => {
       navigateTo(path);
       return drawn();

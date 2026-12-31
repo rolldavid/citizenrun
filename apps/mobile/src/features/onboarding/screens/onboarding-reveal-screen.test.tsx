@@ -305,7 +305,7 @@ describe('OnboardingRevealScreenView', () => {
   it('names the districts that may include the person, and says the location is approximate', () => {
     draw(fixtures.revealApproximate, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
-      '2 more districts may include you. Each office page says how to check.',
+      '2 more districts may include you.',
     );
     expect(screen.getByTestId('onboarding.reveal-approximate').textContent).toBe(
       'Based on your approximate location. Add your address for exact districts.',
@@ -317,7 +317,7 @@ describe('OnboardingRevealScreenView', () => {
 
     draw({ ...fixtures.revealApproximate, approximateCount: 1 }, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
-      '1 more district may include you. Each office page says how to check.',
+      '1 more district may include you.',
     );
   });
 

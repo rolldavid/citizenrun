@@ -1,5 +1,71 @@
 schema_version: 1
 state: 'MO'
+government_types:
+  # University of Missouri county extension councils are not listed as separate Census special
+  # districts: each Missouri county establishes one under RSMo 262.550 to 262.620, electing
+  # between ten and twenty members for two-year terms in January (only elected members count;
+  # farm-group, municipal, and county-commission appointees are excluded). District counts and
+  # elected seat counts vary by county notice and are left unstated here until read from notices.
+  - key: 'county'
+    offices:
+      - key: 'county-university-extension-council'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: '^.+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} University Extension Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=262.567'
+          quote: 'The elected members of the council shall serve for a term of two years and until their successors are elected and qualified.'
+          citation: 'RSMo 262.567'
+        term_limit_terms: null
+        schedule: 'mo_district_years_unstated'
+        track_set: 'mo_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=262.573'
+          quote: 'each citizen of voting age residing in the district shall be entitled to vote'
+          citation: 'RSMo 262.573'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=262.587'
+          quote: 'No member of the council shall receive any compensation for his services.'
+          citation: 'RSMo 262.587'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'citizen of voting age residing in the district'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=262.573'
+            quote: 'each citizen of voting age residing in the district shall be entitled to vote'
+            citation: 'RSMo 262.573'
+          - kind: 'other'
+            value: 'twenty-five or more qualified voters residing within the district within twenty days of notice'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=262.577'
+            quote: 'twenty-five or more qualified voters residing within the district'
+            citation: 'RSMo 262.577'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=262.583'
+          quote: 'not be less than ten or more than twenty members elected to the council'
+          citation: 'RSMo 262.583'
 special_districts:
   # Fire protection districts (RSMo chapter 321) have no block: the decree of incorporation sets a
   # board of three or five directors (321.120), so no default count exists and each district gets
@@ -1382,3 +1448,88 @@ special_districts:
           source_url: https://kceb.org/tdd-candidate-filing/
           quote: Three directors are elected at the April 6, 2027 election for three-year terms on the staggered district board.
           citation: Kansas City Board of Election Commissioners, TDD Candidate Filing (RSMo 238.220)
+  # Elected county health centers (RSMo 205.010 to 205.042): active Missouri State Auditor Type 18
+  # health centers elect five at-large trustees to staggered four-year nonpartisan terms at the
+  # April general municipal election (three elected in one biennial cycle, two two years later).
+  - key: county-health-center
+    enabling_statute:
+      value: 'RSMo 205.010 to 205.042 (county health centers)'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+      quote: 'The county governing body shall appoint five trustees chosen from the citizens at large with reference to their fitness for such office, all voters of the county, not more than three of the trustees to be residents of the city, town or village in which the county health center is to be located, who shall constitute a board of trustees for the county health center.'
+      citation: 'RSMo 205.031.1'
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+      quote: 'The trustees shall hold their offices until the next following municipal election, when five health center trustees shall be elected who shall hold their offices, three for two years and two for four years.'
+      citation: 'RSMo 205.031.2'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+        - 'Health Centers (18)'
+      name_patterns:
+        - '\b(?:county\s+)?(?:public\s+)?health\s+(?:center|department|unit)\b'
+        - '\bcounty\s+community\s+health\b'
+        - '\bcounty\s+health$'
+    offices:
+      - key: county-health-center-trustees
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+            quote: 'The trustees shall hold their offices until the next following municipal election, when five health center trustees shall be elected who shall hold their offices, three for two years and two for four years.'
+            citation: 'RSMo 205.031.2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+          quote: 'The county governing body shall appoint five trustees chosen from the citizens at large with reference to their fitness for such office, all voters of the county, not more than three of the trustees to be residents of the city, town or village in which the county health center is to be located, who shall constitute a board of trustees for the county health center.'
+          citation: 'RSMo 205.031.1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+          quote: 'At each subsequent municipal election the offices of the trustees whose terms of office are about to expire shall be filled by the election of health center trustees who each shall serve for a term of four years'
+          citation: 'RSMo 205.031.3'
+        term_limit_terms: null
+        schedule: 'mo_district_april'
+        track_set: 'mo_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=192.300'
+            quote: 'The county commissions and the county health center boards of the several counties may make and promulgate orders, ordinances, rules or regulations, respectively as will tend to enhance the public health and prevent the entrance of infectious, contagious, communicable or dangerous diseases into such county'
+            citation: 'RSMo 192.300.1'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.042'
+          quote: 'No trustee shall receive any compensation for his services performed, but he may receive reimbursement for any cash expenditures actually made for personal expenses incurred as such trustee'
+          citation: 'RSMo 205.042.2'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'voter of the county'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+            quote: 'The county governing body shall appoint five trustees chosen from the citizens at large with reference to their fitness for such office, all voters of the county, not more than three of the trustees to be residents of the city, town or village in which the county health center is to be located, who shall constitute a board of trustees for the county health center.'
+            citation: 'RSMo 205.031.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=205.031'
+          quote: 'The trustees shall hold their offices until the next following municipal election, when five health center trustees shall be elected who shall hold their offices, three for two years and two for four years.'
+          citation: 'RSMo 205.031.2'

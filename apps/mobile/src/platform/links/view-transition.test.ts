@@ -3,50 +3,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as NativeIndex from './index.native';
 import type * as WebIndex from './index.web';
 import type { Links, ViewTransitionRequest } from './types';
-import { isTransitionName, viewTransitionCss } from './view-transition';
+import { viewTransitionCss } from './view-transition';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'ios' }, Linking: {} }));
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 vi.mock('expo-linking', () => ({ getLinkingURL: () => null }));
 
 const TIMING: ViewTransitionRequest['timing'] = {
-  moveMs: 280,
   fadeMs: 120,
   easing: [0.2, 0, 0, 1],
 };
 const ROOT_RULE =
   '::view-transition-old(root),::view-transition-new(root){animation-duration:120ms;animation-timing-function:cubic-bezier(0.2,0,0,1)}';
-const HERO_RULE =
-  '::view-transition-group(hero){animation-duration:280ms;animation-timing-function:cubic-bezier(0.2,0,0,1);overflow:hidden}';
-const NAME = 'view-transition-name';
-
-class FakeElement {
-  readonly properties = new Map<string, string>();
-  readonly style = {
-    setProperty: (name: string, value: string): void => {
-      this.properties.set(name, value);
-    },
-    removeProperty: (name: string): void => {
-      this.properties.delete(name);
-    },
-  };
-
-  private readonly top: number;
-
-  constructor(top = 100) {
-    this.top = top;
-  }
-
-  getBoundingClientRect(): object {
-    const [left, width, height] = [20, 200, 100];
-    return { left, top: this.top, right: left + width, bottom: this.top + height, width, height };
-  }
-
-  get name(): string | undefined {
-    return this.properties.get(NAME);
-  }
-}
-
 class FakeSheet {
   readonly texts: string[] = [];
 
@@ -80,8 +48,6 @@ const runs: Start = (callback) => {
 
 function request(patch: Partial<ViewTransitionRequest> = {}): ViewTransitionRequest {
   return {
-    name: 'hero',
-    source: new FakeElement(),
     update: () => Promise.resolve(null),
     timing: TIMING,
     ...patch,
@@ -92,8 +58,7 @@ beforeEach(async () => {
   page = { adoptedStyleSheets: [new FakeSheet()], createElement, startViewTransition: runs };
   createElement.mockClear();
   vi.stubGlobal('document', page);
-  vi.stubGlobal('window', { innerWidth: 430, innerHeight: 932 });
-  vi.stubGlobal('HTMLElement', FakeElement);
+  vi.stubGlobal('window', {});
   vi.stubGlobal('CSSStyleSheet', FakeSheet);
   vi.resetModules(); // the timing sheet is kept for the life of the page
   web = (await vi.importActual<typeof WebIndex>('./index.web')).links;
@@ -121,75 +86,19 @@ describe('view transitions', () => {
     expect(web.viewTransitionsSupported).toBe(false);
   });
 
-  it('the source is named first and the target inside the update', async () => {
-    const source = new FakeElement();
-    const target = new FakeElement(0);
-    const names: Record<string, (string | undefined)[]> = {};
+  it('the update runs inside the transition', async () => {
+    const steps: string[] = [];
     page.startViewTransition = (callback) => {
-      names.atCall = [source.name, target.name];
-      const updateCallbackDone = callback().then(() => {
-        names.updated = [source.name, target.name];
-      });
-      return { ready: updateCallbackDone, updateCallbackDone, finished: updateCallbackDone };
+      steps.push('started');
+      return runs(callback);
     };
     const update = vi.fn(() => {
-      names.inUpdate = [source.name, target.name];
-      return Promise.resolve(target);
+      steps.push('updated');
+      return Promise.resolve(null);
     });
-    // unbound, as the root layout passes it
-    const { runViewTransition } = web;
-    expect(await runViewTransition(request({ source, update }))).toBe('transitioned');
-    expect(update).toHaveBeenCalledTimes(1);
-    expect(names).toEqual({
-      atCall: ['hero', undefined],
-      inUpdate: [undefined, undefined],
-      updated: [undefined, 'hero'],
-    });
-    expect([source.name, target.name]).toEqual([undefined, undefined]);
-  });
-
-  it('a target off screen is not named', async () => {
-    const target = new FakeElement(-2000);
-    const setProperty = vi.spyOn(target.style, 'setProperty');
-    expect(await web.runViewTransition(request({ update: () => Promise.resolve(target) }))).toBe(
-      'transitioned',
-    );
-    expect(setProperty).not.toHaveBeenCalled();
-  });
-
-  it('a source that is off screen or is no element is not named', async () => {
-    const below = new FakeElement(932);
-    const setProperty = vi.spyOn(below.style, 'setProperty');
-    expect(await web.runViewTransition(request({ source: below }))).toBe('transitioned');
-    expect(setProperty).not.toHaveBeenCalled();
-    expect(await web.runViewTransition(request({ source: { style: {} } }))).toBe('transitioned');
-    expect(await web.runViewTransition(request({ source: null }))).toBe('transitioned');
-  });
-
-  it('a null name is the page crossfade only', async () => {
-    const source = new FakeElement();
-    const target = new FakeElement();
-    const spies = [source, target].map((element) => vi.spyOn(element.style, 'setProperty'));
-    const update = (): Promise<unknown> => Promise.resolve(target);
-    expect(await web.runViewTransition(request({ name: null, source, update }))).toBe(
-      'transitioned',
-    );
-    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    expect(await web.runViewTransition(request({ update }))).toBe('transitioned');
+    expect(steps).toEqual(['started', 'updated']);
     expect(page.adoptedStyleSheets[1]?.texts).toEqual([ROOT_RULE]);
-  });
-
-  it('an invalid name counts as null', async () => {
-    for (const name of ['none', 'Hero']) {
-      const source = new FakeElement();
-      const setProperty = vi.spyOn(source.style, 'setProperty');
-      expect(await web.runViewTransition(request({ name, source }))).toBe('transitioned');
-      expect(setProperty).not.toHaveBeenCalled();
-      expect(page.adoptedStyleSheets[1]?.texts.at(-1)).toBe(ROOT_RULE);
-    }
-    for (const name of ['auto', '', 'a b', '1a', 'a'.repeat(33)]) {
-      expect(isTransitionName(name)).toBe(false);
-    }
-    expect(isTransitionName('hero')).toBe(true);
   });
 
   it('the timing is one adopted sheet', async () => {
@@ -198,12 +107,12 @@ describe('view transitions', () => {
     expect(page.adoptedStyleSheets).toHaveLength(2);
     expect(page.adoptedStyleSheets[0]).toBe(before);
     const sheet = page.adoptedStyleSheets[1];
-    expect(sheet?.texts).toEqual([viewTransitionCss('hero', TIMING)]);
+    expect(sheet?.texts).toEqual([viewTransitionCss(TIMING)]);
 
     await web.runViewTransition(request({ timing: { ...TIMING, fadeMs: 240 } }));
     expect(page.adoptedStyleSheets).toHaveLength(2);
     expect(page.adoptedStyleSheets[1]).toBe(sheet);
-    expect(sheet?.texts.at(-1)).toBe(viewTransitionCss('hero', { ...TIMING, fadeMs: 240 }));
+    expect(sheet?.texts.at(-1)).toBe(viewTransitionCss({ ...TIMING, fadeMs: 240 }));
   });
 
   it("without constructed sheets the browser's durations apply", async () => {
@@ -217,27 +126,20 @@ describe('view transitions', () => {
     expect(createElement).not.toHaveBeenCalled();
   });
 
-  it('a failing update answers skipped and clears both names', async () => {
-    const source = new FakeElement();
-    const target = new FakeElement();
+  it('a failing update answers skipped', async () => {
     const update = vi.fn(() => Promise.reject(new Error('fixture')));
-    expect(await web.runViewTransition(request({ source, update }))).toBe('skipped');
+    expect(await web.runViewTransition(request({ update }))).toBe('skipped');
     expect(update).toHaveBeenCalledTimes(1);
-    expect(source.name).toBeUndefined();
 
-    // the transition fails after the target took the name
+    // the transition fails after its update
     page.startViewTransition = (callback) => {
       const updateCallbackDone = callback();
       const finished = updateCallbackDone.then(() => {
-        expect(target.name).toBe('hero');
         throw new Error('fixture');
       });
       return { ready: updateCallbackDone, updateCallbackDone, finished };
     };
-    expect(
-      await web.runViewTransition(request({ source, update: () => Promise.resolve(target) })),
-    ).toBe('skipped');
-    expect([source.name, target.name]).toEqual([undefined, undefined]);
+    expect(await web.runViewTransition(request())).toBe('skipped');
   });
 
   it('a transition the browser skips waits for its update and answers skipped', async () => {
@@ -269,16 +171,13 @@ describe('view transitions', () => {
     page.startViewTransition = () => {
       throw new Error('fixture');
     };
-    const source = new FakeElement();
     const update = vi.fn(() => Promise.resolve(null));
-    expect(await web.runViewTransition(request({ source, update }))).toBe('skipped');
+    expect(await web.runViewTransition(request({ update }))).toBe('skipped');
     expect(update).toHaveBeenCalledTimes(1);
-    expect(source.name).toBeUndefined();
   });
 
   it('the stylesheet text is exact', () => {
-    expect(viewTransitionCss('hero', TIMING)).toBe(ROOT_RULE + HERO_RULE);
-    expect(viewTransitionCss(null, TIMING)).toBe(ROOT_RULE);
+    expect(viewTransitionCss(TIMING)).toBe(ROOT_RULE);
   });
 });
 

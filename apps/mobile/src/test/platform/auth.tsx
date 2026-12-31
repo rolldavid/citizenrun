@@ -14,7 +14,8 @@ import type {
 export type AuthFakeCall =
   | { op: 'mount'; provider: 'apple'; nonceHash: string; state: string }
   | { op: 'mount'; provider: 'google'; nonceHash: string }
-  | { op: 'clearProviderState' };
+  | { op: 'clearProviderState' }
+  | { op: 'leaveScripts' };
 
 const DEFAULT_AVAILABILITY: ProviderAvailability = { apple: true, google: true };
 
@@ -23,9 +24,16 @@ const state: {
   availability: ProviderAvailability;
   /** When prepare() answers; at once by default. */
   answered: Promise<void>;
+  hasScripts: boolean;
   apple: AppleSignInButtonProps | null;
   google: GoogleSignInButtonProps | null;
-} = { availability: DEFAULT_AVAILABILITY, answered: Promise.resolve(), apple: null, google: null };
+} = {
+  availability: DEFAULT_AVAILABILITY,
+  answered: Promise.resolve(),
+  hasScripts: false,
+  apple: null,
+  google: null,
+};
 
 function AppleSignInButton(props: AppleSignInButtonProps): ReactElement {
   const { nonceHash, state: appleState, testID, accessibilityLabel, disabled } = props;
@@ -82,6 +90,10 @@ export const auth: Auth = {
   }),
   AppleSignInButton,
   GoogleSignInButton,
+  leaveScripts: () => {
+    if (state.hasScripts) calls.push({ op: 'leaveScripts' });
+    return state.hasScripts;
+  },
   clearProviderState: () => {
     calls.push({ op: 'clearProviderState' });
     return Promise.resolve();
@@ -92,6 +104,10 @@ export const authFake = {
   calls: calls as readonly AuthFakeCall[],
   scriptAvailability: (availability: ProviderAvailability): void => {
     state.availability = availability;
+  },
+  /** A provider's script is in the page. */
+  putScripts: (): void => {
+    state.hasScripts = true;
   },
   /** Holds prepare()'s answer until `answered` settles. */
   scriptAnswer: (answered: Promise<void>): void => {
@@ -117,6 +133,7 @@ export const authFake = {
     calls.length = 0;
     state.availability = DEFAULT_AVAILABILITY;
     state.answered = Promise.resolve();
+    state.hasScripts = false;
     state.apple = null;
     state.google = null;
   },

@@ -311,7 +311,7 @@ describe('runShard', () => {
     expect(outcome.report.states.NC?.sites_checked).toBe(1);
   });
 
-  it('held terms host is skipped', async () => {
+  it('records terms-of-use prose as a note without blocking, while explicit refuse still holds the host', async () => {
     const unit = site({ site_key: UNIT_KEY, category: 'unit', population: 1200 });
     const h = await harness({
       handler: (_req, url) => {
@@ -335,27 +335,47 @@ describe('runShard', () => {
       ],
     });
     const outcome = await run(h);
-    expect(outcome.report.held_hosts).toEqual([HOST]);
-    // The screen read the home page and the terms page; no watched page was requested.
-    expect(h.transport.pages(HOST).map((req) => req.path)).toEqual(['/', '/terms-of-use']);
-    expect(outcome.report.states.NC?.refused_sites.terms).toBe(1);
-    expect((await rowsByUrl(h.bucket)).get(`${BASE}/notices`)?.checked_at).toBe(
-      '2026-12-01T05:00:00.000Z',
-    );
+    expect(outcome.report.held_hosts).toEqual([]);
+    expect(outcome.report.states.NC?.refused_sites.terms).toBe(0);
+    expect(outcome.report.states.NC?.pages_checked).toBe(2);
     const stored = await h.bucket.getBytes(crawlHostStateKey('NC-0'));
     const file = HostStateFileSchema.parse(
       JSON.parse(gunzipSync(stored ?? new Uint8Array()).toString('utf8')),
     );
     expect(file.hosts[HOST]?.terms).toEqual({
       screened_on: DAY,
-      held: true,
+      held: false,
       sentence: 'Automated scraping of this site is prohibited.',
     });
 
-    // A recorded allow lets the host be crawled on a later run.
-    const allowed = await run(h, new Map([[HOST, 'allow']]));
-    expect(allowed.report.held_hosts).toEqual([]);
-    expect(allowed.report.states.NC?.pages_checked).toBe(2);
+    // An explicit refuse decision in terms-decisions still holds the host cleanly.
+    const refused = await run(h, new Map([[HOST, 'refuse']]));
+    expect(refused.report.held_hosts).toEqual([HOST]);
+    expect(refused.report.states.NC?.refused_sites.terms).toBe(1);
+  });
+
+  it('proceeds when a unit terms page fails to open', async () => {
+    const unit = site({ site_key: UNIT_KEY, category: 'unit', population: 1200 });
+    const h = await harness({
+      handler: (_req, url) => {
+        if (url.pathname === '/terms-of-use') {
+          return { status: 404, headers: { 'content-type': 'text/html' }, body: 'Not found' };
+        }
+        return {
+          status: 200,
+          headers: { 'content-type': 'text/html' },
+          body: page('Town notices.', '<a href="/terms-of-use">Terms of use</a>'),
+        };
+      },
+      sites: [unit],
+      rows: [
+        row(`${BASE}/`, { site_key: UNIT_KEY, category: 'unit' }),
+        row(`${BASE}/notices`, { site_key: UNIT_KEY, category: 'unit' }),
+      ],
+    });
+    const outcome = await run(h);
+    expect(outcome.report.held_hosts).toEqual([]);
+    expect(outcome.report.states.NC?.pages_checked).toBe(2);
   });
 
   it('retry once', async () => {
@@ -627,7 +647,7 @@ describe('template pages', () => {
     expect(outcome.report.states.NC?.pages_checked).toBe(2);
   });
 
-  it('a template page on a host no source lists waits for its terms screen', async () => {
+  it('a template page on an unlisted host records terms prose as a note and proceeds to check the page', async () => {
     const statute = 'https://www.zz-fixture-leg.example.gov/statutes/163-106';
     const h = await harness({
       handler: (_req, url) => {
@@ -646,12 +666,12 @@ describe('template pages', () => {
       rows: [row(`${BASE}/`)],
     });
     const outcome = await run(h);
-    expect(outcome.report.held_hosts).toEqual(['www.zz-fixture-leg.example.gov']);
+    expect(outcome.report.held_hosts).toEqual([]);
     expect(h.transport.pages('www.zz-fixture-leg.example.gov').map((req) => req.path)).toEqual([
       '/',
       '/terms',
+      '/statutes/163-106',
     ]);
-    expect(await events(h.ctx)).toEqual([]);
 
     // A host a source lists is not screened: its terms were read when it was registered.
     const listed = await harness({

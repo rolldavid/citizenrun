@@ -5,7 +5,6 @@ import type { ViewStyle } from 'react-native';
 import { useScreenFocused } from '@/lib/navigation';
 import { SearchField } from '@/ui/components/search-field';
 import { SegmentedControl } from '@/ui/components/segmented-control';
-import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
@@ -66,11 +65,6 @@ export function CampaignsHead({ vm }: { vm: CampaignsViewModel }): JSX.Element {
         />
         <CampaignsOrder order={vm.order} />
       </View>
-      {filter.value === 'people' ? (
-        <Text role="caption" tone="secondary">
-          {t('campaigns:filter.peopleNote')}
-        </Text>
-      ) : null}
     </View>
   );
 }

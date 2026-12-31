@@ -23,6 +23,8 @@ const FILE: Record<ServerIcon, string> = {
   warning: 'warning',
   tag: 'tag',
   heart: 'heart',
+  close: 'close',
+  arrow: 'arrow',
   chevronDown: 'chevron-down',
   chevronRight: 'chevron-right',
   share: 'share',

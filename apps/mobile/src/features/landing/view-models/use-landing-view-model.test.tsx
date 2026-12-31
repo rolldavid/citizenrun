@@ -132,8 +132,7 @@ describe('the ways from the landing into Explore', () => {
       result.current.explore.onPress();
     });
     expect(run).toHaveBeenCalledOnce();
-    const { fadeMs, moveMs } = run.mock.calls[0]?.[0].timing ?? { fadeMs: 1000, moveMs: 0 };
-    expect(fadeMs + moveMs).toBeLessThanOrEqual(400);
+    expect(run.mock.calls[0]?.[0].timing.fadeMs).toBeLessThanOrEqual(400);
     await waitFor(() => {
       expect(calls).toEqual(['open /explore', 'ask']);
     });

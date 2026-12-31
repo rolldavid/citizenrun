@@ -26,6 +26,8 @@ export const OFFICE_TEST_IDS = {
   about: 'office.about',
   /** Base: one id per section link, by the part it opens. */
   detail: 'office.detail',
+  /** Base: one id per part, for what stands in its place where its code did not come. */
+  partBody: 'office.part-body',
   /** The bar's share action, on the hero. */
   share: 'office.share',
   /** Base: one id per kind of notice. */

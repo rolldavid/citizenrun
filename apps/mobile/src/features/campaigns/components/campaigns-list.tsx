@@ -31,7 +31,7 @@ const WAITING: readonly Cell[] = WAITING_ROWS.map((key) => ({ kind: 'waiting', k
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const STATE: ViewStyle = { paddingTop: space.x4, gap: space.x2 };
 const CENTERED: ViewStyle = { flexDirection: 'row', justifyContent: 'center' };
-const END: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x6 };
+const END_ROOM: ViewStyle = { height: space.x6 };
 
 function cellsOf({ answer }: CampaignsViewModel): readonly Cell[] {
   switch (answer.status) {
@@ -163,7 +163,6 @@ function StateCell({
 
 /** The page's one list: what stands over the rows, the rows, and in their place what there is to say. */
 export function CampaignsList({ vm }: { vm: CampaignsViewModel }): JSX.Element {
-  const t = useCampaignsT();
   const layout = useBreakpoint();
   const { answer } = vm;
   const ready = answer.status === 'ready' ? answer : null;
@@ -199,15 +198,7 @@ export function CampaignsList({ vm }: { vm: CampaignsViewModel }): JSX.Element {
             <CampaignsHead vm={vm} />
           </View>
         }
-        end={
-          ready !== null && ready.data.rows.length > 0 ? (
-            <View style={[inset, END]}>
-              <Text role="caption" tone="secondary">
-                {t('campaigns:privacy')}
-              </Text>
-            </View>
-          ) : null
-        }
+        end={ready !== null && ready.data.rows.length > 0 ? <View style={END_ROOM} /> : null}
         {...(ready === null
           ? {}
           : {

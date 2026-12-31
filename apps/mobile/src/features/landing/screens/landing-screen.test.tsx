@@ -132,9 +132,32 @@ describe('the landing in words', () => {
     const names = await screen.findAllByText('School Board, District 3', {}, SCENE_WAIT);
     expect(names.length).toBeGreaterThan(3);
     for (const name of names) expect(name.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(screen.getAllByText('Example. Cedar Bend and its people are invented.')).toHaveLength(1);
+    expect(screen.queryByText(/invented/)).toBeNull();
     // The bar, the two ways in, the end and the foot: nothing of a picture can be reached.
     expect(screen.getAllByRole('button', { hidden: true }).length).toBeLessThanOrEqual(5);
+  });
+
+  it.each([360, 430, 820])('cuts no word of its pictures in larger text at %i', async (width) => {
+    setViewport(width, 900);
+    renderWithProviders(<LandingScreenView vm={VM} />, { reducedMotion: true, textScale: 1.3 });
+    const names = await screen.findAllByText('School Board, District 3', {}, SCENE_WAIT);
+    expect(names.length).toBeGreaterThan(3);
+    const pictures = [
+      ...document.querySelectorAll<HTMLElement>('[aria-hidden="true"] [dir="auto"]'),
+    ];
+    expect(pictures.length).toBeGreaterThan(30);
+    for (const text of pictures) {
+      const said = text.textContent;
+      // The two letters of a face stand inside its circle.
+      if (/^[A-Z]{2}$/u.test(said)) continue;
+      expect(getComputedStyle(text).textOverflow, said).not.toBe('ellipsis');
+      expect(getComputedStyle(text).whiteSpace, said).not.toBe('nowrap');
+      // Nothing round a text ends at a height of its own: the panel grows with its words.
+      const holder = text.parentElement;
+      expect(holder?.style.height ?? '', said).toBe('');
+      // A name stands among its lines, never scaled and laid over them.
+      if (names.includes(text)) expect(holder?.style.transform ?? '', said).toBe('');
+    }
   });
 
   it('shows no picture of what is closed', async () => {

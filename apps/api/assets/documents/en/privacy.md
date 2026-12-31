@@ -1,5 +1,5 @@
 ---
-version: 2026-12-30
+version: current
 title: Privacy policy
 description: How {{appName}} collects, uses, shares and deletes your data.
 ---
@@ -30,8 +30,9 @@ We collect only what the service needs to work:
 - **Having one of them deleted sooner.** To have a post, a repost or a comment of yours deleted, write to {{supportEmail}} from the email address on your account. Tell us which one: its id or its link, or its date and its words. Your data export lists them. We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
-- **Direct messages.** The messages, photos, videos and files you send and receive.
-- **Discussions and groups.** Which discussions of offices and candidates and which private groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; the messages, photos, videos and files you send there; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
+- **Private chats.** Who you have a private chat with, when it began, when messages were sent and up to which one you have read. The messages themselves reach us encrypted, and we cannot read them.
+- **Devices for private chats.** For each phone or browser you use for them: whether it is an iPhone, an Android phone or a browser, when it was added, the day it was last used, and its public keys. Your private keys stay on your devices.
+- **Discussions and groups.** Which discussions of offices and candidates and which groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; the messages, photos, videos and files you send there; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
 - **Settings.** Your notification and email settings, message settings and similar choices.
 - **Device details.** Push notification tokens and your device's time zone, so reminders arrive at the right local time.
 - **Export files.** The file made when you ask to export your data.
@@ -43,7 +44,7 @@ We collect only what the service needs to work:
 
 Public: your handle, name, bio, link and profile photo; the people and accounts you follow; the offices you are running for, when you choose to make them public; and, if you have claimed a candidate page, your replies on it.
 
-A discussion has no list of its members and no count. Nobody is told that you are in it, came or left. Once you write in it, any signed-in member who is in it can see your message with your handle, name and profile photo. The people in a private group see who else is in it.
+A discussion has no list of its members and no count. Nobody is told that you are in it, came or left. Once you write in it, any signed-in member who is in it can see your message with your handle, name and profile photo. The people in a group see who else is in it.
 
 Never public: your issue picks, your location and districts, offices you are running for privately, your bookmarks, the offices you follow and your email address.
 
@@ -73,8 +74,8 @@ These are the only outside parties that receive data from the service, what they
 - **Resend** delivers our email, so it receives your email address and the content of each email we send you, such as sign-in codes and notices. It keeps them for 30 days.
 - **Geoapify** receives the address text you type, to suggest addresses, with no identifier. The request comes from our server, so Geoapify does not see your network address. It generally keeps a request for up to 24 hours.
 - **The US Census Geocoder** receives an address you type, to find your districts, with no identifier.
-- **Anthropic** provides the AI model we use, for two jobs. First, it screens public captions, comments and bios that our keyword filter holds, that someone reports or that come from an account less than 7 days old, and smaller copies of some photos our automatic check is unsure about. The words placed on a post's pictures go with its caption. A comment goes with the caption of the post it answers. We ask for no separate permission for this. No handle, user id, email or other identifier is attached, and direct messages are never sent. Second, our data jobs send it public records, with no information about any user: government web pages, documents, bills and meeting minutes; pages that officials, candidates and their campaigns publish; the votes, bills, official acts and statements on a person's public record; and the employer, occupation and organization names written in campaign finance filings, without the donor's name, address or amount. It extracts facts about offices, sorts donations by industry and summarizes public records. Anthropic deletes what we send, and its answers, within 30 days. It may keep content its safety systems flag for up to 2 years, and safety scores for up to 7 years. Its terms do not let it train its models on this content.
-- **The Expo push service**, **Apple's push service** and **Google's push service** deliver notifications to your device. They receive your push token and the notification text, including message previews unless you switch previews off. When your phone registers for notifications, it also sends the Expo push service the app's id and a random identifier kept on your phone, and that service sees your device's network address.
+- **Anthropic** provides the AI model we use, for two jobs. First, it screens public captions, comments and bios that our keyword filter holds, that someone reports or that come from an account less than 7 days old, and smaller copies of some photos our automatic check is unsure about. The words placed on a post's pictures go with its caption. A comment goes with the caption of the post it answers. We ask for no separate permission for this. No handle, user id, email or other identifier is attached, and messages in chats are never sent. Second, our data jobs send it public records, with no information about any user: government web pages, documents, bills and meeting minutes; pages that officials, candidates and their campaigns publish; the votes, bills, official acts and statements on a person's public record; and the employer, occupation and organization names written in campaign finance filings, without the donor's name, address or amount. It extracts facts about offices, sorts donations by industry and summarizes public records. Anthropic deletes what we send, and its answers, within 30 days. It may keep content its safety systems flag for up to 2 years, and safety scores for up to 7 years. Its terms do not let it train its models on this content.
+- **The Expo push service**, **Apple's push service** and **Google's push service** deliver notifications to your device. They receive your push token and the notification text. For groups and discussions that includes message previews unless you switch previews off. For a private chat it says only that there is a new message, without a name or a word of it. When your phone registers for notifications, it also sends the Expo push service the app's id and a random identifier kept on your phone, and that service sees your device's network address.
 - **Apple and Google sign-in** handle the sign-in itself when you choose them. If you sign in with Apple, we keep Apple's refresh token, encrypted, so that we can revoke it when you delete your account.
 - **Google's device backup**, on Android phones that support it, can keep a random sign-in key, encrypted, so that you stay signed in when you move to a new phone. The key carries no email, handle or account id. We accept a new key only in the first 24 hours of a session. We keep only its public half, until the session that made it ends. After that the key no longer works.
 - **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the map area you view. OpenFreeMap's normal logs hold neither; a failed request may be logged with both. It deletes these logs after 7 days, and keeps logs of an incident for at most 30 days.
@@ -83,17 +84,29 @@ These are the only outside parties that receive data from the service, what they
 - **The app stores** supply the age signal for your account, through your phone; they receive nothing from us.
 - **NCMEC** and **law enforcement** receive reports where the law requires it, such as reports of child sexual abuse material.
 
-## Direct messages
+## Private chats
 
-Direct messages are not end-to-end encrypted. They are stored on our servers so they can be shown to the two people in the conversation. An admin reads messages only when a member reports a message or a conversation. For a message, the admin sees up to 10 messages before it and 10 after it. For a conversation, the admin sees its latest message and up to 20 before it. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the conversation was reported, removed messages stay until 30 days after the report is decided.
+A private chat is a chat between two people. It is end-to-end encrypted: your device encrypts each message before it leaves, and only the devices of the two people can open it. We cannot read it, and neither can our admins or the companies that host our service.
+
+What we can see: that the two of you have a chat, when messages are sent and read, about how large they are, and which of your devices they go to. We need this to deliver them. We do not store beside a message who sent it, but our server knows it at the moment it takes the message in.
+
+A message waits on our servers, encrypted, until each of the devices it is for has fetched it, and for 60 days at most. While a request waits for an answer, its messages stay until it is answered, and for at most 30 days after it began. After that we keep only that there was a message, and when.
+
+Your chats are kept on your devices. If you lose all of them, we cannot bring your private chats back.
+
+In a private chat you report the person, not a single message: from the menu of the chat, or under a request. We then learn which account it is about and that you reported it, never what was written, and the person is blocked for you. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
+
+The person you write to can keep, copy or show what you wrote. Encryption does not change that.
+
+So that nobody, not even we, can swap the keys of an account without leaving a trace, each change to your devices for private chats is written into a log that only grows. The log names nobody: it holds a code made from your account and one made from each handle you have had, and nobody can work out from a code whose it is without a key that we hold.
 
 ## Messages in discussions and groups
 
-Messages in discussions and groups are not end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat. Word lists on our own servers check each message in a discussion. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. For a file, the check looks at what kind of file it is and refuses the kinds of content we do not accept, such as macros. It does not tell whether a file is safe to open, so open one only from somebody you trust. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. The name and the members of a private group are open to admins while a report on it or on a message in it is undecided and for 30 days after the decision, while a message in it is held, and while a legal duty makes us keep something of it. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided. If the chat was reported about child safety, a removed message whose photo, video or file is part of that report can stay for up to 30 days after it was removed.
+Messages, photos, videos and files in discussions and groups are **not** end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat, and our servers can read them. Word lists on our own servers check each message in a discussion. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. For a file, the check looks at what kind of file it is and refuses the kinds of content we do not accept, such as macros. It does not tell whether a file is safe to open, so open one only from somebody you trust. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. The name and the members of a group are open to admins while a report on it or on a message in it is undecided and for 30 days after the decision, while a message in it is held, and while a legal duty makes us keep something of it. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided. If the chat was reported about child safety, a removed message whose photo, video or file is part of that report can stay for up to 30 days after it was removed.
 
 ## What admins can see
 
-A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They see a direct message only through a report, and a message in a discussion or group, or the name and members of a private group, only as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
+A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They cannot read private chats, with or without a report. They see a message in a discussion or group, or the name and members of a group, only as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
 
 ## Search engines
 
@@ -135,7 +148,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Follows of offices: until you unfollow, or until deletion.
 - Discussions you are in: until you choose Leave chat, or until deletion. Unfollowing does not take you out of a discussion. That you left one is kept until deletion, so that a later follow does not add you again.
 - A discussion you are still to be added to after a follow: 7 days at most.
-- Private groups you are in: until you leave or are removed, and for 1 year after that, or until deletion.
+- Groups you are in: until you leave or are removed, and for 1 year after that, or until deletion.
 - Group invitations: open for 30 days, then deleted 30 days after they end, or at deletion.
 - Limits placed on you in a chat: 1 year after they are lifted or run out, or until deletion.
 - Accounts you block: until you unblock them, or until either account is deleted.
@@ -149,12 +162,14 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Image checks (scores and content hashes): as long as the photo or video.
 - Comments: until the post is deleted, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
 - A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.
-- Direct messages, with their photos, videos and files: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos can then stay for up to 7 days in the holding area. Blocked photos, videos and files are deleted after 24 hours, with no copy in the holding area.
-- Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A message whose photo, video or file is part of a report about child safety on the whole chat is cleared at most 30 days after it was removed. A photo, video or file with a message goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A private group that nobody is in any more is deleted after 30 days, with everything in it.
+- Private chats, encrypted: each message until every device it is for has fetched it, and for 60 days at most. The messages of a request that waits: until it is answered, and for at most 30 days after it began. That there was a message, and when: until either account is deleted. A request that nobody answers: 30 days.
+- Devices for private chats: until deletion, also those you have removed.
+- The key log of private chats: what stands under your account and your handles, until deletion. The codes made from them stay for good, each with a mark for every change and when it was made, because taking one out would look the same as tampering. The log's working pages, which hold your account number and your handle, encrypted: 35 days, or longer if our backup of the log is late. Its newest page always stays until there is a newer one.
+- Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A message whose photo, video or file is part of a report about child safety on the whole chat is cleared at most 30 days after it was removed. A photo, video or file with a message goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A group that nobody is in any more is deleted after 30 days, with everything in it.
 
 ### Reports, claims and safety
 
-- Copies of messages taken for a report: 90 days after the decision.
+- Copies of messages from discussions and groups taken for a report: 90 days after the decision. There are none from private chats.
 - Reports you file: 1 year after the decision.
 - Moderation flags and automatic verdicts: 1 year after they are resolved, or 90 days when the check released the item.
 - Offers to help a candidate: until either account is deleted.
@@ -208,7 +223,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 
 ## Deleting your account
 
-You can delete your account in settings, on your phone or on the web. [Delete your account](/delete-account) explains the steps. Deletion finishes within 24 hours and cannot be undone. Only what is listed here stays longer. The other person in each of your conversations loses the conversation too. If you signed in with Apple, we revoke the app's access to your Apple account.
+You can delete your account in settings, on your phone or on the web. [Delete your account](/delete-account) explains the steps. Deletion finishes within 24 hours and cannot be undone. Only what is listed here stays longer. On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there. If you signed in with Apple, we revoke the app's access to your Apple account.
 
 A few things are kept after deletion:
 
@@ -216,17 +231,18 @@ A few things are kept after deletion:
 - Reports you made, with your account unlinked from them.
 - Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
-- An empty place where each message was that you wrote in a discussion or a private group, without your name and without a word of it.
-- Copies of messages taken when a message, a conversation or a chat was reported, until 90 days after the report is decided.
+- An empty place where each message was that you wrote in a discussion or a group, without your name and without a word of it.
+- Copies of messages taken when a message in a discussion or group, or a group, was reported, until 90 days after the report is decided.
 - Moderation records of decisions about your content or your account.
 - Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
+- The codes in the key log of private chats, one made from your account and one from each handle you have had, with a mark for every change and when it was made. Without a key that we hold, nothing in them leads to you.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## Exporting your data
 
-You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the chats you are or were in and what you wrote there, without the name of a private group you are no longer in, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
+You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the discussions and groups you are or were in and what you wrote there, without the name of a group you are no longer in, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it. We cannot read your private chats, so they are not in this file.
 
 ## Adults only
 
@@ -244,7 +260,7 @@ You can export your data in settings, once a day. The export holds your profile,
 
 ## How we protect data
 
-All traffic uses HTTPS. Session tokens and sign-in codes are stored only as hashes, and Apple's refresh token is encrypted. Uploaded photos and videos are re-encoded, without their location or other hidden details, before anyone else can see them. The copy of the database we make each day is encrypted and kept apart from the service. Each part of the service holds only the keys it needs, and our logs leave out email addresses, locations, addresses, message text and search text.
+All traffic uses HTTPS. Private chats are end-to-end encrypted as well. Groups and discussions are not. Session tokens and sign-in codes are stored only as hashes, and Apple's refresh token is encrypted. Uploaded photos and videos are re-encoded, without their location or other hidden details, before anyone else can see them. The copy of the database we make each day is encrypted and kept apart from the service. Each part of the service holds only the keys it needs, and our logs leave out email addresses, locations, addresses, message text and search text.
 
 ## Do-not-track signals
 

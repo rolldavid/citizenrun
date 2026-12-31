@@ -559,6 +559,7 @@ describe('the registered sources', () => {
       'il-county-results',
       'il-platinum-results',
       'il-kane-results',
+      'county-local-vote-papers',
       'clarity-enr',
       'enhanced-voting',
     ]);
@@ -578,7 +579,11 @@ describe('the registered sources', () => {
       'wy-sos-results',
       'wy-county-results',
     ]);
-    expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
+    expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual([
+      'pa-dos-results',
+      'pa-county-results',
+      'clarity-enr',
+    ]);
     for (const state of COUNTY_TABLE_STATES) {
       expect(STATE_RESULTS_SOURCES[state]?.some((s) => s.id.endsWith('-county-results'))).toBe(
         true,
@@ -600,6 +605,7 @@ describe('the registered sources', () => {
       'ny-greene-results',
       'ny-dutchess-results',
       'ny-westchester-canvass',
+      'county-local-vote-papers',
       'enhanced-voting',
       'county-archive-official',
     ]);
@@ -629,6 +635,7 @@ describe('the registered sources', () => {
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
           s.id === 'county-archive-official' ||
+          s.id === 'county-local-vote-papers' ||
           s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||

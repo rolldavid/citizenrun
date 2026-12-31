@@ -1,4 +1,3 @@
-import { MeSchema } from '@citizenrun/shared';
 import type { GeoSuggestionsPage, LocationResult, Me } from '@citizenrun/shared';
 import {
   getGetMeQueryKey,
@@ -10,6 +9,7 @@ import {
 import type { QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { meFromAnswer } from '@/features/system';
 import { attempt } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { VIEWER_LISTS } from '@/lib/viewer-lists';
@@ -58,10 +58,8 @@ export function useRecordAdultSignal(): (
         return outcome;
       }
       // An adult signal answers the account; anything else is not an answer this call can use.
-      const parsed = MeSchema.safeParse(outcome.value);
-      return parsed.success
-        ? { ok: true, value: parsed.data }
-        : { ok: false, failure: { kind: 'network' } };
+      const me = await meFromAnswer(outcome.value);
+      return me === null ? { ok: false, failure: { kind: 'network' } } : { ok: true, value: me };
     },
     [mutateAsync],
   );

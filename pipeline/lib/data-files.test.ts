@@ -431,6 +431,7 @@ describe('the register files', () => {
       'co-sos-results',
       'co-wbapc-abstracts',
       'county-archive-official',
+      'county-local-vote-papers',
       'ct-ctems-results',
       'ct-sots-results',
       'dc-boe-certified-results',
@@ -500,6 +501,7 @@ describe('the register files', () => {
       'openelections-county-officers',
       'or-county-results',
       'or-sos-results',
+      'pa-county-results',
       'pa-dos-results',
       'ri-boe-results',
       'sc-results',
@@ -922,17 +924,22 @@ describe('sourceHostRules', () => {
       'boe.ottawa.oh.gov',
       'bondcountyil.gov',
       'candidate.texas-election.com',
+      'centrecountypa.gov',
       'citizenparticipation.westchestercountyny.gov',
+      'clearfieldcountypa.gov',
       'clintonco.illinois.gov',
       'cms1files.revize.com',
       'cms2.revize.com',
+      'co.taylor.wi.us',
       'co.trempealeau.wi.us',
       'co.washburn.wi.us',
       'columbiana.boe.ohio.gov',
       'county.milwaukee.gov',
       'countyelectionresults.nebraska.gov',
+      'countyofelkpa.gov',
       'crawfordcounty.illinois.gov',
       'crawfordcountyohioboe.gov',
+      'crawfordcountypa.net',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
       'ctemspublic.tgstg.net',
@@ -961,6 +968,7 @@ describe('sourceHostRules', () => {
       'elections.calhouncountymi.gov',
       'elections.cdn.sos.ca.gov',
       'elections.clarkcountynv.gov',
+      'elections.countyofdane.com',
       'elections.delaware.gov',
       'elections.dutchessny.gov',
       'elections.hawaii.gov',
@@ -984,9 +992,12 @@ describe('sourceHostRules', () => {
       'historical.elections.virginia.gov',
       'humboldtca.elstats.civera.com',
       'iroquoiscountyil.gov',
+      'jacksoncounty-il.gov',
       'jaspercountyillinois.gov',
+      'lfweb.franklincountypa.gov',
       'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
+      'lycomingcountypa.gov',
       'matsugov.us',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
@@ -1001,6 +1012,7 @@ describe('sourceHostRules', () => {
       'pollresults.net',
       'presqueislecounty.org',
       'raw.githubusercontent.com',
+      'records.ccpa.net',
       'records.sos.state.or.us',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
@@ -1016,6 +1028,7 @@ describe('sourceHostRules', () => {
       'results.voteidaho.gov',
       'results.votewa.gov',
       'resultsnd.sos.nd.gov',
+      'richlandcounty.illinois.gov',
       'rigov.s3.amazonaws.com',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
@@ -1045,22 +1058,29 @@ describe('sourceHostRules', () => {
       'votescount.santacruzcountyca.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
+      'warrencountypa.gov',
       'waynecountyil.gov',
       'wexfordcounty.org',
+      'woodfordcountyil.gov',
       'www.albanycountywy.gov',
       'www.alpenacounty.org',
       'www.alpinecountyca.gov',
       'www.antrimcountymi.gov',
       'www.aselectionoffice.gov',
       'www.boe.ohio.gov',
+      'www.buckscounty.gov',
       'www.buffalocountywi.gov',
       'www.burnettcountywi.gov',
+      'www.butlercountypa.gov',
       'www.buttevotes.ca.gov',
       'www.camdencounty.com',
       'www.cheboygancounty.net',
+      'www.chesco.org',
       'www.chippewacountywi.gov',
       'www.cityofcordova.net',
+      'www.co.armstrong.pa.us',
       'www.co.hunterdon.nj.us',
+      'www.co.lincoln.wi.us',
       'www.co.marion.or.us',
       'www.co.menominee.wi.us',
       'www.co.pepin.wi.us',
@@ -1068,8 +1088,10 @@ describe('sourceHostRules', () => {
       'www.co.sauk.wi.us',
       'www.co.shawano.wi.us',
       'www.contracostavote.gov',
+      'www.cortlandcountyny.gov',
       'www.countyofcolusaca.gov',
       'www.countyofmodoc.gov',
+      'www.douglascountywi.gov',
       'www.dupageresults.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
@@ -1078,18 +1100,25 @@ describe('sourceHostRules', () => {
       'www.fremontcountywy.gov',
       'www.gogebic.gov',
       'www.ike-lab.com',
+      'www.indianacountypa.gov',
       'www.iowacountywi.gov',
+      'www.jeffersoncountypa.gov',
+      'www.jerseycountyclerk-il.com',
       'www.johnsoncowy.gov',
+      'www.juniatacountypa.gov',
       'www.kewauneeco.org',
       'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.maine.gov',
       'www.marquettecountywi.gov',
+      'www.menardcountyil.gov',
       'www.menomineecountymi.gov',
+      'www.mercercountypa.gov',
       'www.michigan.gov',
       'www.mijackson.org',
       'www.monocounty.ca.gov',
       'www.nj.gov',
+      'www.northumberlandcountypa.gov',
       'www.nvsos.gov',
       'www.ohiosos.gov',
       'www.oscodacountymi.com',
@@ -1098,7 +1127,9 @@ describe('sourceHostRules', () => {
       'www.polkcountywi.gov',
       'www.ri.gov',
       'www.sawyercounty.gov',
+      'www.schuylercountyny.gov',
       'www.sdvote.com',
+      'www.snydercounty.org',
       'www.sos.alabama.gov',
       'www.sos.arkansas.gov',
       'www.sos.ca.gov',
@@ -1107,16 +1138,21 @@ describe('sourceHostRules', () => {
       'www.sos.nd.gov',
       'www.sos.nh.gov',
       'www.stanvote.gov',
+      'www.starkco.illinois.gov',
       'www.stclaircountyil.gov',
       'www.sussex.nj.us',
       'www.tehama.gov',
       'www.tillamookcounty.gov',
       'www.unioncountyohio.gov',
+      'www.venangocountypa.gov',
       'www.votecnmi.gov.mp',
       'www.washakiecountywy.gov',
       'www.waupacacounty-wi.gov',
+      'www.waynecountyny.gov',
+      'www.waynecountypa.gov',
       'www.wbapc.com',
       'www.wheelercountyoregon.com',
+      'www.whitesidecountyil.gov',
       'www.williamscountyoh.gov',
       'www.wkyt.com',
       'www.wrangell.com',
@@ -4044,12 +4080,12 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(209);
+    expect(entries).toHaveLength(214);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(91);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(92);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(104);
-    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(14);
+    expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(18);
   });
 
   it('rejects duplicate ids, invalid kind, filing closes after election, http urls, and missing target keys', () => {
@@ -4779,15 +4815,40 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, repaired DC watch address, and KY party filing window', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(2);
+    expect(entries).toHaveLength(5);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
     expect(SEASON_FILINGS_FILE).toBe(join('filings', 'season-2027.yaml'));
 
     const byId = new Map(entries.map((entry) => [entry.id, entry]));
+    expect(byId.get('me-2027-penobscot-town')).toMatchObject({
+      state: 'ME',
+      jurisdiction_key: 'census:166223',
+      election_date: null,
+      opens_on: '2026-12-10',
+      closes_on: '2027-01-02',
+      closes_time: null,
+    });
+    expect(byId.get('me-2027-limington-town')).toMatchObject({
+      state: 'ME',
+      jurisdiction_key: 'census:105928',
+      election_date: null,
+      opens_on: '2026-12-24',
+      closes_on: '2027-01-04',
+      closes_time: null,
+    });
+    expect(byId.get('ma-2027-03-30-natick-townwide')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166526',
+      election_date: '2027-03-30',
+      opens_on: '2026-11-30',
+      closes_on: '2027-01-05',
+      closes_time: '17:00',
+    });
+
     const dc = byId.get('dc-2027-04-06-council-special');
     expect(dc).toMatchObject({
       state: 'DC',
@@ -4907,16 +4968,16 @@ describe('data/filings/season-2027.yaml', () => {
 });
 
 describe('data/filings/special-watch-list.yaml', () => {
-  it('validates the 16 pre-proclamation watched seats across 9 states and DC without duplicating called specials', async () => {
+  it('validates the 17 pre-proclamation watched seats across 10 states and DC without duplicating called specials', async () => {
     const entries = await loadSpecialWatchList();
-    expect(entries).toHaveLength(16);
+    expect(entries).toHaveLength(17);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['specialWatchList']).toBe(loadSpecialWatchList);
     expect(SPECIAL_WATCH_LIST_FILE).toBe(join('filings', 'special-watch-list.yaml'));
 
     const states = [...new Set(entries.map((entry) => entry.state))].sort();
-    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'TN', 'TX', 'WI']);
+    expect(states).toEqual(['CA', 'DC', 'FL', 'IA', 'MN', 'MS', 'NY', 'RI', 'TN', 'TX', 'WI']);
     expect(
       entries
         .filter((entry) => entry.contingent)
@@ -4927,8 +4988,17 @@ describe('data/filings/special-watch-list.yaml', () => {
       entries.filter((entry) => entry.order_source_access === 'blocked').map((e) => e.id),
     ).toEqual(['tn-senate-31']);
     expect(entries.every((entry) => entry.status === 'awaiting_order')).toBe(true);
-    expect(entries.every((entry) => entry.watch_from === '2027-01-02')).toBe(true);
-    expect(entries.every((entry) => entry.watch_to === '2027-02-15')).toBe(true);
+    const centralFalls = entries.find((entry) => entry.id === 'ri-central-falls-mayor');
+    expect(centralFalls).toMatchObject({
+      state: 'RI',
+      office_type_id: 'mayor',
+      order_source_access: 'reachable',
+      watch_from: '2026-12-30',
+      watch_to: '2027-02-23',
+    });
+    const nonRi = entries.filter((entry) => entry.id !== 'ri-central-falls-mayor');
+    expect(nonRi.every((entry) => entry.watch_from === '2027-01-02')).toBe(true);
+    expect(nonRi.every((entry) => entry.watch_to === '2027-02-15')).toBe(true);
 
     // No awaiting_order watched seat is prematurely entered in data/special-elections.yaml.
     const specials = await loadSpecialElections();

@@ -713,7 +713,7 @@ describe('OwnProfileScreenView', () => {
     expect(
       screen.getByRole('heading', { name: 'You are not running for anything yet.' }),
     ).toBeTruthy();
-    expect(screen.getByText('Tap Run on an office to start a private plan.')).toBeTruthy();
+    expect(screen.queryByText(/^Tap Run on an office/)).toBeNull();
     const explore = screen.getByTestId('profile.empty-explore');
     expect(nameOf(explore)).toBe('Explore offices');
     expect(explore.getAttribute('href')).toBe('/explore');
@@ -726,9 +726,7 @@ describe('OwnProfileScreenView', () => {
     draw(fixtures.ownProfileBookmarksEmpty);
     gridAt(PHONE_GRID);
     expect(screen.getByRole('heading', { name: 'Nothing saved yet.' })).toBeTruthy();
-    expect(
-      screen.getByText('Bookmark an office and it stays here with its filing date.'),
-    ).toBeTruthy();
+    expect(screen.queryByText(/^Bookmark an office/)).toBeNull();
     expect(screen.getByTestId('profile.empty-explore').getAttribute('href')).toBe('/explore');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fixture Person');
     expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');
@@ -959,16 +957,12 @@ describe('The claimed state and the people who offered to help', () => {
         owned === null ? '/u/' + row.offer.user.handle : '/c/' + owned.slug,
       );
     }
-    // A conversation that exists, and two new pairs.
+    // A conversation that exists, and two new pairs: each the way to that person.
     const messages = within(section).getAllByTestId('profile.supporter-message');
     expect(messages.map((each) => each.textContent)).toEqual(['Message', 'Message', 'Message']);
     expect(offers.map((row) => row.offer.conversationId === null)).toEqual([false, true, true]);
     expect(messages.map((each) => each.getAttribute('href'))).toEqual(
-      offers.map((row) =>
-        row.offer.conversationId === null
-          ? '/chats/dm/to-' + row.offer.user.id
-          : '/chats/dm/' + row.offer.conversationId,
-      ),
+      offers.map((row) => '/chats/dm/to-' + row.offer.user.id),
     );
     // It follows the runs of the tab.
     const runs = screen.getAllByTestId('profile.running-row');

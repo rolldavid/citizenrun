@@ -276,6 +276,82 @@ describe('J-notify.email', () => {
   });
 });
 
+describe('J-notify.email after a fresh start of private chats', () => {
+  const freshStart = (userId: string) => ({ template: 'chats_fresh_start', userId }) as const;
+  const SUBJECT = 'Your private chats were started fresh';
+  // Everything a person can turn off is off.
+  const ALL_OFF = {
+    account_notice: { push: false, email: false },
+    deadline_reminder: { push: false, email: false },
+    deadline_changed: { push: false, email: false },
+  };
+
+  it('tells the person when it was, whatever they turned off and however much they got', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db, { notificationSettings: ALL_OFF });
+    await insertRateCounter(db, { key: `u:${user.id}:email:1d`, windowStart: RUN_DAY, count: 50 });
+    const jobId = newId();
+    const result = await runJob(notifyEmail, freshStart(user.id), runOptions(jobId));
+
+    expect(result.outcome).toBe('completed');
+    expect(result.mailer.sent).toHaveLength(1);
+    const [email] = result.mailer.sent;
+    expect(email).toMatchObject({ to: [user.email], subject: SUBJECT, headers: {} });
+    expect(email?.idempotencyKey).toBe(`job:${jobId}`);
+    // The time of the start, not of the email.
+    expect(email?.text).toContain('on March 5, 2027 at 11:30 PM UTC.');
+    expect(email?.text).toContain('/settings/account');
+    expect(lines('email.sent')).toEqual([
+      expect.objectContaining({ level: 'info', template: 'chats_fresh_start' }),
+    ]);
+    expect(anyLineHolds(user.email ?? '')).toBe(false);
+    expect(anyLineHolds(SUBJECT)).toBe(false);
+    expect(await capRows()).toEqual([
+      { key: `u:${user.id}:email:1d`, windowStart: RUN_DAY.toISOString(), count: 51 },
+    ]);
+  });
+
+  it('is idempotent', async () => {
+    const user = await insertUser(getTestDb());
+    const [jobId, mailer] = [newId(), new CaptureMailer()];
+    await runJob(notifyEmail, freshStart(user.id), runOptions(jobId, mailer));
+    const again = await runJob(notifyEmail, freshStart(user.id), {
+      ...runOptions(jobId, mailer),
+      job: { id: jobId, createdOn: CREATED_ON, retryCount: 1 },
+    });
+    expect(again.outcome).toBe('completed');
+    expect(mailer.sent).toHaveLength(1);
+  });
+
+  it('comes again after an outage, and not for a refused address or a closed account', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const [jobId, mailer] = [newId(), new CaptureMailer()];
+    mailer.failNext('5xx');
+    const failed = await runJob(notifyEmail, freshStart(user.id), runOptions(jobId, mailer));
+    expect([failed.outcome, mailer.sent.length]).toEqual(['failed', 0]);
+    // What the provider did not take is not counted.
+    expect((await capRows()).filter(({ count }) => count > 0)).toEqual([]);
+    await runJob(notifyEmail, freshStart(user.id), runOptions(jobId, mailer));
+    expect(mailer.sent).toHaveLength(1);
+    mailer.failNext('4xx');
+    const refused = await runJob(notifyEmail, freshStart(user.id), runOptions(newId(), mailer));
+    expect(refused.outcome).toBe('completed');
+
+    const bounced = await insertUser(db, { emailStatus: 'bounced' });
+    const closed = await insertUser(db, { status: 'deleting', deletionRequestedAt: CREATED_ON });
+    for (const userId of [bounced.id, closed.id, newId()]) {
+      await runJob(notifyEmail, freshStart(userId), runOptions(newId(), mailer));
+    }
+    expect(mailer.sent).toHaveLength(1);
+    expect(lines('email.skipped').map(({ reason }) => reason)).toEqual([
+      'email_status',
+      'not_active',
+      'no_user',
+    ]);
+  });
+});
+
 // A 14-day reminder: 2027-04-01 is 14 days after 2027-03-18 in New York.
 const DEADLINE_NOW = '2027-03-18T16:05:00.000Z';
 const DEADLINE_DAY = new Date('2027-03-18T00:00:00.000Z');
@@ -1041,7 +1117,7 @@ describe('J-notify.email account notices', () => {
     expect(result.outcome, String(result.error)).toBe('completed');
     const message = mailer.last(notice.email);
     expect(message?.subject).toBe(`Your ${BRAND.displayName} account has been restored`);
-    expect(message?.text).toContain('Your account has been restored.');
+    expect(message?.text).toContain(`${message?.subject ?? 'none'}\n\n`);
     const header = message?.headers['List-Unsubscribe'];
     expect(header).toMatch(UNSUBSCRIBE_HEADER);
     expect(message?.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');

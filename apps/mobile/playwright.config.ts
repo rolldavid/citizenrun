@@ -9,18 +9,24 @@ const PHONE = {
 };
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 
-/** The journey of the open chats. It opens them for the whole stack, so it is a project of its own, the last. */
-const CHATS_OPEN = 'rooms.spec.ts';
+/**
+ * What runs once, in a project of its own, after the rest: the journeys that open the chats or the money
+ * for the whole stack, and the one at a tablet's width.
+ */
+const ONCE = ['rooms.spec.ts', 'made-up-money.spec.ts', 'tablet.spec.ts'];
+/** The last of all: they open private chats for the whole stack. */
+const LAST = 'private-chats.spec.ts';
 
 export default defineConfig({
   testDir: './e2e/web',
-  testIgnore: CHATS_OPEN,
+  testIgnore: [...ONCE, LAST],
   projects: [
     { name: 'phone-light', use: { ...PHONE, colorScheme: 'light', browserName: 'chromium' } },
     { name: 'phone-dark', use: { ...PHONE, colorScheme: 'dark', browserName: 'chromium' } },
     { name: 'desktop-light', use: { ...DESKTOP, colorScheme: 'light', browserName: 'chromium' } },
     { name: 'desktop-dark', use: { ...DESKTOP, colorScheme: 'dark', browserName: 'chromium' } },
-    { name: 'chats-open', use: { browserName: 'chromium' }, testMatch: CHATS_OPEN, testIgnore: [] },
+    { name: 'chats-open', use: { browserName: 'chromium' }, testMatch: ONCE, testIgnore: [] },
+    { name: 'chats-private', use: { browserName: 'chromium' }, testMatch: LAST, testIgnore: [] },
   ],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080',

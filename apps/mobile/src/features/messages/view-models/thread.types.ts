@@ -6,6 +6,7 @@ import type {
   SharedItem,
 } from '@citizenrun/shared';
 
+import type { ChatSeal } from '@/features/sealed';
 import type { ViewState } from '@/lib/view-state';
 import type { BlockFlow, Href, Paged, ReportFlow, UserEntry } from '@/lib/view-models/common.types';
 
@@ -39,6 +40,7 @@ export type AttachmentAccess = {
 // SCR-messages-id
 export type ThreadMessage = {
   message: MessageView;
+  sharedPage?: { kind: 'office' | 'person'; id: string }; // a shared thing of a private chat: which page it is, with nothing asked of the server
   localAttachment: LocalAttachment | null; // the photo, video or file as the device that sent it still holds it
   local: 'pending' | 'failed' | null; // an optimistic bubble not yet confirmed, or one whose send failed (L-optimistic-send)
   failureCode: ErrorCode | null;
@@ -57,6 +59,7 @@ export type ThreadMessage = {
 export type ThreadToast =
   | { seq: number; kind: 'attachment'; notice: AttachmentNotice } // what could not be taken into the bar
   | { seq: number; kind: 'notSaved' } // a file did not reach the device
+  | { seq: number; kind: 'unsendable' } // the words cannot go as they are, and stand in the bar again
   | { seq: number; kind: 'error'; code: ErrorCode }; // errors:<code>
 
 // SCR-messages-id
@@ -68,8 +71,9 @@ export type ThreadViewModel = ViewState<{
   attachments: AttachmentAccess;
   seenMessageId: string | null; // the newest of one's own messages at or before otherLastReadId; null when a delivered message from the other member is newer than it, and in a request or a declined conversation
   composer: {
-    mode: 'open' | 'request' | 'closed'; // 'request': an incoming request, answered with Accept and Decline
-    closedReason: 'awaiting_reply' | 'not_allowed' | 'dms_paused' | 'suspended' | null;
+    mode: 'open' | 'request' | 'closed'; // 'request': an incoming request of a private chat, answered with Accept
+    closedReason:
+      'awaiting_reply' | 'not_allowed' | 'dms_paused' | 'suspended' | 'unavailable' | null; // 'unavailable': private chats are not open, and nothing else is written between two people
     canAttach: boolean; // a photo, a video or a file; false in a request and when Me.flags.uploadsOpen is off
     linksAllowed: boolean; // conversation.linksClickable; a typed link in a request is refused by the API (links_not_allowed)
     readDraft: () => string; // what is typed and not sent, asked for as a bar is drawn; '' while conversation is null (no draft is stored for a pair with no conversation)
@@ -81,11 +85,12 @@ export type ThreadViewModel = ViewState<{
     onRetryAttachment: () => void; // what was stopped or did not go up, once more
     onRemoveAttachment: () => void; // stops what is on its way, takes off anything else
     onSend: (text: string) => void;
+    returned?: number; // how often words that were sent came back into the draft: the bar is drawn anew with them
     onAccept: () => void; // E-MSG-07
-    onDecline: () => void; // E-MSG-08
-    answering: 'accept' | 'decline' | null; // the answer to a request while its call is in flight: that button is busy and neither can be pressed
+    answering: 'accept' | null; // the answer to a request while its call is in flight: that button is busy and none can be pressed
     pausedMessage: string | null; // Me.flags.dmsOpen.message: the closed line when closedReason is 'dms_paused'; null draws errors:dms_paused
   };
+  seal?: ChatSeal | undefined; // what a private chat adds; without it nothing is said of it, and nothing can be written
   muted: boolean;
   unverifiedCandidate: boolean; // ConversationView.unverifiedCandidate; false for a pair with no conversation
   zone: string; // the device's time zone, read once from push.deviceTimezone() (PM-push); the thread's stamps are formatted in it

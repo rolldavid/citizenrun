@@ -11,7 +11,7 @@ import { ageAssurance } from '@/platform/age-assurance';
 import type { AgeOutcome } from '@/platform/age-assurance';
 import { session } from '@/platform/session';
 
-import { writeMeToCache } from './me';
+import { meFromAnswer, writeMeToCache } from './me';
 import { setMinorEnded } from './system-state';
 
 export type ColdStartAgeAction =
@@ -63,8 +63,7 @@ export async function runColdStartAgeCheck(
   const sent = await attempt(() => recordAgeSignal(action.body));
   if (!sent.ok) return 'failed';
   if (action.body.result === 'adult') {
-    const parts = await import('./me-answer').catch(() => null);
-    const answered = parts?.meOf(sent.value) ?? null;
+    const answered = await meFromAnswer(sent.value);
     // The file that reads the answer had to come first: the person may have gone meanwhile.
     if (!isSameSession()) return 'none';
     if (answered !== null) {

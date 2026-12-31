@@ -442,10 +442,10 @@ describe('fl-dos-results', () => {
     ).toThrow(ResultsFormatError);
   });
 
-  it('its entry records the terms that refuse it and no certified label', async () => {
+  it('its entry records the terms note and no certified label', async () => {
     const entry = (await loadSources()).find((s) => s.id === SOURCE_IDS[0]);
     expect(entry).toMatchObject({ state: 'FL', results_host: true });
-    expect(entry?.basis).toMatch(/^terms forbid/u);
+    expect(entry?.basis).toMatch(/Terms note:.*DOS Terms of Use/u);
     expect(entry?.certified_label ?? null).toBeNull();
   });
 });

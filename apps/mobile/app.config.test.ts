@@ -149,6 +149,7 @@ const PLUGIN_ORDER = [
   'expo-location',
   'expo-calendar',
   'expo-image-picker',
+  'expo-camera',
   'expo-video',
   'expo-apple-authentication',
   '@maplibre/maplibre-react-native',
@@ -960,7 +961,16 @@ describe('buildConfig', () => {
       {
         photosPermission: text('NSPhotoLibraryUsageDescription'),
         cameraPermission: text('NSCameraUsageDescription'),
-        microphonePermission: text('NSMicrophoneUsageDescription'),
+        microphonePermission: false,
+      },
+    ]);
+    // Reads codes and records nothing.
+    expect(plugin(config, 'expo-camera')).toEqual([
+      'expo-camera',
+      {
+        cameraPermission: text('NSCameraUsageDescription'),
+        microphonePermission: false,
+        recordAudioAndroid: false,
       },
     ]);
     expect(config.plugins?.map(pluginName)).toEqual(PLUGIN_ORDER);
@@ -987,11 +997,11 @@ describe('buildConfig', () => {
 
   it('a missing native text stops the build, naming the key', () => {
     const rest = Object.fromEntries(
-      Object.entries(strings.ios).filter(([key]) => key !== 'NSCameraUsageDescription'),
+      Object.entries(strings.ios).filter(([key]) => key !== 'NSPhotoLibraryUsageDescription'),
     );
     expect(() =>
       buildConfig({ variant: 'development', brand, strings: { ios: rest }, env: {} }),
-    ).toThrow('native-strings.en.json has no ios.NSCameraUsageDescription');
+    ).toThrow('native-strings.en.json has no ios.NSPhotoLibraryUsageDescription');
   });
 
   it('the four fonts and the slide fonts are embedded', () => {
@@ -1187,7 +1197,7 @@ describe('the native settings of the store build', () => {
     });
   });
 
-  it('asks Android for no overlay, background location, contacts, advertising id or media', () => {
+  it('asks Android for no overlay, microphone, background location, contacts, advertising id or media', () => {
     const permissions = android.manifest.manifest['uses-permission'];
     const kept = permissions.filter(({ $ }) => $['tools:node'] !== 'remove');
     expect(
@@ -1195,11 +1205,12 @@ describe('the native settings of the store build', () => {
     ).toEqual([
       'ACCESS_COARSE_LOCATION',
       'ACCESS_FINE_LOCATION',
+      // The code of a device a person connects is read in the app.
+      'CAMERA',
       'INTERNET',
       'READ_CALENDAR',
       // Up to Android 12 only. The camera of Android 9 and older needs the right to write.
       'READ_EXTERNAL_STORAGE',
-      'RECORD_AUDIO',
       'VIBRATE',
       'WRITE_CALENDAR',
       'WRITE_EXTERNAL_STORAGE',
@@ -1207,10 +1218,13 @@ describe('the native settings of the store build', () => {
     for (const { $ } of kept.filter(({ $ }) => $['android:name']?.includes('STORAGE'))) {
       expect($['android:maxSdkVersion']).toBe('32');
     }
-    expect(permissions.map(({ $ }) => $)).toContainEqual({
-      'android:name': 'android.permission.SYSTEM_ALERT_WINDOW',
-      'tools:node': 'remove',
-    });
+    // Taken out of what a library's own manifest asks for.
+    for (const name of ['SYSTEM_ALERT_WINDOW', 'RECORD_AUDIO']) {
+      expect(permissions.map(({ $ }) => $)).toContainEqual({
+        'android:name': `android.permission.${name}`,
+        'tools:node': 'remove',
+      });
+    }
   });
 
   it('leaves Android’s memory sampler off', () => {
