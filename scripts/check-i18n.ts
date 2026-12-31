@@ -151,6 +151,7 @@ const FIXED_NAMESPACES: ReadonlySet<string> = new Set([
   'feed', // what the server still writes of the feed, which has no folder in the app any more
   'post', // the same of posts
   'desks', // the desks of contact points, a catalog apart so that it can load with their block
+  'unlock', // the way into private chats, a catalog apart so that it loads with its parts
 ]);
 /** The namespaces a second locale reads in English: exempt from its completeness rule. */
 // OI-records-spanish

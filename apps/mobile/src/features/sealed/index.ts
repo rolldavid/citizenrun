@@ -3,6 +3,8 @@ export { ChatsCardRow, ChatsSealLayer } from './components/chats-card';
 export { ExportBlock } from './components/export-block';
 export { DetailsLayer, DevicesPart, SyncLayer, loadSealedParts } from './components/layers';
 export { SaveFileDialog } from './components/questions';
+export { KeepCardRow } from './components/keep-card';
+export { EncryptedLayer, LockedChatsLayer, loadUnlockParts } from './components/unlock-layers';
 export { ReportDialog } from './components/report-dialog';
 export { asksBeforeSaving, shownFileName } from './files';
 export { useChatDetails } from './view-models/use-chat-details';
@@ -18,3 +20,4 @@ export type {
   OwnExport,
   SendStanding,
 } from './view-models/sealed.types';
+export type { EncryptedAsk, KeepCard, LockedChats, StartOver } from './view-models/unlock.types';

@@ -8142,6 +8142,102 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-id/threadHelpCandidate',
     auth: 'none',
   },
+  // The way into private chats: the sheet at the first one, the locked list and the quiet card.
+  {
+    id: 'chats-encrypted-person',
+    path: '/dev/screens/chats-encrypted/askPerson',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-person-x130',
+    path: '/dev/screens/chats-encrypted/askPerson?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-group',
+    path: '/dev/screens/chats-encrypted/askGroup',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-busy',
+    path: '/dev/screens/chats-encrypted/askBusy',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-failed',
+    path: '/dev/screens/chats-encrypted/askFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-long-name',
+    path: '/dev/screens/chats-encrypted/askLongName',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked',
+    path: '/dev/screens/chats-locked/lockedChats',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-plain',
+    path: '/dev/screens/chats-locked/lockedPlain',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-code',
+    path: '/dev/screens/chats-locked/lockedCode',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-code-x130',
+    path: '/dev/screens/chats-locked/lockedCode?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-code-making',
+    path: '/dev/screens/chats-locked/lockedCodeMaking',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-busy',
+    path: '/dev/screens/chats-locked/lockedBusy',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-failed',
+    path: '/dev/screens/chats-locked/lockedFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-opening',
+    path: '/dev/screens/chats-locked/lockedOpening',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-start-over',
+    path: '/dev/screens/chats-locked/lockedStartOver',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-starting-over',
+    path: '/dev/screens/chats-locked/lockedStartingOver',
+    auth: 'none',
+  },
+  {
+    id: 'chats-keep-chats',
+    path: '/dev/screens/chats-keep/keepChats',
+    auth: 'none',
+  },
+  {
+    id: 'chats-keep-email',
+    path: '/dev/screens/chats-keep/keepEmail',
+    auth: 'none',
+  },
+  {
+    id: 'chats-keep-email-x130',
+    path: '/dev/screens/chats-keep/keepEmail?textScale=1.3',
+    auth: 'none',
+  },
   { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },
   {
     id: 'messages-id-thread-sealed-not-sent',
