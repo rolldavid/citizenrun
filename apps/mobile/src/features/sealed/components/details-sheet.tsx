@@ -2,9 +2,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { PRIVATE_CHATS_PATH } from '@/lib/protected-chats';
 import { Button } from '@/ui/components/button';
-import { Disclosure } from '@/ui/components/disclosure';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { QR_LARGE, QrCode } from '@/ui/components/qr-code';
@@ -25,7 +23,6 @@ const SCROLLS: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const PART: ViewStyle = { gap: space.x4, paddingBottom: space.x2, ...ROW_ROOM.content };
 const WHO: ViewStyle = { gap: space.x2 };
 const SAFETY: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
-const HOW: ViewStyle = { gap: space.x2 };
 const CODE: ViewStyle = { alignItems: 'center' };
 const HALVES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x4 };
 // Two halves stand side by side where each has room for two groups of digits, and else one below the other.
@@ -41,25 +38,21 @@ function Details({ vm }: { vm: DetailsViewModel }): JSX.Element {
     <View style={PART}>
       <View style={WHO}>
         <LockLine />
-        <Text role="body">{t('sealed:details.who')}</Text>
-      </View>
-      <View>
-        {isGroup || other === null || compared === null ? null : (
-          <ListRow
-            title={t('sealed:details.compare', { name: other.name })}
-            subtitle={comparedText(compared, ctx)}
-            onPress={vm.onCompare}
-            trailing={{ kind: 'chevron' }}
-            testID="sealed.compare"
-          />
+        {isGroup ? (
+          <Text role="body">{t('sealed:details.whoGroup')}</Text>
+        ) : other === null ? null : (
+          <Text role="body">{t('sealed:details.who', { name: other.name })}</Text>
         )}
-        <ListRow
-          title={t('sealed:details.devices')}
-          href={PRIVATE_CHATS_PATH}
-          trailing={{ kind: 'chevron' }}
-          testID="sealed.your-devices"
-        />
       </View>
+      {isGroup || other === null || compared === null ? null : (
+        <ListRow
+          title={t('sealed:details.compare', { name: other.name })}
+          subtitle={comparedText(compared, ctx)}
+          onPress={vm.onCompare}
+          trailing={{ kind: 'chevron' }}
+          testID="sealed.compare"
+        />
+      )}
       <View style={SAFETY}>
         {vm.onBlock === null ? null : (
           <Button
@@ -76,20 +69,6 @@ function Details({ vm }: { vm: DetailsViewModel }): JSX.Element {
           testID="sealed.report"
         />
       </View>
-      <Disclosure
-        labels={{ open: t('sealed:details.how'), close: t('sealed:details.howClose') }}
-        icon="info"
-        quiet={true}
-        testID="sealed.how"
-      >
-        <View style={HOW}>
-          <Text role="body">{t('sealed:details.seen')}</Text>
-          <Text role="body">{t('sealed:details.trust')}</Text>
-          <Text role="body">{t('sealed:details.shared')}</Text>
-          <Text role="body">{t('sealed:details.app')}</Text>
-          {vm.inBrowser ? <Text role="body">{t('sealed:details.browser')}</Text> : null}
-        </View>
-      </Disclosure>
     </View>
   );
 }

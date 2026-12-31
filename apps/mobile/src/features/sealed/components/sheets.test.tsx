@@ -100,16 +100,15 @@ describe('DetailsSheet', () => {
     const onCompare = vi.fn();
     await draw(<DetailsSheet vm={{ ...fixtures.details.never, onCompare }} />);
     expect(text()).toContain('End-to-end encrypted');
-    expect(text()).toContain('Only the people in this chat can read the messages and files.');
+    expect(text()).toContain('Nobody but you and Dana Okafor can ever see this chat.');
     expect(text()).toContain('Not compared yet');
-    expect(text()).not.toContain('In a browser');
     press('sealed.compare');
     expect(onCompare).toHaveBeenCalledTimes(1);
   });
 
   it('compares with nobody in the details of a group', async () => {
     await draw(<DetailsSheet vm={fixtures.details.group} />);
-    expect(text()).toContain('Only the people in this chat can read the messages and files.');
+    expect(text()).toContain('Nobody but you and your group can ever see this chat.');
     expect(screen.queryByTestId('sealed.compare')).toBeNull();
   });
 
