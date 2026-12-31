@@ -4,6 +4,7 @@ import { getListExploreInfiniteQueryKey, getListIssuesQueryKey } from '@citizenr
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { useLayoutEffect, useState } from 'react';
 
+import { readMeFromCache, useMe } from '@/features/system';
 import { takePublicPageData } from '@/lib/public-page-data';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';

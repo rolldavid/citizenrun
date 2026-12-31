@@ -116,12 +116,13 @@ function partHeading(text: string | null): string {
 
 /**
  * What a person's own list says of itself, as the app does: the line it begins with, null where it is of the
- * whole country, and the heading over the first cell of each later part. The count comes with the app.
+ * whole country, whether it asks for the place of a person who gave none, and the heading over the first cell of
+ * each later part. The count comes with the app.
  */
 export function exploreParts(
   { items, state }: Pick<ExploreFirstPage, 'items' | 'state'>,
   { t }: PageContext,
-): { line: string | null; headings: readonly (string | null)[] } {
+): { line: string | null; asksPlace: boolean; headings: readonly (string | null)[] } {
   const code = state ?? items.find((item) => item.kind === 'office')?.office.state;
   const place =
     code !== undefined && STATE_NAMES.has(code) ? t(`common:state.${code.toLowerCase()}`) : null;
@@ -141,6 +142,8 @@ export function exploreParts(
   return {
     line:
       begins === 'nation' ? null : begins === 'mine' ? t('explore:results.mine') : inState('state'),
+    // The list names the state of a person who has a place.
+    asksPlace: (state ?? null) === null,
     headings,
   };
 }
@@ -292,13 +295,15 @@ export type ExploreViewInput = {
    * where the page holds no list of theirs.
    */
   line?: string | null;
+  /** Whether a person's own list asks for their place, from `exploreParts`. */
+  asksPlace?: boolean;
   /** What `exploreTopics` drew; null for an account, whose likes come first, and where there are none. */
   topics: string | null;
 };
 
 /** The `#os-hero` block of `/explore`. */
 export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
-  const { viewer, cells, topics, line } = input;
+  const { viewer, cells, topics, line, asksPlace = false } = input;
   const isOwn = line !== undefined;
   const { t } = ctx;
   const visitor = viewer === 'visitor';
@@ -359,6 +364,10 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       : line === null
         ? title
         : `<h1 class="os-explore__line">${escapeHtml(line)}</h1>`;
+  const place = asksPlace
+    ? `<div class="os-explore__notice"><p>${serverIcon('info', MEDIUM)}<span>${words('explore:locationOff')}</span></p>` +
+      `<a href="/settings/location">${words('feed:offices.setLocation')}</a></div>`
+    : '';
   // The two ways to the offices near a visitor, on one line. On a phone an arrow stands for the words of
   // the field's button.
   const show = words('explore:filters.apply');
@@ -391,7 +400,7 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     `<div id="os-hero" class="os-explore">${EARLY_PRESS}${isOwn ? SIGNED_OUT : ''}${frameBar(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
-    `<div class="os-explore__results">${visitor ? title + ask : over}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
+    `<div class="os-explore__results">${visitor ? title + ask : over + place}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
     `${visitor ? '' : frameTabs(START_PATH, ctx)}</div>`
   );
 }

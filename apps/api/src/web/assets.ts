@@ -6,7 +6,12 @@ import type { Deps } from '../deps.ts';
 import type { ApiEnv } from '../env.ts';
 import { compressBytes, exportPaths, isCompressedPath, readPackedExport } from './packed-export.ts';
 import type { Copies, PackProblem } from './packed-export.ts';
-import { joinedListOf, joinedPageAt, scriptPreloads, withJoinedScript } from './joined-scripts.ts';
+import {
+  joinedListOf,
+  joinedPageAt,
+  withJoinedScript,
+  withoutUnusedFace,
+} from './joined-scripts.ts';
 import { parseShellTemplate } from './shell.ts';
 import type { ShellTemplate } from './shell.ts';
 
@@ -23,8 +28,6 @@ export type WebAssets = {
   shell: ShellTemplate;
   /** The shell of a page: with the joined file of its own code, where the export has one. */
   shellAt: (path: string, query?: URLSearchParams) => ShellTemplate;
-  /** The links that fetch a page's own code beside the app's; '' where it has no joined file. */
-  preloadsAt: (path: string, query?: URLSearchParams) => string;
   /** How many ways to sign in the build offers beside email: the form keeps their place. */
   otherWaysIn: 0 | 1 | 2;
   csp: { header: string; value: string };
@@ -112,13 +115,12 @@ async function loadWebAssets(
   const list = await joinedListOf(root, deps.logger);
   const pages = list.pages.map((page) => ({
     ...page,
-    shell: parseShellTemplate(withJoinedScript(indexHtml, page.script, page.preload)),
-    links: scriptPreloads(indexHtml, page.script),
+    shell: parseShellTemplate(
+      withJoinedScript(withoutUnusedFace(indexHtml, page.paths), page.script, page.preload),
+    ),
   }));
   const shellAt = (path: string, query = new URLSearchParams()): ShellTemplate =>
     joinedPageAt(pages, path, query)?.shell ?? shell;
-  const preloadsAt = (path: string, query = new URLSearchParams()): string =>
-    joinedPageAt(pages, path, query)?.links ?? '';
   const csp = { header: shellCspHeaderName(), value: buildShellCsp(cspInputs(deps.env, shell)) };
   const packed =
     packDir === null
@@ -132,7 +134,6 @@ async function loadWebAssets(
   return {
     shell,
     shellAt,
-    preloadsAt,
     otherWaysIn: list.otherWaysIn,
     csp,
     root,

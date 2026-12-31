@@ -83,6 +83,8 @@ export function appBarRules({ states = false }: { states?: boolean } = {}): stri
     `.os-app-bar{position:fixed;top:0;left:0;right:0;box-sizing:border-box;display:flex;align-items:center;gap:${px(space.x2)};height:${px(size.getAppBar)};padding:${px(space.x1)} ${px(gutter.narrow)};background:var(--well);color:var(--text)}`,
     '.os-app-bar[hidden]{display:none}@media (scripting:none){.os-app-bar{display:none}}',
     '#os-hero>.os-app-bar{max-width:none}',
+    // The page under the bar is the app's already.
+    `#os-hero[data-os-bar-left]{position:fixed;top:0;left:0;right:0;height:${px(size.getAppBar)};min-height:0;max-width:none;padding:0;background:none}#os-hero[data-os-bar-left]~#root{visibility:visible}`,
     // As wide as the close button at the other end, so the line and its button stand in the middle.
     `.os-app-bar::before{content:"";flex:none;width:${px(size.buttonSmall)}}`,
     `.os-app-bar__middle{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:${px(space.x3)}}`,

@@ -1,5 +1,6 @@
-import { insertUser, setUserDistricts } from '@citizenrun/db/testing';
+import { insertBlock, insertPost, insertPostTag, insertUser, setUserDistricts } from '@citizenrun/db/testing';
 import { ExploreItemPageSchema } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { expect, it, vi } from 'vitest';
 import type { Reader } from '../../middleware/daily-reads.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -31,9 +32,13 @@ async function personIn(testApp: TestApp, districtIds: readonly string[]): Promi
 async function start(): Promise<{ testApp: TestApp; districts: string[] }> {
   const testApp = await createTestApp();
   testApp.deps.clock.set(NOW);
-  const { offices } = await insertRankedFixture(testApp.deps.db);
-  const districts = offices.flatMap(({ districtId }) => (districtId === null ? [] : [districtId]));
-  return { testApp, districts };
+  await insertRankedFixture(testApp.deps.db);
+  const rows = await testApp.deps.db.execute<{ id: string }>(
+    sql`select distinct district_id as id, state from offices
+        where district_id is not null and not placeholder and retired_at is null order by state, id`,
+    'objects',
+  );
+  return { testApp, districts: rows.map(({ id }) => id) };
 }
 
 it("is the answer the person gets to the app's first question, item for item", async () => {
@@ -45,6 +50,32 @@ it("is the answer the person gets to the app's first question, item for item", a
     const written = await exploreOwn(testApp.deps, viewer, reader, NOW, PATIENT_MS);
     expect(written?.page.items.length).toBeGreaterThan(8);
     expect(ExploreItemPageSchema.parse(written?.page)).toEqual(answer);
+  }
+});
+
+it('holds no post, whoever wrote it, and no office that was taken down', async () => {
+  const { testApp, districts } = await start();
+  const { db } = testApp.deps;
+  const own = districts.slice(0, 2);
+  const first = await personIn(testApp, own);
+  const before = await exploreOwn(testApp.deps, first.viewer, first.reader, NOW, PATIENT_MS);
+  const [gone, kept] = (before?.page.items ?? []).flatMap((item) =>
+    item.kind === 'office' ? [item.office] : [],
+  );
+  if (gone === undefined || kept === undefined) throw new Error('There are no offices.');
+  const [blocked, author] = [await insertUser(db), await insertUser(db)];
+  for (const { id } of [blocked, author]) {
+    const post = await insertPost(db, { authorId: id, createdAt: new Date('2027-03-04T12:00:00Z') });
+    await insertPostTag(db, { postId: post.id, targetType: 'office', targetId: kept.id });
+  }
+  await db.execute(sql`update offices set retired_at = ${NOW} where id = ${gone.id}::uuid`);
+  const next = await personIn(testApp, own);
+  await insertBlock(db, { blockerId: next.reader.userId ?? '', blockedId: blocked.id });
+  const after = await exploreOwn(testApp.deps, next.viewer, next.reader, NOW, PATIENT_MS);
+  expect(after?.page.items.length).toBeGreaterThan(8);
+  const written = JSON.stringify(after);
+  for (const hidden of [gone.id, blocked.id, author.id, '"kind":"post"']) {
+    expect(written).not.toContain(hidden);
   }
 });
 

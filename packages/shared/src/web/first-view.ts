@@ -17,6 +17,8 @@ export const FIRST_VIEW = {
   focus: 'data-os-focus',
   /** On a view with a person's own list, in a browser that logged out of the session it was written for. */
   signedOut: 'data-os-signed-out',
+  /** On a view that went but for its announcement bar, which the app has not drawn yet. */
+  barLeft: 'data-os-bar-left',
 } as const;
 
 /** Where the browser's store says that it logged out and the server has not heard of it yet. */

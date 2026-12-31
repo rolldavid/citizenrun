@@ -624,7 +624,7 @@ describe('the web shell and static files', () => {
 });
 
 describe('logged-out redirects and route classes', () => {
-  it('/explore answers every visitor the same and every account the same, at one indexed address', async () => {
+  it('/explore answers every visitor the same, at one indexed address, and an account the same but for its list', async () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
@@ -641,7 +641,9 @@ describe('logged-out redirects and route classes', () => {
     for (const [path, headers] of requests) {
       const response = await send(testApp, 'GET', path, headers);
       expect(response.status, path).toBe(200);
-      expect(response.headers.get('cache-control'), path).toBe('no-cache');
+      expect(response.headers.get('cache-control'), path).toBe(
+        headers['Cookie'] === cookieHeader(auth.token)['Cookie'] ? 'private, no-store' : 'no-cache',
+      );
       expect(response.headers.get('vary'), path).toContain('Cookie');
       expect(await response.clone().text(), path).toContain(
         '<link rel="canonical" href="https://app.example.test/explore">',
@@ -658,11 +660,13 @@ describe('logged-out redirects and route classes', () => {
     expect(old).toBe(visitor);
     expect(map).not.toContain('id="os-hero"');
     expect(visitor).toContain('<meta name="robots" content="index">');
-    // Two accounts get the same page: nothing in it is anybody's.
-    const other = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
-    expect(await (await send(testApp, 'GET', '/explore', cookieHeader(other.token))).text()).toBe(
-      account,
-    );
+    // Two accounts with the same list get the same page: only the mark says whose it is.
+    const second = await insertUser(testApp.deps.db);
+    const other = await signIn(testApp.deps.db, second, 'cookie');
+    const theirs = await (await send(testApp, 'GET', '/explore', cookieHeader(other.token))).text();
+    const [mark, otherMark] = [listOwnerMark(user.id), listOwnerMark(second.id)];
+    expect(account).toContain(`"owner":"${mark}"`);
+    expect(theirs).toBe(account?.replace(`"owner":"${mark}"`, `"owner":"${otherMark}"`));
     await expectNotFoundShell(await send(testApp, 'GET', '/explore/offices'));
   });
 
@@ -732,7 +736,7 @@ describe('logged-out redirects and route classes', () => {
       owner: listOwnerMark(user.id),
     });
     expect(account).toContain(`href="/office/${office.slug}"`);
-    for (const personal of [user.id, user.email ?? '', user.handle ?? '', auth.token]) {
+    for (const personal of [user.id, user.email ?? '', user.handle, auth.token]) {
       expect(personal).not.toBe('');
       expect(account).not.toContain(personal);
     }
@@ -746,7 +750,7 @@ describe('logged-out redirects and route classes', () => {
     const people = [];
     for (const { districtId } of [office, other]) {
       const user = await insertUser(db);
-      await setUserDistricts(db, user.id, districtId === null ? [] : [districtId]);
+      await setUserDistricts(db, user.id, [districtId]);
       people.push(await signIn(db, user, 'cookie'));
     }
     const read = (headers: Record<string, string>): Promise<Response> =>
@@ -802,8 +806,7 @@ describe('logged-out redirects and route classes', () => {
     const auth = await signIn(db, user, 'cookie');
     await insertRateCounter(db, {
       key: `u:${user.id}:explore:1m`,
-      window: '1m',
-      windowStart: testApp.deps.clock.now(),
+      windowStart: new Date(Math.floor(testApp.deps.clock.now().getTime() / 60_000) * 60_000),
       count: 120,
     });
     const html = await (await send(testApp, 'GET', '/explore', cookieHeader(auth.token))).text();
@@ -850,7 +853,7 @@ describe('logged-out redirects and route classes', () => {
     }
   });
 
-  it('the pages whose first view stands fetch their own code beside the app, and no other does', async () => {
+  it("no page has its own code fetched beside the app's first file", async () => {
     const dir = temporaryDir();
     cpSync(FIXTURE_DIR, dir, { recursive: true });
     mkdirSync(join(dir, '_expo/static/js/first'));
@@ -877,13 +880,17 @@ describe('logged-out redirects and route classes', () => {
         (match) => match[1] ?? '',
       );
     };
-    for (const name of ['explore', 'campaigns', 'chats']) {
-      expect(await fetchedBy(`/${name}`), name).toEqual([CHUNK, scriptOf(name)]);
-    }
-    expect(await fetchedBy('/explore', {})).toEqual([CHUNK, scriptOf('explore')]);
-    for (const path of ['/explore?view=map', '/activity', `/office/${office.slug}`]) {
+    // On a slow line the two would come together, and the app's first file, which everything waits for, late.
+    for (const path of [
+      '/explore',
+      '/campaigns',
+      '/chats',
+      '/activity',
+      `/office/${office.slug}`,
+    ]) {
       expect(await fetchedBy(path), path).toEqual([]);
     }
+    expect(await fetchedBy('/explore', {})).toEqual([]);
   });
 
   it('/activity logged out redirects to /sign-in?next=%2Factivity with no-store', async () => {

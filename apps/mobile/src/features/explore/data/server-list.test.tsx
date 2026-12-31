@@ -6,8 +6,8 @@ import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { adoptMe } from '@/features/system';
+import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -19,6 +19,20 @@ import {
   SERVER_LIST_FRESH_MS,
   useServerList,
 } from './server-list';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+// The module builds are the ones that run on the web; the system feature's index loads its screens.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('nothing here loads an asset');
+  },
+}));
 
 const PAGE: ExploreItemPage = {
   items: [{ kind: 'office', office: fixtureOfficeSummary() }],
@@ -130,18 +144,21 @@ describe("a person's own list", () => {
   );
   const open = () => renderHook(useServerList, { wrapper: Client });
   /** The server says who is here. */
-  const answered = (id: string): void => {
-    act(() => {
+  const answered = (id: string): Promise<void> =>
+    act(async () => {
       adoptMe(queryClient.get(), fixtureMe({ id }));
+      // The query tells its readers in a turn of its own.
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
     });
-  };
   const removals = () => linksFake.calls.filter((call) => call.op === 'removePublicHero');
 
   it('waits until the server has said who is here, and is then asked for by no grid', async () => {
     linksFake.scriptPublicPageData(OWN);
     open();
     expect(kept()).toBeUndefined();
-    answered(HERE);
+    await answered(HERE);
     expect(kept()).toEqual({ pages: [PAGE], pageParams: [undefined] });
     expect(await askedByAGrid()).toBe(0);
     expect(removals()).toEqual([]);
@@ -154,13 +171,13 @@ describe("a person's own list", () => {
     expect(kept()).toEqual({ pages: [PAGE], pageParams: [undefined] });
   });
 
-  it('is shown to nobody else: it goes with the first view it stands in, and does not come back', () => {
+  it('is shown to nobody else: it goes with the first view it stands in, and does not come back', async () => {
     linksFake.scriptPublicPageData(OWN);
     open();
-    answered('0190a1b2-0000-7000-8000-0000000000ff');
+    await answered('0190a1b2-0000-7000-8000-0000000000ff');
     expect(kept()).toBeUndefined();
     expect(removals()).toEqual([{ op: 'removePublicHero' }]);
-    answered(HERE);
+    await answered(HERE);
     expect(kept()).toBeUndefined();
   });
 

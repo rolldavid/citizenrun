@@ -2,7 +2,13 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { joinedPageAt, joinedListOf, scriptPreloads, withJoinedScript } from './joined-scripts.ts';
+import { LIST_HERO_CSS } from '@citizenrun/shared';
+import {
+  joinedPageAt,
+  joinedListOf,
+  withJoinedScript,
+  withoutUnusedFace,
+} from './joined-scripts.ts';
 
 const SCRIPT = `/_expo/static/js/first/explore-${'0a'.repeat(16)}.js`;
 const LIBRARY = `/_expo/static/js/web/maplibre-gl-${'0b'.repeat(16)}.js`;
@@ -80,13 +86,13 @@ it('names the joined file behind the last script of the app, and nowhere without
   expect(withJoinedScript(`<body>${other}</body>`, SCRIPT)).toBe(`<body>${other}</body>`);
 });
 
-it("links to the app's scripts and then to the joined file, each by the address it is run from", () => {
-  const other = '<script src="/other.js"></script>';
-  const runtime = '<script src="/_expo/static/js/web/runtime-1.js" defer></script>';
-  expect(scriptPreloads(`<body>${runtime}${ENTRY}${other}</body>`, SCRIPT)).toBe(
-    '<link rel="preload" as="script" href="/_expo/static/js/web/runtime-1.js" fetchpriority="high">' +
-      '<link rel="preload" as="script" href="/_expo/static/js/web/index-1.js" fetchpriority="high">' +
-      `<link rel="preload" as="script" href="${SCRIPT}" fetchpriority="low">`,
-  );
-  expect(scriptPreloads(`<body>${other}</body>`, SCRIPT)).toBe('');
+it('leaves out the face that the frame of a list does not use, and of no other page', () => {
+  const linkTo = (face: string): string =>
+    `<link\n  rel="preload"\n  as="font"\n  crossorigin\n  href="/fonts/3/PlusJakartaSans-${face}.woff2"\n/>`;
+  const html = `<head>${linkTo('Bold')}\n${linkTo('ExtraBold')}\n<style></style></head>`;
+  for (const path of ['/campaigns', '/chats']) {
+    expect(withoutUnusedFace(html, [path])).toBe(`<head>${linkTo('Bold')}\n<style></style></head>`);
+  }
+  expect(withoutUnusedFace(html, ['/explore'])).toBe(html);
+  expect(LIST_HERO_CSS).not.toMatch(/font:800 |font-weight:800/);
 });

@@ -1,4 +1,4 @@
-import { APP_BAR_CLOSED, KEPT_PRESS_KEY, NUDGE_IDS } from '@citizenrun/shared';
+import { APP_BAR_CLOSED, KEPT_PRESS_KEY, NUDGE_IDS, SIGNED_OUT_KEY } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
@@ -32,6 +32,11 @@ describe('storage keys', () => {
     const key: StorageKey = 'appBar.closedAt';
     expect(APP_BAR_CLOSED).toEqual({ key: `${WEB_KEY_PREFIX}${key}`, days: APP_BAR_RETURN_DAYS });
     expect(ruleFor(key)?.scope).toBe('persistent');
+  });
+
+  it("keeps a log-out the server has not heard of where the server's view of Explore looks for it", () => {
+    const key: StorageKey = 'session.ending';
+    expect(SIGNED_OUT_KEY).toBe(`${WEB_KEY_PREFIX}${key}`);
   });
 
   it('the key union equals the allowed list', () => {

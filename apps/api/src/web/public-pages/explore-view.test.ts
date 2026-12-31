@@ -181,18 +181,20 @@ describe("a person's own list", () => {
   const at = (phase: ExplorePhase, slug: string): ExploreFirstItem => ({ ...office(slug), phase });
   const list = [at('mine', 'a'), at('mine', 'b'), at('state', 'c'), at('nation', 'd')];
   const viewOf = (items: ExploreFirstItem[], state?: string): string => {
-    const { line, headings } = exploreParts({ items, state }, CTX);
+    const { line, headings, asksPlace } = exploreParts({ items, state }, CTX);
     const cells = exploreCells(items, CTX, NOW, headings);
-    return exploreView({ viewer: 'account', cells, topics: null, line }, CTX);
+    return exploreView({ viewer: 'account', cells, topics: null, line, asksPlace }, CTX);
   };
 
   it('is named over each part that is not the whole country, as in the app', () => {
     expect(exploreParts({ items: list, state: 'TX' }, CTX)).toEqual({
       line: 'Offices in your districts',
+      asksPlace: false,
       headings: [null, null, 'More offices in Texas', null],
     });
     expect(exploreParts({ items: list.slice(2), state: 'TX' }, CTX)).toEqual({
       line: 'Offices in Texas',
+      asksPlace: false,
       headings: [null, null],
     });
     expect(exploreParts({ items: list.slice(3), state: null }, CTX).line).toBeNull();
@@ -211,13 +213,26 @@ describe("a person's own list", () => {
     expect(viewOf(list.slice(3))).toContain('<h1 class="os-explore__title">');
   });
 
+  it('asks a person who gave no place for it, and nobody else', () => {
+    const notice = 'Add where you live to see your own offices.';
+    const html = viewOf(list.slice(3));
+    expect(html).toContain(notice);
+    expect(linksOf(html)).toContain('/settings/location');
+    expect(viewOf(list, 'TX')).not.toContain(notice);
+    // Offices of the whole country alone, for a person whose place is known.
+    expect(viewOf(list.slice(3), 'TX')).not.toContain(notice);
+    for (const viewer of ['visitor', 'account'] as const) {
+      expect(exploreView({ viewer, cells: '', topics: null }, CTX)).not.toContain(notice);
+    }
+  });
+
   it('is hidden in a browser that logged out before the server heard of it', () => {
     const html = viewOf(list, 'TX');
     // The script comes before anything of the list.
     expect(html.indexOf(SIGNED_OUT)).toBeGreaterThan(0);
     expect(html.indexOf(SIGNED_OUT)).toBeLessThan(html.indexOf('Offices in your districts'));
     expect(EXPLORE_HERO_CSS).toContain(
-      '#os-hero[data-os-signed-out] :is(.os-explore__line,.os-explore__grid){visibility:hidden}',
+      '#os-hero[data-os-signed-out] :is(.os-explore__line,.os-explore__notice,.os-explore__grid){visibility:hidden}',
     );
     for (const viewer of ['visitor', 'account'] as const) {
       expect(exploreView({ viewer, cells: '', topics: null }, CTX)).not.toContain(SIGNED_OUT);
