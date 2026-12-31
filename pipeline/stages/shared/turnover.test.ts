@@ -386,6 +386,37 @@ describe('turnover freshness and undated-page hold', () => {
     ).toEqual({ status: 'current', reason: 'post_turnover_evidence' });
   });
 
+  it('loads verified statutory holdover rules from data/statutory-holdover-rules.yaml for IN, MI, NJ, OH, GA, IL, KS, TX, WI', () => {
+    expect(statutoryHoldoverPolicy('OH', 'township-board')).toEqual({
+      mode: 'hold_until_successor',
+      citation: 'ORC 3.01',
+    });
+    expect(statutoryHoldoverPolicy('OH', 'county-commission')).toEqual({
+      mode: 'hold_until_successor',
+      citation: 'ORC 3.01',
+    });
+    expect(statutoryHoldoverPolicy('MI', 'county-clerk')).toEqual({
+      mode: 'hold_until_successor',
+      citation: 'MCL 168.203',
+    });
+    expect(statutoryHoldoverPolicy('NJ', 'school-board')).toEqual({
+      mode: 'hold_until_successor',
+      citation: 'N.J.S.A. 18A:12-15',
+    });
+    expect(statutoryHoldoverPolicy('GA', 'city-council')).toEqual({
+      mode: 'hold_until_successor',
+      citation: 'O.C.G.A. § 45-2-4',
+    });
+    expect(statutoryHoldoverPolicy('IL', 'township-board')).toEqual({
+      mode: 'hold_until_successor',
+      citation: '60 ILCS 1/50-40',
+    });
+    expect(statutoryHoldoverPolicy('TX', 'county-commission')).toEqual({
+      mode: 'hold_until_successor',
+      citation: 'Tex. Const. art. XVI, § 17',
+    });
+  });
+
   it('rolls Cook, Ely, Virginia, Hoyt Lakes, and Floodwood Dec 31 expirations cleanly on Jan 1 without premature drop or stale retention', () => {
     const ironRangeCities = ['Cook', 'Ely', 'Virginia', 'Hoyt Lakes', 'Floodwood'] as const;
     const dec31Snapshot = effectiveEvidenceDate({

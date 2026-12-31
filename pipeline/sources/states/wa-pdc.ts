@@ -29,19 +29,24 @@ import {
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
 import type { IndividualPart } from '../../money/state/rows-individuals.ts';
-import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
+import { STATE_MONEY_FIRST_YEAR, validateNoReportMark } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
+  HeldFiledReport,
+  HeldNoReportMark,
   StateAdapterEntry,
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
   StateExpenditureRow,
   StateExpenditureTotal,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
+  StateNoReportRegisterMark,
   StateSpendingRow,
   StateWindow,
 } from '../../money/state/types.ts';
@@ -58,6 +63,46 @@ export const WA_PDC_IE = 'https://data.wa.gov/resource/67cp-h962.json';
 export const WA_PDC_EXPENDITURES = 'https://data.wa.gov/resource/tijg-9zyp.json';
 export const WA_PDC_SUMMARY = 'https://data.wa.gov/resource/3h9x-7bvm.json';
 export const WA_PDC_SUMMARY_SOURCE_PAGE = 'https://data.wa.gov/d/3h9x-7bvm';
+/** Filed C-4 campaign finance reports dataset on data.wa.gov (DN-232; preferred over 3h9x-7bvm). */
+export const WA_PDC_C4_REPORTS = 'https://data.wa.gov/resource/7qr9-q2c9.json';
+/** Statutory WA mini-reporting threshold in cents ($7,000, WAC 390-16-105; DN-231). */
+export const WA_MINI_REPORTING_THRESHOLD_CENTS = 700_000;
+
+/** Columns selected when reading C-4 filed reports from `7qr9-q2c9` (DN-230, DN-232). */
+export const WA_PDC_C4_SELECT = [
+  'report_number',
+  'amends_report',
+  'amended_by_report',
+  'origin',
+  'committee_id',
+  'filer_id',
+  'election_year',
+  'type',
+  'filer_name',
+  'office',
+  'legislative_district',
+  'position',
+  'jurisdiction',
+  'receipt_date',
+  'report_from',
+  'report_through',
+  'metadata',
+] as const;
+
+/** Columns selected when reading `mini reporting` candidate marks from `3h9x-7bvm` (DN-231). */
+export const WA_MINI_REPORTING_SELECT = [
+  'id',
+  'committee_id',
+  'filer_id',
+  'filer_name',
+  'filer_type',
+  'office',
+  'legislative_district',
+  'jurisdiction',
+  'election_year',
+  'reporting_option',
+  'updated_at',
+] as const;
 
 /** The PDC datasets this adapter reads on data.wa.gov. */
 export type WaDatasetId = 'kv7h-kjye' | '67cp-h962' | 'tijg-9zyp' | '3h9x-7bvm';
@@ -1551,6 +1596,310 @@ export function parseSummaryRows(rows: readonly unknown[]): {
   return { totals, dropped };
 }
 
+/** Parsed summary lines from a WA PDC C-4 report's `metadata` JSON (no float arithmetic). */
+export type WaC4MetadataSums = {
+  readonly previousReceiptsCents: number | null;
+  readonly periodReceiptsCents: number | null;
+  readonly campaignReceiptsCents: number | null;
+  readonly previousExpendituresCents: number | null;
+  readonly periodExpendituresCents: number | null;
+  readonly campaignExpensesCents: number | null;
+  readonly cashOnHandCents: number | null;
+  readonly liabilitiesCents: number | null;
+};
+
+function c4LineAmount(section: Record<string, unknown> | null, key: string): number | null {
+  if (section === null) return null;
+  const entry = asRecord(section[key]);
+  if (entry === null) return null;
+  const raw = entry['amount'];
+  if (typeof raw !== 'string') return null;
+  return centsOf(raw);
+}
+
+/**
+ * Parses a WA PDC C-4 report's `metadata` JSON without letting amounts pass through floats,
+ * returning the period and campaign-cumulative receipt, expenditure, cash-on-hand and liability
+ * lines (DN-230, DN-232).
+ */
+export function parseWaC4Metadata(metadataText: string): WaC4MetadataSums | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(
+      metadataText,
+      (_key: string, value: unknown, context?: { source?: string }) =>
+        typeof value === 'number' ? (context?.source ?? null) : value,
+    );
+  } catch {
+    return null;
+  }
+  const sums = asRecord(asRecord(parsed)?.['sums']);
+  if (sums === null) return null;
+  const receipts = asRecord(sums['receipts']);
+  const expenditures = asRecord(sums['expenditures']);
+  const cashSummary = asRecord(sums['cash_summary']);
+
+  const prevReceipts = c4LineAmount(receipts, 'previous_receipts');
+  const totalReceipts = c4LineAmount(receipts, 'total_receipts');
+  const receiptAdj = c4LineAmount(receipts, 'receipt_adjustments') ?? 0;
+  const campaignReceipts = c4LineAmount(receipts, 'campaign_receipts');
+
+  const prevExp = c4LineAmount(expenditures, 'previous_expenditures');
+  const totalExp = c4LineAmount(expenditures, 'total_expenditures');
+  const expAdj = c4LineAmount(expenditures, 'expense_adjustments') ?? 0;
+  const campaignExp = c4LineAmount(expenditures, 'campaign_expenses');
+
+  const cashOnHand = c4LineAmount(cashSummary, 'cash_on_hand');
+  const liabilities = c4LineAmount(cashSummary, 'liabilities');
+
+  return {
+    previousReceiptsCents: prevReceipts,
+    periodReceiptsCents: totalReceipts === null ? null : totalReceipts + receiptAdj,
+    campaignReceiptsCents: campaignReceipts,
+    previousExpendituresCents: prevExp,
+    periodExpendituresCents: totalExp === null ? null : totalExp + expAdj,
+    campaignExpensesCents: campaignExp,
+    cashOnHandCents: cashOnHand,
+    liabilitiesCents: liabilities !== null && liabilities >= 0 ? liabilities : null,
+  };
+}
+
+/**
+ * Parses filed C-4 rows from `7qr9-q2c9` (DN-230, DN-232) instead of mismatched summary table
+ * `3h9x-7bvm`. Drops reports superseded by an amendment (`amended_by_report` set or named by
+ * another row's `amends_report`), selects the newest non-superseded C-4 per committee with the
+ * campaign's earliest `report_from`, and verifies both the campaign cumulative identity
+ * (`campaign_receipts - campaign_expenses === cash_on_hand`) and period identity
+ * (`(prev_receipts - prev_expenses) + period_receipts - period_expenses === cash_on_hand`).
+ * Loans and carry-forward balances stand inside `campaign_receipts` (`loansIncludedInRaised: true`,
+ * `carryForwardIncludedInRaised: true`). Any imbalanced report is held.
+ */
+export function parseWaC4FiledReports(
+  rows: readonly unknown[],
+  opts: { readonly filerIds?: readonly string[]; readonly today?: string } = {},
+): {
+  readonly raw: StateFiledReport[];
+  readonly reports: StateFiledReport[];
+  readonly held: HeldFiledReport[];
+  readonly superseded: number;
+} {
+  const wanted = opts.filerIds === undefined ? null : new Set(opts.filerIds);
+  const amendedReportNumbers = new Set<string>();
+  const parsedRows: Array<{
+    readonly reportNumber: string;
+    readonly amendsReport: string | null;
+    readonly amendedByReport: string | null;
+    readonly filerId: string;
+    readonly reportFrom: string;
+    readonly reportThrough: string;
+    readonly receiptDate: string;
+    readonly sums: WaC4MetadataSums;
+  }> = [];
+
+  for (const rawRow of rows) {
+    const row = asRecord(rawRow);
+    if (row === null) continue;
+    if (text(row, 'origin') !== 'C4' || text(row, 'type') !== 'Candidate') continue;
+    const reportNumber = text(row, 'report_number');
+    const committeeId = text(row, 'committee_id');
+    const filerId = committeeId ?? text(row, 'filer_id');
+    if (reportNumber === null || !REPORT_NUMBER.test(reportNumber) || filerId === null) continue;
+    if (wanted !== null && !wanted.has(filerId)) continue;
+    const amendsReport = text(row, 'amends_report');
+    const amendedByReport = text(row, 'amended_by_report');
+    if (amendsReport !== null && REPORT_NUMBER.test(amendsReport)) {
+      amendedReportNumbers.add(amendsReport);
+    }
+    const reportThrough = dateOf(text(row, 'report_through'));
+    if (reportThrough === null) continue;
+    if (opts.today !== undefined && reportThrough > opts.today) continue;
+    const reportFromRaw = dateOf(text(row, 'report_from'));
+    const reportFrom =
+      reportFromRaw !== null && reportFromRaw <= reportThrough ? reportFromRaw : reportThrough;
+    const receiptDate = dateOf(text(row, 'receipt_date')) ?? reportThrough;
+    const metadataText = text(row, 'metadata');
+    if (metadataText === null) continue;
+    const sums = parseWaC4Metadata(metadataText);
+    if (sums === null) continue;
+    parsedRows.push({
+      reportNumber,
+      amendsReport,
+      amendedByReport,
+      filerId,
+      reportFrom,
+      reportThrough,
+      receiptDate,
+      sums,
+    });
+  }
+
+  let preSuperseded = 0;
+  const byFiler = new Map<string, typeof parsedRows>();
+  for (const item of parsedRows) {
+    if (
+      (item.amendedByReport !== null && item.amendedByReport !== '') ||
+      amendedReportNumbers.has(item.reportNumber)
+    ) {
+      preSuperseded += 1;
+      continue;
+    }
+    const list = byFiler.get(item.filerId) ?? [];
+    list.push(item);
+    byFiler.set(item.filerId, list);
+  }
+
+  const raw: StateFiledReport[] = [];
+  const periodHeld: HeldFiledReport[] = [];
+  for (const filerId of [...byFiler.keys()].sort(byteOrder)) {
+    const list = byFiler.get(filerId) ?? [];
+    if (list.length === 0) continue;
+    let earliestFrom = list[0]?.reportFrom ?? '';
+    let newest = list[0];
+    for (const item of list) {
+      if (item.reportFrom < earliestFrom) earliestFrom = item.reportFrom;
+      if (newest === undefined) {
+        newest = item;
+        continue;
+      }
+      if (
+        item.reportThrough > newest.reportThrough ||
+        (item.reportThrough === newest.reportThrough &&
+          (item.receiptDate > newest.receiptDate ||
+            (item.receiptDate === newest.receiptDate &&
+              Number(item.reportNumber) > Number(newest.reportNumber))))
+      ) {
+        newest = item;
+      }
+    }
+    if (newest === undefined) continue;
+    const { sums } = newest;
+    if (sums.campaignReceiptsCents === null || sums.campaignExpensesCents === null) continue;
+
+    const report: StateFiledReport = {
+      filerId,
+      reportId: newest.reportNumber,
+      amendsReportId: newest.amendsReport,
+      isAmendment: newest.amendsReport !== null,
+      reportName: 'C4',
+      periodFrom: earliestFrom,
+      periodTo: newest.reportThrough,
+      reportDate: newest.receiptDate,
+      openingCashCents: 0,
+      raisedCents: sums.campaignReceiptsCents,
+      spentCents: sums.campaignExpensesCents,
+      closingCashCents: sums.cashOnHandCents,
+      debtsCents: sums.liabilitiesCents,
+      loansIncludedInRaised: true,
+      carryForwardIncludedInRaised: true,
+      sourceUrl: waPdcReportUrl(newest.reportNumber),
+    };
+
+    // Also verify the newest C-4 report's own period arithmetic if period lines are present.
+    if (
+      sums.previousReceiptsCents !== null &&
+      sums.previousExpendituresCents !== null &&
+      sums.periodReceiptsCents !== null &&
+      sums.periodExpendituresCents !== null &&
+      sums.cashOnHandCents !== null
+    ) {
+      const periodOpening = sums.previousReceiptsCents - sums.previousExpendituresCents;
+      const expectedPeriodClosing =
+        periodOpening + sums.periodReceiptsCents - sums.periodExpendituresCents;
+      if (expectedPeriodClosing !== sums.cashOnHandCents) {
+        periodHeld.push({
+          report,
+          reason: 'imbalanced_four_figures',
+          expectedClosingCents: expectedPeriodClosing,
+          actualClosingCents: sums.cashOnHandCents,
+          diffCents: sums.cashOnHandCents - expectedPeriodClosing,
+        });
+        continue;
+      }
+    }
+
+    raw.push(report);
+  }
+
+  const validated = validateFiledReports(raw);
+  return {
+    raw: [...raw, ...periodHeld.map((h) => h.report)],
+    reports: validated.valid,
+    held: [...periodHeld, ...validated.held],
+    superseded: preSuperseded + validated.superseded,
+  };
+}
+
+/**
+ * Parses Washington PDC `mini reporting` candidate marks from `3h9x-7bvm` summary rows (DN-231).
+ * Mini-reporting candidates declare under WAC 390-16-105 ($7,000 limit) and need not file full
+ * C-4 reports. Emits structured per-person marks with source URL and date.
+ */
+export function parseWaMiniReportingMarks(
+  rows: readonly unknown[],
+  opts: { readonly asOfDate: string } = { asOfDate: '' },
+): {
+  readonly marks: StateNoReportRegisterMark[];
+  readonly held: HeldNoReportMark[];
+  readonly fullReporting: number;
+} {
+  const marks: StateNoReportRegisterMark[] = [];
+  const held: HeldNoReportMark[] = [];
+  let fullReporting = 0;
+
+  for (const rawRow of rows) {
+    const row = asRecord(rawRow);
+    if (row === null) continue;
+    const filerType = text(row, 'filer_type');
+    const type = text(row, 'type');
+    if (
+      (filerType !== null && filerType !== 'CA') ||
+      (filerType === null && type !== null && type !== 'Candidate')
+    ) {
+      continue;
+    }
+    const option =
+      text(row, 'reporting_option') ?? text(row, 'filing_option') ?? text(row, 'mini_reporting');
+    if (option === null) continue;
+    if (!/\bmini\b/iu.test(option)) {
+      fullReporting += 1;
+      continue;
+    }
+    const candidateName = text(row, 'filer_name');
+    const yearText = text(row, 'election_year');
+    if (candidateName === null || yearText === null || !YEAR.test(yearText)) continue;
+    const committeeId = text(row, 'committee_id');
+    const filerId = committeeId ?? text(row, 'filer_id');
+    const markDate =
+      dateOf(text(row, 'updated_at')) ?? dateOf(text(row, 'registration_date')) ?? opts.asOfDate;
+    const sourceUrl =
+      committeeId !== null && COMMITTEE_ID.test(committeeId)
+        ? `https://www.pdc.wa.gov/political-disclosure-reporting-data/browse-search-data/candidates/${encodeURIComponent(committeeId)}`
+        : WA_PDC_SUMMARY_SOURCE_PAGE;
+    const mark: StateNoReportRegisterMark = {
+      state: 'WA',
+      kind: 'wa_pdc_mini_reporting',
+      filerId,
+      candidateName,
+      officeText: text(row, 'office'),
+      district: text(row, 'legislative_district') ?? text(row, 'jurisdiction'),
+      cycle: Number.parseInt(yearText, 10),
+      reason: 'declared_under',
+      thresholdCents: WA_MINI_REPORTING_THRESHOLD_CENTS,
+      sourceUrl,
+      markDate,
+      printedMark: option,
+      precedence: 'person_register',
+    };
+    const verdict = validateNoReportMark(mark);
+    if (verdict.ok) {
+      marks.push(verdict.mark);
+    } else {
+      held.push(verdict.held);
+    }
+  }
+  return { marks, held, fullReporting };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Fetching
 
@@ -1986,6 +2335,50 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
         addDropped(parsed.dropped);
         yield* parsed.totals;
       }
+    },
+
+    async *filedReports(ctx, window) {
+      latestCampaign(window);
+      const cycle = yearLiteral(window.cycle);
+      for (let at = 0; at < window.filerIds.length; at += FILER_ID_CHUNK) {
+        const ids = committeeList(window.filerIds.slice(at, at + FILER_ID_CHUNK));
+        const rows: unknown[] = [];
+        for await (const page of pages(
+          ctx,
+          WA_PDC_C4_REPORTS,
+          {
+            $select: WA_PDC_C4_SELECT.join(','),
+            $where: `origin='C4' AND type='Candidate' AND election_year=${cycle} AND committee_id in(${ids})`,
+            $order: 'report_number',
+          },
+          CONTRIBUTIONS_DATASET,
+        )) {
+          for (const row of page) rows.push(row);
+        }
+        const parsed = parseWaC4FiledReports(rows, {
+          filerIds: window.filerIds,
+          today: ctx.today,
+        });
+        yield* parsed.raw;
+      }
+    },
+
+    async *noReportMarks(ctx) {
+      const rows: unknown[] = [];
+      for await (const page of pages(
+        ctx,
+        WA_PDC_SUMMARY,
+        {
+          $select: WA_MINI_REPORTING_SELECT.join(','),
+          $where: `filer_type='CA' AND election_year>=${String(STATE_MONEY_FIRST_YEAR)}`,
+          $order: 'id',
+        },
+        SUMMARY_DATASET,
+      )) {
+        for (const row of page) rows.push(row);
+      }
+      const parsed = parseWaMiniReportingMarks(rows, { asOfDate: ctx.today });
+      yield* parsed.marks;
     },
 
     report() {

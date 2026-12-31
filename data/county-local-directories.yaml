@@ -2293,7 +2293,7 @@
   county_board: null
   column_split: false
   name_order: first_last
-  notes: Oneida County Board of Elections office holder report PDF; streams transiently and excludes state court entries and voter fields.
+  notes: Oneida County Board of Elections office holder report PDF; streams transiently, extracts fifth judicial district Supreme Court Justices with printed end years (stripping work addresses and phones), and excludes voter fields.
 
 - directory: ny-onondaga-local-directory
   state: NY

@@ -10,6 +10,7 @@ import { jurisdiction as rowJurisdiction } from '../../bundle/testing/rows.ts';
 import {
   COUNTY_BOARD_MIN_COVERAGE,
   COUNTY_LOCAL_DIRECTORY_KEYS,
+  NY_SUPREME_COURT_BY_DIRECTORY,
   SOURCE_IDS,
   areUnitKindsCompatibleForMatch,
   classifyOfficeHeading,
@@ -36,10 +37,12 @@ import {
   parseCountyBoardDistricts,
   parseCountyLocalDirectory,
   parseCountyTermEnd,
+  parseNySupremeCourtJustices,
   parseOrDp012aLines,
   parseOrDp012aPages,
   parseWasecaDirectoryPages,
   readCountyLocalDirectory,
+  reconcileNySupremeCourtBench,
   resolveCountyBodyAlias,
 } from './county-local-directories.ts';
 import type { PdfLine } from './batch23-shared.ts';
@@ -5055,5 +5058,148 @@ describe('New York county directory layouts, Erie workbook, nightly fixes, Putna
       ['Councilmember', 'Taylor Placeholder', '2028'],
     ]);
     expect(parsed.rows.some((r) => /even\s+year\s+law/iu.test(r.holder?.full ?? ''))).toBe(false);
+  });
+
+  it('reads NY Supreme Court Justices for JDs 4-8 from Clinton, Oneida, Tioga, Monroe, and Erie with statutory seat caps, alarms, printed age-retirement end years, and zero contact leakage (DN-189)', () => {
+    const nyDirs = countyLocalDirectories('NY');
+    const expectedSpecs = [
+      ['ny-clinton-local-directory', 4, 'supreme-court-jd-4', 14],
+      ['ny-oneida-local-directory', 5, 'supreme-court-jd-5', 19],
+      ['ny-tioga-local-directory', 6, 'supreme-court-jd-6', 11],
+      ['ny-monroe-local-directory', 7, 'supreme-court-jd-7', 20],
+      ['ny-erie-local-directory', 8, 'supreme-court-jd-8', 28],
+    ] as const;
+
+    for (const [dirKey, district, templateKey, seatsInLaw] of expectedSpecs) {
+      const entry = nyDirs.find((e) => e.directory === dirKey);
+      expect(entry, dirKey).toBeDefined();
+      expect(entry?.skip_words.includes('supreme court'), dirKey).toBe(false);
+      // Other skip words stay intact.
+      expect(entry?.skip_words, dirKey).toEqual(
+        expect.arrayContaining(['county judge', 'family court', 'surrogate']),
+      );
+      expect(NY_SUPREME_COURT_BY_DIRECTORY[dirKey]).toMatchObject({
+        district,
+        templateKey,
+        seatsInLaw,
+      });
+    }
+
+    // Oneida JD 5: strips work addresses and phone numbers, preserves printed retirement end year
+    // (2020-2029 -> 2029-12-31, NOT 2020+14 = 2034), and reconciles frozen national holders.
+    const oneida = nyDirs.find((e) => e.directory === 'ny-oneida-local-directory');
+    expect(oneida).toBeDefined();
+    if (!oneida) return;
+    const oneidaParsed = parseCountyLocalDirectory({
+      entry: oneida,
+      lines: [
+        'Supreme Court Justice',
+        'Hon. Alex Sample, 200 Elizabeth Street, Suite 400, Utica, NY 13501, (315) 555-0199, 01/01/2020 - 12/31/2029 (R)',
+        'Hon. Jordan Example, 302 North James St., Rome, NY 13440, 315-555-0142, Term Ends 2031 (D)',
+        'County Judge',
+        'Hon. Skipped CountyJudge, 2030',
+      ],
+      sourceUrl: oneida.edition_link.direct_url,
+      readOn: '2026-12-30',
+    });
+    expect(oneidaParsed.diagnostics.nySupremeCourt).toEqual({
+      district: 5,
+      seatsInLaw: 19,
+      parsedCount: 2,
+      accepted: true,
+      countMismatchAlarm: true,
+    });
+    expect(
+      oneidaParsed.rows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd, r.party]),
+    ).toEqual([
+      [
+        'Justice of the Supreme Court, Fifth Judicial District',
+        'Alex Sample',
+        '2029-12-31',
+        'Republican',
+      ],
+      [
+        'Justice of the Supreme Court, Fifth Judicial District',
+        'Jordan Example',
+        '2031-12-31',
+        'Democratic',
+      ],
+    ]);
+    for (const row of oneidaParsed.rows) {
+      expect(rowCarriesContact(row)).toBe(false);
+      expect(row.quote).not.toMatch(/315|Elizabeth|James|13501|13440/u);
+    }
+
+    // Reconciling frozen national file holders ends anyone not on the accepted county district list.
+    const oneidaSpec = NY_SUPREME_COURT_BY_DIRECTORY['ny-oneida-local-directory'];
+    const oneidaDiag = oneidaParsed.diagnostics.nySupremeCourt;
+    expect(oneidaSpec).toBeDefined();
+    expect(oneidaDiag).toBeDefined();
+    if (oneidaSpec === undefined || oneidaDiag === undefined || oneidaDiag === null) {
+      throw new Error('Expected Oneida NY Supreme Court spec and diagnostics');
+    }
+    const reconciled = reconcileNySupremeCourtBench({
+      spec: oneidaSpec,
+      parsed: {
+        rows: oneidaParsed.rows,
+        diagnostics: oneidaDiag,
+      },
+      frozenHolders: [
+        { fullName: 'Alex Sample', templateKey: 'supreme-court-jd-5', source: 'frozen-national' },
+        { fullName: 'Casey Former', templateKey: 'supreme-court-jd-5', source: 'frozen-national' },
+        {
+          fullName: 'Other District',
+          templateKey: 'supreme-court-jd-6',
+          source: 'frozen-national',
+        },
+      ],
+    });
+    expect(reconciled.accepted).toBe(true);
+    expect(reconciled.endedFrozenHolders).toEqual([
+      { fullName: 'Casey Former', templateKey: 'supreme-court-jd-5', source: 'frozen-national' },
+    ]);
+
+    // Over-seat trap: Tioga JD 6 has 11 statutory seats; 12 lines MUST be refused (`accepted: false`,
+    // `rows: []`, `countMismatchAlarm: true`) and must never end frozen holders.
+    const tiogaSpec = NY_SUPREME_COURT_BY_DIRECTORY['ny-tioga-local-directory'];
+    expect(tiogaSpec).toBeDefined();
+    if (tiogaSpec === undefined) {
+      throw new Error('Expected Tioga NY Supreme Court spec');
+    }
+    const overSeatLines = [
+      'Supreme Court Justice',
+      ...Array.from(
+        { length: 12 },
+        (_, i) => `Justice Sample${String.fromCharCode(65 + i)} Test, 2033`,
+      ),
+    ];
+    const overSeatParsed = parseNySupremeCourtJustices({
+      directory: 'ny-tioga-local-directory',
+      spec: tiogaSpec,
+      lines: overSeatLines,
+      sourceUrl: 'https://www.tiogacountyny.gov/example.pdf',
+      readOn: '2026-12-30',
+    });
+    expect(overSeatParsed.diagnostics).toEqual({
+      district: 6,
+      seatsInLaw: 11,
+      parsedCount: 12,
+      accepted: false,
+      countMismatchAlarm: true,
+    });
+    expect(overSeatParsed.rows).toEqual([]);
+    const refusedReconcile = reconcileNySupremeCourtBench({
+      spec: tiogaSpec,
+      parsed: overSeatParsed,
+      frozenHolders: [
+        {
+          fullName: 'Casey Existing',
+          templateKey: 'supreme-court-jd-6',
+          source: 'frozen-national',
+        },
+      ],
+    });
+    expect(refusedReconcile.accepted).toBe(false);
+    expect(refusedReconcile.endedFrozenHolders).toEqual([]);
   });
 });

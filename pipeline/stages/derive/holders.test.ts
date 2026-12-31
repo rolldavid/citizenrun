@@ -2283,11 +2283,12 @@ describe('derived holders', () => {
     expect(partialOver.counts['fallback_holdover_seated']).toBeUndefined();
   });
 
-  it('fills party on already-seated partisan holders from uncertified, unmarked-winner, primary, unexpired, 6-year judicial, nickname, fusion, and losing ballot lines without seating from them', () => {
+  it('enforces DN-17 Rule 3 in fillSourcedHolderParties: fills only certified winners (6-year judicial, nickname, fusion, primary-with-certified-general-win) and refuses uncertified, non-winner, losing, standalone-primary, and suffix-mismatch lines', () => {
     const PA_AUDITOR = 'pa-lancaster-county-auditor';
     const VT_CLERK = 'vt-chittenden-county-clerk';
     const JUDGE_SEAT = 'tx-travis-district-judge-1';
     const PRIMARY_ONLY = 'mi-oakland-township-clerk';
+    const PRIMARY_AND_GENERAL = 'mi-macomb-township-clerk';
     const NICK_SEAT = 'in-hamilton-county-sheriff';
     const FUSION_SEAT = 'ny-albany-county-treasurer';
     const APPOINTED_SEAT = 'mo-boone-county-collector';
@@ -2298,6 +2299,7 @@ describe('derived holders', () => {
       office(VT_CLERK, { term_years: 4, partisan: true }),
       office(JUDGE_SEAT, { office_type_id: 'trial-judge', term_years: null, partisan: true }),
       office(PRIMARY_ONLY, { term_years: 4, partisan: true }),
+      office(PRIMARY_AND_GENERAL, { term_years: 4, partisan: true }),
       office(NICK_SEAT, { term_years: 4, partisan: true }),
       office(FUSION_SEAT, { term_years: 4, partisan: true }),
       office(APPOINTED_SEAT, { term_years: 4, partisan: true }),
@@ -2309,6 +2311,7 @@ describe('derived holders', () => {
       holder(VT_CLERK, 'roster:vt:devon-price', { since: null }),
       holder(JUDGE_SEAT, 'roster:tx:elena-soto', { since: null }),
       holder(PRIMARY_ONLY, 'roster:mi:gavin-cole', { since: null }),
+      holder(PRIMARY_AND_GENERAL, 'roster:mi:tessa-wade', { since: null }),
       holder(NICK_SEAT, 'roster:in:bill-harper', { since: null }),
       holder(FUSION_SEAT, 'roster:ny:hannah-quinn', { since: null }),
       holder(APPOINTED_SEAT, 'roster:mo:victor-shaw', { since: '2025-07-01' }),
@@ -2340,6 +2343,12 @@ describe('derived holders', () => {
         last_name: 'Cole',
         party: null,
       }),
+      person('roster:mi:tessa-wade', {
+        name: 'Tessa Wade',
+        first_name: 'Tessa',
+        last_name: 'Wade',
+        party: null,
+      }),
       person('roster:in:bill-harper', {
         name: 'Bill Harper',
         first_name: 'Bill',
@@ -2368,34 +2377,47 @@ describe('derived holders', () => {
     );
 
     const results = [
-      // Uncertified official result (e.g. PA county upload without certified flag)
+      // Uncertified result -> refused under DN-17 Rule 3
       result(PA_AUDITOR, '2025-11-04', {
         certified: false,
         candidates: [{ name: 'Claire Stone', party: 'republican', votes: 14200, winner: true }],
       }),
-      // Certified contest with no winner mark because seat count was unknown
+      // Non-winner (winner: false) -> refused under DN-17 Rule 3
       result(VT_CLERK, '2024-11-05', {
         certified: true,
         candidates: [{ name: 'Devon Price', party: 'democratic', votes: 8900, winner: false }],
       }),
-      // Six-year trial judge elected in 2021 with empty `term_years` on office
+      // Six-year trial judge elected in 2021 with empty `term_years` on office -> allowed
       result(JUDGE_SEAT, '2021-11-02', {
         certified: true,
         candidates: [{ name: 'Elena Soto', party: 'democratic', votes: 54000, winner: true }],
       }),
-      // Partisan primary only (party on result row)
+      // Standalone primary with no certified general win -> refused under DN-17 Rule 3
       result(PRIMARY_ONLY, '2024-08-06', {
         kind: 'primary',
         party: 'republican',
         certified: true,
         candidates: [{ name: 'Gavin Cole', party: null, votes: 2100, winner: true }],
       }),
-      // Nickname on roster ("Bill") matching unique full name ("William") on ballot
+      // Primary nominee whose general election was certified as won (general omitted party) -> allowed
+      result(PRIMARY_AND_GENERAL, '2024-08-06', {
+        kind: 'primary',
+        party: 'republican',
+        certified: true,
+        candidates: [{ name: 'Tessa Wade', party: null, votes: 2400, winner: true }],
+      }),
+      result(PRIMARY_AND_GENERAL, '2024-11-05', {
+        kind: 'general',
+        party: null,
+        certified: true,
+        candidates: [{ name: 'Tessa Wade', party: null, votes: 5100, winner: true }],
+      }),
+      // Nickname on roster ("Bill") matching unique full name ("William") on ballot -> allowed
       result(NICK_SEAT, '2024-11-05', {
         certified: true,
         candidates: [{ name: 'William Harper', party: 'republican', votes: 31000, winner: true }],
       }),
-      // Fusion ballot with two lines for the same candidate in one contest
+      // Fusion ballot with two lines for the same candidate in one contest -> allowed & preserved
       result(FUSION_SEAT, '2024-11-05', {
         certified: true,
         candidates: [
@@ -2403,7 +2425,7 @@ describe('derived holders', () => {
           { name: 'Hannah Quinn', party: 'working_families', votes: 4200, winner: true },
         ],
       }),
-      // Appointed in 2025 after losing on a partisan ballot line in November 2024
+      // Loser on a partisan ballot line -> refused under DN-17 Rule 3
       result(APPOINTED_SEAT, '2024-11-05', {
         certified: true,
         candidates: [
@@ -2411,7 +2433,7 @@ describe('derived holders', () => {
           { name: 'Victor Shaw', party: 'republican', votes: 17500, winner: false },
         ],
       }),
-      // Conflicting generational suffix (Sr. on ballot vs Jr. on roster) -> must refuse!
+      // Conflicting generational suffix (Sr. on ballot vs Jr. on roster) -> refused under DN-17 Rule 5
       result(SUFFIX_SEAT, '2024-11-05', {
         certified: true,
         candidates: [
@@ -2430,16 +2452,12 @@ describe('derived holders', () => {
       }),
     );
 
-    // Seating remains strictly unchanged (no derived holders from uncertified/primary/non-winner rows)
     expect(out.officeholders).toEqual([]);
     expect(out.partyFacts.map((f) => [f.key, f.value])).toEqual([
       ['roster:in:bill-harper', 'republican'],
-      ['roster:mi:gavin-cole', 'republican'],
-      ['roster:mo:victor-shaw', 'republican'],
+      ['roster:mi:tessa-wade', 'republican'],
       ['roster:ny:hannah-quinn', 'democratic'],
-      ['roster:pa:claire-stone', 'republican'],
       ['roster:tx:elena-soto', 'democratic'],
-      ['roster:vt:devon-price', 'democratic'],
     ]);
     // Fusion lines preserved in file order and verbatim in proof quote
     expect(out.partyFusionLines.get('roster:ny:hannah-quinn')).toEqual([
@@ -2448,13 +2466,16 @@ describe('derived holders', () => {
     ]);
     const fusionFact = out.partyFacts.find((f) => f.key === 'roster:ny:hannah-quinn');
     expect(fusionFact?.meta.quote).toContain('democratic / working_families');
-    // Uncertified / primary / losing lines carry "ran as" provenance
-    const primaryFact = out.partyFacts.find((f) => f.key === 'roster:mi:gavin-cole');
-    expect(primaryFact?.meta.quote).toContain('ran as republican, 2024');
-    const appointedFact = out.partyFacts.find((f) => f.key === 'roster:mo:victor-shaw');
-    expect(appointedFact?.meta.quote).toContain('ran as republican, 2024');
-    // Suffix conflict refused
-    expect(out.partyFacts.some((f) => f.key === 'roster:oh:robert-grant-jr')).toBe(false);
+    // Uncertified, standalone primary, non-winner, losing, and suffix-conflict lines are refused
+    for (const refusedKey of [
+      'roster:pa:claire-stone',
+      'roster:vt:devon-price',
+      'roster:mi:gavin-cole',
+      'roster:mo:victor-shaw',
+      'roster:oh:robert-grant-jr',
+    ]) {
+      expect(out.partyFacts.some((f) => f.key === refusedKey)).toBe(false);
+    }
   });
 
   it('fills remaining empty holder parties from officialPartyRows via canonical office-type join', () => {

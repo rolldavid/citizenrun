@@ -75,6 +75,7 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'NH',
   'NJ',
   'NM',
+  'NV',
   'NY',
   'OH',
   'OK',
@@ -151,7 +152,9 @@ describe('the filing adapter registry', () => {
       'nh-sos',
       'nj-sos',
       'nm-sos',
+      'nv-washoe',
       'ny-boe-finance',
+      'ny-onondaga-petitions',
       'nyc-cfb-candidates',
       'ok-filings',
       'ok-sbe',
@@ -331,7 +334,9 @@ describe('the filing adapter registry', () => {
     // Connecticut publishes no current statewide list; Rhode Island's search answered a challenge.
     expect(none.find((entry) => entry.id === 'ct-sos')?.reason).toBe('no_list');
     expect(none.find((entry) => entry.id === 'ri-sos')?.reason).toBe('blocked');
-    for (const prefix of ['nv-', 'az-', 'or-', 'mi-']) {
+    expect(listIds).not.toContain('nv-sos');
+    expect(listIds).not.toContain('wi-elections');
+    for (const prefix of ['az-', 'or-', 'mi-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -356,7 +361,9 @@ describe('the filing adapter registry', () => {
       'ma-ocpf-finance': 'single_file',
       'me-ethics-finance': 'single_file',
       'ny-boe-finance': 'single_file',
+      'ny-onondaga-petitions': 'single_file',
       'nyc-cfb-candidates': 'single_file',
+      'nv-washoe': 'single_file',
       'ri-cf-finance': 'single_file',
       'wa-sos': 'form_driven',
       'la-parish': 'form_driven',

@@ -31,6 +31,7 @@ export const OfficialPartyRowSchema = z.strictObject({
   state: StateCodeSchema,
   county: z.string().min(1).max(150).nullable(),
   place: z.string().min(1).max(150).nullable(),
+  officeKey: z.string().min(1).max(200).nullable().optional(),
   office: z.string().min(1).max(200),
   officeType: z.string().min(1).max(80).nullable().optional(),
   seat: z.string().min(1).max(100).nullable(),
@@ -39,6 +40,13 @@ export const OfficialPartyRowSchema = z.strictObject({
   partyKey: PartySchema,
   statementKind: PartyStatementKindSchema,
   electionDate: IsoDateSchema.nullable(),
+  electionKind: z
+    .enum(['general', 'general_runoff', 'special', 'special_runoff', 'primary', 'primary_runoff'])
+    .nullable()
+    .optional(),
+  certified: z.boolean().optional(),
+  winner: z.boolean().optional(),
+  unopposedPrimaryWonGeneral: z.boolean().optional(),
   sourceUrl: SafeUrlSchema,
   quote: z.string().min(1).max(2000),
   checkedAt: IsoInstantSchema,
@@ -62,39 +70,71 @@ export type PartyJoinTarget = {
   readonly suffix?: Suffix | null;
   readonly currentParty: string | null;
   readonly officePartisan: boolean | null;
+  /** First day of the holder's current term (`YYYY-MM-DD`), when known. */
+  readonly termStart?: string | null;
+  /** Date the holder was appointed without an election for this seat (`YYYY-MM-DD`), if appointed. */
+  readonly appointedOn?: string | null;
+  /** Explicit party key stated in an official appointment paper. */
+  readonly officialAppointmentParty?: string | null;
+  /** Verbatim quote from the official appointment paper naming the party. */
+  readonly officialAppointmentQuote?: string | null;
+  /** Regular election dates for this office (`YYYY-MM-DD`), used to verify the vote began this term. */
+  readonly regularElectionDates?: readonly string[];
+  /** Evaluation date (`YYYY-MM-DD`) when filtering out future/pre-handover elections. */
+  readonly asOfDate?: string | null;
 };
 
 export type PartyJoinFill = {
   readonly personKey: string;
   readonly officeKey: string;
-  readonly partyKey: string;
+  /** Canonical party key, or `null` when cross-filed on both major parties (no single party of the person). */
+  readonly partyKey: string | null;
+  /** All distinct ballot party lines preserved in file order (populated for fusion/cross-filing). */
+  readonly lines?: readonly string[];
+  readonly crossFiled?: boolean;
   readonly partyPrinted: string;
   readonly statementKind: PartyStatementKind;
   readonly electionDate: string | null;
   readonly proof: FieldMetaRow;
 };
 
+export type PartyJoinDisagreement = {
+  readonly personKey: string;
+  readonly officeKey: string;
+  readonly parties: readonly string[];
+  readonly sources: readonly string[];
+  readonly clearsExistingParty: boolean;
+};
+
 export type PartyJoinResult = {
   readonly fills: readonly PartyJoinFill[];
+  readonly disagreements: readonly PartyJoinDisagreement[];
   readonly counts: {
     readonly matched: number;
     readonly filled: number;
     readonly already_known: number;
     readonly nonpartisan_skipped: number;
+    readonly appointed_skipped: number;
+    readonly term_mismatch_skipped: number;
     readonly ambiguous: number;
+    readonly disagreements: number;
     readonly personal_skipped: number;
   };
 };
 
 const NONPARTISAN_LABEL_RE =
-  /^(?:non[\s-]?partisan|np|n\/p|none|no\s+party\s+listed|unknown|unlisted)$/iu;
+  /^(?:non[\s-]?partisan|np|n\/p|none|no\s+party\s+listed|no\s+party\s+designated|nopty|not\s+listed|not\s+applicable|n\/?a|inc|incumbent|vacant|unknown|unlisted|tx)$/iu;
+
+const MAJOR_PARTY_KEYS: ReadonlySet<string> = new Set(['democratic', 'republican']);
 
 /**
  * Normalizes a printed party code or label into a canonical `PartySchema` key.
- * Returns `null` for nonpartisan, blank, or unrecognized labels so nonpartisan rows never
- * receive an invented party key.
+ * Returns `null` for nonpartisan, blank, or unknown labels — never invents a party key.
  */
-export function normalizeOfficialPartyKey(raw: string | null | undefined): string | null {
+export function normalizeOfficialPartyKey(
+  raw: string | null | undefined,
+  state?: string,
+): string | null {
   if (raw === null || raw === undefined) return null;
   const cleaned = raw
     .trim()
@@ -102,6 +142,18 @@ export function normalizeOfficialPartyKey(raw: string | null | undefined): strin
     .replace(/\s+/gu, ' ')
     .trim();
   if (cleaned === '' || NONPARTISAN_LABEL_RE.test(cleaned)) return null;
+  const st = state?.trim().toUpperCase();
+  const lower = cleaned.toLowerCase();
+
+  if (lower === 'con' || lower === 'cons') {
+    return st === 'NY' ? 'conservative' : 'constitution';
+  }
+  if (lower === 'independent party' || lower === 'ind' || lower === 'ind.') {
+    if (st === 'CT') return 'independent_party_of_connecticut';
+    if (st === 'OR') return 'independent_party_of_oregon';
+    if (st === 'NY') return 'independence';
+    return 'independent';
+  }
   if (/^(?:d|dem|dem\.?|democrat|democratic|democratic\s+party)$/iu.test(cleaned)) {
     return 'democratic';
   }
@@ -109,30 +161,66 @@ export function normalizeOfficialPartyKey(raw: string | null | undefined): strin
     return 'republican';
   }
   if (
-    /^(?:i|ind|ind\.?|independent|unaffiliated|no\s+party|no\s+party\s+preference|npa|unenrolled)$/iu.test(
+    /^(?:i|independent|unaffiliated|uaf|no\s+party|no\s+party\s+preference|npa|unenrolled)$/iu.test(
       cleaned,
     )
   ) {
     return 'independent';
   }
-  if (/^(?:l|lib|lib\.?|libertarian|libertarian\s+party)$/iu.test(cleaned)) {
+  if (/^(?:l|lp|lib|lib\.?|libertarian|libertarian\s+party)$/iu.test(cleaned)) {
     return 'libertarian';
   }
   if (/^(?:g|grn|green|green\s+party)$/iu.test(cleaned)) {
     return 'green';
   }
-  if (/^(?:wf|wfp|working\s+families|working\s+families\s+party)$/iu.test(cleaned)) {
+  if (/^(?:wf|wfp|wor|working\s+families|working\s+families\s+party)$/iu.test(cleaned)) {
     return 'working_families';
   }
-  if (/^(?:c|con|cons|conservative|conservative\s+party)$/iu.test(cleaned)) {
+  if (/^(?:c|crv|conservative|conservative\s+party)$/iu.test(cleaned)) {
     return 'conservative';
   }
-  const slug = cleaned
-    .toLowerCase()
-    .replace(/\s+party$/u, '')
-    .replace(/[^a-z0-9]+/gu, '_')
-    .replace(/^_+|_+$/gu, '');
-  return PartySchema.safeParse(slug).success ? slug : null;
+  if (/^(?:constitution|constitution\s+party)$/iu.test(cleaned)) {
+    return 'constitution';
+  }
+  if (/^(?:p|pro|prog|progressive|progressive\s+party)$/iu.test(cleaned)) {
+    return 'progressive';
+  }
+  if (/^(?:fwd|forward|forward\s+party)$/iu.test(cleaned)) {
+    return 'forward';
+  }
+  if (/^(?:uc|ucp|united\s+citizen|united\s+citizen\s+party)$/iu.test(cleaned)) {
+    return 'united_citizen';
+  }
+  if (/^(?:dfl|democratic[- ]farmer[- ]labor)$/iu.test(cleaned)) {
+    return 'democratic_farmer_labor';
+  }
+  if (/^(?:npl|dnl|dem[- ]npl|democratic[- ]nonpartisan\s+league)$/iu.test(cleaned)) {
+    return 'democratic_nonpartisan_league';
+  }
+  if (/^(?:ai|aip|american\s+independent|american\s+independent\s+party)$/iu.test(cleaned)) {
+    return st === 'AK' ? 'alaskan_independence' : 'american_independent';
+  }
+  if (/^(?:aki|alp|alaskan\s+independence|alaskan\s+independence\s+party)$/iu.test(cleaned)) {
+    return 'alaskan_independence';
+  }
+  if (
+    /^(?:pf|paf|pfp|peace\s+(?:and|&)\s+freedom|peace\s+(?:and|&)\s+freedom\s+party)$/iu.test(
+      cleaned,
+    )
+  ) {
+    return 'peace_and_freedom';
+  }
+  if (/^(?:idp|independence|independence\s+party)$/iu.test(cleaned)) {
+    return 'independence';
+  }
+  if (/^independent\s+party\s+of\s+connecticut$/iu.test(cleaned)) {
+    return 'independent_party_of_connecticut';
+  }
+  if (/^independent\s+party\s+of\s+oregon$/iu.test(cleaned)) {
+    return 'independent_party_of_oregon';
+  }
+  // Never invent a party key from an unknown or ambiguous code (e.g. COM, LAB, XYZ).
+  return null;
 }
 
 function normToken(value: string | null): string {
@@ -511,109 +599,284 @@ function targetNameReadings(target: PartyJoinTarget): readonly string[] {
   return nameKeyReadings(targetParts(target));
 }
 
+function rowVoteBeganTerm(
+  row: OfficialPartyRow,
+  target: PartyJoinTarget,
+  asOfDate: string | null,
+): boolean {
+  if (row.electionDate === null) return true;
+  if (asOfDate !== null && row.electionDate > asOfDate) return false;
+  const termStart = target.termStart ?? null;
+  if (termStart === null) return true;
+  if (row.electionDate > termStart) return false;
+  for (const regDate of target.regularElectionDates ?? []) {
+    if (regDate > row.electionDate && regDate <= termStart) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function rowEligibleByRule(row: OfficialPartyRow, target: PartyJoinTarget): boolean {
+  if (row.certified === false) return false;
+  if (row.winner === false) return false;
+  if (
+    (row.electionKind === 'primary' || row.electionKind === 'primary_runoff') &&
+    row.unopposedPrimaryWonGeneral !== true
+  ) {
+    return false;
+  }
+  // Rule 9 / Case 19: party_list / county party pages apply ONLY to party committee offices.
+  if (row.statementKind === 'party_list') {
+    const officeType = canonicalOfficeTypeForParty(target.office, target.officeType);
+    if (officeType !== 'party-committee' && officeType !== 'party-precinct-committee') {
+      return false;
+    }
+  }
+  return true;
+}
+
 /**
- * Joins an official party table to current holders on state, unit (place or county), canonical
- * office type, seat, and exact normalized name—with a safe one-person surname + initial/nickname
- * fallback when exactly one holder and one candidate share the surname in that office.
- * Fill-only: never overwrites an existing party, never assigns a party to a nonpartisan office,
- * and drops any ambiguous multi-party match.
+ * Joins an official party table to current holders enforcing the 12 partisan-by-law rules:
+ * 1. Joins on `officeKey` when supplied (never loose name+county), or exact state/unit/officeType/seat.
+ * 2. Requires vote day to be the vote that began the current term (`electionDate <= termStart` and
+ *    no regular election between them; `electionDate <= asOfDate`).
+ * 3. Accepts only certified general/special winners (or sole primary nominee whose general won).
+ * 4. Refuses any office whose `officePartisan` is `false`, `null`, or empty.
+ * 5. Enforces strict suffix agreement (refuses father/son one-sided suffixes).
+ * 6. Preserves fusion & cross-filing lines from the same source; cross-filed major-party winners
+ *    carry both lines and `partyKey: null`.
+ * 8. Refuses ballot lines for appointed holders with no vote for this seat yet.
+ * 10. Logs source disagreements (including disagreements with `currentParty`) and shows NEITHER.
  */
 export function joinOfficialPartyTable(
   targets: readonly PartyJoinTarget[],
   table: readonly OfficialPartyRow[],
-  opts: { readonly allowUniqueSurnameFallback?: boolean } = {},
+  opts: {
+    readonly allowUniqueSurnameFallback?: boolean;
+    readonly requireOfficeKey?: boolean;
+    readonly asOfDate?: string | null;
+  } = {},
 ): PartyJoinResult {
   const counts = {
     matched: 0,
     filled: 0,
     already_known: 0,
     nonpartisan_skipped: 0,
+    appointed_skipped: 0,
+    term_mismatch_skipped: 0,
     ambiguous: 0,
+    disagreements: 0,
     personal_skipped: 0,
   };
 
-  const exactIndex = new Map<
-    string,
-    { readonly row: OfficialPartyRow; readonly suffix: Suffix | null }[]
-  >();
+  type IndexedPartyRow = { readonly row: OfficialPartyRow; readonly suffix: Suffix | null };
+  const exactByOfficeKey = new Map<string, IndexedPartyRow[]>();
+  const officeKeyRows = new Map<string, UniquePersonCandidate<OfficialPartyRow>[]>();
+  const exactByScope = new Map<string, IndexedPartyRow[]>();
   const scopeRows = new Map<string, UniquePersonCandidate<OfficialPartyRow>[]>();
+
   for (const row of table) {
     if (looksPersonal(row.quote) || looksPersonal(row.sourceUrl)) {
       counts.personal_skipped += 1;
       continue;
     }
-    const base = scopeKey(row);
+    const rowOfficeKey = row.officeKey ?? null;
+    if (opts.requireOfficeKey === true && rowOfficeKey === null) {
+      continue;
+    }
     const parsed = parseName(row.fullName, 'auto');
     const readings = nameKeyReadings(parsed);
-    for (const nk of readings) {
-      const k = `${base}|${nk}`;
-      const list = exactIndex.get(k) ?? [];
-      list.push({ row, suffix: parsed.suffix });
-      exactIndex.set(k, list);
+    if (rowOfficeKey !== null) {
+      for (const nk of readings) {
+        const k = `${rowOfficeKey}|${nk}`;
+        const list = exactByOfficeKey.get(k) ?? [];
+        list.push({ row, suffix: parsed.suffix });
+        exactByOfficeKey.set(k, list);
+      }
+      const byOffice = officeKeyRows.get(rowOfficeKey) ?? [];
+      byOffice.push({ item: row, parts: parsed });
+      officeKeyRows.set(rowOfficeKey, byOffice);
+    } else {
+      const base = scopeKey(row);
+      for (const nk of readings) {
+        const k = `${base}|${nk}`;
+        const list = exactByScope.get(k) ?? [];
+        list.push({ row, suffix: parsed.suffix });
+        exactByScope.set(k, list);
+      }
+      const byScope = scopeRows.get(base) ?? [];
+      byScope.push({ item: row, parts: parsed });
+      scopeRows.set(base, byScope);
     }
-    const byScope = scopeRows.get(base) ?? [];
-    byScope.push({ item: row, parts: parsed });
-    scopeRows.set(base, byScope);
   }
 
-  // Group target parsed names by scope so the one-person fallback can verify surname uniqueness.
+  // Group target parsed names by officeKey and by scope for safe one-person fallback.
+  const targetsByOfficeKey = new Map<string, NameParts[]>();
   const targetsByScope = new Map<string, NameParts[]>();
   for (const target of targets) {
+    const tParts = targetParts(target);
+    const byOff = targetsByOfficeKey.get(target.officeKey) ?? [];
+    byOff.push(tParts);
+    targetsByOfficeKey.set(target.officeKey, byOff);
     const base = scopeKey(target);
     const list = targetsByScope.get(base) ?? [];
-    list.push(targetParts(target));
+    list.push(tParts);
     targetsByScope.set(base, list);
   }
 
   const fills: PartyJoinFill[] = [];
+  const disagreements: PartyJoinDisagreement[] = [];
   const seenPersons = new Set<string>();
 
   for (const target of targets) {
     const base = scopeKey(target);
     const tParts = targetParts(target);
     const readings = targetNameReadings(target);
+    const asOfDate = target.asOfDate ?? opts.asOfDate ?? null;
+
+    // Rule 8: Appointed holder without a vote for this seat gets no ballot line.
+    if (target.appointedOn !== undefined && target.appointedOn !== null) {
+      counts.appointed_skipped += 1;
+      continue;
+    }
+
     const matches: OfficialPartyRow[] = [];
     const seenRows = new Set<OfficialPartyRow>();
+    const consider = (entry: IndexedPartyRow): void => {
+      // Rule 5 / Case 11: Strict suffix equality (refuse one-sided suffix such as father vs. son).
+      if (tParts.suffix !== entry.suffix) return;
+      if (!rowEligibleByRule(entry.row, target)) return;
+      if (!seenRows.has(entry.row)) {
+        seenRows.add(entry.row);
+        matches.push(entry.row);
+      }
+    };
+
     for (const nk of readings) {
-      for (const entry of exactIndex.get(`${base}|${nk}`) ?? []) {
-        if (suffixesConflict(tParts.suffix, entry.suffix)) continue;
-        if (!seenRows.has(entry.row)) {
-          seenRows.add(entry.row);
-          matches.push(entry.row);
+      for (const entry of exactByOfficeKey.get(`${target.officeKey}|${nk}`) ?? []) {
+        consider(entry);
+      }
+      if (opts.requireOfficeKey !== true) {
+        for (const entry of exactByScope.get(`${base}|${nk}`) ?? []) {
+          consider(entry);
         }
       }
     }
+
     if (matches.length === 0 && opts.allowUniqueSurnameFallback !== false) {
-      const fallback = matchUniquePartyPerson(
+      const officeFallback = matchUniquePartyPerson(
         tParts,
-        targetsByScope.get(base) ?? [],
-        scopeRows.get(base) ?? [],
+        targetsByOfficeKey.get(target.officeKey) ?? [],
+        (officeKeyRows.get(target.officeKey) ?? []).filter(
+          (c) => tParts.suffix === c.parts.suffix && rowEligibleByRule(c.item, target),
+        ),
       );
-      for (const row of fallback) {
+      for (const row of officeFallback) {
         if (!seenRows.has(row)) {
           seenRows.add(row);
           matches.push(row);
         }
       }
+      if (officeFallback.length === 0 && opts.requireOfficeKey !== true) {
+        const scopeFallback = matchUniquePartyPerson(
+          tParts,
+          targetsByScope.get(base) ?? [],
+          (scopeRows.get(base) ?? []).filter(
+            (c) => tParts.suffix === c.parts.suffix && rowEligibleByRule(c.item, target),
+          ),
+        );
+        for (const row of scopeFallback) {
+          if (!seenRows.has(row)) {
+            seenRows.add(row);
+            matches.push(row);
+          }
+        }
+      }
     }
+
     if (matches.length === 0) continue;
+
+    // Rule 2: Filter to votes that began the holder's current term.
+    const termMatches = matches.filter((row) => rowVoteBeganTerm(row, target, asOfDate));
+    if (termMatches.length === 0) {
+      counts.term_mismatch_skipped += 1;
+      continue;
+    }
+
     counts.matched += 1;
+    // Rule 4: Office must be explicitly partisan (`true`); refuse `false` AND `null`.
     if (target.officePartisan !== true) {
       counts.nonpartisan_skipped += 1;
       continue;
     }
-    if (target.currentParty !== null) {
-      counts.already_known += 1;
-      continue;
+
+    // Prefer rows from the newest eligible election date when multiple cycles exist.
+    const datedMatches = termMatches.filter((m) => m.electionDate !== null);
+    let activeMatches = termMatches;
+    if (datedMatches.length > 0) {
+      const newestDate = datedMatches
+        .map((m) => m.electionDate ?? '')
+        .sort()
+        .at(-1);
+      if (newestDate !== undefined) {
+        activeMatches = termMatches.filter(
+          (m) => m.electionDate === null || m.electionDate === newestDate,
+        );
+      }
     }
-    const distinctParties = new Set(matches.map((m) => m.partyKey));
-    if (distinctParties.size !== 1) {
+
+    // Rule 6 & Rule 10: Group by sourceUrl to distinguish same-source fusion from inter-source disagreement.
+    const bySource = new Map<string, string[]>();
+    for (const row of activeMatches) {
+      const list = bySource.get(row.sourceUrl) ?? [];
+      if (!list.includes(row.partyKey)) list.push(row.partyKey);
+      bySource.set(row.sourceUrl, list);
+    }
+
+    const sourceSignatures = new Set(
+      [...bySource.values()].map((lines) => [...lines].sort().join('|')),
+    );
+    if (sourceSignatures.size > 1) {
+      // Two distinct sources disagree: log both and show neither.
       counts.ambiguous += 1;
+      counts.disagreements += 1;
+      disagreements.push({
+        personKey: target.personKey,
+        officeKey: target.officeKey,
+        parties: [...new Set([...bySource.values()].flat())].sort(),
+        sources: [...bySource.keys()].sort(),
+        clearsExistingParty: target.currentParty !== null,
+      });
       continue;
     }
+
+    const orderedLines: string[] = [];
+    for (const row of activeMatches) {
+      if (!orderedLines.includes(row.partyKey)) orderedLines.push(row.partyKey);
+    }
+
+    // Rule 10: Check whether an existing `currentParty` disagrees with the matched official source.
+    if (target.currentParty !== null) {
+      const agrees = orderedLines.length === 1 && orderedLines[0] === target.currentParty;
+      if (agrees) {
+        counts.already_known += 1;
+      } else {
+        counts.ambiguous += 1;
+        counts.disagreements += 1;
+        disagreements.push({
+          personKey: target.personKey,
+          officeKey: target.officeKey,
+          parties: [...new Set([target.currentParty, ...orderedLines])].sort(),
+          sources: [...bySource.keys()].sort(),
+          clearsExistingParty: true,
+        });
+      }
+      continue;
+    }
+
     if (seenPersons.has(target.personKey)) continue;
-    // Prefer the row with the newest election date, then newest check timestamp.
-    const sorted = [...matches].sort((a, b) => {
+    const sorted = [...activeMatches].sort((a, b) => {
       const dateCmp = (b.electionDate ?? '').localeCompare(a.electionDate ?? '');
       if (dateCmp !== 0) return dateCmp;
       return b.checkedAt.localeCompare(a.checkedAt);
@@ -622,11 +885,20 @@ export function joinOfficialPartyTable(
     if (best === undefined) continue;
     seenPersons.add(target.personKey);
     const second = sorted.find((row) => row.sourceUrl !== best.sourceUrl);
+
+    const majorLines = orderedLines.filter((line) => MAJOR_PARTY_KEYS.has(line));
+    const crossFiled = majorLines.length >= 2;
+    const resolvedPartyKey = crossFiled
+      ? null
+      : (majorLines[0] ?? orderedLines[0] ?? best.partyKey);
+
     fills.push({
       personKey: target.personKey,
       officeKey: target.officeKey,
-      partyKey: best.partyKey,
-      partyPrinted: best.partyPrinted,
+      partyKey: resolvedPartyKey,
+      ...(orderedLines.length >= 2 ? { lines: orderedLines } : {}),
+      ...(crossFiled ? { crossFiled: true } : {}),
+      partyPrinted: orderedLines.length >= 2 ? orderedLines.join(' / ') : best.partyPrinted,
       statementKind: best.statementKind,
       electionDate: best.electionDate,
       proof: {
@@ -640,5 +912,5 @@ export function joinOfficialPartyTable(
     counts.filled += 1;
   }
 
-  return { fills, counts };
+  return { fills, disagreements, counts };
 }

@@ -190,6 +190,15 @@ function utCity(
     .replace(/^(?:the )?(?:city|town|municipality) of /u, '')
     .trim();
   if (rawNorm === '' || /\bcounty$/u.test(rawNorm)) return null;
+  // DN-60 guard: Ogden Valley City is distinct from Ogden City; never let either match the other.
+  const isOgdenValley =
+    /\bogden\s+valley\b/iu.test(rawNorm) || /\bogden\s+valley\b/iu.test(row.office_text);
+  if (isOgdenValley) {
+    const ovFound = parse.jurisdictions.filter(
+      (unit) => unit.kind === 'city' && /\bogden\s+valley\b/iu.test(normaliseOfficeText(unit.name)),
+    );
+    return ovFound.length === 1 ? (ovFound[0] ?? null) : null;
+  }
   const stripped = rawNorm.replace(/ (?:city|town|municipal|municipality)$/u, '').trim();
   const names = new Set([rawNorm, `${rawNorm} city`, `${rawNorm} town`]);
   if (stripped !== '') {
@@ -198,7 +207,10 @@ function utCity(
     names.add(`${stripped} town`);
   }
   const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+    (unit) =>
+      unit.kind === 'city' &&
+      !/\bogden\s+valley\b/iu.test(normaliseOfficeText(unit.name)) &&
+      names.has(normaliseOfficeText(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
 }
@@ -210,7 +222,8 @@ function utSchoolDistrict(
 ): ContestJurisdiction | null {
   const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
   const rawNorm = normaliseOfficeText(raw)
-    .replace(/\b(?:board of education|school board)\b/gu, '')
+    .replace(/\b(?:local )?school (?:board|district)\b/gu, '')
+    .replace(/\bboard of education\b/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
   if (rawNorm === '' || /\bcounty$/u.test(rawNorm)) return null;
@@ -228,9 +241,15 @@ function utSchoolDistrict(
     names.add(`${stripped} county school district`);
     names.add(`${stripped} city school district`);
   }
-  const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'school_district' && names.has(normaliseOfficeText(unit.name)),
-  );
+  const found = parse.jurisdictions.filter((unit) => {
+    if (unit.kind !== 'school_district') return false;
+    const uNorm = normaliseOfficeText(unit.name);
+    const uStripped = uNorm
+      .replace(/\b(?:county )?school district\b/gu, '')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    return names.has(uNorm) || uStripped === rawNorm || (stripped !== '' && uStripped === stripped);
+  });
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 

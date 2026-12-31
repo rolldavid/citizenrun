@@ -668,6 +668,39 @@ const SECTION_STOP_RE =
 const STREET_CONTINUATION_RE =
   /\b(?:ave\.?|avenue|st\.?|street|rd\.?|road|dr\.?|drive|ln\.?|lane|blvd\.?|cir\.?|ct\.?|hwy\.?|highway|p\.?\s*o\.?\s*box|ks\s+\d{5}|\d{5}(?:-\d{4})?|mailing:)\b/iu;
 
+/** Extracts a canonical party label printed on a Kansas ballot notice candidate line, or null. */
+export function extractCandidateParty(raw: string): string | null {
+  const text = words(raw);
+  const paren = /\(\s*(R|D|L|I|UK|Rep\.?|Dem\.?|Lib\.?|Ind\.?)\b[^)]*\)/iu.exec(text);
+  const token =
+    paren?.[1] ??
+    /(?:^|[\s,\-–—])(Republican|Democratic|Democrat|Libertarian|Independent|United\s+Kansas|Rep\.?|Dem\.?|Lib\.?)(?=$|[\s,;.\-–—])/iu.exec(
+      text,
+    )?.[1] ??
+    /\s+(R|D|L)\s*$/u.exec(text)?.[1] ??
+    null;
+  if (token === null) return null;
+  const norm = token.replace(/\.+$/u, '').trim().toLowerCase();
+  if (norm === 'r' || norm === 'rep' || norm === 'republican') return 'Republican';
+  if (norm === 'd' || norm === 'dem' || norm === 'democrat' || norm === 'democratic') {
+    return 'Democratic';
+  }
+  if (norm === 'l' || norm === 'lib' || norm === 'libertarian') return 'Libertarian';
+  if (norm === 'i' || norm === 'ind' || norm === 'independent') return 'Independent';
+  if (norm === 'uk' || norm === 'united kansas') return 'United Kansas';
+  return null;
+}
+
+/** Extracts both the clean candidate name and any printed party label from a Kansas ballot notice line. */
+export function extractCandidateNameAndParty(raw: string): {
+  readonly name: string;
+  readonly party: string | null;
+} | null {
+  const name = extractCandidateName(raw);
+  if (name === null) return null;
+  return { name, party: extractCandidateParty(raw) };
+}
+
 /** Cleans a candidate string extracted from a ballot notice line, stripping party, town, and address. */
 export function extractCandidateName(raw: string): string | null {
   let text = words(raw)
@@ -796,6 +829,7 @@ function unwrapHyphenLines(lines: readonly string[]): string[] {
 type RawClerkEntry = {
   readonly township: string;
   readonly candidate: string | null;
+  readonly party: string | null;
   readonly unreadable?: boolean;
   readonly rawLine: string;
 };
@@ -845,15 +879,16 @@ function extractClerkEntriesFromBlock(rawLines: readonly string[]): RawClerkEntr
       rawCand === null ||
       EMPTY_FILING_RE.test(words(rawCand.replace(/^4-?yr\.?\s+Term\s*:\s*/iu, '')))
     ) {
-      entries.push({ township: town, candidate: null, rawLine });
+      entries.push({ township: town, candidate: null, party: null, rawLine });
       return;
     }
     if (SIGNATURE_LINE_RE.test(rawCand)) return;
-    const cand = extractCandidateName(rawCand);
-    if (cand !== null) {
-      entries.push({ township: town, candidate: cand, rawLine });
+    const extracted = extractCandidateNameAndParty(rawCand);
+    if (extracted !== null) {
+      const party = extracted.party ?? extractCandidateParty(rawLine);
+      entries.push({ township: town, candidate: extracted.name, party, rawLine });
     } else {
-      entries.push({ township: town, candidate: null, unreadable: true, rawLine });
+      entries.push({ township: town, candidate: null, party: null, unreadable: true, rawLine });
     }
   };
 
@@ -1398,7 +1433,7 @@ export function parseKsBallotNoticeDocument(input: {
       string,
       {
         township: string;
-        candidates: Map<string, { full: string; rawLine: string }>;
+        candidates: Map<string, { full: string; party: string | null; rawLine: string }>;
         sawEmpty: boolean;
         hasUnreadable: boolean;
       }
@@ -1407,7 +1442,7 @@ export function parseKsBallotNoticeDocument(input: {
       const key = entry.township.toLowerCase();
       const bucket = byTownship.get(key) ?? {
         township: entry.township,
-        candidates: new Map<string, { full: string; rawLine: string }>(),
+        candidates: new Map<string, { full: string; party: string | null; rawLine: string }>(),
         sawEmpty: false,
         hasUnreadable: false,
       };
@@ -1419,8 +1454,15 @@ export function parseKsBallotNoticeDocument(input: {
         const holder = holderName(entry.candidate);
         const nk = holder ? nameKey(holder.first, holder.last) : null;
         if (nk) {
-          if (!bucket.candidates.has(nk)) {
-            bucket.candidates.set(nk, { full: entry.candidate, rawLine: entry.rawLine });
+          const existing = bucket.candidates.get(nk);
+          if (existing === undefined) {
+            bucket.candidates.set(nk, {
+              full: entry.candidate,
+              party: entry.party,
+              rawLine: entry.rawLine,
+            });
+          } else if (existing.party === null && entry.party !== null) {
+            existing.party = entry.party;
           }
         }
       }
@@ -1489,6 +1531,7 @@ export function parseKsBallotNoticeDocument(input: {
         },
         holder,
         officeTitle: 'Clerk',
+        party: sole.party,
         termStart: decision.termStart,
         termEnd: decision.termEnd,
         asOf: decision.paperDate,

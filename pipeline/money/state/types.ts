@@ -2,6 +2,7 @@
 // Types only: the run itself tests no state code (INV-76); every per-state difference is data of
 // the state's own adapter entry.
 import type { SpendingPurpose } from '@citizenrun/shared/funding';
+import type { NoReportReason } from '@citizenrun/shared/kinds';
 import type { FundingFiles } from '../../lib/data-files.ts';
 import type { RunContext, StageResult, StateCode } from '../../lib/runner.ts';
 import type { CategoryResult, ContributorHash, ContributorText } from '../categories/classify.ts';
@@ -147,6 +148,116 @@ export type StateExpenditureTotal = {
   readonly totalCents: number;
 };
 
+/**
+ * One filed campaign finance report's four summary figures (opening cash, raised, spent, closing
+ * cash) with its covered period, report date, amendment pointers, and explicit disclosure of
+ * whether loans and carry-forward balances stand inside `raisedCents` (DN-230, DN-232).
+ */
+export type StateFiledReport = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** Earlier report id superseded by this amended report, when known. */
+  readonly amendsReportId?: string | null;
+  /** Later report id that supersedes this report, when the source marks it directly. */
+  readonly amendedByReportId?: string | null;
+  /** True when the filing itself is marked as an amendment. */
+  readonly isAmendment?: boolean;
+  readonly reportName?: string | null;
+  /** YYYY-MM-DD, inclusive start of the report's covered period. */
+  readonly periodFrom: string;
+  /** YYYY-MM-DD, inclusive end of the report's covered period. */
+  readonly periodTo: string;
+  /** YYYY-MM-DD, date filed (or period end when the register publishes no filing date). */
+  readonly reportDate: string;
+  /** Opening cash balance in cents; null when the state form publishes no beginning balance. */
+  readonly openingCashCents: number | null;
+  /** Total raised / receipts for the report period in cents. */
+  readonly raisedCents: number;
+  /** Total spent / expenditures for the report period in cents. */
+  readonly spentCents: number;
+  /** Closing cash balance as of `periodTo` in cents; null when the form publishes no cash balance. */
+  readonly closingCashCents: number | null;
+  /** Optional ending debts/liabilities as of `periodTo` in cents. */
+  readonly debtsCents?: number | null;
+  /** True if loans received are included inside `raisedCents`, false if excluded, null if unknown. */
+  readonly loansIncludedInRaised: boolean | null;
+  /** True if money carried forward is included inside `raisedCents`, false if separate, null if unknown. */
+  readonly carryForwardIncludedInRaised: boolean | null;
+  readonly sourceUrl?: string | null;
+  /** True for balances-only short forms (e.g. Tennessee short form with opening/closing only). */
+  readonly isShortForm?: boolean;
+};
+
+/** A filed report held (quarantined) instead of published to candidate/office pages. */
+export type HeldFiledReport = {
+  readonly report: StateFiledReport;
+  readonly reason:
+    'imbalanced_four_figures' | 'invalid_period' | 'invalid_amounts' | 'negative_spent';
+  readonly expectedClosingCents: number | null;
+  readonly actualClosingCents: number | null;
+  readonly diffCents: number | null;
+};
+
+/**
+ * Aggregated balanced cycle figures for a person across a window's quarters/periods:
+ * raised and spent are summed across quarters; opening cash comes from the earliest period and
+ * closing cash from the latest period (cash is NEVER summed across quarters).
+ */
+export type PersonCycleFigures = {
+  readonly openingCashCents: number | null;
+  readonly raisedCents: number | null;
+  readonly spentCents: number | null;
+  readonly closingCashCents: number | null;
+  readonly debtsCents: number | null;
+  readonly coveredFrom: string | null;
+  readonly periodTo: string | null;
+  readonly reportDate: string | null;
+  readonly loansIncludedInRaised: boolean | null;
+  readonly carryForwardIncludedInRaised: boolean | null;
+  readonly reportIds: readonly string[];
+  readonly heldCount: number;
+};
+
+/** Which state register produced a per-person no-report mark (DN-231). */
+export type StateNoReportMarkKind =
+  | 'ky_kref_exemption'
+  | 'mt_copp_under_500'
+  | 'wa_pdc_mini_reporting'
+  | 'nc_sbe_threshold_cert'
+  | 'fl_dos_waiver';
+
+/**
+ * Candidate-specific official mark printed by a state register explaining why no campaign finance
+ * report exists for that person, with source URL and date (DN-231). Takes precedence over generic
+ * statutory-law sentences because it applies to the specific individual.
+ */
+export type StateNoReportRegisterMark = {
+  readonly state: StateCode;
+  readonly kind: StateNoReportMarkKind;
+  readonly filerId: string | null;
+  readonly candidateName: string;
+  readonly officeText: string | null;
+  readonly district: string | null;
+  readonly cycle: number;
+  readonly reason: NoReportReason;
+  readonly thresholdCents: number | null;
+  readonly sourceUrl: string;
+  /** YYYY-MM-DD date recorded or observed in the official register. */
+  readonly markDate: string;
+  /** Printed status label from the register (e.g. "Exempt", "Will spend less than $500", "Mini Reporting", "Certificate of Threshold", "W"). */
+  readonly printedMark: string;
+  readonly precedence: 'person_register';
+  /** Optional total raised/spent cents reported on the same register row (used to hold contradictory KY exemptions > $5,000). */
+  readonly reportedAmountCents?: number | null;
+};
+
+/** A per-person register mark held (quarantined) instead of emitted as `no_report`. */
+export type HeldNoReportMark = {
+  readonly mark: StateNoReportRegisterMark;
+  readonly reason: 'ky_exempt_over_threshold' | 'invalid_mark_date' | 'invalid_source_url';
+  readonly detail: string;
+};
+
 export interface StateMoneyAdapter {
   readonly id: StateAdapterId;
   readonly state: StateCode;
@@ -161,6 +272,10 @@ export interface StateMoneyAdapter {
   expenditures?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureRow>;
   /** The reports' own expenditure totals of the window's filers, each report's latest amendment last. */
   expenditureTotals?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureTotal>;
+  /** Filed reports with opening cash, raised, spent, and closing cash for DN-230 / DN-232. */
+  filedReports?(ctx: RunContext, window: StateWindow): AsyncIterable<StateFiledReport>;
+  /** Per-person no-report register marks (exemption, threshold affidavit, mini reporting, waiver) for DN-231. */
+  noReportMarks?(ctx: RunContext): AsyncIterable<StateNoReportRegisterMark>;
   /** Optional per-window gift figures and small-donor totals across linked filers. */
   giftFiguresFor?(filerIds: readonly string[], opts?: StateGiftFiguresOptions): StateGiftFigures;
 }

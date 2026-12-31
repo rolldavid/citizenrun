@@ -5,15 +5,49 @@ import type { PartiesFile } from './data-files.ts';
 /** The longest party key (PartySchema). */
 const PARTY_KEY_MAX = 40;
 
-/** What normaliseParty reads of data/parties.yaml: the aliases, state overrides, and non-party labels. */
+/** What normaliseParty reads of data/parties.yaml: the aliases, state overrides, non-party labels, and optional official names. */
 export type PartyAliases = {
   readonly aliases: Readonly<Record<string, readonly string[]>>;
   readonly state_aliases?:
     Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> | undefined;
   readonly nonpartisan: readonly string[];
+  readonly names?: Readonly<Record<string, unknown>> | undefined;
 };
 
-function cleanSingleLabel(label: string): string {
+/** Default upper bound on unknown party codes in a single reader file (2%). */
+export const DEFAULT_MAX_UNKNOWN_PARTY_RATE = 0.02;
+
+/** Raised when unknown party labels in a source file exceed the allowed safety threshold. */
+export class PartyUnknownRateExceededError extends Error {
+  readonly unknownCount: number;
+  readonly totalCount: number;
+  readonly rate: number;
+  readonly maxRate: number;
+  readonly source: string | null;
+
+  constructor(input: {
+    readonly unknownCount: number;
+    readonly totalCount: number;
+    readonly maxRate: number;
+    readonly source?: string | null;
+  }) {
+    const rate = input.totalCount > 0 ? input.unknownCount / input.totalCount : 0;
+    const pct = (rate * 100).toFixed(2);
+    const limitPct = (input.maxRate * 100).toFixed(2);
+    const prefix = input.source ? `${input.source}: ` : '';
+    super(
+      `${prefix}unknown party code rate ${pct}% (${String(input.unknownCount)}/${String(input.totalCount)}) exceeds ${limitPct}% limit`,
+    );
+    this.name = 'PartyUnknownRateExceededError';
+    this.unknownCount = input.unknownCount;
+    this.totalCount = input.totalCount;
+    this.rate = rate;
+    this.maxRate = input.maxRate;
+    this.source = input.source ?? null;
+  }
+}
+
+function rawNormalizedLabel(label: string): string {
   let value = label.trim().replace(/\s+/g, ' ').toLowerCase();
   if (value === 'n/a' || value === 'n / a') {
     return 'na';
@@ -21,6 +55,11 @@ function cleanSingleLabel(label: string): string {
   if (value.startsWith('prefers ')) {
     value = value.slice('prefers '.length);
   }
+  return value.replace(/\.+$/, '').trim();
+}
+
+function cleanSingleLabel(label: string): string {
+  let value = rawNormalizedLabel(label);
   if (value.endsWith(' party')) {
     value = value.slice(0, -' party'.length);
   }
@@ -31,26 +70,61 @@ function cleanSingleLabel(label: string): string {
   return value;
 }
 
-function lookupAlias(value: string, parties: PartyAliases, state?: string): string | null {
-  if (state !== undefined && parties.state_aliases !== undefined) {
-    const stateCode = state.trim().toUpperCase();
-    const stateMap = Object.hasOwn(parties.state_aliases, stateCode)
-      ? parties.state_aliases[stateCode]
-      : undefined;
-    if (stateMap !== undefined) {
-      for (const [key, aliases] of Object.entries(stateMap)) {
-        if (aliases.includes(value)) {
-          return key;
-        }
-      }
+function lookupStateAlias(value: string, parties: PartyAliases, state?: string): string | null {
+  if (state === undefined || parties.state_aliases === undefined) {
+    return null;
+  }
+  const stateCode = state.trim().toUpperCase();
+  const stateMap = Object.hasOwn(parties.state_aliases, stateCode)
+    ? parties.state_aliases[stateCode]
+    : undefined;
+  if (stateMap === undefined) {
+    return null;
+  }
+  for (const [key, aliases] of Object.entries(stateMap)) {
+    if (aliases.includes(value)) {
+      return key;
     }
   }
+  return null;
+}
+
+function lookupGlobalAlias(value: string, parties: PartyAliases): string | null {
   for (const [key, aliases] of Object.entries(parties.aliases)) {
     if (aliases.includes(value)) {
       return key;
     }
   }
   return null;
+}
+
+function lookupAlias(
+  rawValue: string,
+  cleanedValue: string,
+  parties: PartyAliases,
+  state?: string,
+): string | null {
+  // Check state-specific aliases first (preferring exact phrase with "party", e.g. CT/OR/NY
+  // "Independent Party", before falling back to stripped form).
+  const stateMatch =
+    lookupStateAlias(rawValue, parties, state) ?? lookupStateAlias(cleanedValue, parties, state);
+  if (stateMatch !== null) {
+    return stateMatch;
+  }
+  return lookupGlobalAlias(rawValue, parties) ?? lookupGlobalAlias(cleanedValue, parties);
+}
+
+function isKnownPartyKey(key: string, parties: PartyAliases, state?: string): boolean {
+  if (Object.hasOwn(parties.aliases, key)) return true;
+  if (parties.names !== undefined && Object.hasOwn(parties.names, key)) return true;
+  if (state !== undefined && parties.state_aliases !== undefined) {
+    const stateCode = state.trim().toUpperCase();
+    const stateMap = Object.hasOwn(parties.state_aliases, stateCode)
+      ? parties.state_aliases[stateCode]
+      : undefined;
+    if (stateMap !== undefined && Object.hasOwn(stateMap, key)) return true;
+  }
+  return false;
 }
 
 function snakeKey(value: string): string | null {
@@ -63,12 +137,46 @@ function snakeKey(value: string): string | null {
   return snake === '' ? null : snake;
 }
 
-function normaliseSingleParty(label: string, parties: PartyAliases, state?: string): string | null {
+function resolveRegisteredSingleParty(
+  label: string,
+  parties: PartyAliases,
+  state?: string,
+): string | null {
+  const rawValue = rawNormalizedLabel(label);
   const value = cleanSingleLabel(label);
-  if (value === '' || parties.nonpartisan.includes(value)) {
+  if (
+    value === '' ||
+    parties.nonpartisan.includes(rawValue) ||
+    parties.nonpartisan.includes(value)
+  ) {
     return null;
   }
-  const matched = lookupAlias(value, parties, state);
+  const matched = lookupAlias(rawValue, value, parties, state);
+  if (matched !== null) {
+    return matched;
+  }
+  const rawSnake = snakeKey(rawValue);
+  if (rawSnake !== null && isKnownPartyKey(rawSnake, parties, state)) {
+    return rawSnake;
+  }
+  const cleanedSnake = snakeKey(value);
+  if (cleanedSnake !== null && isKnownPartyKey(cleanedSnake, parties, state)) {
+    return cleanedSnake;
+  }
+  return null;
+}
+
+function normaliseSingleParty(label: string, parties: PartyAliases, state?: string): string | null {
+  const rawValue = rawNormalizedLabel(label);
+  const value = cleanSingleLabel(label);
+  if (
+    value === '' ||
+    parties.nonpartisan.includes(rawValue) ||
+    parties.nonpartisan.includes(value)
+  ) {
+    return null;
+  }
+  const matched = lookupAlias(rawValue, value, parties, state);
   if (matched !== null) {
     return matched;
   }
@@ -76,8 +184,9 @@ function normaliseSingleParty(label: string, parties: PartyAliases, state?: stri
 }
 
 /**
- * Splits a multi-party fusion label (`DEM/REP`, `Democratic/Republican`, `Democratic, Republican`)
- * into its ordered, deduplicated party keys. Returns `null` when the label is not a fusion label.
+ * Splits a multi-party fusion label (`DEM/REP`, `Democratic/Republican`, `Democratic, Republican`,
+ * `Progressive/Democratic`, `P/D`, or Pennsylvania `DAR` cross-filing) into its ordered,
+ * deduplicated party keys. Returns `null` when the label is not a fusion label.
  */
 function splitFusionLines(
   label: string,
@@ -87,6 +196,9 @@ function splitFusionLines(
   const trimmed = label.trim().toLowerCase();
   if (trimmed === 'n/a' || trimmed === 'n / a') {
     return null;
+  }
+  if (trimmed === 'dar' && (state === undefined || state.trim().toUpperCase() === 'PA')) {
+    return ['democratic', 'republican'];
   }
   const hasComma = label.includes(',');
   const hasSlash = label.includes('/');
@@ -102,11 +214,16 @@ function splitFusionLines(
   }
   const keys: string[] = [];
   for (const part of parts) {
+    const rawPart = rawNormalizedLabel(part);
     const cleaned = cleanSingleLabel(part);
-    if (cleaned === '' || parties.nonpartisan.includes(cleaned)) {
+    if (
+      cleaned === '' ||
+      parties.nonpartisan.includes(rawPart) ||
+      parties.nonpartisan.includes(cleaned)
+    ) {
       return null;
     }
-    const aliased = lookupAlias(cleaned, parties, state);
+    const aliased = lookupAlias(rawPart, cleaned, parties, state);
     const resolved =
       aliased ?? (hasComma && Object.hasOwn(parties.aliases, cleaned) ? cleaned : null);
     if (resolved === null) {
@@ -138,7 +255,7 @@ export function normalisePartyLines(
 }
 
 /**
- * The party key of a label: an alias list's key, null for an empty, nonpartisan, or multi-line
+ * The party key of a label: an alias list's key, `null` for an empty, nonpartisan, or multi-line
  * fusion label, else the label's words in snake_case, starting with a letter and at most 40
  * characters.
  */
@@ -151,6 +268,141 @@ export function normaliseParty(
     return null;
   }
   return normaliseSingleParty(label, parties, state);
+}
+
+/**
+ * True when a non-blank label is neither a known nonpartisan token nor a known party or fusion
+ * line in `data/parties.yaml`. Used by readers to count unknown party words and halt above 2%.
+ */
+export function isUnknownPartyLabel(
+  label: string | null | undefined,
+  parties: PartyAliases,
+  state?: string,
+): boolean {
+  if (label === null || label === undefined) return false;
+  const raw = rawNormalizedLabel(label);
+  const cleaned = cleanSingleLabel(label);
+  if (
+    cleaned === '' ||
+    parties.nonpartisan.includes(raw) ||
+    parties.nonpartisan.includes(cleaned)
+  ) {
+    return false;
+  }
+  if (splitFusionLines(label, parties, state) !== null) {
+    return false;
+  }
+  return resolveRegisteredSingleParty(label, parties, state) === null;
+}
+
+/**
+ * Throws `PartyUnknownRateExceededError` when the share of rows carrying unknown party codes
+ * strictly exceeds `maxRate` (default 2%).
+ */
+export function assertPartyUnknownRate(
+  unknownCount: number,
+  totalCount: number,
+  maxRate: number = DEFAULT_MAX_UNKNOWN_PARTY_RATE,
+  source?: string,
+): void {
+  if (totalCount <= 0) return;
+  if (unknownCount / totalCount > maxRate) {
+    throw new PartyUnknownRateExceededError({
+      unknownCount,
+      totalCount,
+      maxRate,
+      ...(source !== undefined ? { source } : {}),
+    });
+  }
+}
+
+export type PartyUnknownCounter = {
+  /** Normalises one row's party label, counting the row and any unknown code without inventing a key. */
+  readonly normalise: (
+    label: string | null | undefined,
+    parties: PartyAliases,
+    state?: string,
+  ) => string | null;
+  /** Normalises one row's ballot party lines, counting the row and any unknown code. */
+  readonly normaliseLines: (
+    label: string | null | undefined,
+    parties: PartyAliases,
+    state?: string,
+  ) => readonly string[];
+  /** Current unknown-code statistics for logging and assertions. */
+  readonly stats: () => {
+    readonly total: number;
+    readonly unknown: number;
+    readonly rate: number;
+    readonly unknownTokens: readonly string[];
+  };
+  /** Throws `PartyUnknownRateExceededError` if unknown codes exceed `maxRate` (default 2%). */
+  readonly assertWithinLimit: () => void;
+};
+
+/**
+ * Creates a per-file reader counter that maps party labels via `data/parties.yaml`, returns `null`
+ * for unknown codes, counts unknown codes, and halts via `assertWithinLimit()` above 2%.
+ */
+export function createPartyUnknownCounter(opts?: {
+  readonly maxRate?: number;
+  readonly source?: string;
+}): PartyUnknownCounter {
+  const maxRate = opts?.maxRate ?? DEFAULT_MAX_UNKNOWN_PARTY_RATE;
+  const source = opts?.source;
+  let total = 0;
+  let unknown = 0;
+  const unknownSet = new Set<string>();
+
+  const recordRow = (
+    label: string | null | undefined,
+    parties: PartyAliases,
+    state?: string,
+  ): void => {
+    total += 1;
+    if (isUnknownPartyLabel(label, parties, state)) {
+      unknown += 1;
+      if (label !== null && label !== undefined) {
+        unknownSet.add(label.trim());
+      }
+    }
+  };
+
+  return {
+    normalise(label, parties, state) {
+      recordRow(label, parties, state);
+      if (label === null || label === undefined) return null;
+      if (splitFusionLines(label, parties, state) !== null) return null;
+      return resolveRegisteredSingleParty(label, parties, state);
+    },
+    normaliseLines(label, parties, state) {
+      recordRow(label, parties, state);
+      if (label === null || label === undefined) return [];
+      const fusion = splitFusionLines(label, parties, state);
+      if (fusion !== null) return fusion;
+      const single = resolveRegisteredSingleParty(label, parties, state);
+      return single === null ? [] : [single];
+    },
+    stats() {
+      return {
+        total,
+        unknown,
+        rate: total > 0 ? unknown / total : 0,
+        unknownTokens: [...unknownSet].sort(),
+      };
+    },
+    assertWithinLimit() {
+      assertPartyUnknownRate(unknown, total, maxRate, source);
+    },
+  };
+}
+
+/**
+ * True when `key` has an official display name in `data/parties.yaml` (or is `independent`, which
+ * is a label kind rather than a named party under D-944).
+ */
+export function hasOfficialPartyName(key: string, parties: Pick<PartiesFile, 'names'>): boolean {
+  return key === 'independent' || Object.hasOwn(parties.names, key);
 }
 
 /**

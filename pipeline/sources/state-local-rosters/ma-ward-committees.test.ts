@@ -16,10 +16,23 @@ import {
   MA_BOSTON_DEMOCRATIC_WARD_COMMITTEES,
   MA_BOSTON_REPUBLICAN_WARD_COMMITTEES,
   MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES,
+  MA_SOMERVILLE_WARD_COMMITTEES,
   MA_WARD_COMMITTEE_SOURCES,
+  SOURCE_IDS,
+  extractOcpfOrgDocLink,
   maWardCommitteePeriod,
   parseMaWardCommitteePages,
+  parseOcpfLocalCommitteeRegister,
+  parseOcpfMemberSheetLines,
+  parseSomervilleWardContestHtml,
+  readMaSomervilleWardCommittees,
+  reconcileOcpfCommitteeReports,
+  reconcileSomervilleWardTotals,
+  unwrapSomervillePdfCandidateLines,
 } from './ma-ward-committees.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { rowCarriesContact } from './types.ts';
 import type { PdfItem } from './va.ts';
 
@@ -424,5 +437,477 @@ describe('Boston and Cambridge ward committee PDF reader', () => {
       totalSeated += merged.officeholders.length;
     }
     expect(totalSeated).toBe(680);
+  });
+});
+
+describe('Massachusetts OCPF committee register, LPC finance reconciler, CPF-101 member parser & Somerville ward reconciler (CR-44)', () => {
+  it('includes ma-somerville-ward-committees in SOURCE_IDS and exports MA_SOMERVILLE_WARD_COMMITTEES', () => {
+    expect(SOURCE_IDS).toContain('ma-somerville-ward-committees');
+    expect(MA_SOMERVILLE_WARD_COMMITTEES.key).toBe('ma-somerville-ward-committees');
+    expect(MA_SOMERVILLE_WARD_COMMITTEES.state).toBe('MA');
+  });
+
+  it('parses OCPF Local Party Committee register, preserves Lawrence lettered wards & Framingham town committee, excludes umbrella city committees, flags contradictory CC/TC labels, and tracks clerk-queue municipalities', () => {
+    const register = parseOcpfLocalCommitteeRegister(
+      [
+        // Valid Lawrence lettered ward committee
+        {
+          cpfId: '70101',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'Lawrence Democratic Ward A Committee',
+          municipality: 'Lawrence',
+        },
+        // Framingham remains Town Committee despite city status!
+        {
+          cpfId: '70102',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'Framingham Democratic Town Committee',
+          municipality: 'Framingham City',
+        },
+        // Alias confirmation needed
+        {
+          cpfId: '70103',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'North Attleboro Republican Town Committee',
+          municipality: 'North Attleboro',
+        },
+        // Unambiguous umbrella city committee -> excluded
+        {
+          cpfId: '70104',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'Boston Democratic City Committee',
+          municipality: 'Boston',
+        },
+        // Contradictory CC/TC labels -> flagged for election-return resolution!
+        {
+          cpfId: '70105',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'Attleboro Democratic Ward 1 CC',
+          municipality: 'Attleboro',
+        },
+        {
+          cpfId: '70106',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'Boston Democratic Ward 10 CC',
+          municipality: 'Boston',
+        },
+        {
+          cpfId: '70107',
+          accountType: 'L',
+          active: true,
+          candidate: false,
+          committeeName: 'Haverhill Democratic Ward 6 TC',
+          municipality: 'Haverhill',
+        },
+        // Invalid accountType / inactive / candidate -> rejected
+        {
+          cpfId: '70108',
+          accountType: 'C',
+          active: true,
+          candidate: true,
+          committeeName: 'Alice Rivera Committee',
+          municipality: 'Somerville',
+        },
+        {
+          cpfId: '70109',
+          accountType: 'L',
+          active: false,
+          candidate: false,
+          committeeName: 'Closed Ward 2 Committee',
+          municipality: 'Somerville',
+        },
+      ],
+      {
+        allMunicipalities: [
+          'Lawrence',
+          'Framingham',
+          'North Attleboro',
+          'Attleboro',
+          'Boston',
+          'Haverhill',
+          'Chilmark',
+        ],
+      },
+    );
+
+    expect(register.rejectedRecords).toBe(2);
+    expect(register.excludedUmbrellaCityCommittees.map((c) => c.cpfId)).toEqual(['70104']);
+    expect(register.scopes.find((s) => s.cpfId === '70101')).toMatchObject({
+      municipality: 'Lawrence',
+      scopeKind: 'ward',
+      ward: 'A',
+    });
+    expect(register.scopes.find((s) => s.cpfId === '70102')).toMatchObject({
+      municipality: 'Framingham',
+      scopeKind: 'town',
+      ward: null,
+    });
+    expect(register.aliasConfirmationScopes.map((s) => s.cpfId)).toEqual(['70103']);
+    expect(register.contradictoryLabels.map((s) => s.cpfId)).toEqual(['70105', '70106', '70107']);
+    expect(register.clerkQueueMunicipalities).toEqual(['Chilmark']);
+  });
+
+  it('reconciles OCPF LPC finance reports with explicit party queries, NEVER deduplicates on reportTypeId === 0, and preserves zero-report scopes as active watches', () => {
+    const reg = parseOcpfLocalCommitteeRegister([
+      {
+        cpfId: '70501',
+        accountType: 'L',
+        active: true,
+        candidate: false,
+        committeeName: 'Somerville Democratic Ward 1 Committee',
+        municipality: 'Somerville',
+      },
+      {
+        cpfId: '70507',
+        accountType: 'L',
+        active: true,
+        candidate: false,
+        committeeName: 'Somerville Democratic Ward 4 Committee',
+        municipality: 'Somerville',
+      },
+      {
+        cpfId: '70599',
+        accountType: 'L',
+        active: true,
+        candidate: false,
+        committeeName: 'Somerville Republican Ward 1 Committee',
+        municipality: 'Somerville',
+      },
+    ]);
+
+    // Missing explicit Republican query is flagged immediately
+    const missingRep = reconcileOcpfCommitteeReports({
+      registerScopes: reg.scopes,
+      queriedParties: ['Democratic'],
+      reports: [],
+    });
+    expect(missingRep.missingExplicitPartyQueries).toEqual(['Republican']);
+
+    // Two distinct reports with reportTypeId === 0 for same committee MUST BOTH survive!
+    const full = reconcileOcpfCommitteeReports({
+      registerScopes: reg.scopes,
+      queriedParties: ['Democratic', 'Republican'],
+      reports: [
+        {
+          reportId: 'R-1001',
+          cpfId: '70501',
+          year: 2025,
+          reportTypeId: 0,
+          description: 'Year-End Report',
+          partyQuery: 'Democratic',
+        },
+        {
+          reportId: 'R-1002',
+          cpfId: '70501',
+          year: 2026,
+          reportTypeId: 0,
+          description: 'Mid-Year Report',
+          partyQuery: 'Democratic',
+        },
+        {
+          reportId: 'R-2001',
+          cpfId: '70599',
+          year: 2026,
+          reportTypeId: 0,
+          description: 'Year-End Report',
+          partyQuery: 'Republican',
+        },
+      ],
+    });
+    expect(full.missingExplicitPartyQueries).toEqual([]);
+    expect(full.uniqueReports).toHaveLength(3);
+    const ward1 = full.watches.find((w) => w.scope.cpfId === '70501');
+    expect(ward1).toMatchObject({
+      reportCount: 2,
+      watchStatus: 'review_triggered',
+      triggersReviewOnly: true,
+      provesElection: false,
+    });
+    // Zero-report Ward 4 scope stays an active watch!
+    expect(full.zeroReportScopes.map((w) => w.scope.cpfId)).toEqual(['70507']);
+    expect(full.zeroReportScopes[0]?.watchStatus).toBe('active_watch');
+  });
+
+  it('extracts committee-only org doc link verifying matching CPF ID, parses CPF-101 Member cells strictly, holds over-capacity lists (39 > 35; 35 + 2 open > 35), and protects previous members on cover-sheet-only updates', () => {
+    const validLink = extractOcpfOrgDocLink({
+      cpfId: '70507',
+      accountType: 'L',
+      active: true,
+      party: 'Democratic',
+      orgDocUrl: 'https://ocpf2.blob.core.windows.net/pdf/filers/70507/70507-cpf101-1-072326.pdf',
+      treasurerEmail: 'private@example.invalid',
+      address: '100 Private St',
+    });
+    expect(validLink).toEqual({
+      cpfId: '70507',
+      active: true,
+      accountType: 'L',
+      partyScope: 'Democratic',
+      orgDocUrl: 'https://ocpf2.blob.core.windows.net/pdf/filers/70507/70507-cpf101-1-072326.pdf',
+    });
+    // Mismatched CPF ID inside document URL is rejected!
+    expect(
+      extractOcpfOrgDocLink({
+        cpfId: '70507',
+        accountType: 'L',
+        active: true,
+        party: 'Democratic',
+        orgDocUrl: 'https://ocpf2.blob.core.windows.net/pdf/filers/99999/99999-cpf101.pdf',
+      }),
+    ).toBeNull();
+
+    // Valid Ward 4 member sheet: printed June 16, 2026 date, only same-line Member cells extracted
+    const ward4 = parseOcpfMemberSheetLines({
+      printedBallotLimit: 35,
+      lines: [
+        'Statement of Organization — Somerville Democratic Ward 4 Committee',
+        'Date Filed: June 16, 2026',
+        'MEMBERS',
+        'Member: Alice Rivera',
+        'Member: Devon Carter | 555-010-1234',
+        'Ex Officio: Morgan Exofficio',
+        '100 Main St, Somerville MA 02145',
+        'Signature: Taylor Signed',
+        'ASSOCIATE MEMBERS',
+        'Member: Jordan Associate',
+      ],
+    });
+    expect(ward4.status).toBe('accepted');
+    expect(ward4.reportDate).toBe('2026-06-16');
+    expect(ward4.acceptedMembers.map((m) => m.full)).toEqual(['Alice Rivera', 'Devon Carter']);
+    expect(ward4.overwroteMembers).toBe(true);
+
+    // Over-capacity Ward 6 (39 > 35) -> HELD without overwriting previous members!
+    const ward6Lines = [
+      'MEMBERS',
+      ...Array.from({ length: 39 }, (_, i) => {
+        const tag = String.fromCharCode(65 + (i % 26)) + (i >= 26 ? 'b' : 'a');
+        return `Member: Member${tag} WardSix${tag}`;
+      }),
+      'ASSOCIATE MEMBERS',
+    ];
+    const ward6 = parseOcpfMemberSheetLines({
+      printedBallotLimit: 35,
+      previousMembers: ['Alice Rivera'],
+      lines: ward6Lines,
+    });
+    expect(ward6.status).toBe('held_over_capacity');
+    expect(ward6.heldMembers).toHaveLength(39);
+    expect(ward6.acceptedMembers).toEqual([]);
+    expect(ward6.retainedPreviousMembers).toEqual(['Alice Rivera']);
+    expect(ward6.overwroteMembers).toBe(false);
+
+    // Over-capacity Ward 7 (35 + 2 explicit open = 37 > 35) -> HELD!
+    const ward7Lines = [
+      'MEMBERS',
+      ...Array.from({ length: 35 }, (_, i) => {
+        const tag = String.fromCharCode(65 + (i % 26)) + (i >= 26 ? 'b' : 'a');
+        return `Member: Member${tag} WardSeven${tag}`;
+      }),
+      'Member: Open',
+      'Member: Vacant',
+      'ASSOCIATE MEMBERS',
+    ];
+    const ward7 = parseOcpfMemberSheetLines({
+      printedBallotLimit: 35,
+      previousMembers: ['Devon Carter'],
+      lines: ward7Lines,
+    });
+    expect(ward7.status).toBe('held_over_capacity');
+    expect(ward7.explicitOpenCount).toBe(2);
+    expect(ward7.overwroteMembers).toBe(false);
+
+    // Cover-sheet-only update lacking MEMBERS/ASSOCIATE MEMBERS anchors protects prior members!
+    const coverOnly = parseOcpfMemberSheetLines({
+      printedBallotLimit: 35,
+      previousMembers: ['Alice Rivera', 'Devon Carter'],
+      lines: ['Statement of Organization Cover Sheet', 'June 16, 2026', 'Chair: Alice Rivera'],
+    });
+    expect(coverOnly.status).toBe('cover_sheet_only');
+    expect(coverOnly.retainedPreviousMembers).toEqual(['Alice Rivera', 'Devon Carter']);
+    expect(coverOnly.overwroteMembers).toBe(false);
+  });
+
+  it('parses Somerville HTML strictly within div.candidate_key (dropping winner-styled Group/Write-In rows), unwraps split PDF names without borrowing next candidate text, reconciles HTML shortfalls to PDF, applies March 21 recount ONLY to Dem Wards 1/2/3/6, and keeps Ward 5 45-for-35 cutoff as candidacy evidence only', async () => {
+    const ward1Html = `
+      <html><body>
+        <h1>2024-03-05 Democratic Ward 1 Committee — Vote For 35</h1>
+        <table>
+          <tr class="winner">
+            <td><div class="candidate_key winner"><a href="/c/1">Group 1</a></div></td>
+            <td class="votes">0</td>
+          </tr>
+          <tr>
+            <td><div class="candidate_key"><a href="/c/2">Alice Rivera</a></div></td>
+            <td class="votes">120</td>
+          </tr>
+          <tr>
+            <td><div class="candidate_key"><a href="/c/3">Write-In</a></div></td>
+            <td class="votes">15</td>
+          </tr>
+        </table>
+      </body></html>
+    `;
+    const parsedW1 = parseSomervilleWardContestHtml(ward1Html);
+    expect(parsedW1).not.toBeNull();
+    expect(parsedW1?.candidates.map((c) => c.rawLabel)).toEqual(['Alice Rivera']);
+    expect(parsedW1?.droppedNonCandidateLabels).toEqual(['Group 1', 'Write-In']);
+    expect(parsedW1?.aggregateWriteIns).toBe(15);
+
+    // Zero-name contest (e.g. Libertarian Ward 2) preserved cleanly with impliesVacancy: false
+    const zeroNameHtml = `
+      <html><body>
+        <h1>2024-03-05 Libertarian Ward 2 Committee — Vote For 10</h1>
+        <table><tr><td>Write-Ins</td><td>4</td></tr></table>
+      </body></html>
+    `;
+    const parsedZero = parseSomervilleWardContestHtml(zeroNameHtml);
+    expect(parsedZero).toMatchObject({
+      party: 'libertarian',
+      ward: 2,
+      voteFor: 10,
+      isZeroNameContest: true,
+      aggregateWriteIns: 4,
+      impliesVacancy: false,
+    });
+
+    // Unwrap split PDF candidate lines without borrowing the next candidate's text + strip merged trailing precinct numeral!
+    const unwrapped = unwrapSomervillePdfCandidateLines(
+      ['Alice Rivera 3', 'Devon', 'Carter-Hayes', 'Jordan Patel'],
+      ['Alice Rivera', 'Devon Carter-Hayes', 'Jordan Patel'],
+    );
+    expect(unwrapped.resolvedLabels).toEqual([
+      'Alice Rivera',
+      'Devon Carter-Hayes',
+      'Jordan Patel',
+    ]);
+    expect(unwrapped.unresolvedLines).toEqual([]);
+
+    // Ward 5 HTML with 45 real candidates for 35 seats (cutoff 676 vs 502)
+    const ward5CandidatesHtml = Array.from({ length: 45 }, (_, i) => {
+      const votes = i < 34 ? 700 + (34 - i) : i === 34 ? 676 : 502 - (i - 35);
+      const first = `Cand${String.fromCharCode(65 + (i % 26))}${i >= 26 ? 'b' : 'a'}`;
+      const last = `Wardfive${String.fromCharCode(65 + ((i * 3) % 26))}${i >= 26 ? 'y' : 'x'}`;
+      return `<tr><td><div class="candidate_key"><a href="/c/${String(i)}">${first} ${last}</a></div></td><td class="votes">${String(votes)}</td></tr>`;
+    }).join('');
+    const ward5Html = `
+      <html><body>
+        <h1>2024-03-05 Democratic Ward 5 Committee — Vote For 35</h1>
+        <table>${ward5CandidatesHtml}<tr><td>Spoiled Votes</td><td>12</td></tr></table>
+      </body></html>
+    `;
+    const parsedW5 = parseSomervilleWardContestHtml(ward5Html);
+    expect(parsedW5?.aggregateWriteIns).toBeNull(); // Ward 5 omits write-in column -> left unknown!
+    expect(parsedW5?.spoiledVotes).toBe(12);
+
+    expect(parsedW1).not.toBeNull();
+    expect(parsedZero).not.toBeNull();
+    expect(parsedW5).not.toBeNull();
+    if (parsedW1 === null || parsedZero === null || parsedW5 === null) return;
+
+    const reconciled = reconcileSomervilleWardTotals({
+      htmlContests: [parsedW1, parsedZero, parsedW5],
+      pdfRows: [
+        // Ward 1 HTML lost 1,330 votes -> PDF restores Alice Rivera to 1,450!
+        {
+          party: 'democratic',
+          ward: 1,
+          candidateLabel: 'Alice Rivera',
+          precinctVotes: [700, 750],
+          wardSubtotal: 1450,
+          printedTotal: 1450,
+        },
+        // Bad arithmetic row rejected!
+        {
+          party: 'democratic',
+          ward: 1,
+          candidateLabel: 'Bad Sum Candidate',
+          precinctVotes: [10, 20],
+          wardSubtotal: 99,
+          printedTotal: 99,
+        },
+      ],
+      recountOverrides: [
+        // Dem Ward 1 IS in the March 21 recount scope (Wards 1, 2, 3, 6) + intentional ballot-limit discrepancy flagged without inventing votes!
+        {
+          party: 'democratic',
+          ward: 1,
+          candidateLabel: 'Alice Rivera',
+          recountVotes: 1455,
+          ballotsCast: 40,
+        },
+        // Dem Ward 5 is NOT in the March 21 recount scope -> ignored!
+        {
+          party: 'democratic',
+          ward: 5,
+          candidateLabel: 'CandAa WardfiveAx',
+          recountVotes: 9999,
+        },
+      ],
+    });
+
+    expect(reconciled.rejectedPdfRows).toBe(1);
+    expect(reconciled.ignoredOutOfScopeRecounts).toBe(1);
+
+    const w1 = reconciled.contests.find((c) => c.ward === 1 && c.party === 'democratic');
+    expect(w1?.recountApplied).toBe(true);
+    expect(w1?.htmlShortfallVotes).toBe(1330);
+    expect(w1?.ballotLimitDiscrepancy).toBe(true);
+    expect(w1?.candidates[0]).toMatchObject({
+      candidateLabel: 'Alice Rivera',
+      finalVotes: 1455,
+      voteSource: 'recount',
+      evidenceKind: 'election_candidacy_result',
+      assertsCurrentMembership: false,
+    });
+
+    const w5 = reconciled.contests.find((c) => c.ward === 5 && c.party === 'democratic');
+    expect(w5?.recountApplied).toBe(false);
+    expect(w5?.cutoffVotes).toBe(676);
+    expect(w5?.firstNonQualifyingVotes).toBe(502);
+    expect(w5?.candidates.filter((c) => c.qualifiedWithinBallotCutoff)).toHaveLength(35);
+    expect(w5?.candidates[0]?.assertsCurrentMembership).toBe(false);
+    expect(w5?.candidates[34]?.assertsCurrentMembership).toBe(false);
+
+    // Live reader smoke check with injected HTML/PDF/recount
+    const run = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: {} as Fetcher,
+      now: new Date(`${DAY}T12:00:00.000Z`),
+    });
+    const liveRead = await readMaSomervilleWardCommittees(run, {
+      contestHtmlPages: [ward1Html],
+      pdfRows: [
+        {
+          party: 'democratic',
+          ward: 1,
+          candidateLabel: 'Alice Rivera',
+          precinctVotes: [700, 750],
+          wardSubtotal: 1450,
+          printedTotal: 1450,
+        },
+      ],
+      recountOverrides: [
+        { party: 'democratic', ward: 1, candidateLabel: 'Alice Rivera', recountVotes: 1455 },
+      ],
+    });
+    expect(liveRead.kind).toBe('ok');
+    if (liveRead.kind !== 'ok') return;
+    expect(liveRead.rows).toHaveLength(1);
+    const firstRow = liveRead.rows[0];
+    expect(firstRow?.holder?.full).toBe('Alice Rivera');
+    expect(firstRow ? rowCarriesContact(firstRow) : true).toBe(false);
   });
 });

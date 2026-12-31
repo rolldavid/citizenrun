@@ -2,6 +2,7 @@
 // (McLean, Ramsey, Dickey, and Mountrail). Each PDF is streamed transiently in memory so personal
 // addresses, phone numbers, and email columns are never persisted and are discarded at parse time.
 import { nameKey } from '@citizenrun/shared';
+import { getDocumentProxy } from 'unpdf';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanHolder,
@@ -232,20 +233,118 @@ export function parseRamseyLines(
       );
     }
   }
-  return filterDedicatedTownshipAssessors(rows);
+  return [...guardRamseyTownshipCapacity(filterDedicatedTownshipAssessors(rows)).rows];
 }
 
+export type RamseyCapacityAudit = {
+  readonly rows: readonly DirectoryRow[];
+  readonly heldOverflowTownships: readonly {
+    readonly township: string;
+    readonly supervisorCount: number;
+    readonly maxSeats: number;
+  }[];
+  readonly combinedClerkTreasurerTownships: readonly string[];
+};
+
+/**
+ * Enforces Ramsey County township capacity and combined-office guards:
+ * - Holds the entire Supervisor board for any township exceeding 3 supervisors (e.g., Sullivan's
+ *   Chairman + 3 Supervisors = 4 lines) rather than emitting an overflow or expanding seat count.
+ * - Preserves single printed `Clerk-Treasurer` labels without auto-expanding them into 2 seats.
+ */
+export function guardRamseyTownshipCapacity(rows: readonly DirectoryRow[]): RamseyCapacityAudit {
+  const supervisorCountByTown = new Map<string, number>();
+  const combinedTowns = new Set<string>();
+  for (const row of rows) {
+    if (row.unit.kind !== 'township') continue;
+    if (row.officeTitle === 'Supervisor') {
+      const k = row.unit.name.toLowerCase();
+      supervisorCountByTown.set(k, (supervisorCountByTown.get(k) ?? 0) + 1);
+    } else if (row.officeTitle === 'Clerk-Treasurer') {
+      combinedTowns.add(row.unit.name);
+    }
+  }
+
+  const overflowTowns = new Set<string>();
+  const heldOverflowTownships: {
+    readonly township: string;
+    readonly supervisorCount: number;
+    readonly maxSeats: number;
+  }[] = [];
+  for (const [townLower, count] of supervisorCountByTown) {
+    if (count > 3) {
+      overflowTowns.add(townLower);
+      const display =
+        rows.find((r) => r.unit.kind === 'township' && r.unit.name.toLowerCase() === townLower)
+          ?.unit.name ?? townLower;
+      heldOverflowTownships.push({ township: display, supervisorCount: count, maxSeats: 3 });
+    }
+  }
+
+  const kept = rows.filter(
+    (row) =>
+      !(
+        row.unit.kind === 'township' &&
+        row.officeTitle === 'Supervisor' &&
+        overflowTowns.has(row.unit.name.toLowerCase())
+      ),
+  );
+
+  return {
+    rows: kept,
+    heldOverflowTownships: heldOverflowTownships.sort((a, b) =>
+      a.township.localeCompare(b.township),
+    ),
+    combinedClerkTreasurerTownships: [...combinedTowns].sort(),
+  };
+}
+
+/** PDF clipping rectangle in page coordinate space (origin bottom-left). */
+export type PdfClipRect = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
+
+export type DickeyHeldConflict = {
+  readonly township: string;
+  readonly columnIndex: number;
+  readonly officeTitle: string;
+  readonly competingNames: readonly string[];
+  readonly reason: 'multiple_labels_for_position';
+};
+
+export type DickeyGridAudit = {
+  readonly rows: readonly DirectoryRow[];
+  readonly heldConflicts: readonly DickeyHeldConflict[];
+  readonly skippedAssessorCells: number;
+  readonly stoppedAtCityBlock: boolean;
+  readonly editionVintage: string | null;
+};
+
 const DICKEY_COLS: readonly {
+  readonly columnIndex: number;
   readonly minX: number;
   readonly maxX: number;
   readonly officeTitle: string;
   readonly bodyName: string | null;
   readonly role: string | null;
+  readonly isAssessor?: boolean;
 }[] = [
-  { minX: 78, maxX: 164, officeTitle: 'Clerk', bodyName: null, role: null },
-  { minX: 164, maxX: 246, officeTitle: 'Treasurer', bodyName: null, role: null },
-  { minX: 246, maxX: 332, officeTitle: 'Assessor', bodyName: null, role: null },
+  { columnIndex: 0, minX: 78, maxX: 164, officeTitle: 'Clerk', bodyName: null, role: null },
+  { columnIndex: 1, minX: 164, maxX: 246, officeTitle: 'Treasurer', bodyName: null, role: null },
   {
+    columnIndex: 2,
+    minX: 246,
+    maxX: 332,
+    officeTitle: 'Assessor',
+    bodyName: null,
+    role: null,
+    isAssessor: true,
+  },
+  {
+    columnIndex: 3,
     minX: 332,
     maxX: 422,
     officeTitle: 'Supervisor',
@@ -253,6 +352,7 @@ const DICKEY_COLS: readonly {
     role: 'Chair',
   },
   {
+    columnIndex: 4,
     minX: 422,
     maxX: 512,
     officeTitle: 'Supervisor',
@@ -260,6 +360,7 @@ const DICKEY_COLS: readonly {
     role: null,
   },
   {
+    columnIndex: 5,
     minX: 512,
     maxX: 620,
     officeTitle: 'Supervisor',
@@ -268,23 +369,320 @@ const DICKEY_COLS: readonly {
   },
 ];
 
+const DICKEY_CONTACT_NOISE_RE =
+  /\d|@|PH\s*#|\b(?:ST|AVE|RD|DR|ND|BOX|ELLENDALE|OAKES|MONANGO|LUDDEN|FORBES|FULLERTON|GUELPH|MERRICOURT|DICKEY\s+COUNTY)\b/iu;
+
+const DICKEY_CITY_STOP_RE =
+  /^(?:CITY|COUNTY)\s+OFFICIALS|\b(?:CITY\s+PARK|WEED\s+OFFICERS|ELLENDALE\s+CITY|OAKES\s+CITY|LUDDEN\s+CITY|FULLERTON\s+CITY|MONANGO\s+CITY|FORBES\s+CITY|MAYOR)\b/iu;
+
+function inferDickeyEditionVintage(
+  sourceUrl: string,
+  pages: readonly (readonly PdfLine[])[],
+): string | null {
+  const fromUrl = /(?:^|[^0-9])(20\d{2})(?:[^0-9]|$)/u.exec(sourceUrl)?.[1];
+  if (fromUrl) return fromUrl;
+  for (const page of pages) {
+    for (const line of page.slice(0, 6)) {
+      const text = rangeX(line, 0, 650);
+      const fromText = /(?:Officials\s+|[^0-9])(20\d{2})(?:\s+Township|\.docx|[^0-9]|$)/iu.exec(
+        text,
+      );
+      if (fromText?.[1]) return fromText[1];
+    }
+  }
+  return null;
+}
+
+function firstEligibleDickeyCellName(colLines: readonly string[]): string | null {
+  for (let i = 0; i < colLines.length; i += 1) {
+    const cur = colLines[i] ?? '';
+    if (cur === '' || DICKEY_CONTACT_NOISE_RE.test(cur)) continue;
+    if (cleanHolder(cur) !== null) return cur;
+    // Allow wrapped two-line name inside the same cell (`BRYAN` / `BRANDENBURGER`)
+    const next = colLines[i + 1] ?? '';
+    if (
+      /^[A-Z][A-Za-z'-]+$/u.test(cur) &&
+      /^[A-Z][A-Za-z'-]+$/u.test(next) &&
+      !DICKEY_CONTACT_NOISE_RE.test(next) &&
+      cleanHolder(`${cur} ${next}`) !== null
+    ) {
+      return `${cur} ${next}`;
+    }
+  }
+  return null;
+}
+
+function dedupeClipRects(rects: readonly PdfClipRect[]): PdfClipRect[] {
+  const seen = new Set<string>();
+  const out: PdfClipRect[] = [];
+  for (const r of rects) {
+    const key = [
+      Math.round(r.x * 10),
+      Math.round(r.y * 10),
+      Math.round(r.width * 10),
+      Math.round(r.height * 10),
+    ].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(r);
+  }
+  return out;
+}
+
 /**
- * Parses the Dickey County Township, City and County Officials PDF (2-page multi-column grid:
- * Township `[10..78]`, Clerk `[78..164]`, Treasurer `[164..246]`, Assessor `[246..332]`,
- * Chair/Supervisor `[332..422]`, Supervisor `[422..512]`, Supervisor `[512..620]`).
+ * Extracts PDF rectangle operators (`re`) per page from raw PDF bytes so Dickey County grid
+ * parsers can split cells by exact clipping rectangles instead of fragile line heuristics.
+ */
+export async function extractPdfClipRects(
+  bytes: Uint8Array,
+): Promise<readonly (readonly PdfClipRect[])[]> {
+  try {
+    const doc = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+    const pages: PdfClipRect[][] = [];
+    // PDF.js OPS.rectangle = 19, OPS.constructPath = 91
+    for (let p = 1; p <= doc.numPages; p += 1) {
+      const page = await doc.getPage(p);
+      const opList = await page.getOperatorList();
+      const rects: PdfClipRect[] = [];
+      for (let i = 0; i < opList.fnArray.length; i += 1) {
+        const fn = opList.fnArray[i];
+        const args: unknown = opList.argsArray[i];
+        if (fn === 19 && Array.isArray(args) && args.length >= 4) {
+          const [x, y, width, height] = args as number[];
+          if (
+            typeof x === 'number' &&
+            typeof y === 'number' &&
+            typeof width === 'number' &&
+            typeof height === 'number'
+          ) {
+            rects.push({ x, y, width, height });
+          }
+        } else if (
+          fn === 91 &&
+          Array.isArray(args) &&
+          Array.isArray(args[0]) &&
+          Array.isArray(args[1])
+        ) {
+          const ops = args[0] as number[];
+          const coords = args[1] as number[];
+          let idx = 0;
+          for (const subOp of ops) {
+            if (subOp === 19 && idx + 3 < coords.length) {
+              const x = coords[idx] ?? 0;
+              const y = coords[idx + 1] ?? 0;
+              const width = coords[idx + 2] ?? 0;
+              const height = coords[idx + 3] ?? 0;
+              rects.push({ x, y, width, height });
+              idx += 4;
+            } else if (subOp === 13 || subOp === 14) {
+              idx += 2;
+            } else if (subOp === 15) {
+              idx += 6;
+            } else if (subOp === 16 || subOp === 17) {
+              idx += 4;
+            }
+          }
+        }
+      }
+      pages.push(dedupeClipRects(rects));
+    }
+    return pages;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Parses Dickey County Township Officials PDF using exact PDF clipping-rectangle row boundaries:
+ * - Groups left-hand label rectangles (`x` around 14.28, `width` 55..70, `height` 10..99)
+ *   sorted top-to-bottom per page.
+ * - Joins ALL township words inside each left box top-to-bottom (`Grand Valley`, `Spring Valley`,
+ *   `James River Valley`, `Elm`, `Albertha`, `Valley`, `Ellendale`).
+ * - Recognizes the entire `Ellendale City` (or any `* City`) block before emitting any city cells
+ *   and stops the township channel there.
+ * - Skips Column 2 (Assessor) by default so ND assessor method checks remain separate.
+ * - Reads only the first eligible public name per cell (allowing a wrapped name in the same cell).
+ * - Holds repeated-township conflicting positions (e.g., Ada, Ellendale, Elden, Bear Creek,
+ *   Hamburg) instead of emitting competing labels for the same `(township, column)`.
+ * - Preserves historical edition vintage (e.g., `2025`) in `asOf` so 2025 grids are never
+ *   promoted as current without later-service confirmation.
+ */
+export function parseDickeyGrid(
+  pages: readonly (readonly PdfLine[])[],
+  rectsByPage: readonly (readonly PdfClipRect[])[],
+  sourceUrl: string,
+  readOn: string,
+  opts: { readonly includeAssessor?: boolean } = {},
+): DickeyGridAudit {
+  const dirKey = SOURCE_IDS[2];
+  const editionVintage = inferDickeyEditionVintage(sourceUrl, pages);
+  let stoppedAtCityBlock = false;
+  let skippedAssessorCells = 0;
+
+  type CellObs = {
+    readonly township: string;
+    readonly columnIndex: number;
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly role: string | null;
+    readonly name: string;
+  };
+  const cellObservations: CellObs[] = [];
+
+  for (let p = 0; p < pages.length && !stoppedAtCityBlock; p += 1) {
+    const page = pages[p] ?? [];
+    const pageRects = dedupeClipRects(rectsByPage[p] ?? []);
+    const leftBoxes = pageRects
+      .filter(
+        (r) =>
+          r.x >= 8 &&
+          r.x <= 25 &&
+          r.width >= 55 &&
+          r.width <= 70 &&
+          r.height >= 10 &&
+          r.height <= 99,
+      )
+      .sort((a, b) => b.y + b.height - (a.y + a.height));
+
+    for (const box of leftBoxes) {
+      const yMin = box.y - 1.5;
+      const yMax = box.y + box.height + 1.5;
+      const boxLines = page
+        .filter((ln) => {
+          const ly = ln[0]?.y;
+          return ly !== undefined && ly >= yMin && ly <= yMax;
+        })
+        .sort((a, b) => (b[0]?.y ?? 0) - (a[0]?.y ?? 0));
+
+      const leftWords = boxLines
+        .map((ln) => rangeX(ln, box.x - 4, box.x + box.width + 4))
+        .filter((s) => s !== '');
+      const rawTown = words(leftWords.join(' '));
+      if (rawTown === '' || /^TOWNSHIP$/iu.test(rawTown)) continue;
+
+      const fullBoxText = boxLines.map((ln) => rangeX(ln, 0, 650)).join(' ');
+      if (
+        /\bCITY$/iu.test(rawTown) ||
+        DICKEY_CITY_STOP_RE.test(rawTown) ||
+        DICKEY_CITY_STOP_RE.test(fullBoxText)
+      ) {
+        stoppedAtCityBlock = true;
+        break;
+      }
+
+      const town = normalizeUnitName(rawTown);
+      if (town === '' || town.length < 3) continue;
+
+      for (const col of DICKEY_COLS) {
+        const colLines = boxLines
+          .map((ln) => rangeX(ln, col.minX, col.maxX))
+          .filter((s) => s !== '');
+        if (colLines.length === 0) continue;
+        if (col.isAssessor && !opts.includeAssessor) {
+          skippedAssessorCells += 1;
+          continue;
+        }
+        const cand = firstEligibleDickeyCellName(colLines);
+        if (cand === null) continue;
+        cellObservations.push({
+          township: town,
+          columnIndex: col.columnIndex,
+          officeTitle: col.officeTitle,
+          bodyName: col.bodyName,
+          role: col.role,
+          name: cand,
+        });
+      }
+    }
+  }
+
+  // Group by (township, columnIndex) to detect repeated-township conflicts (e.g., 16 cells across 8 slots in 5 towns).
+  const bySlot = new Map<string, CellObs[]>();
+  for (const obs of cellObservations) {
+    const key = `${obs.township.toLowerCase()}|${String(obs.columnIndex)}`;
+    const list = bySlot.get(key) ?? [];
+    list.push(obs);
+    bySlot.set(key, list);
+  }
+
+  const rows: DirectoryRow[] = [];
+  const heldConflicts: DickeyHeldConflict[] = [];
+
+  for (const list of bySlot.values()) {
+    const uniqueByPerson = new Map<string, CellObs>();
+    for (const obs of list) {
+      const holder = cleanHolder(obs.name);
+      if (holder === null) continue;
+      const pk = nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
+      if (!uniqueByPerson.has(pk)) uniqueByPerson.set(pk, obs);
+    }
+    if (uniqueByPerson.size === 0) continue;
+    if (uniqueByPerson.size > 1) {
+      const first = list[0];
+      if (first) {
+        heldConflicts.push({
+          township: first.township,
+          columnIndex: first.columnIndex,
+          officeTitle: first.officeTitle,
+          competingNames: [...uniqueByPerson.values()].map(
+            (o) => cleanHolder(o.name)?.full ?? o.name,
+          ),
+          reason: 'multiple_labels_for_position',
+        });
+      }
+      continue;
+    }
+    const only = [...uniqueByPerson.values()][0];
+    if (!only) continue;
+    const holder = cleanHolder(only.name);
+    if (holder === null) continue;
+    rows.push(
+      directoryRow({
+        directory: dirKey,
+        unit: { state: 'ND', county: 'Dickey', kind: 'township', name: only.township },
+        officeTitle: only.officeTitle,
+        bodyName: only.bodyName,
+        holder,
+        role: only.role,
+        selection: 'elected',
+        sourceUrl,
+        quote: `${only.township} Township | ${only.role === 'Chair' ? 'Chair/Supervisor' : only.officeTitle} | ${holder.full}`,
+        readOn,
+        asOf: editionVintage,
+      }),
+    );
+  }
+
+  return {
+    rows: filterDedicatedTownshipAssessors(rows),
+    heldConflicts,
+    skippedAssessorCells,
+    stoppedAtCityBlock,
+    editionVintage,
+  };
+}
+
+/**
+ * Parses the Dickey County Township, City and County Officials PDF from text lines alone
+ * (fallback when PDF clipping rectangles are unavailable). Joins adjacent multi-line township
+ * labels (`GRAND` / `VALLEY`, `SPRING` / `VALLEY`, `JAMES RIVER` / `VALLEY`), stops cleanly
+ * before `ELLENDALE CITY` / city / county sections, skips Assessor column 2, and holds
+ * conflicting repeated-township positions.
  */
 export function parseDickeyLines(
   pages: readonly (readonly PdfLine[])[],
   sourceUrl: string,
   readOn: string,
 ): DirectoryRow[] {
-  const rows: DirectoryRow[] = [];
   const dirKey = SOURCE_IDS[2];
+  const editionVintage = inferDickeyEditionVintage(sourceUrl, pages);
+  type Block = { town: string; lines: PdfLine[]; lastLabelY: number };
+  const allBlocks: Block[] = [];
+  let stoppedAtCity = false;
 
   for (const page of pages) {
-    // Group rows into township blocks delimited by non-empty Township column entries (`x < 78`).
-    // Note: the first township (`LOVELL`) sometimes places its officers one line above its label.
-    const blocks: { town: string; lines: PdfLine[] }[] = [];
+    if (stoppedAtCity) break;
+    const blocks: Block[] = [];
     let pendingPreLines: PdfLine[] = [];
 
     for (const line of page) {
@@ -292,22 +690,42 @@ export function parseDickeyLines(
       if (/LIST OF TOWNSHIP|^\s*TOWNSHIP\s+CLERK|Officials\s+2025\.docx/iu.test(fullText)) {
         continue;
       }
-      if (
-        /^(?:CITY|COUNTY)\s+OFFICIALS|\b(?:CITY\s+PARK|WEED\s+OFFICERS|LUDDEN\s+CITY|MAYOR)\b/iu.test(
-          fullText,
-        )
-      ) {
+      if (DICKEY_CITY_STOP_RE.test(fullText)) {
+        stoppedAtCity = true;
         break;
       }
       const townCell = rangeX(line, 10, 78);
-      if (/^CITY$/iu.test(townCell)) break;
+      if (/^CITY$/iu.test(townCell)) {
+        // If immediately following a township word like `ELLENDALE`, remove that partial city block too.
+        const prev = blocks.at(-1);
+        if (prev && Math.abs(prev.lastLabelY - (line[0]?.y ?? 0)) <= 16) {
+          blocks.pop();
+        }
+        stoppedAtCity = true;
+        break;
+      }
+      const lineY = line[0]?.y ?? 0;
       if (townCell !== '' && /^[A-Z][A-Z .'-]+$/u.test(townCell) && townCell.length >= 3) {
-        const town = normalizeUnitName(townCell);
-        const existing = blocks.at(-1);
-        if (existing !== undefined && existing.town === town) {
-          existing.lines.push(line);
+        if (/\bCITY$/iu.test(townCell)) {
+          stoppedAtCity = true;
+          break;
+        }
+        const prev = blocks.at(-1);
+        // Merge wrapped two-line township labels (e.g. `GRAND` + `VALLEY`, `SPRING` + `VALLEY`, `JAMES RIVER` + `VALLEY`)
+        // when the second line sits immediately below the first (`dy <= 14pt`) and the previous block has <= 2 lines.
+        if (
+          prev !== undefined &&
+          Math.abs(prev.lastLabelY - lineY) <= 14 &&
+          prev.lines.length <= 2 &&
+          !/^(?:VALLEY|ELM)$/iu.test(prev.town) &&
+          /^(?:VALLEY|CREEK|EMMA|METER)$/iu.test(townCell)
+        ) {
+          prev.town = normalizeUnitName(`${prev.town} ${townCell}`);
+          prev.lines.push(line);
+          prev.lastLabelY = lineY;
         } else {
-          blocks.push({ town, lines: [...pendingPreLines, line] });
+          const town = normalizeUnitName(townCell);
+          blocks.push({ town, lines: [...pendingPreLines, line], lastLabelY: lineY });
           pendingPreLines = [];
         }
       } else if (blocks.length === 0) {
@@ -316,58 +734,71 @@ export function parseDickeyLines(
         blocks.at(-1)?.lines.push(line);
       }
     }
+    allBlocks.push(...blocks);
+  }
 
-    for (const block of blocks) {
-      for (const col of DICKEY_COLS) {
-        // Collect non-contact text tokens in this column within the block.
-        const colLines = block.lines
-          .map((l) => rangeX(l, col.minX, col.maxX))
-          .filter((s) => s !== '');
-        const nameCandidates: string[] = [];
-        for (let i = 0; i < colLines.length; i++) {
-          const cur = colLines[i] ?? '';
-          if (
-            /\d|@|PH\s*#|\b(?:ST|AVE|RD|DR|ND|BOX|ELLENDALE|OAKES|MONANGO|LUDDEN|FORBES|FULLERTON|GUELPH|MERRICOURT|DICKEY\s+COUNTY)\b/iu.test(
-              cur,
-            )
-          ) {
-            continue;
-          }
-          if (cleanHolder(cur) !== null) {
-            nameCandidates.push(cur);
-            continue;
-          }
-          // Handle wrapped two-line names (`BRYAN` / `BRANDENBURGER`)
-          const next = colLines[i + 1] ?? '';
-          if (
-            /^[A-Z][A-Za-z'-]+$/u.test(cur) &&
-            /^[A-Z][A-Za-z'-]+$/u.test(next) &&
-            cleanHolder(`${cur} ${next}`) !== null
-          ) {
-            nameCandidates.push(`${cur} ${next}`);
-            i += 1;
-          }
-        }
-        for (const cand of nameCandidates) {
-          const holder = cleanHolder(cand);
-          if (holder === null) continue;
-          rows.push(
-            directoryRow({
-              directory: dirKey,
-              unit: { state: 'ND', county: 'Dickey', kind: 'township', name: block.town },
-              officeTitle: col.officeTitle,
-              bodyName: col.bodyName,
-              holder,
-              role: col.role,
-              selection: 'elected',
-              sourceUrl,
-              quote: `${block.town} Township | ${col.role === 'Chair' ? 'Chair/Supervisor' : col.officeTitle} | ${holder.full}`,
-              readOn,
-            }),
-          );
-        }
-      }
+  // Group extracted non-assessor cells by (township, columnIndex) to hold repeated-row conflicts.
+  type CellObs = {
+    readonly township: string;
+    readonly columnIndex: number;
+    readonly officeTitle: string;
+    readonly bodyName: string | null;
+    readonly role: string | null;
+    readonly name: string;
+  };
+  const bySlot = new Map<string, CellObs[]>();
+
+  for (const block of allBlocks) {
+    for (const col of DICKEY_COLS) {
+      if (col.isAssessor) continue;
+      const colLines = block.lines
+        .map((l) => rangeX(l, col.minX, col.maxX))
+        .filter((s) => s !== '');
+      const cand = firstEligibleDickeyCellName(colLines);
+      if (cand === null) continue;
+      const key = `${block.town.toLowerCase()}|${String(col.columnIndex)}`;
+      const list = bySlot.get(key) ?? [];
+      list.push({
+        township: block.town,
+        columnIndex: col.columnIndex,
+        officeTitle: col.officeTitle,
+        bodyName: col.bodyName,
+        role: col.role,
+        name: cand,
+      });
+      bySlot.set(key, list);
     }
+  }
+
+  const rows: DirectoryRow[] = [];
+  for (const list of bySlot.values()) {
+    const uniqueByPerson = new Map<string, CellObs>();
+    for (const obs of list) {
+      const holder = cleanHolder(obs.name);
+      if (holder === null) continue;
+      const pk = nameKey(holder.first, holder.last) ?? holder.full.toLowerCase();
+      if (!uniqueByPerson.has(pk)) uniqueByPerson.set(pk, obs);
+    }
+    if (uniqueByPerson.size !== 1) continue;
+    const only = [...uniqueByPerson.values()][0];
+    if (!only) continue;
+    const holder = cleanHolder(only.name);
+    if (holder === null) continue;
+    rows.push(
+      directoryRow({
+        directory: dirKey,
+        unit: { state: 'ND', county: 'Dickey', kind: 'township', name: only.township },
+        officeTitle: only.officeTitle,
+        bodyName: only.bodyName,
+        holder,
+        role: only.role,
+        selection: 'elected',
+        sourceUrl,
+        quote: `${only.township} Township | ${only.role === 'Chair' ? 'Chair/Supervisor' : only.officeTitle} | ${holder.full}`,
+        readOn,
+        asOf: editionVintage,
+      }),
+    );
   }
   return filterDedicatedTownshipAssessors(rows);
 }
@@ -499,7 +930,13 @@ export async function readNdBatch23(
   } else if (config.key === SOURCE_IDS[1]) {
     rows = parseRamseyLines(pages, file.finalUrl, ctx.today);
   } else if (config.key === SOURCE_IDS[2]) {
-    rows = parseDickeyLines(pages, file.finalUrl, ctx.today);
+    const rects = await extractPdfClipRects(file.bytes);
+    const hasLeftBoxes = rects.some((pageRects) =>
+      pageRects.some((r) => r.x >= 8 && r.x <= 25 && r.width >= 55 && r.width <= 70),
+    );
+    rows = hasLeftBoxes
+      ? [...parseDickeyGrid(pages, rects, file.finalUrl, ctx.today).rows]
+      : parseDickeyLines(pages, file.finalUrl, ctx.today);
   } else {
     rows = parseMountrailLines(pages, file.finalUrl, ctx.today);
   }

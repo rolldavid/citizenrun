@@ -89,6 +89,34 @@ import {
   NY_BOCES_SCHOOL_BOARDS,
   readNyBocesSchoolBoards,
 } from '../../../sources/state-local-rosters/ny-boces-school-boards.ts';
+import {
+  LIBRARY_DISTRICT_BOARDS,
+  readLibraryDistrictBoards,
+} from '../../../sources/state-local-rosters/library-districts.ts';
+import {
+  NY_SCHOOL_DISTRICT_GUIDES,
+  readNySchoolDistrictGuides,
+} from '../../../sources/state-local-rosters/ny-district-guides.ts';
+import {
+  NY_NJ_PARTY_DISTRICTS,
+  readNyNjPartyDistricts,
+} from '../../../sources/state-local-rosters/party-districts.ts';
+export {
+  NY_BLOCKED_STATE_CODE_CONTROLS,
+  NY_CONFIRMED_TAX_WATCHES,
+  NY_COUNTY_FIPS,
+  NY_TBGF_URLS,
+  classifyNyTaxFamily,
+  crosswalkNyTaxTable,
+  diffNyTaxTableEditions,
+  normalizeNyTaxDistrictKey,
+  parseNySpecialDistrictTaxCsv,
+  resolveNyCountyFips,
+} from '../../../sources/ny-tax-crosswalk.ts';
+export {
+  parseNyLibraryAnnualReport,
+  reconcileNyLibraryAnnualReports,
+} from '../../../sources/ny-library-annual-reports.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -135,6 +163,9 @@ export const READERS: readonly DirectoryReader[] = [
   [NY_BOCES_SCHOOL_BOARDS.key, (ctx) => readNyBocesSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('NY'),
   [NY_TOWN_HIGHWAYS.key, (ctx) => readNyTownHighways(ctx)],
+  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'NY')],
+  [NY_SCHOOL_DISTRICT_GUIDES.key, (ctx) => readNySchoolDistrictGuides(ctx)],
+  [NY_NJ_PARTY_DISTRICTS.key, (ctx) => readNyNjPartyDistricts(ctx, 'NY')],
 ];
 
 export const GATED_READERS: readonly string[] = [

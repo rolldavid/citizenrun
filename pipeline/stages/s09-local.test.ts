@@ -2110,6 +2110,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             },
+            {
+              kind: 'ok',
+              directory: 'co-election-cancellations',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
           ]);
         },
       },

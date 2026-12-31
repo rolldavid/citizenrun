@@ -8,6 +8,7 @@ export * from './index-files.ts';
 export * from './load-status.ts';
 export * from './part-day.ts';
 export * from './unnamed-seats.ts';
+export * from './seat-outcome.ts';
 export * from './no-date.ts';
 export { namedWords, saysNoName } from './known-words.ts';
 export { namelessSource } from './source-links.ts';

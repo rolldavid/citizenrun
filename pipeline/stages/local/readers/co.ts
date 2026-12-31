@@ -62,6 +62,10 @@ import {
   readCoManagementNotices,
 } from '../../../sources/state-local-rosters/co-management-notices.ts';
 import {
+  CO_ELECTION_CANCELLATIONS,
+  readCoElectionCancellations,
+} from '../../../sources/state-local-rosters/declared-elected-cancellations.ts';
+import {
   classifyCoSpecialDistrictFranchise,
   detectRepealedDrainageCitation,
 } from '../../../sources/state-local-rosters/co-conservation-irrigation-rosters.ts';
@@ -207,6 +211,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [CO_BID_ROSTERS.key, (ctx) => readCoBidRosters(ctx)],
   civicPatchVerifiedReader('CO'),
+  [CO_ELECTION_CANCELLATIONS.key, (ctx) => readCoElectionCancellations(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

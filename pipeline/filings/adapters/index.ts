@@ -53,7 +53,9 @@ import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
 import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
+import { nvWashoe } from './nv-washoe/adapter.ts';
 import { nyBoeFinance } from './ny-boe-finance/adapter.ts';
+import { nyOnondagaPetitions } from './ny-onondaga-petitions/adapter.ts';
 import { nycCfbCandidates } from './nyc-cfb-candidates/adapter.ts';
 import { okFilings } from './ok-filings/adapter.ts';
 import { okSbe } from './ok-sbe/adapter.ts';
@@ -140,7 +142,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('NJ'),
   njSos,
   nmSos,
+  nvWashoe,
   nyBoeFinance,
+  nyOnondagaPetitions,
   nycCfbCandidates,
   notices('OH'),
   okFilings,
