@@ -1,0 +1,102 @@
+// The places where somebody's private chats are open: the list of them in Settings, the code a phone
+// scans to open one more, and the card that tells the others of it. Each part gets its state and its
+// callbacks.
+
+/** What a place is, as far as it says so itself. */
+export type PlaceName =
+  /** What the browser calls itself; null where it does not say. */
+  | { kind: 'browser'; name: string | null }
+  /** 'apple': an iPhone or an iPad, and not known which. */
+  | { kind: 'iphone' | 'ipad' | 'apple' | 'android' };
+
+export type OwnPlace = {
+  id: string;
+  name: PlaceName;
+  addedAt: string;
+  /** When it was last used; null where it is not known. */
+  usedAt: string | null;
+  isThis: boolean;
+  /** It was removed here, and that is not yet confirmed. */
+  isLeaving: boolean;
+};
+
+export type OwnPasskey = { id: string; addedAt: string };
+
+/** How a press stands. After 'failed' it can be pressed again. */
+export type PressState = 'resting' | 'busy' | 'failed';
+
+/** The question before a place is taken off. */
+export type RemovingPlace = {
+  name: PlaceName;
+  /** Those that were made on it: whether each goes too is asked beside it, and is no by itself. */
+  passkeys: readonly OwnPasskey[];
+  state: PressState;
+  onCancel: () => void;
+  /** With the passkeys that go too. */
+  onConfirm: (passkeys: readonly string[]) => void;
+};
+
+/** The question before the chats leave this place. */
+export type LeavingHere = {
+  /** 'keeping': the passkey is being made instead. */
+  state: PressState | 'keeping';
+  onCancel: () => void;
+  /** Makes the passkey; the chats stay. Asked for only where there is none. */
+  onKeep: () => void;
+  onConfirm: () => void;
+};
+
+export type PlacesReady = {
+  /** This one first. */
+  places: readonly OwnPlace[];
+  passkeys: readonly OwnPasskey[];
+  /** What is known of the list cannot be confirmed, and that for days. */
+  isUnsure: boolean;
+  /** Until then only the place that came back may change the list; null where this one may. */
+  waitsUntil: string | null;
+  removing: RemovingPlace | null;
+  leaving: LeavingHere | null;
+  /** Null before it was ever opened. */
+  scan: ScanViewModel | null;
+  /** Null where no code can be scanned. */
+  onScan: (() => void) | null;
+  onAskRemove: (id: string) => void;
+  onAskLeave: () => void;
+};
+
+/** 'asking': for the leave to use it. 'blocked': only the system's settings give it now. */
+export type CameraState = 'asking' | 'on' | 'off' | 'blocked';
+
+/** The sheet of a phone that has the chats, and opens them in one more place. */
+export type ScanViewModel = {
+  open: boolean;
+  step:
+    | {
+        kind: 'camera';
+        state: CameraState;
+        /** What became of the last code: too old, not one of ours, or it did not go through. */
+        problem: 'old' | 'other' | 'failed' | null;
+      }
+    /** `isBusy` while the phone asks for its unlock and connects. */
+    | { kind: 'question'; place: PlaceName; isBusy: boolean }
+    | { kind: 'done'; place: PlaceName };
+  /** The camera read a code; without it the sheet draws the state and holds no camera. */
+  onCode?: (text: string) => void;
+  /** Null where the system's settings cannot be opened from here. */
+  onOpenSettings?: (() => void) | null;
+  onConnect: () => void;
+  onClose: () => void;
+};
+
+/** The card that tells the other places of a new one. */
+export type NewPlace = {
+  place: PlaceName;
+  /** 'removed' is said once, until it is closed. */
+  state: 'new' | 'removed';
+  /** What "No" asks before anything happens. */
+  removing: RemovingPlace | null;
+  /** "Yes": it was this person. */
+  onGo: () => void;
+  onNo: () => void;
+  onClose: () => void;
+};

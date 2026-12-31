@@ -104,7 +104,6 @@ import type { SettingsViewModel } from '@/features/settings';
 import {
   SettingsHomePreview,
   SettingsPagePreview,
-  PRIVATE_CHATS_PAGES,
   SettingsPrivateChatsScreenView,
   settingsAboutFixtures,
   settingsAccountFixtures,
@@ -118,6 +117,7 @@ import {
   settingsLocationFixtures,
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
+  settingsPrivateChatsFixtures,
   settingsProfileFixtures,
 } from '@/features/settings/fixtures';
 import {
@@ -556,7 +556,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   ),
   'settings-private-chats': defineSettingsPage(
     SettingsPrivateChatsScreenView,
-    PRIVATE_CHATS_PAGES,
+    settingsPrivateChatsFixtures,
     '/settings/devices',
   ),
   'settings-export': defineSettingsPage(

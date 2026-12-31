@@ -22,7 +22,7 @@ export const settings = {
     contentPolicy: 'Content policy',
     calendar: 'Calendar feeds',
     blocked: 'Blocked accounts',
-    devices: 'Connected devices',
+    privateChats: 'Private chats',
   },
   logout: 'Log out',
   version: 'Version {{version}}',

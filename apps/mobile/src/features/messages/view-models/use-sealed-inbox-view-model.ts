@@ -74,7 +74,7 @@ export function useSealedInboxViewModel(
             : null;
     const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
     const card = isClosed || lasting === null ? news : lasting;
-    return { arriving: state === 'waiting', card, sync, toast: null };
+    return { arriving: state === 'waiting', card, sync };
   }, [state, hasTwoLists, isElsewhere, isNews, isClosed, onGo, onTold, onSync, onClose, sync]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;

@@ -23,6 +23,7 @@ import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
 import { messages } from './en/messages.ts';
 import { sealed } from './en/sealed.ts';
+import { places } from './en/places.ts';
 import { unlock } from './en/unlock.ts';
 import { nudges } from './en/nudges.ts';
 
@@ -54,5 +55,6 @@ export const CORE = {
   messages,
   sealed,
   unlock,
+  places,
   nudges,
 };
