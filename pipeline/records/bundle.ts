@@ -135,7 +135,7 @@ import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
 import { resolveActiveReferences, retryReferences } from './bundle-references.ts';
-import { applyVisibility } from './bundle-visibility.ts';
+import { applyVisibility, officialVotes, recalledBodies } from './bundle-visibility.ts';
 import {
   POSITION_SUMMARIES_FILE,
   encodePositionSummaries,
@@ -1376,13 +1376,16 @@ async function assemble(
     asymmetry[body.source_key] = numbers;
     return { ...body, asymmetry: numbers };
   });
-  const visible = applyVisibility({
-    record_bodies: bodies,
-    measures: merged.measures,
-    measure_labels: applied.labels,
-    roll_calls: merged.roll_calls,
-    position_claims: claims,
-  });
+  const visible = applyVisibility(
+    {
+      record_bodies: bodies,
+      measures: merged.measures,
+      measure_labels: applied.labels,
+      roll_calls: merged.roll_calls,
+      position_claims: claims,
+    },
+    recalledBodies(inputs.audits),
+  );
   const labelState = publishedLabelStates(applied.labels, visible.measure_labels);
   const changes = labelChanges(
     await readLabelsPublished(ctx),
@@ -1565,7 +1568,11 @@ export async function runRecordsBundle(
   }
 
   // 5 to 10: disputes, corrections, recompute, stage dates, visibility, asymmetry, change log.
-  const assembled = await assemble(ctx, loaded, merged.rows, opts.exportsDir);
+  const official = officialVotes(merged.rows);
+  if (official.left.length > 0) {
+    ctx.log.warn('records.unofficial_votes_left_out', { rollCalls: official.left.length });
+  }
+  const assembled = await assemble(ctx, loaded, official.rows, opts.exportsDir);
   const rawService = mergeService(loaded.service.scopes);
   const unknownPeopleFilter = filterUnknownPeople({
     rows: assembled.rows,

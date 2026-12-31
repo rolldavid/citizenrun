@@ -8,6 +8,7 @@ import {
 import type { RecordsAuditsFile, RecordsBodyEntry } from '../lib/data-files.ts';
 import {
   MINUTES_AUDIT_MAX_AGE_DAYS,
+  atPublishedVotes,
   auditState,
   bodyAsOf,
   bodyCoverage,
@@ -207,13 +208,38 @@ describe('bodyStage', () => {
     expect(result).toEqual({ stage: 'off', holds: ['members_incomplete'] });
   });
 
-  it('two recall misses fail', () => {
+  it('two recall misses fail the check and leave the body listed', () => {
     const recall = recallState(
       fixtureAudits('tx-house', [{ by: 'agent', drawnOn: '2027-01-05', misses: 2 }]),
     );
     expect(recall).toMatchObject({ kind: 'agent_run', drawn: 30, misses: 2, passed: false });
     const result = bodyStage(fixtureEntry(), checks({ recall }));
-    expect(result).toEqual({ stage: 'off', holds: ['recall_failed'] });
+    expect(result).toEqual({ stage: 'listed', holds: ['recall_failed', 'audit_not_passed'] });
+  });
+
+  it('a body no recall check was made for is listed', () => {
+    const result = bodyStage(fixtureEntry(), checks({ recall: { kind: 'none' } }));
+    expect(result).toEqual({ stage: 'listed', holds: ['recall_missing', 'audit_not_passed'] });
+  });
+
+  it('a passed owner audit with a failed recall check stays listed', () => {
+    const recall = recallState(
+      fixtureAudits('us-house', [{ by: 'agent', drawnOn: '2027-01-05', misses: 2 }]),
+    );
+    const result = bodyStage(
+      congressEntry({ stage_target: 'directed' }),
+      checks({ recall, audit: PASSED_AUDIT }),
+    );
+    expect(result).toEqual({ stage: 'listed', holds: ['recall_failed'] });
+  });
+
+  it('without a recall check the other conditions still hold a body off', () => {
+    const recall: RecallState = { kind: 'none' };
+    const coverage = { coverage: 'no_vote_data', reason: 'no_member_votes' } as const;
+    expect(bodyStage(fixtureEntry(), checks({ recall, coverage })).stage).toBe('off');
+    expect(bodyStage(fixtureEntry(), checks({ recall, motionRulesPass: false })).stage).toBe('off');
+    const members = { complete: 5, total: 10 };
+    expect(bodyStage(fixtureEntry(), checks({ recall, members })).stage).toBe('off');
   });
 
   it('directed requested without a passed audit stays listed', () => {
@@ -245,7 +271,7 @@ describe('bodyStage', () => {
       checks({ recall: recallState(file), audit: auditState(file) }),
     );
     expect(recallState(file)).toEqual({ kind: 'none' });
-    expect(result.stage).toBe('off');
+    expect(result.stage).toBe('listed');
     expect(result.holds).toContain('recall_missing');
   });
 
@@ -300,6 +326,29 @@ describe('bodyStage', () => {
       sort: 3350,
     });
     expect(bodyStage(entry, checks({ audit: PASSED_AUDIT })).stage).toBe('listed');
+  });
+});
+
+describe('atPublishedVotes', () => {
+  const listed = () => recordBodyRow(rowInput({ previous: null }));
+
+  it('19 published votes keep a body off, and 20 do not', () => {
+    expect(listed().stage).toBe('listed');
+    const off = atPublishedVotes(listed(), 19);
+    expect(off).toEqual({ ...listed(), stage: 'off', listed_on: null });
+    expect(atPublishedVotes(listed(), 20)).toEqual(listed());
+  });
+
+  it('a directed body goes off with its dates and composition', () => {
+    const entry = congressEntry({ stage_target: 'directed' });
+    const directed = recordBodyRow(rowInput({ entry, checks: checks({ audit: PASSED_AUDIT }) }));
+    expect(directed.stage).toBe('directed');
+    expect(atPublishedVotes(directed, 3)).toMatchObject({
+      stage: 'off',
+      listed_on: null,
+      directed_on: null,
+      composition: null,
+    });
   });
 });
 

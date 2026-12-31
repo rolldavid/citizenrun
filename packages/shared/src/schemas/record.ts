@@ -785,7 +785,10 @@ export const PersonVoteRowSchema = RecordVoteRowSchema.extend({
 }).meta({ id: 'PersonVoteRow' });
 export type PersonVoteRow = z.infer<typeof PersonVoteRowSchema>;
 
-export const PersonVoteRowPageSchema = pageSchema(PersonVoteRowSchema, 'PersonVoteRowPage');
+/** `olderUnlisted`: on the last page, whether the record holds older votes that are not listed. */
+export const PersonVoteRowPageSchema = pageSchema(PersonVoteRowSchema, 'PersonVoteRowPage')
+  .extend({ olderUnlisted: z.boolean().optional() })
+  .meta({ id: 'PersonVoteRowPage' });
 export type PersonVoteRowPage = z.infer<typeof PersonVoteRowPageSchema>;
 
 /** The measure page (E-REC-03): versions, labels, roll calls and the change log; no member list. */
