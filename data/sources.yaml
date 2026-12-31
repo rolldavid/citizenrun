@@ -88676,3 +88676,21 @@
   notes: 'Discovers and parses county-published Indiana Form CAN-17 small-town candidate filings from August 1 onward across counties with small town councils omitted from the state list, gracefully handling no-election towns and stripping personal addresses.'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: discovered-official-pay-schedules
+  kind: dataset
+  name: 'Official Municipal and County Elected-Official Pay Schedules (HTML and PDF)'
+  publisher: 'U.S. Municipal and County Governments (Verified Official Compensation Schedules)'
+  url: https://www.census.gov/programs-surveys/gus.html
+  terms_url: https://www.census.gov/about/policies.html
+  terms_read_on: 2026-12-31
+  basis: 'Public government compensation ordinances, resolutions, and published salary schedules on official municipal and county government websites (HTML and direct PDF), fetched strictly via robots-compliant crawl requests with zero PII retention.'
+  licence_spdx: null
+  attribution: 'U.S. Municipal and County Governments'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'Reads verified official municipal and county elected-official compensation HTML pages and direct PDFs indexed in data/discovered/exa-civic-lanes.json (city_elected_pay and county_elected_pay), stopping per host on robots disallow or 403/429 responses, rejecting proposed/draft schedules, and stripping all inline PII in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+  credit: false

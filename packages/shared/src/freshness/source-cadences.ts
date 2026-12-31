@@ -2237,6 +2237,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.cdaa.org/CDAAweb/About-Us/California-District-Attorney-Offices.aspx',
     'https://www.cde.ca.gov/re/sd/co/cefcoe.asp',
     'https://www.cde.state.co.us/cdeboard',
+    'https://www.census.gov/programs-surveys/gus.html',
     'https://www.census.gov/quickfacts/fact/table/pinalcountyarizona/POP010220',
     'https://www.chandleraz.gov/government/mayor-and-council',
     'https://www.charemisd.org/wp-content/uploads/2025/10/Ed-Directory-CEISD_2025-26-web.pdf',

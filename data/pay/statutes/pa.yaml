@@ -715,3 +715,85 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Eligible where the county offers a plan: group health insurance if offered generally to county employees (16 Pa.C.S. § 14502) and retirement system membership where the county has a system, excluding officers under 1,000 hours/year (County Pension Law § 10). Excludes per-diem county auditors and the eight home-rule counties.'
+
+  # Election Code § 412.2 (25 P.S. § 2682.2): statutory per-election floor ($75) and ceiling ($200)
+  # for precinct judges of election and inspectors of election across all Pennsylvania counties.
+  - key: 'pa-precinct-election-board-county'
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      template_key_pattern: '^(?:judge|inspector)-of-elections$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 20000
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'In all counties regardless of class, judges of election, inspectors of election, clerks and machine operators shall be paid compensation as fixed by the county board of elections for each election, which amount shall be at least $75 and not more than $200.'
+      citation: '25 P.S. § 2682.2(a) (Election Code § 412.2(a)), maximum per election day'
+    pay_min:
+      amount_cents: 7500
+      period: 'day'
+      annual_floor_cents: null
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'In all counties regardless of class, judges of election, inspectors of election, clerks and machine operators shall be paid compensation as fixed by the county board of elections for each election, which amount shall be at least $75 and not more than $200.'
+      citation: '25 P.S. § 2682.2(a) (Election Code § 412.2(a)), minimum per election day'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Paid per election day as fixed by each county board of elections between $75 and $200, plus additional training and return-of-materials compensation under § 412.2(a.1)-(a.2).'
+
+  - key: 'pa-precinct-election-board-philadelphia'
+    office_types: ['county-clerk']
+    applies_to:
+      jurisdiction_kind: 'city'
+      template_key_pattern: '^philadelphia-(?:judge|inspector)-of-elections$'
+      special_district_functions: null
+      name_pattern: '^Philadelphia city$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 20000
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'In all counties regardless of class, judges of election, inspectors of election, clerks and machine operators shall be paid compensation as fixed by the county board of elections for each election, which amount shall be at least $75 and not more than $200.'
+      citation: '25 P.S. § 2682.2(a) (Election Code § 412.2(a)), maximum per election day'
+    pay_min:
+      amount_cents: 7500
+      period: 'day'
+      annual_floor_cents: null
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+      quote: 'In all counties regardless of class, judges of election, inspectors of election, clerks and machine operators shall be paid compensation as fixed by the county board of elections for each election, which amount shall be at least $75 and not more than $200.'
+      citation: '25 P.S. § 2682.2(a) (Election Code § 412.2(a)), minimum per election day'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Applies to Philadelphia division judges and inspectors of election under Election Code § 412.2(a) (all counties regardless of class).'
+
+  # Public School Code of 1949 § 321 (24 P.S. § 3-321): school directors serve without pay.
+  - key: 'pa-school-directors-unpaid'
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: 'school_district'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+      quote: 'All persons elected or appointed as school directors shall serve without pay except as hereinafter provided.'
+      citation: '24 P.S. § 3-321 (Public School Code of 1949, § 321)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Pennsylvania school directors serve without pay; separate statutory reimbursement of meeting/conference expenses applies.'

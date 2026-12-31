@@ -46,6 +46,7 @@ import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import {
+  extractDiscoveredPaySources,
   isOfficialDiscoveredEntry,
   loadAllDiscoveredRegistries,
   routeDiscoveredRegistriesForState,
@@ -3355,6 +3356,16 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
         for (const item of routed.blockedUnitKeys) {
           blockedByReason.set(item.reason, (blockedByReason.get(item.reason) ?? 0) + 1);
         }
+        const paySources = extractDiscoveredPaySources(discovered, {
+          state,
+          excludedHosts: registers.excludedHosts,
+        });
+        const compensationSchedulePdfs = paySources.filter(
+          (entry) => entry.isPdf && entry.lane !== 'bulk_afr_payroll',
+        ).length;
+        const afrPayrollPortals = paySources.filter(
+          (entry) => entry.lane === 'bulk_afr_payroll',
+        ).length;
         ctx.log.info('bodies.discovered_registries', {
           state,
           body_candidate_units: routed.bodyCandidatesByUnit.size,
@@ -3363,6 +3374,8 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
           unverified_cancellation_leads: routed.unverifiedCancellationLeads.length,
           minutes_and_votes: routed.minutesAndVotes.length,
           compensation_schedules: routed.compensationSchedules.length,
+          compensation_schedule_pdfs: compensationSchedulePdfs,
+          afr_payroll_portals: afrPayrollPortals,
           ballot_measures: routed.ballotMeasures.length,
           campaign_finance: routed.campaignFinance.length,
           how_to_run: routed.howToRun.length,

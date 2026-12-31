@@ -277,3 +277,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Board sets attendance fee up to $100 per regularly or specially called board meeting.'
+  - key: mo-fire-protection-district-directors-max
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['24 - LOCAL FIRE PROTECTION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=321.190
+      quote: 'Each member of the board may receive an attendance fee not to exceed one hundred dollars for attending each regularly called board meeting, or special meeting, but shall not be paid for attending more than two in any calendar month, except that in a county of the first class having a charter form of government, he shall not be paid for attending more than four in any calendar month.'
+      citation: 'RSMo 321.190'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Missouri fire protection district directors may receive up to $100 per meeting (max 2 paid meetings/month, or 4/month in first-class charter counties).'
