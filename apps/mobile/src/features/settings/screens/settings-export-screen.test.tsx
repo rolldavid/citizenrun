@@ -114,12 +114,17 @@ describe('SettingsExportScreenView', () => {
     expect(none.textContent).toContain(
       'Get a copy of your profile, issues, follows, runs and messages as one file.',
     );
+    expect(none.textContent).not.toContain('private');
     expect(within(none).queryByRole('status')).toBeNull();
     expect(within(none).queryByRole('alert')).toBeNull();
     const request = screen.getByTestId('settings.export-request');
     expect(request.textContent).toBe('Request my data');
     fireEvent.click(request);
     expect(onRequest).toHaveBeenCalledTimes(1);
+
+    // Where the person has private chats, it does not promise what the file cannot hold.
+    const without = draw(withData(fixtures.exportNone, { isWithoutPrivate: true }));
+    expect(without.textContent).toContain('Your private messages are not in it.');
 
     // Being built: a notice, and a button that waits for the file.
     const waiting = vi.fn();

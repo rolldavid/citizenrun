@@ -30,6 +30,8 @@ export type ChatEntry = {
   isElsewhere?: boolean;
   /** A private chat this device has no word of, or not yet: nothing is said about its texts. */
   isSilent?: boolean;
+  /** The newest text is an own one that has not left: it waits, or it goes no more until it is asked for. */
+  unsent?: 'waiting' | 'failed';
 };
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it

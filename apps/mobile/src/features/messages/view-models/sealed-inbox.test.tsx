@@ -86,6 +86,23 @@ describe('the list with private chats', () => {
     expect(held?.thread.preview?.text).toBe('See you there');
   });
 
+  it.each([
+    ['not_sent', 'Waiting to send'],
+    ['waiting', 'Waiting to send'],
+    ['sending', 'You · Hello'],
+    ['sent', 'You · Hello'],
+    ['ask_again', 'Not sent.'],
+    ['refused', 'Not sent.'],
+  ] as const)('says of an own text that is %s: %s', (state, words) => {
+    const own = { ...last('2026-11-16T12:00:00.000Z', 'Hello', true), state };
+    const known = privateChat({ chat: 'c', conversation: 'a', other: 'dana', last: own });
+    // The same whether the server knows of the chat or not.
+    for (const chat of [known, { ...known, conversation: null }]) {
+      const rows = withSealedRows(chat.conversation === null ? [] : [row({})], [chat], OPTIONS);
+      expect(rows.map((entry) => presentChatRow(entry, t, CTX, false).preview)).toEqual([words]);
+    }
+  });
+
   it('gives a row no words of a chat with somebody else, nor where nobody knows whom it is about', () => {
     const chat = privateChat({
       chat: 'c',

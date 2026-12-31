@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 
 import { ReauthLayer } from '@/features/auth';
+import { SyncLayer } from '@/features/sealed';
 import type { OpenChats } from '@/lib/protected-chats';
 
 import { InboxListPane } from '../components/inbox-list-pane';
@@ -15,7 +16,15 @@ import { ThreadScreenView } from './thread-screen';
 // The screens of Chats where private chats are open. Their code loads only there.
 
 export function SealedThread({ routeId, open }: { routeId: string; open: OpenChats }): JSX.Element {
-  return <ThreadScreenView vm={useSealedThreadViewModel(routeId, open)} />;
+  const fresh = useFreshStart(open);
+  const vm = useSealedThreadViewModel(routeId, open, fresh.onSync);
+  return (
+    <>
+      <ThreadScreenView vm={vm} />
+      {fresh.sync === null ? null : <SyncLayer vm={fresh.sync} />}
+      <ReauthLayer vm={fresh.reauth} />
+    </>
+  );
 }
 
 export function SealedInbox({

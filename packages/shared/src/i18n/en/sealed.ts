@@ -78,6 +78,7 @@ export const sealed = {
   },
   delete:
     'Its messages and files are deleted from all your devices and your recovery copy. {{name}} keeps theirs.',
+  deleteHere: 'Its messages are deleted from this device. {{name}} keeps theirs.',
   remove: 'It is removed for both of you. {{name}} may have read it already.',
   group: {
     full: 'A group can have {{n}} people.',
@@ -116,6 +117,7 @@ export const sealed = {
   },
   card: {
     sync: 'Your private chats are on your other device.',
+    notHere: 'Your private chats are not in this browser.',
     arriving: 'Getting your chats from your other device',
     added: '{{device}} can read your private chats now.',
     see: 'Devices',

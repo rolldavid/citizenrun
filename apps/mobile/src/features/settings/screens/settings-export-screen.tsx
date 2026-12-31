@@ -137,7 +137,11 @@ export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }
         const block = blockOf(exportState(data.status, now));
         return (
           <>
-            <Text role="body">{t('settings:export.body')}</Text>
+            <Text role="body">
+              {data.isWithoutPrivate === true
+                ? t('settings:export.bodyWithout')
+                : t('settings:export.body')}
+            </Text>
             {block === null ? null : <View style={BLOCK}>{block}</View>}
             {data.own === undefined ? null : (
               <View style={BLOCK}>

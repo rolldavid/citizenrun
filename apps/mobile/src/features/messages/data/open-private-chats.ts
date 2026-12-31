@@ -15,6 +15,7 @@ import {
   blockUser,
   listChatDevices,
   listMyBlocks,
+  reportFromProtectedChat,
   unblockUser,
 } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
@@ -187,7 +188,7 @@ async function fetching(fetch: () => Promise<null>): Promise<null> {
 }
 
 /** A frame about private chats. It is a hint: what counts is what the engine then reads. */
-function take(raw: unknown, chats: ProtectedChats): void {
+function take(raw: unknown, { chats, readBlocked }: OpenChats): void {
   if (typeof raw !== 'object' || raw === null) return;
   const frame: Readonly<Record<string, unknown>> = { ...raw };
   const { type, chat, head, own, message, isOwn } = frame;
@@ -216,6 +217,10 @@ function take(raw: unknown, chats: ProtectedChats): void {
       if (isId(chat) && isId(message) && typeof isOwn === 'boolean') {
         tell(chats.heardRead({ chat, message, isOwn }));
       }
+      return;
+    case 'rooms_reset':
+      // Somebody was blocked or unblocked on another device. Not every connection is told of it.
+      readBlocked().catch(nothing);
   }
 }
 
@@ -231,6 +236,7 @@ function chatsElsewhere(
   startFresh: () => Promise<null>,
 ): ProtectedChats {
   const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
+  const onlyHere = onlyWhile(() => sessionOwner() === account && !storage.isSessionElsewhere());
   return {
     device: () =>
       Promise.resolve({
@@ -259,7 +265,12 @@ function chatsElsewhere(
     deleteChat: refuse,
     accept: refuse,
     block: refuse,
-    report: refuse,
+    // It needs no device: the server is told who it is, and has them blocked as well.
+    report: async ({ id, person }) => {
+      await onlyHere(reportFromProtectedChat)({ id, person });
+      await onlyHere(blockUser)(person);
+      return null;
+    },
     beforeBlocked: refuse,
     setBlocked: refuse,
     numbers: refuse,
@@ -283,7 +294,11 @@ function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
   return runsIn === null ? t('sealed:device.web') : t('sealed:device.browserOn', runsIn);
 }
 
-const NEVER = (): (() => void) => () => undefined;
+/** What such chats have beside their answers: no news, and nobody to hide. */
+const NOTHING_HERE = {
+  onNews: (): (() => void) => () => undefined,
+  readBlocked: () => Promise.resolve(),
+} as const;
 
 /** Opens them on this device, as a new one of the account where it is none yet. */
 function run(account: string, keep: Keep, isFresh: boolean): void {
@@ -350,9 +365,15 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     },
   });
   const chats = chatsThrough(pages);
+  // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
+  const readBlocked = async (): Promise<void> => {
+    const asked = await chats.beforeBlocked(null);
+    await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
+  };
   const open: OpenChats = {
     chats,
     place: 'here',
+    readBlocked,
     onNews: (listener) => {
       listeners.add(listener);
       return () => {
@@ -371,11 +392,6 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     const device = await chats.device(null).catch(nothing);
     if (device !== null && device.state !== 'new') show();
   };
-  // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
-  const readBlocked = async (): Promise<void> => {
-    const asked = await chats.beforeBlocked(null);
-    await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
-  };
   const sync = (): void => {
     fetching(() => chats.sync(null)).catch(nothing);
     readBlocked().catch(nothing);
@@ -390,7 +406,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     opened: sync,
     closed: () => undefined,
     frame: (raw) => {
-      take(raw, chats);
+      take(raw, open);
     },
   });
   const stopSession = onSessionEnd(stop);
@@ -436,7 +452,11 @@ function showElsewhere(account: string): void {
   };
   showPrivateChats({
     status: 'open',
-    open: { chats: chatsElsewhere(account, 'new', startFresh), onNews: NEVER, place: 'elsewhere' },
+    open: {
+      chats: chatsElsewhere(account, 'new', startFresh),
+      ...NOTHING_HERE,
+      place: 'elsewhere',
+    },
   });
 }
 
@@ -444,7 +464,7 @@ function showNowhere(account: string): void {
   const chats = chatsElsewhere(account, 'active', () =>
     Promise.reject(new AskedError('device_not_active')),
   );
-  showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nowhere' } });
+  showPrivateChats({ status: 'open', open: { chats, ...NOTHING_HERE, place: 'nowhere' } });
 }
 
 function askFirst(account: string): void {
@@ -469,7 +489,7 @@ export function openPrivateChats(account: string, isPaused = false): void {
     const chats = chatsElsewhere(account, 'active', () =>
       Promise.reject(new AskedError('device_not_active')),
     );
-    showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nextVersion' } });
+    showPrivateChats({ status: 'open', open: { chats, ...NOTHING_HERE, place: 'nextVersion' } });
     return;
   }
   showPrivateChats({ status: 'opening' });

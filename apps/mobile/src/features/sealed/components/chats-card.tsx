@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 
+import { SEALED_OPEN } from '@/lib/protected-chats';
 import { Nudge } from '@/ui/components/nudge';
 
 import type { ChatsCard, ChatsSeal } from '../view-models/sealed.types';
@@ -15,7 +16,9 @@ type LineCard = Exclude<ChatsCard, { kind: 'keep' }>;
 function wordsOf(card: LineCard, t: ReturnType<typeof useSealedT>['t']): [string, string] {
   switch (card.kind) {
     case 'sync':
-      return [t('sealed:card.sync'), t('sealed:sync')];
+      return SEALED_OPEN
+        ? [t('sealed:card.sync'), t('sealed:sync')]
+        : [t('sealed:card.notHere'), t('sealed:link.freshConfirm')];
     case 'added':
       return [t('sealed:card.added', { device: deviceText(card.device, t) }), t('sealed:card.see')];
     case 'replaced':
