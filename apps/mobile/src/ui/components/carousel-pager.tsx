@@ -36,7 +36,7 @@ export type HoverOrFocusWithin = {
   /** True under a pointer, and while focus is on a part that reports it. */
   visible: boolean;
   /** For the root of what is hovered. */
-  rootProps: { onPointerEnter: () => void; onPointerLeave: () => void };
+  rootProps: { onPointerOver: () => void; onPointerLeave: () => void };
   /** For each part inside that takes focus: true when it gains it, false when it loses it. */
   onFocusChange: (focused: boolean) => void;
 };
@@ -54,7 +54,8 @@ export function useHoverOrFocusWithin(resetKey?: string): HoverOrFocusWithin {
   return {
     visible: hovered || focusedCount > 0,
     rootProps: {
-      onPointerEnter: () => {
+      // Not the enter: React tells of none where what lies under a still pointer was drawn anew.
+      onPointerOver: () => {
         setHovered(true);
       },
       onPointerLeave: () => {

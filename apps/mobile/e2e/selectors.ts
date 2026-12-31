@@ -89,6 +89,8 @@ export const SELECTORS = {
     list: 'votes.list',
     rowReceipt: derived('votes.row', (n: string) => `votes.row-${n}-receipt`),
     rowShare: derived('votes.row', (n: string) => `votes.row-${n}-share`),
+    // What brings the icon into view and takes it out again.
+    rowSharePlace: derived('votes.row', (n: string) => `votes.row-${n}-share-place`),
     detail: 'votes.detail',
     detailShare: derived<'share'>('votes.detail', () => 'votes.detail-share'),
   },
