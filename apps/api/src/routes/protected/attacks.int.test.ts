@@ -3,7 +3,6 @@ import {
   captureOsEvents,
   fakeBytes,
   fakeHash,
-  fakePackage,
   getTestDb,
   idAt,
   insertBlock,

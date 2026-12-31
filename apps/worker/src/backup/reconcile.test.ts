@@ -383,8 +383,12 @@ describe('runReconcile', () => {
     ]);
     expect(report.deviceLists).toEqual({ ...noLists(), entries: 3, applied: 3 });
     expect(report.invalidEntries).toBe(1);
-    // The chats come last of all: what is emptied and marked is what the lists have left.
-    expect(calls.at(-1)).toEqual({ fn: 'settleChats', args: [SINCE, true] });
+    // The chats come after the lists: what is emptied and marked is what those have left. Only the names
+    // of the key log are compared later.
+    expect(calls.slice(-2)).toMatchObject([
+      { fn: 'settleChats', args: [SINCE, true] },
+      { fn: 'compareNames' },
+    ]);
     expect(report.chats).toEqual({ packages: 1, pairings: 2, proofs: 3, marked: 4, copies: 5 });
     expect([...lines, JSON.stringify(report)].some((line) => line.includes(identity))).toBe(false);
   });
