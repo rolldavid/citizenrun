@@ -169,7 +169,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     setSharing(null);
   }, []);
   const files = useChatFiles({
-    isRoom: true,
+    way: 'room',
     kinds: room?.send.can === true && closed === null ? room.send.attachments : NO_KINDS,
     inFront,
     onChoose: dropSharing,

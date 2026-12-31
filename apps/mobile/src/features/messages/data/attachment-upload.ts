@@ -22,6 +22,7 @@ import { keepLocalFile } from './local-files';
 
 // The one photo, video or file of a message, from the moment it is chosen until the message takes it. It
 // goes up at once, while it stands in the bar. A lost connection stops nothing: it waits and goes on.
+// One of a private chat is only made ready here: nothing of it leaves the device before it is encrypted.
 // Nothing about it (its name, its address on the device, its size) reaches a log or an error report.
 
 /** Why something cannot be sent, or did not go up: a rule of the app, or the server's answer. */
@@ -50,6 +51,12 @@ export type AttachmentNotice = 'onlyOne' | 'unreadable' | 'photosBlocked' | 'not
 /** What a send takes over: a new upload for each message, never twice. */
 export type TakenAttachment = LocalAttachment & { uploadId: string; uploadKey: string };
 
+/**
+ * Where it goes. A photo of an ordinary message between two people has an upload kind of its own;
+ * everything else of a chat has one together. What is private is not sent from here.
+ */
+export type AttachmentWay = 'direct' | 'room' | 'private';
+
 export type AttachmentUpload = {
   get: () => ChosenAttachment | null;
   subscribe: (listener: () => void) => () => void;
@@ -62,6 +69,8 @@ export type AttachmentUpload = {
   retry: () => void;
   /** Gives what is ready to a message and empties the bar; null while it is not ready. */
   handOff: (messageKey: string) => TakenAttachment | null;
+  /** The same for a private message, whose file has not gone anywhere yet. */
+  handOver: (messageKey: string) => LocalAttachment | null;
   /** Who hears what is said beside the bar. */
   tell: (listener: (notice: AttachmentNotice) => void) => void;
   /** The bar is there. The answer ends the work with it and frees its files. */
@@ -82,10 +91,14 @@ const FINAL: readonly ErrorCode[] = [
 ];
 
 type Source = PickedMedia | PickedFile;
+/** What is sent. Of a private one the server never hears the type, so it may be any. */
+type ReadyFile = Omit<SendableFile, 'contentType'> & { contentType: string };
 type Held = ChosenAttachment & {
   source: Source;
-  /** What is sent; null until it is made ready. */
-  file: SendableFile | null;
+  /** Null until it is made ready. */
+  file: ReadyFile | null;
+  /** The same, as it goes up from here; null for a private one. */
+  goesUp: SendableFile | null;
   prepared: PreparedFile | null;
   ticket: { uploadId: string; key: string } | null;
 };
@@ -105,12 +118,18 @@ export function fileTypeOf({
   );
 }
 
-function chosen(source: Source): Held {
+const ANY_TYPE = 'application/octet-stream';
+const ANY_FILE = ['*/*'];
+/** A private file may be of any type, also of one that the device cannot name. */
+const typeIn = (way: AttachmentWay, source: PickedFile): string | null =>
+  way === 'private' ? (fileTypeOf(source) ?? source.mimeType ?? ANY_TYPE) : fileTypeOf(source);
+
+function chosen(way: AttachmentWay, source: Source): Held {
   return {
     kind: source.kind,
     previewUri: source.kind === 'file' ? null : source.previewUri,
     name: source.kind === 'file' ? source.name : null,
-    contentType: source.kind === 'file' ? fileTypeOf(source) : null,
+    contentType: source.kind === 'file' ? typeIn(way, source) : null,
     size: source.kind === 'file' ? source.fileSize : null,
     durationMs: source.kind === 'video' ? source.durationMs : null,
     status: 'preparing',
@@ -118,6 +137,7 @@ function chosen(source: Source): Held {
     problem: null,
     source,
     file: null,
+    goesUp: null,
     prepared: null,
     ticket: null,
   };
@@ -151,8 +171,8 @@ function problemOf(outcome: Extract<PrepareOutcome, { kind: 'rejected' }>): Atta
 }
 
 /** A file as it is, or why it cannot be sent. */
-function checked(source: PickedFile): SendableFile | AttachmentProblem {
-  const contentType = fileTypeOf(source);
+function checked(way: AttachmentWay, source: PickedFile): ReadyFile | AttachmentProblem {
+  const contentType = typeIn(way, source);
   if (contentType === null) return 'fileType';
   const { fileSize: size, previewUri } = source;
   if (size === null || size === 0) return 'unreadable';
@@ -169,11 +189,8 @@ function stepOf(error: unknown): Step {
   return { problem: code };
 }
 
-/**
- * One bar's attachment. `isRoom`: a photo of a message between two people has an upload kind of its
- * own; everything else of a chat has one together.
- */
-export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
+/** One bar's attachment. */
+export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
   let held: Held | null = null;
   let run: Run | null = null;
   let isOpen = false;
@@ -212,15 +229,18 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
     if (isCurrent(own) && held?.progress !== progress) change({ progress });
   };
 
-  const makeReady = async (own: Run, source: Source): Promise<SendableFile | null> => {
+  /** Null where it did not get ready, or is over. */
+  const makeReady = async (own: Run, source: Source): Promise<Held | null> => {
     if (source.kind === 'file') {
-      const file = checked(source);
+      const file = checked(way, source);
       if (typeof file === 'string') {
         end('refused', file);
         return null;
       }
-      change({ file, size: file.size });
-      return file;
+      const contentType = fileTypeOf(source);
+      const isSentHere = way !== 'private' && contentType !== null;
+      change({ file, size: file.size, goesUp: isSentHere ? { ...file, contentType } : null });
+      return held;
     }
     const { signal } = own.controller;
     const outcome =
@@ -239,8 +259,9 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
     switch (outcome.kind) {
       case 'ready': {
         const { file } = outcome;
-        change({ file, prepared: file, size: file.size, durationMs: file.durationMs });
-        return file;
+        const goesUp = way === 'private' ? null : file;
+        change({ file, goesUp, prepared: file, size: file.size, durationMs: file.durationMs });
+        return held;
       }
       case 'rejected':
         end('refused', problemOf(outcome));
@@ -258,7 +279,8 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
     const { signal } = own.controller;
     let ticket: UploadTicket;
     try {
-      const purpose: CreateUploadBody['purpose'] = kind === 'photo' && !isRoom ? 'message' : 'chat';
+      const purpose: CreateUploadBody['purpose'] =
+        kind === 'photo' && way === 'direct' ? 'message' : 'chat';
       const { contentType, size } = file;
       ticket = await createUpload({ kind, purpose, contentType, size }, { signal });
     } catch (error) {
@@ -289,8 +311,14 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
 
   const work = async (own: Run, first: Held): Promise<void> => {
     const { signal } = own.controller;
-    const file = first.file ?? (await makeReady(own, first.source));
-    if (file === null || !isCurrent(own)) return;
+    const made = first.file === null ? await makeReady(own, first.source) : first;
+    if (made === null || !isCurrent(own)) return;
+    const { goesUp: file } = made;
+    if (file === null) {
+      run = null;
+      change({ status: 'ready', progress: null });
+      return;
+    }
     let failures = 0;
     for (;;) {
       if (!isAppOnline()) {
@@ -363,7 +391,26 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
       onNotice('onlyOne');
     }
     remove();
-    start(chosen(first));
+    start(chosen(way, first));
+  };
+
+  const handOver = (messageKey: string): LocalAttachment | null => {
+    if (held?.status !== 'ready' || held.file === null) return null;
+    const { kind, name, file, prepared, durationMs } = held;
+    const local: LocalAttachment = {
+      kind,
+      name,
+      contentType: file.contentType,
+      uri: file.previewUri,
+      size: file.size,
+      // A browser that could not read a video answers 0 for its sides.
+      width: prepared === null || prepared.width === 0 ? null : prepared.width,
+      height: prepared === null || prepared.height === 0 ? null : prepared.height,
+      durationMs,
+    };
+    keepLocalFile(messageKey, local, filesOf(held));
+    show(null);
+    return local;
   };
 
   return {
@@ -381,7 +428,7 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
           ? upload.pickAvatarPhoto()
           : kind === 'video'
             ? upload.pickVideo()
-            : upload.pickFile(FILE_CONTENT_TYPES);
+            : upload.pickFile(way === 'private' ? ANY_FILE : FILE_CONTENT_TYPES);
       choosing.then(
         (outcome) => {
           if (isOpen && isSameSession()) take(outcome);
@@ -407,23 +454,12 @@ export function createAttachmentUpload(isRoom: boolean): AttachmentUpload {
       if (held?.status === 'stopped' || held?.status === 'failed') start(held);
     },
     handOff: (messageKey) => {
-      if (held?.status !== 'ready' || held.file === null || held.ticket === null) return null;
-      const { kind, name, file, prepared, ticket, durationMs } = held;
-      const local: LocalAttachment = {
-        kind,
-        name,
-        contentType: file.contentType,
-        uri: file.previewUri,
-        size: file.size,
-        // A browser that could not read a video answers 0 for its sides.
-        width: prepared === null || prepared.width === 0 ? null : prepared.width,
-        height: prepared === null || prepared.height === 0 ? null : prepared.height,
-        durationMs,
-      };
-      keepLocalFile(messageKey, local, filesOf(held));
-      show(null);
+      const ticket = held?.ticket ?? null;
+      const local = ticket === null ? null : handOver(messageKey);
+      if (ticket === null || local === null) return null;
       return { ...local, uploadId: ticket.uploadId, uploadKey: ticket.key };
     },
+    handOver,
     tell: (listener) => {
       onNotice = listener;
     },
