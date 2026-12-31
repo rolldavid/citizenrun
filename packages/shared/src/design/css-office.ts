@@ -2,8 +2,8 @@
 // the app draws it in (DS-css): its topic, who holds it, its notices, its facts, and Run.
 import { AWAITED_ROW } from '../pages/awaited-row.ts';
 import { pageHeroRules } from './css-page.ts';
-import { cssRole, LINK_UNDERLINE_OFFSET, linearGradientCss, px } from './css-values.ts';
-import { breakpoints, color, gradient, radius, rule, size, space } from './tokens.ts';
+import { cssRole, LINK_UNDERLINE_OFFSET, linearGradientCss, px, under } from './css-values.ts';
+import { breakpoints, color, gradient, radius, rule, size, space, wordsFrom } from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
 import { typeRoles } from './type.ts';
 
@@ -23,6 +23,9 @@ export function officeHeroRules(): string[] {
     `display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:${String(lines)};overflow:hidden`;
   const raised = 'background:var(--surface);box-shadow:var(--elevation-raised)';
   const gap = px(space.x2 + space.pip);
+  /** What stands first in the bar has a line of its own, and Follow takes the width of the next. */
+  const over = (bar: string): string =>
+    `${bar}{flex-wrap:wrap}${bar} .os-page__run{flex-basis:100%}${bar} .os-page__follow{flex:1}`;
   return [
     ...pageHeroRules({ fitted: false }),
     `:root{${colors('light')}}`,
@@ -88,6 +91,13 @@ export function officeHeroRules(): string[] {
       ([window, bar]) =>
         `@media ${window ?? ''}{#os-hero ${bar ?? ''}.os-page__discuss{width:${px(size.target)};height:${px(size.target)};min-height:0;padding:0;border-radius:${px(radius.full)}}${bar ?? ''}.os-page__discuss svg{display:block}${bar ?? ''}.os-page__discuss span{display:none}}`,
     ),
+    // With larger text the bar's own sides give way, and why nobody can run stands over the buttons.
+    under(
+      wordsFrom.wholeLabels,
+      `.os-page__act:has(.os-page__bar3){padding-left:${px(space.x3)};padding-right:${px(space.x3)}}.os-page__bar3{column-gap:${px(space.x1)}}` +
+        `${over('.os-page__bar3--line')}.os-page__bar3--line .os-page__run>*{min-height:${px(typeRoles.bodyStrong.lineHeight)};padding:0;background:none}`,
+    ),
+    under(wordsFrom.officeRun, over('.os-page__bar3:has(.os-page__follow)')),
     from(
       breakpoints.medium,
       `#os-hero .os-page__heading{${clamp(3)}}.os-page__wait{min-height:${px(AWAITED_ROW.wider)}}`,

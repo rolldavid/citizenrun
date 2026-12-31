@@ -16,7 +16,7 @@ import { TextGrow } from '@/ui/components/text-grow';
 import { ZipField } from '@/ui/components/zip-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, rule, size, space, wordsFrom } from '@/ui/tokens';
 import type { TypeRole } from '@/ui/typography';
 
 import type { Line } from '../scene/quiet';
@@ -128,7 +128,7 @@ export function LandingHero({
   onEnd: (end: number) => void;
 }): JSX.Element {
   const { t } = useTranslation(['landing', 'common']);
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, width } = useBreakpoint();
   const insets = useSafeAreaInsets();
   // What is typed stays in memory and goes to the view-model alone.
   const [zip, setZip] = useState('');
@@ -137,7 +137,8 @@ export function LandingHero({
   const { hero } = landingWide;
   const side =
     stage === null ? size.landing.side[breakpoint] : stage.left + landingWide.left * stage.scale;
-  const titleRole = TITLES[breakpoint];
+  // A page enlarged past what holds its longest word whole takes the smaller step.
+  const titleRole = width < wordsFrom.heroHeadline ? 'display' : TITLES[breakpoint];
   const lineRole = breakpoint === 'compact' ? 'leadStrong' : 'title';
   const grown = (role: TypeRole, at: readonly [number, number]): number =>
     stage === null ? 1 : sizeOn(stage, at) / typeRoles[role].size;

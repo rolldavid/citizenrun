@@ -11,7 +11,7 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
-import { color, gutter, rule, size, space, z } from '@/ui/tokens';
+import { color, gutter, rule, size, space, wordsFrom, z } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { ActionRow } from './action-row';
@@ -533,6 +533,44 @@ describe('ActionRow', () => {
     ]);
     // A bar with none keeps no place for it.
     expect(draw({ ...stickyDiscuss, discuss: null }).children).toHaveLength(2);
+  });
+
+  it('gives why nobody can run, and Run itself, a line of their own in a window large text narrows', () => {
+    const { stickyDiscuss } = STATES;
+    const at = (
+      run: RunSlot,
+      width: number,
+      more: Partial<ActionRowProps> = {},
+    ): { over: boolean; first: HTMLElement; follow: HTMLElement | null } => {
+      layout.width = width;
+      const root = draw({ ...stickyDiscuss, run, ...more });
+      const first = screen.getByTestId(`${stickyDiscuss.testID}-run`);
+      const follow = screen.queryByTestId(`${stickyDiscuss.testID}-follow`);
+      // What stands over the two others is not in a row with them.
+      const row = root.firstElementChild;
+      return { over: row?.contains(first) === true && row.contains(follow), first, follow };
+    };
+    const closed: RunSlot = { state: 'unavailable', label: 'No filing details yet' };
+    expect(at(closed, 360).over).toBe(false);
+    expect(at(closed, wordsFrom.wholeLabels).over).toBe(false);
+    for (const width of [wordsFrom.wholeLabels - 1, 300, 276, 240]) {
+      const { over, first } = at(closed, width);
+      expect(over, String(width)).toBe(true);
+      // Words alone, as high as their line: no button that cannot be pressed takes the page's room.
+      expect(first.textContent).toBe('No filing details yet');
+      expect(screen.queryByRole('button', { name: /No filing details yet/ })).toBeNull();
+      expect(first.style.getPropertyValue('-webkit-line-clamp')).toBe('');
+    }
+    // Run stands beside the others while "Running" is whole there, and says all of it above them.
+    for (const state of ['idle', 'running'] as const) {
+      expect(at({ state }, 276).over, state).toBe(false);
+      expect(at({ state }, wordsFrom.officeRun).over, state).toBe(false);
+      expect(at({ state }, wordsFrom.officeRun - 1).over, state).toBe(true);
+      expect(at({ state }, 240).first.getAttribute('role') ?? 'button', state).toBe('button');
+    }
+    // An office nobody can follow any more has the room beside its one button.
+    expect(at(closed, 276, { onToggleFollow: null }).follow).toBeNull();
+    expect(screen.getByRole('button', { name: /No filing details yet/ })).toBeDefined();
   });
 
   it('Run is always in its slot', () => {

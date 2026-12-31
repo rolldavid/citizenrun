@@ -406,7 +406,12 @@ function actions({ viewer, office, ctx }: Drawn): string {
       ? `<button type="button" class="os-page__follow" ${control(OFFICE_CONTROLS.follow, 'act')} ${twin}>${escapeHtml(t('common:ui.actions.follow'))}</button>`
       : '';
   const discuss = `<button type="button" class="os-page__discuss" ${control(OFFICE_CONTROLS.discuss, 'act')} aria-label="${escapeHtml(t('campaigns:discussName', { name: office.title }))}">${serverIcon('chats', size.icon.standard)}<span>${escapeHtml(t('campaigns:discuss'))}</span></button>`;
-  return `<div class="os-page__act"><div class="os-page__bar3${reason === null || mine ? '' : ' os-page__bar3--not'}"><div class="os-page__run">${run}</div>${follow}${discuss}</div></div>`;
+  // Beside a reason Discuss is its sign, and with larger text the reason stands over the buttons.
+  const forms = [
+    ...(reason === null || mine ? [] : [' os-page__bar3--not']),
+    ...(reason === null || follow === '' ? [] : [' os-page__bar3--line']),
+  ].join('');
+  return `<div class="os-page__act"><div class="os-page__bar3${forms}"><div class="os-page__run">${run}</div>${follow}${discuss}</div></div>`;
 }
 
 /**

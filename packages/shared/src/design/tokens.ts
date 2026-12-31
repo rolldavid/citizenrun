@@ -715,6 +715,11 @@ export const wordsFrom = {
   exploreHeading: 271, // Issues, All topics, and the icons of Grid and Map
   wholeLabels: 320, // the least phone: under it a button takes the lines its label needs
   exploreModes: 337, // Issues, All topics, and Grid and Map with their words
+  appBarLine: 356, // the short line of the announcement bar beside its button
+  tabWords: 312, // the five words of the tab bar at their size, on tabs as wide as their pill
+  officeRun: 268, // "Running" beside Follow and Discuss
+  zipButton: 304, // what a ZIP code's field reads while it is empty, beside "Show offices"
+  heroHeadline: 264, // the longest words of the landing's headline and of its steps at their size
 } as const;
 
 /** Stacking order: paint order only. Shadows are the elevation steps above. */

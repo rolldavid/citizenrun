@@ -537,6 +537,34 @@ describe('server CSS from tokens', () => {
     expect(EXPLORE_HERO_CSS).toContain(
       under(wordsFrom.exploreHeading, '.os-explore__issues-name{position:absolute;'),
     );
+    // The bar over the page keeps its line for readers, and its tabs take the smaller step of their words.
+    for (const sheet of [EXPLORE_HERO_CSS, PAGE_HERO_CSS, OFFICE_HERO_CSS]) {
+      expect(sheet).toContain(
+        under(
+          wordsFrom.appBarLine,
+          `.os-app-bar__line{position:absolute;width:${px(rule.hairline)};`,
+        ),
+      );
+    }
+    expect(EXPLORE_HERO_CSS).toContain(
+      under(wordsFrom.tabWords, '.os-frame__tabs{padding-left:0;'),
+    );
+    // Why nobody can run, then Run itself, stand over the other two buttons of an office's bar.
+    expect(OFFICE_HERO_CSS).toMatch(
+      new RegExp(
+        `min-width:${px(wordsFrom.wholeLabels)}\\)\\{[^\n]*bar3--line\\{flex-wrap:wrap\\}`,
+      ),
+    );
+    expect(OFFICE_HERO_CSS).toContain(
+      under(wordsFrom.officeRun, '.os-page__bar3:has(.os-page__follow){flex-wrap:wrap}'),
+    );
+    // The landing's button goes under its field, and its headings step down before a word breaks.
+    expect(LANDING_HERO_CSS).toContain(
+      under(wordsFrom.zipButton, '.os-landing__zip{flex-direction:column;'),
+    );
+    for (const heading of ['.os-landing__words h1', '.os-landing__step h2']) {
+      expect(LANDING_HERO_CSS).toContain(under(wordsFrom.heroHeadline, `${heading}{font:`));
+    }
     // A label never breaks in two lines, and a place gives way to its neighbors.
     for (const block of ['.os-frame__ways a', '.os-explore__issues-all', '.os-frame__tabs span']) {
       const line = EXPLORE_HERO_CSS.split('\n').find((one) => one.startsWith(`${block}{`));

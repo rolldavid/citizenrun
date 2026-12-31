@@ -5,16 +5,16 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { size, space } from '@/ui/tokens';
+import { rule, size, space, wordsFrom } from '@/ui/tokens';
 
 import { Button } from './button';
 import { IconButton } from './icon-button';
 import { Text } from './text';
 
 export type GetAppBarProps = {
-  /** One line, translated. It ends in an ellipsis where the window is too narrow for it. */
+  /** One line, translated. */
   text: string;
-  /** Said in place of `text` on a phone, where the whole line would be cut. */
+  /** Said in place of `text` on a phone, where the whole line would be cut. A window too narrow for it leaves it to screen readers. */
   shortText?: string;
   buttonLabel: string;
   onGetApp: () => void;
@@ -45,6 +45,13 @@ const MIDDLE: ViewStyle = {
 };
 // The line gives way first: the two buttons keep their own width.
 const LINE: ViewStyle = { flexShrink: 1 };
+// Out of sight, and still read by a screen reader.
+const UNSEEN: ViewStyle = {
+  position: 'absolute',
+  width: rule.hairline,
+  height: rule.hairline,
+  overflow: 'hidden',
+};
 
 /**
  * C-GetAppBar: the announcement bar above the shell on the web. One line and one small button in
@@ -71,7 +78,7 @@ export function GetAppBar({
     >
       <View style={SPACER} />
       <View style={MIDDLE}>
-        <View style={LINE}>
+        <View style={layout.width < wordsFrom.appBarLine ? UNSEEN : LINE}>
           <Text role="caption" numberOfLines={1}>
             {layout.breakpoint === 'compact' ? shortText : text}
           </Text>

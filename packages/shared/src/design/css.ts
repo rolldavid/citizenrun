@@ -17,6 +17,8 @@ import {
   px,
   rgba,
   WRAPS_AS_THE_APP,
+  under,
+  UNSEEN,
 } from './css-values.ts';
 import { EMAIL_MARK_STYLES } from './email-mark.ts';
 import { issue } from './issues.ts';
@@ -438,7 +440,6 @@ function tileProperties(theme: ThemeName): string {
 }
 
 /** What a screen reader reads and the eye does not. */
-const UNSEEN = `position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden`;
 
 /**
  * An office or a candidate of Explore as a row, one per line: what stands in a tile's place in a window
@@ -553,8 +554,11 @@ function exploreHeroRules(): string[] {
     `.os-explore__notice a{display:flex;flex:none;align-items:center;min-height:${px(size.buttonSmall)};margin-left:${px(size.icon.medium + space.x3)};padding:0 ${px(space.x3)};border-radius:${px(radius.full)};${edged};${cssRole('label')}}`,
     `.os-explore__title{${UNSEEN}}`,
     `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
-    `@media not all and (min-width:${px(wordsFrom.exploreModes)}){.os-explore__view span{display:none}.os-explore__view svg{width:${px(size.icon.medium)};height:${px(size.icon.medium)}}}`,
-    `@media not all and (min-width:${px(wordsFrom.exploreHeading)}){.os-explore__issues-name{${UNSEEN}}}`,
+    under(
+      wordsFrom.exploreModes,
+      `.os-explore__view span{display:none}.os-explore__view svg{width:${px(size.icon.medium)};height:${px(size.icon.medium)}}`,
+    ),
+    under(wordsFrom.exploreHeading, `.os-explore__issues-name{${UNSEEN}}`),
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
     '#os-hero .os-explore__view[aria-pressed=true]{background:var(--selected-bg);color:var(--on-brand);box-shadow:var(--shadow-brand)}',
     // The field for a ZIP code, which only the app reads, and the button that asks the device.
@@ -633,6 +637,7 @@ function landingHeroRules(): string[] {
   const from = (width: number, rules: string): string =>
     `@media (min-width:${px(width)}){${rules}}`;
   const { side, field, fieldHeight } = size.landing;
+  const ground = `padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-radius:${px(radius.row)};background:var(--surface);color:var(--text);box-shadow:var(--shadow-featured)`;
   const percent = (share: number): string => `${String(Math.round(1e4 * share) / 100)}%`;
   const vw = (share: number): string => `${String(Math.round(1e4 * share) / 100)}vw`;
   const alphaHex = (alpha: number): string =>
@@ -708,11 +713,12 @@ function landingHeroRules(): string[] {
     `.os-landing__nav a:first-child{margin-right:${px(-space.x1)};padding:${px(space.x2)};border:0}.os-landing__nav .os-landing__up{border-color:currentColor}.os-landing__nav .os-landing__in{${white}}`,
     `.os-landing__words{width:100%;max-width:${px(landingWords.compact + 2 * side.compact)};padding:${px(space.x6)} var(--side) 0}`,
     `.os-landing__words h1{overflow-wrap:break-word;${cssRole('displayHeroMedium')}}`,
+    under(wordsFrom.heroHeadline, `.os-landing__words h1{${cssRole('display')}}`),
     `.os-landing__claim{margin-top:${px(space.x3)};${cssRole('leadStrong')}}`,
     `.os-landing__go{${go}}.os-landing__words .os-landing__go{margin-top:${px(space.x6)};max-width:${px(field)}}`,
     `.os-landing__or{margin:${px(space.x3)} 0;font:${cssFont('label')}}`,
     // The field for a ZIP code, which only the app reads.
-    `.os-landing__zip{display:flex;align-items:center;gap:${px(space.x2)};max-width:${px(field)};min-height:${px(fieldHeight)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-radius:${px(radius.row)};background:var(--surface);color:var(--text);box-shadow:var(--shadow-featured)}`,
+    `.os-landing__zip{display:flex;align-items:center;gap:${px(space.x2)};max-width:${px(field)};min-height:${px(fieldHeight)};${ground}}`,
     `#os-hero .os-landing__zip:has(input:focus){outline:${px(rule.fieldState)} solid var(--brand-text);outline-offset:${px(-rule.fieldState)}}`,
     `.os-landing__code{display:flex;flex:1;min-width:0;align-self:stretch;align-items:center;gap:${px(space.x2)};cursor:text}.os-landing__code svg{color:var(--text-secondary)}`,
     // What the field reads while it is empty lies in the place of its text.
@@ -720,6 +726,12 @@ function landingHeroRules(): string[] {
     '.os-landing__empty{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-secondary);pointer-events:none}.os-landing__entry input:not(:placeholder-shown)+.os-landing__empty{visibility:hidden}',
     `.os-landing__show{display:flex;align-items:center;justify-content:center;min-height:${px(size.button)};padding:0 ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)};background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:${cssFont('bodyStrong')}}`,
     '#os-hero .os-landing__show:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
+    // With larger text the button goes under the field, at its full width.
+    under(
+      wordsFrom.zipButton,
+      `.os-landing__zip{flex-direction:column;align-items:stretch;gap:${px(space.x3)};padding:0;background:none;box-shadow:none}.os-landing__code{flex:none;min-height:${px(fieldHeight)};${ground};padding-right:${px(space.x4)}}.os-landing__show{min-height:${px(size.buttonLarge)}}` +
+        `#os-hero .os-landing__zip:has(input:focus){outline:0}#os-hero .os-landing__code:has(input:focus){outline:${px(rule.fieldState)} solid var(--brand-text);outline-offset:${px(-rule.fieldState)}}`,
+    ),
     '@media (scripting:none){.os-landing__or,.os-landing__zip{display:none}}',
     `.os-landing__card{display:block;position:relative;${cardUnder(endCompact, landingScene.tile.compact)};margin:auto;border-radius:${px(radius.card)};overflow:hidden;box-shadow:var(--shadow-overlay);background:var(--surface)}.os-landing__card svg{width:100%;height:auto}.os-landing__card text{font-family:var(--font-sans)}`,
     // The link lies over the drawing. Its ring is the card's: the card cuts off what leaves it.
@@ -728,6 +740,7 @@ function landingHeroRules(): string[] {
     `@media (scripting:enabled) and (max-height:${px(endCompact + landingFirst.room + landingFirst.least)}){.os-landing__card{display:none}}`,
     `.os-landing__step{max-width:${px(size.landingMax.base)};margin:0 auto;padding:${px(2 * space.x12)} var(--side) 0}`,
     `.os-landing__step h2{margin:${px(space.x3)} 0;${cssRole('display')}}`,
+    under(wordsFrom.heroHeadline, `.os-landing__step h2{${cssRole('title')}}`),
     `.os-landing__label{color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
     `.os-landing__line{color:var(--text-secondary);${cssRole('leadCompact')}}`,
     `.os-landing__end{display:grid;justify-items:center;gap:${px(space.x6)};margin-top:${px(2 * space.x12)};padding:${px(3 * space.x12)} var(--side);border-radius:${px(radius.hero)} ${px(radius.hero)} 0 0;text-align:center}`,
