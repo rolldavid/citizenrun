@@ -353,6 +353,16 @@ export function useSealedThreadViewModel(
   // the one with this person, or closes.
   const { refetch: refetchLookup } = lookup;
   const { refetch: refetchConversation } = conversationQuery;
+  // Somebody who blocks closes the chat for the other one too, and it is there again after that. A text
+  // that arrives in it says so: the server is asked once for each, and never by the clock.
+  const isClosedHere = conversationQuery.error?.code === 'not_found';
+  const here = list.data?.find((one) => one.conversation === conversationId);
+  const newest = conversationId === null ? null : (here?.last?.message ?? null);
+  const closedAt = useRef(newest);
+  useEffect(() => {
+    if (isClosedHere && newest !== closedAt.current) void refetchConversation();
+    closedAt.current = newest;
+  }, [isClosedHere, newest, refetchConversation]);
   const onSomebodyElse = useCallback(() => {
     setLocal(losing);
   }, []);

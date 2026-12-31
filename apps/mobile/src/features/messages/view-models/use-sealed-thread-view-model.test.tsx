@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { ChatOnScreen, ChatView, OpenChats } from '@/lib/protected-chats';
+import { liveKeys } from '@/lib/realtime/query-keys';
 import { endSession } from '@/lib/session-generation';
 import {
   addressPendingShare,
@@ -1118,6 +1119,42 @@ describe('a private chat on this device', () => {
       open.tell();
     });
     expect(data().composer.mode).toBe('open');
+  });
+
+  it('comes back once a new text arrives in a chat the server had closed', async () => {
+    const last = { from: OTHER_ID, isOwn: false, time: 1_000, state: null } as const;
+    const textOf = (message: string, body: string): typeof known => ({
+      ...known,
+      last: { ...last, message, content: { t: 'text', body, files: [] } },
+    });
+    const open = privateChats(FIXTURE_USER_ID, { chats: [textOf(FIRST, 'one')] });
+    const { data, result } = await render(open);
+    const asked = () =>
+      stub.requests.filter(({ path }) => path === `/v1/conversations/${ID}`).length;
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/conversations/${ID}`,
+        reply: apiError(404, 'not_found'),
+      },
+    ]);
+    await run(() => {
+      void queryClient.get().refetchQueries({ queryKey: liveKeys.conversation(ID) });
+    });
+    expect(result.current).toMatchObject({ status: 'error', code: 'not_found' });
+    const before = asked();
+    await run(() => {
+      open.tell();
+    });
+    expect(asked()).toBe(before);
+    answer();
+    await run(() => {
+      open.now.chats = [textOf(SECOND, 'two')];
+      open.now.lines = [privateText({ message: SECOND, body: 'two' })];
+      open.tell();
+    });
+    expect(asked()).toBe(before + 1);
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['two']);
   });
 
   it('reports the account alone and leaves the chat', async () => {
