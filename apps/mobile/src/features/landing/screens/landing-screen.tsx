@@ -28,6 +28,7 @@ import { stageIn } from '../components/stage';
 import type { Line } from '../scene/quiet';
 import type { Frame } from '../scene/story';
 import { useScene, useWideScene } from '../scene/use-scene';
+import { useStops } from '../scene/use-stops';
 import type { WideFrame } from '../scene/wide/frame';
 import type { LandingStepId, LandingViewModel } from '../view-models/landing.types';
 
@@ -209,6 +210,8 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
     route: isMoving ? route : null,
   });
 
+  const held = useStops(scroll, isMoving ? route : null, box.height);
+
   const isWide = breakpoint === 'expanded';
   const isCompact = breakpoint === 'compact';
   const sceneSide = isCompact ? side.compact : side.medium;
@@ -279,13 +282,15 @@ export function LandingScreenView({ vm }: { vm: LandingViewModel }): JSX.Element
       <AnimatedScroll
         ref={scroll}
         testID={LANDING_TEST_IDS.screen}
-        style={PAGE}
+        {...held.props}
+        style={[PAGE, held.props.style]}
         onScroll={onScroll}
         scrollEventThrottle={EACH_FRAME}
         // The words would leave the picture that stands behind them.
         bounces={false}
         overScrollMode="never"
       >
+        {held.marks}
         <View
           style={{ minHeight: heroHeight }}
           onLayout={(event) => {

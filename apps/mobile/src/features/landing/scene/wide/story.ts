@@ -2,6 +2,7 @@
 // from one step to the next, one at a time and to its end; and what a step does by itself is played
 // once. None of them moves against the direction in which the reader last scrolled.
 import { between, clamp } from './curves';
+import { BEGUN } from './plan';
 import type { WidePlace, WidePlan } from './plan';
 
 export type WideStory = {
@@ -36,8 +37,6 @@ export const OWN: Readonly<Record<WidePlace, number>> = [0, 0, 0.78, 0, 1.5, 1.0
 /** The first step waits here until the camera is this near. */
 const GATE = 0.6 / 1.35;
 const NEAR = 0.93;
-/** The share of a way after which the reader has set out on it. */
-const BEGUN = 0.12;
 const PAUSE = 0.16;
 /** Only so much the other way is a change of direction. */
 const TREMBLE = 0.03;
