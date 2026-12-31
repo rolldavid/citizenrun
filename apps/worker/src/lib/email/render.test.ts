@@ -55,15 +55,13 @@ describe('user emails', () => {
     expect(freshStart().text).not.toContain(BRAND.displayName);
   });
 
-  it('says when the backup of private chats was set aside, and how long a passkey still opens it', () => {
+  it('says when the backup of private chats was changed', () => {
     const at = '2027-03-05T23:30:00.000Z';
     const publicUrl = 'https://app.example.test';
     const data = { at, locale: 'en', contacts: FIXTURE_CONTACTS, publicUrl };
     const email = renderEmail('chats_copy_aside', data, t);
-    expect(email.subject).toBe('The backup of your private chats was turned off or replaced');
-    expect(email.text).toContain(
-      'This was on March 5, 2027 at 11:30 PM UTC. Your passkey still opens the old one for 30 days.',
-    );
+    expect(email.subject).toBe("Your private chats' backup was changed");
+    expect(email.text).toContain('This was on March 5, 2027 at 11:30 PM UTC.\n');
     expect(email.text).toContain('https://app.example.test/settings/account');
     expect(email.headers).toBeNull();
     expect(email.text).not.toMatch(/emailChatsCopyAside|\{\{/);

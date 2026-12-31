@@ -190,8 +190,8 @@ export const notifications = {
     cta: 'Open account settings',
   },
   emailChatsCopyAside: {
-    subject: 'The backup of your private chats was turned off or replaced',
-    when: 'This was on {{date}} at {{time}} UTC. Your passkey still opens the old one for 30 days.',
+    subject: "Your private chats' backup was changed",
+    when: 'This was on {{date}} at {{time}} UTC.',
     notYou:
       "If this wasn't you, someone else can use one of your devices. Log out everywhere in Settings.",
     cta: 'Open account settings',
