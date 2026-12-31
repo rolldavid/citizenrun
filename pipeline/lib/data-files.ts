@@ -947,6 +947,13 @@ export const RegistryBoundarySchema = z
     format: z.enum(['geojson', 'shapefile']),
     name_field: text(100),
     id_field: text(100),
+    prev_name_field: text(100).nullable().optional(),
+    unit_id_prefix: text(40).nullable().optional(),
+    boundary_kind: z.enum(['legal_border', 'tax_map', 'service_area', 'coterminous']).optional(),
+    map_year: text(40).nullable().optional(),
+    dissolve_by_name: z.boolean().optional(),
+    exclude_names: z.array(text(200)).max(50).optional(),
+    county_geoids: z.array(GeoidCountySchema).min(1).max(20).optional(),
     type_field: text(100).nullable(),
     type_values: z.array(text(200)).min(1).max(200).nullable(),
     licence_text: text(2000),
@@ -1023,6 +1030,7 @@ export const UnitOverrideSchema = z
     tab: z
       .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
       .optional(),
+    unit_type: z.enum(['1 - COUNTY', '2 - MUNICIPAL', '3 - TOWNSHIP']).optional(),
     county_area_name: text(200).optional(),
     function_name: text(200).optional(),
     school_level_description: text(200).optional(),

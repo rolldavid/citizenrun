@@ -18,6 +18,8 @@ import {
   ME_ATTACHMENTS_URL,
   ME_BASE_URL,
   ME_MIN_ATTACHMENT_BYTES,
+  parseMeEditionTimestamp,
+  parseMeVersionWhen,
   resolveMeFinanceOffice,
 } from '../../../sources/finance/me-summary.ts';
 import type { MeAttachment } from '../../../sources/finance/me-summary.ts';
@@ -224,11 +226,27 @@ export function selectMeCandidateAttachments(text: string, today: string): MeAtt
         ? (obj['version'] as Record<string, unknown>)
         : {};
     const whenRaw = typeof version['when'] === 'string' ? version['when'] : '';
+    const editionTimestamp = parseMeEditionTimestamp(title, today);
+    const versionWhen = parseMeVersionWhen(whenRaw, today);
     const parsedDate = parseMeDate(whenRaw);
-    const versionDate = parsedDate !== null && parsedDate <= today ? parsedDate : null;
+    const versionDate =
+      versionWhen !== null
+        ? versionWhen.slice(0, 10)
+        : parsedDate !== null && parsedDate <= today
+          ? parsedDate
+          : null;
     ranked.push({
       priority,
-      attachment: { id, title, downloadUrl, fileSize, versionDate },
+      attachment: {
+        id,
+        title,
+        family: 'candidate_registrations',
+        downloadUrl,
+        fileSize,
+        editionTimestamp,
+        versionWhen,
+        versionDate,
+      },
     });
   }
   return ranked

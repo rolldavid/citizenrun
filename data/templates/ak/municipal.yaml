@@ -79,6 +79,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility: []
@@ -166,6 +170,10 @@ government_types:
             citation: 'AS 15.13.010(c)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -234,6 +242,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility: []
@@ -326,6 +338,10 @@ government_types:
             citation: 'AS 15.13.010(c)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -403,6 +419,10 @@ government_types:
             citation: 'Ketchikan City Charter § 2-13'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -527,6 +547,10 @@ government_types:
             citation: 'Ketchikan City Charter § 8-1'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -645,6 +669,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility: []
@@ -713,6 +741,10 @@ government_types:
             citation: 'AS 29.20.270(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -820,6 +852,10 @@ government_types:
             citation: 'AS 15.13.010(c)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -928,6 +964,10 @@ government_types:
             citation: 'AS 15.13.010(c)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:
@@ -1115,6 +1155,10 @@ government_types:
             citation: 'AS 15.13.010(c)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.620&secEnd=29.20.620'
+          quote: 'The governing body shall by ordinance provide a method of determining the salaries of elected officials.'
+          citation: 'AS 29.20.620'
         pay_range: null
         benefits: null
         eligibility:

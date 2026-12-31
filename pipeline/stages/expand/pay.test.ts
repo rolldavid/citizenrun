@@ -725,9 +725,12 @@ describe('statuteApplies', () => {
  * Carolina's was captured again after its district attorneys gained G.S. 163-1(a) term starts and
  * updated G.S. 7A-61 quotes. Virginia's, North Carolina's and Texas's were captured again when a
  * party seat came to say how it is filled by its own law, or not at all: nothing else differs.
+ * Louisiana's was captured again after La. R.S. 33:381 municipal cycle inheritance added elected
+ * chiefs of police and excluded appointive R.S. 33:381(C) units, and again after Democratic and
+ * Republican State Central Committee seats (La. R.S. 18:443.1, 18:443.2) were added.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 127, '41d52b4c4068b83e1b4e1a65ef707a5a10e06f81bd0b9b509f6691e88425961a'],
+  la: [laRules, 129, '8c1172d0073c2caf06a819726cd1a7ce374d4c02018cad8d50a3b1a5d68518bc'],
   va: [vaRules, 45, 'c8c456a8d3797b1049c2a6e1faf8660cf9653404b99188b6d6b4ebbb65e339c1'],
   nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
   tx: [txRules, 333, '4792ce5cffacb5eb215b414edde227edac624aca6ad09865bfddd734fd6ab190'],

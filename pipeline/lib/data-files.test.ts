@@ -420,6 +420,7 @@ describe('the register files', () => {
       'al-sos-results',
       'ar-results',
       'as-eo',
+      'az-enhanced-county-results',
       'az-sos-results',
       'ca-ceda-city-results',
       'ca-ceda-school-results',
@@ -4287,7 +4288,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(541);
+    expect(entries).toHaveLength(547);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
@@ -4297,7 +4298,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(17);
     expect(ks).toHaveLength(37);
-    expect(pa).toHaveLength(14);
+    expect(pa).toHaveLength(20);
     expect(nj).toHaveLength(9);
     expect(oh).toHaveLength(32);
     expect(mo).toHaveLength(19);
@@ -4322,7 +4323,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(19);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(541);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(547);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4818,7 +4819,7 @@ describe('data/vote-desk.yaml', () => {
 describe('data/filings/season-2027.yaml', () => {
   it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(5);
+    expect(entries).toHaveLength(6);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);

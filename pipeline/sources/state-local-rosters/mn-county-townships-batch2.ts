@@ -189,7 +189,7 @@ function normalizeMnOffice(raw: string): {
   readonly bodyName: string | null;
   readonly role: string | null;
 } | null {
-  const cleaned = words(raw).replace(/:$/u, '').trim();
+  const cleaned = words(raw.replace(/:/gu, ' ').replace(/\bCHAIRPERS\s+ON\b/u, 'CHAIRPERSON'));
   if (/^(?:Chair(?:man|person)?|CHM)$/iu.test(cleaned)) {
     return { officeTitle: 'Supervisor', bodyName: 'Board of Supervisors', role: 'Chair' };
   }
@@ -537,7 +537,6 @@ export function parseMnBentonTownshipsPdf(
           }
         }
       }
-
       if (
         currentTown === '' ||
         colPosRaw === '' ||

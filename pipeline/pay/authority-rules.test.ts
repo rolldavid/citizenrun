@@ -1,0 +1,284 @@
+import { describe, expect, it } from 'vitest';
+import {
+  classifyPayDecisionStage,
+  findPayAuthorityFallback,
+  isDisplayablePayStage,
+  loadPayAuthorityRules,
+  summarizePayAuthorityCoverage,
+} from './authority-rules.ts';
+import { NO_PAY_INPUTS, officePay } from '../stages/expand/pay.ts';
+import type { DraftOfficeForPay } from '../stages/expand/pay.ts';
+
+const NOW = new Date('2026-12-30T12:00:00.000Z');
+
+describe('data/pay/authority-rules.yaml', () => {
+  it('loads and validates all statutory pay-authority fallback rules nationwide', () => {
+    const rules = loadPayAuthorityRules();
+    expect(rules.length).toBeGreaterThanOrEqual(200);
+    expect(Object.isFrozen(rules)).toBe(true);
+
+    const summary = summarizePayAuthorityCoverage(rules);
+    expect(summary.officialTextRules).toBeGreaterThanOrEqual(80);
+    expect(summary.activeFallbackRules).toBeGreaterThanOrEqual(150);
+    expect(summary.activeOpenOfficesCovered).toBeGreaterThanOrEqual(100_000);
+    expect(summary.lawNamesNoPayRules).toBeGreaterThanOrEqual(6);
+  });
+
+  it('resolves verified statutory fallbacks for AK, WI, CT, and VT municipal offices', () => {
+    const rules = loadPayAuthorityRules();
+
+    const akCity = findPayAuthorityFallback(
+      {
+        state: 'AK',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        special_district_function: null,
+        population: 8000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(akCity?.set_by).toBe('governing_body');
+    expect(akCity?.meta.rule_citation).toContain('29.20.620');
+    expect(akCity?.meta.quote).toContain('The governing body shall by ordinance');
+
+    const wiCity = findPayAuthorityFallback(
+      {
+        state: 'WI',
+        jurisdiction_kind: 'city',
+        office_type_id: 'mayor',
+        special_district_function: null,
+        population: 25000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(wiCity?.set_by).toBe('council');
+    expect(wiCity?.meta.rule_citation).toContain('62.09(6)(a)');
+
+    const ctTown = findPayAuthorityFallback(
+      {
+        state: 'CT',
+        jurisdiction_kind: 'township',
+        office_type_id: 'township-board',
+        special_district_function: null,
+        population: 12000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(ctTown?.set_by).toBe('governing_body');
+    expect(ctTown?.meta.rule_citation).toContain('7-460');
+
+    const vtCity = findPayAuthorityFallback(
+      {
+        state: 'VT',
+        jurisdiction_kind: 'city',
+        office_type_id: 'mayor',
+        special_district_function: null,
+        population: 15000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(vtCity?.set_by).toBe('town_meeting');
+    expect(vtCity?.meta.rule_citation).toContain('24 V.S.A. 932');
+  });
+
+  it('respects Kansas city class split and never emits set_by for law_names_no_pay or landowner districts', () => {
+    const rules = loadPayAuthorityRules();
+
+    // KS second-class city (2,000-24,999): K.S.A. 14-201 applies
+    const ksSecond = findPayAuthorityFallback(
+      {
+        state: 'KS',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        special_district_function: null,
+        population: 5000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(ksSecond?.set_by).toBe('council');
+    expect(ksSecond?.meta.rule_citation).toBe('K.S.A. 14-201');
+
+    // KS third-class city (<2,000): K.S.A. 15-201 names no pay -> never fabricate set_by or unpaid
+    const ksThird = findPayAuthorityFallback(
+      {
+        state: 'KS',
+        jurisdiction_kind: 'city',
+        office_type_id: 'city-council',
+        special_district_function: null,
+        population: 900,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(ksThird).toBeNull();
+
+    // NY school boards: law names no pay -> never emit
+    const nySchool = findPayAuthorityFallback(
+      {
+        state: 'NY',
+        jurisdiction_kind: 'school_district',
+        office_type_id: 'school-board',
+        special_district_function: null,
+        population: 20000,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(nySchool).toBeNull();
+
+    // Landowner-only irrigation districts on hold -> never emit
+    const caIrrigation = findPayAuthorityFallback(
+      {
+        state: 'CA',
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'special-district-board',
+        special_district_function: 'IRRIGATION',
+        population: null,
+        placeholder: false,
+      },
+      rules,
+      NOW,
+    );
+    expect(caIrrigation).toBeNull();
+
+    // Placeholders, state offices, and party committee seats -> never emit
+    expect(
+      findPayAuthorityFallback(
+        {
+          state: 'WI',
+          jurisdiction_kind: 'city',
+          office_type_id: 'mayor',
+          special_district_function: null,
+          population: 10000,
+          placeholder: true,
+        },
+        rules,
+        NOW,
+      ),
+    ).toBeNull();
+    expect(
+      findPayAuthorityFallback(
+        {
+          state: 'WI',
+          jurisdiction_kind: 'county',
+          office_type_id: 'party-precinct-committee',
+          special_district_function: null,
+          population: 10000,
+          placeholder: false,
+        },
+        rules,
+        NOW,
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('pay decision stage classification and proposal exclusion', () => {
+  it('distinguishes proposed committee drafts from adopted resolutions and paid salary lists', () => {
+    expect(
+      classifyPayDecisionStage(
+        'Finance Committee minutes: committee proposes 2027-2030 Sheriff salary of $110,000, referred to the County Board.',
+      ),
+    ).toBe('proposed');
+    expect(
+      classifyPayDecisionStage(
+        'Resolution 2026-20 adopted by the County Board establishing 2027 Sheriff salary at $101,771.20. Roll call: 18 ayes, 1 nay.',
+      ),
+    ).toBe('decided');
+    expect(
+      classifyPayDecisionStage(
+        'Published annual salaries for fiscal year 2026 pursuant to SDCL 6-1-10: Sheriff $92,331.72.',
+      ),
+    ).toBe('paid');
+    expect(isDisplayablePayStage('proposed')).toBe(false);
+    expect(isDisplayablePayStage('decided')).toBe(true);
+    expect(isDisplayablePayStage('paid')).toBe(true);
+  });
+
+  it('excludes pay_stage=proposed register rows from displayed office pay and pay years', () => {
+    const office: DraftOfficeForPay = {
+      state: 'WI',
+      source_key: 'wi-fixture-sheriff',
+      jurisdiction_key: 'census:550001',
+      jurisdiction_kind: 'county',
+      special_district_function: null,
+      unit_name: 'Fixture County',
+      population: 35000,
+      office_type_id: 'sheriff',
+      title: 'Fixture County Sheriff',
+      placeholder: false,
+    };
+
+    const proposedOnly = officePay({
+      office,
+      template: [],
+      county: null,
+      inputs: {
+        ...NO_PAY_INPUTS,
+        register: [
+          {
+            register: 'wi-pay-notices',
+            year: 2027,
+            jurisdiction_key: 'census:550001',
+            office_type_id: 'sheriff',
+            title_contains: null,
+            position: 'Sheriff',
+            rows_reported: 1,
+            pay: { kind: 'salary', amount_cents: 11_000_000, period: 'year' },
+            benefits: null,
+            pay_stage: 'proposed',
+            source_url: 'https://wna.eclipping.org/fixture',
+            quote: 'Committee proposes $110,000 for 2027 Sheriff',
+            checked_at: NOW.toISOString(),
+          },
+        ],
+      },
+      now: NOW,
+    });
+    expect(proposedOnly.columns.pay_amount_cents).toBeNull();
+    expect(proposedOnly.columns.pay_annual_cents).toBeNull();
+    expect(proposedOnly.years).toEqual([]);
+
+    const decided = officePay({
+      office,
+      template: [],
+      county: null,
+      inputs: {
+        ...NO_PAY_INPUTS,
+        register: [
+          {
+            register: 'wi-pay-notices',
+            year: 2027,
+            jurisdiction_key: 'census:550001',
+            office_type_id: 'sheriff',
+            title_contains: null,
+            position: 'Sheriff',
+            rows_reported: 1,
+            pay: { kind: 'salary', amount_cents: 10_000_000, period: 'year' },
+            benefits: null,
+            pay_stage: 'decided',
+            source_url: 'https://wna.eclipping.org/fixture',
+            quote: 'Adopted Resolution 2026-10: Sheriff $100,000 in 2027',
+            checked_at: NOW.toISOString(),
+          },
+        ],
+      },
+      now: NOW,
+    });
+    expect(decided.columns.pay_amount_cents).toBe(10_000_000);
+    expect(decided.columns.pay_annual_cents).toBe(10_000_000);
+    expect(decided.years).toHaveLength(1);
+  });
+});
