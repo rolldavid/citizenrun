@@ -178,6 +178,13 @@ export const notifications = {
     bodyEmail: 'Sign-in with an email code was added to your account on {{date}}.',
     notYou: "If this wasn't you, email {{supportEmail}} right away.",
   },
+  emailChatsFreshStart: {
+    subject: 'Your private chats were started fresh',
+    when: 'This was on {{date}} at {{time}} UTC.',
+    notYou:
+      "If this wasn't you, someone else can sign in to your account. Secure your email account first, then log out everywhere in Settings.",
+    cta: 'Open account settings',
+  },
   emailAccountDeleted: {
     subject: 'Your {{appName}} account has been deleted',
     retained:

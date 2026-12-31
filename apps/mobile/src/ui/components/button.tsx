@@ -17,6 +17,7 @@ import { radius, rule, size, space } from '@/ui/tokens';
 import type { ThemeColors } from '@/ui/tokens';
 import type { ResolvedTone } from '@/ui/tone';
 
+import { useLargerText } from './crowded-beside';
 import { Icon } from './icon';
 import { MeasureRuns, wordsOf } from './measure-runs';
 import { Pressable } from './pressable';
@@ -252,7 +253,8 @@ export function buttonFit(
  * C-Button: a labelled action. 'run' is the only accent fill and stands on its own red shadow,
  * 'primary' is the brand fill on the brand shadow, 'secondary' and 'destructive' are raised surface
  * buttons with a soft edge, 'quiet' has no fill, and 'onHero' is the white button of a gradient
- * surface. The label may wrap to two lines and grows the button; an icon never does, at any size.
+ * surface. The label may wrap to two lines, and in larger text to as many as it needs, and grows the
+ * button; an icon never does, at any size.
  * While busy the label pulses, or is held dim under reduced motion, and presses are ignored; the
  * button keeps its fill and its width. A disabled button has no shadow.
  */
@@ -281,6 +283,7 @@ export function Button({
 }: ButtonProps): JSX.Element {
   const theme = useTheme();
   const tight = useTight();
+  const larger = useLargerText();
   const look = lookOf(variant, theme.color);
   const small = sizeName === 'sm';
   const corner = small ? radius.full : radius.control;
@@ -336,7 +339,12 @@ export function Button({
       {leading === undefined ? null : iconOf(leading)}
       {/* Lets a long label wrap beside an icon. */}
       <View style={{ flexShrink: 1 }}>
-        <Text role={small ? 'label' : 'bodyStrong'} tone={tone} numberOfLines={2} align="center">
+        <Text
+          role={small ? 'label' : 'bodyStrong'}
+          tone={tone}
+          align="center"
+          {...(larger ? {} : { numberOfLines: 2 })}
+        >
           {words}
         </Text>
       </View>

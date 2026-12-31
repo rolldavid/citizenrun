@@ -153,28 +153,17 @@ describe('useConversationActions', () => {
     expect(cached(getGetConversationQueryKey(ID))).toEqual(muted);
   });
 
-  it("decline and delete drop the thread's queries", async () => {
-    route('POST', `/v1/conversations/${ID}/decline`, { kind: 'empty', status: 204 });
-    await actions().decline();
-    expect(cached(getGetConversationQueryKey(ID))).toBeUndefined();
-    expect(cached(getListMessagesInfiniteQueryKey(ID))).toBeUndefined();
-    expect(invalidated(getListConversationsInfiniteQueryKey())).toBe(true);
-    expect(invalidated(getGetUnreadMessageCountsQueryKey())).toBe(true);
+  it("delete drops the thread's queries, and a refused one keeps them", async () => {
+    route('DELETE', `/v1/conversations/${ID}`, apiError(500, 'internal'));
+    expect(await rejection(actions().deleteConversation())).toBeInstanceOf(ApiError);
+    expect(cached(getGetConversationQueryKey(ID))).toEqual(THREAD);
 
-    queryClient.get().clear();
-    seed();
     route('DELETE', `/v1/conversations/${ID}`, { kind: 'empty', status: 204 });
     await actions().deleteConversation();
     expect(cached(getGetConversationQueryKey(ID))).toBeUndefined();
     expect(cached(getListMessagesInfiniteQueryKey(ID))).toBeUndefined();
     expect(invalidated(getListConversationsInfiniteQueryKey())).toBe(true);
     expect(invalidated(getGetUnreadMessageCountsQueryKey())).toBe(true);
-
-    queryClient.get().clear();
-    seed();
-    route('POST', `/v1/conversations/${ID}/decline`, apiError(409, 'not_a_request'));
-    expect(await rejection(actions().decline())).toBeInstanceOf(ApiError);
-    expect(cached(getGetConversationQueryKey(ID))).toEqual(THREAD);
   });
 
   it('the row of the inbox changes with the thread', async () => {

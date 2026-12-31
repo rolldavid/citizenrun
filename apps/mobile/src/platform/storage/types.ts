@@ -34,7 +34,14 @@ export type PendingActionRecord = {
 export type SessionEpoch = {
   id: string | null; // a new random one whenever somebody else, or nobody, is here
   signedInAt: string | null; // ISO 8601 UTC instant of the last sign-in in this browser; null after a logout
+  person?: string | null; // the id of who signed in then; null after a logout, absent where an earlier version wrote it
 };
+
+/** Who signed in, and when. */
+export type SignIn = { id: string; signedInAt: string };
+
+/** Until when the private chats of a person stay on this device; null while their session lasts. */
+export type PrivateChatsNote = { until: string | null };
 
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {
@@ -46,13 +53,17 @@ export type StorageEntries = {
   theme: ThemeChoice;
   'reload.chunkReloaded': true; // visit scope (D-163)
   'reload.upgradeReloaded': true; // visit scope
+  'reload.personReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
   'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
+  'privateChats.askedAt': string; // web; when the line that asks what this browser keeps was closed, an ISO instant
+  'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
+  [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
-  'session.epoch': SessionEpoch; // web; what the other tabs hear a change of the session by
+  'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over
 } & {
   // PM-storage: ISO instant of the dismissal; a mapped type, because an index signature cannot range over
@@ -84,15 +95,23 @@ export interface AppStorage {
   dropOthersData(): void;
   /** Web: whether another tab has begun, ended or replaced the session since this one last knew it. Phones: false. */
   isSessionElsewhere(): boolean;
-  /** Web: tells the other tabs that a session has begun, or ended (null). They start again unless the same
-   *  person has only signed in anew. Phones: does nothing. */
-  announceSession(signedInAt: string | null, isSamePerson?: boolean): void;
+  /** Keeps who signed in, or that nobody is here any more (null). Web: the other tabs hear of it, and start
+   *  again unless the same person has only signed in anew. */
+  announceSession(signIn: SignIn | null, isSamePerson?: boolean): void;
+  /** Who signed in here last, as the sign-in itself said it; null after a logout and when it is not known. */
+  signedInPerson(): string | null;
   /** Web: the last sign-in in this browser, whichever tab it was in; null after a logout and when none is
    *  known. Phones: null. */
   lastSignIn(): string | null;
+  /** The notes on private chats as the device holds them now, whichever tab wrote them. */
+  privateChatsNotes(): readonly (PrivateChatsNote & { person: string })[];
   /** Web: `listener` runs once when another tab has changed the session, at once or, in a tab that slept,
    *  as it is shown again. Phones: never. */
   onSessionChangedElsewhere(listener: () => void): Unsubscribe;
+  /** Web: tells the other tabs that the person has been in Chats. Nothing of it is kept. Phones: does nothing. */
+  announceChatsSeen(): void;
+  /** Web: `listener` runs each time another tab says so. Phones: never. */
+  onChatsSeenElsewhere(listener: () => void): Unsubscribe;
   /** Resolves when every write so far is on the device; rejects with 'storage.write_failed' when the last write failed. */
   flush(): Promise<void>;
   /** True when the key's value is held by the device store and not in memory only, so it outlives a reload of

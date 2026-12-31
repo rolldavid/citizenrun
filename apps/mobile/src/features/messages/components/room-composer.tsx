@@ -12,6 +12,7 @@ import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { authorName, messageWords } from './present-room';
 import { presentSharedItem } from './present-shared-item';
+import { SealedBar } from './sealed-bar';
 
 const SECOND = 1_000;
 const MINUTE = 60;
@@ -84,6 +85,7 @@ export function RoomComposerBar({
 }): JSX.Element {
   const { t, locale } = useInboxT();
   const { composer, room } = vm;
+  const shut = vm.seal?.shut ?? null;
   const { closed } = composer;
   if (closed !== null) {
     return (
@@ -103,6 +105,7 @@ export function RoomComposerBar({
       />
     );
   }
+  if (shut !== null) return <SealedBar shut={shut} otherName={null} />;
   return <OpenBar composer={composer} readyFor={readyFor} focusRequest={focusRequest} />;
 }
 

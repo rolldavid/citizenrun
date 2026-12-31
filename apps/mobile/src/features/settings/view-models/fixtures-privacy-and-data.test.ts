@@ -155,6 +155,10 @@ describe('the privacy and data fixtures', () => {
         'exportError',
         'exportOffline',
         'exportStale',
+        'exportOwn',
+        'exportOwnMaking',
+        'exportOwnReady',
+        'exportOwnFailed',
       ].sort(),
     );
     expect(exportFixtures.exportNone.data.status).toEqual({ export: null, nextRequestAt: null });

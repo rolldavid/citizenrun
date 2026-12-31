@@ -65,9 +65,14 @@ export type MessageBubbleProps = {
   inside?: readonly { name: string; label: string; run: () => void }[];
   /** False inside a request: nothing in the text can be pressed. */
   linksClickable: boolean;
-  /** The sentence of a failed, a blocked, a removed and a collapsed message. */
+  /**
+   * The sentence of a failed, a blocked, a removed and a collapsed message; under one on its way what
+   * stands in place of "Sending".
+   */
   statusText: string | null;
   onRetry?: () => void;
+  /** What the button says, where "Retry" would be wrong: the message was sent. */
+  retryLabel?: string;
   onDiscard?: () => void;
   onReveal?: () => void;
   onBlock?: () => void;
@@ -180,6 +185,7 @@ export function MessageBubble({
   linksClickable,
   statusText,
   onRetry,
+  retryLabel,
   onDiscard,
   onReveal,
   onBlock,
@@ -507,7 +513,7 @@ export function MessageBubble({
       key: 'sending',
       part: (
         <Text role="meta" tone="secondary">
-          {t('ui.message.sending')}
+          {statusText ?? t('ui.message.sending')}
         </Text>
       ),
     });
@@ -536,33 +542,37 @@ export function MessageBubble({
         </View>
       ),
     });
-    if (onRetry !== undefined || onDiscard !== undefined) {
-      parts.push({
-        key: 'failed-buttons',
-        part: (
-          <View style={BUTTONS}>
-            {onRetry === undefined ? null : (
-              <Button
-                variant="secondary"
-                size="sm"
-                label={t('ui.message.retry')}
-                testID={`${testID}-retry`}
-                onPress={onRetry}
-              />
-            )}
-            {onDiscard === undefined ? null : (
-              <Button
-                variant="quiet"
-                size="sm"
-                label={t('ui.message.discard')}
-                testID={`${testID}-discard`}
-                onPress={onDiscard}
-              />
-            )}
-          </View>
-        ),
-      });
-    }
+  }
+  // One that waits has them as well where it does not go by itself any more.
+  // So has one that was sent, and may not have been read.
+  const isAnswerable = state === 'failed' || state === 'pending' || state === 'sent';
+  const again = retryLabel ?? t('ui.message.retry');
+  if (isAnswerable && (onRetry !== undefined || onDiscard !== undefined)) {
+    parts.push({
+      key: 'failed-buttons',
+      part: (
+        <View style={BUTTONS}>
+          {onRetry === undefined ? null : (
+            <Button
+              variant="secondary"
+              size="sm"
+              label={again}
+              testID={`${testID}-retry`}
+              onPress={onRetry}
+            />
+          )}
+          {onDiscard === undefined ? null : (
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('ui.message.discard')}
+              testID={`${testID}-discard`}
+              onPress={onDiscard}
+            />
+          )}
+        </View>
+      ),
+    });
   }
 
   // The more button is always a Tab stop. It is drawn only under a pointer or with the keyboard on
@@ -588,10 +598,10 @@ export function MessageBubble({
     );
 
   const actions: Action[] = [
-    ...(state === 'failed' && onRetry !== undefined
-      ? [{ name: 'retry', label: t('ui.message.retry'), run: onRetry }]
+    ...(isAnswerable && onRetry !== undefined
+      ? [{ name: 'retry', label: again, run: onRetry }]
       : []),
-    ...((state === 'failed' || state === 'blocked') && onDiscard !== undefined
+    ...((isAnswerable || state === 'blocked') && onDiscard !== undefined
       ? [{ name: 'discard', label: t('ui.message.discard'), run: onDiscard }]
       : []),
     ...(state === 'collapsed' && onReveal !== undefined

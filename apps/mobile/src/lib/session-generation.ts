@@ -12,13 +12,41 @@ export type SessionPerson = { id: string; signedInAt: string };
 
 let readPerson: () => SessionPerson | null = () => null;
 
+/** Whose this session is: who signed in, or else the first one the server named in it. */
+let named: string | null = null;
+let isSignedIn = false;
+
 export function sessionGeneration(): number {
   return generation;
 }
 
 /** Only the session platform module calls it, before a session is taken over. */
-export function advanceSession(): void {
+export function advanceSession(person: string | null = null): void {
   generation += 1;
+  named = person;
+  isSignedIn = person !== null;
+}
+
+/** The app starts in the session of somebody whose sign-in this device has kept. */
+export function resumeSession(person: string | null): void {
+  if (person === null) return;
+  named = person;
+  isSignedIn = true;
+}
+
+/** The server names who is here. The first one stands until somebody signs in. */
+export function nameSession(person: string): void {
+  named ??= person;
+}
+
+/** Whose this session is, whatever the server says later; null while nobody was named in it. */
+export function namedPerson(): string | null {
+  return named;
+}
+
+/** Whether that person signed in to this session, and is not only who the server names. */
+export function hasSignedIn(person: string): boolean {
+  return isSignedIn && named === person;
 }
 
 /** The same for a session that ends, called before anything of it is cleared. */

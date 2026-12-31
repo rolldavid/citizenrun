@@ -11,7 +11,7 @@ function keyOf(chatId: string): `draft:message:${string}` {
 }
 
 /** What was typed and not sent. Before it is known who is here, nothing is. */
-function readDraft(chatId: string): string {
+export function storedDraft(chatId: string): string {
   return storage.get(keyOf(chatId))?.text ?? '';
 }
 
@@ -56,7 +56,7 @@ export function useDraftWriter(chatId: string): {
   );
   const read = useCallback((): string => {
     const now = waiting.get(chatId);
-    return now?.isSameSession() === true ? now.text : readDraft(chatId);
+    return now?.isSameSession() === true ? now.text : storedDraft(chatId);
   }, [chatId]);
   return { onDraftChange, readDraft: read };
 }

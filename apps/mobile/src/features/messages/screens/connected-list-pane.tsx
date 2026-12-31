@@ -2,9 +2,9 @@ import { useGlobalSearchParams, usePathname } from 'expo-router';
 import { useState } from 'react';
 import type { JSX } from 'react';
 
-import { InboxListPane } from '../components/inbox-list-pane';
 import { inboxRouteInputFor } from '../view-models/inbox.build';
-import { useInboxViewModel } from '../view-models/use-inbox-view-model';
+
+import { LiveInbox } from './live-chats';
 
 /**
  * The list pane of a wide screen, from the route: the inbox or Requests, with the open thread's row
@@ -20,6 +20,5 @@ export function ConnectedListPane(): JSX.Element {
   if (input.box !== lastBox) {
     setLastBox(input.box);
   }
-  const vm = useInboxViewModel(input);
-  return <InboxListPane vm={vm} box={input.box} variant="pane" />;
+  return <LiveInbox input={input} variant="pane" />;
 }

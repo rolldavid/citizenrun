@@ -1,5 +1,6 @@
 import type { DiscussionState, SharedItem, UserSummary } from '@citizenrun/shared';
 
+import { sealedFixtures } from '@/features/sealed/fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -494,3 +495,47 @@ export const roomNoAccess: RoomViewModel = {
   onRetry: noop,
   wasMember: true,
 };
+
+const SEALED_GROUP = {
+  room: GROUP,
+  recordHref: null,
+  onOpenGroup: noop,
+  onHandOver: noop,
+} satisfies Partial<RoomMember>;
+
+export const roomSealed = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({
+    notes: [
+      {
+        key: 'device',
+        after: roomMember.entries.at(-1)?.message.id ?? null,
+        kind: 'newDevice',
+        name: 'Dana Okafor',
+        onCompare: noop,
+      },
+    ],
+    standing: Object.fromEntries(
+      roomMember.entries
+        .filter(({ message }) => message.own)
+        .slice(-1)
+        .map(({ message }) => [message.id, 'waiting'] as const),
+    ),
+  }),
+});
+export const roomSealedDetails = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ details: sealedFixtures.details.group }),
+});
+export const roomSealedNotLinked = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'notLinked', onSync: noop } }),
+});
+export const roomSealedStopped = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'stopped' } }),
+});
+export const roomSealedReport = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.group }),
+});

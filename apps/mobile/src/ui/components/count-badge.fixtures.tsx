@@ -10,6 +10,8 @@ export const STATES = {
   overflow: { count: 100 },
   // Draws nothing.
   zero: { count: 0 },
+  // Something is new, and how much is not known.
+  some: { count: 'some' },
   row: { count: 14, size: 'row' },
   // Named for a test: the one badge that carries an id.
   withTestID: { count: 3, testID: 'gallery.count-badge-with-test-id' },

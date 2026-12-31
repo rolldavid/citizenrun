@@ -22,6 +22,7 @@ import { campaigns } from './en/campaigns.ts';
 import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
 import { messages } from './en/messages.ts';
+import { sealed } from './en/sealed.ts';
 import { nudges } from './en/nudges.ts';
 import { record } from './en/record.ts';
 import { funding } from './en/funding.ts';
@@ -69,6 +70,7 @@ export const RESOURCES = {
     post,
     safety,
     messages: joinWords(joinWords(messages, serverMessages), threadWords),
+    sealed,
     nudges,
     // English only: these three fall back to English in every other locale (fallbackLng).
     record,
@@ -102,6 +104,7 @@ export const NAMESPACES = [
   'post',
   'safety',
   'messages',
+  'sealed',
   'nudges',
   'record',
   'funding',

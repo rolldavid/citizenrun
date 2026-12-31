@@ -387,8 +387,8 @@ describe('SafetyOverlays', () => {
     }
     // Every state of the sheet and of the dialog, and no export of another kind passed over.
     expect(drawn.filter((name) => name.startsWith('report'))).toHaveLength(9);
-    expect(drawn.filter((name) => name.startsWith('block'))).toHaveLength(5);
-    expect(drawn).toHaveLength(14);
+    expect(drawn.filter((name) => name.startsWith('block'))).toHaveLength(7);
+    expect(drawn).toHaveLength(16);
   });
 
   it('offers the fourteen reasons in order', () => {

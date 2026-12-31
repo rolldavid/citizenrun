@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BRAND } from '../brand.ts';
-import { ERROR_CODES } from '../errors.ts';
+import { ERROR_STATUSES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
 import { NAMESPACES, RESOURCES, createI18n, formatDate, formatShare } from './index.ts';
 import { RESOURCES as APP_RESOURCES } from './index.app.ts';
@@ -43,7 +43,7 @@ describe('createI18n', () => {
 
   it('has a key for every error code', () => {
     const { t } = createI18n();
-    const codes = Object.keys(ERROR_CODES) as ErrorCode[]; // the keys of an as-const object
+    const codes = Object.keys(ERROR_STATUSES) as ErrorCode[]; // the keys of an as-const object
     for (const code of codes) {
       const key = `errors:${code}` as const;
       // `errors:handle_change_too_soon` interpolates a date, so the typed `t` needs it for this union of keys.
@@ -60,7 +60,7 @@ describe('createI18n', () => {
     expect(t('errors:generic')).toBe('Something went wrong. Try again.');
     // It blames no side: a failed request may never have reached the server.
     expect(t('errors:generic')).not.toBe(t('errors:internal'));
-    expect(Object.keys(ERROR_CODES)).not.toContain('generic');
+    expect(Object.keys(ERROR_STATUSES)).not.toContain('generic');
   });
 
   it('says of nobody that they withdrew', () => {

@@ -1,6 +1,7 @@
 import { LANDING_PATH, movedPath, routeClassOf } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 
+import type { NavBadge } from '@/lib/nav-items';
 import { activeItemFor, shellModeFor } from '@/lib/navigation';
 import type { GuardResult, GuardSession } from '@/lib/navigation';
 import type { SessionPresence } from '@/platform/session';
@@ -116,7 +117,7 @@ export function buildShell(input: {
   session: GuardSession;
   me: Me | null;
   unreadActivity: number;
-  unreadChats: number;
+  unreadChats: NavBadge;
   showGetAppBar: boolean;
   /** Whether the page hears a keyboard's keys; no phone app does. */
   keysSupported: boolean;

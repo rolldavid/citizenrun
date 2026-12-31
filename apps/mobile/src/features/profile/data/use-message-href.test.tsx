@@ -2,8 +2,6 @@ import type { ConversationLookup, ConversationView, UserProfile } from '@citizen
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getLookupConversationQueryKey } from '@citizenrun/shared/api';
-
 import { recipientFor, resetShareHandoff } from '@/lib/share-handoff';
 import { FIXTURE_BELL_ID, fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
@@ -105,11 +103,12 @@ describe('useMessageHref', () => {
     expect(lookups()).toEqual([]);
   });
 
-  it('an existing conversation links to it', async () => {
+  it('leads to the person and remembers them, whatever conversation the server names', async () => {
     const answer: ConversationLookup = { conversation: CONVERSATION, startMode: null };
     answerLookup(json(200, answer));
     const hook = await mount(BELL);
-    expect(hook.result.current).toBe('/chats/dm/c1');
+    expect(hook.result.current).toBe(NEW_PAIR);
+    expect(recipientFor(BELL.id)?.id).toBe(BELL.id);
     expect(lookups()).toHaveLength(1);
   });
 
@@ -145,15 +144,5 @@ describe('useMessageHref', () => {
       claimedPerson: BELL.claimedPerson,
       viewer: BELL.viewer,
     });
-  });
-
-  it('an existing conversation remembers nothing', async () => {
-    // The lookup already answered (the thread or the picker read it): the first render links to it.
-    const answer: ConversationLookup = { conversation: CONVERSATION, startMode: null };
-    queryClient.get().setQueryData(getLookupConversationQueryKey(BELL.id), answer);
-    answerLookup(json(200, answer));
-    const hook = await mount(BELL);
-    expect(hook.result.current).toBe('/chats/dm/c1');
-    expect(recipientFor(BELL.id)).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ import type {
 } from '@citizenrun/shared';
 import type { HelpOfferView } from '@citizenrun/shared/api';
 
-import { dmPath, newDmPath, newDmUserOf } from '@/lib/chat-paths';
+import { newDmPath } from '@/lib/chat-paths';
 import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 
 import type { OwnProfileTab, OwnProfileViewModel, RunningEntry } from './own-profile.types';
@@ -64,12 +64,8 @@ export function supportersFor(
       // A user who owns a person is shown as the person.
       profileHref:
         user.claimedPerson === null ? `/u/${user.handle}` : `/c/${user.claimedPerson.slug}`,
-      // The thread decides how a new pair starts (E-MSG-13).
-      messageHref: !dmsOpen
-        ? null
-        : offer.conversationId === null
-          ? newDmPath(user.id)
-          : dmPath(offer.conversationId),
+      // The thread finds what the two have, or how they start (E-MSG-13).
+      messageHref: dmsOpen ? newDmPath(user.id) : null,
     };
   });
 }
@@ -90,10 +86,8 @@ export function claimedFor(
   };
 }
 
-/** The offerers whose row links to a new pair (a pair with no conversation), to remember as recipients. */
+/** The offerers whose row links to a chat, to remember as recipients. */
 export function supporterRecipients(rows: OwnProfileReady['supporters']): readonly UserSummary[] {
   if (rows === null) return [];
-  return rows
-    .filter((row) => row.messageHref !== null && newDmUserOf(row.messageHref) !== null)
-    .map((row) => row.offer.user);
+  return rows.filter((row) => row.messageHref !== null).map((row) => row.offer.user);
 }

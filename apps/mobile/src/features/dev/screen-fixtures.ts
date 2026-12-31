@@ -97,6 +97,8 @@ import type { SettingsViewModel } from '@/features/settings';
 import {
   SettingsHomePreview,
   SettingsPagePreview,
+  PRIVATE_CHATS_PAGES,
+  SettingsPrivateChatsScreenView,
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -260,6 +262,8 @@ const SAFETY_FLOW_FIXTURES = {
   reportError: { ...SAFETY_CLOSED, report: safetyFixtures.reportError },
   reportRateLimited: { ...SAFETY_CLOSED, report: safetyFixtures.reportRateLimited },
   blockClosed: SAFETY_CLOSED,
+  blockShared: { ...SAFETY_CLOSED, block: safetyFixtures.blockShared },
+  blockSharedLeave: { ...SAFETY_CLOSED, block: safetyFixtures.blockSharedLeave },
   blockOpen: { ...SAFETY_CLOSED, block: safetyFixtures.blockOpen },
   blockSending: { ...SAFETY_CLOSED, block: safetyFixtures.blockSending },
   blockError: { ...SAFETY_CLOSED, block: safetyFixtures.blockError },
@@ -542,6 +546,11 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     SettingsPrivacyScreenView,
     settingsPrivacyFixtures,
     '/settings/privacy',
+  ),
+  'settings-private-chats': defineSettingsPage(
+    SettingsPrivateChatsScreenView,
+    PRIVATE_CHATS_PAGES,
+    '/settings/devices',
   ),
   'settings-export': defineSettingsPage(
     SettingsExportScreenView,

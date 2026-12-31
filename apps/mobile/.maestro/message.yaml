@@ -1,8 +1,7 @@
-# TEST-maestro-message: seed account 02 opens Messages from Home and writes in its seed conversation
-# with seed account 03, which answers through the API; the answer arrives while the thread is open.
-# A photo is sent and delivered once processed. A request from an account that never wrote before,
-# sent through the API, is declined on the phone and stays waiting for its sender. Targets are found
-# by id; the system's photo picker is found by its own words.
+# TEST-maestro-message: seed account 02 opens Messages from Home and reads its seed conversation with
+# seed account 03, which writes through the API; the message arrives while the thread is open. A
+# request from an account that never wrote before, sent through the API, is read and stays waiting
+# for its sender. Nothing can be written in either. Targets are found by id.
 appId: ${APP_ID}
 tags:
   - m07
@@ -14,9 +13,6 @@ onFlowComplete:
 ---
 - runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/message-setup.js
-# The photo sent below, added early: the system's picker is empty until the library has read it.
-- addMedia:
-    - media/photo-1600x2000.jpg
 - launchApp:
     clearState: true
     clearKeychain: true
@@ -48,57 +44,18 @@ onFlowComplete:
     visible:
       id: 'messages.thread'
     timeout: 20000
-- tapOn:
+# What two people wrote before chats were private is read, and nothing can be written to it.
+- assertNotVisible:
     id: 'messages.composer'
-- inputText: ${output.msg.hello}
-- tapOn:
-    id: 'messages.send'
-- assertVisible:
-    text: ${output.msg.hello}
+- assertNotVisible:
+    id: 'messages.attach'
 # The other member answers through the API; the socket brings it into the open thread.
 - runScript: scripts/message-reply.js
 - extendedWaitUntil:
     visible:
       text: ${output.msg.reply}
     timeout: 5000
-# A photo from the device's library: the system's picker shows the photo just added first.
-- tapOn:
-    id: 'messages.attach'
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - tapOn:
-          text: 'Photo taken.*'
-          index: 0
-      # A picker that takes several items asks to confirm the choice.
-      - tapOn:
-          text: 'Add( \(\d+\))?'
-          optional: true
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      # One photo of this year, as the picker names it: the tab and the grid begin with the word too.
-      - tapOn:
-          text: 'Photo, [^,]+, \d+:\d+.[AP]M'
-          index: 0
-      - tapOn:
-          text: 'Add|Done'
-          optional: true
-# The arrow is there once the photo is uploaded, also without words.
-- extendedWaitUntil:
-    visible:
-      id: 'messages.send'
-    timeout: 20000
-- tapOn:
-    id: 'messages.send'
-- extendedWaitUntil:
-    notVisible:
-      text: 'Processing'
-    timeout: 60000
-- runScript: scripts/message-assert-photo.js
-# A request the phone's account declines: it leaves Requests, and its sender still sees it waiting.
+# A request of before is read, and answered nowhere but in a private chat: its sender sees it waiting.
 - runScript: scripts/message-request.js
 - openLink: ${APP_SCHEME}://messages/requests
 - tapOn:
@@ -112,10 +69,12 @@ onFlowComplete:
     id: 'messages.row'
     containsDescendants:
       - text: '.*A request to decline.*'
-- tapOn:
-    id: 'messages.request-decline'
 - extendedWaitUntil:
-    notVisible:
-      text: '.*A request to decline.*'
-    timeout: 15000
+    visible:
+      id: 'messages.thread'
+    timeout: 20000
+- assertNotVisible:
+    id: 'messages.request-accept'
+- assertNotVisible:
+    id: 'messages.composer'
 - runScript: scripts/message-assert-pending.js

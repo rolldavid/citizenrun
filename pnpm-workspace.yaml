@@ -47,6 +47,9 @@ overrides:
   'node-forge@<1.6.0': ^1.6.0
   react: 'catalog:'
   react-dom: 'catalog:'
+  # Its ./client/react alone needs them, and nothing here loads that part: they stay out of the two server images.
+  '@citizenrun/messaging>react': '-'
+  '@citizenrun/messaging>@tanstack/react-query': '-'
   # eslint-config-expo registers its own @typescript-eslint plugin; ESLint refuses two instances.
   '@typescript-eslint/eslint-plugin': 8.72.2
   '@typescript-eslint/parser': 8.72.2

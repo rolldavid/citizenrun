@@ -84,6 +84,20 @@ export const reportRateLimited = {
   ...REPORT_CALLBACKS,
 } satisfies ReportFlow;
 
+export const blockShared = {
+  target: BELL,
+  status: 'idle',
+  groups: { leave: null },
+  ...BLOCK_CALLBACKS,
+} satisfies BlockFlow;
+
+export const blockSharedLeave = {
+  target: BELL,
+  status: 'idle',
+  groups: { leave: { on: false, onChange: noop } },
+  ...BLOCK_CALLBACKS,
+} satisfies BlockFlow;
+
 export const blockClosed = { target: null, status: 'idle', ...BLOCK_CALLBACKS } satisfies BlockFlow;
 
 export const blockOpen = { target: BELL, status: 'idle', ...BLOCK_CALLBACKS } satisfies BlockFlow;

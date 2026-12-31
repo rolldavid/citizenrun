@@ -1,6 +1,6 @@
 import { landingScene, landingWide } from '@citizenrun/shared/landing';
 // Where everything of the upright scene stands in a window: pure, and worked out once for each window.
-import { landingSteps, size, typeRoles } from '@citizenrun/shared';
+import { landingSteps, size, textScale, typeRoles } from '@citizenrun/shared';
 import type { LandingOpen, LandingStepId } from '@citizenrun/shared';
 
 import { stageIn } from '../components/stage';
@@ -81,6 +81,8 @@ export type Shape = {
   link: number;
   /** A row's buttons stand under its words. */
   stacked: boolean;
+  /** Each panel is as high as its words make it, in larger text; the moving scene's have fixed heights. */
+  whole: boolean;
 };
 
 /** The size the name is drawn at, which every place scales. */
@@ -190,6 +192,7 @@ export function drawnAt(
       band,
       link: Math.min(64, links / (hasLastLink ? 4 : 3)),
       stacked,
+      whole: false,
     },
   };
 }
@@ -347,9 +350,10 @@ export function heroOf(
   };
 }
 
-/** The scene in a window; null where the window is too low for it. */
+/** The scene in a window; null where the window is too low for it, or the text too large for its panels. */
 export function layOut(route: Route, measured: Measured): { plan: Plan; shape: Shape } | null {
-  const { width, height, words, heroEnd, insets, grown } = measured;
+  const { width, height, words, heroEnd, insets, grown = 1 } = measured;
+  if (grown >= textScale.tightFrom) return null;
   const small = width < SMALL_WINDOW;
   const objectWidth = Math.min(width - 2 * (small ? SIDE.compact : SIDE.medium), WIDEST);
   const left = (width - objectWidth) / 2;

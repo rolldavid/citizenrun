@@ -2,7 +2,6 @@ import type {
   ConversationLookup,
   ConversationView,
   ErrorCode,
-  Media,
   MessageView,
   SharedItem,
 } from '@citizenrun/shared';
@@ -10,8 +9,6 @@ import type {
 import type { Href } from '@/lib/view-models/common.types';
 
 import type { ChatAttachment, LocalAttachment } from '../data/chat-types';
-import { localFileOf } from '../data/local-files';
-import type { LocalSend, LocalSendState } from '../data/use-send-message';
 import type { MessagePage } from '../data/use-thread';
 
 import { userEntryFor } from './inbox.build';
@@ -105,19 +102,23 @@ export function composerState(input: {
   };
 }
 
-/** The refusal the newest failed send carries, which closes the composer. */
-export function refusalFrom(
-  local: readonly LocalSendState[],
-): 'not_allowed' | 'awaiting_reply' | null {
-  let newest: LocalSendState | null = null;
-  for (const send of local) {
-    if (send.status !== 'error') continue;
-    if (newest === null || send.submittedAt > newest.submittedAt) newest = send;
-  }
-  const code = newest?.errorCode ?? null;
-  if (code === 'messages_not_allowed') return 'not_allowed';
-  if (code === 'awaiting_reply') return 'awaiting_reply';
-  return null;
+/**
+ * The foot of a chat of two where private chats are not open: always one line. Ordinary words are not
+ * taken there, whatever the server says of it.
+ */
+export function closedComposer(
+  input: Omit<Parameters<typeof composerState>[0], 'uploadsOpen' | 'refusal'>,
+): ComposerState {
+  const plain = composerState({ ...input, uploadsOpen: false, refusal: null });
+  const { closedReason } = plain;
+  const isSaid =
+    closedReason === 'suspended' || closedReason === 'dms_paused' || closedReason === 'not_allowed';
+  return {
+    ...plain,
+    mode: 'closed',
+    closedReason: isSaid ? closedReason : 'unavailable',
+    canAttach: false,
+  };
 }
 
 /** The loaded messages, each once, oldest first (pages come newest first). */
@@ -171,51 +172,7 @@ export function sentAttachment(id: string, local: LocalAttachment): ChatAttachme
   };
 }
 
-function localPhoto(id: string, photo: LocalAttachment): Media {
-  return {
-    kind: 'image',
-    key: `local:${id}`,
-    url: photo.uri,
-    width: photo.width,
-    height: photo.height,
-    blurhash: null,
-    thumb: null,
-    poster: null,
-    durationMs: null,
-  };
-}
-
-/** A pending or failed send drawn as a message; its photo's `local:` key never reaches a server. */
-export function localMessageView(
-  send: LocalSend,
-  viewerId: string,
-  conversationId: string,
-): MessageView {
-  const { input, local } = send;
-  const { attachment } = local;
-  const media = attachment?.kind === 'photo' ? localPhoto(input.id, attachment) : null;
-  return {
-    id: input.id,
-    conversationId,
-    senderId: viewerId,
-    isOwn: true,
-    status: 'sent',
-    collapsed: false,
-    removed: false,
-    body: input.body ?? null,
-    photo: media === null ? null : { thumb: media, full: media },
-    attachment:
-      attachment === null || attachment.kind === 'photo'
-        ? null
-        : sentAttachment(input.id, attachment),
-    shared: local.sharing,
-    createdAt: messageIdTime(input.id),
-  };
-}
-
 export type ThreadBinders = {
-  retry: (id: string) => void;
-  discard: (id: string) => void;
   reveal: (id: string) => void;
   remove: (id: string) => void;
   report: (id: string) => void;
@@ -236,112 +193,46 @@ export function sharedHrefFor(shared: SharedItem | null): Href | null {
   }
 }
 
-/**
- * An own message with the photo as the device that sent it still holds it: the server has none until
- * its check is over, and nothing is loaded again after it.
- */
-function withHeldPhoto(message: MessageView, held: LocalAttachment | null): MessageView {
-  if (held?.kind !== 'photo' || message.removed || message.status === 'blocked') return message;
-  const media = localPhoto(message.id, held);
-  return { ...message, photo: { thumb: media, full: media } };
-}
-
-function confirmedEntry(
-  message: MessageView,
-  input: { initialNewestId: string; revealed: ReadonlySet<string>; bind: ThreadBinders },
-): ThreadMessage {
-  const { initialNewestId, revealed, bind } = input;
-  const id = message.id;
-  const isRevealed = revealed.has(id);
-  const arrivedNow = id > initialNewestId;
-  const held = message.isOwn ? localFileOf(id) : null;
-  return {
-    message: withHeldPhoto(message, held),
-    localAttachment: held,
-    local: null,
-    failureCode: null,
-    revealed: isRevealed,
-    enter: arrivedNow ? (message.isOwn ? 'sent' : 'incoming') : null,
-    sharedHref: sharedHrefFor(message.shared),
-    onRetry: null,
-    onDiscard: null,
-    onReveal:
-      message.collapsed && !isRevealed
-        ? () => {
-            bind.reveal(id);
-          }
-        : null,
-    onRemove:
-      message.isOwn && !message.removed
-        ? () => {
-            bind.remove(id);
-          }
-        : null,
-    onReport: message.isOwn
-      ? null
-      : () => {
-          bind.report(id);
-        },
-    onCopy: null,
-  };
-}
-
-function localEntry(
-  send: LocalSendState,
-  input: {
-    viewerId: string;
-    conversationId: string;
-    revealed: ReadonlySet<string>;
-    bind: ThreadBinders;
-  },
-): ThreadMessage {
-  const { viewerId, conversationId, revealed, bind } = input;
-  const message = localMessageView(send.variables, viewerId, conversationId);
-  const id = message.id;
-  const failed = send.status === 'error';
-  return {
-    message,
-    localAttachment: send.variables.local.attachment,
-    local: failed ? 'failed' : 'pending',
-    failureCode: send.errorCode,
-    revealed: revealed.has(id),
-    enter: failed ? null : 'sent',
-    sharedHref: sharedHrefFor(message.shared),
-    onRetry: failed
-      ? () => {
-          bind.retry(id);
-        }
-      : null,
-    onDiscard: failed
-      ? () => {
-          bind.discard(id);
-        }
-      : null,
-    onReveal: null,
-    onRemove: null,
-    onReport: null,
-    onCopy: null,
-  };
-}
-
-/** The confirmed messages oldest first, then the sends the server has not confirmed, in id order. */
+/** The ordinary messages, oldest first. Nothing is added to them any more, so none is on its way. */
 export function threadMessages(input: {
   confirmed: readonly MessageView[];
-  local: readonly LocalSendState[];
-  initialNewestId: string;
   revealed: ReadonlySet<string>;
-  viewerId: string;
-  conversationId: string;
   bind: ThreadBinders;
 }): ThreadMessage[] {
-  const confirmedIds = new Set(input.confirmed.map((message) => message.id));
-  const local = input.local
-    .filter((send) => !confirmedIds.has(send.variables.input.id))
-    .sort((a, b) => (a.variables.input.id < b.variables.input.id ? -1 : 1));
-  return [
-    ...input.confirmed.map((message) => confirmedEntry(message, input)),
-    ...local.map((send) => localEntry(send, input)),
-  ];
+  const { confirmed, revealed, bind } = input;
+  return confirmed.map((message) => {
+    const { id } = message;
+    const isRevealed = revealed.has(id);
+    return {
+      message,
+      localAttachment: null,
+      local: null,
+      failureCode: null,
+      revealed: isRevealed,
+      enter: null,
+      sharedHref: sharedHrefFor(message.shared),
+      onRetry: null,
+      onDiscard: null,
+      onReveal:
+        message.collapsed && !isRevealed
+          ? () => {
+              bind.reveal(id);
+            }
+          : null,
+      onRemove:
+        message.isOwn && !message.removed
+          ? () => {
+              bind.remove(id);
+            }
+          : null,
+      onReport: message.isOwn
+        ? null
+        : () => {
+            bind.report(id);
+          },
+      onCopy: null,
+    };
+  });
 }
 
 /** The newest confirmed message when it is the other member's, on screen and past the read marker. */

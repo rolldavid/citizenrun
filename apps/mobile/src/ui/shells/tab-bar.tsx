@@ -182,7 +182,7 @@ export function TabBar({
                   </View>
                 )}
               </Pressable>
-              {count > 0 ? (
+              {count !== 0 ? (
                 <View style={CELL_BADGE} pointerEvents="none">
                   <View style={ICON_PILL}>
                     <View style={ICON_BOX} />

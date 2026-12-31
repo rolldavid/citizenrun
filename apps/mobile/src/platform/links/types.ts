@@ -5,7 +5,7 @@ import type { Unsubscribe } from '../shared';
 export type { Unsubscribe } from '../shared';
 
 export type OpenOutcome = 'opened' | 'refused' | 'failed';
-export type ReloadReason = 'chunk_error' | 'upgrade_required';
+export type ReloadReason = 'chunk_error' | 'upgrade_required' | 'person_changed';
 
 /** A key press on the web page, the shape of the shortcut registry's KeyEventLike, so the root layout passes
  *  links.subscribeKeyDown to ShortcutProvider as it is. */

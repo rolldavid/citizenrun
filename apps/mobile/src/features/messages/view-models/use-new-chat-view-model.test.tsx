@@ -257,13 +257,13 @@ describe('a direct message', () => {
     expect(vm().toast?.seq).toBe(1);
   });
 
-  it('opens the chat there is, or a new one', async () => {
+  it('opens the chat with the person who was picked, whether there is one or not', async () => {
     answer({ lookup: { conversation: WITH_DANA, startMode: null } });
     const first = await direct();
     await run(() => {
       first.vm().onPick(DANA.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${WITH_DANA.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${DANA.id}` }]);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(recipientFor(DANA.id)).toEqual(DANA);
     first.unmount();
@@ -326,9 +326,9 @@ describe('something shared', () => {
     await run(() => {
       vm().onPick(DANA.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${WITH_DANA.id}` }]);
-    expect(takePendingShare({ userId: DANA.id })).toBeNull();
-    expect(takePendingShare({ conversationId: WITH_DANA.id })).toBe(POST_ITEM);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${DANA.id}` }]);
+    expect(takePendingShare({ conversationId: WITH_DANA.id })).toBeNull();
+    expect(takePendingShare({ userId: DANA.id })).toBe(POST_ITEM);
   });
 
   it('is dropped as the sheet closes, and never goes along unasked', async () => {

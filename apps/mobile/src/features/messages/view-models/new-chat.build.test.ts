@@ -127,12 +127,12 @@ describe('pickerStatus', () => {
 
 describe('pickOutcome', () => {
   it('pick outcome', () => {
-    const existing = conversation(1, user(1));
-    const found: ConversationLookup = { conversation: existing, startMode: null };
+    // Whatever conversation the server names, the way leads to the person who was picked.
+    const found: ConversationLookup = { conversation: conversation(1, user(2)), startMode: null };
     expect(pickOutcome(found, user(1).id)).toEqual({
       kind: 'open',
-      href: `/chats/dm/${existing.id}`,
-      target: { conversationId: existing.id },
+      href: `/chats/dm/to-${user(1).id}`,
+      target: { userId: user(1).id },
     });
     for (const startMode of ['active', 'request'] as const) {
       expect(pickOutcome({ conversation: null, startMode }, OTHER)).toEqual({

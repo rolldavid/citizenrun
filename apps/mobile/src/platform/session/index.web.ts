@@ -1,10 +1,21 @@
 import { acrossSessionsInit, configureApiClient, WS_PATH } from '@citizenrun/shared';
+import type { ErrorCode } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
 import {
+  noteLeaving,
+  noteRunOut,
+  noteSignedIn,
+  notedHere,
+  noteFound,
+  notedToGo,
+} from '@/lib/private-chats-note';
+import {
   advanceSession,
   endSession,
+  namedPerson,
+  resumeSession,
   sessionGeneration,
   sessionOwner,
   sessionPerson,
@@ -12,6 +23,7 @@ import {
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { links } from '@/platform/links';
+import { dropTabKey, forgetPrivateChats, keptAccounts } from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -38,7 +50,7 @@ function isEnding(): boolean {
  * page alone does not say it: the browser may show an older one again, from before a sign-in.
  */
 function isNobodyHere(): boolean {
-  return links.pageViewer() === 'visitor' && storage.lastSignIn() === null;
+  return links.pageViewer() === 'visitor' && storage.lastSignIn() === null && notedHere() === null;
 }
 
 /**
@@ -52,11 +64,47 @@ function signedInAt(): string | null {
   return Date.parse(last) > Date.parse(known) ? last : known;
 }
 
+/** Takes the private chats of a person away for good. What is cut short is done at the next start. */
+function takeAway(person: string, isAlone = true): void {
+  const settle = noteLeaving(person);
+  void forgetPrivateChats(person, isAlone).then((isGone) => {
+    if (isGone) settle();
+  });
+}
+
+/**
+ * Whose session this is: who signed in, or else whose private chats this browser has noted. Who the
+ * server names counts only where neither is known.
+ */
+function whoIsHere(): string | null {
+  return namedPerson() ?? (storage.isSessionElsewhere() ? null : notedHere()) ?? sessionOwner();
+}
+
+/** The session of that person is over. Where nobody ended it, their private chats stay closed for a while. */
+function letGo(person: string | null, isEnded: boolean): void {
+  if (person === null) return;
+  if (isEnded) takeAway(person);
+  else noteRunOut(person);
+}
+
+/**
+ * Chats this browser holds without a note, after its small store was emptied or took nothing, get one
+ * that has run out. Those of the person who is here get theirs as they open. Whom the server names is
+ * not enough to say who that is.
+ */
+async function noteWhatIsHere(): Promise<void> {
+  const accounts = await keptAccounts();
+  const here = storage.signedInPerson() ?? notedHere();
+  if (storage.isSessionElsewhere() || (here === null && !isNobodyHere())) return;
+  for (const account of accounts) if (account !== here) noteFound(account);
+}
+
 // CTL-11: the HttpOnly cookie is cleared by the server; the page clears drafts, the query cache and provider
 // state, each step in its own try.
 async function endLocal(reason: SessionEndReason): Promise<void> {
   const signedIn = signedInAt();
   const person = sessionPerson();
+  const here = whoIsHere();
   leaving = person === null || signedIn === null ? null : { id: person.id, signedInAt: signedIn };
   endSession();
   // A tab whose session another tab has replaced says nothing about the one that is here now.
@@ -78,6 +126,10 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   } catch {
     // dropped
   }
+  // The private chats of this browser stay until the person signs out, and no longer. After the other
+  // tabs have been told: one that takes the chats over sees that the session is not its own any more.
+  const isOver = reason === 'unauthorized' || reason === 'replaced';
+  letGo(here, !isOver);
   try {
     queryClient.clear();
   } catch {
@@ -93,11 +145,13 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
 function adopt({ person }: { person?: SessionPerson }): Promise<void> {
   const isSamePerson =
     person !== undefined && person.id === sessionOwner() && !storage.isSessionElsewhere();
-  advanceSession();
+  advanceSession(person?.id);
   try {
     // The sign-in took the place of whatever session the cookie named before.
     if (isEnding()) storage.remove(ENDING_KEY);
-    storage.announceSession(person?.signedInAt ?? null, isSamePerson);
+    storage.announceSession(person ?? null, isSamePerson);
+    // Those of anybody else have only run out: who is here now is known by the sign-in, not by a later Me.
+    noteSignedIn(person?.id ?? null);
   } catch {
     // dropped: the cookie is set
   }
@@ -123,12 +177,38 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
   ]);
 }
 
+/**
+ * The server refuses a session and says why. One that somebody ended on purpose, here or on another
+ * device, takes the private chats of its person out of this browser. One that has only run out leaves
+ * them, closed, for the same person.
+ */
+function refused(code: ErrorCode): void {
+  if (storage.isSessionElsewhere()) {
+    callbacks?.onUnauthorized();
+    return;
+  }
+  // Of a page that has just started nobody knows yet who was here, but the browser.
+  const person = whoIsHere();
+  const isClosed = code === 'session_closed';
+  callbacks?.onUnauthorized();
+  try {
+    // A page that had not seen the session does not end it: the others here hear of it all the same.
+    if (isClosed && person !== null) storage.announceSession(null);
+  } catch {
+    // dropped
+  }
+  letGo(person, isClosed);
+}
+
 /** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */
 function startOver(): void {
-  const wasSignedIn = sessionOwner() !== null;
+  const before = sessionOwner();
   advanceSession();
   // A press or a share that waits for an account is a visitor's and goes on.
-  if (wasSignedIn) storage.clearUserData();
+  if (before !== null) {
+    storage.clearUserData();
+    dropTabKey(before);
+  }
   window.location.reload();
 }
 
@@ -158,9 +238,7 @@ export const session: Session = {
       // Until the server has ended a session this browser logged out of, its cookie speaks for nobody.
       isCookieless: (path) => isEnding() && !path.startsWith(AUTH_PATHS),
       sessionGeneration,
-      onUnauthorized: () => {
-        callbacks?.onUnauthorized();
-      },
+      onUnauthorized: refused,
       onUpgradeRequired: () => {
         callbacks?.onUpgradeRequired();
       },
@@ -170,7 +248,14 @@ export const session: Session = {
   },
   // the cookie is invisible to JavaScript, so GET /v1/me decides, except while it is one logged out of
   // and where nobody can be here
-  hydrate: () => Promise.resolve(isEnding() || isNobodyHere() ? 'absent' : 'unknown'),
+  hydrate: () => {
+    const here = notedHere();
+    for (const person of notedToGo()) takeAway(person, here === null);
+    void noteWhatIsHere();
+    if (isEnding() || isNobodyHere()) return Promise.resolve('absent');
+    resumeSession(storage.signedInPerson());
+    return Promise.resolve('unknown');
+  },
   adopt,
   endLocal,
   unconfirmedEnds,

@@ -1,5 +1,5 @@
 import type { OfficeSummary } from '@citizenrun/shared';
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import type { ComponentType, JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -35,7 +35,11 @@ import type { AuthT } from './auth-translation';
 // The pictures' drawing code is asked for only where a window has the room to show them, and
 // sign-in goes on without them where it does not come.
 type Pictures = {
-  default: ComponentType<{ offices: readonly OfficeSummary[] | null; tile: BandTile }>;
+  default: ComponentType<{
+    offices: readonly OfficeSummary[] | null;
+    tile: BandTile;
+    onScale?: (scale: number) => void;
+  }>;
 };
 const HeroOffices = lazy(() =>
   import('./hero-offices').then(
@@ -162,13 +166,30 @@ export function AuthHeroBand({
 }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const layout = useBreakpoint();
-  const scale = Math.max(layout.fontScale, useTheme().textScale);
+  const told = Math.max(layout.fontScale, useTheme().textScale);
+  // Larger where only the browser enlarges its letters: the offices measure it.
+  const [scale, setScale] = useState(told);
+  const room = useRef<{ width: number; height: number } | null>(null);
   const compact = layout.breakpoint === 'compact';
   // The last size that had room is kept, so the tiles leave as they were.
   const [tiles, setTiles] = useState<{ tile: BandTile; fit: boolean } | null>(null);
   const shown = tiles?.fit === true;
   const shownOffices = tiles?.tile.kind === 'drawing' ? NO_OFFICES : offices;
   const fade = useFade(shown, useReducedMotion() ? 0 : undefined);
+  const settle = (drawnAs: number, isNewScale: boolean): void => {
+    if (room.current === null) return;
+    const { width, height } = room.current;
+    const tile = bandTile(width, height, compact, Math.max(told, drawnAs));
+    // Drawings need no office to be read.
+    if (tile !== null && tile.kind !== 'drawing') onRoom();
+    setTiles((last) => {
+      // Offices that a keyboard sends away leave their place empty while a person types.
+      const fits =
+        tile !== null &&
+        (isNewScale || tile.kind !== 'drawing' || last === null || last.tile.kind === 'drawing');
+      return fits ? { tile, fit: true } : last === null ? null : { ...last, fit: false };
+    });
+  };
   return (
     <View style={[ROUND, GROW]} testID="auth.hero-band">
       <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero" grows={true}>
@@ -178,16 +199,8 @@ export function AuthHeroBand({
             style={SPARE}
             onLayout={(event) => {
               const { width, height } = event.nativeEvent.layout;
-              const tile = bandTile(width, height, compact, scale);
-              // Drawings need no office to be read.
-              if (tile !== null && tile.kind !== 'drawing') onRoom();
-              setTiles((last) => {
-                // Offices that a keyboard sends away leave their place empty while a person types.
-                const fits =
-                  tile !== null &&
-                  (tile.kind !== 'drawing' || last === null || last.tile.kind === 'drawing');
-                return fits ? { tile, fit: true } : last === null ? null : { ...last, fit: false };
-              });
+              room.current = { width, height };
+              settle(scale, false);
             }}
             testID="auth.hero-spare"
           >
@@ -199,7 +212,15 @@ export function AuthHeroBand({
                 importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
               >
                 <Suspense fallback={null}>
-                  <HeroOffices offices={shownOffices} tile={tiles.tile} />
+                  <HeroOffices
+                    offices={shownOffices}
+                    tile={tiles.tile}
+                    onScale={(next) => {
+                      if (next === scale) return;
+                      setScale(next);
+                      settle(next, true);
+                    }}
+                  />
                 </Suspense>
               </Animated.View>
             )}

@@ -14,7 +14,7 @@ import {
 } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { dmPath, newDmPath } from '@/lib/chat-paths';
+import { newDmPath } from '@/lib/chat-paths';
 import { discussionPath, openDiscussion } from '@/lib/discuss';
 import type { DiscussionSubject } from '@/lib/discuss';
 import { reportFollow } from '@/lib/follow-notices';
@@ -158,7 +158,7 @@ async function joinDiscussion(
   }
 }
 
-/** Offers help. The thread opens with the first message already sent; with no thread the page stays. */
+/** Offers help. Nothing is written for anybody: the page stays, unless the two have a chat. */
 async function sendHelp(userId: string, client: QueryClient): Promise<PerformOutcome> {
   const sent = await attempt(() => offerHelp(userId));
   if (!sent.ok) {
@@ -168,7 +168,7 @@ async function sendHelp(userId: string, client: QueryClient): Promise<PerformOut
   await client.invalidateQueries();
   return {
     ok: true,
-    opens: conversationId === null ? null : dmPath(conversationId),
+    opens: conversationId === null ? null : newDmPath(userId),
   };
 }
 

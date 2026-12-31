@@ -77,7 +77,8 @@ export type NyBoeCandidateRecord = {
   readonly district: string | null;
   readonly countyDesc: string | null;
   readonly municipalityDesc: string | null;
-  readonly electionYear: number;
+  /** Explicit election year when stated by the source; null when the active filer file omits it. */
+  readonly electionYear: number | null;
   readonly registeredOn: string | null;
 };
 
@@ -212,16 +213,22 @@ export function sanitizeNyBoeRows(
 
     const district = clean(obj['district']) || null;
     const countyDesc = clean(obj['county_desc']) || null;
-    const municipalityDesc = clean(obj['municipality_subdivision_desc']) || null;
+    const municipalityDesc =
+      clean(obj['municipality_subdivision_desc']) ||
+      clean(obj['municipality_desc_subdivision']) ||
+      null;
     const registeredOn = parseIsoHead(clean(obj['registration_date']));
 
+    // Never fabricate an election year from `minYear` when the active filer file omits both
+    // `election_year` and `registration_date`: active NYSBOE IDs span back to 1974 and must be
+    // held as unresolved-cycle until joined to a dated county petition or ballot edition.
     const yearMatch =
       YEAR_RE.exec(clean(obj['election_year'])) ??
       (registeredOn !== null ? YEAR_RE.exec(registeredOn) : null);
-    const electionYear = yearMatch !== null ? Number(yearMatch[1]) : minYear;
-    if (electionYear < minYear) continue;
+    const electionYear = yearMatch !== null ? Number(yearMatch[1]) : null;
+    if (electionYear !== null && electionYear < minYear) continue;
 
-    const key = `${filerId}|${String(electionYear)}`;
+    const key = `${filerId}|${electionYear === null ? 'unresolved' : String(electionYear)}`;
     if (!byId.has(key)) {
       byId.set(key, {
         filerId,
@@ -238,7 +245,7 @@ export function sanitizeNyBoeRows(
 
   return [...byId.values()].sort(
     (a, b) =>
-      a.electionYear - b.electionYear ||
+      (a.electionYear ?? Number.MAX_SAFE_INTEGER) - (b.electionYear ?? Number.MAX_SAFE_INTEGER) ||
       byteOrder(a.filerId, b.filerId) ||
       byteOrder(a.candidateName, b.candidateName),
   );
@@ -255,7 +262,7 @@ export function parseNyBoeRecords(
   let withheld = 0;
 
   for (const rec of records) {
-    if (rec.officeDesc.trim() === '') {
+    if (rec.officeDesc.trim() === '' || rec.electionYear === null) {
       withheld += 1;
       continue;
     }
@@ -437,3 +444,168 @@ export function createNyBoeFinance(deps: { readonly fetcher: Fetcher | null }): 
 }
 
 export const nyBoeFinance: FilingAdapter = createNyBoeFinance({ fetcher: null });
+
+// ---------------------------------------------------------------------------
+// County election-specific petition & ballot certification reconciliation
+// ---------------------------------------------------------------------------
+
+export type NyCountyPetitionKind =
+  'designating' | 'independent' | 'general_ballot' | 'ballot_certification';
+
+export type NyCountyPetitionRow = {
+  readonly county: string;
+  readonly municipality: string | null;
+  readonly officeTitle: string;
+  readonly termKind: 'full' | 'partial';
+  readonly termYears: number | null;
+  readonly ballotSeatsUp: number | null;
+  readonly partyLine: string | null;
+  /** Explicitly labeled candidate enrollment party (strictly separate from `partyLine`). */
+  readonly candidateParty: string | null;
+  readonly candidateName: string | null;
+  readonly editionDate: string;
+  readonly editionKind: NyCountyPetitionKind;
+  readonly isConventionDelegate?: boolean;
+};
+
+export type NyCountyReconciledContest = {
+  readonly contestKey: string;
+  readonly county: string;
+  readonly municipality: string | null;
+  readonly officeTitle: string;
+  readonly termKind: 'full' | 'partial';
+  readonly termYears: number | null;
+  readonly ballotSeatsUp: number | null;
+  /** Ballot positions up in one cycle never establish full board size. */
+  readonly establishesFullBoardSize: false;
+  readonly namedCandidates: readonly {
+    readonly candidateName: string;
+    readonly partyLines: readonly string[];
+    readonly candidateParty: string | null;
+    readonly partyLineMismatch: boolean;
+  }[];
+  /** Count of explicit blank ballot lines (preserved as unresolved, never invented names or vacancies). */
+  readonly blankBallotLines: number;
+  readonly excludedDelegateLines: number;
+};
+
+/**
+ * Reconciles election-specific NY county petition / general ballot / certification rows
+ * (e.g. Broome County March 30 / April 7 / June 1 / October 6 editions and Colesville two
+ * four-year town assessor + Surrogate certification):
+ * - excludes convention delegate/alternate lines from civic office candidate sets;
+ * - collapses multi-party fusion lines per candidate while retaining every party line AND
+ *   keeping explicit `candidateParty` strictly separate (flagging mismatches without overwriting);
+ * - preserves explicit blank ballot lines (Lisle Justice, Sanford Council, Triangle partial-term
+ *   Council) without inventing a person or declaring a vacancy;
+ * - keeps partial-term contests separate from full-term contests and never infers full board size
+ *   from ballot seats up.
+ */
+export function reconcileNyCountyPetitionEditions(
+  rows: readonly NyCountyPetitionRow[],
+): readonly NyCountyReconciledContest[] {
+  const byContest = new Map<
+    string,
+    {
+      sample: NyCountyPetitionRow;
+      ballotSeatsUp: number | null;
+      candidates: Map<
+        string,
+        {
+          candidateName: string;
+          partyLines: Set<string>;
+          candidateParty: string | null;
+        }
+      >;
+      blankBallotLines: number;
+      excludedDelegateLines: number;
+    }
+  >();
+
+  for (const row of rows) {
+    const normOffice = normaliseOfficeText(row.officeTitle);
+    const normMuni = row.municipality !== null ? normaliseOfficeText(row.municipality) : '';
+    const key = [normaliseOfficeText(row.county), normMuni, normOffice, row.termKind].join('|');
+
+    let bucket = byContest.get(key);
+    if (bucket === undefined) {
+      bucket = {
+        sample: row,
+        ballotSeatsUp: row.ballotSeatsUp,
+        candidates: new Map(),
+        blankBallotLines: 0,
+        excludedDelegateLines: 0,
+      };
+      byContest.set(key, bucket);
+    }
+    if (
+      row.ballotSeatsUp !== null &&
+      (bucket.ballotSeatsUp === null || row.editionKind === 'ballot_certification')
+    ) {
+      bucket.ballotSeatsUp = row.ballotSeatsUp;
+    }
+
+    if (row.isConventionDelegate === true || /\b(?:delegate|alternate)\b/iu.test(row.officeTitle)) {
+      bucket.excludedDelegateLines += 1;
+      continue;
+    }
+
+    const name = row.candidateName?.replace(/\s+/gu, ' ').trim() ?? '';
+    if (name === '') {
+      bucket.blankBallotLines += 1;
+      continue;
+    }
+    if (looksPersonal(name)) continue;
+
+    const nameKeyNorm = name.toLowerCase();
+    let cand = bucket.candidates.get(nameKeyNorm);
+    if (cand === undefined) {
+      cand = {
+        candidateName: name,
+        partyLines: new Set(),
+        candidateParty: row.candidateParty,
+      };
+      bucket.candidates.set(nameKeyNorm, cand);
+    }
+    if (row.partyLine !== null && row.partyLine.trim() !== '') {
+      cand.partyLines.add(row.partyLine.trim());
+    }
+    if (cand.candidateParty === null && row.candidateParty !== null) {
+      cand.candidateParty = row.candidateParty;
+    }
+  }
+
+  const out: NyCountyReconciledContest[] = [];
+  for (const [contestKey, bucket] of byContest) {
+    const namedCandidates = [...bucket.candidates.values()]
+      .map((c) => {
+        const partyLines = [...c.partyLines].sort(byteOrder);
+        const partyLineMismatch =
+          c.candidateParty !== null &&
+          partyLines.some((line) => line.toLowerCase() !== c.candidateParty?.toLowerCase());
+        return {
+          candidateName: c.candidateName,
+          partyLines,
+          candidateParty: c.candidateParty,
+          partyLineMismatch,
+        };
+      })
+      .sort((a, b) => byteOrder(a.candidateName, b.candidateName));
+
+    out.push({
+      contestKey,
+      county: bucket.sample.county,
+      municipality: bucket.sample.municipality,
+      officeTitle: bucket.sample.officeTitle,
+      termKind: bucket.sample.termKind,
+      termYears: bucket.sample.termYears,
+      ballotSeatsUp: bucket.ballotSeatsUp,
+      establishesFullBoardSize: false,
+      namedCandidates,
+      blankBallotLines: bucket.blankBallotLines,
+      excludedDelegateLines: bucket.excludedDelegateLines,
+    });
+  }
+
+  return out.sort((a, b) => byteOrder(a.contestKey, b.contestKey));
+}

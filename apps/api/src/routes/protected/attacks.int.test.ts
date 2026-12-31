@@ -44,6 +44,7 @@ const open = (enabled: boolean) =>
 beforeEach(async () => {
   await open(true);
   testApp = await createTestApp();
+  testApp.deps.clock.leaveOfDay(7 * 60_000); // many of the limits below are of a day
 });
 
 async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
@@ -404,6 +405,142 @@ describe('what one person signs or seals and another one is shown', () => {
   });
 });
 
+describe('how much one person can make another one read', () => {
+  const KB = 1024;
+  const MB = KB * KB;
+  /** The most each answer may have on the wire in which others have a part. Groups are not open yet. */
+  const MOST = {
+    invitation: 0.9 * MB,
+    chats: 2.5 * MB,
+    people: 64 * KB,
+    waiting: 2.5 * MB,
+    lists: 8_000_000,
+    keys: 2 * MB,
+    state: 200,
+    signal: 400,
+  };
+  const pieceOf = () => some(32 * KB);
+  /** What Ada gets, and how many bytes it has. */
+  const sizeOf = async (answer: TestResponse) => {
+    const text = await answer.text();
+    expect(answer.status, text.slice(0, 200)).toBe(200);
+    return text.length;
+  };
+
+  it('is small for a tree, whatever its pieces are called and whenever they came', async () => {
+    const { ann: ben, ben: ada, chat } = await chattingOf(testApp);
+    const piece = pieceOf();
+    const name = hashOfText(piece);
+    const { invitation } = ben.startOf([ada]);
+    const next = { ...ben.startOf([ada]), period: 2, previousPlace: 2, text: null };
+    const eve = await TestPhone.ready(testApp);
+    const asked = eve.chatWith(ada).chat;
+    const begin = (tree: string[], pieces: string[]) => ({
+      ...asked,
+      start: { ...asked.start, invitation: { ...eve.startOf([ada]).invitation, tree, pieces } },
+    });
+    // Pieces that are there already, so that no request is large.
+    const many = Array.from({ length: 17 }, pieceOf);
+    for (const some_ of [many.slice(0, 9), many.slice(9)]) {
+      const other = eve.chatWith(await TestPhone.ready(testApp)).chat;
+      const from = { ...other.start.invitation, tree: some_.map(hashOfText), pieces: some_ };
+      await eve.took(
+        await eve.post('/protected-chats', {
+          ...other,
+          start: { ...other.start, invitation: from },
+        }),
+      );
+    }
+    const trees: [string[], string[]][] = [
+      [Array.from({ length: 1_024 }, () => name), [piece]],
+      [[name, name], [piece]],
+      [many.map(hashOfText), []],
+    ];
+    for (const [tree, pieces] of trees) {
+      await refused(await eve.post('/protected-chats', begin(tree, pieces)), 'payload_too_large');
+      const period = { ...next, invitation: { ...invitation, tree, pieces } };
+      await refused(await ben.post(`/chat-queues/${chat}/periods`, period), 'payload_too_large');
+    }
+    // The largest that is taken is read whole.
+    const begun = await eve.took<{ chat: string }>(
+      await eve.post('/protected-chats', begin(many.slice(0, 16).map(hashOfText), [])),
+    );
+    const path = `/chat-queues/${begun.chat}/invitation?place=1`;
+    const size = await sizeOf(await ada.get(path));
+    expect(size).toBeGreaterThan(0.6 * MB);
+    expect(size).toBeLessThan(MOST.invitation);
+    // One that stands there from before is as good as gone.
+    await getTestDb().execute(
+      sql`update chat_invitations set tree = array_fill(tree[1], array[1024])
+          where queue_id = ${begun.chat}::uuid`,
+    );
+    await refused(await ada.get(path), 'not_found');
+  });
+
+  it('is held in every other answer too', async () => {
+    const { ann: ben, ben: ada, chat, text } = await chattingOf(testApp);
+    const { db } = testApp.deps;
+    const signals = await captureOsEvents(db);
+    onTestFinished(() => signals.stop());
+    for (let n = 0; n < 40; n += 1) {
+      testApp.deps.clock.advance(2_000);
+      const large = { ...ben.text().body, envelope: some(32 * KB) };
+      await ben.took(await ben.post(`/chat-queues/${chat}/texts`, large));
+    }
+    // By hand what would take days: the longest list there is, the largest packages, many who ask.
+    const big = (bytes: number) => sql`decode(repeat('00', ${bytes}::int), 'hex')`;
+    await db.execute(
+      sql`insert into chat_device_lists (account_id, identity, number, entry, hash, created_at)
+          select l.account_id, l.identity, n, ${big(16 * KB)}, decode(lpad(to_hex(n), 96, '0'), 'hex'),
+                 l.created_at
+          from chat_device_lists l cross join generate_series(2, 256) n
+          where l.account_id = ${ben.account}::uuid`,
+    );
+    await db.execute(sql`update chat_key_packages set package = ${big(12 * KB)}`);
+    await db.execute(
+      sql`update chat_cursors set rejoin_package = ${big(600 * KB)} where device_id = ${ben.device}::uuid`,
+    );
+    const others = await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        const { conversationId, ...one } = await ada.took<{ chat: string; conversationId: string }>(
+          await ada.post('/protected-chats', ada.chatWith(await TestPhone.ready(testApp)).chat),
+        );
+        await db.execute(
+          sql`update conversations set status = 'active' where id = ${conversationId}::uuid`,
+        );
+        return one.chat;
+      }),
+    );
+    await db.execute(
+      sql`update chat_cursors k set rejoin_package = ${big(600 * KB)}
+          from chat_devices d where d.id = k.device_id and d.account_id <> ${ada.account}::uuid
+            and k.queue_id = any(${sql.param(others)}::uuid[])`,
+    );
+    const queues = [{ chat, after: 0 }];
+    const people = [{ account: ben.account, known: 0, identity: null }];
+    const devices = [{ account: ben.account, device: ben.device }];
+    const sizes = {
+      chats: await sizeOf(await ada.get('/chat-queues')),
+      people: await sizeOf(await ada.get(`/chat-queues/${chat}/people`)),
+      waiting: await sizeOf(await ada.post('/chat-queues/envelopes', { queues })),
+      lists: await sizeOf(await ada.post('/chat-identities', { people, handles: false })),
+      keys: await sizeOf(await ada.post('/chat-packages', { chat, devices })),
+      state: await sizeOf(await ada.get(`/messages/${text.message}/state`)),
+    };
+    for (const [answer, size] of Object.entries(sizes)) {
+      expect(size, answer).toBeLessThanOrEqual(MOST[answer as keyof typeof sizes]);
+    }
+    expect(sizes.waiting).toBeGreaterThan(MB);
+    expect(sizes.lists).toBeGreaterThan(4 * MB);
+    expect(sizes.chats).toBeGreaterThan(MB);
+    await signals.flush();
+    expect(signals.payloads.length).toBeGreaterThanOrEqual(40);
+    for (const payload of signals.payloads) {
+      expect(payload.length).toBeLessThan(MOST.signal);
+    }
+  });
+});
+
 describe('a request that nobody has answered', () => {
   /** Somebody new who asks Ada, with what came of it. */
   const asks = async (ada: TestPhone, days = 100) => {
@@ -415,6 +552,66 @@ describe('a request that nobody has answered', () => {
     );
     return { eve, ...begun };
   };
+
+  it('stirs a person with its three texts alone, however often it asks to come in', async () => {
+    const ada = await TestPhone.ready(testApp);
+    const signals = await captureOsEvents(testApp.deps.db);
+    onTestFinished(() => signals.stop());
+    const { eve, chat, conversationId } = await asks(ada);
+    const heard = async () => {
+      await signals.flush();
+      return signals.forUser(ada.account).filter((event) => 'q' in event && event.q === chat)
+        .length;
+    };
+    expect(await heard()).toBe(1);
+    const again = () => ({ package: wire(fakePackage(eve.device, randomUUID())) });
+    const path = `/chat-queues/${chat}`;
+    for (let n = 0; n < 10; n += 1) {
+      await refused(await eve.post(`${path}/rejoin`, again()), 'awaiting_reply');
+    }
+    await eve.took(await eve.post(`${path}/changes`, changeOf(2)));
+    expect(await heard()).toBe(1);
+    for (let n = 3; n < 5; n += 1) {
+      await eve.took(
+        await eve.post(`${path}/texts`, { ...eve.text(undefined, 2).body, sendNumber: n }),
+      );
+    }
+    expect(await heard()).toBe(3);
+    await ada.took(await ada.post(`/conversations/${conversationId}/accept`));
+    const accepted = await heard();
+    for (let n = 0; n < 10; n += 1) {
+      await eve.took(await eve.post(`${path}/rejoin`, again()));
+    }
+    expect(await heard()).toBe(accepted + 1);
+  });
+
+  it('is one of twenty that a person finds, and who asks is not told which', async () => {
+    const ada = await TestPhone.ready(testApp);
+    const all: Awaited<ReturnType<typeof asks>>[] = [];
+    for (let n = 0; n < 21; n += 1) {
+      all.push(await asks(ada, 400 - n));
+    }
+    type Page = { queues: { chat: string; isRequest: boolean }[]; moreRequests?: boolean };
+    const page = async (one: TestPhone) => one.took<Page>(await one.get('/chat-queues'));
+    const named = async () => {
+      const { queues, moreRequests } = await page(ada);
+      const chats = queues.filter(({ isRequest }) => isRequest).map(({ chat }) => chat);
+      return { chats: chats.sort(), moreRequests };
+    };
+    const chatsOf = (some_: typeof all) => some_.map(({ chat }) => chat).sort();
+    expect(await named()).toEqual({ chats: chatsOf(all.slice(0, 20)), moreRequests: true });
+    const [first, last] = [all[0], all[20]];
+    if (first === undefined || last === undefined) {
+      throw new Error('There are 21.');
+    }
+    const shown = async (one: typeof first) => {
+      const answer = await page(one.eve);
+      return { ...answer, queues: answer.queues.map(({ isRequest }) => isRequest) };
+    };
+    expect(await shown(last)).toEqual(await shown(first));
+    await ada.took(await ada.post(`/conversations/${first.conversationId}/decline`));
+    expect(await named()).toEqual({ chats: chatsOf(all.slice(1)), moreRequests: false });
+  });
 
   it('is read from a number of its own, and never from that of the chats', async () => {
     const { ann: ben, ben: ada, chat } = await chattingOf(testApp);
@@ -750,8 +947,7 @@ describe('bytes that nobody can read', () => {
         .poll(async () => {
           const [row] = await tx.execute<{ n: number }>(
             sql`select count(*)::int as n from pg_locks where not granted
-                and database = (select oid from pg_database where datname = current_database())
-                or not granted and database is null`,
+                and pg_backend_pid() = any(pg_blocking_pids(pid))`,
             'objects',
           );
           return row?.n ?? 0;
@@ -1039,6 +1235,29 @@ describe('a lost device', () => {
     } finally {
       await getTestDb().execute(sql`update app_flags set enabled = true where key = 'dms_open'`);
     }
+  });
+
+  it('is told apart from an entry of a device whose clock runs ahead, on each way onto a list', async () => {
+    const ada = await TestPhone.signedIn(testApp);
+    const now = Math.floor(testApp.deps.clock.now().getTime() / 1000);
+    const ahead = { time: now + 2 * 86_400 };
+    const first = { ...ada.firstEntry(), entry: ada.entry(ahead) };
+    await refused(await ada.post('/chat-devices/entries', first), 'list_ahead');
+    await ada.took(await ada.post('/chat-devices/entries', ada.firstEntry()));
+
+    const { path, answer } = await asking(ada);
+    const next = { number: 2, previous: hashOfText(ada.firstEntry().entry) };
+    const request = path.slice(path.lastIndexOf('/') + 1);
+    const device = randomUUID();
+    const added = ada.entry({ ...next, ...ahead, action: 'add', device, request });
+    await refused(await ada.post(path, { ...answer, entry: added }), 'list_ahead');
+
+    const phone = await ada.another();
+    const anew = { identity: hashOfText(some()), ...ahead };
+    await refused(
+      await phone.post('/chat-devices/reset', { entry: phone.entry(anew) }),
+      'list_ahead',
+    );
   });
 
   it('is told apart from a list that has all its entries', async () => {

@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { ReauthSheet } from '@/features/auth';
+import { ReauthLayer } from '@/features/auth';
 import { errorText } from '@/features/settings/components/error-text';
 import { exportState } from '@/features/settings/components/export-state';
 import type { ExportScreenState } from '@/features/settings/components/export-state';
 import { instantDateTime } from '@/features/settings/components/instant-text';
+import { OwnExportPart } from '@/features/settings/components/private-chats-late';
 import { SettingsFooter, SettingsFrame } from '@/features/settings/components/settings-frame';
 import type { SettingsFooterProps } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
@@ -136,9 +137,18 @@ export function SettingsExportScreenView({ vm }: { vm: SettingsExportViewModel }
         const block = blockOf(exportState(data.status, now));
         return (
           <>
-            <Text role="body">{t('settings:export.body')}</Text>
+            <Text role="body">
+              {data.isWithoutPrivate === true
+                ? t('settings:export.bodyWithout')
+                : t('settings:export.body')}
+            </Text>
             {block === null ? null : <View style={BLOCK}>{block}</View>}
-            <ReauthSheet vm={data.reauth} />
+            {data.own === undefined ? null : (
+              <View style={BLOCK}>
+                <OwnExportPart vm={data.own} />
+              </View>
+            )}
+            <ReauthLayer vm={data.reauth} />
           </>
         );
       }}

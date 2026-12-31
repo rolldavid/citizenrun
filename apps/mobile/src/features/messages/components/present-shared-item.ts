@@ -6,6 +6,7 @@ import type { SharedWords } from '@/features/share';
 import { sharedOf } from '@/lib/shared-of';
 import type { Href } from '@/lib/view-models/common.types';
 import { Avatar } from '@/ui/components/avatar';
+import { Icon } from '@/ui/components/icon';
 import { SharedItemThumb } from '@/ui/components/shared-item-card';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
 import { presentRowCard } from '@/ui/present/present-row-card';
@@ -89,6 +90,25 @@ function sharedPost(
     title,
     lines: lines.length < LINES ? [...lines, by] : lines,
     leading,
+  };
+}
+
+/**
+ * The card of an office or a person in a private chat. Its name stands in the words over it, which the
+ * sender's device wrote: asking the server for the page would tell it what was shared.
+ */
+export function presentSharedPage(
+  kind: 'office' | 'person',
+  href: Href | null,
+  t: TFunction,
+): SharedItemCardProps {
+  return {
+    kind,
+    leading: createElement(Icon, { name: 'link' }),
+    title: kind === 'office' ? t('messages:sharedPage.office') : t('messages:sharedPage.person'),
+    lines: [t('messages:sharedPage.open')],
+    href,
+    testID: TEST_ID,
   };
 }
 

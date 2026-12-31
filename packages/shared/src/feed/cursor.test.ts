@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, ERROR_CODES } from '../errors.ts';
+import { ApiError, ERROR_STATUSES } from '../errors.ts';
 import { encodeFeedCursor, parseFeedCursor } from './cursor.ts';
 
 // Fixture version 7 uuid.
@@ -34,7 +34,7 @@ function expectInvalidCursor(text: string): void {
   expect(thrown, text).toBeInstanceOf(ApiError);
   if (thrown instanceof ApiError) {
     expect(thrown.code).toBe('invalid_cursor');
-    expect(ERROR_CODES[thrown.code].status).toBe(400);
+    expect(ERROR_STATUSES[thrown.code]).toBe(400);
     expect(thrown.status).toBe(400);
   }
 }

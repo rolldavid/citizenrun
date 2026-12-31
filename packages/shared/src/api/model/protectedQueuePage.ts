@@ -7,4 +7,5 @@ export interface ProtectedQueuePage {
   queues: ProtectedQueue[];
   /** @nullable */
   nextCursor: string | null;
+  moreRequests?: boolean;
 }

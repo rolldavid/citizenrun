@@ -16,7 +16,6 @@ type Babel = {
 
 /** The hooks that were so when the check began, by file. None is added: a hook is repaired. */
 const KNOWN: readonly string[] = [
-  'src/features/messages/view-models/use-thread-view-model.ts useThreadViewModel',
   'src/features/method/view-models/use-how-we-count-view-model.ts useHowWeCountViewModel',
   'src/features/nudges/view-models/use-qr-popover.ts useQrPopover',
   'src/features/onboarding/view-models/use-avatar-photo.ts useAvatarPhoto',

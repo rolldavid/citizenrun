@@ -34,6 +34,10 @@ import {
   readArCountyUnopposedNotices,
 } from '../../../sources/state-local-rosters/ar-open-filings.ts';
 import {
+  AR_LOCAL_SITES,
+  readArLocalSites,
+} from '../../../sources/state-local-rosters/ar-local-sites.ts';
+import {
   AR_ARML_MUNICIPAL,
   readArArmlMunicipal,
 } from '../../../sources/state-local-rosters/ar-arml-municipal.ts';
@@ -53,6 +57,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [AR_COUNTY_UNOPPOSED_NOTICES.key, readArCountyUnopposedNotices],
   [AR_ARML_MUNICIPAL.key, (ctx) => readArArmlMunicipal(ctx)],
+  [AR_LOCAL_SITES.key, (ctx) => readArLocalSites(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

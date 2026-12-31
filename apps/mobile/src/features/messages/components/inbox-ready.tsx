@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
+import { ChatsCardRow, ChatsSealLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
 import { Button } from '@/ui/components/button';
@@ -49,7 +50,10 @@ const HEAD: ViewStyle = { paddingTop: space.x3 };
 const HEAD_UNDER_TABS: ViewStyle = { paddingTop: space.x2 - TABS_OVERHANG };
 const UNDER_BANNER: ViewStyle = { paddingBottom: space.x3 };
 const REQUESTS_ROW: ViewStyle = { paddingBottom: space.x2 };
+const OVER_ROWS: ViewStyle = { paddingBottom: space.x2 };
 const STALE: ViewStyle = { paddingTop: space.x2 };
+// A line and a way on, not the headline of an empty list.
+const ON_THE_WAY: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
 const END_ROOM: ViewStyle = { height: space.x6 };
 
 type ReadyProps = {
@@ -90,9 +94,30 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   const isOpen = data.rooms === 'open';
   // Beside the list, the pane that waits for a conversation holds New chat.
   const startNewChat = useContext(NewChatContext);
+  // No claim that there are none, while they are on their way.
+  const isArriving = data.seal?.arriving === true && filter !== 'discussion';
   const startsHere =
     filter !== 'discussion' && (isOpen || filter !== 'group') && startNewChat !== null && !pane;
   const explores = filter === 'discussion' || (filter === 'all' && isOpen);
+  if (isArriving) {
+    return (
+      <View style={ON_THE_WAY} role="status" aria-live="polite">
+        <Text role="body" tone="secondary" align="center" testID="messages.arriving">
+          {t('sealed:card.arriving')}
+        </Text>
+        {startsHere ? (
+          <Button
+            variant="quiet"
+            label={t('messages:new')}
+            onPress={() => {
+              startNewChat();
+            }}
+            testID="messages.empty-new"
+          />
+        ) : null}
+      </View>
+    );
+  }
   return (
     <>
       <EmptyState art="none" title={titles[filter]} />
@@ -203,6 +228,18 @@ function Loaded({
                 }}
                 testID="messages.added"
               />
+            </View>
+          )}
+          {data.seal?.arriving !== true || chats.list.items.length === 0 ? null : (
+            <View style={[cell, UNDER_BANNER]} role="status" aria-live="polite">
+              <Text role="caption" tone="secondary" testID="messages.arriving">
+                {t('sealed:card.arriving')}
+              </Text>
+            </View>
+          )}
+          {chats.filter !== 'all' || data.seal?.card == null ? null : (
+            <View style={[cell, OVER_ROWS]}>
+              <ChatsCardRow card={data.seal.card} />
             </View>
           )}
         </>
@@ -320,6 +357,7 @@ function Loaded({
           />
         )}
       </View>
+      {data.seal === undefined ? null : <ChatsSealLayer seal={data.seal} />}
     </View>
   );
 }

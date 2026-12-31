@@ -3,6 +3,7 @@ import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 
+import type { ChatSeal } from '@/features/sealed';
 import type { SharedWords } from '@/features/share';
 import { sharedOf } from '@/lib/shared-of';
 import type { MessageBubbleProps } from '@/ui/components/message-bubble';
@@ -24,7 +25,8 @@ import {
   pictureName,
   problemText,
 } from './present-attachment';
-import { presentSharedItem } from './present-shared-item';
+import { presentSharedItem, presentSharedPage } from './present-shared-item';
+import { sealedState } from './seal-rows';
 
 export type BubbleCtx = {
   t: TFunction;
@@ -37,6 +39,8 @@ export type BubbleCtx = {
   linksAllowed: boolean;
   /** The words of shared things; null until they have loaded, or where the thread holds none. */
   sharedWords: SharedWords | null;
+  /** How messages of a private chat stand, by id. */
+  standing?: ChatSeal['standing'] | undefined;
   onOpenMenu: (messageId: string) => void;
   /** Blocks the other member: offered on a hidden message. */
   onBlock: () => void;
@@ -153,7 +157,9 @@ function contentOf(
 export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleProps {
   const { t } = ctx;
   const { message } = m;
-  const state = bubbleState(m);
+  const plain = bubbleState(m);
+  const sealed = sealedState(plain, ctx.standing?.[message.id], t);
+  const state = sealed?.state ?? plain;
   const whole = isWhole(state);
   const text = whole || state === 'processing' ? message.body : null;
   const full = whole ? (message.photo?.full ?? null) : null;
@@ -166,11 +172,13 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
           { locale: ctx.locale, now: ctx.now },
           ctx.sharedWords,
         )
-      : null;
+      : whole && m.sharedPage !== undefined
+        ? presentSharedPage(m.sharedPage.kind, m.sharedHref, t)
+        : null;
   const post = card !== null && message.shared?.type === 'post' ? message.shared.post : null;
   const shared = post === null ? null : sharedOf(post);
   const thing = shared === null ? null : (ctx.sharedWords?.alt(shared) ?? null);
-  const statusText = statusTextOf(m, state, t);
+  const statusText = sealed?.text ?? statusTextOf(m, state, t);
 
   const time = formatInstant(message.createdAt, ctx.zone, ctx.locale, 'time');
   const kind = kindOf(m);
@@ -195,7 +203,11 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
         ? t('messages:bubble.labelYours', { time, content })
         : t('messages:bubble.labelTheirs', { name: ctx.otherName, time, content });
   const standing =
-    state === 'pending' ? t('common:ui.message.sending') : state === 'failed' ? statusText : null;
+    state === 'pending'
+      ? (statusText ?? t('common:ui.message.sending'))
+      : state === 'failed' || state === 'sent'
+        ? statusText
+        : null;
 
   const hasMenu = m.onRemove !== null || m.onReport !== null;
   return {
@@ -221,6 +233,7 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
     linksClickable: ctx.linksAllowed,
     statusText,
     ...(m.onRetry === null ? {} : { onRetry: m.onRetry }),
+    ...(state === 'sent' && m.onRetry !== null ? { retryLabel: t('sealed:sending.again') } : {}),
     ...(m.onDiscard !== null
       ? { onDiscard: m.onDiscard }
       : state === 'blocked' && m.onRemove !== null

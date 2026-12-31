@@ -134,6 +134,24 @@ describe('prepare', () => {
     expect(scriptsFor(APPLE_SCRIPT)).toHaveLength(0);
   });
 
+  it('loads the page anew where a script is in it, and only there', async () => {
+    vi.useFakeTimers();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { reload });
+    try {
+      const auth = await load();
+      expect(auth.leaveScripts()).toBe(false);
+      env.googleWebClientId = 'fixture-google';
+      void auth.prepare();
+      expect(auth.leaveScripts()).toBe(true);
+      vi.advanceTimersByTime(0);
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+
   it('script timeout', async () => {
     vi.useFakeTimers();
     env.appleServicesId = 'svc.example.test';

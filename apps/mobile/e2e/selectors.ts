@@ -89,6 +89,8 @@ export const SELECTORS = {
     list: 'votes.list',
     rowReceipt: derived('votes.row', (n: string) => `votes.row-${n}-receipt`),
     rowShare: derived('votes.row', (n: string) => `votes.row-${n}-share`),
+    // What brings the icon into view and takes it out again.
+    rowSharePlace: derived('votes.row', (n: string) => `votes.row-${n}-share-place`),
     detail: 'votes.detail',
     detailShare: derived<'share'>('votes.detail', () => 'votes.detail-share'),
   },
@@ -339,6 +341,8 @@ export const SELECTORS = {
     // What stands over the bar until it is sent, and a file in a message.
     attachment: 'messages.attachment',
     file: 'messages.file',
+    // The card of an office, a person, a post or an account in a message.
+    shared: 'messages.shared',
     emoji: 'messages.emoji',
     emojiPanel: 'messages.emoji-panel',
     emojiItem: 'messages.emoji-item',
@@ -346,11 +350,11 @@ export const SELECTORS = {
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.
     unverified: 'messages.unverified',
-    // Accept and Decline, in the composer's place in a request.
+    // Accept, in the composer's place in a private request.
     requestAccept: 'messages.request-accept',
-    requestDecline: 'messages.request-decline',
-    // The button that opens the conversation's menu.
+    // The button that opens the conversation's menu, and the way to the page of the other person.
     menu: 'messages.menu',
+    threadProfile: 'messages.thread-profile',
     // In a room: the line over what is new, the way to the newest message, the way in for somebody
     // outside, and the question before one leaves.
     newLine: 'messages.new-line',
@@ -384,6 +388,22 @@ export const SELECTORS = {
     // The ways on from an empty list.
     emptyNew: 'messages.empty-new',
     emptyExplore: 'messages.empty-explore',
+    // The question before one deletes a chat.
+    deleteConfirm: 'messages.delete-confirm',
+  },
+  sealed: {
+    // What a browser is to keep of private chats: the card over the list and the sheet before a chat.
+    card: 'sealed.card',
+    cardKeep: 'sealed.card-keep-trusted',
+    cardSession: 'sealed.card-keep-session',
+    keepSheet: 'sealed.keep-sheet',
+    // Where the chats are on another device: the sheet, and its way to begin anew.
+    noOther: 'sealed.no-other',
+    fresh: 'sealed.fresh',
+    // The question before a sign-out takes them away.
+    signOutConfirm: 'sealed.sign-out-confirm',
+    // The one press that tells of an account and blocks it.
+    reportConfirm: 'sealed.report-confirm',
   },
   profile: {
     screen: 'profile.screen',
@@ -404,8 +424,9 @@ export const SELECTORS = {
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
-    // Another user's profile.
+    // Another user's profile, and the button of its menu on a wide window.
     menu: 'profile.menu',
+    more: 'profile.more',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',

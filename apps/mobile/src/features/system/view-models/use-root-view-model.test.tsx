@@ -22,6 +22,7 @@ import { resetPushWiring } from '@/lib/push-wiring';
 import { clearRetiredPage, useRetiredPage } from '@/lib/retired-page';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { getViewerPresence, resetViewerPresenceForTests } from '@/lib/viewer';
+import { advanceSession } from '@/lib/session-generation';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -32,6 +33,7 @@ import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { ageAssuranceFake } from '@/test/platform/age-assurance';
+import { authFake } from '@/test/platform/auth';
 import { linksFake } from '@/test/platform/links';
 import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -296,6 +298,36 @@ describe('useRootViewModel', () => {
     rerender();
     await settle();
     expect(requestsTo('POST', path)).toHaveLength(1);
+  });
+
+  it('loads the page anew after a sign-in where private chats may follow, before anything else is done', async () => {
+    const path = '/v1/offices/01890000-0000-7000-8000-000000009901/bookmark';
+    const me = fixtureMe();
+    const flags = { ...me.flags, protectedChats: { enabled: true, message: null } };
+    storageFake.seed({
+      'action.pending': {
+        action: {
+          kind: 'bookmark_office',
+          officeId: '01890000-0000-7000-8000-000000009901',
+          slug: 'wren-county-clerk',
+        },
+        from: 'page',
+        savedAt: new Date().toISOString(),
+      },
+    });
+    authFake.putScripts();
+    setRoute('/');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute({ ...me, flags }), { method: 'POST', path, reply: json(200, {}) }]);
+    await readyHook();
+    await waitFor(() => {
+      expect(authFake.calls).toContainEqual({ op: 'leaveScripts' });
+    });
+    await settle();
+    // The press waits in the tab for the page that comes.
+    expect(requestsTo('POST', path)).toEqual([]);
+    expect(storage.get('action.pending')).not.toBeNull();
+    authFake.reset();
   });
 
   it('a read past the daily limit is known to every screen', async () => {
@@ -935,6 +967,46 @@ describe('useRootViewModel', () => {
     });
     expect(drop).toHaveBeenCalled();
     drop.mockRestore();
+  });
+
+  it('takes nothing of anybody off the device where the server names somebody who did not sign in', async () => {
+    const drop = vi.spyOn(storage, 'dropOthersData');
+    advanceSession('01890000-0000-7000-8000-0000000071b1');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(drop).not.toHaveBeenCalled();
+    drop.mockRestore();
+    advanceSession();
+  });
+
+  it('notes that private chats have begun for who signed in as soon as the server says it once', async () => {
+    advanceSession(fixtureMe().id);
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    expect(storage.privateChatsNotes()).toEqual([]);
+    const client = queryClient.get();
+    const me = fixtureMe();
+    const flags = { ...me.flags, protectedChats: { enabled: true, message: null } };
+    act(() => {
+      writeMeToCache(client, { ...me, flags });
+    });
+    const noted = [{ person: me.id, until: null }];
+    await waitFor(() => {
+      expect(storage.privateChatsNotes()).toEqual(noted);
+    });
+    // Taking it back changes nothing.
+    act(() => {
+      writeMeToCache(client, me);
+    });
+    expect(storage.privateChatsNotes()).toEqual(noted);
   });
 
   it('says it where the code of Log out does not arrive, and the next press logs out', async () => {

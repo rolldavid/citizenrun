@@ -17,11 +17,15 @@ import type { BubbleRefs } from './bubble-anchor';
 import { keepClips } from './clips';
 import { useInboxT } from './inbox-t';
 import type { ThreadRow } from './present-message-rows';
+import type { NoteRow } from './seal-rows';
+import { SealedNote } from './sealed-note';
 import { THREAD_COLUMN } from './thread-column';
 import { OlderMessagesSkeleton } from './thread-skeleton';
 
+type Row = ThreadRow | NoteRow;
+
 export type ThreadListProps = {
-  rows: readonly ThreadRow[];
+  rows: readonly Row[];
   status: Paged<unknown>['status'];
   /** Asks for the page of older messages. */
   onEndReached: () => void;
@@ -40,11 +44,11 @@ export type ThreadListProps = {
 type ListStatus = Paged<unknown>['status'];
 
 const WAITING: ViewStyle = { paddingBottom: space.x2 };
-function keyOf(row: ThreadRow): string {
+function keyOf(row: Row): string {
   return row.key;
 }
 
-function typeOf(row: ThreadRow): string {
+function typeOf(row: Row): string {
   return row.kind;
 }
 
@@ -92,11 +96,13 @@ export function ThreadList({
   );
 
   const draw = useCallback(
-    (row: ThreadRow): ReactElement => {
+    (row: Row): ReactElement => {
       switch (row.kind) {
         case 'stamp':
           // Its words change with the day it is read on.
           return <ThreadStamp text={row.text} align="center" testID="messages.stamp-live" />;
+        case 'note':
+          return <SealedNote row={row} />;
         case 'bubble': {
           const { id, isOwn } = row.message.message;
           return (
@@ -125,12 +131,12 @@ export function ThreadList({
   // The list runs the width of the pane, so it scrolls wherever the pointer is; each line of it
   // keeps to the thread's column.
   const renderItem = useCallback(
-    (row: ThreadRow): ReactElement => <View style={THREAD_COLUMN}>{draw(row)}</View>,
+    (row: Row): ReactElement => <View style={THREAD_COLUMN}>{draw(row)}</View>,
     [draw],
   );
 
   return (
-    <List<ThreadRow>
+    <List<Row>
       anchor="bottom"
       items={rows}
       renderItem={renderItem}

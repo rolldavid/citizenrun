@@ -12,6 +12,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar, avatarInitials } from './avatar';
+import { useLargerText } from './crowded-beside';
 import { Icon } from './icon';
 import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
 import { OfficeTile } from './office-tile';
@@ -60,6 +61,8 @@ const CARD: ViewStyle = {
 const LEADING: ViewStyle = { width: SIDE, height: SIDE, marginRight: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+/** Where the place takes a second line, the time stays on the first. */
+const FIRST_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start' };
 const START: ViewStyle = { flex: 1, minWidth: 0 };
 const END: ViewStyle = {
   flexDirection: 'row',
@@ -168,8 +171,8 @@ function isLettered(picture: ChatPicture): boolean {
  * C-ChatRow: one chat of the inbox, as a row card. Its picture tells the three kinds apart before a
  * word is read, and the first line says the kind and the place. The name follows, then one line of
  * the last message, at full contrast while unread, with a round brand dot at its end. The time
- * stands at the end of the first line, and a muted chat has the mute icon after it. The open chat
- * lies flat on the blue tint. The row is one link whose name says its words in the order it draws
+ * stands at the end of the first line, and a muted chat has the mute icon after it. In larger text
+ * the place takes the lines it needs. The open chat lies flat on the blue tint. The row is one link whose name says its words in the order it draws
  * them.
  */
 export const ChatRow = memo(function ChatRow({
@@ -186,10 +189,11 @@ export const ChatRow = memo(function ChatRow({
 }: ChatRowProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  const larger = useLargerText();
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
 
-  const said = [detail, time, title, preview, ...(muted === null ? [] : [muted])].join(STOP);
+  const said = [detail, time, title, preview, muted ?? ''].filter((part) => part !== '').join(STOP);
   const lettered = isLettered(picture);
   const drawn = <ChatPictureView picture={picture} onTint={selected} />;
 
@@ -226,9 +230,9 @@ export const ChatRow = memo(function ChatRow({
             >
               <View style={LEADING}>{lettered ? null : drawn}</View>
               <View style={WORDS}>
-                <View style={LINE}>
+                <View style={larger ? FIRST_LINE : LINE}>
                   <View style={START}>
-                    <Text role="caption" tone="secondary" numberOfLines={1}>
+                    <Text role="caption" tone="secondary" {...(larger ? {} : { numberOfLines: 1 })}>
                       {detail}
                     </Text>
                   </View>

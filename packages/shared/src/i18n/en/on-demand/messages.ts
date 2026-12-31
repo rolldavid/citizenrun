@@ -185,7 +185,7 @@ export const messages = {
     report: 'Report message',
   },
   request: {
-    question: 'Accept this message request?',
+    question: 'Accept messages from {{name}}?',
     accept: 'Accept',
     decline: 'Decline',
   },

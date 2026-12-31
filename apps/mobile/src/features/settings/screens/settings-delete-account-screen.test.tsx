@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadAuthSheets } from '@/features/auth';
 import * as fixtures from '@/features/settings/view-models/settings-delete-account.fixtures';
 import type { SettingsDeleteViewModel } from '@/features/settings/view-models/settings-delete-account.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -27,6 +28,10 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+beforeAll(async () => {
+  await loadAuthSheets();
+});
+
 const FIXTURES: Readonly<Record<string, SettingsDeleteViewModel>> = fixtures;
 type Ready = Extract<SettingsDeleteViewModel, { status: 'ready' }>;
 
@@ -34,7 +39,7 @@ const PARAGRAPHS = [
   'Deleting your account removes your profile, follows, runs and messages.',
   'It finishes within 24 hours.',
   'It cannot be undone.',
-  'The other person in each of your conversations loses the conversation too.',
+  "On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there.",
 ];
 
 const KEPT = [

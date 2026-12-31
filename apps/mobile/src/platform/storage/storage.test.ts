@@ -1053,6 +1053,20 @@ describe('what a person wrote is theirs', () => {
     expect(everythingStored()).not.toContain('fixture private words');
   });
 
+  it('every tab reads the notes on private chats as the browser holds them now', async () => {
+    const person = '01890000-0000-7000-8000-0000000000f1';
+    const first = await freshWeb();
+    const second = await freshWeb();
+    await first.hydrate();
+    await second.hydrate();
+    first.set(`privateChats:of:${person}`, { until: null });
+    expect(second.privateChatsNotes()).toEqual([{ person, until: null }]);
+    first.clearUserData();
+    expect(second.privateChatsNotes()).toHaveLength(1);
+    second.remove(`privateChats:of:${person}`);
+    expect(first.privateChatsNotes()).toEqual([]);
+  });
+
   it('a tab hears of the change once, at once or when it is shown again', async () => {
     const page = new EventTarget();
     vi.stubGlobal('window', page);
@@ -1072,5 +1086,30 @@ describe('what a person wrote is theirs', () => {
     page.dispatchEvent(new Event('storage'));
     expect(heard).toHaveBeenCalledTimes(1);
     expect(own).not.toHaveBeenCalled();
+  });
+
+  it('a tab hears each time that another one has been in Chats, and nothing of it is kept', async () => {
+    const page = new EventTarget();
+    vi.stubGlobal('window', page);
+    const first = await freshWeb();
+    await first.hydrate();
+    const before = globalThis.localStorage.length;
+    const written = vi.spyOn(globalThis.localStorage, 'setItem');
+    first.announceChatsSeen();
+    const key = written.mock.calls[0]?.[0];
+    expect(globalThis.localStorage.length).toBe(before);
+    const heard = vi.fn();
+    const stop = first.onChatsSeenElsewhere(heard);
+    const say = (event: { key: string | undefined; newValue: string | null }): void => {
+      page.dispatchEvent(Object.assign(new Event('storage'), event));
+    };
+    say({ key, newValue: 'x' });
+    say({ key, newValue: null });
+    say({ key: 's1:another', newValue: 'x' });
+    say({ key, newValue: 'y' });
+    expect(heard).toHaveBeenCalledTimes(2);
+    stop();
+    say({ key, newValue: 'z' });
+    expect(heard).toHaveBeenCalledTimes(2);
   });
 });

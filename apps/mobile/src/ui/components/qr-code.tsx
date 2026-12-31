@@ -1,23 +1,27 @@
 import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/ui/theme';
-import { size } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 export type QrCodeProps = {
   /** The code's modules, row by row, true for a dark one, with no quiet zone round them. */
   matrix: readonly (readonly boolean[])[];
   /** The accessible name. */
   label: string;
+  /**
+   * A long code that another phone's app reads: half as large again, and dark on light in every theme,
+   * since not every reader takes a light one.
+   */
+  large?: boolean;
 };
 
 /** The modules of clear ground the standard asks for on each side of a code. */
 const QUIET_ZONE = 4;
 
-const BOX: ViewStyle = { width: size.qrCode, height: size.qrCode };
+export const QR_LARGE = size.qrCode * 1.5;
 // Hard edges on the web, where a module is seldom a whole number of pixels wide: a soft edge
 // leaves hairlines between modules that some cameras read badly. The drawing library's types leave
 // the attribute out and its web build writes it; a phone draws the one path in one pass.
@@ -53,25 +57,23 @@ function qrPath(matrix: readonly (readonly boolean[])[]): string {
  * its middle and no module is rounded. It is loaded on demand, by a dynamic import of this file,
  * and is no part of `@/ui` (D-164).
  */
-export function QrCode({ matrix, label }: QrCodeProps): JSX.Element {
+export function QrCode({ matrix, label, large = false }: QrCodeProps): JSX.Element {
   const theme = useTheme();
+  const ink = large ? color.light : theme.color;
+  const edge = large ? QR_LARGE : size.qrCode;
   const d = useMemo(() => qrPath(matrix), [matrix]);
   const side = matrix.length + QUIET_ZONE * 2;
   return (
     // `accessible` makes the code one element for the phone's screen reader.
-    <View style={BOX} accessible={true} role="img" aria-label={label}>
+    <View style={{ width: edge, height: edge }} accessible={true} role="img" aria-label={label}>
       <View
         aria-hidden={true}
         accessibilityElementsHidden={true}
         importantForAccessibility="no-hide-descendants"
       >
-        <Svg
-          width={size.qrCode}
-          height={size.qrCode}
-          viewBox={`0 0 ${String(side)} ${String(side)}`}
-        >
-          <Rect width={side} height={side} fill={theme.color.surface} />
-          <Path d={d} fill={theme.color.text} {...CRISP} />
+        <Svg width={edge} height={edge} viewBox={`0 0 ${String(side)} ${String(side)}`}>
+          <Rect width={side} height={side} fill={ink.surface} />
+          <Path d={d} fill={ink.text} {...CRISP} />
         </Svg>
       </View>
     </View>

@@ -21,6 +21,8 @@ export type ChosenPeople = {
   refused: readonly string[];
   /** No more fit into one request. */
   isFull: boolean;
+  /** With them the group has as many people as it can. */
+  groupIsFull?: boolean;
   onToggle: (userId: string) => void;
   /** Leaves out everybody who may not be invited. */
   onDropRefused: () => void;

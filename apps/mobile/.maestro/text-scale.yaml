@@ -85,10 +85,8 @@ tags:
     index: 0
 - extendedWaitUntil:
     visible:
-      id: 'messages.composer'
+      id: 'messages.bubble'
     timeout: 20000
-- assertVisible:
-    id: 'messages.emoji'
 - takeScreenshot: text-scale-thread
 # Settings, down to the last action.
 - openLink: ${APP_SCHEME}://settings

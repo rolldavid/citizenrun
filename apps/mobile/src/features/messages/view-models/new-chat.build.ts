@@ -8,7 +8,6 @@ import type { Href, UserEntry } from '@/lib/view-models/common.types';
 import type { ConversationPage } from '../data/use-conversations';
 import type { RecipientSearch } from '../data/use-recipient-search';
 
-import { chatPath } from './chat-paths';
 import { userEntryFor } from './inbox.build';
 import type { GroupNameError } from './new-chat.types';
 
@@ -77,22 +76,17 @@ export function pickerStatus(
 export type PickOutcome =
   { kind: 'open'; href: Href; target: ShareTarget } | { kind: 'refuse'; code: ErrorCode };
 
-/** Where a pick leads, from E-MSG-13's answer: the pair's thread, a new pair, or a refusal. */
+/** Where a pick leads, by E-MSG-13's answer: always to the person who was picked, or to a refusal. */
 export function pickOutcome(lookup: ConversationLookup, userId: string): PickOutcome {
   const { conversation, startMode } = lookup;
-  if (conversation !== null) {
-    return {
-      kind: 'open',
-      href: chatPath('dm', conversation.id),
-      target: { conversationId: conversation.id },
-    };
-  }
+  const open = { kind: 'open', href: newDmPath(userId), target: { userId } } as const;
+  if (conversation !== null) return open;
   switch (startMode) {
     case 'not_allowed':
       return { kind: 'refuse', code: 'messages_not_allowed' };
     case 'active':
     case 'request':
-      return { kind: 'open', href: newDmPath(userId), target: { userId } };
+      return open;
     case null:
       return { kind: 'refuse', code: 'not_found' };
   }

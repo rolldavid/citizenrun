@@ -32,9 +32,11 @@ import { viewTransitionCss } from './view-transition';
 
 const TEXT_FIELD_TAGS: readonly string[] = ['INPUT', 'TEXTAREA', 'SELECT'];
 
-function reloadKey(reason: ReloadReason): 'reload.chunkReloaded' | 'reload.upgradeReloaded' {
-  return reason === 'chunk_error' ? 'reload.chunkReloaded' : 'reload.upgradeReloaded';
-}
+const RELOAD_KEYS = {
+  chunk_error: 'reload.chunkReloaded',
+  upgrade_required: 'reload.upgradeReloaded',
+  person_changed: 'reload.personReloaded',
+} as const satisfies Record<ReloadReason, string>;
 
 /** Opens a URL that passed its check in a new tab; called inside the caller's press handler. */
 function openTab(url: string): Promise<OpenOutcome> {
@@ -439,7 +441,7 @@ export const links: Links = {
   // The website reloads instead.
   openStoreListing: () => Promise.resolve(false),
   reloadOnce: (reason) => {
-    const key = reloadKey(reason);
+    const key = RELOAD_KEYS[reason];
     let done: true | null;
     try {
       done = storage.get(key);

@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { instantDateTime } from '@/features/settings/components/instant-text';
+import { loadAuthSheets } from '@/features/auth';
 import * as fixtures from '@/features/settings/view-models/settings-export.fixtures';
 import type { SettingsExportViewModel } from '@/features/settings/view-models/settings-export.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -26,6 +27,10 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
+
+beforeAll(async () => {
+  await loadAuthSheets();
+});
 
 const FIXTURES: Readonly<Record<string, SettingsExportViewModel>> = fixtures;
 type Ready = Extract<SettingsExportViewModel, { status: 'ready' }>;
@@ -84,7 +89,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsExportScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(11);
+    expect(Object.keys(FIXTURES)).toHaveLength(15);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -109,12 +114,17 @@ describe('SettingsExportScreenView', () => {
     expect(none.textContent).toContain(
       'Get a copy of your profile, issues, follows, runs and messages as one file.',
     );
+    expect(none.textContent).not.toContain('private');
     expect(within(none).queryByRole('status')).toBeNull();
     expect(within(none).queryByRole('alert')).toBeNull();
     const request = screen.getByTestId('settings.export-request');
     expect(request.textContent).toBe('Request my data');
     fireEvent.click(request);
     expect(onRequest).toHaveBeenCalledTimes(1);
+
+    // Where the person has private chats, it does not promise what the file cannot hold.
+    const without = draw(withData(fixtures.exportNone, { isWithoutPrivate: true }));
+    expect(without.textContent).toContain('Your private messages are not in it.');
 
     // Being built: a notice, and a button that waits for the file.
     const waiting = vi.fn();

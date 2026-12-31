@@ -166,7 +166,7 @@ describe('Alabama, the merged template', () => {
       expect(entry.wikidata_position, entry.key).toBeNull();
     }
     // D-321's order: fire first; only the Shelby County fire districts' board is elected.
-    expect(template.special_districts).toHaveLength(12);
+    expect(template.special_districts).toHaveLength(14);
     expect(template.special_districts[0]?.key).toBe('shelby-county-fire-district');
     expect(template.special_districts.filter((b) => b.elected.value).map((b) => b.key)).toEqual([
       'shelby-county-fire-district',

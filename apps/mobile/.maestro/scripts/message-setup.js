@@ -41,6 +41,5 @@ scope.output.msg = {
   token,
   conversationId: conversation.id,
   phoneUserId,
-  hello: 'Hello from the phone ' + now + '.',
   reply: 'Reply from the API ' + now + '.',
 };

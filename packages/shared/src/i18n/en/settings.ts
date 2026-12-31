@@ -22,6 +22,7 @@ export const settings = {
     contentPolicy: 'Content policy',
     calendar: 'Calendar feeds',
     blocked: 'Blocked accounts',
+    devices: 'Connected devices',
   },
   logout: 'Log out',
   version: 'Version {{version}}',
@@ -135,6 +136,8 @@ export const settings = {
   },
   export: {
     body: 'Get a copy of your profile, issues, follows, runs and messages as one file.',
+    bodyWithout:
+      'Get a copy of your profile, issues, follows, runs and messages as one file. Your private messages are not in it.',
     request: 'Request my data',
     building: 'Building your file',
     download: 'Download',
@@ -148,7 +151,8 @@ export const settings = {
     intro: 'Deleting your account removes your profile, follows, runs and messages.',
     when: 'It finishes within 24 hours.',
     undo: 'It cannot be undone.',
-    threads: 'The other person in each of your conversations loses the conversation too.',
+    threads:
+      "On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there.",
     keptTitle: 'What we keep',
     keptHolds: 'Material we are legally required to preserve.',
     keptReports: 'Reports that were decided, with your name unlinked.',

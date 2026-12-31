@@ -1,16 +1,24 @@
 import type { JSX } from 'react';
 
+import { SEALED_OPEN } from '@/lib/protected-chats';
 import { Dialog } from '@/ui/components/dialog';
 
 import { useInboxT } from './inbox-t';
 
 type ConfirmProps = { open: boolean; onCancel: () => void; onConfirm: () => void };
+/** The other person of a private chat; null in any other. */
+type SealedProps = { sealedWith?: string | null };
 
 /**
  * The dialog that confirms deleting a conversation: it goes for the viewer only. Cancel comes
  * first and nothing is chosen for the person.
  */
-export function DeleteConversationDialog({ open, onCancel, onConfirm }: ConfirmProps): JSX.Element {
+export function DeleteConversationDialog({
+  open,
+  sealedWith = null,
+  onCancel,
+  onConfirm,
+}: ConfirmProps & SealedProps): JSX.Element {
   const { t } = useInboxT();
   return (
     <Dialog
@@ -18,7 +26,13 @@ export function DeleteConversationDialog({ open, onCancel, onConfirm }: ConfirmP
       onClose={onCancel}
       size="sm"
       title={t('messages:delete.title')}
-      body={t('messages:delete.body')}
+      body={
+        sealedWith === null
+          ? t('messages:delete.body')
+          : SEALED_OPEN
+            ? t('sealed:delete', { name: sealedWith })
+            : t('sealed:deleteHere', { name: sealedWith })
+      }
       actions={[
         {
           label: t('common:cancel'),
@@ -42,9 +56,10 @@ export function DeleteConversationDialog({ open, onCancel, onConfirm }: ConfirmP
 export function RemoveMessageDialog({
   open,
   inRoom = false,
+  sealedWith = null,
   onCancel,
   onConfirm,
-}: ConfirmProps & { inRoom?: boolean }): JSX.Element {
+}: ConfirmProps & SealedProps & { inRoom?: boolean }): JSX.Element {
   const { t } = useInboxT();
   return (
     <Dialog
@@ -52,7 +67,13 @@ export function RemoveMessageDialog({
       onClose={onCancel}
       size="sm"
       title={t('messages:remove.title')}
-      body={inRoom ? t('messages:remove.bodyRoom') : t('messages:remove.body')}
+      body={
+        sealedWith !== null
+          ? t('sealed:remove', { name: sealedWith })
+          : inRoom
+            ? t('messages:remove.bodyRoom')
+            : t('messages:remove.body')
+      }
       actions={[
         {
           label: t('common:cancel'),

@@ -502,7 +502,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [phone-light, phone-dark, desktop-light, desktop-dark, chats-open]
+        project: [phone-light, phone-dark, desktop-light, desktop-dark, chats-open, chats-private]
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     services:
       postgres:

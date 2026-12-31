@@ -1,5 +1,5 @@
 import { PlatformError } from '@/platform/shared';
-import { ruleFor } from '@/platform/storage/keys';
+import { privateChatsNotesIn, ruleFor } from '@/platform/storage/keys';
 import type { AppStorage, StorageEntries, StorageKey } from '@/platform/storage/types';
 
 /** Keys only: a value is never recorded, so a test log cannot hold a typed text. */
@@ -46,6 +46,10 @@ export const storage: AppStorage = {
   isSessionElsewhere: () => false,
   announceSession: () => undefined,
   lastSignIn: () => null,
+  signedInPerson: () => null,
+  privateChatsNotes: () => privateChatsNotesIn([...values]),
+  announceChatsSeen: () => undefined,
+  onChatsSeenElsewhere: () => () => undefined,
   onSessionChangedElsewhere: () => () => undefined,
   flush: () => {
     if (state.failNextFlush) {

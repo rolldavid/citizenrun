@@ -113,7 +113,7 @@ export async function listQueues(
   const deviceId = await deviceIdOf(deps.db, viewer);
   await deps.db.transaction((tx) => noteDeviceSeen(tx, deviceId, deps.clock.now()));
   const after = cursor === undefined ? null : decodeCursor(PageCursorSchema, cursor).after;
-  const { queues, next } = await readQueues(deps.db, {
+  const { queues, next, moreRequests } = await readQueues(deps.db, {
     accountId,
     deviceId,
     after,
@@ -122,6 +122,7 @@ export async function listQueues(
   return {
     queues: await sayableQueues(deps, queues.map(queueAnswer)),
     nextCursor: next === null ? null : encodeCursor(PageCursorSchema, { after: next }),
+    moreRequests,
   };
 }
 

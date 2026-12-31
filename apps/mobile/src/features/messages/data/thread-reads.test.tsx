@@ -29,7 +29,6 @@ import { confirmedMessages } from '../view-models/thread.build';
 import { useConversationActions } from './use-conversation-actions';
 import type { ConversationBox } from './use-conversations';
 import { useConversations } from './use-conversations';
-import { insertConfirmedMessage, useSendMessage } from './use-send-message';
 import { useConversation, useThreadMessages } from './use-thread';
 
 const ID = '01890000-0000-7000-8000-000000005a01';
@@ -428,36 +427,24 @@ describe('the reads of an open thread', () => {
     expect(row()?.lastMessage?.preview).toBeNull();
   });
 
-  it("one's own message and reading one cost no more than their event", async () => {
+  it('reading a message costs no more than its event', async () => {
     fill(10 * PAGE);
     inbox = [conversation(ID, 299)];
     await open(10, 'inbox');
     liveSocket.follow(() => true);
-    const own = message(90_000, { isOwn: true });
-    store(own);
+    const next = message(90_000);
+    store(next);
     stub.use([
-      { method: 'POST', path: MESSAGES_PATH, reply: json(201, own) },
       { method: 'POST', path: `${CONVERSATION_PATH}/read`, reply: { kind: 'empty', status: 204 } },
     ]);
-    const { sender, actions } = renderHookWithClient(() => ({
-      sender: useSendMessage(ID),
-      actions: useConversationActions(ID),
-    })).result.current;
-    act(() => {
-      sender.send({
-        conversationId: ID,
-        recipientId: null,
-        input: { id: own.id, body: 'fixture' },
-        local: { attachment: null, sharing: null },
-      });
-    });
-    await advance(0);
-    await act(() => actions.markRead(own.id));
+    const { actions } = renderHookWithClient(() => ({ actions: useConversationActions(ID) })).result
+      .current;
+    await act(() => actions.markRead(next.id));
     await advance(0);
     expect(counted()).toEqual({ pages: 0, conversation: 0 });
     expect(stub.requests).toEqual([]);
     serve();
-    await event(own.id);
+    await event(next.id);
     expect(reads(LIST_PATH)).toBe(1);
     expect(counted()).toEqual({ pages: 1, conversation: 1 });
   });
@@ -503,20 +490,6 @@ describe('nothing is lost', () => {
     expect(counted()).toEqual({ pages: 4, conversation: 1 });
     await loadOlder(hook, 1);
     expect(shown(hook)).toHaveLength(6 * PAGE + 170);
-    expectComplete(hook);
-  });
-
-  it("a gap under one's own message is filled", async () => {
-    fill(3 * PAGE);
-    const hook = await open(2);
-    for (let at = 0; at < 70; at += 1) store(message(90_000 + at));
-    const own = message(90_100, { isOwn: true });
-    store(own);
-    act(() => {
-      insertConfirmedMessage(queryClient.get(), ID, own);
-    });
-    await event(own.id);
-    expect(shown(hook)).toHaveLength(2 * PAGE + 71);
     expectComplete(hook);
   });
 
@@ -819,31 +792,6 @@ describe('nothing is lost', () => {
     expectComplete(hook);
   });
 
-  it.each([
-    ['one loaded page', 1, 60],
-    ['three loaded pages', 3, 35],
-    ['three loaded pages, in the last', 3, 80],
-  ])("one's own message that failed long ago is sent again: %s", async (_, pages, back) => {
-    fill(5 * PAGE);
-    const hook = await open(pages);
-    const late = message(5 * PAGE - back, {
-      id: idAt(5 * PAGE - back, '000000005aff'),
-      isOwn: true,
-    });
-    store(late);
-    act(() => {
-      insertConfirmedMessage(queryClient.get(), ID, late);
-    });
-    await advance(0);
-    expectComplete(hook);
-    tell(late.id);
-    await advance(1_000);
-    expectComplete(hook);
-    await loadOlder(hook, 4 - pages);
-    expectComplete(hook);
-    expect(shown(hook).filter(({ id }) => id === late.id)).toHaveLength(1);
-  });
-
   it.each(Array.from({ length: 12 }, (_, at) => at))(
     'any order at once, with slow answers and limits, ends as the server has it: %i',
     async (first) => {
@@ -914,9 +862,6 @@ describe('nothing is lost', () => {
           store(own);
           if (random(2) === 0) tell(own.id);
           else heard.push(own.id);
-          act(() => {
-            insertConfirmedMessage(queryClient.get(), ID, own);
-          });
         }
         tell(...heard);
         await advance(random(4) === 0 ? random(6_000) : random(400));
@@ -1413,20 +1358,5 @@ describe('before the code that saves pages has loaded', () => {
     });
     await advance(0);
     expect(counted().conversation).toBe(1);
-  });
-
-  it("a gap under one's own message sent before it is filled after it", async () => {
-    holdPageReads(null);
-    fill(3 * PAGE);
-    const hook = await open(2);
-    for (let at = 0; at < 70; at += 1) store(message(90_000 + at));
-    const own = message(90_100, { isOwn: true });
-    store(own);
-    act(() => {
-      insertConfirmedMessage(queryClient.get(), ID, own);
-    });
-    holdPageReads(await loadPageReads());
-    await event(own.id);
-    expectComplete(hook);
   });
 });

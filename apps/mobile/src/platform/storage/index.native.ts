@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { PlatformError } from '@/platform/shared';
 
 import { createStorageCore } from './core';
-import { DRAFTS_FILE_NAME, ruleFor, STORAGE_FILE_NAME } from './keys';
+import { DRAFTS_FILE_NAME, privateChatsNotesIn, ruleFor, STORAGE_FILE_NAME } from './keys';
 import type { AppStorage, StorageEntries, StorageKey } from './types';
 
 const core = createStorageCore();
@@ -173,8 +173,15 @@ export const storage: AppStorage = {
   },
   // A phone has one window.
   isSessionElsewhere: () => false,
-  announceSession: () => undefined,
+  announceSession: (signIn) => {
+    const { id: person, signedInAt } = signIn ?? { id: null, signedInAt: null };
+    storage.set('session.epoch', { id: null, signedInAt, person });
+  },
   lastSignIn: () => null,
+  signedInPerson: () => storage.get('session.epoch')?.person ?? null,
+  privateChatsNotes: () => privateChatsNotesIn(core.entries('persistent')),
+  announceChatsSeen: () => undefined,
+  onChatsSeenElsewhere: () => () => undefined,
   onSessionChangedElsewhere: () => () => undefined,
   flush: async () => {
     await Promise.resolve(); // lets a write scheduled in this tick join the chain

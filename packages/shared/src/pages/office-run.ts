@@ -9,7 +9,14 @@ import { officeFilingStanding } from '../time/filing-standing.ts';
 
 /** Why nobody can run for the office. */
 export type RunUnavailableReason =
-  'placeholder' | 'ended' | 'retired' | 'caucus' | 'partyMeeting' | 'noElection' | 'closed';
+  | 'placeholder'
+  | 'filingSteps'
+  | 'ended'
+  | 'retired'
+  | 'caucus'
+  | 'partyMeeting'
+  | 'noElection'
+  | 'closed';
 
 export type RunStateInput = Pick<
   OfficeSummary,
@@ -24,11 +31,34 @@ export type RunStateAnswer = {
   runUnavailable: RunUnavailableReason | null;
 };
 
+/**
+ * Why nobody can run for an office whose own details are not known. Its days to file may be, from the
+ * law or the election office, and the page then says them: the reason follows the same status, so the
+ * two never contradict each other.
+ */
+function placeholderReason(office: RunStateInput): RunUnavailableReason {
+  if (sentOrNull(office.endedOn) !== null || office.retiredAt !== null) return 'placeholder';
+  switch (office.filingStatus) {
+    case 'closed':
+      return 'closed';
+    case 'not_open_yet':
+    case 'open':
+    case 'opens_not_known':
+      return 'filingSteps';
+    case 'dates_not_known':
+    case 'no_election':
+      return 'placeholder';
+    default:
+      // A status the API adds later says no day.
+      return 'placeholder';
+  }
+}
+
 // D-514
 export function runStateOf(office: RunStateInput): RunStateAnswer {
   // E-RUN-01 answers 422 office_not_runnable for a placeholder and office_retired for a retired one.
   if (office.placeholder) {
-    return { runState: 'unavailable', runUnavailable: 'placeholder' };
+    return { runState: 'unavailable', runUnavailable: placeholderReason(office) };
   }
   // Whoever was running when the government ended keeps the way to the plan, which says so (D-1111).
   if (sentOrNull(office.endedOn) !== null) {
@@ -74,6 +104,8 @@ export function unavailableLabel(reason: RunUnavailableReason, t: TFunction): st
   switch (reason) {
     case 'placeholder':
       return t('office:run.unavailable.placeholder');
+    case 'filingSteps':
+      return t('office:run.unavailable.filingSteps');
     case 'ended':
       return t('office:run.unavailable.ended');
     case 'retired':

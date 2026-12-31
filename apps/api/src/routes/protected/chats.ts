@@ -514,6 +514,8 @@ const askChatRejoinRoute = protectedRoute({
     'device_not_active',
     'device_not_in_chat',
     'not_found',
+    'awaiting_reply',
+    'request_not_accepted',
     'daily_limit_reached',
   ],
 });

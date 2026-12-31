@@ -87,6 +87,12 @@ export function adoptMe(client: QueryClient, me: Me): void {
   client.setQueryData<Me>(meQueryKey(), me);
 }
 
+/** The account an answer holds, or null when it is not one. The schemas are loaded only for this. */
+export async function meFromAnswer(answer: unknown): Promise<Me | null> {
+  const parts = await import('./me-answer').catch(() => null);
+  return parts?.meOf(answer) ?? null;
+}
+
 /** Replaces the cached Me's consents; leaves the cache alone when no Me is cached. */
 export function writeConsentsToCache(client: QueryClient, consents: ConsentState): void {
   client.setQueryData<Me>(meQueryKey(), (cached) =>

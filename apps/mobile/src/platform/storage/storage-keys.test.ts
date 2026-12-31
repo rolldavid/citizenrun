@@ -8,6 +8,7 @@ import { createStorageCore } from './core';
 import {
   APP_BAR_RETURN_DAYS,
   isStorageKey,
+  KEEP_RETURN_DAYS,
   NUDGE_DISMISS_DAYS,
   ruleFor,
   STORAGE_KEY_FAMILIES,
@@ -42,7 +43,11 @@ describe('storage keys', () => {
       'draft:post',
       'emoji.recent',
       'nudge:dismissed:<nudge id>',
+      'privateChats.askedAt',
+      'privateChats.listSeen',
+      'privateChats:of:<uuid>',
       'reload.chunkReloaded',
+      'reload.personReloaded',
       'reload.upgradeReloaded',
       'session.ending',
       'session.epoch',
@@ -51,14 +56,18 @@ describe('storage keys', () => {
     expectTypeOf<StorageKey>().toEqualTypeOf<
       | 'theme'
       | 'reload.chunkReloaded'
+      | 'reload.personReloaded'
       | 'reload.upgradeReloaded'
       | 'draft:post'
       | 'emoji.recent'
       | 'action.pending'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
+      | `privateChats:of:${string}`
       | 'appBar.closedAt'
       | 'chats.addedSeen'
+      | 'privateChats.askedAt'
+      | 'privateChats.listSeen'
       | 'session.epoch'
       | 'session.ending'
     >();
@@ -125,6 +134,33 @@ describe('storage keys', () => {
     expect(rule.isExpired()).toBe(false);
   });
 
+  it('the line on private chats stays away from a browser for its days, whoever is there', () => {
+    const rule = STORAGE_KEY_RULES['privateChats.askedAt'];
+    expect(rule).toMatchObject({ scope: 'persistent', userData: false });
+    const daysAgo = (days: number): string =>
+      new Date(NOW.getTime() - days * 86_400_000).toISOString();
+    expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS - 1), NOW)).toBe(false);
+    expect(rule.isExpired(daysAgo(KEEP_RETURN_DAYS + 1), NOW)).toBe(true);
+  });
+
+  it('what was told of the own devices goes with the person', () => {
+    const rule = STORAGE_KEY_RULES['privateChats.listSeen'];
+    expect(rule).toMatchObject({ scope: 'persistent', userData: true });
+    expect(rule.isValid(NOW.toISOString())).toBe(true);
+    expect(rule.isValid('soon')).toBe(false);
+    expect(rule.isExpired()).toBe(false);
+  });
+
+  it('the note on private chats names one person, and until when they stay', () => {
+    const rule = ruleFor(`privateChats:of:${CONVERSATION_ID}`);
+    expect(rule).toMatchObject({ scope: 'persistent', userData: false });
+    expect(rule?.isValid({ until: null })).toBe(true);
+    expect(rule?.isValid({ until: NOW.toISOString() })).toBe(true);
+    for (const value of [null, {}, { until: 'soon' }, true])
+      expect(rule?.isValid(value)).toBe(false);
+    expect(isStorageKey('privateChats:of:somebody')).toBe(false);
+  });
+
   it('a message draft needs a conversation id', () => {
     const held = { text: 'fixture draft', savedAt: NOW.toISOString() };
     const draft = { owner: CONVERSATION_ID, value: held };
@@ -169,7 +205,13 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending', 'chats.addedSeen']);
+    expect(userData).toEqual([
+      'draft:post',
+      'emoji.recent',
+      'action.pending',
+      'chats.addedSeen',
+      'privateChats.listSeen',
+    ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
   });
 

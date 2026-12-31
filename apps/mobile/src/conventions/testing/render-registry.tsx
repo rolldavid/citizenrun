@@ -9,6 +9,8 @@ import { loadExploreReady } from '@/features/explore/components/explore-ready-lo
 import { loadCommitteePage } from '@/features/funding/components/committee-page-loader';
 import { loadPersonFundingPage } from '@/features/funding/components/person-funding-page-loader';
 import { loadChatParts, loadInboxParts } from '@/features/messages/components/ready-parts';
+import { loadAuthSheets } from '@/features/auth';
+import { loadSealedParts } from '@/features/sealed';
 import { loadMethodPage } from '@/features/method/components/method-page-loader';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { partBodies } from '@/features/office/components/office-part-bodies-loader';
@@ -94,6 +96,8 @@ export async function loadOnDemandPages(): Promise<void> {
     loadPersonFundingPage(),
     loadInboxParts(),
     loadChatParts(),
+    loadSealedParts(),
+    loadAuthSheets(),
     loadMethodPage(),
     loadOfficePage(),
     partBodies.load(),

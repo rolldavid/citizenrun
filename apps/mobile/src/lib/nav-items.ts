@@ -10,10 +10,13 @@ export type NavItem = {
   readonly badge: keyof NavBadges | null;
 };
 
+/** How much waits: a number, or 'some' where only the person's own devices could count it. */
+export type NavBadge = number | 'some';
+
 /** What waits to be read. Two answers to two questions: they are never added up. */
 export type NavBadges = {
-  /** Conversations with something unread. */
-  readonly chats: number;
+  /** Conversations with something unread. Private chats are never in the number, which stands if there is one. */
+  readonly chats: NavBadge;
   /** Events that have not been seen. */
   readonly activity: number;
 };
@@ -28,8 +31,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'profile', path: '/profile', badge: null },
 ];
 
-/** The count on an item. */
-export function badgeOf(item: NavItem, badges: NavBadges): number {
+/** What an item shows; 0 for nothing. */
+export function badgeOf(item: NavItem, badges: NavBadges): NavBadge {
   return item.badge === null ? 0 : badges[item.badge];
 }
 

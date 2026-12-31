@@ -7,6 +7,7 @@ import { Icon } from '@/ui/components/icon';
 import { ListRow } from '@/ui/components/list-row';
 import { ROW_ROOM } from '@/ui/components/row-room';
 import { Sheet } from '@/ui/components/sheet';
+import { SheetHead } from '@/ui/components/sheet-head';
 import { Text } from '@/ui/components/text';
 import { useKeptForm } from '@/ui/components/use-kept-form';
 import type { IconName } from '@/ui/icons';
@@ -20,7 +21,6 @@ import { useInboxT } from './inbox-t';
 import { GroupNameField } from './name-field';
 import { PeoplePicker } from './people-picker';
 import { InvitedPerson } from './person-line';
-import { SheetHead } from './sheet-head';
 import { useSheetToast } from './use-sheet-toast';
 
 const FULL = ['full'] as const;
