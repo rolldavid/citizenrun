@@ -48,8 +48,6 @@ export type InboxViewModel = ViewState<{
   askers: readonly UserSummary[];
   /** The invitations over the chats. Null where the screen reads them itself, once there are any. */
   invitations: InvitationsViewModel | null;
-  /** Discussions came to the list from what the person follows, and nobody has said so yet. */
-  added: { onClose: () => void } | null;
   /** What private chats add to the list; without it nothing is said of them. */
   seal?: ChatsSeal;
   /**

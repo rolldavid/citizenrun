@@ -561,21 +561,6 @@ describe('InboxScreenView', () => {
     expect(screen.getByTestId('messages.empty-explore')).toBeTruthy();
   });
 
-  it('says once that discussions came from what is followed', () => {
-    const vm = fixture('inboxAdded');
-    if (vm.status !== 'ready') throw new Error('not ready');
-    const onClose = vi.fn();
-    drawView(<InboxScreenView vm={{ ...vm, data: { ...vm.data, added: { onClose } } }} />);
-    expect(screen.getByTestId('messages.added').textContent).toContain(
-      'Discussions of offices and people you follow are now in Chats.',
-    );
-    expect(screen.getByTestId('messages.added-close').textContent).toBe('OK');
-    fireEvent.click(screen.getByTestId('messages.added-close'));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    drawView(<InboxScreenView vm={fixture('inboxReady')} />);
-    expect(screen.queryByTestId('messages.added')).toBeNull();
-  });
-
   it('toast once per seq', () => {
     const refused = withData('inboxReady', { toast: { seq: 1, code: 'messages_not_allowed' } });
     const wrap = (vm: InboxViewModel): ReactElement => (

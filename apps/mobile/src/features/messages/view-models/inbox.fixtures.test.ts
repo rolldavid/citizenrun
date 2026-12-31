@@ -52,7 +52,6 @@ describe('the inbox fixtures', () => {
         'inboxSoonGroups',
         'inboxSoonDiscussions',
         'inboxJoinsPaused',
-        'inboxAdded',
         'inboxSealSync',
         'inboxSealAdded',
         'inboxSealReplaced',

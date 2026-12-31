@@ -42,7 +42,6 @@ describe('storage keys', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
       'action.pending',
       'appBar.closedAt',
-      'chats.addedSeen',
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
@@ -70,7 +69,6 @@ describe('storage keys', () => {
       | `nudge:dismissed:${NudgeId}`
       | `privateChats:of:${string}`
       | 'appBar.closedAt'
-      | 'chats.addedSeen'
       | 'privateChats.listSeen'
       | 'passkey.used'
       | 'google.redirect'
@@ -158,14 +156,6 @@ describe('storage keys', () => {
     expect(rule.isExpired({ ...record, startedAt: '2027-03-10T11:49:59.000Z' }, NOW)).toBe(true);
   });
 
-  it('what was told of the filling of Chats goes with the person', () => {
-    const rule = STORAGE_KEY_RULES['chats.addedSeen'];
-    expect(rule).toMatchObject({ scope: 'persistent', userData: true });
-    expect(rule.isValid('2027-03-10T12:00:00.000Z')).toBe(true);
-    expect(rule.isValid('2027-03-10')).toBe(false);
-    expect(rule.isExpired()).toBe(false);
-  });
-
   it('what was told of the own devices goes with the person', () => {
     const rule = STORAGE_KEY_RULES['privateChats.listSeen'];
     expect(rule).toMatchObject({ scope: 'persistent', userData: true });
@@ -232,7 +222,6 @@ describe('storage keys', () => {
       'draft:post',
       'emoji.recent',
       'action.pending',
-      'chats.addedSeen',
       'privateChats.listSeen',
     ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');

@@ -82,7 +82,6 @@ export const messages = {
   },
   inbox: {
     explore: 'Explore map',
-    added: 'Discussions of offices and people you follow are now in Chats.',
     emptyAll: 'No chats yet.',
     emptyDm: 'No direct messages yet.',
     emptyGroup: 'No groups yet.',

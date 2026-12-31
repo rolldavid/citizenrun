@@ -170,7 +170,6 @@ const READY_DATA: InboxReady = {
   chats: inbox(CHAT_ROWS),
   askers: [],
   invitations: null,
-  added: null,
   rooms: 'open',
   invited: 0,
   zone: 'America/New_York',
@@ -261,8 +260,6 @@ export const inboxExpanded: InboxViewModel = ready({
   ...READY_DATA,
   selectedId: CHAT_ROWS[1]?.thread.id ?? null,
 });
-
-export const inboxAdded: InboxViewModel = ready({ ...READY_DATA, added: { onClose: noop } });
 
 // Groups and discussions let nobody in yet, and there are none in the list.
 const DMS_ALONE = CHAT_ROWS.filter(({ thread: { kind } }) => kind === 'dm');

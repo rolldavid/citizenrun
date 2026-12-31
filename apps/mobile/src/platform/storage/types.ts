@@ -86,7 +86,6 @@ export type StorageEntries = {
   'appBar.closedAt': string; // ISO instant
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
-  'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once
   'google.redirect': GoogleRedirectRecord; // web; visit scope; taken as the page comes back
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by

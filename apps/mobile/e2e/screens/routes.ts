@@ -7555,7 +7555,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxFilterFailed',
     auth: 'none',
   },
-  { id: 'messages-inbox-added', path: '/dev/screens/messages/inboxAdded', auth: 'none' },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
   { id: 'messages-inbox-soon', path: '/dev/screens/messages/inboxSoon', auth: 'none' },
   { id: 'messages-inbox-soon-empty', path: '/dev/screens/messages/inboxSoonEmpty', auth: 'none' },
