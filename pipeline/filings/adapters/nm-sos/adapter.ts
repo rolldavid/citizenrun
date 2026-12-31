@@ -402,6 +402,21 @@ export const NM_SOS_LIVE_DEPS: NmSosDeps = {
     if (fetcher === null) {
       throw new FilingFetchError('fetch_failed', 'the run has no pipeline fetcher');
     }
+    const probe = await fetcher.fetch({
+      url: NM_LIST_URL,
+      class: 'adapter',
+      state: NM_STATE,
+      purpose: `snapshot:${NM_SOURCE_ID}`,
+    });
+    if (probe.kind === 'disallowed') {
+      throw new FilingFetchError('disallowed', probe.reason);
+    }
+    if (probe.kind === 'challenge') {
+      throw recordHostAccessStop(ctx.run, NM_LIST_URL, 'challenge');
+    }
+    if (probe.kind === 'error' && probe.status === 403) {
+      throw recordHostAccessStop(ctx.run, NM_LIST_URL, 'challenge');
+    }
     return openBrowserSession(fetcher, ctx.run.log, { hosts: NM_HOSTS });
   },
 };

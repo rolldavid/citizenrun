@@ -301,6 +301,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ct-town-committees',
     'ct-sots-register',
     'ct-ears-audits',
+    'ct-stamford-board-of-reps',
   ],
   DC: ['dc-oanc', 'dc-council-members', 'dc-sboe-members', 'dc-democratic-state-committee'],
   DE: [
@@ -785,6 +786,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'me-mrda-deeds-websites',
     'me-democratic-state-committee',
     'me-town-reports',
+    'me-south-portland-wards',
     'civicpatch-verified-me',
   ],
   MI: [
@@ -921,6 +923,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-nwmorcog-municipal-directory',
     'mo-marktwaincog-municipal-directory',
     'mo-ofrpc-municipal-directory',
+    'mo-special-districts',
   ],
   MS: [
     'ms-sos-county-officials',
@@ -997,6 +1000,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ne-judicial-judges',
     'ne-democratic-county-chairs',
     'ne-budget-minutes',
+    'ne-knox-townships',
   ],
   NH: [
     'nh-nhacd-conservation-websites',
@@ -1701,6 +1705,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wy-hot-springs-precinct-committee',
     'wy-weston-precinct-committee',
     'wy-wsba-trustees',
+    'wy-school-districts',
     ...countyLocalDirectoryReaders('WY').map(([key]) => key),
   ],
 };

@@ -16,6 +16,8 @@ import { CA_SOS_NAME_FORMAT, caSos, combineCaSosRawParts, createCaSos } from './
 import {
   CA_SOS_INDEX_URL,
   CA_SOS_OFFICIAL_INDEX_URL,
+  CA_SOS_PRIOR_INDEX_URL,
+  caSosElectionPageLinks,
   caSosTextLayer,
   combineCaSosParts,
   parseCaSosTitle,
@@ -595,6 +597,126 @@ describe('ca-sos adapter', () => {
         caParseContext,
       );
       expect(parsed.rows.map((r) => r.row.name)).toEqual(['Alex Sample']);
+    });
+
+    it('follows archived statewide prior-election pages when the pinned election moves to prior-elections', async () => {
+      const bucket = memoryBucket();
+      const archivedPageUrl =
+        'https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/general-election-november-3-2026';
+      const oldPageUrl =
+        'https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/general-election-nov-5-2024';
+      const pdfBytes = await pdfOf([
+        [
+          'General Election - November 3, 2026',
+          'Official Certified List of Candidates',
+          'Governor',
+          'Jordan Sample Republican',
+          'Public Servant',
+        ],
+      ]);
+      expect(
+        caSosElectionPageLinks(
+          `<html><body>
+            <a href="${archivedPageUrl}/statement-vote">2026 Statement of Vote</a>
+            <a href="${oldPageUrl}/statement-vote">2024 Statement of Vote</a>
+          </body></html>`,
+          CA_SOS_PRIOR_INDEX_URL,
+          2025,
+        ),
+      ).toEqual([archivedPageUrl]);
+
+      const calls: string[] = [];
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          calls.push(req.url);
+          if (req.url === CA_SOS_INDEX_URL) {
+            return { kind: 'error', status: 404, reason: 'http_status' };
+          }
+          if (req.url === CA_SOS_OFFICIAL_INDEX_URL) {
+            const key = 'cache/raw/official-upcoming.html';
+            await bucket.putBytes(
+              key,
+              Buffer.from(
+                `<html><body><a href="https://www.sos.ca.gov/elections/upcoming-elections/county-administered-elections">County</a><a href="${archivedPageUrl}">Nov 3, 2026 General</a></body></html>`,
+              ),
+              'text/html',
+            );
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: 'a'.repeat(64),
+              bytes: 120,
+              cacheKey: key,
+            };
+          }
+          if (req.url === archivedPageUrl) {
+            const key = 'cache/raw/archived-general.html';
+            await bucket.putBytes(
+              key,
+              Buffer.from(
+                `<html><body><h1>General Election - November 3, 2026</h1><a href="${GENERAL_URL}">Certified List of Candidates (PDF)</a></body></html>`,
+              ),
+              'text/html',
+            );
+            return {
+              kind: 'ok',
+              finalUrl: req.url,
+              status: 200,
+              contentType: 'text/html',
+              etag: null,
+              lastModified: null,
+              sha256: 'b'.repeat(64),
+              bytes: 120,
+              cacheKey: key,
+            };
+          }
+          const emptyKey = 'cache/raw/empty.html';
+          await bucket.putBytes(emptyKey, Buffer.from('<html><body></body></html>'), 'text/html');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256: 'd'.repeat(64),
+            bytes: 26,
+            cacheKey: emptyKey,
+          };
+        },
+        async download(req, key) {
+          calls.push(req.url);
+          await bucket.putBytes(key, pdfBytes, 'application/pdf');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/pdf',
+            etag: null,
+            lastModified: null,
+            sha256: 'c'.repeat(64),
+            bytes: pdfBytes.byteLength,
+            cacheKey: key,
+          };
+        },
+        stream() {
+          return Promise.resolve({ kind: 'error', status: 500, reason: 'network' });
+        },
+      };
+      const adapter = createCaSos({ fetcher, clock: () => new Date('2026-12-30T09:29:00.000Z') });
+      const run = filingsRunContext({ bucket, now: '2026-12-30T09:29:00.000Z' });
+      const snapshot = await adapter.fetch({ run, parse: caParseContext, previous: null });
+      expect(calls).toContain(archivedPageUrl);
+      expect(calls).toContain(GENERAL_URL);
+      const parsed = adapter.parse(
+        (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array(),
+        caParseContext,
+      );
+      expect(parsed.rows.map((r) => r.row.name)).toEqual(['Jordan Sample']);
     });
   });
 });

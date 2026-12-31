@@ -322,3 +322,137 @@ export function evaluateLocalTermHold(
   }
   return { status: 'expired' };
 }
+
+// ---------------------------------------------------------------------------
+// Owner landowner-only electorate hold (active across discovery, readers, and publication)
+// ---------------------------------------------------------------------------
+
+/**
+ * Electorate classification for a single seat or position under the owner's landowner-only hold.
+ * Missing or unresolved electorates MUST be passed as `'unknown'` (which defaults to hold).
+ */
+export type SeatElectorateClass =
+  | 'resident_voter'
+  | 'mixed_additive'
+  | 'landowner_only'
+  | 'taxpaying_only'
+  | 'delegate'
+  | 'ex_officio'
+  | 'appointed'
+  | 'unknown';
+
+export type ElectorateScopeInput = {
+  /** Electorate class proven specifically for this seat/position (never inferred board-wide). */
+  readonly electorate: SeatElectorateClass | null | undefined;
+  /** True only when seat-specific statutory or governing-document proof supports the electorate. */
+  readonly seatSpecificProof: boolean;
+  /** Optional source URL to screen against frozen owner-only hosts. */
+  readonly sourceUrl?: string | null;
+};
+
+export type ElectorateScopeDecision =
+  | { readonly status: 'eligible_for_review' }
+  | {
+      readonly status: 'held';
+      readonly reason:
+        'landowner_only_hold' | 'frozen_owner_only_host' | 'electorate_unverified_hold';
+      /** Temporary holds never delete existing historical or inventory records. */
+      readonly preserveExistingRecords: true;
+    }
+  | {
+      readonly status: 'excluded';
+      readonly reason: 'delegate_or_non_elected';
+    };
+
+/**
+ * Hosts whose own governing documents explicitly establish owner-only voting and are frozen
+ * under the temporary landowner-only electorate hold (no polling, addition, or activation).
+ */
+export const FROZEN_OWNER_ONLY_HOSTS: ReadonlySet<string> = new Set([
+  'verdeglendwid.com',
+  'brdwid.org',
+]);
+
+/** True when `sourceUrl` resolves to a host frozen under the landowner-only electorate hold. */
+export function isFrozenOwnerOnlyHost(sourceUrl: string | null | undefined): boolean {
+  if (sourceUrl === null || sourceUrl === undefined || !URL.canParse(sourceUrl)) return false;
+  const host = new URL(sourceUrl).hostname.toLowerCase().replace(/^www\./u, '');
+  return FROZEN_OWNER_ONLY_HOSTS.has(host);
+}
+
+/**
+ * Evaluates a single seat/position against the owner's landowner-only electorate hold before
+ * discovery, reader ingestion, or publication:
+ * - `'resident_voter'` and `'mixed_additive'` (qualified resident/renter voters plus additive
+ *   owner eligibility, such as Wisconsin lake-district elected commissioners) pass the electorate
+ *   screen ONLY when backed by `seatSpecificProof: true`.
+ * - `'landowner_only'`, `'taxpaying_only'`, frozen owner-only hosts, and `'unknown'`/missing or
+ *   unproven scopes are held (`preserveExistingRecords: true`: never add, activate, publish,
+ *   count, or delete).
+ * - `'delegate'`, `'ex_officio'`, and `'appointed'` seats are excluded from elected seat counts.
+ */
+export function evaluateElectorateScopeHold(input: ElectorateScopeInput): ElectorateScopeDecision {
+  if (isFrozenOwnerOnlyHost(input.sourceUrl)) {
+    return {
+      status: 'held',
+      reason: 'frozen_owner_only_host',
+      preserveExistingRecords: true,
+    };
+  }
+  const electorate = input.electorate ?? 'unknown';
+  if (electorate === 'delegate' || electorate === 'ex_officio' || electorate === 'appointed') {
+    return { status: 'excluded', reason: 'delegate_or_non_elected' };
+  }
+  if (electorate === 'landowner_only' || electorate === 'taxpaying_only') {
+    return {
+      status: 'held',
+      reason: 'landowner_only_hold',
+      preserveExistingRecords: true,
+    };
+  }
+  if (
+    (electorate === 'resident_voter' || electorate === 'mixed_additive') &&
+    input.seatSpecificProof
+  ) {
+    return { status: 'eligible_for_review' };
+  }
+  return {
+    status: 'held',
+    reason: 'electorate_unverified_hold',
+    preserveExistingRecords: true,
+  };
+}
+
+/**
+ * True when a `DirectoryRow`-like record carries a held landowner or taxpaying-only electorate tag
+ * or points to a frozen owner-only host.
+ */
+export function isLandownerHoldRecord(record: {
+  readonly restrictedElectorate?: 'parent_elected' | 'landowner' | 'taxpaying_elector' | null;
+  readonly sourceUrl?: string | null;
+}): boolean {
+  return (
+    record.restrictedElectorate === 'landowner' ||
+    record.restrictedElectorate === 'taxpaying_elector' ||
+    isFrozenOwnerOnlyHost(record.sourceUrl)
+  );
+}
+
+/** Partitions reader rows into electorate-eligible rows and held landowner-only rows. */
+export function partitionElectorateHoldRows<
+  T extends {
+    readonly restrictedElectorate?: 'parent_elected' | 'landowner' | 'taxpaying_elector' | null;
+    readonly sourceUrl?: string | null;
+  },
+>(rows: readonly T[]): { readonly eligible: T[]; readonly held: T[] } {
+  const eligible: T[] = [];
+  const held: T[] = [];
+  for (const row of rows) {
+    if (isLandownerHoldRecord(row)) {
+      held.push(row);
+    } else {
+      eligible.push(row);
+    }
+  }
+  return { eligible, held };
+}

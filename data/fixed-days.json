@@ -3609,6 +3609,14 @@
       "state": "AR",
       "status": "law",
       "notes": "Default January 1, 2027 term start date for Arkansas November 2026 general-election local office winners (Ark. Const. art. 19, s. 5)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-07",
+      "target": "pipeline/sources/state-local-rosters/ne-townships.ts",
+      "state": "NE",
+      "status": "law",
+      "notes": "Nebraska Constitution art. XVII, s. 5 default township term start (first Thursday after first Tuesday in January 2027)."
     }
   ]
 }

@@ -35,6 +35,10 @@ import {
   readCtEarsAudits,
 } from '../../../sources/state-local-rosters/ct-ears-audits.ts';
 import {
+  CT_STAMFORD_BOARD_OF_REPS,
+  readCtStamfordBoardOfReps,
+} from '../../../sources/state-local-rosters/ct-stamford.ts';
+import {
   CT_TOWN_COMMITTEES,
   CT_TOWN_SITE_PARTY_COMMITTEES,
   readCtTownCommittees,
@@ -63,6 +67,7 @@ export const READERS: readonly DirectoryReader[] = [
   [CT_TOWN_COMMITTEES.key, (ctx) => readCtTownCommittees(ctx)],
   [CT_SOTS_REGISTER.key, (ctx) => readCtSotsRegister(ctx)],
   [CT_EARS_AUDITS.key, (ctx) => readCtEarsAudits(ctx)],
+  [CT_STAMFORD_BOARD_OF_REPS.key, (ctx) => readCtStamfordBoardOfReps(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
