@@ -50,23 +50,8 @@ const FIXTURES: Readonly<Record<string, OnboardingLocationViewModel>> = fixtures
 
 const NAMES = [
   'locationIdle',
-  'locationNoDevice',
-  'locationAsking',
-  'locationLocating',
-  'locationDenied',
-  'locationBlocked',
-  'locationBlockedWeb',
-  'locationServicesOff',
-  'locationFailed',
-  'locationSuggestionsLoading',
-  'locationSuggestions',
-  'locationLongText',
-  'locationSuggestionsNone',
   'locationSending',
-  'locationNeedStreet',
   'locationNotFound',
-  'locationUsOnly',
-  'locationLookupDown',
   'locationNotCovered',
   'locationSkipping',
   'locationAgeSignal',
@@ -85,8 +70,11 @@ const VIEWPORTS = [
 ] as const;
 
 const TITLE = 'Where do you live?';
-const HELPER =
-  'We use it to find your districts, then drop the exact spot. It never shows on your profile.';
+const HELPER = "It finds your districts, and we don't keep it.";
+const ZIP = 'onboarding.location-zip';
+const FIND = 'onboarding.location-find';
+const INVALID = 'Enter a five-digit ZIP code.';
+const UNKNOWN = 'We could not find that ZIP code. Check it.';
 const UNAVAILABLE = 'system.state-unavailable';
 const REVEAL = 'onboarding.reveal';
 // The fixtures whose screen stands in place of the step.
@@ -114,6 +102,19 @@ function isDisabled(element: HTMLElement): boolean {
 
 function isBusy(element: HTMLElement): boolean {
   return element.getAttribute('aria-busy') === 'true';
+}
+
+/** What the field is described by: its own message. */
+function saidOnField(): string {
+  const described = screen.getByTestId(ZIP).getAttribute('aria-describedby') ?? '';
+  return described
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ');
+}
+
+function type(value: string): void {
+  fireEvent.change(screen.getByTestId(ZIP), { target: { value } });
 }
 
 /** The notices drawn, by role: every status and alert but a live region nobody sees. */
@@ -183,81 +184,68 @@ describe('OnboardingLocationScreenView', () => {
     }
   });
 
-  it('the address first, then the device, then the way past', () => {
-    const order = (): string[] => {
-      const wanted = [
-        'onboarding.location-address',
-        'onboarding.location-find',
-        'onboarding.location-device',
-        'onboarding.location-skip',
-      ];
-      return [...screen.getByTestId('onboarding.location').querySelectorAll('[data-testid]')]
-        .map((element) => element.getAttribute('data-testid') ?? '')
-        .filter((id) => wanted.includes(id));
-    };
+  it('asks for the ZIP code alone, with one way on and one way past', () => {
+    const root = draw(fixtures.locationIdle);
+    expect(screen.getAllByRole('textbox')).toEqual([
+      screen.getByRole('textbox', { name: 'ZIP code' }),
+    ]);
+    expect(
+      screen.getAllByRole('button').map((button) => button.getAttribute('data-testid')),
+    ).toEqual(['auth.back', FIND, 'onboarding.location-skip']);
+    // No list, no device, and no credits of a service that looks addresses up.
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryAllByRole('link')).toEqual([]);
+    expect(root.textContent).not.toMatch(/address|location|\bor\b/i);
+  });
+
+  it('takes digits, and what the device can fill in', () => {
     draw(fixtures.locationIdle);
-    expect(order()).toEqual([
-      'onboarding.location-address',
-      'onboarding.location-find',
-      'onboarding.location-device',
-      'onboarding.location-skip',
-    ]);
-    draw(fixtures.locationNoDevice);
-    expect(order()).toEqual([
-      'onboarding.location-address',
-      'onboarding.location-find',
-      'onboarding.location-skip',
-    ]);
+    const input = screen.getByTestId(ZIP);
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    expect(input.getAttribute('autocomplete')).toBe('postal-code');
+    expect(input.getAttribute('maxlength')).toBe('10');
   });
 
-  it('Find sends what was typed, and says what is missing', () => {
-    const onSubmitAddress = vi.fn<(text: string) => void>();
-    draw({ ...fixtures.locationIdle, onSubmitAddress });
-    const find = screen.getByRole('button', { name: 'Find my districts' });
-    fireEvent.click(find);
-    expect(onSubmitAddress).not.toHaveBeenCalled();
-    expect(screen.getByText('Add a street address.')).toBeTruthy();
-    const input = screen.getByTestId('onboarding.location-address');
-    fireEvent.change(input, { target: { value: '100 Example St, Fixture' } });
-    expect(screen.queryByText('Add a street address.')).toBeNull();
-    fireEvent.click(find);
-    expect(onSubmitAddress.mock.calls).toEqual([['100 Example St, Fixture']]);
+  it('sends what was typed, by the button and by Enter', () => {
+    const onSubmitZip = vi.fn<(text: string) => boolean>(() => true);
+    draw({ ...fixtures.locationIdle, onSubmitZip });
+    type('00001');
+    fireEvent.click(screen.getByRole('button', { name: 'Find my districts' }));
+    type('00001-1234');
+    fireEvent.keyDown(screen.getByTestId(ZIP), { key: 'Enter' });
+    expect(onSubmitZip.mock.calls).toEqual([['00001'], ['00001-1234']]);
+    expect(screen.queryByText(INVALID)).toBeNull();
   });
 
-  it('starts in the field where no keyboard covers the other ways on', () => {
+  it('says on the field that five digits are missing, until the text changes', () => {
+    const onZipChange = vi.fn<() => void>();
+    draw({ ...fixtures.locationIdle, onSubmitZip: () => false, onZipChange });
+    for (const typed of ['', '123', 'Fixture City']) {
+      type(typed);
+      fireEvent.click(screen.getByTestId(FIND));
+      expect(saidOnField(), typed).toContain(INVALID);
+      // Whoever has to type again is in the field.
+      expect(document.activeElement, typed).toBe(screen.getByTestId(ZIP));
+      type(`${typed}1`);
+      expect(screen.queryByText(INVALID), typed).toBeNull();
+    }
+    expect(onZipChange).toHaveBeenCalled();
+  });
+
+  it('says on the field that we do not know the ZIP code', () => {
+    draw(fixtures.locationNotFound);
+    expect(saidOnField()).toContain(UNKNOWN);
+    expect(screen.getAllByText(UNKNOWN)).toHaveLength(1);
+    expect(notices('alert').filter((said) => said !== UNKNOWN)).toEqual([]);
+  });
+
+  it('starts in the field where no keyboard covers the way past', () => {
     setViewport(1440, 900);
     draw(fixtures.locationIdle);
-    expect(document.activeElement).toBe(screen.getByTestId('onboarding.location-address'));
+    expect(document.activeElement).toBe(screen.getByTestId(ZIP));
     setViewport(390, 844);
     draw(fixtures.locationIdle);
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
-  });
-
-  it('shows the field messages', () => {
-    const cases = [
-      [fixtures.locationNeedStreet, 'Add a street address.'],
-      [
-        fixtures.locationNotFound,
-        'We could not find that address. Check it, or use your location.',
-      ],
-      [fixtures.locationUsOnly, 'United States only.'],
-      [
-        fixtures.locationLookupDown,
-        "We can't look up addresses right now. Try again, or use your location.",
-      ],
-    ] as const;
-    for (const [vm, sentence] of cases) {
-      draw(vm);
-      // The sentence is the field's own: its input is described by it, and no notice repeats it.
-      const described =
-        screen.getByTestId('onboarding.location-address').getAttribute('aria-describedby') ?? '';
-      const said = described
-        .split(' ')
-        .map((id) => document.getElementById(id)?.textContent ?? '')
-        .join(' ');
-      expect(said, sentence).toContain(sentence);
-      expect(screen.getAllByText(sentence), sentence).toHaveLength(1);
-    }
   });
 
   it('turns Skip into Continue for an uncovered territory', () => {
@@ -272,7 +260,7 @@ describe('OnboardingLocationScreenView', () => {
     expect(onContinueWithoutDistricts).toHaveBeenCalledTimes(1);
     expect(onSkip).not.toHaveBeenCalled();
 
-    // Another address can still be tried.
+    // Another ZIP code can still be tried.
     expect(screen.getByTestId('onboarding.location-find').textContent).toBe('Find my districts');
 
     // The territory by its name, and nothing promised.
@@ -291,8 +279,7 @@ describe('OnboardingLocationScreenView', () => {
     expect(root.getAttribute('data-testid')).toBe(UNAVAILABLE);
     // In place of the step: none of its parts is drawn.
     expect(screen.queryByTestId('onboarding.location')).toBeNull();
-    expect(screen.queryByTestId('onboarding.location-device')).toBeNull();
-    expect(screen.queryByTestId('onboarding.location-address')).toBeNull();
+    expect(screen.queryByTestId(ZIP)).toBeNull();
     expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(screen.getByTestId('system.state-unavailable-browse')).toBeTruthy();
@@ -305,22 +292,27 @@ describe('OnboardingLocationScreenView', () => {
     expect(root.getAttribute('data-testid')).toBe(REVEAL);
     // In place of the step: none of its parts is drawn.
     expect(screen.queryByTestId('onboarding.location')).toBeNull();
-    expect(screen.queryByTestId('onboarding.location-device')).toBeNull();
-    expect(screen.queryByTestId('onboarding.location-address')).toBeNull();
+    expect(screen.queryByTestId(ZIP)).toBeNull();
     expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.getByTestId('onboarding.reveal-summary').textContent).toBe(
-      'You live in 14 districts with 38\u00a0elected\u00a0offices.',
+      'You live in 1 district with 9\u00a0elected\u00a0offices.',
     );
-    expect(screen.getAllByTestId('onboarding.reveal-row')).toHaveLength(14);
+    // Only what a ZIP code says for certain is a row; the rest may include the person.
+    expect(screen.getAllByTestId('onboarding.reveal-row').map((row) => row.textContent)).toEqual([
+      'Fixture StateState',
+    ]);
+    expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
+      '15 more districts may include you.',
+    );
     expect(screen.getByTestId('onboarding.reveal-continue')).toBeTruthy();
   });
 
   it('disables writes offline', () => {
     const onSkip = vi.fn<() => void>();
-    const onUseDevice = vi.fn<() => void>();
-    const root = draw({ ...fixtures.locationOffline, onSkip, onUseDevice });
+    const onSubmitZip = vi.fn<(text: string) => boolean>(() => true);
+    const root = draw({ ...fixtures.locationOffline, onSkip, onSubmitZip });
 
     expect(root.textContent).toContain('No connection.');
     const find = screen.getByTestId('onboarding.location-find');
@@ -329,11 +321,9 @@ describe('OnboardingLocationScreenView', () => {
     expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
     expect(onSkip).not.toHaveBeenCalled();
 
-    const device = screen.getByTestId('onboarding.location-device');
-    expect(isDisabled(device)).toBe(true);
-    fireEvent.click(device);
-    expect(onUseDevice).not.toHaveBeenCalled();
-    expect(isDisabled(screen.getByTestId('onboarding.location-address'))).toBe(true);
+    fireEvent.click(find);
+    expect(onSubmitZip).not.toHaveBeenCalled();
+    expect(isDisabled(screen.getByTestId(ZIP))).toBe(true);
   });
 
   it('skips', () => {
@@ -356,34 +346,34 @@ describe('OnboardingLocationScreenView', () => {
 
   it('waits while the skip is saved', () => {
     const onSkip = vi.fn<() => void>();
-    const onUseDevice = vi.fn<() => void>();
-    draw({ ...fixtures.locationSkipping, onSkip, onUseDevice });
+    const onSubmitZip = vi.fn<(text: string) => boolean>(() => true);
+    draw({ ...fixtures.locationSkipping, onSkip, onSubmitZip });
     const skip = screen.getByTestId('onboarding.location-skip');
     expect(isBusy(skip)).toBe(true);
     fireEvent.click(skip);
     expect(onSkip).not.toHaveBeenCalled();
     // Nothing else starts meanwhile.
-    const device = screen.getByTestId('onboarding.location-device');
-    expect(isDisabled(device)).toBe(true);
-    fireEvent.click(device);
-    expect(onUseDevice).not.toHaveBeenCalled();
+    const find = screen.getByTestId(FIND);
+    expect(isDisabled(find)).toBe(true);
+    fireEvent.click(find);
+    expect(onSubmitZip).not.toHaveBeenCalled();
   });
 
   it('takes no skip while a location request runs', () => {
-    for (const vm of [
-      fixtures.locationAsking,
-      fixtures.locationLocating,
-      fixtures.locationSending,
-    ]) {
-      const onSkip = vi.fn<() => void>();
-      draw({ ...vm, onSkip });
-      const skip = screen.getByTestId('onboarding.location-skip');
-      expect(skip.textContent).toBe('Skip for now');
-      expect(isDisabled(skip)).toBe(true);
-      expect(isBusy(skip)).toBe(false);
-      fireEvent.click(skip);
-      expect(onSkip).not.toHaveBeenCalled();
-    }
+    const onSkip = vi.fn<() => void>();
+    const onSubmitZip = vi.fn<(text: string) => boolean>(() => true);
+    draw({ ...fixtures.locationSending, onSkip, onSubmitZip });
+    const skip = screen.getByTestId('onboarding.location-skip');
+    expect(skip.textContent).toBe('Skip for now');
+    expect(isDisabled(skip)).toBe(true);
+    expect(isBusy(skip)).toBe(false);
+    fireEvent.click(skip);
+    expect(onSkip).not.toHaveBeenCalled();
+    // The button that sent it waits, and one request is enough.
+    expect(isBusy(screen.getByTestId(FIND))).toBe(true);
+    fireEvent.click(screen.getByTestId(FIND));
+    fireEvent.keyDown(screen.getByTestId(ZIP), { key: 'Enter' });
+    expect(onSubmitZip).not.toHaveBeenCalled();
   });
 
   it('draws info notices as status', () => {
@@ -447,7 +437,7 @@ describe('OnboardingLocationScreenView', () => {
 });
 
 describe('a window that changes its width', () => {
-  it('keeps the field of the address, and the focus in it', () => {
+  it('keeps the field, and the focus in it', () => {
     for (const [first, ...rest] of [
       [
         [390, 844],
@@ -461,12 +451,12 @@ describe('a window that changes its width', () => {
       ],
     ] as const) {
       setViewport(first[0], first[1]);
-      draw(fixtures.locationSuggestions);
-      const field = screen.getByRole('combobox');
+      draw(fixtures.locationIdle);
+      const field = screen.getByRole('textbox');
       field.focus();
       for (const [width, height] of rest) {
         setViewport(width, height);
-        expect(screen.getByRole('combobox'), String(width)).toBe(field);
+        expect(screen.getByRole('textbox'), String(width)).toBe(field);
         expect(document.activeElement, String(width)).toBe(field);
       }
     }

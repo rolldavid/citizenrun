@@ -56,12 +56,9 @@ export const SELECTORS = {
     issuesPart: derived('onboarding.issues', (part: 'retry') => `onboarding.issues-${part}`),
     location: 'onboarding.location',
     locationSkip: 'onboarding.location-skip',
-    locationDevice: 'onboarding.location-device',
-    locationAddress: 'onboarding.location-address',
+    locationZip: 'onboarding.location-zip',
     locationFind: 'onboarding.location-find',
     locationContinue: 'onboarding.location-continue',
-    locationSettings: 'onboarding.location-settings',
-    locationRetry: 'onboarding.location-retry',
     // The district reveal, drawn by the location step in place of its content.
     reveal: 'onboarding.reveal',
     revealMap: 'onboarding.reveal-map',

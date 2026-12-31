@@ -79,6 +79,22 @@ export const revealApproximate = reveal(
   LIVE_MAP,
 ) satisfies DistrictRevealViewModel;
 
+/** What a ZIP code finds: the state for certain, and the other districts at the centre of the code. */
+export const revealZip = reveal(
+  fixtureLocationResult(
+    [
+      ...FIXTURE_REVEAL_DISTRICTS.map((item) => ({
+        ...item,
+        approximate: item.district.name !== 'Fixture State',
+      })),
+      ...FIXTURE_REVEAL_APPROXIMATE,
+    ],
+    9,
+    'approx',
+  ),
+  LIVE_MAP,
+) satisfies DistrictRevealViewModel;
+
 // Mid-sequence: 6 of the 14 drawn. A view-model holds no step, so this is the fourteen as an object
 // of its own, and the screen registry holds the reveal at its sixth district.
 export const revealSequence: DistrictRevealViewModel = { ...revealFourteen };

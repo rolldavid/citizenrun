@@ -10,6 +10,7 @@ export type { OnboardingPhotoViewModel, PhotoFailure } from './view-models/photo
 export type { OnboardingHandleViewModel } from './view-models/handle.types';
 export type { OnboardingIssuesData, OnboardingIssuesViewModel } from './view-models/issues.types';
 export type {
+  LocationFlowViewModel,
   LocationSubmitError,
   OnboardingLocationViewModel,
 } from './view-models/location.types';

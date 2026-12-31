@@ -37,6 +37,7 @@ describe('the reveal fixtures', () => {
         'revealMapError',
         'revealNoOutline',
         'revealApproximate',
+        'revealZip',
         'revealSequence',
       ].sort(),
     );
@@ -56,7 +57,8 @@ describe('the reveal fixtures', () => {
   });
 
   it('carry the reference numbers', () => {
-    const { revealFourteen, revealOne, revealNoOutline, revealApproximate } = revealFixtures;
+    const { revealFourteen, revealOne, revealNoOutline, revealApproximate, revealZip } =
+      revealFixtures;
     expect(revealFourteen).toMatchObject({
       exactDistrictCount: 14,
       officeCount: 38,
@@ -79,6 +81,15 @@ describe('the reveal fixtures', () => {
     expect(revealNoOutline.rows).toHaveLength(3);
     expect(revealApproximate).toMatchObject({ approximateCount: 2, precision: 'approx' });
     expect(revealApproximate.rows).toHaveLength(14);
+    expect(revealZip).toMatchObject({
+      exactDistrictCount: 1,
+      officeCount: 9,
+      approximateCount: 15,
+      precision: 'approx',
+    });
+    // Only what is certain is a row and is drawn.
+    expect(revealZip.rows.map((row) => row.name)).toEqual(['Fixture State']);
+    expect(revealZip.districts).toHaveLength(1);
   });
 
   it('the map states differ from the ready one only in the map', () => {

@@ -86,20 +86,18 @@ onFlowComplete:
     direction: DOWN
 - tapOn:
     id: 'onboarding.issues-continue'
-# The device is put on the seeded Durham point; the position finds its districts.
-- setLocation:
-    latitude: ${DURHAM_LAT}
-    longitude: ${DURHAM_LNG}
+# A ZIP code of the seeded county finds the districts.
 - tapOn:
-    id: 'onboarding.location-device'
-# The system's own dialog, on Android 14 and on iOS; Android's default stays precise.
+    id: 'onboarding.location-zip'
+- inputText: '27701'
+# As at the handle: Find stands above the keyboard, and only Android hides it without a swipe.
 - runFlow:
     when:
-      visible:
-        text: 'While using the app|Allow While Using App'
+      platform: Android
     commands:
-      - tapOn:
-          text: 'While using the app|Allow While Using App'
+      - hideKeyboard
+- tapOn:
+    id: 'onboarding.location-find'
 # The district reveal shows the districts found and their offices.
 - extendedWaitUntil:
     visible:

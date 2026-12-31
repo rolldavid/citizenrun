@@ -42,7 +42,7 @@ export const onboarding = {
   },
   location: {
     title: 'Where do you live?',
-    body: 'We use it to find your districts, then drop the exact spot. It never shows on your profile.',
+    body: "It finds your districts, and we don't keep it.",
     useDevice: 'Use my location',
     or: 'or',
     addressLabel: 'Address or ZIP',
@@ -50,7 +50,8 @@ export const onboarding = {
     skip: 'Skip for now',
     continue: 'Continue',
     notCovered: "We don't cover {{territory}} yet. Explore covers the whole country for now.",
-    needStreet: 'Add a street address.',
+    needStreet: 'Enter an address or a ZIP code.',
+    unknownZip: 'We could not find that ZIP code. Check it.',
     notFound: 'We could not find that address. Check it, or use your location.',
     usOnly: 'United States only.',
     lookupDown: "We can't look up addresses right now. Try again, or use your location.",

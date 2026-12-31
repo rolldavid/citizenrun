@@ -8,6 +8,7 @@ import {
   fieldMessageOf,
   suggestionLines,
   territoryNameKey,
+  zipMessageOf,
 } from './location-messages';
 import type { StepT } from './step-translation';
 
@@ -39,7 +40,7 @@ describe('fieldMessageOf', () => {
   });
 
   it('words each field error', () => {
-    expect(t('onboarding:location.needStreet')).toBe('Add a street address.');
+    expect(t('onboarding:location.needStreet')).toBe('Enter an address or a ZIP code.');
     expect(t('onboarding:location.notFound')).toBe(
       'We could not find that address. Check it, or use your location.',
     );
@@ -47,6 +48,18 @@ describe('fieldMessageOf', () => {
     expect(t('onboarding:location.lookupDown')).toBe(
       "We can't look up addresses right now. Try again, or use your location.",
     );
+  });
+});
+
+describe('zipMessageOf', () => {
+  it('says on the field only that the ZIP code is not one we know', () => {
+    for (const code of ['address_not_found', 'outside_us'] as const) {
+      expect(zipMessageOf(code)).toBe('onboarding:location.unknownZip');
+    }
+    for (const code of ['age_signal_required', 'rate_limited', 'generic', null] as const) {
+      expect(zipMessageOf(code)).toBeNull();
+    }
+    expect(t('onboarding:location.unknownZip')).toBe('We could not find that ZIP code. Check it.');
   });
 });
 

@@ -27,7 +27,7 @@ import {
   suggestionItemsOf,
 } from './location-flow';
 import type { LocationAnswer, LocationPoint, Territory } from './location-flow';
-import type { LocationSubmitError, OnboardingLocationViewModel } from './location.types';
+import type { LocationSubmitError, LocationFlowViewModel } from './location.types';
 
 export type LocationFlowOptions = {
   onMatched: (result: LocationResult) => void;
@@ -35,26 +35,16 @@ export type LocationFlowOptions = {
   onStateUnavailable: () => void;
 };
 
-export type LocationFlow = Pick<
-  OnboardingLocationViewModel,
-  | 'device'
-  | 'suggestions'
-  | 'submit'
-  | 'onUseDevice'
-  | 'onQueryChange'
-  | 'onSelectSuggestion'
-  | 'onSubmitAddress'
-  | 'onOpenSettings'
-> & {
+export type LocationFlow = LocationFlowViewModel & {
   busy: boolean; // a device request or a submission is running
   offline: boolean;
   /** Sets the submit error from outside the flow (a failed removal on SCR-settings-location). */
   setSubmitError: (code: 'rate_limited' | 'generic', retryAfterSeconds: number | null) => void;
 };
 
-type Device = Pick<OnboardingLocationViewModel['device'], 'status' | 'failure'>;
-type Suggestions = OnboardingLocationViewModel['suggestions'];
-type Submit = OnboardingLocationViewModel['submit'];
+type Device = Pick<LocationFlowViewModel['device'], 'status' | 'failure'>;
+type Suggestions = LocationFlowViewModel['suggestions'];
+type Submit = LocationFlowViewModel['submit'];
 type FlowState = { device: Device; suggestions: Suggestions; submit: Submit };
 type Patch = {
   device?: Partial<Device>;

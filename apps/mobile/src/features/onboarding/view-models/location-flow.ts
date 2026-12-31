@@ -4,7 +4,7 @@ import type { GeoSuggestionsPage, LocationResult } from '@citizenrun/shared';
 import type { Outcome } from '@/lib/view-models/query';
 import type { PermissionState, PositionOutcome } from '@/platform/location';
 
-import type { LocationSubmitError, OnboardingLocationViewModel } from './location.types';
+import type { LocationSubmitError, LocationFlowViewModel } from './location.types';
 
 // The rules both location screens share (SCR-onboarding-location, SCR-settings-location).
 
@@ -20,7 +20,7 @@ export function canSuggest(text: string): boolean {
   return length >= GEO_QUERY_MIN && length <= GEO_QUERY_MAX;
 }
 
-type DeviceFailure = OnboardingLocationViewModel['device']['failure'];
+type DeviceFailure = LocationFlowViewModel['device']['failure'];
 
 function permissionFailureOf(state: PermissionState): DeviceFailure {
   switch (state) {
@@ -57,7 +57,7 @@ export function deviceFailureOf(
 
 /** At most GEO_SUGGESTIONS_MAX items with ids 's0'.., and their points kept apart from them. */
 export function suggestionItemsOf(page: GeoSuggestionsPage): {
-  items: OnboardingLocationViewModel['suggestions']['items'];
+  items: LocationFlowViewModel['suggestions']['items'];
   points: ReadonlyMap<string, LocationPoint>;
 } {
   const points = new Map<string, LocationPoint>();

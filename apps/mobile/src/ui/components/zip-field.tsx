@@ -1,4 +1,4 @@
-import { typeRoles } from '@citizenrun/shared';
+import { ZIP_TEXT_MAX, typeRoles } from '@citizenrun/shared';
 import { useId, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { TextInput, View } from 'react-native';
@@ -43,9 +43,6 @@ export type ZipFieldProps = {
   onFocusChange?: (focused: boolean) => void;
   testID: string;
 };
-
-/** The longest a ZIP code is written: ZIP+4, with its hyphen. */
-const LONGEST = 10;
 
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
 const FIELD: ViewStyle = {
@@ -165,7 +162,7 @@ export function ZipField({
           autoComplete="postal-code"
           textContentType="postalCode"
           autoCorrect={false}
-          maxLength={LONGEST}
+          maxLength={ZIP_TEXT_MAX}
           enterKeyHint="go"
           submitBehavior="submit"
           onSubmitEditing={busy ? undefined : submitFromField}

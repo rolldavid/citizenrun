@@ -143,23 +143,8 @@ describe('the onboarding fixtures', () => {
     expect(namesOf(locationFixtures)).toEqual(
       [
         'locationIdle',
-        'locationNoDevice',
-        'locationAsking',
-        'locationLocating',
-        'locationDenied',
-        'locationBlocked',
-        'locationBlockedWeb',
-        'locationServicesOff',
-        'locationFailed',
-        'locationSuggestionsLoading',
-        'locationSuggestions',
-        'locationLongText',
-        'locationSuggestionsNone',
         'locationSending',
-        'locationNeedStreet',
         'locationNotFound',
-        'locationUsOnly',
-        'locationLookupDown',
         'locationNotCovered',
         'locationSkipping',
         'locationAgeSignal',
@@ -170,20 +155,6 @@ describe('the onboarding fixtures', () => {
         'locationReveal',
       ].sort(),
     );
-    expect(locationFixtures.locationNoDevice.device.supported).toBe(false);
-    expect(locationFixtures.locationBlocked.device).toMatchObject({
-      failure: 'blocked',
-      settingsSupported: true,
-    });
-    expect(locationFixtures.locationBlockedWeb.device).toMatchObject({
-      failure: 'blocked',
-      settingsSupported: false,
-    });
-    expect(locationFixtures.locationSuggestions.suggestions).toEqual({
-      status: 'ready',
-      items: FIXTURE_SUGGESTIONS,
-      attribution: 'geoapify',
-    });
     expect(locationFixtures.locationRateLimited.submit).toEqual({
       status: 'idle',
       errorCode: 'rate_limited',
@@ -201,7 +172,7 @@ describe('the onboarding fixtures', () => {
     expect(locationFixtures.locationSkipError.skipErrorCode).toBe('rate_limited');
     expect(locationFixtures.locationReveal.result).toEqual({
       kind: 'reveal',
-      reveal: revealFixtures.revealFourteen,
+      reveal: revealFixtures.revealZip,
     });
   });
 

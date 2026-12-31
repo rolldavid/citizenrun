@@ -1,12 +1,8 @@
 /// <reference lib="dom" />
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
 import { LocationResultSchema, MeSchema, formatNumber } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Page, Response } from '@playwright/test';
-import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
@@ -30,24 +26,12 @@ const JOURNEY_TIMEOUT_MS = 120_000;
 const TAKEN_HANDLE = 'seed_user_01';
 const PICKS = ['rent-housing', 'climate', 'schools'] as const;
 const STARRED = 'rent-housing';
-/** The seeded stack's facts (TC-33), written at each start of the stack. */
-const SEED_FACTS_FILE = resolve(import.meta.dirname, '../.stack/seed-facts.json');
-/** How closely the browser reports the position: well inside what counts as exact. */
-const DEVICE_ACCURACY_METRES = 20;
+/** A ZIP code of Durham, NC, whose centre the sample bundle holds. */
+const ZIP = '27701';
+/** One no table of ZIP codes holds. */
+const UNKNOWN_ZIP = '00000';
 /** The locale every project runs in, which the reveal writes its counts in. */
 const LOCALE = 'en-US';
-/** The decimals a coordinate would be written with, were it to leak into a URL. */
-const LEAK_DECIMALS = 4;
-
-const SeedFactsSchema = z.object({
-  durhamPoint: z.object({ lat: z.number(), lng: z.number() }),
-});
-
-/** The label point of the seeded Durham County district, where the browser says the person is. */
-function durhamPoint(): { lat: number; lng: number } {
-  return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8'))).durhamPoint;
-}
-
 /** Whether a response answers the method and the API path given. */
 function answers(method: string, path: string): (response: Response) => boolean {
   return (response) =>
@@ -78,7 +62,7 @@ async function signedInMe(page: Page): Promise<Me> {
 /** What a capture draws in place of the run id: as many characters as the id has, the same every run. */
 const STEADY_RUN_ID = 'mx0run0000000000';
 
-test('a new person signs up and reaches Explore', async ({ context, page, baseURL }, testInfo) => {
+test('a new person signs up and reaches Explore', async ({ page, baseURL }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const runId = newRunId();
   const email = `e2e_${testInfo.project.name}_${runId}@example.test`;
@@ -86,14 +70,6 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
   if (baseURL === undefined) {
     throw new Error('The project has no base URL');
   }
-  // The browser grants the app's origin its position before the page opens, so no prompt shows.
-  const point = durhamPoint();
-  await context.setGeolocation({
-    latitude: point.lat,
-    longitude: point.lng,
-    accuracy: DEVICE_ACCURACY_METRES,
-  });
-  await context.grantPermissions(['geolocation'], { origin: new URL(baseURL).origin });
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
@@ -212,7 +188,7 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
   await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
   await untimed(() => expectNoA11yViolations(page));
 
-  // Step 9: the device's position finds the districts, the reveal shows them with the counts of the
+  // Step 9: a ZIP code finds the districts, the reveal shows them with the counts of the
   // answer it renders, and sign-up ends in Explore with their offices. The machine time stops when the
   // first office card is visible.
   let elapsedMs = 0;
@@ -222,26 +198,44 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
       requested.push(request.url());
     };
     page.on('request', onRequest);
-    await expect(page.getByTestId(onboarding.locationDevice)).toBeVisible();
+    // One field, one way on and one way past: no address, no list and no question to the device.
+    const zip = page.getByTestId(onboarding.locationZip);
+    const find = page.getByTestId(onboarding.locationFind);
+    await expect(zip).toBeVisible();
     await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
+    await expect(page.getByRole('combobox')).toHaveCount(0);
+
+    // Too short, then one we do not know: each is said on the field and leaves the person there.
+    await zip.fill('277');
+    await find.click();
+    await expect(zip).toHaveAccessibleDescription(t('common:ui.zip.invalid'));
+    await zip.fill(UNKNOWN_ZIP);
+    await find.click();
+    await expect(zip).toHaveAccessibleDescription(t('onboarding:location.unknownZip'));
+    await untimed(() => expectNoA11yViolations(page));
+
     const located = page.waitForResponse(answers('PUT', operationPath('setLocation')));
-    await page.getByTestId(onboarding.locationDevice).click();
+    await zip.fill(ZIP);
+    await find.click();
 
     const answer = await located;
     expect(answer.status(), 'PUT /v1/me/location answers 200').toBe(200);
     const result = LocationResultSchema.parse(await answer.json());
     expect(result.outcome).toBe('matched');
-    expect(result.exactDistrictCount, 'at least one exact district').toBeGreaterThanOrEqual(1);
-    const sent: unknown = answer.request().postDataJSON();
-    expect(sent, 'the device position is sent as exact').toMatchObject({ precision: 'exact' });
-    expect(sent, 'no address is sent with the position').not.toHaveProperty('address');
-    expect(new URL(answer.url()).search, 'the position travels only in the body').toBe('');
+    expect(answer.request().postDataJSON(), 'the ZIP code is all that is sent').toEqual({
+      address: ZIP,
+    });
+    expect(new URL(answer.url()).search, 'the ZIP code travels only in the body').toBe('');
+    // A ZIP code says for certain only what covers the whole state; the rest may include the person.
+    expect(result.exactDistrictCount, 'at least the state').toBeGreaterThanOrEqual(1);
+    expect(result.districts.filter((district) => district.approximate)).not.toEqual([]);
 
     // The reveal shows the counts of the answer it renders.
     const summary = page.getByTestId(onboarding.revealSummary);
     await expect(summary).toBeVisible();
     await expect(summary).toContainText(formatNumber(result.exactDistrictCount, LOCALE));
     await expect(summary).toContainText(formatNumber(result.officeCount, LOCALE));
+    await expect(page.getByTestId(onboarding.revealMayInclude)).toBeVisible();
     const outlined = result.districts.some(
       (district) => !district.approximate && district.outline !== null,
     );
@@ -271,15 +265,14 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
       expect.arrayContaining(PICKS.map((issueId) => ({ issueId, starred: issueId === STARRED }))),
     );
     expect(done.location.isSet, 'the account holds the districts found').toBe(true);
-    expect(done.location.precision).toBe('exact');
+    expect(done.location.precision).toBe('approx');
     await untimed(() => expectNoA11yViolations(page));
 
-    // No coordinate reached a URL while the step ran (INV-40).
+    // No ZIP code reached a URL while the step ran (INV-40).
     page.off('request', onRequest);
-    const written = [point.lat, point.lng].map((value) => Math.abs(value).toFixed(LEAK_DECIMALS));
     expect(
-      requested.filter((url) => written.some((value) => url.includes(value))),
-      'no request URL holds the position',
+      requested.filter((url) => url.includes(ZIP) || url.includes(UNKNOWN_ZIP)),
+      'no request URL holds the ZIP code',
     ).toEqual([]);
   });
 

@@ -118,6 +118,40 @@ describe('useSettingsLocationViewModel', () => {
     expect(stub.requests.map((request) => request.body)).toEqual([{ address: ADDRESS }]);
   });
 
+  it('takes a plain ZIP code as it takes an address', async () => {
+    const districts = FIXTURE_DISTRICTS.map((item, index) => ({
+      ...item,
+      approximate: index > 0,
+    }));
+    const saved = fixtureMe({
+      location: { ...SET, precision: 'approx', districtCount: 4, officeCount: 3 },
+    });
+    const answer: LocationResult = {
+      outcome: 'matched',
+      territory: null,
+      districts,
+      exactDistrictCount: 1,
+      officeCount: 3,
+      me: saved,
+    };
+    stub.use([{ method: 'PUT', path: '/v1/me/location', reply: json(200, answer) }]);
+    const hook = mount(fixtureMe());
+
+    act(() => {
+      dataOf(hook.result.current).onSubmitAddress('00001');
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).result).toEqual({
+        kind: 'saved',
+        districts,
+        officeCount: 3,
+      });
+    });
+    // The page says that the place is approximate, by the precision the answer brings.
+    expect(dataOf(hook.result.current).location.precision).toBe('approx');
+    expect(stub.requests.map((request) => request.body)).toEqual([{ address: '00001' }]);
+  });
+
   it('shows an uncovered territory and the account without districts', async () => {
     const cleared = fixtureMe();
     stub.use([

@@ -14,7 +14,7 @@ export const auth = {
       title: 'Start with what matters to you.',
     },
     location: {
-      title: 'Your address sits in many districts.',
+      title: 'One ZIP code, many elected offices.',
     },
     offices: {
       schoolBoard: 'School board',
