@@ -735,6 +735,8 @@ export const JOB_PAYLOADS = {
     z.object({ template: z.literal('chats_fresh_start'), userId: Id }).strict(),
     // The sealed copy of the private chats was set aside (D-1224).
     z.object({ template: z.literal('chats_copy_aside'), userId: Id }).strict(),
+    // A device came back to the private chats with a passkey (D-1236).
+    z.object({ template: z.literal('chats_returned'), userId: Id }).strict(),
     z.object({ template: z.literal('deadline_reminder'), notificationId: Id }).strict(),
     z
       .object({

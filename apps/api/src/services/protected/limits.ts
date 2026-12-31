@@ -40,6 +40,60 @@ export type Written = {
   of?: 'account' | 'session';
 };
 
+type Session = { userId: string; sessionId: string };
+
+/**
+ * What a device still has of a number of the day once the account's is used up, as a part of that number. A stolen
+ * device would else hold up all the others until the next day.
+ */
+export const KEPT_PART = 1 / 4;
+
+/**
+ * The part of this device: `KEPT_PART` for one that was on the list a day ago, since the new ones of a stolen device
+ * would each have as much. All of it for a day where it came back last with a passkey: that is how the owner
+ * gets rid of a stolen one. It is known by its session, which stays when its keys are new. `device`: one that
+ * signed, which may have new keys by now.
+ */
+async function partOf(
+  db: Db | Tx,
+  { userId, sessionId }: Session,
+  now: Date,
+  device: string | null = null,
+): Promise<number> {
+  const aDayAgo = sql`${new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()}::timestamptz`;
+  // index: chat_identities_current, chat_devices_pkey, chat_devices_session
+  const [row] = await db.execute<{ is_back: boolean; is_old: boolean }>(
+    sql`select exists (
+                 select from chat_identities i join chat_devices r on r.id = i.returned_id
+                 where i.account_id = ${userId}::uuid and i.state = 'current'
+                   and i.returned_at > ${aDayAgo} and r.session_id = ${sessionId}::uuid
+               ) as is_back,
+               exists (
+                 select from chat_devices d
+                 where (d.id = ${device}::uuid or d.session_id = ${sessionId}::uuid)
+                   and d.account_id = ${userId}::uuid and d.created_at <= ${aDayAgo}
+               ) as is_old`,
+    'objects',
+  );
+  return row?.is_back === true ? 1 : row?.is_old === true ? KEPT_PART : 0;
+}
+
+/** Counts for the account, and once that is used up for the device alone. False when neither has any left. */
+async function countShared(
+  db: Db | Tx,
+  viewer: Session,
+  [action, count, most]: readonly [action: string, count: number, most: number],
+  now: Date,
+): Promise<boolean> {
+  const { userId, sessionId } = viewer;
+  if ((await countWindow(db, userKey(userId, action, '1d'), '1d', now, count)) <= most) {
+    return true;
+  }
+  const part = await partOf(db, viewer, now);
+  const own = userKey(userId, `${action}_${sessionId}`, '1d');
+  return part > 0 && (await countWindow(db, own, '1d', now, count)) <= most * part;
+}
+
 /** Counts a write against the bytes of the day, in a statement of its own before the write. */
 export async function countWritten(
   db: Db,
@@ -47,12 +101,17 @@ export async function countWritten(
   now: Date,
 ): Promise<void> {
   const units = Math.ceil(Buffer.byteLength(JSON.stringify(body)) / KB);
-  const [action, most] =
+  const isTaken =
     of === 'account'
-      ? ['protected_kb', WRITTEN_KB_PER_DAY]
-      : [`offered_kb_${viewer.sessionId}`, OFFERED_KB_PER_DAY];
-  const key = userKey(viewer.userId, action, '1d');
-  if ((await countWindow(db, key, '1d', now, units)) > most) {
+      ? await countShared(db, viewer, ['protected_kb', units, WRITTEN_KB_PER_DAY], now)
+      : (await countWindow(
+          db,
+          userKey(viewer.userId, `offered_kb_${viewer.sessionId}`, '1d'),
+          '1d',
+          now,
+          units,
+        )) <= OFFERED_KB_PER_DAY;
+  if (!isTaken) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
 }
@@ -188,11 +247,11 @@ async function countDay(
 /**
  * Counts what a write did to the sealed copy, once it is stored. One that replaces older pieces counts there
  * with all it brings, so whoever deletes something never waits for what others have written. Taking pieces
- * away whole is not counted at all.
+ * away whole is not counted at all. Where one device has used up the day, the others still have a part of it.
  */
 export async function countCopy(
   tx: Tx,
-  userId: string,
+  viewer: Session,
   { added, replaced, bytes }: { added: number; replaced: number; bytes: number },
   now: Date,
 ): Promise<void> {
@@ -200,9 +259,7 @@ export async function countCopy(
     return;
   }
   const kilobytes = Math.ceil(bytes / KB);
-  await countDay(
-    tx,
-    userId,
+  const numbers: readonly (readonly [action: string, count: number, most: number])[] =
     replaced > 0
       ? [
           ['copy_replaced', added + replaced, COPY_REPLACED_PER_DAY],
@@ -211,9 +268,14 @@ export async function countCopy(
       : [
           ['copy_writes', 1, COPY_WRITES_PER_DAY],
           ['copy_written_kb', kilobytes, COPY_WRITTEN_KB_PER_DAY],
-        ],
-    now,
-  );
+        ];
+  for (const number of numbers) {
+    if (!(await countShared(tx, viewer, number, now))) {
+      throw new ApiError('daily_limit_reached', {
+        retryAfterSeconds: retryAfterSeconds('1d', now),
+      });
+    }
+  }
 }
 
 /** Counts a new version of the key, once it is stored, for the device or the passkey that made it. */
@@ -295,11 +357,8 @@ export async function movesSomebody(
 export const ENTRIES_PER_DAY = 20;
 /** The same for all devices of the account together, for each entry can name a new one. */
 export const ENTRIES_OF_ACCOUNT_PER_DAY = 2 * ENTRIES_PER_DAY;
-/**
- * Of its own entries, so many a day a device hands in however many the others have signed. Only one that was on
- * the list a day ago: the new ones of a stolen device would else have as many again, each of them.
- */
-export const ENTRIES_KEPT_PER_DAY = 5;
+/** Of its own entries, so many a day a device hands in however many the others have signed. */
+export const ENTRIES_KEPT_PER_DAY = ENTRIES_PER_DAY * KEPT_PART;
 /**
  * Times a day somebody comes back with one passkey. Whoever has not touched it uses up none of them, and what
  * the devices did that day takes nothing from them.
@@ -314,35 +373,6 @@ export const RESETS_PER_DAY = 20;
 export type Signed = { by: string; isRemoval: boolean; isByPasskey: boolean };
 
 /**
- * How many entries a device has today though the number of the account is used up. Whoever came back last with a
- * passkey has all of its own for a day: that is how the owner gets rid of a stolen one. It is known by its
- * session, which stays when its keys are new.
- */
-async function keptFor(
-  db: Db | Tx,
-  { userId, sessionId }: { userId: string; sessionId: string },
-  device: string,
-  now: Date,
-): Promise<number> {
-  const aDayAgo = sql`${new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()}::timestamptz`;
-  // index: chat_devices_pkey, chat_identities_current
-  const [row] = await db.execute<{ is_back: boolean; is_old: boolean }>(
-    sql`select exists (
-                 select from chat_identities i join chat_devices r on r.id = i.returned_id
-                 where i.account_id = ${userId}::uuid and i.state = 'current'
-                   and i.returned_at > ${aDayAgo} and r.session_id = ${sessionId}::uuid
-               ) as is_back,
-               exists (
-                 select from chat_devices d
-                 where d.id = ${device}::uuid and d.account_id = ${userId}::uuid
-                   and d.created_at <= ${aDayAgo}
-               ) as is_old`,
-    'objects',
-  );
-  return row?.is_back === true ? ENTRIES_PER_DAY : row?.is_old === true ? ENTRIES_KEPT_PER_DAY : 0;
-}
-
-/**
  * Counts an entry whose signature held, for the device that signed it and for the account: what somebody
  * sends who only has a session of the account uses up nothing of its devices. Taking a device off, coming
  * back with a passkey and starting over have numbers of their own, and starting over is counted for the
@@ -350,7 +380,7 @@ async function keptFor(
  */
 export async function countEntry(
   db: Db | Tx,
-  viewer: { userId: string; sessionId: string },
+  viewer: Session,
   entry: Signed | 'reset',
   now: Date,
 ): Promise<void> {
@@ -368,7 +398,7 @@ export async function countEntry(
   let isOver = times > most;
   if (entry !== 'reset' && !entry.isRemoval && !entry.isByPasskey) {
     const isAccountOver = (await count('entries')) > ENTRIES_OF_ACCOUNT_PER_DAY;
-    isOver ||= isAccountOver && times > (await keptFor(db, viewer, entry.by, now));
+    isOver ||= isAccountOver && times > ENTRIES_PER_DAY * (await partOf(db, viewer, now, entry.by));
   }
   if (isOver) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });

@@ -298,6 +298,7 @@ const resetChatIdentityRoute = protectedRoute({
     'list_ahead',
     'list_changed',
     'id_conflict',
+    'wait_after_return',
     'daily_limit_reached',
     'copy_moved',
     'copy_invalid',

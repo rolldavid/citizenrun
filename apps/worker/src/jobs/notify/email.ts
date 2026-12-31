@@ -30,7 +30,10 @@ import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.t
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
 type SigninMethodRemoved = Extract<EmailPayload, { template: 'signin_method_removed' }>;
-type ChatsNotice = Extract<EmailPayload, { template: 'chats_fresh_start' | 'chats_copy_aside' }>;
+type ChatsNotice = Extract<
+  EmailPayload,
+  { template: 'chats_fresh_start' | 'chats_copy_aside' | 'chats_returned' }
+>;
 type DeadlineEmail = Extract<
   EmailPayload,
   { template: 'deadline_reminder' | 'deadline_changed' | 'government_ends' }
@@ -188,6 +191,7 @@ async function sendSecurityNotice(
       break;
     case 'chats_fresh_start':
     case 'chats_copy_aside':
+    case 'chats_returned':
       rendered = renderEmail(
         payload.template,
         { at, locale, contacts, publicUrl: ctx.env.PUBLIC_URL },
@@ -542,6 +546,7 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
       case 'signin_method_removed':
       case 'chats_fresh_start':
       case 'chats_copy_aside':
+      case 'chats_returned':
         return sendSecurityNotice(payload, ctx);
       case 'deadline_reminder':
       case 'deadline_changed':

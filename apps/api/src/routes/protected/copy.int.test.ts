@@ -13,9 +13,14 @@ import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   COPY_KEYS_FOR_PASSKEY_PER_DAY,
+  COPY_REPLACED_KB_PER_DAY,
+  COPY_REPLACED_PER_DAY,
   COPY_VERSIONS_PER_DAY,
+  COPY_WRITES_PER_DAY,
+  COPY_WRITTEN_KB_PER_DAY,
   ENTRIES_KEPT_PER_DAY,
   ENTRIES_OF_ACCOUNT_PER_DAY,
+  KEPT_PART,
   REMOVALS_PER_DAY,
   RETURNS_PER_DAY,
 } from '../../services/protected/limits.ts';
@@ -354,6 +359,41 @@ describe('the hour after somebody came back with a passkey', () => {
     await refused(await phone.get('/chat-copy'), 'session_closed');
   });
 
+  it('holds up a fresh start too, but for whoever came back, and is told once by email', async () => {
+    const { ann, list, passkey } = await withCopy();
+    const phone = await ann.another();
+    const add = { action: 'add', device: phone.device, by: passkey } as const;
+    await phone.took(await list.sign(add, {}, phone));
+    expect(await toldOf()).toEqual([{ template: 'chats_returned', userId: ann.account }]);
+
+    // Somebody who has just signed in with the mailbox, in a session without a device.
+    const mailbox = await ann.another();
+    const startsAnew = (by: TestPhone) =>
+      by.post('/chat-devices/reset', {
+        entry: by.entry({ identity: hashOfText(some()), device: randomUUID() }),
+      });
+    testApp.deps.clock.advance(40_000);
+    await waits(await startsAnew(mailbox), 3_560);
+    expect((await phone.get('/chat-copy')).status).toBe(200);
+    // The device of before has to wait as well.
+    await waits(await startsAnew(ann), 3_560);
+
+    await phone.took(await startsAnew(phone));
+    testApp.deps.clock.advance(20_000);
+    await waits(await startsAnew(mailbox), 3_540);
+    testApp.deps.clock.advance(3_540_000);
+    await getTestDb()
+      .update(sessions)
+      .set({ authenticatedAt: testApp.deps.clock.now() })
+      .where(eq(sessions.tokenHash, sha256Hex(mailbox.auth.token)));
+    await mailbox.took(await startsAnew(mailbox));
+    expect(await toldOf()).toEqual([
+      { template: 'chats_returned', userId: ann.account },
+      { template: 'chats_fresh_start', userId: ann.account },
+      { template: 'chats_fresh_start', userId: ann.account },
+    ]);
+  });
+
   it('comes as often as fifty times a day, whatever the devices have used up', async () => {
     const { ann, list, passkey } = await withCopy();
     const comes = async () => {
@@ -599,6 +639,54 @@ describe('what a day allows', () => {
     await refused(await ann.get('/chat-copy'), 'daily_limit_reached');
     // That touch is used up, so now it is the device that asks.
     expect((await ann.get('/chat-copy')).status).toBe(200);
+  });
+
+  it('leaves each device a part of its own, however much a stolen one has written', async () => {
+    const { ann: stolen, list, passkey } = await withCopy();
+    const tablet = await letsIn(stolen, list, passkey);
+    testApp.deps.clock.advance(DAY);
+    /** Sets the numbers of the day: those of the account, or those that each device has for itself. */
+    const count = (whose: 'account' | 'device', part: number) =>
+      getTestDb().execute(
+        sql`update rate_limits set count = ${part}::float8 * case
+              when key like '%:copy\\_replaced\\_kb%' then ${COPY_REPLACED_KB_PER_DAY}::int
+              when key like '%:copy\\_written\\_kb%' then ${COPY_WRITTEN_KB_PER_DAY}::int
+              when key like '%:copy\\_replaced%' then ${COPY_REPLACED_PER_DAY}::int
+              else ${COPY_WRITES_PER_DAY}::int end
+            where key like ${`u:${stolen.account}:copy\\_%`}
+              and (key ~ ':copy_[a-z_]+:1d$') = ${whose === 'account'}`,
+      );
+    let revision = 1;
+    const adds = async (by: TestPhone) => {
+      const response = await by.post('/chat-copy/pieces', {
+        pieces: [piece(by, revision + 1, 1), piece(by, 0, revision + 1)],
+      });
+      revision += response.status === 200 || response.status === 204 ? 1 : 0;
+      return response;
+    };
+    await stolen.took(await adds(stolen));
+    await count('account', 1);
+    await tablet.took(await adds(tablet));
+    await count('device', KEPT_PART);
+    await refused(await adds(tablet), 'daily_limit_reached');
+
+    // Of the new ones the last that came back with the passkey has the whole day, and no other any of it.
+    const comesBack = async () => {
+      const phone = await stolen.another();
+      const back = { action: 'add', device: phone.device, by: passkey } as const;
+      const keys = keysFor(stolen, { version: 1 }, phone.device);
+      await phone.took(await list.sign(back, { copy: { version: 1, from: 1, keys } }, phone));
+      return phone;
+    };
+    const before = await comesBack();
+    await before.took(await adds(before));
+    const phone = await comesBack();
+    await refused(await adds(before), 'daily_limit_reached');
+    await phone.took(await adds(phone));
+    await count('device', KEPT_PART);
+    await phone.took(await adds(phone));
+    await count('device', 1);
+    await refused(await adds(phone), 'daily_limit_reached');
   });
 
   it('keeps no text in the copy that a person deletes', async () => {
