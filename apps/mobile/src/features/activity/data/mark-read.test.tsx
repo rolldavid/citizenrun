@@ -112,7 +112,11 @@ describe('markActivityRead', () => {
 
   it('marks every row up to the one given, on every page, and none after it', async () => {
     answer(json(200, { unread: 1 }));
-    await expect(markActivityRead(client, { upTo: id(7) })).resolves.toBe(true);
+    const marking = markActivityRead(client, { upTo: id(7) });
+    // The count goes at once, and the server's follows.
+    expect(client.getQueryData(meQueryKey())).toMatchObject({ unreadNotifications: 0 });
+    await expect(marking).resolves.toBe(true);
+    expect(client.getQueryData(meQueryKey())).toMatchObject({ unreadNotifications: 1 });
     expect(stub.requests.map((request) => request.body)).toEqual([{ upTo: id(7) }]);
     // The row that came later stays unread.
     expect(unreadRows()).toEqual([id(8)]);

@@ -1,4 +1,4 @@
-import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
+import type { Me, NotificationView, NotificationsPage } from '@citizenrun/shared';
 import {
   getListNotificationsInfiniteQueryKey,
   markNotificationsRead,
@@ -7,7 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { writeUnreadNotificationsToCache } from '@/features/system';
+import { meQueryKey, writeUnreadNotificationsToCache } from '@/features/system';
 import { attempt } from '@/lib/view-models/query';
 
 import { ACTIVITY_PAGE_SIZE } from './notification-pages';
@@ -43,13 +43,15 @@ function setRead(
 }
 
 /**
- * Marks as read, on the list at once and then on the server, whose count of the unread goes into Me.
- * A failure puts the marks back and shows nothing (D-435). True when the server has them.
+ * Marks as read, on the list and in the count of Me at once, and then on the server, whose count
+ * goes into Me. A failure puts both back and shows nothing (D-435). True when the server has them.
  */
 export async function markActivityRead(client: QueryClient, target: ReadTarget): Promise<boolean> {
   const marked = setRead(client, true, ({ id }) =>
     'upTo' in target ? id <= target.upTo : id === target.id,
   );
+  const before = client.getQueryData<Me>(meQueryKey())?.unreadNotifications;
+  if ('upTo' in target) writeUnreadNotificationsToCache(client, 0);
   const outcome = await attempt(() =>
     markNotificationsRead('upTo' in target ? { upTo: target.upTo } : { ids: [target.id] }),
   );
@@ -57,6 +59,7 @@ export async function markActivityRead(client: QueryClient, target: ReadTarget):
     writeUnreadNotificationsToCache(client, outcome.value.unread);
   } else {
     setRead(client, false, ({ id }) => marked.has(id));
+    if ('upTo' in target && before !== undefined) writeUnreadNotificationsToCache(client, before);
   }
   return outcome.ok;
 }
