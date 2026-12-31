@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { request as httpRequest } from 'node:http';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { ApiError } from '@citizenrun/shared';
 import { createRouter, defineRoute, registerRoute } from '../router.ts';
 import type { RouteContext } from '../router.ts';
+import { startTestServer } from '../testing/start-test-server.ts';
 import { createUnitDeps } from '../testing/unit-deps.ts';
 import { bodyLimit } from './body-limit.ts';
 import { handleError } from './handle-error.ts';
@@ -13,11 +16,16 @@ const NO_CONTEXT: RouteContext = { routeMiddleware: [], getOpenApiDocument: () =
 const [USUAL, LARGE] = [1_000, 5_000];
 
 /** Everybody signed in names themselves in a header; `held` keeps the handlers from their end. */
-function buildApp({ isOpen = true, held }: { isOpen?: boolean; held?: Promise<void> } = {}) {
+function buildApp({
+  isOpen = true,
+  held,
+  aDay = Infinity,
+  withinMs = 60_000,
+}: { isOpen?: boolean; held?: Promise<void>; aDay?: number; withinMs?: number } = {}) {
   const deps = createUnitDeps();
   const index = createRouteMetaIndex();
   const app = createRouter();
-  const seen = { signedIn: 0, handled: 0 };
+  const seen = { signedIn: 0, handled: 0, counted: [] as number[] };
   app.use('*', requestVariables(deps));
   app.use('/v1/*', bodyLimit(deps, index));
   app.use('/v1/*', async (c, next) => {
@@ -29,7 +37,15 @@ function buildApp({ isOpen = true, held }: { isOpen?: boolean; held?: Promise<vo
   });
   app.use(
     '/v1/*',
-    largeBody(deps, index, () => Promise.resolve(isOpen)),
+    largeBody(deps, index, {
+      isOpen: () => Promise.resolve(isOpen),
+      count: (_userId, bytes) => {
+        seen.counted.push(bytes);
+        const sum = seen.counted.reduce((all, each) => all + each, 0);
+        return sum > aDay ? Promise.reject(new ApiError('daily_limit_reached')) : Promise.resolve();
+      },
+      arrivesWithin: () => withinMs,
+    }),
   );
   const route = defineRoute({
     ...{ method: 'post', path: '/v1/things', operationId: 'createThing' },
@@ -38,7 +54,7 @@ function buildApp({ isOpen = true, held }: { isOpen?: boolean; held?: Promise<vo
       ...{ auth: 'none', rateLimit: 'clientErrors' },
       ...{ bodyLimitBytes: USUAL, largeBodyLimitBytes: LARGE },
     },
-    errors: ['payload_too_large', 'rate_limited'],
+    errors: ['payload_too_large', 'rate_limited', 'daily_limit_reached'],
   });
   registerRoute(
     app,
@@ -143,5 +159,75 @@ describe('a large body', () => {
     expect((await usual).status).toBe(200);
     for (const each of running) expect((await each).status).toBe(200);
     expect((await send(app, LARGE, 'ann')).status).toBe(200);
+  });
+
+  it('counts to the day before it is read, and a usual one does not', async () => {
+    const { app, seen } = buildApp({ aDay: 2 * LARGE });
+    await send(app, USUAL, 'ann');
+    expect(await sendUnsaid(app, USUAL, 'ann')).toEqual({ status: 200, read: USUAL });
+    expect(seen.counted).toEqual([]);
+    expect((await send(app, LARGE, 'ann')).status).toBe(200);
+    // Nobody said how long it is, so it counts once all of it is there, before anybody works with it.
+    expect((await sendUnsaid(app, LARGE, 'ann')).status).toBe(200);
+    expect(seen.counted).toEqual([LARGE, LARGE]);
+    const { handled } = seen;
+    expect((await send(app, LARGE, 'ann')).status).toBe(429);
+    expect((await sendUnsaid(app, LARGE, 'ann')).status).toBe(429);
+    expect(seen.handled).toBe(handled);
+  });
+
+  it('takes no place while it is as small as a usual one, whether its length was said or not', async () => {
+    const { app, seen } = buildApp();
+    const waiting = [];
+    const ends: (() => void)[] = [];
+    for (let n = 0; n < LARGE_BODIES_AT_ONCE + 1; n += 1) {
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(USUAL).fill(97));
+          ends.push(() => {
+            controller.close();
+          });
+        },
+      });
+      const init = { method: 'POST', headers: { 'x-user': 'ann' }, body, duplex: 'half' };
+      waiting.push(app.request(new Request('http://localhost/v1/things', init)));
+    }
+    while (seen.signedIn < waiting.length) await new Promise((resolve) => setImmediate(resolve));
+    expect((await send(app, LARGE, 'ann')).status).toBe(200);
+    for (const end of ends) end();
+    for (const each of waiting) expect((await each).status).toBe(200);
+  });
+
+  it('has to arrive in time over a real connection, and gives its place back', async () => {
+    const { app, seen } = buildApp({ withinMs: 200 });
+    const server = await startTestServer(app);
+    onTestFinished(() => server.close());
+    const url = `${server.url}/v1/things`;
+    /** Sends the first byte, and never the rest. */
+    const slowly = (headers: Record<string, string>) =>
+      new Promise<number | undefined>((resolve, reject) => {
+        const sent = httpRequest(url, { method: 'POST', headers: { 'x-user': 'ann', ...headers } });
+        sent.on('response', (answer) => {
+          resolve(answer.statusCode);
+          sent.destroy();
+        });
+        sent.on('error', reject);
+        sent.write('a');
+      });
+    for (let n = 0; n < LARGE_BODIES_OF_ONE + 1; n += 1) {
+      expect(await slowly({ 'Content-Length': String(LARGE) })).toBe(429);
+      expect(await slowly({ 'Transfer-Encoding': 'chunked' })).toBe(429);
+    }
+    expect(seen.handled).toBe(0);
+    const whole = await new Promise<number | undefined>((resolve, reject) => {
+      const headers = { 'x-user': 'ann', 'Content-Length': String(LARGE) };
+      const sent = httpRequest(url, { method: 'POST', headers }, (answer) => {
+        answer.resume();
+        resolve(answer.statusCode);
+      });
+      sent.on('error', reject);
+      sent.end('a'.repeat(LARGE));
+    });
+    expect(whole).toBe(200);
   });
 });

@@ -58,6 +58,22 @@ export async function countWritten(
 }
 
 /**
+ * Counts a large body before it is read, by the length it says: reading costs time, whatever comes of it.
+ * As many bytes a day as may be written, in a number of its own, since what is good in it counts there too.
+ */
+export async function countLargeBody(
+  db: Db,
+  userId: string,
+  bytes: number,
+  now: Date,
+): Promise<void> {
+  const key = userKey(userId, 'protected_body_kb', '1d');
+  if ((await countWindow(db, key, '1d', now, Math.ceil(bytes / KB))) > WRITTEN_KB_PER_DAY) {
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  }
+}
+
+/**
  * How often a day one person may take keys of one other person's devices: for a chat, and twice more when
  * something went wrong. A device keeps ten that are good once, so nobody uses them up alone.
  */
