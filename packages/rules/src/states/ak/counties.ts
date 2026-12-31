@@ -27,6 +27,12 @@ import type {
 export const AK_COUNTY_REGULAR = 'ak_county_regular';
 /** The Matanuska-Susitna Borough's regular election, on its own day. */
 export const AK_COUNTY_MATSU = 'ak_county_matsu';
+/**
+ * The Fairbanks North Star Borough's regular election: first Tuesday in October through 2026
+ * (AS 29.26.040), moving to the first Tuesday after the first Monday in November starting in 2027
+ * under Proposition 2 approved by voters on October 6, 2026.
+ */
+export const AK_COUNTY_FAIRBANKS = 'ak_county_fairbanks';
 /** The Municipality of Anchorage's regular election and its declaration of candidacy. */
 export const AK_COUNTY_ANCHORAGE = 'ak_county_anchorage';
 
@@ -50,6 +56,9 @@ const AKLEG = 'https://www.akleg.gov/basis/statutes.asp?media=print';
 const AS_29_20 = `${AKLEG}&secStart=29.20.010&secEnd=29.20.640`;
 const AS_29_26 = `${AKLEG}&secStart=29.26.010&secEnd=29.26.350`;
 const MATSU_ELECTIONS = 'https://matsu.gov/elections';
+const FNSB_ELECTIONS = 'https://www.fnsb.gov/269/Election-Information';
+/** First regular election year in which Fairbanks North Star Borough votes in November (Prop. 2, Oct 6, 2026). */
+const FAIRBANKS_NOVEMBER_FIRST_YEAR = 2027;
 /** The Municipal Clerk's 2027 filing packet for mayor, with the code excerpts and the calendar. */
 export const ANCHORAGE_PACKET =
   'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf';
@@ -72,6 +81,14 @@ const MATSU_DAY = cite(
   MATSU_ELECTIONS,
   'The Borough’s regular election date is on the first Tuesday, following the first Monday, in November.',
 );
+const FAIRBANKS_NOVEMBER_DAY = {
+  citation: 'Fairbanks North Star Borough Proposition 2 (approved Oct. 6, 2026); AS 29.26.040',
+  sourceUrl: FNSB_ELECTIONS,
+  quote:
+    'The date of a regular election is the first Tuesday of October annually, unless a different date or interval of years is provided by ordinance.',
+  validFrom: '2027-01-01' as IsoDate,
+  validTo: null,
+};
 const ANCHORAGE_DAY = cite(
   'AMC 28.20.010A',
   ANCHORAGE_PACKET,
@@ -143,6 +160,11 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case AK_COUNTY_MATSU:
       assertServed(year);
       return [general(novemberElectionDay(year), MATSU_DAY)];
+    case AK_COUNTY_FAIRBANKS:
+      assertServed(year);
+      return year >= FAIRBANKS_NOVEMBER_FIRST_YEAR
+        ? [general(novemberElectionDay(year), FAIRBANKS_NOVEMBER_DAY)]
+        : [general(akRegularElection(year), REGULAR_DAY)];
     case AK_COUNTY_ANCHORAGE:
       assertServed(year);
       return [general(anchorageElection(year), ANCHORAGE_DAY)];
@@ -239,8 +261,8 @@ function runPlan(
 
 export const akCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [AK_COUNTY_REGULAR, AK_COUNTY_MATSU, AK_COUNTY_ANCHORAGE],
-  trackSets: [AK_COUNTY_REGULAR, AK_COUNTY_MATSU, AK_COUNTY_ANCHORAGE],
+  schedules: [AK_COUNTY_REGULAR, AK_COUNTY_MATSU, AK_COUNTY_FAIRBANKS, AK_COUNTY_ANCHORAGE],
+  trackSets: [AK_COUNTY_REGULAR, AK_COUNTY_MATSU, AK_COUNTY_FAIRBANKS, AK_COUNTY_ANCHORAGE],
   runPlanOfficeTypes: AK_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),

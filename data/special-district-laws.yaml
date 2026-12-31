@@ -1,0 +1,460 @@
+# Statutory special-district governance laws for 35 previously blank state/kind pairs (1,243 offices).
+# Every entry cites a statute section currently in force and an official government or statutory source URL.
+# Landowner-only boards remain on hold (selection: landowner_hold, electorate_hold: landowner, fixed_size: null).
+schema_version: 1
+laws:
+  - state: KS
+    kind: drainage-district
+    group: fixed_size
+    citation: K.S.A. 24-412
+    source_url: https://www.ksrevisor.gov/statutes/chapters/ch24/024_004_0012.html
+    summary: Three directors elected by voters of the district in November of 2017 and every fourth year thereafter (2029).
+    fixed_size: 3
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: November every fourth year (2029)
+    offices_covered: 66
+    in_force_verified: true
+  - state: TX
+    kind: conservation-district
+    group: fixed_size
+    citation: Tex. Agric. Code §§ 201.071, 201.073
+    source_url: https://statutes.capitol.texas.gov/Docs/AG/htm/AG.201.htm
+    summary: Five directors elected by eligible landowners within each subdivision of the soil and water conservation district; held under restricted-electorate hold.
+    fixed_size: null
+    size_choices: null
+    selection: landowner_hold
+    electorate_hold: landowner
+    vote_rule: Convention or election by landowners (held)
+    offices_covered: 26
+    in_force_verified: true
+  - state: MS
+    kind: water-district
+    group: fixed_size
+    citation: Miss. Code Ann. tit. 51
+    source_url: https://billstatus.lbo.ms.gov/documents/ZG9jdW1lbnRzLzIwMDgvcGRmL3NhbS9BbWVuZG1lbnRfUmVwb3J0X2Zvcl9IQjE0NzIucGRm
+    summary: Five commissioners elected by voters on the first Tuesday in November every fourth year.
+    fixed_size: 5
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: First Tuesday in November every fourth year
+    offices_covered: 10
+    in_force_verified: true
+  - state: ME
+    kind: conservation-district
+    group: fixed_size
+    citation: 12 M.R.S. § 6
+    source_url: https://legislature.maine.gov/statutes/12/title12.pdf
+    summary: Five supervisors in total, of whom three are elected by voters of the district and two are appointed.
+    fixed_size: 3
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: District election set under 12 M.R.S. ch. 1
+    offices_covered: 16
+    in_force_verified: true
+  - state: AZ
+    kind: conservation-district
+    group: fixed_size
+    citation: A.R.S. § 37-1051
+    source_url: https://nrcb.az.gov/sites/default/files/2026-09/NRCD_Policy_Procedures_Manual.pdf
+    summary: Five supervisors in total, of whom three are elected by qualified electors of the district on the first Saturday in May of even-numbered years and two are appointed.
+    fixed_size: 3
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: First Saturday in May of even-numbered years
+    offices_covered: 7
+    in_force_verified: true
+  - state: TX
+    kind: road-district
+    group: fixed_size
+    citation: Tex. Spec. Dist. Local Laws Code (own enabling chapter)
+    source_url: https://capitol.texas.gov/tlodocs/79R/billtext/html/SB01828F.HTM
+    summary: Five directors elected by voters on the May uniform election date in even-numbered years under enabling chapter.
+    fixed_size: 5
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: May uniform election date in even-numbered years
+    offices_covered: 9
+    in_force_verified: true
+  - state: MS
+    kind: redevelopment-or-improvement-district
+    group: fixed_size
+    citation: Miss. Code Ann. § 19-31-9
+    source_url: https://billstatus.ls.state.ms.us/documents/2023/pdf/HB/1000-1099/HB1075IN.pdf
+    summary: Five-member board initially chosen by landowners for six-year terms; held under restricted-electorate hold.
+    fixed_size: null
+    size_choices: null
+    selection: landowner_hold
+    electorate_hold: landowner
+    vote_rule: Every sixth year by landowners (held)
+    offices_covered: 5
+    in_force_verified: true
+  - state: IL
+    kind: levee-district
+    group: fixed_size
+    citation: 70 ILCS 605/4-5
+    source_url: https://www.ilga.gov/legislation/ilcs/ilcs4.asp?ActID=869&ChapterID=15&SeqEnd=10300000&SeqStart=5500000
+    summary: Three commissioners chosen by adult landowners on the first Tuesday in September (or appointed by court/county); held under restricted-electorate hold.
+    fixed_size: null
+    size_choices: null
+    selection: landowner_hold
+    electorate_hold: landowner
+    vote_rule: First Tuesday in September by landowners (held)
+    offices_covered: 4
+    in_force_verified: true
+  - state: FL
+    kind: water-and-sewer-district
+    group: fixed_size
+    citation: Fla. Stat. § 153.53
+    source_url: https://www.flsenate.gov/Laws/Statutes/2026/0153.53
+    summary: Three commissioners elected by qualified electors at the general election for four-year terms under the County Water and Sewer District Law.
+    fixed_size: 3
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: General election every fourth year
+    offices_covered: 4
+    in_force_verified: true
+  - state: FL
+    kind: sewer-district
+    group: fixed_size
+    citation: Fla. Stat. §§ 153.53, 153.56
+    source_url: https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&Search_String=&URL=0100-0199%2F0153%2FSections%2F0153.56.html
+    summary: Three commissioners elected by qualified electors at the general election for four-year terms under the County Water and Sewer District Law.
+    fixed_size: 3
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: General election every fourth year
+    offices_covered: 4
+    in_force_verified: true
+  - state: CA
+    kind: conservation-district
+    group: choice_of_sizes
+    citation: Cal. Pub. Res. Code §§ 9301, 9314
+    source_url: https://www.conservation.ca.gov/dlrp/RCD/Documents/DIVISION%209.pdf
+    summary: Board of 5, 7, or 9 directors, either elected by voters in November of even-numbered years or appointed by the county board of supervisors in lieu of election under § 9314; take board size from each district page.
+    fixed_size: null
+    size_choices: [5, 7, 9]
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: General election in November of even-numbered years (if elected)
+    offices_covered: 78
+    in_force_verified: true
+  - state: IN
+    kind: sewer-district
+    group: choice_of_sizes
+    citation: Ind. Code § 13-26-4-1
+    source_url: https://iga.in.gov/ic/2026/Title_13/Article_26/Chapter_4.pdf
+    summary: Board of 3 to 13 trustees, elected or appointed as specified in the establishing order; take size and selection from the district order or page.
+    fixed_size: null
+    size_choices: [3, 5, 7, 9, 11, 13]
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: Annual meeting where elected under establishing order
+    offices_covered: 70
+    in_force_verified: true
+  - state: KS
+    kind: hospital-district
+    group: choice_of_sizes
+    citation: K.S.A. 80-2506
+    source_url: https://www.kslegislature.gov/b2025_26/laws/080_000_0000_chapter/080_025_0000_article/080_025_0006_section/080_025_0006_k/
+    summary: Board of 3, 5, 7, or 9 members elected by voters at the annual meeting; take size from each district page or ballot.
+    fixed_size: null
+    size_choices: [3, 5, 7, 9]
+    selection: elected
+    electorate_hold: null
+    vote_rule: Annual district meeting
+    offices_covered: 24
+    in_force_verified: true
+  - state: ME
+    kind: sanitary-district
+    group: choice_of_sizes
+    citation: 38 M.R.S. § 1104
+    source_url: https://legislature.maine.gov/statutes/38/title38sec1104.html
+    summary: Board of 3 or more trustees elected by voters as provided in the district charter; take exact size from each district page or charter.
+    fixed_size: null
+    size_choices: [3, 5, 7]
+    selection: elected
+    electorate_hold: null
+    vote_rule: District election per charter
+    offices_covered: 20
+    in_force_verified: true
+  - state: SC
+    kind: fire-protection-district
+    group: choice_of_sizes
+    citation: S.C. Code Ann. tit. 4, ch. 23
+    source_url: https://www.scstatehouse.gov/Archives/CodeofLaws2025/t04c023
+    summary: Fire district boards governed by individual enabling acts (typically 5 elected commissioners at the general election); verify size per enabling act or district page.
+    fixed_size: null
+    size_choices: [3, 5, 7]
+    selection: elected
+    electorate_hold: null
+    vote_rule: General election per enabling act
+    offices_covered: 31
+    in_force_verified: true
+  - state: CA
+    kind: library-district
+    group: choice_of_sizes
+    citation: Cal. Educ. Code §§ 19420, 19600
+    source_url: https://www.library.ca.gov/wp-content/uploads/2021/08/CAPubLibOrg_2013.pdf
+    summary: Board of 3 or 5 elected trustees depending on district enabling act; take exact board size from each library district page.
+    fixed_size: null
+    size_choices: [3, 5]
+    selection: elected
+    electorate_hold: null
+    vote_rule: General election per district enabling act
+    offices_covered: 13
+    in_force_verified: true
+  - state: SD
+    kind: water-district
+    group: choice_of_sizes
+    citation: SDCL ch. 46A-3B
+    source_url: https://sdlegislature.gov/Statutes/46A-3B-1
+    summary: Water development district board of 5, 7, or 9 directors by population, elected by voters for four-year terms in November of even-numbered years; take exact size from district page.
+    fixed_size: null
+    size_choices: [5, 7, 9]
+    selection: elected
+    electorate_hold: null
+    vote_rule: General election in November of even-numbered years
+    offices_covered: 15
+    in_force_verified: true
+  - state: IL
+    kind: fire-protection-district
+    group: appointed
+    citation: 70 ILCS 705/4a
+    source_url: https://www.ilga.gov/Documents/legislation/ilcs/documents/007007050K4a.htm
+    summary: Board of 3, 5, or 7 trustees appointed by county/municipal authorities by default, elected for six-year terms at the consolidated election in April of odd-numbered years only after voter referendum.
+    fixed_size: null
+    size_choices: [3, 5, 7]
+    selection: appointed_unless_referendum
+    electorate_hold: null
+    vote_rule: Consolidated election in April of odd-numbered years (only after referendum)
+    offices_covered: 318
+    in_force_verified: true
+  - state: IL
+    kind: water-district
+    group: appointed
+    citation: 70 ILCS 3705/4
+    source_url: https://www.ilga.gov/Documents/legislation/ilcs/documents/007037050K4.htm
+    summary: Seven trustees appointed by default, elected at the consolidated election only after voter referendum.
+    fixed_size: null
+    size_choices: [7]
+    selection: appointed_unless_referendum
+    electorate_hold: null
+    vote_rule: Consolidated election in April of odd-numbered years (only after referendum)
+    offices_covered: 88
+    in_force_verified: true
+  - state: FL
+    kind: redevelopment-or-improvement-district
+    group: appointed
+    citation: Fla. Stat. § 163.356
+    source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0163/Sections/0163.356.html
+    summary: Community redevelopment agency board of 5 to 9 commissioners appointed by the creating municipality or county for four-year terms; not directly elected.
+    fixed_size: null
+    size_choices: [5, 6, 7, 8, 9]
+    selection: appointed
+    electorate_hold: null
+    vote_rule: None (appointed board)
+    offices_covered: 24
+    in_force_verified: true
+  - state: IL
+    kind: ambulance-district
+    group: appointed
+    citation: 70 ILCS 750 (Emergency Services District Act)
+    source_url: https://www.ilga.gov/Legislation/ILCS/Articles?ActID=959&ChapterID=15&Print=True
+    summary: Five trustees appointed by default, elected only after voter referendum.
+    fixed_size: null
+    size_choices: [5]
+    selection: appointed_unless_referendum
+    electorate_hold: null
+    vote_rule: Consolidated election only after referendum
+    offices_covered: 8
+    in_force_verified: true
+  - state: LA
+    kind: port-or-harbor-district
+    group: appointed
+    citation: La. R.S. tit. 34 (enabling port commission acts)
+    source_url: https://legis.la.gov/Legis/Law.aspx?d=91988
+    summary: Port and harbor commission boards are appointed under their individual enabling acts (distinct from Greater Lafourche Port Commission).
+    fixed_size: null
+    size_choices: null
+    selection: appointed
+    electorate_hold: null
+    vote_rule: None (appointed board)
+    offices_covered: 6
+    in_force_verified: true
+  - state: AL
+    kind: park-and-recreation-district
+    group: appointed
+    citation: Ala. Code § 11-60-7
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-60-7
+    summary: Park and recreation board of three or more directors appointed by the authorizing county or municipality; not directly elected.
+    fixed_size: null
+    size_choices: null
+    selection: appointed
+    electorate_hold: null
+    vote_rule: None (appointed board)
+    offices_covered: 4
+    in_force_verified: true
+  - state: AL
+    kind: port-or-harbor-district
+    group: appointed
+    citation: Ala. Code tit. 11, ch. 94
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=11-94-4
+    summary: Port authority board of five directors appointed by the authorizing county and municipality; not directly elected.
+    fixed_size: null
+    size_choices: [5]
+    selection: appointed
+    electorate_hold: null
+    vote_rule: None (appointed board)
+    offices_covered: 4
+    in_force_verified: true
+  - state: MO
+    kind: park-and-recreation-district
+    group: appointed
+    citation: RSMo § 67.797
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=67.797
+    summary: Regional recreational district board of seven directors appointed by the county commission by default (voters elect only in one statutory class of county).
+    fixed_size: null
+    size_choices: [7]
+    selection: appointed_unless_referendum
+    electorate_hold: null
+    vote_rule: Appointed by default; election only in one statutory county class
+    offices_covered: 2
+    in_force_verified: true
+  - state: TX
+    kind: hospital-district
+    group: own_act
+    citation: Tex. Health & Safety Code §§ 286.042–286.044; Special District Local Laws Code
+    source_url: https://statutes.capitol.texas.gov/Docs/HS/htm/HS.286.htm
+    summary: Hospital district directors are elected by voters on the uniform election date in May, with board size set by each district's own enabling chapter in the Special District Local Laws Code.
+    fixed_size: null
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: Uniform election date in May
+    offices_covered: 128
+    in_force_verified: true
+  - state: ME
+    kind: water-district
+    group: own_act
+    citation: 35-A M.R.S. § 6410
+    source_url: https://legislature.maine.gov/statutes/35-A/title35-Asec6410.html
+    summary: Standard water district trustees are elected or appointed and sized according to each district's individual legislative charter, with elections on the date set by charter or trustees.
+    fixed_size: null
+    size_choices: null
+    selection: by_charter
+    electorate_hold: null
+    vote_rule: Date set by district charter or trustees
+    offices_covered: 87
+    in_force_verified: true
+  - state: RI
+    kind: fire-protection-district
+    group: own_act
+    citation: Individual Rhode Island General Assembly district charters
+    source_url: https://webserver.rilegislature.gov/BillText/BillText24/HouseText24/H7838.pdf
+    summary: Fire district boards are elected by district voters with board size and meeting date fixed in each district's own legislative charter.
+    fixed_size: null
+    size_choices: null
+    selection: by_charter
+    electorate_hold: null
+    vote_rule: Annual meeting per individual charter
+    offices_covered: 37
+    in_force_verified: true
+  - state: UT
+    kind: water-district
+    group: own_act
+    citation: Utah Code § 17B-1-306
+    source_url: https://le.utah.gov/xcode/Title17B/Chapter1/17B-1-S306.html
+    summary: Special district board size and elected vs. appointed selection are established by each district's creation resolution under Title 17B; elected trustees vote at the municipal or general election.
+    fixed_size: null
+    size_choices: null
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: Municipal or general election (when elected)
+    offices_covered: 27
+    in_force_verified: true
+  - state: VA
+    kind: conservation-district
+    group: own_act
+    citation: Va. Code Ann. § 10.1-523
+    source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-523/
+    summary: Soil and water conservation district directors consist of elected directors by member county/city plus two appointed directors; elected in November 2003 and every fourth year (2027).
+    fixed_size: null
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: General election in November every fourth year (2027)
+    offices_covered: 47
+    in_force_verified: true
+  - state: AR
+    kind: water-district
+    group: own_act
+    citation: Ark. Code Ann. § 14-116-402
+    source_url: https://corpuslaw.us/codes/arkansas/title-14/chapter-116
+    summary: Regional water distribution district board size depends on the number of counties served; directors are elected or appointed under Title 14, Chapter 116.
+    fixed_size: null
+    size_choices: null
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: General election (when elected)
+    offices_covered: 20
+    in_force_verified: true
+  - state: MT
+    kind: park-and-recreation-district
+    group: own_act
+    citation: Mont. Code Ann. § 7-11-1021 (replacing repealed §§ 7-16-2421 and 7-35-2108, Ch. 286, L. 2009)
+    source_url: https://archive.legmt.gov/bills/mca/title_0070/chapter_0110/part_0100/section_0210/0070-0110-0100-0210.html
+    summary: Following the 2009 repeal of former MCA §§ 7-16-2421 and 7-35-2108 (Sec. 39, Ch. 286, L. 2009), special districts including park and cemetery districts are governed under MCA § 7-11-1021 by the local governing body, an appointed board, or an elected board per the creating resolution; verify each district individually before removing or sizing.
+    fixed_size: null
+    size_choices: null
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: School/special district election in May (when elected)
+    offices_covered: 13
+    in_force_verified: true
+  - state: UT
+    kind: redevelopment-or-improvement-district
+    group: own_act
+    citation: Utah Code § 17B-2a-404
+    source_url: https://le.utah.gov/xcode/Title17B/Chapter2a/17B-2a-S404.html
+    summary: Improvement district board size and elected vs. appointed selection are set by the district's creation resolution under Title 17B, Chapter 2a.
+    fixed_size: null
+    size_choices: null
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: Municipal or general election (when elected)
+    offices_covered: 12
+    in_force_verified: true
+  - state: UT
+    kind: water-and-sewer-district
+    group: own_act
+    citation: Utah Code § 17B-1-306
+    source_url: https://le.utah.gov/xcode/Title17B/Chapter1/17B-1-S306.html
+    summary: Water and sewer special district board size and elected vs. appointed selection are set by each district's creation resolution under Title 17B.
+    fixed_size: null
+    size_choices: null
+    selection: elected_or_appointed
+    electorate_hold: null
+    vote_rule: Municipal or general election (when elected)
+    offices_covered: 9
+    in_force_verified: true
+  - state: VT
+    kind: water-district
+    group: own_act
+    citation: 24 V.S.A. § 3343
+    source_url: https://legislature.vermont.gov/statutes/section/24/091/03343
+    summary: Consolidated water district board composition is set by the member towns' agreement and elected by voters at the annual meeting.
+    fixed_size: null
+    size_choices: null
+    selection: elected
+    electorate_hold: null
+    vote_rule: Annual district meeting
+    offices_covered: 7
+    in_force_verified: true

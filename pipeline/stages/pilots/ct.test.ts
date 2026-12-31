@@ -341,14 +341,14 @@ describe('Connecticut, the merged template', () => {
       ['Regional School District 08', 'school-board', 1, true, 'tiger:scsd:0903750'],
     ]);
     // Special districts: the Metropolitan District's commissioners are appointed, so no office; a
-    // chapter 105 fire district takes its real board entry (seat_count_known: false).
+    // chapter 105 fire district takes its five-seat board entry (C.G.S. § 7-327(a)).
     const districts = family('special-districts');
     expect(rows(districts, MDC)).toEqual([]);
     expect(rows(districts, SIMSBURY_FD)).toEqual([
       [
         'Simsbury Fire District Board',
         'fire-district-board',
-        1,
+        5,
         false,
         `county_approx:${SIMSBURY_FD}`,
       ],
