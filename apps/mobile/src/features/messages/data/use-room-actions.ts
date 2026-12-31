@@ -5,10 +5,10 @@ import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
-import { refreshChatsNow } from '@/lib/realtime/refresh';
+import { refreshAfterJoin } from '@/lib/realtime/refresh';
 import { whenFree } from '@/lib/when-free';
 
-import { pressed } from './pressed';
+import { pressed, pressedUntilDecided } from './pressed';
 import { roomRequests } from './room-requests';
 import type { SubjectRef } from './room-requests';
 import { withRemoved } from './room-window';
@@ -65,7 +65,7 @@ export function useRoomActions(roomId: string): RoomActions {
     };
     const entered = (door: DiscussionDoor): DiscussionDoor => {
       client.setQueryData<DiscussionDoor>(doorKey(door.subject), door);
-      refreshChatsNow(client);
+      refreshAfterJoin(client);
       renewCampaigns();
       return door;
     };
@@ -103,12 +103,14 @@ export function useRoomActions(roomId: string): RoomActions {
         renewCampaigns();
       },
       rejoin: async (epoch) => {
-        const door = entered(await press(() => roomRequests.rejoin(roomId, epoch)));
+        const door = entered(
+          await pressedUntilDecided(client, () => roomRequests.rejoin(roomId, epoch)),
+        );
         await client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
         return door;
       },
       join: async (subject) => {
-        const door = entered(await press(() => roomRequests.join(subject)));
+        const door = entered(await pressedUntilDecided(client, () => roomRequests.join(subject)));
         if (door.roomId !== null) {
           await client.invalidateQueries({ queryKey: roomKeys.access(door.roomId) });
         }
