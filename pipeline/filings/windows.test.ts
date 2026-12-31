@@ -514,6 +514,20 @@ describe('2027 season table windows and calendar check', () => {
         closesOn: '2027-01-08',
         electionDate: '2027-05-18',
       },
+      {
+        state: 'MA',
+        jurisdictionKey: 'census:166509',
+        opensOn: '2027-01-07',
+        closesOn: '2027-02-23',
+        electionDate: '2027-04-13',
+      },
+      {
+        state: 'MA',
+        jurisdictionKey: 'census:166418',
+        opensOn: '2026-12-12',
+        closesOn: '2027-03-12',
+        electionDate: '2027-05-01',
+      },
     ]);
   });
 
@@ -567,6 +581,18 @@ describe('2027 season table windows and calendar check', () => {
         state: 'MA',
         authority: 'census:166526',
         electionDate: '2027-03-30',
+        electionKind: 'general',
+      },
+      {
+        state: 'MA',
+        authority: 'census:166509',
+        electionDate: '2027-04-13',
+        electionKind: 'general',
+      },
+      {
+        state: 'MA',
+        authority: 'census:166418',
+        electionDate: '2027-05-01',
         electionKind: 'general',
       },
     ];

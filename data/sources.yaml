@@ -84003,7 +84003,7 @@
   fetch_class: crawl
   notes: 'Reads official Wisconsin lake district board pages, approved minutes, and DOR/UW discovery crosswalks with strict per-unit board-size verification, ranked-stagger term parsing, and landowner-only electorate holds.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: library-district-boards
@@ -84033,7 +84033,7 @@
   fetch_class: crawl
   notes: 'Section-bounded public library board reader handling host-library overrides, twin boards on one page, non-sequential position labels, explicit vacancies, and shared budget/trustee election calendars.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: ny-school-district-guides
@@ -84053,7 +84053,7 @@
   fetch_class: crawl
   notes: 'Coordinate-preserving board extractor for New York school district printed calendars and handbooks; excludes nonvoting students, district clerks, and counsel and verifies issuer identity before reading.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: il-municipal-township-libraries
@@ -84080,7 +84080,7 @@
   fetch_class: crawl
   notes: 'Follows Illinois municipal and township library trustees under their parent municipal or township authority without creating synthetic special districts, handling twin boards, local term reductions, and method holds.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: me-biddeford-wards
@@ -84100,7 +84100,7 @@
   fetch_class: crawl
   notes: 'Reads Biddeford elected ward positions (Wards 1-7 wardens and ward clerks), requiring named write-in acceptance or oath before seating holders.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: ma-early-clerk-windows
@@ -84152,7 +84152,7 @@
   fetch_class: crawl
   notes: 'Reads party district committee rolls and reconciles NY §§ 2-120 / 6-160 / 9-200 and NJ P.L. 2021 c. 108 / P.L. 2023 c. 124 transitions without transferring party labels to civic offices.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: me-shared-municipal-regional-boards
@@ -84172,7 +84172,7 @@
   fetch_class: crawl
   notes: 'Multi-section Maine municipal and regional school roster reader separating elected planning boards, combined select/assessor roles, and regional school representatives.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: mt-cascade-cancellations
@@ -84192,7 +84192,7 @@
   fetch_class: crawl
   notes: 'Coordinate-aware two-column PDF parser for Cascade County Republican and Democratic cancellation notices, reconciled against later direct rosters.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: co-election-cancellations
@@ -84212,7 +84212,7 @@
   fetch_class: crawl
   notes: 'Reads Colorado special-district cancellation notices, separating multi-entity hosts, cross-county districts, explicit vacancies, and contradictory term labels.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: fl-zephyrhills-council
@@ -84232,7 +84232,7 @@
   fetch_class: crawl
   notes: 'Reads six Zephyrhills service records (five council seats plus separately elected mayor), treating Council President and Vice President strictly as internal titles.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: ma-somerville-ward-committees
@@ -84258,7 +84258,7 @@
   fetch_class: adapter
   notes: 'Separates election scope, committee membership, and finance signals across Massachusetts ward and town committees and reconciles all 21 Somerville ward contests against printed PDF totals and recount notices.'
   cadence: weekly
-  schedule: { workflow: pipeline-crawl-weekly.yml, job: local-directories, cron: '11 5 * * 0' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
   credit: false
 
 - id: nv-washoe
