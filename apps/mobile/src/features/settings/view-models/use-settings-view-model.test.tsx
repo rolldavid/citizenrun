@@ -113,6 +113,20 @@ describe('useSettingsViewModel', () => {
     expect(stub.requests).toEqual([]);
   });
 
+  it('takes the private chats of who is here off this device, and says so by the row that goes', async () => {
+    sessionFake.holdChatsOf(fixtureMe().id);
+    const { result } = mount();
+    expect(dataOf(result.current).onRemoveChats).toBeNull();
+    await waitFor(() => {
+      expect(dataOf(result.current).onRemoveChats).not.toBeNull();
+    });
+    act(() => {
+      dataOf(result.current).onRemoveChats?.();
+    });
+    expect(sessionFake.calls).toContainEqual({ op: 'removePrivateChats' });
+    expect(dataOf(result.current).onRemoveChats).toBeNull();
+  });
+
   it('logs out and goes to /', async () => {
     const hook = mount();
 

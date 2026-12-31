@@ -503,6 +503,8 @@ export const SELECTORS = {
     rowAppearance: 'settings.row-appearance',
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
+    removeChats: 'settings.remove-chats',
+    removeChatsConfirm: 'settings.remove-chats-confirm',
     rowAbout: 'settings.row-about',
     // The settings list beside a page on a wide window, and the question about an unsaved change.
     listPane: 'settings.list-pane',

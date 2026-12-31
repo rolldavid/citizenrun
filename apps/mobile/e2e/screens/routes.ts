@@ -4030,6 +4030,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-settings-with-chats',
+    path: '/dev/screens/settings/settingsWithChats',
+    auth: 'none',
+  },
+  {
     id: 'settings-settings-support',
     path: '/dev/screens/settings/settingsSupport',
     auth: 'none',

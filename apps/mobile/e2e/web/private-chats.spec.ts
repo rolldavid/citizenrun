@@ -691,6 +691,20 @@ async function takingTurns(browser: Browser): Promise<void> {
       await signOut(page);
     }
   });
+
+  await test.step('who removes theirs loses them alone, and stays signed in', async () => {
+    await signIn(page, a.email);
+    await page.goto('/settings');
+    await page.getByTestId(settings.removeChats).click();
+    await page.getByTestId(settings.removeChatsConfirm).click();
+    await expect(page.getByTestId(settings.removeChats)).toHaveCount(0);
+    await page.goto('/chats');
+    await expect(seen(page, sealed.card)).toBeVisible({ timeout: OPENED_MS });
+    await expect(page.getByText(ANSWER)).toHaveCount(0);
+    await signOut(page);
+    await signIn(page, b.email);
+    await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
+  });
   await a.context.close();
 }
 

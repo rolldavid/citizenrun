@@ -172,6 +172,23 @@ describe('SettingsScreenView', () => {
     expect(calendar.getAttribute('href')).toBe('/settings/calendar');
   });
 
+  it('asks once before the private chats go, and offers it only where there are any', () => {
+    draw(fixtures.settingsDefault);
+    expect(screen.queryByTestId('settings.remove-chats')).toBeNull();
+    cleanup();
+    const onRemoveChats = vi.fn();
+    draw(withData({ onRemoveChats }));
+    fireEvent.click(screen.getByTestId('settings.remove-chats'));
+    expect(screen.getByTestId('settings.remove-chats-dialog').textContent).toContain(
+      "They can't be brought back.",
+    );
+    fireEvent.click(screen.getByTestId('settings.remove-chats-cancel'));
+    expect(onRemoveChats).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('settings.remove-chats'));
+    fireEvent.click(screen.getByTestId('settings.remove-chats-confirm'));
+    expect(onRemoveChats).toHaveBeenCalledOnce();
+  });
+
   it('log out', () => {
     const onLogout = vi.fn();
     draw(withData({ onLogout }));

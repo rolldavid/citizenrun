@@ -273,6 +273,7 @@ export const session: Session = {
   },
   adopt,
   endLocal,
+  hasPrivateChats: async (person) => (await keptAccounts()).includes(person),
   removePrivateChats,
   unconfirmedEnds,
   openRealtimeSocket,

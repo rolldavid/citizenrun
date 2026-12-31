@@ -408,6 +408,7 @@ export const session: Session = {
   adopt,
   endLocal,
   // This version of the app keeps none on a phone.
+  hasPrivateChats: () => Promise.resolve(false),
   removePrivateChats: () => undefined,
   unconfirmedEnds,
   openRealtimeSocket,

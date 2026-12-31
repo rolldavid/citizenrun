@@ -363,10 +363,16 @@ describe('the session of a browser over its tabs', () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
       await openTab({ id: A, signedInAt: A_SIGNED_IN });
       await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
-      databases.add(nameOf(B));
+      databases.add(nameOf(A)).add(nameOf(B));
+      Object.assign(indexedDB, {
+        databases: () => Promise.resolve([...databases].map((name) => ({ name }))),
+      });
       reload.mockClear();
+      expect(await tab.session.hasPrivateChats(A)).toBe(true);
       tab.session.removePrivateChats();
       await settled();
+      expect(await tab.session.hasPrivateChats(A)).toBe(false);
+      expect(await tab.session.hasPrivateChats(B)).toBe(true);
       expect(databases).toEqual(new Set([nameOf(B)]));
       expect(until(tab, A)).toBeUndefined();
       expect(tab.storage.signedInPerson()).toBe(A);

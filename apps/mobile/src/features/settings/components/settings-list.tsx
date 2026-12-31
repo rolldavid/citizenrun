@@ -188,6 +188,7 @@ export function SettingsList({
   // The page a row would open, while the list asks about the change it would drop.
   const [asking, setAsking] = useState<string | null>(null);
   const [question, setQuestion] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
   const [keys] = useState(newRowKeys);
 
   const shown = path === LIST_PATH ? FIRST_PAGE : path;
@@ -197,6 +198,10 @@ export function SettingsList({
     from: all.slice(0, index).reduce((count, each) => count + each.rows.length, 0),
   }));
   const pages = groups.reduce((count, group) => count + group.rows.length, 0);
+  const onRemoveChats = data?.onRemoveChats ?? null;
+  const keepChats = (): void => {
+    setIsRemoving(false);
+  };
 
   const onPressEvent = (event: GestureResponderEvent, href: string): void => {
     if (link === null) {
@@ -264,6 +269,19 @@ export function SettingsList({
             disabled={data === null}
             testID="settings.logout"
           />
+          {onRemoveChats === null ? null : (
+            <PlacedRow
+              keys={keys}
+              at={pages + 1}
+              icon="messages"
+              label={t('settings:chats.remove')}
+              danger={true}
+              onPress={() => {
+                setIsRemoving(true);
+              }}
+              testID="settings.remove-chats"
+            />
+          )}
           {pageRow(
             {
               icon: 'trash',
@@ -271,7 +289,7 @@ export function SettingsList({
               href: '/settings/delete-account',
               testID: 'settings.row-delete-account',
             },
-            pages + 1,
+            pages + (onRemoveChats === null ? 1 : 2),
             true,
           )}
         </Card>
@@ -310,6 +328,31 @@ export function SettingsList({
           },
         ]}
         testID="settings.unsaved-dialog"
+      />
+      <Dialog
+        open={isRemoving}
+        onClose={keepChats}
+        size="sm"
+        title={t('settings:chats.title')}
+        body={t('settings:chats.body')}
+        actions={[
+          {
+            label: t('common:cancel'),
+            variant: 'quiet',
+            onPress: keepChats,
+            testID: 'settings.remove-chats-cancel',
+          },
+          {
+            label: t('settings:chats.confirm'),
+            variant: 'destructive',
+            onPress: () => {
+              keepChats();
+              onRemoveChats?.();
+            },
+            testID: 'settings.remove-chats-confirm',
+          },
+        ]}
+        testID="settings.remove-chats-dialog"
       />
     </View>
   );

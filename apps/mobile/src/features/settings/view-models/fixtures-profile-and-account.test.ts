@@ -23,6 +23,7 @@ describe('the settings fixtures of the list, profile, issues, account and appear
       [
         'settingsDefault',
         'settingsSupport',
+        'settingsWithChats',
         'settingsLoggingOut',
         'settingsRowLocationSet',
         'settingsRowLocationApprox',

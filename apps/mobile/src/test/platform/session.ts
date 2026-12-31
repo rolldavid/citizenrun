@@ -33,6 +33,8 @@ const state: {
   /** When set, openRealtimeSocket throws it. */
   openThrows: Error | null;
   ends: readonly UnconfirmedEnd[];
+  /** Whose private chats this device holds. */
+  withChats: string | null;
 } = {
   credential: 'bearer',
   client: DEFAULT_CLIENT,
@@ -41,6 +43,7 @@ const state: {
   presence: 'absent',
   openThrows: null,
   ends: [],
+  withChats: null,
 };
 
 function endOf(
@@ -88,7 +91,9 @@ export const session: Session = {
     calls.push({ op: 'endLocal', reason });
     return Promise.resolve();
   },
+  hasPrivateChats: (person) => Promise.resolve(state.withChats === person),
   removePrivateChats: () => {
+    state.withChats = null;
     calls.push({ op: 'removePrivateChats' });
   },
   unconfirmedEnds: () => Promise.resolve(state.ends),
@@ -136,6 +141,9 @@ export const sessionFake = {
   ): void => {
     state.ends = [...state.ends, endOf(signedInAt, init, personId)];
   },
+  holdChatsOf: (person: string): void => {
+    state.withChats = person;
+  },
   unconfirmedCount: (): number => state.ends.length,
   reset: (): void => {
     calls.length = 0;
@@ -146,6 +154,7 @@ export const sessionFake = {
     state.presence = 'absent';
     state.openThrows = null;
     state.ends = [];
+    state.withChats = null;
     sockets.length = 0;
   },
 };
