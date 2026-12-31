@@ -1,14 +1,48 @@
 import { vi } from 'vitest';
 
-import type { ChatView, LineView, OpenChats, PersonView, ThisDevice } from '@/lib/protected-chats';
+import type {
+  ChatOnScreen,
+  ChatView,
+  LineView,
+  OpenChats,
+  PersonView,
+  ThisDevice,
+} from '@/lib/protected-chats';
+
+/** A chat and a line as a test writes them down: how a screen names them is added with each answer. */
+type PlainChat = Omit<ChatView, 'onScreen'>;
+type Plain<Line> = Line extends { type: 'text' }
+  ? Omit<Line, 'stands' | 'isSeen'> & { isSeen?: boolean }
+  : Omit<Line, 'stands'>;
+type PlainLine = Plain<LineView>;
+
+const viewOf = (chat: PlainChat): ChatView => ({
+  ...chat,
+  onScreen:
+    chat.kind === 'dm'
+      ? { kind: 'dm', chat: chat.chat, person: chat.other }
+      : { kind: 'group', chat: chat.chat },
+});
+/** How a line of that chat is named to the client. */
+export function standOf(chat: string, { order, ...line }: PlainLine): LineView['stands'] {
+  return { chat, order, place: line.type === 'text' ? line.place : null };
+}
+const lineOf = (chat: string, line: PlainLine): LineView => {
+  const stands = standOf(chat, line);
+  return line.type === 'text' ? { isSeen: false, ...line, stands } : { ...line, stands };
+};
+
+/** What every call answers whose chat is with somebody else than it says. */
+export const wrongPerson = (): Error =>
+  Object.assign(new Error('fixture: somebody else'), { code: 'wrong_person' });
 
 // Private chats that answer what a test tells them, and remember what they were asked for.
 
 export type PrivateChatsStub = OpenChats & {
   now: {
     device: ThisDevice;
-    chats: ChatView[];
-    lines: LineView[];
+    chats: PlainChat[];
+    lines: PlainLine[];
     people: PersonView[];
   };
   /** Something was stored: whoever listens asks again. */
@@ -16,17 +50,26 @@ export type PrivateChatsStub = OpenChats & {
 };
 
 const done = () => Promise.resolve(null);
-const timeOf = ({ last }: ChatView): number => last?.time ?? 0;
+const timeOf = ({ last }: PlainChat): number => last?.time ?? 0;
 
 export function privateChats(account: string, start: Partial<PrivateChatsStub['now']> = {}) {
   const listeners = new Set<() => void>();
   // As on a real device: what was only begun is in no list and can be read all the same, somebody who is
   // blocked is in neither, a deleted chat leaves the list, and the newest stands first.
-  const begun = new Map<string, ChatView>();
+  const begun = new Map<string, PlainChat>();
   const blocked = new Set<string>();
   const deleted = new Set<string>();
-  const isBlocked = ({ other }: ChatView): boolean => other !== null && blocked.has(other);
-  const listed = (): ChatView[] =>
+  const isBlocked = ({ other }: PlainChat): boolean => other !== null && blocked.has(other);
+  const held = (chat: string): PlainChat | undefined =>
+    now.chats.find((one) => one.chat === chat) ?? begun.get(chat);
+  /** Nothing is done to a chat that is with somebody else than the screen says. */
+  const sure = <Answer>(chat: ChatOnScreen, answer: () => Promise<Answer>): Promise<Answer> => {
+    const view = held(chat.chat);
+    return chat.kind === 'dm' && view !== undefined && view.other !== chat.person
+      ? Promise.reject(wrongPerson())
+      : answer();
+  };
+  const listed = (): PlainChat[] =>
     now.chats
       .filter((one) => !deleted.has(one.chat) && !isBlocked(one))
       .sort((a, b) => timeOf(b) - timeOf(a) || (a.chat < b.chat ? -1 : 1));
@@ -51,15 +94,15 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
   };
   const chats = {
     device: vi.fn(() => Promise.resolve(now.device)),
-    list: vi.fn(() => Promise.resolve(listed())),
-    thread: vi.fn<OpenChats['chats']['thread']>(
-      ({ chat, before, limit }: { chat: string; before: number | null; limit: number }) => {
-        const view = now.chats.find((one) => one.chat === chat) ?? begun.get(chat);
+    list: vi.fn(() => Promise.resolve(listed().map(viewOf))),
+    thread: vi.fn<OpenChats['chats']['thread']>(({ chat, before, limit }) =>
+      sure(chat, () => {
+        const view = held(chat.chat);
         if (view === undefined || isBlocked(view)) return Promise.resolve(null);
-        const older = now.lines.filter(({ order }) => before === null || order < before);
+        const older = now.lines.filter(({ order }) => before === null || order < before.order);
         return Promise.resolve({
-          chat: view,
-          lines: older.slice(-limit),
+          chat: viewOf(view),
+          lines: older.slice(-limit).map((line) => lineOf(view.chat, line)),
           hasBefore: older.length > limit,
           // It always names the one other person, also where it knows nothing of them.
           people:
@@ -70,24 +113,24 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
                     privatePerson(view.other),
                 ],
         });
-      },
+      }),
     ),
-    chatWith: vi.fn(({ person }: { person: string }) => {
+    chatWith: vi.fn<OpenChats['chats']['chatWith']>(({ person }) => {
       const known = [...now.chats, ...begun.values()]
         .filter(({ kind, other }) => kind === 'dm' && other === person)
         .map(({ chat }) => chat)
         .sort()[0];
-      if (known !== undefined) return Promise.resolve(known);
+      if (known !== undefined) return Promise.resolve({ kind: 'dm', chat: known, person });
       const chat = begun.size === 0 ? 'a-new-chat' : `a-new-chat-${String(begun.size + 1)}`;
       begun.set(chat, privateChat({ chat, other: person }));
-      return Promise.resolve(chat);
+      return Promise.resolve({ kind: 'dm', chat, person });
     }),
-    send: vi.fn<OpenChats['chats']['send']>(done),
+    send: vi.fn<OpenChats['chats']['send']>(({ chat }) => sure(chat, done)),
     sendAgain: vi.fn<OpenChats['chats']['sendAgain']>(done),
     discard: vi.fn<OpenChats['chats']['discard']>(() => Promise.resolve(true)),
-    remove: vi.fn<OpenChats['chats']['remove']>(done),
-    markRead: vi.fn<OpenChats['chats']['markRead']>(done),
-    accept: vi.fn<OpenChats['chats']['accept']>(done),
+    remove: vi.fn<OpenChats['chats']['remove']>(({ chat }) => sure(chat, done)),
+    markRead: vi.fn<OpenChats['chats']['markRead']>(({ chat }) => sure(chat, done)),
+    accept: vi.fn<OpenChats['chats']['accept']>(({ chat }) => sure(chat, done)),
     block: vi.fn<OpenChats['chats']['block']>(({ person, isBlocked: is }) => {
       if (is) blocked.add(person);
       else blocked.delete(person);
@@ -105,10 +148,12 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       Promise.resolve(privatePerson(person, { compared: { at: 1, stillTrue: true } })),
     ),
     sync: vi.fn<OpenChats['chats']['sync']>(done),
-    deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(({ chat }) => {
-      deleted.add(chat);
-      return done();
-    }),
+    deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(({ chat }) =>
+      sure(chat, () => {
+        deleted.add(chat.chat);
+        return done();
+      }),
+    ),
     startFresh: vi.fn<OpenChats['chats']['startFresh']>(done),
     setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(({ people }) => {
       blocked.clear();
@@ -156,8 +201,8 @@ export function privatePerson(account: string, fields: Partial<PersonView> = {})
 
 /** A chat of two people, as the device answers for it. */
 export function privateChat(
-  fields: Partial<ChatView> & Pick<ChatView, 'chat' | 'other'>,
-): ChatView {
+  fields: Partial<PlainChat> & Pick<PlainChat, 'chat' | 'other'>,
+): PlainChat {
   return {
     kind: 'dm',
     conversation: null,
@@ -174,16 +219,14 @@ export function privateChat(
     name: null,
     last: null,
     unread: 0,
-    readPlace: 0,
-    otherReadPlace: null,
     ...fields,
   };
 }
 
 /** A text of a chat; its order is its place, or after all others while it has none. */
 export function privateText(
-  fields: Partial<Extract<LineView, { type: 'text' }>> & { message: string; body: string | null },
-): LineView {
+  fields: Partial<Extract<PlainLine, { type: 'text' }>> & { message: string; body: string | null },
+): PlainLine {
   const { body, place = 1, ...rest } = fields;
   return {
     key: rest.message,

@@ -42,6 +42,7 @@ import type { Keep, PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
+import { forScreens } from './on-screen';
 import { readAtMost } from './read-at-most';
 
 // Runs the private chats of the person who is signed in: the engine of the messaging package, with the
@@ -348,7 +349,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
       for (const listener of [...listeners]) listener();
     },
   });
-  const chats = chatsThrough(pages);
+  const chats = forScreens(chatsThrough(pages));
   const open: OpenChats = {
     chats,
     place: 'here',

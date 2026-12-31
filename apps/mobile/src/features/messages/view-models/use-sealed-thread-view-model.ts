@@ -10,8 +10,8 @@ import type { ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
-import { heldPrivately, privateStandingOf } from '@/lib/protected-chats';
-import type { ChatView, LineView, OpenChats } from '@/lib/protected-chats';
+import { heldPrivately, isSomebodyElse, privateStandingOf } from '@/lib/protected-chats';
+import type { ChatOnScreen, ChatView, LineView, OpenChats } from '@/lib/protected-chats';
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
@@ -38,6 +38,7 @@ import {
 import { useConversationLookup } from '../data/use-conversation-lookup';
 import {
   refreshSealed,
+  rereadSealedList,
   useSealedDevice,
   useSealedList,
   useSealedNews,
@@ -51,8 +52,9 @@ import { mayLearnOfMe } from './may-learn';
 import {
   chatFor,
   contentsOf,
+  lineToMark,
   linesOf,
-  placeToMark,
+  placedTexts,
   refusalCode,
   refusedFor,
   shutHere,
@@ -74,8 +76,8 @@ import { useOldMessages } from './use-old-messages';
 
 /** What this screen keeps of one chat; a route with another id draws it anew. */
 type Local = {
-  /** Where the newest line stood as the chat was first drawn. */
-  openedAt: number | null;
+  /** The texts that stood there as the chat was first drawn. */
+  openedWith: ReadonlySet<string> | null;
   /** The page stood before the device had a chat of the two. */
   openedWithout: boolean;
   sentHere: ReadonlySet<string>;
@@ -88,9 +90,14 @@ type Local = {
   removing: string | null;
   /** How often words came back into the bar. */
   returned: number;
+  /** The chat was somebody else's: 'reading' while the device is asked again which chats there are. */
+  lost: 'reading' | 'read' | null;
+  timesLost: number;
+  /** The chat that this page drew last, under the name of its person. */
+  drawnAs: ChatOnScreen | null;
 };
 const FRESH: Local = {
-  openedAt: null,
+  openedWith: null,
   openedWithout: false,
   sentHere: new Set(),
   answering: null,
@@ -99,16 +106,23 @@ const FRESH: Local = {
   begun: null,
   removing: null,
   returned: 0,
+  lost: null,
+  timesLost: 0,
+  drawnAs: null,
 };
 
 type Latest = {
   chat: ChatView | null;
+  opened: ChatOnScreen | null;
+  isConfirmed: boolean;
   lines: readonly LineView[];
   appFocused: boolean;
 };
 
 const NOT_YET: Latest = {
   chat: null,
+  opened: null,
+  isConfirmed: false,
   lines: [],
   appFocused: false,
 };
@@ -143,7 +157,7 @@ function useWaitedLong(since: number | null): boolean {
 }
 
 /** A chat with somebody that was begun on this device; `chat` is null where it could not be. */
-type Begun = { person: string; chat: string | null };
+type Begun = { person: string; chat: ChatOnScreen | null };
 
 /** Begins the chat with somebody on this device alone, once it knows what they are called here. */
 function useBegin(
@@ -157,11 +171,11 @@ function useBegin(
   useEffect(() => {
     if (id === null) return undefined;
     let isLive = true;
-    const begin = async (): Promise<string> => {
+    const begin = async (): Promise<ChatOnScreen> => {
       await chats.sawNames({ people: [{ account: id, handle, name }] });
       return chats.chatWith({ person: id });
     };
-    const settle = (chat: string | null): void => {
+    const settle = (chat: ChatOnScreen | null): void => {
       if (isLive) onBegun({ person: id, chat });
     };
     begin().then(settle, () => {
@@ -171,6 +185,52 @@ function useBegin(
       isLive = false;
     };
   }, [chats, handle, id, name, onBegun]);
+}
+
+/** How often the chat of one page may turn out to be somebody else's before the page is closed. */
+const LOST_AT_MOST = 2;
+
+/** The page of a chat that is with somebody else by now: nothing of it stands under this name any longer. */
+const losing = (now: Local): Local => ({
+  ...now,
+  lost: 'reading',
+  timesLost: now.timesLost + 1,
+  drawnAs: null,
+  begun: null,
+  removing: null,
+});
+
+const personOf = (chat: ChatOnScreen): string | null => (chat.kind === 'dm' ? chat.person : null);
+const isSame = (one: ChatOnScreen | null, other: ChatOnScreen): boolean =>
+  one !== null && one.chat === other.chat && personOf(one) === personOf(other);
+
+/** Whether the list has the chat that a page drew under another name than the page. */
+function isGivenAway(drawn: ChatOnScreen | null, chats: readonly ChatView[] | undefined): boolean {
+  if (drawn?.kind !== 'dm') return false;
+  return (chats ?? []).some(({ chat, other }) => chat === drawn.chat && other !== drawn.person);
+}
+
+/**
+ * Whether the device has said, since this page came to the front, whose chat it is and what stands in
+ * it. What is drawn from before says nothing of now, nor of the chat that has taken its place.
+ */
+function useConfirmed(
+  isInFront: boolean,
+  chat: string | null,
+  { refetch, isError }: Pick<ReturnType<typeof useSealedThread>, 'refetch' | 'isError'>,
+): boolean {
+  const visit = useMemo(() => (isInFront && chat !== null ? { chat } : null), [isInFront, chat]);
+  const [confirmed, setConfirmed] = useState<typeof visit>(null);
+  useEffect(() => {
+    if (visit === null || isError) return;
+    refetch().then(
+      ({ isSuccess }) => {
+        if (isSuccess) setConfirmed(visit);
+      },
+      () => undefined,
+    );
+  }, [isError, refetch, visit]);
+  return visit !== null && confirmed === visit;
 }
 
 /** SCR-messages-id of a private chat: its texts come from this device, who it is with from the server. */
@@ -215,12 +275,22 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   );
   const isUnsure = found.isUnsure || isOther;
   const chat = isUnsure ? null : found.chat;
-  const chatId = chat?.chat ?? null;
   const mayLearn = mayLearnOfMe({ chat, isUnsure, state: conversation?.state ?? null });
   // One without a word in it stands in no list. What the device knows of the person comes with it.
   const begun = !isUnsure && local.begun?.person === otherId ? local.begun : null;
-  const threadId = chatId ?? begun?.chat ?? null;
-  const thread = useSealedThread(open, threadId);
+  // The chat as this page draws it: every call about it names both the chat and the person.
+  // Only one that the list has can be answered or deleted: there is a word in it.
+  const listed = chat?.onScreen ?? null;
+  const opened: ChatOnScreen | null = listed ?? begun?.chat ?? null;
+  const { lost, timesLost, drawnAs } = local;
+  const thread = useSealedThread(open, lost === null ? opened : null, timesLost);
+  // The lines may be the first to say that the chat is with somebody else, or the list.
+  if (lost === null) {
+    if (isSomebodyElse(thread.error) || isGivenAway(drawnAs, list.data)) setLocal(losing);
+    else if (opened !== null && !isSame(drawnAs, opened)) {
+      setLocal((now) => ({ ...now, drawnAs: opened }));
+    }
+  }
   const otherName = other?.name ?? other?.handle ?? '';
 
   // Once the server has a conversation of the pair, it is the address. The one the device knows of may
@@ -257,6 +327,39 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     replaceWith(router, CHATS_PATH);
   }, [client, router]);
 
+  // The chat is with somebody else by now: the device is asked which chats there are, and the page shows
+  // the one with this person, or closes.
+  const { refetch: refetchLookup } = lookup;
+  const { refetch: refetchConversation } = conversationQuery;
+  const onSomebodyElse = useCallback(() => {
+    setLocal(losing);
+  }, []);
+  const onFailed = useCallback(
+    (error: unknown) => {
+      if (isSomebodyElse(error)) onSomebodyElse();
+      else showFailure(error);
+    },
+    [onSomebodyElse, showFailure],
+  );
+  const isAskingAgain = lost === 'reading';
+  useEffect(() => {
+    if (!isAskingAgain) return;
+    void Promise.allSettled([
+      rereadSealedList(client),
+      conversationId === null ? refetchLookup() : refetchConversation(),
+    ]).then(() => {
+      setLocal((now) => ({ ...now, lost: 'read' }));
+    });
+  }, [client, conversationId, isAskingAgain, refetchConversation, refetchLookup]);
+  // A page that was opened for a person has them begin anew; one of a chat that is gone closes.
+  const canStay = opened !== null || newPairUserId !== null;
+  const isGone = lost === 'read' && (timesLost > LOST_AT_MOST || !canStay);
+  if (lost === 'read' && !isGone) setLocal((now) => ({ ...now, lost: null }));
+  useEffect(() => {
+    if (isGone) leave();
+  }, [isGone, leave]);
+  const isLost = lost !== null;
+
   // Blocking goes to the server as everywhere in the app, and hides the chat on this device.
   const hide = useCallback(
     (person: string) => {
@@ -292,11 +395,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     wasOver.current = isOver;
   }, [isOver, leave]);
 
-  const pages = thread.data?.pages;
+  // What is kept from before stands under no name until the device has answered again.
+  const isAnswered = !isLost && thread.isFetchedAfterMount;
+  const pages = isAnswered ? thread.data?.pages : undefined;
   const lines = useMemo(() => linesOf(pages), [pages]);
   // With the first message the server has a conversation of the two: it can be muted and deleted, and has
   // an address. The device itself would hear of it at some later time, in the middle of the next words.
-  const { refetch: refetchLookup } = lookup;
   const isWithout = newPairUserId !== null && lookup.data !== undefined && known === null;
   const heardOf = isWithout ? (chat?.conversation ?? null) : null;
   const arrived = isWithout
@@ -348,28 +452,26 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
           .catch(showFailure);
       },
       remove: (message) => {
-        if (chatId !== null) chats.remove({ chat: chatId, message }).catch(showFailure);
+        if (opened !== null) chats.remove({ chat: opened, message }).catch(onFailed);
       },
     }),
-    [chats, chatId, showFailure],
+    [chats, opened, onFailed, showFailure],
   );
 
   // A request the device has just opened arrives on a page that stands already: it stays, with whatever is
   // open on it, while the first lines are read.
-  const isArriving = conversationId !== null && local.openedWithout && thread.isPending;
-  const hasLines = list.data !== undefined && (threadId === null || thread.data !== undefined);
+  const isArriving = conversationId !== null && local.openedWithout && !isLost && thread.isPending;
+  const hasLines = list.data !== undefined && !isLost && (opened === null || pages !== undefined);
   const hasData =
     me !== null &&
     hasLines &&
     (conversationId === null ? lookup.data !== undefined : conversationQuery.data !== undefined);
-  const newestPlaced = lines.reduce(
-    (most, line) =>
-      line.type !== 'text' || line.place !== null ? Math.max(most, line.order) : most,
-    0,
+  const openedWith = useMemo(
+    () => local.openedWith ?? placedTexts(lines),
+    [lines, local.openedWith],
   );
-  const openedAt = local.openedAt ?? newestPlaced;
-  if (hasData && local.openedAt === null) {
-    setLocal((now) => ({ ...now, openedAt, openedWithout: threadId === null }));
+  if (hasData && local.openedWith === null) {
+    setLocal((now) => ({ ...now, openedWith, openedWithout: opened === null }));
   }
 
   const drawn = useMemo(
@@ -377,12 +479,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       sealedLines({
         lines,
         conversationId: conversationId ?? '',
-        openedAt,
+        openedWith,
         sentHere: local.sentHere,
         bind,
         other: otherId === null ? null : { id: otherId, name: otherName, onCompare },
       }),
-    [lines, conversationId, openedAt, local.sentHere, bind, otherId, otherName, onCompare],
+    [lines, conversationId, openedWith, local.sentHere, bind, otherId, otherName, onCompare],
   );
   const shut = isPaused
     ? 'paused'
@@ -439,9 +541,13 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         ? plain
         : { ...plain, mode: plain.mode === 'request' && chat !== null ? 'open' : plain.mode };
 
+  const toConfirm = isLost ? null : (opened?.chat ?? null);
+  const isConfirmed = useConfirmed(appFocused, toConfirm, thread);
   useEffect(() => {
     latest.current = {
       chat,
+      opened,
+      isConfirmed,
       lines,
       appFocused,
     };
@@ -505,14 +611,13 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         sharing: null,
       }));
       const send = async (): Promise<void> => {
-        const into = chatId ?? (await chats.chatWith({ person: otherId }));
-        for (const part of parts) {
-          await chats.send({ chat: into, person: otherId, ...part, replyTo: null });
-        }
+        const into = opened ?? (await chats.chatWith({ person: otherId }));
+        for (const part of parts) await chats.send({ chat: into, ...part, replyTo: null });
         void refreshSealed(client);
       };
       send().catch((error: unknown) => {
-        if ((error as { code?: unknown }).code !== 'content_invalid') {
+        const isElsewhere = isSomebodyElse(error);
+        if (!isElsewhere && (error as { code?: unknown }).code !== 'content_invalid') {
           showFailure(error);
           return;
         }
@@ -520,45 +625,57 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
         const typed = privateDraft(routeId);
         keepPrivateDraft(routeId, typed === '' ? text : `${text}\n${typed}`);
         setLocal((now) => ({ ...now, sharing, returned: now.returned + 1 }));
-        showToast({ kind: 'unsendable' });
+        if (isElsewhere) onSomebodyElse();
+        else showToast({ kind: 'unsendable' });
       });
     },
-    [canSend, chatId, chats, client, otherId, routeId, sharing, showFailure, showToast],
+    [
+      canSend,
+      chats,
+      client,
+      onSomebodyElse,
+      opened,
+      otherId,
+      routeId,
+      sharing,
+      showFailure,
+      showToast,
+    ],
   );
 
   const { accept: acceptOld, setMuted, deleteConversation } = actions;
   const onAccept = useCallback(() => {
-    const own = latest.current.chat;
     setLocal((now) => ({ ...now, answering: 'accept' }));
     // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
-    (own === null ? acceptOld() : chats.accept({ chat: own.chat }))
+    (listed === null ? acceptOld() : chats.accept({ chat: listed }))
       .then(() => {
         invalidateConversationLists(client);
         if (conversationId === null) return;
         void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
-      }, showFailure)
+      }, onFailed)
       .finally(() => {
         setLocal((now) => ({ ...now, answering: null }));
       });
-  }, [acceptOld, chats, client, conversationId, showFailure]);
+  }, [acceptOld, chats, client, conversationId, listed, onFailed]);
 
   // Reading: the furthest message on screen, while the app and this chat are in front.
   const visible = useRef<ReadonlySet<string>>(new Set());
-  const marked = useRef(0);
+  const marked = useRef<string | null>(null);
   const isFocused = useRef(false);
   const maybeMark = useCallback(() => {
-    const { chat: own, lines: held, appFocused: inFront } = latest.current;
-    if (own === null || !inFront || !isFocused.current) return;
-    const place = placeToMark(own, held, visible.current);
-    if (place === null || place <= marked.current) return;
-    marked.current = place;
-    chats.markRead({ chat: own.chat, place }).catch(() => {
-      marked.current = 0;
+    const { chat: own, opened: named, lines: held, appFocused: inFront } = latest.current;
+    if (named === null || !inFront || !latest.current.isConfirmed || !isFocused.current) return;
+    const line = lineToMark(own, held, { visible: visible.current, marked: marked.current });
+    if (line === null) return;
+    marked.current = line.key;
+    chats.markRead({ chat: named, upTo: line.stands }).catch((error: unknown) => {
+      marked.current = null;
+      if (isSomebodyElse(error)) onSomebodyElse();
     });
-  }, [chats]);
+  }, [chats, onSomebodyElse]);
   useEffect(() => {
     maybeMark();
-  }, [lines, chat, appFocused, maybeMark]);
+  }, [lines, chat, appFocused, isConfirmed, maybeMark]);
   const { onVisibleChange: showOld } = old;
   const onVisibleChange = useCallback(
     (ids: readonly string[]) => {
@@ -601,7 +718,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     const remove = async (): Promise<void> => {
       const own = latest.current.chat;
       // With the texts goes the server's conversation of the same two people.
-      if (own !== null) await chats.deleteChat({ chat: own.chat });
+      if (listed !== null) await chats.deleteChat({ chat: listed });
       // A chat that was only begun here does not know of the ordinary one.
       if (own === null || (own.conversation === null && conversationId !== null)) {
         await deleteConversation();
@@ -609,10 +726,9 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       onDraftChange('');
       leave();
     };
-    remove().catch(showFailure);
-  }, [chats, conversationId, deleteConversation, leave, onDraftChange, showFailure]);
+    remove().catch(onFailed);
+  }, [chats, conversationId, deleteConversation, leave, listed, onDraftChange, onFailed]);
 
-  const { refetch: refetchConversation } = conversationQuery;
   const onRefresh = useCallback(() => {
     void (conversationId === null ? refetchLookup() : refetchConversation());
     chats
@@ -678,11 +794,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const sources: QuerySource[] = [
     querySource(device),
     querySource(list),
-    ...(threadId === null || isArriving ? [] : [querySource(thread)]),
+    ...(opened === null || isArriving ? [] : [querySource(thread)]),
     querySource(conversationId === null ? lookup : conversationQuery),
     meSource,
   ];
   const state = viewStateOf(sources, () => undefined, online);
+  if (isLost || (opened !== null && !isAnswered && !isArriving)) return { status: 'loading' };
   if (state.status !== 'ready') return state;
   if (foundId !== null || (isToBegin && other !== null)) return { status: 'loading' };
   if (other === null) return { status: 'error', code: 'not_found', onRetry: nothing };
@@ -698,7 +815,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
       onRetryMore,
     },
     attachments: old.attachments,
-    seenMessageId: seenText(chat, lines),
+    seenMessageId: seenText(lines),
     composer: {
       ...composer,
       linksAllowed: composer.linksAllowed && mayLearn,

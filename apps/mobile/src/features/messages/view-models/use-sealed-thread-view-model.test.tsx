@@ -9,7 +9,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
-import type { ChatView, OpenChats } from '@/lib/protected-chats';
+import type { ChatOnScreen, ChatView, OpenChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
 import {
   addressPendingShare,
@@ -27,7 +27,13 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
-import { privateChat, privateChats, privatePerson, privateText } from '@/test/private-chats';
+import {
+  privateChat,
+  privateChats,
+  privatePerson,
+  privateText,
+  wrongPerson,
+} from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -138,6 +144,8 @@ function ready(vm: ThreadViewModel): ThreadReady {
 }
 const own = (fields: Parameters<typeof privateText>[0]) => privateText({ isOwn: true, ...fields });
 const known = privateChat({ chat: CHAT, conversation: ID, other: OTHER_ID });
+/** That chat, as every call of its page names it. */
+const ON_SCREEN = { kind: 'dm', chat: CHAT, person: OTHER_ID } as const;
 
 /** Me where private chats have begun. */
 function meWith(isOpen: boolean): Me {
@@ -176,6 +184,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   queryClientFake.setOnline(true);
+  queryClientFake.setFocused(true);
 });
 
 describe('a private chat on this device', () => {
@@ -233,8 +242,7 @@ describe('a private chat on this device', () => {
     expect(open.chats.send).toHaveBeenCalledOnce();
     const [ask] = open.chats.send.mock.calls[0] ?? [];
     expect(ask).toMatchObject({
-      chat: CHAT,
-      person: OTHER_ID,
+      chat: ON_SCREEN,
       content: { t: 'text', body: 'Hello', files: [] },
     });
     expect(ask?.message).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
@@ -249,7 +257,9 @@ describe('a private chat on this device', () => {
       data().composer.onSend('Hello');
     });
     expect(open.chats.chatWith).toHaveBeenCalledWith({ person: OTHER_ID });
-    expect(open.chats.send.mock.calls[0]?.[0]).toMatchObject({ chat: 'a-new-chat' });
+    expect(open.chats.send.mock.calls[0]?.[0]).toMatchObject({
+      chat: { kind: 'dm', chat: 'a-new-chat', person: OTHER_ID },
+    });
     stub.use([
       {
         method: 'GET',
@@ -365,7 +375,7 @@ describe('a private chat on this device', () => {
   it('takes no words before the device was asked about the name', async () => {
     rememberRecipient(OTHER);
     const open = privateChats(FIXTURE_USER_ID);
-    let answerNow = (_chat: string): void => undefined;
+    let answerNow = (_chat: ChatOnScreen): void => undefined;
     open.chats.chatWith.mockReturnValueOnce(
       new Promise((resolve) => {
         answerNow = resolve;
@@ -374,7 +384,7 @@ describe('a private chat on this device', () => {
     const { result } = await render(open, `to-${OTHER_ID}`);
     expect(result.current.status).toBe('loading');
     await run(() => {
-      answerNow('a-new-chat');
+      answerNow({ kind: 'dm', chat: 'a-new-chat', person: OTHER_ID });
     });
     expect(result.current.status).toBe('ready');
   });
@@ -530,9 +540,9 @@ describe('a private chat on this device', () => {
 
   it('says of a sent one that it may not have been read, and sends it again or takes it back', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
-      chats: [{ ...known, otherReadPlace: 2 }],
+      chats: [known],
       lines: [
-        own({ message: FIRST, body: 'one' }),
+        own({ message: FIRST, body: 'one', isSeen: true }),
         own({ message: SECOND, body: 'two', place: 2, mayBeUnread: true }),
         own({ message: THIRD, body: 'three', place: null, mayBeUnread: true }),
       ],
@@ -545,7 +555,7 @@ describe('a private chat on this device', () => {
     await run(() => second?.onRetry?.());
     expect(open.chats.sendAgain).toHaveBeenCalledWith({ message: SECOND });
     await run(() => third?.onRemove?.());
-    expect(open.chats.remove).toHaveBeenCalledWith({ chat: CHAT, message: THIRD });
+    expect(open.chats.remove).toHaveBeenCalledWith({ chat: ON_SCREEN, message: THIRD });
     // It goes away again by itself.
     await run(() => {
       open.now.lines = [own({ message: SECOND, body: 'two', place: 2 })];
@@ -569,7 +579,7 @@ describe('a private chat on this device', () => {
     expect(open.chats.remove).not.toHaveBeenCalled();
     await discard();
     await run(() => data().seal?.removing?.onConfirm());
-    expect(open.chats.remove).toHaveBeenCalledWith({ chat: CHAT, message: FIRST });
+    expect(open.chats.remove).toHaveBeenCalledWith({ chat: ON_SCREEN, message: FIRST });
     expect(data().seal?.removing).toBeNull();
   });
 
@@ -673,38 +683,281 @@ describe('a private chat on this device', () => {
       open.tell();
     });
     await run(() => data().messages.items[0]?.onRemove?.());
-    expect(open.chats.remove).toHaveBeenCalledWith({ chat: CHAT, message: FIRST });
+    expect(open.chats.remove).toHaveBeenCalledWith({ chat: ON_SCREEN, message: FIRST });
   });
 
   it('marks what was seen on screen, once', async () => {
+    const lines = [
+      privateText({ message: FIRST, body: 'one' }),
+      privateText({ message: SECOND, body: 'two', place: 2 }),
+    ];
+    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, unread: 2 }], lines });
+    const { data } = await render(open);
+    expect(open.chats.markRead).not.toHaveBeenCalled();
+    for (const ids of [[FIRST, SECOND], [SECOND], [FIRST]]) {
+      await run(() => {
+        data().onVisibleChange(ids);
+      });
+    }
+    expect(open.chats.markRead.mock.calls).toEqual([
+      [{ chat: ON_SCREEN, upTo: { chat: CHAT, order: 2, place: 2 } }],
+    ]);
+  });
+
+  it('marks the new texts of a chat that was lost and goes on, whose places begin anew', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
-      chats: [known],
+      chats: [{ ...known, unread: 2 }],
       lines: [
         privateText({ message: FIRST, body: 'one' }),
         privateText({ message: SECOND, body: 'two', place: 2 }),
       ],
     });
     const { data } = await render(open);
-    expect(open.chats.markRead).not.toHaveBeenCalled();
     await run(() => {
       data().onVisibleChange([FIRST, SECOND]);
     });
+    expect(open.chats.markRead).toHaveBeenCalledOnce();
+    const next = 'the-chat-after-it';
     await run(() => {
-      data().onVisibleChange([SECOND]);
+      open.now.chats = [{ ...known, chat: next, unread: 1 }];
+      // What was there before moves up, and the first text of the new one has the first place again.
+      open.now.lines = [
+        privateText({ message: FIRST, body: 'one', order: -3 }),
+        privateText({ message: SECOND, body: 'two', place: 2, order: -2 }),
+        { key: 'restarted/-1', order: -1, type: 'restarted', at: 2_000 },
+        privateText({ message: THIRD, body: 'three', place: 1 }),
+      ];
+      open.tell();
     });
-    expect(open.chats.markRead.mock.calls).toEqual([[{ chat: CHAT, place: 2 }]]);
+    expect(data().messages.items.map(({ message, enter }) => [message.id, enter])).toEqual([
+      [FIRST, null],
+      [SECOND, null],
+      [THIRD, 'incoming'],
+    ]);
+    // Not before it was on the screen.
+    expect(open.chats.markRead).toHaveBeenCalledOnce();
+    await run(() => {
+      data().onVisibleChange([SECOND, THIRD]);
+    });
+    expect(open.chats.markRead).toHaveBeenCalledTimes(2);
+    expect(open.chats.markRead).toHaveBeenLastCalledWith({
+      chat: { ...ON_SCREEN, chat: next },
+      upTo: { chat: next, order: 1, place: 1 },
+    });
+  });
+
+  it('tells nothing as read after a return before the device has answered', async () => {
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [{ ...known, unread: 1 }],
+      lines: [privateText({ message: FIRST, body: 'one' })],
+    });
+    const { data } = await render(open);
+    await run(() => {
+      queryClientFake.setFocused(false);
+    });
+    await run(() => {
+      data().onVisibleChange([FIRST]);
+    });
+    let read = (): void => undefined;
+    const reading = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    const thread = open.chats.thread.getMockImplementation();
+    open.chats.thread.mockImplementationOnce(async (asked) => {
+      await reading;
+      return thread?.(asked) ?? null;
+    });
+    // The chat was lost while the app was away, and goes on as another one.
+    const next = 'the-chat-after-it';
+    open.now.chats = [{ ...known, chat: next, unread: 1 }];
+    open.now.lines = [
+      privateText({ message: FIRST, body: 'one', order: -1 }),
+      privateText({ message: SECOND, body: 'two', place: 1 }),
+    ];
+    await run(() => {
+      queryClientFake.setFocused(true);
+    });
+    expect(open.chats.markRead).not.toHaveBeenCalled();
+    await run(read);
+    await run(() => {
+      open.tell();
+    });
+    await run(() => {
+      data().onVisibleChange([FIRST, SECOND]);
+    });
+    expect(open.chats.markRead).toHaveBeenLastCalledWith({
+      chat: { ...ON_SCREEN, chat: next },
+      upTo: { chat: next, order: 1, place: 1 },
+    });
+  });
+
+  describe('where the chat is with somebody else by now', () => {
+    const lines = [privateText({ message: FIRST, body: 'For Dana alone' })];
+    /** The device has given the id to somebody else, and the list on the screen is still the old one. */
+    const handOver = (open: ReturnType<typeof privateChats>, more = open.now.chats): void => {
+      open.now.chats = [{ ...known, conversation: null, other: STRANGER.id }, ...more];
+    };
+    const another = privateChat({ chat: 'the-right-chat', conversation: ID, other: OTHER_ID });
+    const drawnBy = (result: { current: ThreadViewModel }): string =>
+      JSON.stringify(result.current);
+
+    it('draws nothing of it at the opening, and goes back to the list', async () => {
+      const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines });
+      open.chats.list.mockResolvedValueOnce(await open.chats.list());
+      handOver(open, []);
+      const { result } = await render(open);
+      expect(drawnBy(result)).not.toContain('For Dana alone');
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+      expect(open.chats.markRead).not.toHaveBeenCalled();
+    });
+
+    it('takes the lines away while it is open, and shows the chat with this person', async () => {
+      const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines });
+      const { data, result } = await render(open);
+      expect(data().messages.items).toHaveLength(1);
+      handOver(open, [another]);
+      open.now.lines = [privateText({ message: SECOND, body: 'With the right one' })];
+      let answerNow = (): void => undefined;
+      const list = open.chats.list.getMockImplementation();
+      open.chats.list.mockReturnValue(
+        new Promise((resolve) => {
+          answerNow = () => {
+            open.chats.list.mockImplementation(list ?? (() => Promise.resolve([])));
+            resolve(open.chats.list());
+          };
+        }),
+      );
+      await run(() => {
+        open.tell();
+      });
+      // The device has not said yet which chats there are.
+      expect(drawnBy(result)).not.toContain('For Dana alone');
+      await run(answerNow);
+      expect(data().other.user).toMatchObject({ id: OTHER_ID });
+      expect(data().messages.items.map(({ message }) => message.body)).toEqual([
+        'With the right one',
+      ]);
+      expect(open.chats.thread).toHaveBeenLastCalledWith(
+        expect.objectContaining({ chat: { ...ON_SCREEN, chat: 'the-right-chat' } }),
+      );
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('takes them away after a return from the background', async () => {
+      const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, unread: 1 }], lines });
+      const { result } = await render(open);
+      expect(drawnBy(result)).toContain('For Dana alone');
+      await run(() => {
+        queryClientFake.setFocused(false);
+      });
+      handOver(open, []);
+      await run(() => {
+        queryClientFake.setFocused(true);
+      });
+      expect(drawnBy(result)).not.toContain('For Dana alone');
+      expect(open.chats.markRead).not.toHaveBeenCalled();
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+    });
+
+    it('never draws what is kept from an earlier visit before the device has answered', async () => {
+      const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines });
+      const { unmount } = await render(open);
+      unmount();
+      open.chats.thread.mockReturnValue(new Promise(() => undefined));
+      writeMeToCache(queryClient.get(), fixtureMe());
+      const { result } = renderHookWithClient(() => useSealedThreadViewModel(ID, open));
+      await flush();
+      expect(result.current.status).toBe('loading');
+    });
+
+    it.each([
+      ['between the drawing and the press', 'before'],
+      ['between the press and the answer', 'after'],
+    ] as const)('accepts nobody when the name changes %s', async (_when, moment) => {
+      answer(conversation({ state: 'request_incoming', canSend: false }));
+      const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }], lines });
+      const { data, result } = await render(open);
+      const change = (): void => {
+        handOver(open, []);
+        answer(conversation({ state: 'request_incoming', canSend: false, other: STRANGER }));
+        open.now.chats = [{ ...known, other: STRANGER.id, isRequest: true }];
+        open.now.lines = [privateText({ message: SECOND, body: 'From Mallory' })];
+      };
+      if (moment === 'before') change();
+      else {
+        open.chats.accept.mockImplementationOnce(() => {
+          change();
+          return Promise.reject(wrongPerson());
+        });
+      }
+      await run(() => {
+        data().composer.onAccept();
+      });
+      // What was pressed on, not what a fresh look says.
+      expect(open.chats.accept).toHaveBeenCalledExactlyOnceWith({ chat: ON_SCREEN });
+      // The request stands there as it is now, and nothing calls it an error.
+      expect(result.current.status).toBe('ready');
+      expect(data().composer.mode).toBe('request');
+      expect(data().other.user).toMatchObject({ id: STRANGER.id });
+      expect(data().messages.items.map(({ message }) => message.body)).toEqual(['From Mallory']);
+      expect(data().toast).toBeNull();
+    });
+
+    it('sends, removes and deletes nothing, and leaves the words in the bar', async () => {
+      const open = privateChats(FIXTURE_USER_ID, {
+        chats: [known],
+        lines: [own({ message: FIRST, body: 'mine' })],
+      });
+      const calls = [
+        [
+          'send',
+          (data: ThreadReady) => {
+            data.composer.onSend('For Dana');
+          },
+        ],
+        [
+          'remove',
+          (data: ThreadReady) => {
+            data.messages.items[0]?.onRemove?.();
+          },
+        ],
+        [
+          'deleteChat',
+          (data: ThreadReady) => {
+            data.onDeleteConversation();
+          },
+        ],
+      ] as const;
+      for (const [call, press] of calls) {
+        const { data, unmount } = await render(open);
+        open.chats[call].mockRejectedValueOnce(wrongPerson());
+        await run(() => {
+          press(data());
+        });
+        expect(open.chats[call]).toHaveBeenCalledOnce();
+        expect(data().toast).toBeNull();
+        if (call === 'send') expect(data().composer.readDraft()).toBe('For Dana');
+        unmount();
+      }
+      expect(routerCalls).toEqual([]);
+    });
   });
 
   it('notes that a request was looked at, and lets nothing out by itself before it is answered', async () => {
     const lines = [privateText({ message: FIRST, body: 'see https://example.org' })];
-    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }], lines });
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [{ ...known, isRequest: true, unread: 1 }],
+      lines,
+    });
     const { data } = await render(open);
     const asked = stub.requests.length;
     await run(() => {
       data().onVisibleChange([FIRST]);
     });
     // The device alone is told, and the app sends no word of its own beside it.
-    expect(open.chats.markRead.mock.calls).toEqual([[{ chat: CHAT, place: 1 }]]);
+    expect(open.chats.markRead.mock.calls).toEqual([
+      [{ chat: ON_SCREEN, upTo: { chat: CHAT, order: 1, place: 1 } }],
+    ]);
     expect(stub.requests.slice(asked)).toEqual([]);
     expect(data().composer.linksAllowed).toBe(false);
     await run(() => {
@@ -745,9 +998,9 @@ describe('a private chat on this device', () => {
 
   it('says "Seen" under the last text that was read, until an answer comes', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
-      chats: [{ ...known, otherReadPlace: 1 }],
+      chats: [known],
       lines: [
-        own({ message: FIRST, body: 'one' }),
+        own({ message: FIRST, body: 'one', isSeen: true }),
         own({ message: SECOND, body: 'two', place: 2 }),
       ],
     });
@@ -774,7 +1027,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().composer.onAccept();
     });
-    expect(open.chats.accept).toHaveBeenCalledWith({ chat: CHAT });
+    expect(open.chats.accept).toHaveBeenCalledWith({ chat: ON_SCREEN });
     // The device knows it before the server's answer is read again.
     await run(() => {
       open.now.chats = [known];
@@ -823,7 +1076,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().onDeleteConversation();
     });
-    expect(open.chats.deleteChat).toHaveBeenLastCalledWith({ chat: CHAT });
+    expect(open.chats.deleteChat).toHaveBeenLastCalledWith({ chat: ON_SCREEN });
     // The server takes its conversation away with the texts.
     expect(stub.requests.filter(({ method }) => method === 'DELETE')).toEqual([]);
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
@@ -836,7 +1089,7 @@ describe('a private chat on this device', () => {
     await run(() => {
       data().onDeleteConversation();
     });
-    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: CHAT });
+    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN });
     expect(
       stub.requests.filter(({ method }) => method === 'DELETE').map(({ path }) => path),
     ).toEqual([`/v1/conversations/${ID}`]);
@@ -988,7 +1241,7 @@ describe('a private chat on this device', () => {
       data().composer.onSend('Hi Dana');
     });
     expect(open.chats.send).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ chat: CHAT }),
+      expect.objectContaining({ chat: ON_SCREEN }),
     );
   });
 

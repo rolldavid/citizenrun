@@ -133,8 +133,8 @@ export type SealedBinders = {
 type Input = {
   lines: readonly LineView[];
   conversationId: string;
-  /** Where the newest line stood as the chat was opened: what comes after it has just arrived. */
-  openedAt: number;
+  /** The texts that stood there as the chat was opened: what comes after them has just arrived. */
+  openedWith: ReadonlySet<string>;
   /** What was sent since then. */
   sentHere: ReadonlySet<string>;
   bind: SealedBinders;
@@ -182,8 +182,9 @@ const NOTHING_TO_DO = {
 function textEntry(
   line: TextLine,
   input: Input,
+  hasJustCome: boolean,
 ): { entry: ThreadMessage; standing: SendStanding | null } {
-  const { message, isOwn, place, order, state, content, removal } = line;
+  const { message, isOwn, place, state, content, removal } = line;
   const { bind } = input;
   // Taken away by its author: here at once, elsewhere as soon as the server has the word of it.
   const removed = state === 'removed' || content === null || removal === 'waiting';
@@ -202,7 +203,7 @@ function textEntry(
   const mayBeUnread = isOutgoing && line.mayBeUnread;
   // Nothing makes these words whole: they can only be dropped.
   const isBroken = state === 'refused' && line.refusal === 'malformed';
-  const isNew = isOwn ? input.sentHere.has(message) : place !== null && order > input.openedAt;
+  const isNew = isOwn ? input.sentHere.has(message) : place !== null && hasJustCome;
   return {
     entry: {
       ...NOTHING_TO_DO,
@@ -247,13 +248,16 @@ export function sealedLines(input: Input): {
   const messages: ThreadMessage[] = [];
   const standing: Record<string, SendStanding> = {};
   const notes: ChatNote[] = [];
-  for (const line of input.lines) {
+  // The numbers of the lines change when a chat goes on as another one; the names of its texts do not.
+  const lastOld = input.lines.findLastIndex(({ key }) => input.openedWith.has(key));
+  const isKnown = lastOld >= 0 || input.openedWith.size === 0;
+  for (const [index, line] of input.lines.entries()) {
     const after = messages.at(-1)?.message.id ?? null;
     switch (line.type) {
       case 'text': {
         // A blocked person's words stay from sight.
         if (line.state === 'blocked') break;
-        const { entry, standing: stands } = textEntry(line, input);
+        const { entry, standing: stands } = textEntry(line, input, isKnown && index > lastOld);
         messages.push(entry);
         if (stands !== null) standing[line.message] = stands;
         break;
@@ -444,18 +448,9 @@ export function shutHere({
 }
 
 /** "Seen": the newest own text that was read, unless something came back after it. */
-export function seenText(chat: ChatView | null, lines: readonly LineView[]): string | null {
-  const upTo = chat?.otherReadPlace ?? null;
-  if (upTo === null) return null;
+export function seenText(lines: readonly LineView[]): string | null {
   const seen = lines.findLast(
-    (line) =>
-      line.type === 'text' &&
-      line.isOwn &&
-      line.state === 'sent' &&
-      !line.mayBeUnread &&
-      line.removal !== 'waiting' &&
-      line.place !== null &&
-      line.place <= upTo,
+    (line) => line.type === 'text' && line.isOwn && line.isSeen && line.removal !== 'waiting',
   );
   if (seen?.type !== 'text') return null;
   const after = lines.slice(lines.indexOf(seen) + 1);
@@ -463,19 +458,29 @@ export function seenText(chat: ChatView | null, lines: readonly LineView[]): str
 }
 
 /**
- * The furthest place on screen that the person has not read before; null where there is none. In a
- * request too: that it was looked at is this person's own note, and the engine tells nobody.
+ * The last text of the other person that was on screen, to be told as read; null where there is none, or
+ * none after `marked`, the last that was told. In a request too: that it was looked at is this person's
+ * own note, and the engine tells nobody.
  */
-export function placeToMark(
+export function lineToMark(
   chat: ChatView | null,
   lines: readonly LineView[],
-  visible: ReadonlySet<string>,
-): number | null {
-  if (chat === null) return null;
-  const seen = lines.findLast(
+  { visible, marked }: { visible: ReadonlySet<string>; marked: string | null },
+): Extract<LineView, { type: 'text' }> | null {
+  if (chat === null || chat.unread === 0) return null;
+  const at = lines.findLastIndex(
     (line) =>
       line.type === 'text' && !line.isOwn && line.place !== null && visible.has(line.message),
   );
-  if (seen?.type !== 'text' || seen.place === null) return null;
-  return seen.place > chat.readPlace ? seen.place : null;
+  const seen = lines[at];
+  if (seen?.type !== 'text') return null;
+  const before = marked === null ? -1 : lines.findIndex(({ key }) => key === marked);
+  return at > before ? seen : null;
+}
+
+/** The texts the server has, by the name that stays with them. */
+export function placedTexts(lines: readonly LineView[]): ReadonlySet<string> {
+  return new Set(
+    lines.filter((line) => line.type === 'text' && line.place !== null).map(({ key }) => key),
+  );
 }

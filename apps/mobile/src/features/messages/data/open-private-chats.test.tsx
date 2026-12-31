@@ -120,9 +120,19 @@ describe('opening the private chats', () => {
     // What is written stays here until it can leave.
     const chat = await chats.chatWith({ person: OTHER_ID });
     const content = { t: 'text', body: 'Hello', files: [] } as const;
-    await chats.send({ chat, person: OTHER_ID, message: newId(), content, replyTo: null });
+    await chats.send({ chat, message: newId(), content, replyTo: null });
     const thread = await chats.thread({ chat, before: null, limit: 10 });
-    expect(thread?.lines[0]).toMatchObject({ isOwn: true, content });
+    expect(thread?.lines[0]).toMatchObject({ isOwn: true, isSeen: false, content });
+    expect(thread?.chat.onScreen).toEqual(chat);
+    // The same id under another name shows nothing, and takes nothing.
+    const wrong = { kind: 'dm', chat: chat.chat, person: CONVERSATION_ID } as const;
+    const refused = { code: 'wrong_person' };
+    await expect(chats.thread({ chat: wrong, before: null, limit: 10 })).rejects.toMatchObject(
+      refused,
+    );
+    await expect(
+      chats.send({ chat: wrong, message: newId(), content, replyTo: null }),
+    ).rejects.toMatchObject(refused);
   });
 
   it('goes on after a reload with chats that are kept for now, without a question', async () => {
@@ -145,8 +155,8 @@ describe('opening the private chats', () => {
         return thread && [thread.chat.other, thread.lines, thread.people.map((one) => one.account)];
       };
       const answers = [
-        (await chats.chatWith({ person: OTHER_ID })) === chat,
-        next === chat,
+        (await chats.chatWith({ person: OTHER_ID })).chat === chat.chat,
+        next.chat === chat.chat,
         await chats.list(null),
         await read(),
       ];
@@ -180,8 +190,7 @@ describe('opening the private chats', () => {
     expect(await chats.device(null)).toMatchObject({ state: 'new', hasOthers: true });
     await expect(
       chats.send({
-        chat: OTHER_ID,
-        person: OTHER_ID,
+        chat: { kind: 'dm', chat: OTHER_ID, person: OTHER_ID },
         message: newId(),
         content: { t: 'text', body: 'Hello', files: [] },
         replyTo: null,

@@ -8,7 +8,14 @@ import type {
 import type { UserSummary } from '@citizenrun/shared';
 import { useEffect } from 'react';
 
-import type { ChatView, OpenChats, ThisDevice, ThreadView } from '@/lib/protected-chats';
+import type {
+  ChatOnScreen,
+  ChatView,
+  LineStand,
+  OpenChats,
+  ThisDevice,
+  ThreadView,
+} from '@/lib/protected-chats';
 
 // What the private chats of this device answer, held like any other read. The answers come from the
 // device itself: nothing waits for a connection, and nothing here is stored.
@@ -20,7 +27,14 @@ const keys = {
   all: [KEY],
   device: [KEY, 'device'],
   list: [KEY, 'list'],
-  thread: (chat: string | null) => [KEY, 'thread', chat],
+  // By whom it is with: the chat of two people may go on as another one, and its page stays.
+  thread: (chat: ChatOnScreen | null, visit: number) => [
+    KEY,
+    'thread',
+    visit,
+    chat?.kind === 'dm' ? chat.person : null,
+    chat?.kind === 'dm' && chat.person !== null ? null : (chat?.chat ?? null),
+  ],
 } as const;
 
 const LOCAL = { networkMode: 'always', retry: false, staleTime: Infinity } as const;
@@ -28,6 +42,11 @@ const LOCAL = { networkMode: 'always', retry: false, staleTime: Infinity } as co
 /** Resolves once what is on screen was read again. */
 export function refreshSealed(client: QueryClient): Promise<void> {
   return client.invalidateQueries({ queryKey: keys.all });
+}
+
+/** Reads again which chats there are; resolves once that is known, or could not be. */
+export function rereadSealedList(client: QueryClient): Promise<void> {
+  return client.invalidateQueries({ queryKey: keys.list });
 }
 
 /** Reads again whenever something of the chats was stored. */
@@ -58,26 +77,37 @@ export function useSealedList({ chats }: OpenChats): UseQueryResult<readonly Cha
   });
 }
 
-/** The lines of one chat, the newest page first; idle while the device has no such chat. */
+/**
+ * The lines of one chat, the newest page first; idle while the device has no such chat. Whom a chat is
+ * with is asked anew each time a page begins to show it, and with every `visit` nothing of the last
+ * answer is left.
+ */
 export function useSealedThread(
   { chats }: OpenChats,
-  chat: string | null,
-): UseInfiniteQueryResult<InfiniteData<ThreadView | null, number | null>> {
+  chat: ChatOnScreen | null,
+  visit: number,
+): UseInfiniteQueryResult<InfiniteData<ThreadView | null, LineStand | null>> {
   return useInfiniteQuery<
     ThreadView | null,
     Error,
-    InfiniteData<ThreadView | null, number | null>,
+    InfiniteData<ThreadView | null, LineStand | null>,
     readonly unknown[],
-    number | null
+    LineStand | null
   >({
     ...LOCAL,
-    queryKey: keys.thread(chat),
+    staleTime: 0,
+    // Nothing is kept for the next visit: it could stand under a name it no longer belongs to.
+    gcTime: 0,
+    // The page asks by itself when it comes to the front, and waits for that answer.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    queryKey: keys.thread(chat, visit),
     queryFn:
       chat === null
         ? skipToken
         : ({ pageParam }) => chats.thread({ chat, before: pageParam, limit: LINES_PER_PAGE }),
     initialPageParam: null,
-    getNextPageParam: (page) => (page?.hasBefore === true ? page.lines[0]?.order : undefined),
+    getNextPageParam: (page) => (page?.hasBefore === true ? page.lines[0]?.stands : undefined),
   });
 }
 

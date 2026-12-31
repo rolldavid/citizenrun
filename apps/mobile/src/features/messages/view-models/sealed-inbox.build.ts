@@ -10,6 +10,8 @@ import { wordsOf } from './sealed-thread.build';
 // SCR-messages with private chats: the server says who a chat is with and in which order, and this
 // device what stands in it. No React, no clock, no wording.
 
+/** What a row needs of a chat; how a page names it is no part of that. */
+type ListedChat = Omit<ChatView, 'onScreen'>;
 type Last = NonNullable<ChatView['last']>;
 
 function isoOf(seconds: number): string {
@@ -31,7 +33,7 @@ function previewOf({ isOwn, content }: Last): ChatThread['preview'] {
 }
 
 /** The words of the last message, over what the server says of the chat. */
-function withLast(thread: ChatThread, { last, unread }: ChatView): ChatThread {
+function withLast(thread: ChatThread, { last, unread }: ListedChat): ChatThread {
   if (last === null) return thread;
   const at = isoOf(last.time);
   return {
@@ -55,7 +57,7 @@ const byActivity = (a: ChatEntry, b: ChatEntry): number =>
  */
 export function withSealedRows(
   rows: readonly ChatEntry[],
-  chats: readonly ChatView[],
+  chats: readonly ListedChat[],
   { takesDms, personOf }: { takesDms: boolean; personOf: (id: string) => UserSummary | null },
 ): readonly ChatEntry[] {
   const known = new Map(
@@ -125,7 +127,7 @@ export function asSilent<Row extends Entry>(rows: readonly Row[]): readonly Row[
 /** The first words of a request, and whether they were looked at, which only this device knows. */
 export function withSealedRequests(
   rows: readonly ConversationEntry[],
-  chats: readonly ChatView[],
+  chats: readonly ListedChat[],
 ): readonly ConversationEntry[] {
   return rows.map((row) => {
     const chat = chats.find(
