@@ -53,6 +53,8 @@ const UNSEEN = {
 export function AvatarStack({ people }: AvatarStackProps): JSX.Element | null {
   const theme = useTheme();
   const ground = useContext(AvatarStackGroundContext) ?? 'bg';
+  // On a tinted row a disc of letters takes the plain ground, so it stays a disc.
+  const disc = ground === 'tintBlue' ? 'surface' : 'tint';
   const [front, back] = people;
   if (front === undefined) {
     return null;
@@ -66,6 +68,7 @@ export function AvatarStack({ people }: AvatarStackProps): JSX.Element | null {
           name={front.name}
           handle={front.handle}
           decorative={true}
+          ground={disc}
         />
       </View>
     );
@@ -79,6 +82,7 @@ export function AvatarStack({ people }: AvatarStackProps): JSX.Element | null {
           name={back.name}
           handle={back.handle}
           decorative={true}
+          ground={disc}
         />
       </View>
       <View style={[FRONT, { backgroundColor: theme.color[ground] }]}>
@@ -88,6 +92,7 @@ export function AvatarStack({ people }: AvatarStackProps): JSX.Element | null {
           name={front.name}
           handle={front.handle}
           decorative={true}
+          ground={disc}
         />
       </View>
     </View>
