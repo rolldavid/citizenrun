@@ -166,7 +166,12 @@ describe('a cell as a row, for a window too narrow for two tiles', () => {
   it('keeps room for a second line where there is one alone', () => {
     const row = rowOf({
       kind: 'office',
-      office: { ...OFFICE, filingStatus: 'unknown', filingOpens: null, filingDeadline: null },
+      office: {
+        ...OFFICE,
+        filingStatus: 'dates_not_known',
+        filingOpens: null,
+        filingDeadline: null,
+      },
     });
     expect(linesOf(row)).toHaveLength(2);
     expect(linesOf(row)[1]).toBe('&nbsp;');
