@@ -45,6 +45,7 @@ export { noDateText } from './text/no-date.ts';
 export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
+export { paySetByFallback, paySetByLabel } from './text/pay-set-by.ts';
 export { holdersNotKnownText, saysSeatsNotKnown, seatsNotKnown } from './text/seats-known.ts';
 export { capitalized, firstSentence } from './text/sentence.ts';
 export { sentOrNull } from './text/sent-or-null.ts';
@@ -57,6 +58,7 @@ export type { DealInput } from './text/deal-line.ts';
 export type { WindowConflicts, WindowDispute, WindowTrack } from './text/disputed-window.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
+export type { PaySetByInput } from './text/pay-set-by.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
 // @citizenrun/shared/win-path there.
 export * from './web/index.ts';

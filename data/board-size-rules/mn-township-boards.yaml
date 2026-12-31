@@ -8,6 +8,8 @@ sources:
   - url: https://ecklestownship.gov/
   - url: https://www.mnpublicnotice.com/
   - url: https://krwc1360.com/wright-county-townships-elect-2026-officers/
+  - url: https://www.sos.state.mn.us/elections-voting/election-results/
+  - url: https://www.co.beltrami.mn.us/
 sizes:
   - state: MN
     unit_key: census:106996
@@ -66,6 +68,106 @@ sizes:
     basis: official_source
     source: 5
     derived_from: 'Monticello Township elects a five-member Board of Supervisors (Minn. Stat. 367.33).'
+    arrangement: at_large
+    grade: B
+    replaces_default: true
+  - state: MN
+    unit_key: census:129011
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'State result file of November prints supervisor seats up to D or E (Scambler Township, Otter Tail County).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:107172
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'State result file of November prints supervisor seats up to D or E (Haven Township, Sherburne County).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:168514
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'State result file of November prints supervisor seats up to D or E (Denmark Township, Washington County).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:128902
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'State result file of November prints supervisor seats up to D or E (Athens Township, Isanti County).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:168022
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'State result file of November prints supervisor seats up to D or E (Dovre Township, Kandiyohi County).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:193561
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'County list of town officers prints five supervisors (Bemidji Township, Beltrami County).'
+    arrangement: at_large
+    grade: B
+    replaces_default: true
+  - state: MN
+    unit_key: census:167743
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'County list of town officers prints five supervisors (Frohn Township, Beltrami County).'
+    arrangement: at_large
+    grade: B
+    replaces_default: true
+  - state: MN
+    unit_key: census:106957
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'County list of town officers prints five supervisors (Ten Lake Township, Beltrami County).'
+    arrangement: at_large
+    grade: B
+    replaces_default: true
+  - state: MN
+    unit_key: census:167757
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'County list of town officers prints five supervisors (Turtle Lake Township, Beltrami County).'
+    arrangement: at_large
+    grade: B
+    replaces_default: true
+  - state: MN
+    unit_key: census:168545
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'County list of town officers prints five supervisors (Wilson Township, Winona County).'
     arrangement: at_large
     grade: B
     replaces_default: true

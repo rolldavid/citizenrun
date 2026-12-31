@@ -831,7 +831,11 @@ describe('Vermont statute pass, municipal', () => {
     );
     expect(officers).toHaveLength(72);
     for (const entry of officers) {
-      expect(entry.pay, entry.key).toEqual({ local: true });
+      expect(entry.pay, entry.key).toMatchObject({
+        local: true,
+        set_by: 'town_meeting',
+        citation: '24 V.S.A. § 932',
+      });
     }
   });
 

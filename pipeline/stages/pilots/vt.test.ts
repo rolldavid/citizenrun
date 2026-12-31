@@ -718,8 +718,10 @@ describe('Vermont statute pass, merged', () => {
     const town = family('municipal').template.template.government_types.find(
       (t) => t.kind === 'township',
     );
-    expect(town?.offices.find((o) => o.key === 'town-clerk-floor-1')?.pay).toEqual({
+    expect(town?.offices.find((o) => o.key === 'town-clerk-floor-1')?.pay).toMatchObject({
       local: true,
+      set_by: 'town_meeting',
+      citation: '24 V.S.A. § 932',
     });
   });
 

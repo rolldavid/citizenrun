@@ -19,6 +19,12 @@ import { SOURCE_IDS as WA_FILING_FEE_IDS, waFilingFeeRegister } from './wa-filin
 import { SOURCE_IDS as SC_MASC_IDS, scMascRegister } from './sc-masc.ts';
 import { SOURCE_IDS as GA_OPEN_PAY_IDS, gaOpenPayRegister } from './ga-open-pay.ts';
 import { SOURCE_IDS as PHL_EARNINGS_IDS, phlEarningsRegister } from './phl-earnings.ts';
+import {
+  SD_PAY_NOTICES_ID,
+  WI_PAY_NOTICES_ID,
+  sdPayNoticesRegister,
+  wiPayNoticesRegister,
+} from './sd-wi-pay-notices.ts';
 import { SOURCE_IDS as WPRDC_ALLEGHENY_IDS, wprdcAlleghenyRegister } from './wprdc-allegheny.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
@@ -50,6 +56,8 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   { register: kyDlgRegister(), sourceIds: KY_DLG_IDS },
   ...nhSurveys.map((issue) => ({ register: nhRegister(issue), sourceIds: [issue.id] })),
   { register: iowaRegister(), sourceIds: [IA_ISAC_REGISTER] },
+  { register: sdPayNoticesRegister, sourceIds: [SD_PAY_NOTICES_ID] },
+  { register: wiPayNoticesRegister, sourceIds: [WI_PAY_NOTICES_ID] },
   // The open-data payroll registers states publish for their local governments.
   ...STATE_PAYROLL_ENTRIES,
 ]);
