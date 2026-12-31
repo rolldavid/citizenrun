@@ -1,4 +1,4 @@
-import { insertRateCounter, insertRecordBody } from '@citizenrun/db/testing';
+import { insertJurisdiction, insertRateCounter, insertRecordBody } from '@citizenrun/db/testing';
 import { RecordCoverageSchema } from '@citizenrun/shared';
 import type { RecordCoverage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -128,6 +128,31 @@ describe('GET /v1/records/coverage', () => {
     await expectEnvelope(await get(), 'not_found');
     await turnOn();
     await expectEnvelope(await get('?scope=nc'), 'invalid_request');
+  });
+
+  it('a local body that is not shown is left out; a chamber that is not shown stays, with its reason', async () => {
+    await turnOn();
+    await ncBodies();
+    for (const [n, stage] of (['off', 'listed'] as const).entries()) {
+      await insertRecordBody(testApp.deps.db, {
+        sourceKey: `legistar:fixture-city-${String(n)}`,
+        name: `Fixture City Council ${String(n)}`,
+        tier: 'local',
+        scope: 'NC',
+        state: 'NC',
+        officeTypeIds: ['city-council'],
+        legistarClient: `fixture-city-${String(n)}`,
+        jurisdictionId: (await insertJurisdiction(testApp.deps.db, { kind: 'city' })).id,
+        stage,
+      });
+    }
+    const body = await coverage('?scope=NC');
+    expect(body.bodies.map((item) => item.bodyKey).sort()).toEqual([
+      'legistar:fixture-city-1',
+      'nc-house',
+      'nc-senate',
+    ]);
+    expect(bodyOf(body, 'nc-senate')?.reason).toBe(NO_DATA_REASON);
   });
 
   it('allows logged-out reads', async () => {

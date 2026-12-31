@@ -282,19 +282,26 @@ function rollCallsPerBody(rollCalls: readonly BRollCall[]): Map<string, number> 
 /** 10, the hold: per body part with coverage `votes`, staged roll calls against the last bundle's. */
 function gate10(rows: FinalRows, previous: PreviousBundle | null): GateResult {
   const staged = rollCallsPerBody(rows.roll_calls);
-  const lines: string[] = [];
+  const before = new Map<string, number>();
+  for (const file of previous?.manifest.files ?? []) {
+    if (file.name === 'roll_calls') {
+      before.set(file.part, (before.get(file.part) ?? 0) + file.rows);
+    }
+  }
+  // The bodies that would hold come first: the detail is cut at its longest length.
+  const holds: string[] = [];
+  const others: string[] = [];
   for (const body of rows.record_bodies) {
-    if (previous === null || body.coverage !== 'votes') continue;
-    const live = previous.manifest.files
-      .filter((file) => file.name === 'roll_calls' && file.part === body.source_key)
-      .reduce((sum, file) => sum + file.rows, 0);
+    if (body.coverage !== 'votes') continue;
+    const live = before.get(body.source_key) ?? 0;
     if (live === 0) continue;
     const n = staged.get(body.source_key) ?? 0;
     const hold = n * 100 < live * HOLD_SHARE;
-    lines.push(
+    (hold ? holds : others).push(
       `${body.source_key}: staged ${String(n)}, live ${String(live)}, hold_expected ${String(hold)}`,
     );
   }
+  const lines = [...holds, ...others];
   return {
     name: 'records_gate_10',
     passed: true,
@@ -321,28 +328,51 @@ export function checkRecordsGates(
   ];
 }
 
+const LOCAL_BODY_PREFIX = 'legistar:';
 const PER_BODY_CHECKS = ['motion_rules', 'recall', 'people_missing'] as const;
 
 /**
  * `motion_rules:<body>`, `recall:<body>` and `people_missing:<body>` for every body, copied from
- * the scope outputs' `_meta.json` checks; one the outputs lack is a failure.
+ * the scope outputs' `_meta.json` checks; one the outputs lack is a failure. The passed lines of the
+ * local bodies with no roll call in the bundle (`withVotes` holds the others) are one line,
+ * `bodies_without_votes`, that counts them by what their first line says.
  */
 export function perBodyChecks(
   bodies: readonly string[],
   scopeChecks: readonly CheckLine[],
+  withVotes: ReadonlySet<string>,
 ): GateResult[] {
   const byName = new Map(scopeChecks.map((check) => [check.name, check]));
   const out: GateResult[] = [];
+  const counted = new Map<string, number>();
   for (const body of bodies) {
+    const folded = body.startsWith(LOCAL_BODY_PREFIX) && !withVotes.has(body);
     for (const kind of PER_BODY_CHECKS) {
       const name = bodyCheckName(kind, body);
       const found = byName.get(name);
+      if (folded && found?.passed === true) {
+        if (kind === 'motion_rules') {
+          counted.set(found.detail, (counted.get(found.detail) ?? 0) + 1);
+        }
+        continue;
+      }
       out.push(
         found === undefined
           ? { name, passed: false, detail: 'not in the scope output' }
           : { name, passed: found.passed, detail: found.detail === '' ? '-' : clip(found.detail) },
       );
     }
+  }
+  if (counted.size > 0) {
+    const total = [...counted.values()].reduce((sum, n) => sum + n, 0);
+    const parts = [...counted]
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([detail, n]) => `${detail} (${String(n)})`);
+    out.push({
+      name: 'bodies_without_votes',
+      passed: true,
+      detail: clip(`${String(total)} local bodies with no vote: ${parts.join(', ')}`),
+    });
   }
   return out;
 }
