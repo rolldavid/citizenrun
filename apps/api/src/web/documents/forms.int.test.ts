@@ -55,7 +55,7 @@ const STATEMENT =
 const NEW_PAGES = [
   ['/child-safety', formatDate(LEGAL_DATE, 'en', 'long')],
   ['/delete-account', formatDate(LEGAL_DATE, 'en', 'long')],
-  ['/dmca', 'December 21, 2026'],
+  ['/dmca', 'December 31, 2026'],
   ['/credits', 'December 21, 2026'],
 ] as const;
 const FORM_PAGES = ['/support', '/report-intimate-image'] as const;
