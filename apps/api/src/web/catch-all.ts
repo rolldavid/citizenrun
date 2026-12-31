@@ -355,11 +355,10 @@ async function exploreShell(
       : renderDataBlock(
           buildPublicPageData({ route: 'explore', data: withLightOutlines(page), issues }),
         );
-  const tags = renderHeadTags(meta, ctx.appName, {
+  const head = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
     heroCss: opensPlace ? false : 'explore',
   });
-  const head = opensPlace ? tags : `${tags}${assets.preloadsAt(c.req.path, query)}`;
   const body = bodyFor(c, deps.env, hero + data);
   return shellResponse(
     c,
@@ -435,7 +434,7 @@ async function signInShell(
 
 /**
  * Campaigns and Chats for a person with a session: the frame and the head of the page, the same for
- * everybody, and the links to the code of the page. Null for every other address, and for one with a
+ * everybody. Null for every other address, and for one with a
  * query, which asks the app for something of its own.
  */
 function listShell(
@@ -450,11 +449,7 @@ function listShell(
   if (view === null) {
     return null;
   }
-  const html = fillShellParts(
-    assets.shellAt(path),
-    listHead(appName) + assets.preloadsAt(path),
-    bodyFor(c, deps.env, view),
-  );
+  const html = fillShellParts(assets.shellAt(path), listHead(appName), bodyFor(c, deps.env, view));
   return shellResponse(c, assets, shellFor(viewer, html), 200);
 }
 

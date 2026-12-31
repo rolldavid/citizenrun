@@ -790,13 +790,17 @@ describe('logged-out redirects and route classes', () => {
         (match) => match[1] ?? '',
       );
     };
-    for (const name of ['explore', 'campaigns', 'chats']) {
-      expect(await fetchedBy(`/${name}`), name).toEqual([CHUNK, scriptOf(name)]);
-    }
-    expect(await fetchedBy('/explore', {})).toEqual([CHUNK, scriptOf('explore')]);
-    for (const path of ['/explore?view=map', '/activity', `/office/${office.slug}`]) {
+    // On a slow line the two would come together, and the app's first file, which everything waits for, late.
+    for (const path of [
+      '/explore',
+      '/campaigns',
+      '/chats',
+      '/activity',
+      `/office/${office.slug}`,
+    ]) {
       expect(await fetchedBy(path), path).toEqual([]);
     }
+    expect(await fetchedBy('/explore', {})).toEqual([]);
   });
 
   it('/activity logged out redirects to /sign-in?next=%2Factivity with no-store', async () => {
