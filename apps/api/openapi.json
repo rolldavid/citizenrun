@@ -32115,7 +32115,7 @@
         ],
         "x-route": {
           "auth": "optional",
-          "rateLimit": "auth.nonce",
+          "rateLimit": "auth.passkeyChallenge",
           "public": true,
           "allowWhenSuspended": true
         },
