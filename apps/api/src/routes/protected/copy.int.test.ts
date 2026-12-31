@@ -1,14 +1,20 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { fetchPresignedGet, getTestDb, uploadWithPolicy } from '@citizenrun/db/testing';
-import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { passkeys, sessions } from '@citizenrun/db';
+import {
+  fetchPresignedGet,
+  getTestDb,
+  insertPasskey,
+  uploadWithPolicy,
+} from '@citizenrun/db/testing';
+import { eq, sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   COPY_KEYS_FOR_PASSKEY_PER_DAY,
   COPY_TURNS_PER_DAY,
 } from '../../services/protected/limits.ts';
 import { onPasskeyRemoved } from '../../services/protected/on-passkey-removed.ts';
-import { passkeyProof } from '../../services/protected/passkey-proof.ts';
 import type { ProtectedCopies, ProtectedCopyPieces } from '../../services/protected/wire.ts';
+import { sha256Hex } from '@citizenrun/shared/crypto';
 import { flagsOf } from '../../deps.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -19,15 +25,10 @@ import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';
 
 // The sealed copy of a person's chats: who may read which keys and pieces, and what a day allows.
 
-vi.mock(import('../../services/protected/passkey-proof.ts'), () => ({
-  passkeyProof: vi.fn(() => Promise.resolve(null)),
-}));
-
 const DAY = 86_400_000;
 let testApp: TestApp;
 
 beforeEach(async () => {
-  vi.mocked(passkeyProof).mockResolvedValue(null);
   await openProtected(true);
   testApp = await createTestApp();
 });
@@ -36,12 +37,25 @@ const turnRecovery = (enabled: boolean) =>
   getTestDb().execute(
     sql`update app_flags set enabled = ${enabled} where key = 'protected_recovery'`,
   );
-/** This session has just proved the passkey, or nothing. */
-const proves = (credentialId: string | null, isRemoved = false) => {
-  vi.mocked(passkeyProof).mockResolvedValue(
-    credentialId === null ? null : { credentialId, isRemoved },
-  );
-};
+/** Somebody touches this passkey of theirs in the session of the phone. `isRemoved`: it is off the account. */
+async function touches(phone: TestPhone, credentialId: string, isRemoved = false): Promise<void> {
+  const db = getTestDb();
+  const now = testApp.deps.clock.now();
+  const known = await db.$count(passkeys, eq(passkeys.credentialId, credentialId));
+  if (known === 0) {
+    await insertPasskey(db, { userId: phone.account, credentialId });
+  }
+  await db
+    .update(passkeys)
+    .set({ removedAt: isRemoved ? now : null })
+    .where(eq(passkeys.credentialId, credentialId));
+  const touched = await db
+    .update(sessions)
+    .set({ passkeyCredentialId: credentialId, passkeyProvedAt: now })
+    .where(eq(sessions.tokenHash, sha256Hex(phone.auth.token)))
+    .returning({ id: sessions.id });
+  expect(touched).toHaveLength(1);
+}
 
 /** The list of a person as a test goes on with it. */
 class Signer {
@@ -127,16 +141,25 @@ describe('the sealed copy', () => {
     // A new phone has no device yet. It gets the copy with the passkey, and without it nothing.
     const phone = await ann.another();
     await refused(await phone.get('/chat-copy'), 'device_not_active');
-    proves(credential);
+    await touches(phone, credential);
     expect(await copiesOf(phone)).toMatchObject([
       { signingKey, keys: [{ to: passkey, sealed: forPasskey?.sealed }] },
     ]);
+    // The touch gives the key once. The pieces come for an hour after it, and the older keys for minutes.
+    await refused(await phone.get('/chat-copy'), 'device_not_active');
+    const keys = `/chat-copy/keys?copy=${mine?.copy ?? ''}&before=9`;
+    expect((await phone.get(keys)).status).toBe(200);
+    testApp.deps.clock.advance(5 * 60_000);
+    await refused(await phone.get(keys), 'device_not_active');
     expect((await phone.get(path)).status).toBe(200);
+    testApp.deps.clock.advance(55 * 60_000);
+    await refused(await phone.get(path), 'device_not_active');
+    await touches(phone, credential);
+    expect(await copiesOf(phone)).toHaveLength(1);
     // Nobody else gets it, with a passkey of their own or by its id.
     const ben = await TestPhone.ready(testApp);
     expect(await copiesOf(ben)).toEqual([]);
     await refused(await ben.get(path), 'not_found');
-    const keys = `/chat-copy/keys?copy=${mine?.copy ?? ''}&before=9`;
     await refused(await ben.get(keys), 'not_found');
   });
 
@@ -243,7 +266,7 @@ describe('a passkey that goes', () => {
     expect(await toldOf()).toEqual([]);
 
     const phone = await ann.another();
-    proves(credential, true);
+    await touches(phone, credential, true);
     const [before] = await copiesOf(phone);
     expect(before).toMatchObject({
       ...{ signingKey, keys: [{ version: 1, to: passkey }] },
@@ -254,7 +277,9 @@ describe('a passkey that goes', () => {
     const { pieces } = await phone.took<ProtectedCopyPieces>(await phone.get(path));
     expect(pieces.map(({ number }) => number)).toEqual([1]);
     testApp.deps.clock.advance(30 * DAY);
-    expect(await copiesOf(await ann.another())).toEqual([]);
+    const later = await ann.another();
+    await touches(later, credential, true);
+    expect(await copiesOf(later)).toEqual([]);
   });
 
   it('off the account in any other way ends its key, and the copy waits for another one', async () => {
@@ -264,8 +289,9 @@ describe('a passkey that goes', () => {
       onPasskeyRemoved(tx, { userId: ann.account, credentialId: credential, now }),
     );
     expect(await copiesOf(ann)).toMatchObject([{ isDue: true, keys: [{ until: null }] }]);
-    proves(credential, true);
-    const [mine] = await copiesOf(await ann.another());
+    const phone = await ann.another();
+    await touches(phone, credential, true);
+    const [mine] = await copiesOf(phone);
     expect(mine?.keys[0]?.until).not.toBeNull();
     expect(await toldOf()).toEqual([]);
   });
@@ -275,8 +301,9 @@ describe('a passkey that goes', () => {
     await ann.took(await list.sign({ action: 'recovery_remove', device: passkey }));
     expect(await toldOf()).toEqual([{ template: 'chats_copy_aside', userId: ann.account }]);
     expect(await copiesOf(ann)).toEqual([]);
-    proves(credential, true);
-    const [aside] = await copiesOf(await ann.another());
+    const phone = await ann.another();
+    await touches(phone, credential, true);
+    const [aside] = await copiesOf(phone);
     expect(aside?.asideUntil).not.toBeNull();
     // The list it was written under is given with it, for the server gives it nowhere else.
     expect(aside?.entries).toHaveLength(3);
@@ -289,7 +316,7 @@ describe('a passkey that goes', () => {
     const reset = { entry: phone.entry({ identity }), copy: newKey(1, phone.device) };
     await phone.took(await phone.post('/chat-devices/reset', reset));
     expect(await toldOf()).toEqual([{ template: 'chats_fresh_start', userId: ann.account }]);
-    proves(credential);
+    await touches(phone, credential);
     // The new device has the new one, and the passkey the one of before.
     const copies = await copiesOf(phone);
     expect(copies.map(({ asideUntil }) => asideUntil === null)).toEqual([true, false]);
@@ -313,12 +340,15 @@ describe('what a day allows', () => {
 
   it('is twenty readings of the key with a passkey, and the devices have their own', async () => {
     const { ann, credential } = await withCopy();
-    proves(credential);
     for (let n = 1; n <= COPY_KEYS_FOR_PASSKEY_PER_DAY; n += 1) {
+      testApp.deps.clock.advance(1_000);
+      await touches(ann, credential);
       expect((await ann.get('/chat-copy')).status).toBe(200);
     }
+    testApp.deps.clock.advance(1_000);
+    await touches(ann, credential);
     await refused(await ann.get('/chat-copy'), 'daily_limit_reached');
-    proves(null);
+    // That touch is used up, so now it is the device that asks.
     expect((await ann.get('/chat-copy')).status).toBe(200);
   });
 

@@ -2,12 +2,16 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import {
+  chatCopies,
+  chatCopyKeys,
+  chatCopyPieces,
   chatCursors,
   chatDeviceLists,
   chatDevices,
   chatEnvelopes,
   chatIdentities,
   chatKeyPackages,
+  chatPasskeyKeys,
   chatQueues,
 } from '../schema/protected.ts';
 
@@ -47,6 +51,36 @@ export async function insertChatDevice(
     package: randomBytes(64),
     expiresAt: new Date(now.getTime() + 84 * 24 * 60 * 60 * 1000),
   });
+  return id;
+}
+
+/**
+ * A sealed copy with the key of one passkey, a front piece and a large one, which is an object with this
+ * key. `asideAt`: when it was set aside, with its passkey gone.
+ */
+export async function insertChatCopy(
+  db: Db,
+  input: { userId: string; objectKey: string; asideAt?: Date; now: Date },
+): Promise<string> {
+  const { userId, objectKey, asideAt = null, now } = input;
+  const [id, keyId, identity] = [randomUUID(), randomUUID(), randomBytes(48)];
+  const createdAt = asideAt ?? now;
+  await db.insert(chatCopies).values({
+    ...{ id, accountId: userId, identity, version: 1, highest: 1, bytes: 40 + 200_000 },
+    ...{ state: asideAt === null ? 'current' : 'aside', asideAt, createdAt, updatedAt: createdAt },
+  });
+  await db.insert(chatPasskeyKeys).values({
+    ...{ accountId: userId, identity, keyId, credential: randomBytes(32) },
+    ...{ sealed: randomBytes(64), createdAt, goneAt: asideAt },
+  });
+  await db
+    .insert(chatCopyKeys)
+    .values({ copyId: id, toId: keyId, version: 1, sealed: randomBytes(64) });
+  const piece = { copyId: id, revision: 1, keyVersion: 1, state: 'stored', createdAt };
+  await db.insert(chatCopyPieces).values([
+    { ...piece, id: randomUUID(), number: 0, bytes: 40, data: randomBytes(40) },
+    { ...piece, id: randomUUID(), number: 1, bytes: 200_000, objectKey },
+  ]);
   return id;
 }
 

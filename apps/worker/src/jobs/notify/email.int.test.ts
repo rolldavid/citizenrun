@@ -323,6 +323,18 @@ describe('J-notify.email after a fresh start of private chats', () => {
     expect(mailer.sent).toHaveLength(1);
   });
 
+  it('tells it in the same way when only the copy that brings the chats back was set aside', async () => {
+    const user = await insertUser(getTestDb(), { notificationSettings: ALL_OFF });
+    const payload = { template: 'chats_copy_aside', userId: user.id } as const;
+    const { outcome, mailer } = await runJob(notifyEmail, payload, runOptions(newId()));
+    expect([outcome, mailer.sent.length]).toEqual(['completed', 1]);
+    const [email] = mailer.sent;
+    expect(email).toMatchObject({ to: [user.email], headers: {} });
+    expect(email?.subject).not.toBe(SUBJECT);
+    expect(email?.text).toContain('on March 5, 2027 at 11:30 PM UTC.');
+    expect(anyLineHolds(user.email ?? '')).toBe(false);
+  });
+
   it('comes again after an outage, and not for a refused address or a closed account', async () => {
     const db = getTestDb();
     const user = await insertUser(db);

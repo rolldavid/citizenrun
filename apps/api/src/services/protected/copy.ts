@@ -60,10 +60,36 @@ type Front = z.infer<typeof ProtectedCopyArrivedBodySchema>['front'];
 
 const frontIn = (front: Front) => ({ ...front, data: bytesOf(front.data) });
 
-/** Who asks: a proved passkey, a device, or one that has done both. 403 for anybody else. */
-async function readersOf(deps: Deps, viewer: Viewer, now: Date): Promise<CopyReader[]> {
-  const proven = await passkeyProof(deps.db, { sessionId: viewer.sessionId, now });
-  if (proven === null) {
+/** How long after a touch its passkey still gets the pieces, of which there can be many. They open nothing. */
+const PIECES_AFTER_TOUCH_MS = 60 * 60 * 1000;
+
+/** Uses up the touch of a session, which gives the key once. False: it was used before. */
+async function useTouch(db: Db, sessionId: string, now: Date): Promise<boolean> {
+  // index: sessions_pkey
+  const used = await db.execute<{ one: number }>(
+    sql`update sessions set passkey_copy_read_at = ${now.toISOString()}::timestamptz
+        where id = ${sessionId}::uuid
+          and (passkey_copy_read_at is null or passkey_copy_read_at < passkey_proved_at)
+        returning 1 as one`,
+    'objects',
+  );
+  return used.length > 0;
+}
+
+/**
+ * Who asks: a proved passkey, a device, or one that has done both. 403 for anybody else. `of`: for the key
+ * a touch counts once, for the keys of before some minutes, and for the pieces an hour.
+ */
+async function readersOf(
+  deps: Deps,
+  viewer: Viewer,
+  of: 'key' | 'older keys' | 'pieces',
+  now: Date,
+): Promise<CopyReader[]> {
+  const { sessionId } = viewer;
+  const withinMs = of === 'pieces' ? PIECES_AFTER_TOUCH_MS : undefined;
+  const proven = await passkeyProof(deps.db, { sessionId, now, withinMs });
+  if (proven === null || (of === 'key' && !(await useTouch(deps.db, sessionId, now)))) {
     return [{ device: await deviceIdOf(deps.db, viewer) }];
   }
   const passkey = { credential: bytesOf(proven.credentialId), isRemoved: proven.isRemoved };
@@ -104,8 +130,14 @@ async function copiesFor(
 }
 
 /** One of them, by its id. */
-async function copyFor(deps: Deps, viewer: Viewer, id: string, now: Date): Promise<Opened> {
-  const copies = await copiesFor(deps, viewer, await readersOf(deps, viewer, now), now);
+async function copyFor(
+  deps: Deps,
+  viewer: Viewer,
+  id: string,
+  of: 'older keys' | 'pieces',
+  now: Date,
+): Promise<Opened> {
+  const copies = await copiesFor(deps, viewer, await readersOf(deps, viewer, of, now), now);
   const copy = copies.find((one) => one.id === id.toLowerCase());
   if (copy === undefined) {
     throw new ApiError('not_found');
@@ -135,7 +167,7 @@ async function pieceAnswer(deps: Deps, piece: StoredCopyPiece, now: Date): Promi
 export async function readCopy(deps: Deps, viewer: Viewer): Promise<ProtectedCopies> {
   await requirePart(deps, 'protected_recovery');
   const now = deps.clock.now();
-  const readers = await readersOf(deps, viewer, now);
+  const readers = await readersOf(deps, viewer, 'key', now);
   await countCopyKey(deps.db, viewer.userId, readers, now);
   const copies = await copiesFor(deps, viewer, readers, now);
   return {
@@ -167,7 +199,7 @@ export async function readOlderKeys(
 ): Promise<ProtectedCopyKeys> {
   await requirePart(deps, 'protected_recovery');
   const now = deps.clock.now();
-  const { id: copyId, reader } = await copyFor(deps, viewer, copy, now);
+  const { id: copyId, reader } = await copyFor(deps, viewer, copy, 'older keys', now);
   const input = { accountId: viewer.userId, reader, copyId, before, now };
   const { keys, more } = await readKeysOfCopy(deps.db, input);
   return { keys: keys.map(keyAnswer), more };
@@ -181,7 +213,7 @@ export async function readPiecesOfCopy(
 ): Promise<ProtectedCopyPieces> {
   await requirePart(deps, 'protected_recovery');
   const now = deps.clock.now();
-  const found = await copyFor(deps, viewer, copy, now);
+  const found = await copyFor(deps, viewer, copy, 'pieces', now);
   const { pieces, more } = await readCopyPieces(deps.db, {
     ...{ copyId: found.id, upTo: newestKey(found), before, limit },
     bytes: ANSWER_BYTES,

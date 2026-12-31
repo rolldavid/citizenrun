@@ -9,12 +9,16 @@ import {
   chatAttachments,
   chatCursors,
   chatDeviceProofs,
+  chatCopies,
+  chatCopyKeys,
+  chatCopyPieces,
   chatDevices,
   chatEnvelopes,
   chatKeyClaims,
   chatQueues,
   chatSealedFiles,
   chatInvitations,
+  chatPasskeyKeys,
   chatTreePieces,
   passkeys,
   closedSessions,
@@ -56,6 +60,7 @@ import {
   users,
 } from '@citizenrun/db';
 import {
+  insertChatCopy,
   insertChatDevice,
   insertChatQueue,
   captureLogs,
@@ -110,7 +115,7 @@ import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
-import { treePieceKey } from '@citizenrun/shared/storage';
+import { copyPieceKey, treePieceKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -406,6 +411,10 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_people: { none: 'goes with its chat, or with the account' },
   chat_tree_pieces: { rules: ['N44'] },
   chat_sealed_files: { rules: ['H14'] },
+  chat_copies: { rules: ['H14'] },
+  chat_copy_keys: { rules: ['H14'] },
+  chat_copy_pieces: { rules: ['H14'] },
+  chat_passkey_keys: { rules: ['H14'] },
 };
 
 /** An open discussion of an office no other row names. */
@@ -3633,6 +3642,20 @@ describe('J-cleanup.retention', () => {
     expect(captureLogs().lines.some((line) => line.raw.includes('trees/'))).toBe(false);
   });
 
+  it('the weekly sweep takes a piece of a sealed copy that no row names', async () => {
+    const clock = new FakeClock();
+    const [kept, stray] = [copyPieceKey(randomUUID()), copyPieceKey(randomUUID())];
+    const { id: userId } = await insertUser(getTestDb());
+    await insertChatCopy(getTestDb(), { userId, objectKey: kept, now: clock.now() });
+    for (const key of [kept, stray]) await putObject(key);
+    clock.advance(3 * DAY_MS);
+    captureLogs().clear();
+    await runScope('weekly', clock);
+    expect(await stillStored([kept, stray])).toEqual([kept]);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(captureLogs().lines.some((line) => line.raw.includes('copies/'))).toBe(false);
+  });
+
   it('the weekly sweep deletes nothing and raises an alert when it finds too much', async () => {
     const clock = new FakeClock();
     const [strayInChats, strayOriginal] = [
@@ -3747,6 +3770,43 @@ describe('J-cleanup.retention', () => {
     expect(left).toEqual([{ chat: chat.id, place: 4 }]);
     expect(await db.$count(chatDeviceProofs, eq(chatDeviceProofs.accountId, ann.id))).toBe(1);
     expect(ruleRows()['H14']).toBe(3 + 3 + 1);
+  });
+
+  it('H14 a sealed copy set aside goes after thirty days, with its keys, its pieces and their objects', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const { id: userId } = await insertUser(db);
+    const [over, aside, current, closed] = Array.from({ length: 4 }, () =>
+      copyPieceKey(randomUUID()),
+    ) as [string, string, string, string]; // four of them
+    for (const key of [over, aside, current, closed]) await putObject(key);
+    const asideFor = (ms: number) => shift(now, -ms);
+    await insertChatCopy(db, { userId, objectKey: over, asideAt: asideFor(30 * DAY_MS), now });
+    const kept = [
+      await insertChatCopy(db, {
+        ...{ userId, objectKey: aside, now },
+        asideAt: asideFor(30 * DAY_MS - 1),
+      }),
+      await insertChatCopy(db, { userId, objectKey: current, now }),
+    ];
+    // Somebody closes the account: the rows of the copy go with it, and the objects within the hour.
+    const { id: leaver } = await insertUser(db);
+    await insertChatCopy(db, { userId: leaver, objectKey: closed, now });
+    await db.delete(users).where(eq(users.id, leaver));
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    const left = await db.select({ id: chatCopies.id }).from(chatCopies);
+    expect(left.map(({ id }) => id).sort()).toEqual([...kept].sort());
+    expect(await db.$count(chatCopyKeys)).toBe(2);
+    expect(await db.$count(chatPasskeyKeys)).toBe(2);
+    expect(await db.$count(chatCopyPieces)).toBe(4);
+    expect(await stillStored([over, aside, current, closed])).toEqual([aside, current]);
+    // Nothing of it is kept in the trash, where a deleted chat would stand for another week.
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(captureLogs().lines.some((line) => line.raw.includes('copies/'))).toBe(false);
   });
 
   it('H14 a kept answer to a request for keys goes after fifteen minutes', async () => {
