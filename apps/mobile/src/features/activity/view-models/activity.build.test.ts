@@ -5,7 +5,6 @@ import type {
   PersonSummary,
   UserSummary,
 } from '@citizenrun/shared';
-import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -19,7 +18,6 @@ import {
   claimPromptPeople,
   isShownInActivity,
   loadedRows,
-  localDayOf,
   newestId,
 } from './activity.build';
 import type { ClaimAction, ClaimPrompt } from './activity.build';
@@ -278,6 +276,7 @@ function page(
 }
 
 const noop = (): void => undefined;
+const isFresh = (n: NotificationView): boolean => !n.read;
 const noClaim = (): null => null;
 
 describe('isShownInActivity', () => {
@@ -354,14 +353,12 @@ describe('isShownInActivity', () => {
     expect(isShownInActivity(unknownType)).toBe(false);
     const built = buildActivity({
       pages: [page([unknownNotice, unknownType, { ...VIEWS.follow, id: id(3) }])],
-      zone: 'America/New_York',
+      isFresh,
       onOpen: noop,
       onToggleFollow: noop,
       claimAction: noClaim,
     });
-    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
-      id(3),
-    ]);
+    expect(built.map((row) => row.notification.id)).toEqual([id(3)]);
   });
 });
 
@@ -471,75 +468,56 @@ describe('activityAction', () => {
 });
 
 describe('buildActivity', () => {
-  it('groups by the local day, not UTC', async () => {
-    const run = () => {
-      const late = declaration(1, '2027-03-06T03:30:00Z');
-      const early = declaration(2, '2027-03-06T05:30:00Z');
-      expect(localDayOf(late.createdAt, 'America/New_York')).toBe('2027-03-05');
-      expect(localDayOf(early.createdAt, 'America/New_York')).toBe('2027-03-06');
-      const built = buildActivity({
-        pages: [page([early, late])],
-        zone: 'America/New_York',
-        onOpen: noop,
-        onToggleFollow: noop,
-        claimAction: noClaim,
-      });
-      return built.days.map((day) => [day.date, day.rows.map((row) => row.notification.id)]);
-    };
-    const expected = [
-      ['2027-03-06', [id(2)]],
-      ['2027-03-05', [id(1)]],
-    ];
-    expect(run()).toEqual(expected);
-    await eachZone(() => {
-      expect(run()).toEqual(expected);
-    });
-  });
-
-  it("keeps the API's order inside a day and puts the newest day first", () => {
-    const a = declaration(1, '2027-03-07T14:00:00Z');
-    const b = declaration(2, '2027-03-07T18:00:00Z'); // later, but sent second
-    const c = declaration(3, '2027-03-05T14:00:00Z');
-    const d = declaration(4, '2027-03-06T14:00:00Z');
-    const built = buildActivity({
-      pages: [page([a, b, c]), page([d])],
-      zone: 'America/New_York',
+  const rowsOf = (pages: NotificationsPage[], fresh = isFresh): string[] =>
+    buildActivity({
+      pages,
+      isFresh: fresh,
       onOpen: noop,
       onToggleFollow: noop,
       claimAction: noClaim,
-    });
-    expect(built.days.map((day) => day.date)).toEqual(['2027-03-07', '2027-03-06', '2027-03-05']);
-    expect(built.days[0]?.rows.map((row) => row.notification.id)).toEqual([id(1), id(2)]);
-    expect(built.days.every((day) => day.rows.length > 0)).toBe(true);
+    }).map((row) => row.notification.id);
+
+  it("is one list in the API's order, over every page and every day", () => {
+    const a = declaration(4, '2027-03-07T14:00:00Z');
+    const b = declaration(3, '2027-03-07T18:00:00Z');
+    const c = declaration(2, '2027-03-05T14:00:00Z');
+    const d = declaration(1, '2027-03-04T14:00:00Z');
+    expect(rowsOf([page([a, b, c]), page([d])])).toEqual([id(4), id(3), id(2), id(1)]);
   });
 
-  it("puts the first page's pinned rows apart", () => {
+  it("puts the first page's pinned rows first", () => {
     const pinned = { ...VIEWS.deadline_changed, id: id(10) };
     const laterPinned = { ...VIEWS.deadline_changed, id: id(11) };
-    // A read deadline_changed row keeps its stored flag and arrives in items.
-    const readChanged = {
-      ...VIEWS.deadline_changed,
-      id: id(12),
-      read: true,
-      createdAt: '2027-03-04T15:00:00Z',
-    };
-    const built = buildActivity({
-      pages: [
-        page([declaration(1, '2027-03-05T15:00:00Z'), readChanged], [pinned]),
+    expect(
+      rowsOf([
+        page([declaration(12, '2027-03-05T15:00:00Z')], [pinned]),
         page([declaration(2, '2027-03-03T15:00:00Z')], [laterPinned]),
-      ],
-      zone: 'America/New_York',
-      onOpen: noop,
-      onToggleFollow: noop,
-      claimAction: noClaim,
-    });
-    expect(built.pinned.map((row) => row.notification.id)).toEqual([id(10)]);
-    const dayIds = built.days.flatMap((day) => day.rows.map((row) => row.notification.id));
-    expect(dayIds).toEqual([id(1), id(12), id(2)]);
-    expect(dayIds).not.toContain(id(10));
-    expect(built.days.find((day) => day.date === '2027-03-04')?.rows[0]?.notification.id).toBe(
-      id(12),
-    );
+      ]),
+    ).toEqual([id(10), id(12), id(2)]);
+  });
+
+  it('a row that stood first keeps its place for the visit that reads it, and no longer', () => {
+    const deadline = { ...VIEWS.deadline_changed, id: id(10) };
+    const prompt = { ...VIEWS.claim_prompt, id: id(11), pinned: true };
+    const others = [
+      declaration(13, '2027-03-05T15:00:00Z'),
+      declaration(9, '2027-03-04T15:00:00Z'),
+    ];
+    const [newer, older] = others;
+    if (newer === undefined || older === undefined) throw new Error('two rows');
+    const first = rowsOf([page(others, [deadline, prompt])]);
+    // The changed deadline first, though the prompt is newer.
+    expect(first).toEqual([id(10), id(11), id(13), id(9)]);
+    // Read, the server lists both among the others, by their time.
+    const read = [
+      newer,
+      { ...prompt, read: true },
+      { ...deadline, read: true, pinned: true },
+      older,
+    ];
+    const seenNow = new Set([id(10), id(11)]);
+    expect(rowsOf([page(read)], (n) => seenNow.has(n.id))).toEqual(first);
+    expect(rowsOf([page(read)], () => false)).toEqual([id(13), id(11), id(10), id(9)]);
   });
 
   it('builds each row with its link, its action, and an open callback', () => {
@@ -554,7 +532,7 @@ describe('buildActivity', () => {
           { ...VIEWS.follow, id: id(3), createdAt: '2027-03-05T14:00:00Z' },
         ]),
       ],
-      zone: 'America/New_York',
+      isFresh,
       onOpen: (row) => {
         opened.push(row.id);
       },
@@ -563,8 +541,9 @@ describe('buildActivity', () => {
       },
       claimAction: noClaim,
     });
-    const [row, follow] = built.days[0]?.rows ?? [];
-    expect(built.days[0]?.rows).toHaveLength(2);
+    const [row, follow] = built;
+    expect(built).toHaveLength(2);
+    expect(row?.fresh).toBe(true);
     expect(row?.href).toBe('/office/fixture-county-treasurer');
     expect(row?.action).toBeNull();
     row?.onOpen();
@@ -637,14 +616,12 @@ describe('candidate rows', () => {
     expect(isShownInActivity(futureType)).toBe(false);
     const built = buildActivity({
       pages: [page([...kept, futureType])],
-      zone: 'America/New_York',
+      isFresh,
       onOpen: noop,
       onToggleFollow: noop,
       claimAction: noClaim,
     });
-    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual(
-      kept.map((n) => n.id),
-    );
+    expect(built.map((row) => row.notification.id)).toEqual(kept.map((n) => n.id));
   });
 
   it('links each new type to its page', () => {
@@ -726,51 +703,30 @@ describe('candidate rows', () => {
     };
     const unread = buildActivity({
       pages: [page([filing], [prompt])],
-      zone: 'America/New_York',
+      isFresh,
       onOpen: noop,
       onToggleFollow: noop,
       claimAction,
     });
-    expect(unread.pinned.map((row) => row.notification.id)).toEqual([id(30)]);
-    expect(unread.pinned[0]?.action).toMatchObject({ kind: 'claim', status: 'idle' });
-    const dayRows = unread.days.flatMap((day) => day.rows);
-    expect(dayRows.map((row) => row.notification.id)).toEqual([id(31)]);
-    expect(dayRows[0]?.action).toBeNull();
+    expect(unread.map((row) => row.notification.id)).toEqual([id(30), id(31)]);
+    expect(unread[0]?.action).toMatchObject({ kind: 'claim', status: 'idle' });
+    expect(unread[1]?.action).toBeNull();
     expect(calls).toEqual([id(30)]);
 
-    // Once opened, the API lists it in its day: the same action, its stored flag kept.
+    // Once read, the API lists it by its time: the same action, its stored flag kept.
     const opened = { ...prompt, read: true };
     const read = buildActivity({
       pages: [page([opened, filing])],
-      zone: 'America/New_York',
+      isFresh,
       onOpen: noop,
       onToggleFollow: noop,
       claimAction,
     });
-    expect(read.pinned).toEqual([]);
-    const readRows = read.days.flatMap((day) => day.rows);
-    expect(readRows.map((row) => row.notification.id)).toEqual([id(30), id(31)]);
-    expect(readRows[0]?.notification.pinned).toBe(true);
-    expect(readRows[0]?.action).toMatchObject({ kind: 'claim', status: 'idle' });
-    expect(readRows[1]?.action).toBeNull();
+    expect(read.map((row) => row.notification.id)).toEqual([id(30), id(31)]);
+    expect(read[0]?.notification.pinned).toBe(true);
+    expect(read[0]?.action).toMatchObject({ kind: 'claim', status: 'idle' });
+    expect(read[1]?.action).toBeNull();
     expect(calls).toEqual([id(30), id(30)]);
-  });
-
-  it('moves no claim prompt between the two lists', () => {
-    // Where the API lists a prompt decides where it stands, not its read or pinned flag.
-    const inPinned: ClaimPrompt = { ...VIEWS.claim_prompt, id: id(32), read: true };
-    const inItems: ClaimPrompt = { ...VIEWS.claim_prompt, id: id(33), read: false };
-    const built = buildActivity({
-      pages: [page([inItems], [inPinned])],
-      zone: 'America/New_York',
-      onOpen: noop,
-      onToggleFollow: noop,
-      claimAction: noClaim,
-    });
-    expect(built.pinned.map((row) => row.notification.id)).toEqual([id(32)]);
-    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
-      id(33),
-    ]);
   });
 
   it('looks up the distinct people of the claim prompts, pinned first, five at most', () => {

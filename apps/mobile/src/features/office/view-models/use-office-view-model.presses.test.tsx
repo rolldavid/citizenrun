@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { openSharing, takeShared } from '@/test/shares';
@@ -92,6 +94,8 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  setSignUpRequest(null);
+  linksFake.reset();
   shareFake.reset();
 });
 
@@ -158,6 +162,76 @@ describe('the presses of the office page', () => {
     });
     expect(shareFake.calls.at(-1)?.op).toBe('release');
     expect(readyOf(hook.result.current).shareMenu.open).toBe(false);
+  });
+
+  describe('from before it is known who is here', () => {
+    const early = async () => {
+      setSessionPresence('unknown');
+      linksFake.scriptPageViewer('account');
+      return loaded(withViewer({ following: false, bookmarked: true }));
+    };
+    const shownBy = (hook: Awaited<ReturnType<typeof loaded>>) => {
+      const { following, bookmarked } = readyOf(hook.result.current).office.viewer;
+      return { following, bookmarked };
+    };
+    const pressBoth = (hook: Awaited<ReturnType<typeof loaded>>): void => {
+      press(hook, (data) => {
+        data.actions.onToggleFollow();
+      });
+      press(hook, (data) => {
+        data.actions.onToggleBookmark();
+      });
+    };
+
+    it('show at once, and are sent once an account is here', async () => {
+      const hook = await early();
+      pressBoth(hook);
+      expect(shownBy(hook)).toEqual({ following: true, bookmarked: false });
+      expect(order).toEqual([]);
+      expect(signUpRequest()).toBeNull();
+      act(() => {
+        setSessionPresence('present');
+      });
+      await waitFor(() => {
+        expect(order).toEqual(['setFollowing:on', 'setBookmarked:off']);
+      });
+      expect(signUpRequest()).toBeNull();
+    });
+
+    it('go back where nobody is here, and ask for an account', async () => {
+      const hook = await early();
+      press(hook, (data) => {
+        data.actions.onToggleFollow();
+      });
+      expect(shownBy(hook).following).toBe(true);
+      act(() => {
+        setSessionPresence('absent');
+      });
+      expect(shownBy(hook).following).toBe(false);
+      await waitFor(() => {
+        expect(signUpRequest()?.action).toMatchObject({ kind: 'follow_office', slug: SLUG });
+      });
+      expect(order).toEqual([]);
+    });
+
+    it('send nothing when the second press took the first one back', async () => {
+      const hook = await early();
+      for (const following of [true, false]) {
+        press(hook, (data) => {
+          data.actions.onToggleFollow();
+        });
+        expect(shownBy(hook).following).toBe(following);
+      }
+      act(() => {
+        setSessionPresence('present');
+      });
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 10);
+        });
+      });
+      expect(order).toEqual([]);
+    });
   });
 
   it('change nothing without an account', async () => {

@@ -311,6 +311,43 @@ test('step 3: Follow and Bookmark change at once and persist', async ({ page }) 
   }
 });
 
+test('Follow and Bookmark pressed before it is known who is here show at once and are sent after', async ({
+  page,
+}) => {
+  const { officeWithDeadline } = seedFacts();
+  await page.goto(`/office/${officeWithDeadline}`);
+  await expect(page.getByTestId(office.now)).toBeVisible();
+  const officeId = await resetToggles(page, officeWithDeadline);
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().includes(officeId)) sent.push(request.url());
+  });
+  try {
+    const sayWhoIsHere = await holdRequests(page, 'GET', operationPath('getMe'));
+    await page.reload();
+    const follow = page.getByTestId(office.followButton);
+    const bookmark = page.getByTestId(office.bookmarkButton);
+    await follow.click();
+    await expect(follow).toHaveText(common.ui.actions.following, { timeout: OPTIMISTIC_MS });
+    await bookmark.click();
+    await expect(bookmark).toHaveAccessibleName(common.ui.actions.bookmarked, {
+      timeout: OPTIMISTIC_MS,
+    });
+    expect(sent).toEqual([]);
+    sayWhoIsHere();
+    await expect.poll(() => sent.length).toBe(2);
+    await expect(follow).toHaveText(common.ui.actions.following);
+    await page.unrouteAll({ behavior: 'wait' });
+    await page.waitForLoadState('networkidle');
+
+    await page.reload();
+    await expect(follow).toHaveText(common.ui.actions.following);
+    await expect(bookmark).toHaveAccessibleName(common.ui.actions.bookmarked);
+  } finally {
+    await resetToggles(page, officeWithDeadline);
+  }
+});
+
 test('step 4: an office whose pay is not known says nothing of it', async ({ page }) => {
   const { officeNotKnown } = seedFacts();
   await page.goto(`/office/${officeNotKnown}`);

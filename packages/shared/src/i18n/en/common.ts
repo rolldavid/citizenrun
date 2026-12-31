@@ -354,7 +354,7 @@ export const common = {
     keys: { enter: 'Enter', left: 'Left arrow', right: 'Right arrow' },
     row: { unread: 'Unread. {{label}}' },
     tabs: { withCount: '{{label}}, {{count}}' },
-    notification: { withAge: '{{text}} {{age}}', pinned: 'Pinned. {{text}}' },
+    notification: { withAge: '{{text}} {{age}}' },
     avatar: { label: 'Photo of {{name}}' },
     badge: { overflow: '99+', atLeast: '{{count}}+' },
     issueGrid: { star: 'Star {{name}}' },

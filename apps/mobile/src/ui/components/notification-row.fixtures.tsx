@@ -18,7 +18,6 @@ const GROUPED =
   "@danaokafor and 3 other people say they're running for County Treasurer. Not verified.";
 const DEADLINE = 'Filing for County Treasurer closes Fri, Nov 27.';
 const EXPORT_READY = 'Your data export is ready. Download it from Settings within 24 hours.';
-const CHANGED = 'The filing details for County Treasurer changed. Check your run plan.';
 const CLAIM = 'Someone filed for County Treasurer. Is this you?';
 const LONG_REST =
   ", who has lived on Alder Street in Fixture Wren County since the spring of 2009 and works nights at the county hospital, says they're running for County Treasurer in the general election this November. Not verified.";
@@ -33,7 +32,7 @@ function named(rest: string): NotificationRowProps['text'] {
   );
 }
 
-/** A small button beside a row or under a notice; it does nothing here. */
+/** A small button beside a row; it does nothing here. */
 function action(label: string, testID: string): NonNullable<NotificationRowProps['action']> {
   return (
     <Button variant="secondary" size="sm" label={label} onPress={() => undefined} testID={testID} />
@@ -47,16 +46,6 @@ const READ = {
   ageLabel: AGE,
   unread: false,
   href: OFFICE,
-} as const;
-
-const PINNED = {
-  leading: { kind: 'office', illustration: 'county-treasurer' },
-  text: CHANGED,
-  accessibleText: CHANGED,
-  ageLabel: 'Thu, Nov 12, 2:14 pm',
-  unread: false,
-  pinned: true,
-  href: RUN_PLAN,
 } as const;
 
 export const STATES = {
@@ -88,17 +77,23 @@ export const STATES = {
     href: '/settings',
     testID: 'gallery.notification-row-account-notice',
   },
-  // A changed deadline stays first until it is opened: a notice with the pin, no age and no dot.
-  pinned: { ...PINNED, testID: 'gallery.notification-row-pinned' },
-  pinnedUnread: { ...PINNED, unread: true, testID: 'gallery.notification-row-pinned-unread' },
-  pinnedWithAction: {
-    ...PINNED,
+  claim: {
+    leading: { kind: 'office', illustration: 'county-treasurer' },
     text: CLAIM,
     accessibleText: CLAIM,
+    ageLabel: AGE,
     unread: true,
-    action: action('This is me', 'gallery.notification-row-pinned-with-action-action'),
+    action: action('This is me', 'gallery.notification-row-claim-action'),
     href: OFFICE,
-    testID: 'gallery.notification-row-pinned-with-action',
+    testID: 'gallery.notification-row-claim',
+  },
+  unreadGrouped: {
+    ...READ,
+    leading: { kind: 'avatars', people: [LUIS, DANA] },
+    text: named(" and 3 other people say they're running for County Treasurer. Not verified."),
+    accessibleText: GROUPED,
+    unread: true,
+    testID: 'gallery.notification-row-unread-grouped',
   },
   withAction: {
     ...READ,

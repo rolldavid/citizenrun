@@ -10,7 +10,6 @@ import {
   newMoneySentence,
   newVoteNote,
   newVoteSentence,
-  relativeAge,
   sentOrNull,
 } from '@citizenrun/shared';
 import type {
@@ -29,6 +28,7 @@ import type { ActivityRow } from '../view-models/activity.types';
 
 import type { ClaimActionButtonProps } from './claim-action-button';
 import { RichSentence, markName, splitMarked } from './rich-sentence';
+import { rowAge } from './row-age';
 
 export type ActivityRowCtx = {
   locale: string;
@@ -639,16 +639,11 @@ function claimOf(row: ActivityRow): ActivityRowProps['claim'] {
   return { status: action.status, onPress: action.onPress };
 }
 
-/**
- * SCR-activity: one row as C-NotificationRow draws it. `place` is the list the row arrived in:
- * 'pinned' for a row of the pinned list, 'day' for a row under a day heading. The pinned form
- * follows the place, never the stored flag.
- */
+/** SCR-activity: one row as C-NotificationRow draws it, with how old it is or the day it came. */
 export function presentActivityRow(
   row: ActivityRow,
   t: TFunction,
   ctx: ActivityRowCtx,
-  place: 'pinned' | 'day',
 ): ActivityRowProps | null {
   const parts = partsOf(row, t, ctx);
   if (parts === null) {
@@ -656,10 +651,8 @@ export function presentActivityRow(
   }
   return {
     ...parts,
-    // How long ago, on no zone's clock (L-relative-age).
-    ageLabel: relativeAge(row.notification.createdAt, ctx.now, ctx.locale, t),
-    unread: !row.notification.read,
-    pinned: place === 'pinned',
+    ageLabel: rowAge(row.notification.createdAt, ctx.zone, ctx.now, ctx.locale, t),
+    unread: row.fresh,
     followBack: followBackOf(row),
     claim: claimOf(row),
     href: row.href,

@@ -1,10 +1,5 @@
 export const activity = {
   title: 'Activity',
-  day: {
-    today: 'Today',
-    yesterday: 'Yesterday',
-  },
-  markAllRead: 'Mark all as read',
   empty: {
     title: 'Nothing yet.',
     action: 'Explore offices',
