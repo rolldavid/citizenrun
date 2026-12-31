@@ -610,6 +610,7 @@ describe('the registered sources', () => {
       'ny-seneca-results',
       'ny-dutchess-results',
       'ny-westchester-canvass',
+      'ny-monroe-villages',
       'county-local-vote-papers',
       'enhanced-voting',
       'county-archive-official',

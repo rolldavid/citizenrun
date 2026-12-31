@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { filingsRunContext } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import {
@@ -300,6 +300,7 @@ describe('oh-cnm adapter', () => {
       },
     ];
     const parsed = parseOhCnm(combineOhCnmRecords(mixed));
+    expectNoPersonalData(parsed.rows);
     expect(parsed.rows.map((r) => [r.row.name, r.row.election_date])).toEqual([
       ['Elena Novak', '2025-11-04'],
       ['Alex Mercer', '2027-11-02'],

@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { filingsRunContext } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
 import {
@@ -160,6 +160,7 @@ describe('tx-county-local adapter', () => {
     const parsed = parseTxCountyLocal(csv);
     expect(parsed.errors).toBe(0);
     expect(parsed.rows).toHaveLength(2);
+    expectNoPersonalData(parsed.rows);
     expect(parsed.statusLabels).toEqual(['unopposed']);
     expect(parsed.rows.map((r) => [r.row.name, r.row.status, r.row.jurisdiction_text])).toEqual([
       ['Alex Mercer', 'qualified', 'Lufkin ISD'],

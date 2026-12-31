@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
-import { filingsRunContext } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import {
   CLARK_CANDFILE_EXCLUDED_SCOPES,
@@ -216,6 +216,7 @@ describe('nv-clark-candidates adapter', () => {
     const parsed = parseNvClarkCandidates(rawBytes, EMPTY_PARSE_CTX);
     expect(parsed.errors).toBe(0);
     expect(parsed.rows).toHaveLength(7);
+    expectNoPersonalData(parsed.rows);
     expect(parsed.summaryChecks).toEqual([
       {
         year: 2026,

@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { Fetcher } from '../../../lib/fetch/types.ts';
-import { filingsRunContext } from '../../../testing/filings.ts';
+import { expectNoPersonalData, filingsRunContext } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import {
   PA_PHILA_BOE_INDEX_URL,
@@ -162,6 +162,7 @@ describe('pa-phila-boe-candidates adapter', () => {
     const parsed = parsePhilaBoeCandidates(rawBytes, EMPTY_PARSE_CTX);
     expect(parsed.errors).toBe(0);
     expect(parsed.rows).toHaveLength(2);
+    expectNoPersonalData(parsed.rows);
     for (const item of parsed.rows) {
       expect(item.row.status).toBe('committee_registered');
       expect(item.row.status).not.toBe('filed');
