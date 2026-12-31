@@ -20119,6 +20119,10 @@
             },
             "minItems": 1,
             "maxItems": 100
+          },
+          "request": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
