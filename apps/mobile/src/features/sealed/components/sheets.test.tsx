@@ -416,7 +416,7 @@ describe('a new place, on the others', () => {
 
 describe('the small parts', () => {
   const cards = Object.values(fixtures.over).flatMap(({ card }) =>
-    card === null || card.kind === 'added' ? [] : [card],
+    card === null || card.kind === 'added' || card.kind === 'replaced' ? [] : [card],
   );
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
@@ -427,6 +427,35 @@ describe('the small parts', () => {
     for (const button of buttons) fireEvent.click(button);
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks anew first where the chats do not open, and has starting over quietly under it', async () => {
+    const card = {
+      kind: 'replaced',
+      isBusy: false,
+      onAgain: vi.fn(),
+      onStartOver: vi.fn(),
+      onClose: vi.fn(),
+    } as const;
+    await draw(<ChatsCardRow card={card} />);
+    expect(text()).toContain("Your chats can't be opened right now.");
+    expect(text()).not.toMatch(/wrong with your account/);
+    const names = within(document.body)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label') ?? button.textContent);
+    expect(names).toEqual(['Try again', 'Close', 'Start over']);
+    press('sealed.card-again');
+    expect(card.onAgain).toHaveBeenCalledOnce();
+    expect(card.onStartOver).not.toHaveBeenCalled();
+    press('unlock.start-over');
+    expect(card.onStartOver).toHaveBeenCalledOnce();
+    press('sealed.card-close');
+    expect(card.onClose).toHaveBeenCalledOnce();
+    // While it is asked, nothing is given up.
+    await draw(<ChatsCardRow card={{ ...card, isBusy: true }} />);
+    expect(screen.getByTestId('sealed.card-again').getAttribute('aria-busy')).toBe('true');
+    press('unlock.start-over');
+    expect(card.onStartOver).toHaveBeenCalledOnce();
   });
 
   it('asks before a program is saved, by the name it really has', async () => {

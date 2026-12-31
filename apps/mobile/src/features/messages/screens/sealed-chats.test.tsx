@@ -226,12 +226,20 @@ describe('a private chat of two', () => {
 
   it('opens the chats from an open one, says that it is at it, and what went wrong', async () => {
     const onOpen = vi.fn();
-    const shutBar = async (state: 'resting' | 'opening' | 'failed') => {
+    const shutBar = async (
+      state: 'resting' | 'opening' | 'failed',
+      more: Partial<ThreadReady> = {},
+    ) => {
       const seal = sealedFixtures.sealIn({ shut: { reason: 'locked', state, onOpen } });
-      await draw(thread(threads.threadSealedLocked, { seal }));
+      await draw(thread(threads.threadSealedLocked, { seal, ...more }));
       return screen.getByTestId('messages.composer-closed').textContent;
     };
-    expect(await shutBar('resting')).toBe('Your chats are locked');
+    const { messages } = threadData(threads.threadSealedLocked);
+    expect(await shutBar('resting', { messages: { ...messages, items: [] } })).toBe(
+      'Your chats are locked',
+    );
+    // Over it stand texts from before, which anybody can see are not locked.
+    expect(await shutBar('resting')).toBe('');
     expect(screen.getByTestId('messages.unlock').textContent).toBe('Open my chats');
     fireEvent.click(screen.getByTestId('messages.unlock'));
     expect(onOpen).toHaveBeenCalledOnce();
@@ -413,9 +421,8 @@ describe('the list of chats', () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealArrivingFirst} />);
     expect(text()).toContain('Getting your chats');
     expect(text()).not.toMatch(/No chats/i);
-    // A line on the way, and no other way on beside writing to somebody.
     expect(screen.queryByTestId('messages.empty-explore')).toBeNull();
-    expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     expect(screen.queryByRole('heading', { name: /Getting your chats/ })).toBeNull();
   });
 

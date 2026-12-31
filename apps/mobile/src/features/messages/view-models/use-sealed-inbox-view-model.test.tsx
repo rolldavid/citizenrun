@@ -128,7 +128,7 @@ afterEach(() => {
 /** Presses what the line over the list offers. */
 function press(data: Awaited<ReturnType<typeof render>>): void {
   const card = data().seal?.card;
-  if (card === null || card === undefined) throw new Error('no line');
+  if (card == null || card.kind === 'replaced') throw new Error('no line');
   act(card.onGo);
 }
 
@@ -196,14 +196,47 @@ describe('the chats with what this device holds', () => {
     expect(onSync.mock.calls).toEqual([[false]]);
   });
 
-  it.each([
-    ['replaced', { state: 'replaced' }],
-    ['twoLists', { isListForged: true }],
-  ] as const)('offers a fresh start where the own list is not right: %s', async (kind, fields) => {
+  it('asks anew where another list stands for the account, and starts over only when told', async () => {
     const open = privateChats(FIXTURE_USER_ID);
-    open.now.device = { ...open.now.device, ...fields };
+    open.now.device = { ...open.now.device, state: 'replaced' };
     const data = await render(open);
-    expect(data().seal?.card?.kind).toBe(kind);
+    const card = () => {
+      const now = data().seal?.card;
+      if (now?.kind !== 'replaced') throw new Error(`expected replaced, got ${String(now?.kind)}`);
+      return now;
+    };
+    const asked = vi.mocked(open.chats.sync).mock.calls.length;
+    let answer = (): void => undefined;
+    vi.mocked(open.chats.sync).mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = () => {
+          resolve(null);
+        };
+      }),
+    );
+    act(card().onAgain);
+    expect(vi.mocked(open.chats.sync).mock.calls).toHaveLength(asked + 1);
+    expect(card().isBusy).toBe(true);
+    expect(onSync).not.toHaveBeenCalled();
+    act(answer);
+    await flush();
+    expect(card().isBusy).toBe(false);
+    // Without an answer the button can be pressed again as well.
+    vi.mocked(open.chats.sync).mockRejectedValueOnce(new Error('offline'));
+    act(card().onAgain);
+    await flush();
+    expect(card().isBusy).toBe(false);
+    act(card().onStartOver);
+    expect(onSync.mock.calls).toEqual([[true]]);
+    act(card().onClose);
+    expect(data().seal?.card).toBeNull();
+  });
+
+  it('offers a fresh start where two lists of the account stand', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    open.now.device = { ...open.now.device, isListForged: true };
+    const data = await render(open);
+    expect(data().seal?.card?.kind).toBe('twoLists');
     press(data);
     expect(onSync.mock.calls).toEqual([[true]]);
     act(() => data().seal?.card?.onClose());
@@ -292,9 +325,7 @@ describe('the reminder to keep private chats', () => {
     me = ONE_PASSKEY;
     const data = await render(privateChats(FIXTURE_USER_ID, { chats: [KNOWN] }));
     expect(data().seal?.card?.kind).toBe('email');
-    act(() => {
-      data().seal?.card?.onGo();
-    });
+    press(data);
     expect(routerCalls).toContainEqual({ op: 'push', path: '/settings/account' });
     expect(data().seal?.card).toBeNull();
     // It rests like the other one, and stands beside no open chat.

@@ -59,6 +59,19 @@ function useMissing(
   );
 }
 
+/** Asks the server anew for the list of devices and for what is new, for chats that do not open now. */
+function useAgain({ chats }: OpenChats): { isBusy: boolean; onAgain: () => void } {
+  const [isBusy, setIsBusy] = useState(false);
+  const onAgain = useCallback(() => {
+    setIsBusy(true);
+    const done = (): void => {
+      setIsBusy(false);
+    };
+    chats.sync(null).then(done, done);
+  }, [chats]);
+  return { isBusy, onAgain };
+}
+
 /** Making the passkey from the reminder: how often it failed. */
 function useKeep(way: ChatsPasskey | null): { failures: number; onKeep: () => void } {
   const [failures, setFailures] = useState(0);
@@ -142,6 +155,7 @@ export function useSealedInboxViewModel(
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const missing = useMissing(way, person);
   const { failures, onKeep } = useKeep(way);
+  const { isBusy, onAgain } = useAgain(open);
   const [isClosed, setIsClosed] = useState(false);
   const [toldOf, setToldOf] = useState(() => storage.get('privateChats.listSeen'));
   const hasTwoLists = device?.isListForged === true;
@@ -188,7 +202,15 @@ export function useSealedInboxViewModel(
     });
     const lasting: ChatsCard | null =
       state === 'replaced'
-        ? { kind: 'replaced', ...goFresh(true) }
+        ? {
+            kind: 'replaced',
+            isBusy,
+            onAgain,
+            onStartOver: () => {
+              onSync(true);
+            },
+            onClose,
+          }
         : hasTwoLists
           ? { kind: 'twoLists', ...goFresh(true) }
           : isElsewhere && locked === null
@@ -225,6 +247,8 @@ export function useSealedInboxViewModel(
     isClosed,
     reminder,
     onKeep,
+    isBusy,
+    onAgain,
     onGo,
     onTold,
     onSync,

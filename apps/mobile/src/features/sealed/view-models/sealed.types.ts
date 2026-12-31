@@ -130,13 +130,23 @@ export type FreshStart = {
   onClose: () => void;
 };
 
+/** Another list of devices stands for the account now. It can end by itself. */
+export type CantOpen = {
+  /** It is asked anew. */
+  isBusy: boolean;
+  onAgain: () => void;
+  onStartOver: () => void;
+  onClose: () => void;
+};
+
 /** The one card over the chats: a line with its button and its way out, or the news of a new place. */
 export type ChatsCard =
   | ((
       | { kind: 'sync' }
       /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
-      | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
+      | { kind: 'twoLists' | 'wasReplaced' }
     ) & { onGo: () => void; onClose: () => void })
+  | ({ kind: 'replaced' } & CantOpen)
   | KeepCard
   | ({ kind: 'added' } & NewPlace);
 

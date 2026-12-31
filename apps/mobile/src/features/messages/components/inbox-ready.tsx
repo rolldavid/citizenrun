@@ -84,16 +84,6 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
         <Text role="body" tone="secondary" align="center" testID="messages.arriving">
           {t('sealed:card.arriving')}
         </Text>
-        {startsHere ? (
-          <Button
-            variant="quiet"
-            label={t('messages:new')}
-            onPress={() => {
-              startNewChat();
-            }}
-            testID="messages.empty-new"
-          />
-        ) : null}
       </View>
     );
   }
