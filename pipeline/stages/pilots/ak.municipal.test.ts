@@ -15,6 +15,7 @@ import {
   AK_MUNI_CHARTER,
   AK_MUNI_KETCHIKAN,
   AK_MUNI_LOCAL,
+  AK_MUNI_NORTH_POLE,
   AK_MUNI_REGULAR,
   akMunicipalPart,
 } from '@citizenrun/rules/states/ak/municipal';
@@ -167,6 +168,7 @@ describe('Alaska municipal fragment', () => {
       'sitka-assembly',
       'ketchikan-mayor',
       'ketchikan-city-council',
+      'north-pole-mayor',
       'home-rule-mayor',
       'first-class-mayor',
       'first-class-city-council',
@@ -174,10 +176,11 @@ describe('Alaska municipal fragment', () => {
       'second-class-city-council-small-a-k',
       'second-class-city-council-l-z',
       'second-class-city-council-small-l-z',
+      'north-pole-city-council',
       'city-governing-body',
       'anchorage-community-council-advisory',
     ]);
-    const ids = [AK_MUNI_CHARTER, AK_MUNI_KETCHIKAN, AK_MUNI_REGULAR].sort();
+    const ids = [AK_MUNI_CHARTER, AK_MUNI_KETCHIKAN, AK_MUNI_NORTH_POLE, AK_MUNI_REGULAR].sort();
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(ids);
     expect([...akMunicipalPart.schedules].sort()).toEqual(ids);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([AK_MUNI_LOCAL]);
@@ -198,6 +201,7 @@ describe('Alaska municipal fragment', () => {
     expect(placeholder.map((o) => o.key)).toEqual([
       'second-class-city-council-small-a-k',
       'second-class-city-council-small-l-z',
+      'north-pole-city-council',
       'city-governing-body',
       'anchorage-community-council-advisory',
     ]);
@@ -255,8 +259,12 @@ describe('Alaska municipal fragment', () => {
     expect(body.partisan).toBe(false);
     expect(body.pay_annual_cents).toBeNull();
     expect(run.expand.officePowers.filter((p) => p.office_key === body.slug)).toEqual([]);
-    // Its charter sets the day of its election, which no entry reads: no election (D-330).
-    expect(electionDates(NORTH_POLE, 'North Pole city Governing Body')).toEqual([]);
+    // North Pole moves regular municipal elections to November starting in 2027.
+    expect(electionDates(NORTH_POLE, 'North Pole city Governing Body')).toEqual([
+      ['2027-11-02', 'general', null],
+      ['2028-11-07', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
     // The cited cities keep their sourced counts and get no placeholder office.
     const smallSecondClass = new Set([NORTH_POLE, SAVOONGA, BREVIG_MISSION, SAXMAN]);
     for (const key of UNITS.filter((k) => !smallSecondClass.has(k))) {
@@ -292,6 +300,12 @@ describe('Alaska municipal fragment', () => {
       ['2029-10-02', 'general', null],
     ]);
     expect(officeByTitle(FAIRBANKS, 'Fairbanks city City Council').seats_up_next).toBeNull();
+    // North Pole moves regular municipal elections to November starting in 2027.
+    expect(electionDates(NORTH_POLE, 'North Pole city Mayor')).toEqual([
+      ['2027-11-02', 'general', null],
+      ['2028-11-07', 'general', null],
+      ['2029-11-06', 'general', null],
+    ]);
     // A general law city's regular election is annual (AS 29.26.040) and its three-year terms
     // name no year of their own: not known (D-923). A home rule charter's day is not read.
     for (const [key, title] of [
@@ -300,7 +314,6 @@ describe('Alaska municipal fragment', () => {
       [FAIRBANKS, 'Fairbanks city Mayor'],
       [SITKA, 'Sitka city and borough Mayor'],
       [SITKA, 'Sitka city and borough Assembly'],
-      [NORTH_POLE, 'North Pole city Mayor'],
     ] as const) {
       expect(electionDates(key, title), title).toEqual([]);
     }
@@ -418,7 +431,9 @@ describe('Alaska statute pass, municipal', () => {
     // still expands with no power rows, PIPE-expand step 2).
     'fairbanks-mayor': [],
     'sitka-mayor': [],
+    'north-pole-mayor': [],
     'home-rule-mayor': [],
+    'north-pole-city-council': [LEVY_FIRST, ABATE, BUILDING, UTILITY, BARGAIN, CAMPAIGN],
     'city-governing-body': [LEVY_FIRST, ABATE, BUILDING, UTILITY, BARGAIN, CAMPAIGN],
   };
 

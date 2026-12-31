@@ -134,7 +134,7 @@ function placeholder(jurisdictionKey: string, name: string): Row[] {
 }
 
 function chapter105Board(jurisdictionKey: string, name: string): Row[] {
-  return [[`${name} Board`, 'fire-district-board', 1, false, `county_approx:${jurisdictionKey}`]];
+  return [[`${name} Board`, 'fire-district-board', 5, false, `county_approx:${jurisdictionKey}`]];
 }
 
 type SavedUnit = {
@@ -216,9 +216,8 @@ describe('CT special-districts fragment', () => {
     }
   });
 
-  it('a chapter 105 fire or taxing district gets a board with unknown seat count, and Norwalk 2nd gets modeled seats', () => {
-    // Conn. Gen. Stat. § 7-327(a): chapter 105 districts elect officers at annual meetings with
-    // locally variable board sizes (`seat_count_known: false`).
+  it('a chapter 105 fire or taxing district gets a five-seat board, and Norwalk 2nd gets modeled seats', () => {
+    // Conn. Gen. Stat. § 7-327(a): chapter 105 districts elect five directors at annual meetings.
     for (const [key, name] of [
       [SIMSBURY_FD, 'Simsbury Fire District'],
       [KENSINGTON_FD, 'Kensington Fire District'],

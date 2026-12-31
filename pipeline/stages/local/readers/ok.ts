@@ -41,6 +41,10 @@ import {
   readOkCtaoTreasurers,
 } from '../../../sources/state-local-rosters/ok-ctao-treasurers.ts';
 import {
+  OK_SCHOOL_AUDITS,
+  readOkSchoolAudits,
+} from '../../../sources/audit-rosters/ok-school-audits.ts';
+import {
   OK_WATER_REGISTER,
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
@@ -66,6 +70,7 @@ export const READERS: readonly DirectoryReader[] = [
   [OK_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'OK')],
   [OK_SAI_TOWN_BUDGETS.key, (ctx) => readOkSaiTownBudgets(ctx)],
   [OK_OPA_BUDGET_NOTICES.key, (ctx) => readOkOpaBudgetNotices(ctx)],
+  [OK_SCHOOL_AUDITS.key, (ctx) => readOkSchoolAudits(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...okCounties.map((s) => s.key)];

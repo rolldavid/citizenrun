@@ -411,14 +411,18 @@ describe('Alaska, the merged template', () => {
     ]);
     // Its regular election is the borough's (AS 29.26.040).
     expect(datesOf(boroughs, HAINES_BOROUGH, 'Haines Borough Assembly')).toEqual(OCTOBERS);
-    // North Pole, a home rule city whose charter was not read: the governing-body placeholder
-    // entry beside the home rule mayor, with no election (its charter sets the day).
+    // North Pole moves regular municipal elections to November starting in 2027; its governing
+    // body stays on a placeholder until council seat count is sourced.
     const municipal = capture('municipal');
     expect(rows(municipal, NORTH_POLE)).toEqual([
       ['North Pole city Governing Body', 'city-council', 1, true],
       ['North Pole city Mayor', 'mayor', 1, false],
     ]);
-    expect(datesOf(municipal, NORTH_POLE, 'North Pole city Governing Body')).toEqual([]);
+    expect(datesOf(municipal, NORTH_POLE, 'North Pole city Governing Body')).toEqual([
+      '2027-11-02 general null',
+      '2028-11-07 general null',
+      '2029-11-06 general null',
+    ]);
     // Anchorage carries only the advisory community council placeholder; Juneau has no placeholder.
     const unified = capture('counties/unified');
     expect(
@@ -465,14 +469,18 @@ describe('Alaska, the merged template', () => {
     ]) {
       expect(datesOf(capture('courts'), STATE, title), title).toEqual([]);
     }
-    // Boroughs and unified municipalities: Fairbanks and Juneau elect part of their assemblies at
-    // every regular election; the mayors of Juneau and Anchorage, elected in 2024 for three years,
-    // in 2027 (Anchorage on the first Tuesday of April, 6 April 2027).
+    // Boroughs and unified municipalities: Fairbanks moves from October to November starting in
+    // 2027 (Proposition 2, Oct. 6, 2026); Juneau elects part of its assembly every October; the
+    // mayors of Juneau and Anchorage, elected in 2024 for three years, in 2027 (Anchorage on the
+    // first Tuesday of April, 6 April 2027).
     const boroughs = capture('counties/boroughs');
     const unified = capture('counties/unified');
-    expect(datesOf(boroughs, FAIRBANKS_BOROUGH, 'Fairbanks North Star Borough Assembly')).toEqual(
-      OCTOBERS,
-    );
+    expect(datesOf(boroughs, FAIRBANKS_BOROUGH, 'Fairbanks North Star Borough Assembly')).toEqual([
+      '2026-10-06 general null',
+      '2027-11-02 general null',
+      '2028-11-07 general null',
+      '2029-11-06 general null',
+    ]);
     expect(datesOf(unified, JUNEAU, 'Juneau Assembly')).toEqual(OCTOBERS);
     expect(datesOf(unified, JUNEAU, 'Mayor of Juneau')).toEqual(['2027-10-05 general null']);
     expect(datesOf(unified, ANCHORAGE, 'Mayor of Anchorage')).toEqual(['2027-04-06 general null']);

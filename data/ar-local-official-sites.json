@@ -1,0 +1,519 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-30",
+  "counties": [
+    {
+      "county": "Greene County",
+      "geoid": "05055",
+      "url": "https://greenecounty.arkansas.gov/elected-officials/",
+      "fallbackUrl": "https://greenecounty.arkansas.gov/directory/",
+      "expectedJustices": 11
+    },
+    {
+      "county": "Logan County",
+      "geoid": "05083",
+      "url": "https://logancountyark.org/county-directory",
+      "fallbackUrl": "https://logancountyark.org/",
+      "expectedJustices": 9
+    },
+    {
+      "county": "Cleburne County",
+      "geoid": "05023",
+      "url": "https://cleburnear.countycommons.us/offices",
+      "fallbackUrl": "https://www.cleburnecountyar.com/",
+      "expectedJustices": 11
+    },
+    {
+      "county": "Franklin County",
+      "geoid": "05047",
+      "url": "https://franklincountyar.gov/homepage-w-courthouse-closings/quorum-court/",
+      "fallbackUrl": "https://franklincountyar.gov/",
+      "expectedJustices": 11
+    },
+    {
+      "county": "Sevier County",
+      "geoid": "05133",
+      "url": "https://www.seviercountyar.org/government/departments/quorum-court",
+      "fallbackUrl": "https://www.seviercountyar.org/",
+      "expectedJustices": 9
+    }
+  ],
+  "cities": [
+    {
+      "city": "Humphrey city",
+      "county": "Arkansas County",
+      "officeSlug": "ar-humphrey-city-city-council",
+      "seats": null,
+      "url": "https://cityofhumphreyar.gov/"
+    },
+    {
+      "city": "Crossett city",
+      "county": "Ashley County",
+      "officeSlug": "ar-crossett-city-city-council",
+      "seats": 6,
+      "url": "https://cityofcrossettar.gov/"
+    },
+    {
+      "city": "Hamburg city",
+      "county": "Ashley County",
+      "officeSlug": "ar-hamburg-city-city-council",
+      "seats": 6,
+      "url": "https://hamburgark.gov/"
+    },
+    {
+      "city": "Montrose city",
+      "county": "Ashley County",
+      "officeSlug": "ar-montrose-city-city-council",
+      "seats": null,
+      "url": "https://cityofmontrosear.gov/"
+    },
+    {
+      "city": "Portland city",
+      "county": "Ashley County",
+      "officeSlug": "ar-portland-city-city-council",
+      "seats": 4,
+      "url": "https://portlandar.gov/"
+    },
+    {
+      "city": "Mountain Home city",
+      "county": "Baxter County",
+      "officeSlug": "ar-mountain-home-city-city-council",
+      "seats": 8,
+      "url": "https://mountainhomear.gov/"
+    },
+    {
+      "city": "Decatur city",
+      "county": "Benton County",
+      "officeSlug": "ar-decatur-city-city-council",
+      "seats": null,
+      "url": "https://decaturar.gov/"
+    },
+    {
+      "city": "Gateway town",
+      "county": "Benton County",
+      "officeSlug": "ar-gateway-town-town-council",
+      "seats": 5,
+      "url": "https://townofgatewayark.gov/"
+    },
+    {
+      "city": "Rogers city",
+      "county": "Benton County",
+      "officeSlug": "ar-rogers-city-city-council",
+      "seats": 8,
+      "url": "https://rogersar.gov/"
+    },
+    {
+      "city": "Alpena town",
+      "county": "Boone County",
+      "officeSlug": "ar-alpena-town-town-council",
+      "seats": 5,
+      "url": "https://townofalpena.gov/"
+    },
+    {
+      "city": "Hampton city",
+      "county": "Calhoun County",
+      "officeSlug": "ar-hampton-city-city-council",
+      "seats": null,
+      "url": "https://cityofhamptonar.gov/"
+    },
+    {
+      "city": "Oak Grove town",
+      "county": "Carroll County",
+      "officeSlug": "ar-oak-grove-town-town-council",
+      "seats": 5,
+      "url": "https://oakgrovear.gov/"
+    },
+    {
+      "city": "Rector city",
+      "county": "Clay County",
+      "officeSlug": "ar-rector-city-city-council",
+      "seats": 4,
+      "url": "https://rectorarkansas.gov/"
+    },
+    {
+      "city": "Greers Ferry city",
+      "county": "Cleburne County",
+      "officeSlug": "ar-greers-ferry-city-city-council",
+      "seats": 6,
+      "url": "https://greersferry.gov/"
+    },
+    {
+      "city": "Quitman city",
+      "county": "Cleburne County",
+      "officeSlug": "ar-quitman-city-city-council",
+      "seats": 6,
+      "url": "https://cityofquitmanar.gov/"
+    },
+    {
+      "city": "Magnolia city",
+      "county": "Columbia County",
+      "officeSlug": "ar-magnolia-city-city-council",
+      "seats": 8,
+      "url": "https://magnolia-ar.gov/"
+    },
+    {
+      "city": "McNeil city",
+      "county": "Columbia County",
+      "officeSlug": "ar-mcneil-city-city-council",
+      "seats": null,
+      "url": "https://cityofmcneilar.gov/"
+    },
+    {
+      "city": "Monette city",
+      "county": "Craighead County",
+      "officeSlug": "ar-monette-city-city-council",
+      "seats": 6,
+      "url": "https://cityofmonette.gov/"
+    },
+    {
+      "city": "Alma city",
+      "county": "Crawford County",
+      "officeSlug": "ar-alma-city-city-council",
+      "seats": 6,
+      "url": "https://almaarkansas.gov/"
+    },
+    {
+      "city": "Cedarville city",
+      "county": "Crawford County",
+      "officeSlug": "ar-cedarville-city-city-council",
+      "seats": 4,
+      "url": "https://cedarvillear.gov/"
+    },
+    {
+      "city": "Chester town",
+      "county": "Crawford County",
+      "officeSlug": "ar-chester-town-town-council",
+      "seats": 5,
+      "url": "https://chesterar.gov/"
+    },
+    {
+      "city": "Dyer city",
+      "county": "Crawford County",
+      "officeSlug": "ar-dyer-city-city-council",
+      "seats": null,
+      "url": "https://cityofdyerar.gov/"
+    },
+    {
+      "city": "Crawfordsville town",
+      "county": "Crittenden County",
+      "officeSlug": "ar-crawfordsville-town-town-council",
+      "seats": 5,
+      "url": "https://crawfordsvillear.gov/"
+    },
+    {
+      "city": "Marion city",
+      "county": "Crittenden County",
+      "officeSlug": "ar-marion-city-city-council",
+      "seats": 6,
+      "url": "https://marionar.gov/"
+    },
+    {
+      "city": "Parkin city",
+      "county": "Cross County",
+      "officeSlug": "ar-parkin-city-city-council",
+      "seats": 6,
+      "url": "https://parkinar.gov/"
+    },
+    {
+      "city": "Wynne city",
+      "county": "Cross County",
+      "officeSlug": "ar-wynne-city-city-council",
+      "seats": 10,
+      "url": "https://cityofwynne.gov/"
+    },
+    {
+      "city": "Conway city",
+      "county": "Faulkner County",
+      "officeSlug": "ar-conway-city-city-council",
+      "seats": 8,
+      "url": "https://conwayarkansas.gov/"
+    },
+    {
+      "city": "Vilonia city",
+      "county": "Faulkner County",
+      "officeSlug": "ar-vilonia-city-city-council",
+      "seats": 6,
+      "url": "https://cityofvilonia.gov/"
+    },
+    {
+      "city": "Wooster town",
+      "county": "Faulkner County",
+      "officeSlug": "ar-wooster-town-town-council",
+      "seats": null,
+      "url": "https://woosterar.gov/"
+    },
+    {
+      "city": "Branch city",
+      "county": "Franklin County",
+      "officeSlug": "ar-branch-city-city-council",
+      "seats": 6,
+      "url": "https://cityofbranchar.gov/"
+    },
+    {
+      "city": "Wiederkehr Village city",
+      "county": "Franklin County",
+      "officeSlug": "ar-wiederkehr-village-city-city-council",
+      "seats": null,
+      "url": "https://wiederkehrvillagear.gov/"
+    },
+    {
+      "city": "Mammoth Spring city",
+      "county": "Fulton County",
+      "officeSlug": "ar-mammoth-spring-city-city-council",
+      "seats": 4,
+      "url": "https://mammothspringarkansas.gov/"
+    },
+    {
+      "city": "Fountain Lake town",
+      "county": "Garland County",
+      "officeSlug": "ar-fountain-lake-town-town-council",
+      "seats": 5,
+      "url": "https://townoffountainlake.gov/"
+    },
+    {
+      "city": "Poyen town",
+      "county": "Grant County",
+      "officeSlug": "ar-poyen-town-town-council",
+      "seats": 5,
+      "url": "https://poyenar.gov/"
+    },
+    {
+      "city": "Sheridan city",
+      "county": "Grant County",
+      "officeSlug": "ar-sheridan-city-city-council",
+      "seats": null,
+      "url": "https://cityofsheridanar.gov/"
+    },
+    {
+      "city": "Paragould city",
+      "county": "Greene County",
+      "officeSlug": "ar-paragould-city-city-council",
+      "seats": 8,
+      "url": "https://paragouldcityar.gov/"
+    },
+    {
+      "city": "Nashville city",
+      "county": "Howard County",
+      "officeSlug": "ar-nashville-city-city-council",
+      "seats": null,
+      "url": "https://nashar.gov/"
+    },
+    {
+      "city": "Moorefield town",
+      "county": "Independence County",
+      "officeSlug": "ar-moorefield-town-town-council",
+      "seats": 5,
+      "url": "https://townofmoorefieldar.gov/"
+    },
+    {
+      "city": "Pleasant Plains town",
+      "county": "Independence County",
+      "officeSlug": "ar-pleasant-plains-town-town-council",
+      "seats": 5,
+      "url": "https://cityofpleasantplains.gov/"
+    },
+    {
+      "city": "Franklin town",
+      "county": "Izard County",
+      "officeSlug": "ar-franklin-town-town-council",
+      "seats": 5,
+      "url": "https://franklinar.gov/"
+    },
+    {
+      "city": "Oxford city",
+      "county": "Izard County",
+      "officeSlug": "ar-oxford-city-city-council",
+      "seats": 6,
+      "url": "https://oxfordar.gov/"
+    },
+    {
+      "city": "Newport city",
+      "county": "Jackson County",
+      "officeSlug": "ar-newport-city-city-council",
+      "seats": 8,
+      "url": "https://newportarkansas.gov/"
+    },
+    {
+      "city": "White Hall city",
+      "county": "Jefferson County",
+      "officeSlug": "ar-white-hall-city-city-council",
+      "seats": 6,
+      "url": "https://whitehallar.gov/"
+    },
+    {
+      "city": "Blue Mountain town",
+      "county": "Logan County",
+      "officeSlug": "ar-blue-mountain-town-town-council",
+      "seats": 5,
+      "url": "https://cityofbluemtnar.gov/"
+    },
+    {
+      "city": "Morrison Bluff town",
+      "county": "Logan County",
+      "officeSlug": "ar-morrison-bluff-town-town-council",
+      "seats": 5,
+      "url": "https://morrisonbluffar.gov/"
+    },
+    {
+      "city": "Etowah town",
+      "county": "Mississippi County",
+      "officeSlug": "ar-etowah-town-town-council",
+      "seats": 5,
+      "url": "https://etowahar.gov/"
+    },
+    {
+      "city": "Keiser city",
+      "county": "Mississippi County",
+      "officeSlug": "ar-keiser-city-city-council",
+      "seats": 4,
+      "url": "https://cityofkeiserar.gov/"
+    },
+    {
+      "city": "Mount Ida city",
+      "county": "Montgomery County",
+      "officeSlug": "ar-mount-ida-city-city-council",
+      "seats": 6,
+      "url": "https://mountidaarkansas.gov/"
+    },
+    {
+      "city": "East Camden town",
+      "county": "Ouachita County",
+      "officeSlug": "ar-east-camden-town-town-council",
+      "seats": 4,
+      "url": "https://eastcamdenar.gov/"
+    },
+    {
+      "city": "Casa town",
+      "county": "Perry County",
+      "officeSlug": "ar-casa-town-town-council",
+      "seats": 5,
+      "url": "https://cityofcasa.gov/"
+    },
+    {
+      "city": "Glenwood city",
+      "county": "Pike County",
+      "officeSlug": "ar-glenwood-city-city-council",
+      "seats": 4,
+      "url": "https://glenwoodar.gov/"
+    },
+    {
+      "city": "Weiner city",
+      "county": "Poinsett County",
+      "officeSlug": "ar-weiner-city-city-council",
+      "seats": null,
+      "url": "https://cityofweiner.gov/"
+    },
+    {
+      "city": "Dover city",
+      "county": "Pope County",
+      "officeSlug": "ar-dover-city-city-council",
+      "seats": 6,
+      "url": "https://doverar.gov/"
+    },
+    {
+      "city": "London city",
+      "county": "Pope County",
+      "officeSlug": "ar-london-city-city-council",
+      "seats": 6,
+      "url": "https://londonar.gov/"
+    },
+    {
+      "city": "De Valls Bluff city",
+      "county": "Prairie County",
+      "officeSlug": "ar-de-valls-bluff-city-city-council",
+      "seats": 6,
+      "url": "https://devallsbluff.gov/"
+    },
+    {
+      "city": "Hackett city",
+      "county": "Sebastian County",
+      "officeSlug": "ar-hackett-city-city-council",
+      "seats": 6,
+      "url": "https://cityofhackett.gov/"
+    },
+    {
+      "city": "Huttig city",
+      "county": "Union County",
+      "officeSlug": "ar-huttig-city-city-council",
+      "seats": 6,
+      "url": "https://huttigar.gov/"
+    },
+    {
+      "city": "Norphlet city",
+      "county": "Union County",
+      "officeSlug": "ar-norphlet-city-city-council",
+      "seats": 6,
+      "url": "https://cityofnorphlet.gov/"
+    },
+    {
+      "city": "Smackover city",
+      "county": "Union County",
+      "officeSlug": "ar-smackover-city-city-council",
+      "seats": 6,
+      "url": "https://cityofsmackoverar.gov/"
+    },
+    {
+      "city": "Farmington city",
+      "county": "Washington County",
+      "officeSlug": "ar-farmington-city-city-council",
+      "seats": 8,
+      "url": "https://cityoffarmington-ar.gov/"
+    },
+    {
+      "city": "Goshen town",
+      "county": "Washington County",
+      "officeSlug": "ar-goshen-town-town-council",
+      "seats": 6,
+      "url": "https://goshenar.gov/"
+    },
+    {
+      "city": "West Fork city",
+      "county": "Washington County",
+      "officeSlug": "ar-west-fork-city-city-council",
+      "seats": 8,
+      "url": "https://westforkar.gov/"
+    },
+    {
+      "city": "Searcy city",
+      "county": "White County",
+      "officeSlug": "ar-searcy-city-city-council",
+      "seats": null,
+      "url": "https://cityofsearcy.gov/"
+    },
+    {
+      "city": "Augusta city",
+      "county": "Woodruff County",
+      "officeSlug": "ar-augusta-city-city-council",
+      "seats": 8,
+      "url": "https://cityofaugustaar.gov/"
+    },
+    {
+      "city": "Danville city",
+      "county": "Yell County",
+      "officeSlug": "ar-danville-city-city-council",
+      "seats": 6,
+      "url": "https://danvillear.gov/"
+    },
+    {
+      "city": "Havana city",
+      "county": "Yell County",
+      "officeSlug": "ar-havana-city-city-council",
+      "seats": null,
+      "url": "https://havanaar.gov/"
+    },
+    {
+      "city": "Ola city",
+      "county": "Yell County",
+      "officeSlug": "ar-ola-city-city-council",
+      "seats": 6,
+      "url": "https://olaar.gov/"
+    },
+    {
+      "city": "Plainview city",
+      "county": "Yell County",
+      "officeSlug": "ar-plainview-city-city-council",
+      "seats": 6,
+      "url": "https://plainviewar.gov/"
+    }
+  ]
+}

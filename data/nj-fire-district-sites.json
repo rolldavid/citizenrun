@@ -1,0 +1,925 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-30",
+  "directory_url": "https://www.njfiredistricts.org/",
+  "districts": [
+    {
+      "unitKey": "census:130918",
+      "officeSlug": "nj-buena-borough-fire-district-2-board-of-fire-commissioners",
+      "board": "Buena Borough Fire District 2",
+      "county": "Atlantic County",
+      "seats": 5,
+      "url": "https://bbzone2commissioners.org/commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130919",
+      "officeSlug": "nj-buena-vista-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Buena Vista Township Fire District 1",
+      "county": "Atlantic County",
+      "seats": 5,
+      "url": "http://www.bvtfd1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152253",
+      "officeSlug": "nj-buena-vista-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Buena Vista Township Fire District 2",
+      "county": "Atlantic County",
+      "seats": 5,
+      "url": "http://www.bvtfd2.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152254",
+      "officeSlug": "nj-buena-vista-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Buena Vista Township Fire District 3",
+      "county": "Atlantic County",
+      "seats": 5,
+      "url": "http://buenavistanj.com/departments/fire-departments",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130920",
+      "officeSlug": "nj-buena-vista-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Buena Vista Township Fire District 4",
+      "county": "Atlantic County",
+      "seats": 5,
+      "url": "http://www.buenavistanj.com/departments/fire-departments",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:250755",
+      "officeSlug": "nj-weymouth-township-fire-district-no-1-board-of-fire-commissioners",
+      "board": "Weymouth Township Fire District No. 1",
+      "county": "Atlantic County",
+      "seats": 5,
+      "url": "http://www.weymouthfirecommission.org/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152273",
+      "officeSlug": "nj-bordentown-fire-district-1-board-of-fire-commissioners",
+      "board": "Bordentown Fire District 1",
+      "county": "Burlington County",
+      "seats": 5,
+      "url": "http://www.missionfire.org/fire_district.php",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109184",
+      "officeSlug": "nj-edgewater-park-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Edgewater Park Township Fire District 1",
+      "county": "Burlington County",
+      "seats": 5,
+      "url": "http://edgewaterpark-nj.com/board_of_fire_commissioners.htm",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130928",
+      "officeSlug": "nj-florence-township-fire-district-board-of-fire-commissioners",
+      "board": "Florence Township Fire District",
+      "county": "Burlington County",
+      "seats": 5,
+      "url": "https://ftfd40.org/fire-commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152286",
+      "officeSlug": "nj-berlin-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Berlin Township Fire District 1",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "http://www.berlintwpfd1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109194",
+      "officeSlug": "nj-gloucester-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Gloucester Township Fire District 1",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "http://glotwpfiredistrict1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152300",
+      "officeSlug": "nj-gloucester-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Gloucester Township Fire District 3",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "https://blenheimfire.com/gtfd3/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152292",
+      "officeSlug": "nj-gloucester-township-fire-district-5-board-of-fire-commissioners",
+      "board": "Gloucester Township Fire District 5",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "http://glotwpfiredistrict5.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:204937",
+      "officeSlug": "nj-gloucester-township-fire-district-6-board-of-fire-commissioners",
+      "board": "Gloucester Township Fire District 6",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "http://gtfd6.wordpress.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130931",
+      "officeSlug": "nj-haddon-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Haddon Township Fire District 1",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "http://htbofc1.org",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130932",
+      "officeSlug": "nj-haddon-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Haddon Township Fire District 3",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "https://htfiredist3.org/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109195",
+      "officeSlug": "nj-haddon-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Haddon Township Fire District 4",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "https://www.htbofc4.org/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109191",
+      "officeSlug": "nj-pine-hill-borough-fire-district-1-board-of-fire-commissioners",
+      "board": "Pine Hill Borough Fire District 1",
+      "county": "Camden County",
+      "seats": 5,
+      "url": "https://pinehillfiredistrict.com/department-list/fire-commission-office/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109198",
+      "officeSlug": "nj-dennis-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Dennis Township Fire District 1",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "http://www.fire.dennistwp.org/dtfd1.htm",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152318",
+      "officeSlug": "nj-dennis-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Dennis Township Fire District 2",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "http://www.fire.dennistwp.org/dtfd2.htm",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152314",
+      "officeSlug": "nj-dennis-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Dennis Township Fire District 3",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "http://www.fire.dennistwp.org/dtfd1.htm",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152317",
+      "officeSlug": "nj-lower-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Lower Township Fire District 2",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "https://townbankfire.net/commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152319",
+      "officeSlug": "nj-lower-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Lower Township Fire District 3",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "http://ltbcfd3.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109196",
+      "officeSlug": "nj-middle-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Middle Township Fire District 2",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "http://www.riograndefire.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130947",
+      "officeSlug": "nj-upper-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Upper Township Fire District 4",
+      "county": "Cape May County",
+      "seats": 5,
+      "url": "http://www.seavillefirerescue.com/commissioners.php",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:190912",
+      "officeSlug": "nj-commercial-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Commercial Township Fire District 2",
+      "county": "Cumberland County",
+      "seats": 5,
+      "url": "https://mauricetownfireco.com/adminx/controls/files/2026%20Budget%20Intro.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152328",
+      "officeSlug": "nj-commercial-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Commercial Township Fire District 3",
+      "county": "Cumberland County",
+      "seats": 5,
+      "url": "https://www.commercialtwpbofc3.com/members-contact",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152330",
+      "officeSlug": "nj-downe-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Downe Township Fire District 1",
+      "county": "Cumberland County",
+      "seats": 5,
+      "url": "https://downefiredistrict1.us/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:186576",
+      "officeSlug": "nj-downe-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Downe Township Fire District 2",
+      "county": "Cumberland County",
+      "seats": 5,
+      "url": "http://www.dividingcreekfire.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152324",
+      "officeSlug": "nj-maurice-river-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Maurice River Township Fire District 4",
+      "county": "Cumberland County",
+      "seats": 5,
+      "url": "https://mrtfd4.com/news/public-hearing-2027-budget/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:139292",
+      "officeSlug": "nj-franklin-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Franklin Township Fire District 1",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "https://franklinbofc1.com/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109203",
+      "officeSlug": "nj-franklin-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Franklin Township Fire District 2",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "http://bofc2.ontap.info/",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130953",
+      "officeSlug": "nj-franklin-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Franklin Township Fire District 3",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "http://bofcdistrict3.com/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152338",
+      "officeSlug": "nj-franklin-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Franklin Township Fire District 4",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "http://www.fgvfc43-5.org/board-of-fire-commissioners--district-4.html",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152344",
+      "officeSlug": "nj-franklin-township-fire-district-5-board-of-fire-commissioners",
+      "board": "Franklin Township Fire District 5",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "https://starcrossfire.com/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152339",
+      "officeSlug": "nj-harrison-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Harrison Township Fire District 1",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "https://www.htfd23.com/fire-commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:235786",
+      "officeSlug": "nj-mantua-twp-fire-dist-1-board-of-fire-commissioners",
+      "board": "Mantua Twp Fire Dist 1",
+      "county": "Gloucester County",
+      "seats": 5,
+      "url": "https://mtfd22.com/commissioner-contact-information/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130961",
+      "officeSlug": "nj-east-amwell-township-fire-district-1-board-of-fire-commissioners",
+      "board": "East Amwell Township Fire District 1",
+      "county": "Hunterdon County",
+      "seats": 5,
+      "url": "https://www.amwellvalleyfire.org/_files/ugd/d7f7cb_60ffe9d62d0245bd9bb46a5a6aea6da4.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:217023",
+      "officeSlug": "nj-franklin-township-fire-district-1-board-of-fire-commissioners-3",
+      "board": "Franklin Township Fire District 1",
+      "county": "Hunterdon County",
+      "seats": 5,
+      "url": "https://franklintwpfiredistrict1.com/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152361",
+      "officeSlug": "nj-lambertville-fire-district-1-board-of-fire-commissioners",
+      "board": "Lambertville Fire District 1",
+      "county": "Hunterdon County",
+      "seats": 5,
+      "url": "https://lambertvillefirestation.com/board-of-fire-commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130964",
+      "officeSlug": "nj-hopewell-borough-fire-district-1-board-of-fire-commissioners",
+      "board": "Hopewell Borough Fire District 1",
+      "county": "Mercer County",
+      "seats": 5,
+      "url": "http://hopewellfire.com/BOFC.aspx",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152387",
+      "officeSlug": "nj-east-brunswick-fire-district-1-board-of-fire-commissioners",
+      "board": "East Brunswick Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "http://www.ebfd1.org",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:192768",
+      "officeSlug": "nj-east-brunswick-fire-district-3-board-of-fire-commissioners",
+      "board": "East Brunswick Fire District 3",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://eastbrunswickfiredistrict3.org/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130965",
+      "officeSlug": "nj-jamesburg-fire-district-1-board-of-fire-commissioners",
+      "board": "Jamesburg Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://jamesburgbofc.com/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152388",
+      "officeSlug": "nj-monroe-fire-district-1-board-of-fire-commissioners",
+      "board": "Monroe Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "http://www.mtvfc1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130966",
+      "officeSlug": "nj-monroe-fire-district-3-board-of-fire-commissioners",
+      "board": "Monroe Fire District 3",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://mtfd3.com/board-of-fire-commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152396",
+      "officeSlug": "nj-old-bridge-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Old Bridge Township Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "http://www.lhfd1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109216",
+      "officeSlug": "nj-old-bridge-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Old Bridge Township Fire District 3",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "http://www.sobfd.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152398",
+      "officeSlug": "nj-old-bridge-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Old Bridge Township Fire District 4",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://obfd4.org/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152380",
+      "officeSlug": "nj-piscataway-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Piscataway Township Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "http://www.newmarketfd.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109217",
+      "officeSlug": "nj-piscataway-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Piscataway Township Fire District 2",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.pfd2.org/?fddm_download=1&id=294",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:186579",
+      "officeSlug": "nj-south-brunswick-township-fire-district-1-board-of-fire-commissioners",
+      "board": "South Brunswick Township Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "http://www.sbfd1.org",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130968",
+      "officeSlug": "nj-south-brunswick-township-fire-district-2-board-of-fire-commissioners",
+      "board": "South Brunswick Township Fire District 2",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.sbfd2.com/History.html",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152379",
+      "officeSlug": "nj-woodbridge-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 1",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://woodbridgefirenj.com/fire-commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152385",
+      "officeSlug": "nj-woodbridge-township-fire-district-12-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 12",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.woodbridgefd12.org/about-us/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:192767",
+      "officeSlug": "nj-woodbridge-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 2",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.portreading-firedistrict2.net/_files/ugd/cb2be2_5895a75f06d24672b5d3ecae47009ee5.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109218",
+      "officeSlug": "nj-woodbridge-township-fire-district-4-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 4",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://keasbeyfiredepartment.org/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152382",
+      "officeSlug": "nj-woodbridge-township-fire-district-5-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 5",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://avenelfire.org/pdfs/2020_Audit_Report.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152383",
+      "officeSlug": "nj-woodbridge-township-fire-district-7-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 7",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.fordsfire.org/content/notice/2026%20NOTICE_FEB%20ELECTION%20PETITION.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:211391",
+      "officeSlug": "nj-woodbridge-township-fire-district-8-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 8",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.woodbridgefiredistrict8.com/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152384",
+      "officeSlug": "nj-woodbridge-township-fire-district-9-board-of-fire-commissioners",
+      "board": "Woodbridge Township Fire District 9",
+      "county": "Middlesex County",
+      "seats": 5,
+      "url": "https://www.iselinfire.com/content/board/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109227",
+      "officeSlug": "nj-aberdeen-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Aberdeen Township Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.aberdeenfd1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:206835",
+      "officeSlug": "nj-aberdeen-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Aberdeen Township Fire District 2",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.aberdeenfd2.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:139300",
+      "officeSlug": "nj-englishtown-borough-fire-district-1-board-of-fire-commissioners",
+      "board": "Englishtown Borough Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.englishtownbofc.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152413",
+      "officeSlug": "nj-freehold-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Freehold Township Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://freeholdtwpfiredistrict1.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152414",
+      "officeSlug": "nj-freehold-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Freehold Township Fire District 2",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://freeholdtwpfiredistrict2.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152407",
+      "officeSlug": "nj-hazlet-fire-district-1-board-of-fire-commissioners",
+      "board": "Hazlet Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "https://www.hazletfiredistrict1.org/home-page.html",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152415",
+      "officeSlug": "nj-howell-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Howell Township Fire District 2",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://howellfiredistrict2.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:186580",
+      "officeSlug": "nj-howell-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Howell Township Fire District 3",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.njfiredistricts.org/HowellFireDistrict3/Home.aspx",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152417",
+      "officeSlug": "nj-howell-township-fire-district-5-board-of-fire-commissioners",
+      "board": "Howell Township Fire District 5",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://howellfiredistrict5.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152418",
+      "officeSlug": "nj-manalapan-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Manalapan Township Fire District 2",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://mtfcboard.com/",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152419",
+      "officeSlug": "nj-marlboro-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Marlboro Township Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "https://marlborofiredist1.org/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109228",
+      "officeSlug": "nj-marlboro-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Marlboro Township Fire District 2",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.njfiredistricts.org/marlborofiredistrict2/",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:130976",
+      "officeSlug": "nj-marlboro-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Marlboro Township Fire District 3",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.marlborofiredist3.org",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109223",
+      "officeSlug": "nj-neptune-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Neptune Township Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "https://neptunefiredistrict1.org/?fddm_download=1&id=111",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130971",
+      "officeSlug": "nj-ocean-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Ocean Township Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://tofd1.org/",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152406",
+      "officeSlug": "nj-tinton-falls-fire-district-1-board-of-fire-commissioners",
+      "board": "Tinton Falls Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.tintonfalls.com/content/99/724/128/194.aspx",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109225",
+      "officeSlug": "nj-tinton-falls-fire-district-2-board-of-fire-commissioners",
+      "board": "Tinton Falls Fire District 2",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "https://www.tffd2.org/commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152402",
+      "officeSlug": "nj-wall-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Wall Township Fire District 1",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "https://www.wtfd1.com/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130970",
+      "officeSlug": "nj-wall-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Wall Township Fire District 3",
+      "county": "Monmouth County",
+      "seats": 5,
+      "url": "http://www.njfiredistricts.org/wallfiredistrict3/Home.aspx",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109232",
+      "officeSlug": "nj-hanover-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Hanover Township Fire District 2",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "http://www.whippanyfire.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152436",
+      "officeSlug": "nj-hanover-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Hanover Township Fire District 3",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "http://hanovertwpfd3.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:109231",
+      "officeSlug": "nj-montville-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Montville Township Fire District 1",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "https://www.montvillefd.org/wp-content/uploads/2026/09/Montville-FD-1-2025-Audit.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130980",
+      "officeSlug": "nj-montville-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Montville Township Fire District 3",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "https://www.pinebrookfd.org/images/pdfs/minutes/2018/November2018Regular.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:130981",
+      "officeSlug": "nj-parsippany-troy-hills-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Parsippany-troy Hills Township Fire District 1",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "http://www.mounttaborfd.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:206837",
+      "officeSlug": "nj-parsippany-troy-hills-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Parsippany-troy Hills Township Fire District 2",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "https://rlvfc.org/wp-content/uploads/2025/12/PTHFD2-Resolution-2025-04.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:211392",
+      "officeSlug": "nj-parsippany-troy-hills-township-fire-district-5-board-of-fire-commissioners",
+      "board": "Parsippany-troy Hills Township Fire District 5",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "https://pfd5.com/wp-content/uploads/2026/03/FINAL-March-11-2026-Commissioners-Meeting-Minutes.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:206838",
+      "officeSlug": "nj-parsippany-troy-hills-township-fire-district-6-board-of-fire-commissioners",
+      "board": "Parsippany-troy Hills Township Fire District 6",
+      "county": "Morris County",
+      "seats": 5,
+      "url": "https://www.pthfd6.com/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152447",
+      "officeSlug": "nj-jackson-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Jackson Township Fire District 2",
+      "county": "Ocean County",
+      "seats": 5,
+      "url": "http://jacksonfiredistrict2.org/",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152454",
+      "officeSlug": "nj-jackson-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Jackson Township Fire District 3",
+      "county": "Ocean County",
+      "seats": 5,
+      "url": "http://www.jacksonfiredist3.org",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152450",
+      "officeSlug": "nj-little-egg-harbor-township-fire-district-board-of-fire-commissioners",
+      "board": "Little Egg Harbor Township Fire District",
+      "county": "Ocean County",
+      "seats": 5,
+      "url": "https://lehfiredistrict2.com/commissioners/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152449",
+      "officeSlug": "nj-plumsted-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Plumsted Township Fire District 1",
+      "county": "Ocean County",
+      "seats": 5,
+      "url": "https://plumstedfiredistrict.com/index.html",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:186582",
+      "officeSlug": "nj-pittsgrove-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Pittsgrove Township Fire District 3",
+      "county": "Salem County",
+      "seats": 5,
+      "url": "http://www.cfc23.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:204938",
+      "officeSlug": "nj-bridgewater-township-fire-district-1-board-of-fire-commissioners",
+      "board": "Bridgewater Township Fire District 1",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "http://www.bridgewaternj.gov/fire-districts",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152476",
+      "officeSlug": "nj-bridgewater-township-fire-district-2-board-of-fire-commissioners",
+      "board": "Bridgewater Township Fire District 2",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "http://www.bridgewaternj.gov/fire-districts",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152481",
+      "officeSlug": "nj-bridgewater-township-fire-district-3-board-of-fire-commissioners",
+      "board": "Bridgewater Township Fire District 3",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "http://www.bridgewaterfiredistrict3.com",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:152477",
+      "officeSlug": "nj-franklin-township-fire-district-1-board-of-fire-commissioners-2",
+      "board": "Franklin Township Fire District 1",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "https://ftfd1.com/news/2026-fire-district-election-results/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152483",
+      "officeSlug": "nj-franklin-township-fire-district-2-board-of-fire-commissioners-2",
+      "board": "Franklin Township Fire District 2",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "http://bofc2.ontap.info/",
+      "sourceOrigin": "free_directory"
+    },
+    {
+      "unitKey": "census:202166",
+      "officeSlug": "nj-franklin-township-fire-district-4-board-of-fire-commissioners-2",
+      "board": "Franklin Township Fire District 4",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "https://ftfd4.com/",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:109243",
+      "officeSlug": "nj-hillsborough-township-fire-district-board-of-fire-commissioners",
+      "board": "Hillsborough Township Fire District",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "https://hillsboroughfiresafety.com/download/42/public-notices/4446/general-notice-of-election-2026.pdf",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152478",
+      "officeSlug": "nj-montgomery-fire-district-1-board-of-fire-commissioners",
+      "board": "Montgomery Fire District 1",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "https://montgomerybofc1.org/commissioners",
+      "sourceOrigin": "verified_district_site"
+    },
+    {
+      "unitKey": "census:152479",
+      "officeSlug": "nj-montgomery-fire-district-2-board-of-fire-commissioners",
+      "board": "Montgomery Fire District 2",
+      "county": "Somerset County",
+      "seats": 5,
+      "url": "https://www.bofc46.com/uploads/1/3/0/1/13011407/montbofc2mar13minutes2025.pdf",
+      "sourceOrigin": "verified_district_site"
+    }
+  ]
+}

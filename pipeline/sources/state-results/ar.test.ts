@@ -29,6 +29,7 @@ import {
   arEnrPartyAndName,
   arEventKey,
   createArResults,
+  extractArSingleCandidateContests,
   parseArElectionList,
   parseArEnrJson,
   parseArRows,
@@ -1450,5 +1451,86 @@ describe('ar contest map', () => {
       previousTitle: '2026 General Election',
       currentTitle: '2026 General Election and Nonpartisan Judicial Runoff',
     });
+  });
+
+  it('extracts single-candidate certified winners (including unopposed mayors) and keeps zero-filer seats open without labeling them vacant', () => {
+    const res = extractArSingleCandidateContests([
+      {
+        contestName: 'City of Sampletown Mayor',
+        jurisdictionText: 'Greene',
+        districtText: 'Sampletown',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [{ name: 'Mayor Avery Vance', partyText: null, votes: 412, writeIn: false }],
+      },
+      {
+        contestName: 'City of Sampletown Alderman Ward 1 Position 1',
+        jurisdictionText: 'Greene',
+        districtText: 'Ward 1 Position 1',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Council Member Jordan Mercer', partyText: null, votes: 380, writeIn: false },
+        ],
+      },
+      {
+        contestName: 'City of Sampletown Alderman Ward 2 Position 2',
+        jurisdictionText: 'Greene',
+        districtText: 'Ward 2 Position 2',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [{ name: 'No Candidate Filed', partyText: null, votes: 0, writeIn: false }],
+      },
+      {
+        contestName: 'City of Sampletown Alderman Ward 3 Position 1',
+        jurisdictionText: 'Greene',
+        districtText: 'Ward 3 Position 1',
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [
+          { name: 'Elena Brooks', partyText: null, votes: 240, writeIn: false },
+          { name: 'Devon Caldwell', partyText: null, votes: 195, writeIn: false },
+        ],
+      },
+      {
+        contestName: 'Issue No. 1 Sales and Use Tax',
+        jurisdictionText: 'Greene',
+        districtText: null,
+        partyText: null,
+        electionLabel: '2026 General Election',
+        magnitude: 1,
+        writeInTotal: 0,
+        candidates: [{ name: 'FOR', partyText: null, votes: 900, writeIn: false }],
+      },
+    ]);
+
+    expect(res.mayorCount).toBe(1);
+    expect(res.winners).toHaveLength(2);
+    expect(res.winners[0]).toMatchObject({
+      candidateName: 'Avery Vance',
+      isMayor: true,
+      termStart: '2027-01-01',
+    });
+    expect(res.winners[1]).toMatchObject({
+      candidateName: 'Jordan Mercer',
+      isMayor: false,
+      termStart: '2027-01-01',
+    });
+    expect(res.unfiledContests).toEqual([
+      {
+        contest: 'City of Sampletown Alderman Ward 2 Position 2',
+        district: 'Ward 2 Position 2',
+        county: 'Greene',
+        reason: 'no_candidate_filed',
+      },
+    ]);
   });
 });

@@ -167,6 +167,8 @@ describe('Alabama special districts', () => {
       ['gas-district', false],
       ['solid-waste-disposal-authority', false],
       ['emergency-communication-district', false],
+      ['park-and-recreation-board', false],
+      ['port-authority', false],
     ]);
   });
 

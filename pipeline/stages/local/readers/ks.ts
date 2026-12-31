@@ -1,4 +1,8 @@
 import {
+  KS_BUDGET_FILES,
+  readKsBudgetFiles,
+} from '../../../sources/state-local-rosters/ks-budget-files.ts';
+import {
   KS_KCDAA_ATTORNEYS,
   readKsKcdaaAttorneys,
 } from '../../../sources/state-local-rosters/wild-apricot-county-rosters.ts';
@@ -177,6 +181,7 @@ export const READERS: readonly DirectoryReader[] = [
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   [KS_KCDAA_ATTORNEYS.key, (ctx) => readKsKcdaaAttorneys(ctx)],
+  [KS_BUDGET_FILES.key, (ctx) => readKsBudgetFiles(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 
