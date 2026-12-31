@@ -47,6 +47,10 @@ import {
   readMtCountyBoardsWave2,
 } from '../../../sources/state-local-rosters/mt-county-boards-wave2.ts';
 import {
+  MT_CASCADE_CANCELLATIONS,
+  readMtCascadeCancellations,
+} from '../../../sources/state-local-rosters/declared-elected-cancellations.ts';
+import {
   MT_ASPEN_LIBRARY_BOARDS,
   readMtAspenLibraryBoards,
 } from '../../../sources/state-local-rosters/mt-aspen-library-boards.ts';
@@ -83,6 +87,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_COUNTY_SCHOOL_FILINGS_KEY, (ctx) => readMtCountySchoolFilingsDirectory(ctx)],
   [MT_COUNTY_BOARDS_WAVE2.key, (ctx) => readMtCountyBoardsWave2(ctx)],
   ...countyLocalDirectoryReaders('MT'),
+  [MT_CASCADE_CANCELLATIONS.key, (ctx) => readMtCascadeCancellations(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

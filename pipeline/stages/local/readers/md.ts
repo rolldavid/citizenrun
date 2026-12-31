@@ -64,6 +64,10 @@ import {
   MD_MANUAL_REPUBLICAN_CENTRAL_COMMITTEES,
   readMdManualRepublicanCentralCommittees,
 } from '../../../sources/state-local-rosters/md-party-batch4.ts';
+import {
+  MD_MUNICIPAL_ELECTIONS,
+  readMdMunicipalElections,
+} from '../../../sources/md-municipal-elections.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
@@ -85,6 +89,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MD_MSA_CIRCUIT_JUDGES.key, (ctx) => readMdMsaCircuitJudges(ctx)],
   [MD_MSA_COURT_OFFICERS.key, (ctx) => readMdMsaCourtOfficers(ctx)],
   [MD_MSA_APPELLATE_JUDGES.key, (ctx) => readMdMsaAppellateJudges(ctx)],
+  [MD_MUNICIPAL_ELECTIONS.key, (ctx) => readMdMunicipalElections(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

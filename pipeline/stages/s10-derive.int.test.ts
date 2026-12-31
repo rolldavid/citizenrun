@@ -158,7 +158,9 @@ describe('s10-derive on the storage harness', () => {
           'derived_holders=1 term_unknown=1 holder_conflict=1 not_running_true=1 not_running_false=1 ' +
           'term_limited_true=1 term_limited_false=1 vacancies=1 vacancy_seat_unknown=0 ' +
           'input_absent:congress-legislators-terms=1 input_absent:openstates-people=1 ' +
-          'input_absent:s02-coops=1 input_absent:s06-extract=1 input_absent:s09-people=1',
+          'input_absent:s02-coops=1 input_absent:s06-extract=1 input_absent:s09-people=1 ' +
+          'seat_holder_elected=6 seat_holder_vacant=1 seat_vote_contested=2 ' +
+          'seat_vote_one_candidate=1 seat_vote_result_not_known=4',
       },
     ]);
   });

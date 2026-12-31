@@ -97,6 +97,14 @@ import {
   MO_SPECIAL_DISTRICTS,
   readMoSpecialDistricts,
 } from '../../../sources/state-local-rosters/mo-special-districts.ts';
+export {
+  MO_HELD_ELECTION_HOSTS,
+  deduplicateMoCallawayHistoricalOcr,
+  getMoHeldElectionHost,
+  isMoElectionHostHeld,
+  normalizeMoElectionHost,
+  parseMoStCharlesNonElectionSection,
+} from '../../../sources/state-local-rosters/unopposed-winners.ts';
 
 /**
  * Omits county-section rows from the Missouri SOS Roster reader while its

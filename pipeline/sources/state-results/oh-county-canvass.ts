@@ -40,6 +40,18 @@ import { downloadExport } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
+export {
+  OH_VILLAGE_DEFAULT_CYCLE,
+  evaluateOhVillageVacancyPath,
+  reconcileOhEmptyBallotCohort,
+  reconcileOhVillageServiceEvents,
+  type OhCohortPartitionResult,
+  type OhEmptyBallotWatchRow,
+  type OhReconciledEventDisposition,
+  type OhVillageEventKind,
+  type OhVillageServiceEvent,
+} from './oh-village-events.ts';
+
 export const OH_CANVASS_SOURCE_ID = 'oh-county-canvass' as const;
 export const SOURCE_IDS = [OH_CANVASS_SOURCE_ID] as const;
 

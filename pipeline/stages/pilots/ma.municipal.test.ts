@@ -663,4 +663,68 @@ describe('Massachusetts statute pass, municipal', () => {
       }
     }
   });
+
+  it('routes all 42 direct Massachusetts mayoral elections (CR-93) while excluding council-chosen Cambridge and Lowell', () => {
+    const cityGroup = fragment.template.government_types.find((g) => g.key === 'city');
+    expect(cityGroup).toBeDefined();
+
+    const mayorEntries = (cityGroup?.offices ?? []).filter((o) => o.office_type === 'mayor');
+    const routedUnitKeys = mayorEntries.flatMap((o) => o.applies_to?.unit_keys ?? []);
+
+    // 3 existing name_pattern templates (Boston, Worcester, Springfield) + 42 exact unit_keys
+    expect(mayorEntries.filter((o) => o.applies_to?.name_pattern !== null)).toHaveLength(3);
+    expect(routedUnitKeys).toHaveLength(42);
+    expect(new Set(routedUnitKeys).size).toBe(42);
+
+    // Council-chosen mayors Cambridge and Lowell, and Chelsea (city manager), are NEVER in mayor routes
+    expect(routedUnitKeys).not.toContain('census:166448'); // Cambridge
+    expect(routedUnitKeys).not.toContain('census:166449'); // Lowell
+    expect(routedUnitKeys).not.toContain('census:106075'); // Chelsea
+
+    // Verified charter term lengths vs held/unconfirmed term lengths
+    expect(entry('framingham-mayor').term_years?.value).toBe(4);
+    expect(entry('amesbury-mayor').term_years?.value).toBe(4);
+    expect(entry('attleboro-mayor').term_years?.value).toBe(2);
+    expect(entry('braintree-mayor').term_years?.value).toBe(4);
+    expect(entry('gardner-mayor').term_years?.value).toBe(2);
+    expect(entry('waltham-mayor').term_years?.value).toBe(4);
+    expect(entry('weymouth-mayor').term_years?.value).toBe(4);
+    // Taunton (census:128102) and Malden (census:166450) stay term_years: null pending referendum/edition proof
+    expect(entry('city-mayor').applies_to?.unit_keys).toContain('census:128102');
+    expect(entry('city-mayor').applies_to?.unit_keys).toContain('census:166450');
+    expect(entry('city-mayor').term_years).toBeNull();
+  });
+
+  it('splits Framingham, Haverhill, Lawrence, Malden, and Waltham city councils and adds Framingham library and cemetery trustees (CR-94)', () => {
+    // Framingham: 2 at-large (4y) + 9 districts (2y) = 11 council + 12 library + 5 cemetery unpaid staggered trustees
+    expect(entry('framingham-council-at-large').seats.count?.value).toBe(2);
+    expect(entry('framingham-council-at-large').term_years?.value).toBe(4);
+    expect(entry('framingham-council-district').seats.district_count?.value).toBe(9);
+    expect(entry('framingham-council-district').term_years?.value).toBe(2);
+
+    const library = entry('framingham-library-trustees');
+    expect(library.office_type).toBe('city-officer');
+    expect(library.seats.count?.value).toBe(12);
+    expect(library.body_size?.value).toBe(12);
+    expect(library.stagger.map((g) => g.seats)).toEqual([6, 6]);
+    expect(library.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
+
+    const cemetery = entry('framingham-cemetery-trustees');
+    expect(cemetery.office_type).toBe('city-officer');
+    expect(cemetery.seats.count?.value).toBe(5);
+    expect(cemetery.body_size?.value).toBe(5);
+    expect(cemetery.stagger.map((g) => g.seats)).toEqual([2, 3]);
+    expect(cemetery.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
+
+    // Haverhill 4+7=11, Lawrence 3+6(A-F)=9, Malden 3+8=11, Waltham 6+9=15
+    expect(entry('haverhill-council-at-large').seats.count?.value).toBe(4);
+    expect(entry('haverhill-council-ward').seats.district_count?.value).toBe(7);
+    expect(entry('lawrence-council-at-large').seats.count?.value).toBe(3);
+    expect(entry('lawrence-council-district').seats.district_count?.value).toBe(6);
+    expect(entry('lawrence-council-district').seats.label_pattern).toBe('District {letter}');
+    expect(entry('malden-council-at-large').seats.count?.value).toBe(3);
+    expect(entry('malden-council-ward').seats.district_count?.value).toBe(8);
+    expect(entry('waltham-council-at-large').seats.count?.value).toBe(6);
+    expect(entry('waltham-council-ward').seats.district_count?.value).toBe(9);
+  });
 });
