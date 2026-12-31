@@ -11,7 +11,7 @@ import { hasFinePointer } from '@/lib/pointer';
 import { sharedOf } from '@/lib/shared-of';
 import { MessageBubble } from '@/ui/components/message-bubble';
 import { Screen } from '@/ui/components/screen';
-import { Text } from '@/ui/components/text';
+import { Tag } from '@/ui/components/tag';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
@@ -218,12 +218,17 @@ export function ReadyThread({
     AccessibilityInfo.announceForAccessibility(question);
   }, [question]);
 
-  // A help thread whose candidate holds no approved claim says so once, in plain words.
+  // A help thread whose candidate holds no approved claim says so once, as a tag.
   const unverified = data.unverifiedCandidate ? (
-    <View style={[UNVERIFIED, THREAD_COLUMN, { paddingHorizontal: inPane ? layout.gutter : 0 }]}>
-      <Text role="caption" tone="secondary" testID="messages.unverified">
-        {t('messages:thread.unverified')}
-      </Text>
+    <View
+      style={[UNVERIFIED, THREAD_COLUMN, { paddingHorizontal: inPane ? layout.gutter : 0 }]}
+      testID="messages.unverified"
+    >
+      <Tag
+        variant="outline"
+        label={t('common:notVerifiedTag')}
+        said={t('messages:thread.unverified')}
+      />
     </View>
   ) : null;
 
