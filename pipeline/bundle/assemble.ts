@@ -600,13 +600,14 @@ function record<T extends { source_key: string }>(
   rows: readonly T[],
   origin: StageId,
   meta: StageMeta | null,
-): T[] {
+): readonly T[] {
   if (meta !== null) {
+    const entry = { origin, finishedAt: meta.finished_at };
     for (const row of rows) {
-      origins.set(`${table}|${row.source_key}`, { origin, finishedAt: meta.finished_at });
+      origins.set(`${table}|${row.source_key}`, entry);
     }
   }
-  return [...rows];
+  return rows;
 }
 
 /** What the body-level record count of B-offices reads (D-948); null when it is not written. */
@@ -675,13 +676,9 @@ function assembleState(
     ...record(origins, 'elections', elections.known, 's02-known', known.meta),
     ...record(origins, 'elections', expand.elections, 's04-expand', expand.meta),
   ];
-  rows.filing_tracks = record(
-    origins,
-    'filing_tracks',
-    deadlines.filing_tracks,
-    's05-deadlines',
-    deadlines.meta,
-  );
+  rows.filing_tracks = [
+    ...record(origins, 'filing_tracks', deadlines.filing_tracks, 's05-deadlines', deadlines.meta),
+  ];
   // Stage 7's results; the writer keeps those of offices in the bundle (PIPE-bundle-writer).
   // Stamp incoming-winner term-start fields from s10-derive's verified `result_starts` when present.
   const resultStartsByKey = new Map(
@@ -1552,7 +1549,16 @@ function assembleState(
 }
 
 /** Builds every state's rows from its stage outputs; duplicate keys are kept for the integrity check. */
-export function assemble(inputs: BundleInputs, today?: string): Assembled {
+export function assemble(
+  inputs: BundleInputs,
+  today?: string,
+  opts?: {
+    /** Called immediately after `inputs.states[index]` has been assembled so callers can release its raw inputs. */
+    readonly onStateAssembled?: (index: number) => void;
+    /** Called immediately after `inputs.nation` has been assembled so callers can release its raw inputs. */
+    readonly onNationAssembled?: () => void;
+  },
+): Assembled {
   const states: AssembledState[] = [];
   const geometry = new Map<string, readonly BGeometry[]>();
   const officeRefs = new Map<string, OfficeRefRow>();
@@ -1560,7 +1566,9 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
   const records = inputs.records ?? null;
   const activity: RecordActivityContext =
     RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;
-  for (const input of inputs.states) {
+  for (let i = 0; i < inputs.states.length; i += 1) {
+    const input = inputs.states[i];
+    if (input === undefined) continue;
     const built = assembleState(input, activity, today);
     states.push(built.state);
     geometry.set(input.state, built.geometry);
@@ -1570,6 +1578,7 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
     for (const asset of built.assets) {
       assets.set(asset.path, asset);
     }
+    opts?.onStateAssembled?.(i);
   }
   // The nation (D-943) after the states, under `US`: its geometry is a file of its own, and a
   // person a state already carries (a holder who also sits in Congress) keeps that state's row.
@@ -1605,6 +1614,7 @@ export function assemble(inputs: BundleInputs, today?: string): Assembled {
     for (const asset of built.assets) {
       assets.set(asset.path, asset);
     }
+    opts?.onNationAssembled?.();
   }
   const personMergeCandidates = combinePersonMergeCandidates(
     ...states.map((state) => state.personMergeCandidates),

@@ -85,25 +85,34 @@ test('a tablet has every main page whole, and the way between them', async ({ br
   });
 
   await test.step('the same pages as the server writes them, before the app has started', async () => {
-    const early = await browser.newContext({
-      viewport: TABLET,
-      extraHTTPHeaders: { 'x-real-ip': address },
-      serviceWorkers: 'block',
-      storageState: await context.storageState(),
-    });
-    const first = await early.newPage();
-    await first.route('**/*', async (route) => {
-      await (route.request().resourceType() === 'script' ? route.abort() : route.continue());
-    });
-    for (const path of [`/office/${slug}`, `/c/${unclaimedPerson}`]) {
-      for (const width of FIRST_VIEW_WIDTHS) {
-        await first.setViewportSize({ width, height: TABLET.height });
-        await first.goto(path);
-        await expect(first.locator('#os-hero')).toBeVisible();
-        await expectNoA11yViolations(first);
+    // The landing and the first offices of Explore are written for a visitor alone.
+    for (const [storageState, paths, part] of [
+      [await context.storageState(), [`/office/${slug}`, `/c/${unclaimedPerson}`], '#os-hero h1'],
+      [undefined, ['/', '/explore'], '#os-hero a[href^="/office/"]'],
+    ] as const) {
+      const early = await browser.newContext({
+        viewport: TABLET,
+        extraHTTPHeaders: { 'x-real-ip': address },
+        serviceWorkers: 'block',
+        ...(storageState === undefined ? {} : { storageState }),
+      });
+      const first = await early.newPage();
+      await first.route('**/*', async (route) => {
+        await (route.request().resourceType() === 'script' ? route.abort() : route.continue());
+      });
+      for (const path of paths) {
+        for (const width of FIRST_VIEW_WIDTHS) {
+          await first.setViewportSize({ width, height: TABLET.height });
+          // A page goes out without its offices where the list is not read in time.
+          await expect(async () => {
+            await first.goto(path);
+            await expect(first.locator(part).first()).toBeVisible({ timeout: 1_000 });
+          }).toPass();
+          await expectNoA11yViolations(first);
+        }
       }
+      await early.close();
     }
-    await early.close();
   });
   await context.close();
 });

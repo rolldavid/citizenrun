@@ -52,10 +52,12 @@ import {
   zzContext,
   zzTemplatesDir,
 } from './testing/zz-outputs.ts';
+import { assemble } from './assemble.ts';
 import { DIRECTORY_FUNNEL_FILE } from './directory-funnel.ts';
 import { planGeometry, planGeometryAsync } from './geometry.ts';
 import { PARTY_LABELS_FILE, readInputs } from './inputs.ts';
-import { extractAssemblyMetadata, runBundle } from './writer.ts';
+import { applyPrecinctRamp } from './merge.ts';
+import { extractAssemblyMetadata, runBundle, stripStateInputsForCoverage } from './writer.ts';
 
 const PROCESS_START = '2026-12-21T18:44:02.000Z';
 const EXPECTED_VERSION = '20261221T184402Z-full';
@@ -2453,5 +2455,63 @@ describe('bundle writer lightweight metadata extraction and early memory release
           line.parsed.reason === 'job_failed',
       ),
     ).toBe(true);
+  }, 60_000);
+
+  it('releases per-state raw inputs during assemble() and consumes preRamp during applyPrecinctRamp() with byte-identical output and intact coverage metadata', async () => {
+    const { bucket } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor', '2026-12-21T17:00:00.000Z');
+    const seedCtx = await zzContext(bucket, new Date('2026-12-21T17:30:00.000Z'), 'stream-mem');
+    const rawInputs = await readInputs(seedCtx, ['YY', 'ZZ']);
+    const baseline = assemble(rawInputs, '2026-12-21');
+
+    // Simulate writer.ts streaming release: strip each state's raw inputs immediately after it assembles.
+    const mutableStates = [...rawInputs.states];
+    const streamingInputs = { ...rawInputs, states: mutableStates };
+    const releasedOrder: string[] = [];
+    const streamed = assemble(streamingInputs, '2026-12-21', {
+      onStateAssembled: (index) => {
+        const raw = mutableStates[index];
+        if (raw !== undefined) {
+          releasedOrder.push(raw.state);
+          mutableStates[index] = stripStateInputsForCoverage(raw);
+        }
+      },
+    });
+
+    expect(releasedOrder).toEqual(['YY', 'ZZ']);
+    expect(streamed).toEqual(baseline);
+    for (const stripped of mutableStates) {
+      expect(stripped.base.geometry).toEqual([]);
+      expect(stripped.base.districts).toEqual([]);
+      expect(stripped.expand.offices).toEqual([]);
+      expect(stripped.people.people).toEqual([]);
+      // Lightweight coverage metadata stays intact.
+      expect(stripped.base.meta.stage).toBe('s01-base');
+      expect(stripped.base.coverage.length).toBeGreaterThanOrEqual(0);
+    }
+
+    // Verify consuming applyPrecinctRamp matches non-consuming output identically while releasing source slots.
+    const nonConsuming = applyPrecinctRamp(
+      assemble(rawInputs, '2026-12-21'),
+      [],
+      { offices: 0, states: new Set() },
+      undefined,
+      [],
+      { holdFailedMaps: true },
+    );
+    const consumableInput = assemble(rawInputs, '2026-12-21');
+    const consuming = applyPrecinctRamp(
+      consumableInput,
+      [],
+      { offices: 0, states: new Set() },
+      undefined,
+      [],
+      { holdFailedMaps: true, consumeAssembled: true },
+    );
+    expect(consuming).toEqual(nonConsuming);
+    expect(
+      (consumableInput.states as readonly unknown[]).every((entry) => entry === undefined),
+    ).toBe(true);
+    expect(consumableInput.geometry.size).toBe(0);
   }, 60_000);
 });

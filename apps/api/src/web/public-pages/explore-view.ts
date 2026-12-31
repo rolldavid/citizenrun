@@ -94,6 +94,14 @@ function tileOf(item: ExploreFirstItem, t: TFunction, ctx: CardContext): Tile {
   };
 }
 
+/**
+ * A drawing with its link laid over it, as the app has it: a link that held the drawing would hold the
+ * drawing's words too, which are not its name.
+ */
+function linked(drawing: string | undefined, href: string, alt: string): string {
+  return `${drawing ?? ''}<a href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}"></a>`;
+}
+
 // The cells of a kept list, drawn once and written into every page until the list is read again.
 const kept = new WeakMap<readonly ExploreFirstItem[], string>();
 
@@ -121,14 +129,14 @@ export function exploreCells(
   const cells = tiles
     .map(
       ({ href, alt }, index) =>
-        `<li class="os-explore__cell"><a href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[index] ?? ''}</a></li>`,
+        `<li class="os-explore__cell">${linked(drawn[index], href, alt)}</li>`,
     )
     .join('');
   kept.set(items, cells);
   return cells;
 }
 
-/** The first office of the list alone, as a link named by its tile's alt text; '' where there is none. */
+/** The first office of the list alone, with a link named by its tile's alt text; '' where there is none. */
 export function landingCard(office: OfficeSummary | null, { t }: PageContext, now: Date): string {
   if (office === null) {
     return '';
@@ -138,7 +146,7 @@ export function landingCard(office: OfficeSummary | null, { t }: PageContext, no
     width: landingScene.tile.expanded,
     prefix: 'os-first',
   });
-  return `<a class="os-landing__card" href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}">${drawn[0] ?? ''}</a>`;
+  return `<div class="os-landing__card">${linked(drawn[0], href, alt)}</div>`;
 }
 
 const SMALL = size.icon.small;
