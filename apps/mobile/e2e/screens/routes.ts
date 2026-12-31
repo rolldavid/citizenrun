@@ -2846,11 +2846,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/onboarding-reveal/revealZip',
     auth: 'none',
   },
-  {
-    id: 'onboarding-reveal-reveal-zip-x130',
-    path: '/dev/screens/onboarding-reveal/revealZip?textScale=1.3',
-    auth: 'none',
-  },
   // The reveal held mid-sequence: six districts drawn, six rows, no closing line yet.
   {
     id: 'onboarding-reveal-reveal-sequence',
