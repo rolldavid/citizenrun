@@ -334,3 +334,136 @@
       - https://www.washcoclerkmo.gov/candidate-information/
       - https://www.wrightcountymo.gov/
   notes: 'All remaining verified county candidate pages from the 36-office Missouri election desk, saved after the 2027-01-05 statutory close and again after the 2027-01-26 RSMo 115.125 certification deadline.'
+
+# --- Special district filing notices with distinct office hours, Dec 31 closures & merger holds ---
+
+- entry: mo-central-county-fire-april-2027
+  state: MO
+  jurisdiction: 'Central County Fire and Rescue (St. Charles County)'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  local_hours_note: 'Opens 08:00 CT; closes 17:00 CT on 2027-01-05; office closed 2026-12-31 and 2027-01-01.'
+  local_close_time: '17:00'
+  holiday_closures:
+    - '2026-12-31'
+    - '2027-01-01'
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-30', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://centralcountyfire.org/wp-content/uploads/2026/12/Website-Posting-1-1.pdf
+  notes: 'One April 6, 2027 director seat ($50 fee); district office closed December 31 and January 1 with 08:00-17:00 hours on January 5.'
+
+- entry: mo-west-county-ems-fire-april-2027
+  state: MO
+  jurisdiction: 'West County EMS and Fire Protection District'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  local_hours_note: 'Opens 07:30 CT; closes 17:00 CT on 2027-01-05; office closed 2026-12-31 and 2027-01-01.'
+  local_close_time: '17:00'
+  holiday_closures:
+    - '2026-12-31'
+    - '2027-01-01'
+  quarantined_conditions:
+    - 'Notice prints a conflicting 2026 eligibility year alongside the April 6, 2027 election; hold qualification date until clerk confirms.'
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-30', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://www.westcounty-fire.org/notice-of-election-board-of-directors-3/
+  notes: 'One April 6, 2027 director seat ($50 fee); opens 07:30 CT and closed Dec 31 and Jan 1. Conflicting 2026 eligibility year is quarantined.'
+
+- entry: mo-audrain-consolidated-pwsd1-april-2027
+  state: MO
+  jurisdiction: 'Consolidated Public Water Supply District No. 1 of Audrain County'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  quarantined_conditions:
+    - 'Hold merger effective date between predecessor units census:186278 and census:129700 pending final court order; never backfill predecessor holders into successor by name.'
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-30', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://pwsd2audrain.com/recent-news
+  notes: 'Subdistricts 4 and 5 filings December 15 to January 5 for consolidated Audrain water district; predecessor census:186278 and census:129700 links preserved separately until final merger order.'
+
+- entry: mo-phelps-pwsd1-april-2027
+  state: MO
+  jurisdiction: 'Phelps County Public Water Supply District No. 1'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  local_hours_note: 'Local district office accepts filings 09:00-15:00 CT on 2027-01-05; closed 2026-12-24 through 2026-12-31 and 2027-01-01. Confirm statutory 17:00 cutoff separately.'
+  local_close_time: '15:00'
+  holiday_closures:
+    - '2026-12-24'
+    - '2026-12-25'
+    - '2026-12-26'
+    - '2026-12-27'
+    - '2026-12-28'
+    - '2026-12-29'
+    - '2026-12-30'
+    - '2026-12-31'
+    - '2027-01-01'
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-30', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://marketplace.phelpscountyfocus.com/mo/announcements/notice/AC1E029B1d85e1AFC9JgC06B67E5
+  notes: 'Subdistricts 1 and 2 up for April 6, 2027; local office hours close at 15:00 CT on January 5 while statutory cutoff remains 17:00 CT under RSMo 115.127.5.'
+
+- entry: mo-stoddard-subdivisions-april-2027
+  state: MO
+  jurisdiction: 'Stoddard County Local Political Subdivisions'
+  census_key: null
+  election_date: 2027-04-06
+  filing_closes_on: 2027-01-05
+  filing_closes_time: '17:00'
+  filing_closes_tz: America/Chicago
+  filing_close_basis: statutory
+  printed_close_date: null
+  cadence_tier: daily_live
+  online_list_available: true
+  windows:
+    - { from: '2026-12-30', to: '2027-01-06' }
+    - { from: '2027-01-26', to: '2027-01-27' }
+  recipe:
+    kind: get_list
+    urls:
+      - https://stoddardcountyclerk.gov/candidacy-filing-information/local-municipal-offices/
+  notes: 'County clerk directs township, water, road, and ambulance filings to individual subdivisions; county list absence never proves zero candidates.'

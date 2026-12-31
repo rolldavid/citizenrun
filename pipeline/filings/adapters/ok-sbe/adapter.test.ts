@@ -19,7 +19,10 @@ import {
 } from './adapter.ts';
 import { fullCheck } from './check-full.ts';
 import {
+  OK_SBE_ARCHIVES_PAGE,
   OK_SBE_PAGE,
+  archiveIndexUrl,
+  archiveYearPages,
   combineOkSbeParts,
   combineOkSbeRawParts,
   newestBook,
@@ -664,6 +667,103 @@ describe('ok-sbe adapter', () => {
         reason: 'fetch_failed',
       });
       expect(noBook.calls).toEqual([]);
+    });
+
+    it('follows the Candidate Filing Archives index when the main filing page moves the book to archives', async () => {
+      const archiveYearUrl =
+        'https://oklahoma.gov/elections/candidates/candidate-filing-archives/2026-candidate-filing-archives1.html';
+      const olderYearUrl =
+        'https://oklahoma.gov/elections/candidates/candidate-filing-archives/2024-candidate-filing-archives.html';
+      const mainHtml = `<html><body><a href="/elections/candidates/candidate-filing-archives.html">Archives</a></body></html>`;
+      const archivesHtml = `<html><body>
+        <a href="/elections/candidates/candidate-filing-archives/2024-candidate-filing-archives.html">2024</a>
+        <a href="/elections/candidates/candidate-filing-archives/2026-candidate-filing-archives1.html">2026</a>
+        <a href="https://example.test/elections/candidates/candidate-filing-archives/2028-candidate-filing-archives.html">external</a>
+      </body></html>`;
+      const yearHtml = `<html><body><a href="/content/dam/ok/en/elections/candidate-filing-archives/2026-candidate-filing-archives/2026-candidate-list-book.pdf">2026 Candidate List Book</a></body></html>`;
+
+      expect(archiveIndexUrl(mainHtml, OK_SBE_PAGE)).toBe(OK_SBE_ARCHIVES_PAGE);
+      expect(archiveYearPages(archivesHtml, OK_SBE_ARCHIVES_PAGE)).toEqual([
+        { url: archiveYearUrl, year: 2026 },
+        { url: olderYearUrl, year: 2024 },
+      ]);
+
+      const bucket = memoryBucket();
+      const pdf = await pdfOf([
+        [
+          { x: 346, y: 700, text: 'Filed in the office of the State Election' },
+          { x: 396, y: 690, text: 'Board April 1-3, 2026' },
+        ],
+        [
+          { x: 271, y: 709, text: 'GOVERNOR' },
+          { x: 72, y: 651, text: 'Republican' },
+          { x: 72, y: 641, text: '00001' },
+          { x: 114, y: 641, text: 'JANE' },
+          { x: 150, y: 641, text: 'FIXTURE' },
+          { x: 252, y: 641, text: 'Testville,' },
+          { x: 300, y: 641, text: 'ZZ' },
+        ],
+      ]);
+      const fetchedUrls: string[] = [];
+      const pages: Record<string, string> = {
+        [OK_SBE_PAGE]: mainHtml,
+        [OK_SBE_ARCHIVES_PAGE]: archivesHtml,
+        [archiveYearUrl]: yearHtml,
+      };
+      const fetcher: Fetcher = {
+        async fetch(req) {
+          fetchedUrls.push(req.url);
+          const html = pages[req.url];
+          if (html === undefined) {
+            return { kind: 'error', status: 404, reason: 'http_status' };
+          }
+          const key = `cache/raw/${String(fetchedUrls.length)}.html`;
+          const stored = await bucket.putBytes(key, Buffer.from(html, 'utf8'), 'text/html');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256: stored.sha256,
+            bytes: stored.bytes,
+            cacheKey: key,
+          };
+        },
+        async download(req, key) {
+          fetchedUrls.push(req.url);
+          const stored = await bucket.putBytes(key, pdf, 'application/pdf');
+          return {
+            kind: 'ok',
+            finalUrl: req.url,
+            status: 200,
+            contentType: 'application/pdf',
+            etag: 'W/"archive-etag"',
+            lastModified: 'Mon, 06 Apr 2026 14:32:49 GMT',
+            sha256: stored.sha256,
+            bytes: stored.bytes,
+            cacheKey: key,
+          };
+        },
+        stream() {
+          return Promise.reject(new Error('stream is not used'));
+        },
+      };
+      const adapter = createOkSbe({ fetcher });
+      const ctx = {
+        run: filingsRunContext({ bucket, now: '2026-12-30T09:29:00.000Z' }),
+        parse: okSbeParseContext,
+        previous: null,
+      };
+      const snapshot = await adapter.fetch(ctx);
+      expect(fetchedUrls).toEqual([OK_SBE_PAGE, OK_SBE_ARCHIVES_PAGE, archiveYearUrl, URL]);
+      const parsed = adapter.parse(
+        (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array(),
+        okSbeParseContext,
+      );
+      expect(parsed.rows.map((f) => f.row.name)).toEqual(['JANE FIXTURE']);
+      expect(parsed.errors).toBe(0);
     });
   });
 });
