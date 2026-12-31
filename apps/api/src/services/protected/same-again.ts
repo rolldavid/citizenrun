@@ -6,6 +6,8 @@ import type { KeyRing } from '@citizenrun/shared/crypto';
 import { sql } from 'drizzle-orm';
 import type { ProtectedClaimBody, ProtectedClaimed } from './wire.ts';
 
+type Packages = ProtectedClaimed['packages'];
+
 // The same request for keys once more, because its answer was lost on the way: for some minutes it gets
 // the same answer, and nothing is counted or taken again. What is kept for that is a mark that only the
 // device that asked can name again, and the answer locked with the id of the request, which is not kept.
@@ -18,33 +20,34 @@ const OVER_AT_ONCE = 20;
 const keyOf = (request: string): Buffer =>
   createHash('sha256').update(`chat-key-claim:${request}`, 'utf8').digest();
 
-function lock(request: string, answer: ProtectedClaimed): Buffer {
+function lock(request: string, answer: Packages): Buffer {
   const iv = randomBytes(IV_BYTES);
   const cipher = createCipheriv('aes-256-gcm', keyOf(request), iv);
   const sealed = [cipher.update(JSON.stringify(answer), 'utf8'), cipher.final()];
   return Buffer.concat([iv, cipher.getAuthTag(), ...sealed]);
 }
 
-function unlock(request: string, kept: Uint8Array): ProtectedClaimed {
+function unlock(request: string, kept: Uint8Array): Packages {
   const bytes = Buffer.from(kept);
   const [tagAt, textAt] = [IV_BYTES, IV_BYTES + TAG_BYTES];
   const decipher = createDecipheriv('aes-256-gcm', keyOf(request), bytes.subarray(0, tagAt));
   decipher.setAuthTag(bytes.subarray(tagAt, textAt));
   const text = Buffer.concat([decipher.update(bytes.subarray(textAt)), decipher.final()]);
-  return JSON.parse(text.toString('utf8')) as ProtectedClaimed; // what `lock` was given
+  return JSON.parse(text.toString('utf8')) as Packages; // what `lock` was given
 }
 
 /**
  * Answers a request, or gives the answer it had. The same one is the same device with the same id, for the
  * same chat and the same devices in any order; anything else is a new one. Two that come at once wait for
- * each other. `answer` throws to refuse, and then nothing is kept.
+ * each other. `answer` throws to refuse, and then nothing is kept. Nor is one that is not `isKept`: the same
+ * request looks anew then.
  */
 export async function onceFor(
   tx: Tx,
   keyRing: KeyRing,
   asked: { deviceId: string; body: ProtectedClaimBody; now: Date },
-  answer: () => Promise<ProtectedClaimed>,
-): Promise<ProtectedClaimed> {
+  { answer, isKept }: { answer: () => Promise<Packages>; isKept: (given: Packages) => boolean },
+): Promise<Packages> {
   const { deviceId, body, now } = asked;
   const { request, chat } = body;
   if (request === undefined) {
@@ -82,6 +85,11 @@ export async function onceFor(
     return answer();
   }
   const given = await answer();
+  if (!isKept(given)) {
+    // index: chat_key_claims_pkey
+    await tx.execute<never>(sql`delete from chat_key_claims where mark = ${mark}`);
+    return given;
+  }
   // index: chat_key_claims_pkey
   await tx.execute<never>(
     sql`update chat_key_claims set answer = ${lock(request, given)} where mark = ${mark}`,

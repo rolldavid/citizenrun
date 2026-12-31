@@ -90,25 +90,61 @@ export const GROUP_CLAIMS_PER_DAY = 10;
 export const CLAIMED_PEOPLE_PER_DAY = 50;
 
 /**
- * Counts that somebody takes keys of another person's devices: each taking uses some up. The two stand in
- * the counter as one keyed hash, so that it tells nobody who asked for whom. How many different people it
- * were stands under the one who asks. `isTalking`: the two are in an accepted chat. `isTogether`: it is for a
- * group that has both; that has a number of its own, and takes nothing from the one for chats of two.
+ * How often a day one person may be told that another one's devices have no keys. That takes nothing from
+ * anybody: a new device comes onto its list first and leaves its keys a moment later.
+ */
+export const EMPTY_CLAIMS_PER_DAY = 30;
+
+/**
+ * Two people who ask and are asked. `isTalking`: they are in an accepted chat. `isTogether`: it is for a group
+ * that has both; that has a number of its own, and takes nothing from the one for chats of two.
+ */
+export type Claim = { from: string; to: string; isTalking: boolean; isTogether: boolean };
+
+/** The two stand in the counters as one keyed hash, so that they tell nobody who asked for whom. */
+function claimKeys(
+  keyRing: KeyRing,
+  { from, to, isTogether }: Claim,
+): { taken: string; empty: string } {
+  const pair = keyedHash(keyRing, { kind: 'pair', from, to: isTogether ? `group:${to}` : to });
+  return { taken: `pc:${pair}:1d`, empty: `pe:${pair}:1d` };
+}
+
+const later = (now: Date): ApiError =>
+  new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+
+/** Refuses whoever has taken keys of this person often enough today. Two at once wait for each other here. */
+export async function requireClaim(
+  tx: Tx,
+  keyRing: KeyRing,
+  claim: Claim,
+  now: Date,
+): Promise<void> {
+  const most = claim.isTogether ? GROUP_CLAIMS_PER_DAY : CLAIMS_PER_DAY;
+  if ((await countWindow(tx, claimKeys(keyRing, claim).taken, '1d', now, 0)) >= most) {
+    throw later(now);
+  }
+}
+
+/**
+ * Counts what somebody was given of another person's devices, after `requireClaim`: keys, of which each taking
+ * uses some up, or the word that there are none. How many different people it were in a day stands under the
+ * one who asks, whatever they were given: so nobody looks who of all has a device that left no keys.
  */
 export async function countClaim(
   tx: Tx,
   keyRing: KeyRing,
-  between: { from: string; to: string; isTalking: boolean; isTogether: boolean },
+  claim: Claim & { hasKeys: boolean },
   now: Date,
 ): Promise<void> {
-  const { from, to, isTalking, isTogether } = between;
-  const [about, most] = isTogether ? [`group:${to}`, GROUP_CLAIMS_PER_DAY] : [to, CLAIMS_PER_DAY];
-  const key = `pc:${keyedHash(keyRing, { kind: 'pair', from, to: about })}:1d`;
-  const times = await countWindow(tx, key, '1d', now);
-  if (times > most) {
-    throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  const { from, isTalking, isTogether, hasKeys } = claim;
+  const { taken, empty } = claimKeys(keyRing, claim);
+  const times = await countWindow(tx, taken, '1d', now, hasKeys ? 1 : 0);
+  const empties = await countWindow(tx, empty, '1d', now, hasKeys ? 0 : 1);
+  if (empties > EMPTY_CLAIMS_PER_DAY) {
+    throw later(now);
   }
-  if (times > 1 || isTalking || isTogether) {
+  if (times + empties > 1 || isTalking || isTogether) {
     return;
   }
   const people = await countWindow(tx, userKey(from, 'claimed_people', '1d'), '1d', now);

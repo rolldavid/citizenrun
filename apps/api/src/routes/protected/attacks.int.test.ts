@@ -9,9 +9,11 @@ import {
 import { ERROR_CODES } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
+import { ServerRefusal, httpPost } from '@citizenrun/messaging/protected/client';
+import { ProtectedClaimedSchema } from '@citizenrun/messaging/schemas/protected';
 import { chatKeyClaims, chatKeyPackages, rateLimits } from '@citizenrun/db';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
@@ -19,6 +21,7 @@ import {
   CHANGES_PER_DAY,
   CLAIMED_PEOPLE_PER_DAY,
   CLAIMS_PER_DAY,
+  EMPTY_CLAIMS_PER_DAY,
   ENTRIES_OF_ACCOUNT_PER_DAY,
   ENTRIES_PER_DAY,
   PERIODS_PER_DAY,
@@ -1109,6 +1112,172 @@ describe('the devices of others', () => {
     // Whether somebody may ask is looked at each time.
     await insertBlock(db, { blockerId: ada.account, blockedId: eve.account });
     await refused(await take(eve), 'not_found');
+  });
+
+  it('may be asked for again while there are none, and that takes none of the three', async () => {
+    const { db } = testApp.deps;
+    const [ada, eve] = [await TestPhone.signedIn(testApp), await TestPhone.ready(testApp)];
+    // On its list, and its keys come a moment later.
+    await ada.took(await ada.post('/chat-devices/entries', ada.firstEntry()));
+    const body = { chat: null, devices: [{ account: ada.account, device: ada.device }] };
+    const request = randomUUID();
+    const take = (more: object = {}) => eve.post('/chat-packages', { ...body, ...more });
+    const none = { packages: [] };
+    for (let n = 0; n < CLAIMS_PER_DAY + 1; n += 1) {
+      expect(await eve.took(await take())).toEqual(none);
+    }
+    // The same request looks anew each time, also two of it at once.
+    for (const answer of await Promise.all([take({ request }), take({ request })])) {
+      expect(await eve.took(answer)).toEqual(none);
+    }
+    expect(await db.$count(chatKeyClaims)).toBe(0);
+
+    await ada.took(await ada.post('/chat-devices/packages', ada.packages(5)));
+    const first = await eve.took<{ packages: unknown[] }>(await take({ request }));
+    expect(first.packages).toHaveLength(1);
+    expect(await eve.took(await take({ request }))).toEqual(first);
+    for (let n = 1; n < CLAIMS_PER_DAY; n += 1) {
+      expect(await eve.took(await take())).not.toEqual(none);
+    }
+    await refused(await take(), 'later');
+  });
+
+  it('cannot be asked for without end while there are none, and cost no keys that come', async () => {
+    const [ada, eve] = [await TestPhone.signedIn(testApp), await TestPhone.ready(testApp)];
+    await ada.took(await ada.post('/chat-devices/entries', ada.firstEntry()));
+    const devices = [{ account: ada.account, device: ada.device }];
+    const take = () => eve.post('/chat-packages', { chat: null, devices });
+    expect(EMPTY_CLAIMS_PER_DAY).toBe(30);
+    for (let n = 0; n < EMPTY_CLAIMS_PER_DAY; n += 1) {
+      expect(await eve.took(await take())).toEqual({ packages: [] });
+      // The limit by the minute is another one.
+      testApp.deps.clock.advance(10_000);
+    }
+    const answer = await take();
+    expect(answer.headers.get('retry-after')).not.toBeNull();
+    await refused(answer, 'later');
+    await ada.took(await ada.post('/chat-devices/packages', ada.packages(5)));
+    const taken = await eve.took<{ packages: unknown[] }>(await take());
+    expect(taken.packages).toHaveLength(1);
+  });
+
+  it('are given to the client in use as before, which sends no id with its request', async () => {
+    const [ada, eve] = [await TestPhone.signedIn(testApp), await TestPhone.ready(testApp)];
+    await ada.took(await ada.post('/chat-devices/entries', ada.firstEntry()));
+    const sent: unknown[] = [];
+    const never = () => Promise.reject(new Error('Not asked for here.'));
+    const post = httpPost(
+      {
+        request: async ({ path, body }) => {
+          sent.push(body);
+          const answer = await eve.post(path, body);
+          if (answer.status !== 200) {
+            const { error } = await answer.json<{ error: { code: string } }>();
+            const after = Number(answer.headers.get('retry-after'));
+            throw new ServerRefusal(answer.status, error.code, after);
+          }
+          return answer.json();
+        },
+        download: never,
+        accept: never,
+        block: never,
+        now: () => Math.floor(testApp.deps.clock.now().getTime() / 1_000),
+        later: () => () => undefined,
+      },
+      () => eve,
+    );
+    const devices = [{ account: ada.account, device: ada.device }];
+    // It asks three times a day at most, and looks again when there was nothing.
+    expect(await post.packages(null, devices)).toEqual([]);
+    expect(await post.packages(null, devices)).toEqual([]);
+    await ada.took(await ada.post('/chat-devices/packages', ada.packages(5)));
+    for (let n = 0; n < CLAIMS_PER_DAY; n += 1) {
+      expect(await post.packages(null, devices)).toMatchObject(devices);
+    }
+    // Another device of the same person hears the same word as ever, and how long it lasts.
+    const refusal = await post.packages(null, devices).catch((error: unknown) => error);
+    expect(refusal).toMatchObject({ code: 'later' });
+    expect((refusal as { afterSeconds: number }).afterSeconds).toBeGreaterThan(0);
+    expect(new Set(sent.map((body) => JSON.stringify(body)))).toEqual(
+      new Set([JSON.stringify({ chat: null, devices })]),
+    );
+  });
+
+  it('say no more by an empty answer than by a full one, and nothing to who is blocked', async () => {
+    const { db, clock } = testApp.deps;
+    const [ada, ben, eve] = [
+      await TestPhone.signedIn(testApp),
+      await TestPhone.ready(testApp),
+      await TestPhone.ready(testApp),
+    ];
+    await ada.took(await ada.post('/chat-devices/entries', ada.firstEntry()));
+    const ask = async (account: string, device: string) =>
+      eve.post('/chat-packages', { chat: null, devices: [{ account, device }] });
+    const none = { packages: [] };
+    // A device without keys is like one that is on no list, or on that of somebody else.
+    for (const [account, device] of [
+      [ada.account, ada.device],
+      [ada.account, randomUUID()],
+      [ada.account, ben.device],
+    ] as const) {
+      expect(await eve.took(await ask(account, device))).toEqual(none);
+    }
+    // Whom somebody asks for counts among the fifty of the day with an empty answer too, and once.
+    const people = userKey(eve.account, 'claimed_people', '1d');
+    expect(await countWindow(db, people, '1d', clock.now(), 0)).toBe(1);
+    await ada.took(await ada.post('/chat-devices/packages', ada.packages(5)));
+    expect(await eve.took(await ask(ada.account, ada.device))).not.toEqual(none);
+    expect(await countWindow(db, people, '1d', clock.now(), 0)).toBe(1);
+
+    // Blocked: with keys, without, and for somebody who is not there it is one answer.
+    await insertBlock(db, { blockerId: ada.account, blockedId: eve.account });
+    await insertBlock(db, { blockerId: ben.account, blockedId: eve.account });
+    await db.delete(chatKeyPackages).where(eq(chatKeyPackages.deviceId, ada.device));
+    const said = new Set<string>();
+    for (const [account, device] of [
+      [ada.account, ada.device],
+      [ben.account, ben.device],
+      [randomUUID(), randomUUID()],
+    ] as const) {
+      const answer = await ask(account, device);
+      expect(answer.status).toBe(404);
+      const { error } = await answer.json<{ error: { code: string; message: string } }>();
+      said.add(`${error.code} ${error.message}`);
+    }
+    expect(said.size).toBe(1);
+  });
+
+  it('are left out where no answer can carry them, once the write is over', async () => {
+    const [ada, eve] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const { db, logger } = testApp.deps;
+    const { element } = ProtectedClaimedSchema.shape.packages;
+    const unsayable = element.safeParse(null);
+    const check = vi.spyOn(element, 'safeParse').mockReturnValue(unsayable);
+    // The schema is that of every test here.
+    onTestFinished(() => {
+      check.mockRestore();
+    });
+    // An alert goes over a connection of its own, and no write may wait for one.
+    let open = 0;
+    const openAtAlert: number[] = [];
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, 'transaction').mockImplementation(async (...given) => {
+      open += 1;
+      try {
+        return await transaction(...given);
+      } finally {
+        open -= 1;
+      }
+    });
+    vi.spyOn(logger, 'error').mockImplementation(() => {
+      openAtAlert.push(open);
+    });
+    const devices = [{ account: ada.account, device: ada.device }];
+    const body = { chat: null, devices, request: randomUUID() };
+    for (let n = 0; n < 2; n += 1) {
+      expect(await eve.took(await eve.post('/chat-packages', body))).toEqual({ packages: [] });
+    }
+    expect(openAtAlert).toEqual([0, 0]);
   });
 
   it('lose keys to somebody who asks for those of fifty others a day, and to no longer list', async () => {

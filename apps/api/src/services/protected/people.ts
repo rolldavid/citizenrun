@@ -18,7 +18,7 @@ import { textOf } from './bytes.ts';
 import { listAnswer, requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
 import { proofBytesOf, proofsOf } from './key-log.ts';
-import { countClaim } from './limits.ts';
+import { countClaim, requireClaim } from './limits.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { onceFor } from './same-again.ts';
 import { sayable } from './sayable.ts';
@@ -213,7 +213,7 @@ export async function claim(
   body: ProtectedClaimBody,
 ): Promise<ProtectedClaimed> {
   const people = [...new Set(body.devices.map(({ account }) => account))];
-  return writeProtected(deps, async (tx, now) => {
+  const packages = await writeProtected(deps, async (tx, now) => {
     const { id: deviceId } = await requireDevice(tx, viewer);
     const { may, together } = await whoMayBeAdded(tx, deps, {
       viewerId: viewer.userId,
@@ -225,21 +225,31 @@ export async function claim(
       throw new ApiError('not_found');
     }
     const from = viewer.userId;
-    const answer = async (): Promise<ProtectedClaimed> => {
+    const others = people.filter((person) => person !== from).sort();
+    const answer = async (): Promise<ProtectedClaimed['packages']> => {
       // In one order for all, so that two who ask for the same people never wait for each other.
       const talking = await whoTalksTo(tx, from, people);
-      for (const to of people.filter((person) => person !== from).sort()) {
-        const between = { from, to, isTalking: talking.has(to), isTogether: together.has(to) };
-        await countClaim(tx, deps.keyRing, between, now);
+      const claims = others.map((to) => ({
+        from,
+        to,
+        isTalking: talking.has(to),
+        isTogether: together.has(to),
+      }));
+      for (const one of claims) {
+        await requireClaim(tx, deps.keyRing, one, now);
       }
       const claimed = await claimPackages(tx, { devices: body.devices, now });
-      const packages = claimed.map((one) => ({ ...one, package: textOf(one.package) }));
-      const { element } = wire.ProtectedClaimedSchema.shape.packages;
-      return { packages: await sayable(deps, 'device', element, packages) };
+      const given = new Set(claimed.map(({ account }) => account));
+      for (const one of claims) {
+        await countClaim(tx, deps.keyRing, { ...one, hasKeys: given.has(one.to) }, now);
+      }
+      return claimed.map((one) => ({ ...one, package: textOf(one.package) }));
     };
-    // Nobody counts what somebody takes for their own devices, so no answer about them alone is kept.
-    return people.some((person) => person !== from)
-      ? onceFor(tx, deps.keyRing, { deviceId, body, now }, answer)
-      : answer();
+    // Kept is what was counted: neither the own keys alone nor the word that somebody has none.
+    const isKept = (given: ProtectedClaimed['packages']) =>
+      given.some(({ account }) => account !== from);
+    return onceFor(tx, deps.keyRing, { deviceId, body, now }, { answer, isKept });
   });
+  const { element } = wire.ProtectedClaimedSchema.shape.packages;
+  return { packages: await sayable(deps, 'device', element, packages) };
 }
