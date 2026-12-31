@@ -2995,6 +2995,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'worker/KEY_LOG_NAME_SECRET',
       'worker/KEY_LOG_SIGNING_KEY',
       'worker/KEY_LOG_DB_PASSWORD',
+      'api/CHAT_STORE_KEYS',
       'api/RESEND_API_KEY',
       'worker/RESEND_API_KEY',
       'admin/RESEND_API_KEY',

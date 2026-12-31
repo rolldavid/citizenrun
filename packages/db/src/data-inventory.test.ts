@@ -49,6 +49,7 @@ const STORAGE_LOCATIONS = [
   'backups/pg-keylog/',
   'backups/replay/sessions/',
   'backups/replay/devices/',
+  'backups/replay/stores/',
   'data/ml/',
   'data/models/',
   'media/og/',

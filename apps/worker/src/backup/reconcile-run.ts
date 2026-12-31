@@ -642,9 +642,12 @@ async function endSessionsAgain(
     const outcome = await deps.store.endSession(entry, options.apply);
     counts[outcome] += 1;
   }
-  const { shortLogComplete } = report;
-  deps.log.info('reconcile.step', { step: 5, ...counts, invalid, shortLogComplete });
-  await setStoresAsideAgain(deps, options, report);
+  const invalidStores = await setStoresAsideAgain(deps, options, report);
+  const { shortLogComplete, stores } = report;
+  deps.log.info('reconcile.step', {
+    ...{ step: 5, ...counts, invalid: invalid + invalidStores, shortLogComplete },
+    ...{ storeEntries: stores.entries, storesAside: stores.aside },
+  });
 }
 
 // With step 5 (D-1232): the browsers that were signed out from elsewhere get no part of their key again.
@@ -652,7 +655,7 @@ async function setStoresAsideAgain(
   deps: ReconcileDeps,
   options: ReconcileOptions,
   report: ReconcileReport,
-): Promise<void> {
+): Promise<number> {
   const parse = (value: unknown): (StoresAside & { at: string }) | null => {
     const parsed = StoresAsideReplayEntrySchema.safeParse(value);
     const said = parsed.success
@@ -671,7 +674,7 @@ async function setStoresAsideAgain(
   for (const { entry } of kept) {
     counts.aside += await deps.store.setStoresAside(entry, options.apply);
   }
-  deps.log.info('reconcile.step', { step: 5, part: 'stores', ...counts, invalid });
+  return invalid;
 }
 
 /** What this application sealed beside its backups, or null when none of its keys opens it. */

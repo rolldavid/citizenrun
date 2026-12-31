@@ -416,6 +416,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_copy_keys: { rules: ['H14'] },
   chat_copy_pieces: { rules: ['H14'] },
   chat_passkey_keys: { rules: ['H14'] },
+  chat_store_values: 'until_account_deleted',
+  chat_stores: 'until_account_deleted',
 };
 
 /** An open discussion of an office no other row names. */

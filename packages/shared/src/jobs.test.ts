@@ -1538,6 +1538,10 @@ describe('the moderation and compliance payloads', () => {
       'replay.log|2.kind',
       'replay.log|2.accountId',
       'replay.log|2.identity',
+      'replay.log|3.kind',
+      'replay.log|3.accountId',
+      'replay.log|3.stores[]',
+      'replay.log|3.identity',
     ]);
   });
 
@@ -1675,7 +1679,12 @@ describe('the moderation and compliance payloads', () => {
     const list = { kind: 'device_list', accountId: SAMPLE_ID, identity: 'b'.repeat(96), number: 1 };
     expect(ReplayLogPayloadSchema.safeParse(list).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...list, number: 0 }).success).toBe(false);
-    const aside = { kind: 'stores_aside', accountId: SAMPLE_ID, stores: [SAMPLE_ID], identity: null };
+    const aside = {
+      kind: 'stores_aside',
+      accountId: SAMPLE_ID,
+      stores: [SAMPLE_ID],
+      identity: null,
+    };
     expect(ReplayLogPayloadSchema.safeParse(aside).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...aside, stores: [] }).success).toBe(false);
     const photo = { target: 'post_media', mediaId: SAMPLE_ID };
