@@ -16,6 +16,12 @@ const LONG = 100;
 const LEAST_GAP = 1;
 const FRAME = 8;
 const MOST_GAP = 100;
+/**
+ * The wheel is quiet only while the page could hear it. A busy page takes the events of one flick late
+ * and in a few heaps, with long gaps between them that are its own: so a gap counts by the frames that
+ * were drawn in it, and each of them for no more than this.
+ */
+const HEARD = 20;
 /** The turns of a wheel come one by one; a trackpad's events come closer together than this. */
 const APART = 70;
 /** One turn this long goes to the next step, and so does the third of the short ones. */
@@ -54,7 +60,7 @@ const FIRST_FRAME = 16;
 export type HeldScroll = {
   /** What a turn of the wheel or a move on a trackpad does, by `delta` points at `time`. */
   push(delta: number, time: number): void;
-  /** Goes on to the step it is on the way to. */
+  /** Goes on to the step it is on the way to, and hears that the wheel is quiet. */
   frame(time: number): void;
   /** The page was scrolled to `at` by something else: a key, the scroll bar, a link. */
   moved(at: number): void;
@@ -63,6 +69,8 @@ export type HeldScroll = {
   /** Where the page is, and whether it still goes by itself. */
   readonly at: number;
   readonly isGoing: boolean;
+  /** Whether it still needs the frames: it goes, or the wheel has not been quiet for long. */
+  readonly isAwake: boolean;
 };
 
 /** The number of the step that stands with the page at `at`, seen from the way it came. */
@@ -79,6 +87,9 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
 
   let way: Way = 1;
   let last = -Infinity;
+  /** How long the page has heard nothing since the last event, and until when that is counted. */
+  let quiet = Infinity;
+  let heard = -Infinity;
   let speed = 0;
   /** The same of the newest event alone. */
   let newest = 0;
@@ -114,20 +125,28 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
   const isNear = (): boolean =>
     going === null || Math.abs(going.to - at) <= NEAR * Math.abs(going.to - going.from);
 
-  /** True when the event at `gap` after the one before is not what is left of the same push. */
-  const isNewPush = (size: number, gap: number): boolean => {
-    if (gap >= LATER) return true;
-    if (!hasLed) return gap >= PAUSE;
+  /**
+   * True when an event after this much `rest` is not what is left of the same push. Its points came in
+   * `gap`, the time since the event before.
+   */
+  const isNewPush = (size: number, gap: number, rest: number): boolean => {
+    if (rest >= LATER) return true;
+    if (!hasLed) return rest >= PAUSE;
     // Fingers on the pad end what is left of a flick, and set out slowly themselves.
-    if (gap >= TOUCH && trend > FLICK && size / gap < DIP * trend) return true;
-    if (gap < APART) return false;
+    if (rest >= TOUCH && trend > FLICK && size / gap < DIP * trend) return true;
+    if (rest < APART) return false;
     if (close < 2) return isNear();
-    if (gap >= (size <= LAST ? LAST_PAUSE : PAUSE)) {
+    if (rest >= (size <= LAST ? LAST_PAUSE : PAUSE)) {
       // A browser that was busy sends the rest of a flick late, and about as fast as it was.
       const fast = Math.max(speed, newest);
       return size / gap > FASTER * fast + FASTER_BY || size / gap < fast / SLOWER;
     }
     return false;
+  };
+
+  const listen = (time: number): void => {
+    quiet += Math.min(HEARD, Math.max(0, time - heard));
+    heard = Math.max(heard, time);
   };
 
   const begin = (time: number): void => {
@@ -167,19 +186,23 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
       if (delta === 0) return;
       const size = Math.abs(delta);
       const gap = time - last;
-      const lasted = Math.min(MOST_GAP, Math.max(LEAST_GAP, gap));
+      listen(time);
+      const rest = Math.min(gap, quiet);
+      quiet = 0;
+      // What the page did not hear brought points all the while; a rest brought none.
+      const lasted = Math.max(LEAST_GAP, Math.min(MOST_GAP, gap), hasLed ? gap - rest : 0);
       const now = size / lasted;
       last = time;
       const turned = delta * way < 0;
       way = delta > 0 ? 1 : -1;
       if (turned || gap > FAR_APART) turns = 0;
-      if (turned || isNewPush(size, gap)) {
+      if (turned || isNewPush(size, gap, rest)) {
         begin(time);
         speed = 0;
         trend = 0;
         close = 0;
       }
-      if (gap < APART) close += 1;
+      if (rest < APART) close += 1;
       speed += (now - speed) * (1 - Math.exp(-lasted / OVER));
       trend += (now - trend) * (1 - Math.exp(-lasted / LONG));
       newest = size / Math.max(FRAME, gap);
@@ -197,7 +220,7 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
         lead();
         return;
       }
-      const isTurn = gap >= APART;
+      const isTurn = rest >= APART;
       if (!isTurn) turns = 0;
       else if (size >= SHORT_TURN) turns += 1;
       const isFlick = speed >= FLICK || (isTurn && size >= TURN) || turns >= TURNS;
@@ -208,6 +231,7 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
       move(at + delta);
     },
     frame(time) {
+      listen(time);
       if (going === null) return;
       const dt =
         Math.min(LONGEST_FRAME, Math.max(0, time - (going.time ?? time - FIRST_FRAME))) / 1000;
@@ -236,6 +260,9 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
     },
     get isGoing() {
       return going !== null;
+    },
+    get isAwake() {
+      return going !== null || quiet < LATER;
     },
   };
 }
