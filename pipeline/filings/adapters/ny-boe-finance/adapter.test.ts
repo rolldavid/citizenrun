@@ -11,6 +11,7 @@ import {
   NY_BOE_FINANCE_SOURCE_ID,
   createNyBoeFinance,
   parseNyBoeFinance,
+  reconcileNyCountyPetitionEditions,
   sanitizeNyBoeRows,
 } from './adapter.ts';
 
@@ -170,5 +171,117 @@ describe('ny-boe-finance adapter', () => {
     await expect(
       createNyBoeFinance({ fetcher: failFetcher }).fetch({ run, parse, previous: null }),
     ).rejects.toThrow(FilingFetchError);
+  });
+
+  it('holds active NYSBOE candidate IDs lacking an election year and reconciles Broome/Colesville county petitions', () => {
+    const sanitized = sanitizeNyBoeRows(
+      [
+        {
+          filer_id: '20001',
+          filer_name: 'Alex Unresolved',
+          compliance_type_desc: 'CANDIDATE',
+          filer_status: 'ACTIVE',
+          office_desc: 'Town Assessor',
+          county_desc: 'Broome',
+          municipality_desc_subdivision: 'Town of Colesville',
+        },
+      ],
+      2026,
+    );
+    expect(sanitized).toHaveLength(1);
+    expect(sanitized[0]?.electionYear).toBeNull();
+    expect(sanitized[0]?.municipalityDesc).toBe('Town of Colesville');
+
+    const parsed = parseNyBoeFinance(
+      Buffer.from(JSON.stringify({ version: 1, records: sanitized }), 'utf8'),
+      buildParseContext(),
+    );
+    // Unresolved cycle MUST be withheld rather than fabricated into the next election year.
+    expect(parsed.rows).toHaveLength(0);
+    expect(parsed.withheld).toBe(1);
+
+    const broome = reconcileNyCountyPetitionEditions([
+      {
+        county: 'Broome',
+        municipality: 'Colesville',
+        officeTitle: 'Town Assessor',
+        termKind: 'full',
+        termYears: 4,
+        ballotSeatsUp: 2,
+        partyLine: 'Republican',
+        candidateParty: 'Republican',
+        candidateName: 'Alex AssessorOne',
+        editionDate: '2026-10-06',
+        editionKind: 'ballot_certification',
+      },
+      {
+        county: 'Broome',
+        municipality: 'Colesville',
+        officeTitle: 'Town Assessor',
+        termKind: 'full',
+        termYears: 4,
+        ballotSeatsUp: 2,
+        partyLine: 'Conservative',
+        candidateParty: 'Republican',
+        candidateName: 'Alex AssessorOne',
+        editionDate: '2026-10-06',
+        editionKind: 'general_ballot',
+      },
+      {
+        county: 'Broome',
+        municipality: 'Colesville',
+        officeTitle: 'Town Assessor',
+        termKind: 'full',
+        termYears: 4,
+        ballotSeatsUp: 2,
+        partyLine: 'Republican',
+        candidateParty: 'Republican',
+        candidateName: 'Jordan AssessorTwo',
+        editionDate: '2026-10-06',
+        editionKind: 'general_ballot',
+      },
+      {
+        county: 'Broome',
+        municipality: 'Lisle',
+        officeTitle: 'Town Justice',
+        termKind: 'full',
+        termYears: 4,
+        ballotSeatsUp: 1,
+        partyLine: null,
+        candidateParty: null,
+        candidateName: null,
+        editionDate: '2026-10-06',
+        editionKind: 'general_ballot',
+      },
+      {
+        county: 'Broome',
+        municipality: null,
+        officeTitle: 'Judicial Convention Delegate',
+        termKind: 'full',
+        termYears: null,
+        ballotSeatsUp: null,
+        partyLine: 'Democratic',
+        candidateParty: 'Democratic',
+        candidateName: 'Casey Delegate',
+        editionDate: '2026-04-07',
+        editionKind: 'designating',
+        isConventionDelegate: true,
+      },
+    ]);
+
+    const colesville = broome.find((c) => c.municipality === 'Colesville');
+    expect(colesville?.ballotSeatsUp).toBe(2);
+    expect(colesville?.establishesFullBoardSize).toBe(false);
+    expect(colesville?.namedCandidates).toHaveLength(2);
+    expect(colesville?.namedCandidates[0]?.partyLines).toEqual(['Conservative', 'Republican']);
+    expect(colesville?.namedCandidates[0]?.partyLineMismatch).toBe(true);
+
+    const lisle = broome.find((c) => c.municipality === 'Lisle');
+    expect(lisle?.blankBallotLines).toBe(1);
+    expect(lisle?.namedCandidates).toEqual([]);
+
+    const delegateContest = broome.find((c) => c.officeTitle === 'Judicial Convention Delegate');
+    expect(delegateContest?.excludedDelegateLines).toBe(1);
+    expect(delegateContest?.namedCandidates).toEqual([]);
   });
 });

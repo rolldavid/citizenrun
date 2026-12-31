@@ -12,6 +12,7 @@ import {
   createMeEthicsFinance,
   extractMeEthicsCandidatesFromCsv,
   parseMeEthicsFinance,
+  selectMeCandidateAttachments,
 } from './adapter.ts';
 
 function buildParseContext(): ParseContext {
@@ -177,5 +178,102 @@ describe('me-ethics-finance adapter', () => {
     await expect(
       createMeEthicsFinance({ fetcher: refused }).fetch({ run, parse, previous: null }),
     ).rejects.toThrow(FilingFetchError);
+  });
+
+  it('prefers All Active Filers with Created Date and All Active Candidates over transaction/cash-on-hand files and parses timestamped Created Date', async () => {
+    const activeFilersUrl =
+      'https://maplight.atlassian.net/wiki/download/attachments/2763390977/All_Active_Filers.csv';
+    const activeCandidatesUrl =
+      'https://maplight.atlassian.net/wiki/download/attachments/2763390977/All_Active_Candidates.csv';
+    const listJson = JSON.stringify({
+      results: [
+        {
+          id: 'att-coh',
+          title: 'Primary Cash-on-Hand 12302026 1200PM.csv',
+          extensions: { fileSize: 78845 },
+          _links: { download: '/download/attachments/2763390977/Primary_COH.csv' },
+          version: { when: '2026-12-30T17:12:17.110Z' },
+        },
+        {
+          id: 'att-tx',
+          title: '2026 Transactions - All Filers 12302026 1200PM.csv',
+          extensions: { fileSize: 36775695 },
+          _links: { download: '/download/attachments/2763390977/Transactions.csv' },
+          version: { when: '2026-12-30T17:11:25.806Z' },
+        },
+        {
+          id: 'att-ie',
+          title: '2026 Independent Expenditures - All Filers 111126 750AM.csv',
+          extensions: { fileSize: 951121 },
+          _links: { download: '/download/attachments/2763390977/IE.csv' },
+          version: { when: '2026-11-11T12:49:38.540Z' },
+        },
+        {
+          id: 'att-tiny',
+          title: 'All Active Filers with Created Date 12302026 1205PM.csv',
+          extensions: { fileSize: 1 },
+          _links: { download: '/download/attachments/2763390977/Tiny.csv' },
+          version: { when: '2026-12-30T17:15:00.000Z' },
+        },
+        {
+          id: 'att-cand',
+          title: 'All Active Candidates 12302026 1200PM.csv',
+          extensions: { fileSize: 31547 },
+          _links: { download: '/download/attachments/2763390977/All_Active_Candidates.csv' },
+          version: { when: '2026-12-30T17:11:36.447Z' },
+        },
+        {
+          id: 'att-filers',
+          title: 'All Active Filers with Created Date 12302026 1200PM.csv',
+          extensions: { fileSize: 142688 },
+          _links: { download: '/download/attachments/2763390977/All_Active_Filers.csv' },
+          version: { when: '2026-12-30T17:11:31.115Z' },
+        },
+      ],
+    });
+
+    const selected = selectMeCandidateAttachments(listJson, '2026-12-30');
+    expect(selected.map((a) => a.id)).toEqual(['att-filers', 'att-cand']);
+
+    const csv = [
+      'Filer ID,Filer Name,First Name,Last Name,Filer Type,Filer Status,Registration Status,Created Date,Office,District Number,Political Party,Email,Public Phone Number (Candidates),Phone Number (Committees),Treasurer Phone Number,Financing Type,Election Year',
+      'f_synth01,"Fixture, Jamie",Jamie,Fixture,Candidate,active,approved,2026-12-16 11:26:36 AM EST,Senator,27,Democratic,fixture@example.test,207-555-0101,,,Traditional,2027',
+      'f_synth02,"Sample, Quinn",Quinn,Sample,Candidate,active,approved,2026-12-21 09:27:13 AM EST,Governor,,Democratic,sample@example.test,207-555-0102,,,Traditional,2030',
+      'f_synth03,"Maine Sample PAC",,,Political Action Committee,active,approved,2026-01-10 09:00:00 AM EST,,,,pac@example.test,,207-555-0103,207-555-0104,,',
+    ].join('\n');
+
+    const bucket = createMemoryBucket();
+    const parse = buildParseContext();
+    const fetcher = fakeMapFetcher({
+      [ME_ATTACHMENTS_URL]: listJson,
+      [activeFilersUrl]: csv,
+      [activeCandidatesUrl]: csv,
+    });
+    const run = fixtureContext({ bucket, fetcher, now: new Date(parse.checkedAt) });
+    const adapter = createMeEthicsFinance({ fetcher });
+
+    const snap = await adapter.fetch({ run, parse, previous: null });
+    expect(snap).not.toBeNull();
+    if (snap === null) throw new Error('expected snapshot');
+    expect(snap.url).toBe(activeFilersUrl);
+
+    const raw = await bucket.getBytes(snap.bodyKey);
+    if (raw === null) throw new Error('expected snapshot bytes');
+    const stored = Buffer.from(raw).toString('utf8');
+    expect(stored).not.toContain('fixture@example.test');
+    expect(stored).not.toContain('207-555-0101');
+
+    const parsed = adapter.parse(raw, parse);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(2);
+    expectNoPersonalData(parsed.rows);
+
+    const byName = new Map(parsed.rows.map((r) => [r.row.name, r]));
+    expect(byName.get('Jamie Fixture')?.row.filed_on).toBe('2026-12-16');
+    expect(byName.get('Jamie Fixture')?.row.election_date).toBe('2028-11-07');
+    expect(byName.get('Jamie Fixture')?.officeHint).toBe('me-state-senate-district-27');
+    expect(byName.get('Quinn Sample')?.row.filed_on).toBe('2026-12-21');
+    expect(byName.get('Quinn Sample')?.row.election_date).toBe('2030-11-05');
+    expect(byName.get('Quinn Sample')?.officeHint).toBe('me-governor');
   });
 });

@@ -4,6 +4,7 @@ import { tallyToResult } from './aggregate.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResultContestSource } from './contest.ts';
 import {
+  extractCtemsTownBallotLines,
   isCtemsOfficial,
   parseCtemsElections,
   parseCtemsPayload,
@@ -225,9 +226,58 @@ describe('CTEMS public results parser', () => {
 
     const gov = tallies.find((t) => t.contestName === 'Governor and Lieutenant Governor');
     expect(gov?.candidates).toEqual([
-      { name: 'Fixture Alpha', partyText: 'Democratic Party', votes: 772250, writeIn: false },
-      { name: 'Fixture Beta', partyText: 'Republican Party', votes: 496466, writeIn: false },
-      { name: 'Fixture Writein', partyText: null, votes: 28, writeIn: true },
+      {
+        name: 'Fixture Alpha',
+        partyText: 'Democratic Party',
+        votes: 772250,
+        writeIn: false,
+        ballotLines: [
+          {
+            candidateId: '101',
+            partyCode: 'D',
+            partyName: 'Democratic Party',
+            votes: 742430,
+            writeIn: false,
+          },
+          {
+            candidateId: '102',
+            partyCode: 'WF',
+            partyName: 'Working Families Party',
+            votes: 29820,
+            writeIn: false,
+          },
+        ],
+      },
+      {
+        name: 'Fixture Beta',
+        partyText: 'Republican Party',
+        votes: 496466,
+        writeIn: false,
+        ballotLines: [
+          {
+            candidateId: '103',
+            partyCode: 'R',
+            partyName: 'Republican Party',
+            votes: 496466,
+            writeIn: false,
+          },
+        ],
+      },
+      {
+        name: 'Fixture Writein',
+        partyText: null,
+        votes: 28,
+        writeIn: true,
+        ballotLines: [
+          {
+            candidateId: '104',
+            partyCode: 'WI',
+            partyName: 'Write In',
+            votes: 28,
+            writeIn: true,
+          },
+        ],
+      },
     ]);
 
     const reg = tallies.find((t) => t.contestName === 'Registrar of Voters');
@@ -239,8 +289,43 @@ describe('CTEMS public results parser', () => {
       magnitude: 2,
     });
     expect(reg?.candidates).toEqual([
-      { name: 'Fixture Registrar Dem', partyText: 'Democratic Party', votes: 600, writeIn: false },
-      { name: 'Fixture Registrar Rep', partyText: 'Republican Party', votes: 540, writeIn: false },
+      {
+        name: 'Fixture Registrar Dem',
+        partyText: 'Democratic Party',
+        votes: 600,
+        writeIn: false,
+        ballotLines: [
+          {
+            candidateId: '201',
+            partyCode: 'D',
+            partyName: 'Democratic Party',
+            votes: 600,
+            writeIn: false,
+          },
+        ],
+      },
+      {
+        name: 'Fixture Registrar Rep',
+        partyText: 'Republican Party',
+        votes: 540,
+        writeIn: false,
+        ballotLines: [
+          {
+            candidateId: '202',
+            partyCode: 'R',
+            partyName: 'Republican Party',
+            votes: 500,
+            writeIn: false,
+          },
+          {
+            candidateId: '203',
+            partyCode: 'IND',
+            partyName: 'Independent Party',
+            votes: 40,
+            writeIn: false,
+          },
+        ],
+      },
     ]);
 
     const parseCtx: ParseContext = {
@@ -464,5 +549,49 @@ describe('CTEMS public results parser', () => {
         'Candidate R',
       ]);
     }
+  });
+
+  it('preserves raw CTEMS publisher ballot lines before fusion consolidation and extracts town ballot lines', () => {
+    const sanitizedLookup = sanitizeCtemsLookup(SAMPLE_RAW_LOOKUP);
+    const sanitizedData = sanitizeCtemsElectionData(SAMPLE_RAW_ELECTION_DATA);
+    const tallies = parseCtemsPayload(
+      toBytes({
+        electionId: '108',
+        version: '62835',
+        lookup: sanitizedLookup,
+        electionData: sanitizedData,
+      }),
+    );
+    const gov = tallies.find((t) => t.contestName === 'Governor and Lieutenant Governor');
+    const alpha = gov?.candidates.find((c) => c.name === 'Fixture Alpha');
+    // Fusion total remains unchanged (742,430 + 29,820 = 772,250) while both publisher lines survive.
+    expect(alpha?.votes).toBe(772250);
+    expect(alpha?.ballotLines).toEqual([
+      {
+        candidateId: '101',
+        partyCode: 'D',
+        partyName: 'Democratic Party',
+        votes: 742430,
+        writeIn: false,
+      },
+      {
+        candidateId: '102',
+        partyCode: 'WF',
+        partyName: 'Working Families Party',
+        votes: 29820,
+        writeIn: false,
+      },
+    ]);
+
+    const townExtracted = extractCtemsTownBallotLines({
+      lookup: sanitizedLookup,
+      electionData: sanitizedData,
+    });
+    expect(townExtracted.lines).toHaveLength(3);
+    const mixedRep = townExtracted.keys.find((k) => k.normalizedName === 'fixture registrar rep');
+    expect(mixedRep?.isMixedNamedParties).toBe(true);
+    expect(mixedRep?.namedPartyCodes).toEqual(['IND', 'R']);
+    expect(mixedRep?.totalVotes).toBe(540);
+    expect(mixedRep?.ballotLines).toHaveLength(2);
   });
 });
