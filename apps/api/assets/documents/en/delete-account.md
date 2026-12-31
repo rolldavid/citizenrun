@@ -32,7 +32,6 @@ A few records stay after your account is deleted, because the law or the safety 
 - Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
-- The codes in the key log of private chats, one made from your account and one from each handle you have had, with a mark for every change and when it was made. Without a key that we hold, nothing in them leads to you.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## If you cannot sign in

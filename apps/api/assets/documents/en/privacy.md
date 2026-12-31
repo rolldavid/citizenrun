@@ -98,8 +98,6 @@ In a private chat you report the person, not a single message: from the menu of 
 
 The person you write to can keep, copy or show what you wrote. Encryption does not change that.
 
-So that nobody, not even we, can swap the keys of an account without leaving a trace, each change to your devices for private chats is written into a log that only grows. The log names nobody: it holds a code made from your account and one made from each handle you have had, and nobody can work out from a code whose it is without a key that we hold.
-
 ## Messages in discussions and groups
 
 Messages, photos, videos and files in discussions and groups are **not** end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat, and our servers can read them. Word lists on our own servers check each message in a discussion. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. For a file, the check looks at what kind of file it is and refuses the kinds of content we do not accept, such as macros. It does not tell whether a file is safe to open, so open one only from somebody you trust. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. The name and the members of a group are open to admins while a report on it or on a message in it is undecided and for 30 days after the decision, while a message in it is held, and while a legal duty makes us keep something of it. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided. If the chat was reported about child safety, a removed message whose photo, video or file is part of that report can stay for up to 30 days after it was removed.
@@ -164,7 +162,6 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.
 - Private chats, encrypted: each message until every device it is for has fetched it, and for 60 days at most. The messages of a request that waits: until it is answered, and for at most 30 days after it began. That there was a message, and when: until either account is deleted. A request that nobody answers: 30 days.
 - Devices for private chats: until deletion, also those you have removed.
-- The key log of private chats: what stands under your account and your handles, until deletion. The codes made from them stay for good, each with a mark for every change and when it was made, because taking one out would look the same as tampering. The log's working pages, which hold your account number and your handle, encrypted: 35 days, or longer if our backup of the log is late. Its newest page always stays until there is a newer one.
 - Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A message whose photo, video or file is part of a report about child safety on the whole chat is cleared at most 30 days after it was removed. A photo, video or file with a message goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A group that nobody is in any more is deleted after 30 days, with everything in it.
 
 ### Reports, claims and safety
@@ -237,7 +234,6 @@ A few things are kept after deletion:
 - Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
-- The codes in the key log of private chats, one made from your account and one from each handle you have had, with a mark for every change and when it was made. Without a key that we hold, nothing in them leads to you.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## Exporting your data
