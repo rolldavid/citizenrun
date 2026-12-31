@@ -131,6 +131,26 @@ async function flickPad(page: Page, way: 1 | -1): Promise<void> {
   }, way);
 }
 
+/** Opens the landing and waits until its scene has taken the place of the still page. */
+async function openScene(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  let before = 0;
+  await expect
+    .poll(
+      async () => {
+        const now = await page.getByTestId(landing.screen).evaluate((view) => view.scrollHeight);
+        const stands = now === before;
+        before = now;
+        return stands;
+      },
+      { intervals: [1000] },
+    )
+    .toBe(true);
+}
+
 /** Waits until the page stands, and answers where, in windows. */
 async function placeOfRest(page: Page): Promise<number> {
   let before = Number.NaN;
@@ -467,9 +487,7 @@ test.describe('with its moving scene', () => {
     isMobile,
   }) => {
     const flick = isMobile ? flickFinger : flickPad;
-    await page.goto('/');
-    await expect(page.locator('#os-hero')).toHaveCount(0);
-    await page.waitForLoadState('networkidle');
+    await openScene(page);
     /** The words read after each flick, until one moves the page no further. */
     const readOn = async (way: 1 | -1): Promise<string[]> => {
       const read: string[] = [];
@@ -499,9 +517,7 @@ test.describe('with its moving scene', () => {
     test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
     test('every turn of a wheel leads on, and none back', async ({ page }) => {
-      await page.goto('/');
-      await expect(page.locator('#os-hero')).toHaveCount(0);
-      await page.waitForLoadState('networkidle');
+      await openScene(page);
       await page.mouse.move(400, 400);
       let at = 0;
       for (let turn = 1; turn <= 3; turn += 1) {
