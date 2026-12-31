@@ -107,6 +107,10 @@ for (const hasPlace of [true, false]) {
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const stood = await tilesIn(page, SERVERS);
     expect(stood).toHaveLength(FIRST);
+    // The tiles go on under the five places, which stay in reach. A wide window has them at its side.
+    const places = page.locator('#os-hero nav a[href="/campaigns"]').filter({ visible: true });
+    await expect(places).toHaveCount(1);
+    await places.click({ trial: true });
 
     await letAppCome();
     await expect(page.locator('#os-hero')).toHaveCount(0);
