@@ -54,6 +54,7 @@ const NAMES = [
   'threadSealedFiles',
   'threadSealedFilesSending',
   'threadSealedFilesFailed',
+  'threadSealedFilesNotPlain',
   'threadSealedFilesOpening',
   'threadSealedFilesAsk',
   'threadSealedLines',

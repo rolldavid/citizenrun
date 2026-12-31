@@ -154,6 +154,7 @@ export const sealed = {
     moreGo_one: '{{n}} person is no longer in it.',
     moreGo_other: '{{n}} people are no longer in it.',
     see: 'See who',
+    seeDevices: 'See which',
     listTitle: 'If you say yes',
     listIn: 'Come in',
     listAdmins: 'Admins',

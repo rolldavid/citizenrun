@@ -28,7 +28,14 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 
-import { AGENDA, HALL, WALK, fixtureAccess, fixtureChosen } from './__fixtures__/attachments';
+import {
+  CHOSEN_VIDEO,
+  AGENDA,
+  HALL,
+  WALK,
+  fixtureAccess,
+  fixtureChosen,
+} from './__fixtures__/attachments';
 import { withFile } from './sealed-files.build';
 import { userEntryFor } from './inbox.build';
 import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
@@ -981,6 +988,15 @@ export const threadSealedFilesFailed: ThreadViewModel = ready(
     [JO, fileOf(AGENDA, { way: { step: 'failed', problem: 'daily_limit' } })],
     [JO, fileOf(AGENDA, { way: { step: 'failed', problem: 'not_here' } })],
   ]),
+);
+/** A video that could not be emptied of what it tells. */
+export const threadSealedFilesNotPlain: ThreadViewModel = ready(
+  filesData([[DANA, fileOf(HALL)]], {
+    composer: {
+      ...ACTIVE_DATA.composer,
+      attachment: { ...CHOSEN_VIDEO, status: 'refused', problem: 'notPlain' },
+    },
+  }),
 );
 /** What came: nothing says that anybody has checked it. */
 export const threadSealedFiles: ThreadViewModel = ready(

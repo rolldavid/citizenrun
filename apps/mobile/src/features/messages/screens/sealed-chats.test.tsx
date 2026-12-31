@@ -443,7 +443,7 @@ describe('a private group', () => {
       rooms.roomAskBackYou,
       'Go on, even if a device you removed could read along again?',
       null,
-      'See who',
+      'See which',
     ],
     [
       rooms.roomAskLeadsAndBack,

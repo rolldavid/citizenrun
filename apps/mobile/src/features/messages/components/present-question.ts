@@ -203,14 +203,16 @@ export function presentQuestion(
           : changes.gone.length > 0
             ? [['gone'], aboutPeople('gone', changes.gone, ctx)]
             : [[], aboutBack(changes.back, ctx)];
-  const isBackAsked = lead === null && KINDS.every((kind) => changes[kind].length === 0);
   const others = KINDS.filter((kind) => !asked.includes(kind));
   const more = others.flatMap((kind) => changes[kind].map((somebody) => ({ kind, somebody })));
+  const isAboutMany = asked.reduce((sum, kind) => sum + changes[kind].length, 0) > 1;
+  const isAboutOwnDevices =
+    more.length === 0 && !isAboutMany && changes.back.every((one) => one.somebody === 'viewer');
+  const isBackAsked = lead === null && KINDS.every((kind) => changes[kind].length === 0);
   const [first] = more;
   const named =
     more.length === 1 && first !== undefined ? alsoText(first.kind, first.somebody, ctx.t) : null;
   const besides = more.length > 1 ? moreText(changes, others, ctx) : named;
-  const isAboutMany = asked.reduce((sum, kind) => sum + changes[kind].length, 0) > 1;
   return {
     ...about,
     meaning:
@@ -218,7 +220,11 @@ export function presentQuestion(
         .filter(isText)
         .join(' ') || null,
     toList:
-      more.length > 1 || isAboutMany || hasBackList(changes.back) ? ctx.t('sealed:ask.see') : null,
+      more.length > 1 || isAboutMany || hasBackList(changes.back)
+        ? isAboutOwnDevices
+          ? ctx.t('sealed:ask.seeDevices')
+          : ctx.t('sealed:ask.see')
+        : null,
   };
 }
 

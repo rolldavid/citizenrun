@@ -8382,6 +8382,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-id-thread-sealed-files-not-plain',
+    path: '/dev/screens/messages-id/threadSealedFilesNotPlain',
+    auth: 'none',
+  },
+  {
     id: 'messages-id-thread-sealed-files-opening',
     path: '/dev/screens/messages-id/threadSealedFilesOpening',
     auth: 'none',
