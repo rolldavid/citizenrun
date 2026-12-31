@@ -2,7 +2,27 @@
 // and PrimeGov / eScribe public meeting portals. Scoped cleanly to a single state's units and
 // skipped cleanly when the directory key is already fresh in stored outcomes.
 import type { RunContext } from '../../lib/runner.ts';
-import { BOARDBOOK_KEY, readBoardBookStateRosters } from '../../sources/boardbook.ts';
+import {
+  BOARDBOOK_KEY,
+  KEYSTONE_AGENDA_KEY,
+  readBoardBookStateRosters,
+  readKeystonePaSchoolBoards,
+} from '../../sources/boardbook.ts';
+import {
+  CIVICWEB_ESCRIBE_MEETINGS_KEY,
+  readCivicWebEscribeMeetings,
+} from '../../sources/civicweb-escribe-meetings.ts';
+import type { CivicWebEscribeTarget } from '../../sources/civicweb-escribe-meetings.ts';
+import {
+  ASSOCIATION_RECIPES_KEY,
+  loadAssociationRosterRecipes,
+  readAssociationRecipeRoster,
+} from '../../sources/state-local-rosters/association-recipes.ts';
+import {
+  TX_TAX_RATE_HEARING_VOTES_KEY,
+  readTxTaxRateHearingVotes,
+} from '../../sources/state-local-rosters/tx-tax-rate-hearing-votes.ts';
+import type { TxTaxRateHearingTarget } from '../../sources/state-local-rosters/tx-tax-rate-hearing-votes.ts';
 import {
   CIVICPLUS_DIRECTORY_KEY,
   civicPlusUnitMismatchReason,
@@ -267,6 +287,39 @@ export async function readSharedSystemDirectories(
     if (boardBookRead !== null) out.push(boardBookRead);
   }
 
+  if (state === 'PA' && !skip.has(KEYSTONE_AGENDA_KEY)) {
+    const keystoneRead = await readKeystonePaSchoolBoards(
+      ctx,
+      units.map((u) => ({
+        source_key: u.source_key,
+        state: u.state,
+        name: u.name,
+      })),
+    ).catch(() => null);
+    if (keystoneRead !== null) out.push(keystoneRead);
+  }
+
+  if (!skip.has(ASSOCIATION_RECIPES_KEY)) {
+    const catalog = await loadAssociationRosterRecipes().catch(() => null);
+    if (catalog !== null) {
+      const stateRecipes = catalog.recipes.filter(
+        (r) => r.state === state && r.confidence !== 'signal_only',
+      );
+      const reads: DirectoryRead[] = [];
+      for (const recipe of stateRecipes) {
+        try {
+          const read = await readAssociationRecipeRoster(ctx, recipe.id);
+          if (read.kind === 'deferred') break;
+          reads.push(read);
+        } catch {
+          reads.push({ kind: 'failed', directory: ASSOCIATION_RECIPES_KEY });
+        }
+      }
+      const aggregated = aggregateReads(ASSOCIATION_RECIPES_KEY, reads);
+      if (aggregated !== null) out.push(aggregated);
+    }
+  }
+
   if (!skip.has('primegov') || !skip.has('escribe')) {
     const [bodies, known] = await Promise.all([
       loadStateBodies(ctx, state).catch(() => []),
@@ -310,4 +363,24 @@ export async function readSharedSystemDirectories(
   }
 
   return out;
+}
+
+export { CIVICWEB_ESCRIBE_MEETINGS_KEY, KEYSTONE_AGENDA_KEY, TX_TAX_RATE_HEARING_VOTES_KEY };
+
+/** Reads CivicWeb, Diligent Community, and eScribe calendars and minutes for matched bodies. */
+export async function readCivicWebEscribeStateMeetings(
+  ctx: RunContext,
+  targets: readonly CivicWebEscribeTarget[],
+) {
+  if (targets.length === 0) return [];
+  return readCivicWebEscribeMeetings(ctx, targets);
+}
+
+/** Reads Texas water district proposed tax-rate hearing notice votes by name. */
+export async function readTxDistrictTaxRateHearingVotes(
+  ctx: RunContext,
+  targets: readonly TxTaxRateHearingTarget[],
+) {
+  if (targets.length === 0) return null;
+  return readTxTaxRateHearingVotes(ctx, targets);
 }

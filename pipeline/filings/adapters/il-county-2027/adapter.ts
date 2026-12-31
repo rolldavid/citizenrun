@@ -170,10 +170,21 @@ const BLANK_PATTERN = /^(?:|[-–—_.]+|tbd|pending|n\/a)$/iu;
 const UNEXPIRED_PATTERN =
   /\b(unexpired\s+(?:\d+\s*[- ]?year\s+)?term|(?:\d+\s*[- ]?year\s+)?unexpired\s+term)\b/iu;
 const STREET_ADDRESS_TAIL =
-  /(?:,?\s+(?:\d{1,6}\s+[A-Za-z0-9.'# -]+?\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Ct|Court|Blvd|Boulevard|Cir(?:cle)?|Way|Pl(?:ace)?|Trl|Trail|Pkwy|Parkway|Hwy|Highway|Route|Rt|Terr?(?:ace)?)\b.*|P\.?\s*O\.?\s*Box\s+\d+.*|R\.?R\.?\s*\d+.*))$/iu;
+  /(?:(?:,|\s+[-–—]\s+|\s+)(?:\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[A-Za-z0-9.'#]+\s+){1,4}(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Ct|Court|Blvd|Boulevard|Cir(?:cle)?|Way|Pl(?:ace)?|Trl|Trail|Pkwy|Parkway|Hwy|Highway|Route|Rt|Terr?(?:ace)?|Loop|Pike)\b.*|P\.?\s*O\.?\s*Box\s+\d+.*|R\.?R\.?\s*\d+.*))$/iu;
+const STANDALONE_STREET_ADDRESS =
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+|(?:north|south|east|west)\s+)?(?:[a-z0-9'.-]+\s+){0,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike)\b\.?/giu;
+const PO_BOX_INLINE = /\bp\.?\s*o\.?\s*box\s+\d+\b/giu;
 const CITY_STATE_ZIP_TAIL = /,?\s+[A-Za-z .'-]+,\s*(?:IL|Illinois)\s+\d{5}(?:-\d{4})?.*$/iu;
 const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu;
 const PHONE_PATTERN = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/gu;
+/**
+ * Illinois municipality/district "St. <Name>" prefixes (e.g. St. Charles CUSD 303, St. Anne CCSD
+ * 256, St. George CCSD 258) that can follow a district or term number and otherwise falsely match
+ * the personal-data street regex (`\d+ ... St.`). Never matches when followed by a street suffix
+ * such as `St. Charles Rd`.
+ */
+const IL_SAINT_PLACE_RE =
+  /\bSt\.?\s+(Anne|Augustine|Charles|Clair|David|Elmo|Francisville|George|Jacob|Johns|Joseph|Libory|Marie|Peter)\b(?!\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Ct|Court|Blvd|Boulevard|Cir(?:cle)?|Way|Pl(?:ace)?|Trl|Trail|Pkwy|Parkway|Hwy|Highway|Terr?(?:ace)?|Loop|Pike)\b)/giu;
 const OFFICE_HEADING_PATTERN =
   /\b(?:board of education|school district|cusd|ccsd|chsd|hsd|township|city of|village of|park district|library district|fire protection district|community college|mayor|alderman|alderperson|trustee|clerk|treasurer|commissioner|supervisor|assessor|highway commissioner|collector|council)\b/iu;
 const NOISE_LINE_PATTERN =
@@ -204,9 +215,51 @@ export function stripIlPersonalData(raw: string): string {
     .split(/\t|\s{3,}/u)
     .map(clean)
     .filter((segment) => segment !== '' && !looksPersonal(segment));
-  return clean(segments[0] ?? out)
+  const candidate = clean(segments[0] ?? out)
     .replace(/[,;|]+$/u, '')
     .trim();
+  if (looksPersonal(candidate)) {
+    return clean(
+      candidate
+        .replace(PO_BOX_INLINE, '')
+        .replace(STANDALONE_STREET_ADDRESS, '')
+        .replace(CITY_STATE_ZIP_TAIL, ''),
+    )
+      .replace(/[,;|]+$/u, '')
+      .trim();
+  }
+  return candidate;
+}
+
+/**
+ * Sanitizes an Illinois county office heading so embedded district office addresses, PO boxes,
+ * phones, or emails are never persisted, and expands Illinois "St. <Place>" prefixes (such as
+ * St. Charles, St. Anne, St. George) so district numbers preceding "St." never trip the
+ * personal-data street guard.
+ */
+export function sanitizeIlOfficeText(raw: string): string {
+  let out = clean(raw).replace(IL_SAINT_PLACE_RE, 'Saint $1');
+  out = out.replace(EMAIL_PATTERN, '').replace(PHONE_PATTERN, '');
+  out = out.replace(STREET_ADDRESS_TAIL, '');
+  out = out.replace(PO_BOX_INLINE, '');
+  out = out.replace(STANDALONE_STREET_ADDRESS, '');
+  out = out.replace(CITY_STATE_ZIP_TAIL, '');
+  out = out.replace(/\(\s*\)/gu, '');
+  return clean(out)
+    .replace(/^[-–—,:;|]+|[-–—,:;|]+$/gu, '')
+    .trim();
+}
+
+/** True when a raw PDF line is a standalone street address, PO box, phone, or email line (with no candidate name). */
+function isStandaloneAddressOrContactLine(raw: string): boolean {
+  const trimmed = clean(raw);
+  if (trimmed === '') return false;
+  if (/^(?:\d{1,6}\s+|P\.?\s*O\.?\s*Box\s+\d+|R\.?R\.?\s*\d+)/iu.test(trimmed)) {
+    return looksPersonal(trimmed) || CITY_STATE_ZIP_TAIL.test(trimmed);
+  }
+  const normalized = trimmed.replace(IL_SAINT_PLACE_RE, 'Saint $1');
+  if (!looksPersonal(normalized)) return false;
+  return stripIlPersonalData(normalized) === '';
 }
 
 /** Extracts an unexpired-term qualifier from a contest heading or row, or null for regular terms. */
@@ -374,14 +427,20 @@ export function parseIlCountyCandidateText(
     if (trimmed === '' || NOISE_LINE_PATTERN.test(trimmed)) {
       continue;
     }
+    if (isStandaloneAddressOrContactLine(trimmed)) {
+      continue;
+    }
     const inlineUnexpired = extractUnexpiredTermQualifier(trimmed);
     if (
       OFFICE_HEADING_PATTERN.test(trimmed) &&
       !NO_CANDIDATE_PATTERN.test(trimmed) &&
       !trimmed.includes('\t')
     ) {
-      currentOffice = trimmed;
-      currentUnexpired = inlineUnexpired;
+      const sanitizedOffice = sanitizeIlOfficeText(trimmed);
+      if (sanitizedOffice !== '' && !looksPersonal(sanitizedOffice)) {
+        currentOffice = sanitizedOffice;
+        currentUnexpired = inlineUnexpired;
+      }
       continue;
     }
     if (
@@ -666,7 +725,7 @@ export function parseIlCounty2027(raw: Uint8Array): IlCounty2027ParseResult {
     }
     const county = clean(record[COLUMN.county]);
     const sourceUrlRaw = clean(record[COLUMN.sourceUrl]);
-    const officeText = clean(record[COLUMN.officeText]);
+    const officeText = sanitizeIlOfficeText(clean(record[COLUMN.officeText]));
     const entryState = clean(record[COLUMN.entryState]);
     const candidateName = stripIlPersonalData(clean(record[COLUMN.candidateName]));
     const writeIn = clean(record[COLUMN.writeIn]).toUpperCase() === 'Y';
@@ -678,7 +737,16 @@ export function parseIlCounty2027(raw: Uint8Array): IlCounty2027ParseResult {
       errors += 1;
       continue;
     }
-    if (county === '' || officeText === '') {
+    if (looksPersonal(sourceUrl)) {
+      const fallback = IL_COUNTY_2027_SOURCES.find((s) => s.countyName === county);
+      if (fallback !== undefined && !looksPersonal(fallback.electionPageUrl)) {
+        sourceUrl = fallback.electionPageUrl;
+      } else {
+        errors += 1;
+        continue;
+      }
+    }
+    if (county === '' || officeText === '' || looksPersonal(officeText)) {
       errors += 1;
       continue;
     }
@@ -714,6 +782,13 @@ export function parseIlCounty2027(raw: Uint8Array): IlCounty2027ParseResult {
       officeText: row.office_text,
       rawName: row.name,
     });
+    if (
+      looksPersonal(key) ||
+      Object.values(row).some((value) => typeof value === 'string' && looksPersonal(value))
+    ) {
+      errors += 1;
+      continue;
+    }
     const plain = JSON.stringify({ row, electionKind: 'general', officeHint: null });
     const before = seen.get(key);
     if (before !== undefined) {

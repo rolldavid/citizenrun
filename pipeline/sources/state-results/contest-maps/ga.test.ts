@@ -864,4 +864,26 @@ describe('GA results contest map', () => {
       'ga-marietta-council',
     );
   });
+
+  it('resolves Jackson County elected fire advisory board posts and refuses non-Jackson advisory boards', () => {
+    const fireCtx: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'ga-jackson-arcade-fire',
+          title: 'Arcade Fire Advisory Board',
+          jurisdictionKey: 'ga_jackson:arcade-fire',
+          districtKey: 'county_approx:ga_jackson:arcade-fire',
+          officeTypeId: 'fire-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('Arcade Fire Advisory Board Post 2'), fireCtx)).toBe(
+      'ga-jackson-arcade-fire',
+    );
+    expect(resolveOffice(row('Fulton Fire Advisory Board Post 1'), fireCtx)).toBeNull();
+  });
 });

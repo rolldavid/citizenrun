@@ -174,7 +174,7 @@ const TOWN_MEETING_MEMBER_RE =
   /\b(?:representative\s+)?town\s+meeting\s+members?\b|\brtm\s+members?\b/iu;
 
 const BOARD_TITLE_CUE_RE =
-  /\b(?:select\s*board|selectm[ae]n|selectperson|assessor|planning|health|library|trustee|constable|moderator|clerk|treasurer|collector|housing|cemetery|water|sewer|park|recreation|finance|tree\s+warden|light|school\s+committee|council(?:or|lor)?|mayor|alderm[ae]n|commissioner|chair(?:man|person)?|vice[\s-]+chair|member|board|committee|term|expires?|20[2-3]\d)\b/iu;
+  /\b(?:elected\s+(?:town\s+)?offic(?:ials?|ers?)|term\s+expires?|select\s*board|selectm[ae]n|selectperson|assessor|planning|health|library|trustee|constable|moderator|clerk|treasurer|collector|housing|cemetery|water|sewer|park|recreation|finance|tree\s+warden|light|school\s+committee|council(?:or|lor)?|mayor|alderm[ae]n|commissioner|prudential\s+committee|chair(?:man|person)?|vice[\s-]+chair|member|board|committee|term|expires?|20[2-3]\d)\b/iu;
 
 const MONTH_NUMBERS: Readonly<Record<string, number>> = {
   jan: 1,
@@ -2265,4 +2265,160 @@ export async function readMaTownBoards(
 ): Promise<DirectoryRead> {
   const { read } = await readMaTownBoardsDetailed(ctx, opts);
   return read;
+}
+
+export type MaTownElectedOfficersPageSpec = {
+  readonly municipality: string;
+  readonly url: string;
+  readonly format: 'html' | 'pdf';
+  /** Known date of the municipality's most recent annual town election (`YYYY-MM-DD`), if verified. */
+  readonly lastElectionDate?: string;
+  /** True when the page has been observed to lag the spring town election (e.g. Needham). */
+  readonly checkStaleAgainstVote?: boolean;
+};
+
+/**
+ * Verified Massachusetts municipal "Elected Officials" / "Elected Town Officers" pages and annual
+ * town reports listing minor elected boards alongside printed `Term Expires` years.
+ */
+export const MA_TOWN_ELECTED_OFFICERS_PAGES: readonly MaTownElectedOfficersPageSpec[] = [
+  {
+    municipality: 'Rowe',
+    url: 'https://rowe-ma.gov/files/Elected_Officials_List_2025-2026.pdf',
+    format: 'pdf',
+  },
+  {
+    municipality: 'Falmouth',
+    url: 'https://www.falmouthma.gov/722/Local-Elected-Officials',
+    format: 'html',
+  },
+  {
+    municipality: 'Needham',
+    url: 'https://www.needhamma.gov/5630/Town-Elected-Officers',
+    format: 'html',
+    lastElectionDate: '2026-04-14',
+    checkStaleAgainstVote: true,
+  },
+  {
+    municipality: 'Carlisle',
+    url: 'https://www.carlislema.gov/309/Elected-Officials',
+    format: 'html',
+  },
+  {
+    municipality: 'Cummington',
+    url: 'https://cummington-ma.gov/PDFs/TownReportFY2024.pdf',
+    format: 'pdf',
+  },
+] as const;
+
+export const MA_COTUIT_ANNUAL_ELECTION_RESULTS_URL =
+  'https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/';
+
+/**
+ * Returns true when a town elected-officials page carries a printed update/modified date strictly
+ * earlier than the municipality's most recent town election (for example Needham's officer list
+ * before renewal after spring election), signalling that seats up in that election must be held
+ * until verified against post-election records.
+ */
+export function isMaTownPageOlderThanElection(
+  pageUpdatedOn: string | null | undefined,
+  lastElectionDate: string | null | undefined,
+): boolean {
+  if (!pageUpdatedOn || !lastElectionDate) return false;
+  if (!IsoDateSchema.safeParse(pageUpdatedOn).success) return false;
+  if (!IsoDateSchema.safeParse(lastElectionDate).success) return false;
+  return pageUpdatedOn < lastElectionDate;
+}
+
+export type CotuitAnnualResultSeat = {
+  readonly board:
+    'Prudential Committee' | 'Board of Water Commissioners' | 'Board of Fire Commissioners';
+  readonly officeType: 'fire-district-board' | 'water-district-board';
+  readonly winner: string;
+  readonly electionDate: string;
+  /** Annual fire-district results name only the seat elected that year, never the whole board. */
+  readonly partialBoardResult: true;
+};
+
+const COTUIT_BOARD_PATTERNS: readonly {
+  readonly re: RegExp;
+  readonly board: CotuitAnnualResultSeat['board'];
+  readonly officeType: CotuitAnnualResultSeat['officeType'];
+}[] = [
+  {
+    re: /\bprudential\s+committee\b/iu,
+    board: 'Prudential Committee',
+    officeType: 'fire-district-board',
+  },
+  {
+    re: /\bwater\s+commissioners?\b/iu,
+    board: 'Board of Water Commissioners',
+    officeType: 'water-district-board',
+  },
+  {
+    re: /\bfire\s+commissioners?\b/iu,
+    board: 'Board of Fire Commissioners',
+    officeType: 'fire-district-board',
+  },
+];
+
+/**
+ * Parses Cotuit Fire District annual election result text into per-board winner entries across
+ * all three elected Cotuit boards (Prudential Committee, Board of Water Commissioners, Board of
+ * Fire Commissioners). Explicitly marks every row `partialBoardResult: true` because annual
+ * results name only the single seat up that year, never the whole multi-member board.
+ */
+export function parseCotuitAnnualElectionResults(
+  text: string,
+  electionDate: string,
+): readonly CotuitAnnualResultSeat[] {
+  if (!IsoDateSchema.safeParse(electionDate).success) return [];
+  const out: CotuitAnnualResultSeat[] = [];
+  const seen = new Set<string>();
+  let activeBoard: (typeof COTUIT_BOARD_PATTERNS)[number] | null = null;
+
+  for (const rawLine of text.replace(/\r\n?/gu, '\n').split('\n')) {
+    const line = words(rawLine);
+    if (line === '') continue;
+
+    const matchedBoard = COTUIT_BOARD_PATTERNS.find((p) => p.re.test(line));
+    if (matchedBoard !== undefined) {
+      activeBoard = matchedBoard;
+      const inline = /[:–—-]\s*([A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,3})/u.exec(line);
+      if (inline?.[1] !== undefined) {
+        const person = parseRosterPerson(inline[1]);
+        if (person !== null && !seen.has(matchedBoard.board)) {
+          seen.add(matchedBoard.board);
+          out.push({
+            board: matchedBoard.board,
+            officeType: matchedBoard.officeType,
+            winner: person.full,
+            electionDate,
+            partialBoardResult: true,
+          });
+        }
+      }
+      continue;
+    }
+
+    if (activeBoard !== null && !seen.has(activeBoard.board)) {
+      const cleaned = line
+        .replace(/^(?:winner|elected)\s*[:–—-]\s*/iu, '')
+        .replace(/\s*\(\d+\s+votes?\).*$/iu, '')
+        .replace(/\s*[-–—]\s*\d+\s+votes?.*$/iu, '')
+        .trim();
+      const person = parseRosterPerson(cleaned);
+      if (person !== null) {
+        seen.add(activeBoard.board);
+        out.push({
+          board: activeBoard.board,
+          officeType: activeBoard.officeType,
+          winner: person.full,
+          electionDate,
+          partialBoardResult: true,
+        });
+      }
+    }
+  }
+  return out;
 }

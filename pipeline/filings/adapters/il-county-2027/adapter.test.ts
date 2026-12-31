@@ -22,6 +22,7 @@ import {
   parseIlThreeStateEntry,
   parseKaneCandidatesHtml,
   parseMacoupinBallotFeed,
+  sanitizeIlOfficeText,
   stripIlPersonalData,
 } from './adapter.ts';
 
@@ -314,6 +315,48 @@ describe('Illinois 7-county April 2027 consolidated election adapter', () => {
     const parsed = parseIlCounty2027(body);
     expect(parsed.errors).toBe(0);
     expect(parsed.rows.map((r) => r.row.name).sort()).toEqual(['Quinn Mercer', 'Rowan Blake']);
+  });
+
+  it('sanitizes office headings, ignores standalone address lines with office keywords, and normalizes Saint place prefixes', () => {
+    expect(
+      sanitizeIlOfficeText('District 303 St. Charles Board of Education - 123 Example Loop'),
+    ).toBe('District 303 Saint Charles Board of Education');
+    expect(sanitizeIlOfficeText('CCSD 256 St. Anne School District (815-555-0199) PO Box 42')).toBe(
+      'CCSD 256 Saint Anne School District',
+    );
+
+    const parsedText = parseIlCountyCandidateText(
+      [
+        'Ottawa Township Supervisor',
+        'Avery Stone',
+        '1234 E Township Rd, Ottawa, IL 61350',
+        'Riley Park',
+        'Community Consolidated School District 256 St. Anne - 456 Main Pike',
+        'Jordan Vance, 789 Oak Loop, St. Anne, IL 60964',
+        'Board of Education 4 Year Term St. Charles CUSD 303',
+        'Casey Quinn',
+      ].join('\n'),
+      {
+        county: 'LaSalle County',
+        sourceUrl:
+          'https://www.lasallecountyil.gov/DocumentCenter/View/4247/2027-Candidate-Filings',
+        listDate: '2026-12-17',
+      },
+    );
+
+    expect(parsedText).toHaveLength(4);
+    expect(parsedText.map((r) => [r.officeText, r.candidateName])).toEqual([
+      ['Ottawa Township Supervisor', 'Avery Stone'],
+      ['Ottawa Township Supervisor', 'Riley Park'],
+      ['Community Consolidated School District 256 Saint Anne', 'Jordan Vance'],
+      ['Board of Education 4 Year Term Saint Charles CUSD 303', 'Casey Quinn'],
+    ]);
+
+    const csv = combineIlCounty2027Records(parsedText);
+    const parsed = parseIlCounty2027(csv);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(4);
+    expectNoPersonalData(parsed.rows);
   });
 
   it('throws FilingFetchError when all seven counties fail', async () => {

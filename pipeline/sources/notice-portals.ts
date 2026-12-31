@@ -1967,3 +1967,32 @@ export async function runMnTownshipFilingNotices(
     storageKey,
   };
 }
+
+export {
+  PA_NJ_MEETING_NOTICES_KEY,
+  buildPaNjRegularMeetingsColumnQueries,
+  extractRegularMeetingScheduleNotice,
+} from './pa-nj-meeting-notices.ts';
+export type {
+  ExtractedRegularMeetingSchedule,
+  RegularMeetingNoticeInput,
+  RegularMeetingScheduleExtraction,
+} from './pa-nj-meeting-notices.ts';
+
+export {
+  NY_SCHOOL_NOTICES_KEY,
+  NY_SCHOOL_NOTICES_WINDOW,
+  buildNySchoolVoteColumnQueries,
+  deriveNyBoardSizeFromAnnualNotices,
+  extractNySchoolVoteNotice,
+  isExpiringMemberActiveOn,
+} from './ny-school-notices.ts';
+export type {
+  NyAnnualSeatObservation,
+  NyBoardKind,
+  NyDerivedBoardSize,
+  NyExpiringBoardMember,
+  NySchoolColumnQuery,
+  NySchoolNoticeInput,
+  NySchoolVoteNotice,
+} from './ny-school-notices.ts';

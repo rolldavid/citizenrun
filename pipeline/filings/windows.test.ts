@@ -521,6 +521,13 @@ describe('2027 season table windows and calendar check', () => {
         closesOn: '2027-03-09',
         electionDate: '2027-05-18',
       },
+      {
+        state: 'HI',
+        jurisdictionKey: 'tiger:county:15003',
+        opensOn: '2026-12-18',
+        closesOn: '2027-02-19',
+        electionDate: '2027-05-21',
+      },
     ]);
   });
 
@@ -584,6 +591,12 @@ describe('2027 season table windows and calendar check', () => {
       {
         state: 'PA',
         electionDate: '2027-11-02',
+        electionKind: 'general',
+      },
+      {
+        state: 'HI',
+        authority: 'tiger:county:15003',
+        electionDate: '2027-05-21',
         electionKind: 'general',
       },
     ];

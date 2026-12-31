@@ -1,0 +1,65 @@
+# Benton County Elections: May 18, 2027 Special District Election candidate filings table
+# (ORS 255.335, 255.235). Watch daily from February 6 to March 19, 2027.
+# Contact columns are never mapped.
+source: or-benton-special-district-2027
+state: OR
+jurisdiction_key: 'tiger:county:41003'
+url: https://re.bentoncountyor.gov/elections/filing/
+format: html
+conditional: false
+header:
+  - District
+  - Position
+  - Candidate
+  - Date Filed
+  - Status
+columns:
+  jurisdiction: District
+  office: Position
+  name: Candidate
+  filed_on: Date Filed
+  status: Status
+name_format: first_last
+presence_status: filed
+status_map:
+  'Filed': filed
+  'Qualified': qualified
+  'Certified': on_ballot
+  'Withdrawn': withdrawn
+contest_rules:
+  - id: community-college-board
+    office_text: '^linn-benton community college district,\s*(?<district>zone \d+.*)$'
+    office_key: community-college-board
+    jurisdiction: row
+    case:
+      office_text: 'Linn-Benton Community College District, Zone 4'
+      office_key: community-college-board
+  - id: school-board
+    office_text: '^(?<jurisdiction>.+ (?:school|education service) district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: school-board
+    jurisdiction: row
+    case:
+      office_text: 'Corvallis School District, Position 1'
+      office_key: school-board
+  - id: fire-district-board
+    office_text: '^(?<jurisdiction>.+ (?:fire(?: protection)? district|rfpd)),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: fire-district-board
+    jurisdiction: row
+    case:
+      office_text: 'Corvallis Rural Fire Protection District, Position 1'
+      office_key: fire-district-board
+  - id: water-district-board
+    office_text: '^(?<jurisdiction>.+ (?:water|sanitary|sewer) district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: water-district-board
+    jurisdiction: row
+    case:
+      office_text: 'Alsea Water District, Position 2'
+      office_key: water-district-board
+  - id: special-district-other
+    office_text: '^(?<jurisdiction>.+ (?:park|recreation|library|cemetery|road)[^,]* district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: special-district-other
+    jurisdiction: row
+    case:
+      office_text: 'Benton County Library Service District, Position 1'
+      office_key: special-district-other
+election: { from: fixed, date: '2027-05-18', kind: general }

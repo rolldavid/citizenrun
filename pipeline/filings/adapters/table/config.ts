@@ -127,6 +127,8 @@ const BaseSchema = z.strictObject({
   status_map: z.record(z.string().min(1).max(200), CandidacyStatusFromFilingSchema).default({}),
   contest_rules: z.array(ContestRuleSchema).max(200),
   election: ElectionSchema,
+  /** Earliest ISO date (`YYYY-MM-DD`) when this election's candidate filing list is expected to open. */
+  opens_on: IsoDateSchema.optional(),
 });
 
 /** A configured table adapter (PIPE-filings): every check that needs more than one field is here. */
@@ -212,6 +214,13 @@ export const TableAdapterConfigSchema = BaseSchema.superRefine((config, ctx) => 
   }
   if (!isFreeList && config.election.from === 'fixed' && columns.election_date !== undefined) {
     issue(['columns', 'election_date'], 'not read when the election is fixed');
+  }
+  if (
+    config.opens_on !== undefined &&
+    config.election.from === 'fixed' &&
+    config.opens_on > config.election.date
+  ) {
+    issue(['opens_on'], 'must be on or before the fixed election date');
   }
   // The jurisdiction: the state's own, another unit, or none.
   if (

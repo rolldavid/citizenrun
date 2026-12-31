@@ -11055,3 +11055,81 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+  - key: 'jackson-county-fire-advisory-board'
+    enabling_statute:
+      value: 'Jackson County Local Fire District Acts (elected fire advisory boards in Jackson County only)'
+      source_url: 'https://github.com/MEDSL/2024-elections-official'
+      quote: 'Jackson County fire advisory board numbered posts elected on 2022 and 2024 general election ballots; fire advisory boards elsewhere in Georgia are appointed.'
+      citation: 'Jackson County Local Fire District Acts; MEDSL 2022/2024 official ballots'
+    elected:
+      value: true
+      source_url: 'https://github.com/MEDSL/2024-elections-official'
+      quote: 'Jackson County fire advisory board numbered posts elected on 2022 and 2024 general election ballots.'
+      citation: 'Jackson County Local Fire District Acts; MEDSL 2022/2024 official ballots'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns: []
+      unit_keys:
+        - 'ga_jackson:arcade-fire'
+        - 'ga_jackson:east-jackson-fire'
+        - 'ga_jackson:harrisburg-fire'
+        - 'ga_jackson:jackson-trail-fire'
+        - 'ga_jackson:maysville-fire'
+        - 'ga_jackson:nicholson-fire'
+        - 'ga_jackson:north-jackson-fire'
+        - 'ga_jackson:plainview-fire'
+        - 'ga_jackson:south-jackson-fire'
+        - 'ga_jackson:west-jackson-fire'
+    offices:
+      - key: 'jackson-county-fire-advisory-board-posts'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://github.com/MEDSL/2024-elections-official'
+            quote: 'Numbered posts elected across 10 Jackson County fire districts on November 2022 and 2024 ballots (51 posts total; North Jackson holds 6).'
+            citation: 'Jackson County Local Fire District Acts; MEDSL 2022/2024 ballots'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: 'Numbered posts elected across 10 Jackson County fire districts on November 2022 and 2024 ballots.'
+          citation: 'Jackson County Local Fire District Acts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: 'Four-year staggered terms elected at even-year November general elections.'
+          citation: 'Jackson County Local Fire District Acts'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt'
+          quote: 'shall take office the first day of January immediately following that election.'
+          citation: 'O.C.G.A. § 21-2-541.1 / Jackson County Fire District Acts'
+        schedule: 'ga_district_swcd'
+        track_set: 'ga_district_swcd_petition'
+        partisan:
+          value: false
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: null
+          citation: 'Jackson County Local Fire District Acts'
+          note: 'Jackson County fire advisory board posts are nonpartisan elections limited to the ten Jackson County districts.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

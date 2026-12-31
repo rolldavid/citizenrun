@@ -9,6 +9,14 @@ import {
   readPaErieSchoolDirectors,
 } from '../../../sources/state-local-rosters/pa-erie-school-directors.ts';
 import {
+  PA_ERIE_ARCGIS_OFFICIALS,
+  readPaErieArcgisOfficials,
+} from '../../../sources/state-local-rosters/pa-erie-arcgis-officials.ts';
+import {
+  PA_CLARION_TOWNSHIPS,
+  readPaClarionTownships,
+} from '../../../sources/state-local-rosters/pa-clarion-townships.ts';
+import {
   PA_LIQUID_FUELS_AUDITS,
   readPaLiquidFuelsAudits,
 } from '../../../sources/audit-rosters/pa-liquid-fuels-audits.ts';
@@ -254,6 +262,8 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_PRECINCT_OFFICERS.key, (ctx) => readPaPrecinctOfficers(ctx)],
   [PA_LANCASTER_BOARD_AGENDA.key, (ctx) => readLancasterBoardAgenda(ctx)],
   [PA_ERIE_SCHOOL_DIRECTORS.key, (ctx) => readPaErieSchoolDirectors(ctx)],
+  [PA_ERIE_ARCGIS_OFFICIALS.key, (ctx) => readPaErieArcgisOfficials(ctx)],
+  [PA_CLARION_TOWNSHIPS.key, (ctx) => readPaClarionTownships(ctx)],
   [PA_LIQUID_FUELS_AUDITS.key, (ctx) => readPaLiquidFuelsAudits(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
   ...countyLocalDirectoryReaders('PA'),

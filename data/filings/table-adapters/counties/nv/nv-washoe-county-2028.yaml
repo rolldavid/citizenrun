@@ -89,3 +89,4 @@ contest_rules:
       office_text: 'Justice of the Peace, Reno Dept. 1'
       office_key: justice-of-the-peace
 election: { from: fixed, date: '2028-11-07', kind: general }
+opens_on: '2028-01-03'

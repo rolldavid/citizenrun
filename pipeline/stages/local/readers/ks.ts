@@ -3,6 +3,10 @@ import {
   readKsBudgetFiles,
 } from '../../../sources/state-local-rosters/ks-budget-files.ts';
 import {
+  KS_SALINE_ARCGIS_OFFICIALS,
+  readKsSalineArcgisOfficials,
+} from '../../../sources/state-local-rosters/ks-saline-arcgis-officials.ts';
+import {
   KS_KCDAA_ATTORNEYS,
   readKsKcdaaAttorneys,
 } from '../../../sources/state-local-rosters/wild-apricot-county-rosters.ts';
@@ -182,6 +186,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   [KS_KCDAA_ATTORNEYS.key, (ctx) => readKsKcdaaAttorneys(ctx)],
   [KS_BUDGET_FILES.key, (ctx) => readKsBudgetFiles(ctx)],
+  [KS_SALINE_ARCGIS_OFFICIALS.key, (ctx) => readKsSalineArcgisOfficials(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 

@@ -1025,7 +1025,7 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
   {
     id: 'village-trustee',
     test: rx(
-      String.raw`(?:(?:village of )?(?<v1>[a-z .'-]+?) (?:village )?(?:board of )?trustees?|village of (?<v2>[a-z .'-]+?) (?:board of )?trustees?|(?:village )?(?:board of )?trustees? (?:(?:for|of) )?(?:the )?village(?: of)? (?<v3>[a-z .'-]+)|village (?:board of )?trustees? (?:for|of) (?<v4>[a-z .'-]+)|(?:village )?(?:board of )?trustees?)`,
+      String.raw`(?:(?:village of )?(?<v1>[a-z .'-]+?) (?:village )?(?:board of )?trustr?ees?|village of (?<v2>[a-z .'-]+?) (?:board of )?trustr?ees?|(?:village )?(?:board of )?trustr?ees? (?:(?:for|of) )?(?:the )?village(?: of)? (?<v3>[a-z .'-]+)|village (?:board of )?trustr?ees? (?:for|of) (?<v4>[a-z .'-]+)|(?:village )?(?:board of )?trustr?ees?)`,
     ),
     resolve: (m, row, parse) => {
       const named =

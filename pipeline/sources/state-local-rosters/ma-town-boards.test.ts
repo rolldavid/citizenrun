@@ -8,14 +8,18 @@ import { mergeRosterHolders } from '../../stages/s09-local.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import type { CivicDataLead, CivicDataPostSummary } from '../civic-data.ts';
 import {
+  MA_COTUIT_ANNUAL_ELECTION_RESULTS_URL,
   MA_TOWN_BOARDS,
+  MA_TOWN_ELECTED_OFFICERS_PAGES,
   candidateTownPageUrls,
   compareCivicDataPostsWithMaTemplate,
   extractInlinePrintedTermEnd,
   extractTownPageDocument,
   isMaTermExpired,
+  isMaTownPageOlderThanElection,
   isOfficialMaTownUrl,
   loadMaMunicipalTemplate,
+  parseCotuitAnnualElectionResults,
   parseTermEndCell,
   readMaTownBoards,
   readMaTownBoardsDetailed,
@@ -1305,5 +1309,53 @@ describe('printed term-end parsing, town-meeting rules, and real Massachusetts t
       readOn: '2027-07-01',
     });
     expect(expiredMember).toEqual({ kind: 'rejected', reason: 'expired_term' });
+  });
+
+  it('tracks verified MA elected-officials town pages, flags stale pre-election pages, and parses Cotuit partial-board annual results', () => {
+    expect(MA_TOWN_ELECTED_OFFICERS_PAGES.map((p) => p.municipality)).toEqual([
+      'Rowe',
+      'Falmouth',
+      'Needham',
+      'Carlisle',
+      'Cummington',
+    ]);
+    expect(MA_COTUIT_ANNUAL_ELECTION_RESULTS_URL).toContain('cotuitfiredistrict.org');
+
+    // Needham page last modified before spring 2026 election is flagged stale; post-election update is fresh.
+    expect(isMaTownPageOlderThanElection('2026-03-01', '2026-04-14')).toBe(true);
+    expect(isMaTownPageOlderThanElection('2026-05-01', '2026-04-14')).toBe(false);
+
+    // Cotuit Fire District annual election result names one winner per board (partial board only).
+    const sampleResults = [
+      '2026 Annual Cotuit Fire District Election Results',
+      'Prudential Committee - Avery Hollow',
+      'Board of Water Commissioners',
+      'Winner: Jordan Brook (142 votes)',
+      'Board of Fire Commissioners: Casey Vale',
+    ].join('\n');
+    const parsed = parseCotuitAnnualElectionResults(sampleResults, '2026-06-12');
+    expect(parsed).toEqual([
+      {
+        board: 'Prudential Committee',
+        officeType: 'fire-district-board',
+        winner: 'Avery Hollow',
+        electionDate: '2026-06-12',
+        partialBoardResult: true,
+      },
+      {
+        board: 'Board of Water Commissioners',
+        officeType: 'water-district-board',
+        winner: 'Jordan Brook',
+        electionDate: '2026-06-12',
+        partialBoardResult: true,
+      },
+      {
+        board: 'Board of Fire Commissioners',
+        officeType: 'fire-district-board',
+        winner: 'Casey Vale',
+        electionDate: '2026-06-12',
+        partialBoardResult: true,
+      },
+    ]);
   });
 });

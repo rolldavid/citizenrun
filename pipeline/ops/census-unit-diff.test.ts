@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   censusEditionSpec,
+  censusGazetteerSpec,
   compareCensusUnits,
   formatCensusUnitDiffLines,
+  parseCensusGazetteerTsv,
 } from './census-unit-diff.ts';
 import type { ComparableUnit } from './census-unit-diff.ts';
 
@@ -173,5 +175,45 @@ describe('compareCensusUnits', () => {
     expect(lines).toContain('Monthly Census unit diff (2026 -> 2027, 2027-01-11)');
     expect(lines).toContain('Town of Campbell');
     expect(lines).toContain('Village of French Island');
+  });
+
+  it('builds parameterized Gazetteer URLs and parses active vs inactive places while skipping CDPs', () => {
+    expect(censusGazetteerSpec(2026)).toEqual({
+      edition: '2026',
+      placesUrl:
+        'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip',
+      cousubsUrl:
+        'https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_cousubs_national.zip',
+    });
+
+    const tsv = [
+      'USPS\tGEOID\tANSICODE\tNAME\tLSAD\tFUNCSTAT',
+      'KS\t2033250\t02394430\tHoward city\t25\tA',
+      'OH\t3966222\t02399057\tRendville village\t47\tI',
+      'KS\t2099999\t02399999\tSample Unincorporated CDP\t57\tS',
+    ].join('\n');
+    const parsed = parseCensusGazetteerTsv(tsv, 'city');
+    expect(parsed).toEqual([
+      {
+        pid6: null,
+        state: 'KS',
+        kind: 'city',
+        name: 'Howard city',
+        fipsCode: '2033250',
+        status: 'active',
+        funcstat: 'A',
+        dependentParent: null,
+      },
+      {
+        pid6: null,
+        state: 'OH',
+        kind: 'city',
+        name: 'Rendville village',
+        fipsCode: '3966222',
+        status: 'inactive',
+        funcstat: 'I',
+        dependentParent: null,
+      },
+    ]);
   });
 });

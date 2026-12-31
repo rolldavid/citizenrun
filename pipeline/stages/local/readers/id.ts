@@ -65,6 +65,10 @@ import {
   ID_SOIL_WATER,
   readIdSoilWater,
 } from '../../../sources/state-local-rosters/id-soil-water.ts';
+import {
+  ID_BONNER_UNOPPOSED_PRESS,
+  readIdBonnerUnopposedPress,
+} from '../../../sources/state-local-rosters/id-bonner-unopposed-press.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TWIN_FALLS.key, readTwinFalls],
@@ -85,6 +89,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ID_BOISE_COUNCIL.key, readIdBoiseCouncil],
   [ID_EV_PRECINCT_COMMITTEEMEN.key, (ctx) => readIdEvPrecinctCommitteemen(ctx)],
   [ID_SOIL_WATER.key, (ctx) => readIdSoilWater(ctx)],
+  [ID_BONNER_UNOPPOSED_PRESS.key, (ctx) => readIdBonnerUnopposedPress(ctx)],
   ...countyLocalDirectoryReaders('ID'),
   civicPatchVerifiedReader('ID'),
 ];

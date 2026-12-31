@@ -48,6 +48,7 @@ export type SlotSourceDescriptor = {
   readonly jurisdictionKey: string | null;
   readonly blocked?: boolean;
   readonly always?: boolean;
+  readonly opensOn?: string;
   readonly windows?: readonly { readonly from: string; readonly to: string }[];
 };
 
@@ -152,6 +153,9 @@ export function inventoryFromAdaptersAndSnapshots(
       state: adapter.state,
       kind: 'adapter',
       jurisdictionKey: jurisdictions.get(adapter.id) ?? null,
+      ...(adapter.opensOn !== undefined && adapter.opensOn !== null
+        ? { opensOn: adapter.opensOn }
+        : {}),
     });
   }
 
@@ -294,6 +298,9 @@ export function materializeMissedSlots(
       }
       const timezone = input.zoneOf(source.state, source.jurisdictionKey) ?? DEFAULT_ZONE;
       const localSlotDay = localDateTimeIn(timezone, intendedAt).date;
+      if (source.opensOn !== undefined && localSlotDay < source.opensOn) {
+        continue;
+      }
       if (!snapshotDueOnDay(source, localSlotDay)) {
         continue;
       }
@@ -379,6 +386,9 @@ export function materializeMissedSlots(
       }
       const timezone = input.zoneOf(source.state, source.jurisdictionKey) ?? DEFAULT_ZONE;
       const localSlotDay = localDateTimeIn(timezone, hourSlot).date;
+      if (source.opensOn !== undefined && localSlotDay < source.opensOn) {
+        continue;
+      }
       if (!snapshotDueOnDay(source, localSlotDay)) {
         continue;
       }

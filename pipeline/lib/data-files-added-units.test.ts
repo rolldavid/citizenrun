@@ -209,4 +209,81 @@ describe('Texas water district aliases and added-units data files', () => {
     );
     expect(cross).toHaveLength(1);
   });
+
+  it('includes verified GA fire, WA districts, NV hospitals, Howard KS, Home Gardens CWD, and Long Island districts while rejecting landowner-held districts', async () => {
+    const added = await loadAddedUnits();
+    const byKey = new Map(added.map((u) => [u.key, u]));
+
+    // 10 Jackson County GA fire advisory boards (51 posts total)
+    const gaFire = added.filter((u) => u.state === 'GA' && u.key.startsWith('ga_jackson:'));
+    expect(gaFire).toHaveLength(10);
+    expect(gaFire.reduce((sum, u) => sum + u.board_size, 0)).toBe(51);
+
+    // 9 voter-elected WA special districts (Wahkiakum Diking District 5 held under RCW 85.38)
+    const waDistricts = added.filter((u) => u.state === 'WA');
+    expect(waDistricts).toHaveLength(9);
+
+    // 4 NV county hospital districts
+    expect(added.filter((u) => u.state === 'NV')).toHaveLength(4);
+
+    // Howard city, KS (Elk County seat, FIPS 2033250)
+    const howard = byKey.get('ks_census:2033250');
+    expect(howard).toMatchObject({
+      state: 'KS',
+      kind: 'city',
+      name: 'Howard city',
+      county_geoid: '20049',
+      place_geoid: '2033250',
+    });
+
+    // Riverside County voter-elected Home Gardens County Water District (Napa landowner districts held)
+    expect(byKey.get('ca_riv:home-gardens-cwd')).toMatchObject({
+      state: 'CA',
+      name: 'Home Gardens County Water District',
+      county_geoid: '06065',
+      board_size: 5,
+    });
+
+    // 6 Long Island elected park & sanitary districts
+    expect(added.filter((u) => u.state === 'NY' && u.key.startsWith('ny_li:'))).toHaveLength(6);
+
+    // Landowner-voted CA reclamation / California Water districts and WA RCW 85.38 diking districts rejected
+    expect(
+      AddedUnitsFileSchema.safeParse([
+        {
+          key: 'ca_riv:napa-reclamation-2109',
+          state: 'CA',
+          state_register_id: '2109',
+          name: 'Napa River Reclamation District 2109',
+          kind: 'special_district',
+          district_type: 'Reclamation District',
+          county_geoid: '06055',
+          county_name: 'Napa County',
+          board_size: 5,
+          selection: 'elected',
+          status_basis: 'statutory_active',
+          source_url: 'https://example.invalid/ca',
+        },
+      ]).success,
+    ).toBe(false);
+
+    expect(
+      AddedUnitsFileSchema.safeParse([
+        {
+          key: 'wa_sos:wahkiakum-diking-5',
+          state: 'WA',
+          state_register_id: 'wahkiakum-diking-5',
+          name: 'Diking District 5 of Wahkiakum',
+          kind: 'special_district',
+          district_type: 'Diking District',
+          county_geoid: '53069',
+          county_name: 'Wahkiakum County',
+          board_size: 3,
+          selection: 'elected',
+          status_basis: 'state_register_active',
+          source_url: 'https://example.invalid/wa',
+        },
+      ]).success,
+    ).toBe(false);
+  });
 });

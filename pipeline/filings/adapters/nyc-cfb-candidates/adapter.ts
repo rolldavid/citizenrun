@@ -357,6 +357,7 @@ export function parseNycCfbRecords(
     partyLabels: [],
     statusLabels: [...statusLabels].sort(byteOrder),
     withheld,
+    ...(filings.size === 0 && errors === 0 && withheld === 0 ? { listedEmpty: true } : {}),
   };
 }
 

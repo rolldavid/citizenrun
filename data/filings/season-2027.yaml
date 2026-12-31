@@ -140,3 +140,25 @@
   watch_signal: 'Updated UOCAVA/UMOVA primary notice PDF or county candidate list posted on each county voter-services page'
   verified_on: '2026-12-30'
   notes: 'Statutory PA municipal primary petition circulation runs February 16 to March 9, 2027. Offices notices are due February 17 (alarm February 18 for missing county notices); candidate names are posted after March 9 filing close and ballot-position drawing (alarm March 25 for missing county candidate lists). Lycoming County published its first full-book notice on December 21, 2026.'
+
+- id: hi-2027-honolulu-neighborhood-boards
+  state: HI
+  place: 'Honolulu, Hawaii'
+  jurisdiction_key: 'tiger:county:15003'
+  election_date: '2027-05-21'
+  general_date: null
+  election_kind: general
+  offices_summary: '33 Honolulu Neighborhood Boards (438 seats)'
+  office_count: 33
+  opens_on: '2026-12-18'
+  closes_on: '2027-02-19'
+  closes_time: null
+  hourly_watch_from: '2027-02-17'
+  hourly_watch_to: '2027-02-20'
+  follow_up_dates:
+    - '2027-03-08'
+  list_url: https://www.honolulu.gov/nco/neighborhood-board-elections/run/
+  readers: []
+  watch_signal: 'Daily check for a new official candidate list file on the Honolulu Neighborhood Commission Office run page'
+  verified_on: '2026-12-30'
+  notes: 'Candidate filing opened December 18, 2026 and closes February 19, 2027 for 33 Honolulu Neighborhood Boards (438 seats); withdrawal deadline is March 1, 2027, official candidate list publishes March 8, 2027, and voting runs April 23 to May 21, 2027. Never touch the candidate sign-up form and never automate web5.hnl.info/nbe (requires scripts and loads a robot check; human review only).'

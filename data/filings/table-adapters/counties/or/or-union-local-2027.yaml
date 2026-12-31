@@ -1,0 +1,59 @@
+# Union County Clerk Elections: May 18, 2027 Special District & Local Candidate Filings
+# (ORS 255.335, 255.235). Follows links from the county clerk elections page; county lists
+# include contact details that are strictly excluded by mapping only allow-listed columns.
+source: or-union-local-2027
+state: OR
+jurisdiction_key: 'tiger:county:41061'
+page: https://unioncountyor.gov/county-clerk/elections/
+link_pattern: '(?:may[-_ ]?(?:18[-_ ]?)?2027|2027.*(?:candidate|filing|special[-_ ]?district|board))'
+format: html
+conditional: false
+header:
+  - District
+  - Position
+  - Candidate
+  - Date Filed
+  - Status
+columns:
+  jurisdiction: District
+  office: Position
+  name: Candidate
+  filed_on: Date Filed
+  status: Status
+name_format: first_last
+presence_status: filed
+status_map:
+  'Filed': filed
+  'Qualified': qualified
+  'Certified': on_ballot
+  'Withdrawn': withdrawn
+contest_rules:
+  - id: school-board
+    office_text: '^(?<jurisdiction>.+ (?:school|education service) district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: school-board
+    jurisdiction: row
+    case:
+      office_text: 'La Grande School District, Position 1'
+      office_key: school-board
+  - id: fire-district-board
+    office_text: '^(?<jurisdiction>.+ (?:fire(?: protection)? district|rfpd)),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: fire-district-board
+    jurisdiction: row
+    case:
+      office_text: 'La Grande Rural Fire Protection District, Position 2'
+      office_key: fire-district-board
+  - id: water-district-board
+    office_text: '^(?<jurisdiction>.+ (?:water|sanitary|sanitation|sewer) district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: water-district-board
+    jurisdiction: row
+    case:
+      office_text: 'Island City Area Sanitation District, Position 1'
+      office_key: water-district-board
+  - id: special-district-other
+    office_text: '^(?<jurisdiction>.+ (?:park|recreation|library|cemetery|vector)[^,]*),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: special-district-other
+    jurisdiction: row
+    case:
+      office_text: 'Union County Cemetery Maintenance District, Position 1'
+      office_key: special-district-other
+election: { from: fixed, date: '2027-05-18', kind: general }

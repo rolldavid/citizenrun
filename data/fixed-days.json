@@ -3633,6 +3633,22 @@
       "state": "NE",
       "status": "law",
       "notes": "Nebraska Constitution art. XVII, s. 5 default township term start (first Thursday after first Tuesday in January 2027)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/ks-saline-arcgis-officials.ts",
+      "state": "KS",
+      "status": "law",
+      "notes": "Kansas statutory township clerk term handover date (second Monday of January 2027) after the November 3, 2026 election; pre-turnover Saline County ArcGIS clerk rows drop on or after 2027-01-11."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/ny-long-island-districts.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "New York Public Officers Law s. 4(1) January 1, 2027 term handover boundary following Great Neck Park District's December 8, 2026 election; holds pre-2027-01-01 snapshots for re-read."
     }
   ]
 }

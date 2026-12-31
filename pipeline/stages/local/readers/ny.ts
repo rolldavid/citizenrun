@@ -89,6 +89,10 @@ import {
   NY_BOCES_SCHOOL_BOARDS,
   readNyBocesSchoolBoards,
 } from '../../../sources/state-local-rosters/ny-boces-school-boards.ts';
+import {
+  NY_LONG_ISLAND_DISTRICTS,
+  readNyLongIslandDistricts,
+} from '../../../sources/state-local-rosters/ny-long-island-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -133,6 +137,7 @@ export const READERS: readonly DirectoryReader[] = [
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'NY')],
   [NY_OSC_LOCAL_OFFICIALS.key, (ctx) => readNyOscLocalOfficials(ctx)],
   [NY_BOCES_SCHOOL_BOARDS.key, (ctx) => readNyBocesSchoolBoards(ctx)],
+  [NY_LONG_ISLAND_DISTRICTS.key, (ctx) => readNyLongIslandDistricts(ctx)],
   ...countyLocalDirectoryReaders('NY'),
   [NY_TOWN_HIGHWAYS.key, (ctx) => readNyTownHighways(ctx)],
 ];

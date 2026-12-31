@@ -702,6 +702,96 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
     },
   },
   {
+    id: 'municipal-hospital-trustees',
+    test: rx(
+      `(?:(?<city>.+?)(?: - | ))?(?:city )?hospital(?: board of)? trustees?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} hospital board of trustees`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-park-board',
+    test: rx(
+      `(?:(?<city>.+?)(?: - | ))?park (?:board(?: member)?|commissioner|trustee)s?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} park board`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-treasurer',
+    test: rx(`(?:(?<city>.+?)(?: - | ))?city treasurer${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} treasurer`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-library-trustees',
+    test: rx(
+      `(?:(?<city>.+?)(?: - | ))?(?:city |public )?library(?: board of)? trustees?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} library board of trustees`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
     id: 'township-trustee',
     test: rx(
       `(?<township>.+?)\\s*(?:township township|township|twp\\.?) (?:trustees?|tustee)(?: (?:20\\d{2} term|\\d+ year term|\\(?unexpired term\\)?))?${VACANCY_TAIL}${PARTY_TAIL}`,

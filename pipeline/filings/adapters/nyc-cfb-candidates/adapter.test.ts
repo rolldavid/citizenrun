@@ -142,5 +142,11 @@ describe('nyc-cfb-candidates adapter', () => {
     await expect(
       createNycCfbCandidates({ fetcher: blocked }).fetch({ run, parse, previous: null }),
     ).rejects.toThrow(FilingFetchError);
+
+    const empty = parseNycCfbCandidates(
+      Buffer.from(JSON.stringify({ version: 1, records: [] }), 'utf8'),
+      buildParseContext(),
+    );
+    expect(empty).toMatchObject({ rows: [], errors: 0, listedEmpty: true });
   });
 });
