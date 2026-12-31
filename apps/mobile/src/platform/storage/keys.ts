@@ -231,8 +231,9 @@ export function isSessionEpoch(value: unknown): value is SessionEpoch {
 
 function isSaidYes(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false;
-  const { chat, message } = value as { chat?: unknown; message?: unknown };
-  return typeof chat === 'string' && typeof message === 'string';
+  const { chat, message, keysSince } = value as Record<string, unknown>;
+  const isWhole = typeof chat === 'string' && typeof message === 'string';
+  return isWhole && (keysSince === undefined || typeof keysSince === 'number');
 }
 
 function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {

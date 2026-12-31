@@ -56,7 +56,12 @@ export type PrivateChatsNote = {
    */
   saidYes?: readonly SaidYes[];
 };
-export type SaidYes = { chat: string; message: string };
+export type SaidYes = {
+  chat: string;
+  message: string;
+  /** Since when the person had their keys at the press, in seconds; left out for the first ones known. */
+  keysSince?: number;
+};
 
 /** The two things the app reminds of above the list of chats. */
 export type ReminderKind = 'chats' | 'email';
