@@ -1,3 +1,4 @@
+import { VT_TOWN_CANDIDATES } from '../nh-vt-town-candidates.ts';
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
 import { VT_NOV_2026_WINNERS_ID } from './vt-nov-2026-winners.ts';
@@ -269,6 +270,7 @@ describe('Vermont justice register', () => {
         VT_NOV_2026_WINNERS_ID,
         VT_SCHOOL_BOARDS_ID,
         VT_TOWN_MEETINGS.key,
+        VT_TOWN_CANDIDATES.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
         'civicpatch-verified-vt',
       ]),

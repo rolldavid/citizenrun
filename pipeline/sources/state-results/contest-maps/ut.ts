@@ -517,7 +517,7 @@ export const UT_RESULTS_CONTEST_RULES: readonly UtResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:city |town )?council(?: member)?(?: (?:district|dist|seat) (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<city>[a-z .'-]+?) )?council(?: member)?(?: (?:district|dist|seat) (?<n>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
       const city = utCity(m.groups?.['city'] ?? '', row, parse);

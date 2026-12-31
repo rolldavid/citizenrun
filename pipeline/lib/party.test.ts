@@ -1,3 +1,4 @@
+import { PartySchema } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { FEC_PARTY_CODES } from '../filings/adapters/fec/status-map.ts';
 import { loadParties } from './data-files.ts';
@@ -53,7 +54,7 @@ describe('normaliseParty', () => {
     ['  GOP ', 'republican'],
     ['Working Families', 'working_families'],
     ['Working Families Party', 'working_families'],
-    ['1st Choice', null],
+    ['1st Choice', 'st_choice'],
     ['Green   Party', 'green'],
     ['   ', null],
     ['123', null],
@@ -61,21 +62,24 @@ describe('normaliseParty', () => {
     expect(normaliseParty(label, parties)).toBe(expected);
   });
 
-  it('never invents a party key from an unknown label and rejects unknown codes', () => {
+  it('cuts a long label to a valid party key of at most 40 characters and flags unknown codes', () => {
     const label = 'The Very Long Name Of A Party That Nobody Has Heard Of Yet!';
-    expect(normaliseParty(`${label} `, parties)).toBeNull();
-    expect(normaliseParty('Democratic Socialists', parties)).toBeNull();
-    expect(normaliseParty('XYZ_UNKNOWN', parties)).toBeNull();
-    expect(normaliseParty('COM', parties)).toBeNull();
-    expect(normaliseParty('LAB', parties)).toBeNull();
+    expect(label.length).toBeGreaterThanOrEqual(59);
+    const key = normaliseParty(`${label} `, parties);
+    expect(key).not.toBeNull();
+    expect((key ?? '').length).toBeLessThanOrEqual(40);
+    expect(key?.endsWith('_')).toBe(false);
+    expect(PartySchema.safeParse(key).success).toBe(true);
     expect(isUnknownPartyLabel('XYZ_UNKNOWN', parties)).toBe(true);
     expect(isUnknownPartyLabel('COM', parties)).toBe(true);
+    expect(isUnknownPartyLabel('LAB', parties)).toBe(true);
     expect(isUnknownPartyLabel('NA', parties)).toBe(false);
     expect(isUnknownPartyLabel('DEM', parties)).toBe(false);
     expect(isUnknownPartyLabel('DEM/REP', parties)).toBe(false);
   });
 
   it('never maps a label to a party it does not name', () => {
+    expect(normaliseParty('Democratic Socialists', parties)).toBe('democratic_socialists');
     expect(normaliseParty('Independent American', parties)).toBe('independent_american');
     expect(normaliseParty('Communist Party', parties)).toBe('communist');
     expect(normaliseParty('U.S. Labor Party', parties)).toBe('u_s_labor');

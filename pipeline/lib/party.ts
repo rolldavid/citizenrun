@@ -137,6 +137,35 @@ function snakeKey(value: string): string | null {
   return snake === '' ? null : snake;
 }
 
+function resolveRegisteredSingleParty(
+  label: string,
+  parties: PartyAliases,
+  state?: string,
+): string | null {
+  const rawValue = rawNormalizedLabel(label);
+  const value = cleanSingleLabel(label);
+  if (
+    value === '' ||
+    parties.nonpartisan.includes(rawValue) ||
+    parties.nonpartisan.includes(value)
+  ) {
+    return null;
+  }
+  const matched = lookupAlias(rawValue, value, parties, state);
+  if (matched !== null) {
+    return matched;
+  }
+  const rawSnake = snakeKey(rawValue);
+  if (rawSnake !== null && isKnownPartyKey(rawSnake, parties, state)) {
+    return rawSnake;
+  }
+  const cleanedSnake = snakeKey(value);
+  if (cleanedSnake !== null && isKnownPartyKey(cleanedSnake, parties, state)) {
+    return cleanedSnake;
+  }
+  return null;
+}
+
 function normaliseSingleParty(label: string, parties: PartyAliases, state?: string): string | null {
   const rawValue = rawNormalizedLabel(label);
   const value = cleanSingleLabel(label);
@@ -151,17 +180,7 @@ function normaliseSingleParty(label: string, parties: PartyAliases, state?: stri
   if (matched !== null) {
     return matched;
   }
-  // Never invent a party key from an unknown code or label: accept snake_case only when it names
-  // a canonical key already registered in data/parties.yaml.
-  const rawSnake = snakeKey(rawValue);
-  if (rawSnake !== null && isKnownPartyKey(rawSnake, parties, state)) {
-    return rawSnake;
-  }
-  const cleanedSnake = snakeKey(value);
-  if (cleanedSnake !== null && isKnownPartyKey(cleanedSnake, parties, state)) {
-    return cleanedSnake;
-  }
-  return null;
+  return snakeKey(value);
 }
 
 /**
@@ -236,8 +255,9 @@ export function normalisePartyLines(
 }
 
 /**
- * The party key of a label: a registered alias/key in `data/parties.yaml`, or `null` for an
- * empty, nonpartisan, multi-line fusion, or unknown label (never invents a party key).
+ * The party key of a label: an alias list's key, `null` for an empty, nonpartisan, or multi-line
+ * fusion label, else the label's words in snake_case, starting with a letter and at most 40
+ * characters.
  */
 export function normaliseParty(
   label: string,
@@ -272,7 +292,7 @@ export function isUnknownPartyLabel(
   if (splitFusionLines(label, parties, state) !== null) {
     return false;
   }
-  return normaliseSingleParty(label, parties, state) === null;
+  return resolveRegisteredSingleParty(label, parties, state) === null;
 }
 
 /**
@@ -352,12 +372,16 @@ export function createPartyUnknownCounter(opts?: {
     normalise(label, parties, state) {
       recordRow(label, parties, state);
       if (label === null || label === undefined) return null;
-      return normaliseParty(label, parties, state);
+      if (splitFusionLines(label, parties, state) !== null) return null;
+      return resolveRegisteredSingleParty(label, parties, state);
     },
     normaliseLines(label, parties, state) {
       recordRow(label, parties, state);
       if (label === null || label === undefined) return [];
-      return normalisePartyLines(label, parties, state);
+      const fusion = splitFusionLines(label, parties, state);
+      if (fusion !== null) return fusion;
+      const single = resolveRegisteredSingleParty(label, parties, state);
+      return single === null ? [] : [single];
     },
     stats() {
       return {
