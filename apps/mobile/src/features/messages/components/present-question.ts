@@ -44,9 +44,24 @@ export function countOf(count: number, locale: string): { count: number; n: stri
   return { count, n: formatNumber(count, locale) };
 }
 
+/**
+ * Whose devices the sentence is about: of those who may have taken one off that comes in again, else of
+ * those of whom one may be missing. The first is the graver one.
+ */
+function saidOf({ back }: GroupChanges): { returns: boolean; people: GroupSomebody[] } {
+  const returning = back.filter(({ devices }) => devices.length > 0);
+  const returns = returning.length > 0;
+  return { returns, people: (returns ? returning : back).map(({ somebody }) => somebody) };
+}
+
+/** Whether the question can be put into words. Where it cannot, too little is known for a yes. */
+export function canBeAsked({ lead, changes }: Pick<RoomQuestion, 'lead' | 'changes'>): boolean {
+  return lead !== null || KINDS.some((kind) => changes[kind].length > 0) || changes.back.length > 0;
+}
+
 /** Whether there is more to see than the sentence says: several people, or names of devices. */
 function hasBackList(back: GroupChanges['back']): boolean {
-  return back.length > 1 || back.some(({ names }) => names.length > 0);
+  return back.length > 1 || back.some(({ devices }) => devices.some(isText));
 }
 
 /** One change that comes with what is asked, by name. */
@@ -156,36 +171,43 @@ function aboutRoles({ admins, noAdmins }: GroupChanges, ctx: Ctx): Asked {
       };
 }
 
-function aboutBack(back: GroupChanges['back'], ctx: Ctx): Asked {
-  const { t } = ctx;
-  const [first] = back;
+function aboutBack(changes: GroupChanges, { t, locale }: Ctx): Asked {
+  const { returns, people } = saidOf(changes);
+  const [first = null] = people;
   const answers = { meaning: null, yes: t('sealed:ask.yes'), no: t('sealed:ask.noLead') };
-  if (first === undefined || back.length > 1) {
-    const question = t('sealed:ask.backs', { n: formatNumber(back.length, ctx.locale) });
+  if (people.length > 1) {
+    const n = formatNumber(people.length, locale);
+    const question = returns ? t('sealed:ask.backs', { n }) : t('sealed:ask.missings', { n });
     return { ...answers, face: undefined, question };
   }
-  return first.somebody === 'viewer'
-    ? { ...answers, face: undefined, question: t('sealed:ask.backYou') }
-    : {
-        ...answers,
-        face: first.somebody,
-        question: t('sealed:ask.back', { who: whoOf(first.somebody, t) }),
-      };
+  if (first === 'viewer') {
+    const question = returns ? t('sealed:ask.backYou') : t('sealed:ask.missingYou');
+    return { ...answers, face: undefined, question };
+  }
+  const who = whoOf(first, t);
+  const question = returns ? t('sealed:ask.back', { who }) : t('sealed:ask.missing', { who });
+  return { ...answers, face: first, question };
 }
 
 /** The same beside another question: never only a count of changes. */
-function alsoBack(back: GroupChanges['back'], { t, locale }: Ctx): string | null {
-  const [first] = back;
-  if (first === undefined) return null;
-  if (back.length > 1) return t('sealed:ask.moreBack', { n: formatNumber(back.length, locale) });
-  return first.somebody === 'viewer'
-    ? t('sealed:ask.alsoBackYou')
-    : t('sealed:ask.alsoBack', { who: whoOf(first.somebody, t) });
+function alsoBack(changes: GroupChanges, { t, locale }: Ctx): string | null {
+  if (changes.back.length === 0) return null;
+  const { returns, people } = saidOf(changes);
+  const [first = null] = people;
+  if (people.length > 1) {
+    const n = formatNumber(people.length, locale);
+    return returns ? t('sealed:ask.moreBack', { n }) : t('sealed:ask.moreMissing', { n });
+  }
+  if (first === 'viewer') {
+    return returns ? t('sealed:ask.alsoBackYou') : t('sealed:ask.alsoMissingYou');
+  }
+  const who = whoOf(first, t);
+  return returns ? t('sealed:ask.alsoBack', { who }) : t('sealed:ask.alsoMissing', { who });
 }
 
 /**
  * What is asked: who leads, else who comes in, else the roles, else who is out, else whose
- * removed devices could read along. The rest of what a yes changes is said with it, by name where it is one and as a count that leads to the list where it is
+ * devices are not as the group knew them. The rest of what a yes changes is said with it, by name where it is one and as a count that leads to the list where it is
  * more.
  */
 export function presentQuestion(
@@ -202,7 +224,7 @@ export function presentQuestion(
           ? [ROLES, aboutRoles(changes, ctx)]
           : changes.gone.length > 0
             ? [['gone'], aboutPeople('gone', changes.gone, ctx)]
-            : [[], aboutBack(changes.back, ctx)];
+            : [[], aboutBack(changes, ctx)];
   const others = KINDS.filter((kind) => !asked.includes(kind));
   const more = others.flatMap((kind) => changes[kind].map((somebody) => ({ kind, somebody })));
   const isAboutMany = asked.reduce((sum, kind) => sum + changes[kind].length, 0) > 1;
@@ -216,7 +238,7 @@ export function presentQuestion(
   return {
     ...about,
     meaning:
-      [about.meaning, besides, isBackAsked ? null : alsoBack(changes.back, ctx)]
+      [about.meaning, besides, isBackAsked ? null : alsoBack(changes, ctx)]
         .filter(isText)
         .join(' ') || null,
     toList:
@@ -254,17 +276,27 @@ export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
           })),
         ],
   );
-  if (changes.back.length === 0) return people;
-  return [
+  const back = changes.back.map((one, at) => ({ ...one, key: `back-${String(at)}` }));
+  const returning = back.filter(({ devices }) => devices.length > 0);
+  const missing = back.filter(({ devices }) => devices.length === 0);
+  const above: ChangeLine[] = [
     ...people,
-    { key: 'back', heading: t('sealed:ask.listBack') },
-    ...changes.back.flatMap(({ somebody, names }, at): ChangeLine[] => [
-      { key: `back-${String(at)}`, heading: null, somebody },
-      ...names.map((device, index) => ({
-        key: `back-${String(at)}-${String(index)}`,
+    ...(returning.length === 0 ? [] : [{ key: 'back', heading: t('sealed:ask.listBack') }]),
+    ...returning.flatMap(({ key, somebody, devices }): ChangeLine[] => [
+      { key, heading: null, somebody },
+      ...devices.filter(isText).map((device, index) => ({
+        key: `${key}-${String(index)}`,
         heading: null,
         device,
       })),
     ]),
+  ];
+  return [
+    ...above,
+    // Alone they are whom the question names, and nothing more is said of them.
+    ...(missing.length === 0 || above.length === 0
+      ? []
+      : [{ key: 'missing', heading: t('sealed:ask.listMissing') }]),
+    ...missing.map(({ key, somebody }) => ({ key, heading: null, somebody })),
   ];
 }

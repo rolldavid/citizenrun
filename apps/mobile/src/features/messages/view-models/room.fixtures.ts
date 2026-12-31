@@ -21,6 +21,7 @@ import {
 import { edgeOf, replyOf } from './room.build';
 import type {
   GroupChanges,
+  GroupSomebody,
   RoomComposer,
   RoomEntry,
   RoomInvited,
@@ -606,15 +607,26 @@ export const roomAskLeadsAndMore = asked(
   TO_CAROL,
 );
 const backOf = (...people: UserSummary[]): Partial<GroupChanges> => ({
-  back: people.map((somebody) => ({ somebody, names: [] })),
+  back: people.map((somebody) => ({ somebody, devices: [null] })),
 });
 export const roomAskBack = asked(backOf(SAM));
 export const roomAskBackLong = asked(backOf(LONG_PERSON));
 export const roomAskBackSeveral = asked(backOf(SAM, RIVER, LONG_PERSON));
 /** The own devices have names here. */
 export const roomAskBackYou = asked({
-  back: [{ somebody: 'viewer', names: ['Old iPhone', 'Library computer'] }],
+  back: [{ somebody: 'viewer', devices: ['Old iPhone', 'Library computer'] }],
 });
+const missingOf = (...people: GroupSomebody[]): GroupChanges['back'] =>
+  people.map((somebody) => ({ somebody, devices: [] }));
+export const roomAskMissing = asked({ back: missingOf(SAM) });
+export const roomAskMissingYou = asked({ back: missingOf('viewer') });
+export const roomAskMissingSeveral = asked({ back: missingOf(SAM, RIVER, LONG_PERSON) });
+/** The graver one of the two makes the sentence. */
+export const roomAskBackAndMissing = asked({
+  back: [...missingOf(RIVER, 'viewer'), { somebody: SAM, devices: [null] }],
+});
+/** A yes would change nothing that can be said: nothing is asked. */
+export const roomAskNothing = asked({});
 export const roomAskLeadsAndBack = asked(backOf(SAM), TO_CAROL);
 /** After a no to who leads. */
 export const roomUndecided = member({

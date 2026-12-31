@@ -446,14 +446,67 @@ describe('a private group', () => {
       'See which',
     ],
     [
+      rooms.roomAskMissing,
+      'Go on, even if a device of Sam Reed (@sam.reed) may be missing?',
+      null,
+      null,
+    ],
+    [rooms.roomAskMissingYou, 'Go on, even if one of your devices may be missing?', null, null],
+    [
+      rooms.roomAskMissingSeveral,
+      'Go on, even if devices of 3 people may be missing?',
+      null,
+      'See who',
+    ],
+    [
+      rooms.roomAskBackAndMissing,
+      'Go on, even if a device Sam Reed (@sam.reed) removed could read along again?',
+      null,
+      'See who',
+    ],
+    [
       rooms.roomAskLeadsAndBack,
       'Should Carol Wynn (@carol.wynn) lead this group?',
       'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. A device Sam Reed (@sam.reed) removed could read along again.',
       null,
     ],
-  ])('says that a removed device could read again, case %#', async (vm, question, means, see) => {
+  ])(
+    'says that the devices of somebody are not as the group knew them, case %#',
+    async (vm, question, means, see) => {
+      await draw(<RoomScreenView vm={vm} />);
+      expect(said()).toEqual([question, means, see, 'Yes', 'No']);
+    },
+  );
+
+  it.each([
+    [rooms.roomAskMissingSeveral, [], ['@sam.reed', '@test_river', '@test_maximiliana_abc']],
+    [
+      rooms.roomAskBackAndMissing,
+      ['Removed devices', 'Devices may be missing'],
+      ['@sam.reed', '@test_river', '@test_viewer'],
+    ],
+  ])('lists the people whose devices are meant, case %#', async (vm, headings, handles) => {
     await draw(<RoomScreenView vm={vm} />);
-    expect(said()).toEqual([question, means, see, 'Yes', 'No']);
+    press('messages.question-see');
+    await vi.waitFor(() => {
+      expect(screen.getAllByTestId('messages.question-person')).toHaveLength(handles.length);
+    });
+    const textsOf = (id: string): (string | null)[] =>
+      screen.queryAllByTestId(id).map((one) => one.textContent);
+    expect(textsOf('messages.question-group')).toEqual(headings);
+    expect(textsOf('messages.question-device')).toEqual([]);
+    for (const [at, handle] of handles.entries()) {
+      expect(textsOf('messages.question-person')[at]).toContain(handle);
+    }
+  });
+
+  it('asks nothing where it cannot say what a yes would change', async () => {
+    await draw(<RoomScreenView vm={rooms.roomAskNothing} />);
+    expect(said()).toEqual([null, null, null, null, null]);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.getByTestId('messages.composer-closed').textContent).toBe(
+      "This chat can't be opened right now.",
+    );
   });
 
   it('names the devices that this device has names for', async () => {

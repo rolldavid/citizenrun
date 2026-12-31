@@ -13,6 +13,7 @@ import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { authorName, messageWords } from './present-room';
 import { presentSharedItem } from './present-shared-item';
+import { canBeAsked } from './present-question';
 import { RoomQuestionBar } from './room-question';
 import { SealedBar } from './sealed-bar';
 
@@ -117,6 +118,9 @@ export function RoomComposerBar({
     );
   }
   if (shut !== null) return <SealedBar shut={shut} otherName={null} />;
+  if (vm.question != null && !canBeAsked(vm.question)) {
+    return <SealedBar shut={{ reason: 'unsure' }} otherName={null} />;
+  }
   if (vm.question != null) return <RoomQuestionBar question={vm.question} stale={stale} />;
   return <OpenBar composer={composer} readyFor={readyFor} focusRequest={focusRequest} />;
 }

@@ -83,8 +83,11 @@ export type GroupChanges = {
   admins: readonly GroupSomebody[];
   noAdmins: readonly GroupSomebody[];
   gone: readonly (UserSummary | null)[];
-  /** Devices these people may have taken off come in again. */
-  back: readonly { somebody: GroupSomebody; names: readonly string[] }[];
+  /**
+   * Less is known of the devices of these people than the group went by: those named here, which they may
+   * have taken off, come in again (null: one without a name here). None: one of theirs may be missing.
+   */
+  back: readonly { somebody: GroupSomebody; devices: readonly (string | null)[] }[];
 };
 
 /** What only the person of this device can say about a private group. One at a time. */
