@@ -1,3 +1,4 @@
+import { keepEnd, keepSmall, PHONE_END } from '@citizenrun/shared/pages/keep-end';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -13,8 +14,6 @@ import { space, wordsFrom } from '@/ui/tokens';
 import type { TypeRole } from '@/ui/typography';
 
 import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
-
-import { keepEnd, keepSmall, PHONE_END } from './keep-end';
 
 const STEP: ViewStyle = { gap: space.x3 };
 const HEADING = { heading: 2 } as const;

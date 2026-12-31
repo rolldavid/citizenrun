@@ -1,5 +1,6 @@
 import { BRAND, typeRoles } from '@citizenrun/shared';
 import { landingWide, landingWords } from '@citizenrun/shared/landing';
+import { keepEnd } from '@citizenrun/shared/pages/keep-end';
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +24,6 @@ import type { Line } from '../scene/quiet';
 import type { WideFrame } from '../scene/wide/frame';
 import type { LandingViewModel } from '../view-models/landing.types';
 
-import { keepEnd } from './keep-end';
 import { LANDING_TEST_IDS } from './landing-test-ids';
 import { sizeOn } from './stage';
 import type { Stage } from './stage';
