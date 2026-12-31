@@ -394,6 +394,23 @@ describe('the hour after somebody came back with a passkey', () => {
     ]);
   });
 
+  it('is told by email once an hour, the first time at once', async () => {
+    const { ann, list, passkey } = await withCopy();
+    const { clock } = testApp.deps;
+    const told = { template: 'chats_returned', userId: ann.account };
+    const comesAt = async (time: number) => {
+      clock.set(new Date(time));
+      const phone = await ann.another();
+      const back = { action: 'add', device: phone.device, by: passkey } as const;
+      await phone.took(await list.sign(back, {}, phone));
+      return toldOf();
+    };
+    const hour = Math.ceil(clock.now().getTime() / 3_600_000) * 3_600_000;
+    expect(await comesAt(hour + 60_000)).toEqual([told]);
+    expect(await comesAt(hour + 120_000)).toEqual([told]);
+    expect(await comesAt(hour + 3_600_000)).toEqual([told, told]);
+  });
+
   it('comes as often as fifty times a day, whatever the devices have used up', async () => {
     const { ann, list, passkey } = await withCopy();
     const comes = async () => {

@@ -369,6 +369,17 @@ export const REMOVALS_PER_DAY = 20;
 /** Times a day a session starts over with a new list. */
 export const RESETS_PER_DAY = 20;
 
+/**
+ * Whether this return is the first in this hour, which is the one that is told by email. Counted in the
+ * transaction of the return, so one that is refused takes nothing from the next.
+ */
+export const isFirstReturn = async (
+  tx: Tx,
+  { userId }: Pick<Session, 'userId'>,
+  now: Date,
+): Promise<boolean> =>
+  (await countWindow(tx, userKey(userId, 'returns_told', '1h'), '1h', now, 1)) === 1;
+
 /** `isByPasskey`: signed with a passkey, by somebody who comes back. */
 export type Signed = { by: string; isRemoval: boolean; isByPasskey: boolean };
 
