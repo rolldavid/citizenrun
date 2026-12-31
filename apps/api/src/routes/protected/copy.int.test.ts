@@ -114,8 +114,8 @@ const piece = (phone: TestPhone, number: number, revision: number, key = 1) => (
 });
 /** The front piece as it comes beside another change. */
 const frontOf = (phone: TestPhone, revision: number, key = 1) => {
-  const { number: _, ...front } = piece(phone, 0, revision, key);
-  return front;
+  const { data } = piece(phone, 0, revision, key);
+  return { revision, key, data };
 };
 const answerOf = async (phone: TestPhone) =>
   phone.took<ProtectedCopies>(await phone.get('/chat-copy'));

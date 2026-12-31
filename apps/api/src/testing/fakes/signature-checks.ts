@@ -152,7 +152,7 @@ export const fakeSignatureChecks: SignatureChecks = {
     return { expiresAt };
   },
   checkSealed: (state, bytes) => {
-    const { salt: _, ...says } = read(bytes) as CheckedSealed & { salt: string };
+    const says = read(bytes) as CheckedSealed; // made by the helper above
     if (!(read(state) as Kept).devices.some(({ device }) => device === says.by)) {
       refuse();
     }
