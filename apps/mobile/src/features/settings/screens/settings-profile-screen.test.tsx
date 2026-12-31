@@ -278,9 +278,12 @@ describe('SettingsProfileScreenView', () => {
   });
 
   it('a held bio says so under the bio field', () => {
-    const HELD = "Your bio is being reviewed. Others can't see it yet.";
+    const HELD = 'Bio in review';
     const held = draw(fixtures.profileEditBioHeld);
-    const line = within(held).getByText(HELD);
+    const line = within(held).getByRole('img', {
+      name: "Your bio is in review. Others can't see it yet.",
+    });
+    expect(line.textContent).toBe(HELD);
     const bio = screen.getByTestId('settings.profile-bio');
     expect(bio.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     expect(
@@ -312,12 +315,8 @@ describe('SettingsProfileScreenView', () => {
   });
 
   it('pending avatar', () => {
-    expect(draw(fixtures.profileEditAvatarPending).textContent).toContain(
-      'Your new photo is being checked.',
-    );
-    expect(draw(fixtures.profileEdit).textContent).not.toContain(
-      'Your new photo is being checked.',
-    );
+    expect(draw(fixtures.profileEditAvatarPending).textContent).toContain('Photo in review');
+    expect(draw(fixtures.profileEdit).textContent).not.toContain('Photo in review');
   });
 
   it('the photo buttons', () => {

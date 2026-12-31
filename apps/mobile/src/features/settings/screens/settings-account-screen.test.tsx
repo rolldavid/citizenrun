@@ -120,7 +120,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(14);
+    expect(Object.keys(FIXTURES)).toHaveLength(15);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -316,6 +316,17 @@ describe('SettingsAccountScreenView', () => {
     draw(fixtures.accountAddEmailInUse);
     const sheet = screen.getByTestId('auth.add-email-sheet');
     expect(sheet.textContent).toContain('That email belongs to another account.');
+  });
+
+  it('says before logging out everywhere what happens to private chats on other devices', () => {
+    const LOST = 'Private chats on your other devices are removed.';
+    draw(fixtures.accountWithChats);
+    fireEvent.click(screen.getByTestId('settings.logout-all'));
+    expect(screen.getByTestId(DIALOG).textContent).toContain(LOST);
+
+    draw(fixtures.accountWithEmail);
+    fireEvent.click(screen.getByTestId('settings.logout-all'));
+    expect(screen.getByTestId(DIALOG).textContent).not.toContain(LOST);
   });
 
   it('log out everywhere asks first', () => {

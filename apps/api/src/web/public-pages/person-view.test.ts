@@ -167,10 +167,21 @@ describe("a person's page as the server writes it", () => {
   it('fits a long name as the app does: the plate gives way before a word breaks', () => {
     const title = (name: string): string =>
       /<div class="(os-page__title[^"]*)"/.exec(draw({ name }))?.[1] ?? '';
-    expect(title('Ana Reyes')).toBe('os-page__title');
+    expect(title('Ana Reyes')).toBe('os-page__title os-page__title--small-240');
     expect(title('Marisol Vandermeersch')).toMatch(/os-page__title--(small|up)-360/);
     expect(title('Bartholomew Wolfeschlegelsteinhausen')).toMatch(/--less.*--up-360/);
     expect(title('Bartholomew Wolfeschlegelsteinhausen')).not.toContain('-1024');
+  });
+
+  it('fits it too in the windows large text makes of a phone', () => {
+    const title = /<div class="(os-page__title[^"]*)"/.exec(draw({ name: 'Marilyn Strickland' }));
+    // 360 points at 150, 130 and 125 percent. From 300 on the name stands beside the whole plate.
+    expect(title?.[1]).toMatch(/--up-240 .*--small-276 .*--small-288$/);
+  });
+
+  it('has no line between the two of a folded part', () => {
+    // The page keeps its spaces, and one between two blocks would be drawn as a line.
+    expect(PAGE_HERO_CSS).toContain('.os-page__part .os-page__said{white-space:normal}');
   });
 
   it('has a rule for each of its classes, and declares each color it names', () => {

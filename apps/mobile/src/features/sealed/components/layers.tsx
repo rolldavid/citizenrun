@@ -11,12 +11,8 @@ import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
 import { space } from '@/ui/tokens';
 
-import type {
-  AddViewModel,
-  DetailsViewModel,
-  DevicesReady,
-  SyncViewModel,
-} from '../view-models/sealed.types';
+import type { PlacesReady, ScanViewModel, StillYours } from '../view-models/places.types';
+import type { DetailsViewModel, FreshStart } from '../view-models/sealed.types';
 
 import { useSealedT } from './use-sealed-t';
 
@@ -24,13 +20,15 @@ import { useSealedT } from './use-sealed-t';
 // open one, and never often.
 
 const detailsCode = onDemand(() => import('./details-sheet'));
-const syncCode = onDemand(() => import('./sync-sheet'));
-const addCode = onDemand(() => import('./scanning-sheet'));
-const pageCode = onDemand(() => import('./devices-page'));
+const freshCode = onDemand(() => import('./fresh-sheet'));
+const scanCode = onDemand(() => import('./scanning-sheet'));
+const pageCode = onDemand(() => import('./places-page'));
+const stillCode = onDemand(() => import('./still-yours-sheet'));
 
 /** Loads all of it, for what draws it at once. */
 export async function loadSealedParts(): Promise<void> {
-  await Promise.all([detailsCode.load(), syncCode.load(), addCode.load(), pageCode.load()]);
+  const codes = [detailsCode, freshCode, scanCode, pageCode, stillCode];
+  await Promise.all(codes.map((code) => code.load()));
 }
 
 const FAILED: ViewStyle = { alignItems: 'flex-start', gap: space.x3 };
@@ -53,23 +51,32 @@ export function DetailsLayer({ vm }: { vm: DetailsViewModel }): JSX.Element | nu
   return load.parts === null ? null : <load.parts.DetailsSheet vm={vm} />;
 }
 
-export function SyncLayer({ vm }: { vm: SyncViewModel }): JSX.Element | null {
-  const load = syncCode.useParts(vm.open);
+export function FreshLayer({ vm }: { vm: FreshStart }): JSX.Element | null {
+  const load = freshCode.useParts(vm.open);
   useFailure(load, vm.onClose);
-  return load.parts === null ? null : <load.parts.SyncSheet vm={vm} />;
+  return load.parts === null ? null : <load.parts.FreshSheet vm={vm} />;
 }
 
-export function AddLayer({ vm }: { vm: AddViewModel }): JSX.Element | null {
-  const load = addCode.useParts(vm.open);
+export function ScanLayer({ vm }: { vm: ScanViewModel }): JSX.Element | null {
+  const load = scanCode.useParts(vm.open);
   useFailure(load, vm.onClose);
   return load.parts === null ? null : <load.parts.ScanningSheet vm={vm} />;
 }
 
+/**
+ * The question which of the others are still theirs. Nobody has pressed for it, so code that did not
+ * come says nothing, and `onClose` is not called: the question has not been asked yet.
+ */
+export function StillYoursLayer({ vm }: { vm: StillYours }): JSX.Element | null {
+  const { parts } = stillCode.useParts(vm.open);
+  return parts === null ? null : <parts.StillYoursSheet vm={vm} />;
+}
+
 /** What the settings page of private chats holds. */
-export function DevicesPart({ data, stale }: { data: DevicesReady; stale: boolean }): JSX.Element {
+export function PlacesPart({ data, stale }: { data: PlacesReady; stale: boolean }): JSX.Element {
   const { t } = useSealedT();
   const { parts, failed, retry } = pageCode.useParts();
-  if (parts !== null) return <parts.DevicesPage data={data} stale={stale} />;
+  if (parts !== null) return <parts.PlacesPage data={data} stale={stale} />;
   return failed ? (
     <View style={FAILED} role="status" aria-live="polite">
       <Text role="body">{t('common:states.errorTitle')}</Text>

@@ -9,8 +9,6 @@ import type { OpenChats } from '@/lib/protected-chats';
 type State = { open: boolean; busy: boolean; isBroken: boolean; isHere: boolean };
 const SHUT: State = { open: false, busy: false, isBroken: false, isHere: false };
 
-const nothing = (): void => undefined;
-
 function needsSignIn(error: unknown): boolean {
   return (error as { detail?: unknown }).detail === 'recent_sign_in_required';
 }
@@ -58,14 +56,12 @@ export function useFreshStart({ chats }: OpenChats): {
         : {
             // One sheet at a time: this one comes back once the sign-in has closed.
             open: state.open && !reauth.vm.open,
-            step: { kind: 'fresh', busy: state.busy, isHere: state.isHere },
-            problem: state.isBroken ? 'broken' : null,
-            onPasskey: null,
-            onNoOther: nothing,
+            isBusy: state.busy,
+            isHere: state.isHere,
+            isBroken: state.isBroken,
             onFresh: () => {
               run(me?.session.sensitiveActionsUntil ?? null, begin);
             },
-            onBack: onClose,
             onClose,
           },
   };

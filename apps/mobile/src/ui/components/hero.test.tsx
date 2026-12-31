@@ -355,4 +355,35 @@ describe('Hero', () => {
       Number.parseFloat(plateOf('Ana Reyes', [360, 740], 1.3).size),
     );
   });
+
+  it('a plate that keeps its side gives way too, once, where a page enlarged in a browser breaks a word', () => {
+    const drawn = (title: string, width: number): { stacked: boolean; size: number } => {
+      cleanup();
+      setViewport(width, 600);
+      renderWithProviders(
+        <Hero
+          title={title}
+          titleRole="title"
+          titleLines={5}
+          drawing={<View testID="gallery.plate" />}
+          testID="gallery.hero-fixed"
+        />,
+      );
+      const heading = screen.getByRole('heading', { level: 1 });
+      return {
+        stacked:
+          screen
+            .getByTestId('gallery.plate')
+            .closest('[style*="flex-direction: column-reverse"]') !== null,
+        size: Number.parseFloat(heading.style.fontSize),
+      };
+    };
+    const BOARD = 'Durham County Board of Commissioners';
+    for (const width of [360, 320]) expect(drawn(BOARD, width).stacked).toBe(false);
+    for (const width of [300, 276]) expect(drawn(BOARD, width).stacked).toBe(true);
+    expect(drawn('Durham city', 276).stacked).toBe(false);
+    // Where even its own line has no room for the word, the title takes a smaller step.
+    expect(drawn(BOARD, 276).size).toBe(drawn(BOARD, 360).size);
+    expect(drawn(BOARD, 240).size).toBeLessThan(drawn(BOARD, 276).size);
+  });
 });

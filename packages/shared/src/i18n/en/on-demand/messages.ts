@@ -70,7 +70,6 @@ export const messages = {
     from: 'Invited by {{name}}',
     accept: 'Accept the invitation to {{name}}',
     decline: 'Decline the invitation to {{name}}',
-    audience: 'Everyone in this group can read it. You see new messages once you accept.',
     failed: 'Your invitations could not be loaded.',
     more: 'Show more invitations',
   },
@@ -83,7 +82,6 @@ export const messages = {
   },
   inbox: {
     explore: 'Explore map',
-    added: 'Discussions of offices and people you follow are now in Chats.',
     emptyAll: 'No chats yet.',
     emptyDm: 'No direct messages yet.',
     emptyGroup: 'No groups yet.',
@@ -225,8 +223,9 @@ export const messages = {
   room: {
     menu: 'Chat options',
     record: 'View record',
-    audience: 'Anyone signed in can join. Only send what you want members to see.',
-    audienceGroup: 'Everyone in this group can read it.',
+    // The tag of a discussion, and what a screen reader says for it.
+    public: 'Public',
+    publicSaid: 'Public, open to anyone signed in',
     empty: 'No messages yet. Write the first one.',
     newMessages: 'New messages',
     newest: 'Newest message',
@@ -263,7 +262,6 @@ export const messages = {
     confirm: 'Leave chat',
   },
   outside: {
-    none: 'This is a community discussion. Anyone signed in can join.',
     left: 'You left this chat.',
     justLeft: "You left this chat. Your Campaigns haven't changed.",
     pending: 'This chat is being added. It opens here in a moment.',
@@ -273,7 +271,6 @@ export const messages = {
     paused: 'Discussions open soon. Following keeps your place.',
     closed: 'This discussion has ended.',
     unavailable: 'This discussion is not available.',
-    seen: 'Other members will see your name when you send a message.',
     join: 'Join chat',
     rejoin: 'Rejoin chat',
   },

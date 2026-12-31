@@ -1,10 +1,5 @@
-import type {
-  DetailsViewModel,
-  DeviceName,
-  OwnDevice,
-  RecoveryState,
-  SendStanding,
-} from './sealed.types';
+import type { OwnPasskey, OwnPlace, PlaceName } from './places.types';
+import type { DetailsViewModel, SendStanding } from './sealed.types';
 
 // From the states of protected chats, as the core and the client name them, to what the screens draw.
 // The shapes are the parts of the interface this needs; nothing of its code is loaded here.
@@ -16,7 +11,6 @@ export type CoreOutgoingState =
 export type CoreIncomingState = 'read' | 'blocked' | 'removed' | 'unreadable' | 'missing';
 export type CoreChatState =
   'starting' | 'active' | 'request' | 'change_needed' | 'held' | 'broken' | 'out';
-export type CoreRecoveryState = 'off' | 'only_this_device' | 'ready' | 'stale' | 'unavailable_here';
 export type CoreDeviceClass = 'ios' | 'android' | 'web' | 'recovery';
 export type CoreDevice = {
   device: string;
@@ -78,66 +72,101 @@ export function shutOf({
     : null;
 }
 
-export function recoveryOf(state: CoreRecoveryState, isSaving: boolean): RecoveryState {
-  switch (state) {
-    case 'ready':
-      return 'ready';
-    case 'unavailable_here':
-      return 'unavailable';
-    case 'stale':
-      return isSaving ? 'saving' : 'stale';
-    case 'off':
-    case 'only_this_device':
-      return isSaving ? 'saving' : 'off';
+/** What a place is. A browser is told by the name it gave the person's others, a phone by its kind. */
+export function placeNameOf(
+  deviceClass: Exclude<CoreDeviceClass, 'recovery'>,
+  told: string | null = null,
+): PlaceName {
+  const name = told === null ? '' : told.trim();
+  switch (deviceClass) {
+    case 'web':
+      return { kind: 'browser', name: name === '' ? null : name };
+    case 'ios':
+      return { kind: name === 'iPhone' ? 'iphone' : name === 'iPad' ? 'ipad' : 'apple' };
+    case 'android':
+      return { kind: 'android' };
   }
 }
 
-/** What the device told the own others, or else its class: a list of devices tells no more. */
-export function deviceNameOf(deviceClass: CoreDeviceClass, told: string | null = null): DeviceName {
-  if (told !== null && told.trim() !== '') return { kind: 'named', name: told };
-  return { kind: deviceClass === 'ios' ? 'apple' : deviceClass };
-}
-
-/** The own devices: this one first, then by the time they were added, and the way back last. */
-export function devicesOf({
+/** Where the own chats are open: this place first, then by the time they were added. */
+export function placesOf({
   list,
   own,
   names,
-  seen,
+  used,
   leaving,
 }: {
   list: readonly CoreDevice[];
   own: string;
   /** What each calls itself, where it has told. */
   names: Readonly<Record<string, string | null>>;
-  /** The day each was last used, where the server knows it. */
-  seen: Readonly<Record<string, string | null>>;
+  /** When each was last used, where that is known. */
+  used: Readonly<Record<string, string | null>>;
   leaving: ReadonlySet<string>;
-}): OwnDevice[] {
-  const placeOf = ({ device, deviceClass }: CoreDevice): number =>
-    device === own ? 0 : deviceClass === 'recovery' ? 2 : 1;
+}): OwnPlace[] {
   return [...list]
-    .sort((a, b) => placeOf(a) - placeOf(b) || a.since - b.since)
-    .map(({ device, deviceClass, since }) => ({
+    .sort((a, b) => Number(b.device === own) - Number(a.device === own) || a.since - b.since)
+    .flatMap(({ device, deviceClass, since }) =>
+      deviceClass === 'recovery'
+        ? []
+        : [
+            {
+              id: device,
+              name: placeNameOf(deviceClass, names[device]),
+              addedAt: isoOf(since),
+              usedAt: used[device] ?? null,
+              isThis: device === own,
+              isLeaving: leaving.has(device),
+            },
+          ],
+    );
+}
+
+/** The passkeys that open the chats, by the time they were added. */
+export function passkeysOf({
+  list,
+  madeOn = {},
+  leaving = new Set(),
+}: {
+  list: readonly CoreDevice[];
+  /** The place each was made on, where that is known. */
+  madeOn?: Readonly<Record<string, PlaceName | null>>;
+  leaving?: ReadonlySet<string>;
+}): OwnPasskey[] {
+  return list
+    .filter(({ deviceClass }) => deviceClass === 'recovery')
+    .sort((a, b) => a.since - b.since)
+    .map(({ device, since }) => ({
       id: device,
-      name: deviceNameOf(deviceClass, names[device]),
       addedAt: isoOf(since),
-      seenAt: device === own || deviceClass === 'recovery' ? null : (seen[device] ?? null),
-      isThis: device === own,
-      leaving: leaving.has(device),
+      place: madeOn[device] ?? null,
+      isLeaving: leaving.has(device),
     }));
 }
 
-/** From when on this device can remove others; null where it can, or where there is no other. */
-export function removesFrom(
-  list: readonly CoreDevice[],
-  own: string,
-  newForSeconds: number,
-): string | null {
-  const self = list.find(({ device }) => device === own);
-  return self === undefined || !self.isNew || list.length === 1
-    ? null
-    : isoOf(self.since + newForSeconds);
+/**
+ * What somebody is asked about right after a passkey opened their chats here: every other place, and
+ * every passkey but that one. Null where there is nothing to ask, or while the list cannot be relied
+ * on; then it is asked at the next opening.
+ */
+export function othersOf({
+  places,
+  passkeys,
+  usedPasskey,
+  isUnsure,
+}: {
+  places: readonly OwnPlace[];
+  passkeys: readonly OwnPasskey[];
+  /** Null where it is not known which one was used: then each of them is asked about. */
+  usedPasskey: string | null;
+  isUnsure: boolean;
+}): { places: OwnPlace[]; passkeys: OwnPasskey[] } | null {
+  if (isUnsure) return null;
+  const others = {
+    places: places.filter(({ isThis }) => !isThis),
+    passkeys: passkeys.filter(({ id }) => id !== usedPasskey),
+  };
+  return others.places.length + others.passkeys.length === 0 ? null : others;
 }
 
 export function comparedOf(
@@ -156,24 +185,4 @@ export function halvesOf(
   const half = digits.length / 2;
   const [first, second] = [digits.slice(0, half), digits.slice(half)];
   return ownAccount < otherAccount ? { you: first, other: second } : { you: second, other: first };
-}
-
-/** The one line over the chats. */
-export function cardKind({
-  device,
-  hasNew,
-  asksRecovery,
-  isKnown,
-}: {
-  device: CoreDeviceState;
-  /** Another own device was linked, and nobody has closed the line yet. */
-  hasNew: boolean;
-  asksRecovery: boolean;
-  /** The account has private chats on some device. */
-  isKnown: boolean;
-}): 'sync' | 'added' | 'replaced' | 'recovery' | null {
-  if (device === 'replaced') return 'replaced';
-  if (hasNew) return 'added';
-  if (isKnown && (device === 'new' || device === 'linking' || device === 'removed')) return 'sync';
-  return asksRecovery ? 'recovery' : null;
 }

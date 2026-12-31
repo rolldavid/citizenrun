@@ -2,7 +2,6 @@ export { useReauth } from './view-models/use-reauth';
 export type { Reauth } from './view-models/use-reauth';
 export { useWaysIn } from './view-models/use-ways-in';
 export { useNeedsEmail } from './view-models/use-needs-email';
-export { EmailReminder } from './components/email-reminder';
 export type { WayChange, WaysIn } from './view-models/use-ways-in';
 export { useEmailCodeFlow } from './view-models/use-email-code-flow';
 export type { EmailCodeFlow } from './view-models/use-email-code-flow';

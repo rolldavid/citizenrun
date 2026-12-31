@@ -1,13 +1,17 @@
 import type { DiscussionState, TFunction } from '@citizenrun/shared';
 
-export type Way = { sentence: string; action: 'join' | 'rejoin' | 'again' | null };
+export type Way = {
+  /** Null where the name, the kind and the button say it all. */
+  sentence: string | null;
+  action: 'join' | 'rejoin' | 'again' | null;
+};
 
 /** What is said to somebody who is not in a discussion, and the one thing they can do. */
 export function wayOf(state: DiscussionState, justLeft: boolean, t: TFunction): Way {
   switch (state) {
     case 'none':
       return {
-        sentence: justLeft ? t('messages:outside.justLeft') : t('messages:outside.none'),
+        sentence: justLeft ? t('messages:outside.justLeft') : null,
         action: 'join',
       };
     case 'left':

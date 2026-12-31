@@ -24,6 +24,6 @@ export const messages = {
     notFound: 'This conversation is not available.',
     noAccess: 'You no longer have access to this group.',
     announce: 'New message from {{name}}.',
-    unverified: 'Not verified as a candidate.',
+    unverified: 'Not verified as a candidate',
   },
 } as const;

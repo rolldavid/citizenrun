@@ -249,7 +249,11 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               open={asking}
               onClose={close}
               title={t('settings:account.logoutAllTitle')}
-              body={t('settings:account.logoutAllBody')}
+              body={
+                data.chatsElsewhere === null
+                  ? t('settings:account.logoutAllBody')
+                  : t('settings:account.logoutAllBodyChats')
+              }
               actions={[
                 {
                   label: t('common:cancel'),
