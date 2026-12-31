@@ -3,19 +3,20 @@ name: perf
 # The staging measurements of the API and tile budgets, dispatched by hand once staging exists
 # (D-561). Every input reaches a script through env and is checked in the shell first, never
 # written into a run line. perf:android and map-features.ts run on the operator's machine only.
-# The rooms job is the one that needs no staging, no secret and no account: it fills a database of its
+# The rooms job needs no staging, no secret and no account: it fills a database of its
 # own in the runner, starts the API on it and writes its numbers into the summary of the run.
 # One dispatch starts one measurement, and no input is required, so each job can be dispatched
 # with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs, and
 # `-f run=lighthouse -f lighthouse_paths=<paths>` for the lighthouse job. The rooms job takes
-# `-f run=rooms`, with rooms_minutes and rooms_delay_ms if wanted.
+# `-f run=rooms`, with rooms_minutes and rooms_delay_ms if wanted. The account job takes `-f run=account`
+# alone; it needs no staging, no secret and no account either.
 on:
   workflow_dispatch:
     inputs:
       run:
         description: Which measurement to run; none runs nothing
         type: choice
-        options: [none, api, api-address, tiles, lighthouse, rooms]
+        options: [none, api, api-address, tiles, lighthouse, rooms, account]
         default: none
         required: false
       milestone:
@@ -213,6 +214,57 @@ jobs:
         if: always()
         with:
           name: perf-rooms
+          path: perf-results/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # A made-up person with 5,000 follows, 20,000 messages and 200 files: the memory the worker needs for
+  # their export, their first load of four pages on a slow phone, and the time to save a like.
+  account:
+    if: inputs.run == 'account'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
+      seaweedfs:
+        image: chrislusf/seaweedfs:4.54@sha256:4b42c212543a0acd4c0e675215ecdcaf62a186ef98def76c7e12701871222d15
+        command: server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -volume.max=1000 -master.volumeSizeLimitMB=128
+        env: { AWS_ACCESS_KEY_ID: osdev, AWS_SECRET_ACCESS_KEY: osdev-secret-key }
+        ports: ['8333:8333']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm build:web && pnpm build:services
+      - run: mkdir -p perf-results
+      - name: Measure the export
+        run: pnpm exec tsx scripts/perf/export-memory.ts --server-url postgres://citizenrun:citizenrun@127.0.0.1:5432/citizenrun --out perf-results/export.json
+      # What the export needed says nothing about the pages, so they are measured whatever came of it.
+      - if: ${{ !cancelled() }}
+        run: pnpm --filter @citizenrun/mobile exec playwright install --with-deps chromium
+      - name: Start the seeded stack
+        if: ${{ !cancelled() }}
+        run: |
+          nohup pnpm exec tsx scripts/e2e-stack.ts > "$RUNNER_TEMP/stack.log" 2>&1 &
+          for _ in $(seq 1 180); do
+            if curl -fsS -o /dev/null http://localhost:8080/readyz; then exit 0; fi
+            sleep 1
+          done
+          tail -n 50 "$RUNNER_TEMP/stack.log"
+          echo "The seeded stack did not become ready"
+          exit 1
+      - name: Measure the pages and the like
+        if: ${{ !cancelled() }}
+        run: pnpm exec tsx scripts/perf/member.ts --out perf-results/member.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-account
           path: perf-results/
           retention-days: 30
           if-no-files-found: warn
