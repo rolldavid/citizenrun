@@ -120,7 +120,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(13);
+    expect(Object.keys(FIXTURES)).toHaveLength(15);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -251,6 +251,25 @@ describe('SettingsAccountScreenView', () => {
     draw(fixtures.accountWithEmail);
     fireEvent.click(screen.getByTestId('settings.logout-all'));
     expect(screen.getByTestId(DIALOG).textContent).not.toContain(LOST);
+  });
+
+  it('says that the other devices need the passkey where there is one', () => {
+    draw(fixtures.accountWithPasskey);
+    fireEvent.click(screen.getByTestId('settings.logout-all'));
+    const { textContent } = screen.getByTestId(DIALOG);
+    expect(textContent).toContain('Your other devices need your passkey');
+    expect(textContent).not.toContain('are removed');
+  });
+
+  it('offers to keep the private chats of other devices in place of the plain question', () => {
+    const { onAsk } = fixtures.accountKeepFirst.data.keepFirst;
+    expect(onAsk).toBeTypeOf('function');
+    const asked = vi.fn<() => void>();
+    const vm = { ...fixtures.accountKeepFirst.data.keepFirst.vm, open: false };
+    draw(withData(fixtures.accountWithChats, { keepFirst: { vm, onAsk: asked } }));
+    fireEvent.click(screen.getByTestId('settings.logout-all'));
+    expect(asked).toHaveBeenCalledOnce();
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
   });
 
   it('log out everywhere asks first', () => {

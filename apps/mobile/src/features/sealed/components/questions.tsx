@@ -54,7 +54,8 @@ export function KeepChatsDialog({
   onLeave,
 }: {
   open: boolean;
-  before: 'signOut' | 'remove';
+  /** What they pressed. Another question than these two gives its own words. */
+  before: 'signOut' | 'remove' | { label: string; body: string };
   /** Which of the two is under way; the other waits. */
   busy?: 'keep' | 'leave' | null;
   /** The last press did not go through; both can be pressed again. */
@@ -66,17 +67,23 @@ export function KeepChatsDialog({
   onLeave: () => void;
 }): JSX.Element {
   const { t } = useSealedT();
+  const words =
+    before === 'signOut'
+      ? { label: t('sealed:card.signOut') }
+      : before === 'remove'
+        ? { label: t('places:remove'), body: t('sealed:card.gone') }
+        : before;
   return (
     <Dialog
       open={open}
       onClose={onClose}
       size="sm"
       title={t('unlock:keep')}
-      {...(before === 'remove' ? { body: t('sealed:card.gone') } : {})}
+      {...('body' in words ? { body: words.body } : {})}
       dismissible={busy === null}
       actions={[
         {
-          label: before === 'signOut' ? t('sealed:card.signOut') : t('places:remove'),
+          label: words.label,
           variant: 'quiet',
           onPress: onLeave,
           busy: busy === 'leave',

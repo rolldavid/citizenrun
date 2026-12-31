@@ -78,6 +78,8 @@ export const settings = {
     logoutAllBody: 'Every phone and browser signed in to this account is logged out, this one too.',
     logoutAllBodyChats:
       'Every phone and browser signed in to this account is logged out, this one too. Private chats on your other devices are removed.',
+    logoutAllBodyPasskey:
+      'Every phone and browser signed in to this account is logged out, this one too. Your other devices need your passkey to open private chats again.',
     logoutAllConfirm: 'Log out everywhere',
   },
   notifications: {

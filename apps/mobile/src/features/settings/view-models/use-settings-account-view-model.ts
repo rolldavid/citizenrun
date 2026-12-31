@@ -3,6 +3,9 @@ import { useEffect, useRef } from 'react';
 
 import { useEmailCodeFlow, useLogoutEverywhere, useReauth } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
+import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
+import { usePrivateChats } from '@/lib/protected-chats';
+import { useKeepFirst } from '@/lib/use-keep-first';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
@@ -30,7 +33,13 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
     onRecentSignInRequired: reauth.openFor,
   });
   const logoutAll = useLogoutEverywhere();
-  const chatsElsewhere = useChatsElsewhere(me) ? 'removed' : null;
+  // With a passkey the other devices open their private chats again; without one they lose them.
+  const isElsewhere = useChatsElsewhere(me);
+  const chats = usePrivateChats();
+  const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
+  const { hasPasskey } = usePasskeyStanding(way);
+  const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
+  const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
 
   useEffect(() => {
     closeFlow.current = flow.close;
@@ -60,7 +69,8 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
-            chatsElsewhere,
+            chatsElsewhere: isElsewhere ? leaving : null,
+            keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,
             onOpenAddEmail: flow.open,
             onCloseAddEmail: flow.close,
             onLogoutAll: logoutAll.run,

@@ -4226,6 +4226,17 @@ export const SCREENS: ScreenEntry[] = [
     prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
   },
   {
+    id: 'settings-account-with-passkey',
+    path: '/dev/screens/settings-account/accountWithPasskey',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
+  },
+  {
+    id: 'settings-account-keep-first',
+    path: '/dev/screens/settings-account/accountKeepFirst',
+    auth: 'none',
+  },
+  {
     id: 'settings-account-logout-all-dialog',
     path: '/dev/screens/settings-account/accountWithEmail',
     auth: 'none',

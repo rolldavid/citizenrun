@@ -9,13 +9,14 @@ import { endSession } from '@/lib/session-generation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
 import { queryClient } from '@/platform/query-client';
-import { configureTestApiClient, installApiStub } from '@/test/api-stub';
+import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import { chatsPasskey, listedKey } from '@/test/chats-passkey';
 import { sessionFake } from '@/test/platform/session';
 import { privateChats } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock } from '@/test/router-mock';
 
+import { useSettingsAccountViewModel } from './use-settings-account-view-model';
 import { useSettingsPrivateChatsViewModel } from './use-settings-private-chats-view-model';
 import { useSettingsViewModel } from './use-settings-view-model';
 
@@ -66,6 +67,46 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+});
+
+describe('logging out everywhere with private chats on another device', () => {
+  const elsewhere = {
+    ...{ account: 'a', identity: 'b', entries: [], proof: null, handleProof: null },
+    packagesLeft: 0,
+    devices: [{ device: 'other', deviceClass: 'web', lastSeenOn: null, isThis: false }],
+  };
+  async function account(way: ChatsPasskey) {
+    const stub = installApiStub([]);
+    stub.use([{ method: 'GET', path: '/v1/chat-devices', reply: json(200, elsewhere) }]);
+    const { flags } = fixtureMe();
+    const protectedChats = { enabled: true, message: null };
+    writeMeToCache(queryClient.get(), fixtureMe({ flags: { ...flags, protectedChats } }));
+    opened(way);
+    const hook = renderHookWithClient(() => useSettingsAccountViewModel());
+    await flush();
+    return () => dataOf(hook.result.current);
+  }
+
+  it('says that they need the passkey, and asks the plain question', async () => {
+    const data = await account(chatsPasskey({ hasPasskey: true }));
+    expect(data()).toMatchObject({ chatsElsewhere: 'needPasskey', keepFirst: { onAsk: null } });
+  });
+
+  it('offers a passkey first, and then needs it', async () => {
+    const data = await account(chatsPasskey());
+    expect(data().chatsElsewhere).toBe('removed');
+    act(() => data().keepFirst?.onAsk?.());
+    expect(data().keepFirst?.vm.open).toBe(true);
+    act(() => data().keepFirst?.vm.onKeep());
+    await flush();
+    expect(data()).toMatchObject({ chatsElsewhere: 'needPasskey', keepFirst: { onAsk: null } });
+    expect(data().logoutAll.status).toBe('idle');
+  });
+
+  it('says that they are removed where no passkey can be made', async () => {
+    const data = await account(chatsPasskey({ canMake: false }));
+    expect(data()).toMatchObject({ chatsElsewhere: 'removed', keepFirst: { onAsk: null } });
+  });
 });
 
 describe('leaving private chats that nothing brings back', () => {
