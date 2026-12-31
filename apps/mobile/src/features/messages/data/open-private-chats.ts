@@ -20,6 +20,7 @@ import {
 } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 
+import { sayBlocked } from '@/lib/block-words';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import {
@@ -377,7 +378,19 @@ function run(account: string, isFresh: boolean): void {
       for (const listener of [...listeners]) listener();
     },
   });
-  const chats = chatsThrough(pages);
+  const asked = chatsThrough(pages);
+  const chats: ProtectedChats = {
+    ...asked,
+    // Both are words about somebody: an older one from outside of the chats takes neither back.
+    block: (word) => {
+      sayBlocked(word.person);
+      return asked.block(word);
+    },
+    report: (word) => {
+      sayBlocked(word.person);
+      return asked.report(word);
+    },
+  };
   const waiting = tryWaiting(account, chats, () => {
     refreshConversationLists(queryClient.get(), null);
   });
