@@ -17,7 +17,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { bytesOf, changeIn, copyIn, idOf, textOf } from './bytes.ts';
 import { protectedOf, requirePart } from './host.ts';
-import { countCopyVersion, countEntry } from './limits.ts';
+import { countCopyVersion, countEntry, isFirstReturn } from './limits.ts';
 import type { Signed } from './limits.ts';
 import { deviceIdOf } from './own-device.ts';
 import { refused, refusedInChat, refusedOnList, writeProtected } from './refusals.ts';
@@ -227,7 +227,7 @@ export async function addEntry(
     if (!added.ok) {
       throw refusedOnList(added, now);
     }
-    if (await hasReturnedAt(tx, viewer.userId, now)) {
+    if ((await hasReturnedAt(tx, viewer.userId, now)) && (await isFirstReturn(tx, viewer, now))) {
       await tellByEmail(deps, tx, 'chats_returned', viewer.userId);
     } else if (await hasSetAsideAt(tx, viewer.userId, now)) {
       await tellByEmail(deps, tx, 'chats_copy_aside', viewer.userId);
