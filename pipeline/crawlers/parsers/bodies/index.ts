@@ -547,7 +547,9 @@ export function readBodyPage(page: {
   }
   const schoolBlockMembers: BodyMember[] = [];
   let verifiedBoardSize: VerifiedPageBoardSize | null = null;
+  let schoolBlockRefused = false;
   if (
+    !negativeSchoolBoard &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
     !list.tooMany &&
@@ -568,7 +570,13 @@ export function readBodyPage(page: {
     const sizeMatchesExpected =
       block.verifiedBoardSize !== null &&
       (page.schoolBoard === undefined || block.members.length === page.schoolBoard.seats);
-    if (block.status === 'ok' && sizeMatchesExpected) {
+    if (
+      block.status === 'ok' &&
+      block.statedSize !== null &&
+      block.members.length !== block.statedSize
+    ) {
+      schoolBlockRefused = true;
+    } else if (block.status === 'ok' && sizeMatchesExpected) {
       for (const found of block.members) {
         const parsedName = memberName(found.nameText);
         if (parsedName === null) continue;
@@ -596,6 +604,7 @@ export function readBodyPage(page: {
   const schoolLineMembers: BodyMember[] = [];
   if (
     !negativeSchoolBoard &&
+    !schoolBlockRefused &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
     schoolBlockMembers.length === 0 &&
@@ -656,6 +665,8 @@ export function readBodyPage(page: {
   const heldFallbackMembers: BodyMember[] = [];
   let heldFallbackFamily: MemberFamily | null = null;
   if (
+    !negativeSchoolBoard &&
+    !schoolBlockRefused &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
     schoolBlockMembers.length === 0 &&
