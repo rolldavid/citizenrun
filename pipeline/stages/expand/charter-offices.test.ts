@@ -1,13 +1,21 @@
 import { BOfficePowerSchema, BOfficeSchema } from '@citizenrun/shared';
-import type { BOffice, BOfficePower } from '@citizenrun/shared';
+import type { BJurisdiction, BOffice, BOfficePower } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { FactSchema } from '../../lib/facts.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { CharterRecordSchema } from '../../sources/corpus-charters.ts';
 import type { CharterRecord } from '../../sources/corpus-charters.ts';
+import { directoryRow, holderName } from '../../sources/state-local-rosters/types.ts';
+import type { BodyOffice } from '../local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../s09-local.ts';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { applyBodyPagePlaceholders, applyCharterOffices } from './charter-offices.ts';
+import {
+  LEGAL_SIZES_ROSTER_CITATION,
+  applyBodyPagePlaceholders,
+  applyCharterOffices,
+  hasLegalSizeGapOfTwo,
+} from './charter-offices.ts';
 import type { ExpandUnit } from './units.ts';
 
 const CHECKED = '2026-12-15T12:00:00.000Z';
@@ -563,6 +571,200 @@ describe('applyBodyPagePlaceholders', () => {
     });
     expect(out.offices[0]?.seat_count_known).toBeUndefined();
     expect(out.officeRefs[0]?.seats).toBe(7);
+  });
+
+  it('infers board size from one full official roster when count matches gap-of-two legal_sizes and holds even/missing counts', () => {
+    expect(hasLegalSizeGapOfTwo([5, 7])).toBe(true);
+    expect(hasLegalSizeGapOfTwo([3, 5, 7, 9])).toBe(true);
+    expect(hasLegalSizeGapOfTwo([5, 6, 7])).toBe(false);
+    expect(hasLegalSizeGapOfTwo([5])).toBe(false);
+    expect(hasLegalSizeGapOfTwo(undefined)).toBe(false);
+
+    const makeSchoolBoardScenario = (
+      unitName: string,
+      censusKey: string,
+      slug: string,
+      memberEntries: readonly {
+        readonly name: string;
+        readonly title?: string;
+        readonly role?: string | null;
+      }[],
+      opts: { readonly legalSizes?: readonly number[]; readonly directory?: string } = {},
+    ) => {
+      const unitRow: BJurisdiction = {
+        source_key: censusKey,
+        state: 'AR',
+        kind: 'school_district',
+        name: unitName,
+        census_id: censusKey.slice('census:'.length),
+        parent_key: null,
+        population: 12_000,
+        website: 'https://sample-schools.example.gov/',
+        timezone: null,
+        budget_cents: null,
+        budget_year: null,
+        census_active: true,
+        label_lng: null,
+        label_lat: null,
+        field_meta: {},
+      };
+      const boffice = office({
+        source_key: slug,
+        slug,
+        title: `${unitName} Board of Directors`,
+        office_type_id: 'school-board',
+        jurisdiction_key: censusKey,
+        district_key: `tiger:unsd:05${censusKey.slice(-5)}`,
+        placeholder: false,
+        seat_count_known: false,
+        seats: 1,
+        body_size: null,
+        partisan: false,
+      });
+      const ref = OfficeRefRowSchema.parse({
+        ...officeRef(boffice),
+        jurisdiction_kind: 'school_district',
+        template_key: 'board-of-directors',
+        schedule: 'ar_school_board',
+        seat_count_known: false,
+        ...(opts.legalSizes !== undefined ? { legal_sizes: [...opts.legalSizes] } : {}),
+      });
+      const bodyOffice: BodyOffice = {
+        slug,
+        title: boffice.title,
+        jurisdictionKey: censusKey,
+        officeTypeId: 'school-board',
+        seats: 1,
+        label: null,
+      };
+      const rows = memberEntries
+        .map((m) =>
+          directoryHolderOf(
+            directoryRow({
+              directory: opts.directory ?? 'ar-ade-school-boards',
+              unit: { state: 'AR', name: unitName, kind: 'school_district', county: null },
+              officeTitle: m.title ?? 'School Board Member',
+              bodyName: 'Board of Directors',
+              holder: holderName(m.name),
+              role: m.role ?? null,
+              selection: 'elected',
+              sourceUrl: 'https://myschoolinfo.arkansas.gov/Districts/Detail/0101000?FY=36',
+              quote: `${unitName} | School Board Member | ${m.name}`,
+              readOn: '2026-12-28',
+            }),
+          ),
+        )
+        .filter((h): h is NonNullable<typeof h> => h !== null);
+
+      const placed = placeDirectoryRows({
+        rows,
+        units: [unitRow],
+        offices: [bodyOffice],
+        refs: [ref],
+        records: new Map([
+          [slug, { title: boffice.title, placeholder: false, seat_count_known: false }],
+        ]),
+        checkedAt: CHECKED,
+        today: '2026-12-28',
+      });
+      const graduated = applyBodyPagePlaceholders({
+        facts: placed.facts,
+        offices: [boffice],
+        officeRefs: [ref],
+      });
+      return { placed, graduated };
+    };
+
+    // 7 members on an AR school board (legal_sizes: [5, 7]) -> graduates cleanly to 7 seats!
+    const sevenNames = [
+      { name: 'Alex Mercer' },
+      { name: 'Jamie Novak' },
+      { name: 'Morgan Reid' },
+      { name: 'Casey Quinn' },
+      { name: 'Taylor Brooks' },
+      { name: 'Jordan Ellis' },
+      { name: 'Avery Shaw' },
+    ];
+    const seven = makeSchoolBoardScenario(
+      'Oakridge School District',
+      'census:991001',
+      'ar-oakridge-sd-board',
+      sevenNames,
+      { legalSizes: [5, 7] },
+    );
+    expect(
+      seven.placed.facts.some(
+        (f) =>
+          f.field === 'body_size' &&
+          f.value === 7 &&
+          f.evidence.rule_citation === LEGAL_SIZES_ROSTER_CITATION,
+      ),
+    ).toBe(true);
+    expect(seven.graduated.replaced).toBe(1);
+    expect(seven.graduated.offices[0]?.seats).toBe(7);
+    expect(seven.graduated.offices[0]?.body_size).toBe(7);
+
+    // 5 members -> graduates cleanly to 5 seats!
+    const five = makeSchoolBoardScenario(
+      'Cedar Valley School District',
+      'census:991002',
+      'ar-cedar-valley-sd-board',
+      sevenNames.slice(0, 5),
+      { legalSizes: [5, 7] },
+    );
+    expect(five.graduated.replaced).toBe(1);
+    expect(five.graduated.offices[0]?.seats).toBe(5);
+
+    // 6 members (e.g. Hot Springs prints 6 — even number not in [5, 7]) -> HELD!
+    const six = makeSchoolBoardScenario(
+      'Hot Springs Sample School District',
+      'census:991003',
+      'ar-hot-springs-sd-board',
+      sevenNames.slice(0, 6),
+      { legalSizes: [5, 7] },
+    );
+    expect(six.placed.facts.filter((f) => f.field === 'body_size')).toEqual([]);
+    expect(six.graduated.replaced).toBe(0);
+    expect(six.graduated.offices[0]?.body_size).toBeNull();
+
+    // 4 members + 1 Superintendent (non-voting staff excluded!) -> effective count 4 -> HELD!
+    const withSupt = makeSchoolBoardScenario(
+      'Pinecrest School District',
+      'census:991004',
+      'ar-pinecrest-sd-board',
+      [...sevenNames.slice(0, 4), { name: 'Pat Jordan', role: 'Superintendent' }],
+      { legalSizes: [5, 7] },
+    );
+    expect(withSupt.graduated.replaced).toBe(0);
+
+    // Gap of 1 ([5, 6, 7]) -> NEVER inferred!
+    const gapOne = makeSchoolBoardScenario(
+      'GapOne School District',
+      'census:991005',
+      'ar-gap-one-sd-board',
+      sevenNames.slice(0, 5),
+      { legalSizes: [5, 6, 7] },
+    );
+    expect(gapOne.graduated.replaced).toBe(0);
+
+    // Candidate filer list or missing legal_sizes -> NEVER inferred!
+    const filerList = makeSchoolBoardScenario(
+      'FilerList School District',
+      'census:991006',
+      'ar-filer-list-sd-board',
+      sevenNames.slice(0, 5),
+      { legalSizes: [5, 7], directory: 'or-orestar-filers' },
+    );
+    expect(filerList.graduated.replaced).toBe(0);
+
+    const noLegalSizes = makeSchoolBoardScenario(
+      'NoLaw School District',
+      'census:991007',
+      'ar-no-law-sd-board',
+      sevenNames.slice(0, 5),
+      {},
+    );
+    expect(noLegalSizes.graduated.replaced).toBe(0);
   });
 
   it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {

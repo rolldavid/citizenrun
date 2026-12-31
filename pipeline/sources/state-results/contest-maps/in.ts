@@ -254,6 +254,22 @@ function matchInCityCandidate(
     const inParent = found.filter((unit) => cityLiesInCounty(unit, county));
     if (inParent.length === 1) return inParent[0] ?? null;
   }
+  // County-scoped unique municipal prefix fallback for abbreviated ENR town names
+  // (e.g. "Fairview" in Vermillion County -> "Fairview Park", "State Line" in Warren County ->
+  // "State Line City"). Requires an exact county parent match and strictly one matching place.
+  if (found.length === 0 && row.jurisdiction_text !== null) {
+    const county = inCounty('', row, parse);
+    if (county !== null) {
+      const prefixMatches = parse.jurisdictions.filter((unit) => {
+        if (unit.kind !== 'city' || unit.parentKey !== county.key) return false;
+        const unitNorm = normaliseOfficeText(unit.name)
+          .replace(/ (?:city|town)(?: \(balance\))?$/u, '')
+          .trim();
+        return unitNorm.startsWith(`${wanted} `);
+      });
+      if (prefixMatches.length === 1) return prefixMatches[0] ?? null;
+    }
+  }
   return null;
 }
 
@@ -682,6 +698,11 @@ export const IN_RESULTS_CONTEST_RULES: readonly InResultsContestRule[] = [
         ''
       ).trim();
       if (/\b(?:county|school|township|congressional|senate|house)\b/iu.test(rawPlace)) return null;
+      // Quarantine township-board category collisions (e.g. Borden town council title paired with
+      // Wood Township / Township Board jurisdiction).
+      if (row.jurisdiction_text !== null && /\btownship\b/iu.test(row.jurisdiction_text)) {
+        return null;
+      }
       const kind1 = (m.groups?.['kind1'] ?? '').trim();
       const city =
         (rawPlace !== '' && (kind1 === 'city' || kind1 === 'city common')

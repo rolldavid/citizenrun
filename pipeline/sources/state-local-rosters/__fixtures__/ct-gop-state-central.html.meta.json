@@ -1,0 +1,10 @@
+{
+  "url": "https://ct.gop/about-your-party/party-officers/",
+  "fetchedAt": "2026-12-27T12:15:00.000Z",
+  "sha256": "05d1b33a31e356da7ff6e4ee65a161714704db267b5466f5a5d99bb5a89f7b93",
+  "contentType": "text/html",
+  "originalSha256": "95486fe698443ebaaf8f1d6e03f542a51ec66998dececafcba7b10201d2d0d1e",
+  "transformations": [
+    "extracted officers, biography block, and representative Senate district cards with synthetic names and example.invalid links"
+  ]
+}

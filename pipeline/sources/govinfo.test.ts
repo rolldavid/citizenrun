@@ -158,8 +158,19 @@ describe('GovInfo bill status', () => {
     const hr6500 = parseBillStatus(xml, 'congress:119:hr:6500');
     expect(hr6500.policyArea).toBe('Economics and Public Finance');
     expect(hr6500.subjects.length).toBe(249);
+    expect(hr6500.introducedDate).toBe('2025-12-09');
+    expect(hr6500.latestAction).toEqual({
+      date: '2026-09-02',
+      text: 'Became Public Law No: 119-103.',
+    });
+    expect(hr6500.committees).toEqual(['Ways and Means Committee']);
+    expect(hr6500.laws).toEqual(['Public Law 119-103']);
     expect(Object.keys(hr6500).sort()).toEqual([
+      'committees',
       'identifier',
+      'introducedDate',
+      'latestAction',
+      'laws',
       'measureKey',
       'measureType',
       'officialTitle',
@@ -302,6 +313,10 @@ describe('GovInfo for the records stage', () => {
     );
     expect(hjres.identifier).toBe('H.J.Res. 35');
     expect(hjres.measureType).toBe('joint_resolution');
+    expect(hjres.introducedDate).toBe('2025-02-04');
+    expect(hjres.laws).toEqual(['Public Law 119-2']);
+    expect(hjres.latestAction?.text).toBe('Became Public Law No: 119-2.');
+    expect(hjres.committees.length).toBeGreaterThan(0);
     expect(measureIdentifier('hconres', 64)).toBe('H.Con.Res. 64');
     expect(measureIdentifier('s', 9)).toBe('S. 9');
     const hres = parseBillStatus(

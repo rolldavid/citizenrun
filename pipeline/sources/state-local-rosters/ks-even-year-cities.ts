@@ -360,20 +360,149 @@ export const KS_EVEN_YEAR_CITIES: readonly KsEvenYearCity[] = [
   },
 ] as const;
 
+export type KsCountyCanvassFeedFormat = 'pdf' | 'html_lvt' | 'html_page' | 'pdf_scan';
+
 export type KsCountyCanvassFeed = {
   readonly county: string;
   readonly url: string;
+  readonly format?: KsCountyCanvassFeedFormat;
+  /** False for county files marked unofficial or not final (held until certified). */
+  readonly official?: boolean;
+  readonly statusLabel?: string;
+  readonly expectedCitySeats?: number;
 };
 
-/** Official November 3, 2026 county canvass PDFs checked for even-year city contests. */
+/**
+ * November 3, 2026 county canvass feeds for Kansas even-year cities: Johnson and Sedgwick plus
+ * the 14 additional verified county papers covering 47 seats across 20 even-year cities
+ * (39 official seats across 11 official papers and 8 held seats across 3 non-final papers).
+ */
 export const KS_2026_COUNTY_CANVASS_FEEDS: readonly KsCountyCanvassFeed[] = [
   {
     county: 'Johnson County',
     url: 'https://www.jocoelection.org/sites/default/files/2026-11/GN2026%20Official%20Final%20Results.pdf',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'official',
   },
   {
     county: 'Sedgwick County',
     url: 'https://www.sedgwickcounty.org/media/74722/2026-general-official-results-election-summary.pdf',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'official',
+  },
+  {
+    county: 'Anderson County',
+    url: 'https://www.livevoterturnout.com/ENR/andersonksenr/13/en/Index_13.html',
+    format: 'html_lvt',
+    official: true,
+    statusLabel: 'official results page',
+    expectedCitySeats: 1,
+  },
+  {
+    county: 'Brown County',
+    url: 'https://www.brcoks.org/DocumentCenter/View/2288/Write-in-Names-Report-11092026',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'official',
+    expectedCitySeats: 4,
+  },
+  {
+    county: 'Cherokee County',
+    url: 'https://www.cherokeecountyks.gov/main/images/documents/County-Clerk/Voting-Elections/2026/Official_Results_11-3-26_by_Contest.pdf',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'official',
+    expectedCitySeats: 6,
+  },
+  {
+    county: 'Ellsworth County',
+    url: 'https://www.ellsworthcounty.org/residents/elections/election_results.php',
+    format: 'html_page',
+    official: true,
+    statusLabel: 'run 16 November',
+    expectedCitySeats: 3,
+  },
+  {
+    county: 'Franklin County',
+    url: 'https://www.franklincoks.org/DocumentCenter/View/36384/Election-Results-2026-General_6',
+    format: 'pdf_scan',
+    official: false,
+    statusLabel: 'UNOFFICIAL',
+    expectedCitySeats: 2,
+  },
+  {
+    county: 'Marion County',
+    url: 'https://www.marioncoks.net/DocumentCenter/View/2286',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'final results',
+    expectedCitySeats: 8,
+  },
+  {
+    county: 'Mitchell County',
+    url: 'https://www.mitchellcountykansas.com/uploads/8/0/0/9/80093484/official_election_results_11-16-26_v2.pdf',
+    format: 'pdf_scan',
+    official: true,
+    statusLabel: 'official',
+    expectedCitySeats: 3,
+  },
+  {
+    county: 'Montgomery County',
+    url: 'https://www.mgcountyks.org/DocumentCenter/View/1549/Report-1162026-312pm',
+    format: 'pdf_scan',
+    official: false,
+    statusLabel: 'counted 6 November, not final',
+    expectedCitySeats: 4,
+  },
+  {
+    county: 'Pawnee County',
+    url: 'https://www.pawneecountykansas.com/DocumentCenter/View/2142/2026-OFFICIAL-Pawnee-CO-KS-General-Election-Results',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'official',
+    expectedCitySeats: 4,
+  },
+  {
+    county: 'Pottawatomie County',
+    url: 'https://www.pottcounty.org/DocumentCenter/View/8115',
+    format: 'pdf',
+    official: false,
+    statusLabel: 'UNOFFICIAL final',
+    expectedCitySeats: 2,
+  },
+  {
+    county: 'Pratt County',
+    url: 'https://www.prattcounty.org/363/Election-Results',
+    format: 'html_page',
+    official: true,
+    statusLabel: 'official, 12 November',
+    expectedCitySeats: 2,
+  },
+  {
+    county: 'Republic County',
+    url: 'https://republic-county.cichosting.com/main/images/Election/Publications/2026_General_Election_Official_Results_with_Write-Ins_11-4-2026.pdf',
+    format: 'pdf_scan',
+    official: true,
+    statusLabel: 'official',
+    expectedCitySeats: 3,
+  },
+  {
+    county: 'Rush County',
+    url: 'https://rushcountykansas.org/documents/clerk/election_results/2026_General_Local.pdf',
+    format: 'pdf',
+    official: true,
+    statusLabel: 'final',
+    expectedCitySeats: 2,
+  },
+  {
+    county: 'Russell County',
+    url: 'https://www.russellcountykansas.com/DocumentCenter/View/2367',
+    format: 'pdf_scan',
+    official: true,
+    statusLabel: 'official, 16 November',
+    expectedCitySeats: 3,
   },
 ] as const;
 
@@ -723,6 +852,14 @@ function contestCohortKey(matched: {
   return `${matched.city.censusUnit}|${matched.role}|${matched.district ?? ''}|${matched.unexpired ? 'u' : ''}`;
 }
 
+const JOKE_OR_INVALID_NAME_RE =
+  /^(?:mickey\s+mouse|donald\s+duck|santa\s+claus|bugs\s+bunny|darth\s+vader|spongebob(?:\s+squarepants)?|elvis\s+presley|jesus\s+christ|batman|superman|spider[- ]?man|snoopy|god|nobody|no\s+one|anyone\s+else|none\s+of\s+the\s+above|invalid(?:\s+or\s+fictitious)?|fictitious|unqualified(?:\s+write-?ins?)?|scattered|scattering|open|vacant|none|no\s+candidate|undervotes?|overvotes?)$/iu;
+
+function isInvalidCanvassCandidate(name: string): boolean {
+  const cleaned = words(name);
+  return cleaned === '' || /^write-?ins?$/iu.test(cleaned) || JOKE_OR_INVALID_NAME_RE.test(cleaned);
+}
+
 /**
  * Converts arithmetically verified November 2026 county canvass contest records into directory
  * rows. Refuses any contest whose proof status is not `'verified'` and holds any contest that also
@@ -759,7 +896,7 @@ export function talliesToKs2026Rows(
     if (voteFor === null || voteFor < 1) continue;
 
     const ranked = [...tally.candidates]
-      .filter((c) => c.votes > 0 && !/^write-?ins?$/iu.test(c.name))
+      .filter((c) => c.votes > 0 && !isInvalidCanvassCandidate(c.name))
       .sort((a, b) => b.votes - a.votes || a.name.localeCompare(b.name));
     if (ranked.length === 0) continue;
 
@@ -781,6 +918,7 @@ export function talliesToKs2026Rows(
       if (winner.votes < 3) continue;
       const holder = holderName(winner.name);
       if (holder === null) continue;
+      const writeInTag = winner.writeIn ? ', elected by write-in' : '';
       const row = directoryRow({
         directory: KS_EVEN_YEAR_CITIES_SOURCE.key,
         unit: {
@@ -797,7 +935,7 @@ export function talliesToKs2026Rows(
         termStart,
         termEnd,
         sourceUrl,
-        quote: `${tally.contestName}: ${winner.name} (${String(winner.votes)})`,
+        quote: `${tally.contestName}: ${winner.name} (${String(winner.votes)}${writeInTag})`,
         readOn: today,
         asOf: '2026-11-03',
       });
@@ -931,18 +1069,34 @@ export async function readKsEvenYearCities(
   let canvassFetched = 0;
 
   for (const feed of feeds) {
-    const pdfBody = await fetchBody(ctx, feed.url, {
+    if (feed.official === false) {
+      // Unofficial or non-final county papers stay held until certified official results publish.
+      unread += 1;
+      continue;
+    }
+    const feedBody = await fetchBody(ctx, feed.url, {
       class: 'adapter',
       maxBytes: MAX_CANVASS_PDF_BYTES,
       state: 'KS',
     });
-    if (pdfBody.kind !== 'ok' || pdfBody.bytes.byteLength === 0) {
+    if (feedBody.kind !== 'ok' || feedBody.bytes.byteLength === 0) {
+      unread += 1;
+      continue;
+    }
+    const isPdf =
+      feedBody.bytes.byteLength >= 5 &&
+      feedBody.bytes[0] === 0x25 &&
+      feedBody.bytes[1] === 0x50 &&
+      feedBody.bytes[2] === 0x44 &&
+      feedBody.bytes[3] === 0x46 &&
+      feedBody.bytes[4] === 0x2d;
+    if (!isPdf) {
       unread += 1;
       continue;
     }
     try {
       const parsed = await parseKs2026CountyCanvassPdf(
-        pdfBody.bytes,
+        feedBody.bytes,
         feed.county,
         feed.url,
         ctx.today,

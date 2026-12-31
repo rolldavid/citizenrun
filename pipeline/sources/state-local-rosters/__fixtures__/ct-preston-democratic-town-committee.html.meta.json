@@ -1,0 +1,10 @@
+{
+  "url": "https://www.prestonct.gov/307/Democratic-Town-Committee",
+  "fetchedAt": "2026-12-27T11:05:00.000Z",
+  "sha256": "a51f5f2ad427348270cd2c0a5fc7a55652a3b20943db16510f22f9827d1c9dbb",
+  "contentType": "text/html",
+  "originalSha256": "e6f0b100dbc636ff8d72dbd39d6f6b0cfeac55ee9e2fe1bbefc81e9d35f657d3",
+  "transformations": [
+    "trimmed CivicPlus shell to Members table and replaced all names, emails, and phones with synthetic placeholders"
+  ]
+}

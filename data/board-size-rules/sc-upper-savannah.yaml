@@ -1,0 +1,49 @@
+# Verified South Carolina governing-board sizes from the Upper Savannah Council of Governments
+# Regional Directory (April 2026 edition). Municipal council sizes exclude the separately elected
+# mayor (S.C. Code § 5-15-20).
+schema_version: 1
+sources:
+  - url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+    quote: 'Upper Savannah Council of Governments Regional Directory (April 2026): lists Mayor and Council Members for Donalds (4 council members), Lowndesville (4 council members), McCormick (6 council members), and Saluda County (5 county council members).'
+sizes:
+  - state: SC
+    unit_key: census:112855
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Donalds town: 4 council members separate from elected mayor (Upper Savannah Regional Directory, April 2026).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:194037
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Lowndesville town: 4 council members separate from elected mayor (Upper Savannah Regional Directory, April 2026).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:212110
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'McCormick town: 6 council members separate from elected mayor (Upper Savannah Regional Directory, April 2026).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134415
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Saluda County: 5-member county council (Chair plus Districts 1 through 4; Upper Savannah Regional Directory, April 2026).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+removals: []

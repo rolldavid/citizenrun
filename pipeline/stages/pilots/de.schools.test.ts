@@ -483,7 +483,6 @@ describe('Delaware schools family', () => {
 const MERGED = join(repoRoot(), 'data', 'templates', 'de');
 const SUBCHAPTER_III = 'https://delcode.delaware.gov/title14/c010/sc03/index.html';
 const SCHOOL_TAXES = 'https://delcode.delaware.gov/title14/c019/sc01/index.html';
-const EMPLOYMENT_RELATIONS = 'https://delcode.delaware.gov/title14/c040/index.html';
 
 type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, citation: string];
 
@@ -498,7 +497,6 @@ const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] >
 const BOARD_POWERS: readonly PowerRow[] = [
   ['school-governance', 3, SUBCHAPTER_III, '14 Del. C. § 1043'],
   ['property-tax-levy', 2, SCHOOL_TAXES, '14 Del. C. § 1903(a)'],
-  ['public-employee-bargaining', 2, EMPLOYMENT_RELATIONS, '14 Del. C. § 4002(f), (q)'],
 ];
 
 const BOARD_KEYS = [
@@ -581,7 +579,6 @@ describe('Delaware statute pass, school', () => {
     expect(boardEntry('school-board').powers.map((p) => p.quote)).toEqual([
       'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.',
       '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:',
-      '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.',
     ]);
     // Each board office of the saved units carries the three rows with its entry's quotes:
     // Capital (1), Red Clay Consolidated (7), Cape Henlopen (5), Milford (5), and Indian River (5).

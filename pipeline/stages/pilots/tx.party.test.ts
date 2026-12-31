@@ -133,8 +133,10 @@ describe('Texas party family', () => {
       [HAYS_REPUBLICAN, 'Hays County Republican Party'],
       [TRAVIS_DEMOCRATIC, 'Travis County Democratic Party'],
       [TRAVIS_REPUBLICAN, 'Travis County Republican Party'],
+      ['party:TX:state:democratic', 'Texas Democratic Party'],
+      ['party:TX:state:republican', 'Texas Republican Party'],
     ]);
-    for (const [key, name] of party) {
+    for (const [key, name] of party.filter(([k]) => !(k ?? '').includes(':state:'))) {
       // One county chair and one precinct chair office per county party: the precinct chair stands
       // for the county's precinct chairs until precinct data exists.
       expect(partyOffices(key ?? '').sort(), key).toEqual([

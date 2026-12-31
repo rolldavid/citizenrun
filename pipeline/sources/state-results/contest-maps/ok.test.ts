@@ -353,4 +353,142 @@ describe('Oklahoma general results contest map', () => {
       ),
     ).toBeNull();
   });
+
+  it('resolves Oklahoma school board, councilmember/ward/office/commissioner, mayor, clerk-treasurer, and Le Flore contests on April/Feb/June/Aug local dates', () => {
+    const parse = context(
+      seat(
+        'ada-school',
+        'school-board',
+        'Ada Public Schools Board of Education',
+        'census:101',
+        'census:101',
+      ),
+      seat(
+        'wilson-carter',
+        'school-board',
+        'Wilson I-43 Board of Education',
+        'census:102',
+        'census:102',
+      ),
+      seat(
+        'wilson-okmulgee',
+        'school-board',
+        'Wilson I-7 Board of Education',
+        'census:103',
+        'census:103',
+      ),
+      seat(
+        'poteau-council',
+        'city-council',
+        'Poteau city City Council',
+        'tiger:place:4060350',
+        'census:173476',
+      ),
+      seat('poteau-mayor', 'mayor', 'Poteau city Mayor', 'tiger:place:4060350', 'census:173476'),
+      seat(
+        'sperry-clerk-treasurer',
+        'city-officer',
+        'Sperry town Town Clerk-Treasurer',
+        'tiger:place:4069200',
+        'census:133051',
+      ),
+      seat(
+        'sperry-trustees',
+        'city-council',
+        'Sperry town Board of Trustees',
+        'tiger:place:4069200',
+        'census:133051',
+      ),
+      seat(
+        'leflore-sheriff',
+        'sheriff',
+        'Le Flore County Sheriff',
+        'tiger:county:40079',
+        'census:200',
+      ),
+    );
+
+    // School boards: unique match + numbered Wilson disambiguation + unnumbered Wilson refusal.
+    expect(resolveOffice(row('FOR BOARD MEMBER OFFICE NO. 1', 'ADA PUBLIC SCHOOLS'), parse)).toBe(
+      'ada-school',
+    );
+    expect(resolveOffice(row('FOR BOARD MEMBER SEAT 2', 'WILSON I-43'), parse)).toBe(
+      'wilson-carter',
+    );
+    expect(resolveOffice(row('FOR SCHOOL BOARD MEMBER OFFICE NO. 3', 'WILSON I-7'), parse)).toBe(
+      'wilson-okmulgee',
+    );
+    expect(
+      resolveOffice(row('FOR BOARD MEMBER OFFICE NO. 1', 'WILSON PUBLIC SCHOOLS'), parse),
+    ).toBeNull();
+
+    // Whole-council city accepts councilmember/councilor/ward/office/commissioner titles.
+    expect(
+      resolveOffice(row('FOR COUNCILMEMBER WARD 2 CITY OF POTEAU', 'CITY OF POTEAU'), parse),
+    ).toBe('poteau-council');
+    expect(resolveOffice(row('FOR COUNCILOR OFFICE NO. 4', 'CITY OF POTEAU'), parse)).toBe(
+      'poteau-council',
+    );
+    expect(resolveOffice(row('FOR CITY COMMISSIONER WARD 1', 'CITY OF POTEAU'), parse)).toBe(
+      'poteau-council',
+    );
+    expect(resolveOffice(row('FOR MAYOR', 'CITY OF POTEAU'), parse)).toBe('poteau-mayor');
+    expect(resolveOffice(row('FOR TOWN CLERK-TREASURER', 'TOWN OF SPERRY'), parse)).toBe(
+      'sperry-clerk-treasurer',
+    );
+    expect(resolveOffice(row('FOR TRUSTEE OFFICE NO. 2', 'TOWN OF SPERRY'), parse)).toBe(
+      'sperry-trustees',
+    );
+    // Leflore -> Le Flore County normalization.
+    expect(resolveOffice(row('FOR COUNTY SHERIFF', 'LEFLORE COUNTY'), parse)).toBe(
+      'leflore-sheriff',
+    );
+
+    // Local election dates (February, April, June, August) resolve via ok-sos-results in contest.ts.
+    const aprilTally = {
+      contestName: 'FOR BOARD MEMBER OFFICE NO. 1',
+      jurisdictionText: 'ADA PUBLIC SCHOOLS',
+      districtText: null,
+      partyText: null,
+      electionLabel: null,
+      magnitude: 1,
+      writeInTotal: 0,
+      candidates: [{ name: 'Morgan Ellis', partyText: null, votes: 412, writeIn: false }],
+    };
+    for (const localDate of [
+      '2026-04-07',
+      '2026-02-10',
+      '2025-04-01',
+      '2024-06-18',
+      '2024-08-27',
+    ]) {
+      expect(
+        resolveResultContest(
+          'OK',
+          aprilTally,
+          localDate,
+          'https://results.okelections.gov/',
+          parse,
+          SOURCE,
+        ),
+        localDate,
+      ).toEqual({
+        officeSlug: 'ada-school',
+        kind: 'general',
+        party: null,
+        electionKey: null,
+      });
+    }
+    // Non-statutory odd-year November or January date still refused.
+    expect(
+      resolveResultContest(
+        'OK',
+        aprilTally,
+        '2025-11-04',
+        'https://results.okelections.gov/',
+        parse,
+        SOURCE,
+      ),
+    ).toBeNull();
+  });
 });

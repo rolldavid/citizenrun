@@ -234,6 +234,33 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 9,
     placeholder: false,
   },
+  {
+    slug: 'pa-allegheny-judge-swissvale-d-2',
+    title: 'Allegheny County Judge of Elections, Precinct SWISSVALE D 2',
+    jurisdictionKey: 'census:420001',
+    districtKey: 'precinct:PA:42003:00F750',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'pa-allegheny-inspector-swissvale-d-2',
+    title: 'Allegheny County Inspector of Elections, Precinct SWISSVALE D 2',
+    jurisdictionKey: 'census:420001',
+    districtKey: 'precinct:PA:42003:00F750',
+    officeTypeId: 'county-clerk',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'pa-phila-judge-w-1-p-1',
+    title: 'Philadelphia Judge of Elections, Precinct PHILADELPHIA W 1 P 1',
+    jurisdictionKey: 'census:420101',
+    districtKey: 'precinct:PA:42101:000101',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -314,6 +341,32 @@ describe('PA results contest map', () => {
       'pa-pgh-council-8',
     );
     expect(resolveOffice(row('Township Commissioner Unknown Twp'), PARSE)).toBeNull();
+  });
+
+  it('resolves precinct Judge of Elections and Inspector of Elections contests', () => {
+    expect(
+      resolveOffice(
+        row('Swissvale District 02 Judge of Elections', { jurisdiction_text: 'Allegheny County' }),
+        PARSE,
+      ),
+    ).toBe('pa-allegheny-judge-swissvale-d-2');
+    expect(
+      resolveOffice(
+        row('Majority Inspector of Elections Swissvale D 2', {
+          jurisdiction_text: 'Allegheny County',
+        }),
+        PARSE,
+      ),
+    ).toBe('pa-allegheny-inspector-swissvale-d-2');
+    expect(
+      resolveOffice(
+        row('Judge of Elections', {
+          jurisdiction_text: 'Philadelphia',
+          district_text: 'Philadelphia Ward 01 Division 01',
+        }),
+        PARSE,
+      ),
+    ).toBe('pa-phila-judge-w-1-p-1');
   });
 
   it('matches PA school districts anywhere in the title, with short forms/abbreviations and county disambiguation', () => {

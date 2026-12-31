@@ -72,6 +72,10 @@ government_types:
             citation: 55 ILCS 5/3-6017
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -152,6 +156,10 @@ government_types:
             citation: 10 ILCS 5/1-3(8)
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -222,6 +230,10 @@ government_types:
             citation: 55 ILCS 5/3-10009(b)
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -360,6 +372,10 @@ government_types:
             citation: 35 ILCS 200/31-15(a)
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -637,6 +653,10 @@ government_types:
             citation: 705 ILCS 105/27.1b
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -715,6 +735,10 @@ government_types:
             citation: 55 ILCS 5/3-1005(a)
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -1122,6 +1146,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1010.htm'
+          quote: 'The time of fixing the compensation of county officers, which compensation is to be fixed by the county board, shall be at a meeting of such board held before the regular election of the officers whose compensation is to be fixed.'
+          citation: '55 ILCS 5/5-1010'
         pay_range: null
         benefits: null
         eligibility:
@@ -1202,6 +1230,10 @@ government_types:
             citation: 35 ILCS 200/9-155
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:

@@ -282,14 +282,13 @@ describe('Pennsylvania municipal family', () => {
       ['Sewickley Heights borough Mayor', 'mayor', 1, sewickley, false],
       ['Sewickley Heights borough Tax Collector', 'city-officer', 1, sewickley, false],
     ]);
-    // A city of the third class: § 10701(a)(1)'s mayor, four council members, controller and
-    // treasurer.
+    // A city of the third class: mayor, four council members, and controller (McKeesport's
+    // home-rule form does not elect a city treasurer).
     const mckeesport = 'tiger:place:4246256';
     expect(familyOffices(MCKEESPORT)).toEqual([
       ['McKeesport city Controller', 'city-officer', 1, mckeesport, false],
       ['McKeesport city Council', 'city-council', 4, mckeesport, false],
       ['McKeesport city Mayor', 'mayor', 1, mckeesport, false],
-      ['McKeesport city Treasurer', 'city-officer', 1, mckeesport, false],
     ]);
     // A township on the second class entries (§ 65402(a)), on its county subdivision.
     const kilbuck = 'tiger:cousub:4200339624';
@@ -676,8 +675,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'philadelphia-mayor': PHILADELPHIA_MAYOR,
   'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
   'philadelphia-council-district': PHILADELPHIA_COUNCIL,
-  'municipal-mayor': BOROUGH_MAYOR,
-  'municipal-council': BOROUGH_COUNCIL,
+  'municipal-council': [['tax-abatements', 2]],
   'township-supervisors': SUPERVISORS,
   'township-tax-collector': [['public-fund-investment', 1]],
   'township-auditors': [['public-employee-bargaining', 1]],
@@ -780,7 +778,6 @@ describe('Pennsylvania statute pass, municipal', () => {
       [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Tax Collector', 'borough-tax-collector'],
       [MCKEESPORT, 'McKeesport city Mayor', 'city-mayor'],
       [MCKEESPORT, 'McKeesport city Council', 'city-council'],
-      [MCKEESPORT, 'McKeesport city Treasurer', 'city-treasurer'],
       [KILBUCK, 'Kilbuck township Board of Supervisors', 'township-supervisors'],
       [KILBUCK, 'Kilbuck township Tax Collector', 'township-tax-collector'],
       [KILBUCK, 'Kilbuck township Auditor', 'township-auditors'],

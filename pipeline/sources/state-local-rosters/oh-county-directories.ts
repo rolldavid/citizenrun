@@ -37,6 +37,7 @@ import {
 import {
   parseButlerPdfPages,
   parseGalliaHtml,
+  parseMuskingumTownshipsHtml,
   parseMuskingumVillagesHtml,
   parseNobleHtml,
   parsePauldingHtml,
@@ -55,6 +56,8 @@ import {
 import {
   directoryRow,
   holderName,
+  isExplicitVacancyText,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -79,6 +82,9 @@ const OH_UNIT_ALIASES: Readonly<Record<string, string>> = {
   'holmes|washinton': 'Washington',
   'knox|brinkhaven/gann': 'Gann',
   'knox|brinkhaven': 'Gann',
+  'putnam|ft. jennings': 'Fort Jennings',
+  'putnam|ft jennings': 'Fort Jennings',
+  'putnam|miller': 'Miller City',
   'warren|pleasant plain': 'Pleasant Plain',
 };
 
@@ -342,11 +348,18 @@ export function finalizeOhioRows(rows: readonly DirectoryRow[]): DirectoryRow[] 
   const seen = new Set<string>();
   for (const row of rows) {
     if (rowCarriesContact(row)) continue;
+    // Preserve multiple explicit unlabeled vacancy seats on the same council/board.
+    if (row.vacant === true && row.holder === null && row.seat === null) {
+      deduped.push(row);
+      continue;
+    }
     const key = [
       row.unit.name.toLowerCase(),
       row.unit.kind,
       (row.officeTitle ?? '').toLowerCase(),
+      (row.seat ?? '').toLowerCase(),
       row.holder?.full.toLowerCase() ?? '',
+      row.vacant === true ? 'vacant' : '',
     ].join('|');
     if (seen.has(key)) continue;
     seen.add(key);
@@ -370,6 +383,54 @@ export function finalizeOhioRows(rows: readonly DirectoryRow[]): DirectoryRow[] 
       return false;
     return true;
   });
+}
+
+function makeOhVacantRow(opts: {
+  readonly directory: string;
+  readonly county: string;
+  readonly unitName: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly officeTitle: string;
+  readonly bodyName: string | null;
+  readonly seat?: string | null;
+  readonly termStart?: string | null;
+  readonly termEnd?: string | null;
+  readonly sourceUrl: string;
+  readonly readOn: string;
+  readonly asOf: string | null;
+}): DirectoryRow | null {
+  const quoteParts = [
+    `${opts.unitName}${opts.unitKind === 'township' ? ' Township' : ''}`,
+    opts.officeTitle,
+    'Vacant',
+  ];
+  if (opts.termStart && opts.termEnd) {
+    quoteParts.push(`term ${opts.termStart} to ${opts.termEnd}`);
+  } else if (opts.termEnd) {
+    quoteParts.push(`term ends ${opts.termEnd}`);
+  }
+  const row = directoryRow({
+    directory: opts.directory,
+    unit: {
+      state: 'OH',
+      name: opts.unitName,
+      kind: opts.unitKind,
+      county: opts.county,
+    },
+    officeTitle: opts.officeTitle,
+    bodyName: opts.bodyName,
+    seat: opts.seat ?? null,
+    holder: null,
+    vacant: true,
+    selection: 'elected',
+    termStart: opts.termStart ?? null,
+    termEnd: opts.termEnd ?? null,
+    sourceUrl: opts.sourceUrl,
+    quote: quoteParts.join(' | '),
+    readOn: opts.readOn,
+    asOf: opts.asOf ?? opts.readOn,
+  });
+  return rowCarriesContact(row) ? null : row;
 }
 
 function makeOhRow(opts: {
@@ -1794,6 +1855,348 @@ export function parsePutnamPdfPages(
 }
 
 // ============================================================================
+// 14B. PUTNAM COUNTY — 2026 Village Officials PDF (15 villages: Mayor & Council)
+// ============================================================================
+
+/**
+ * Parses Putnam County's 2-page `2026 PUTNAM COUNTY VILLAGE OFFICIALS` sheet covering all 15
+ * villages. Emits Mayor and Village Council Members while skipping appointed village Fiscal
+ * Officers (R.C. 733.262), Village Administrators, home/office phones, emails, and street
+ * addresses. Deduplicates any mayor who is also printed in the village's council column (such as
+ * Kalida), and emits explicit `Vacant` lines as empty seats.
+ */
+export function parsePutnamVillagesPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'oh-putnam-villages-directory',
+  asOf: string | null = '2026-07',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  let currentVillage: string | null = null;
+  let currentMayorKey: string | null = null;
+  let mayorCaptured = false;
+
+  for (const page of pages) {
+    for (const ln of page) {
+      const villageCol = words(rangeX(ln, 0, 79));
+      const mayorCol = words(rangeX(ln, 80, 185));
+      // Fiscal Officer (186..300), Village Office (301..400), Administrator/Other (401..494),
+      // Council phones (565..649), and Council emails (>=650) are strictly ignored.
+      const councilCol = words(rangeX(ln, 495, 564));
+
+      if (
+        /^VILLAGE$/iu.test(villageCol) ||
+        /^202\d\s+PUTNAM\s+COUNTY/iu.test(words(rangeX(ln, 0, 700))) ||
+        (/^MAYOR$/iu.test(mayorCol) && /^COUNCIL$/iu.test(words(rangeX(ln, 495, 650))))
+      ) {
+        continue;
+      }
+
+      if (
+        villageCol !== '' &&
+        /^[A-Z][A-Z\s.'-]+$/u.test(villageCol) &&
+        !CONTACT_SIGNAL_RE.test(villageCol)
+      ) {
+        currentVillage = normalizeOhioUnitName('Putnam', villageCol);
+        currentMayorKey = null;
+        mayorCaptured = false;
+      }
+      if (!currentVillage) continue;
+
+      if (!mayorCaptured && mayorCol !== '') {
+        if (isExplicitVacancyText(mayorCol)) {
+          const vacantMayor = makeOhVacantRow({
+            directory,
+            county: 'Putnam',
+            unitName: currentVillage,
+            unitKind: 'village',
+            officeTitle: 'Mayor',
+            bodyName: null,
+            sourceUrl,
+            readOn,
+            asOf,
+          });
+          if (vacantMayor) rows.push(vacantMayor);
+          mayorCaptured = true;
+        } else if (!CONTACT_SIGNAL_RE.test(mayorCol)) {
+          const parsedMayor = parseOhioOfficerName(mayorCol);
+          if (parsedMayor.holder !== null) {
+            currentMayorKey = parsedMayor.holder.full.toLowerCase();
+            const row = makeOhRow({
+              directory,
+              county: 'Putnam',
+              unitName: currentVillage,
+              unitKind: 'village',
+              officeTitle: 'Mayor',
+              bodyName: null,
+              holder: parsedMayor.holder,
+              role: parsedMayor.role,
+              sourceUrl,
+              readOn,
+              asOf,
+            });
+            if (row) rows.push(row);
+            mayorCaptured = true;
+          }
+        }
+      }
+
+      if (councilCol !== '') {
+        if (isExplicitVacancyText(councilCol)) {
+          const vacantCouncil = makeOhVacantRow({
+            directory,
+            county: 'Putnam',
+            unitName: currentVillage,
+            unitKind: 'village',
+            officeTitle: 'Village Council Member',
+            bodyName: 'Village Council',
+            sourceUrl,
+            readOn,
+            asOf,
+          });
+          if (vacantCouncil) rows.push(vacantCouncil);
+        } else if (!CONTACT_SIGNAL_RE.test(councilCol)) {
+          const parsedCouncil = parseOhioOfficerName(councilCol);
+          if (parsedCouncil.holder !== null) {
+            // Avoid double-seating a mayor whose name is also repeated inside the council column.
+            if (
+              currentMayorKey !== null &&
+              parsedCouncil.holder.full.toLowerCase() === currentMayorKey
+            ) {
+              continue;
+            }
+            const row = makeOhRow({
+              directory,
+              county: 'Putnam',
+              unitName: currentVillage,
+              unitKind: 'village',
+              officeTitle: 'Village Council Member',
+              bodyName: 'Village Council',
+              holder: parsedCouncil.holder,
+              role: parsedCouncil.role,
+              sourceUrl,
+              readOn,
+              asOf,
+            });
+            if (row) rows.push(row);
+          }
+        }
+      }
+    }
+  }
+
+  return finalizeOhioRows(rows);
+}
+
+// ============================================================================
+// 14C. WYANDOT COUNTY — BOE City, Village & School Officials PDF (with term start/end & VACANT)
+// ============================================================================
+
+function parseWyandotDateRange(raw: string): {
+  readonly termStart: string | null;
+  readonly termEnd: string | null;
+} {
+  const matches = [...raw.matchAll(/\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/gu)];
+  const dates: string[] = [];
+  for (const m of matches) {
+    const iso = parseSlashDate(m[0]);
+    if (iso !== null) dates.push(iso);
+  }
+  if (dates.length >= 2) {
+    return { termStart: dates[0] ?? null, termEnd: dates[1] ?? null };
+  }
+  if (dates.length === 1) {
+    return { termStart: null, termEnd: dates[0] ?? null };
+  }
+  return { termStart: null, termEnd: null };
+}
+
+/**
+ * Parses the Wyandot County Board of Elections `Election_VillageOfficials.pdf` covering the city
+ * of Upper Sandusky, seven villages, and two school boards with explicit term start and term end
+ * dates. Primary source for village council seats (including seats filled without a contested
+ * race), emitting explicit `VACANT` rows with `holder: null, vacant: true, asOf`, deduplicating
+ * repeated mayor lines, dropping expired terms, and stripping all home addresses and phones.
+ */
+export function parseWyandotVillagesPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'oh-wyandot-villages-directory',
+  asOf: string | null = '2026-11-23',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  let currentUnit: { readonly kind: DirectoryUnitKind; readonly name: string } | null = null;
+  let currentOffice: 'Mayor' | 'Council' | 'Board of Education' | 'skip' | null = null;
+  let currentSeat: string | null = null;
+  let detectedAsOf = asOf;
+
+  for (const page of pages) {
+    for (const ln of page) {
+      const full = words(rangeX(ln, 0, 800));
+      if (full === '') continue;
+
+      const updatedHeader = /(?:updated|as\s+of|revised)\D{0,20}(\d{1,2}\/\d{1,2}\/20\d{2})/iu.exec(
+        full,
+      );
+      if (updatedHeader?.[1] !== undefined) {
+        detectedAsOf = parseSlashDate(updatedHeader[1]) ?? detectedAsOf;
+        continue;
+      }
+      if (
+        /^(?:office|title|position)\s+(?:name|official|holder)/iu.test(full) ||
+        /^wyandot\s+county\s+board\s+of\s+elections/iu.test(full)
+      ) {
+        continue;
+      }
+
+      // Detect jurisdiction headings (one body after another: City, Village, or School District).
+      const cityMatch =
+        /^(?:CITY\s+OF\s+([A-Z][A-Za-z .'-]+)|([A-Z][A-Za-z .'-]+?)\s+CITY)$/iu.exec(full);
+      if (cityMatch !== null && !/\d/u.test(full) && !/SCHOOL/iu.test(full)) {
+        currentUnit = {
+          kind: 'city',
+          name: normalizeOhioUnitName('Wyandot', cityMatch[1] ?? cityMatch[2] ?? ''),
+        };
+        currentOffice = null;
+        currentSeat = null;
+        continue;
+      }
+      const villageMatch =
+        /^(?:VILLAGE\s+OF\s+([A-Z][A-Za-z .'-]+)|([A-Z][A-Za-z .'-]+?)\s+VILLAGE)$/iu.exec(full);
+      if (villageMatch !== null && !/\d/u.test(full) && !/SCHOOL/iu.test(full)) {
+        currentUnit = {
+          kind: 'village',
+          name: normalizeOhioUnitName('Wyandot', villageMatch[1] ?? villageMatch[2] ?? ''),
+        };
+        currentOffice = null;
+        currentSeat = null;
+        continue;
+      }
+      if (
+        /\b(?:EXEMPTED\s+VILLAGE|LOCAL|CITY)?\s*SCHOOL(?:S|\s+DISTRICT)\b/iu.test(full) &&
+        !/\d{3}[-.\s]\d{4}|@|term/iu.test(full)
+      ) {
+        const cleanSchool = normalizeCase(words(full.replace(/\s+BOARD\s+OF\s+EDUCATION$/iu, '')));
+        currentUnit = { kind: 'school_district', name: cleanSchool };
+        currentOffice = 'Board of Education';
+        currentSeat = null;
+        continue;
+      }
+
+      if (currentUnit === null) continue;
+
+      const officeCol = words(rangeX(ln, 0, 175));
+      const nameCol = words(rangeX(ln, 175, 360));
+      const termCol = words(rangeX(ln, 360, 800));
+
+      // Check for an office label in the left column (or standalone office sub-heading).
+      if (officeCol !== '') {
+        if (
+          /\b(?:fiscal\s+officer|clerk[-\s/]treasurer|clerk|treasurer|auditor|law\s+director|administrator|solicitor|superintendent|zoning)\b/iu.test(
+            officeCol,
+          )
+        ) {
+          currentOffice = 'skip';
+          currentSeat = null;
+        } else if (/\bmayor\b/iu.test(officeCol)) {
+          currentOffice = 'Mayor';
+          currentSeat = null;
+        } else if (/\bcouncil\b|\bward\s+\d+\b|\bat[-\s]?large\b/iu.test(officeCol)) {
+          currentOffice = 'Council';
+          const wardMatch = /\b(Ward\s+\d+|At[-\s]?Large)\b/iu.exec(officeCol);
+          currentSeat = wardMatch?.[1] !== undefined ? words(wardMatch[1]) : null;
+        } else if (/\bboard\s+of\s+education\b|\bschool\s+board\b/iu.test(officeCol)) {
+          currentOffice = 'Board of Education';
+          currentSeat = null;
+        }
+      }
+
+      if (currentOffice === null || currentOffice === 'skip') continue;
+
+      // Determine candidate name/vacancy cell and term dates (supports either multi-column layout
+      // or inline `Name  1/1/2026 - 12/31/2029` when name sits in the left/mid column).
+      let rawHolder = nameCol;
+      let rawDates = termCol;
+      if (
+        rawHolder === '' &&
+        officeCol !== '' &&
+        !/^(?:mayor|council|board\s+of\s+education)/iu.test(officeCol)
+      ) {
+        rawHolder = officeCol;
+        rawDates = full;
+      }
+      if (rawHolder === '') continue;
+
+      const { termStart, termEnd } = parseWyandotDateRange(rawDates !== '' ? rawDates : full);
+      if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
+
+      const officeTitle =
+        currentOffice === 'Mayor'
+          ? 'Mayor'
+          : currentOffice === 'Board of Education'
+            ? 'Board of Education Member'
+            : currentUnit.kind === 'city'
+              ? 'City Council Member'
+              : 'Village Council Member';
+      const bodyName =
+        currentOffice === 'Mayor'
+          ? null
+          : currentOffice === 'Board of Education'
+            ? 'Board of Education'
+            : currentUnit.kind === 'city'
+              ? 'City Council'
+              : 'Village Council';
+
+      // Strip any trailing street address/phone before inspecting name or VACANT token.
+      const cleanToken = words(rawHolder.split(',')[0] ?? '');
+      if (isExplicitVacancyText(cleanToken)) {
+        const vacantRow = makeOhVacantRow({
+          directory,
+          county: 'Wyandot',
+          unitName: currentUnit.name,
+          unitKind: currentUnit.kind,
+          officeTitle,
+          bodyName,
+          seat: currentSeat,
+          termStart,
+          termEnd,
+          sourceUrl,
+          readOn,
+          asOf: detectedAsOf,
+        });
+        if (vacantRow) rows.push(vacantRow);
+        continue;
+      }
+
+      if (CONTACT_SIGNAL_RE.test(cleanToken)) continue;
+      const parsed = parseOhioOfficerName(cleanToken);
+      if (parsed.holder === null) continue;
+
+      const row = makeOhRow({
+        directory,
+        county: 'Wyandot',
+        unitName: currentUnit.name,
+        unitKind: currentUnit.kind,
+        officeTitle,
+        bodyName,
+        holder: parsed.holder,
+        role: parsed.role,
+        termStart,
+        termEnd,
+        sourceUrl,
+        readOn,
+        asOf: detectedAsOf,
+      });
+      if (row) rows.push(row);
+    }
+  }
+
+  return finalizeOhioRows(rows);
+}
+
+// ============================================================================
 // 15. SCIOTO COUNTY — Single HTML page (16 townships; skips pioneer history)
 // ============================================================================
 
@@ -2606,6 +3009,15 @@ export async function readOhCountyDirectory(
           entry.edition_date,
         );
         break;
+      case 'oh-muskingum-townships-directory':
+        rows = parseMuskingumTownshipsHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
       case 'oh-noble-townships-directory':
         rows = parseNobleHtml(html, fetched.finalUrl, readOn, entry.directory, entry.edition_date);
         break;
@@ -2724,6 +3136,15 @@ export async function readOhCountyDirectory(
         entry.edition_date,
       );
       break;
+    case 'oh-putnam-villages-directory':
+      rows = parsePutnamVillagesPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
     case 'oh-union-townships-directory':
       rows = parseUnionPdfPages(
         pages,
@@ -2747,6 +3168,15 @@ export async function readOhCountyDirectory(
       break;
     case 'oh-wyandot-townships-directory':
       rows = parseWyandotPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'oh-wyandot-villages-directory':
+      rows = parseWyandotVillagesPdfPages(
         pages,
         fetched.finalUrl,
         readOn,

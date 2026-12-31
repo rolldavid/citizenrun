@@ -1,0 +1,10 @@
+{
+  "url": "https://carbonmt.gov/wp-json/wp/v2/posts?search=precinct&per_page=100",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "efad8b3f8a4cfeb0083335c4b17a4f785d2409c838ab797d89e8bc9a0fdf846e",
+  "contentType": "application/json",
+  "originalSha256": "c9258992836fb96af867998e4066d331635543c88990f3a45bb06b183410ad8c",
+  "transformations": [
+    "trimmed to 5 representative 2026 Carbon precinct candidate posts (sole filers, contested, withdrawal, empty) and replaced all candidate names with synthetic placeholders"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://www.westongov.com/wp-content/uploads/2026/08/2026-Official-Primary-Precinct-Results.pdf",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "013024a412159da75991a3c23f3fb06b6d20adad55e3a29a02298d6e9a901f91",
+  "contentType": "text/plain",
+  "originalSha256": "bced60f023ffc93e2b101a69b944e8d3f1857223be207d92348cc57327ee2219",
+  "transformations": [
+    "transcribed vision-OCR excerpt of 1 Weston County primary committee contest with synthetic candidate names"
+  ]
+}

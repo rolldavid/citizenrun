@@ -48,6 +48,7 @@ describe('wy-county-results', () => {
     expect(STATE_RESULTS_SOURCES.WY?.map((s) => s.id)).toEqual([
       'wy-sos-results',
       WY_COUNTY_SOURCE_ID,
+      'wy-november-canvass',
     ]);
     expect(wyCountyResults.expectedExportUrls?.('2026-11-03')).toHaveLength(3);
     expect(wyCountyResults.expectedExportUrls?.('2024-11-05')).toHaveLength(1);

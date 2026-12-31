@@ -93,11 +93,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
             quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
             citation: 'N.Y. Educ. Law § 416(4)'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null
@@ -185,11 +180,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
             quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
             citation: 'N.Y. Educ. Law § 416(4)'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null
@@ -255,11 +245,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
             quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
             citation: 'N.Y. Educ. Law § 416(4)'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
           - power: 'public-fund-investment'
             relevance: 2
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1723-A/'
@@ -325,11 +310,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
             quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
             citation: 'N.Y. Educ. Law § 416(4)'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null
@@ -466,11 +446,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
             quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
             citation: 'N.Y. Educ. Law § 2552'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null
@@ -542,11 +517,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
             quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
             citation: 'N.Y. Educ. Law § 2552'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null
@@ -616,11 +586,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
             quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
             citation: 'N.Y. Educ. Law § 2552'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null
@@ -692,11 +657,6 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
             quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
             citation: 'N.Y. Educ. Law § 2552'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
-            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
-            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay:
           local: true
         pay_range: null

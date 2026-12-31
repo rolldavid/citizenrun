@@ -29,9 +29,13 @@ export const MA_DLS_DATA_URL =
 /** Jurisdiction group codes in the DLS Gateway directory (`35` = Cities and Towns). */
 export const MA_DLS_MUNICIPAL_GROUP = '35';
 
+/** DLS department code for municipal Housing Authorities on the Gateway Search page. */
+export const MA_DLS_HOUSING_AUTHORITY_DEPT = '185';
+
 /** Default DLS department identifiers covering elected Massachusetts municipal offices. */
 export const MA_DLS_DEFAULT_DEPARTMENTS: readonly string[] = [
   '100', // Select Board / Mayor / Council
+  '185', // Housing Authority
   '200', // Assessors
   '300', // Clerk
   '400', // Treasurer / Collector
@@ -40,7 +44,6 @@ export const MA_DLS_DEFAULT_DEPARTMENTS: readonly string[] = [
   '610', // Library Trustees
   '620', // Board of Health
   '630', // School Committee
-  '640', // Housing Authority
   '650', // Cemetery / Water / Park / Light Commissions
 ];
 

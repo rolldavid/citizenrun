@@ -49,6 +49,7 @@ special_districts:
           quote: null
           citation: 'Neb. Rev. Stat. 35-506(2)'
           note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
+
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -502,6 +503,7 @@ special_districts:
           quote: null
           citation: 'Neb. Rev. Stat. 32-547'
           note: 'District board members and trustees are nominated and elected on the nonpartisan ballot.'
+
         powers:
           - power: 'property-tax-levy'
             relevance: 2
@@ -640,16 +642,12 @@ special_districts:
     enabling_statute:
       value: Neb. Rev. Stat. 12-913 (elected at a public meeting) (cemetery district)
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
-      quote:
-        permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
-        of the district
+      quote: permanent organization shall be effected by the election of a board of trustees consisting of three or five residents of the district
       citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
     elected:
       value: true
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
-      quote:
-        permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
-        of the district
+      quote: permanent organization shall be effected by the election of a board of trustees consisting of three or five residents of the district
       citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
     classifier:
       function_names:
@@ -764,9 +762,7 @@ special_districts:
         term_years:
           value: 2
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
-          quote:
-            permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
-            of the district
+          quote: permanent organization shall be effected by the election of a board of trustees consisting of three or five residents of the district
           citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
         term_limit_terms: null
         schedule: ne_district_annual_meeting
@@ -792,24 +788,18 @@ special_districts:
             - 3
             - 5
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=12-913
-          quote:
-            permanent organization shall be effected by the election of a board of trustees consisting of three or five residents
-            of the district
+          quote: permanent organization shall be effected by the election of a board of trustees consisting of three or five residents of the district
           citation: Neb. Rev. Stat. 12-913 (elected at a public meeting)
   - key: public-power-or-irrigation-district
     enabling_statute:
       value: Neb. Rev. Stat. 32-512; 70-803 (public power or irrigation district)
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
-      quote:
-        their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director
-        shall be not more than six years
+      quote: their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director shall be not more than six years
       citation: Neb. Rev. Stat. 32-512; 70-803
     elected:
       value: true
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
-      quote:
-        their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director
-        shall be not more than six years
+      quote: their successors shall be nominated and elected on the nonpartisan ballot ... The term of each elected director shall be not more than six years
       citation: Neb. Rev. Stat. 32-512; 70-803
     classifier:
       function_names:
@@ -892,7 +882,7 @@ special_districts:
           value: false
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
           quote: their successors shall be nominated and elected on the nonpartisan ballot
-          citation: Neb. Rev. Stat. 32-512
+          citation: Neb. Rev. Stat. 32-512(1)
         powers: []
         pay: null
         pay_range: null
@@ -2449,16 +2439,12 @@ special_districts:
     enabling_statute:
       value: Neb. Rev. Stat. 32-513; 2-3213 (natural resources district)
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
-      quote:
-        candidates for the board of directors of natural resources districts shall be elected for four-year terms at the
-        statewide general election
+      quote: candidates for the board of directors of natural resources districts shall be elected for four-year terms at the statewide general election
       citation: Neb. Rev. Stat. 32-513; 2-3213
     elected:
       value: true
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
-      quote:
-        candidates for the board of directors of natural resources districts shall be elected for four-year terms at the
-        statewide general election
+      quote: candidates for the board of directors of natural resources districts shall be elected for four-year terms at the statewide general election
       citation: Neb. Rev. Stat. 32-513; 2-3213
     classifier:
       function_names:
@@ -2534,9 +2520,7 @@ special_districts:
         term_years:
           value: 4
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
-          quote:
-            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
-            the statewide general election
+          quote: candidates for the board of directors of natural resources districts shall be elected for four-year terms at the statewide general election
           citation: Neb. Rev. Stat. 32-513; 2-3213
         term_limit_terms: null
         term_start:
@@ -2554,10 +2538,8 @@ special_districts:
         partisan:
           value: false
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
-          quote:
-            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
-            the statewide general election
-          citation: Neb. Rev. Stat. 32-513; 2-3213
+          quote: District directors shall be elected on the nonpartisan ballot.
+          citation: Neb. Rev. Stat. 32-513
         powers: []
         pay: null
         pay_range: null
@@ -3321,16 +3303,12 @@ special_districts:
     enabling_statute:
       value: Neb. Rev. Stat. 31-301 and after (dike, levee or drainage district)
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=31-407
-      quote:
-        At all elections following the election by which the district is organized, each voter shall have one vote for
-        each unit of benefit then apportioned against the land owned by the voter.
+      quote: At all elections following the election by which the district is organized, each voter shall have one vote for each unit of benefit then apportioned against the land owned by the voter.
       citation: Neb. Rev. Stat. 31-301 and after
     elected:
       value: false
       source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=31-407
-      quote:
-        At all elections following the election by which the district is organized, each voter shall have one vote for
-        each unit of benefit then apportioned against the land owned by the voter.
+      quote: At all elections following the election by which the district is organized, each voter shall have one vote for each unit of benefit then apportioned against the land owned by the voter.
       citation: Neb. Rev. Stat. 31-301 and after
     classifier:
       function_names:

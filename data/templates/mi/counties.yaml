@@ -395,6 +395,10 @@ government_types:
             citation: 'MCL 333.2413'
         pay:
           local: true
+          set_by: county_commission
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-415'
+          quote: 'A member of the county board of commissioners shall receive the compensation and mileage reimbursement fixed by resolution of the county board of commissioners or for a county which has a county officers compensation commission, fixed by a determination of the county officers compensation commission which is not rejected.'
+          citation: 'MCL 46.415(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -483,6 +487,10 @@ government_types:
             citation: 'MCL 333.2413'
         pay:
           local: true
+          set_by: county_commission
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-415'
+          quote: 'A member of the county board of commissioners shall receive the compensation and mileage reimbursement fixed by resolution of the county board of commissioners or for a county which has a county officers compensation commission, fixed by a determination of the county officers compensation commission which is not rejected.'
+          citation: 'MCL 46.415(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -768,6 +776,10 @@ government_types:
             citation: 'MCL 51.75'
         pay:
           local: true
+          set_by: county_commission
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-401'
+          quote: 'The county board of commissioners of each county in this state may direct the payment to the sheriff, under-sheriff, and deputy sheriffs and to the county clerk, county treasurer, register of deeds, and their deputies out of the general fund in the treasury of the county, salaries as the board considers proper.'
+          citation: 'MCL 45.401(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -833,6 +845,10 @@ government_types:
             citation: 'MCL 168.23(1)'
         pay:
           local: true
+          set_by: county_commission
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-401'
+          quote: 'The county board of commissioners of each county in this state may direct the payment to the sheriff, under-sheriff, and deputy sheriffs and to the county clerk, county treasurer, register of deeds, and their deputies out of the general fund in the treasury of the county, salaries as the board considers proper.'
+          citation: 'MCL 45.401(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -906,6 +922,10 @@ government_types:
             citation: 'MCL 168.23(1)'
         pay:
           local: true
+          set_by: county_commission
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-401'
+          quote: 'The county board of commissioners of each county in this state may direct the payment to the sheriff, under-sheriff, and deputy sheriffs and to the county clerk, county treasurer, register of deeds, and their deputies out of the general fund in the treasury of the county, salaries as the board considers proper.'
+          citation: 'MCL 45.401(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1107,6 +1127,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: county_commission
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-401'
+          quote: 'The county board of commissioners of each county in this state may direct the payment to the sheriff, under-sheriff, and deputy sheriffs and to the county clerk, county treasurer, register of deeds, and their deputies out of the general fund in the treasury of the county, salaries as the board considers proper.'
+          citation: 'MCL 45.401(1)'
         pay_range: null
         benefits: null
         eligibility:

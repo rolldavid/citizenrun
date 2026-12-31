@@ -6,6 +6,7 @@ import { SOURCE as wySource } from '../wy.ts';
 import { resolveResultContest } from '../contest.ts';
 import type { InventoryResolveContext } from '../contest.ts';
 import { resolveOffice } from './wy.ts';
+import { parseWyLocalContestTitle } from './wy.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results-3/wy');
 const URL_OF = 'https://sos.wyo.gov/Elections/Docs/2024/2024_Wyoming_General_Results.zip';
@@ -229,5 +230,181 @@ describe('Wyoming results contest map', () => {
     expect(resolveOffice({ ...baseRow, office_text: 'Wyoming Secretary of State' }, PARSE)).toBe(
       'wy-sos',
     );
+  });
+
+  it('parses verified Wyoming county, municipal, school, college, special-district, and 2YR unexpired local titles', () => {
+    expect(parseWyLocalContestTitle('COUNTY COMMISSIONER', 'Big Horn County')).toMatchObject({
+      officeTypeId: 'county-commission',
+      unitName: 'Big Horn County',
+      shortTerm: false,
+    });
+    expect(parseWyLocalContestTitle('CNTY CLERK', 'Crook County')).toMatchObject({
+      officeTypeId: 'county-clerk',
+      unitName: 'Crook County',
+    });
+    expect(parseWyLocalContestTitle('DIST COURT CLERK', 'Crook County')).toMatchObject({
+      officeTypeId: 'county-row-other',
+      disambiguator: 'Clerk of District Court',
+      unitName: 'Crook County',
+    });
+    expect(parseWyLocalContestTitle('CO. ATTORNEY', 'Niobrara County')).toMatchObject({
+      officeTypeId: 'district-attorney',
+      unitName: 'Niobrara County',
+    });
+    expect(parseWyLocalContestTitle('CLERK OF THE DISTRICT COURT', 'Park County')).toMatchObject({
+      officeTypeId: 'county-row-other',
+      disambiguator: 'Clerk of District Court',
+      unitName: 'Park County',
+    });
+    expect(parseWyLocalContestTitle('TOWN OF BASIN MAYOR', 'Big Horn County')).toMatchObject({
+      officeTypeId: 'mayor',
+      unitName: 'BASIN',
+    });
+    expect(parseWyLocalContestTitle('MAYOR TOWN OF MEETEETSE', 'Park County')).toMatchObject({
+      officeTypeId: 'mayor',
+      unitName: 'MEETEETSE',
+    });
+    expect(
+      parseWyLocalContestTitle('COUNCIL MEMBER CITY OF CODY WARD 2', 'Park County'),
+    ).toMatchObject({
+      officeTypeId: 'city-council',
+      unitName: 'CODY',
+      districtLabel: 'Ward 2',
+      shortTerm: false,
+    });
+    expect(
+      parseWyLocalContestTitle('CITY COUNCIL GREEN RIVER WARD III', 'Sweetwater County'),
+    ).toMatchObject({
+      officeTypeId: 'city-council',
+      unitName: 'GREEN RIVER',
+      districtLabel: 'Ward 3',
+    });
+    // 2YR unexpired term stays distinct from the regular 4-year seat.
+    expect(
+      parseWyLocalContestTitle('TOWN OF BURLINGTON COUNCIL 2YR', 'Big Horn County'),
+    ).toMatchObject({
+      officeTypeId: 'city-council',
+      unitName: 'BURLINGTON',
+      shortTerm: true,
+      termYears: 2,
+    });
+    expect(parseWyLocalContestTitle('MOORCROFT COUNCIL MEMBER-2YR', 'Crook County')).toMatchObject({
+      officeTypeId: 'city-council',
+      unitName: 'MOORCROFT',
+      shortTerm: true,
+      termYears: 2,
+    });
+    // Short names and special districts.
+    expect(parseWyLocalContestTitle('CCSD - HULETT TRUSTEE', 'Crook County')).toMatchObject({
+      officeTypeId: 'school-board',
+      unitName: 'Crook County School District 1',
+      districtLabel: 'HULETT',
+    });
+    expect(parseWyLocalContestTitle('CCMSD - AT LARGE TRUSTEE', 'Crook County')).toMatchObject({
+      officeTypeId: 'hospital-district-board',
+      unitName: 'Crook County Medical Services District',
+    });
+    expect(parseWyLocalContestTitle('CCNRD - RURAL', 'Crook County')).toMatchObject({
+      officeTypeId: 'soil-water-conservation-board',
+      unitName: 'Crook County Natural Resource District',
+      districtLabel: 'RURAL',
+    });
+    expect(parseWyLocalContestTitle('CCSCSD TRUSTEE', 'Crook County')).toMatchObject({
+      officeTypeId: 'special-district-other',
+      unitName: 'Crook County Senior Citizens Service District',
+    });
+    expect(parseWyLocalContestTitle('NCSD 1 TTEE AT-LARGE', 'Niobrara County')).toMatchObject({
+      officeTypeId: 'school-board',
+      unitName: 'Niobrara County School District 1',
+    });
+    expect(
+      parseWyLocalContestTitle('NWC TRUSTEE SUBDISTRICT A - POWELL', 'Park County'),
+    ).toMatchObject({
+      officeTypeId: 'community-college-board',
+      unitName: 'Northwest College',
+      districtLabel: 'SUBDISTRICT A - POWELL',
+    });
+    expect(
+      parseWyLocalContestTitle('SW SCHOOL DIST #1 2YR RS AREA', 'Sweetwater County'),
+    ).toMatchObject({
+      officeTypeId: 'school-board',
+      unitName: 'Sweetwater County School District 1',
+      shortTerm: true,
+      termYears: 2,
+    });
+    expect(
+      parseWyLocalContestTitle('DISTRICT DIRECTOR MEETEETSE MUSUEM', 'Park County'),
+    ).toMatchObject({
+      officeTypeId: 'special-district-other',
+      unitName: 'MEETEETSE Museum District',
+    });
+  });
+
+  it('resolves county-scoped Wyoming local titles against ParseContext offices and disambiguates County Clerk vs Clerk of District Court', () => {
+    const localParse: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'wy-big-horn-county-clerk',
+          title: 'Big Horn County Clerk',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:county:56003',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wy-big-horn-county-clerk-of-district-court',
+          title: 'Big Horn County Clerk of District Court',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:county:56003',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wy-big-horn-county-coroner',
+          title: 'Big Horn County Coroner',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:county:56003',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'wy-basin-town-mayor',
+          title: 'Basin town Mayor',
+          jurisdictionKey: 'census:100002',
+          districtKey: 'tiger:place:5605320',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const row = (office_text: string, jurisdiction_text = 'Big Horn County') => ({
+      name: 'Jordan Ellis',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text,
+      district_text: null,
+      jurisdiction_text,
+      party: null,
+      filed_on: null,
+      status: 'filed' as const,
+      election_date: '2026-11-03',
+      source_url:
+        'https://www.bighorncountywy.gov/images/Official_General_Election_Summary_Report_2026.pdf',
+    });
+
+    expect(resolveOffice(row('COUNTY CLERK'), localParse)).toBe('wy-big-horn-county-clerk');
+    expect(resolveOffice(row('CLERK OF DISTRICT COURT'), localParse)).toBe(
+      'wy-big-horn-county-clerk-of-district-court',
+    );
+    expect(resolveOffice(row('COUNTY CORONER'), localParse)).toBe('wy-big-horn-county-coroner');
+    expect(resolveOffice(row('TOWN OF BASIN MAYOR'), localParse)).toBe('wy-basin-town-mayor');
   });
 });

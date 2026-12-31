@@ -25,6 +25,14 @@ import {
   readUtDemocraticCountyOfficers,
 } from '../../../sources/state-local-rosters/ut-party-batch1.ts';
 import {
+  UT_PMN_MINUTES,
+  readUtPmnMinutes,
+} from '../../../sources/state-local-rosters/ut-pmn-minutes.ts';
+import {
+  UT_SCHOOL_COMMUNITY_COUNCILS,
+  readUtSchoolCommunityCouncils,
+} from '../../../sources/state-local-rosters/ut-school-councils.ts';
+import {
   UT_UAC_COUNTIES,
   readUtUacCounties,
 } from '../../../sources/state-local-rosters/ut-uac-counties.ts';
@@ -36,6 +44,8 @@ export const READERS: readonly DirectoryReader[] = [
   [UT_USBE_SCHOOL_WEBSITES.key, readUtUsbeSchoolWebsites],
   [UT_DEMOCRATIC_COUNTY_OFFICERS.key, readUtDemocraticCountyOfficers],
   [UT_USA_SHERIFFS.key, readUtUsaSheriffs],
+  [UT_PMN_MINUTES.key, (ctx) => readUtPmnMinutes(ctx)],
+  [UT_SCHOOL_COMMUNITY_COUNCILS.key, (ctx) => readUtSchoolCommunityCouncils(ctx)],
   [UT_UAC_COUNTIES.key, (ctx) => readUtUacCounties(ctx)],
   [UT_UAC_COUNTY_DIRECTORY.key, readUtUacCountyDirectory],
 ];

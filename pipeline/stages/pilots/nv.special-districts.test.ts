@@ -195,6 +195,7 @@ describe('Nevada special districts', () => {
         true,
         [['soil-water-conservation-board', 5, 4, 'nv_district_conservation', false]],
       ],
+      ['general-improvement-district-ex-officio', false, []],
       [
         'general-improvement-district',
         true,
@@ -223,7 +224,8 @@ describe('Nevada special districts', () => {
     }
     expect(Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
       'conservation-district active': 28,
-      'general-improvement-district active': 50,
+      'general-improvement-district active': 49,
+      'general-improvement-district-ex-officio active': 1,
       'general-improvement-district-water active': 10,
       'housing-authority active': 2,
       'irrigation-district active': 3,

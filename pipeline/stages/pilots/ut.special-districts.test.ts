@@ -210,7 +210,19 @@ describe('Utah special districts', () => {
       ['body-made-by-an-agreement-between-governments', false],
       ['special-service-district', false],
       ['public-infrastructure-district', true],
+      ['elected-local-district', true],
     ]);
+    // Snyderville Basin Water Reclamation (census:158575) and Midway Sanitation (census:158611)
+    // moved from appointed interlocal agreement bodies to the elected local-district block.
+    const interlocal = template.special_districts.find(
+      (b) => b.key === 'body-made-by-an-agreement-between-governments',
+    );
+    const electedLocal = template.special_districts.find((b) => b.key === 'elected-local-district');
+    expect(interlocal?.classifier.unit_keys).not.toContain('census:158575');
+    expect(interlocal?.classifier.unit_keys).not.toContain('census:158611');
+    expect(electedLocal?.classifier.unit_keys).toContain('census:158575');
+    expect(electedLocal?.classifier.unit_keys).toContain('census:158611');
+    expect(electedLocal?.classifier.unit_keys?.length).toBe(21);
   });
 
   it('a landowner or appointed district gets no office', () => {
@@ -256,35 +268,58 @@ describe('Utah special districts', () => {
     ).toBe(null);
   });
 
-  it('a district kind left to the charter becomes a placeholder', () => {
-    // Water conservancy (17B-2a-1005), metropolitan water (17B-2a-604) and improvement districts
-    // (17B-2a-404), fire protection districts (17B-2a-305) and service areas (17B-2a-905) have
-    // boards elected or appointed as the creating petition or resolution provides: no block, and
-    // the placeholder office with no count, term or election.
+  it('a district kind left to the charter becomes a placeholder, while notice-proven districts get elected boards', () => {
+    // Water conservancy (17B-2a-1005), metropolitan water (17B-2a-604), and service areas
+    // (17B-2a-905) without a cancelled-election proof remain placeholders.
     expect(offices(WEBER_BASIN_CONSERVANCY)).toEqual(
       placeholder(WEBER_BASIN_CONSERVANCY, 'Weber Basin Water Conservancy District'),
     );
     expect(offices(PROVO_METROPOLITAN_WATER)).toEqual(
       placeholder(PROVO_METROPOLITAN_WATER, 'Provo Metropolitan Water District'),
     );
-    expect(offices(WEBER_FIRE)).toEqual(placeholder(WEBER_FIRE, 'Weber Fire District'));
     expect(offices(UNIFIED_FIRE_SERVICE_AREA)).toEqual(
       placeholder(UNIFIED_FIRE_SERVICE_AREA, 'Unified Fire Service Area'),
     );
-    expect(offices(HOOPER_WATER_IMPROVEMENT)).toEqual(
-      placeholder(HOOPER_WATER_IMPROVEMENT, 'Hooper Water Improvement District'),
-    );
+    // Districts proven elected by cancelled-election notices or elected-board minutes expand to
+    // elected boards of trustees rather than bare placeholders.
+    expect(offices(WEBER_FIRE)).toEqual([
+      [
+        'Weber Fire District Board of Trustees',
+        'special-district-other',
+        1,
+        false,
+        `county_approx:${WEBER_FIRE}`,
+      ],
+    ]);
+    expect(offices(HOOPER_WATER_IMPROVEMENT)).toEqual([
+      [
+        'Hooper Water Improvement District Board of Trustees',
+        'special-district-other',
+        1,
+        false,
+        `county_approx:${HOOPER_WATER_IMPROVEMENT}`,
+      ],
+    ]);
   });
 
-  it('an unclassified special district gets a placeholder', () => {
-    expect(offices(CENTRAL_DAVIS_SEWER)).toEqual(
-      placeholder(CENTRAL_DAVIS_SEWER, 'Central Davis Sewer District'),
-    );
+  it('a sewer district proven elected by cancelled-election notices gets an elected board', () => {
+    expect(offices(CENTRAL_DAVIS_SEWER)).toEqual([
+      [
+        'Central Davis Sewer District Board of Trustees',
+        'special-district-other',
+        1,
+        false,
+        `county_approx:${CENTRAL_DAVIS_SEWER}`,
+      ],
+    ]);
   });
 
   it('elections follow the schedules: no office of the family has one', () => {
-    // None of the saved units has a scheduled contest, and a placeholder office has no schedule.
+    // None of the saved units has a scheduled contest; three remain placeholders and three are
+    // elected local-district boards whose local schedule emits no statewide contests here.
     let familyOffices = 0;
+    let placeholderCount = 0;
+    let electedCount = 0;
     for (const capture of [first, second]) {
       for (const unit of capture.units.jurisdictions) {
         if (!unit.source_key.startsWith('census:')) {
@@ -292,23 +327,21 @@ describe('Utah special districts', () => {
         }
         for (const office of officesOf(capture.run, unit.source_key)) {
           familyOffices += 1;
-          expect(office.placeholder, office.title).toBe(true);
+          if (office.placeholder) placeholderCount += 1;
+          else electedCount += 1;
           expect(electionsOf(capture.run, office.slug), office.title).toEqual([]);
         }
       }
     }
-    // The six placeholders above; the sixteen classified units have none.
+    // Three placeholders + three notice-proven elected boards; the sixteen appointed units have none.
     expect(familyOffices).toBe(6);
+    expect(placeholderCount).toBe(3);
+    expect(electedCount).toBe(3);
   });
 });
 
 // D-942: the statute pass on the merged template (the folder data/templates/ut), expanded with the
-// registered Utah module over this family's saved units. Utah writes no special-district office
-// entry: every block is appointed or landowner-elected by statute, and every other kind's board is
-// elected or appointed as the district's own creating petition, resolution or governing document
-// provides (17B-2a-305, 17B-2a-404, 17B-2a-604, 17B-2a-905, 17B-2a-1005, 17B-1-1402, 17D-1-301,
-// 17D-4-202, 11-13-206). So the pass has no entry for statute powers, a term start (17B-1-303) or
-// pay (17B-1-307: set by each board, no cap) to sit on, and these cases pin that.
+// registered Utah module over this family's saved units.
 const MERGED = join(repoRoot(), 'data', 'templates', 'ut');
 
 describe('Utah statute pass, special-district', () => {
@@ -338,19 +371,18 @@ describe('Utah statute pass, special-district', () => {
       ['body-made-by-an-agreement-between-governments', false, 0],
       ['special-service-district', false, 0],
       ['public-infrastructure-district', true, 1],
+      ['elected-local-district', true, 1],
     ]);
   });
 
-  it('a district left to its creation keeps a bare placeholder with no powers or pay', () => {
-    // special-district-other has no national default, and a placeholder takes no powers and no
-    // pay (PIPE-expand step 2), so each office has no power row and every pay column null.
-    for (const key of [
-      WEBER_BASIN_CONSERVANCY,
-      PROVO_METROPOLITAN_WATER,
-      WEBER_FIRE,
-      HOOPER_WATER_IMPROVEMENT,
-      CENTRAL_DAVIS_SEWER,
-    ]) {
+  it('unclassified charter districts keep bare placeholders while notice-proven districts get elected boards with no powers or pay', () => {
+    for (const [key, isPlaceholder] of [
+      [WEBER_BASIN_CONSERVANCY, true],
+      [PROVO_METROPOLITAN_WATER, true],
+      [WEBER_FIRE, false],
+      [HOOPER_WATER_IMPROVEMENT, false],
+      [CENTRAL_DAVIS_SEWER, false],
+    ] as const) {
       const found = officesOf(merged, key);
       expect(
         found.map((o) => [
@@ -363,7 +395,7 @@ describe('Utah statute pass, special-district', () => {
           o.pay_max_period,
         ]),
         key,
-      ).toEqual([['special-district-other', true, null, null, null, null, null]]);
+      ).toEqual([['special-district-other', isPlaceholder, null, null, null, null, null]]);
       const slugs = new Set(found.map((o) => o.slug));
       expect(
         merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),

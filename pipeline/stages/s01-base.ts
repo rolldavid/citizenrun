@@ -11,6 +11,7 @@ import type {
 } from '@citizenrun/shared';
 import { BDistrictSchema, BGeometrySchema, BJurisdictionSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { readPageIndex, writePageIndex } from '../crawlers/page-index.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
 import {
   validateWebsite,
@@ -18,9 +19,12 @@ import {
   websiteOutcome,
   websiteRequestUrl,
 } from '../crawlers/website-validate.ts';
+import { PageIndexRowSchema } from '../extract/stage6-files.ts';
+import type { PageIndexRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
 import {
+  loadNonCensusUnits,
   loadBoundarySources,
   loadPrecinctMaps,
   loadPrecinctRollout,
@@ -29,6 +33,7 @@ import {
   precinctMapForState,
 } from '../lib/data-files.ts';
 import type {
+  NonCensusUnitEntry,
   BoundarySource,
   PrecinctMapEntry,
   PrecinctRolloutRow,
@@ -182,12 +187,14 @@ import {
   iowaTownshipCousubs,
   joinRateCheck,
   joinUnits,
+  kansasTownshipCousubs,
   refusedPlaceOverrides,
   schoolJoinPermille,
   unjoinedConnecticutTowns,
 } from './base/joins.ts';
 import type { TigerGeoids } from './base/joins.ts';
 import {
+  addedUnitJurisdictionRow,
   cousubTownshipJurisdictionRow,
   jurisdictionName,
   stateJurisdictionRow,
@@ -258,6 +265,39 @@ export class UnitOverrideRefused extends Error {
   }
 }
 
+/** An added unit in `data/added-units.yaml` whose key collides with an existing jurisdiction key. */
+export class AddedUnitKeyCollisionError extends Error {
+  override readonly name = 'AddedUnitKeyCollisionError';
+  constructor(keys: readonly string[]) {
+    super(`added-units.yaml key collides with existing jurisdiction: ${keys.join(', ')}`);
+  }
+}
+
+/**
+ * Emits validated `BJurisdiction` rows for all `data/added-units.yaml` entries in `state`,
+ * rejecting any key that collides with an already-emitted jurisdiction.
+ */
+export function emitAddedUnitJurisdictions(input: {
+  readonly addedUnits: readonly NonCensusUnitEntry[];
+  readonly state: string;
+  readonly existingKeys: ReadonlySet<string>;
+  readonly register: TimezoneRegister;
+  readonly checkedAt: string;
+}): BJurisdiction[] {
+  const matching = input.addedUnits.filter((unit) => unit.state === input.state);
+  const collisions = matching.map((unit) => unit.key).filter((key) => input.existingKeys.has(key));
+  if (collisions.length > 0) {
+    throw new AddedUnitKeyCollisionError(collisions);
+  }
+  return matching.map((unit) =>
+    addedUnitJurisdictionRow({
+      unit,
+      register: input.register,
+      checkedAt: input.checkedAt,
+    }),
+  );
+}
+
 /** The TIGER STATE row of a state differs from the pipeline's table of states: a table error. */
 export class StateTableError extends Error {
   override readonly name = 'StateTableError';
@@ -284,6 +324,7 @@ type RunInputs = {
   acs?: Promise<{ rows: readonly AcsRow[] | null; fileUrl: string | null; needsSeed: boolean }>;
   register?: Promise<TimezoneRegister>;
   overrides?: Promise<readonly UnitOverride[]>;
+  addedUnits?: Promise<readonly NonCensusUnitEntry[]>;
   boundaries?: Promise<readonly BoundarySource[]>;
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
@@ -858,6 +899,7 @@ export async function runState(
   needsSeed.push(...nces.needsSeed);
   const register = await once(ctx, 'register', () => loadTimezoneRegister());
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
+  const addedUnits = await once(ctx, 'addedUnits', () => loadNonCensusUnits());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
   const aspep = await readAspep(ctx);
@@ -1033,7 +1075,13 @@ export async function runState(
     layers.features.get('cousub') ?? [],
     joined.owners,
   );
-  for (const township of iaTownships) {
+  const ksTownships = kansasTownshipCousubs(
+    state,
+    layers.features.get('cousub') ?? [],
+    joined.owners,
+  );
+  const extraTownships = [...iaTownships, ...ksTownships];
+  for (const township of extraTownships) {
     const key = districtKey('cousub', township.geoid);
     if (exact.has(key)) continue;
     exact.set(key, {
@@ -1047,6 +1095,10 @@ export async function runState(
   if (iaTownships.length > 0) {
     coverage.set('units:ia_township_cousub', iaTownships.length);
     ctx.log.info('districts.ia_townships', { state, count: iaTownships.length });
+  }
+  if (ksTownships.length > 0) {
+    coverage.set('units:ks_township_cousub', ksTownships.length);
+    ctx.log.info('districts.ks_townships', { state, count: ksTownships.length });
   }
 
   // Approximate and fallback districts, and the county districts they stand in through.
@@ -1475,7 +1527,7 @@ export async function runState(
     );
   }
   coverage.set('parent_unmatched', parentUnmatched);
-  if (iaTownships.length > 0) {
+  if (extraTownships.length > 0) {
     const countyKeyByGeoid = new Map<string, string>();
     for (const unit of units) {
       if (unit.kind === 'county' && unit.row.fips_county !== null) {
@@ -1485,7 +1537,7 @@ export async function runState(
         );
       }
     }
-    for (const township of iaTownships) {
+    for (const township of extraTownships) {
       const key = districtKey('cousub', township.geoid);
       const district = districtByKey.get(key);
       const popMeta = district?.field_meta['population'];
@@ -1525,6 +1577,17 @@ export async function runState(
       stateBudget,
     ),
   );
+  const addedJurisdictions = emitAddedUnitJurisdictions({
+    addedUnits,
+    state,
+    existingKeys: new Set(jurisdictions.map((row) => row.source_key)),
+    register,
+    checkedAt,
+  });
+  if (addedJurisdictions.length > 0) {
+    jurisdictions.push(...addedJurisdictions);
+    coverage.set('units:added', addedJurisdictions.length);
+  }
 
   for (const id of needsSeed) {
     coverage.set(`dataset_needs_seed:${id}`, 1);
@@ -1884,29 +1947,143 @@ function ncesSiteOf(
   return ncesWebsite(leaid === undefined ? undefined : leas?.get(leaid), checkedAt);
 }
 
+export type RecordedBody = {
+  readonly cacheKey: string;
+  readonly contentType: string | null;
+  readonly sha256: string;
+  readonly finalUrl: string;
+  readonly status: number;
+  readonly etag: string | null;
+  readonly lastModified: string | null;
+};
+
 /**
  * A fetcher that passes every request on and remembers where each answered page's body is, so the
- * home page a validation fetched is read from the cache, never requested a second time.
+ * home page a validation fetched — whether listed or discovered — is read from the cache and
+ * indexed without requesting it a second time.
  */
-function bodyRecorder(fetcher: Fetcher): {
+export function bodyRecorder(fetcher: Fetcher): {
   fetcher: Fetcher;
-  body(url: string): { cacheKey: string; contentType: string | null } | undefined;
+  body(url: string): RecordedBody | undefined;
 } {
-  const bodies = new Map<string, { cacheKey: string; contentType: string | null }>();
+  const bodies = new Map<string, RecordedBody>();
+  const remember = (url: string, entry: RecordedBody): void => {
+    bodies.set(url, entry);
+    try {
+      const parsed = new URL(url);
+      bodies.set(`${parsed.origin}${parsed.pathname}`, entry);
+    } catch {
+      // Ignore unparseable URL keys.
+    }
+  };
   return {
     fetcher: {
       async fetch(req) {
         const result = await fetcher.fetch(req);
         if (result.kind === 'ok') {
-          bodies.set(req.url, { cacheKey: result.cacheKey, contentType: result.contentType });
+          const entry: RecordedBody = {
+            cacheKey: result.cacheKey,
+            contentType: result.contentType,
+            sha256: result.sha256,
+            finalUrl: result.finalUrl,
+            status: result.status,
+            etag: result.etag,
+            lastModified: result.lastModified,
+          };
+          remember(req.url, entry);
+          remember(result.finalUrl, entry);
         }
         return result;
       },
       download: (req, key) => fetcher.download(req, key),
       stream: (req, consume) => fetcher.stream(req, consume),
     },
-    body: (url) => bodies.get(url),
+    body: (url) => {
+      const direct = bodies.get(url);
+      if (direct !== undefined) return direct;
+      try {
+        const parsed = new URL(url);
+        return bodies.get(`${parsed.origin}${parsed.pathname}`);
+      } catch {
+        return undefined;
+      }
+    },
   };
+}
+
+const VALID_SHA256 = /^[0-9a-f]{64}$/;
+const HTML_CONTENT_TYPE = /^(?:text\/html|application\/xhtml\+xml)\b/i;
+
+/**
+ * Merges newly validated unit home-page cache entries (both listed and discovered) into the
+ * state's page index so downstream contact and local stages can read them from cache with zero
+ * additional HTTP requests. Never overwrites a fresher crawl entry that already carries a body.
+ */
+async function persistValidatedHomePages(
+  ctx: RunContext,
+  state: string,
+  websites: ReadonlyMap<string, Site | null>,
+  recorder: { body(url: string): RecordedBody | undefined },
+  checkedAt: string,
+): Promise<void> {
+  if (ctx.bucket.dryRun) return;
+  const pending: PageIndexRow[] = [];
+  for (const [pid6, site] of websites) {
+    if (site === null) continue;
+    const found = recorder.body(site.url);
+    if (
+      found === undefined ||
+      found.status !== 200 ||
+      !VALID_SHA256.test(found.sha256) ||
+      !HTML_CONTENT_TYPE.test(found.contentType ?? '')
+    ) {
+      continue;
+    }
+    let host: string;
+    try {
+      host = new URL(site.url).hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    const parsed = PageIndexRowSchema.safeParse({
+      url: site.url,
+      host,
+      jurisdiction_key: unitKey(pid6),
+      kind: 'html',
+      status: found.status,
+      etag: found.etag,
+      last_modified: found.lastModified,
+      raw_sha256: found.sha256,
+      text_sha256: null,
+      fetched_at: checkedAt,
+      checked_at: checkedAt,
+      selected: true,
+      reason: 'unit_home_validated',
+    });
+    if (parsed.success) {
+      pending.push(parsed.data);
+    }
+  }
+  if (pending.length === 0) return;
+
+  const existing = new Map(await readPageIndex(ctx.bucket, state));
+  let added = 0;
+  for (const row of pending) {
+    const prior = existing.get(row.url);
+    if (
+      prior !== undefined &&
+      prior.raw_sha256 !== null &&
+      prior.checked_at !== null &&
+      prior.checked_at >= (row.checked_at ?? '')
+    ) {
+      continue;
+    }
+    existing.set(row.url, row);
+    added += 1;
+  }
+  if (added > 0) {
+    await writePageIndex(ctx.bucket, state, [...existing.values()]);
+  }
 }
 
 const dotgovLoads = new WeakMap<
@@ -1962,6 +2139,7 @@ async function websiteStep(
 ): Promise<{ websites: Map<string, Site | null>; dotgovEdition: string | null }> {
   const { coverage, checkedAt, previous } = input;
   const websites = new Map<string, Site | null>();
+  const recorder = bodyRecorder(ctx.fetcher);
   for (const name of WEBSITE_COUNTERS) coverage.set(name, 0);
   const withWebsite = input.units.filter((unit) => unit.webAddress !== null || unit.nces !== null);
   coverage.set('units_with_website', withWebsite.length);
@@ -1979,13 +2157,13 @@ async function websiteStep(
 
     let verdict = preferIpedsDistrictOffice
       ? await validateWebsiteWithHygiene(
-          ctx.fetcher,
+          recorder.fetcher,
           { webAddress: ipedsOffer.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
           state,
           { bucket: ctx.bucket },
         )
       : await validateWebsiteWithHygiene(
-          ctx.fetcher,
+          recorder.fetcher,
           { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
           state,
           { bucket: ctx.bucket },
@@ -2002,7 +2180,7 @@ async function websiteStep(
     // If the SECTOR 0 district-office candidate did not validate, fall back to the listed address.
     if (preferIpedsDistrictOffice && verdict.kind !== 'valid') {
       verdict = await validateWebsiteWithHygiene(
-        ctx.fetcher,
+        recorder.fetcher,
         { webAddress: primaryAddress, unitId: unit.pid6, state, kind: unit.kind ?? null },
         state,
         { bucket: ctx.bucket },
@@ -2019,7 +2197,7 @@ async function websiteStep(
       websiteRequestUrl(ncesFallback.address) !== websiteRequestUrl(primaryAddress)
     ) {
       const fallbackVerdict = await validateWebsiteWithHygiene(
-        ctx.fetcher,
+        recorder.fetcher,
         { webAddress: ncesFallback.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
         state,
         { bucket: ctx.bucket },
@@ -2041,7 +2219,7 @@ async function websiteStep(
       websiteRequestUrl(ipedsOffer.address) !== websiteRequestUrl(primaryAddress)
     ) {
       const fallbackVerdict = await validateWebsiteWithHygiene(
-        ctx.fetcher,
+        recorder.fetcher,
         { webAddress: ipedsOffer.address, unitId: unit.pid6, state, kind: unit.kind ?? null },
         state,
         { bucket: ctx.bucket },
@@ -2078,7 +2256,10 @@ async function websiteStep(
     (unit) =>
       (unit.webAddress === null && unit.nces === null) || clearedForDiscovery.has(unit.pid6),
   );
-  if (unlisted.length === 0) return { websites, dotgovEdition: null };
+  if (unlisted.length === 0) {
+    await persistValidatedHomePages(ctx, state, websites, recorder, checkedAt);
+    return { websites, dotgovEdition: null };
+  }
   const discoveryUnits =
     clearedForDiscovery.size === 0
       ? input.units
@@ -2089,7 +2270,6 @@ async function websiteStep(
   const wikidata = unlisted.some((unit) => wikidataCode(unit.feature) !== null)
     ? await wikidataSites(ctx, state)
     : [];
-  const recorder = bodyRecorder(ctx.fetcher);
   const discovered = await discoverWebsites({
     state,
     units: discoveryUnits,
@@ -2115,6 +2295,7 @@ async function websiteStep(
     },
   });
   for (const [pid6, site] of discovered) websites.set(pid6, site);
+  await persistValidatedHomePages(ctx, state, websites, recorder, checkedAt);
   ctx.log.info('websites.discovery', {
     state,
     units: unlisted.length,

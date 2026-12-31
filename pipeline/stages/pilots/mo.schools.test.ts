@@ -333,7 +333,7 @@ describe('MO school and education boards', () => {
         ['board-of-trustees-subdistricts', 'community-college-board', title, 1, true, district],
       ]);
       const office = officeTitled(metro, title);
-      expect(office.term_years, title).toBeNull();
+      expect(office.term_years, title).toBe(6);
       expect(office.body_size, title).toBeNull();
       expect(office.pay_annual_cents, title).toBeNull();
       expect(electionsOf(metro, office.slug), title).toEqual([]);

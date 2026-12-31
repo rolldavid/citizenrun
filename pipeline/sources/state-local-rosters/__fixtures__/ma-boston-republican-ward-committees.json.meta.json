@@ -1,0 +1,10 @@
+{
+  "url": "https://www.boston.gov/sites/default/files/file/2024/04/114%20-%202024%20-%2003-05-24%20-%20Republican%20Ward%20Committee%20-%20All%20wards.pdf",
+  "fetchedAt": "2026-12-27T11:16:03.672Z",
+  "sha256": "e5f749ba1d0c59eb4a857757ed2bdc4fa6dc3911a90067a784dc7a336471d5c9",
+  "contentType": "application/json",
+  "originalSha256": "42b30c0d34539c44fdf421592d4bf59338a9794a850813ae131e2ccdf0d561cb",
+  "transformations": [
+    "extracted positioned PDF text items from all 22 wards of the official March 5, 2024 Boston Republican Ward Committee results PDF as JSON"
+  ]
+}

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { PdfItem } from './va.ts';
 import {
@@ -9,6 +12,8 @@ import {
   wvSosPartyBatch23Period,
 } from './wv-sos-party-batch23.ts';
 
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
+
 function rowItems(y: number, cols: readonly [number, string][]): PdfItem[] {
   return cols.map(([x, str]) => ({ x, y, str, width: 10 }));
 }
@@ -17,6 +22,7 @@ describe('wv-sos-party-batch23 (WV SOS statutory executive committees)', () => {
   it('declares all six WV SOS executive committee sources and period bounds', () => {
     expect(WV_SOS_PARTY_BATCH23_SOURCES.map((s) => s.key)).toEqual([...SOURCE_IDS]);
     expect(wvSosPartyBatch23Period('2026-12-23')).toBe(true);
+    expect(wvSosPartyBatch23Period('2030-06-30')).toBe(true);
     expect(wvSosPartyBatch23Period('2026-05-01')).toBe(false);
     expect(wvSosPartyBatch23Period('2030-07-01')).toBe(false);
   });
@@ -72,11 +78,64 @@ describe('wv-sos-party-batch23 (WV SOS statutory executive committees)', () => {
     expect(res.rows[0]?.unit.county).toBe('Barbour County');
     expect(res.rows[0]?.holder?.full).toBe('Alice Sample');
     expect(res.rows[0]?.selection).toBe('elected');
-    expect(res.rows[0]?.termStart).toBe('2026-05-12');
+    expect(res.rows[0]?.termStart).toBe('2026-07-01');
+    expect(res.rows[0]?.termEnd).toBe('2030-06-30');
     expect(res.rows[1]?.holder?.full).toBe('Bob Example');
     expect(res.rows[1]?.selection).toBe('appointed');
     expect(res.rows[1]?.termStart).toBe('2026-08-10');
+    expect(res.rows[1]?.termEnd).toBe('2030-06-30');
     expect(res.rows[1]?.asOf).toBe('2026-08-10');
+  });
+
+  it('recovers center-aligned wide districts, long names, blank-county state seats, and future-date typos from real PDF geometry', () => {
+    const fixture = JSON.parse(
+      readFileSync(join(FIXTURES, 'wv-sos-executive-committees.json'), 'utf8'),
+    ) as {
+      readonly repCountyPage: readonly PdfItem[];
+      readonly demCountyPage: readonly PdfItem[];
+      readonly demStatePage: readonly PdfItem[];
+    };
+
+    const repCounty = parseWvCountyExecutivePages(
+      [fixture.repCountyPage],
+      'republican',
+      '2026-12-27',
+    );
+    expect(repCounty.kind).toBe('ok');
+    if (repCounty.kind !== 'ok') return;
+    expect(repCounty.rows).toHaveLength(2);
+    expect(repCounty.counts.unread).toBe(1);
+    expect(repCounty.rows[0]?.unit.name).toBe('Lewis County Republican Party');
+    expect(repCounty.rows[0]?.seat).toBe('Courthouse-Collins Settlement');
+    expect(repCounty.rows[0]?.holder?.full).toBe('Alice Sample');
+    expect(repCounty.rows[0]?.termStart).toBe('2026-07-01');
+    expect(repCounty.rows[0]?.termEnd).toBe('2030-06-30');
+    // Future-year clerical typo (10/21/2027) falls back to statutory 2026-07-01 and never poisons asOf.
+    expect(repCounty.rows[1]?.holder?.full).toBe('Beth Example');
+    expect(repCounty.rows[1]?.termStart).toBe('2026-07-01');
+    expect(repCounty.rows[1]?.asOf).toBe('2026-05-12');
+
+    const demCounty = parseWvCountyExecutivePages(
+      [fixture.demCountyPage],
+      'democratic',
+      '2026-12-27',
+    );
+    expect(demCounty.kind).toBe('ok');
+    if (demCounty.kind !== 'ok') return;
+    expect(demCounty.rows).toHaveLength(2);
+    expect(demCounty.rows[0]?.unit.name).toBe('Monongalia County Democratic Party');
+    expect(demCounty.rows[0]?.holder?.full).toBe('Caroline Montgomery Example');
+    expect(demCounty.rows[1]?.termStart).toBe('2026-08-10');
+
+    const demState = parseWvStateExecutivePages([fixture.demStatePage], 'democratic', '2026-12-27');
+    expect(demState.kind).toBe('ok');
+    if (demState.kind !== 'ok') return;
+    expect(demState.rows).toHaveLength(1);
+    expect(demState.rows[0]?.officeTitle).toBe('State Executive Committee Member, District 3');
+    expect(demState.rows[0]?.seat).toBe('District 3');
+    expect(demState.rows[0]?.holder?.full).toBe('Elena Sample');
+    expect(demState.rows[0]?.termStart).toBe('2026-07-01');
+    expect(demState.rows[0]?.termEnd).toBe('2030-06-30');
   });
 
   it('parses State Executive Committee PDF where DISTRICT precedes COUNTY', () => {

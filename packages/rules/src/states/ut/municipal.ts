@@ -426,12 +426,29 @@ function filingTracks(
 // Certification (D-322): the board of municipal canvassers canvasses no later than 14 calendar days
 // after a municipal primary or general election.
 
+const CANVASS_PRIOR_FROM: IsoDate = '2018-01-01';
+const CANVASS_PRIOR_TO: IsoDate = '2025-05-06';
+
 const CANVASS_2023_GENERAL = cite(
   'H.B. 2001 (2023 Second Special Session), Utah Code 20A-1-207(12)',
   HB_2001_2023_S2,
   'December 6, 2023, for the 2023 municipal general election',
   '2023-06-17',
   '2023-12-31',
+);
+const CANVASS_GENERAL_PRIOR = cite(
+  'Utah Code 20A-4-301(2)(b)',
+  `${XCODE}Title20A/Chapter4/20A-4-S301.html`,
+  'The board of municipal canvassers shall meet to canvass the returns of a municipal general election no sooner than seven days after the election and no later than 14 days after the election.',
+  CANVASS_PRIOR_FROM,
+  CANVASS_PRIOR_TO,
+);
+const CANVASS_PRIMARY_PRIOR = cite(
+  'Utah Code 20A-4-301(2)(b)',
+  `${XCODE}Title20A/Chapter4/20A-4-S301.html`,
+  'The board of municipal canvassers shall meet to canvass the returns of a municipal primary election no sooner than seven days after the election and no later than 14 days after the election.',
+  CANVASS_PRIOR_FROM,
+  CANVASS_PRIOR_TO,
 );
 const CANVASS_GENERAL = cite(
   'Utah Code 20A-4-301(2)(b)(i)',
@@ -450,20 +467,24 @@ function certificationDate(input: {
   readonly office: OfficeRef;
   readonly contest: ContestRef;
 }): Computed<IsoDate> | null {
-  if (input.office.schedule === UT_MUNI_UNANCHORED) {
-    return null;
-  }
   if (input.contest.kind === 'general' && input.contest.date === '2023-11-21') {
     return computed('2023-12-06', CANVASS_2023_GENERAL);
   }
-  if (input.contest.date < CANVASS_GENERAL.validFrom) {
+  if (input.contest.date < CANVASS_PRIOR_FROM) {
     return null;
   }
+  const prior = input.contest.date < CANVASS_GENERAL.validFrom;
   switch (input.contest.kind) {
     case 'primary':
-      return computed(addDays(input.contest.date, 14), CANVASS_PRIMARY);
+      return computed(
+        addDays(input.contest.date, 14),
+        prior ? CANVASS_PRIMARY_PRIOR : CANVASS_PRIMARY,
+      );
     case 'general':
-      return computed(addDays(input.contest.date, 14), CANVASS_GENERAL);
+      return computed(
+        addDays(input.contest.date, 14),
+        prior ? CANVASS_GENERAL_PRIOR : CANVASS_GENERAL,
+      );
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':

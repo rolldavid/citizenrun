@@ -525,19 +525,6 @@ describe('Florida statute pass, county', () => {
         ['public-employee-bargaining', 2],
       ],
     ],
-    // 192.001(3): the officer charged with determining the value of all property.
-    [
-      COLLIER,
-      'Collier County Property Appraiser',
-      'property-appraiser',
-      [['property-assessment', 3]],
-    ],
-    [
-      MIAMI_DADE,
-      'Miami-Dade County Property Appraiser',
-      'miami-dade-property-appraiser',
-      [['property-assessment', 3]],
-    ],
     // 219.075(2): collections pending distribution are invested under s. 218.415.
     [BROWARD, 'Broward County Tax Collector', 'tax-collector', [['public-fund-investment', 2]]],
     // 98.015(3): the rolls in the statewide system; 102.012(1)(a): the election boards.
@@ -676,10 +663,9 @@ describe('Florida statute pass, county', () => {
       ['election-administration', 2],
       ['poll-worker-appointments', 3],
     ]);
-    // The appraiser, the tax collector and the state attorney keep their defaults' relevance,
-    // quoted; so does the sheriff's jail and patrol.
+    // The tax collector and the state attorney keep their defaults' relevance, quoted; the
+    // property appraiser falls back to its national default without a definition-only quote.
     for (const [unit, title, type] of [
-      [LIBERTY, 'Liberty County Property Appraiser', 'county-assessor'],
       [LIBERTY, 'Liberty County Tax Collector', 'county-treasurer'],
       [STATE, 'State Attorney, Judicial Circuit 2', 'district-attorney'],
     ] as const) {

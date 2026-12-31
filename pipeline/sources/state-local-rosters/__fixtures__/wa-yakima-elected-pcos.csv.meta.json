@@ -1,0 +1,10 @@
+{
+  "url": "https://voter.votewa.gov/CandidateList.aspx?c=39&e=898",
+  "fetchedAt": "2026-12-27T11:16:03.672Z",
+  "sha256": "d6dc737786e748f534bf7e61f08dc0f2e23df438fc2ac953a0c2cfcdd90a09c8",
+  "contentType": "text/csv",
+  "originalSha256": "065695a16c9bf37a1c06a125243208c309f379c1404523620d441739832bcb1e",
+  "transformations": [
+    "trimmed to 25 representative Yakima rows (en-dash races, leading-zero precincts, withdrawn/primary rows) and replaced all names, addresses, emails, phones, and filing dates with synthetic placeholders"
+  ]
+}

@@ -5,12 +5,16 @@ import type { BDistrict, FieldMetaRow } from '@citizenrun/shared';
 import { parseStatePrecinctKey, precinctMapLabel } from '../../sources/precinct-keys.ts';
 import { cityEd } from '../../sources/nyc-precincts.ts';
 import type { EntryTarget } from './offices.ts';
+import type { ExpandUnit } from './units.ts';
 
 /** The key prefix of stage 1's voting districts: `tiger:vtd:<GEOID20>`. */
 export const VTD_PREFIX = 'tiger:vtd:';
 
 /** The office type whose county stand-in a county of actual voting districts replaces. */
 export const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
+
+/** The office type for elected precinct election-board offices (e.g., Judge & Inspector of Elections). */
+export const ELECTION_BOARD_OFFICE_TYPE = 'county-clerk';
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
@@ -95,6 +99,51 @@ export function countyVtds(
   return vtdDistricts
     .filter((d) => d.jurisdiction_key === `state:${state}` && vtdCounty(d.source_key) === county)
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+/**
+ * The precinct districts for one county of a government unit (`county-clerk` election board), in
+ * key order. When current state precinct units (`precinct:<ST>:<COUNTY>:`) exist for the county,
+ * only those are returned so historical `tiger:vtd:` districts never duplicate them.
+ */
+export function countyPrecinctsForUnit(
+  state: string,
+  county: string,
+  districts: readonly BDistrict[],
+): readonly BDistrict[] {
+  const inCounty = countyVtds(state, county, districts);
+  const current = inCounty.filter((d) => parseStatePrecinctKey(d.source_key) !== null);
+  return current.length > 0 ? current : inCounty;
+}
+
+/**
+ * One target per precinct district of the county, on the county or consolidated city unit: used
+ * for elected precinct election-board offices (`Judge of Elections`, `Inspector of Elections`).
+ */
+export function unitPrecinctTargets(input: {
+  readonly state: string;
+  readonly county: string;
+  readonly unit: ExpandUnit;
+  readonly districts: readonly BDistrict[];
+}): { readonly district: BDistrict; readonly target: EntryTarget }[] {
+  return countyPrecinctsForUnit(input.state, input.county, input.districts).map((d) => ({
+    district: d,
+    target: {
+      censusActive: input.unit.censusActive,
+      jurisdictionKey: input.unit.key,
+      jurisdictionName: input.unit.name,
+      jurisdictionKind: input.unit.kind,
+      ownDistrictKey: d.source_key,
+      exactViaKeys:
+        d.geometry_quality === 'exact' ? [d.source_key] : [`tiger:county:${input.county}`],
+      placeGeoid: input.unit.placeGeoid,
+      countyGeoid: input.county,
+      population: null,
+      specialDistrictFunction: input.unit.functionName,
+      party: null,
+      statewide: false,
+    },
+  }));
 }
 
 /**

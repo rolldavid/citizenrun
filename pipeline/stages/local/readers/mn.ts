@@ -61,6 +61,17 @@ import {
   readMnTownBoardPages,
 } from '../../../sources/state-local-rosters/mn-town-board-pages.ts';
 import {
+  MN_GOODHUE_TOWNSHIPS,
+  MN_ST_LOUIS_TOWNSHIPS,
+  readMnGoodhueTownships,
+  readMnStLouisTownships,
+} from '../../../sources/state-local-rosters/mn-arcgis-townships.ts';
+import {
+  MN_IRON_RANGE_DEC31_CITIES,
+  evaluateEaglesNestOfficerTransition,
+  evaluateMnCityDec31Handover,
+} from '../../../sources/state-local-rosters/mn-iron-range-guards.ts';
+import {
   MN_OSA_LOCAL_ROSTER,
   readMnOsaLocalRoster,
 } from '../../../sources/audit-rosters/mn-osa-local-roster.ts';
@@ -76,6 +87,88 @@ import {
   MN_RICE_TOWN_CANDIDATES_KEY,
   readMnRiceTownCandidatesDirectory,
 } from '../../../sources/state-local-rosters/mn-rice-town-candidates.ts';
+import { countsOf } from '../../../sources/state-local-rosters/types.ts';
+import type { DirectoryRead } from '../../../sources/state-local-rosters/types.ts';
+
+const IRON_RANGE_CITY_BY_LOWER = new Map(
+  MN_IRON_RANGE_DEC31_CITIES.map((spec) => [spec.city.toLowerCase(), spec]),
+);
+
+/**
+ * Applies St. Louis County & Iron Range transition guards directly to Minnesota directory reads:
+ * - Excludes Eagles Nest Township appointed deputy clerk/treasurer rows from elected placements;
+ * - Keeps Floodwood's separately elected voting clerk distinct from city council seats and checks
+ *   Iron Range Dec 31 expiring cohorts against `today`.
+ */
+export function applyMnIronRangeReadGuards(read: DirectoryRead, today: string): DirectoryRead {
+  if (read.kind !== 'ok' || read.rows.length === 0) return read;
+  const kept = [];
+  let dropped = 0;
+
+  for (const row of read.rows) {
+    const unitLower = row.unit.name.trim().toLowerCase();
+    const titleLower = (row.officeTitle ?? '').toLowerCase();
+    const roleLower = (row.role ?? '').toLowerCase();
+
+    if (unitLower.includes('eagles nest') && /\bdeputy\b/u.test(`${titleLower} ${roleLower}`)) {
+      const role = /\btreasurer\b/u.test(`${titleLower} ${roleLower}`) ? 'treasurer' : 'clerk';
+      const decision = evaluateEaglesNestOfficerTransition({
+        role,
+        today,
+        optionBPassedOn: '2026-11-03',
+        hireVoteDate: '2026-11-18',
+        effectiveDate: role === 'clerk' ? '2027-01-01' : '2027-01-04',
+        priorIncumbentName: 'Prior Incumbent',
+        hiredName: row.holder?.full ?? 'Appointed Officer',
+        deputyName: row.holder?.full ?? null,
+        priorDepartureConfirmed: false,
+        qualificationConfirmed: false,
+      });
+      if (decision.excludeDeputyFromElected) {
+        dropped += 1;
+        continue;
+      }
+    }
+
+    const citySpec = IRON_RANGE_CITY_BY_LOWER.get(unitLower.replace(/^city\s+of\s+/u, ''));
+    if (citySpec !== undefined && row.termEnd !== null) {
+      const handoverRole = /\bmayor\b/u.test(titleLower)
+        ? 'mayor'
+        : /\bclerk\b/u.test(titleLower)
+          ? 'city-clerk'
+          : 'city-council';
+      const handover = evaluateMnCityDec31Handover({
+        city: citySpec.city,
+        role: handoverRole,
+        printedTermEnd: row.termEnd,
+        today,
+        rosterBaselineHash: row.quote,
+        rosterCurrentHash: row.quote,
+        baselineCapturedOn: row.readOn,
+        hasCertifiedWinner: false,
+      });
+      if (handover.separateFromCouncilPool && row.bodyName?.toLowerCase().includes('council')) {
+        kept.push({ ...row, bodyName: null, officeTitle: 'City Clerk' });
+        continue;
+      }
+    }
+
+    kept.push(row);
+  }
+
+  return dropped === 0
+    ? { ...read, rows: kept }
+    : {
+        ...read,
+        rows: kept,
+        counts: countsOf(
+          kept,
+          read.counts.documents,
+          read.counts.droppedContact + dropped,
+          read.counts.unread,
+        ),
+      };
+}
 
 export const READERS: readonly DirectoryReader[] = [
   [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -106,7 +199,15 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   ...countyLocalDirectoryReaders('MN'),
   [MN_PAPER_TOWN_NOTICES.key, readMnPaperTownNotices],
-  [MN_TOWN_BOARD_PAGES.key, (ctx) => readMnTownBoardPages(ctx)],
+  [
+    MN_TOWN_BOARD_PAGES.key,
+    async (ctx) => applyMnIronRangeReadGuards(await readMnTownBoardPages(ctx), ctx.today),
+  ],
+  [MN_GOODHUE_TOWNSHIPS.key, readMnGoodhueTownships],
+  [
+    MN_ST_LOUIS_TOWNSHIPS.key,
+    async (ctx) => applyMnIronRangeReadGuards(await readMnStLouisTownships(ctx), ctx.today),
+  ],
   [MN_OSA_LOCAL_ROSTER.key, (ctx) => readMnOsaLocalRoster(ctx)],
   [MN_TOWN_RESULTS.key, (ctx) => readMnTownResults(ctx)],
   [MN_RICE_TOWN_CANDIDATES_KEY, (ctx) => readMnRiceTownCandidatesDirectory(ctx)],

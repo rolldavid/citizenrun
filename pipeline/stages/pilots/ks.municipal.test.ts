@@ -139,11 +139,10 @@ describe('Kansas municipal family', () => {
       ['Lecompton city City Council', 'city-council', 5, false],
       ['Lecompton city Mayor', 'mayor', 1, false],
     ]);
-    // Second class (6,564; 14-101): a mayor and a city treasurer (14-201), and the council, two
-    // members a ward the city sets (14-103), as the body's placeholder.
+    // Second class (6,564; 14-101): a mayor, and the council, two members a ward the city sets
+    // (14-103), as the body's placeholder; Eudora does not elect a city treasurer on the ballot.
     expect(rows(EUDORA)).toEqual([
       ['Eudora city City Council', 'city-council', 1, true],
-      ['Eudora city City Treasurer', 'city-officer', 1, false],
       ['Eudora city Mayor', 'mayor', 1, false],
     ]);
     // First class (97,271; 13-101), whose charter was not read: its governing body's placeholder.
@@ -165,7 +164,6 @@ describe('Kansas municipal family', () => {
       [LECOMPTON, 'Lecompton city Mayor'],
       [LECOMPTON, 'Lecompton city City Council'],
       [EUDORA, 'Eudora city Mayor'],
-      [EUDORA, 'Eudora city City Treasurer'],
     ] as const) {
       expect(datesOf(officeTitled(key, title).slug), title).toEqual(CITY_YEARS);
     }
@@ -521,7 +519,6 @@ describe('Kansas statute pass, municipal', () => {
     for (const [unit, title, type] of [
       [OVERLAND_PARK, 'Overland Park city Mayor', 'mayor'],
       [KANSAS_CITY, 'Kansas City Mayor/CEO', 'mayor'],
-      [EUDORA, 'Eudora city City Treasurer', 'city-officer'],
     ] as const) {
       const rows = powersOf(unit, title);
       expect(rows.map((r): PowerRow => [r.power_id, r.relevance]).sort(), title).toEqual(

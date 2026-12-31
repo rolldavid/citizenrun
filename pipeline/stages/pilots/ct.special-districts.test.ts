@@ -180,7 +180,8 @@ describe('CT special-districts fragment', () => {
       'special-districts.yaml',
     ) as Fragment;
     // Five appointed blocks carry no offices; chapter 105 districts carry one elected board with
-    // unknown seat count on the annual-meeting schedule.
+    // unknown seat count on the annual-meeting schedule; Norwalk 1st/3rd/6th and 2nd taxing
+    // districts carry modeled Commissioner (6-year staggered) and Treasurer (2-year) boards.
     expect(
       fragment.special_districts.map((b) => [b.key, b.elected.value, b.offices.length]),
     ).toEqual([
@@ -192,6 +193,8 @@ describe('CT special-districts fragment', () => {
       ['district-under-chapter-105', true, 1],
       ['windham-first-taxing-district', false, 0],
       ['willimantic-taxing-district', true, 1],
+      ['norwalk-taxing-districts-three-commissioners', true, 2],
+      ['norwalk-second-taxing-district', true, 2],
     ]);
     expect(ctSpecialDistrictsPart.schedules).toEqual(['ct_district_meeting']);
     expect(ctSpecialDistrictsPart.trackSets).toEqual(['ct_district_meeting']);
@@ -213,18 +216,34 @@ describe('CT special-districts fragment', () => {
     }
   });
 
-  it('a chapter 105 fire or taxing district gets a five-seat board', () => {
+  it('a chapter 105 fire or taxing district gets a five-seat board, and Norwalk 2nd gets modeled seats', () => {
     // Conn. Gen. Stat. § 7-327(a): chapter 105 districts elect five directors at annual meetings.
     for (const [key, name] of [
       [SIMSBURY_FD, 'Simsbury Fire District'],
       [KENSINGTON_FD, 'Kensington Fire District'],
       [NOANK_FD, 'Noank Fire District'],
       [SALMON_BROOK, 'Salmon Brook District'],
-      [NORWALK_SECOND, 'Norwalk 2ND Tax District'],
       [LANSDOWNE, 'Lansdowne Tax District'],
     ] as const) {
       expect(offices(key), name).toEqual(chapter105Board(key, name));
     }
+    // Norwalk 2nd Taxing District: 6 staggered commissioners (6-year terms) + 1 treasurer (2-year term).
+    expect(offices(NORWALK_SECOND)).toEqual([
+      [
+        'Norwalk 2ND Tax District Commissioner',
+        'special-district-other',
+        6,
+        false,
+        `county_approx:${NORWALK_SECOND}`,
+      ],
+      [
+        'Norwalk 2ND Tax District Treasurer',
+        'special-district-other',
+        1,
+        false,
+        `county_approx:${NORWALK_SECOND}`,
+      ],
+    ]);
   });
 
   it('an unclassified special district gets a placeholder', () => {
@@ -243,9 +262,10 @@ describe('CT special-districts fragment', () => {
     // Chapter 105 annual meetings are set in each district's bylaws (no statutory date) except
     // verified fixed-date districts such as Norwalk 2nd Tax District (odd-year November).
     const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
-    // Six saved units on chapter 105 boards, five on placeholders, nine on appointed blocks.
-    expect(family).toHaveLength(11);
-    expect(family.filter((o) => !o.placeholder)).toHaveLength(6);
+    // Five saved units on chapter 105 boards (1 office each), Norwalk 2nd Tax District (2 offices),
+    // five on placeholders, nine on appointed blocks.
+    expect(family).toHaveLength(12);
+    expect(family.filter((o) => !o.placeholder)).toHaveLength(7);
     expect(family.filter((o) => o.placeholder)).toHaveLength(5);
     for (const office of family) {
       if (office.jurisdiction_key === NORWALK_SECOND) {
@@ -296,8 +316,10 @@ describe('CT special-districts fragment', () => {
       'transit-district': 15,
       'municipal-electric-energy-cooperative': 1,
       'tweed-new-haven-airport-authority': 1,
-      'district-under-chapter-105': 276,
+      'district-under-chapter-105': 272,
       'windham-first-taxing-district': 1,
+      'norwalk-taxing-districts-three-commissioners': 3,
+      'norwalk-second-taxing-district': 1,
     });
     // 398 classified, 18 on the placeholder, 0 uncovered.
     expect(placeholders).toBe(18);
@@ -315,14 +337,7 @@ describe('Connecticut statute pass, special-district', () => {
   // and the pass's cases assert that.
   const FOLDER = join(repoRoot(), 'data', 'templates', 'ct');
   const FAMILY_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES['special-districts']);
-  const CHAPTER_105 = [
-    SIMSBURY_FD,
-    KENSINGTON_FD,
-    NOANK_FD,
-    SALMON_BROOK,
-    NORWALK_SECOND,
-    LANSDOWNE,
-  ];
+  const CHAPTER_105 = [SIMSBURY_FD, KENSINGTON_FD, NOANK_FD, SALMON_BROOK, LANSDOWNE];
   const PLACEHOLDERS = [RWA, GNH_WPCA, SCRRRA, HRRA, MASHANTUCKET_HOUSING];
 
   let merged: PilotRun;
@@ -337,7 +352,7 @@ describe('Connecticut statute pass, special-district', () => {
     });
   }, 120_000);
 
-  it('only the chapter 105 block is elected, and its entry carries no statute pay or powers', () => {
+  it('chapter 105 and Norwalk taxing district blocks are elected and carry no statute pay or powers', () => {
     const t = merged.template.template;
     expect(t.special_districts.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
       ['metropolitan-district', false, 0],
@@ -348,6 +363,8 @@ describe('Connecticut statute pass, special-district', () => {
       ['district-under-chapter-105', true, 1],
       ['windham-first-taxing-district', false, 0],
       ['willimantic-taxing-district', true, 1],
+      ['norwalk-taxing-districts-three-commissioners', true, 2],
+      ['norwalk-second-taxing-district', true, 2],
     ]);
     expect(t.special_districts.map((b) => b.elected.citation)).toEqual([
       'Special Act 75-73, § 2(a), as amended by Special Act 14-21, § 4',
@@ -358,12 +375,21 @@ describe('Connecticut statute pass, special-district', () => {
       'C.G.S. 7-327(a) (some property owners may vote, 7-6)',
       'Town of Windham Charter, First Taxing District',
       'Town of Windham Charter, Willimantic Taxing District',
+      'Conn. Gen. Stat. § 9-164(a)(1)(A)',
+      'Conn. Gen. Stat. § 9-164(a)(1)(A)',
     ]);
     expect(
       templateOfficeEntries(t)
         .filter((e) => FAMILY_TYPES.has(e.entry.office_type))
         .map((e) => e.path),
-    ).toEqual(['special_districts.5.offices.0', 'special_districts.7.offices.0']);
+    ).toEqual([
+      'special_districts.5.offices.0',
+      'special_districts.7.offices.0',
+      'special_districts.8.offices.0',
+      'special_districts.8.offices.1',
+      'special_districts.9.offices.0',
+      'special_districts.9.offices.1',
+    ]);
   });
 
   it('the appointed boards carry no office, powers, pay or maximum on the merged folder', () => {
@@ -434,14 +460,14 @@ describe('Connecticut statute pass, special-district', () => {
     const family = merged.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id));
     const byKey = (a: string, b: string): number => a.localeCompare(b);
     expect(family.map((o) => o.jurisdiction_key).sort(byKey)).toEqual(
-      [...CHAPTER_105, ...PLACEHOLDERS].sort(byKey),
+      [...CHAPTER_105, NORWALK_SECOND, NORWALK_SECOND, ...PLACEHOLDERS].sort(byKey),
     );
     expect(
       family
         .filter((o) => !o.placeholder)
         .map((o) => o.jurisdiction_key)
         .sort(byKey),
-    ).toEqual([...CHAPTER_105].sort(byKey));
+    ).toEqual([...CHAPTER_105, NORWALK_SECOND, NORWALK_SECOND].sort(byKey));
     expect(
       family
         .filter((o) => o.placeholder)

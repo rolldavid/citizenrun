@@ -1,0 +1,2346 @@
+{
+  "boards": [
+    {
+      "censusKey": "census:247397",
+      "districtName": "Celebration Pointe Community Development District No. 1",
+      "county": "Alachua County",
+      "url": "https://celebrationpointecdd1.com/",
+      "voterSeats": [1, 2],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219660",
+      "districtName": "Parker Road Community Development District",
+      "county": "Alachua County",
+      "url": "https://parkerroadcdd.com/",
+      "voterSeats": [1, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:137747",
+      "districtName": "Coral Bay Community Development District",
+      "county": "Broward County",
+      "url": "https://www.coralbaycdd.com/contact-us",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144453",
+      "districtName": "Cypress Cove Community Development District",
+      "county": "Broward County",
+      "url": "https://www.cypresscovecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214040",
+      "districtName": "Griffin Lakes Community Development District",
+      "county": "Broward County",
+      "url": "https://www.griffinlakescdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248882",
+      "districtName": "Mcjunkin at Parkland Community Development District",
+      "county": "Broward County",
+      "url": "https://www.mcjunkincdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144458",
+      "districtName": "Oakridge Community Development District",
+      "county": "Broward County",
+      "url": "https://www.oakridgecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219895",
+      "districtName": "Orchid Grove Community Development District",
+      "county": "Broward County",
+      "url": "https://www.orchidgrovecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:192456",
+      "districtName": "Turtle Run Community Development District",
+      "county": "Broward County",
+      "url": "https://www.turtleruncdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219701",
+      "districtName": "Waterford Estates Community Development District",
+      "county": "Charlotte County",
+      "url": "https://www.waterfordestatescdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:144481",
+      "districtName": "Crossings at Fleming Island Community Development District",
+      "county": "Clay County",
+      "url": "https://thecrossingsatflemingislandcdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:248883",
+      "districtName": "Currents Community Development District",
+      "county": "Collier County",
+      "url": "https://currentscdd.org/contact.php",
+      "voterSeats": [2, 4],
+      "seatElectionYears": {
+        "2": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144485",
+      "districtName": "Fiddlers Creek Community Development District",
+      "county": "Collier County",
+      "url": "https://fiddlerscreekcdd1.net/rri",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214646",
+      "districtName": "Fiddlers Creek Community Development District 2",
+      "county": "Collier County",
+      "url": "https://fiddlerscreekcdd2.net/rri",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247403",
+      "districtName": "Hacienda Lakes Community Development District",
+      "county": "Collier County",
+      "url": "https://www.haciendalakescdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217814",
+      "districtName": "Heritage Bay Community Development District",
+      "county": "Collier County",
+      "url": "https://heritagebaycdd.com/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:195639",
+      "districtName": "Heritage Greens Community Development District",
+      "county": "Collier County",
+      "url": "https://www.heritagegreenscdd.com/important-contacts.html",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:189822",
+      "districtName": "Lely Community Development District",
+      "county": "Collier County",
+      "url": "https://www.lelycdd.com/who-we-are/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:137754",
+      "districtName": "Pelican Marsh Community Development District",
+      "county": "Collier County",
+      "url": "https://www.pelicanmarshcdd.com/who-we-are/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214033",
+      "districtName": "Talis Park Community Development District",
+      "county": "Collier County",
+      "url": "https://www.talisparkcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217782",
+      "districtName": "Bainebridge Community Development District",
+      "county": "Duval County",
+      "url": "https://bainebridgecdd.vglobaltech.com/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217794",
+      "districtName": "Cedar Pointe Community Development District",
+      "county": "Duval County",
+      "url": "https://cedarpointecdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219688",
+      "districtName": "Trails Community Development District",
+      "county": "Duval County",
+      "url": "https://www.trailscdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214528",
+      "districtName": "Villages of Westport Community Development District",
+      "county": "Duval County",
+      "url": "https://villagesofwestportcdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:124314",
+      "districtName": "Dunes Community Development District",
+      "county": "Flagler County",
+      "url": "https://dunescdd.org/board-members-staff/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:216761",
+      "districtName": "Grand Haven Community Development District",
+      "county": "Flagler County",
+      "url": "https://www.grandhavencdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:214063",
+      "districtName": "Tomoka Community Development District",
+      "county": "Flagler County",
+      "url": "https://tomokacdd.com/governing-board",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:249707",
+      "districtName": "Belmond Reserve Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://belmondreservecdd.com/supervisors-and-staff/",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247415",
+      "districtName": "Bullfrog Creek Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://bullfrogcreekcdd.com/supervisors-and-staff/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:137759",
+      "districtName": "Cheval West Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://chevalwestcdd.com/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247416",
+      "districtName": "Dg Farms Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.dgfarmscdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219630",
+      "districtName": "Hammocks Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.thehammockscdd.com/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219631",
+      "districtName": "Hawks Point Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.hawkspointcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219633",
+      "districtName": "Heights Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.theheightscdd.org/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:195735",
+      "districtName": "Heritage Harbor Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.heritageharborcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217821",
+      "districtName": "K-bar Ranch Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.kbarranchcdd.com/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248395",
+      "districtName": "K-bar Ranch II Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.kbarranchiicdd.org/elections",
+      "voterSeats": [4, 5],
+      "seatElectionYears": {
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:235993",
+      "districtName": "Magnolia Park Community Development Dist",
+      "county": "Hillsborough County",
+      "url": "https://www.magnoliaparkcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217840",
+      "districtName": "New Port-tampa Bay Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://newporttampabaycdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247421",
+      "districtName": "Oaks at Shady Creek Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://theoaksatshadycreekcdd.org/supervisors-and-staff/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248899",
+      "districtName": "Southshore Bay Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.southshorebaycdd.org/elections",
+      "voterSeats": [1, 2],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217881",
+      "districtName": "Stonebrier Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://stonebriercdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:196881",
+      "districtName": "Tampa Palms Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://tampapalmscdd.net/More.html",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:124325",
+      "districtName": "Westchase Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://www.westchasecdd.us/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247425",
+      "districtName": "Wynnmere East Community Development District",
+      "county": "Hillsborough County",
+      "url": "https://wynnmereeastcdd.com/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217812",
+      "districtName": "Greater Lakes-sawgrass Bay Community Development District",
+      "county": "Lake County",
+      "url": "https://www.glsbcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:250409",
+      "districtName": "Village Community Development District 14",
+      "county": "Lake County",
+      "url": "https://www.districtgov.org/districts/residential/fourteen/",
+      "voterSeats": [],
+      "seatElectionYears": {},
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247428",
+      "districtName": "Village Community Development District No. 11",
+      "county": "Lake County",
+      "url": "https://www.districtgov.org/districts/residential/eleven/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:196830",
+      "districtName": "Brooks of Bonita Springs Community Development District",
+      "county": "Lee County",
+      "url": "https://brookscdds.net/rri",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:196831",
+      "districtName": "Brooks of Bonita Springs II Community Development District",
+      "county": "Lee County",
+      "url": "https://brookscdds.net/rri",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:217793",
+      "districtName": "Catalina at Winkler Preserve Community Development District",
+      "county": "Lee County",
+      "url": "https://www.catalinacdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:214031",
+      "districtName": "Colonial Country Club Community Development District",
+      "county": "Lee County",
+      "url": "https://colonialcdd.com/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:217800",
+      "districtName": "Copper Oaks Community Development District",
+      "county": "Lee County",
+      "url": "https://www.copperoakscdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:219616",
+      "districtName": "Cypress Shadows Community Development District",
+      "county": "Lee County",
+      "url": "https://www.cypress-shadows-cdd.org/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:236005",
+      "districtName": "East Bonita Beach Road Cdd",
+      "county": "Lee County",
+      "url": "https://eastbonitabeachroadcdd.net/rri",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:248905",
+      "districtName": "Esplanade Lake Club Community Development District",
+      "county": "Lee County",
+      "url": "https://esplanadelakeclubcdd.org/contact.php",
+      "voterSeats": [1, 2, 3, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:144565",
+      "districtName": "Gateway Services Community Development District",
+      "county": "Lee County",
+      "url": "https://gatewaydistrict.org/board-of-supervisors/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:213964",
+      "districtName": "Habitat Community Development District",
+      "county": "Lee County",
+      "url": "https://habitatcdd.com/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:196850",
+      "districtName": "Heritage Palms Community Development District",
+      "county": "Lee County",
+      "url": "https://heritagepalmscdd.com/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:213966",
+      "districtName": "Laguna Lakes Community Development District",
+      "county": "Lee County",
+      "url": "https://lagunalakescdd.com/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:196858",
+      "districtName": "Miromar Lakes Community Development District",
+      "county": "Lee County",
+      "url": "https://miromarlakescdd.org/contact.php",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:217837",
+      "districtName": "Moody River Estates Community Development District",
+      "county": "Lee County",
+      "url": "https://moodyrivercdd.net/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:236008",
+      "districtName": "Palermo Community Development District",
+      "county": "Lee County",
+      "url": "https://palermocdd.org/contact.php",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:219666",
+      "districtName": "Portofino Springs Community Development District",
+      "county": "Lee County",
+      "url": "https://www.portofinospringscdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:196879",
+      "districtName": "Stoneybrook Community Development District",
+      "county": "Lee County",
+      "url": "https://stoneybrookesterocdd.com/rri",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:247429",
+      "districtName": "Stoneybrook North Community Development District",
+      "county": "Lee County",
+      "url": "https://www.stoneybrooknorthcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:249755",
+      "districtName": "Timber Creek Southwest Community Development District",
+      "county": "Lee County",
+      "url": "https://timbercreeksouthwestcdd.org/contact.php",
+      "voterSeats": [2, 4],
+      "seatElectionYears": {
+        "2": 2026,
+        "4": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:196832",
+      "districtName": "Capital Region Community Development District",
+      "county": "Leon County",
+      "url": "https://www.mysouthwoodcdd.com/information/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248907",
+      "districtName": "Chaparral of Palm Bay Community Development District",
+      "county": "Leon County",
+      "url": "https://www.chaparralcdd.org/elections",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:196887",
+      "districtName": "Village Community Development District 4",
+      "county": "Marion County",
+      "url": "https://www.districtgov.org/districts/residential/four/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217784",
+      "districtName": "Baywinds Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.baywindscdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247408",
+      "districtName": "Bellagio Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.bellagiocdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248884",
+      "districtName": "Campo Bello Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.campobellocdd.com/board-of-supervisors",
+      "voterSeats": [1, 4],
+      "seatElectionYears": {
+        "1": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247410",
+      "districtName": "Centre Lake Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.centrelakecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217798",
+      "districtName": "Coconut Cay Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.coconutcaycdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217801",
+      "districtName": "Coral Keys Homes Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.coralkeyshomescdd.com/board-of-supervisors",
+      "voterSeats": [1, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217805",
+      "districtName": "Crestview II Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://crestview2cdd.org/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249716",
+      "districtName": "Crystal Cay Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.crystalcaycdd.com/board-of-supervisors",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:235979",
+      "districtName": "Downtown Doral Community Development Dist",
+      "county": "Miami-Dade County",
+      "url": "https://www.downtowndoralcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248387",
+      "districtName": "Downtown Doral South Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.downtowndoralsouthcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:213932",
+      "districtName": "East Homestead Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.easthomesteadcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219638",
+      "districtName": "Homestead 50 Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.homestead50cdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:243426",
+      "districtName": "Interlaken Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.interlakencdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249732",
+      "districtName": "Kingman Gate Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.kingmangatecdd.com/board-of-supervisors",
+      "voterSeats": [1, 4],
+      "seatElectionYears": {
+        "1": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214541",
+      "districtName": "Lakes by the Bay South Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.lakesbythebaycdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219650",
+      "districtName": "Majorca Isles Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.majorcacdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219655",
+      "districtName": "North Dade Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.northdadecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:235981",
+      "districtName": "Palace at Coral Gables Cdd",
+      "county": "Miami-Dade County",
+      "url": "https://palaceatcoralgablescdd.com/",
+      "voterSeats": [1, 2, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217845",
+      "districtName": "Palm Glades Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.palmgladescdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249744",
+      "districtName": "Pine Isle Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.pineislecdd.com/board-of-supervisors",
+      "voterSeats": [4, 5],
+      "seatElectionYears": {
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248885",
+      "districtName": "Quail Roost Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.quailroostcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248886",
+      "districtName": "San Simeon Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.sansimeoncdd.com/board-of-supervisors",
+      "voterSeats": [3, 5],
+      "seatElectionYears": {
+        "3": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:250000",
+      "districtName": "Silver Palms West Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.silverpalmswestcdd.com/board-of-supervisors",
+      "voterSeats": [2, 5],
+      "seatElectionYears": {
+        "2": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217898",
+      "districtName": "Villa Portofino West Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.villaportofinowestcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217904",
+      "districtName": "Vizcaya in Kendall Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.vizcayakendallcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249760",
+      "districtName": "Westview North Community Development District",
+      "county": "Miami-Dade County",
+      "url": "https://www.westviewnorthcdd.com/board-of-supervisors",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214542",
+      "districtName": "Amelia National Community Development District",
+      "county": "Nassau County",
+      "url": "https://amelianationalcdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:195400",
+      "districtName": "Harmony Community Development District",
+      "county": "Osceola County",
+      "url": "https://harmonycdd.org/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248735",
+      "districtName": "Stoneybrook South at Championsgate Cdd",
+      "county": "Osceola County",
+      "url": "https://stoneybrooksouthatchampionsgatecdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217833",
+      "districtName": "Mediterranea Community Development District",
+      "county": "Palm Beach County",
+      "url": "https://www.mediterraneacdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:213951",
+      "districtName": "Old Palm Community Development District",
+      "county": "Palm Beach County",
+      "url": "https://www.oldpalmcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:196870",
+      "districtName": "Winston Trails Community Development District East",
+      "county": "Palm Beach County",
+      "url": "https://winstontrailseastcdd.org/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:213927",
+      "districtName": "Ballantrae Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.ballantraecdd.org/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247451",
+      "districtName": "Epperson Ranch Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.eppersonranchcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248923",
+      "districtName": "Epperson Ranch II Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.eppersonranch2cdd.org/elections",
+      "voterSeats": [1, 2, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247452",
+      "districtName": "Estancia at Wiregrass Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.estanciawiregrasscdd.com/p/786",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:212291",
+      "districtName": "Groves Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.thegrovescdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:195650",
+      "districtName": "Heritage Springs Community Development District",
+      "county": "Pasco County",
+      "url": "https://heritagespringscdd.vglobaltech.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:191999",
+      "districtName": "Lake Bernadette Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.lakebernadette.org/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247453",
+      "districtName": "Long Lake Ranch Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.longlakeranchcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144646",
+      "districtName": "Meadow Pointe II Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.meadowpointe2cdd.org/contacts",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248926",
+      "districtName": "Mirada II Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.mirada2cdd.org/elections",
+      "voterSeats": [1, 2],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249738",
+      "districtName": "North AR-1 of Pasco Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.northar1ofpascocdd.org/elections",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:196872",
+      "districtName": "Preserve at Wilderness Lake Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.wildernesslakecdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249745",
+      "districtName": "River Landing Community Development District",
+      "county": "Pasco County",
+      "url": "https://riverlandingcdd.org/contact.php",
+      "voterSeats": [4, 5],
+      "seatElectionYears": {
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248927",
+      "districtName": "The Preserve at South Branch Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.thepreserveatsouthbranchcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247456",
+      "districtName": "Union Park Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.unionparkcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248738",
+      "districtName": "Union Park East Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.unionparkeastcdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219692",
+      "districtName": "Verandahs Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.theverandahscdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247458",
+      "districtName": "Zephyr Lakes Community Development District",
+      "county": "Pasco County",
+      "url": "https://www.zephyrlakescdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219611",
+      "districtName": "Clearwater Cay Community Development District",
+      "county": "Pinellas County",
+      "url": "https://clearwatercaycdd.com/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:102081",
+      "districtName": "Eastlake Oaks Community Development District",
+      "county": "Pinellas County",
+      "url": "https://eastlakeoakscdd.com/contactus.html",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248381",
+      "districtName": "Champion's Reserve Community Development District",
+      "county": "Polk County",
+      "url": "https://championsreservecdd.org/supervisors-and-staff/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249715",
+      "districtName": "Charles Cove Community Development District",
+      "county": "Polk County",
+      "url": "https://charlescovecdd.com/",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214029",
+      "districtName": "City Center Community Development District",
+      "county": "Polk County",
+      "url": "https://www.citycentercdd.org/elections",
+      "voterSeats": [1, 2, 3, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249727",
+      "districtName": "Forest Lake Community Development District",
+      "county": "Polk County",
+      "url": "https://www.forestlakecdd.org/elections",
+      "voterSeats": [3, 4, 5],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247459",
+      "districtName": "Highland Meadows II Community Development District",
+      "county": "Polk County",
+      "url": "https://www.highlandmeadows2cdd.com/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247460",
+      "districtName": "Lakeside Preserve Community Development District",
+      "county": "Polk County",
+      "url": "https://lakesidepreservecdd.org/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:240548",
+      "districtName": "Blackburn Creek Cdd",
+      "county": "Sarasota County",
+      "url": "https://blackburncreekcdd.com/governing-board/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:249736",
+      "districtName": "Laurel Road Community Development District",
+      "county": "Sarasota County",
+      "url": "https://laurelroadcdd.com/",
+      "voterSeats": [3, 5],
+      "seatElectionYears": {
+        "3": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248940",
+      "districtName": "Lt Ranch Community Development District",
+      "county": "Sarasota County",
+      "url": "https://ltranchcdd.org/contact.php",
+      "voterSeats": [1, 2, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:236062",
+      "districtName": "Stoneybrook at Venice Cdd",
+      "county": "Sarasota County",
+      "url": "https://www.stoneybrookatvenicecdd.org/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:213922",
+      "districtName": "Aberdeen Community Development District",
+      "county": "St. Johns County",
+      "url": "https://aberdeencdd.com/district-and-cdd-board/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:217816",
+      "districtName": "Heritage Landing Community Development District",
+      "county": "St. Johns County",
+      "url": "https://heritagelandingcdd.vglobaltech.com/elections",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:236052",
+      "districtName": "Isles of Bartram Park Cdd",
+      "county": "St. Johns County",
+      "url": "https://www.islesofbartramparkcdd.com/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:137785",
+      "districtName": "Julington Creek Plantation Community Development District",
+      "county": "St. Johns County",
+      "url": "https://jcpcdd.org/m/directory",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:248936",
+      "districtName": "Parkland Preserve Community Development District",
+      "county": "St. Johns County",
+      "url": "https://www.parklandpreservecdd.org/elections",
+      "voterSeats": [1, 2, 3, 4],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:247466",
+      "districtName": "Southaven Community Development District",
+      "county": "St. Johns County",
+      "url": "https://southavencdd.vglobaltech.com/election-information",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": true
+    },
+    {
+      "censusKey": "census:249708",
+      "districtName": "Bent Creek Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.bentcreekcdd.com/board-of-supervisors",
+      "voterSeats": [3, 4],
+      "seatElectionYears": {
+        "3": 2026,
+        "4": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:236053",
+      "districtName": "Copper Creek Community Development Dist",
+      "county": "St. Lucie County",
+      "url": "https://www.coppercreekcdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217804",
+      "districtName": "Creekside Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.creeksidecdd.com/board-of-supervisors",
+      "voterSeats": [1, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144674",
+      "districtName": "Lake Lucie Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://lakeluciecdd.org/contact/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214049",
+      "districtName": "Portofino Isles Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.portofinoislescdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214050",
+      "districtName": "Portofino Shores Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.portofinoshorescdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:124376",
+      "districtName": "Reserve Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.reserve1cdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:196875",
+      "districtName": "River Place on the St Lucie Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.riverplacecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217892",
+      "districtName": "Verano 1 Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.verano1cdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217893",
+      "districtName": "Verano 2 Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.verano2cdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217894",
+      "districtName": "Verano 3 Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.verano3cdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:219705",
+      "districtName": "Waterstone Community Development District",
+      "county": "St. Lucie County",
+      "url": "https://www.waterstonecdd.com/board-of-supervisors",
+      "voterSeats": [1, 2, 3, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144695",
+      "districtName": "Village Community Development District 1",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/one/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217899",
+      "districtName": "Village Community Development District 10",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/ten/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:251798",
+      "districtName": "Village Community Development District 15",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/fifteen/",
+      "voterSeats": [],
+      "seatElectionYears": {},
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:252877",
+      "districtName": "Village Community Development District 16",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/sixteen/",
+      "voterSeats": [],
+      "seatElectionYears": {},
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:144696",
+      "districtName": "Village Community Development District 2",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/two/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2026,
+        "4": 2024,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:195585",
+      "districtName": "Village Community Development District 3",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/three/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026,
+        "5": 2024
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214062",
+      "districtName": "Village Community Development District 5",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/five/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:214554",
+      "districtName": "Village Community Development District 6",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/six/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217901",
+      "districtName": "Village Community Development District 7",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/seven/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2026,
+        "2": 2024,
+        "3": 2026,
+        "4": 2024,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217900",
+      "districtName": "Village Community Development District 8",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/eight/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:217902",
+      "districtName": "Village Community Development District 9",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/nine/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2024,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:247472",
+      "districtName": "Village Community Development District No. 12",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/twelve/",
+      "voterSeats": [1, 2, 3, 4, 5],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2024,
+        "3": 2026,
+        "4": 2026,
+        "5": 2026
+      },
+      "inCountyTable": false
+    },
+    {
+      "censusKey": "census:248941",
+      "districtName": "Village Community Development District No. 13",
+      "county": "Sumter County",
+      "url": "https://www.districtgov.org/districts/residential/thirteen/",
+      "voterSeats": [1, 2, 3, 4],
+      "seatElectionYears": {
+        "1": 2024,
+        "2": 2026,
+        "3": 2024,
+        "4": 2026
+      },
+      "inCountyTable": false
+    }
+  ]
+}

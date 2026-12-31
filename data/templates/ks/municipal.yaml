@@ -645,6 +645,89 @@ government_types:
           name_pattern: null
           population_min: 2001
           population_max: 15000
+          exclude_unit_keys:
+            - census:104672
+            - census:104674
+            - census:104679
+            - census:104684
+            - census:104707
+            - census:104708
+            - census:104716
+            - census:104730
+            - census:104741
+            - census:126864
+            - census:126873
+            - census:126890
+            - census:126911
+            - census:126913
+            - census:126929
+            - census:126931
+            - census:126933
+            - census:126942
+            - census:126947
+            - census:126961
+            - census:126963
+            - census:126967
+            - census:138358
+            - census:138365
+            - census:164673
+            - census:164679
+            - census:164694
+            - census:164695
+            - census:164706
+            - census:164711
+            - census:164716
+            - census:164732
+            - census:164733
+            - census:164744
+            - census:164752
+            - census:164767
+            - census:164769
+            - census:164784
+            - census:164785
+            - census:164806
+            - census:164811
+            - census:164832
+            - census:164846
+            - census:164862
+            - census:164870
+            - census:164873
+            - census:164877
+            - census:164879
+            - census:164880
+            - census:164881
+            - census:164883
+            - census:164897
+            - census:164907
+            - census:164908
+            - census:164910
+            - census:184269
+            - census:184271
+            - census:184275
+            - census:184277
+            - census:185450
+            - census:185464
+            - census:185468
+            - census:185469
+            - census:185479
+            - census:190235
+            - census:190241
+            - census:190242
+            - census:190251
+            - census:193334
+            - census:193341
+            - census:201801
+            - census:204519
+            - census:204520
+            - census:204525
+            - census:208090
+            - census:208091
+            - census:208093
+            - census:208104
+            - census:208120
+            - census:208123
+            - census:208137
+            - census:225255
         title: '{jurisdiction} City Treasurer'
         seats:
           arrangement: at_large
@@ -926,10 +1009,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+  # Civil townships (K.S.A. 25-1601): includes both Census of Governments townships and active
+  # voting townships supplemented from TIGER COUSUB (`tiger:cousub:20*`) when omitted from Census.
   - key: township
     kind: township
-    unit_type_codes:
-      - 3
+    unit_type_codes: null
     school_levels: null
     elected:
       value: true

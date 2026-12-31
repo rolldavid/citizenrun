@@ -145,7 +145,9 @@ describe('Utah municipal family', () => {
           'salt-lake-city-council',
           'town-mayor',
           'town-council',
+          'town-mayor-odd-pre-presidential',
           'city-mayor',
+          'city-mayor-odd-pre-presidential',
           'city-council',
         ],
       ],
@@ -221,8 +223,18 @@ describe('Utah municipal family', () => {
     // D-923: no source read gives the year of these offices' elections.
     expect(dates(SALT_LAKE_CITY, 'Salt Lake City Mayor')).toEqual([]);
     expect(dates(SALT_LAKE_CITY, 'Salt Lake City Council, District 1')).toEqual([]);
-    expect(dates(HOLLADAY, 'Holladay city Mayor')).toEqual([]);
-    expect(dates(HOLLADAY, 'Holladay city Council')).toEqual([]);
+    expect(dates(HOLLADAY, 'Holladay city Mayor')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2029-08-14', 'primary', null],
+      ['2029-11-06', 'general', null],
+    ]);
+    expect(dates(HOLLADAY, 'Holladay city Council')).toEqual([
+      ['2025-11-04', 'general', null],
+      ['2027-08-10', 'primary', null],
+      ['2027-11-02', 'general', null],
+      ['2029-08-14', 'primary', null],
+      ['2029-11-06', 'general', null],
+    ]);
   });
 
   it('every saved unit gets an office', () => {

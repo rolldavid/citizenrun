@@ -1,0 +1,10 @@
+{
+  "url": "https://schoollandtrust.schools.utah.gov/api/schools/bydistrict?districtId=122",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "dfebe3888cd587a6720d0b62520039af9c2b17b9ec599da3624f0ba3290562a9",
+  "contentType": "application/json",
+  "originalSha256": "37a963c771e0e71d8341147e5d128021ee13cdf204f47d82b83fc2dff102d080",
+  "transformations": [
+    "Kept first 5 Alpine District schools and stripped school phone numbers"
+  ]
+}

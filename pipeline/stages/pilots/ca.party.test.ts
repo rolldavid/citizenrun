@@ -198,11 +198,12 @@ describe('California party family', () => {
     const parties = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => [j.source_key, j.name]);
-    expect(parties).toEqual(
-      COUNTIES.flatMap(([geoid, county]) =>
+    expect(parties).toEqual([
+      ...COUNTIES.flatMap(([geoid, county]) =>
         PARTIES.map(([party, label]) => [`party:CA:${geoid}:${party}`, `${county} ${label} Party`]),
       ),
-    );
+      ...PARTIES.map(([party, label]) => [`party:CA:state:${party}`, `California ${label} Party`]),
+    ]);
     // Each holds the committee member's office. The count is computed per supervisor or Assembly
     // district from the last gubernatorial vote (Elections Code §§ 7200 to 7203), so the entry
     // states none: the entry's office is a placeholder of one seat with no proof of a seat count
@@ -240,8 +241,10 @@ describe('California party family', () => {
         expect(Object.keys(only(offices).field_meta), key).not.toContain('seats');
       }
     }
-    // The family's offices only: no party office takes another family's key.
-    const partyRefs = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    // The family's county-party offices only: no party office takes another family's key.
+    const partyRefs = run.expand.officeRefs.filter(
+      (r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'),
+    );
     expect([...new Set(partyRefs.map((r) => r.template_key))]).toEqual([
       'county-central-committee',
     ]);

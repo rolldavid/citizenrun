@@ -155,11 +155,31 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     if (!ctx.officeTypeIds.has(entry.office_type)) {
       errors.push({ path: `${path}.office_type`, message: 'unknown office type' });
     }
+    const citedPowers = new Set<string>();
     entry.powers.forEach((power, j) => {
+      citedPowers.add(power.power);
       if (!ctx.powerIds.has(power.power)) {
         errors.push({ path: `${path}.powers.${String(j)}.power`, message: 'unknown power' });
       }
     });
+    if ('unquoted_powers' in entry && entry.unquoted_powers !== undefined) {
+      const seenUnquoted = new Set<string>();
+      entry.unquoted_powers.forEach((power, j) => {
+        if (!ctx.powerIds.has(power.power)) {
+          errors.push({
+            path: `${path}.unquoted_powers.${String(j)}.power`,
+            message: 'unknown power',
+          });
+        }
+        if (citedPowers.has(power.power) || seenUnquoted.has(power.power)) {
+          errors.push({
+            path: `${path}.unquoted_powers.${String(j)}.power`,
+            message: 'duplicate power in powers and unquoted_powers',
+          });
+        }
+        seenUnquoted.add(power.power);
+      });
+    }
   }
 
   // Rule 2: the file is the state's, names the state's module, and uses only its ids.
@@ -198,17 +218,20 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
 
   // Rules 3 and 4: seats, and staggered groups against the body size.
   for (const { path, entry, scope } of offices) {
-    if (
-      entry.per_precinct !== undefined &&
-      (scope !== 'party_committee' ||
-        entry.office_type !== 'party-precinct-committee' ||
-        template.party_committee.unit !== 'precinct')
-    ) {
-      errors.push({
-        path: `${path}.per_precinct`,
-        message:
-          'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
-      });
+    if (entry.per_precinct !== undefined) {
+      const allowedParty =
+        scope === 'party_committee' &&
+        entry.office_type === 'party-precinct-committee' &&
+        template.party_committee.unit === 'precinct';
+      const allowedElectionBoard =
+        scope === 'government_type' && entry.office_type === 'county-clerk';
+      if (!allowedParty && !allowedElectionBoard) {
+        errors.push({
+          path: `${path}.per_precinct`,
+          message:
+            'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
+        });
+      }
     }
     if (
       entry.selection !== undefined &&

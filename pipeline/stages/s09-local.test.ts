@@ -2085,6 +2085,24 @@ describe('s09-local roster sources (B4)', () => {
             },
             {
               kind: 'ok',
+              directory: 'co-osa-filings',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: 'co-bid-rosters',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
               directory: 'civicpatch-verified-co',
               rows: [],
               counts: emptyCounts,
@@ -11341,6 +11359,85 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       }).holdings,
     ).toEqual([]);
   });
+
+  it('places ar-ade-school-boards FY=36 rows with 2026-06-30 proof dates, emits body_size facts, and retains last-good rows on total failure', () => {
+    const arDistrict = rowJurisdiction('census:100571', {
+      state: 'AR',
+      kind: 'school_district',
+      name: 'Bentonville Public Schools',
+    });
+    const arBoardOffice = rowOffice('ar-bentonville-school-district-board-of-directors', {
+      jurisdiction_key: arDistrict.source_key,
+      office_type_id: 'school-board',
+      title: 'Bentonville School District Board of Directors',
+      seats: 1,
+      placeholder: false,
+      body_size: null,
+    });
+    const adeRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ar-ade-school-boards',
+        unit: {
+          state: 'AR',
+          kind: 'school_district',
+          name: 'Bentonville School District',
+          county: 'Benton',
+        },
+        officeTitle: 'School Board Member',
+        bodyName: 'Board of Education',
+        holder: {
+          full: 'Kelly Carlson',
+          first: 'Kelly',
+          middle: null,
+          last: 'Carlson',
+          suffix: null,
+          nickname: null,
+        },
+        bodySize: 7,
+        sourceUrl: 'https://myschoolinfo.arkansas.gov/Districts/Detail/0401000?FY=36',
+        quote: 'Bentonville School District | School Board Member | Kelly Carlson',
+        readOn: '2026-12-27',
+        asOf: '2026-06-30',
+      }),
+    );
+    expect(adeRow).not.toBeNull();
+    expect(adeRow?.as_of).toBe('2026-06-30');
+
+    const placed = placeDirectoryRows({
+      rows: adeRow ? [adeRow] : [],
+      units: [arDistrict],
+      offices: [bodyOfficeOf(arBoardOffice)],
+      records: new Map([[arBoardOffice.slug, arBoardOffice]]),
+      outcomes: { 'ar-ade-school-boards': 'ok' },
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      today: '2026-12-27',
+    });
+    expect(placed.holdings).toHaveLength(1);
+    expect(placed.holdings[0]?.officeKey).toBe(arBoardOffice.slug);
+    expect(placed.holdings[0]?.name).toBe('Kelly Carlson');
+    expect(placed.holdings[0]?.proof.checked_at).toBe('2026-06-30T00:00:00.000Z');
+    expect(
+      placed.facts.some(
+        (f) => f.key === arBoardOffice.slug && f.field === 'body_size' && f.value === 7,
+      ),
+    ).toBe(true);
+
+    // When a later read returns format/fetch_error, carried rows with retainedChecks remain placed.
+    const carried = placeDirectoryRows({
+      rows: adeRow ? [adeRow] : [],
+      units: [arDistrict],
+      offices: [bodyOfficeOf(arBoardOffice)],
+      records: new Map([[arBoardOffice.slug, arBoardOffice]]),
+      outcomes: { 'ar-ade-school-boards': 'format' },
+      retainedChecks: { 'ar-ade-school-boards': '2026-12-27T12:00:00.000Z' },
+      attemptedAt: { 'ar-ade-school-boards': '2027-01-03T12:00:00.000Z' },
+      checkedAt: '2027-01-03T12:00:00.000Z',
+      today: '2027-01-03',
+    });
+    expect(carried.holdings).toHaveLength(1);
+    expect(carried.holdings[0]?.carried).toBe(true);
+    expect(carried.holdings[0]?.proof.checked_at).toBe('2026-06-30T00:00:00.000Z');
+  });
 });
 
 describe('paid strong-model roster names only fill genuinely empty seats', () => {
@@ -11916,9 +12013,13 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       '2026-01-01',
     );
 
-    // New York short-date county local directories stay held out until staff-word cleanup lands.
-    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))).toBeNull();
-    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))).toBeNull();
+    // New York short-date county local directories expand to first-day ISO as_of now that staff-word guards are enforced.
+    expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02'))?.as_of).toBe(
+      '2026-02-01',
+    );
+    expect(directoryHolderOf(mkRow('ny-steuben-local-directory', 'NY', '2026'))?.as_of).toBe(
+      '2026-01-01',
+    );
     // Full ISO dates on NY county directories continue to pass.
     expect(directoryHolderOf(mkRow('ny-saratoga-local-directory', 'NY', '2026-02-01'))?.as_of).toBe(
       '2026-02-01',

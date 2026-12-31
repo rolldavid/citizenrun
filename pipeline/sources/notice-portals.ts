@@ -17,6 +17,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import type { ParsedListingRow } from './census-gus.ts';
 import {
+  extractCoSchoolBoardCancellationNotice,
   extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
   extractMnTownshipFilingNotice,
@@ -24,6 +25,7 @@ import {
   extractNyVillageNotice,
   extractPaTaxCollectorVacancyNotice,
   extractStatutoryNoticeOfficials,
+  extractUtahCancelledElectionNotice,
   extractVacancyOrSpecialElectionNotice,
   extractWisconsinNoncandidacyNotices,
   extractWisconsinTypeANotices,
@@ -32,8 +34,10 @@ import {
   mergeMnTownshipFilingNoticePair,
   mnTownshipMarchElectionDate,
   mnTownshipMarchFilingWindow,
+  stripNoticePii,
 } from './statutory-notices.ts';
 import type {
+  CoSchoolCancellationResult,
   CountyElectionNoticeHeld,
   CountyElectionNoticeHolder,
   ExtractStatutoryNoticeOptions,
@@ -47,6 +51,7 @@ import type {
   PaTaxCollectorVacancyNotice,
   StatutoryNoticeInput,
   StatutoryNoticePortalId,
+  UtahCancelledElectionResult,
   VacancyOrSpecialElectionNotice,
   WisconsinNoncandidacyNotice,
   WisconsinTypeANotice,
@@ -1036,6 +1041,304 @@ export function parseAspxGridRows(html: string): {
   return { totalPages, rows };
 }
 
+// --- Utah Public Notice Website (PMN) Cancelled-Election Search & Notice Reader -----------------
+
+export const UTAH_PMN_SEARCH_URL = 'https://www.utah.gov/pmn/search.html';
+export const UTAH_PMN_ORIGIN = 'https://www.utah.gov';
+
+export type UtahPmnCancellationQuerySpec = {
+  readonly id: string;
+  readonly title: string;
+  readonly text: string;
+  readonly purpose: string;
+};
+
+/**
+ * The five verified Utah Public Notice Website (PMN) search queries that surface cancelled-vote
+ * notices naming unopposed winners under Utah Code 20A-1-206 across towns, cities, and special
+ * districts.
+ */
+export const UTAH_PMN_CANCELLATION_QUERIES: readonly UtahPmnCancellationQuerySpec[] = Object.freeze(
+  [
+    {
+      id: 'ut-pmn-title-election-text-cancel',
+      title: 'election',
+      text: 'cancel',
+      purpose: 'election notices whose body announces cancellation',
+    },
+    {
+      id: 'ut-pmn-title-cancel-text-election',
+      title: 'cancel',
+      text: 'election',
+      purpose: 'cancellation notices referencing a municipal or district election',
+    },
+    {
+      id: 'ut-pmn-text-unopposed',
+      title: '',
+      text: 'unopposed',
+      purpose: 'unopposed candidate declarations without a ballot',
+    },
+    {
+      id: 'ut-pmn-text-20a-1-206',
+      title: '',
+      text: '20A-1-206',
+      purpose: 'notices citing Utah Code 20A-1-206 election cancellation authority',
+    },
+    {
+      id: 'ut-pmn-text-considered-elected',
+      title: '',
+      text: 'considered elected',
+      purpose: 'statutory notices declaring unopposed filers considered elected',
+    },
+  ],
+);
+
+export type UtahPmnSearchRequest = {
+  readonly queryId: string;
+  readonly electionYear: number;
+  readonly title: string;
+  readonly text: string;
+  readonly dateFrom: string;
+  readonly dateTo: string;
+  readonly url: string;
+};
+
+/**
+ * Builds Utah PMN search requests across all five verified queries for each odd election year
+ * (defaulting to 2025 and 2023, scoped to June 1 through December 31 of each election year).
+ */
+export function buildUtahPmnCancellationSearchRequests(
+  years: readonly number[] = [2025, 2023],
+  searchUrl: string = UTAH_PMN_SEARCH_URL,
+): readonly UtahPmnSearchRequest[] {
+  const requests: UtahPmnSearchRequest[] = [];
+  for (const year of years) {
+    if (!Number.isInteger(year) || year < 2019 || year > 2099) continue;
+    const dateFrom = `${String(year)}-06-01`;
+    const dateTo = `${String(year)}-12-31`;
+    for (const q of UTAH_PMN_CANCELLATION_QUERIES) {
+      const params = new URLSearchParams();
+      if (q.title !== '') params.set('title', q.title);
+      if (q.text !== '') params.set('text', q.text);
+      params.set('from', dateFrom);
+      params.set('to', dateTo);
+      requests.push({
+        queryId: q.id,
+        electionYear: year,
+        title: q.title,
+        text: q.text,
+        dateFrom,
+        dateTo,
+        url: `${searchUrl}?${params.toString()}`,
+      });
+    }
+  }
+  return requests;
+}
+
+export type UtahPmnNoticeLink = {
+  readonly noticeId: string;
+  readonly url: string;
+  readonly title: string;
+};
+
+const UTAH_PMN_NOTICE_HREF_RE = /\/pmn\/sitemap\/notice\/(\d+)\.html$/iu;
+
+/** Extracts deduplicated Utah PMN notice links (`/pmn/sitemap/notice/<id>.html`) from search HTML. */
+export function parseUtahPmnSearchResultLinks(
+  html: string,
+  baseUrl: string = UTAH_PMN_ORIGIN,
+): readonly UtahPmnNoticeLink[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const out: UtahPmnNoticeLink[] = [];
+  $('a[href]').each((_, el) => {
+    const href = $(el).attr('href')?.trim();
+    if (!href) return;
+    let resolved: string;
+    try {
+      resolved = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+    const match = UTAH_PMN_NOTICE_HREF_RE.exec(new URL(resolved).pathname);
+    const noticeId = match?.[1];
+    if (!noticeId || seen.has(noticeId)) return;
+    seen.add(noticeId);
+    const title = $(el).text().replace(/\s+/gu, ' ').trim();
+    out.push({ noticeId, url: resolved, title });
+  });
+  return out;
+}
+
+export type ParsedUtahPmnNoticePage = {
+  readonly noticeId: string | null;
+  readonly url: string;
+  readonly bodyName: string;
+  readonly title: string;
+  readonly publishedDate: string | null;
+  readonly text: string;
+  readonly hasScanAttachment: boolean;
+  readonly piiTokensStripped: number;
+};
+
+/**
+ * Parses one Utah PMN notice HTML page (`/pmn/sitemap/notice/<id>.html`), scrubbing home
+ * addresses and clerk contact info at parse time and flagging PDF attachments.
+ */
+export function parseUtahPmnNoticePage(html: string, noticeUrl: string): ParsedUtahPmnNoticePage {
+  const $ = load(html);
+  $('script, style, nav, footer').remove();
+  const noticeId = UTAH_PMN_NOTICE_HREF_RE.exec(noticeUrl)?.[1] ?? null;
+
+  const headingTitle =
+    $('h1, h2, .notice-title, [data-field="title"]').first().text().replace(/\s+/gu, ' ').trim() ||
+    $('title').first().text().replace(/\s+/gu, ' ').trim();
+  const bodyElText = $('[data-field="entity"], .entity-name, .public-body, #entityName')
+    .first()
+    .text()
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  const rawText = $('body')
+    .text()
+    .replace(/\u00a0/gu, ' ');
+  const entityMatch = /(?:Entity|Public\s+Body|Government\s+Entity)\s*:\s*([^\n]+)/iu.exec(rawText);
+  const bodyName = (bodyElText || entityMatch?.[1]?.trim() || headingTitle)
+    .replace(/\s+/gu, ' ')
+    .trim();
+
+  const dateMatch =
+    /(?:Posted|Published|Date|Notice\s+Date)\s*:\s*(?:(\d{4}-\d{2}-\d{2})|(\d{1,2})\/(\d{1,2})\/(20\d{2}))/iu.exec(
+      rawText,
+    );
+  let publishedDate: string | null = null;
+  if (dateMatch?.[1]) {
+    publishedDate = dateMatch[1];
+  } else if (dateMatch?.[2] && dateMatch[3] && dateMatch[4]) {
+    publishedDate = `${dateMatch[4]}-${dateMatch[2].padStart(2, '0')}-${dateMatch[3].padStart(2, '0')}`;
+  }
+
+  let hasScanAttachment = false;
+  $('a[href]').each((_, el) => {
+    const href = ($(el).attr('href') ?? '').toLowerCase();
+    if (href.includes('/pmn/files/') || href.endsWith('.pdf')) {
+      hasScanAttachment = true;
+    }
+  });
+
+  const scrubbed = stripNoticePii(rawText);
+  return {
+    noticeId,
+    url: noticeUrl,
+    bodyName,
+    title: headingTitle,
+    publishedDate,
+    text: scrubbed.cleaned,
+    hasScanAttachment,
+    piiTokensStripped: scrubbed.strippedCount,
+  };
+}
+
+export type FetchUtahPmnCancellationsOptions = {
+  readonly years?: readonly number[];
+  readonly readOn?: string;
+  readonly searchUrl?: string;
+  readonly maxNotices?: number;
+};
+
+export type FetchUtahPmnCancellationsResult = {
+  readonly queriesRun: number;
+  readonly noticesFetched: number;
+  readonly results: readonly UtahCancelledElectionResult[];
+  readonly failedUrls: readonly string[];
+};
+
+/**
+ * Searches Utah PMN across all five verified queries for 2025 and 2023, fetches each unique
+ * notice page via `deps.fetcher`, strips home addresses/PII at parse time, and extracts
+ * cancelled-election winners (skipping notices that name nobody).
+ */
+export async function fetchUtahPmnCancellationNotices(
+  deps: ColumnFetchDeps,
+  opts: FetchUtahPmnCancellationsOptions = {},
+): Promise<FetchUtahPmnCancellationsResult> {
+  const requests = buildUtahPmnCancellationSearchRequests(
+    opts.years ?? [2025, 2023],
+    opts.searchUrl ?? UTAH_PMN_SEARCH_URL,
+  );
+  const maxNotices = Math.max(1, opts.maxNotices ?? 250);
+  const failedUrls: string[] = [];
+  const discovered = new Map<string, { readonly link: UtahPmnNoticeLink; readonly year: number }>();
+
+  for (const req of requests) {
+    const res = await deps.fetcher.fetch({
+      url: req.url,
+      class: 'adapter',
+      state: 'UT',
+      expectedKind: 'html',
+    });
+    if (res.kind !== 'ok') {
+      failedUrls.push(req.url);
+      continue;
+    }
+    const bytes = await deps.bucket.getBytes(res.cacheKey);
+    if (bytes === null) {
+      failedUrls.push(req.url);
+      continue;
+    }
+    const html = Buffer.from(bytes).toString('utf8');
+    for (const link of parseUtahPmnSearchResultLinks(html, res.finalUrl)) {
+      if (!discovered.has(link.noticeId)) {
+        discovered.set(link.noticeId, { link, year: req.electionYear });
+      }
+    }
+  }
+
+  const results: UtahCancelledElectionResult[] = [];
+  let noticesFetched = 0;
+
+  for (const { link, year } of [...discovered.values()].slice(0, maxNotices)) {
+    const res = await deps.fetcher.fetch({
+      url: link.url,
+      class: 'adapter',
+      state: 'UT',
+      expectedKind: 'html',
+    });
+    if (res.kind !== 'ok') {
+      failedUrls.push(link.url);
+      continue;
+    }
+    const bytes = await deps.bucket.getBytes(res.cacheKey);
+    if (bytes === null) {
+      failedUrls.push(link.url);
+      continue;
+    }
+    noticesFetched += 1;
+    const html = Buffer.from(bytes).toString('utf8');
+    const page = parseUtahPmnNoticePage(html, res.finalUrl);
+    results.push(
+      extractUtahCancelledElectionNotice({
+        bodyName: page.bodyName,
+        title: page.title || link.title,
+        text: page.text,
+        electionYear: year,
+        publishedDate: page.publishedDate,
+        ...(opts.readOn !== undefined ? { readOn: opts.readOn } : {}),
+        sourceUrl: page.url,
+        hasScanAttachment: page.hasScanAttachment,
+      }),
+    );
+  }
+
+  return {
+    queriesRun: requests.length,
+    noticesFetched,
+    results,
+    failedUrls,
+  };
+}
+
 // --- Unified Batch Processor (wires portals -> statutory-notices.ts) -----------------------------
 
 export type ProcessedNoticeBatch = {
@@ -1049,6 +1352,8 @@ export type ProcessedNoticeBatch = {
   readonly nyVillages: readonly NyVillageNotice[];
   readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
   readonly paTaxCollectorVacancies: readonly PaTaxCollectorVacancyNotice[];
+  readonly utahCancelledElections: readonly UtahCancelledElectionResult[];
+  readonly coSchoolCancellations: readonly CoSchoolCancellationResult[];
   readonly vacancies: readonly VacancyOrSpecialElectionNotice[];
   readonly recallQuestions: readonly VacancyOrSpecialElectionNotice[];
   readonly counts: {
@@ -1057,6 +1362,8 @@ export type ProcessedNoticeBatch = {
     readonly truncatedTailTrimmed: number;
     readonly officialRecords: number;
     readonly countyElectionHolders: number;
+    readonly utahCancelledWinners: number;
+    readonly coSchoolCancelledWinners: number;
   };
 };
 
@@ -1064,8 +1371,9 @@ export type ProcessedNoticeBatch = {
  * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
  * specialized structured extractors (WI Type A/caucus/noncandidacy, MN township filings, MO/AR
  * county election notices, NY fire districts, NY villages, GA fees, PA tax collector appointment
- * vacancies, and vacancy/special election filters). Trims trailing partial fragments on truncated
- * Column notices so garbled names are never emitted. Pure and additive: never emits deletions.
+ * vacancies, UT PMN cancelled-vote notices, CO C.R.S. 1-5-208 school cancellation notices, and
+ * vacancy/special election filters). Trims trailing partial fragments on truncated Column notices
+ * so garbled names are never emitted. Pure and additive: never emits deletions.
  */
 export function processPortalNoticeBatch(
   notices: readonly NormalizedPortalNotice[],
@@ -1081,11 +1389,15 @@ export function processPortalNoticeBatch(
   const nyVillages: NyVillageNotice[] = [];
   const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
   const paTaxCollectorVacancies: PaTaxCollectorVacancyNotice[] = [];
+  const utahCancelledElections: UtahCancelledElectionResult[] = [];
+  const coSchoolCancellations: CoSchoolCancellationResult[] = [];
   const vacancies: VacancyOrSpecialElectionNotice[] = [];
   const recallQuestions: VacancyOrSpecialElectionNotice[] = [];
   let truncatedNotices = 0;
   let truncatedTailTrimmed = 0;
   let officialRecords = 0;
+  let utahCancelledWinners = 0;
+  let coSchoolCancelledWinners = 0;
 
   for (const notice of notices) {
     if (notice.textTruncated) truncatedNotices += 1;
@@ -1148,6 +1460,31 @@ export function processPortalNoticeBatch(
       });
       if (paTax !== null) paTaxCollectorVacancies.push(paTax);
     }
+    if (state === 'UT') {
+      const utCancelled = extractUtahCancelledElectionNotice({
+        bodyName: notice.entityName,
+        title: notice.title,
+        text: safeBody,
+        publishedDate: notice.publishedDate ?? null,
+        sourceUrl: notice.url ?? null,
+      });
+      if (utCancelled.status !== 'not_cancellation') {
+        utahCancelledElections.push(utCancelled);
+        utahCancelledWinners += utCancelled.winners.length;
+      }
+    }
+    if (state === 'CO') {
+      const coSchool = extractCoSchoolBoardCancellationNotice({
+        title: notice.title,
+        text: safeBody,
+        publishedDate: notice.publishedDate ?? null,
+        sourceUrl: notice.url ?? null,
+      });
+      if (coSchool.accepted) {
+        coSchoolCancellations.push(coSchool);
+        coSchoolCancelledWinners += coSchool.winners.length;
+      }
+    }
     const vac = extractVacancyOrSpecialElectionNotice(notice.title, safeBody);
     if (vac !== null) {
       if (vac.kind === 'recall_question') {
@@ -1169,6 +1506,8 @@ export function processPortalNoticeBatch(
     nyVillages,
     gaQualifyingFees,
     paTaxCollectorVacancies,
+    utahCancelledElections,
+    coSchoolCancellations,
     vacancies,
     recallQuestions,
     counts: {
@@ -1177,6 +1516,8 @@ export function processPortalNoticeBatch(
       truncatedTailTrimmed,
       officialRecords,
       countyElectionHolders: countyElectionHolders.length,
+      utahCancelledWinners,
+      coSchoolCancelledWinners,
     },
   };
 }

@@ -26,6 +26,7 @@ import {
   containsPii,
   parseCancellationNotice,
 } from '../../sources/state-local-rosters/unopposed-winners.ts';
+import type { UnopposedWinnerRecord } from '../../sources/state-local-rosters/unopposed-winners.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { deriveHolders } from './holders.ts';
@@ -1206,5 +1207,120 @@ describe('unopposed-winners derivation wiring', () => {
     // Also verify buildOkUnopposedEvidenceRows directly reports held sole filers.
     const direct = buildOkUnopposedEvidenceRows(filingsBytes, { asOf: '2027-01-07' });
     expect(direct.heldSoleFilers.some((h) => h.candidateName === 'Hale, Jordan')).toBe(true);
+  });
+
+  it('matches Oklahoma ward/seat council filers to whole-council offices, City Council Member to City Council, and Leflore to Le Flore without cross-ward or cross-county leaks', () => {
+    const offices: BOffice[] = [
+      baseOffice('ok-poteau-city-council', {
+        jurisdiction_key: 'census:173476',
+        district_key: 'tiger:place:4060350',
+        office_type_id: 'city-council',
+        title: 'Poteau city City Council',
+        seats: 8,
+        body_size: 8,
+        term_years: 4,
+        partisan: false,
+        placeholder: false,
+      }),
+      baseOffice('ok-okc-council-ward-1', {
+        jurisdiction_key: 'census:200001',
+        district_key: 'parent_fallback:census:200001:ward-1',
+        office_type_id: 'city-council',
+        title: 'Oklahoma City city Council, Ward 1',
+        seats: 1,
+        body_size: 9,
+        term_years: 4,
+        partisan: false,
+        placeholder: false,
+      }),
+      baseOffice('ok-okc-council-ward-2', {
+        jurisdiction_key: 'census:200001',
+        district_key: 'parent_fallback:census:200001:ward-2',
+        office_type_id: 'city-council',
+        title: 'Oklahoma City city Council, Ward 2',
+        seats: 1,
+        body_size: 9,
+        term_years: 4,
+        partisan: false,
+        placeholder: false,
+      }),
+    ];
+
+    const jurisdictions = new Map([
+      ['census:173476', { name: 'Poteau city', county: 'Le Flore County', kind: 'city' }],
+      ['census:200001', { name: 'Oklahoma City city', county: 'Oklahoma County', kind: 'city' }],
+    ]);
+
+    const makeWinner = (overrides: Partial<UnopposedWinnerRecord>): UnopposedWinnerRecord => ({
+      path: 'set_subtraction',
+      state: 'OK',
+      county: 'Leflore County',
+      jurisdiction: 'CITY OF POTEAU',
+      officeTitle: 'City Council Member',
+      seat: 'WARD 3',
+      electionDate: '2025-04-01',
+      candidateName: 'Avery Mercer',
+      holder: {
+        full: 'Avery Mercer',
+        first: 'Avery',
+        middle: null,
+        last: 'Mercer',
+        suffix: null,
+        nickname: null,
+      },
+      party: null,
+      magnitude: 1,
+      statusFlag: 'unopposed_sole_filer',
+      sourceFormat: 'set-subtraction',
+      statutoryBasis: '26 O.S. § 6-102',
+      sourceUrl: OK_FILINGS_EXTRACT_URL,
+      quote: 'CITY OF POTEAU | City Council Member (WARD 3) | Avery Mercer',
+      ...overrides,
+    });
+
+    const result = matchUnopposedWinnersToOffices({
+      offices,
+      jurisdictions,
+      winners: [
+        // Whole-council office accepts ward-specific filing + City Council Member + Leflore -> Le Flore.
+        { winner: makeWinner({}), dataset: 'ok-filings-unopposed' },
+        // Modeled ward-specific city (OKC) matches exact Ward 2 and NEVER cross-matches Ward 5.
+        {
+          winner: makeWinner({
+            county: 'Oklahoma County',
+            jurisdiction: 'CITY OF OKLAHOMA CITY',
+            seat: 'Ward 2',
+            candidateName: 'Quinn Halstead',
+          }),
+          dataset: 'ok-filings-unopposed',
+        },
+        {
+          winner: makeWinner({
+            county: 'Oklahoma County',
+            jurisdiction: 'CITY OF OKLAHOMA CITY',
+            seat: 'Ward 5',
+            candidateName: 'Rowan Vance',
+          }),
+          dataset: 'ok-filings-unopposed',
+        },
+        // Wrong county must still be hard-rejected.
+        {
+          winner: makeWinner({
+            county: 'Tulsa County',
+            candidateName: 'Sloane Calder',
+          }),
+          dataset: 'ok-filings-unopposed',
+        },
+      ],
+    });
+
+    expect(result.matched.map((m) => [m.officeSlug, m.winner.candidateName])).toEqual([
+      ['ok-poteau-city-council', 'Avery Mercer'],
+      ['ok-okc-council-ward-2', 'Quinn Halstead'],
+    ]);
+    expect(result.unmatched.map((u) => u.winner.candidateName)).toEqual([
+      'Rowan Vance',
+      'Sloane Calder',
+    ]);
   });
 });

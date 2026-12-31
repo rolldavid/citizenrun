@@ -36,6 +36,9 @@ export const MUNIBIT_DIRECTORY_KEY = 'munibit-directory';
 /** Cutoff date when NY two-year town supervisor terms and annual fire-commissioner seats expire. */
 export const NY_DEC31_ROLLOVER_DATE = '2026-12-31';
 
+/** Date when Wisconsin two-year town and village spring terms begin (3rd Tuesday of April 2027). */
+export const WI_APR20_ROLLOVER_DATE = '2027-04-20';
+
 const MAX_PAGE_BYTES = 3_000_000;
 const IsoDateSchema = z.iso.date();
 
@@ -112,32 +115,63 @@ export function isNyDec31RolloverBlocked(input: {
   return isSupervisor || isFireCommissioner;
 }
 
+/**
+ * Wisconsin April 20 spring rollover guard: regular two-year town and village board terms
+ * commence on the 3rd Tuesday of April (`2027-04-20`, Wis. Stat. §§ 60.30(4)(b), 61.23(2)).
+ * Keep two-year names through April 19, 2027; starting April 20, 2027 (`today >= '2027-04-20'`),
+ * clear names read before April 20, 2027 until the page is read again, unless the row states a
+ * verified term ending strictly after April 20, 2027 or is backed by a certified election result.
+ */
+export function isWiApr20RolloverBlocked(input: {
+  readonly state: string;
+  readonly readOn: string;
+  readonly today: string;
+  readonly termEnd?: string | null | undefined;
+  readonly hasCertifiedElectionResult?: boolean | undefined;
+}): boolean {
+  if (input.state !== 'WI') return false;
+  if (input.hasCertifiedElectionResult === true) return false;
+  if (input.today < WI_APR20_ROLLOVER_DATE) return false;
+  if (input.readOn >= WI_APR20_ROLLOVER_DATE) return false;
+  if (termEndAfterRollover(input.termEnd, WI_APR20_ROLLOVER_DATE)) return false;
+  return true;
+}
+
 const EXCLUDED_CATEGORY_RE =
   /\b(?:clerk(?:'s)?(?:\s*\/\s*treasurer|\s+office|\s*-\s*treasurer)?|code\s+enforcement|town\s*(?:&|and)\s*county|planning|zoning|appeals?|assessment|assessor|library|parks?|recreation|police|fire\s+department|water|sewer|highway\s+department|dpw|public\s+works|attorney|court|justice|historian|animal|dog|building|inspector|housing|cemetery|youth|senior|ethics|advisory|hotline|staff|departments?)\b/iu;
 
 const GOVERNING_BOARD_CATEGORY_RE =
-  /\b(?:board\s+of\s+trustees|village\s+board(?:\s+of\s+trustees)?|town\s+board|trustees|mayor|city\s+council|common\s+council|town\s+council|village\s+council|governing\s+body|elected\s+officials|village\s+officials|town\s+officials|supervisors?)\b/iu;
+  /\b(?:board\s+of\s+trustees|village\s+board(?:\s+of\s+trustees)?|town\s+board|trustees|mayor|city\s+council|common\s+council|town\s+council|village\s+council|governing\s+body|elected\s+officials|village\s+officials|town\s+officials|board\s+of\s+supervisors|supervisors?)\b/iu;
 
 const BOARD_ONLY_CATEGORY_RE =
-  /^(?:(?:village\s+)?board\s+of\s+trustees|trustees|town\s+board|mayor|city\s+council|common\s+council|town\s+council|village\s+council|board\s+of\s+supervisors)$/iu;
+  /^(?:(?:village\s+)?board\s+of\s+trustees|trustees|village\s+board|town\s+board|mayor|city\s+council|common\s+council|town\s+council|village\s+council|board\s+of\s+supervisors)$/iu;
 
 const STAFF_OR_APPOINTED_TITLE_RE =
-  /\b(?:village\s+clerk|deputy\s+clerk|clerk\s*[-/]\s*treasurer|treasurer|attorney|counsel|solicitor|code\s+enforcement|building\s+inspector|dpw|water\s+dept|public\s+works|engineer|planner|assessor|tax\s+collector|collector|zoning|secretary|administrator|manager|coordinator|director|superintendent\s+of\s+(?:public\s+works|water|buildings)|police|constable|dog\s+control|animal\s+control|historian|registrar|marriage\s+officer\s*$|^justice$|^town\s+justice$|^village\s+justice$|judge|court\s+clerk|liaison|commissioner\s*\/\s*trustee\s+liason|commissioner\s*\/\s*trustee\s+liaison|intern|staff|assistant)\b/iu;
+  /\b(?:village\s+clerk|deputy\s+clerk|clerk\s*[-/]\s*treasurer|treasurer|attorney|counsel|solicitor|code\s+enforcement|building\s+inspector|dpw|water\s+dept|public\s+works|engineer|planner|assessor|tax\s+collector|collector|zoning|plan\s+commission|planning\s+(?:and|&)\s+zoning|road\s+supervisor|secretary|administrator|manager|coordinator|director|superintendent\s+of\s+(?:public\s+works|water|buildings)|police|constable|dog\s+control|animal\s+control|historian|registrar|marriage\s+officer\s*$|^justice$|^town\s+justice$|^village\s+justice$|judge|court\s+clerk|liaison|commissioner\s*\/\s*trustee\s+liason|commissioner\s*\/\s*trustee\s+liaison|intern|staff|assistant)\b/iu;
 
-function stripTermSuffix(raw: string): string {
-  return words(
-    raw
-      .replace(/\|.*$/u, ' ')
-      .replace(/\b(?:current\s+)?term\b.*$/iu, ' ')
-      .replace(
-        /(?:-|–|—|:)\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z.]*\s+\d{4}.*$/iu,
-        ' ',
-      )
-      .replace(/(?:-|–|—|:)\s*\d{1,2}\.(?:\d{1,2}\.)?\d{2,4}\s*(?:-|–|—|to)\s*present.*$/iu, ' ')
-      .replace(/^\d{1,2}\.(?:\d{1,2}\.)?\d{2,4}\s*(?:-|–|—|to)\s*present.*$/iu, ' ')
-      .replace(/\s*(?:&|and)\s+marriage\s+officer\b/iu, ' ')
-      .replace(/^[:;,|•–—/\s-]+|[:;,|•–—/\s-]+$/gu, ''),
-  );
+function stripTermSuffix(raw: string, unitName?: string): string {
+  let text = raw
+    .replace(/\|.*$/u, ' ')
+    .replace(/\([^)]*\)/gu, ' ')
+    .replace(/\[[^\]]*\]/gu, ' ')
+    .replace(/\b(?:current\s+)?term\b.*$/iu, ' ')
+    .replace(
+      /(?:-|–|—|:)\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z.]*\s+\d{4}.*$/iu,
+      ' ',
+    )
+    .replace(/(?:-|–|—|:)\s*\d{1,2}\.(?:\d{1,2}\.)?\d{2,4}\s*(?:-|–|—|to)\s*present.*$/iu, ' ')
+    .replace(/^\d{1,2}\.(?:\d{1,2}\.)?\d{2,4}\s*(?:-|–|—|to)\s*present.*$/iu, ' ')
+    .replace(/\s*(?:&|and)\s+marriage\s+officer\b/iu, ' ')
+    .replace(/\b(?:no\.?|seat|position|pos\.?|district|ward)?\s*#?\s*\d+\b/giu, ' ')
+    .replace(/^[:;,|•–—/\s-]+|[:;,|•–—/\s-]+$/gu, '');
+  if (unitName) {
+    const bareUnit = words(unitName.replace(/\s+(?:town|village|city|township)$/iu, ''));
+    if (bareUnit !== '') {
+      const escaped = bareUnit.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+      text = text.replace(new RegExp(`^${escaped}\\s+`, 'iu'), '');
+    }
+  }
+  return words(text);
 }
 
 function isTermExpiredOn(termEnd: string | null, asOfDate: string): boolean {
@@ -160,13 +194,49 @@ function classifyMuniBitMemberRole(
 } | null {
   const cat = role.category ?? '';
   const itemText = role.itemText ?? '';
-  const baseTitle = stripTermSuffix(itemText);
+  const baseTitle = stripTermSuffix(itemText, unit.name);
   const lowerBase = baseTitle.toLowerCase();
   const isVillage = unit.kind === 'village' || /\bvillage$/iu.test(unit.name);
   const isTown = unit.kind === 'township' || unit.kind === 'town' || /\btown$/iu.test(unit.name);
 
   if (lowerBase === member.name.full.toLowerCase()) {
     return null;
+  }
+
+  // Wisconsin municipal boards (Wis. Stat. chs. 60 and 61):
+  // - Town: Chair/Chairperson/Chairman and any Supervisor under Town Board / Elected Officials -> Board Supervisor.
+  // - Village: President -> President; Trustee and Vice President -> Trustee.
+  if (unit.state === 'WI') {
+    if (
+      STAFF_OR_APPOINTED_TITLE_RE.test(baseTitle) ||
+      /^(?:town\s+|village\s+)?clerk$/iu.test(baseTitle)
+    ) {
+      return null;
+    }
+    if (isTown) {
+      if (/^(?:(?:town\s+)?(?:board\s+)?)?chair(?:man|woman|person)?$/iu.test(baseTitle)) {
+        return { officeTitle: 'Board Supervisor', bodyName: 'Town Board', role: 'Chairperson' };
+      }
+      if (/^(?:(?:town\s+)?(?:board\s+)?)?supervisor$/iu.test(baseTitle)) {
+        return { officeTitle: 'Board Supervisor', bodyName: 'Town Board', role: null };
+      }
+      return null;
+    }
+    if (isVillage) {
+      if (/^(?:village\s+)?president$/iu.test(baseTitle)) {
+        return { officeTitle: 'President', bodyName: null, role: 'President' };
+      }
+      if (
+        /^(?:village\s+)?vice\s+president(?:\s*[/&]\s*trustee)?$/iu.test(baseTitle) ||
+        /^trustee(?:\s*[/&]\s*(?:village\s+)?vice\s+president)$/iu.test(baseTitle)
+      ) {
+        return { officeTitle: 'Trustee', bodyName: 'Board of Trustees', role: 'Vice President' };
+      }
+      if (/^(?:village\s+)?trustee$/iu.test(baseTitle)) {
+        return { officeTitle: 'Trustee', bodyName: 'Board of Trustees', role: null };
+      }
+      return null;
+    }
   }
 
   // Exact NY town elected row officers (Town Clerk, Highway Superintendent) when listed in an
@@ -341,10 +411,11 @@ export function parseMuniBitDirectoryPayloads(
       matchedAnyCategory = true;
       const resolved = classifyMuniBitMemberRole(member, candidate, options.unit);
       if (resolved !== null) {
-        // Prefer Mayor / Supervisor over generic board role if a person appears twice
+        // Prefer Mayor / President / Supervisor over generic board role if a person appears twice
         if (
           classified === null ||
           resolved.officeTitle === 'Mayor' ||
+          resolved.officeTitle === 'President' ||
           resolved.officeTitle === 'Supervisor'
         ) {
           classified = {
@@ -372,6 +443,12 @@ export function parseMuniBitDirectoryPayloads(
       isNyDec31RolloverBlocked({
         state: options.unit.state,
         officeTitle: classified.officeTitle,
+        readOn: options.readOn,
+        today,
+        termEnd: member.termEnd,
+      }) ||
+      isWiApr20RolloverBlocked({
+        state: options.unit.state,
         readOn: options.readOn,
         today,
         termEnd: member.termEnd,
@@ -446,6 +523,7 @@ export function munibitOfficeTitle(unitName: string, officeTitle: string): strin
 
   if (/\bvillage$/iu.test(cleanUnit)) {
     if (/^mayor$/iu.test(cleanRole)) return `${cleanUnit} Mayor`;
+    if (/^(?:village\s+)?president$/iu.test(cleanRole)) return `${cleanUnit} President`;
     if (/^trustee$/iu.test(cleanRole)) return `${cleanUnit} Trustee`;
     return null;
   }
@@ -454,7 +532,8 @@ export function munibitOfficeTitle(unitName: string, officeTitle: string): strin
     if (/^(?:council\s*member|council(?:person|man|woman)|board\s+member)$/iu.test(cleanRole)) {
       return `${cleanUnit} Council`;
     }
-    if (/^town\s+board\s+supervisor$/iu.test(cleanRole)) return `${cleanUnit} Board Supervisor`;
+    if (/^(?:town\s+)?board\s+supervisor$/iu.test(cleanRole))
+      return `${cleanUnit} Board Supervisor`;
     if (/^(?:town\s+)?clerk$/iu.test(cleanRole)) return `${cleanUnit} Clerk`;
     if (
       /^(?:(?:town\s+)?highway\s+superintendent|superintendent\s+of\s+highways)$/iu.test(cleanRole)
@@ -498,6 +577,37 @@ export async function readMuniBitSite(
   const refused: string[] = [];
   const failed: string[] = [];
   for (const scriptUrl of scriptUrls) {
+    // MuniBit widget payloads frequently carry home street addresses and personal phones; stream
+    // them strictly in memory (`transientStream: true`) when supported so raw PII never enters
+    // the data bucket.
+    if (typeof ctx.fetcher.stream === 'function') {
+      const chunks: Uint8Array[] = [];
+      const streamed = await ctx.fetcher.stream(
+        {
+          url: scriptUrl,
+          class: 'crawl',
+          maxBytes: MAX_PAGE_BYTES,
+          state: opts.unit.state,
+          transientStream: true,
+        },
+        async (body) => {
+          for await (const chunk of body) {
+            if (!(chunk instanceof Uint8Array)) return 'abort';
+            chunks.push(chunk);
+          }
+          return 'done';
+        },
+      );
+      if (streamed.kind === 'streamed' && !streamed.aborted && streamed.status === 200) {
+        payloads.push(Buffer.concat(chunks).toString('utf8'));
+      } else if (streamed.kind === 'challenge' || streamed.kind === 'disallowed') {
+        refused.push(scriptUrl);
+      } else {
+        failed.push(scriptUrl);
+      }
+      continue;
+    }
+
     const script = await fetchBody(ctx, scriptUrl, {
       class: 'crawl',
       maxBytes: MAX_PAGE_BYTES,
