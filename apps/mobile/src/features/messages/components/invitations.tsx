@@ -65,9 +65,13 @@ function Invitation({
           <View style={KIND}>
             {seal === undefined ? null : <Icon name="lock" size="small" tone="secondary" />}
             <Text role="caption" tone="secondary" numberOfLines={1}>
-              {t(seal === undefined ? 'messages:invitation.group' : 'sealed:invited.groupAt', {
-                time: chatTime(createdAt, t, ctx),
-              })}
+              {seal === undefined
+                ? t('messages:invitation.group', {
+                    time: chatTime(createdAt, t, ctx),
+                  })
+                : t('sealed:invited.groupAt', {
+                    time: chatTime(createdAt, t, ctx),
+                  })}
             </Text>
           </View>
           <Text role="label" heading={2}>
@@ -87,19 +91,18 @@ function Invitation({
       <Text role="caption" tone="secondary">
         {seal === undefined
           ? t('messages:invitation.audience')
-          : `${t('sealed:invited.people', countOf(seal.people, locale))} · ${t(
-              seal.isFull ? 'sealed:invited.full' : 'sealed:invited.newOnly',
-            )}`}
+          : `${t('sealed:invited.people', countOf(seal.people, locale))} · ${seal.isFull ? t('sealed:invited.full') : t('sealed:invited.newOnly')}`}
       </Text>
       <View style={ANSWERS}>
         {seal?.isFull === true ? null : (
           <Button
             variant="primary"
-            label={t(seal === undefined ? 'messages:request.accept' : 'sealed:invited.join')}
-            accessibilityLabel={t(
-              seal === undefined ? 'messages:invitation.accept' : 'sealed:invited.joinTo',
-              { name: groupName },
-            )}
+            label={seal === undefined ? t('messages:request.accept') : t('sealed:invited.join')}
+            accessibilityLabel={
+              seal === undefined
+                ? t('messages:invitation.accept', { name: groupName })
+                : t('sealed:invited.joinTo', { name: groupName })
+            }
             busy={way === 'accept'}
             disabled={held && way !== 'accept'}
             onPress={() => {
@@ -110,11 +113,12 @@ function Invitation({
         )}
         <Button
           variant="quiet"
-          label={t(seal === undefined ? 'messages:request.decline' : 'sealed:invited.notNow')}
-          accessibilityLabel={t(
-            seal === undefined ? 'messages:invitation.decline' : 'sealed:invited.notNowTo',
-            { name: groupName },
-          )}
+          label={seal === undefined ? t('messages:request.decline') : t('sealed:invited.notNow')}
+          accessibilityLabel={
+            seal === undefined
+              ? t('messages:invitation.decline', { name: groupName })
+              : t('sealed:invited.notNowTo', { name: groupName })
+          }
           busy={way === 'decline'}
           disabled={held && way !== 'decline'}
           onPress={() => {

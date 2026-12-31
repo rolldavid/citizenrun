@@ -83,6 +83,7 @@ describe('the inbox fixtures', () => {
         'requestsInvitedOnly',
         'requestsInvitedLoading',
         'requestsInvitedFailed',
+        'requestsInvitedPrivate',
         'requestsLongText',
         'requestsError',
         'requestsOffline',

@@ -34,17 +34,22 @@ vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 
 const NOW = new Date('2026-11-16T17:00:00.000Z');
 
-async function draw(view: ReactElement): Promise<void> {
+const under = (view: ReactElement): ReactElement => (
+  <NowOverrideContext.Provider value={NOW}>{view}</NowOverrideContext.Provider>
+);
+/** Answers what draws something else in the same place. */
+async function draw(view: ReactElement): Promise<(next: ReactElement) => void> {
   cleanup();
   setViewport(390, 844);
-  renderWithProviders(
-    <NowOverrideContext.Provider value={NOW}>{view}</NowOverrideContext.Provider>,
-  );
+  const { rerender } = renderWithProviders(under(view));
   await act(async () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 50);
     });
   });
+  return (next) => {
+    rerender(under(next));
+  };
 }
 const text = (): string => document.body.textContent;
 const press = (id: string): void => {
@@ -442,7 +447,7 @@ describe('a private group', () => {
       vi.setSystemTime(Date.now() + ms);
     };
     try {
-      const { rerender } = await draw(
+      const drawNext = await draw(
         <RoomScreenView vm={asking({ key: 'one', onYes, onNo }, rooms.roomAskComeIn)} />,
       );
       press('messages.question-yes');
@@ -451,7 +456,7 @@ describe('a private group', () => {
       press('messages.question-yes');
       expect(onYes.mock.calls).toEqual([['one']]);
       // Somebody more is to come in while the question is read: it begins again.
-      rerender(
+      drawNext(
         <RoomScreenView vm={asking({ key: 'two', onYes, onNo }, rooms.roomAskComeInMany)} />,
       );
       press('messages.question-yes');

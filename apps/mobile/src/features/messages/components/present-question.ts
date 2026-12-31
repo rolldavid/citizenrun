@@ -104,10 +104,14 @@ function aboutPeople(kind: 'comeIn' | 'gone', people: GroupChanges['comeIn'], ct
   return {
     face: isOne ? first : undefined,
     question: isOne
-      ? t(comes ? 'sealed:ask.comesIn' : 'sealed:ask.goes', { who: whoOf(first, t) })
-      : t(comes ? 'sealed:ask.comeIn' : 'sealed:ask.go', countOf(people.length, ctx.locale)),
-    meaning: t(comes ? 'sealed:ask.comesInMeans' : 'sealed:ask.goesMeans'),
-    yes: t(comes ? 'sealed:ask.letIn' : 'sealed:ask.remove'),
+      ? comes
+        ? t('sealed:ask.comesIn', { who: whoOf(first, t) })
+        : t('sealed:ask.goes', { who: whoOf(first, t) })
+      : comes
+        ? t('sealed:ask.comeIn', countOf(people.length, ctx.locale))
+        : t('sealed:ask.go', countOf(people.length, ctx.locale)),
+    meaning: comes ? t('sealed:ask.comesInMeans') : t('sealed:ask.goesMeans'),
+    yes: comes ? t('sealed:ask.letIn') : t('sealed:ask.remove'),
     no: t('sealed:ask.no'),
   };
 }
@@ -129,15 +133,17 @@ function aboutRoles({ admins, noAdmins }: GroupChanges, ctx: Ctx): Asked {
   return first === 'viewer'
     ? {
         face: undefined,
-        question: t(gets ? 'sealed:ask.adminYou' : 'sealed:ask.noAdminYou'),
-        meaning: t(gets ? 'sealed:ask.adminMeans' : 'sealed:ask.noAdminYouMeans'),
+        question: gets ? t('sealed:ask.adminYou') : t('sealed:ask.noAdminYou'),
+        meaning: gets ? t('sealed:ask.adminMeans') : t('sealed:ask.noAdminYouMeans'),
         yes: t('sealed:ask.yes'),
         no: t('sealed:ask.noLead'),
       }
     : {
         face: first,
-        question: t(gets ? 'sealed:ask.admin' : 'sealed:ask.noAdmin', { who: whoOf(first, t) }),
-        meaning: t(gets ? 'sealed:ask.adminMeans' : 'sealed:ask.noAdminMeans'),
+        question: gets
+          ? t('sealed:ask.admin', { who: whoOf(first, t) })
+          : t('sealed:ask.noAdmin', { who: whoOf(first, t) }),
+        meaning: gets ? t('sealed:ask.adminMeans') : t('sealed:ask.noAdminMeans'),
         yes: gets ? t('messages:members.makeAdmin') : t('sealed:ask.remove'),
         no: t('sealed:ask.no'),
       };

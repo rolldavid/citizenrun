@@ -65,7 +65,7 @@ export function InvitedRoom({
             {t('sealed:invited.from', { who: whoOf(vm.inviter, t) })}
           </Text>
           <Text role="caption" tone="secondary" align="center" testID="messages.invited-means">
-            {t(vm.isFull ? 'sealed:invited.full' : 'sealed:invited.newOnly')}
+            {vm.isFull ? t('sealed:invited.full') : t('sealed:invited.newOnly')}
           </Text>
         </View>
         <View style={BUTTONS}>
