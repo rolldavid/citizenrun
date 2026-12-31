@@ -15,7 +15,6 @@ import { radius, space } from '@/ui/tokens';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { PaneLinkContext } from './pane-link';
-import { LosingQuestion } from './private-chats-late';
 import { newRowKeys } from './row-keys';
 import type { RowKeys } from './row-keys';
 import { SettingsRow } from './settings-row';
@@ -284,7 +283,6 @@ export function SettingsList({
           </Text>
         </View>
       )}
-      {data?.loses === undefined ? null : <LosingQuestion {...data.loses} />}
       <Dialog
         open={question}
         onClose={close}

@@ -115,9 +115,6 @@ export type ChatSeal = {
 
 // ---- Linking two devices
 
-/** What a browser keeps. */
-export type BrowserKeep = 'session' | 'trusted';
-
 export type LinkProblem = 'refused' | 'broken';
 
 /** The sheet of a device that is new. */
@@ -126,8 +123,7 @@ export type SyncViewModel = {
   step:
     /** Null while the code is made. One that ran out gives way to a new one by itself. */
     | { kind: 'code'; code: CodeMatrix | null }
-    /** `keep` is null on a phone. */
-    | { kind: 'connected'; keep: BrowserKeep | null }
+    | { kind: 'connected' }
     /** `isHere`: this device has private chats and keeps what it has read. */
     | { kind: 'fresh'; busy: boolean; isHere: boolean };
   /** Why the last try linked nothing, said over the code. */
@@ -136,7 +132,6 @@ export type SyncViewModel = {
   onPasskey: (() => void) | null;
   onNoOther: () => void;
   onFresh: () => void;
-  onKeep: (keep: BrowserKeep) => void;
   /** From the question back to the code. */
   onBack: () => void;
   onClose: () => void;
@@ -183,8 +178,6 @@ export type DevicesReady = {
   recovery: RecoveryState;
   /** This device is new: from this time on it can remove others. Null where it can. */
   removesFrom: string | null;
-  /** Null on a phone. */
-  keep: BrowserKeep | null;
   /** The device whose removal is asked about. */
   removing: { device: OwnDevice; busy: boolean } | null;
   /** Null before it was ever opened. */
@@ -192,7 +185,6 @@ export type DevicesReady = {
   toast: SealedToast | null;
   onAdd: () => void;
   onProtect: () => void;
-  onKeep: (keep: BrowserKeep) => void;
   onAskRemove: (id: string) => void;
   onRemove: () => void;
   onKeepDevice: () => void;
@@ -202,16 +194,12 @@ export type DevicesReady = {
 
 /** The one line over the chats: what it says, its button, and its way out. */
 export type ChatsCard = (
-  | ((
-      | { kind: 'sync' }
-      | { kind: 'added'; device: DeviceName }
-      /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
-      | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
-      | { kind: 'recovery' }
-    ) & { onGo: () => void })
-  /** A browser without private chats: what it is to keep of them. */
-  | { kind: 'keep'; onKeep: (keep: BrowserKeep) => void }
-) & { onClose: () => void };
+  | { kind: 'sync' }
+  | { kind: 'added'; device: DeviceName }
+  /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
+  | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
+  | { kind: 'recovery' }
+) & { onGo: () => void; onClose: () => void };
 
 /** What the list of chats adds. */
 export type ChatsSeal = {
@@ -223,7 +211,7 @@ export type ChatsSeal = {
   toast: SealedToast | null;
 };
 
-// ---- Export, signing out
+// ---- Export
 
 export type OwnExport = {
   state: { kind: 'idle' | 'ready' | 'failed' } | { kind: 'making'; share: number };

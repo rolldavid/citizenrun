@@ -1,5 +1,5 @@
-// What the private chats of one account leave in a browser, by name. Signing out takes all of it away
-// without loading any of the code that writes it, so the names stand here apart from that code.
+// What the private chats of one account leave in a browser, by name. All of it can be taken away without
+// loading any of the code that writes it, so the names stand here apart from that code.
 
 /** The browser's database of one account's private chats, and the name under which one engine runs. */
 const STORE_OF = 'private-chats/';
@@ -17,7 +17,7 @@ export async function keptAccounts(): Promise<string[]> {
   }
 }
 
-/** Chats that are kept for now alone: their database, one for all accounts. */
+/** Chats that an earlier version kept for now alone: their database, one for all accounts. */
 export const SESSION_STORE_NAME = 'private-chats-session';
 
 /** The name in the tab's storage of the key to them. It holds the account: nobody else finds it. */

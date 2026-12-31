@@ -15,6 +15,7 @@ export type SessionFakeCall =
   | { op: 'configure' }
   | { op: 'adopt'; hasToken: boolean }
   | { op: 'endLocal'; reason: SessionEndReason }
+  | { op: 'removePrivateChats' }
   | { op: 'openRealtimeSocket'; clientHeader: string };
 
 const DEFAULT_CLIENT: ClientInfo = { platform: 'ios', appVersion: '1.0.0', header: 'ios/1.0.0' };
@@ -86,6 +87,9 @@ export const session: Session = {
     if (reason === 'logout') state.ends = [...state.ends, endOf(null)];
     calls.push({ op: 'endLocal', reason });
     return Promise.resolve();
+  },
+  removePrivateChats: () => {
+    calls.push({ op: 'removePrivateChats' });
   },
   unconfirmedEnds: () => Promise.resolve(state.ends),
   openRealtimeSocket: (clientHeader) => {

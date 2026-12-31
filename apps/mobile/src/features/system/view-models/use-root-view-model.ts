@@ -3,6 +3,7 @@ import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
+import { useReachable } from '@/features/messages/root';
 import { noteStorageHydrated, useAppBarPlace } from '@/features/nudges/root';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { reportClientError } from '@/lib/client-errors';
@@ -151,6 +152,8 @@ export function useRootViewModel(): RootViewModel {
     }
     void runPendingAction(me, client);
   }, [isReady, landed, me, client]);
+
+  useReachable(isReady && landed ? me : null);
 
   const system = systemScreenFor({
     upgradeBlocked: useUpgradeBlocked(),

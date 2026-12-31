@@ -89,6 +89,8 @@ it('holds nothing of a session in the next one', () => {
   const forget = vi.spyOn(chatsMark, 'forget');
   const held = heldPrivately();
   showPrivateChats({ status: 'opening' });
+  held.stop = vi.fn();
+  held.isAhead = true;
   held.wasPaused = true;
   held.drafts.set('a-chat', 'not sent');
   held.meant.set('a-conversation', ADA);

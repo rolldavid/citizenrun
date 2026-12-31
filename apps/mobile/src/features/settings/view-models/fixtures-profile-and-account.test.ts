@@ -24,7 +24,6 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'settingsDefault',
         'settingsSupport',
         'settingsLoggingOut',
-        'settingsLosing',
         'settingsRowLocationSet',
         'settingsRowLocationApprox',
         'settingsLoading',

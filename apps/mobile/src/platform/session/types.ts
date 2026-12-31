@@ -62,6 +62,8 @@ export interface Session {
    *  in order. After 'logout' the session stands in unconfirmedEnds() until it is settled, and is not taken
    *  up again meanwhile, after a restart or a reload either. Never rejects. */
   endLocal(reason: SessionEndReason): Promise<void>;
+  /** Takes the private chats of who is here off this device, for good, while they stay signed in. */
+  removePrivateChats(): void;
   /** The sessions this device has logged out of and the server may still keep. Never rejects. */
   unconfirmedEnds(): Promise<readonly UnconfirmedEnd[]>;
 

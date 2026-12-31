@@ -250,7 +250,6 @@ describe('the session of a browser over its tabs', () => {
   });
 
   describe('with private chats', () => {
-    const DAY_MS = 86_400_000;
     const nameOf = (person: string): string => `private-chats/${person}`;
     let databases: Set<string>;
     /** False: the tab ends before the browser has done what it was asked. */
@@ -291,10 +290,10 @@ describe('the session of a browser over its tabs', () => {
       });
     });
 
-    it('a sign-out that was cut short is finished at the next start', async () => {
+    it('a deletion that was cut short is finished at the next start', async () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
       isDone = false;
-      await tab.session.endLocal('logout');
+      await tab.session.endLocal('account_deleted');
       expect(databases).toEqual(new Set([nameOf(A)]));
 
       isDone = true;
@@ -306,22 +305,23 @@ describe('the session of a browser over its tabs', () => {
       expect(until(reloaded, A)).toBeUndefined();
     });
 
-    it('a sign-out before it is known who is here takes them away as well', async () => {
+    it('they go with the account also before it is known who is here', async () => {
       await begin({ id: A, signedInAt: A_SIGNED_IN });
       const starting = await openTab();
-      await starting.session.endLocal('logout');
+      await starting.session.endLocal('account_deleted');
       expect(databases.size).toBe(0);
     });
 
-    it('a session that ran out leaves them for thirty days, for the same person', async () => {
+    it.each([
+      ['a sign-out', 'logout'],
+      ['a sign-out everywhere', 'logout_all'],
+      ['a session that ran out', 'unauthorized'],
+    ] as const)('%s leaves them for the same person, however long', async (_name, reason) => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
-      await tab.session.endLocal('unauthorized');
+      await tab.session.endLocal(reason);
       const last = until(tab, A);
-      const days = (Date.parse(last ?? '') - Date.now()) / DAY_MS;
-      expect(days).toBeGreaterThan(29);
-      expect(days).toBeLessThanOrEqual(30);
+      expect(last).toBeTypeOf('string');
 
-      // Starting again and again makes it no longer.
       const again = await openTab();
       await again.session.hydrate();
       again.api.onUnauthorized('unauthenticated');
@@ -331,15 +331,47 @@ describe('the session of a browser over its tabs', () => {
       // The same person comes back: they stay again.
       await signIn(again, { id: A, signedInAt: B_SIGNED_IN });
       expect(until(again, A)).toBeNull();
-      await again.session.endLocal('unauthorized');
+    });
 
-      vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 31 * DAY_MS);
-      try {
-        await (await openTab()).session.hydrate();
-        expect(databases.size).toBe(0);
-      } finally {
-        vi.restoreAllMocks();
-      }
+    it('a day that an earlier version wrote takes nothing away once it has come', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      tab.storage.set(`privateChats:of:${A}`, { until: '2026-12-01T00:00:00.000Z' });
+      const later = await openTab();
+      await later.session.hydrate();
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(A)]));
+      await signIn(later, { id: A, signedInAt: B_SIGNED_IN });
+      expect(until(later, A)).toBeNull();
+    });
+
+    it('two people take turns in one browser, and each keeps their own', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      await tab.session.endLocal('logout');
+      await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
+      const { hasRunOut, noteOpen } = await import('@/lib/private-chats-note');
+      noteOpen(B);
+      databases.add(nameOf(B));
+      expect(hasRunOut(A)).toBe(true);
+      await tab.session.endLocal('logout');
+      await signIn(tab, { id: A, signedInAt: '2027-03-10T14:00:00.000Z' });
+      expect(until(tab, A)).toBeNull();
+      expect(hasRunOut(B)).toBe(true);
+      expect(databases).toEqual(new Set([nameOf(A), nameOf(B)]));
+    });
+
+    it('whoever takes them away here loses them in every tab, and stays signed in', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      await openTab({ id: A, signedInAt: A_SIGNED_IN });
+      await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+      databases.add(nameOf(B));
+      reload.mockClear();
+      tab.session.removePrivateChats();
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(B)]));
+      expect(until(tab, A)).toBeUndefined();
+      expect(tab.storage.signedInPerson()).toBe(A);
+      page.dispatchEvent(new Event('storage'));
+      expect(reload).toHaveBeenCalled();
     });
 
     it('somebody else who signs in lets those of the person before run out', async () => {
@@ -398,7 +430,7 @@ describe('the session of a browser over its tabs', () => {
       expect(until(unknown, B)).toBeNull();
     });
 
-    it.each(['a sign-out', 'a session closed elsewhere'])(
+    it.each(['an account that is deleted', 'a session closed elsewhere'])(
       '%s takes away those of who signed in, and nobody else is touched by a wrong name',
       async (how) => {
         const before = await begin({ id: B, signedInAt: A_SIGNED_IN });
@@ -408,7 +440,7 @@ describe('the session of a browser over its tabs', () => {
         await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
         databases.add(nameOf(A));
         tab.person = { id: B, signedInAt: B_SIGNED_IN };
-        if (how === 'a sign-out') await tab.session.endLocal('logout');
+        if (how !== 'a session closed elsewhere') await tab.session.endLocal('account_deleted');
         else tab.api.onUnauthorized('session_closed');
         await settled();
         expect(databases).toEqual(new Set([nameOf(B)]));
@@ -432,10 +464,10 @@ describe('the session of a browser over its tabs', () => {
       expect(await hears(B, true)).toBe('open');
     });
 
-    it('a sign-out takes them away also where the server names somebody else', async () => {
+    it('they go with the account also where the server names somebody else', async () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
       tab.person = { id: B, signedInAt: B_SIGNED_IN };
-      await tab.session.endLocal('logout');
+      await tab.session.endLocal('account_deleted');
       await settled();
       expect(databases.size).toBe(0);
       expect(tab.storage.privateChatsNotes()).toEqual([]);

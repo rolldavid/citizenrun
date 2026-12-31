@@ -15,7 +15,6 @@ import { space } from '@/ui/tokens';
 
 import type { DevicesReady, OwnDevice } from '../view-models/sealed.types';
 
-import { KeepChoice } from './keep-choice';
 import { AddLayer } from './layers';
 import { deviceLine, deviceText } from './present-sealed';
 import { useSealedCtx } from './use-sealed-ctx';
@@ -120,7 +119,7 @@ function Part({ label, children }: { label: string; children: ReactNode }): JSX.
 
 /**
  * The settings page of private chats: the devices they are on, the way to one more, and what
- * happens when the phone changes. In a browser also what this one keeps.
+ * happens when the phone changes.
  */
 export function DevicesPage({ data, stale }: { data: DevicesReady; stale: boolean }): JSX.Element {
   const ctx = useSealedCtx();
@@ -196,11 +195,6 @@ export function DevicesPage({ data, stale }: { data: DevicesReady; stale: boolea
       <Part label={t('sealed:settings.recovery')}>
         <Recovery data={data} stale={stale} />
       </Part>
-      {data.keep === null ? null : (
-        <Part label={t('sealed:settings.browser')}>
-          <KeepChoice keep={data.keep} labelHidden={true} onKeep={data.onKeep} />
-        </Part>
-      )}
       <RemoveDialog data={data} />
       {data.add === null ? null : <AddLayer vm={data.add} />}
     </View>

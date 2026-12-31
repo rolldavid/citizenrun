@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
 import {
+  hasRunOut,
   noteLeaving,
   noteRunOut,
   noteSignedIn,
@@ -11,9 +12,11 @@ import {
   noteFound,
   notedToGo,
 } from '@/lib/private-chats-note';
+import { closePrivateChats } from '@/lib/protected-chats';
 import {
   advanceSession,
   endSession,
+  isEndedHere,
   namedPerson,
   resumeSession,
   sessionGeneration,
@@ -80,10 +83,10 @@ function whoIsHere(): string | null {
   return namedPerson() ?? (storage.isSessionElsewhere() ? null : notedHere()) ?? sessionOwner();
 }
 
-/** The session of that person is over. Where nobody ended it, their private chats stay closed for a while. */
-function letGo(person: string | null, isEnded: boolean): void {
+/** The session of that person is over. Their private chats stay, closed, or go for good. */
+function letGo(person: string | null, isForGood: boolean): void {
   if (person === null) return;
-  if (isEnded) takeAway(person);
+  if (isForGood) takeAway(person);
   else noteRunOut(person);
 }
 
@@ -126,10 +129,9 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   } catch {
     // dropped
   }
-  // The private chats of this browser stay until the person signs out, and no longer. After the other
-  // tabs have been told: one that takes the chats over sees that the session is not its own any more.
-  const isOver = reason === 'unauthorized' || reason === 'replaced';
-  letGo(here, !isOver);
+  // The private chats stay sealed for the same person, and go with their account. After the other tabs
+  // have been told: one that takes the chats over sees that the session is not its own any more.
+  letGo(here, reason === 'account_deleted' || reason === 'account_minor');
   try {
     queryClient.clear();
   } catch {
@@ -178,9 +180,10 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
 }
 
 /**
- * The server refuses a session and says why. One that somebody ended on purpose, here or on another
- * device, takes the private chats of its person out of this browser. One that has only run out leaves
- * them, closed, for the same person.
+ * The server refuses a session and says why. One that somebody closed from another device takes the
+ * private chats of its person out of this browser: that is what is done for a computer that was lost.
+ * Any other leaves them, closed, for the same person. So does the end that this browser itself asked
+ * for: it notes that before it asks, for the answer to another request may be here first.
  */
 function refused(code: ErrorCode): void {
   if (storage.isSessionElsewhere()) {
@@ -189,7 +192,8 @@ function refused(code: ErrorCode): void {
   }
   // Of a page that has just started nobody knows yet who was here, but the browser.
   const person = whoIsHere();
-  const isClosed = code === 'session_closed';
+  const isOwn = person !== null && (hasRunOut(person) || isEndedHere(person));
+  const isClosed = code === 'session_closed' && !isOwn;
   callbacks?.onUnauthorized();
   try {
     // A page that had not seen the session does not end it: the others here hear of it all the same.
@@ -198,6 +202,17 @@ function refused(code: ErrorCode): void {
     // dropped
   }
   letGo(person, isClosed);
+}
+
+/** The other tabs of this browser start again, so that none of them holds on to what is gone. */
+function removePrivateChats(): void {
+  const person = whoIsHere();
+  if (person === null || storage.isSessionElsewhere()) return;
+  closePrivateChats();
+  storage.announceSession(
+    sessionPerson() ?? { id: person, signedInAt: signedInAt() ?? new Date().toISOString() },
+  );
+  takeAway(person);
 }
 
 /** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */
@@ -258,6 +273,7 @@ export const session: Session = {
   },
   adopt,
   endLocal,
+  removePrivateChats,
   unconfirmedEnds,
   openRealtimeSocket,
 };

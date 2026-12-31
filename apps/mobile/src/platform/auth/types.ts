@@ -94,4 +94,6 @@ export interface Auth {
   /** Web: loads the page anew where a provider's script is in it, which could read all that the page then
    *  shows, and answers true; what calls it goes no further. False where none is. Phones: false. */
   leaveScripts(): boolean;
+  /** Web: whether a provider's script is in the page. Phones: false. */
+  hasScripts(): boolean;
 }

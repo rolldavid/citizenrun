@@ -329,9 +329,9 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   }
   try {
     storage.announceSession(null);
-    // The notes go with every end but one that nobody asked for.
-    if (reason === 'unauthorized' || reason === 'replaced') noteOnlyHere(null);
-    else noteGone();
+    // The notes stay for the same person, and go with the account.
+    if (reason === 'account_deleted' || reason === 'account_minor') noteGone();
+    else noteOnlyHere(null);
   } catch {
     // dropped
   }
@@ -407,6 +407,8 @@ export const session: Session = {
   hydrate,
   adopt,
   endLocal,
+  // This version of the app keeps none on a phone.
+  removePrivateChats: () => undefined,
   unconfirmedEnds,
   openRealtimeSocket,
 };

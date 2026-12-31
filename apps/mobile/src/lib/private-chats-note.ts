@@ -1,26 +1,26 @@
 import { storage } from '@/platform/storage';
+import type { PrivateChatsNote } from '@/platform/storage';
 
 // What this device notes of whose private chats it has, or had: one note for a person. It stands from
 // the first time they are open for that person until they are taken away, so the word of the server
 // alone never makes them ordinary chats again, and a deletion that was cut short is done at the next start.
 
-const DAY_MS = 86_400_000;
-/** After a session has only run out they stay this long, for the same person. */
-const KEPT_DAYS = 30;
+// The session of the person is over, and the chats stay for them. An earlier version wrote a day in place
+// of it, on which they were to go: that day counts for nothing any more, whether it has come or not.
+const STAYS = '9999-12-31T00:00:00.000Z';
+/** They are being taken away, or that was cut short. */
+const GOES = '1970-01-01T00:00:00.000Z';
 
 const keyOf = (person: string) => `privateChats:of:${person}` as const;
-const inDays = (days: number): string => new Date(Date.now() + days * DAY_MS).toISOString();
 
-const isPast = (until: string): boolean => Date.parse(until) <= Date.now();
-
-function noteOf(person: string): { until: string | null } | null {
+function noteOf(person: string): PrivateChatsNote | null {
   return storage.privateChatsNotes().find((note) => note.person === person) ?? null;
 }
 
 /** Whether a note stands for that person: private chats have begun for them on this device. */
 export function isNoted(person: string): boolean {
   const note = noteOf(person);
-  return note !== null && (note.until === null || !isPast(note.until));
+  return note !== null && note.until !== GOES;
 }
 
 /** Whose they are in the session of this device, also before the server has said who is here. */
@@ -28,7 +28,7 @@ export function notedHere(): string | null {
   return storage.privateChatsNotes().find(({ until }) => until === null)?.person ?? null;
 }
 
-/** Whether the session of that person ended without anybody ending it. A sign-in alone opens them again. */
+/** Whether the session of that person is over and their chats stay. A sign-in alone opens them again. */
 export function hasRunOut(person: string): boolean {
   return typeof noteOf(person)?.until === 'string';
 }
@@ -36,50 +36,68 @@ export function hasRunOut(person: string): boolean {
 /** They are open for this person, who is here. Those of anybody else are not any more. */
 export function noteOpen(person: string): void {
   noteOnlyHere(person);
-  if (!storage.isSessionElsewhere() && noteOf(person) === null) {
+  if (storage.isSessionElsewhere()) return;
+  // One that is closed while they are here is of an end that never came. What is being taken away is not
+  // opened again.
+  const note = noteOf(person);
+  if (note === null || (note.until !== null && note.until !== GOES)) {
     storage.set(keyOf(person), { until: null });
   }
 }
 
-/** Somebody signed in: theirs are open again, unless their days are over, and nobody else's are. */
+/**
+ * Whether nothing has to be opened for that person in this session before they go to Chats: this device
+ * is known to the server as theirs, or they have their chats on others alone.
+ */
+export function isSettled(person: string): boolean {
+  return noteOf(person)?.isSettled === true;
+}
+
+/** As above. It counts until the session ends: the server knows a device by the session it is in. */
+export function noteSettled(person: string): void {
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note?.until !== null || note.isSettled === true) return;
+  storage.set(keyOf(person), { until: null, isSettled: true });
+}
+
+/** Somebody signed in: theirs are open again, and nobody else's are. */
 export function noteSignedIn(person: string | null): void {
   noteOnlyHere(person);
   if (person !== null && isNoted(person)) storage.set(keyOf(person), { until: null });
 }
 
-/** Who is here now: what stands for somebody else has only run out. */
+/** Who is here now: what stands for somebody else is closed. */
 export function noteOnlyHere(person: string | null): void {
   for (const note of storage.privateChatsNotes()) {
     if (note.person !== person) noteRunOut(note.person);
   }
 }
 
-/** The session of that person is over, and nobody ended it: they stay for its days. */
+/** The session of that person is over: they stay, closed, until the same person signs in. */
 export function noteRunOut(person: string): void {
   if (storage.isSessionElsewhere() || noteOf(person)?.until !== null) return;
-  storage.set(keyOf(person), { until: inDays(KEPT_DAYS) });
+  storage.set(keyOf(person), { until: STAYS });
 }
 
-/** This device holds chats of that person and knows nothing of them: they stay for its days. */
+/** This device holds chats of that person and knows nothing of them: they stay, closed. */
 export function noteFound(person: string): void {
-  if (noteOf(person) === null) storage.set(keyOf(person), { until: inDays(KEPT_DAYS) });
+  if (noteOf(person) === null) storage.set(keyOf(person), { until: STAYS });
 }
 
 /** They are to go now. Whoever takes them away calls the answer once nothing is left. */
 export function noteLeaving(person: string): () => void {
-  if (noteOf(person) !== null) storage.set(keyOf(person), { until: inDays(0) });
+  if (noteOf(person) !== null) storage.set(keyOf(person), { until: GOES });
   return () => {
     // The same person may have begun anew meanwhile.
-    const until = noteOf(person)?.until;
-    if (typeof until === 'string' && isPast(until)) storage.remove(keyOf(person));
+    if (noteOf(person)?.until === GOES) storage.remove(keyOf(person));
   };
 }
 
-/** Whose are to go: the days are over, or a deletion was cut short. */
+/** Whose are to go: a deletion was cut short. */
 export function notedToGo(): string[] {
   return storage
     .privateChatsNotes()
-    .flatMap(({ person, until }) => (until !== null && isPast(until) ? [person] : []));
+    .flatMap(({ person, until }) => (until === GOES ? [person] : []));
 }
 
 /** A device that holds none of the chats has nothing to take away but the notes. */

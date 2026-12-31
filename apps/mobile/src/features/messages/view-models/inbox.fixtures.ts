@@ -491,8 +491,5 @@ export const inboxSyncCodeMaking = withSeal(sealedFixtures.syncing(sealedFixture
 export const inboxSyncRefused = withSeal(sealedFixtures.syncing(sealedFixtures.sync.refused));
 export const inboxSyncBroken = withSeal(sealedFixtures.syncing(sealedFixtures.sync.broken));
 export const inboxSyncConnected = withSeal(sealedFixtures.syncing(sealedFixtures.sync.connected));
-export const inboxSyncConnectedBrowser = withSeal(
-  sealedFixtures.syncing(sealedFixtures.sync.connectedBrowser),
-);
 export const inboxSyncFresh = withSeal(sealedFixtures.syncing(sealedFixtures.sync.fresh));
 export const inboxSyncFreshBusy = withSeal(sealedFixtures.syncing(sealedFixtures.sync.freshBusy));

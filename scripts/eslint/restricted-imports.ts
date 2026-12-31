@@ -807,7 +807,7 @@ export function featureRows(features: readonly string[]): RestrictedRow[] {
             : feature === 'dev'
               ? `^@/features/(?!${feature}/|office/preview$|[^/]+/fixtures$)[^/]+/`
               : feature === 'system'
-                ? `^@/features/(?!${feature}/|nudges/root$|[^/]+/fixtures$)[^/]+/`
+                ? `^@/features/(?!${feature}/|(?:messages|nudges)/root$|[^/]+/fixtures$)[^/]+/`
                 : `^@/features/(?!${feature}/|[^/]+/fixtures$)[^/]+/`,
         message:
           'Import another feature only through its index, @/features/<name>, or its fixtures, @/features/<name>/fixtures.',

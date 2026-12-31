@@ -158,8 +158,12 @@ function isFast(): boolean {
 /** How long a loaded page is left alone where the browser cannot tell when it is idle. */
 const QUIET_MS = 1500;
 
-function whenQuiet(work: () => void, options?: { onlyFast?: boolean }): Unsubscribe {
-  if (connectionSays('saveData') === true || (options?.onlyFast === true && !isFast())) {
+function whenQuiet(
+  work: () => void,
+  options?: { onlyFast?: boolean; needed?: boolean },
+): Unsubscribe {
+  const isSaving = connectionSays('saveData') === true && options?.needed !== true;
+  if (isSaving || (options?.onlyFast === true && !isFast())) {
     return () => undefined;
   }
   let callOff = (): void => undefined;

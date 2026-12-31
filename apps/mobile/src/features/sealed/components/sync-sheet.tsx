@@ -14,7 +14,6 @@ import { space } from '@/ui/tokens';
 
 import type { SyncViewModel } from '../view-models/sealed.types';
 
-import { KeepChoice } from './keep-choice';
 import { problemText } from './present-sealed';
 import { useSealedT } from './use-sealed-t';
 
@@ -62,12 +61,7 @@ export function SyncSheet({ vm }: { vm: SyncViewModel }): JSX.Element {
           </>
         );
       case 'connected':
-        return (
-          <>
-            <Text role="body">{t('sealed:link.connectedHere')}</Text>
-            {step.keep === null ? null : <KeepChoice keep={step.keep} onKeep={vm.onKeep} />}
-          </>
-        );
+        return <Text role="body">{t('sealed:link.connectedHere')}</Text>;
       case 'fresh':
         return (
           <Text role="body">

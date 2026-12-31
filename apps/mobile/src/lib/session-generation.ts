@@ -12,6 +12,9 @@ export type SessionPerson = { id: string; signedInAt: string };
 
 let readPerson: () => SessionPerson | null = () => null;
 
+/** Who pressed on signing out everywhere here, in the session of that moment. */
+let endedHere: { person: string; generation: number } | null = null;
+
 /** Whose this session is: who signed in, or else the first one the server named in it. */
 let named: string | null = null;
 let isSignedIn = false;
@@ -32,6 +35,16 @@ export function resumeSession(person: string | null): void {
   if (person === null) return;
   named = person;
   isSignedIn = true;
+}
+
+/** This page asks the server to end every session of that person, and so its own; null: it said no. */
+export function noteEndedHere(person: string | null): void {
+  endedHere = person === null ? null : { person, generation };
+}
+
+/** Whether the end of this session was asked for on this page. */
+export function isEndedHere(person: string): boolean {
+  return endedHere?.person === person && endedHere.generation === generation;
 }
 
 /** The server names who is here. The first one stands until somebody signs in. */
