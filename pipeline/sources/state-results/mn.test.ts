@@ -12,6 +12,7 @@ import {
   MN_VERIFIED_VOID_TOWNSHIP_CONTESTS,
   SOURCE,
   SOURCE_IDS,
+  classifyMnContest,
   classifyMnTownOptionQuestion,
   extractMnLocalityFromTitle,
   extractMnMagnitude,
@@ -1069,5 +1070,90 @@ describe('mn-sos-results void township officer elections (Minn. Stat. 367.34 / 3
       .flatMap((item) => item.tallies)
       .filter((t) => t.contestName === 'Mayor (Rochester)');
     expect(rochesterEntries).toHaveLength(1);
+  });
+
+  it('applies 2 * seats advancement limit for nonpartisan primaries vs 1 * seats for partisan primaries in classifyMnContest and mnContestWinners', () => {
+    const nonpartisanUnopposed = classifyMnContest({
+      contestName: 'Mayor (City of Pinewood)',
+      jurisdictionText: 'Pinewood',
+      districtText: null,
+      partyText: null,
+      electionLabel: 'State Primary',
+      magnitude: 1,
+      candidates: [
+        { name: 'Robin Solberg', partyText: null, votes: 540, writeIn: false },
+        { name: 'Kerry Lindholm', partyText: null, votes: 410, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(nonpartisanUnopposed.advancementLimit).toBe(2);
+    expect(nonpartisanUnopposed.winners.map((w) => w.name)).toEqual([
+      'Robin Solberg',
+      'Kerry Lindholm',
+    ]);
+    expect(nonpartisanUnopposed.contested).toBe(false);
+    expect(nonpartisanUnopposed.unopposed).toBe(true);
+
+    const nonpartisanContested = classifyMnContest({
+      contestName: 'Mayor (City of Pinewood)',
+      jurisdictionText: 'Pinewood',
+      districtText: null,
+      partyText: null,
+      electionLabel: 'State Primary',
+      magnitude: 1,
+      candidates: [
+        { name: 'Robin Solberg', partyText: null, votes: 540, writeIn: false },
+        { name: 'Kerry Lindholm', partyText: null, votes: 410, writeIn: false },
+        { name: 'Drew Halvorson', partyText: null, votes: 190, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(nonpartisanContested.advancementLimit).toBe(2);
+    expect(nonpartisanContested.winners.map((w) => w.name)).toEqual([
+      'Robin Solberg',
+      'Kerry Lindholm',
+    ]);
+    expect(nonpartisanContested.contested).toBe(true);
+    expect(nonpartisanContested.unopposed).toBe(false);
+
+    const partisanContested = classifyMnContest({
+      contestName: 'State Senator District 14',
+      jurisdictionText: null,
+      districtText: '14',
+      partyText: 'DFL',
+      electionLabel: 'State Primary',
+      magnitude: 1,
+      candidates: [
+        { name: 'Robin Solberg', partyText: 'DFL', votes: 540, writeIn: false },
+        { name: 'Kerry Lindholm', partyText: 'DFL', votes: 410, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(partisanContested.advancementLimit).toBe(1);
+    expect(partisanContested.winners.map((w) => w.name)).toEqual(['Robin Solberg']);
+    expect(partisanContested.contested).toBe(true);
+    expect(partisanContested.unopposed).toBe(false);
+  });
+
+  it('classifies real 4xxx township and 1xxx municipal IDs and preserves county on duplicate township names', () => {
+    const townResults2024 = [
+      // Duplicate township name in two counties: Fillmore (23) and Roseau (68)
+      'MN;23;0005;4010;Town Supervisor Seat A (Beaver Township);04492;1001;Avery Linden;;;NP;1;1;92;100.00;92',
+      'MN;68;0005;4010;Town Supervisor Seat A (Beaver Township);04510;1001;Jordan Birch;;;NP;1;1;44;100.00;44',
+      // Separate seat on the same board plus combined clerk-treasurer (4023)
+      'MN;23;0005;4012;Town Supervisor Seat B (Beaver Township);04492;1001;Casey Alder;;;NP;1;1;88;100.00;88',
+      'MN;23;0005;4023;Town Clerk - Treasurer (Beaver Township);04492;1001;Morgan Cedar;;;NP;1;1;95;100.00;95',
+    ].join('\n');
+
+    const tallies = parseMnMediaFile(townResults2024, { date: '2024-11-05', fileKind: 'local' });
+    expect(tallies).toHaveLength(4);
+    expect(
+      tallies.map((t) => [t.contestName, t.jurisdictionText, t.unitCode, t.magnitude]),
+    ).toEqual([
+      ['Town Clerk - Treasurer (Beaver Township)', 'Beaver Township, Fillmore County', '04492', 1],
+      ['Town Supervisor Seat A (Beaver Township)', 'Beaver Township, Fillmore County', '04492', 1],
+      ['Town Supervisor Seat A (Beaver Township)', 'Beaver Township, Roseau County', '04510', 1],
+      ['Town Supervisor Seat B (Beaver Township)', 'Beaver Township, Fillmore County', '04492', 1],
+    ]);
   });
 });

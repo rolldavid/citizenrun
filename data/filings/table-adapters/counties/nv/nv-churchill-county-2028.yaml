@@ -1,0 +1,85 @@
+# Churchill County Clerk/Treasurer: 2028 General Election & year-round vacancy reopening
+# candidate filings table (NRS 293.177). Read all year to catch mid-cycle vacancy reopenings
+# such as the June 2026 sheriff vacancy filing reopening. Contact columns are never mapped.
+source: nv-churchill-county-2028
+state: NV
+jurisdiction_key: 'tiger:county:32001'
+url: https://www.churchillcountynv.gov/1064/Candidate-Filing
+format: html
+conditional: false
+header:
+  - Office
+  - Candidate
+  - Party
+  - Date Filed
+  - Status
+columns:
+  office: Office
+  name: Candidate
+  party: Party
+  filed_on: Date Filed
+  status: Status
+name_format: first_last
+presence_status: filed
+status_map:
+  'Filed': filed
+  'Qualified': qualified
+  'Certified': on_ballot
+  'Withdrawn': withdrawn
+  'Disqualified': disqualified
+contest_rules:
+  - id: county-commission
+    office_text: '^county commissioner,\s*district\s*(?<district>[1-3])$'
+    office_key: county-commission
+    case:
+      office_text: 'County Commissioner, District 2'
+      office_key: county-commission
+  - id: sheriff
+    office_text: '^sheriff$'
+    office_key: sheriff
+    case:
+      office_text: 'Sheriff'
+      office_key: sheriff
+  - id: district-attorney
+    office_text: '^district attorney$'
+    office_key: district-attorney
+    case:
+      office_text: 'District Attorney'
+      office_key: district-attorney
+  - id: county-assessor
+    office_text: '^assessor$|^county assessor$'
+    office_key: county-assessor
+    case:
+      office_text: 'Assessor'
+      office_key: county-assessor
+  - id: county-clerk
+    office_text: '^clerk(?:/treasurer)?$|^county clerk(?:/treasurer)?$'
+    office_key: county-clerk
+    case:
+      office_text: 'Clerk/Treasurer'
+      office_key: county-clerk
+  - id: county-row-other
+    office_text: '^(?:county )?(?:recorder|public administrator)$'
+    office_key: county-row-other
+    case:
+      office_text: 'Public Administrator'
+      office_key: county-row-other
+  - id: school-board
+    office_text: '^(?:churchill county )?school (?:board|district) trustee(?:,\s*(?<district>.+))?$'
+    office_key: school-board
+    case:
+      office_text: 'School Board Trustee'
+      office_key: school-board
+  - id: trial-judge
+    office_text: '^district court judge,\s*(?<district>10th judicial district.*)$'
+    office_key: trial-judge
+    case:
+      office_text: 'District Court Judge, 10th Judicial District'
+      office_key: trial-judge
+  - id: justice-of-the-peace
+    office_text: '^justice of the peace(?:,\s*(?<district>.+))?$'
+    office_key: justice-of-the-peace
+    case:
+      office_text: 'Justice of the Peace, New River Township'
+      office_key: justice-of-the-peace
+election: { from: fixed, date: '2028-11-07', kind: general }

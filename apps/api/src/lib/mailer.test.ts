@@ -219,6 +219,25 @@ describe('the Resend mailer', () => {
     expect(JSON.parse(log.raw[0] ?? '{}')).toMatchObject({ event: 'mailer.failed', status: null });
   });
 
+  it('counts the wait for its turn, and sends nothing once it has given up', async () => {
+    vi.useFakeTimers();
+    const stub = stubClient(() => Promise.resolve({ data: { id: 'fixture-id' }, error: null }));
+    const mailer = createResendMailer({
+      apiKey: FIXTURE_KEY,
+      from: FIXTURE_FROM,
+      logger: capture().logger,
+      client: stub.client,
+      gate: { acquire: () => new Promise((resolve) => setTimeout(resolve, 10_500)) },
+    });
+    const refused = expect(mailer.sendEmail(message(1))).rejects.toMatchObject({
+      code: 'unavailable',
+    });
+    await vi.advanceTimersByTimeAsync(10_000);
+    await refused;
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(stub.calls).toEqual([]);
+  });
+
   it('the gate spaces sends 100 ms apart', async () => {
     let clock = 0;
     const slept: number[] = [];

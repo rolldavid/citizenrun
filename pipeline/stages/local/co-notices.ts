@@ -471,6 +471,38 @@ export function coloradoTargets(input: Input) {
   return targets;
 }
 
+export type UnmatchedCoNoticeLead = {
+  readonly noticeId: string;
+  readonly districtName: string;
+  readonly normalizedName: string;
+  readonly url: string;
+  readonly publishAuthority: false;
+};
+
+/**
+ * Two-pass SDA transparency-notice intake: retains every directory link that does not yet match
+ * a modeled target in `coloradoTargets` as a structured intake lead with `publishAuthority: false`
+ * so newly formed, renamed, or unmodeled special districts remain visible for entity matching.
+ */
+export function collectUnmatchedCoNoticeLeads(
+  links: readonly NoticeLink[],
+  targets: ReadonlyMap<string, Target>,
+): readonly UnmatchedCoNoticeLead[] {
+  const leads: UnmatchedCoNoticeLead[] = [];
+  for (const link of links) {
+    const normalizedName = noticeName(link.name);
+    if (targets.has(normalizedName)) continue;
+    leads.push({
+      noticeId: link.id,
+      districtName: link.name,
+      normalizedName,
+      url: noticeUrl(link.id),
+      publishAuthority: false,
+    });
+  }
+  return leads;
+}
+
 const state = 'CO',
   source = 'co_notices';
 const entry = z.strictObject({
@@ -733,13 +765,16 @@ export async function coloradoNotices(
     vacancies: 0,
     next: 0,
     meetings: 0,
+    unmatchedLeads: 0,
     directSeedMatched: 0,
   };
   const holdings: RosterHolding[] = [];
   const facts: Fact[] = [];
   const vacancies: VacancyRow[] = [];
+  let unmatchedLeads: readonly UnmatchedCoNoticeLead[] = [];
   const directNoticeTargets: MatchedDirectNoticeSeed[] = [];
-  if (!targets.size) return { counts, holdings, facts, vacancies, directNoticeTargets };
+  if (!targets.size)
+    return { counts, holdings, facts, vacancies, unmatchedLeads, directNoticeTargets };
   const previous = await readRosterState(ctx, state, source, saved);
   const old = new Map<string, Entry>();
   const unread = new Set<string>();
@@ -798,6 +833,11 @@ export async function coloradoNotices(
       await save();
     }
   } else {
+    unmatchedLeads = collectUnmatchedCoNoticeLeads(links, targets);
+    counts.unmatchedLeads = unmatchedLeads.length;
+    if (unmatchedLeads.length > 0) {
+      ctx.log.info('co_notices.unmatched_leads', { count: unmatchedLeads.length });
+    }
     const queue: { target: Target; link: NoticeLink; last: string }[] = [];
     const sdaMatchedUnits = new Set<string>();
     for (const link of links) {
@@ -961,5 +1001,5 @@ export async function coloradoNotices(
   }
   counts.holders = holdings.length;
   counts.vacancies = vacancies.length;
-  return { counts, holdings, facts, vacancies, directNoticeTargets };
+  return { counts, holdings, facts, vacancies, unmatchedLeads, directNoticeTargets };
 }

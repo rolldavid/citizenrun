@@ -198,7 +198,7 @@ async function writeSignupRecords(
   input: {
     userId: string;
     platform: Platform;
-    method: 'email' | 'apple' | 'google';
+    method: 'email' | 'apple' | 'google' | 'passkey';
   },
 ): Promise<void> {
   const { userId, platform } = input;
@@ -335,6 +335,31 @@ export async function createUserWithIdentity(
     }
     throw error;
   }
+}
+
+/**
+ * Creates the user of a passkey alone, with no address and no identity, and the sign-up records. The
+ * passkey is the caller's to store, in the same transaction. Throws `signup_limit_reached`.
+ */
+export async function createUserWithoutIdentity(
+  tx: Tx,
+  input: { signup: SignupDetails; platform: Platform; addrHash: string; now: Date },
+): Promise<string> {
+  const { now, platform } = input;
+  // The concurrent case check 6 could not see.
+  const count = await countWindow(tx, signupKey(input.addrHash), SIGNUP_WINDOW, now);
+  if (count > SIGNUPS_PER_ADDRESS_PER_DAY) {
+    throw signupLimitReached(now);
+  }
+  const userId = newId();
+  await tx.insert(users).values({
+    id: userId,
+    onboardingStep: 'photo',
+    locale: 'en',
+    ...ageColumns(input.signup, now),
+  });
+  await writeSignupRecords(tx, { userId, platform, method: 'passkey' });
+  return userId;
 }
 
 /** E-AUTH-06: completes a user created by E-AUTH-05 without an age record. */

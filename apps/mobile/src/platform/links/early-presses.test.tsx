@@ -3,7 +3,6 @@ import {
   EXPLORE_CONTROLS,
   EXPLORE_TOPIC_CONTROLS,
   LANDING_CONTROLS,
-  SIGN_IN_CONTROLS,
 } from '@citizenrun/shared';
 import { act, fireEvent, screen } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
@@ -119,7 +118,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The form of sign-in. An email field has no caret to read or to set. */
+const FORM = { email: 'fixture.email-field', go: 'fixture.email-continue' } as const;
+
+/** A form that asks for an address. An email field has no caret to read or to set. */
 function Form(): JSX.Element {
   const [address, setAddress] = useState('');
   return (
@@ -129,13 +130,13 @@ function Form(): JSX.Element {
         label="Email"
         value={address}
         onChangeText={setAddress}
-        testID={SIGN_IN_CONTROLS.email}
+        testID={FORM.email}
       />
       <Button
         variant="primary"
         label="Continue"
         onPress={() => did.push(`send ${address}`)}
-        testID={SIGN_IN_CONTROLS.go}
+        testID={FORM.go}
       />
     </>
   );
@@ -292,17 +293,17 @@ describe('what was done before the app was there', () => {
 
   it('takes an email address over, which has no caret to put back, and the press after it', () => {
     open(<Form />);
-    const field = control('input', SIGN_IN_CONTROLS.email) as HTMLInputElement;
+    const field = control('input', FORM.email) as HTMLInputElement;
     field.type = 'email';
     field.value = 'name@example.com';
     field.focus();
-    pressed(SIGN_IN_CONTROLS.go, 1);
+    pressed(FORM.go, 1);
     act(() => {
       removeView(view, LIST);
     });
     settle();
-    expect(fieldOf(SIGN_IN_CONTROLS.email).value).toBe('name@example.com');
-    expect(document.activeElement).toBe(fieldOf(SIGN_IN_CONTROLS.email));
+    expect(fieldOf(FORM.email).value).toBe('name@example.com');
+    expect(document.activeElement).toBe(fieldOf(FORM.email));
     expect(did).toEqual(['send name@example.com']);
   });
 

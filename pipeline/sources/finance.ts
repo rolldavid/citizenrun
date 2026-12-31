@@ -9,14 +9,77 @@ import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import type { RunContext } from '../lib/runner.ts';
 
-/** A filer's ending balance from the newest report (PIPE-state-finance). */
+/** A filer's ending balance (and optional four-figure period summary) from the newest report (PIPE-state-finance, DN-230). */
 export type FinanceBalance = {
   readonly filerName: string;
   readonly officeText: string;
   readonly endingBalanceCents: number;
   readonly reportDate: string;
   readonly sourceUrl: string;
+  /** Optional beginning balance for the period in cents; when set with raised & spent, four figures must balance. */
+  readonly openingBalanceCents?: number | null;
+  /** Optional period receipts / raised in cents. */
+  readonly raisedCents?: number | null;
+  /** Optional period expenditures / spent in cents. */
+  readonly spentCents?: number | null;
+  /** Optional ISO period start date (`YYYY-MM-DD`). */
+  readonly periodFrom?: string | null;
+  /** Optional disclosure of whether loans received stand inside `raisedCents`. */
+  readonly loansIncludedInRaised?: boolean | null;
+  /** Optional disclosure of whether carry-forward funds stand inside `raisedCents`. */
+  readonly carryForwardIncludedInRaised?: boolean | null;
 };
+
+/**
+ * Verifies the four-figure identity (`opening + raised - spent === ending`) when a `FinanceBalance`
+ * provides opening, raised, and spent figures. Any imbalance beyond `toleranceCents` (default 0)
+ * fails so the report is held instead of published.
+ */
+export function checkFinanceBalanceFourFigures(
+  balance: Pick<
+    FinanceBalance,
+    'openingBalanceCents' | 'raisedCents' | 'spentCents' | 'endingBalanceCents'
+  >,
+  toleranceCents = 0,
+):
+  | { readonly ok: true; readonly checked: boolean }
+  | {
+      readonly ok: false;
+      readonly expectedClosingCents: number;
+      readonly actualClosingCents: number;
+      readonly diffCents: number;
+    } {
+  const opening = balance.openingBalanceCents ?? null;
+  const raised = balance.raisedCents ?? null;
+  const spent = balance.spentCents ?? null;
+  if (opening === null || raised === null || spent === null) {
+    return { ok: true, checked: false };
+  }
+  if (
+    !Number.isSafeInteger(opening) ||
+    !Number.isSafeInteger(raised) ||
+    !Number.isSafeInteger(spent) ||
+    spent < 0
+  ) {
+    return {
+      ok: false,
+      expectedClosingCents: Number.NaN,
+      actualClosingCents: balance.endingBalanceCents,
+      diffCents: Number.NaN,
+    };
+  }
+  const expected = opening + raised - spent;
+  const diff = balance.endingBalanceCents - expected;
+  if (Math.abs(diff) > toleranceCents) {
+    return {
+      ok: false,
+      expectedClosingCents: expected,
+      actualClosingCents: balance.endingBalanceCents,
+      diffCents: diff,
+    };
+  }
+  return { ok: true, checked: true };
+}
 
 /** A balance tagged with the id of the source that gave it; a balance without one is its own source ''. */
 export type SourcedBalance = FinanceBalance & { readonly sourceId?: string };
@@ -271,12 +334,15 @@ export function balanceFacts(input: {
   readonly unmatchedOffice: number;
   readonly unmatchedName: number;
   readonly ambiguous: number;
+  /** Balances held because their four figures (opening + raised - spent !== ending) did not balance. */
+  readonly heldImbalanced: number;
 } {
   let matched = 0;
   let matchedLocal = 0;
   let unmatchedOffice = 0;
   let unmatchedName = 0;
   let ambiguous = 0;
+  let heldImbalanced = 0;
   // The matched balances of each holder, holders in the order of their first matched balance.
   const byHolder = new Map<string, SourcedBalance[]>();
   for (const balance of input.balances) {
@@ -286,6 +352,10 @@ export function balanceFacts(input: {
       !Number.isSafeInteger(balance.endingBalanceCents) ||
       balance.endingBalanceCents < 0
     ) {
+      continue;
+    }
+    if (!checkFinanceBalanceFourFigures(balance).ok) {
+      heldImbalanced++;
       continue;
     }
     const officeSlug = input.resolveOffice(balance.officeText, sourceOf(balance));
@@ -368,5 +438,6 @@ export function balanceFacts(input: {
     unmatchedOffice,
     unmatchedName,
     ambiguous,
+    heldImbalanced,
   };
 }

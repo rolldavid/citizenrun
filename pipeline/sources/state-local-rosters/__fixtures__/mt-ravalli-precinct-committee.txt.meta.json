@@ -1,0 +1,10 @@
+{
+  "url": "https://ravallicounty.gov/DocumentCenter/View/10946/",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "be3447d84af3bda57b3f9b5dca8e3e562d02dd843b46b3cd10383bbe41f07f4e",
+  "contentType": "text/plain",
+  "originalSha256": "ed84218130ebb526208ef4eebfabe9615c87e1daaf7472c932e75bb5bd2cf577",
+  "transformations": [
+    "extracted text excerpt covering 3 contested Ravalli precinct committee races and 1 non-precinct race and replaced all candidate names with synthetic placeholders"
+  ]
+}

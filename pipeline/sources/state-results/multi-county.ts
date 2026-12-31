@@ -68,6 +68,7 @@ function contestSourceKey(contest: ResolvedResultContest, date: string): string 
     date,
     contest.kind,
     contest.kind === 'primary' || contest.kind === 'primary_runoff' ? contest.party : null,
+    contest.seatKey,
   );
 }
 

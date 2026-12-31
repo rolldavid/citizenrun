@@ -24,7 +24,7 @@ import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from '.
 export const SOURCE_IDS = ['wa-snohomish-ld38-democratic-pcos'] as const;
 
 const DIRECTORY = SOURCE_IDS[0];
-const LANDING_URL = 'https://38thlddemocrats.com/pco';
+const LANDING_URL = 'https://www.38thlddemocrats.com/pco';
 const SHEET_PREFIX = 'https://docs.google.com/spreadsheets/';
 const UNIT_NAME = 'Snohomish County Democratic Party';
 const UNIT_KEY = 'party:WA:53061:democratic';
@@ -38,7 +38,7 @@ export const WA_LD38_DEMOCRATIC_PCOS: DirectorySource = {
   name: '38th Legislative District Democratic Precinct Committee Officers',
   publisher: '38th Legislative District Democrats',
   url: LANDING_URL,
-  hosts: ['38thlddemocrats.com', 'docs.google.com'],
+  hosts: ['www.38thlddemocrats.com', 'docs.google.com'],
   form: 'csv',
   cadence: 'weekly',
   terms: {

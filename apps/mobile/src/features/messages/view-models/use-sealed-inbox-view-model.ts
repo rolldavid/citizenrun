@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
+import { useNeedsEmail } from '@/features/auth';
 import type { ChatsCard, ChatsSeal, Keeping } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import type { OpenChats } from '@/lib/protected-chats';
@@ -25,8 +26,6 @@ import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
 const NO_CHATS = [] as const;
-const NOTHING_DUE: readonly ReminderKind[] = [];
-const CHATS_DUE: readonly ReminderKind[] = ['chats'];
 const SECOND_MS = 1_000;
 
 /** The inbox with what this device holds of the private chats. */
@@ -38,7 +37,8 @@ export function useSealedInboxViewModel(
 ): InboxViewModel {
   const vm = useInboxViewModel(input);
   useSealedNews(open);
-  const list = useSealedList(open).data ?? NO_CHATS;
+  const held = useSealedList(open).data;
+  const list = held ?? NO_CHATS;
   const device = useSealedDevice(open).data;
   const state = device?.state ?? null;
   const isElsewhere = state === 'new' && device?.hasOthers === true;
@@ -67,11 +67,16 @@ export function useSealedInboxViewModel(
   }, [listChangedAt]);
   // Whoever has private messages and no passkey is reminded of it here, and not beside an open chat.
   const isUnkept =
-    keeping?.hasPasskey === false &&
-    state === 'active' &&
-    input.selectedKind === null &&
-    list.some(({ last }) => last !== null);
-  const reminder = useReminder(me?.id ?? null, isUnkept ? CHATS_DUE : NOTHING_DUE);
+    keeping?.hasPasskey === false && state === 'active' && list.some(({ last }) => last !== null);
+  // Nothing stands before it is known whether the one for the chats comes first.
+  const isKnown = state !== null && held !== undefined && keeping?.hasPasskey !== null;
+  const isAsked = isKnown && input.selectedKind === null;
+  const needsEmail = useNeedsEmail();
+  const due = useMemo<ReminderKind[]>(() => {
+    if (!isAsked) return [];
+    return [...(isUnkept ? (['chats'] as const) : []), ...(needsEmail ? (['email'] as const) : [])];
+  }, [isAsked, isUnkept, needsEmail]);
+  const reminder = useReminder(me?.id ?? null, due);
   const onKeep = keeping?.onKeep;
   const seal = useMemo<ChatsSeal>(() => {
     const goFresh = (isHere: boolean) => ({
@@ -89,18 +94,19 @@ export function useSealedInboxViewModel(
             ? { kind: 'sync', ...goFresh(false) }
             : null;
     const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
-    const recovery: ChatsCard | null =
-      reminder === null || onKeep === undefined
+    const reminding: ChatsCard | null =
+      reminder === null
         ? null
         : {
-            kind: 'recovery',
+            kind: reminder.kind,
             onGo: () => {
               reminder.onDone();
-              onKeep();
+              if (reminder.kind === 'email') onGo();
+              else onKeep?.();
             },
             onClose: reminder.onDone,
           };
-    const card = (isClosed ? null : lasting) ?? news ?? recovery;
+    const card = (isClosed ? null : lasting) ?? news ?? reminding;
     return { arriving: state === 'waiting', card, sync };
   }, [
     state,

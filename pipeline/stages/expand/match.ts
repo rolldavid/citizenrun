@@ -61,10 +61,16 @@ export function templatePatternErrors(template: StateTemplate): readonly string[
       bad.push(`government_types.${String(i)}.name_pattern`);
     }
     type.offices.forEach((entry, j) => {
-      entryPattern(
-        `government_types.${String(i)}.offices.${String(j)}`,
-        entry.applies_to?.name_pattern,
-      );
+      const officePath = `government_types.${String(i)}.offices.${String(j)}`;
+      entryPattern(officePath, entry.applies_to?.name_pattern);
+      const perPrecinct = entry.per_precinct;
+      if (
+        perPrecinct !== undefined &&
+        perPrecinct !== true &&
+        compile(perPrecinct.name_pattern) === null
+      ) {
+        bad.push(`${officePath}.per_precinct.name_pattern`);
+      }
     });
   });
   template.special_districts.forEach((block, i) => {

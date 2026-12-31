@@ -213,6 +213,16 @@ describe('New York special districts', () => {
       ['library-resources-council', false, []],
       ['county-public-library-system', false, []],
       ['school-district-or-special-district-library', true, []],
+      [
+        'long-island-park-district',
+        true,
+        [['special-district-other', 3, 3, 'ny_district_fire', 'ny_district_fire']],
+      ],
+      [
+        'nassau-sanitary-district',
+        true,
+        [['special-district-other', null, 5, 'ny_district_fire', 'ny_district_fire']],
+      ],
     ]);
   });
 
@@ -487,8 +497,15 @@ describe('New York statute pass, special-district', () => {
       'belfast-fire-district',
       'fire-district',
       'school-district-or-special-district-library',
+      'long-island-park-district',
+      'nassau-sanitary-district',
     ]);
-    const fire = elected.filter((b) => b.key !== 'school-district-or-special-district-library');
+    const fire = elected.filter(
+      (b) =>
+        b.key !== 'school-district-or-special-district-library' &&
+        b.key !== 'long-island-park-district' &&
+        b.key !== 'nassau-sanitary-district',
+    );
     for (const block of fire) {
       expect(
         block.offices.map((o) => [o.office_type, o.powers.map((p) => [p.power, p.relevance])]),
@@ -519,7 +536,7 @@ describe('New York statute pass, special-district', () => {
       citation: 'N.Y. Public Officers Law § 4(1)',
     };
     const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
-    expect(entries).toHaveLength(8);
+    expect(entries).toHaveLength(10);
     for (const entry of entries) {
       expect(entry.term_start, entry.key).toEqual(rule);
     }

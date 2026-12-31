@@ -12,6 +12,7 @@ export const CMS_FAMILIES = [
   'Finalsite',
   'ParentSquare',
   'RuralWaterImpact',
+  'WebsiteBuilder',
   'Other',
 ] as const;
 
@@ -28,6 +29,7 @@ const TOKEN_BY_FAMILY: Readonly<Record<CmsFamily, string>> = Object.freeze({
   Finalsite: 'finalsite',
   ParentSquare: 'parentsquare',
   RuralWaterImpact: 'ruralwaterimpact',
+  WebsiteBuilder: 'websitebuilder',
   Other: 'other',
 });
 
@@ -70,6 +72,10 @@ const PARENTSQUARE_HTML =
 const RURALWATERIMPACT_URL = /(?:^|\.)ruralwaterimpact\.com$/i;
 const RURALWATERIMPACT_HTML =
   /ruralwaterimpact\.com|(?:powered|website)\s+by\s+rural\s+water\s+impact|\brwi-(?:board|director|member|content|container|table)\b/i;
+const WEBSITEBUILDER_URL = /(?:^|\.)storage\.googleapis\.com$/i;
+const WEBSITEBUILDER_PATH = /^\/wzukusers\//i;
+const WEBSITEBUILDER_HTML =
+  /<script\b[^>]*\bsrc=["'](?:https?:)?\/\/storage\.googleapis\.com\/wzukusers\/[^"']+["'][^>]*>/i;
 const WORDPRESS_URL = /\/wp-(?:content|includes|json)\//i;
 const WORDPRESS_HTML =
   /\/wp-(?:content|includes)\/|<meta[^>]+name=["']generator["'][^>]+wordpress|\bwp-block-|\belementor-widget|\bet_pb_|\bfusion-builder|\bbrxe-/i;
@@ -111,6 +117,7 @@ export function detectCmsFamily(input: {
   if (FINALSITE_URL.test(host)) return 'Finalsite';
   if (PARENTSQUARE_URL.test(host)) return 'ParentSquare';
   if (RURALWATERIMPACT_URL.test(host)) return 'RuralWaterImpact';
+  if (WEBSITEBUILDER_URL.test(host) && WEBSITEBUILDER_PATH.test(path)) return 'WebsiteBuilder';
   if (CIVICPLUS_URL.test(path)) return 'CivicPlus';
   if (WORDPRESS_URL.test(path)) return 'WordPress';
 
@@ -121,6 +128,7 @@ export function detectCmsFamily(input: {
     if (FINALSITE_HTML.test(html)) return 'Finalsite';
     if (PARENTSQUARE_HTML.test(html)) return 'ParentSquare';
     if (RURALWATERIMPACT_HTML.test(html)) return 'RuralWaterImpact';
+    if (WEBSITEBUILDER_HTML.test(html)) return 'WebsiteBuilder';
     if (SIMBLI_HTML.test(html)) return 'Simbli';
     if (GRANICUS_HTML.test(html)) return 'Granicus';
     if (WORDPRESS_HTML.test(html)) return 'WordPress';

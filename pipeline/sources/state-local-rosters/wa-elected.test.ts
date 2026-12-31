@@ -1,7 +1,9 @@
+import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   corroborateWaContestedPcos,
   waElectedCsv,
@@ -27,12 +29,15 @@ const csv = (...rows: string[]) => Buffer.from([header, ...rows].join('\n'));
 const read = (...rows: string[]) => waElectedCsv(county, csv(...rows), day)?.rows;
 afterEach(removeStateDirs);
 describe('Washington official county primary election status', () => {
-  it('registers one outcome per reviewed county and excludes prior roster sources', async () => {
+  it('registers one outcome per reviewed county and restricts Clallam to Republican PCOs', async () => {
     const file = await loadSources();
-    expect(waElectedSources).toHaveLength(37);
-    expect(new Set(waElectedSources.map((s) => s.fips)).size).toBe(37);
+    expect(waElectedSources).toHaveLength(38);
+    expect(new Set(waElectedSources.map((s) => s.fips)).size).toBe(38);
     for (const s of waElectedSources) {
-      expect(['Clallam', 'Clark']).not.toContain(s.county);
+      expect(s.county).not.toBe('Clark');
+      expect(s.parties).toEqual(
+        s.county === 'Clallam' ? ['republican'] : ['democratic', 'republican'],
+      );
       expect(file.find((r) => r.id === s.key)).toMatchObject({
         url: s.url,
         state: 'WA',
@@ -276,5 +281,44 @@ describe('Washington official county primary election status', () => {
       ['SEA 43-1234', 'Jordan Tied'],
     ]);
     expect(result.held).toEqual(['democratic|SEA 46-2001']);
+  });
+
+  it('parses the redacted Yakima County VoteWA CSV fixture with en-dash races and leading-zero precincts while dropping all contact columns', async () => {
+    const yakima = waElectedSource('wa-yakima-elected-pcos');
+    if (!yakima) throw Error('missing Yakima source');
+    const { bytes } = await readSavedSample(
+      join(import.meta.dirname, '__fixtures__', 'wa-yakima-elected-pcos.csv'),
+    );
+    const parsed = waElectedCsv(yakima, bytes, day);
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+    expect(parsed.rows).toHaveLength(18);
+    expect(parsed.rows.filter((r) => /^0\d+$/u.test(r.seat ?? ''))).toHaveLength(15);
+    expect(parsed.rows.some((r) => r.party === 'democratic')).toBe(true);
+    expect(parsed.rows.some((r) => r.party === 'republican')).toBe(true);
+    const serialized = JSON.stringify(parsed.rows);
+    for (const forbidden of ['Redacted Rd', '98901', 'example.test', '555-01', '05/04/2026']) {
+      expect(serialized).not.toContain(forbidden);
+    }
+  });
+
+  it('parses the redacted Clallam County VoteWA CSV fixture for Republican PCOs only while dropping Democrats and all contact PII', async () => {
+    const clallam = waElectedSource('wa-clallam-elected-pcos');
+    if (!clallam) throw Error('missing Clallam source');
+    const { bytes } = await readSavedSample(
+      join(import.meta.dirname, '__fixtures__', 'wa-clallam-elected-pcos.csv'),
+    );
+    const parsed = waElectedCsv(clallam, bytes, day);
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+    expect(parsed.rows.map((r) => [r.seat, r.party, r.holder?.full])).toEqual([
+      ['PORT ANGELES 101', 'republican', 'Alex Example'],
+      ['BELLEVIEW 205', 'republican', 'Jordan Sample'],
+      ['SEQUIM 403', 'republican', 'Taylor Placeholder'],
+    ]);
+    const serialized = JSON.stringify(parsed.rows);
+    for (const forbidden of ['Demexcluded', 'Demprimary', 'Redacted', 'example.test', '360-555']) {
+      expect(serialized).not.toContain(forbidden);
+    }
   });
 });

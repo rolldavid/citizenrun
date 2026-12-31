@@ -245,6 +245,9 @@ export const AccountNoticeKindSchema = z.enum([
   // The platform took the person out of a room, or lets them only read in it.
   'chat_removed',
   'chat_read_only',
+  // A way to sign in was added to the account, or taken off it (D-1230, D-1231).
+  'way_in_added',
+  'way_in_removed',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
 
@@ -699,7 +702,14 @@ export const JOB_PAYLOADS = {
       .object({
         template: z.literal('signin_method_added'),
         userId: Id,
-        provider: z.enum(['email', 'apple', 'google']),
+        provider: z.enum(['email', 'apple', 'google', 'passkey']),
+      })
+      .strict(),
+    z
+      .object({
+        template: z.literal('signin_method_removed'),
+        userId: Id,
+        provider: z.enum(['google', 'passkey']),
       })
       .strict(),
     // Private chats began anew, and the devices that were there are out (D-1208).

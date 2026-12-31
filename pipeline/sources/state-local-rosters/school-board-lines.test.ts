@@ -130,4 +130,38 @@ describe('Winner-free school board visible-line HTML parser', () => {
       ).toBe('mixed_page');
     }
   });
+
+  it('recombines split Vice + Chairperson and Vice + President lines within a row before role classification (Brookfield CT, CR-46)', () => {
+    const splitChairHtml = `
+      <main>
+        <div class="card"><p>Avery Sample</p><p>Chairperson</p></div>
+        <div class="card"><p>Casey Example</p><p><span>Vice</span><br><span>Chairperson</span></p></div>
+        <div class="card"><p>Jordan Fixture</p><p>Board Member</p></div>
+        <div class="card"><p>Remy Example</p><p>Board Member</p></div>
+      </main>
+    `;
+    const parsedChair = parseSchoolBoardLines(splitChairHtml);
+    expect(parsedChair.status).toBe('ok');
+    expect(parsedChair.members.map((m) => [m.name, m.roleLine])).toEqual([
+      ['Avery Sample', 'Chairperson'],
+      ['Casey Example', 'Vice Chairperson'],
+      ['Jordan Fixture', 'Board Member'],
+      ['Remy Example', 'Board Member'],
+    ]);
+
+    const splitPresHtml = `
+      <main>
+        <div class="card"><p>Avery Sample</p><p>President</p></div>
+        <div class="card"><p>Casey Example</p><p><div>Vice</div><div>President</div></p></div>
+        <div class="card"><p>Jordan Fixture</p><p>Trustee</p></div>
+      </main>
+    `;
+    const parsedPres = parseSchoolBoardLines(splitPresHtml);
+    expect(parsedPres.status).toBe('ok');
+    expect(parsedPres.members.map((m) => [m.name, m.roleLine])).toEqual([
+      ['Avery Sample', 'President'],
+      ['Casey Example', 'Vice President'],
+      ['Jordan Fixture', 'Trustee'],
+    ]);
+  });
 });

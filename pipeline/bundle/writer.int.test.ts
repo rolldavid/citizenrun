@@ -2187,7 +2187,7 @@ const PARTY_PROOF = {
   second_source_url: SECOND_PARTY_SOURCE,
 };
 
-/** A ZZ list whose one candidate states the Working Families line, as its file prints it. */
+/** A ZZ list whose candidates state one registered minor party and one unregistered minor party. */
 function partyListAdapter(): FilingAdapter {
   return fakeAdapter({
     id: 'zz-alpha',
@@ -2201,9 +2201,13 @@ function partyListAdapter(): FilingAdapter {
           { name: 'Fixture Party Candidate', party: 'working_families' },
           { officeHint: SHERIFF },
         ),
+        fixtureParsedFiling(
+          { name: 'Fixture Civic Candidate', party: 'fixture_civic' },
+          { officeHint: SHERIFF },
+        ),
       ],
       errors: 0,
-      partyLabels: ['Working Families Party'],
+      partyLabels: ['Working Families Party', 'Fixture Civic Party'],
       statusLabels: [],
     }),
   });
@@ -2265,11 +2269,13 @@ describe('the bundle writer at revision 8', () => {
       people.flatMap((person) => (person.party === null ? [] : [person.party])),
     );
     named.add('working_families');
+    named.add('fixture_civic');
     named.delete('independent');
     expect(parties.map((row) => row.key)).toEqual([...named].sort());
-    // A register name beats the label stage 9 read; the list's printed label names its party.
+    // A register name beats the label stage 9 or a filing list read; an unregistered party keeps the list's printed label.
     const register = await loadParties();
     const democratic = register.names['democratic'];
+    const workingFamilies = register.names['working_families'];
     expect(parties.find((row) => row.key === 'democratic')).toEqual({
       source_key: 'democratic',
       key: 'democratic',
@@ -2280,7 +2286,14 @@ describe('the bundle writer at revision 8', () => {
     expect(parties.find((row) => row.key === 'working_families')).toEqual({
       source_key: 'working_families',
       key: 'working_families',
-      name: 'Working Families Party',
+      name: workingFamilies?.name,
+      source_url: workingFamilies?.source_url,
+      checked_at: `${workingFamilies?.retrieved_on ?? ''}T00:00:00.000Z`,
+    });
+    expect(parties.find((row) => row.key === 'fixture_civic')).toEqual({
+      source_key: 'fixture_civic',
+      key: 'fixture_civic',
+      name: 'Fixture Civic Party',
       source_url: FIXTURE_LIST_URL,
       checked_at: FILED_1,
     });

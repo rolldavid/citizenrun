@@ -6,6 +6,7 @@ import { headFake } from './head';
 import { linksFake } from './links';
 import { locationFake } from './location';
 import { mapFake } from './map';
+import { passkeyFake } from './passkey';
 import { pdfFake } from './pdf';
 import { pushFake } from './push';
 import { privateCoreFake } from './private-core';
@@ -39,4 +40,5 @@ export function resetPlatformFakes(): void {
   restoreKeyFake.reset();
   scanFake.reset();
   privateCoreFake.reset();
+  passkeyFake.reset();
 }

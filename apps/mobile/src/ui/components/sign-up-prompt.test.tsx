@@ -76,16 +76,17 @@ describe('SignUpPrompt', () => {
 
   it('calls back with the way that was chosen', () => {
     const onMethod = vi.fn();
-    draw({ ...STATES.run, onMethod });
-    for (const method of ['apple', 'google', 'email'] as const) {
+    draw({ ...STATES.run, providers: { passkey: true, apple: true, google: true }, onMethod });
+    for (const method of ['passkey', 'apple', 'google', 'email'] as const) {
       fireEvent.click(screen.getByTestId(`${STATES.run.testID}-${method}`));
       expect(onMethod).toHaveBeenLastCalledWith(method);
     }
-    expect(onMethod).toHaveBeenCalledTimes(3);
+    expect(onMethod).toHaveBeenCalledTimes(4);
   });
 
-  it('leaves out a provider that is not offered', () => {
+  it('leaves out a way that is not offered', () => {
     draw(STATES.emailOnly);
+    expect(screen.queryByTestId(`${STATES.emailOnly.testID}-passkey`)).toBeNull();
     expect(screen.queryByTestId(`${STATES.emailOnly.testID}-apple`)).toBeNull();
     expect(screen.queryByTestId(`${STATES.emailOnly.testID}-google`)).toBeNull();
     expect(screen.getByTestId(`${STATES.emailOnly.testID}-email`)).toBeDefined();
@@ -93,7 +94,9 @@ describe('SignUpPrompt', () => {
 
   it('starts the focus on the first way in, in both forms', () => {
     draw(STATES.run);
-    expect(document.activeElement?.getAttribute('data-testid')).toBe(`${STATES.run.testID}-apple`);
+    expect(document.activeElement?.getAttribute('data-testid')).toBe(
+      `${STATES.run.testID}-passkey`,
+    );
   });
 
   it('closes by its button and by Escape', () => {

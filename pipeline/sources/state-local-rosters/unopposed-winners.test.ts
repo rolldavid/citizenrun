@@ -13,6 +13,7 @@ import {
   deriveUnopposedBySetSubtraction,
   isPiiColumnHeader,
   mergeNezPerceUnopposedPapers,
+  officeLevelFromTypeId,
   parseCaCfmr009Report,
   parseCancellationNotice,
   parseExplicitUnopposedReport,
@@ -1054,6 +1055,141 @@ describe('State rule table resolution and municipal Class C write-in hold', () =
     });
     expect(blocked.winners).toEqual([]);
     expect(blocked.rejected[0]?.reason).toBe('policy_blocked_writein_can_beat');
+  });
+
+  it('scopes township routing by state, preserves consolidated city-county offices, requires CT notice metadata, and routes PUD/public-power to special_district (CR-84)', async () => {
+    const rules = await loadUnopposedRules();
+
+    // MN: townships route to Class C canvass hold (Row 42), while MN county stays Class B.
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'MN',
+        officeTypeId: 'township-trustee',
+        officeTitle: 'Maple Township Supervisor',
+      }),
+    ).toMatchObject({ ruleClass: 'C', policy: 'writein_can_beat' });
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'MN',
+        officeTypeId: 'county-commission',
+      }),
+    ).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+
+    // KS: townships route to KS township-specific Class C canvass hold (NOT county/first-class city Class B).
+    const ksTownship = resolveUnopposedRule(rules, {
+      state: 'KS',
+      officeTypeId: 'township-trustee',
+      officeTitle: 'Cedar Township Trustee',
+    });
+    expect(ksTownship).toMatchObject({ ruleClass: 'C', policy: 'writein_can_beat' });
+    expect(ksTownship.matchedRule?.scope).toBe('townships');
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'KS',
+        officeTypeId: 'county-commission',
+      }),
+    ).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+
+    // IN: townships stay on Row 29 (`county, township` Class B on_ballot), NEVER flipped to municipal Class A!
+    const inTownship = resolveUnopposedRule(rules, {
+      state: 'IN',
+      officeTypeId: 'township-trustee',
+      officeTitle: 'Center Township Trustee',
+    });
+    expect(inTownship).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+    expect(inTownship.matchedRule?.scope).toContain('township');
+
+    // ME: towns & townships route to Class C (Row 39), separate from ME county/state Class B.
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'ME',
+        officeTypeId: 'township-trustee',
+        officeTitle: 'Pine Township Selectboard',
+      }),
+    ).toMatchObject({ ruleClass: 'C', policy: 'writein_can_beat' });
+    expect(
+      resolveUnopposedRule(rules, { state: 'ME', officeTypeId: 'county-commission' }),
+    ).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+
+    // MO: townships stay gated (NEVER blindly flipped to Class A Row 43!), while small-place
+    // nonpartisan municipal seats still resolve to Row 43.
+    const moTownship = resolveUnopposedRule(rules, {
+      state: 'MO',
+      officeTypeId: 'township-trustee',
+      officeTitle: 'Prairie Township Trustee',
+      partisan: false,
+    });
+    expect(moTownship.ruleClass).not.toBe('A');
+    expect(moTownship.policy).toBe('writein_can_beat');
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'MO',
+        officeTypeId: 'city-council',
+        officeTitle: 'Village of Oakdale Board of Trustees',
+        partisan: false,
+      }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_if_local_vote' });
+
+    // CT: title containing "Vacancy" alone MUST stay Class B regular municipal; C.G.S. § 9-224a
+    // Class A requires explicit contest notice metadata + confirmed municipal authority!
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'CT',
+        officeTypeId: 'city-council',
+        officeTitle: 'Board of Finance - To Fill a Vacancy',
+      }),
+    ).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'CT',
+        officeTypeId: 'city-council',
+        officeTitle: 'Town Council',
+        isMunicipalVacancyElection: true,
+        isMunicipalAuthority: false,
+      }),
+    ).toMatchObject({ ruleClass: 'B', policy: 'on_ballot' });
+    expect(
+      resolveUnopposedRule(rules, {
+        state: 'CT',
+        officeTypeId: 'city-council',
+        officeTitle: 'Town Council',
+        isMunicipalVacancyElection: true,
+        isMunicipalAuthority: true,
+      }),
+    ).toMatchObject({ ruleClass: 'A', policy: 'off_ballot_declared', statute: 'C.G.S. 9-224a' });
+
+    // Consolidated city-counties preserve county-level capacity for county-function offices.
+    expect(officeLevelFromTypeId('city-officer', 'City and County of San Francisco Sheriff')).toBe(
+      'county',
+    );
+    expect(
+      officeLevelFromTypeId('city-clerk', 'City and County of Denver Clerk and Recorder'),
+    ).toBe('county');
+    expect(officeLevelFromTypeId(null, 'Consolidated City-County Prosecutor')).toBe('county');
+    expect(officeLevelFromTypeId('city-council', 'City and County of Denver City Council')).toBe(
+      'municipal',
+    );
+
+    // Special districts (`public-power-board`, PUD, utility district, `Dist.`) route to
+    // `special_district` BEFORE municipal fallback (CA Row 10, Cal. Elec. Code 10515).
+    expect(
+      officeLevelFromTypeId('public-power-board', 'Truckee Donner Public Utility District'),
+    ).toBe('special_district');
+    expect(officeLevelFromTypeId(null, 'Tahoe City Public Utility District')).toBe(
+      'special_district',
+    );
+    expect(officeLevelFromTypeId(null, 'Tahoe City PUD Director')).toBe('special_district');
+    expect(officeLevelFromTypeId(null, 'Heber Sanitary Dist.')).toBe('special_district');
+    const caPud = resolveUnopposedRule(rules, {
+      state: 'CA',
+      officeTypeId: 'public-power-board',
+      officeTitle: 'Tahoe City Public Utility District',
+    });
+    expect(caPud).toMatchObject({
+      ruleClass: 'A',
+      policy: 'off_ballot_if_local_vote',
+      statute: 'Cal. Elec. Code 10515',
+    });
   });
 
   it('parses all real Utah PMN cancellation layouts while excluding clerks/recorders, drafts, contested races, and home addresses', () => {

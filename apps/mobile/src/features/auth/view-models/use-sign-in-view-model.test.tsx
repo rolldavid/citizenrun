@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache } from '@/features/system';
+import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
 import { markNavigationReady, peekRememberedNext, resetNavigationState } from '@/lib/navigation';
 import { askForAccount, takePendingAction } from '@/lib/pending-action';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
@@ -19,6 +20,7 @@ import { ageAssuranceFake } from '@/test/platform/age-assurance';
 import { authFake } from '@/test/platform/auth';
 import { ageAssurance } from '@/platform/age-assurance';
 import type { AgeOutcome } from '@/platform/age-assurance';
+import { MADE, passkeyFake, TOUCHED } from '@/test/platform/passkey';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
@@ -70,6 +72,8 @@ const AGREEMENTS = {
   contentPolicyVersion: LEGAL_VERSIONS.content_policy,
   privacyPolicyVersion: LEGAL_VERSIONS.privacy_policy,
 };
+/** What a new account is known by in a password manager. */
+const HANDLE = 'bmV3LWhhbmRsZQ';
 const RETURNING = fixtureSessionInfo({ created: false });
 const CREATED = fixtureSessionInfo({
   created: true,
@@ -80,7 +84,14 @@ let stub: ApiStub;
 
 type Reply = StubReply | ((index: number) => StubReply);
 
-function answers(options: { start?: Reply; verify?: Reply; apple?: Reply; google?: Reply }): void {
+function answers(options: {
+  start?: Reply;
+  verify?: Reply;
+  apple?: Reply;
+  google?: Reply;
+  passkeyIn?: Reply;
+  passkeyUp?: Reply;
+}): void {
   const pick = (reply: Reply, index: number): StubReply =>
     typeof reply === 'function' ? reply(index) : reply;
   stub.use([
@@ -113,6 +124,28 @@ function answers(options: { start?: Reply; verify?: Reply; apple?: Reply; google
       method: 'POST',
       path: '/v1/auth/google',
       reply: (_request, index) => pick(options.google ?? json(200, RETURNING), index),
+    },
+    {
+      method: 'POST',
+      path: '/v1/auth/passkey/challenge',
+      reply: (request, index) =>
+        json(200, {
+          challenge: `challenge-${String(index + 1)}`.padEnd(43, 'c'),
+          rpId: 'app.example.test',
+          userHandle: (request.body as { purpose: string }).purpose === 'sign_up' ? HANDLE : null,
+          passkeys: [],
+          expiresAt: new Date(Date.now() + 300_000).toISOString(),
+        }),
+    },
+    {
+      method: 'POST',
+      path: '/v1/auth/passkey/sign-in',
+      reply: (_request, index) => pick(options.passkeyIn ?? json(200, RETURNING), index),
+    },
+    {
+      method: 'POST',
+      path: '/v1/auth/passkey/sign-up',
+      reply: (_request, index) => pick(options.passkeyUp ?? json(200, CREATED), index),
     },
   ]);
 }
@@ -215,22 +248,22 @@ afterEach(() => {
 });
 
 describe('the sign-in refusals and the Apple rule', () => {
-  it('a banned identity returns to the methods with its notice', async () => {
+  it('a banned identity returns to the address with its notice', async () => {
     answers({ verify: apiError(403, 'account_banned') });
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'methods');
+    await reachStage(hook, 'email');
     expect(hook.result.current.notice).toEqual({ code: 'account_banned', retryAfterSeconds: null });
     expect(hook.result.current.code).toBeNull();
     expect(getSessionPresence()).not.toBe('present');
   });
 
-  it('closed sign-ups return to the methods with their notice', async () => {
+  it('closed sign-ups return to the address with their notice', async () => {
     answers({ verify: newPerson(apiError(403, 'signups_closed')) });
     ageAssuranceFake.setStoreSignalSupported(false);
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'methods');
+    await reachStage(hook, 'email');
     expect(hook.result.current.notice).toEqual({ code: 'signups_closed', retryAfterSeconds: null });
     expect(hook.result.current.signingUp).toBe(false);
     expect(verifyBodies()).toHaveLength(2);
@@ -457,6 +490,7 @@ describe('useSignInViewModel', () => {
     // Nothing between the code and the account waits for the person: only the store is asked.
     expect(stages.filter((stage) => stage !== 'checkingAge')).toEqual([
       'methods',
+      'email',
       'code',
       'finishing',
     ]);
@@ -739,7 +773,7 @@ describe('useSignInViewModel', () => {
   });
 
   describe('the way in chosen in the sign-up prompt', () => {
-    it.each(['email', 'apple', 'google'] as const)('%s is honoured, once', (method) => {
+    it.each(['passkey', 'email', 'apple', 'google'] as const)('%s is honoured, once', (method) => {
       rememberSignUpMethod(method);
       const hook = render();
       expect(hook.result.current.chosenMethod).toBe(method);
@@ -797,7 +831,12 @@ describe('useSignInViewModel', () => {
     act(() => {
       hook.result.current.onBack();
     });
+    expect(hook.result.current.stage).toBe('email');
+    act(() => {
+      hook.result.current.onBack();
+    });
     expect(hook.result.current.stage).toBe('methods');
+    expect(routerCalls).toEqual([]);
   });
 
   it('shows a refused provider sign-in as a notice', async () => {
@@ -923,5 +962,373 @@ describe('useSignInViewModel', () => {
     for (const typed of [EMAIL, CODE, PENDING, RETURNING.token ?? '']) {
       expect(records.includes(typed)).toBe(false);
     }
+  });
+});
+
+describe('a passkey', () => {
+  const PATHS = {
+    signIn: '/v1/auth/passkey/sign-in',
+    signUp: '/v1/auth/passkey/sign-up',
+    challenge: '/v1/auth/passkey/challenge',
+  };
+  const touches = () => passkeyFake.calls.filter((call) => call.op === 'touch');
+
+  function used(): void {
+    storageFake.seed({ 'passkey.used': true });
+  }
+
+  function press(hook: Hook, way: 'onPress' | 'onCreate' | 'onSignIn' = 'onPress'): void {
+    act(() => {
+      hook.result.current.passkey?.[way]();
+    });
+  }
+
+  async function asked(hook: Hook): Promise<void> {
+    press(hook);
+    await reachStage(hook, 'passkey');
+  }
+
+  it('is offered only where the browser has them', () => {
+    expect(render().result.current.passkey).toBeNull();
+    passkeyFake.support();
+    expect(render().result.current.passkey).not.toBeNull();
+  });
+
+  it('opens the window at once where one was used here before, and signs its person in', async () => {
+    passkeyFake.support();
+    used();
+    const hook = render('/activity');
+    press(hook);
+    expect(hook.result.current.providersBusy).toBe(true);
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    expect(touches()).toEqual([
+      { op: 'touch', challenge: 'challenge-1'.padEnd(43, 'c'), quietly: false, passkeys: [] },
+    ]);
+    expect(requests(PATHS.signIn).map(({ body }) => body)).toEqual([
+      {
+        challenge: 'challenge-1'.padEnd(43, 'c'),
+        credential: TOUCHED.credential,
+        intent: 'sign_in',
+      },
+    ]);
+    expect(hook.result.current.notice).toBeNull();
+  });
+
+  it('looks quietly where the browser can, and signs in whoever has one', async () => {
+    passkeyFake.support({ looksQuietly: true });
+    const hook = render();
+    press(hook);
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    expect(touches()).toMatchObject([{ quietly: true }]);
+    expect(storageFake.calls).toContainEqual(
+      expect.objectContaining({ op: 'set', key: 'passkey.used' }),
+    );
+  });
+
+  it('asks the person where nothing was found, and never makes one by itself', async () => {
+    passkeyFake.support({ looksQuietly: true });
+    passkeyFake.scriptTouches({ kind: 'closed' });
+    const hook = render();
+    await asked(hook);
+    expect(hook.result.current).toMatchObject({ notice: null, providersBusy: false });
+    expect(passkeyFake.calls.map(({ op }) => op)).toEqual(['touch']);
+    expect(requests(PATHS.signIn)).toEqual([]);
+  });
+
+  it('asks the person at once in every other browser, with no window opened', async () => {
+    passkeyFake.support();
+    const hook = render();
+    await asked(hook);
+    expect(passkeyFake.calls).toEqual([]);
+    // Back leads to the ways in, and there is nothing to undo.
+    act(() => {
+      hook.result.current.onBack();
+    });
+    expect(hook.result.current.stage).toBe('methods');
+  });
+
+  it('makes the account with a new passkey, and asks nothing more', async () => {
+    passkeyFake.support();
+    const hook = render('/activity');
+    await asked(hook);
+    press(hook, 'onCreate');
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    const purposes = requests(PATHS.challenge).map(({ body }) => body);
+    expect(purposes).toContainEqual({ purpose: 'sign_up' });
+    // It is listed under the app's name until there is a username.
+    expect(passkeyFake.calls).toMatchObject([{ op: 'make', username: null }]);
+    const made = passkeyFake.calls[0];
+    expect(requests(PATHS.signUp).map(({ body }) => body)).toEqual([
+      {
+        challenge: made?.op === 'make' ? made.challenge : null,
+        credential: MADE.credential,
+        givesSecret: true,
+        signup: { age: { method: 'store_signal', sourceTier: 'declared' }, agreements: AGREEMENTS },
+      },
+    ]);
+    expect(peekRememberedNext()).toBe('/activity');
+    // Next time the window opens at once.
+    expect(storageFake.calls).toContainEqual(
+      expect.objectContaining({ op: 'set', key: 'passkey.used' }),
+    );
+  });
+
+  it('signs in from the two buttons with a window of its own', async () => {
+    passkeyFake.support();
+    const hook = render();
+    await asked(hook);
+    press(hook, 'onSignIn');
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    expect(touches()).toMatchObject([{ quietly: false }]);
+  });
+
+  it('leads on from a passkey without an account: one line, and the two buttons', async () => {
+    passkeyFake.support();
+    used();
+    answers({ passkeyIn: apiError(422, 'passkey_unknown') });
+    const hook = render();
+    await asked(hook);
+    expect(hook.result.current.notice).toEqual({
+      code: 'passkey_unknown',
+      retryAfterSeconds: null,
+    });
+    // The password manager is told, and the next press does not ask for it again.
+    expect(passkeyFake.calls).toContainEqual({ op: 'forget', id: TOUCHED.credential.id });
+    expect(storageFake.calls).toContainEqual({ op: 'remove', key: 'passkey.used' });
+    press(hook, 'onCreate');
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+  });
+
+  it('leads on from a removed passkey the same way, and its password manager keeps it', async () => {
+    passkeyFake.support();
+    used();
+    answers({ passkeyIn: apiError(422, 'passkey_removed') });
+    const hook = render();
+    await asked(hook);
+    expect(hook.result.current.notice?.code).toBe('passkey_removed');
+    expect(passkeyFake.calls.map(({ op }) => op)).toEqual(['touch']);
+    expect(storageFake.calls).toContainEqual({ op: 'remove', key: 'passkey.used' });
+  });
+
+  describe('where the answer to a new account did not come', () => {
+    const makes = () => passkeyFake.calls.filter(({ op }) => op === 'make');
+    const LOST = apiError(503, 'unavailable');
+
+    /** Up to the notice after the first try; `later` answers each one after it. */
+    async function lost(first: StubReply, ...later: StubReply[]): Promise<Hook> {
+      passkeyFake.support();
+      answers({
+        passkeyUp: (index) => [first, ...later][index] ?? json(200, CREATED),
+        passkeyIn: json(200, RETURNING),
+      });
+      const hook = render();
+      await asked(hook);
+      press(hook, 'onCreate');
+      await waitFor(() => {
+        expect(hook.result.current.notice?.code).toBe('unavailable');
+      });
+      expect(hook.result.current.stage).toBe('passkey');
+      return hook;
+    }
+
+    async function signedIn(): Promise<void> {
+      await waitFor(() => {
+        expect(getSessionPresence()).toBe('present');
+      });
+    }
+
+    it.each([
+      ['an outage', LOST],
+      ['a broken line', { kind: 'network_error' } as const],
+    ])('sends the same passkey again after %s, and makes no second one', async (_name, first) => {
+      const hook = await lost(first);
+      press(hook, 'onCreate');
+      await signedIn();
+      expect(makes()).toHaveLength(1);
+      const [one, two] = requests(PATHS.signUp).map(({ body }) => body);
+      expect(two).toEqual(one);
+    });
+
+    it('signs in with it where the account was made after all', async () => {
+      const hook = await lost(LOST, apiError(422, 'nonce_invalid'));
+      press(hook, 'onCreate');
+      await signedIn();
+      expect(makes()).toHaveLength(1);
+      expect(touches()).toMatchObject([{ passkeys: [MADE.credential.id] }]);
+      expect(requests(PATHS.signUp)).toHaveLength(2);
+    });
+
+    it('asks for it first where the person begins anew', async () => {
+      const hook = await lost(LOST);
+      act(() => {
+        hook.result.current.onBack();
+      });
+      press(hook);
+      await signedIn();
+      expect(makes()).toHaveLength(1);
+      expect(touches()).toHaveLength(1);
+    });
+
+    it('makes another one only where the server never took it', async () => {
+      const hook = await lost(LOST, apiError(422, 'nonce_invalid'));
+      answers({
+        passkeyUp: apiError(422, 'nonce_invalid'),
+        passkeyIn: apiError(422, 'passkey_unknown'),
+      });
+      passkeyFake.scriptTouches({
+        kind: 'touched',
+        credential: { ...TOUCHED.credential, id: MADE.credential.id },
+      });
+      press(hook, 'onCreate');
+      await waitFor(() => {
+        expect(hook.result.current.notice?.code).toBe('passkey_unknown');
+      });
+      answers({});
+      press(hook, 'onCreate');
+      await signedIn();
+      expect(makes()).toHaveLength(2);
+    });
+  });
+
+  it('says nothing where the person closes the window', async () => {
+    passkeyFake.support();
+    const hook = render();
+    await asked(hook);
+    passkeyFake.scriptMade({ kind: 'closed' });
+    press(hook, 'onCreate');
+    await waitFor(() => {
+      expect(hook.result.current.providersBusy).toBe(false);
+    });
+    expect(hook.result.current).toMatchObject({ stage: 'passkey', notice: null });
+    expect(requests(PATHS.signUp)).toEqual([]);
+  });
+
+  it('comes back to its own screen where sign-ups are paused', async () => {
+    passkeyFake.support();
+    answers({ passkeyUp: apiError(403, 'signups_closed') });
+    const hook = render();
+    await asked(hook);
+    press(hook, 'onCreate');
+    await waitFor(() => {
+      expect(hook.result.current.notice).toEqual({
+        code: 'signups_closed',
+        retryAfterSeconds: null,
+      });
+    });
+    expect(hook.result.current.stage).toBe('passkey');
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it('chosen in the sign-up prompt begins by itself', async () => {
+    passkeyFake.support();
+    used();
+    rememberSignUpMethod('passkey');
+    render();
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    expect(touches()).toHaveLength(1);
+  });
+
+  it('keeps nothing of it on the device but that one was used here', async () => {
+    passkeyFake.support();
+    used();
+    const hook = render();
+    press(hook);
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    const records = JSON.stringify([storageFake.calls, routerCalls, sessionFake.calls]);
+    for (const part of [TOUCHED.credential.id, 'challenge-1', 'aGFuZGxl']) {
+      expect(records).not.toContain(part);
+    }
+  });
+});
+
+describe('Google on a page of its own', () => {
+  beforeEach(() => {
+    authFake.redirectGoogle();
+  });
+
+  const GOOGLE = { kind: 'token', idToken: 'fixture-id-token' } as const;
+
+  it('leaves for it with what the way back is checked against', async () => {
+    const screen = renderWithButtons();
+    await waitFor(() => {
+      expect(authFake.calls).toContainEqual(expect.objectContaining({ provider: 'google' }));
+    });
+    act(() => {
+      authFake.pressGoogle();
+    });
+    await waitFor(() => {
+      expect(authFake.calls).toContainEqual({
+        op: 'openGoogle',
+        request: { nonceHash: 'fixture-hash', state: 's'.repeat(43) },
+      });
+    });
+    expect(screen.vm().providersBusy).toBe(true);
+    // The browser's own way back shows the page as it was left: it can be pressed again.
+    act(() => {
+      authFake.comeBack();
+    });
+    expect(screen.vm()).toMatchObject({ providersBusy: false, notice: null, stage: 'methods' });
+  });
+
+  it('chosen in the sign-up prompt begins by itself', async () => {
+    rememberSignUpMethod('google');
+    render('/activity');
+    await waitFor(() => {
+      expect(authFake.calls).toContainEqual(expect.objectContaining({ op: 'openGoogle' }));
+    });
+  });
+
+  it('goes on with the answer the page came back with, and makes the account of a new person', async () => {
+    answers({ google: newPerson() });
+    handToSignIn({ intent: 'sign_in', back: '/activity', nonce: 'n'.repeat(43), result: GOOGLE });
+    const hook = render('/activity');
+    // Nobody who comes back is shown the ways in again.
+    expect(hook.result.current.stage).toBe('finishing');
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    expect(requests('/v1/auth/google').map(({ body }) => body)).toMatchObject([
+      { idToken: 'fixture-id-token', nonce: 'n'.repeat(43), intent: 'sign_in' },
+      { idToken: 'fixture-id-token', nonce: 'n'.repeat(43), signup: { agreements: AGREEMENTS } },
+    ]);
+    expect(peekRememberedNext()).toBe('/activity');
+    // The answer is good once.
+    expect(handedToSignIn()).toBeNull();
+  });
+
+  it('shows the ways in where Google failed or the person changed their mind', async () => {
+    handToSignIn({
+      intent: 'sign_in',
+      back: null,
+      nonce: '',
+      result: { kind: 'failed', code: 'auth.state_mismatch' },
+    });
+    const failed = render();
+    await waitFor(() => {
+      expect(failed.result.current.notice).toEqual({ code: 'generic', retryAfterSeconds: null });
+    });
+    expect(failed.result.current.stage).toBe('methods');
+    failed.unmount();
+    handToSignIn({ intent: 'sign_in', back: null, nonce: '', result: { kind: 'cancelled' } });
+    const cancelled = render();
+    await waitFor(() => {
+      expect(cancelled.result.current.stage).toBe('methods');
+    });
+    expect(cancelled.result.current.notice).toBeNull();
+    expect(requests('/v1/auth/google')).toEqual([]);
   });
 });

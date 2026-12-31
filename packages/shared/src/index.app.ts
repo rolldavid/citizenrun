@@ -69,6 +69,8 @@ export { PublicPageDataSchema } from './schemas/web.ts';
 export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './schemas/web.ts';
 export * from './schemas/common.ts';
 export * from './schemas/auth.ts';
+// What a browser says of a passkey, as types only: the server alone checks it.
+export type * from './schemas/passkey.ts';
 export * from './schemas/me.ts';
 export type { ChangeIssuesBody, IssuePicks, SetIssuesBody } from './schemas/me-issues.ts';
 export * from './schemas/reference.ts';
@@ -109,6 +111,7 @@ export * from './design/levels.ts';
 export * from './design/type.ts';
 export * from './design/motion.ts';
 export * from './design/contrast.ts';
+export * from './design/google-mark.ts';
 export * from './constants/index.ts';
 export * from './legal/index.ts';
 export { SOURCE_CREDITS } from './legal/source-credits.ts';

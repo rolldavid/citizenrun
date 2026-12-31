@@ -9,6 +9,7 @@ import {
   LEGAL_DATE,
   LEGAL_VERSIONS,
   REMOVED_CONTENT_KEEP_DAYS,
+  REMOVED_PASSKEY_KEEP_DAYS,
   REPORTED_OBJECT_KEEP_DAYS,
   REPORT_CONTEXT_AFTER,
   REPORT_CONTEXT_BEFORE,
@@ -898,8 +899,23 @@ describe('required content', () => {
         /direct message|private group|audited|quantum|independently reviewed/i.exec(text)?.[0],
         page.file,
       ).toBeUndefined();
-      expect(text, page.file).not.toContain('passkey');
+      // A passkey signs in. No page says that one brings lost chats back.
+      const others = text
+        .split('\n')
+        .filter((line) => !/^- \*\*(Passkeys|Email address)\.\*\*/.test(line));
+      expect(others.join('\n'), page.file).not.toContain('passkey');
     }
+  });
+
+  it('the privacy policy says what is kept about a passkey, and promises nothing of lost chats', () => {
+    const lines = draft('privacy.md').split('\n');
+    const passkeys = lines.find((line) => line.startsWith('- **Passkeys.**')) ?? '';
+    expect(passkeys).toContain('its public half');
+    expect(passkeys).toContain('The secret half never reaches us.');
+    expect(passkeys).toContain(`is kept for ${String(REMOVED_PASSKEY_KEEP_DAYS)} days`);
+    const address = lines.find((line) => line.startsWith('- **Email address.**')) ?? '';
+    expect(address).toContain('An account with a passkey alone has no address unless you add one.');
+    expect(`${passkeys} ${address}`).not.toMatch(/bring|back up|restore|recover/i);
   });
 
   it('the privacy policy says what the key log keeps for good and whom that leads to', () => {

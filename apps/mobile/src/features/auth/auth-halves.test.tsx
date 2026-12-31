@@ -1,4 +1,4 @@
-import { size, space, typeRoles } from '@citizenrun/shared';
+import { size, space } from '@citizenrun/shared';
 import type { LandingHighlights, OfficeSummary } from '@citizenrun/shared';
 import { getGetOfficeQueryKey } from '@citizenrun/shared/api';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -493,32 +493,31 @@ describe('AuthHalves', () => {
         draw(<SignInScreen next={null} />);
         await pass(LATE - 100);
         expect(screen.queryByTestId('auth.apple-button')).toBeNull();
-        expect(screen.queryByText('or')).toBeNull();
-        const field = screen.getByTestId('auth.email-field');
-        const kept = [high('auth.or'), high('auth.providers')];
-        expect(kept).toEqual([typeRoles.caption.lineHeight, 2 * size.target + space.x3]);
+        const email = screen.getByTestId('auth.email-open');
+        const kept = high('auth.providers');
+        expect(kept).toBe(2 * size.buttonLarge + space.x3);
         await pass(200);
         expect(screen.getByTestId('auth.apple-button')).toBeTruthy();
         expect(screen.getByTestId('auth.google-button')).toBeTruthy();
-        expect(screen.getByText('or')).toBeTruthy();
-        expect([high('auth.or'), high('auth.providers')]).toEqual(kept);
-        expect(screen.getByTestId('auth.email-field')).toBe(field);
+        expect(high('auth.providers')).toBe(kept);
+        expect(screen.getByTestId('auth.email-open')).toBe(email);
       });
 
-      it('leave their room where they never come', async () => {
+      it('leave their room until it is known that they never come', async () => {
         late();
         const view = draw(<SignInScreen next={null} />);
         const kept = high('auth.providers');
         // The scripts fail: the build offers both, and the device neither.
         authFake.scriptAvailability({ apple: false, google: false });
-        await pass(LATE + 100);
-        expect(screen.queryByText('or')).toBeNull();
+        await pass(LATE - 100);
         expect(high('auth.providers')).toBe(kept);
+        // Then the address is all there is to give, and the screen asks for it.
+        await pass(200);
+        expect(screen.getByTestId('auth.email-field')).toBeTruthy();
         view.unmount();
         // The next visit knows, and keeps none.
         draw(<SignInScreen next={null} />);
         expect(screen.queryByTestId('auth.providers')).toBeNull();
-        expect(screen.queryByTestId('auth.or')).toBeNull();
       });
 
       it('have no room in a build that offers none', () => {
@@ -526,7 +525,6 @@ describe('AuthHalves', () => {
         draw(<SignInScreen next={null} />);
         expect(screen.getByTestId('auth.email-field')).toBeTruthy();
         expect(screen.queryByTestId('auth.providers')).toBeNull();
-        expect(screen.queryByTestId('auth.or')).toBeNull();
       });
     });
 

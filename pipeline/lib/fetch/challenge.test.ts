@@ -349,6 +349,79 @@ describe('detectDisguisedBlockPage', () => {
       reason: 'missing_zip_magic',
     });
   });
+
+  it('detects visible-text bot-check interstitials and Turnstile/hCaptcha/reCAPTCHA/AWS WAF/Sucuri shells on HTTP 200 HTML', () => {
+    const verifyHuman = bytes(
+      '<!DOCTYPE html><html><head><title>Verification</title></head><body><h1>Verify you are human</h1><p>Please check the box below to continue.</p></body></html>',
+    );
+    expect(detectDisguisedBlockPage(verifyHuman, 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'verify_human_interstitial',
+    });
+
+    const checkingBrowser = bytes(
+      '<!DOCTYPE html><html><body><p>Checking your browser before accessing the site.</p></body></html>',
+    );
+    expect(detectDisguisedBlockPage(checkingBrowser, 'html')).toEqual({
+      vendor: 'cloudflare',
+      reason: 'checking_browser_interstitial',
+    });
+
+    const securityCheck = bytes(
+      '<!DOCTYPE html><html><body><p>Please complete the security check to proceed.</p></body></html>',
+    );
+    expect(detectDisguisedBlockPage(securityCheck, 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'security_check_interstitial',
+    });
+
+    const turnstile = bytes(
+      '<!DOCTYPE html><html><head><script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></head><body><div class="cf-turnstile"></div></body></html>',
+    );
+    expect(detectDisguisedBlockPage(turnstile, 'html')).toEqual({
+      vendor: 'cloudflare',
+      reason: 'cloudflare_turnstile',
+    });
+
+    const hcaptcha = bytes(
+      '<!DOCTYPE html><html><head><script src="https://js.hcaptcha.com/1/api.js"></script></head><body><div class="h-captcha"></div></body></html>',
+    );
+    expect(detectDisguisedBlockPage(hcaptcha, 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'hcaptcha_challenge',
+    });
+
+    const recaptchaShell = bytes(
+      '<!DOCTYPE html><html><head><script src="https://www.google.com/recaptcha/api.js"></script></head><body><div class="g-recaptcha"></div></body></html>',
+    );
+    expect(detectDisguisedBlockPage(recaptchaShell, 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'recaptcha_challenge',
+    });
+
+    const awsWaf = bytes(
+      '<!DOCTYPE html><html><head><script src="https://edge.sdk.awswaf.com/challenge.js"></script></head><body><noscript>Enable JavaScript</noscript></body></html>',
+    );
+    expect(detectDisguisedBlockPage(awsWaf, 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'aws_waf_challenge',
+    });
+
+    const sucuri = bytes(
+      '<!DOCTYPE html><html><head><title>Access Denied - Sucuri Website Firewall</title></head><body><p>Questions? Contact support@example.test</p></body></html>',
+    );
+    expect(detectDisguisedBlockPage(sucuri, 'html')).toEqual({
+      vendor: 'client_challenge',
+      reason: 'sucuri_challenge',
+    });
+
+    // Real government page with >= 80 visible words and a contact-form reCAPTCHA is NOT flagged.
+    const realProse = Array.from({ length: 100 }, (_, i) => `councilmember${String(i)}`).join(' ');
+    const realPageWithContactCaptcha = bytes(
+      `<!DOCTYPE html><html><head><script src="https://www.google.com/recaptcha/api.js"></script></head><body><main><h1>City Council</h1><p>${realProse}</p><form><div class="g-recaptcha"></div></form></main></body></html>`,
+    );
+    expect(detectDisguisedBlockPage(realPageWithContactCaptcha, 'html')).toBeNull();
+  });
 });
 
 describe('isAcceptedCheckPage', () => {

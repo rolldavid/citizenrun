@@ -20,7 +20,9 @@ import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import {
   boundaryStateFips,
   boundaryUnitGeoid,
+  buildMunicipalPartisanIndex,
   loadBoundarySources,
+  loadMunicipalPartisan,
   loadPrecinctRollout,
   loadSpecialElections,
   loadWholeUnitDistricts,
@@ -83,6 +85,8 @@ import {
   mnCityMayorDerivedCycles,
 } from './expand/mn-city-terms.ts';
 import type { MnCityTermsIndex } from './expand/mn-city-terms.ts';
+import { applyVaSchedulePlans } from './expand/va-schedule-cycles.ts';
+import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import { loadMnCityTerms } from '../sources/state-results/mn-city-terms.ts';
 import {
   CHARTER_EXPAND_COUNTS,
@@ -147,7 +151,6 @@ import {
   njElecDerivedCycles,
   readStoredNjElecCycles,
 } from '../sources/state-local-rosters/nj-elec-cycles.ts';
-import { readRosterState } from './local/state.ts';
 import { VTD_COUNTIES_FILE, VtdCountyRowSchema } from './s01-base.ts';
 import { S03_CONTESTS_FILES } from './s03-contests.ts';
 import { S07_RESULTS_FILES } from './s07-results.ts';
@@ -446,6 +449,9 @@ function joinInventoryPay(
     const result = officePay({
       office: {
         source_key: office.slug,
+        seats: office.seats,
+        seat_count_known: office.seat_count_known ?? true,
+        body_size: office.body_size,
         jurisdiction_key: office.jurisdiction_key,
         jurisdiction_kind: unit.kind,
         special_district_function: unit.functionName,
@@ -856,6 +862,7 @@ async function applyDerivedCycles(
     readonly results?: readonly BResult[] | null;
     readonly ncMunicipalTerms?: ReadonlyMap<string, NcMunicipalTermEntry> | null;
     readonly mnCityTerms?: MnCityTermsIndex | null;
+    readonly vaScheduleCycles?: ReadonlyMap<string, DerivedCycleRow> | null;
     readonly rebuildElections?: boolean;
     readonly recomputeSeatsUpSlugs?: ReadonlySet<string>;
   },
@@ -943,6 +950,17 @@ async function applyDerivedCycles(
       }
       pageOrRegisterCycles = combined;
     }
+  } else if (
+    state === 'VA' &&
+    frame.vaScheduleCycles !== null &&
+    frame.vaScheduleCycles !== undefined &&
+    frame.vaScheduleCycles.size > 0
+  ) {
+    const combined = new Map(frame.vaScheduleCycles);
+    for (const [slug, cycle] of pages.cycles) {
+      combined.set(slug, cycle);
+    }
+    pageOrRegisterCycles = combined;
   }
   const merged = mergeCycles({
     refs: allRefs,
@@ -1152,11 +1170,16 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         loadPublishedOffices(ctx.bucket, state),
       ]);
       const root = repoRoot();
-      const [fixtures, zones, relevanceDefaults] = await Promise.all([
+      const [fixtures, zones, relevanceDefaults, municipalPartisanFile] = await Promise.all([
         rulesFixtureInfo(root, state),
         loadTimezoneRegister(),
         loadRelevanceDefaults(root),
+        loadMunicipalPartisan(),
       ]);
+      const municipalPartisan =
+        municipalPartisanFile === null
+          ? undefined
+          : buildMunicipalPartisanIndex(municipalPartisanFile, state);
       const blockSums =
         referencedCountySets(template.template).length === 0
           ? null
@@ -1257,6 +1280,9 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           rollout,
           ...(wardOfficeTypes.size > 0 ? { wardOfficeTypes } : {}),
           ...(wholeUnitVoters.size > 0 ? { wholeUnitVoters } : {}),
+          ...(municipalPartisan !== undefined && municipalPartisan.size > 0
+            ? { municipalPartisan }
+            : {}),
         }).catch((error: unknown) => {
           if (error instanceof EligibilityTooLongError) {
             return error;
@@ -1520,21 +1546,53 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
           ? afterMnTerms
           : { ...afterMnTerms, officePowers: graduatedPowers.officePowers };
+      const vaStoredDirs =
+        state === 'VA'
+          ? await readRosterState(ctx, 'VA', 'directories', StoredDirectoriesSchema).catch(
+              () => null,
+            )
+          : null;
+      const vaScheduleApplied =
+        vaStoredDirs === null
+          ? null
+          : applyVaSchedulePlans({
+              rows: vaStoredDirs.payload.rows,
+              units: withGraduatedPowers.jurisdictions,
+              offices: withGraduatedPowers.offices,
+              officeRefs: withGraduatedPowers.officeRefs,
+              checkedAt: ctx.now.toISOString(),
+            });
+      const afterVaSchedules: ExpandOutput =
+        vaScheduleApplied === null ||
+        (vaScheduleApplied.staggered === 0 && vaScheduleApplied.cycled === 0)
+          ? withGraduatedPowers
+          : {
+              ...withGraduatedPowers,
+              offices: vaScheduleApplied.offices,
+              officeRefs: vaScheduleApplied.officeRefs,
+            };
+      const recomputeSeatsUpSlugs = new Set<string>(boardSized.updatedSlugs);
+      if (vaScheduleApplied !== null) {
+        for (const slug of vaScheduleApplied.updatedSlugs) {
+          recomputeSeatsUpSlugs.add(slug);
+        }
+      }
       // Before step 8: the result-derived cycles (D-942 O-A) and verified board seat plans.
-      const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
+      const derived = await applyDerivedCycles(ctx, state, afterVaSchedules, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
         results: stateResults,
         ncMunicipalTerms,
         mnCityTerms,
+        vaScheduleCycles: vaScheduleApplied?.derivedCycles ?? null,
         rebuildElections:
           termLengths.termed > 0 ||
           termLengths.scheduled > 0 ||
           mnTermsApplied > 0 ||
           inventory.hasScheduledReplacements ||
-          boardSized.updatedSlugs.size > 0,
-        recomputeSeatsUpSlugs: boardSized.updatedSlugs,
+          recomputeSeatsUpSlugs.size > 0,
+        recomputeSeatsUpSlugs,
       });
       const specialEntries = mergeLaSpecialEntries(await loadSpecialElections(), state);
       const specials = buildSpecialElections({

@@ -168,6 +168,12 @@ sources:
       directors as provided by Section 49
   - url: https://tcss.legis.texas.gov/resources/SD/htm/SD.8871.htm
     quote: (a) The district is governed by a board of seven directors
+  - url: https://brookshiremwd1.org/documents/1375/May_2_2026_Joint_Uniform_Official_Cumulative_Results__Road_Fac_Bond_Election__05-02-2026__1_.pdf
+    quote: Brookshire-Katy Drainage District Board of Supervisors areas 3, 4, and 5 on a five-member board
+  - url: https://galvestonvotes.org/wp-content/uploads/2026/05/Cumulative-Results-5-15-2026-09-28-55-AM.pdf
+    quote: Galveston County Consolidated Drainage District Board of Directors positions 3 and 4 on a five-member board
+  - url: https://www.egovlink.com/public_documents300/hayscounty/published_documents/departments/elections/results/2026/0502%20Uniform/Cumulative%20Results%2020260502%20Official.pdf
+    quote: County Line Special Utility District seven-member Board of Directors (Tex. Water Code § 65.101)
 sizes:
   - state: TX
     unit_key: census:113828
@@ -712,5 +718,29 @@ sizes:
     basis: statute_fixed
     source: 67
     derived_from: Tex. Spec. Dist. Loc. Laws Code § 8871.051
+    grade: A
+  - state: TX
+    unit_key: census:207271
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 68
+    derived_from: Waller County May 2, 2026 official canvass (areas 3, 4, and 5)
+    grade: A
+  - state: TX
+    unit_key: census:157494
+    office_type_id: water-district-board
+    seats: 5
+    basis: official_source
+    source: 69
+    derived_from: Galveston County May 2, 2026 official canvass (positions 3 and 4)
+    grade: A
+  - state: TX
+    unit_key: census:237210
+    office_type_id: water-district-board
+    seats: 7
+    basis: official_source
+    source: 70
+    derived_from: Hays County May 2, 2026 official canvass and Tex. Water Code § 65.101
     grade: A
 removals: []

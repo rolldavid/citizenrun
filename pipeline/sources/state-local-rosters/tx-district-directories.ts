@@ -25,6 +25,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isNonPersonDirectoryPhrase,
   isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
@@ -66,27 +67,41 @@ export const TX_DISTRICT_DIRECTORIES: DirectorySource = {
 const MAX_BYTES = 8_000_000;
 const MAX_PAGES_PER_HOST = 20;
 
-const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-] as const;
+const MONTH_NUMBERS: Readonly<Record<string, number>> = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+const MONTH_PATTERN = `(?:${Object.keys(MONTH_NUMBERS).join('|')})\\.?`;
 
 const ROLE_ATOM =
-  '(?:1st |2nd |First |Second )?(?:Interim )?(?:(?:Assistant|Asst\\.?|Ass\\.|Deputy|Executive) )?(?:Vice[- ]?President|President|(?:Vice )?Secretary|Treas(?:urer|\\.)|Vice[- ]?Chair(?:man|person|woman)?|Chair(?:man|person|woman)?|Director|Supervisor|Board Member|Investment Officer|Records Management Officer)';
-const ROLE_RE_SRC = `${ROLE_ATOM}(?:\\s*(?:/|,|and|&|-|–)\\s*${ROLE_ATOM})*`;
-const ROLE_PREFIX_RE = new RegExp(`^(${ROLE_RE_SRC})\\b\\s*[:,–-]?\\s*(.*)$`, 'iu');
+  '(?:1st |2nd |First |Second )?(?:Interim )?(?:(?:Assistant|Asst\\.?|Ass\\.|Deputy|Executive) )?(?:Vice[- ]?Pres(?:ident|\\.)|Pres(?:ident|\\.)|(?:Vice )?Sec(?:retary|\\.)|Treas(?:urer|\\.)|Vice[- ]?Chair(?:man|person|woman)?|Chair(?:man|person|woman)?|Director|Supervisor|Board Member|Investment Officer|Records Management Officer)';
+const ROLE_RE_SRC = `${ROLE_ATOM}(?:\\s*(?:/|,|and|&|-|–|—)\\s*${ROLE_ATOM})*`;
+const ROLE_PREFIX_RE = new RegExp(`^(${ROLE_RE_SRC})\\b\\s*[:,–—-]?\\s*(.*)$`, 'iu');
 const ROLE_SUFFIX_RE = new RegExp(
-  `^(.+?),?\\s*[–-]?\\s*\\(?(${ROLE_RE_SRC})(?:\\s+and)?\\)?$`,
+  `^(.+?),?\\s*[–—-]?\\s*\\(?(${ROLE_RE_SRC})(?:\\s+and)?\\)?$`,
   'iu',
 );
 
@@ -94,29 +109,39 @@ const STAFF_RE =
   /\b(?:general\s+manager|district\s+manager|safety\s+director|executive\s+director|attorney|bookkeeper|engineer|operator|administrator|auditor|assessor)\b/iu;
 
 const STOP_RE =
-  /^(?:contact|budget|operator|tax |district operator|financial|audit|meeting|location|mailing|physical|next (?:director|election)|consultants?|notice|click|change in|phone|tax code|revenues?|expenses?)/iu;
+  /^(?:(?:official\s+)?contact|budget|operator|tax |district operator|financial|audit|meeting|location|mailing|physical|next (?:director|election)|consultants?|notice|click|change in|phone|tax code|revenues?|expenses?)/iu;
 
 const HEAD_RE =
-  /^(?:(?:current |temporary )?(?:board of (?:directors|supervisors)|directors|board members)(?: and (?:terms|officers))?|name and term of office.*)$/iu;
+  /^(?!.*\bcontact\s+information\b)(?:(?:current |temporary )?(?:board of (?:directors|supervisors)|directors|board members)(?: and (?:terms|officers))?|name(?:\s*(?:,|&|and|\/)\s*|\s+of\s+)(?:term(?:\s+of\s+office)?|office)\b.*)$/iu;
 
-const DATE_ATOM = `(?:${MONTHS.join('|')}),?\\s+\\d{1,2},?\\s+20\\d\\d|(?:${MONTHS.join('|')}),?\\s+20\\d\\d|\\d{1,2}/\\d{1,2}/(?:19|20)?\\d\\d(?!\\d)|\\d{1,2}/(?:19|20)?\\d\\d(?!\\d)|20\\d\\d`;
+const MONTH_OR_SLASH_DATE_ATOM = `${MONTH_PATTERN},?\\s+\\d{1,2},?\\s+20\\d\\d|${MONTH_PATTERN},?\\s+20\\d\\d|\\d{1,2}/\\d{1,2}/(?:19|20)?\\d\\d(?!\\d)|\\d{1,2}/(?:19|20)?\\d\\d(?!\\d)`;
+const DATE_ATOM = `${MONTH_OR_SLASH_DATE_ATOM}|20\\d\\d`;
 const DATE_FIND_RE = new RegExp(DATE_ATOM, 'giu');
 const TERM_RE = new RegExp(
-  `[(,–-]?\\s*(?:current\\s+)?\\b(?:(?:terms?(?: of office)?|expir\\w+|ends?|exp)\\b\\W*)+(?:${DATE_ATOM})?(?:\\s*(?:–|-|to)\\s*(?:${DATE_ATOM}))?\\s*\\)?|(?:${DATE_ATOM})\\s*(?:–|-|to)\\s*(?:${DATE_ATOM})|TBD\\)?|^(?:${DATE_ATOM})$`,
+  `[(,–—-]?\\s*(?:current\\s+)?\\b(?:(?:terms?(?: of office)?|expir\\w+|ends?|exp)\\b\\W*)+(?:${DATE_ATOM})?(?:\\s*(?:–|—|-|to|through|thru)\\s*(?:${DATE_ATOM}))?\\s*\\)?|\\(?\\s*(?:${DATE_ATOM})\\s*(?:–|—|-|to|through|thru)\\s*(?:${DATE_ATOM})\\s*\\)?|\\(\\s*(?:${DATE_ATOM})\\s*\\)|(?:[,–—-]\\s*)(?:${MONTH_OR_SLASH_DATE_ATOM})\\s*$|TBD\\)?|^(?:${DATE_ATOM})$`,
   'iu',
 );
 
 const NAME_SHAPE_RE =
-  /^(?:(?:Mr|Mrs|Ms|Dr)\.? )?[A-Z][\w.’'“”‘"-]*(?: (?:[(“‘"'][“‘"']?[\w.’'-]+[”’"']?[)”’"']?|[A-Za-z][\w.’'“”"-]*,?)){1,5}[.)]?$/u;
+  /^(?:(?:Mr|Mrs|Ms|Dr|MR|MRS|MS|DR)\.? )?[A-Z][\w.’'“”‘"-]*(?: (?:[(“‘"'][“‘"']?[\w.’'-]+[”’"']?[)”’"']?|[A-Za-z][\w.’'“”"-]*,?)){1,5}[.)]?$/u;
 
 const NON_NAME_WORDS_RE =
   /\b(?:district|suite|street|texas|section|board|llp|inc|for|of|here|information|office|tax|candidates?|certificate|water)\b/iu;
 
+const ALL_CAPS_NON_NAME_WORDS_RE =
+  /\b(?:county|municipal|utility|mud|wcid|fwsd|term|expir\w+|contact|address|phone|email|schedule|meeting|election|official|notice|member|position|title|name|none|applicable|available|pending|tbd|tba|director)\b/iu;
+
 const SKIP_PAGE_RE = /\b(?:template|test|archive)\b/iu;
-const SKIP_LINE_RE = /^(?:\((?:section|hb)\b|e-?mail\b|\S+@\S+$|term of office$)/iu;
-const POSITION_PREFIX_RE = /^\(?Position #?\d+\)?\s*[–-]?\s*/iu;
-const POSITION_INLINE_RE = /\(?Position #?\d+\)?/giu;
-const BARE_POSITION_RE = /^\(?position #?\d+\)?$/iu;
+const SKIP_LINE_RE =
+  /^(?:\((?:section|hb|tex\.)\b|e-?mail\b|\S+@\S+$|(?:name(?:\s+of\s+(?:director|board\s+member|member|office))?|director(?:'s)?\s+name|board\s+member(?:'s)?\s+name|member\s+name|office(?:\s+held)?|title|role|positions?|term(?:\s+(?:of\s+office|expires?|expiration|ends?|end|dates?))?|current\s+term|expiration(?:\s+date)?|elected|appointed)$)/iu;
+const TABLE_HEADER_FOLLOW_RE =
+  /^(?:name(?:\s+of\s+(?:director|board\s+member|member|office))?|office(?:\s+held)?|title|role|positions?|term(?:\s+(?:of\s+office|expires?|expiration|ends?|end|dates?))?|current\s+term|expiration(?:\s+date)?)$/iu;
+const FIELD_LABEL_RE =
+  /^(?:(?:(?:director|board\s+member|member)\s+)?name|(?:name\s+of\s+)?office|title|role)\s*:\s*/iu;
+const POSITION_ATOM = '(?:Position|Pos\\.?|Place|Seat)(?:\\s*(?:No\\.?|#))?\\s*\\d+';
+const POSITION_PREFIX_RE = new RegExp(`^\\(?${POSITION_ATOM}\\)?\\s*[:,–—-]?\\s*`, 'iu');
+const POSITION_INLINE_RE = new RegExp(`\\(?${POSITION_ATOM}\\)?`, 'giu');
+const BARE_POSITION_RE = new RegExp(`^\\(?${POSITION_ATOM}\\)?$`, 'iu');
 const EX_OFFICIO_RE = /\bex.?officio\b/iu;
 
 const TITLE_COUNTY_RE = /\b([A-Za-z]+(?:\s+[A-Za-z]+)?)\s+(?:County|Co\.?)\b/iu;
@@ -191,9 +216,9 @@ function parseTermDateText(raw: string): string | null {
     .filter(Boolean);
   const parseYear = (v: string): number => (v.length === 4 ? Number(v) : 2000 + Number(v));
   const parseMonth = (v: string): number => {
-    if (/^[A-Za-z]+$/u.test(v)) {
-      const idx = MONTHS.indexOf(v.toLowerCase() as (typeof MONTHS)[number]);
-      return idx >= 0 ? idx + 1 : 0;
+    const clean = v.replace(/\.$/u, '').toLowerCase();
+    if (/^[a-z]+$/u.test(clean)) {
+      return MONTH_NUMBERS[clean] ?? 0;
     }
     return Number(v);
   };
@@ -224,10 +249,42 @@ type Token =
   | { readonly kind: 'X' }
   | { readonly kind: '?'; readonly value: string };
 
+function normalizeAllCapsName(raw: string): string {
+  if (raw !== raw.toUpperCase() || !/[A-Z]/u.test(raw)) return raw;
+  const parts = raw.split(' ');
+  return parts
+    .map((token, idx) => {
+      const trailingComma = token.endsWith(',') ? ',' : '';
+      const core = trailingComma ? token.slice(0, -1) : token;
+      if (idx === parts.length - 1 && /^(?:II|III|IV|V|VI)$/u.test(core)) {
+        return `${core}${trailingComma}`;
+      }
+      if (idx === parts.length - 1 && /^(?:JR|SR)\.?$/u.test(core)) {
+        const title = core.charAt(0) + core.slice(1).toLowerCase();
+        return `${title}${trailingComma}`;
+      }
+      if (/^[A-Z]\.$/u.test(core)) {
+        return `${core}${trailingComma}`;
+      }
+      const titled = core.replace(/[A-Z]+/gu, (seg) => seg.charAt(0) + seg.slice(1).toLowerCase());
+      return `${titled}${trailingComma}`;
+    })
+    .join(' ');
+}
+
 function tokenizeBoardBlock(lines: readonly string[]): Token[] {
   const tokens: Token[] = [];
-  for (const line of lines) {
+  for (let idx = 0; idx < lines.length; idx += 1) {
+    const line = lines[idx] ?? '';
     if (SKIP_LINE_RE.test(line)) continue;
+    // Skip a table column header such as "Director" or "Board Member" before any member name appears.
+    if (
+      /^(?:director|board\s+member)$/iu.test(line) &&
+      !tokens.some((t) => t.kind === 'N') &&
+      TABLE_HEADER_FOLLOW_RE.test(lines[idx + 1] ?? '')
+    ) {
+      continue;
+    }
     if (STOP_RE.test(line) && !/^(?:operator|contact)\b.*(?:president|secretary)/iu.test(line)) {
       break;
     }
@@ -243,7 +300,7 @@ function tokenizeBoardBlock(lines: readonly string[]): Token[] {
     }
     const parts = line.split(/(?<=20\d\d\))\s+(?=[A-Z])|(?<=20\d\d)\s+(?=[A-Z][a-z]+ [A-Z])/u);
     for (const rawPart of parts) {
-      let part = rawPart;
+      let part = rawPart.replace(FIELD_LABEL_RE, '').trim();
       const termMatch = TERM_RE.exec(part);
       const hasTerm = termMatch !== null;
       const parsedTerm =
@@ -254,7 +311,8 @@ function tokenizeBoardBlock(lines: readonly string[]): Token[] {
       if (termMatch !== null) {
         part =
           `${part.slice(0, termMatch.index)} ${part.slice(termMatch.index + termMatch[0].length)}`
-            .replace(/^[ ,(–\-:]+|[ ,(–\-:]+$/gu, '')
+            .replace(/\(\s*\)/gu, '')
+            .replace(/^[ ,(–—\-:]+|[ ,)–—\-:]+$/gu, '')
             .trim();
       }
       part = part.replace(POSITION_PREFIX_RE, '').trim();
@@ -276,7 +334,7 @@ function tokenizeBoardBlock(lines: readonly string[]): Token[] {
       }
       const cleanName = (name ?? '')
         .replace(POSITION_INLINE_RE, '')
-        .replace(/^[ ,–\-:]+|[ ,–\-:]+$/gu, '')
+        .replace(/^[ ,–—\-:]+|[ ,–—\-:]+$/gu, '')
         .trim();
       if (role === null && BARE_POSITION_RE.test(part)) continue;
       if (/^vacan/iu.test(cleanName)) {
@@ -285,9 +343,10 @@ function tokenizeBoardBlock(lines: readonly string[]): Token[] {
         cleanName !== '' &&
         NAME_SHAPE_RE.test(cleanName) &&
         !NON_NAME_WORDS_RE.test(cleanName) &&
-        cleanName !== cleanName.toUpperCase()
+        !isNonPersonDirectoryPhrase(cleanName) &&
+        (cleanName !== cleanName.toUpperCase() || !ALL_CAPS_NON_NAME_WORDS_RE.test(cleanName))
       ) {
-        tokens.push({ kind: 'N', value: cleanName });
+        tokens.push({ kind: 'N', value: normalizeAllCapsName(cleanName) });
       } else if (cleanName !== '' && !hasTerm && role === null) {
         tokens.push({ kind: '?', value: cleanName });
       }
@@ -322,7 +381,7 @@ export function parseTxDirectoryBoardHtml(renderedHtml: string): ParsedTxDirecto
   for (let i = 0; i < lines.length; i += 1) {
     const heading = lines[i] ?? '';
     if (!HEAD_RE.test(heading)) continue;
-    let tokens = tokenizeBoardBlock(lines.slice(i + 1, i + 61));
+    let tokens = tokenizeBoardBlock(lines.slice(i + 1, i + 81));
     const exIdx = tokens.findIndex((t) => t.kind === 'X');
     if (exIdx >= 0) tokens = tokens.slice(0, exIdx);
     const names = tokens

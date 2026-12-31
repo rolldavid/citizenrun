@@ -438,6 +438,14 @@ describe('the job list', () => {
     ).toBe(false);
   });
 
+  it('a signin_method_removed payload names Google or a passkey, never an address', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'signin_method_removed', userId: SAMPLE_ID };
+    expect(schema.safeParse({ ...payload, provider: 'passkey' }).success).toBe(true);
+    expect(schema.safeParse({ ...payload, provider: 'google' }).success).toBe(true);
+    expect(schema.safeParse({ ...payload, provider: 'email' }).success).toBe(false);
+  });
+
   it('a chats_fresh_start payload names the account and nothing else', () => {
     const schema = JOB_PAYLOADS['notify.email'];
     const payload = { template: 'chats_fresh_start', userId: SAMPLE_ID };
@@ -1179,6 +1187,8 @@ describe('the notification vocabularies', () => {
       'links_rejected',
       'chat_removed',
       'chat_read_only',
+      'way_in_added',
+      'way_in_removed',
     ]);
     expect(AdminAlertKindSchema.options).toEqual([
       'child_safety_report',

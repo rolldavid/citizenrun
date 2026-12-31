@@ -1,0 +1,10 @@
+{
+  "url": "https://sos.wv.gov/media/512/download?inline",
+  "fetchedAt": "2026-12-27T12:15:00.000Z",
+  "sha256": "ef65d6e251dd890e59ea87face376e421cb23aac5cbf548093a82186cee8fcec",
+  "contentType": "application/json",
+  "originalSha256": "f0829d4e0090f1b3eafb4ee6f145f6d9f00ebe5e60ddad282ddbe5ffc0f4113a",
+  "transformations": [
+    "extracted representative PDF item coordinates and widths across county and state executive committee tables with synthetic member names"
+  ]
+}

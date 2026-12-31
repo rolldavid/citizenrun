@@ -127,7 +127,7 @@ describe('ReauthSheet', () => {
   });
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(6);
+    expect(Object.keys(FIXTURES)).toHaveLength(7);
     for (const [width, height] of [
       [360, 740],
       [430, 932],
@@ -144,7 +144,9 @@ describe('ReauthSheet', () => {
           expect(sheet.textContent, name).not.toContain('{{');
           expect(sheet.textContent, name).not.toContain('<');
           // The options and the code are never on screen together.
-          const options = within(sheet).queryByTestId('auth.reauth-email') !== null;
+          const options = ['auth.reauth-email', 'auth.passkey-button'].some(
+            (id) => within(sheet).queryByTestId(id) !== null,
+          );
           const code = within(sheet).queryByTestId('auth.code-field') !== null;
           expect(options, name).toBe(vm.code === null);
           expect(code, name).toBe(vm.code !== null);
@@ -188,6 +190,22 @@ describe('ReauthSheet', () => {
     });
     expect(within(google).queryByTestId('auth.apple-button')).toBeNull();
     expect(within(google).getByTestId('auth.google-button')).toBeTruthy();
+  });
+
+  it('an account with a passkey is offered it first, and alone where it has nothing else', () => {
+    const onPasskey = vi.fn<() => void>();
+    const only = draw({ ...fixtures.reauthPasskeyOnly, onPasskey });
+    expect(within(only).queryByTestId('auth.reauth-email')).toBeNull();
+    const passkey = within(only).getByRole('button', { name: 'Continue with passkey' });
+    fireEvent.click(passkey);
+    expect(onPasskey).toHaveBeenCalledTimes(1);
+    const sheet = draw({ ...fixtures.reauthMethods, onPasskey });
+    expect(
+      within(sheet)
+        .getByTestId('auth.passkey-button')
+        .compareDocumentPosition(within(sheet).getByTestId('auth.reauth-email')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
   });
 
   it('an account with no address is offered no code', () => {

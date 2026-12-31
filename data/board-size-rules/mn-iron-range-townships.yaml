@@ -1,0 +1,28 @@
+# Verified five-seat township supervisor boards in Minnesota's Iron Range and east-central
+# Pine and St. Louis counties (Minn. Stat. 367.33).
+schema_version: 1
+sources:
+  - url: https://pokegamatownship.gov/contact-us
+  - url: https://fredenberg.org/board/
+sizes:
+  - state: MN
+    unit_key: census:129022
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Pokegama Township official contact and board page expressly lists five elected supervisors serving staggered three-year terms on March election cycles (Minn. Stat. 367.33).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: MN
+    unit_key: census:168387
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Fredenberg Township official board page lists five elected supervisors serving four-year terms on November election cycles (Minn. Stat. 367.33).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+removals: []

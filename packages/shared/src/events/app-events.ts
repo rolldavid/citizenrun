@@ -22,7 +22,7 @@ export type AppEventName = z.infer<typeof APP_EVENT_NAMES>;
 
 /** The props of each product event: small scalars only, never text a user typed (L-app-events). */
 export const APP_EVENT_PROPS = {
-  account_created: z.strictObject({ method: z.enum(['email', 'apple', 'google']) }),
+  account_created: z.strictObject({ method: z.enum(['email', 'apple', 'google', 'passkey']) }),
   onboarding_step: z.strictObject({
     step: OnboardingStepSchema,
     outcome: z.enum(['completed', 'skipped']),

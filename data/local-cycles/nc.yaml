@@ -1,4 +1,2004 @@
-# Verified statutory local election cycles for NC (N.C.G.S. § 163-279(a)(1)).
+# Verified local election cycles for NC from official statutes, election calendars, and results.
+- state: NC
+  unit_key: census:109973
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109973
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109978
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109978
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109985
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109985
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109989
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109989
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109995
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109995
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109998
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:109998
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110002
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110002
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110009
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110009
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110024
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110024
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110029
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:110029
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131674
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131674
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131675
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131675
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131676
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131676
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131677
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131677
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131678
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131678
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131679
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131679
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131680
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131680
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131681
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131681
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131682
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131682
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131683
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131683
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131684
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131684
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131685
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131685
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131686
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131686
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131687
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131687
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131688
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131688
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131689
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131689
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131690
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131690
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131691
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:131691
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171086
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171086
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171087
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171087
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171088
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171088
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171089
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171089
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171090
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171090
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171091
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171091
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171092
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171092
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171093
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171093
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171094
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171094
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171095
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171095
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171096
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171096
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171097
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171097
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171098
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171098
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171099
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171099
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171100
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171100
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171101
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171101
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171102
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171102
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171103
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171103
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171104
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171104
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171105
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171105
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171106
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171106
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171107
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171107
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171108
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171108
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171109
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171109
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171110
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171110
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171111
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171111
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171112
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171112
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171113
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171113
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171114
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171114
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171115
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171115
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171116
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171116
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171117
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171117
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171118
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171118
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171119
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171119
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171120
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171120
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171121
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171121
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171122
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171122
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171123
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:171123
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186746
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186746
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186749
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186749
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186758
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186758
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186764
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:186764
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191037
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191037
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191038
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191038
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191039
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191039
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191040
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:191040
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:193805
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:193805
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:193806
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:193806
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194502
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194502
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194503
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194503
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194506
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194506
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194507
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194507
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194508
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194508
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194509
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194509
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194510
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194510
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194511
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194511
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194512
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194512
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194513
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194513
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194514
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194514
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194939
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:194939
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:205055
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:205055
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:205056
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:205056
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:205057
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:205057
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208934
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208934
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208935
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208935
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208936
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208936
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208937
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208937
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208938
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208938
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208939
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:208939
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:211404
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:211404
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:211405
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:211405
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:212079
+  office_type_id: county-row-other
+  template_key: clerk-of-superior-court
+  seat_label: null
+  first: 2030
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv
+  quote: on the full term ballot in 2022 2026
+  read_on: '2026-12-26'
+- state: NC
+  unit_key: census:212079
+  office_type_id: county-row-other
+  template_key: register-of-deeds
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2024/Candidate%20Filing/Candidate_Listing_2024.csv
+  quote: on the full term ballot in 2024
+  read_on: '2026-12-26'
 - state: NC
   unit_key: census:171302
   office_type_id: city-council

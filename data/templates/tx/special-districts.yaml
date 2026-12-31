@@ -867,16 +867,12 @@ special_districts:
     enabling_statute:
       value: Health and Safety Code 775.034 (multi-county districts elect under 775.035) (emergency services district, one county)
       source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-      quote:
-        The commissioners court of a county in which a single-county district is located shall appoint a five-member board
-        of emergency services commissioners to serve as the district's governing body
+      quote: The commissioners court of a county in which a single-county district is located shall appoint a five-member board of emergency services commissioners to serve as the district's governing body
       citation: Health and Safety Code 775.034 (multi-county districts elect under 775.035)
     elected:
       value: false
       source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-      quote:
-        The commissioners court of a county in which a single-county district is located shall appoint a five-member board
-        of emergency services commissioners to serve as the district's governing body
+      quote: The commissioners court of a county in which a single-county district is located shall appoint a five-member board of emergency services commissioners to serve as the district's governing body
       citation: Health and Safety Code 775.034 (multi-county districts elect under 775.035)
     classifier:
       function_names:
@@ -1139,16 +1135,12 @@ special_districts:
     enabling_statute:
       value: Water Code 65.101, 65.103 (special utility district)
       source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.65.htm
-      quote:
-        A district is governed by a board of not less than five and not more than 11 directors ... The persons receiving
-        the highest number of votes at each election shall serve as directors of the district
+      quote: A district is governed by a board of not less than five and not more than 11 directors ... The persons receiving the highest number of votes at each election shall serve as directors of the district
       citation: Water Code 65.101, 65.103
     elected:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.65.htm
-      quote:
-        A district is governed by a board of not less than five and not more than 11 directors ... The persons receiving
-        the highest number of votes at each election shall serve as directors of the district
+      quote: A district is governed by a board of not less than five and not more than 11 directors ... The persons receiving the highest number of votes at each election shall serve as directors of the district
       citation: Water Code 65.101, 65.103
     classifier:
       function_names:
@@ -1251,6 +1243,7 @@ special_districts:
           source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
           quote: "A candidate's name may appear on the ballot only as an independent."
           citation: 'Tex. Elec. Code § 144.002'
+
         powers: []
         pay: null
         pay_range: null
@@ -1265,16 +1258,12 @@ special_districts:
     enabling_statute:
       value: Health and Safety Code 775.0345 (emergency services district, elected counties)
       source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-      quote:
-        The governing body of a district consists of a five-person board of emergency services commissioners elected as
-        prescribed by this section
+      quote: The governing body of a district consists of a five-person board of emergency services commissioners elected as prescribed by this section
       citation: Health and Safety Code 775.0345
     elected:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-      quote:
-        The governing body of a district consists of a five-person board of emergency services commissioners elected as
-        prescribed by this section
+      quote: The governing body of a district consists of a five-person board of emergency services commissioners elected as prescribed by this section
       citation: Health and Safety Code 775.0345
     classifier:
       function_names:
@@ -1327,26 +1316,20 @@ special_districts:
           count:
             value: 5
             source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-            quote:
-              The governing body of a district consists of a five-person board of emergency services commissioners elected
-              as prescribed by this section
+            quote: The governing body of a district consists of a five-person board of emergency services commissioners elected as prescribed by this section
             citation: Health and Safety Code 775.0345
           district_count: null
           label_pattern: null
         body_size:
           value: 5
           source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-          quote:
-            The governing body of a district consists of a five-person board of emergency services commissioners elected
-            as prescribed by this section
+          quote: The governing body of a district consists of a five-person board of emergency services commissioners elected as prescribed by this section
           citation: Health and Safety Code 775.0345
         stagger: []
         term_years:
           value: 4
           source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.775.htm
-          quote:
-            The governing body of a district consists of a five-person board of emergency services commissioners elected
-            as prescribed by this section
+          quote: The governing body of a district consists of a five-person board of emergency services commissioners elected as prescribed by this section
           citation: Health and Safety Code 775.0345
         term_limit_terms: null
         schedule: tx_district_board_choice
@@ -1356,6 +1339,7 @@ special_districts:
           source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
           quote: "A candidate's name may appear on the ballot only as an independent."
           citation: 'Tex. Elec. Code § 144.002'
+
         powers: []
         pay: null
         pay_range: null
@@ -1369,16 +1353,12 @@ special_districts:
     enabling_statute:
       value: Health and Safety Code 775.035(a) (emergency services district, more than one county)
       source_url: https://texas.public.law/statutes/tex._health_and_safety_code_section_775.035
-      quote:
-        The governing body of a district located in more than one county consists of a five-person board of emergency services
-        commissioners elected as prescribed by this section.
+      quote: The governing body of a district located in more than one county consists of a five-person board of emergency services commissioners elected as prescribed by this section.
       citation: Health and Safety Code 775.035(a)
     elected:
       value: true
       source_url: https://texas.public.law/statutes/tex._health_and_safety_code_section_775.035
-      quote:
-        The governing body of a district located in more than one county consists of a five-person board of emergency services
-        commissioners elected as prescribed by this section.
+      quote: The governing body of a district located in more than one county consists of a five-person board of emergency services commissioners elected as prescribed by this section.
       citation: Health and Safety Code 775.035(a)
     classifier:
       function_names:
@@ -1399,26 +1379,20 @@ special_districts:
           count:
             value: 5
             source_url: https://texas.public.law/statutes/tex._health_and_safety_code_section_775.035
-            quote:
-              The governing body of a district located in more than one county consists of a five-person board of emergency
-              services commissioners elected as prescribed by this section.
+            quote: The governing body of a district located in more than one county consists of a five-person board of emergency services commissioners elected as prescribed by this section.
             citation: Health and Safety Code 775.035(a)
           district_count: null
           label_pattern: null
         body_size:
           value: 5
           source_url: https://texas.public.law/statutes/tex._health_and_safety_code_section_775.035
-          quote:
-            The governing body of a district located in more than one county consists of a five-person board of emergency
-            services commissioners elected as prescribed by this section.
+          quote: The governing body of a district located in more than one county consists of a five-person board of emergency services commissioners elected as prescribed by this section.
           citation: Health and Safety Code 775.035(a)
         stagger: []
         term_years:
           value: 4
           source_url: https://texas.public.law/statutes/tex._health_and_safety_code_section_775.035
-          quote:
-            The governing body of a district located in more than one county consists of a five-person board of emergency
-            services commissioners elected as prescribed by this section.
+          quote: The governing body of a district located in more than one county consists of a five-person board of emergency services commissioners elected as prescribed by this section.
           citation: Health and Safety Code 775.035(a)
         term_limit_terms: null
         schedule: tx_district_board_choice
@@ -1428,6 +1402,7 @@ special_districts:
           source_url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm'
           quote: "A candidate's name may appear on the ballot only as an independent."
           citation: 'Tex. Elec. Code § 144.002'
+
         powers: []
         pay: null
         pay_range: null

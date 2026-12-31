@@ -21,6 +21,7 @@ export type PlatformModuleName =
   | 'lights'
   | 'first_view'
   | 'private_core'
+  | 'passkey'
   | 'stops';
 
 /**

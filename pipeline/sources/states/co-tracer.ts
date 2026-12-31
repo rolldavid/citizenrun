@@ -41,15 +41,18 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
+  HeldFiledReport,
   StateAdapterEntry,
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -1321,3 +1324,263 @@ export const coTracerEntry: StateAdapterEntry = {
   profile: coTracerProfile,
   create: (classifier) => makeCoTracerAdapter({ classifier }),
 };
+
+// ---------------------------------------------------------------------------------------------
+// TRACER Political Race Search summary reader (DN-232)
+// TRAP: Never sum yearly `<year>_ContributionData.csv.zip` files for race totals because earlier
+// years of a multi-year campaign are missing from a single year's file. Always read the race page
+// summary by county and office instead!
+
+export const CO_TRACER_RACE_SEARCH_URL =
+  'https://tracer.sos.colorado.gov/PublicSite/SearchPages/PoliticalRaceSearch.aspx';
+export const CO_RACE_PAGE_MAX_BYTES = 16 * 1024 * 1024;
+
+export function coTracerRaceSearchUrl(query: {
+  readonly electionYear: number;
+  readonly county?: string;
+  readonly office?: string;
+}): string {
+  const params = new URLSearchParams({ ElectionYear: String(query.electionYear) });
+  if (query.county !== undefined && query.county.trim() !== '') {
+    params.set('County', query.county.trim());
+  }
+  if (query.office !== undefined && query.office.trim() !== '') {
+    params.set('Office', query.office.trim());
+  }
+  return `${CO_TRACER_RACE_SEARCH_URL}?${params.toString()}`;
+}
+
+export type CoRaceSummaryRow = {
+  readonly committeeId: string;
+  readonly candidateName: string;
+  readonly committeeName: string;
+  readonly officeText: string;
+  readonly county: string | null;
+  readonly district: string | null;
+  readonly electionYear: number;
+  readonly isLocal: boolean;
+  readonly openingCashCents: number;
+  readonly raisedCents: number;
+  readonly spentCents: number;
+  readonly closingCashCents: number;
+  readonly sourceUrl: string;
+};
+
+function coStripTags(html: string): string {
+  return html
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/&nbsp;/giu, ' ')
+    .replace(/&amp;/giu, '&')
+    .replace(/&lt;/giu, '<')
+    .replace(/&gt;/giu, '>')
+    .replace(/&quot;/giu, '"')
+    .replace(/&#39;/giu, "'")
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function coRaceMoneyCents(text: string): number | null {
+  const trimmed = text.trim();
+  if (trimmed === '') return null;
+  const negParen = /^\(\s*\$?\s*([0-9,]+(?:\.\d{1,2})?)\s*\)$/u.exec(trimmed);
+  const cleaned =
+    negParen?.[1] !== undefined ? `-${negParen[1].replaceAll(',', '')}` : cleanAmount(trimmed);
+  return centsOf(cleaned);
+}
+
+function isCoLocalOffice(officeText: string, county: string | null): boolean {
+  const upper = officeText.trim().toUpperCase();
+  if (
+    upper.startsWith('GOVERNOR') ||
+    upper.startsWith('ATTORNEY GENERAL') ||
+    upper.startsWith('SECRETARY OF STATE') ||
+    upper.startsWith('STATE TREASURER') ||
+    upper.startsWith('STATE SENATE') ||
+    upper.startsWith('COLORADO SENATE') ||
+    upper.startsWith('STATE REPRESENTATIVE') ||
+    upper.startsWith('STATE HOUSE') ||
+    upper.startsWith('COLORADO HOUSE') ||
+    upper.startsWith('REGENT') ||
+    upper.startsWith('STATE BOARD OF EDUCATION')
+  ) {
+    return false;
+  }
+  return (
+    county !== null ||
+    /\b(?:COUNTY|COMMISSIONER|SHERIFF|ASSESSOR|CLERK|CORONER|SURVEYOR|TREASURER|SCHOOL|DISTRICT|BOARD OF EDUCATION|DIRECTOR|MUNICIPAL|CITY|TOWN|MAYOR|COUNCIL)\b/iu.test(
+      upper,
+    )
+  );
+}
+
+/**
+ * Parses a Colorado TRACER Political Race Search HTML page (by county & office) into race summary
+ * rows and validated four-figure `StateFiledReport` records (DN-232).
+ *
+ * - Reads raised, spent, and cash on hand directly from the race page (NEVER sums yearly files).
+ * - Checks the four-figure balance (`opening + raised - spent === closing`); holds any committee
+ *   whose race-page figures do not close (e.g. 2 of 11 in the 2026-12-30 county test).
+ */
+export function parseCoTracerRacePage(
+  html: string,
+  opts: {
+    readonly electionYear: number;
+    readonly asOfDate: string;
+    readonly county?: string | null;
+    readonly office?: string | null;
+    readonly sourceUrl?: string;
+  },
+): {
+  readonly rows: CoRaceSummaryRow[];
+  readonly reports: StateFiledReport[];
+  readonly held: HeldFiledReport[];
+  readonly localCount: number;
+} {
+  const sourceUrl =
+    opts.sourceUrl ??
+    coTracerRaceSearchUrl({
+      electionYear: opts.electionYear,
+      ...(opts.county != null ? { county: opts.county } : {}),
+      ...(opts.office != null ? { office: opts.office } : {}),
+    });
+
+  const rows: CoRaceSummaryRow[] = [];
+  const rawReports: StateFiledReport[] = [];
+  let localCount = 0;
+
+  const trMatches = html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/giu);
+  let headers: string[] | null = null;
+  for (const tr of trMatches) {
+    const body = tr[1] ?? '';
+    const thCells = [...body.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/giu)].map((m) =>
+      coStripTags(m[1] ?? '').toUpperCase(),
+    );
+    if (thCells.length > 0 && headers === null) {
+      headers = thCells;
+      continue;
+    }
+    const tdRaw = [...body.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/giu)].map((m) => m[1] ?? '');
+    if (tdRaw.length === 0) continue;
+    const cells = tdRaw.map(coStripTags);
+
+    const col = (names: readonly string[]): string => {
+      if (headers === null) return '';
+      const idx = headers.findIndex((h) => names.some((n) => h.includes(n)));
+      return idx >= 0 ? (cells[idx] ?? '') : '';
+    };
+
+    const candidateName = col(['CANDIDATE']);
+    const committeeName = col(['COMMITTEE']) || candidateName;
+    if (candidateName === '' && committeeName === '') continue;
+
+    const idMatch = /(?:OrgID|CO_ID|CommitteeId)=([0-9A-Za-z]+)/iu.exec(body);
+    const committeeId = col(['CO_ID', 'COMMITTEE ID', 'ID']) || idMatch?.[1] || '';
+    if (committeeId === '' || !CO_ID.test(committeeId)) continue;
+
+    const officeText = col(['OFFICE']) || opts.office || '';
+    const county = col(['COUNTY']) || opts.county || null;
+    const district = col(['DISTRICT', 'JURISDICTION']) || null;
+    const openingRaw = col(['BEGINNING', 'OPENING']);
+    const openingCashCents = openingRaw === '' ? 0 : (coRaceMoneyCents(openingRaw) ?? 0);
+    const raisedCents = coRaceMoneyCents(col(['RAISED', 'CONTRIBUTION', 'RECEIPT']));
+    const spentCents = coRaceMoneyCents(col(['SPENT', 'EXPENDITURE', 'DISBURSEMENT']));
+    const closingCashCents = coRaceMoneyCents(col(['CASH', 'ENDING', 'BALANCE']));
+
+    if (raisedCents === null || spentCents === null || closingCashCents === null) continue;
+
+    const isLocal = isCoLocalOffice(officeText, county);
+    if (isLocal) localCount += 1;
+
+    rows.push({
+      committeeId,
+      candidateName: candidateName || committeeName,
+      committeeName,
+      officeText,
+      county,
+      district,
+      electionYear: opts.electionYear,
+      isLocal,
+      openingCashCents,
+      raisedCents,
+      spentCents,
+      closingCashCents,
+      sourceUrl,
+    });
+
+    const periodFrom = `${String(opts.electionYear - 1)}-01-01`;
+    const periodTo =
+      opts.asOfDate <= `${String(opts.electionYear)}-12-31`
+        ? opts.asOfDate
+        : `${String(opts.electionYear)}-12-31`;
+    rawReports.push({
+      filerId: committeeId,
+      reportId: `race-${String(opts.electionYear)}-${committeeId}`,
+      reportName: officeText !== '' ? `TRACER Race Summary (${officeText})` : 'TRACER Race Summary',
+      periodFrom: periodFrom <= periodTo ? periodFrom : periodTo,
+      periodTo,
+      reportDate: opts.asOfDate,
+      openingCashCents,
+      raisedCents,
+      spentCents,
+      closingCashCents,
+      loansIncludedInRaised: true,
+      carryForwardIncludedInRaised: openingRaw === '',
+      sourceUrl,
+    });
+  }
+
+  const validated = validateFiledReports(rawReports);
+  return {
+    rows,
+    reports: validated.valid,
+    held: validated.held,
+    localCount,
+  };
+}
+
+/**
+ * Fetches and parses a Colorado TRACER Political Race Search page by county and office via
+ * `ctx.fetcher` (DN-232). Never sums yearly CSV files.
+ */
+export async function readCoTracerRaceSummaries(
+  ctx: RunContext,
+  query: {
+    readonly electionYear: number;
+    readonly county?: string;
+    readonly office?: string;
+    readonly url?: string;
+  },
+): Promise<{
+  readonly rows: CoRaceSummaryRow[];
+  readonly reports: StateFiledReport[];
+  readonly held: HeldFiledReport[];
+  readonly localCount: number;
+}> {
+  const url = query.url ?? coTracerRaceSearchUrl(query);
+  let body = '';
+  const result = await ctx.fetcher.stream({ url, class: 'adapter' }, async (stream) => {
+    const chunks: Buffer[] = [];
+    let bytes = 0;
+    for await (const chunk of stream) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+      bytes += buf.length;
+      if (bytes > CO_RACE_PAGE_MAX_BYTES) {
+        stream.destroy();
+        return 'abort';
+      }
+      chunks.push(buf);
+    }
+    body = Buffer.concat(chunks).toString('utf8');
+    return 'done';
+  });
+  if (result.kind !== 'streamed' || result.status < 200 || result.status > 299) {
+    return { rows: [], reports: [], held: [], localCount: 0 };
+  }
+  return parseCoTracerRacePage(body, {
+    electionYear: query.electionYear,
+    asOfDate: ctx.today,
+    county: query.county ?? null,
+    office: query.office ?? null,
+    sourceUrl: url,
+  });
+}

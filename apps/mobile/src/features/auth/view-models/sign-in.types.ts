@@ -10,7 +10,14 @@ import type {
 
 import type { SignInReason } from './sign-in-reason';
 
-export type SignInStage = 'methods' | 'code' | 'checkingAge' | 'state' | 'finishing';
+export type SignInStage =
+  | 'methods'
+  | 'passkey' // a new passkey, or one the person has
+  | 'email'
+  | 'code'
+  | 'checkingAge'
+  | 'state'
+  | 'finishing';
 
 type Bound<P> = ComponentType<
   Pick<P, Extract<keyof P, 'appearance' | 'testID' | 'accessibilityLabel'>>
@@ -24,23 +31,32 @@ export type SignInViewModel = {
   /** Whether a discussion can be joined today; null while nobody has said so. Read for a chat alone. */
   joinsOpen: boolean | null;
   signingUp: boolean; // true from 'checkingAge' on
-  /** The way in chosen in the sign-up prompt: it comes first and has the focus. Null: none was. */
+  /** The way in chosen in the sign-up prompt: it begins by itself, or has the focus where only a press
+   *  on a provider's own button may begin it. Null: none was. */
   chosenMethod: SignUpMethod | null;
+  /** A passkey or a provider is being asked: no other way in takes a press. */
   providersBusy: boolean;
+  /** Null where this browser has no passkeys. */
+  passkey: {
+    /** The one button: it finds the person's passkey, or opens the stage 'passkey'. */
+    onPress: () => void;
+    onCreate: () => void;
+    onSignIn: () => void;
+  } | null;
   appleButton: Bound<AppleSignInButtonProps> | null;
   googleButton: Bound<GoogleSignInButtonProps> | null;
-  /** Whether the buttons offered are drawn: each draws nothing until the server's first answer. */
+  /** Whether the buttons offered are drawn: a phone's draw nothing until the server's first answer. */
   providersDrawn: boolean;
   /** The height kept for each button from the first drawing on, so nothing moves when one comes late or never. */
   providersRoom: ProviderRoom;
-  /** True once it is known that no provider is offered: the address is then all the first stage asks. */
-  onlyEmail: boolean;
   notice: {
     code: ErrorCode | 'provider_unavailable' | 'generic'; // SCR-sign-in
     retryAfterSeconds: number | null;
   } | null;
   /** The public pages of the sentence under the ways in: whoever goes on agrees to both (D-1220). */
   legalLinks: { terms: string; privacyPolicy: string };
+  /** From the first screen to the one that asks for the address. */
+  onOpenEmail: () => void;
   email: {
     status: 'idle' | 'sending';
     errorCode: ErrorCode | null;
@@ -62,5 +78,7 @@ export type SignInViewModel = {
   offline: boolean;
   /** Whether the first screen has a page behind it to go back to. */
   canLeave: boolean;
+  /** Whether the screen that asks for the address has one behind it: the ways in, or a page. */
+  canLeaveEmail: boolean;
   onBack: () => void;
 };

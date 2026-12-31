@@ -1,0 +1,422 @@
+{
+  "repCountyPage": [
+    {
+      "x": 63,
+      "y": 740,
+      "str": "POSITION TYPE",
+      "width": 58
+    },
+    {
+      "x": 157,
+      "y": 740,
+      "str": "PARTY",
+      "width": 24
+    },
+    {
+      "x": 193,
+      "y": 740,
+      "str": "COUNTY",
+      "width": 32
+    },
+    {
+      "x": 267,
+      "y": 740,
+      "str": "DISTRICT",
+      "width": 36
+    },
+    {
+      "x": 340,
+      "y": 740,
+      "str": "GENDER",
+      "width": 30
+    },
+    {
+      "x": 415,
+      "y": 740,
+      "str": "NAME",
+      "width": 22
+    },
+    {
+      "x": 478,
+      "y": 740,
+      "str": "Elected/Appointed",
+      "width": 56
+    },
+    {
+      "x": 537,
+      "y": 740,
+      "str": "Date",
+      "width": 16
+    },
+    {
+      "x": 89,
+      "y": 720,
+      "str": "COUNTY",
+      "width": 30
+    },
+    {
+      "x": 164,
+      "y": 720,
+      "str": "R",
+      "width": 6
+    },
+    {
+      "x": 196,
+      "y": 720,
+      "str": "LEWIS",
+      "width": 24
+    },
+    {
+      "x": 230,
+      "y": 720,
+      "str": "COURTHOUSE-COLLINS SETTLEMENT",
+      "width": 112
+    },
+    {
+      "x": 350,
+      "y": 720,
+      "str": "F",
+      "width": 5
+    },
+    {
+      "x": 402,
+      "y": 720,
+      "str": "ALICE SAMPLE",
+      "width": 52
+    },
+    {
+      "x": 492,
+      "y": 720,
+      "str": "Elected",
+      "width": 24
+    },
+    {
+      "x": 532,
+      "y": 720,
+      "str": "5/12/2026",
+      "width": 32
+    },
+    {
+      "x": 89,
+      "y": 705,
+      "str": "COUNTY",
+      "width": 30
+    },
+    {
+      "x": 164,
+      "y": 705,
+      "str": "R",
+      "width": 6
+    },
+    {
+      "x": 196,
+      "y": 705,
+      "str": "WOOD",
+      "width": 26
+    },
+    {
+      "x": 277,
+      "y": 705,
+      "str": "C5",
+      "width": 10
+    },
+    {
+      "x": 350,
+      "y": 705,
+      "str": "F",
+      "width": 5
+    },
+    {
+      "x": 402,
+      "y": 705,
+      "str": "BETH EXAMPLE",
+      "width": 52
+    },
+    {
+      "x": 489,
+      "y": 705,
+      "str": "Appointed",
+      "width": 32
+    },
+    {
+      "x": 532,
+      "y": 705,
+      "str": "10/21/2027",
+      "width": 36
+    },
+    {
+      "x": 89,
+      "y": 690,
+      "str": "COUNTY",
+      "width": 30
+    },
+    {
+      "x": 164,
+      "y": 690,
+      "str": "R",
+      "width": 6
+    },
+    {
+      "x": 196,
+      "y": 690,
+      "str": "WOOD",
+      "width": 26
+    },
+    {
+      "x": 277,
+      "y": 690,
+      "str": "C6",
+      "width": 10
+    },
+    {
+      "x": 350,
+      "y": 690,
+      "str": "M",
+      "width": 6
+    },
+    {
+      "x": 402,
+      "y": 690,
+      "str": "VACANT",
+      "width": 32
+    }
+  ],
+  "demCountyPage": [
+    {
+      "x": 62,
+      "y": 740,
+      "str": "POSITION TYPE",
+      "width": 58
+    },
+    {
+      "x": 126,
+      "y": 740,
+      "str": "PARTY",
+      "width": 24
+    },
+    {
+      "x": 166,
+      "y": 740,
+      "str": "COUNTY",
+      "width": 32
+    },
+    {
+      "x": 246,
+      "y": 740,
+      "str": "DISTRICT",
+      "width": 36
+    },
+    {
+      "x": 327,
+      "y": 740,
+      "str": "GENDER",
+      "width": 30
+    },
+    {
+      "x": 404,
+      "y": 740,
+      "str": "NAME",
+      "width": 22
+    },
+    {
+      "x": 469,
+      "y": 740,
+      "str": "Elected/Appointed",
+      "width": 56
+    },
+    {
+      "x": 534,
+      "y": 740,
+      "str": "Date",
+      "width": 16
+    },
+    {
+      "x": 72,
+      "y": 720,
+      "str": "COUNTY",
+      "width": 30
+    },
+    {
+      "x": 134,
+      "y": 720,
+      "str": "D",
+      "width": 6
+    },
+    {
+      "x": 159,
+      "y": 720,
+      "str": "MONONGALIA",
+      "width": 50
+    },
+    {
+      "x": 258,
+      "y": 720,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 337,
+      "y": 720,
+      "str": "F",
+      "width": 5
+    },
+    {
+      "x": 365,
+      "y": 720,
+      "str": "CAROLINE MONTGOMERY EXAMPLE",
+      "width": 110
+    },
+    {
+      "x": 485,
+      "y": 720,
+      "str": "Elected",
+      "width": 24
+    },
+    {
+      "x": 528,
+      "y": 720,
+      "str": "5/12/2026",
+      "width": 32
+    },
+    {
+      "x": 72,
+      "y": 705,
+      "str": "COUNTY",
+      "width": 30
+    },
+    {
+      "x": 134,
+      "y": 705,
+      "str": "D",
+      "width": 6
+    },
+    {
+      "x": 164,
+      "y": 705,
+      "str": "BARBOUR",
+      "width": 36
+    },
+    {
+      "x": 249,
+      "y": 705,
+      "str": "SOUTH",
+      "width": 28
+    },
+    {
+      "x": 337,
+      "y": 705,
+      "str": "M",
+      "width": 6
+    },
+    {
+      "x": 391,
+      "y": 705,
+      "str": "DAVID EXAMPLE",
+      "width": 54
+    },
+    {
+      "x": 482,
+      "y": 705,
+      "str": "Appointed",
+      "width": 32
+    },
+    {
+      "x": 528,
+      "y": 705,
+      "str": "8/10/2026",
+      "width": 32
+    }
+  ],
+  "demStatePage": [
+    {
+      "x": 62,
+      "y": 740,
+      "str": "POSITION TYPE",
+      "width": 58
+    },
+    {
+      "x": 189,
+      "y": 740,
+      "str": "PARTY",
+      "width": 24
+    },
+    {
+      "x": 228,
+      "y": 740,
+      "str": "DISTRICT",
+      "width": 36
+    },
+    {
+      "x": 275,
+      "y": 740,
+      "str": "GENDER",
+      "width": 30
+    },
+    {
+      "x": 320,
+      "y": 740,
+      "str": "COUNTY",
+      "width": 32
+    },
+    {
+      "x": 401,
+      "y": 740,
+      "str": "NAME",
+      "width": 22
+    },
+    {
+      "x": 466,
+      "y": 740,
+      "str": "Elected/Appointed",
+      "width": 56
+    },
+    {
+      "x": 535,
+      "y": 740,
+      "str": "Date",
+      "width": 16
+    },
+    {
+      "x": 106,
+      "y": 720,
+      "str": "STATE",
+      "width": 24
+    },
+    {
+      "x": 197,
+      "y": 720,
+      "str": "D",
+      "width": 6
+    },
+    {
+      "x": 240,
+      "y": 720,
+      "str": "3",
+      "width": 6
+    },
+    {
+      "x": 285,
+      "y": 720,
+      "str": "F",
+      "width": 5
+    },
+    {
+      "x": 387,
+      "y": 720,
+      "str": "ELENA SAMPLE",
+      "width": 52
+    },
+    {
+      "x": 482,
+      "y": 720,
+      "str": "Elected",
+      "width": 24
+    },
+    {
+      "x": 528,
+      "y": 720,
+      "str": "5/12/2026",
+      "width": 32
+    }
+  ]
+}

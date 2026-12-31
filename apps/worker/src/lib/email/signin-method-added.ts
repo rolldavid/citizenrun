@@ -1,13 +1,14 @@
 import { assertNever, formatDate } from '@citizenrun/shared';
 import type { EmailParts, EmailTemplateData, NotificationsT } from './render.ts';
 
-type Data = EmailTemplateData['signin_method_added'];
+type Added = EmailTemplateData['signin_method_added'];
+type Removed = EmailTemplateData['signin_method_removed'];
 
 // i18next escapes nothing: the text body is plain text and the layout escapes the HTML once. Spread
 // into each call's options, so the catalog check reads only the interpolated values.
 const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 
-function providerSentence(data: Data, t: NotificationsT): string {
+function addedSentence(data: Added, t: NotificationsT): string {
   const date = formatDate(data.date, data.locale, 'long');
   switch (data.provider) {
     case 'apple':
@@ -25,9 +26,21 @@ function providerSentence(data: Data, t: NotificationsT): string {
         date,
         ...PLAIN_TEXT,
       });
+    case 'passkey':
+      return t('notifications:emailSigninMethod.bodyPasskey', {
+        date,
+        ...PLAIN_TEXT,
+      });
     default:
       return assertNever(data.provider);
   }
+}
+
+function removedSentence(data: Removed, t: NotificationsT): string {
+  const date = formatDate(data.date, data.locale, 'long');
+  return data.provider === 'google'
+    ? t('notifications:emailSigninMethod.removedGoogle', { date, ...PLAIN_TEXT })
+    : t('notifications:emailSigninMethod.removedPasskey', { date, ...PLAIN_TEXT });
 }
 
 /**
@@ -35,9 +48,33 @@ function providerSentence(data: Data, t: NotificationsT): string {
  * sentence with the date, the support sentence while the support address is known, and the
  * address line while the postal address is known.
  */
-export function signinMethodAddedParts(data: Data, t: NotificationsT): EmailParts {
+export function signinMethodAddedParts(data: Added, t: NotificationsT): EmailParts {
+  return noticeParts(
+    data,
+    t('notifications:emailSigninMethod.subject', PLAIN_TEXT),
+    addedSentence(data, t),
+    t,
+  );
+}
+
+/** The same notice when a way to sign in is taken off the account (D-1231). */
+export function signinMethodRemovedParts(data: Removed, t: NotificationsT): EmailParts {
+  return noticeParts(
+    data,
+    t('notifications:emailSigninMethod.removedSubject', PLAIN_TEXT),
+    removedSentence(data, t),
+    t,
+  );
+}
+
+function noticeParts(
+  data: Added | Removed,
+  subject: string,
+  sentence: string,
+  t: NotificationsT,
+): EmailParts {
   const { supportEmail, postalAddress } = data.contacts;
-  const paragraphs = [providerSentence(data, t)];
+  const paragraphs = [sentence];
   if (supportEmail !== null) {
     paragraphs.push(
       t('notifications:emailSigninMethod.notYou', {
@@ -47,7 +84,7 @@ export function signinMethodAddedParts(data: Data, t: NotificationsT): EmailPart
     );
   }
   return {
-    subject: t('notifications:emailSigninMethod.subject', PLAIN_TEXT),
+    subject,
     paragraphs,
     footer:
       postalAddress === null

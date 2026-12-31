@@ -126,8 +126,40 @@ describe('comparePageTextNames', () => {
     expect(diff.kind).toBe('layout_loss');
     expect(diff.shouldExtract).toBe(false);
     expect(diff.vacancySignal).toBe(false);
+    expect(diff.halfNamesGone).toBe(true);
+    expect(diff.alarm).toBe('half_names_gone');
     expect(diff.oldNames).toEqual(['alice one', 'bob two', 'carol three']);
     expect(diff.newNames).toEqual([]);
+  });
+
+  it('flags >=50% name disappearance (oldCount >= 2) as half_names_gone / layout_loss without blocking full replacements', () => {
+    const fourMembers = [
+      'Board of Trustees',
+      'Trustee: Alice One',
+      'Trustee: Bob Two',
+      'Trustee: Carol Three',
+      'Trustee: David Four',
+    ].join('\n');
+    const twoMembers = ['Board of Trustees', 'Trustee: Alice One', 'Trustee: Bob Two'].join('\n');
+    const halfGone = comparePageTextNames(fourMembers, twoMembers);
+    expect(halfGone.kind).toBe('layout_loss');
+    expect(halfGone.shouldExtract).toBe(false);
+    expect(halfGone.halfNamesGone).toBe(true);
+    expect(halfGone.alarm).toBe('half_names_gone');
+    expect(halfGone.removedNames).toEqual(['carol three', 'david four']);
+
+    // Full turnover replacing all 4 members with 4 new names is a genuine change, not layout loss.
+    const fullTurnover = [
+      'Board of Trustees',
+      'Trustee: Elena Five',
+      'Trustee: Frank Six',
+      'Trustee: Grace Seven',
+      'Trustee: Henry Eight',
+    ].join('\n');
+    const turnoverDiff = comparePageTextNames(fourMembers, fullTurnover);
+    expect(turnoverDiff.kind).toBe('names_changed');
+    expect(turnoverDiff.shouldExtract).toBe(true);
+    expect(turnoverDiff.halfNamesGone).toBeUndefined();
   });
 
   it('treats a missing previous text as a normal changed page (no_previous_text)', () => {

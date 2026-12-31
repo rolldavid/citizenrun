@@ -600,6 +600,7 @@ describe('GET /v1/people/:id/issues', () => {
   });
 
   it('records_on off answers as an unknown id', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const off = await expectEnvelope(await get(f.member.id), 'not_found');
     const unknown = await expectEnvelope(await get(UNKNOWN_ID), 'not_found');
     expect(off).toEqual(unknown);

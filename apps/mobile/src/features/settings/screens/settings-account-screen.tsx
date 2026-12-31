@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, formatDate } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
@@ -14,13 +14,18 @@ import type { SettingsT } from '@/features/settings/components/settings-translat
 import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsAccountViewModel } from '@/features/settings/view-models/settings-account.types';
 import { useSettingsAccountViewModel } from '@/features/settings/view-models/use-settings-account-view-model';
+import { localDateOf } from '@/features/settings/components/instant-text';
 import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
 import { ListRow } from '@/ui/components/list-row';
+import type { ListRowProps } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { SectionHeader } from '@/ui/components/section-header';
 import { space } from '@/ui/tokens';
+
+/** What the person is asked before it is taken off: its name, and what the yes does. */
+type Removal = { name: string; run: () => void };
 
 type SignInMethod = Me['signInMethods'][number];
 
@@ -51,8 +56,10 @@ function methodRow(method: SignInMethod, t: SettingsT): { title: string; testID:
  * person stays signed in.
  */
 export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel }): JSX.Element {
-  const { t } = useTranslation(SETTINGS_NAMESPACES);
+  const { t, i18n } = useTranslation(SETTINGS_NAMESPACES);
   const [asking, setAsking] = useState(false);
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const [isRemovalOpen, setRemovalOpen] = useState(false);
   const logoutAllError = vm.status === 'ready' ? vm.data.logoutAll.errorCode : null;
 
   useToastOn(logoutAllError !== null, {
@@ -60,9 +67,56 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
     text: errorText(logoutAllError ?? 'generic', t),
   });
 
+  const wayError = vm.status === 'ready' ? vm.data.ways.errorCode : null;
+  useToastOn(wayError !== null, {
+    kind: 'error',
+    text:
+      wayError === 'passkey_here'
+        ? t('settings:account.passkeyHere')
+        : errorText(wayError ?? 'generic', t),
+  });
+
   const close = (): void => {
     setAsking(false);
   };
+  const closeRemoval = (): void => {
+    setRemovalOpen(false);
+  };
+
+  /** The Remove at the end of a row; nothing where the way in stays. */
+  const removeButton = (
+    name: string,
+    run: (() => void) | null,
+    {
+      busy,
+      disabled,
+      testID,
+      onAsk,
+    }: { busy: boolean; disabled: boolean; testID: string; onAsk?: () => void },
+  ): Pick<ListRowProps, 'trailing'> =>
+    run === null
+      ? {}
+      : {
+          trailing: {
+            kind: 'action',
+            node: (
+              <Button
+                variant="secondary"
+                size="sm"
+                label={t('settings:account.remove')}
+                accessibilityLabel={t('settings:account.removeNamed', { name })}
+                onPress={() => {
+                  onAsk?.();
+                  setRemoval({ name, run });
+                  setRemovalOpen(true);
+                }}
+                busy={busy}
+                disabled={disabled}
+                testID={testID}
+              />
+            ),
+          },
+        };
 
   return (
     <SettingsFrame
@@ -73,7 +127,9 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
       testID="settings.account"
     >
       {(data, stale) => {
-        const { me } = data;
+        const { me, ways } = data;
+        const { change } = ways;
+        const isWaiting = stale || change !== null;
         return (
           <>
             <SettingsGroup label={t('settings:account.email')} first={true}>
@@ -81,6 +137,11 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 <ListRow
                   title={me.email}
                   size="compact"
+                  {...removeButton(t('settings:account.method.email'), ways.onRemoveEmail, {
+                    busy: change?.kind === 'method' && change.method === 'email',
+                    disabled: isWaiting,
+                    testID: 'settings.account-remove-email',
+                  })}
                   divider={false}
                   testID="settings.account-email"
                 />
@@ -111,6 +172,31 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               )}
             </SettingsGroup>
             <SettingsGroup label={t('settings:account.methods')}>
+              {ways.passkeys.map(({ id, manager, createdAt, onRemove }) => {
+                const day = localDateOf(createdAt);
+                const name = manager ?? t('settings:account.method.passkey');
+                return (
+                  <ListRow
+                    key={id}
+                    title={name}
+                    {...(day === null
+                      ? {}
+                      : {
+                          subtitle: t('settings:account.passkeyAdded', {
+                            date: formatDate(day, i18n.language, 'long'),
+                          }),
+                        })}
+                    size="compact"
+                    {...removeButton(name, onRemove, {
+                      busy: change?.kind === 'passkey' && change.id === id,
+                      disabled: isWaiting,
+                      testID: 'settings.account-remove-passkey',
+                      onAsk: ways.onAskRemovePasskey,
+                    })}
+                    testID="settings.account-passkey"
+                  />
+                );
+              })}
               {me.signInMethods.map((method, index) => {
                 const row = methodRow(method, t);
                 return (
@@ -119,10 +205,30 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                     title={row.title}
                     size="compact"
                     divider={index < me.signInMethods.length - 1}
+                    {...(method === 'google'
+                      ? removeButton(row.title, ways.onRemoveGoogle, {
+                          busy: change?.kind === 'method' && change.method === 'google',
+                          disabled: isWaiting,
+                          testID: 'settings.account-remove-google',
+                        })
+                      : {})}
                     testID={row.testID}
                   />
                 );
               })}
+              {ways.onAddPasskey === null ? null : (
+                <ListRow
+                  title={
+                    ways.passkeys.length === 0
+                      ? t('settings:account.addPasskey')
+                      : t('settings:account.addAnotherPasskey')
+                  }
+                  {...(stale
+                    ? { trailing: { kind: 'value', text: t('common:states.offlineAction') } }
+                    : { trailing: { kind: 'chevron' }, onPress: ways.onAddPasskey })}
+                  testID="settings.account-add-passkey"
+                />
+              )}
             </SettingsGroup>
             <View style={GROUP}>
               <SectionHeader label={t('settings:account.sessions')} level={2} />
@@ -166,6 +272,29 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 },
               ]}
               testID="settings.logout-all-dialog"
+            />
+            <Dialog
+              open={isRemovalOpen}
+              onClose={closeRemoval}
+              title={t('settings:account.removeTitle', { name: removal?.name ?? '' })}
+              actions={[
+                {
+                  label: t('common:cancel'),
+                  variant: 'quiet',
+                  onPress: closeRemoval,
+                  testID: 'settings.account-remove-cancel',
+                },
+                {
+                  label: t('settings:account.remove'),
+                  variant: 'destructive',
+                  onPress: () => {
+                    closeRemoval();
+                    removal?.run();
+                  },
+                  testID: 'settings.account-remove-confirm',
+                },
+              ]}
+              testID="settings.account-remove-dialog"
             />
             <AddEmailLayer
               title={t('settings:account.addEmail')}

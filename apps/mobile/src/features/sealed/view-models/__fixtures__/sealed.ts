@@ -170,7 +170,7 @@ export const over = {
   addedRemoving: withNew({ removing: { ...REMOVING, name: NEW.place } }),
   addedRemoved: withNew({ state: 'removed' }),
   replaced: { arriving: false, card: { kind: 'replaced', ...ON_CARD }, sync: null },
-  recovery: { arriving: false, card: { kind: 'recovery', ...ON_CARD }, sync: null },
+  recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
   arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
 

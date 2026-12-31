@@ -1,0 +1,10 @@
+{
+  "url": "https://www.hawkspointcdd.org/elections",
+  "fetchedAt": "2026-12-27T11:00:00.000Z",
+  "sha256": "621b66a173f78c2e37e7891ba26252987461bb5e74f534ac8e53b54d996ed78f",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "fed5bb835ee259367f5152938d61cda589afb5ca016919523dba15135e4f438e",
+  "transformations": [
+    "Redacted email addresses, phone numbers, and office street addresses from the live Hawks Point CDD elections page and normalized CRLF to LF."
+  ]
+}

@@ -20,6 +20,7 @@ import {
   KS_HOST,
   KS_LIST_PAGE,
   KS_RESULTS_SELECTOR,
+  KS_SOS_LIVE_DEPS,
   KS_SOS_NAME_FORMAT,
   KS_SUBMIT_CONTROL,
   combineKsParts,
@@ -635,5 +636,42 @@ describe('the Kansas adapter', () => {
     expect(typeof ksSos.combineParts).toBe('function');
     expect(KS_HOST).toBe('sos.ks.gov');
     expect(new URL(KS_LIST_PAGE).hostname).toBe(KS_HOST);
+  });
+
+  it('live deps map browser-local disallowed and WAF 403 responses without launching Playwright', async () => {
+    const makeCtx = (
+      result:
+        | { kind: 'disallowed'; reason: 'local_only' }
+        | { kind: 'error'; status: 403; reason: 'http_status' },
+    ) => {
+      const fetcher = {
+        robotsFor: () =>
+          Promise.resolve({
+            verdict: { kind: 'absent', status: 404, rules: null },
+            decision: 'absent',
+          }),
+        acquireHostSlot: () => Promise.resolve(() => undefined),
+        isForbidden: () => false,
+        fetch: () => Promise.resolve(result),
+        download: () => Promise.reject(new Error('not used')),
+        stream: () => Promise.reject(new Error('not used')),
+      };
+      return {
+        run: {
+          ...filingsRunContext({ bucket: memoryBucket(), now: '2026-12-31T09:29:00.000Z' }),
+          fetcher: fetcher as never,
+        },
+        parse: ksParseContext,
+        previous: null,
+      };
+    };
+
+    await expect(
+      KS_SOS_LIVE_DEPS.openSession(makeCtx({ kind: 'disallowed', reason: 'local_only' })),
+    ).rejects.toMatchObject({ name: 'FilingFetchError', reason: 'disallowed' });
+
+    await expect(
+      KS_SOS_LIVE_DEPS.openSession(makeCtx({ kind: 'error', status: 403, reason: 'http_status' })),
+    ).rejects.toMatchObject({ name: 'FilingFetchError', reason: 'challenge' });
   });
 });

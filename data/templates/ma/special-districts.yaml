@@ -170,7 +170,6 @@ special_districts:
         - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns: []
       unit_keys:
-        - census:106184
         - census:106186
         - census:106187
         - census:106191
@@ -186,7 +185,6 @@ special_districts:
         - census:106231
         - census:128164
         - census:128165
-        - census:128166
         - census:128167
         - census:128169
         - census:128171
@@ -298,6 +296,228 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        seat_count_known: false
+  - key: cotuit-fire-district
+    enabling_statute:
+      value: 'St. 1926, c. 328 and M.G.L. c. 48, § 71 (Cotuit Fire District: Prudential Committee, Water Commissioners, Fire Commissioners)'
+      source_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+      quote: Annual Cotuit Fire District election elects Prudential Committee, Board of Water Commissioners, and Board of Fire Commissioners.
+      citation: St. 1926, c. 328; M.G.L. c. 48, § 71
+    elected:
+      value: true
+      source_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+      quote: Voters of the Cotuit Fire District elect three separate governing boards (Prudential Committee, Water Commissioners, Fire Commissioners).
+      citation: St. 1926, c. 328; 2026 Annual Cotuit Fire District Election Results
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 91 - WATER SUPPLY UTILITY
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:128166
+    offices:
+      - key: cotuit-prudential-committee
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Prudential Committee'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote: Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district, the money so raised or borrowed
+          citation: M.G.L. c. 48, § 71; St. 1926, c. 328
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan:
+          value: false
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote: null
+          citation: M.G.L. c. 48, § 71
+          note: Cotuit Fire District boards are elected on nonpartisan annual district ballots.
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+        seat_count_known: false
+      - key: cotuit-water-commissioners
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Water Commissioners'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+          quote: Annual election of Board of Water Commissioners for the Cotuit Fire District.
+          citation: St. 1926, c. 328; 2026 Annual Cotuit Fire District Election Results
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan:
+          value: false
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote: null
+          citation: M.G.L. c. 48, § 71
+          note: Cotuit Fire District Board of Water Commissioners is nonpartisan.
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+        seat_count_known: false
+      - key: cotuit-fire-commissioners
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+          quote: Annual election of Board of Fire Commissioners for the Cotuit Fire District.
+          citation: St. 1926, c. 328; 2026 Annual Cotuit Fire District Election Results
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan:
+          value: false
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote: null
+          citation: M.G.L. c. 48, § 71
+          note: Cotuit Fire District Board of Fire Commissioners is nonpartisan.
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.cotuitfiredistrict.org/2026/06/12/2026-annual-cotuit-fire-district-election-results/
+        seat_count_known: false
+  - key: dalton-fire-and-water-district
+    enabling_statute:
+      value: St. 2026, c. 263 and M.G.L. c. 48, § 71 (Dalton Fire and Water District)
+      source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter263
+      quote: Chapter 263 of the Acts of 2026 establishes a five-member elected Board of Water Commissioners for the Dalton Fire District, with three members elected at the next annual district meeting.
+      citation: St. 2026, c. 263; M.G.L. c. 48, § 71
+    elected:
+      value: true
+      source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter263
+      quote: Five-member elected Board of Water Commissioners under Chapter 263 of the Acts of 2026.
+      citation: St. 2026, c. 263
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 91 - WATER SUPPLY UTILITY
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:106184
+    offices:
+      - key: dalton-water-commissioners
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Water Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter263
+            quote: Chapter 263 of the Acts of 2026 expands the Dalton Fire and Water District Board of Water Commissioners to five elected members, with three elected at the next annual meeting.
+            citation: St. 2026, c. 263
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter263
+          quote: Five-member Board of Water Commissioners under Chapter 263 of the Acts of 2026.
+          citation: St. 2026, c. 263
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter263
+          quote: Staggered three-year terms following initial expansion under Chapter 263 of the Acts of 2026.
+          citation: St. 2026, c. 263
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan:
+          value: false
+          source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2026/Chapter263
+          quote: null
+          citation: St. 2026, c. 263
+          note: Dalton Fire and Water District Board of Water Commissioners is nonpartisan.
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://daltonfiredistrict.org/
+      - key: dalton-prudential-committee
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Prudential Committee'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote: Such districts shall choose a prudential committee, which shall expend, for the purposes prescribed by the district, the money so raised or borrowed
+          citation: M.G.L. c. 48, § 71
+        term_limit_terms: null
+        schedule: ma_district_town_election
+        track_set: ma_district_town_nomination
+        partisan:
+          value: false
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter48/Section71
+          quote: null
+          citation: M.G.L. c. 48, § 71
+          note: Dalton Fire and Water District Prudential Committee is nonpartisan.
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://daltonfiredistrict.org/
         seat_count_known: false
   - key: housing-authority
     enabling_statute:

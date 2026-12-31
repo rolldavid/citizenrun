@@ -305,6 +305,9 @@ export function applyUnitOverrides(
     if (override.add !== true || seen.has(override.pid6)) {
       continue;
     }
+    if (!isUnitOverrideActive(override, today)) {
+      continue;
+    }
     if (
       override.tab === undefined ||
       override.name === undefined ||

@@ -129,6 +129,9 @@ export function municipalMayorTargets(input: Input, state: State) {
 
 type CouncilTarget = LeagueTarget & Position & { seats: number; placeholder: boolean };
 
+const SC_MUNICIPAL_COUNCIL_TEMPLATE_KEY =
+  /^city-council-(?:placeholder|(?:odd|even)-(?:january|february|march|april|may|june|july|august|september|october|november|december)(?:-[a-z0-9]+)*)$/;
+
 export function municipalCouncilTargets(input: Input, state: State): CouncilTarget[] {
   const units = new Map(
     input.units.filter((u) => u.state === state && u.census_active).map((u) => [u.source_key, u]),
@@ -192,9 +195,9 @@ export function municipalCouncilTargets(input: Input, state: State): CouncilTarg
         continue;
     } else {
       if (
-        r.template_key !== 'city-council-placeholder' ||
-        r.seats !== 1 ||
-        !o.placeholder ||
+        r.template_key === null ||
+        !SC_MUNICIPAL_COUNCIL_TEMPLATE_KEY.test(r.template_key) ||
+        r.seats < 1 ||
         o.title !== city.name + ' Municipal Council'
       )
         continue;

@@ -14,14 +14,10 @@ import { AUTH_NAMESPACES } from './auth-translation';
 import { useProviderAppearance } from './use-provider-appearance';
 
 export type ProviderButtonsProps = Pick<SignInViewModel, 'appleButton' | 'googleButton'> & {
-  /** Default false. True: the way in the person already chose, which has the focus as it opens. */
-  takesFocus?: boolean;
-  /** Default the sign-in column's: the widest the place they stand in is. */
-  within?: number;
+  /** The way in the person already chose, whose place has the focus as it opens. */
+  chosen?: 'apple' | 'google' | null;
   /** The height kept for each button before it is drawn, and where it never is. Default none. */
   room?: SignInViewModel['providersRoom'];
-  /** Hears whether a button stands in the place kept for them: a provider's own may draw late or never. */
-  onDrawn?: (drawn: boolean) => void;
 };
 
 // The providers cap how wide their buttons are drawn, so they stand in the middle of the panel.
@@ -71,56 +67,51 @@ function Chosen({ label, children }: { label: string; children: ReactNode }): JS
 export function ProviderButtons({
   appleButton: AppleButton,
   googleButton: GoogleButton,
-  takesFocus = false,
-  within = size.authButtonMax,
+  chosen = null,
   room = NO_ROOM,
-  onDrawn,
 }: ProviderButtonsProps): JSX.Element | null {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const layout = useBreakpoint();
   // The width the column will take, until it is measured.
-  const expected = Math.max(0, Math.min(layout.width - 2 * layout.gutter, within));
+  const expected = Math.max(0, Math.min(layout.width - 2 * layout.gutter, size.authButtonMax));
   const [measured, setMeasured] = useState<number | null>(null);
-  const appearance = useProviderAppearance(measured ?? expected);
+  const appearance = useProviderAppearance(measured ?? expected, size.buttonLarge);
   const kept = room.apple + room.google + (room.apple > 0 && room.google > 0 ? GAP : 0);
   if (AppleButton === null && GoogleButton === null && kept === 0) {
     return null;
   }
-  const buttons = (
-    <>
-      {AppleButton === null ? null : (
-        <AppleButton
-          appearance={appearance}
-          testID="auth.apple-button"
-          accessibilityLabel={t('auth:methods.apple')}
-        />
-      )}
-      {GoogleButton === null ? null : (
-        <GoogleButton
-          appearance={appearance}
-          testID="auth.google-button"
-          accessibilityLabel={t('auth:methods.google')}
-        />
-      )}
-    </>
-  );
+  const placed = (way: 'apple' | 'google', label: string, button: JSX.Element): JSX.Element =>
+    chosen === way ? <Chosen label={label}>{button}</Chosen> : button;
   return (
     <View style={[COLUMN, { minHeight: kept }]} testID="auth.providers">
       <View
         style={BUTTONS}
         onLayout={(event) => {
-          const { width, height } = event.nativeEvent.layout;
-          setMeasured(width);
-          onDrawn?.(height > GAP);
+          setMeasured(event.nativeEvent.layout.width);
         }}
       >
-        {takesFocus ? (
-          <Chosen label={AppleButton === null ? t('auth:methods.google') : t('auth:methods.apple')}>
-            {buttons}
-          </Chosen>
-        ) : (
-          buttons
-        )}
+        {AppleButton === null
+          ? null
+          : placed(
+              'apple',
+              t('auth:methods.apple'),
+              <AppleButton
+                appearance={appearance}
+                testID="auth.apple-button"
+                accessibilityLabel={t('auth:methods.apple')}
+              />,
+            )}
+        {GoogleButton === null
+          ? null
+          : placed(
+              'google',
+              t('auth:methods.google'),
+              <GoogleButton
+                appearance={appearance}
+                testID="auth.google-button"
+                accessibilityLabel={t('auth:methods.google')}
+              />,
+            )}
       </View>
     </View>
   );

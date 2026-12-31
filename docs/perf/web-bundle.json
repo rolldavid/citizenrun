@@ -11,6 +11,7 @@
     "(auth)/onboarding/location",
     "(auth)/onboarding/photo",
     "(auth)/sign-in",
+    "(auth)/sign-in/google",
     "(auth)/welcome",
     "(tabs)/activity",
     "(tabs)/campaigns",
@@ -226,6 +227,11 @@
     "(auth)/sign-in": {
       "bytes": 693000,
       "date": "2026-12-29",
+      "question": "D-822"
+    },
+    "(auth)/sign-in/google": {
+      "bytes": 548000,
+      "date": "2026-12-31",
       "question": "D-822"
     },
     "(auth)/welcome": {
@@ -487,6 +493,12 @@
       "common": 180999,
       "route": 613,
       "total": 685294
+    },
+    "(auth)/sign-in/google": {
+      "entry": 463004,
+      "common": 78374,
+      "route": 458,
+      "total": 541836
     },
     "(auth)/welcome": {
       "entry": 503682,

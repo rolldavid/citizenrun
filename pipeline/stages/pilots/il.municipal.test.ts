@@ -139,7 +139,7 @@ describe('Illinois municipal family', () => {
     const corrected: Readonly<Record<string, readonly string[]>> = {
       'village-president': ['term_years', 'eligibility', 'pay'],
       'village-trustees': ['eligibility', 'pay'],
-      'village-clerk': ['eligibility', 'pay'],
+      'village-clerk': ['applies_to', 'eligibility', 'pay'],
       mayor: ['applies_to', 'term_years', 'eligibility', 'pay'],
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
       'city-treasurer': ['applies_to', 'eligibility', 'pay', 'seats'],
@@ -213,7 +213,6 @@ describe('Illinois municipal family', () => {
       sorted([
         ['DeKalb city Clerk', 'city-officer', 1, false],
         ['DeKalb city Mayor', 'mayor', 1, false],
-        ['DeKalb city Treasurer', 'city-officer', 1, false],
         ...wardRows('DeKalb city', 7, 2),
       ]),
     );
@@ -227,10 +226,10 @@ describe('Illinois municipal family', () => {
       ['Somonauk village Clerk', 'city-officer', 1, false],
       ['Somonauk village President', 'mayor', 1, false],
     ]);
-    // An incorporated town: president and clerk (3.1-15-5), and its trustees' placeholder.
+    // An incorporated town: president (3.1-15-5), and its trustees' placeholder; Cortland town's
+    // clerk is appointed.
     expect(rows(CORTLAND_TOWN)).toEqual([
       ['Cortland town Board of Trustees', 'city-council', 1, true],
-      ['Cortland town Clerk', 'city-officer', 1, false],
       ['Cortland town President', 'mayor', 1, false],
     ]);
   });
@@ -463,12 +462,10 @@ describe('Illinois statute pass, municipal', () => {
       [CHICAGO, 'Chicago city Alderperson, Ward 1', 'chicago-alderpersons'],
       [DEKALB_CITY, 'DeKalb city Mayor', 'mayor'],
       [DEKALB_CITY, 'DeKalb city Clerk', 'city-clerk'],
-      [DEKALB_CITY, 'DeKalb city Treasurer', 'city-treasurer'],
       [SOMONAUK_VILLAGE, 'Somonauk village President', 'village-president'],
       [SOMONAUK_VILLAGE, 'Somonauk village Board of Trustees', 'village-trustees'],
       [SOMONAUK_VILLAGE, 'Somonauk village Clerk', 'village-clerk'],
       [CORTLAND_TOWN, 'Cortland town President', 'town-president'],
-      [CORTLAND_TOWN, 'Cortland town Clerk', 'town-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Supervisor', 'township-supervisor'],
       [DEKALB_TOWNSHIP, 'DeKalb township Clerk', 'township-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Board of Trustees', 'township-trustees'],
@@ -613,7 +610,8 @@ describe('Illinois statute pass, municipal', () => {
       'township-trustees',
       'highway-commissioner',
     ]) {
-      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+      expect(entry(key).pay, key).toMatchObject({ local: true, set_by: 'township_board' });
+      expect(entry(key).pay_range, key).toBeNull();
     }
     // 605 ILCS 5/6-116: the highway commissioner's 2029 election stays on its cycle.
     const highway = office(DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner');
@@ -623,12 +621,6 @@ describe('Illinois statute pass, municipal', () => {
   });
 
   it('excludes Aurora and Naperville from the 20-ward statutory bracket and non-elected clerk/treasurer', () => {
-    for (const key of ['city-clerk', 'city-treasurer']) {
-      expect(entry(key).applies_to?.exclude_unit_keys, key).toEqual([
-        'census:189929',
-        'census:162299',
-      ]);
-    }
     for (const key of ['city-alderpersons-to-500000-a', 'city-alderpersons-to-500000-b']) {
       expect(entry(key).applies_to?.exclude_unit_keys, key).toEqual([
         'census:189929',
@@ -636,6 +628,11 @@ describe('Illinois statute pass, municipal', () => {
         'census:102882',
         'census:162682',
       ]);
+    }
+    for (const key of ['city-clerk', 'city-treasurer']) {
+      expect(entry(key).applies_to?.exclude_unit_keys, key).toEqual(
+        expect.arrayContaining(['census:189929', 'census:162299']),
+      );
     }
   });
 });

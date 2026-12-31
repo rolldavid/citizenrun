@@ -39,8 +39,8 @@ describe('joinedListOf', () => {
     ];
     writeList({ version: 1, pages });
     await expect(joinedListOf(root, logger)).resolves.toMatchObject({ pages, otherWaysIn: 0 });
-    writeList({ version: 1, otherWaysIn: 2, pages });
-    await expect(joinedListOf(root, logger)).resolves.toMatchObject({ otherWaysIn: 2 });
+    writeList({ version: 1, otherWaysIn: 1, pages });
+    await expect(joinedListOf(root, logger)).resolves.toMatchObject({ otherWaysIn: 1 });
     expect(logger.warn).not.toHaveBeenCalled();
   });
 

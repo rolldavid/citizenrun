@@ -358,21 +358,25 @@ government_types:
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
@@ -492,6 +496,233 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: city-hospital-trustees
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Alton|Ames|Belmond|Clarinda|Guttenberg|Hawarden|Iowa Falls|Le Mars|Orange City|Pocahontas|Spencer|Waverly) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Hospital Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.legis.iowa.gov/docs/code/392.6.pdf
+            quote: 'If a hospital or health care facility is established by a city, the city shall by ordinance provide for the election, at a general, city, or special election, of three trustees, whose terms of office shall be four years. However, at the first election, three shall be elected and hold their office, one for four years and two for two years, and they shall by lot determine their respective terms. A board of trustees elected pursuant to this section shall serve as the sole and only board of trustees for any and all institutions established by a city as provided for in this section.'
+            citation: Iowa Code § 392.6(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/392.6.pdf
+          quote: 'whose terms of office shall be four years.'
+          citation: Iowa Code § 392.6(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers:
+          - power: public-hospital-governance
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/392.6.pdf
+            quote: 'The board of trustees shall be vested with authority to provide for the management, control, and government of the city hospital or health care facility established as permitted by this section'
+            citation: Iowa Code § 392.6(3)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-park-board
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Alta|Belle Plaine|Boone|Drakesville|Grundy Center|Humboldt|Iowa Falls|Manson|Mason City|Osage|Shenandoah) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Park Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/376.2.pdf
+          quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
+          citation: Iowa Code ch. 392 / 2023 and 2025 Iowa municipal ballots
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+      - key: city-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Hartwick|Hastings|New Albin|Spring Hill|Strawberry Point) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://results.enr.clarityelections.com/IA/
+            quote: City Treasurer elected in Hartwick, Hastings, New Albin, Spring Hill, and Strawberry Point on 2023 and 2025 Iowa municipal ballots.
+            citation: Iowa Code ch. 372; 2023/2025 Iowa Clarity municipal results
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://results.enr.clarityelections.com/IA/
+          quote: City Treasurer elected in named Iowa cities on 2023 and 2025 municipal ballots.
+          citation: Iowa Code ch. 372
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.legis.iowa.gov/docs/code/376.2.pdf
+          quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
+          citation: Iowa Code § 376.2(2)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-library-trustees
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Reinbeck|Webster City) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Library Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legis.iowa.gov/docs/code/376.2.pdf
+          quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
+          citation: Iowa Code ch. 392; 2023/2025 Iowa Clarity municipal results
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: roll
+            month: 1
+            day: 1
+            skip: sunday_or_holiday
+            year_offset: 1
+          source_url: https://www.legis.iowa.gov/docs/code/376.pdf
+          quote: Terms of city officers begin and end at noon on the first day in January which is not a Sunday or legal holiday, following a regular city election
+          citation: Iowa Code 376.2
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
   # Civil townships (Iowa Code ch. 359, § 39.22): derived from TIGER COUSUB (`tiger:cousub:19*`)
   # because the Census of Governments lists no Iowa township as an independent government.
   # Townships and counties that adopted county-supervisor appointment under § 39.22(1) — including

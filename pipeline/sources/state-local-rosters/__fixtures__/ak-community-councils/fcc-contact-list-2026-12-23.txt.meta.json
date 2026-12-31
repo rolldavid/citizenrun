@@ -1,0 +1,10 @@
+{
+  "url": "https://communitycouncils.org/download/community-council-contact-list/?wpdmdl=10140",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "96c403edc52a34cbf51e199cc6599a151bad5c2976224e9928261a7d119b95fd",
+  "contentType": "text/plain",
+  "originalSha256": "e6dc5d5385afe513a52e76395f252da646b0a5508d2736cb0371408122a1c16b",
+  "transformations": [
+    "Extracted PDF text layer via extractPdfLines and redacted emails, phones, and mailing addresses"
+  ]
+}

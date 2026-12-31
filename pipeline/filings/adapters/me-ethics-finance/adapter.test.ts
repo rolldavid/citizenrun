@@ -65,10 +65,17 @@ function buildParseContext(): ParseContext {
   };
 }
 
-function fakeMapFetcher(pages: Readonly<Record<string, string>>): Fetcher {
+function fakeMapFetcher(
+  pages: Readonly<Record<string, string>>,
+  finalUrlOverrides: Readonly<Record<string, string>> = {},
+): Fetcher {
   const stream: Fetcher['stream'] = async (req: FetchRequest, consume) => {
     const payload = pages[req.url];
     if (payload === undefined) return { kind: 'error', status: 404, reason: 'http_status' };
+    const finalUrl = finalUrlOverrides[req.url] ?? req.url;
+    if (req.followRedirect !== undefined && finalUrl !== req.url && !req.followRedirect(finalUrl)) {
+      return { kind: 'error', status: 302, reason: 'redirect_refused' };
+    }
     const body = Readable.from([Buffer.from(payload, 'utf8')]);
     const outcome = await consume(body, {
       status: 200,
@@ -81,7 +88,7 @@ function fakeMapFetcher(pages: Readonly<Record<string, string>>): Fetcher {
     return {
       kind: 'streamed',
       status: 200,
-      finalUrl: req.url,
+      finalUrl,
       bytes: Buffer.byteLength(payload, 'utf8'),
       aborted: outcome === 'abort',
     };
@@ -89,18 +96,32 @@ function fakeMapFetcher(pages: Readonly<Record<string, string>>): Fetcher {
   return { stream } as unknown as Fetcher;
 }
 
-describe('me-ethics-finance adapter', () => {
-  it('streams Maine Ethics attachments in memory, strips contact columns, and emits committee_registered', async () => {
+describe('me-ethics-finance adapter (CR-60)', () => {
+  it('streams Maine Ethics candidate-registration attachments in memory, ignores Primary Cash-on-Hand and Transactions dumps, strips contact columns, and emits committee_registered', async () => {
     const csvUrl =
-      'https://maplight.atlassian.net/wiki/download/attachments/2763390977/All_Filers.csv';
+      'https://maplight.atlassian.net/wiki/download/attachments/2763390977/All_Filers_12282026.csv';
     const listJson = JSON.stringify({
       results: [
         {
+          id: 'att-tx',
+          title: '2028 All Filers Transactions 12292026 100PM.csv',
+          extensions: { fileSize: 99999 },
+          _links: { download: '/download/attachments/2763390977/Transactions.csv' },
+          version: { when: '2026-12-29T18:00:00.000Z' },
+        },
+        {
+          id: 'att-coh',
+          title: 'Primary Cash-on-Hand 12292026 100PM.csv',
+          extensions: { fileSize: 55000 },
+          _links: { download: '/download/attachments/2763390977/Primary_COH.csv' },
+          version: { when: '2026-12-29T18:00:00.000Z' },
+        },
+        {
           id: 'att-1',
-          title: '2028 All Filers.csv',
+          title: '2028 All Filers 12282026 1130AM.csv',
           extensions: { fileSize: 512 },
-          _links: { download: '/download/attachments/2763390977/All_Filers.csv' },
-          version: { when: '2026-12-28T12:00:00.000Z' },
+          _links: { download: '/download/attachments/2763390977/All_Filers_12282026.csv' },
+          version: { when: '2026-12-28T16:30:00.000Z' },
         },
       ],
     });
@@ -122,6 +143,7 @@ describe('me-ethics-finance adapter', () => {
     expect(snap).not.toBeNull();
     if (snap === null) throw new Error('expected snapshot');
     expect(adapter.id).toBe(ME_ETHICS_FINANCE_SOURCE_ID);
+    expect(snap.url).toBe(csvUrl);
 
     const raw = await bucket.getBytes(snap.bodyKey);
     if (raw === null) throw new Error('expected raw snapshot bytes');
@@ -139,6 +161,96 @@ describe('me-ethics-finance adapter', () => {
     expect(byName.get('Jordan Chen')?.officeHint).toBe('me-state-senate-district-27');
     expect(byName.get('Morgan Patel')?.officeHint).toBe('me-cumberland-county-sheriff');
     expect(byName.get('Morgan Patel')?.row.party).toBe('independent');
+  });
+
+  it('fails visibly on blocked cross-host redirect, Primary Cash-on-Hand-only lists, Transactions-only lists, or zero usable registration records without writing an empty snapshot', async () => {
+    const parse = buildParseContext();
+    const csvUrl =
+      'https://maplight.atlassian.net/wiki/download/attachments/2763390977/All_Filers.csv';
+
+    // 1. Blocked cross-host redirect fails visibly.
+    const redirectList = JSON.stringify({
+      results: [
+        {
+          id: 'att-1',
+          title: '2028 All Filers 12282026 1130AM.csv',
+          extensions: { fileSize: 512 },
+          _links: { download: '/download/attachments/2763390977/All_Filers.csv' },
+          version: { when: '2026-12-28T16:30:00.000Z' },
+        },
+      ],
+    });
+    const redirectBucket = createMemoryBucket();
+    const redirectFetcher = fakeMapFetcher(
+      { [ME_ATTACHMENTS_URL]: redirectList, [csvUrl]: 'FilerID,Office\n' },
+      { [csvUrl]: 'https://evil-cdn.example.net/download/All_Filers.csv' },
+    );
+    await expect(
+      createMeEthicsFinance({ fetcher: redirectFetcher }).fetch({
+        run: fixtureContext({
+          bucket: redirectBucket,
+          fetcher: redirectFetcher,
+          now: new Date(parse.checkedAt),
+        }),
+        parse,
+        previous: null,
+      }),
+    ).rejects.toThrow(FilingFetchError);
+
+    // 2. Only Primary Cash-on-Hand + Transactions available -> fails visibly (never treats COH as registrations).
+    const cohAndTxOnly = JSON.stringify({
+      results: [
+        {
+          id: 'att-coh',
+          title: 'Primary Cash-on-Hand 12282026 1130AM.csv',
+          extensions: { fileSize: 4000 },
+          _links: { download: '/download/attachments/2763390977/Primary_COH.csv' },
+          version: { when: '2026-12-28T16:30:00.000Z' },
+        },
+        {
+          id: 'att-tx',
+          title: 'All Filers Transactions 12282026 1130AM.csv',
+          extensions: { fileSize: 9000 },
+          _links: { download: '/download/attachments/2763390977/Transactions.csv' },
+          version: { when: '2026-12-28T16:30:00.000Z' },
+        },
+      ],
+    });
+    const cohBucket = createMemoryBucket();
+    const cohFetcher = fakeMapFetcher({ [ME_ATTACHMENTS_URL]: cohAndTxOnly });
+    await expect(
+      createMeEthicsFinance({ fetcher: cohFetcher }).fetch({
+        run: fixtureContext({
+          bucket: cohBucket,
+          fetcher: cohFetcher,
+          now: new Date(parse.checkedAt),
+        }),
+        parse,
+        previous: null,
+      }),
+    ).rejects.toThrow(FilingFormatError);
+
+    // 3. Candidate registration CSV with 0 usable candidate rows -> fails visibly instead of persisting records: [].
+    const emptyCandidatesCsv = [
+      'FilerID,FilerType,Status,FirstName,LastName,Office,District,County,Party,ElectionYear,RegistrationDate',
+      'ME901,PAC,Active,Only,PAC,Governor,,,Democratic,2028,2026-12-19',
+    ].join('\n');
+    const emptyBucket = createMemoryBucket();
+    const emptyFetcher = fakeMapFetcher({
+      [ME_ATTACHMENTS_URL]: redirectList,
+      [csvUrl]: emptyCandidatesCsv,
+    });
+    await expect(
+      createMeEthicsFinance({ fetcher: emptyFetcher }).fetch({
+        run: fixtureContext({
+          bucket: emptyBucket,
+          fetcher: emptyFetcher,
+          now: new Date(parse.checkedAt),
+        }),
+        parse,
+        previous: null,
+      }),
+    ).rejects.toThrow(FilingFormatError);
   });
 
   it('keeps odd-year 2027 municipal and local candidates in 2027 while rounding state candidates to 2028', () => {
@@ -164,8 +276,14 @@ describe('me-ethics-finance adapter', () => {
     expect(rowsByName.get('Casey Brooks')?.row.election_date).toBe('2028-11-07');
   });
 
-  it('rejects 1-byte placeholder CSVs, bad snapshots, and fetch refusals', async () => {
+  it('rejects 1-byte placeholder CSVs, transactions CSV dumps, bad snapshots, and fetch refusals', async () => {
     expect(() => extractMeEthicsCandidatesFromCsv('x', 2028)).toThrow(FilingFormatError);
+    expect(() =>
+      extractMeEthicsCandidatesFromCsv(
+        'FilerID,ContributorName,TransactionAmount,Office\n1,Donor Sample,100.00,Governor\n',
+        2028,
+      ),
+    ).toThrow(FilingFormatError);
     expect(() => parseMeEthicsFinance(Buffer.from('bad'), buildParseContext())).toThrow(
       FilingFormatError,
     );

@@ -228,7 +228,13 @@ describe('notification storage builders', () => {
       });
       expect(row.dedupeKey, kind).toBe(`account_notice:${kind}:${SUBJECT}:2027-03-05`);
     }
-    for (const kind of ['content_removed', 'post_failed'] as const) {
+    // Each change of the ways in has an id of its own, so none of a day is lost.
+    for (const kind of [
+      'content_removed',
+      'post_failed',
+      'way_in_added',
+      'way_in_removed',
+    ] as const) {
       const row = accountNoticeRow({
         recipientId: RECIPIENT,
         kind,

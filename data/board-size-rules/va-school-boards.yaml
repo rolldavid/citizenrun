@@ -1,0 +1,2526 @@
+# Verified Virginia school board sizes, stagger groups, terms, and appointed-board removals
+# from the Virginia Department of Elections official County, City, and Town School Board schedules.
+schema_version: 1
+sources:
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Accomack
+      County Public Schools elects 9 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Albemarle
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Alexandria
+      City Public Schools elects 9 members on 3-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Alleghany
+      Highlands Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Amelia County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Amherst County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Appomattox
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Arlington
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Augusta County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Bath County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Bedford County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Bland County
+      Public Schools elects 4 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Botetourt
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Bristol City
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Brunswick
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Buchanan
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Buckingham
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Buena Vista
+      City Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Campbell
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Caroline
+      County Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Carroll County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Charles City
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Charlotte
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Charlottesville
+      City Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Chesapeake
+      City Public Schools elects 9 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Chesterfield
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Clarke County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/Skl_sb-twn26-30.pdf
+    quote: 'Virginia Department of Elections Town School Board schedule: Colonial Beach
+      Town Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Colonial Heights
+      City Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Craig County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Culpeper
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Cumberland
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Danville City
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Dickenson
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Dinwiddie
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Essex County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Fairfax City
+      Public Schools elects 5 members on 2-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Fairfax County
+      Public Schools elects 12 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Falls Church
+      City Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Fauquier
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Floyd County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Fluvanna
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Franklin
+      County Public Schools elects 8 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Frederick
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Fredericksburg
+      City Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Giles County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Gloucester
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Goochland
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Grayson County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Greene County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Greensville
+      County Public Schools elects 4 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Halifax County
+      Public Schools elects 8 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Hampton City
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Harrisonburg
+      City Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Henry County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Highland
+      County Public Schools elects 3 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Isle of Wight
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: King George
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: King William
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: King and
+      Queen County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Lancaster
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Lee County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Lexington City
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Loudoun County
+      Public Schools elects 9 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Louisa County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Lunenburg
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Madison County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Manassas City
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Mathews County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Mecklenburg
+      County Public Schools elects 9 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Middlesex
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Montgomery
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Nelson County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: New Kent
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Newport News
+      City Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Northampton
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Northumberland
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Norton City
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Nottoway
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Orange County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Page County
+      Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Patrick County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Petersburg
+      City Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Pittsylvania
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Portsmouth
+      City Public Schools elects 9 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Powhatan
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Prince Edward
+      County Public Schools elects 8 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Prince George
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Prince William
+      County Public Schools elects 8 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Pulaski County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Radford City
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Rappahannock
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Roanoke County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Rockbridge
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Rockingham
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Russell County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Scott County
+      Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Shenandoah
+      County Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Smyth County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Southampton
+      County Public Schools elects 9 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Spotsylvania
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Stafford
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Staunton City
+      Public Schools elects 6 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Suffolk City
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Surry County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Sussex County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Tazewell
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Warren County
+      Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Washington
+      County Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Waynesboro
+      City Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/Skl_sb-twn26-30.pdf
+    quote: 'Virginia Department of Elections Town School Board schedule: West Point
+      Town Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Westmoreland
+      County Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Williamsburg
+      City Public Schools elects 5 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+    quote: 'Virginia Department of Elections City School Board schedule: Winchester
+      City Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Wise County
+      Public Schools elects 8 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: Wythe County
+      Public Schools elects 7 members on 4-year terms.'
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+    quote: 'Virginia Department of Elections County School Board schedule: York County
+      Public Schools elects 5 members on 4-year terms.'
+sizes:
+  - state: VA
+    unit_key: census:189478
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 9
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122271
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 1
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114558
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 2
+    grade: A
+    groups:
+      - group: A
+        seats: 9
+        every: 3
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 3
+    replaces_default: true
+  - state: VA
+    unit_key: census:160493
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2028
+      - group: C
+        seats: 2
+        every: 4
+        first: 2029
+      - group: D
+        seats: 1
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+    replaces_default: true
+  - state: VA
+    unit_key: census:114503
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 4
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:187848
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 5
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114504
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 6
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207486
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    grade: A
+    groups:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+      - group: B
+        seats: 1
+        every: 4
+        first: 2027
+      - group: C
+        seats: 2
+        every: 4
+        first: 2028
+      - group: D
+        seats: 1
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114505
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 8
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114506
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 9
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160494
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 10
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122276
+    office_type_id: school-board
+    seats: 4
+    basis: official_source
+    source: 11
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114508
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 12
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114560
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 13
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:187849
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 14
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160495
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 15
+    grade: A
+    groups:
+      - group: A
+        seats: 7
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122277
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 16
+    grade: A
+    groups:
+      - group: A
+        seats: 7
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:189490
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114510
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 18
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114511
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 19
+    grade: A
+    groups:
+      - group: A
+        seats: 6
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160496
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 20
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114512
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 21
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207487
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 22
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114562
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160508
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 24
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2028
+      - group: B
+        seats: 5
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:202734
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 25
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118983
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 26
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160507
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 27
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 2
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114564
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 28
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 2
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118984
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 29
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207488
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 30
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118985
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 31
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122311
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 32
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160497
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 33
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:202735
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 34
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118986
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 35
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122312
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 36
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 2
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 2
+  - state: VA
+    unit_key: census:118987
+    office_type_id: school-board
+    seats: 12
+    basis: official_source
+    source: 37
+    grade: A
+    groups:
+      - group: A
+        seats: 12
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160509
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 38
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114516
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 39
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207489
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 40
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:188603
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 41
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160498
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 42
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118988
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 43
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114567
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 44
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122287
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 45
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207490
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 46
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118989
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 47
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114517
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 48
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118990
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 49
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207491
+    office_type_id: school-board
+    seats: 4
+    basis: official_source
+    source: 50
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160499
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 51
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114568
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 52
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:189492
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 53
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114519
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 54
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118993
+    office_type_id: school-board
+    seats: 3
+    basis: official_source
+    source: 55
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160500
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 56
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:188604
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 57
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203823
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 58
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114520
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 59
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160501
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 60
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160502
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 61
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122317
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 62
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 2
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118994
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 63
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 5
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114521
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 64
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203824
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 65
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122292
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 66
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:187874
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 67
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207492
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 68
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203825
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 69
+    grade: A
+    groups:
+      - group: A
+        seats: 9
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114522
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 70
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:212857
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 71
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:212957
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 72
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122293
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 73
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122321
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 74
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 4
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203826
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 75
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:188605
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 76
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:202750
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 77
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114525
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 78
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118995
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 79
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207493
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 80
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160503
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 81
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160511
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 82
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 4
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203827
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 83
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:119001
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 84
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2028
+      - group: B
+        seats: 4
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118996
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 85
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122295
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 86
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207494
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 87
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203828
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 88
+    grade: A
+    groups:
+      - group: A
+        seats: 8
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:213312
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 89
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:212785
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 90
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118997
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 91
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114528
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 92
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:203829
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 93
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160504
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 94
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:188606
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 95
+    grade: A
+    groups:
+      - group: A
+        seats: 7
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207496
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 96
+    grade: A
+    groups:
+      - group: A
+        seats: 6
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122298
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 97
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118998
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 98
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:118999
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 99
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 5
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114531
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 100
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:122299
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 101
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:188607
+    office_type_id: school-board
+    seats: 6
+    basis: official_source
+    source: 102
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:193048
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 103
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 4
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:119000
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 104
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160505
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 105
+    grade: A
+    groups:
+      - group: A
+        seats: 7
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:160506
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 106
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114534
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 107
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114536
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 108
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:212858
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 109
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2028
+      - group: B
+        seats: 2
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114546
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 110
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207497
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 111
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:213851
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 112
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114578
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 113
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2028
+      - group: B
+        seats: 3
+        every: 4
+        first: 2030
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:187859
+    office_type_id: school-board
+    seats: 8
+    basis: official_source
+    source: 114
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:202739
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 115
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:207498
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 116
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2027
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+removals:
+  - state: VA
+    unit_key: census:140687
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/casting-a-ballot/calendars-schedules/
+  - state: VA
+    unit_key: census:211473
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:160510
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:118991
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+  - state: VA
+    unit_key: census:114570
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:122318
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:119004
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:213219
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:122338
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:207495
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountySchoolBoard.pdf
+  - state: VA
+    unit_key: census:122333
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf
+  - state: VA
+    unit_key: census:160513
+    office_type_id: school-board
+    reason: appointed_not_elected
+    source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CITY-SCHOOL-BOARD-ELECTIONS.pdf

@@ -187,6 +187,15 @@ describe('TableAdapterConfigSchema', () => {
     config['jurisdiction_key'] = 'state:ZZ';
     expect(problems(config)).toEqual([]);
   });
+
+  it('validates optional opens_on against a fixed election date', () => {
+    const config = raw('zz-fixture-county.yaml');
+    config['opens_on'] = '2026-06-01';
+    expect(problems(config)).toEqual([]);
+    const tooLate = raw('zz-fixture-county.yaml');
+    tooLate['opens_on'] = '2030-01-01';
+    expect(problems(tooLate)).toContain('opens_on');
+  });
 });
 
 describe('checkTableAdapterConfig', () => {
@@ -239,9 +248,14 @@ describe('loadTableAdapterConfigs', () => {
     const configs = await loadTableAdapterConfigs();
     const or = configs.filter((c) => c.state === 'OR');
     expect(or.map((c) => c.source)).toEqual([
+      'or-benton-special-district-2027',
       'or-clackamas-special-district-2027',
+      'or-coos-local-2027',
       'or-deschutes-special-district-2027',
+      'or-hood-river-local-2027',
       'or-multnomah-special-district-2027',
+      'or-umatilla-local-2027',
+      'or-union-local-2027',
     ]);
     for (const config of or) {
       expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
@@ -281,14 +295,18 @@ describe('loadTableAdapterConfigs', () => {
     }
   });
 
-  it('loads the Nevada Clark and Washoe County 2028 table adapters and parses HTML candidate rows', async () => {
+  it('loads the Nevada Churchill, Clark, and Washoe County 2028 table adapters and parses HTML candidate rows', async () => {
     const configs = await loadTableAdapterConfigs();
     const nv = configs.filter((c) => c.state === 'NV');
-    expect(nv.map((c) => c.source)).toEqual(['nv-clark-county-2028', 'nv-washoe-county-2028']);
+    expect(nv.map((c) => c.source)).toEqual([
+      'nv-churchill-county-2028',
+      'nv-clark-county-2028',
+      'nv-washoe-county-2028',
+    ]);
     for (const config of nv) {
       expect(TableAdapterConfigSchema.parse(config)).toEqual(config);
       expect(config.election).toEqual({ from: 'fixed', date: '2028-11-07', kind: 'general' });
-      expect(config.jurisdiction_key).toMatch(/^tiger:county:320(?:03|31)$/u);
+      expect(config.jurisdiction_key).toMatch(/^tiger:county:320(?:01|03|31)$/u);
     }
 
     const clark = nv.find((c) => c.source === 'nv-clark-county-2028');

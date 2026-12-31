@@ -8,6 +8,8 @@ export type ReauthViewModel = Pick<
   open: boolean;
   methods: readonly ('email' | 'apple' | 'google')[];
   emailStatus: 'idle' | 'sending';
+  /** Asks for the account's passkey; null where it has none, or this browser cannot use one. */
+  onPasskey: (() => void) | null;
   onSendCode: () => void;
   onClose: () => void;
 };

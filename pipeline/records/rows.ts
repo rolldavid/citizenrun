@@ -249,6 +249,18 @@ export const RecordsMeasureRowSchema = z.strictObject({
   /** The summary's text in `cache/text/<sha>.txt.gz`. */
   summary_sha256: Sha256Schema.nullable(),
   checked_at: IsoInstantSchema,
+  /** Official latest action description verbatim from the source (never synthesized). */
+  latest_action_description: text(2000).nullable().optional(),
+  /** Official date (YYYY-MM-DD) of the latest action. */
+  latest_action_date: IsoDateSchema.nullable().optional(),
+  /** Official date (YYYY-MM-DD) of the latest passage action (Open States). */
+  latest_passage_date: IsoDateSchema.nullable().optional(),
+  /** Official date (YYYY-MM-DD) the measure was introduced (GovInfo BILLSTATUS). */
+  introduced_date: IsoDateSchema.nullable().optional(),
+  /** Committee names assigned to the measure (GovInfo BILLSTATUS). */
+  committees: z.array(text(200)).max(50).optional(),
+  /** Enacted law numbers as written (GovInfo BILLSTATUS). */
+  laws: z.array(text(100)).max(20).optional(),
 });
 export type RecordsMeasureRow = z.infer<typeof RecordsMeasureRowSchema>;
 

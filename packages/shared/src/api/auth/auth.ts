@@ -21,12 +21,17 @@ import type {
   LogoutBody,
   LogoutResult,
   NonceResult,
+  PasskeyChallenge,
+  ProvePasskeyBody,
   ReceiveAppleNotificationResponse,
   RestoreSessionBody,
   SessionInfo,
   SignInWithAppleBody,
   SignInWithGoogleBody,
+  SignInWithPasskeyBody,
+  SignUpWithPasskeyBody,
   StartEmailSignInBody,
+  StartPasskeyBody,
   VerifyEmailSignInBody,
 } from '../model';
 
@@ -878,6 +883,322 @@ export const useCreateAuthNonce = <TError = ErrorType<ErrorEnvelope>, TContext =
   TContext
 > => {
   return useMutation(getCreateAuthNonceMutationOptions(options), queryClient);
+};
+export const getStartPasskeyUrl = () => {
+  return `/v1/auth/passkey/challenge`;
+};
+
+export const startPasskey = async (
+  startPasskeyBody: StartPasskeyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PasskeyChallenge> => {
+  return apiFetch<PasskeyChallenge>(getStartPasskeyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(startPasskeyBody),
+  });
+};
+
+export const getStartPasskeyMutationKey = () => ['startPasskey'] as const;
+
+export const getStartPasskeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof startPasskey>>,
+    TError,
+    StartPasskeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof startPasskey>>,
+  TError,
+  StartPasskeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getStartPasskeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof startPasskey>>,
+    StartPasskeyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return startPasskey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type StartPasskeyMutationResult = NonNullable<Awaited<ReturnType<typeof startPasskey>>>;
+export type StartPasskeyMutationBody = StartPasskeyBody;
+export type StartPasskeyMutationError = ErrorType<ErrorEnvelope>;
+export type StartPasskeyMutationVariables = { data: StartPasskeyBody };
+
+export const useStartPasskey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof startPasskey>>,
+      TError,
+      StartPasskeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof startPasskey>>,
+  TError,
+  StartPasskeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getStartPasskeyMutationOptions(options), queryClient);
+};
+export const getProvePasskeyUrl = () => {
+  return `/v1/auth/passkey/prove`;
+};
+
+export const provePasskey = async (
+  provePasskeyBody: ProvePasskeyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getProvePasskeyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(provePasskeyBody),
+  });
+};
+
+export const getProvePasskeyMutationKey = () => ['provePasskey'] as const;
+
+export const getProvePasskeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof provePasskey>>,
+    TError,
+    ProvePasskeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof provePasskey>>,
+  TError,
+  ProvePasskeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getProvePasskeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof provePasskey>>,
+    ProvePasskeyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return provePasskey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ProvePasskeyMutationResult = NonNullable<Awaited<ReturnType<typeof provePasskey>>>;
+export type ProvePasskeyMutationBody = ProvePasskeyBody;
+export type ProvePasskeyMutationError = ErrorType<ErrorEnvelope>;
+export type ProvePasskeyMutationVariables = { data: ProvePasskeyBody };
+
+export const useProvePasskey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof provePasskey>>,
+      TError,
+      ProvePasskeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof provePasskey>>,
+  TError,
+  ProvePasskeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getProvePasskeyMutationOptions(options), queryClient);
+};
+export const getSignInWithPasskeyUrl = () => {
+  return `/v1/auth/passkey/sign-in`;
+};
+
+export const signInWithPasskey = async (
+  signInWithPasskeyBody: SignInWithPasskeyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SessionInfo> => {
+  return apiFetch<SessionInfo>(getSignInWithPasskeyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(signInWithPasskeyBody),
+  });
+};
+
+export const getSignInWithPasskeyMutationKey = () => ['signInWithPasskey'] as const;
+
+export const getSignInWithPasskeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signInWithPasskey>>,
+    TError,
+    SignInWithPasskeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signInWithPasskey>>,
+  TError,
+  SignInWithPasskeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSignInWithPasskeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signInWithPasskey>>,
+    SignInWithPasskeyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return signInWithPasskey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SignInWithPasskeyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signInWithPasskey>>
+>;
+export type SignInWithPasskeyMutationBody = SignInWithPasskeyBody;
+export type SignInWithPasskeyMutationError = ErrorType<ErrorEnvelope>;
+export type SignInWithPasskeyMutationVariables = { data: SignInWithPasskeyBody };
+
+export const useSignInWithPasskey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signInWithPasskey>>,
+      TError,
+      SignInWithPasskeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signInWithPasskey>>,
+  TError,
+  SignInWithPasskeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getSignInWithPasskeyMutationOptions(options), queryClient);
+};
+export const getSignUpWithPasskeyUrl = () => {
+  return `/v1/auth/passkey/sign-up`;
+};
+
+export const signUpWithPasskey = async (
+  signUpWithPasskeyBody: SignUpWithPasskeyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SessionInfo> => {
+  return apiFetch<SessionInfo>(getSignUpWithPasskeyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(signUpWithPasskeyBody),
+  });
+};
+
+export const getSignUpWithPasskeyMutationKey = () => ['signUpWithPasskey'] as const;
+
+export const getSignUpWithPasskeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signUpWithPasskey>>,
+    TError,
+    SignUpWithPasskeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signUpWithPasskey>>,
+  TError,
+  SignUpWithPasskeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSignUpWithPasskeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signUpWithPasskey>>,
+    SignUpWithPasskeyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return signUpWithPasskey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SignUpWithPasskeyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signUpWithPasskey>>
+>;
+export type SignUpWithPasskeyMutationBody = SignUpWithPasskeyBody;
+export type SignUpWithPasskeyMutationError = ErrorType<ErrorEnvelope>;
+export type SignUpWithPasskeyMutationVariables = { data: SignUpWithPasskeyBody };
+
+export const useSignUpWithPasskey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signUpWithPasskey>>,
+      TError,
+      SignUpWithPasskeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signUpWithPasskey>>,
+  TError,
+  SignUpWithPasskeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getSignUpWithPasskeyMutationOptions(options), queryClient);
 };
 export const getRestoreSessionUrl = () => {
   return `/v1/auth/restore`;

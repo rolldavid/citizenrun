@@ -9,6 +9,7 @@ import { IsoDateSchema, looksPersonal, normaliseOfficeText } from '@citizenrun/s
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import type { Fetcher, StreamMeta, StreamResult } from '../../../lib/fetch/types.ts';
 import {
+  NY_BOE_CF_FILERS,
   NY_CANDIDATE_COMPLIANCE,
   NY_OFFICES,
   NY_STATEWIDE_OFFICE_TEXTS,
@@ -30,10 +31,10 @@ import type {
 export const NY_BOE_FINANCE_SOURCE_ID = 'ny-boe-finance';
 export const NY_BOE_FINANCE_STATE = 'NY';
 
-export const NY_BOE_ACTIVE_FILERS_URL = 'https://data.ny.gov/resource/epr8-9fny.json';
+export const NY_BOE_ACTIVE_FILERS_URL = NY_BOE_CF_FILERS;
 export const NY_BOE_PUBLIC_PORTAL = 'https://publicreporting.elections.ny.gov/';
 
-/** Allow-listed Socrata columns requested from Open NY; zero contact columns. */
+/** Allow-listed Socrata columns requested from Open NY (`7x2g-h32p`); zero contact columns. */
 export const NY_BOE_FILER_SELECT: readonly string[] = [
   'filer_id',
   'filer_name',
@@ -44,9 +45,7 @@ export const NY_BOE_FILER_SELECT: readonly string[] = [
   'office_desc',
   'district',
   'county_desc',
-  'municipality_subdivision_desc',
-  'registration_date',
-  'election_year',
+  'municipality_desc_subdivision',
 ];
 
 /** Private contact columns on raw filer tables that are never requested or persisted. */
@@ -325,6 +324,7 @@ export function parseNyBoeRecords(
     partyLabels: [],
     statusLabels: [...statusLabels].sort(byteOrder),
     withheld,
+    ...(filings.size === 0 && errors === 0 && withheld === 0 ? { listedEmpty: true } : {}),
   };
 }
 

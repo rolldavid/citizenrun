@@ -812,3 +812,614 @@ export async function readCtTownCommitteeCertificates(
     unreadLines,
   };
 }
+
+// ---------------------------------------------------------------------------
+// CR-10: Town-before-party container keys, party-roll HTML parsing, and
+// Conn. Gen. Stat. §§ 9-392 / 9-417(b) calendar branching.
+// ---------------------------------------------------------------------------
+
+export const STAMFORD_DEMOCRATIC_COMMITTEE_URL = 'https://stamforddems.com/city-committee-members/';
+export const DARIEN_REPUBLICAN_COMMITTEE_URL = 'https://www.darienrepublicans.com/members';
+
+export type CtKnownTownContainer = {
+  readonly townKey: string;
+  readonly townName: string;
+  readonly planningRegionKey: string;
+  readonly planningRegionName: string;
+};
+
+/**
+ * Verified Connecticut town keys under TIGER planning-region containers.
+ * Planning regions act strictly as containers — never as distinct committees alongside towns.
+ */
+export const CT_TOWN_CONTAINERS: readonly CtKnownTownContainer[] = [
+  {
+    townKey: 'census:225767',
+    townName: 'Stamford',
+    planningRegionKey: 'tiger:county:09190',
+    planningRegionName: 'Western Connecticut Planning Region',
+  },
+  {
+    townKey: 'census:161455',
+    townName: 'Darien',
+    planningRegionKey: 'tiger:county:09190',
+    planningRegionName: 'Western Connecticut Planning Region',
+  },
+] as const;
+
+const CT_PLANNING_REGION_KEY_RE = /^tiger:county:09\d{3}$/u;
+
+export type ResolveCtTownCommitteeKeyInput = {
+  readonly townKey?: string | null;
+  readonly townName?: string | null;
+  readonly planningRegionKey?: string | null;
+  readonly party: CtPartyKey;
+  readonly subdivisionOrAtLarge: string | null;
+  readonly cycle: string;
+};
+
+export type CtTownCommitteeKeyResolution =
+  | {
+      readonly ok: true;
+      readonly committeeKey: string;
+      readonly townKey: string;
+      readonly townName: string | null;
+      readonly planningRegionKey: string | null;
+      readonly planningRegionContainerOnly: true;
+      readonly party: CtPartyKey;
+      readonly subdivisionOrAtLarge: string;
+      readonly cycle: string;
+      readonly partyInventoryOnly: true;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: 'planning_region_container_only' | 'missing_town_key' | 'invalid_cycle';
+      readonly rejectedKey: string | null;
+    };
+
+function normalizeSubdivisionKey(raw: string | null): string {
+  if (raw === null || words(raw) === '' || /^at[-\s]?large$/iu.test(words(raw))) {
+    return 'At-Large';
+  }
+  const normalized = normalizeDistrictLabel(raw);
+  return normalized ?? words(raw);
+}
+
+/**
+ * Resolves a Connecticut town committee key town-before-party under its planning-region container:
+ * `(townKey, party, subdivisionOrAtLarge, cycle)`.
+ *
+ * Refuses to emit a committee keyed on a planning region (`tiger:county:09xxx`) so the planning
+ * region container and its constituent towns are never both added as distinct committees.
+ */
+export function resolveCtTownCommitteeKey(
+  input: ResolveCtTownCommitteeKeyInput,
+): CtTownCommitteeKeyResolution {
+  const cycle = words(input.cycle);
+  if (!/^\d{4}(?:-\d{2,4})?$/u.test(cycle)) {
+    return { ok: false, reason: 'invalid_cycle', rejectedKey: cycle || null };
+  }
+
+  const rawTownKey = input.townKey ? words(input.townKey) : '';
+  if (rawTownKey !== '' && CT_PLANNING_REGION_KEY_RE.test(rawTownKey)) {
+    return {
+      ok: false,
+      reason: 'planning_region_container_only',
+      rejectedKey: rawTownKey,
+    };
+  }
+
+  const rawTownName = input.townName ? words(input.townName) : '';
+  const known = CT_TOWN_CONTAINERS.find(
+    (entry) =>
+      (rawTownKey !== '' && entry.townKey === rawTownKey) ||
+      (rawTownName !== '' && entry.townName.toLowerCase() === rawTownName.toLowerCase()),
+  );
+
+  const townKey = rawTownKey || known?.townKey || '';
+  if (townKey === '') {
+    return {
+      ok: false,
+      reason: 'missing_town_key',
+      rejectedKey: input.planningRegionKey ?? null,
+    };
+  }
+
+  const planningRegionKey = input.planningRegionKey ?? known?.planningRegionKey ?? null;
+  const subdivisionOrAtLarge = normalizeSubdivisionKey(input.subdivisionOrAtLarge);
+  const subdivisionSlug = subdivisionOrAtLarge
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-+|-+$/gu, '');
+  const committeeKey = `${townKey}|${input.party}|${subdivisionSlug}|${cycle}`;
+
+  return {
+    ok: true,
+    committeeKey,
+    townKey,
+    townName: rawTownName || known?.townName || null,
+    planningRegionKey,
+    planningRegionContainerOnly: true,
+    party: input.party,
+    subdivisionOrAtLarge,
+    cycle,
+    partyInventoryOnly: true,
+  };
+}
+
+export type CtPartyRollEntry = {
+  readonly committeeKey: string;
+  readonly townKey: string;
+  readonly planningRegionKey: string | null;
+  readonly party: CtPartyKey;
+  readonly cycle: string;
+  readonly district: string;
+  readonly holder: HolderName | null;
+  readonly heldBlank: boolean;
+  readonly status: 'named' | 'held_unresolved';
+  /** Party inventory rows never infer civic affiliation or label a municipal officeholder. */
+  readonly partyInventoryOnly: true;
+  readonly canInferCivicAffiliation: false;
+  readonly canLabelMunicipalOfficeholder: false;
+};
+
+export type ParseCtPartyRollMeta = {
+  readonly townKey?: string | null;
+  readonly townName: string;
+  readonly planningRegionKey?: string | null;
+  readonly party: CtPartyKey;
+  readonly cycle: string;
+  readonly scope: 'district' | 'at_large';
+  readonly sourceUrl: string;
+  readonly readOn: string;
+};
+
+export type CtPartyRollParseResult = {
+  readonly townKey: string;
+  readonly planningRegionKey: string | null;
+  readonly party: CtPartyKey;
+  readonly cycle: string;
+  readonly scope: 'district' | 'at_large';
+  readonly partyInventoryOnly: true;
+  readonly canInferCivicAffiliation: false;
+  readonly canLabelMunicipalOfficeholder: false;
+  readonly entries: readonly CtPartyRollEntry[];
+  readonly namedEntries: readonly CtPartyRollEntry[];
+  readonly heldBlanks: readonly CtPartyRollEntry[];
+  readonly excludedAlternates: number;
+  readonly deduplicatedOfficers: number;
+  readonly rows: readonly DirectoryRow[];
+  readonly droppedContact: number;
+};
+
+const ALTERNATES_HEADING_RE = /^(?:district\s+|committee\s+|voting\s+)?alternates?\b/iu;
+const OFFICER_PANEL_HEADING_RE =
+  /\b(?:officers?|executive\s+(?:committee|board|officers?)|leadership)\b/iu;
+const EXPLICIT_BLANK_SLOT_RE = /^(?:[-–—_.*]+|\(?(?:blank|empty|none|tbd|open|vacant)\)?)$/iu;
+const OFFICER_TITLE_PREFIX_RE =
+  /^(?:chair(?:man|woman|person)?|vice[\s-]?chair(?:man|woman|person)?|secretary|assistant\s+secretary|treasurer|assistant\s+treasurer|parliamentarian|sergeant[\s-]?at[\s-]?arms|finance\s+chair|executive\s+director)\s*[:–—-]\s*/iu;
+const OFFICER_TITLE_SUFFIX_RE =
+  /\s*[,–—(-]\s*(?:chair(?:man|woman|person)?|vice[\s-]?chair(?:man|woman|person)?|secretary|assistant\s+secretary|treasurer|assistant\s+treasurer|parliamentarian|officer)\)?$/iu;
+
+function stripOfficerRoleLabel(raw: string): string {
+  return words(raw.replace(OFFICER_TITLE_PREFIX_RE, '').replace(OFFICER_TITLE_SUFFIX_RE, ''));
+}
+
+function splitNameTokensFromText(raw: string): readonly string[] {
+  return raw.split(/\r?\n|\s*[•|]\s*/u).map((part) => words(part.replaceAll('\u00a0', ' ')));
+}
+
+/**
+ * Parses a Connecticut town party committee HTML roll (such as the Stamford Democratic Committee
+ * district roll or the Darien Republican Committee town-level roll):
+ * - For district rolls (`scope: 'district'`), stops strictly before any `Alternates` heading,
+ *   excludes alternates, and preserves explicit blank/empty district slots as held unresolved
+ *   (`heldBlank: true`) without dropping them silently or promoting them to people.
+ * - For town-level rolls (`scope: 'at_large'`), deduplicates repeated officer/executive panels so
+ *   officers never double-count.
+ * - Every emitted entry and row is strictly party inventory (`partyInventoryOnly: true`) and never
+ *   infers civic party affiliation or labels a municipal officeholder.
+ */
+export function parseCtTownCommitteeRollHtml(
+  html: string,
+  meta: ParseCtPartyRollMeta,
+): CtPartyRollParseResult {
+  const baseKey = resolveCtTownCommitteeKey({
+    townKey: meta.townKey ?? null,
+    townName: meta.townName,
+    planningRegionKey: meta.planningRegionKey ?? null,
+    party: meta.party,
+    subdivisionOrAtLarge: meta.scope === 'at_large' ? 'At-Large' : 'District 1',
+    cycle: meta.cycle,
+  });
+  if (!baseKey.ok) {
+    throw new Error(`Invalid Connecticut town committee key: ${baseKey.reason}`);
+  }
+
+  const $ = load(html);
+  $('script, style, nav, footer, header, form').remove();
+
+  const entries: CtPartyRollEntry[] = [];
+  const seenKeys = new Set<string>();
+  const officerKeys = new Set<string>();
+  let excludedAlternates = 0;
+  let deduplicatedOfficers = 0;
+
+  const makeEntry = (
+    district: string,
+    holder: HolderName | null,
+    heldBlank: boolean,
+  ): CtPartyRollEntry => {
+    const resolved = resolveCtTownCommitteeKey({
+      townKey: baseKey.townKey,
+      townName: meta.townName,
+      planningRegionKey: baseKey.planningRegionKey,
+      party: meta.party,
+      subdivisionOrAtLarge: district,
+      cycle: meta.cycle,
+    });
+    const committeeKey = resolved.ok ? resolved.committeeKey : baseKey.committeeKey;
+    return {
+      committeeKey,
+      townKey: baseKey.townKey,
+      planningRegionKey: baseKey.planningRegionKey,
+      party: meta.party,
+      cycle: meta.cycle,
+      district,
+      holder,
+      heldBlank,
+      status: heldBlank ? 'held_unresolved' : 'named',
+      partyInventoryOnly: true,
+      canInferCivicAffiliation: false,
+      canLabelMunicipalOfficeholder: false,
+    };
+  };
+
+  if (meta.scope === 'district') {
+    let currentDistrict: string | null = null;
+    let inAlternates = false;
+
+    const elements = $('h1, h2, h3, h4, h5, h6, li, p, tr').toArray();
+    for (const el of elements) {
+      const tag = el.tagName.toLowerCase();
+      // Skip paragraphs nested inside li/tr so each item is processed once.
+      if (tag === 'p' && $(el).closest('li, tr').length > 0) continue;
+      if (tag === 'li' && $(el).find('li').length > 0) continue;
+
+      const rawHtml = $(el).html() ?? '';
+      const rawText = $(el).text().replaceAll('\u00a0', ' ');
+      const trimmed = words(rawText);
+
+      if (/^h[1-6]$/u.test(tag)) {
+        if (ALTERNATES_HEADING_RE.test(trimmed)) {
+          inAlternates = true;
+          continue;
+        }
+        if (inAlternates) continue;
+        const dist = normalizeDistrictLabel(trimmed);
+        if (dist !== null) {
+          currentDistrict = dist;
+        }
+        continue;
+      }
+
+      if (inAlternates) {
+        if (tag === 'li' || tag === 'p' || tag === 'tr') {
+          const maybeHolder = cleanCandidateName(stripOfficerRoleLabel(trimmed));
+          if (maybeHolder !== null) excludedAlternates += 1;
+        }
+        continue;
+      }
+
+      if (tag === 'tr') {
+        const cells = $(el)
+          .find('th, td')
+          .toArray()
+          .map((c) => words($(c).text().replaceAll('\u00a0', ' ')));
+        if (cells.length === 0) continue;
+        if ($(el).find('th').length > 0 && cells.every((c) => !/\d/u.test(c))) continue;
+        const firstDist = normalizeDistrictLabel(cells[0] ?? '');
+        if (firstDist !== null) {
+          currentDistrict = firstDist;
+          const memberCells = cells.slice(1);
+          if (memberCells.length === 0) {
+            entries.push(makeEntry(firstDist, null, true));
+            continue;
+          }
+          for (const cell of memberCells) {
+            if (cell === '' || EXPLICIT_BLANK_SLOT_RE.test(cell)) {
+              entries.push(makeEntry(firstDist, null, true));
+              continue;
+            }
+            const candidate = cleanCandidateName(stripOfficerRoleLabel(cell));
+            if (candidate !== null) {
+              const dedupeKey = `${firstDist.toLowerCase()}:${personDedupKey(candidate)}`;
+              if (!seenKeys.has(dedupeKey)) {
+                seenKeys.add(dedupeKey);
+                entries.push(makeEntry(firstDist, candidate, false));
+              }
+            }
+          }
+          continue;
+        }
+      }
+
+      // Check inline district heading inside <p> or <li> (e.g. "<strong>District 2</strong>").
+      const inlineDist = normalizeDistrictLabel(trimmed);
+      if (inlineDist !== null) {
+        const remainder = words(
+          trimmed
+            .replace(
+              /\b(?:voting\s+|council\s+|town\s+)?(?:district|dist\.?|ward|precinct|subdivision)\s*(?:#|no\.?\s*)?[1-9]\d{0,2}[A-Za-z]?\b/giu,
+              '',
+            )
+            .replace(/^[\s:–—-]+|[\s:–—-]+$/gu, ''),
+        );
+        currentDistrict = inlineDist;
+        if (remainder === '') {
+          // If this was a <li> or <p> with an explicit colon/dash after the district label
+          // (e.g. "District 2: —" or "District 2:"), treat as an explicit blank district slot.
+          if (/[:–—-]\s*$/u.test(trimmed)) {
+            entries.push(makeEntry(inlineDist, null, true));
+          }
+          continue;
+        }
+        if (EXPLICIT_BLANK_SLOT_RE.test(remainder)) {
+          entries.push(makeEntry(inlineDist, null, true));
+          continue;
+        }
+        const candidate = cleanCandidateName(stripOfficerRoleLabel(remainder));
+        if (candidate !== null) {
+          const dedupeKey = `${inlineDist.toLowerCase()}:${personDedupKey(candidate)}`;
+          if (!seenKeys.has(dedupeKey)) {
+            seenKeys.add(dedupeKey);
+            entries.push(makeEntry(inlineDist, candidate, false));
+          }
+        }
+        continue;
+      }
+
+      if (currentDistrict === null) continue;
+
+      // Preserve explicit empty/blank slots inside an active district list/block.
+      if (trimmed === '' || EXPLICIT_BLANK_SLOT_RE.test(trimmed)) {
+        if (tag === 'li' || tag === 'p') {
+          entries.push(makeEntry(currentDistrict, null, true));
+        }
+        continue;
+      }
+
+      // Support <br>-separated lines inside a single paragraph or list item.
+      const withNewlines = rawHtml
+        .replace(/<br\s*\/?>/giu, '\n')
+        .replace(/<[^>]+>/gu, ' ')
+        .replace(/&nbsp;/giu, ' ');
+      const parts = splitNameTokensFromText(withNewlines);
+      for (const part of parts) {
+        if (part === '' || EXPLICIT_BLANK_SLOT_RE.test(part)) {
+          if (parts.length > 1) {
+            entries.push(makeEntry(currentDistrict, null, true));
+          }
+          continue;
+        }
+        const candidate = cleanCandidateName(stripOfficerRoleLabel(part));
+        if (candidate !== null) {
+          const dedupeKey = `${currentDistrict.toLowerCase()}:${personDedupKey(candidate)}`;
+          if (!seenKeys.has(dedupeKey)) {
+            seenKeys.add(dedupeKey);
+            entries.push(makeEntry(currentDistrict, candidate, false));
+          }
+        }
+      }
+    }
+  } else {
+    // At-large town committee roll (e.g. Darien Republican Committee):
+    // Deduplicate repeated officer/executive panels against the main member list.
+    let inOfficerPanel = false;
+    let inAlternates = false;
+
+    const elements = $('h1, h2, h3, h4, h5, h6, li, p, tr').toArray();
+    for (const el of elements) {
+      const tag = el.tagName.toLowerCase();
+      if (tag === 'p' && $(el).closest('li, tr').length > 0) continue;
+      if (tag === 'li' && $(el).find('li').length > 0) continue;
+
+      const trimmed = words($(el).text().replaceAll('\u00a0', ' '));
+      if (trimmed === '') continue;
+
+      if (/^h[1-6]$/u.test(tag)) {
+        if (ALTERNATES_HEADING_RE.test(trimmed)) {
+          inAlternates = true;
+          inOfficerPanel = false;
+          continue;
+        }
+        inAlternates = false;
+        inOfficerPanel = OFFICER_PANEL_HEADING_RE.test(trimmed);
+        continue;
+      }
+
+      if (inAlternates) {
+        const maybeHolder = cleanCandidateName(stripOfficerRoleLabel(trimmed));
+        if (maybeHolder !== null) excludedAlternates += 1;
+        continue;
+      }
+
+      const rawHtml = $(el).html() ?? '';
+      const withNewlines = rawHtml
+        .replace(/<br\s*\/?>/giu, '\n')
+        .replace(/<[^>]+>/gu, ' ')
+        .replace(/&nbsp;/giu, ' ');
+      const parts = splitNameTokensFromText(withNewlines).filter((p) => p !== '');
+
+      for (const part of parts) {
+        const cleanedPart = stripOfficerRoleLabel(part);
+        const candidate = cleanCandidateName(cleanedPart);
+        if (candidate === null) continue;
+        const pKey = personDedupKey(candidate);
+        if (seenKeys.has(pKey)) {
+          if (inOfficerPanel || officerKeys.has(pKey)) {
+            deduplicatedOfficers += 1;
+          }
+          continue;
+        }
+        seenKeys.add(pKey);
+        if (inOfficerPanel) {
+          officerKeys.add(pKey);
+        }
+        entries.push(makeEntry('At-Large', candidate, false));
+      }
+    }
+  }
+
+  const partyLabel = meta.party === 'democratic' ? 'Democratic' : 'Republican';
+  const namedEntries = entries.filter((e) => !e.heldBlank && e.holder !== null);
+  const heldBlanks = entries.filter((e) => e.heldBlank);
+  const unitName = `${meta.townName} ${partyLabel} Town Committee`;
+
+  const rawRows: DirectoryRow[] = namedEntries.map((entry) =>
+    directoryRow({
+      directory: CT_TOWN_COMMITTEE_CERTIFICATES.key,
+      unit: {
+        state: 'CT',
+        kind: 'town',
+        name: unitName,
+        county: null,
+      },
+      officeTitle: 'Town Committee Member',
+      bodyName: unitName,
+      seat: entry.district,
+      holder: entry.holder,
+      party: meta.party,
+      sourceUrl: meta.sourceUrl,
+      quote: [
+        meta.townName,
+        `${partyLabel} Town Committee`,
+        meta.cycle,
+        entry.district,
+        entry.holder?.full ?? '',
+      ].join(SEP),
+      readOn: meta.readOn,
+    }),
+  );
+  const cleaned = cleanRows(rawRows);
+
+  return {
+    townKey: baseKey.townKey,
+    planningRegionKey: baseKey.planningRegionKey,
+    party: meta.party,
+    cycle: meta.cycle,
+    scope: meta.scope,
+    partyInventoryOnly: true,
+    canInferCivicAffiliation: false,
+    canLabelMunicipalOfficeholder: false,
+    entries,
+    namedEntries,
+    heldBlanks,
+    excludedAlternates,
+    deduplicatedOfficers,
+    rows: cleaned.rows,
+    droppedContact: cleaned.droppedContact,
+  };
+}
+
+export type CtTownCommitteeCalendarInput = {
+  readonly cycleYear: number;
+  readonly isLargeTown: boolean;
+  readonly certificateCollected?: boolean;
+  readonly partyRulesVerified?: boolean;
+  readonly partyRulesStartDate?: string | null;
+  readonly opposingPetitionPercent?: number | null;
+};
+
+export type CtTownCommitteeCalendarRule = {
+  readonly cycleYear: number;
+  readonly statuteCitations: readonly string[];
+  readonly primaryDate: string;
+  readonly primaryWatchProvisional: boolean;
+  readonly section9417Branch: 'standard_9_417_a' | 'large_town_9_417_b';
+  readonly primaryOutcome:
+    'primary_required' | 'unopposed_elected' | 'hold_pending_rules_and_certificate';
+  readonly statutoryFirstMondayStart: string;
+  readonly effectiveTermStart: string;
+  readonly termStartProvisional: boolean;
+  readonly prePrimaryWatchChecks: readonly string[];
+  readonly pollingCadence: {
+    readonly routine: 'weekly';
+    readonly organization: 'daily';
+    readonly filingOpen: 'hourly';
+  };
+};
+
+/**
+ * Evaluates Conn. Gen. Stat. §§ 9-392, 9-417(a)/(b), and 9-425 calendar and primary branching
+ * rules for Connecticut town committee cycles:
+ * - Schedules a provisional March primary watch (e.g. `2028-03-07` for the 2028 cycle).
+ * - Branches explicitly on the § 9-417(b) large-town exception and requires both the endorsement
+ *   certificate and party rules before inferring a primary or an unopposed outcome.
+ * - Keeps the § 9-392 first-Monday term start provisional until applicable party rules are verified.
+ */
+export function ctTownCommitteeCalendarRule(
+  input: CtTownCommitteeCalendarInput,
+): CtTownCommitteeCalendarRule {
+  const primaryDate = ctTownCommitteePrimaryDate(input.cycleYear);
+  const statutoryFirstMondayStart = ctTownCommitteeTermStart(input.cycleYear);
+  const partyRulesVerified = input.partyRulesVerified === true;
+  const certificateCollected = input.certificateCollected === true;
+  const section9417Branch = input.isLargeTown ? 'large_town_9_417_b' : 'standard_9_417_a';
+
+  let primaryOutcome: CtTownCommitteeCalendarRule['primaryOutcome'] =
+    'hold_pending_rules_and_certificate';
+  if (
+    certificateCollected &&
+    partyRulesVerified &&
+    input.opposingPetitionPercent !== undefined &&
+    input.opposingPetitionPercent !== null
+  ) {
+    if (input.isLargeTown) {
+      // Under § 9-417(b), large towns can have distinct subdivision/threshold rules under party rules.
+      primaryOutcome = input.opposingPetitionPercent > 0 ? 'primary_required' : 'unopposed_elected';
+    } else {
+      primaryOutcome =
+        input.opposingPetitionPercent >= 25 ? 'primary_required' : 'unopposed_elected';
+    }
+  }
+
+  const effectiveTermStart =
+    partyRulesVerified &&
+    input.partyRulesStartDate !== undefined &&
+    input.partyRulesStartDate !== null &&
+    validDay(input.partyRulesStartDate)
+      ? input.partyRulesStartDate
+      : statutoryFirstMondayStart;
+
+  return {
+    cycleYear: input.cycleYear,
+    statuteCitations: [
+      'Conn. Gen. Stat. § 9-392',
+      input.isLargeTown ? 'Conn. Gen. Stat. § 9-417(b)' : 'Conn. Gen. Stat. § 9-417(a)',
+      'Conn. Gen. Stat. § 9-425',
+    ],
+    primaryDate,
+    primaryWatchProvisional: primaryOutcome === 'hold_pending_rules_and_certificate',
+    section9417Branch,
+    primaryOutcome,
+    statutoryFirstMondayStart,
+    effectiveTermStart,
+    termStartProvisional: !partyRulesVerified,
+    prePrimaryWatchChecks: [
+      'endorsements',
+      'petitions',
+      'consent',
+      'list_amendments',
+      'accepted_challenge',
+      'certification',
+      'party_specific_start_rules',
+      'subsequent_seated_list',
+    ],
+    pollingCadence: {
+      routine: 'weekly',
+      organization: 'daily',
+      filingOpen: 'hourly',
+    },
+  };
+}

@@ -166,6 +166,8 @@ describe('J-account.export', () => {
       'email',
       'apple',
       'google',
+      'passkey',
+      'removed_passkey',
     ]);
     expect(file.consents).toHaveLength(3);
     expect(file.issues).toHaveLength(3);

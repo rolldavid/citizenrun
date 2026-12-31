@@ -226,6 +226,7 @@ describe('POST /v1/record-reports', () => {
     await expectEnvelope(await post({ body: body(row, 'wrong_value') }), 'unauthenticated');
     const { auth } = await user();
     await expectEnvelope(await post({ auth, body: {} }), 'invalid_request');
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { funding: false });
     await expectEnvelope(await post({ auth, body: body(row, 'wrong_value') }), 'not_found');
     await turnFundingOn(testApp);
     await expectEnvelope(
@@ -322,6 +323,7 @@ describe('POST /v1/record-reports', () => {
   });
 
   it('switch off is 404', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { funding: false });
     const off = await report(targets().money_row, 'wrong_value');
     expect(off.status).toBe(404);
     const offText = await off.text();
@@ -336,6 +338,7 @@ describe('POST /v1/record-reports', () => {
   });
 
   it('no-store', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { funding: false });
     await expectEnvelope(await report(targets().money_row, 'wrong_value'), 'not_found');
     await turnFundingOn(testApp);
     await expectEnvelope(

@@ -411,7 +411,7 @@ describe('the small parts', () => {
     const onGo = vi.fn();
     const onClose = vi.fn();
     await draw(<ChatsCardRow card={{ ...card, onGo, onClose }} />);
-    const buttons = within(screen.getByTestId('sealed.card')).getAllByRole('button');
+    const buttons = within(document.body).getAllByRole('button');
     for (const button of buttons) fireEvent.click(button);
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);

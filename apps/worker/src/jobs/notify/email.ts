@@ -29,6 +29,7 @@ import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.t
 
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
+type SigninMethodRemoved = Extract<EmailPayload, { template: 'signin_method_removed' }>;
 type ChatsFreshStart = Extract<EmailPayload, { template: 'chats_fresh_start' }>;
 type DeadlineEmail = Extract<
   EmailPayload,
@@ -151,7 +152,7 @@ async function deliverCounted(
  * created in the transaction of what it tells of, so its creation is the time of that.
  */
 async function sendSecurityNotice(
-  payload: SigninMethodAdded | ChatsFreshStart,
+  payload: SigninMethodAdded | SigninMethodRemoved | ChatsFreshStart,
   ctx: JobContext,
 ): Promise<void> {
   const { template } = payload;
@@ -168,18 +169,31 @@ async function sendSecurityNotice(
   const { locale } = recipient;
   const at = ctx.job.createdOn.toISOString();
   const t = translatorFor(locale);
-  const rendered =
-    payload.template === 'signin_method_added'
-      ? renderEmail(
-          'signin_method_added',
-          { provider: payload.provider, date: at.slice(0, 10), locale, contacts },
-          t,
-        )
-      : renderEmail(
-          'chats_fresh_start',
-          { at, locale, contacts, publicUrl: ctx.env.PUBLIC_URL },
-          t,
-        );
+  const date = at.slice(0, 10);
+  let rendered: RenderedUserEmail;
+  switch (payload.template) {
+    case 'signin_method_added':
+      rendered = renderEmail(
+        'signin_method_added',
+        { provider: payload.provider, date, locale, contacts },
+        t,
+      );
+      break;
+    case 'signin_method_removed':
+      rendered = renderEmail(
+        'signin_method_removed',
+        { provider: payload.provider, date, locale, contacts },
+        t,
+      );
+      break;
+    case 'chats_fresh_start':
+      rendered = renderEmail(
+        'chats_fresh_start',
+        { at, locale, contacts, publicUrl: ctx.env.PUBLIC_URL },
+        t,
+      );
+      break;
+  }
   await deliverCounted(ctx, template, rendered, recipient, contacts, now);
 }
 
@@ -524,6 +538,7 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
   async handle(payload, ctx) {
     switch (payload.template) {
       case 'signin_method_added':
+      case 'signin_method_removed':
       case 'chats_fresh_start':
         return sendSecurityNotice(payload, ctx);
       case 'deadline_reminder':

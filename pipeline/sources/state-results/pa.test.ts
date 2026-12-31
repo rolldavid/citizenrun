@@ -7,6 +7,8 @@ import {
   SOURCE_IDS,
   paElectionDate,
   paElections,
+  paPrecinctStatsLinks,
+  parsePaReturnsPrecincts,
   parsePaText,
 } from './pa.ts';
 import { ResultsFormatError } from './types.ts';
@@ -321,5 +323,39 @@ describe('pa-dos-results', () => {
     const raw = new TextEncoder().encode('Office,Candidate,Votes\nMayor,A,1\n');
     await expect(SOURCE.parse(raw, '2024-11-05')).rejects.toThrow(ResultsFormatError);
     await expect(SOURCE.parse(new Uint8Array(), '2024-11-05')).rejects.toThrow(ResultsFormatError);
+  });
+
+  it('extracts allowed bulk-data precinct statistics links and collapses split precinct returns', () => {
+    const html = [
+      '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2026-general-primary/vr/voterregistration_2026_primary_readme.txt">Readme</a>',
+      '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2026-general-primary/vr/voterregistration_2026_primary.txt">2026 Primary VR</a>',
+      '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2025-municipal-election/vr/voterregistration_2025_municipal.txt">2025 Municipal VR</a>',
+      '<a href="/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/voting-and-election-statistics/voter-registration-statistics/vrstat2026_g-9098-_20261110.txt">Disallowed stats path</a>',
+    ].join('\n');
+    expect(paPrecinctStatsLinks(html)).toEqual([
+      {
+        date: '2025-11-04',
+        kind: 'municipal',
+        url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2025-municipal-election/vr/voterregistration_2025_municipal.txt',
+      },
+      {
+        date: '2026-05-19',
+        kind: 'primary',
+        url: 'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2026-general-primary/vr/voterregistration_2026_primary.txt',
+      },
+    ]);
+
+    const returnsCsv = [
+      paRow({ county: '1', precinct: '415', muni: 'JACKSON P 1 (USC 10)', votes: '40' }),
+      paRow({ county: '1', precinct: '420', muni: 'JACKSON P 1 (USC 11)', votes: '35' }),
+    ].join('\n');
+    const precincts = parsePaReturnsPrecincts(returnsCsv);
+    expect(precincts).toHaveLength(1);
+    expect(precincts[0]).toMatchObject({
+      districtKey: 'precinct:PA:42001:000010',
+      countyGeoid: '42001',
+      name: 'JACKSON P 1',
+      splitCount: 2,
+    });
   });
 });

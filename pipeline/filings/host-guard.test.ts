@@ -83,6 +83,12 @@ describe('filing host guard and failure classification', () => {
       reason: 'fetch_failed',
       status: 503,
     });
+    expect(classifyFetchFailure({ kind: 'disallowed', reason: 'retry_later' })).toMatchObject({
+      failureClass: 'temporary_backoff',
+      reason: 'fetch_failed',
+      status: null,
+      detail: 'temporary_backoff:retry_later',
+    });
     expect(
       classifyFetchFailure({ kind: 'error', status: 404, reason: 'http_status' }),
     ).toMatchObject({

@@ -46,6 +46,10 @@ import {
   IA_ISACA_AUDITORS,
   readIaIsacaAuditors,
 } from '../../../sources/state-local-rosters/ia-isaca-auditors.ts';
+import {
+  IA_SUPERVISOR_MINUTES,
+  readIaSupervisorMinutes,
+} from '../../../sources/state-local-rosters/ia-supervisor-minutes.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
@@ -61,6 +65,7 @@ export const READERS: readonly DirectoryReader[] = [
   [IA_DEMOCRATIC_COUNTY_CHAIRS.key, (ctx) => readIaDemocraticCountyChairs(ctx)],
   [IA_CLARITY_SCHOOL_BOARDS.key, (ctx) => readIaClaritySchoolBoards(ctx)],
   [IA_CLARITY_TOWNSHIPS.key, (ctx) => readIaClarityTownships(ctx)],
+  [IA_SUPERVISOR_MINUTES.key, (ctx) => readIaSupervisorMinutes(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...iowaDirectories.map((s) => s.key)];

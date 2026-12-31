@@ -107,6 +107,19 @@ function runOptions(jobId: string, mailer?: CaptureMailer) {
 }
 
 describe('J-notify.email', () => {
+  it('tells of a removed passkey', async () => {
+    const user = await insertUser(getTestDb());
+    const payload = {
+      template: 'signin_method_removed',
+      userId: user.id,
+      provider: 'passkey',
+    } as const;
+    const result = await runJob(notifyEmail, payload, runOptions(newId()));
+    expect(result.mailer.sent.map(({ to, subject }) => [to, subject])).toEqual([
+      [[user.email], `A sign-in method was removed from your ${BRAND.displayName} account`],
+    ]);
+  });
+
   it("sends the notice to the user's address", async () => {
     const user = await insertUser(getTestDb());
     const jobId = newId();

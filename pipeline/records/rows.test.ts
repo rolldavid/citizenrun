@@ -23,6 +23,7 @@ import {
   localVersionKey,
   RECORDS_INGEST_ROW_SCHEMAS,
   RecordsIngestReportSchema,
+  RecordsMeasureRowSchema,
   RecordsMemberVoteRowSchema,
   RecordsRollCallRowSchema,
   RecordsSponsorRowSchema,
@@ -119,6 +120,34 @@ function roundTrips(schema: { parse(value: unknown): unknown }, row: unknown): v
 describe('the ingest rows', () => {
   it('roll call row round-trips', () => {
     roundTrips(RecordsRollCallRowSchema, ROLL_CALL);
+  });
+
+  it('measure row carries optional latest action, passage, introduction, committees, and laws verbatim', () => {
+    const base = {
+      source_key: 'congress:119:hr:6500',
+      scope: 'US',
+      body_key: 'us-house',
+      session: '119',
+      identifier: 'H.R. 6500',
+      measure_type: 'bill',
+      title: 'Fixture Bill',
+      source_url: 'https://www.congress.gov/bill/119th-congress/house-bill/6500',
+      policy_area: 'Economics and Public Finance',
+      subjects: ['Trade'],
+      summary_source: null,
+      summary_sha256: null,
+      checked_at: '2026-12-08T12:00:00.000Z',
+    };
+    roundTrips(RecordsMeasureRowSchema, base);
+    roundTrips(RecordsMeasureRowSchema, {
+      ...base,
+      latest_action_description: 'Became Public Law No: 119-103.',
+      latest_action_date: '2026-09-02',
+      latest_passage_date: '2026-08-08',
+      introduced_date: '2025-12-09',
+      committees: ['Ways and Means Committee'],
+      laws: ['Public Law 119-103'],
+    });
   });
 
   it('rejects an unknown key', () => {

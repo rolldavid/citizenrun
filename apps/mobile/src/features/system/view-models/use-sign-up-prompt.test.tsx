@@ -21,6 +21,7 @@ import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { authFake } from '@/test/platform/auth';
+import { passkeyFake } from '@/test/platform/passkey';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { Button } from '@/ui/components/button';
@@ -170,7 +171,9 @@ describe('useSignUpPrompt', () => {
     ['google', 'google'],
     ['email', 'email'],
     ['log-in', null],
+    ['passkey', 'passkey'],
   ] as const)('%s keeps the press for sign-in and opens it', async (button, method) => {
+    passkeyFake.support();
     setSessionPresence('absent');
     press(draw(RUN));
     fireEvent.click(await screen.findByTestId(`signup.prompt-${button}`));
@@ -180,6 +183,31 @@ describe('useSignUpPrompt', () => {
     expect(takePendingAction()).toMatchObject({ action: RUN, from: 'page' });
     expect(chosenSignUpMethod()).toBe(method);
     expect(signUpRequest()).toBeNull();
+  });
+
+  it('offers a passkey only where the browser has them, first of all', async () => {
+    setSessionPresence('absent');
+    const first = draw(RUN);
+    press(first);
+    await screen.findByTestId('signup.prompt-email');
+    expect(screen.queryByTestId('signup.prompt-passkey')).toBeNull();
+    fireEvent.click(screen.getByTestId('signup.prompt-close'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('signup.prompt')).toBeNull();
+    });
+    passkeyFake.support();
+    press(first);
+    const prompt = await screen.findByTestId('signup.prompt');
+    expect(
+      [...prompt.querySelectorAll('[data-testid]')]
+        .map((node) => node.getAttribute('data-testid'))
+        .filter((id) => /-(passkey|apple|google|email)$/.test(id ?? '')),
+    ).toEqual([
+      'signup.prompt-passkey',
+      'signup.prompt-apple',
+      'signup.prompt-google',
+      'signup.prompt-email',
+    ]);
   });
 
   it('opens sign-in once for a double press', async () => {

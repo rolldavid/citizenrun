@@ -37,8 +37,7 @@ export type StartOver = {
 };
 
 /** The quiet card over the list of chats: one at most. */
-export type KeepCard = {
-  kind: 'chats' | 'email';
+export type KeepCard = ({ kind: 'chats' } | { kind: 'email' }) & {
   onGo: () => void;
   onClose: () => void;
 };

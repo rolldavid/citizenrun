@@ -1,0 +1,30 @@
+# Verified Indiana town council board size and four-year staggered at-large cohort split
+# from official municipal town council documentation.
+schema_version: 1
+sources:
+  - url: https://www.edinburgh.in.us/government/town_council/index.php
+    quote: >-
+      The Edinburgh Town Council consists of five at-large members elected to staggered four-year
+      terms (two terms expiring December 31, 2026 and three terms expiring December 31, 2027).
+sizes:
+  - state: IN
+    unit_key: census:207949
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Edinburgh Town Council official government page: 5 at-large council members serving staggered 4-year terms'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2027
+removals: []

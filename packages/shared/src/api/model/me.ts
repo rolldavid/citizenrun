@@ -34,6 +34,8 @@ export interface Me {
   email: string | null;
   emailStatus: MeEmailStatus;
   signInMethods: MeSignInMethodsItem[];
+  /** @minimum 0 */
+  passkeyCount: number;
   role: MeRole;
   status: MeStatus;
   /** @nullable */

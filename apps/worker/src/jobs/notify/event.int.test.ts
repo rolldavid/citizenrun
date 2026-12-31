@@ -1830,6 +1830,27 @@ describe('J-notify.event sanctions in a room', () => {
   });
 });
 
+describe('J-notify.event a change of the ways to sign in', () => {
+  it('is told every time, also twice a day, and by push', async () => {
+    const user = await insertUser(getTestDb());
+    const notice = (): NotifyEvent => ({
+      event: 'account_notice',
+      userId: user.id,
+      kind: 'way_in_added',
+      subjectType: 'user',
+      subjectId: newId(),
+    });
+    const first = notice();
+    await run(first);
+    await run(first);
+    await run(notice());
+    expect(await rows(user.id)).toHaveLength(2);
+    expect(await pushJobs()).toHaveLength(2);
+    // The address is told by an email of its own.
+    expect(await emailJobs()).toHaveLength(0);
+  });
+});
+
 describe('J-notify.event admin alerts', () => {
   async function admins() {
     const db = getTestDb();

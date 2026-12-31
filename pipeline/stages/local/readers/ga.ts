@@ -55,6 +55,10 @@ import {
   GA_SUPERIOR_JUDGES,
   readGaSuperiorJudges,
 } from '../../../sources/state-local-rosters/ga-superior-judges.ts';
+import {
+  GA_WATER_REGISTER,
+  readWaterRegisterState,
+} from '../../../sources/state-local-rosters/water-register.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [GA_SHERIFFS.key, readGaSheriffs],
@@ -72,6 +76,7 @@ export const READERS: readonly DirectoryReader[] = [
   [GA_DEMOCRATIC_OFFICERS.key, (ctx) => readGaDemocraticOfficers(ctx)],
   [GA_ETHICS_LOCAL_FILINGS.key, (ctx) => readGaEthicsLocalFilings(ctx)],
   [GA_GMA_CITIES.key, (ctx) => readGaGmaCities(ctx)],
+  [GA_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'GA')],
   [GA_CANCELLED_ELECTION_NOTICES_SOURCE.key, (ctx) => readGaCancelledElectionNotices(ctx)],
   ...countyLocalDirectoryReaders('GA'),
 ];

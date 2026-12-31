@@ -8,9 +8,11 @@ import {
   AL_DATA_URL,
   SOURCE,
   SOURCE_IDS,
+  alCountyElectorate,
   alResults,
   alYearDates,
   alZips,
+  parseAlElectorateZip,
   readBiffWorkbook,
 } from './al.ts';
 import { tallyToResult } from './aggregate.ts';
@@ -290,5 +292,100 @@ describe('al-sos-results data page and downloads', () => {
     expect(result.candidates).toEqual([
       { name: 'Printed Candidate', party: 'democratic', votes: 44, winner: false },
     ]);
+  });
+
+  it('preserves REGISTERED VOTERS and BALLOTS CAST rows for local districts, nulls zero-reporting counties, and excludes statewide/legislative contests', async () => {
+    const makeXlsx = async (rows: (string | number | null)[][]): Promise<Uint8Array> => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Precinct Results');
+      for (const r of rows) ws.addRow(r);
+      return new Uint8Array(await wb.xlsx.writeBuffer());
+    };
+
+    const mapleXlsx = await makeXlsx([
+      ['Contest Title', 'Party', 'Candidate', 'Precinct 1', 'Precinct 2', 'Precinct 3'],
+      ['REGISTERED VOTERS - TOTAL', '', '', 500, 700, 800],
+      ['BALLOTS CAST - TOTAL', '', '', 300, 420, 480],
+      ['STRAIGHT PARTY', 'DEM', 'Democratic Party', 100, 120, 140],
+      ['PRESIDENT AND VICE PRESIDENT', 'DEM', 'Avery Federal', 150, 210, 240],
+      ['STATE REPRESENTATIVE, DISTRICT 12', 'REP', 'Blair Legis', 140, 200, 220],
+      ['MEMBER, MAPLE COUNTY COMMISSION, DISTRICT 1', 'REP', 'Casey Comm', 180, 250, null],
+      ['MEMBER, MAPLE COUNTY COMMISSION, DISTRICT 1', 'DEM', 'Dana Comm', 110, 160, null],
+      [
+        'MEMBER, MAPLE COUNTY BOARD OF EDUCATION, DISTRICT 3',
+        'NON',
+        'Ellis Board',
+        null,
+        null,
+        410,
+      ],
+      ['LOCAL AMENDMENT NO. 1', '', 'Yes', 100, 150, 200],
+    ]);
+
+    const zeroRegXlsx = await makeXlsx([
+      ['Contest Title', 'Party', 'Candidate', 'Precinct A', 'Precinct B'],
+      ['REGISTERED VOTERS - TOTAL', '', '', 0, 0],
+      ['BALLOTS CAST - TOTAL', '', '', 260, 340],
+      ['MEMBER, CEDAR COUNTY COMMISSION, DISTRICT 2', 'REP', 'Finley ZeroReg', 210, null],
+    ]);
+
+    const mapleSummary = alCountyElectorate('2026-General-Maple.xlsx', mapleXlsx);
+    expect(mapleSummary.hasRegisteredRow).toBe(true);
+    expect(mapleSummary.hasBallotsCastRow).toBe(true);
+    expect(mapleSummary.countyRegistered).toBe(2000);
+    expect(mapleSummary.countyBallotsCast).toBe(1200);
+    expect(mapleSummary.contests).toEqual([
+      {
+        county: 'Maple',
+        contestName: 'MEMBER, MAPLE COUNTY BOARD OF EDUCATION, DISTRICT 3',
+        registeredVoters: 800,
+        ballotsCast: 480,
+        countyRegistered: 2000,
+        countyBallotsCast: 1200,
+        precinctCount: 1,
+        totalPrecincts: 3,
+        isSubCounty: true,
+        basis: 'at_most',
+      },
+      {
+        county: 'Maple',
+        contestName: 'MEMBER, MAPLE COUNTY COMMISSION, DISTRICT 1',
+        registeredVoters: 1200,
+        ballotsCast: 720,
+        countyRegistered: 2000,
+        countyBallotsCast: 1200,
+        precinctCount: 2,
+        totalPrecincts: 3,
+        isSubCounty: true,
+        basis: 'at_most',
+      },
+    ]);
+
+    const zipBytes = storedZip([
+      { name: '2026-General-Maple.xlsx', data: Buffer.from(mapleXlsx) },
+      { name: '2026-General-Cedar.xlsx', data: Buffer.from(zeroRegXlsx) },
+    ]);
+    const zipContests = await parseAlElectorateZip(new Uint8Array(zipBytes));
+    expect(zipContests).toHaveLength(3);
+    // County reporting 0 registered voters emits registeredVoters: null while keeping ballotsCast.
+    const cedar = zipContests.find((c) => c.county === 'Cedar');
+    expect(cedar).toEqual({
+      county: 'Cedar',
+      contestName: 'MEMBER, CEDAR COUNTY COMMISSION, DISTRICT 2',
+      registeredVoters: null,
+      ballotsCast: 260,
+      countyRegistered: null,
+      countyBallotsCast: 600,
+      precinctCount: 1,
+      totalPrecincts: 2,
+      isSubCounty: true,
+      basis: 'at_most',
+    });
+    // Statewide, federal, legislative, straight-party, and ballot-question rows are excluded.
+    expect(
+      zipContests.some((c) =>
+        /PRESIDENT|STATE REPRESENTATIVE|AMENDMENT|STRAIGHT/iu.test(c.contestName),
+      ),
+    ).toBe(false);
   });
 });

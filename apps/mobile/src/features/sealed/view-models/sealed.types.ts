@@ -2,6 +2,7 @@
 // secret: a code is drawn from its modules, and the numbers are what two people may read aloud.
 
 import type { NewPlace } from './places.types';
+import type { KeepCard } from './unlock.types';
 
 /** The modules of a QR code, row by row, true for a dark one. */
 export type CodeMatrix = readonly (readonly boolean[])[];
@@ -131,8 +132,8 @@ export type ChatsCard =
       | { kind: 'sync' }
       /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
       | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
-      | { kind: 'recovery' }
     ) & { onGo: () => void; onClose: () => void })
+  | KeepCard
   | ({ kind: 'added' } & NewPlace);
 
 /** What the list of chats adds. */

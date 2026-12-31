@@ -481,6 +481,21 @@ export const KS_SOS_LIVE_DEPS: KsSosDeps = {
     if (fetcher === null) {
       throw new FilingFetchError('fetch_failed', 'the run has no pipeline fetcher');
     }
+    const probe = await fetcher.fetch({
+      url: KS_LIST_PAGE,
+      class: 'adapter',
+      state: KS_STATE,
+      purpose: `snapshot:${KS_SOURCE_ID}`,
+    });
+    if (probe.kind === 'disallowed') {
+      throw new FilingFetchError('disallowed', probe.reason);
+    }
+    if (probe.kind === 'challenge') {
+      throw recordHostAccessStop(ctx.run, KS_LIST_PAGE, 'challenge');
+    }
+    if (probe.kind === 'error' && probe.status === 403) {
+      throw recordHostAccessStop(ctx.run, KS_LIST_PAGE, 'challenge');
+    }
     return openBrowserSession(fetcher, ctx.run.log, { hosts: [KS_HOST] });
   },
 };

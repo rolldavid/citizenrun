@@ -123,3 +123,11 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 regexes = ['''^01890a5d-ac96-774b-bcce-b302099a805[78]$''']
 paths = ['''^packages/shared/src/rooms/index\.app\.test\.ts$''']
+
+[[allowlists]]
+description = "The public numbers of the password managers (AAGUID), each after the name of the one before it"
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+condition = "AND"
+regexes = ['''^Password(?:s| Manager)',\s+'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'$''']
+paths = ['''^(?:apps/api/src/services/auth/passkey-managers|packages/shared/src/constants/passkey)\.ts$''']

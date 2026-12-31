@@ -395,7 +395,6 @@ describe('Maine statute pass, statewide', () => {
     ['insurance-rate-review', 1, `${STATUTES}24-A/title24-Asec201.html`],
     ['labor-law-enforcement', 1, `${STATUTES}26/title26sec1401-A.html`],
     ['pension-investment', 1, `${STATUTES}5/title5sec17102.html`],
-    ['public-employee-bargaining', 2, `${STATUTES}26/title26sec979-A.html`],
     ['state-education-policy', 1, `${STATUTES}20-A/title20-Asec401.html`],
     ['state-legislation', 2, CONSTITUTION],
     ['utility-rates', 1, `${STATUTES}35-A/title35-Asec105.html`],

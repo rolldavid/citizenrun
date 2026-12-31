@@ -61,7 +61,12 @@ import { fallbackGeomHash } from './base/geometry.ts';
 import type { GeometryRow, MultiPolygonCoords } from './base/geometry.ts';
 import { joinRateCheck } from './base/joins.ts';
 import type { JoinResult } from './base/joins.ts';
-import { stateJurisdictionRow, unitJurisdictionRow, unitTimezone } from './base/jurisdictions.ts';
+import {
+  addedUnitJurisdictionRow,
+  stateJurisdictionRow,
+  unitJurisdictionRow,
+  unitTimezone,
+} from './base/jurisdictions.ts';
 import {
   MEASURED_2026_COUNTS,
   loadKnownUnitTypes,
@@ -79,9 +84,12 @@ import {
 } from './base/population.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
 import {
+  AddedUnitKeyCollisionError,
   BudgetRefreshError,
   STATE_GOVERNMENT_BUDGET_COUNTER,
   WebsiteRefreshError,
+  bodyRecorder,
+  emitAddedUnitJurisdictions,
   loadSchool,
   runState,
   s01Base,
@@ -2139,5 +2147,119 @@ describe('stage 1: voting districts', () => {
       ['tiger-vtd20', '2020'],
       ['tiger-baf2020', '2020'],
     ]);
+  });
+
+  it('bodyRecorder records both requested and final URLs so listed home pages are cached without a second request', async () => {
+    const sha = 'a'.repeat(64);
+    const cacheKey = bucketKeys.rawCache(sha, 'html');
+    let fetches = 0;
+    const recorded = bodyRecorder({
+      fetch: () => {
+        fetches += 1;
+        return Promise.resolve({
+          kind: 'ok',
+          finalUrl: 'https://www.listedtown.example.gov/home?ref=1',
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          etag: '"v1"',
+          lastModified: null,
+          sha256: sha,
+          bytes: 120,
+          cacheKey,
+        });
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    });
+
+    await recorded.fetcher.fetch({ url: 'https://listedtown.example.gov/', class: 'crawl' });
+    expect(fetches).toBe(1);
+    expect(recorded.body('https://listedtown.example.gov/')?.sha256).toBe(sha);
+    expect(recorded.body('https://www.listedtown.example.gov/home')?.cacheKey).toBe(cacheKey);
+    expect(recorded.body('https://www.listedtown.example.gov/home?ref=1')?.status).toBe(200);
+  });
+});
+
+describe('added non-Census units emission in s01-base', () => {
+  const register = timezoneRegister([
+    {
+      state: 'ME',
+      default: 'America/New_York',
+      county_overrides: [],
+      source_url: 'https://www.ecfr.gov/current/title-49/part-71',
+      quote: 'Maine is in the Eastern time zone.',
+      citation: '49 CFR 71.4',
+    },
+    {
+      state: 'SD',
+      default: 'America/Chicago',
+      county_overrides: [{ county_geoid: '46103', zone: 'America/Denver' }],
+      source_url: 'https://www.ecfr.gov/current/title-49/part-71',
+      quote: 'South Dakota spans Central and Mountain time zones.',
+      citation: '49 CFR 71.6',
+    },
+  ]);
+
+  const meUnit = {
+    key: 'bia-tribe:252',
+    name: 'Passamaquoddy Tribe - Indian Township',
+    kind: 'special_district' as const,
+    state: 'ME',
+    parent: 'bia-tribe:251',
+    source_url:
+      'https://services1.arcgis.com/UxqqIfhng71wUT9x/arcgis/rest/services/TribalLeadership_Directory/FeatureServer/0',
+    class: 'tribal-affiliate',
+  };
+  const sdUnit = {
+    key: 'coop-ein:123456789',
+    name: 'Example Rural Telephone Cooperative',
+    kind: 'coop' as const,
+    state: 'SD',
+    parent: 'state:SD',
+    source_url: 'https://www.irs.gov/pub/irs-soi/eo3.csv',
+    class: 'telephone-coop',
+  };
+  const sampleUnits = [meUnit, sdUnit];
+
+  it('emits a valid BJurisdiction with its own key, kind, parent, and provenance', () => {
+    const meRow = addedUnitJurisdictionRow({
+      unit: meUnit,
+      register,
+      checkedAt: CHECKED_AT,
+    });
+    expect(BJurisdictionSchema.parse(meRow)).toEqual(meRow);
+    expect(meRow.source_key).toBe('bia-tribe:252');
+    expect(meRow.kind).toBe('special_district');
+    expect(meRow.state).toBe('ME');
+    expect(meRow.census_id).toBeNull();
+    expect(meRow.parent_key).toBe('bia-tribe:251');
+    expect(meRow.timezone).toBe('America/New_York');
+    expect(meRow.field_meta['name']?.source_url).toBe(meUnit.source_url);
+
+    // Multi-timezone state leaves timezone null when county is not specified.
+    const sdRows = emitAddedUnitJurisdictions({
+      addedUnits: sampleUnits,
+      state: 'SD',
+      existingKeys: new Set(['state:SD']),
+      register,
+      checkedAt: CHECKED_AT,
+    });
+    expect(sdRows).toHaveLength(1);
+    expect(sdRows[0]?.source_key).toBe('coop-ein:123456789');
+    expect(sdRows[0]?.kind).toBe('coop');
+    expect(sdRows[0]?.parent_key).toBe('state:SD');
+    expect(sdRows[0]?.timezone).toBeNull();
+  });
+
+  it('refuses key collisions with existing jurisdictions', () => {
+    expect(() =>
+      emitAddedUnitJurisdictions({
+        addedUnits: sampleUnits,
+        state: 'ME',
+        existingKeys: new Set(['state:ME', 'bia-tribe:252']),
+        register,
+        checkedAt: CHECKED_AT,
+      }),
+    ).toThrow(AddedUnitKeyCollisionError);
   });
 });

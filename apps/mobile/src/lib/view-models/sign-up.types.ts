@@ -1,4 +1,4 @@
-export type SignUpMethod = 'apple' | 'google' | 'email';
+export type SignUpMethod = 'passkey' | 'apple' | 'google' | 'email';
 
 /** What an action is about: the office or the person, as the prompt and the kept action show it. */
 export type SignUpSubject =

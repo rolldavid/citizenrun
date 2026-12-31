@@ -18,16 +18,21 @@ export function localOnlySources(
   sources: readonly SourceEntry[],
   hostModes: HostModes,
 ): ReadonlySet<string> {
-  const rules = sourceHostRules(sources).modeRules ?? NO_MODE_RULES;
+  const hostRules = sourceHostRules(sources);
+  const rules = hostRules.modeRules ?? NO_MODE_RULES;
+  const forbidden = new Set(hostRules.forbiddenHosts.map((host) => host.toLowerCase()));
   const rows = new Map(sources.map((entry) => [entry.id, entry]));
   const ids: string[] = [];
   for (const adapter of adapters) {
     const row = rows.get(adapter.id);
     if (row === undefined) continue;
-    const urls = [row.url, ...sourceHosts(row).map((host) => `https://${host}/`)];
+    const hosts = sourceHosts(row).map((host) => host.toLowerCase());
+    const urls = [row.url, ...hosts.map((host) => `https://${host}/`)];
     if (
       row.forbidden ||
       row.link_only === true ||
+      LOCAL_MODES.has(row.mode) ||
+      hosts.some((host) => forbidden.has(host)) ||
       urls.some((url) => LOCAL_MODES.has(effectiveMode(url, rules, hostModes).mode))
     ) {
       ids.push(adapter.id);

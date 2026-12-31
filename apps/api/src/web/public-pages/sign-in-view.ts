@@ -1,10 +1,10 @@
-// Sign-in as the server writes it (E-WEB-05): the form of its first stage, with the words the app
-// draws in the same places, so a visitor types an address and presses on before the app has started.
-// Nothing here sends it: the app takes what was typed and pressed as it takes this block's place.
+// Sign-in as the server writes it (E-WEB-05): the ways in of its first stage, with the words the app
+// draws in the same places, so a visitor can press one before the app has started. Nothing here signs
+// anybody in: the app takes what was pressed as it takes this block's place.
 import { MARK_BESIDE_NAME, WORDMARK, markFor } from '@citizenrun/cards';
 import {
-  breakpoints,
   FIRST_VIEW,
+  GOOGLE_MARK,
   SIGN_IN_CONTROLS,
   SIGN_IN_HERO_CSS,
   size,
@@ -17,8 +17,8 @@ import { KEPT_PRESS } from '../kept-press.ts';
 import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
 
-/** The other ways in the web build offers beside email: the app keeps a place for each. */
-export type OtherWaysIn = 0 | 1 | 2;
+/** The providers the web build offers beside a passkey and email: Google, or none. */
+export type OtherWaysIn = 0 | 1;
 
 function lockup(appName: string): string {
   const mark = markFor(Math.round(size.wordmarkCap.appBar * MARK_BESIDE_NAME.side));
@@ -46,9 +46,19 @@ function legalLine({ t, origin }: PageContext): string {
   );
 }
 
-/** In which windows the field has the focus as the page opens, as in the app. */
-function fieldFocus(asked: boolean, otherWays: OtherWaysIn): string {
-  return asked && otherWays === 0 ? 'all' : `(min-width:${String(breakpoints.medium)}px)`;
+/** One way in, as the app's own button of it. */
+function wayIn(way: keyof typeof SIGN_IN_CONTROLS, mark: string, words: string): string {
+  const leads = way === 'passkey' ? ' os-sign-in__way--passkey' : '';
+  return (
+    `<button type="button" class="os-sign-in__way${leads}" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS[way]}"` +
+    ` ${FIRST_VIEW.group}="way">${mark}${words}</button>`
+  );
+}
+
+function googleMark(): string {
+  const [side, box] = [String(size.icon.medium), String(GOOGLE_MARK.side)];
+  const parts = GOOGLE_MARK.parts.map(({ d, fill }) => `<path fill="${fill}" d="${d}"/>`).join('');
+  return `<svg width="${side}" height="${side}" viewBox="0 0 ${box} ${box}" aria-hidden="true" focusable="false">${parts}</svg>`;
 }
 
 /**
@@ -72,19 +82,16 @@ export function signInView(
   const back = `<a class="os-sign-in__back"${place === null ? ' hidden' : ''} href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
   const kept =
     `<div class="os-sign-in__kept" data-title="${words('auth:methods.chatTitle')}" data-line="${words('auth:methods.reason.discuss')}"` +
-    ` data-focus="${fieldFocus(true, otherWays)}" hidden></div>`;
-  const group = `${FIRST_VIEW.group}="go"`;
+    ' hidden></div>';
   return (
     `<div id="os-hero" class="os-sign-in${place === null ? '' : ' os-sign-in--asked'}">` +
     `<div class="os-sign-in__hero"><div class="os-sign-in__column">${lockup(ctx.appName)}<div class="os-sign-in__spare"></div>` +
     `<p class="os-sign-in__claim">${words('auth:hero.start.title')}</p></div></div>` +
     `<div class="os-sign-in__side"><div class="os-sign-in__form"><div class="os-sign-in__head">${back}</div>${kept}` +
     `<h1>${words(title)}</h1>${line}` +
-    `<p class="os-sign-in__label" id="os-sign-in-email">${words('auth:email.label')}</p>` +
-    `<label class="os-sign-in__field"><input type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" aria-labelledby="os-sign-in-email" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.email}" ${group} ${FIRST_VIEW.focus}="${fieldFocus(place !== null, otherWays)}"></label>` +
-    `<button type="button" class="os-sign-in__go" ${FIRST_VIEW.control}="${SIGN_IN_CONTROLS.go}" ${group}>${words('auth:methods.email')}</button>` +
-    '<div class="os-sign-in__room"></div>'.repeat(otherWays) +
-    // Last, so the field it gives the focus to is there.
+    wayIn('passkey', serverIcon('key', size.icon.medium), words('auth:methods.passkey')) +
+    (otherWays === 0 ? '' : wayIn('google', googleMark(), words('auth:methods.google'))) +
+    wayIn('email', '', words('auth:methods.email')) +
     `<p class="os-sign-in__legal">${legalLine(ctx)}</p></div></div>${KEPT_PRESS}${EARLY_PRESS}</div>`
   );
 }

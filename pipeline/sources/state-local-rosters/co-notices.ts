@@ -198,6 +198,7 @@ export const NoticeEvidence = z
     boardSize: z.union([z.literal(1), z.literal(5), z.literal(7)]).optional(),
     members: z.array(line).min(1).max(7),
     vacancies: z.int().min(0).max(6),
+    vacanciesUpNext: z.int().min(0).max(6).optional(),
     skippedSeats: z.int().min(0).max(6).optional(),
     meetingSchedule: z
       .string()
@@ -225,6 +226,14 @@ export function noticeSigningDay(n: NoticeEvidence): string | null {
 
 const CO_VACANT_RE =
   /^(?:vacant(?:\s+(?:seat|position))?|vacancy|open(?:\s+(?:seat|position))?|unfilled(?:\s+(?:seat|position))?|unoccupied|unassigned|no\s+officer|seat\s+vacant|position\s+vacant|to\s+be\s+(?:appointed|filled|determined)|tbd|none|n\/?a|not\s+applicable)$/iu;
+
+const CO_TEMPLATE_PLACEHOLDER_RE =
+  /^(?:name\s*,\s*(?:position|title|office|role)|director\s+name|board\s+member\s+name|insert\s+name|enter\s+name|first\s+last)$/iu;
+
+/** Returns true when a Colorado disclosure board cell contains a literal form template placeholder. */
+export function isCoNoticeTemplatePlaceholder(raw: string): boolean {
+  return CO_TEMPLATE_PLACEHOLDER_RE.test(words(raw));
+}
 
 // Some districts append an explicit board title in the Name field. Keep
 // the whole field in the stored notice and quotation, and parse only the
@@ -442,14 +451,21 @@ export function parseCoNotice(
   const members: NoticeEvidence['members'] = [];
   const seenKeys = new Set<string>();
   let vacancies = 0;
+  let vacanciesUpNext = 0;
   let skippedSeats = 0;
   for (const [i, seat] of parsedSeats.entries()) {
     if (i >= boardSize) {
       if (!TRAILING_EMPTY_SEAT_RE.test(seat.name)) return { kind: 'board' };
       continue;
     }
+    // Literal template placeholders ("Name, Position") are blank inputs, not holders or vacancies.
+    if (isCoNoticeTemplatePlaceholder(seat.name)) {
+      skippedSeats++;
+      continue;
+    }
     if (CO_VACANT_RE.test(seat.name)) {
       vacancies++;
+      if (seat.choice === elected) vacanciesUpNext++;
       continue;
     }
     // Read seat by seat: refuse an unreadable seat or duplicate person without
@@ -485,6 +501,7 @@ export function parseCoNotice(
     ...(boardSize !== 5 ? { boardSize } : {}),
     members,
     vacancies,
+    ...(vacanciesUpNext > 0 ? { vacanciesUpNext } : {}),
     ...(skippedSeats > 0 ? { skippedSeats } : {}),
     ...(meeting ? { meetingSchedule: meeting.schedule, meetingTimes: [...meeting.classes] } : {}),
   });
@@ -502,6 +519,88 @@ export function noticeQuote(n: NoticeEvidence, member: NoticeEvidence['members']
     ...(member.up === null ? [] : [member.up ? elected : continuing]),
     n.dated,
   ].join(' … ');
+}
+
+export type CoDisclosureBoardEntry = {
+  readonly kind: 'member' | 'vacancy';
+  readonly name: string | null;
+  readonly printedTermEndYear: number | null;
+  readonly hasNextBallotMarker: boolean;
+  /**
+   * True when an explicit vacancy (or appointed fill) carries a later regular-election year
+   * (e.g. 2029) together with an asterisk/next-ballot marker requiring an earlier unexpired-term
+   * ballot check (e.g. May 2027).
+   */
+  readonly needsEarlyUnexpiredBallotCheck: boolean;
+};
+
+/**
+ * Repairs split 4-digit election years on a single PDF baseline (e.g. `202 9` -> `2029`)
+ * and parses C.R.S. § 32-1-809 disclosure board lines with leading or trailing `*` ballot
+ * markers while rejecting literal template placeholders such as `Name, Position`.
+ */
+export function parseCoDisclosureBoardLines(
+  lines: readonly string[],
+  nextRegularElectionYear: number,
+): readonly CoDisclosureBoardEntry[] {
+  const out: CoDisclosureBoardEntry[] = [];
+  for (const rawLine of lines) {
+    // Rejoin baseline-split four-digit years like "May 202 9" -> "May 2029".
+    const normalized = words(rawLine).replace(/\b(20\d)\s+(\d)\b/gu, '$1$2');
+    if (normalized === '') continue;
+
+    const hasLeadingStar = /^\*/u.test(normalized);
+    const hasTrailingStar =
+      /\*(?:\s*\([^)]*\))?$/u.test(normalized) || /\s\*(?:\s|$)/u.test(normalized);
+    const hasNextBallotMarker = hasLeadingStar || hasTrailingStar;
+
+    const yearMatch = /\b(20\d{2})\b/u.exec(normalized);
+    const printedTermEndYear = yearMatch?.[1] !== undefined ? Number(yearMatch[1]) : null;
+
+    // Strip leading/trailing ballot stars and trailing term-expiration clauses to isolate the cell label.
+    const stripped = words(
+      normalized
+        .replace(/^\*+\s*/u, '')
+        .replace(/\s*\*+$/u, '')
+        .replace(
+          /(?:[-–—|:]\s*)?(?:term(?:\s+(?:expires?|ending|ends?))?\s*:?\s*)?(?:may\s+)?20\d{2}\b.*$/iu,
+          '',
+        )
+        .replace(/\*+/gu, '')
+        .replace(/[-–—|:,]+$/u, ''),
+    );
+
+    if (stripped === '' || isCoNoticeTemplatePlaceholder(stripped)) continue;
+
+    if (CO_VACANT_RE.test(stripped)) {
+      out.push({
+        kind: 'vacancy',
+        name: null,
+        printedTermEndYear,
+        hasNextBallotMarker,
+        needsEarlyUnexpiredBallotCheck:
+          hasNextBallotMarker &&
+          printedTermEndYear !== null &&
+          printedTermEndYear > nextRegularElectionYear,
+      });
+      continue;
+    }
+
+    const person = personOf(stripped);
+    if (person === null) continue;
+
+    out.push({
+      kind: 'member',
+      name: person.full,
+      printedTermEndYear,
+      hasNextBallotMarker,
+      needsEarlyUnexpiredBallotCheck:
+        hasNextBallotMarker &&
+        printedTermEndYear !== null &&
+        printedTermEndYear > nextRegularElectionYear,
+    });
+  }
+  return out;
 }
 
 /** Contact-free citation quote for explicit printed vacant seats on a Colorado transparency notice. */

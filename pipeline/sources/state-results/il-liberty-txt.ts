@@ -950,6 +950,8 @@ export type IlLibertyTxtCountyConfig = {
   readonly dates: readonly string[];
 };
 
+export type IlLibertyCountyConfig = IlLibertyTxtCountyConfig;
+
 /**
  * Verified Illinois county portals on Liberty Systems (`accessliberty.com`) publishing
  * April 2023 and April 2025 consolidated election Comma Separated Files text exports.
@@ -986,6 +988,12 @@ export const IL_LIBERTY_TXT_COUNTIES: readonly IlLibertyTxtCountyConfig[] = Obje
     dates: ['2023-04-04', '2025-04-01'],
   },
   {
+    slug: 'livingston',
+    county: 'Livingston County',
+    countyFips: '17105',
+    dates: ['2023-04-04', '2025-04-01'],
+  },
+  {
     slug: 'mason',
     county: 'Mason County',
     countyFips: '17125',
@@ -1004,6 +1012,8 @@ export const IL_LIBERTY_TXT_COUNTIES: readonly IlLibertyTxtCountyConfig[] = Obje
     dates: ['2023-04-04', '2025-04-01'],
   },
 ]);
+
+export const IL_LIBERTY_COUNTIES: readonly IlLibertyCountyConfig[] = IL_LIBERTY_TXT_COUNTIES;
 
 const LIBERTY_BY_SLUG: ReadonlyMap<string, IlLibertyTxtCountyConfig> = new Map(
   IL_LIBERTY_TXT_COUNTIES.map((entry) => [entry.slug, entry]),
@@ -1112,6 +1122,7 @@ export const ilLibertyTxtResults: StateResultsSource = {
       electionLabel: electionLabelForDate(stored.date),
       observedDate: verifiedAtOf(stored).slice(0, 10),
       requireCertified: false,
+      skipBallotQuestions: true,
     });
     return Promise.resolve(parsed.tallies);
   },
@@ -1122,6 +1133,7 @@ export const ilLibertyTxtResults: StateResultsSource = {
       electionDate: date,
       electionLabel: electionLabelForDate(date),
       requireCertified: false,
+      skipBallotQuestions: true,
     });
     return Promise.resolve(parsed.tallies);
   },
@@ -1135,6 +1147,7 @@ export const ilLibertyTxtResults: StateResultsSource = {
         electionLabel: electionLabelForDate(stored.date),
         observedDate: verifiedAtOf(stored).slice(0, 10),
         requireCertified: false,
+        skipBallotQuestions: true,
       });
       return Promise.resolve(
         parsed.certification.accepted &&
@@ -1147,4 +1160,5 @@ export const ilLibertyTxtResults: StateResultsSource = {
   },
 };
 
+export const ilLibertyResults: StateResultsSource = ilLibertyTxtResults;
 export const SOURCE: StateResultsSource = ilLibertyTxtResults;

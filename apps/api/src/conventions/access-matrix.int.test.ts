@@ -38,17 +38,28 @@ const ALLOW_WHEN_SUSPENDED = [
   'deleteMe',
   'logout',
   'logoutAll',
+  'provePasskey',
   'recordAgeSignal',
   'recordConsent',
   'registerPushToken',
   'requestExport',
   'signInWithApple',
   'signInWithGoogle',
+  'signInWithPasskey',
+  'signUpWithPasskey',
+  'startPasskey',
   'updateNotificationSettings',
   'verifyEmailSignIn',
 ];
-// The routes that need a sign-in within 15 minutes: export, its download and deletion.
-const RECENT_SIGN_IN = ['deleteMe', 'getExportDownload', 'requestExport'];
+// The routes that need a sign-in within 15 minutes: export, its download, deletion and a change of
+// the ways to sign in. Removing a passkey asks for the touch of one instead.
+const RECENT_SIGN_IN = [
+  'addPasskey',
+  'deleteMe',
+  'getExportDownload',
+  'removeSignInMethod',
+  'requestExport',
+];
 // The reads a visitor has beside a signed-in person, whose view can hold less: a session that ended
 // is refused there and never becomes a visitor (D-1088).
 const STALE_SESSION_REFUSED = [

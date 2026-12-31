@@ -1,0 +1,85 @@
+# Verified voter-elected government units created after the Census Government Units Listing
+# snapshot that already held founding elections on official state ballots (DN-60).
+# Predecessor units (such as Alpine School District) are NOT ended early; they remain active
+# until statutory handover.
+
+- key: ut_new:aspen-peaks-school-district
+  state: UT
+  name: Aspen Peaks School District
+  kind: school_district
+  county_geoid: '49049'
+  county_name: Utah County
+  selection: elected
+  offices:
+    - office_type_id: school-board
+      title: 'Aspen Peaks School District Board of Education, {label}'
+      arrangement: by_district
+      seats: 7
+      label_pattern: 'District {n}'
+  predecessor_unit_name: Alpine School District
+  end_predecessor_early: false
+  founding_election_date: '2025-11-04'
+  source_url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
+  notes: 'Created from Alpine School District split; 7 single-member board districts elected on 2025-11-04. Do not end Alpine School District early.'
+
+- key: ut_new:lake-mountain-school-district
+  state: UT
+  name: Lake Mountain School District
+  kind: school_district
+  county_geoid: '49049'
+  county_name: Utah County
+  selection: elected
+  offices:
+    - office_type_id: school-board
+      title: 'Lake Mountain School District Board of Education, {label}'
+      arrangement: by_district
+      seats: 7
+      label_pattern: 'District {n}'
+  predecessor_unit_name: Alpine School District
+  end_predecessor_early: false
+  founding_election_date: '2025-11-04'
+  source_url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
+  notes: 'Created from Alpine School District split; 7 single-member board districts elected on 2025-11-04. Do not end Alpine School District early.'
+
+- key: ut_new:timpanogos-school-district
+  state: UT
+  name: Timpanogos School District
+  kind: school_district
+  county_geoid: '49049'
+  county_name: Utah County
+  selection: elected
+  offices:
+    - office_type_id: school-board
+      title: 'Timpanogos School District Board of Education, {label}'
+      arrangement: by_district
+      seats: 7
+      label_pattern: 'District {n}'
+  predecessor_unit_name: Alpine School District
+  end_predecessor_early: false
+  founding_election_date: '2025-11-04'
+  source_url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
+  notes: 'Created from Alpine School District split; 7 single-member board districts elected on 2025-11-04. Do not end Alpine School District early.'
+
+- key: ut_new:ogden-valley-city
+  state: UT
+  name: Ogden Valley city
+  kind: city
+  county_geoid: '49057'
+  county_name: Weber County
+  selection: elected
+  never_match_units:
+    - Ogden city
+  offices:
+    - office_type_id: mayor
+      title: 'Ogden Valley city Mayor'
+      arrangement: at_large
+      seats: 1
+      label_pattern: null
+    - office_type_id: city-council
+      title: 'Ogden Valley city Council, {label}'
+      arrangement: by_district
+      seats: 5
+      label_pattern: 'District {n}'
+  founding_election_date: '2025-11-04'
+  source_url: https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json
+  notes: 'Newly incorporated Utah municipality in Weber County; Mayor and 5 council seats elected on 2025-11-04. Never match Ogden Valley City contests to Ogden city.'

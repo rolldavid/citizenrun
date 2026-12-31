@@ -355,10 +355,10 @@ describe('the list of chats', () => {
     ['sync', inboxes.inboxSealSync],
     ['added', inboxes.inboxSealAdded],
     ['replaced', inboxes.inboxSealReplaced],
-    ['recovery', inboxes.inboxSealRecovery],
-  ])('has one line at a time for %s', async (_name, vm) => {
+    ['recovery', inboxes.inboxSealRecovery, 'unlock.card'],
+  ])('has one line at a time for %s', async (_name, vm, id = 'sealed.card') => {
     await draw(<InboxScreenView vm={vm} />);
-    expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);
+    expect(screen.getAllByTestId(id)).toHaveLength(1);
   });
 
   it('names no other device while none can be connected', async () => {
