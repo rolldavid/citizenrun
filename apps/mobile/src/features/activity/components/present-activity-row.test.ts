@@ -766,6 +766,16 @@ describe('presentActivityRow', () => {
     }
   });
 
+  it('a change of the ways to sign in says so', () => {
+    for (const [kind, sentence] of [
+      ['way_in_added', 'A way to sign in was added to your account.'],
+      ['way_in_removed', 'A way to sign in was removed from your account.'],
+    ] as const) {
+      const row = rowOf(notice(kind, 'user'));
+      expect(presentActivityRow(row, t, ctx)?.accessibleText).toBe(sentence);
+    }
+  });
+
   it('a sanction in a chat says what it means and where to appeal, when there is an address', () => {
     const withAddress = { ...ctx, supportEmail: 'help@example.org' };
     for (const [kind, sentence] of [

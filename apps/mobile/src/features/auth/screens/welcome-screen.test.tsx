@@ -36,7 +36,7 @@ describe('WelcomeScreen', () => {
       'Sign up or sign in',
     ]);
     expect(screen.getByRole('img', { name: BRAND.displayName })).toBeTruthy();
-    expect(screen.getByTestId('auth.email-field')).toBeTruthy();
+    expect(screen.getByTestId('auth.passkey-button')).toBeTruthy();
   });
 
   it('keeps the page to return to', () => {

@@ -33,6 +33,11 @@ function signedInWithin(viewer: Viewer, now: Date, windowMs: number): boolean {
   return viewer.authenticatedAt.getTime() > now.getTime() - windowMs;
 }
 
+/** Whether the person signed in within the last 15 minutes, as gate 5 asks (L-gates). */
+export function hasRecentSignIn(viewer: Viewer, now: Date): boolean {
+  return signedInWithin(viewer, now, SENSITIVE_RECENT_SIGNIN_MS);
+}
+
 // Gate 4's role, list and status conditions (D-437).
 function isAdminAccount(viewer: Viewer, adminEmails: AdminEmails): boolean {
   return (
@@ -78,7 +83,7 @@ export function evaluateGates(input: {
     }
   }
   // Gate 5.
-  if (meta.recentSignIn === '15m' && !signedInWithin(viewer, now, SENSITIVE_RECENT_SIGNIN_MS)) {
+  if (meta.recentSignIn === '15m' && !hasRecentSignIn(viewer, now)) {
     return 'recent_sign_in_required';
   }
   // Gate 6 (L-suspension), on optional routes too.

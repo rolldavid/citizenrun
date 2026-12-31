@@ -63,6 +63,8 @@ export const FormEntrySchema = z.strictObject({
       ),
   ]),
   source_url: SafeUrlSchema.refine((url) => !url.includes('#'), 'a form URL holds no #'),
+  /** Optional official listing page URL that links to this filing form, watched for new editions. */
+  list_page_url: SafeUrlSchema.optional(),
   // Optional for reviewed statewide blanks without a fill map. A changed file returns to review.
   reviewed_sha256: Hex64Schema.optional(),
   // Reviewed instructions, portals and election-specific archives are evidence of a

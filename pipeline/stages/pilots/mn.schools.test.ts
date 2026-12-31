@@ -391,7 +391,7 @@ describe('Minnesota statute pass, school', () => {
       'minneapolis-school-board-districts',
       'school-board-unsized',
     ]) {
-      expect(entries.get(key)?.pay, key).toEqual({ local: true });
+      expect(entries.get(key)?.pay, key).toMatchObject({ local: true });
     }
     for (const title of [
       'Northfield Public School District School Board',

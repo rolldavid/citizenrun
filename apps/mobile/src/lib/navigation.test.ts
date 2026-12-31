@@ -338,6 +338,7 @@ describe('the record pages', () => {
     const expected: Record<RouteClass, boolean> = {
       public: true,
       auth: true,
+      return: true,
       record_page: true,
       onboarding: false,
       session: false,

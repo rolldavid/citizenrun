@@ -195,6 +195,7 @@ describe('GET /v1/measures/:idOrSlug', () => {
   });
 
   it('envelope on every error', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     await expectEnvelope(await get(measure(0).slug), 'not_found');
     await turnOn();
     await expectEnvelope(await get(UNKNOWN_SLUG), 'not_found');
@@ -226,6 +227,7 @@ describe('GET /v1/measures/:idOrSlug', () => {
   });
 
   it('switch off is 404', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     const off = await get(measure(0).slug);
     expect(off.status).toBe(404);
     const offText = await off.text();
@@ -235,6 +237,7 @@ describe('GET /v1/measures/:idOrSlug', () => {
   });
 
   it('no-store', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     await expectEnvelope(await get(measure(0).slug), 'not_found');
     await turnOn();
     await okBody(await get(measure(0).slug));

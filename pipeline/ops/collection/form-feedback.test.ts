@@ -15,6 +15,7 @@ import {
   assessForm,
   FORM_REPORT,
   FormReportSchema,
+  formEditionAlarmLines,
   orderFormRun,
   rankFormRun,
 } from './form-feedback.ts';
@@ -261,5 +262,41 @@ describe('official form reconciliation', () => {
     expect(await orderFormRun({ ...ctx, today: '2026-12-19' }, chosen, false)).toEqual(chosen);
     await bucket.putBytes(manifest, Buffer.from('changed bytes'), 'application/json');
     expect(await orderFormRun(ctx, chosen, false)).toEqual(chosen);
+  });
+
+  it('routes edition-guard alarms to past-edition/review-file and formats zero-PII summary lines', () => {
+    const f = fixture();
+    const staleAlarm = {
+      state: 'OH',
+      formId: form.id,
+      title: form.title,
+      reason: 'stale_edition' as const,
+      detectedYear: 2026,
+      nextElectionYear: 2027,
+      listPageUrl: 'https://elections.example.gov/forms',
+    };
+    // Held and unpublished -> past-edition
+    expect(
+      assessForm({
+        ...f,
+        staged: new Map(),
+        published: new Map(),
+        check: { ...f.check, held: true, route: 'past-edition' },
+        editionAlarm: staleAlarm,
+      }),
+    ).toMatchObject({ next: 'past-edition', staged: 0, published: 0 });
+    // Still published -> publish (withdraw)
+    expect(
+      assessForm({
+        ...f,
+        staged: new Map(),
+        check: { ...f.check, held: true, route: 'past-edition' },
+        editionAlarm: staleAlarm,
+      }),
+    ).toMatchObject({ next: 'publish' });
+
+    const lines = formEditionAlarmLines([staleAlarm]).join('\n');
+    expect(lines).toContain('stale_edition=1');
+    expect(lines).toContain('| OH | oh-example | stale_edition | 2026 | 2027 |');
   });
 });

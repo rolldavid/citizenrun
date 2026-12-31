@@ -35,6 +35,10 @@ import {
   WV_WVML_MUNICIPAL_WEBSITES,
   readWvWvmlMunicipalWebsites,
 } from '../../../sources/state-local-rosters/wv-wvml-municipal-websites.ts';
+import {
+  WV_MUNICIPAL_VOTE_ARTICLES,
+  readWvMunicipalVoteArticles,
+} from '../../../sources/state-local-rosters/wv-municipal-vote-articles.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WV_COURTS.key, readWvCourts],
@@ -67,6 +71,7 @@ export const READERS: readonly DirectoryReader[] = [
     WV_REPUBLICAN_DISTRICT_EXECUTIVE_COMMITTEES.key,
     (ctx) => readWvRepublicanDistrictExecutiveCommittees(ctx),
   ],
+  [WV_MUNICIPAL_VOTE_ARTICLES.key, (ctx) => readWvMunicipalVoteArticles(ctx)],
   [WV_SAO_AUDITS.key, (ctx) => readWvSaoAudits(ctx)],
 ];
 

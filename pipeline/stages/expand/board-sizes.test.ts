@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { loadSources, sourceHosts } from '../../lib/data-files.ts';
 import { parseYaml } from '../../lib/yaml.ts';
 import { parseTxConstableAgency } from '../../sources/state-local-rosters/tx-constables.ts';
-import type { TemplateOutput } from '../../templates/output.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import type { TemplateOutput } from '../../templates/output.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import { findLostNextVotesAfterBoardSizes } from '../s04-expand.ts';
 import { mergeRosterHolders } from '../s09-local.ts';
@@ -107,6 +107,14 @@ describe('verified board sizes', () => {
     expect(
       file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
     ).toBe(2295);
+    const paMagisterial = file.sizes.filter(
+      (r) => r.state === 'PA' && r.office_type_id === 'justice-of-the-peace',
+    );
+    expect(paMagisterial).toHaveLength(66);
+    expect(paMagisterial.reduce((sum, r) => sum + r.seats, 0)).toBe(497);
+    expect(paMagisterial.find((r) => r.unit_key === 'census:133449')?.seats).toBe(16);
+    expect(paMagisterial.find((r) => r.unit_key === 'census:173742')?.seats).toBe(10);
+    expect(paMagisterial.find((r) => r.unit_key === 'census:193970')?.seats).toBe(45);
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
@@ -371,6 +379,43 @@ describe('verified board sizes', () => {
       expect(row?.seats, unitKey).toBe(expectedSeats);
       expect(row?.mayor_in_number, unitKey).toBeUndefined();
     }
+
+    // Colorado verified seven-seat fire protection districts and Grand Valley Drainage District.
+    const southMetro = file.sizes.find(
+      (r) =>
+        r.state === 'CO' &&
+        r.unit_key === 'census:183658' &&
+        r.office_type_id === 'fire-district-board',
+    );
+    expect(southMetro?.seats).toBe(7);
+    expect(southMetro?.replaces_default).toBe(true);
+    expect(file.sources[southMetro?.source ?? -1]?.url).toBe(
+      'https://www.southmetro.org/board-of-directors-election-information',
+    );
+
+    const monumentFire = file.sizes.find(
+      (r) =>
+        r.state === 'CO' &&
+        r.unit_key === 'census:236598' &&
+        r.office_type_id === 'fire-district-board',
+    );
+    expect(monumentFire?.seats).toBe(7);
+    expect(monumentFire?.replaces_default).toBe(true);
+    expect(file.sources[monumentFire?.source ?? -1]?.url).toBe(
+      'https://www.monumentfire.org/board-and-finances',
+    );
+
+    const grandValley = file.sizes.find(
+      (r) =>
+        r.state === 'CO' &&
+        r.unit_key === 'census:143878' &&
+        r.office_type_id === 'special-district-other',
+    );
+    expect(grandValley?.seats).toBe(3);
+    expect(grandValley?.arrangement).toBe('district');
+    expect(file.sources[grandValley?.source ?? -1]?.url).toBe(
+      'https://olls.info/crs/crs2026-title-37.htm',
+    );
   });
 
   it('flags every row whose derived_from or quote states + 1 mayor with mayor_in_number: true', async () => {
@@ -2487,6 +2532,61 @@ describe('verified board sizes', () => {
     ]) {
       expect(sizeOf('UT', unitKey, 'school-board'), unitKey).toBe(7);
     }
+
+    // Verified New York school boards from data/board-size-rules/ny-school-boards.yaml
+    // (95 newly graduated + 4 already in verified-board-sizes.yaml = 99 boards, 681 seats).
+    for (const [unitKey, expected] of [
+      ['census:188441', 7], // Hilton CSD
+      ['census:117844', 7], // Brighton CSD
+      ['census:181589', 9], // Canandaigua City SD
+      ['census:202270', 7], // Fairport CSD
+      ['census:181552', 9], // East Irondequoit CSD
+      ['census:117873', 9], // Baldwinsville CSD
+      ['census:181568', 7], // Hicksville UFSD
+      ['census:117812', 7], // Evans-Brant CSD (Lake Shore)
+      ['census:117791', 9], // Pine Valley CSD (South Dayton)
+      ['census:117803', 5], // Franklin CSD
+    ] as const) {
+      expect(sizeOf('NY', unitKey, 'school-board'), unitKey).toBe(expected);
+    }
+  });
+
+  it('loads all 66 PA Magisterial District Judge size rows (497 seats) with zero collisions against verified-board-sizes.yaml', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    const { parseYamlWith } = await import('../../lib/yaml.ts');
+    const { repoRoot } = await import('../shared/repo.ts');
+    const { VerifiedBoardSizesFileSchema } = await import('./board-sizes.ts');
+
+    const root = repoRoot();
+    const [baseText, paText] = await Promise.all([
+      readFile(join(root, 'data', 'verified-board-sizes.yaml'), 'utf8'),
+      readFile(join(root, 'data', 'board-size-rules', 'pa-magisterial-judges.yaml'), 'utf8'),
+    ]);
+    const base = parseYamlWith(
+      baseText,
+      'data/verified-board-sizes.yaml',
+      VerifiedBoardSizesFileSchema,
+    );
+    const pa = parseYamlWith(
+      paText,
+      'data/board-size-rules/pa-magisterial-judges.yaml',
+      VerifiedBoardSizesFileSchema,
+    );
+
+    expect(pa.sizes).toHaveLength(66);
+    expect(pa.sizes.reduce((sum, row) => sum + row.seats, 0)).toBe(497);
+    expect(pa.sizes.find((row) => row.unit_key === 'census:133449')?.seats).toBe(16);
+    expect(pa.sizes.find((row) => row.unit_key === 'census:173742')?.seats).toBe(10);
+    expect(pa.sizes.find((row) => row.unit_key === 'census:193970')?.seats).toBe(45);
+
+    const baseKeys = new Set(
+      base.sizes.map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`),
+    );
+    const collisions = pa.sizes
+      .map((row) => `${row.state}|${row.unit_key}|${row.office_type_id}`)
+      .filter((key) => baseKeys.has(key));
+    expect(collisions).toEqual([]);
   });
   it('loads verified Alaska school board, borough assembly, and home-rule city sizes with citations', async () => {
     const file = await loadVerifiedBoardSizes();
@@ -4020,6 +4120,37 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
 
+  it('loads Pokegama Township and Fredenberg Township five-seat supervisor boards from data/board-size-rules/mn-iron-range-townships.yaml', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const pokegama = file.sizes.find(
+      (r) =>
+        r.state === 'MN' && r.unit_key === 'census:129022' && r.office_type_id === 'township-board',
+    );
+    expect(pokegama).toMatchObject({
+      seats: 5,
+      basis: 'official_source',
+      arrangement: 'at_large',
+      grade: 'A',
+      replaces_default: true,
+    });
+    expect(file.sources[pokegama?.source ?? -1]?.url).toBe(
+      'https://pokegamatownship.gov/contact-us',
+    );
+
+    const fredenberg = file.sizes.find(
+      (r) =>
+        r.state === 'MN' && r.unit_key === 'census:168387' && r.office_type_id === 'township-board',
+    );
+    expect(fredenberg).toMatchObject({
+      seats: 5,
+      basis: 'official_source',
+      arrangement: 'at_large',
+      grade: 'A',
+      replaces_default: true,
+    });
+    expect(file.sources[fredenberg?.source ?? -1]?.url).toBe('https://fredenberg.org/board/');
+  });
+
   it('loads midsize city board-size corrections and board-chosen mayor removals without duplicates', async () => {
     const file = await loadVerifiedBoardSizes();
 
@@ -4386,6 +4517,248 @@ describe('verified board sizes', () => {
       kind: 'shared_non_national_url',
       sourceState: 'CA,TX',
     });
+  });
+
+  it('carries the template term_years onto graduated placeholder offices and lets size-row term_years win when it differs', () => {
+    const utCouncilSlug = 'ut-west-jordan-city-council';
+    const utSchoolSlug = 'ut-davis-school-district-board-of-education';
+    const overrideTermSlug = 'ut-vineyard-city-council';
+    const template = {
+      state: 'UT',
+      schema_version: 1,
+      checked_at: '2026-12-20T00:00:00.000Z',
+      grounded: {
+        'government_types.0.offices.0.term_years': {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+        'government_types.1.offices.0.term_years': {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'b'.repeat(64),
+        },
+      },
+      template: {
+        schema_version: 1,
+        state: 'UT',
+        government_types: [
+          {
+            key: 'municipality',
+            kind: 'city',
+            offices: [
+              {
+                key: 'city-council',
+                office_type: 'city-council',
+                term_years: {
+                  value: 4,
+                  source_url:
+                    'https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html',
+                  quote:
+                    'The officers elected shall continue in the office to which they were elected for four years',
+                  citation: 'Utah Code 10-3-201(1)',
+                },
+              },
+            ],
+          },
+          {
+            key: 'school-district',
+            kind: 'school_district',
+            offices: [
+              {
+                key: 'local-board-of-education',
+                office_type: 'school-board',
+                term_years: {
+                  value: 4,
+                  source_url:
+                    'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S203_2025121120260208.html',
+                  quote:
+                    'The term of office for an individual elected to a local board of education is four years',
+                  citation: 'Utah Code 20A-14-203(2)(a)',
+                },
+              },
+            ],
+          },
+        ],
+        special_districts: [],
+        statewide: [],
+        party_committee: { offices: [] },
+      },
+    } as unknown as Parameters<typeof applyVerifiedBoardSizes>[0]['template'];
+
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          { url: 'https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json' },
+        ],
+        sizes: [
+          {
+            state: 'UT',
+            unit_key: 'census:490101',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'UT',
+            unit_key: 'census:490200',
+            office_type_id: 'school-board',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'UT',
+            unit_key: 'census:490105',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            term_years: 2,
+          },
+        ],
+        removals: [],
+      },
+      'UT',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      template,
+      offices: [
+        sampleOffice({
+          slug: utCouncilSlug,
+          jurisdiction_key: 'census:490101',
+          office_type_id: 'city-council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleOffice({
+          slug: utSchoolSlug,
+          jurisdiction_key: 'census:490200',
+          office_type_id: 'school-board',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleOffice({
+          slug: overrideTermSlug,
+          jurisdiction_key: 'census:490105',
+          office_type_id: 'city-council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: utCouncilSlug,
+          template_key: 'city-council',
+          jurisdiction_key: 'census:490101',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: utSchoolSlug,
+          template_key: 'local-board-of-education',
+          jurisdiction_key: 'census:490200',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: overrideTermSlug,
+          template_key: 'city-council',
+          jurisdiction_key: 'census:490105',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    const council = out.offices.find((o) => o.slug === utCouncilSlug);
+    const school = out.offices.find((o) => o.slug === utSchoolSlug);
+    const override = out.offices.find((o) => o.slug === overrideTermSlug);
+    expect(council?.term_years).toBe(4);
+    expect(council?.field_meta['term_years']?.rule_citation).toBe('Utah Code 10-3-201(1)');
+    expect(out.officeRefs.find((r) => r.slug === utCouncilSlug)?.term_years).toBe(4);
+    expect(school?.term_years).toBe(4);
+    expect(school?.field_meta['term_years']?.rule_citation).toBe('Utah Code 20A-14-203(2)(a)');
+    expect(out.officeRefs.find((r) => r.slug === utSchoolSlug)?.term_years).toBe(4);
+    // Size-row term_years overrides the template's 4-year term.
+    expect(override?.term_years).toBe(2);
+    expect(out.officeRefs.find((r) => r.slug === overrideTermSlug)?.term_years).toBe(2);
+  });
+
+  it('overrides the 3-seat default to 5 seats for the 7 five-seat Wisconsin towns', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wi = verifiedBoardSizesForState(file, 'WI');
+    const fiveSeatTowns = [
+      'census:115185',
+      'census:177677',
+      'census:177680',
+      'census:177735',
+      'census:209865',
+      'census:209867',
+      'census:209912',
+    ];
+    for (const unitKey of fiveSeatTowns) {
+      const entry = wi.sizes.get(`${unitKey}|township-board`);
+      expect(entry?.seats, unitKey).toBe(5);
+      expect(entry?.replacesDefault, unitKey).toBe(true);
+    }
+
+    const harmony = sampleOffice({
+      source_key: 'wi-harmony-town-board',
+      slug: 'wi-harmony-town-board',
+      jurisdiction_key: 'census:209912',
+      district_key: 'tiger:cousub:5510532750',
+      office_type_id: 'township-board',
+      title: 'Harmony town Board Supervisor',
+      placeholder: false,
+      seats: 3,
+      body_size: 3,
+    });
+    const harmonyRef = sampleRef({
+      slug: harmony.slug,
+      identity: `${harmony.jurisdiction_key}|wi-muni-town-board|${harmony.district_key}`,
+      jurisdiction_key: harmony.jurisdiction_key,
+      jurisdiction_kind: 'township',
+      office_type_id: 'township-board',
+      district_key: harmony.district_key,
+      county_geoid: '55105',
+      template_key: 'wi-muni-town-board',
+      seats: 3,
+      body_size: 3,
+      term_years: 2,
+      schedule: 'wi_muni_town',
+    });
+    const out = applyVerifiedBoardSizes({
+      data: wi,
+      checkedAt: '2026-12-28T12:00:00.000Z',
+      offices: [harmony],
+      officeRefs: [harmonyRef],
+      officePowers: [],
+    });
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(5);
+    expect(out.offices[0]?.body_size).toBe(5);
+    expect(out.officeRefs[0]?.seats).toBe(5);
   });
 
   it('keeps an office unchanged and increments skippedInvalid instead of throwing when schema validation fails', () => {

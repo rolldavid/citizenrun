@@ -28,8 +28,8 @@ export type WebAssets = {
   shell: ShellTemplate;
   /** The shell of a page: with the joined file of its own code, where the export has one. */
   shellAt: (path: string, query?: URLSearchParams) => ShellTemplate;
-  /** How many ways to sign in the build offers beside email: the form keeps their place. */
-  otherWaysIn: 0 | 1 | 2;
+  /** How many providers the build offers to sign in with: the first view of sign-in draws each. */
+  otherWaysIn: 0 | 1;
   csp: { header: string; value: string };
   root: string;
   compressed: ReadonlyMap<string, CompressedFile>;

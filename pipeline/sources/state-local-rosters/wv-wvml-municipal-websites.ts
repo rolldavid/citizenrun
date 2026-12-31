@@ -167,3 +167,20 @@ export async function readWvWvmlMunicipalWebsites(ctx: RunContext): Promise<Dire
     unreadLines,
   };
 }
+
+export {
+  deduplicateSitewideFooterEvidence,
+  parseWvRansonCouncilHtml,
+  parseWvRansonVacancyHtml,
+  parseWvWeirtonFooterRosterHtml,
+  reconcileWvAuditEntity,
+  WV_MUNICIPAL_PAGE_URLS,
+} from './wv-municipal-pages.ts';
+export type {
+  WvAuditEntityReconciliation,
+  WvAuditJoinDisposition,
+  WvRansonSeatObservation,
+  WvVacancyAnnouncement,
+  WvWeirtonFooterExtraction,
+  WvWeirtonFooterRow,
+} from './wv-municipal-pages.ts';

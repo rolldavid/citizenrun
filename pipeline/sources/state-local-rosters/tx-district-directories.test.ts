@@ -176,4 +176,125 @@ describe('Texas shared special-district WordPress directories', () => {
       ['Morgan Reid', '2030-05-04'],
     ]);
   });
+
+  it('parses Name of Office and NAME, TERM OF OFFICE FOR EACH BOARD MEMBER layouts (Riceland MUD 2 & 3 style) with all-caps names and tables', () => {
+    const ricelandMud2Html = `
+      <h3>Name of Office for Each Board Member</h3>
+      <p>Position No. 1: AVERY HOLLOW — President (May 2024 – May 2028)</p>
+      <p>Position No. 2: JORDAN BROOK — Vice President (May 2024 – May 2028)</p>
+      <p>Position No. 3: CASEY VALE, JR. — Secretary (May 2026 – May 2030)</p>
+      <p>Position No. 4: MORGAN PINE III — Assistant Vice President (May 2026 – May 2030)</p>
+      <p>Position No. 5: TAYLOR REED — Assistant Secretary (Nov. 2028)</p>
+      <h3>OFFICIAL CONTACT INFORMATION FOR EACH BOARD MEMBER</h3>
+      <p>Avery Hollow — 100 Civic Plaza, Suite 400, Anytown, TX 77001 — 555-010-1234 — board@example.invalid</p>
+    `;
+
+    const ricelandMud3Html = `
+      <h2>NAME, TERM OF OFFICE FOR EACH BOARD MEMBER</h2>
+      <table>
+        <thead>
+          <tr><th>Director</th><th>Office</th><th>Term of Office</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AVERY HOLLOW</td><td>President</td><td>May 2024 – May 2028</td></tr>
+          <tr><td>JORDAN BROOK</td><td>Vice President</td><td>May 2024 – May 2028</td></tr>
+          <tr><td>CASEY VALE</td><td>Secretary</td><td>May 2026 – May 2030</td></tr>
+          <tr><td>MORGAN PINE</td><td>Assistant Secretary</td><td>May 2026 – May 2030</td></tr>
+          <tr><td>TAYLOR REED</td><td>Director</td><td>May 2026 – May 2030</td></tr>
+        </tbody>
+      </table>
+      <h2>OFFICIAL CONTACT INFORMATION FOR EACH BOARD MEMBER</h2>
+      <p>District Attorney: Quinn Counsel, LLP — 555-010-9999 — counsel@example.invalid</p>
+    `;
+
+    const mud2Board = parseTxDirectoryBoardHtml(ricelandMud2Html);
+    expect(mud2Board).not.toBeNull();
+    expect(mud2Board?.board).toHaveLength(5);
+    expect(mud2Board?.board.map((m) => [m.name, m.role, m.term])).toEqual([
+      ['Avery Hollow', 'President', '2028-05'],
+      ['Jordan Brook', 'Vice President', '2028-05'],
+      ['Casey Vale, Jr.', 'Secretary', '2030-05'],
+      ['Morgan Pine III', 'Assistant Vice President', '2030-05'],
+      ['Taylor Reed', 'Assistant Secretary', '2028-11'],
+    ]);
+
+    const mud3Board = parseTxDirectoryBoardHtml(ricelandMud3Html);
+    expect(mud3Board).not.toBeNull();
+    expect(mud3Board?.board).toHaveLength(5);
+    expect(mud3Board?.board.map((m) => [m.name, m.role, m.term])).toEqual([
+      ['Avery Hollow', 'President', '2028-05'],
+      ['Jordan Brook', 'Vice President', '2028-05'],
+      ['Casey Vale', 'Secretary', '2030-05'],
+      ['Morgan Pine', 'Assistant Secretary', '2030-05'],
+      ['Taylor Reed', 'Director', '2030-05'],
+    ]);
+
+    const pages: WpPageItem[] = [
+      {
+        link: 'https://districtdirectory.org/riceland-mud-2/',
+        modified: '2026-12-15T10:00:00',
+        title: { rendered: 'Riceland Municipal Utility District No. 2' },
+        content: { rendered: ricelandMud2Html },
+      },
+      {
+        link: 'https://districtdirectory.org/riceland-mud-3/',
+        modified: '2026-12-15T10:00:00',
+        title: { rendered: 'Riceland Municipal Utility District No. 3' },
+        content: { rendered: ricelandMud3Html },
+      },
+    ];
+
+    const parsed = parseTxDistrictDirectoryPages(pages, { readOn: READ_ON });
+    expect(parsed.rows).toHaveLength(10);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(JSON.stringify(parsed)).not.toMatch(
+      /555-010|example\.invalid|100 Civic Plaza|Quinn Counsel/i,
+    );
+  });
+
+  it('never matches OFFICIAL CONTACT INFORMATION FOR EACH BOARD MEMBER blocks', () => {
+    const contactOnlyHtml = `
+      <h2>OFFICIAL CONTACT INFORMATION FOR EACH BOARD MEMBER</h2>
+      <p>Avery Hollow — President — 100 Main Street, Suite 200 — 555-010-2222 — avery@example.invalid</p>
+      <p>Jordan Brook — Vice President — 200 Oak Avenue — 555-010-3333 — jordan@example.invalid</p>
+      <h3>Official Contact Information for Each Board Member:</h3>
+      <p>Casey Vale — Secretary — P.O. Box 1234 — 555-010-4444</p>
+      <h3>Name and Official Contact Information for Each Board Member</h3>
+      <p>Morgan Pine — Director — 555-010-5555</p>
+    `;
+
+    expect(parseTxDirectoryBoardHtml(contactOnlyHtml)).toBeNull();
+
+    const parsed = parseTxDistrictDirectoryPages(
+      [
+        {
+          link: 'https://districtdirectory.org/chambers-county-mud-99/',
+          modified: '2026-12-15T10:00:00',
+          title: { rendered: 'Chambers County MUD No. 99' },
+          content: { rendered: contactOnlyHtml },
+        },
+      ],
+      { readOn: READ_ON },
+    );
+    expect(parsed.rows).toEqual([]);
+  });
+
+  it('stops cleanly and reports refused when the host refuses requests', async () => {
+    const fetcher: Fetcher = {
+      ...fakeFetcher(createMemoryBucket(), {}),
+      stream(req) {
+        return Promise.resolve({
+          kind: 'challenge' as const,
+          status: 403,
+          finalUrl: req.url,
+          reason: 'bot_challenge',
+        });
+      },
+    };
+    const read = await readTxDistrictDirectories(
+      { fetcher, today: READ_ON },
+      { hosts: ['districtdirectory.org'] },
+    );
+    expect(read.kind).toBe('refused');
+  });
 });

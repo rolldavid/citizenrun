@@ -193,6 +193,35 @@ export function iowaTownshipCousubs(
 }
 
 /**
+ * Kansas civil townships omitted from the Census of Governments (such as active voting townships
+ * in Lincoln, Marion, Morton, Pottawatomie, and other counties) are supplemented from the TIGER
+ * COUSUB layer (`tiger:cousub:20<county3><cousub5>`). Independent cities (K.S.A. 25-1601 city
+ * townships) and undefined subdivisions (`00000`) are excluded; only unjoined real civil townships
+ * (`* township`) are returned.
+ */
+export function kansasTownshipCousubs(
+  state: string,
+  cousubs: readonly { readonly geoid: string; readonly namelsad: string }[],
+  owners: ReadonlyMap<string, string>,
+): { readonly geoid: string; readonly namelsad: string }[] {
+  if (state !== 'KS') return [];
+  const townships: { readonly geoid: string; readonly namelsad: string }[] = [];
+  for (const feature of cousubs) {
+    if (
+      !/^20\d{8}$/.test(feature.geoid) ||
+      feature.geoid.endsWith('00000') ||
+      !/\btownship$/iu.test(feature.namelsad)
+    ) {
+      continue;
+    }
+    if (!owners.has(featureId({ layer: 'cousub', geoid: feature.geoid }))) {
+      townships.push({ geoid: feature.geoid, namelsad: feature.namelsad });
+    }
+  }
+  return townships;
+}
+
+/**
  * The PID6s whose override sets a place code (D-887) and which joined no feature with it: TIGER has
  * no such code for the unit, so the override is refused. Only the state's units are looked at.
  */

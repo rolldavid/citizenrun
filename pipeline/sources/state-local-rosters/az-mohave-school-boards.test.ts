@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import {
+  AZ_MOHAVE_CANCELLATIONS_2026_URL,
   AZ_MOHAVE_SCHOOL_BOARDS,
   AZ_MOHAVE_SCHOOL_BOARDS_URL,
   SOURCE_IDS,
   parseAzMohaveAppointmentsHtml,
   parseAzMohaveCancellationLines,
+  parseAzMohaveCancellationsPdfText,
   parseAzMohaveResultsLines,
   parseAzMohaveSchoolBoardsHtml,
   parseMohaveTermDetails,
@@ -295,6 +297,35 @@ describe('az-mohave-school-boards', () => {
     });
 
     expect(placed.holdings.map((h) => h.name)).toEqual(['David Rose']);
+  });
+
+  it('parses Mohave 2026 school cancellation PDF text, handles write-in suffix, counts open seats, and rejects district names as persons', () => {
+    const cancelText = [
+      '2026 SCHOOL DISTRICT GOVERNING BOARD ELECTION CANCELLATIONS',
+      'Hackberry Elementary School District #3',
+      'Avery Mercer\t4 Year Term',
+      'Quinn Halstead - write in\t2 Year Term',
+      'Mohave Valley Elementary School District #16',
+      'Colorado River\t4 Year Term',
+      'Rowan Dawson\t4 Year Term',
+      'No Candidate - 1 seat open',
+      'Owens-Whitney Elementary School District #6',
+      'No Candidates Filed (2 seats)',
+    ].join('\n');
+
+    const res = parseAzMohaveCancellationsPdfText(cancelText, {
+      sourceUrl: AZ_MOHAVE_CANCELLATIONS_2026_URL,
+      readOn: '2026-12-29',
+      electionYear: 2026,
+    });
+
+    expect(res.openSeats).toBe(3);
+    expect(res.rows.map((r) => [r.unit.name, r.holder?.full, r.termYears, r.termEnd])).toEqual([
+      ['Hackberry Elementary School District', 'Avery Mercer', 4, '2030-12-31'],
+      ['Hackberry Elementary School District', 'Quinn Halstead', 2, '2028-12-31'],
+      ['Mohave Valley Elementary School District', 'Rowan Dawson', 4, '2030-12-31'],
+    ]);
+    expect(res.rows.some((r) => r.holder?.full.includes('Colorado River'))).toBe(false);
   });
 
   it('expands colspan expiration notes, preserves outgoing rows and original-vs-interim term ends, and holds appointment collisions', () => {

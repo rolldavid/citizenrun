@@ -4862,6 +4862,9 @@ government_types:
           name_pattern: '^(Angel Fire village|Aztec city|Bayard city|Bosque Farms village|Capitan village|Carlsbad city|Cimarron village|Columbus village|Corrales village|Eagle Nest village|Farmington city|Hagerman town)$'
           population_min: null
           population_max: 29999
+          exclude_unit_keys:
+            - census:170381
+            - census:208797
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -4932,6 +4935,9 @@ government_types:
           name_pattern: '^(Hatch village|Hope village|Hurley town|Jal city|Lake Arthur town|Los Lunas village|Loving village|Magdalena village|Milan village|Mountainair town|Raton city|Roswell city|Santa Clara village)$'
           population_min: null
           population_max: 29999
+          exclude_unit_keys:
+            - census:170386
+            - census:170390
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5072,6 +5078,9 @@ government_types:
           name_pattern: '^(Angel Fire village|Aztec city|Bayard city|Bosque Farms village|Capitan village|Carlsbad city|Cimarron village|Columbus village|Corrales village|Eagle Nest village|Farmington city|Hagerman town)$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:170381
+            - census:208797
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5111,6 +5120,9 @@ government_types:
           name_pattern: '^(Hatch village|Hope village|Hurley town|Jal city|Lake Arthur town|Los Lunas village|Loving village|Magdalena village|Milan village|Mountainair town|Raton city|Roswell city|Santa Clara village)$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:170386
+            - census:170390
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5228,6 +5240,10 @@ government_types:
           name_pattern: '^(Carrizozo town|Causey village|Corona village|Cuba village|Des Moines village|Dora village|Elephant Butte city|Elida town|Encino village|Floyd village|Folsom village|Grady village|Grants city)$'
           population_min: null
           population_max: 29999
+          exclude_unit_keys:
+            - census:131036
+            - census:170392
+            - census:208800
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5298,6 +5314,8 @@ government_types:
           name_pattern: '^(Grenville village|Hobbs city|House village|Kirtland town|Las Vegas city|Logan village|Maxwell village|Mosquero village|Pecos village|Reserve village|Roy village|San Jon village)$'
           population_min: null
           population_max: 29999
+          exclude_unit_keys:
+            - census:170399
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5368,6 +5386,9 @@ government_types:
           name_pattern: '^(Taos Ski Valley village|Truth or Consequences city|Virden village|Wagon Mound village|Willard village|Williamsburg village)$'
           population_min: null
           population_max: 29999
+          exclude_unit_keys:
+            - census:131037
+            - census:170409
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5438,6 +5459,10 @@ government_types:
           name_pattern: '^(Carrizozo town|Causey village|Corona village|Cuba village|Des Moines village|Dora village|Elephant Butte city|Elida town|Encino village|Floyd village|Folsom village|Grady village|Grants city)$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:131036
+            - census:170392
+            - census:208800
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5477,6 +5502,8 @@ government_types:
           name_pattern: '^(Grenville village|Hobbs city|House village|Kirtland town|Las Vegas city|Logan village|Maxwell village|Mosquero village|Pecos village|Reserve village|Roy village|San Jon village)$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:170399
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'
@@ -5516,6 +5543,9 @@ government_types:
           name_pattern: '^(Taos Ski Valley village|Truth or Consequences city|Virden village|Wagon Mound village|Willard village|Williamsburg village)$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:131037
+            - census:170409
         title: '{jurisdiction} Municipal Judge'
         seats:
           arrangement: 'at_large'

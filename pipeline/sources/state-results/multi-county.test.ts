@@ -662,4 +662,123 @@ describe('multi-county district vote aggregation', () => {
       expect(resolved.tally.magnitude).toBe(4);
     }
   });
+
+  it('holds and then sums a cross-county Illinois library district across Livingston (Liberty) and McLean (County Results)', () => {
+    const LIVINGSTON_FIPS = '17105';
+    const MCLEAN_FIPS = '17113';
+    const PRAIRIE_UNIT = 'census:179888';
+    const PRAIRIE_SLUG = 'il-prairie-creek-public-library-district-board-of-trustees';
+    const sharedUnits: readonly UnitIndexEntry[] = [
+      {
+        key: 'census:171050',
+        kind: 'county',
+        name: 'Livingston County',
+        folded: 'livingston county',
+        countyGeoids: [LIVINGSTON_FIPS],
+        active: true,
+      },
+      {
+        key: 'census:171130',
+        kind: 'county',
+        name: 'McLean County',
+        folded: 'mclean county',
+        countyGeoids: [MCLEAN_FIPS],
+        active: true,
+      },
+      {
+        key: PRAIRIE_UNIT,
+        kind: 'special_district',
+        name: 'Prairie Creek Public Library District',
+        folded: 'prairie creek public library district',
+        countyGeoids: [LIVINGSTON_FIPS, MCLEAN_FIPS],
+        active: true,
+      },
+    ];
+    const sharedOffices = new Map([[PRAIRIE_SLUG, { jurisdictionKey: PRAIRIE_UNIT }]]);
+    const contest: ResolvedResultContest = {
+      officeSlug: PRAIRIE_SLUG,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    };
+
+    const livingstonSlice: ContestTally = {
+      contestName: 'PRAIRIE CREEK PUBLIC LIBRARY DISTRICT TRUSTEE',
+      districtText: null,
+      jurisdictionText: 'Livingston County',
+      partyText: null,
+      electionLabel: '2025 Consolidated Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Alice Grant', partyText: null, votes: 240, writeIn: false },
+        { name: 'Brian Cole', partyText: null, votes: 180, writeIn: false },
+      ],
+      writeInTotal: 0,
+    };
+    const mcleanSlice: ContestTally = {
+      contestName: 'Prairie Creek Public Library District Trustee',
+      districtText: null,
+      jurisdictionText: 'McLean County',
+      partyText: null,
+      electionLabel: '2025 Consolidated Election',
+      magnitude: 1,
+      candidates: [
+        { name: 'Alice Grant', partyText: null, votes: 90, writeIn: false },
+        { name: 'Brian Cole', partyText: null, votes: 210, writeIn: false },
+      ],
+      writeInTotal: 0,
+    };
+
+    // Livingston alone: Alice leads 240-180, MUST be withheld while McLean is missing
+    const livPart = aggregateMultiCountyContests({
+      source: { id: 'il-liberty-txt', countyScoped: true },
+      date: '2025-04-01',
+      entries: [
+        {
+          stored: makeStored(
+            '17105-livingston-2025-04-01.txt',
+            'https://il-livingston.accessliberty.com/test',
+          ),
+          tally: livingstonSlice,
+          contest,
+        },
+      ],
+      offices: sharedOffices,
+      units: sharedUnits,
+    });
+    expect(livPart.ordinary).toEqual([]);
+    expect(livPart.combined).toEqual([]);
+    expect(livPart.withheldCount).toBe(1);
+    expect(livPart.pending).toHaveLength(1);
+
+    // McLean alone: withheld as pending
+    const mclPart = aggregateMultiCountyContests({
+      source: { id: 'il-county-results', countyScoped: true },
+      date: '2025-04-01',
+      entries: [
+        {
+          stored: makeStored('17113-mclean-2025-04-01.csv', 'https://mcleancountyil.gov/test'),
+          tally: mcleanSlice,
+          contest,
+        },
+      ],
+      offices: sharedOffices,
+      units: sharedUnits,
+    });
+    expect(mclPart.combined).toEqual([]);
+    expect(mclPart.pending).toHaveLength(1);
+
+    // Joined across both sources: Brian wins 390-330 once both counties are summed!
+    const joined = aggregateCrossSourceMultiCounty({
+      groups: [...livPart.pending, ...mclPart.pending],
+      units: sharedUnits,
+    });
+    expect(joined.stillPendingCount).toBe(0);
+    expect(joined.combined).toHaveLength(1);
+    const summed = joined.combined[0]?.tally;
+    expect(summed?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Alice Grant', 330],
+      ['Brian Cole', 390],
+    ]);
+  });
 });

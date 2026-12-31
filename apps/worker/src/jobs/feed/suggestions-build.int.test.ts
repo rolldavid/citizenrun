@@ -186,13 +186,15 @@ describe('J-suggestions.build', () => {
       rank: number | null;
       whole?: 'now' | 'before';
       retired?: true;
+      key?: string;
     }): Promise<{ declarer: string; districtId: string }> => {
       const office = await insertOffice(db);
       const declarer = await insertUser(db);
       await insertDeclaration(db, { userId: declarer.id, officeId: office.id, public: true });
       await db.execute(
         sql`update districts set level = ${district.level}, geom_hash = ${hash('a')},
-              retired_at = ${district.retired === undefined ? null : daysAgo(1)}
+              retired_at = ${district.retired === undefined ? null : daysAgo(1)},
+              source_key = coalesce(${district.key ?? null}, source_key)
             where id = ${office.districtId}::uuid`,
       );
       const certain =
@@ -218,12 +220,21 @@ describe('J-suggestions.build', () => {
     // Beside a county that holds the whole, the largest of the others counts too.
     const neighbour = await place({ level: 'county', rank: 6 });
 
+    // One senator and one representative: the two houses stand apart, though both are of the state.
+    const house = await place({ level: 'state', rank: 7, key: 'tiger:sldl:99001' });
+    const sliverOfHouse = await place({
+      level: 'state',
+      rank: 9,
+      key: 'sldl_union:ZZ:floterial-1',
+    });
+    const senate = await place({ level: 'state', rank: 8, key: 'tiger:sldu:99001' });
+
     await build();
     const suggested = new Set((await rowsOf(db, viewer.id)).map((row) => row.target_id));
-    for (const { declarer } of [county, redrawn, city, atCentre, neighbour]) {
+    for (const { declarer } of [county, redrawn, city, atCentre, neighbour, house, senate]) {
       expect(suggested.has(declarer)).toBe(true);
     }
-    for (const { declarer } of [sliverOfState, village]) {
+    for (const { declarer } of [sliverOfState, village, sliverOfHouse]) {
       expect(suggested.has(declarer)).toBe(false);
     }
   });

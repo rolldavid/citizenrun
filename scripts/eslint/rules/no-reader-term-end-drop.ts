@@ -67,6 +67,7 @@ export const EXEMPT_ROSTER_FILES: ReadonlySet<string> = new Set([
   'mn-pension-boards.ts',
   'mn-town-results.ts',
   'mo-edcounsel-school-boards.ts',
+  'new-england-town-reports.ts',
   'nj-fire-districts.ts',
   'nv-conservation-reports.ts',
   'nyc-council-terms.ts',

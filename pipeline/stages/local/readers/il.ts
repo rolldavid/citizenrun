@@ -161,6 +161,10 @@ import {
   readIlCountyBoards,
 } from '../../../sources/state-local-rosters/il-county-boards.ts';
 import {
+  IL_WATER_REGISTER,
+  readWaterRegisterState,
+} from '../../../sources/state-local-rosters/water-register.ts';
+import {
   IL_CORONERS_ROSTER,
   readIlCoronersRoster,
 } from '../../../sources/state-local-rosters/il-coroners.ts';
@@ -172,6 +176,14 @@ import {
   IL_PTAX1175_ASSESSORS,
   readIlPtax1175Assessors,
 } from '../../../sources/state-local-rosters/il-ptax1175-assessors.ts';
+import {
+  LIBRARY_DISTRICT_BOARDS,
+  readLibraryDistrictBoards,
+} from '../../../sources/state-local-rosters/library-districts.ts';
+import {
+  IL_MUNICIPAL_TOWNSHIP_LIBRARIES,
+  readIlMunicipalTownshipLibraries,
+} from '../../../sources/imls-library-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -255,6 +267,7 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readIlMontgomeryRepublicanCommitteepersons(ctx),
   ],
   [IL_SBE_OFFICIALS.key, (ctx) => readIlSbeOfficials(ctx)],
+  [IL_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'IL')],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'IL')],
   ...IL_BATCH23_READERS,
   ...IL_CLERK_FEED_READERS,
@@ -264,6 +277,8 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
   [IL_CORONERS_ROSTER.key, (ctx) => readIlCoronersRoster(ctx)],
   ...countyLocalDirectoryReaders('IL'),
+  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'IL')],
+  [IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key, (ctx) => readIlMunicipalTownshipLibraries(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

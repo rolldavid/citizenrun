@@ -1,0 +1,84 @@
+# Wisconsin five-seat town boards authorized under Wis. Stat. § 60.21(1), overriding the
+# statewide three-seat default (`wi-muni-town-board`) where each town's official .gov board page
+# lists five sitting town board supervisors.
+schema_version: 1
+sources:
+  - url: https://www.townoftaycheedahwi.gov/government/officials/
+  - url: https://www.townofmiltonrcwi.gov/board
+  - url: https://www.townofturtlewi.gov/townboard
+  - url: https://lyndonshebcowi.gov/departments/town-officers
+  - url: https://townofvermontwi.gov/contact-main
+  - url: https://www.townofbeaverdam.gov/staff
+  - url: https://townofharmonyrc.gov/board
+sizes:
+  - state: WI
+    unit_key: census:115185
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Town of Taycheedah official board page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WI
+    unit_key: census:177677
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: 'Town of Milton official Town Board page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WI
+    unit_key: census:177680
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from: 'Town of Turtle official Town Board page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WI
+    unit_key: census:177735
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from: 'Town of Lyndon official Town Officers page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WI
+    unit_key: census:209865
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: 'Town of Vermont official officials page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WI
+    unit_key: census:209867
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: 'Town of Beaver Dam official board page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+  - state: WI
+    unit_key: census:209912
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'Town of Harmony official Town Board page lists five town board supervisors (Wis. Stat. § 60.21(1)).'
+    arrangement: at_large
+    grade: A
+    replaces_default: true
+removals: []

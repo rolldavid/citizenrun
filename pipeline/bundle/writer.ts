@@ -28,6 +28,7 @@ import {
   BOfficeholderSchema,
   BPartySchema,
   BPersonAliasSchema,
+  BPersonMergeSchema,
   BPersonSchema,
   BPowerPhrasesSchema,
   BResultSchema,
@@ -178,6 +179,7 @@ import {
   applyPrecinctRamp,
   countOneKnownSeatMultiHolderOffices,
   deriveFitsDayJob,
+  directoryReaderAlarmChecks,
   emitBundleDirectoryFunnelLogs,
   freshenRows,
   mergeFacts,
@@ -194,6 +196,12 @@ import {
   type PreviousStateHolderCountsResult,
 } from './directory-funnel.ts';
 import { resolutionRows } from './field-report-resolutions.ts';
+import {
+  buildPersonMerges,
+  combinePersonMergeCandidates,
+  personMergesCheck,
+} from './person-merges.ts';
+import type { PersonMergeCandidate } from './person-merges.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 import {
   filterValidBundleRows,
@@ -242,6 +250,8 @@ export type BundleDeps = {
   readonly withholds?: () => Promise<readonly BundleWithhold[]>;
   /** Wall clock for validating worker load status freshness; default `() => new Date()`. */
   readonly clock?: () => Date;
+  /** Optional provider of candidate person merge pairs evaluated by the proof gate. */
+  readonly personMerges?: () => Promise<readonly PersonMergeCandidate[]>;
 };
 
 export type BundleRunResult =
@@ -1325,6 +1335,7 @@ export async function runBundle(
   let assembledGivenNameAliases = ramped.assembled.givenNameAliases;
   let assembledPowerPhrases = ramped.assembled.powerPhrases;
   let assembledSearchSynonyms = ramped.assembled.searchSynonyms;
+  const assembledPersonMergeCandidates = ramped.assembled.personMergeCandidates ?? [];
   let assembledElectorContests = ramped.assembled.electorContests;
   const geometryByState = new Map<string, readonly BGeometry[]>(ramped.assembled.geometry);
   let zipCentroids: readonly BZipCentroid[] = ramped.assembled.zipCentroids;
@@ -1353,6 +1364,8 @@ export async function runBundle(
   }
   const wantsContactPoints =
     opts.kind === 'full' && FILE_FIRST_REVISION.contact_points <= deps.writerRevision;
+  const wantsPersonMerges =
+    opts.kind === 'full' && FILE_FIRST_REVISION.person_merges <= deps.writerRevision;
   // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
   const withResolutions =
     opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
@@ -1983,6 +1996,7 @@ export async function runBundle(
     });
     emitBundleDirectoryFunnelLogs(ctx.log, bundleFunnel);
     checks.push(...stateHolderDropAlarmChecks(bundleFunnel));
+    checks.push(...directoryReaderAlarmChecks(bundleFunnel));
   }
   assemblyMeta.directoryFunnelByState.clear();
   rampDroppedOffices = null;
@@ -2108,6 +2122,30 @@ export async function runBundle(
     });
   } else {
     rows.contact_points = [];
+  }
+  const extraMergeCandidates =
+    opts.kind === 'full' && deps.personMerges !== undefined ? await deps.personMerges() : [];
+  const allMergeCandidates = combinePersonMergeCandidates(
+    assembledPersonMergeCandidates,
+    extraMergeCandidates,
+  );
+  if (opts.kind === 'full' && allMergeCandidates.length > 0) {
+    const builtMerges = buildPersonMerges(allMergeCandidates, {
+      people: rows.people,
+      offices: rows.offices,
+      officeholders: rows.officeholders,
+    });
+    rows.person_merges = wantsPersonMerges ? [...builtMerges.rows] : [];
+    ctx.log.info('bundle.person_merges', {
+      candidates: allMergeCandidates.length,
+      emitted: rows.person_merges.length,
+      verified: builtMerges.rows.length,
+      refused: builtMerges.refusedCount,
+      refusedByReason: builtMerges.refusedByReason,
+    });
+    checks.push(personMergesCheck(builtMerges));
+  } else {
+    rows.person_merges = [];
   }
   const withElectorContests = FILE_FIRST_REVISION.elector_contests <= deps.writerRevision;
   const nationCheck = nationGeometryCheck(inputs);
@@ -2699,6 +2737,24 @@ export async function runBundle(
     });
     if (!revisionParity.compatible) {
       return stop('checks_failed', ['writer_revision_parity']);
+    }
+    // From revision 42, proof-gated person merges; omit cleanly when no verified pairs exist.
+    const personMerges = rows.person_merges ?? [];
+    if (wantsPersonMerges && personMerges.length > 0) {
+      const name = 'person_merges';
+      const encoded = await encodeFileAsync(personMerges, BPersonMergeSchema, name);
+      const path = 'person_merges.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      clearRowTable('person_merges');
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
     }
     const manifest = BundleManifestSchema.parse({
       format: 'citizenrun-bundle',

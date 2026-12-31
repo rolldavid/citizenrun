@@ -116,6 +116,88 @@ government_types:
           source_url: https://www.elections.il.gov/Main/Publications.aspx
           quote: shall be elected at each consolidated election to succeed each incumbent member whose term ends before the following consolidated election
           citation: 10 ILCS 5/2A-48
+      # DN-183: Illinois school board district aliases (local/county candidate lists):
+      #   - Lee Center CUSD 271 = Paw Paw CUSD 271
+      #   - Ashton CUSD 275 = AFC (Ashton-Franklin Center) CUSD 275
+      # School districts electing board members by school board district / area (105 ILCS 5/9-22)
+      # elect 7 members across subdistricts at the odd-year consolidated election (2027-04-06).
+      - key: board-of-education-by-area
+        office_type: school-board
+        applies_to:
+          name_pattern: '^(?:Paw Paw|Lee Center).*271$|^(?:Ashton|AFC).*275$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K9-22.htm
+            quote: A school board may, on its own motion, or shall, upon the petition of the lesser of 2,500 or 5% of the voters registered in the district, order submitted to the voters of the district at a regular scheduled election the proposition for the election of board members by school board district, and the proposition shall be certified by the board and submitted to the proper election authorities for submission in accordance with the general election law.
+            citation: 105 ILCS 5/9-22
+          label_pattern: Area {n}
+        body_size:
+          value: 7
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+          quote: All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.
+          citation: 105 ILCS 5/10-10
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Each member shall be elected for a term of 4 years
+          citation: 105 ILCS 5/10-10
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 40
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Within 40 days after the election.
+          citation: 105 ILCS 5/10-16
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Schools and special purpose districts (e.g., parks and libraries) nominate candidates only on a nonpartisan basis.
+          citation: Illinois State Board of Elections, 2027 Local Election Officials Handbook & 2027 Candidates Guide, p. 12
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K17-1.htm
+            quote: The board of education of each school district under 500,000 inhabitants shall, within or before the first quarter of each fiscal year, adopt and file with the State Board of Education an annual balanced budget which it deems necessary to defray all necessary expenses and liabilities of the district, and in such annual budget shall specify the objects and purposes of each item and amount needed for each object or purpose.
+            citation: 105 ILCS 5/17-1
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+          quote: shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.
+          citation: 105 ILCS 5/10-10
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm
+            quote: Each member, on the date of his or her election, shall be a citizen of the United States of the age of 18 years or over, shall be a resident of the State and the territory of the district for at least one year immediately preceding his or her election, shall be a registered voter as provided in the general election law,
+            citation: 105 ILCS 5/10-10
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: shall be elected at each consolidated election to succeed each incumbent member whose term ends before the following consolidated election
+          citation: 10 ILCS 5/2A-48
   - key: non-operating-school-district
     kind: school_district
     unit_type_codes: null

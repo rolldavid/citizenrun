@@ -63,11 +63,13 @@ government_types:
             source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
             quote: 'The mayor may exercise the right of veto upon all matters passed by the city council.'
             citation: 'NRS 266.200(2)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
             quote: 'The mayor may exercise the right of veto upon all matters passed by the city council.'
             citation: 'NRS 266.200(2)'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -138,11 +140,13 @@ government_types:
             source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
             quote: 'The mayor may exercise the right of veto upon all matters passed by the city council.'
             citation: 'NRS 266.200(2)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
             quote: 'The mayor may exercise the right of veto upon all matters passed by the city council.'
             citation: 'NRS 266.200(2)'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -1828,11 +1832,13 @@ government_types:
             source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
             quote: 'The Mayor may veto all matters passed by the City Council if he or she gives notice in writing to the City Clerk within 10 days of the action taken by the City Council. A veto may be overturned only by a vote of at least four-fifths of the City Council.'
             citation: 'Sparks City Charter § 3.010(2)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
             quote: 'The Mayor may veto all matters passed by the City Council if he or she gives notice in writing to the City Clerk within 10 days of the action taken by the City Council. A veto may be overturned only by a vote of at least four-fifths of the City Council.'
             citation: 'Sparks City Charter § 3.010(2)'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -2664,11 +2670,13 @@ government_types:
             source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
             quote: "The Mayor may exercise the right of veto upon all matters passed by the City Council, but has no power to exercise a line-item veto. To pass any matter receiving the Mayor's veto requires a four-fifths vote of the City Council."
             citation: 'Mesquite City Charter § 3.010(3)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
             quote: "The Mayor may exercise the right of veto upon all matters passed by the City Council, but has no power to exercise a line-item veto. To pass any matter receiving the Mayor's veto requires a four-fifths vote of the City Council."
             citation: 'Mesquite City Charter § 3.010(3)'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -3406,11 +3414,13 @@ government_types:
             source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
             quote: 'Have the right of veto on any matter passed by the City Council. A three-fourths vote of the Council is necessary to override such veto.'
             citation: 'Yerington City Charter § 3.010(2)(c)'
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
             quote: 'Have the right of veto on any matter passed by the City Council. A three-fourths vote of the Council is necessary to override such veto.'
             citation: 'Yerington City Charter § 3.010(2)(c)'
+            role: veto
         pay:
           local: true
         pay_range: null

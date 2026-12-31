@@ -1214,7 +1214,7 @@ describe('ne-county-results', () => {
       total_votes: 47,
       winner_votes: 42,
       margin_votes: 37,
-      contested: false,
+      contested: true,
       candidates: [{ name: 'Pat Reed', party: null, votes: 42, winner: true }],
     });
 
@@ -1267,7 +1267,7 @@ describe('ne-county-results', () => {
       total_votes: 449,
       winner_votes: null,
       margin_votes: null,
-      contested: false,
+      contested: true,
       candidates: [],
     });
 
@@ -1298,7 +1298,7 @@ describe('ne-county-results', () => {
       total_votes: 46,
       winner_votes: null,
       margin_votes: null,
-      contested: false,
+      contested: true,
       candidates: [],
     });
 

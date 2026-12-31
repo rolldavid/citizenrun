@@ -1,0 +1,10 @@
+{
+  "url": "https://www.lisbonct.gov/208/Lisbon-Republican-Town-Committee",
+  "fetchedAt": "2026-12-27T11:05:00.000Z",
+  "sha256": "bc182848893e1577e35693cbcd90152c9ac248d9dcca65055f303183e635c461",
+  "contentType": "text/html",
+  "originalSha256": "5e394c52a6233e3fe003f4fd2d1a38790d9556f6a41d52197cf0ede8db8b68dd",
+  "transformations": [
+    "trimmed CivicPlus shell to Members list block and replaced all member names with synthetic placeholders"
+  ]
+}

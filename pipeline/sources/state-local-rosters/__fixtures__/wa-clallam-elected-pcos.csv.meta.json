@@ -1,0 +1,10 @@
+{
+  "url": "https://voter.votewa.gov/CandidateList.aspx?c=05&e=898",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "99582e091608676fe240f5665cd22b2909f5e54be1be33e618adcc4341a97b00",
+  "contentType": "text/csv",
+  "originalSha256": "6075a495cab38ce897ea9623ed217abfee8ea243a711fcf8c1217c7b377064f7",
+  "transformations": [
+    "trimmed to 5 representative Clallam precinct rows (3 Rep Elected, 1 Dem Elected, 1 Dem In Primary) and replaced all names, addresses, emails, phones, and filing dates with placeholders"
+  ]
+}

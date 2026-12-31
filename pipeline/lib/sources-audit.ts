@@ -135,6 +135,7 @@ export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[
     'tx-sos-precinct-chairs',
     'tx-sos-republican-county-chairs',
   ],
+  'https://sdpublicnotices.com/': ['sd-public-notice-minutes', 'sd-vacancy-notices'],
 };
 
 export type DuplicateAdapterUrl = {

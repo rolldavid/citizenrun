@@ -125,6 +125,220 @@ const CT_CONSOLIDATED_CITIES: ReadonlySet<string> = new Set([
   'West Haven',
 ]);
 
+/** All 169 Connecticut municipalities (towns and consolidated cities). */
+export const CT_MUNICIPALITIES: readonly string[] = [
+  'Andover',
+  'Ansonia',
+  'Ashford',
+  'Avon',
+  'Barkhamsted',
+  'Beacon Falls',
+  'Berlin',
+  'Bethany',
+  'Bethel',
+  'Bethlehem',
+  'Bloomfield',
+  'Bolton',
+  'Bozrah',
+  'Branford',
+  'Bridgeport',
+  'Bridgewater',
+  'Bristol',
+  'Brookfield',
+  'Brooklyn',
+  'Burlington',
+  'Canaan',
+  'Canterbury',
+  'Canton',
+  'Chaplin',
+  'Cheshire',
+  'Chester',
+  'Clinton',
+  'Colchester',
+  'Colebrook',
+  'Columbia',
+  'Cornwall',
+  'Coventry',
+  'Cromwell',
+  'Danbury',
+  'Darien',
+  'Deep River',
+  'Derby',
+  'Durham',
+  'East Granby',
+  'East Haddam',
+  'East Hampton',
+  'East Hartford',
+  'East Haven',
+  'East Lyme',
+  'East Windsor',
+  'Eastford',
+  'Easton',
+  'Ellington',
+  'Enfield',
+  'Essex',
+  'Fairfield',
+  'Farmington',
+  'Franklin',
+  'Glastonbury',
+  'Goshen',
+  'Granby',
+  'Greenwich',
+  'Griswold',
+  'Groton',
+  'Guilford',
+  'Haddam',
+  'Hamden',
+  'Hampton',
+  'Hartford',
+  'Hartland',
+  'Harwinton',
+  'Hebron',
+  'Kent',
+  'Killingly',
+  'Killingworth',
+  'Lebanon',
+  'Ledyard',
+  'Lisbon',
+  'Litchfield',
+  'Lyme',
+  'Madison',
+  'Manchester',
+  'Mansfield',
+  'Marlborough',
+  'Meriden',
+  'Middlebury',
+  'Middlefield',
+  'Middletown',
+  'Milford',
+  'Monroe',
+  'Montville',
+  'Morris',
+  'Naugatuck',
+  'New Britain',
+  'New Canaan',
+  'New Fairfield',
+  'New Hartford',
+  'New Haven',
+  'New London',
+  'New Milford',
+  'Newington',
+  'Newtown',
+  'Norfolk',
+  'North Branford',
+  'North Canaan',
+  'North Haven',
+  'North Stonington',
+  'Norwalk',
+  'Norwich',
+  'Old Lyme',
+  'Old Saybrook',
+  'Orange',
+  'Oxford',
+  'Plainfield',
+  'Plainville',
+  'Plymouth',
+  'Pomfret',
+  'Portland',
+  'Preston',
+  'Prospect',
+  'Putnam',
+  'Redding',
+  'Ridgefield',
+  'Rocky Hill',
+  'Roxbury',
+  'Salem',
+  'Salisbury',
+  'Scotland',
+  'Seymour',
+  'Sharon',
+  'Shelton',
+  'Sherman',
+  'Simsbury',
+  'Somers',
+  'South Windsor',
+  'Southbury',
+  'Southington',
+  'Sprague',
+  'Stafford',
+  'Stamford',
+  'Sterling',
+  'Stonington',
+  'Stratford',
+  'Suffield',
+  'Thomaston',
+  'Thompson',
+  'Tolland',
+  'Torrington',
+  'Trumbull',
+  'Union',
+  'Vernon',
+  'Voluntown',
+  'Wallingford',
+  'Warren',
+  'Washington',
+  'Waterbury',
+  'Waterford',
+  'Watertown',
+  'West Hartford',
+  'West Haven',
+  'Westbrook',
+  'Weston',
+  'Westport',
+  'Wethersfield',
+  'Willington',
+  'Wilton',
+  'Winchester',
+  'Windham',
+  'Windsor',
+  'Windsor Locks',
+  'Wolcott',
+  'Woodbridge',
+  'Woodbury',
+  'Woodstock',
+];
+
+const CT_MUNICIPALITIES_LOWER: ReadonlyMap<string, string> = new Map(
+  CT_MUNICIPALITIES.map((name) => [name.toLowerCase(), name]),
+);
+
+/** Incorporated Connecticut boroughs listed in Section VII. */
+const CT_BOROUGHS_LOWER: ReadonlyMap<string, string> = new Map(
+  [
+    'Bantam',
+    'Danielson',
+    'Fenwick',
+    'Jewett City',
+    'Litchfield',
+    'Naugatuck',
+    'Newtown',
+    'Stonington',
+    'Woodmont',
+  ].map((name) => [name.toLowerCase(), name]),
+);
+
+const CT_COUNTIES_PATTERN =
+  '(?:Fairfield|Hartford|Litchfield|Middlesex|New\\s+Haven|New\\s+London|Tolland|Windham)';
+
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+}
+
+const CT_TOWN_BOUNDARY_NAMES = [
+  ...CT_MUNICIPALITIES,
+  ...[...CT_BOROUGHS_LOWER.values()].map((b) => `Borough of ${b}`),
+  'City of Groton',
+]
+  .sort((a, b) => b.length - a.length)
+  .map((name) => escapeRegex(name).replace(/ /gu, '\\s+'))
+  .join('|');
+
+/** Matches a Connecticut municipality heading followed by its county header in flat page text. */
+const CT_FLAT_TOWN_HEADING_RE = new RegExp(
+  `(?:^|[.\\s])(${CT_TOWN_BOUNDARY_NAMES})\\.\\s*(?:\\([^)]*\\)\\s*)?(${CT_COUNTIES_PATTERN})\\s+County\\b`,
+  'giu',
+);
+
 /** The seven Connecticut towns with an elected Representative Town Meeting (RTM). */
 export const CT_RTM_TOWNS: ReadonlySet<string> = new Set([
   'branford',
@@ -372,7 +586,8 @@ const CT_ELECTED_OFFICE_RULES: readonly CtOfficeRule[] = [
     maxSeats: 14,
   },
   {
-    pattern: /^(?:(?:Board|Bd\.?)\s+of\s+)?Library\s+(?:Trustees|Directors|Dirs\.?|Board)$/iu,
+    pattern:
+      /^(?:(?:Board|Bd\.?)\s+of\s+)?Library\s+(?:Trustees|Directors|Dirs\.?|Board(?:\s+of\s+(?:Directors|Trustees))?)$/iu,
     bodyKey: 'library_board',
     officeTitle: 'Library Trustee',
     bodyName: 'Library Board',
@@ -552,25 +767,27 @@ function resolveUnit(rawHeading: string): {
 
   const boroughMatch = /^Borough\s+of\s+(.+)$/iu.exec(cleaned);
   if (boroughMatch?.[1]) {
-    const name = titleCaseMunicipality(boroughMatch[1]);
-    return name === '' ? null : { name, kind: 'borough', county };
+    const canonical = CT_BOROUGHS_LOWER.get(words(boroughMatch[1]).toLowerCase());
+    return canonical === undefined ? null : { name: canonical, kind: 'borough', county };
   }
 
   const cityOfMatch = /^City\s+of\s+(.+)$/iu.exec(cleaned);
   if (cityOfMatch?.[1]) {
-    const name = titleCaseMunicipality(cityOfMatch[1]);
-    return name === '' ? null : { name, kind: 'city', county };
+    const rawCity = words(cityOfMatch[1]).toLowerCase();
+    const canonical = CT_MUNICIPALITIES_LOWER.get(rawCity);
+    if (canonical === undefined) return null;
+    return { name: canonical, kind: 'city', county };
   }
 
-  const name = titleCaseMunicipality(cleaned);
-  if (name === '' || !/^[A-Za-z][A-Za-z .'-]*$/u.test(name)) return null;
-  if (name.toLowerCase() === 'naugatuck') {
+  const canonical = CT_MUNICIPALITIES_LOWER.get(words(cleaned).toLowerCase());
+  if (canonical === undefined) return null;
+  if (canonical === 'Naugatuck') {
     return { name: 'Naugatuck', kind: 'borough', county };
   }
-  if (CT_CONSOLIDATED_CITIES.has(name)) {
-    return { name, kind: 'city', county };
+  if (CT_CONSOLIDATED_CITIES.has(canonical)) {
+    return { name: canonical, kind: 'city', county };
   }
-  return { name, kind: 'town', county };
+  return { name: canonical, kind: 'town', county };
 }
 
 /** Normalizes an RTM district heading (`District One`, `Dist. 1`, `1st Dist.`) to `District <n>`. */
@@ -2033,7 +2250,17 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
     if (text === '') return;
 
     const isHeadingTag = tag === 'h2' || tag === 'h3' || tag === 'h4';
-    const strongFirst = words($(el).children('strong, b').first().text());
+    const strongRaw = words(
+      $(el)
+        .find('strong, b')
+        .filter((_i, s2) => words($(s2).text()) !== '')
+        .first()
+        .text(),
+    );
+    const strongFirst =
+      strongRaw !== '' && text.startsWith(strongRaw)
+        ? strongRaw
+        : words($(el).children('strong, b').first().text());
     const inlineTownMatch =
       !isHeadingTag && strongFirst === ''
         ? /^([A-Z][A-Z .'-]{2,40}|Borough\s+of\s+[A-Za-z .'-]+|City\s+of\s+Groton)\.\s*(?=(?:\([^)]*\)\s*)?[A-Z][A-Za-z ]+\s+County\b)/u.exec(
@@ -2076,6 +2303,33 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
     }
   });
 
+  // Fallback for loose-text towns (e.g. Darien, Eastford, Killingworth, Preston, Winchester)
+  // and `<br>`-preceded headings (e.g. Plymouth) that do not start a DOM block element.
+  const domUnitKeys = new Set<string>();
+  for (const section of sections) {
+    const unit = resolveUnit(section.heading);
+    if (unit !== null) domUnitKeys.add(`${unit.kind}|${unit.name.toLowerCase()}`);
+  }
+  const flatText = words(container.text());
+  const flatMatches = [...flatText.matchAll(CT_FLAT_TOWN_HEADING_RE)];
+  for (let i = 0; i < flatMatches.length; i += 1) {
+    const match = flatMatches[i];
+    const headingName = match?.[1];
+    const countyName = match?.[2];
+    if (match === undefined || headingName === undefined || countyName === undefined) continue;
+    const heading = `${headingName}. ${countyName} County.`;
+    const unit = resolveUnit(heading);
+    if (unit === null) continue;
+    const unitKey = `${unit.kind}|${unit.name.toLowerCase()}`;
+    if (domUnitKeys.has(unitKey)) continue;
+    const start = match.index + match[0].length;
+    const end = flatMatches[i + 1]?.index ?? flatText.length;
+    const body = flatText.slice(start, end).trim();
+    if (body === '') continue;
+    domUnitKeys.add(unitKey);
+    sections.push({ heading, paragraphs: [body] });
+  }
+
   for (const section of sections) {
     const unit = resolveUnit(section.heading);
     if (unit === null) continue;
@@ -2087,7 +2341,15 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
       continue;
     }
 
-    const combined = section.paragraphs.join(' ');
+    let combined = section.paragraphs.join(' ');
+    // Trim any subsequent town entry that followed a `<br>` inside the same DOM container.
+    const nextTownMatch = new RegExp(
+      `\\b(?:${CT_TOWN_BOUNDARY_NAMES})\\.\\s*(?:\\([^)]*\\)\\s*)?${CT_COUNTIES_PATTERN}\\s+County\\b`,
+      'iu',
+    ).exec(combined);
+    if (nextTownMatch !== null && nextTownMatch.index > 0) {
+      combined = combined.slice(0, nextTownMatch.index);
+    }
     const officersIdx = combined.search(
       /\b(?:TOWN|CITY|BOROUGH)?\s*OFFICERS\.?(?:\s*(?:--|—|–)|(?=\s+[A-Z]))/iu,
     );
@@ -2099,7 +2361,8 @@ export function parseCtRegisterTownPage(html: string, opts: ParseCtPageOptions):
       '',
     );
 
-    // Stop before trailing non-officer narrative sections (keep Representative Town Meeting!).
+    // Stop before any trailing non-officer narrative sections (keep boards listed after
+    // Representative Town Meeting so towns with RTMs do not lose subsequent elected boards).
     const stopIdx = officersBody.search(
       /\b(?:JUSTICES\s+OF\s+THE\s+PEACE|STATE\s+SENATORS|STATE\s+REPRESENTATIVES)\b/iu,
     );
@@ -2406,6 +2669,56 @@ async function streamText(
   return { kind: 'ok', url: res.finalUrl, text: Buffer.concat(chunks).toString('utf8') };
 }
 
+/**
+ * Flags Connecticut towns whose Register entries match fewer than `minMatchRatio` (default 60%)
+ * of the certified winners from the most recent municipal election, replacing static stale-town
+ * lists whenever ballot winners are available.
+ */
+export function ctStaleTownsByWinnerMatch(
+  registerRows: readonly Pick<DirectoryRow, 'unit' | 'holder'>[],
+  ballotWinnersByTown: ReadonlyMap<string, readonly string[]>,
+  minMatchRatio = 0.6,
+): ReadonlySet<string> {
+  const registerKeysByTown = new Map<string, Set<string>>();
+  for (const row of registerRows) {
+    const townKey = row.unit.name
+      .replace(/\s+School\s+District$/iu, '')
+      .trim()
+      .toLowerCase();
+    if (row.holder === null) continue;
+    const personKey = nameKey(row.holder.first, row.holder.last);
+    if (personKey === null) continue;
+    let set = registerKeysByTown.get(townKey);
+    if (set === undefined) {
+      set = new Set();
+      registerKeysByTown.set(townKey, set);
+    }
+    set.add(personKey);
+  }
+  const stale = new Set<string>();
+  for (const [rawTown, winners] of ballotWinnersByTown) {
+    const townKey = rawTown.trim().toLowerCase();
+    const winnerKeys = new Set<string>();
+    for (const winner of winners) {
+      const parsed = holderName(winner);
+      if (parsed === null) continue;
+      const key = nameKey(parsed.first, parsed.last);
+      if (key !== null) winnerKeys.add(key);
+    }
+    if (winnerKeys.size === 0) continue;
+    const listed = registerKeysByTown.get(townKey);
+    if (listed === undefined || listed.size === 0) continue;
+    let matched = 0;
+    for (const key of winnerKeys) {
+      if (listed.has(key)) matched += 1;
+    }
+    if (matched / winnerKeys.size < minMatchRatio) {
+      stale.add(townKey);
+    }
+  }
+  return stale;
+}
+
 function parseVersionString(rawText: string): string | null {
   try {
     const parsed: unknown = JSON.parse(rawText);
@@ -2474,6 +2787,7 @@ export type CtSotsRegisterOptions = {
   readonly slugs?: readonly string[];
   readonly includeRegional?: boolean;
   readonly editionAsOf?: string | null;
+  readonly heldStaleTowns?: ReadonlySet<string>;
   readonly ballotIndex?: CtBallotIndex;
   readonly emsBaseUrl?: string;
   /** Set true only in unit tests exercising raw HTML parsing without EMS ballots. */
@@ -2569,6 +2883,7 @@ export async function readCtSotsRegister(
       sourceUrl: res.url,
       readOn: ctx.today,
       editionAsOf: options.editionAsOf,
+      heldStaleTowns: options.heldStaleTowns,
       ballotIndex,
     });
     for (const row of parsed.rows) {

@@ -1,0 +1,10 @@
+{
+  "url": "https://clerk.lacity.gov/clerk-services/elections/neighborhood-council-elections/2025-nc-election-results",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "cd5bd89e8b0f564d79bbee485d35e695f55a77b5f8c148d9d2d4ef5b7f108e46",
+  "contentType": "text/html",
+  "originalSha256": "a2fe56ce139681b6c30413648425dacde10493d195524620f3eefb9c3116161d",
+  "transformations": [
+    "Trimmed Drupal page chrome, keeping all Region 1-12 council cards (87 councils)"
+  ]
+}

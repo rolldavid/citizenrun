@@ -470,6 +470,7 @@ describe('readFeedPage', () => {
           itemOf(page, officeItemKey(office.id), 'run_against').featuredPerson?.id ?? null,
       );
     };
+    await db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
     expect(await named()).toEqual([holder.id, holder.id]);
     await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
     expect(await named()).toEqual([null, holder.id]);

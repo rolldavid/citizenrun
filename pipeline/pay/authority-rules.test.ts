@@ -24,6 +24,60 @@ describe('data/pay/authority-rules.yaml', () => {
     expect(summary.lawNamesNoPayRules).toBeGreaterThanOrEqual(6);
   });
 
+  it('produces valid FieldMetaRow proof for every active authority rule including quote-less official_text entries', () => {
+    const rules = loadPayAuthorityRules();
+    const kindSample = {
+      city: { jurisdiction_kind: 'city', office_type_id: 'city-council' },
+      township: { jurisdiction_kind: 'township', office_type_id: 'township-board' },
+      county_board: { jurisdiction_kind: 'county', office_type_id: 'county-commission' },
+      county_officers: { jurisdiction_kind: 'county', office_type_id: 'county-clerk' },
+      school_district: { jurisdiction_kind: 'school_district', office_type_id: 'school-board' },
+      special_district: {
+        jurisdiction_kind: 'special_district',
+        office_type_id: 'special-district-board',
+      },
+      courts: { jurisdiction_kind: 'county', office_type_id: 'trial-judge' },
+    } as const;
+
+    let checked = 0;
+    for (const rule of rules) {
+      if (
+        rule.verified === 'unverified' ||
+        rule.form === 'law_names_no_pay' ||
+        rule.form === 'none' ||
+        rule.set_by === null ||
+        rule.source_url === null
+      ) {
+        continue;
+      }
+      const sample = kindSample[rule.office_kind];
+      const population =
+        rule.population_min !== null
+          ? rule.population_min
+          : rule.population_max !== null
+            ? rule.population_max
+            : 10_000;
+      const match = findPayAuthorityFallback(
+        {
+          state: rule.state,
+          jurisdiction_kind: sample.jurisdiction_kind,
+          office_type_id: sample.office_type_id,
+          special_district_function: rule.district_function,
+          population,
+          placeholder: false,
+        },
+        [rule],
+        NOW,
+      );
+      expect(match, rule.key).not.toBeNull();
+      expect(match?.meta.confidence, rule.key).toBe(
+        rule.verified === 'official_text' && rule.quote !== null ? 'medium' : 'low',
+      );
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThanOrEqual(150);
+  });
+
   it('resolves verified statutory fallbacks for AK, WI, CT, and VT municipal offices', () => {
     const rules = loadPayAuthorityRules();
 

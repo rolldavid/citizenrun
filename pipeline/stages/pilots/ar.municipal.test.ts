@@ -155,8 +155,8 @@ describe('Arkansas municipal family', () => {
       [WRIGHTSVILLE, 'Wrightsville city'],
       [CAMMACK_VILLAGE, 'Cammack Village city'],
     ] as const) {
+      // Second-class cities omit optional City Attorney until proved by ballot/county list.
       expect(rows(key), name).toEqual([
-        [`${name} City Attorney`, 'city-officer', 1, false],
         [`${name} City Council`, 'city-council', 1, false],
         [`${name} Mayor`, 'mayor', 1, false],
         [`${name} Treasurer or Clerk-Treasurer`, 'city-officer', 1, false],
@@ -165,7 +165,6 @@ describe('Arkansas municipal family', () => {
     expect(rows(POYEN)).toEqual([
       ['Poyen town Mayor', 'mayor', 1, false],
       ['Poyen town Recorder-Treasurer', 'city-officer', 1, false],
-      ['Poyen town Town Attorney', 'city-officer', 1, false],
       ['Poyen town Town Council', 'city-council', 1, false],
     ]);
   });
@@ -369,15 +368,12 @@ describe('Arkansas statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No section read grants the city or town attorney a power of the list, so the attorney keeps
-    // the type's default (relevance-defaults: city-officer), with no quote.
-    for (const [unit, title] of [
-      [JACKSONVILLE, 'Jacksonville city City Attorney'],
-      [WRIGHTSVILLE, 'Wrightsville city City Attorney'],
-      [POYEN, 'Poyen town Town Attorney'],
-    ] as const) {
-      expect(powerRows(unit, title), title).toEqual([['public-fund-investment', 2, null, null]]);
-    }
+    // First-class cities retain an elected city attorney with no statutory power row in the list,
+    // keeping the type's default (relevance-defaults: city-officer), with no quote. Second-class
+    // cities and incorporated towns omit optional attorneys until proved by a ballot or county list.
+    expect(powerRows(JACKSONVILLE, 'Jacksonville city City Attorney')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
   });
 
   it('municipal terms begin January 1 of the year following election', () => {

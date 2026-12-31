@@ -31,21 +31,28 @@ const linksOf = (html: string): string[] =>
 const AGREE = 'By continuing, you agree to the Terms and the Privacy Policy.';
 
 describe('sign-in as the server writes it', () => {
-  it('has the field and the button of the app, and no form that would send the address by itself', () => {
-    const controls = [...PLAIN.matchAll(/<(\w+) [^>]*data-os-control="([^"]+)"/g)].map((match) =>
-      match.slice(1),
+  const controlsOf = (html: string): string[] =>
+    [...html.matchAll(/<button type="button" [^>]*data-os-control="([^"]+)"/g)].map(
+      (match) => match[1] ?? '',
     );
-    expect(controls).toEqual([
-      ['input', SIGN_IN_CONTROLS.email],
-      ['button', SIGN_IN_CONTROLS.go],
+
+  it('has the ways in of the app in their order, and asks for nothing to be typed', () => {
+    const { passkey, google, email } = SIGN_IN_CONTROLS;
+    expect(controlsOf(PLAIN)).toEqual([passkey, email]);
+    const all = signInView({ place: null, otherWays: 1 }, CTX);
+    expect(controlsOf(all)).toEqual([passkey, google, email]);
+    const words = [...all.matchAll(/<button[^>]*>(?:<svg.*?<\/svg>)?([^<]*)<\/button>/g)];
+    expect(words.map((match) => match[1])).toEqual([
+      'Continue with passkey',
+      'Continue with Google',
+      'Continue with email',
     ]);
-    expect(PLAIN).toContain('autocomplete="email"');
-    expect(PLAIN).not.toMatch(/<form| name="| action=| value=|\son\w+=| style=/);
-    // Enter and the button are one press: the last of the two counts.
-    expect(PLAIN.match(new RegExp(` ${FIRST_VIEW.group}="go"`, 'g'))).toHaveLength(2);
+    expect(all).not.toMatch(/<input|<form| name="| action=| value=|\son\w+=| style=/);
+    // The last of several presses counts.
+    expect(all.match(new RegExp(` ${FIRST_VIEW.group}="way"`, 'g'))).toHaveLength(3);
   });
 
-  it('ends with the script that notes the presses, behind the field it gives the focus to', () => {
+  it('ends with the script that notes the presses', () => {
     expect(PLAIN.endsWith(`${EARLY_PRESS}</div>`)).toBe(true);
     expect(PLAIN.match(/<script/g)).toHaveLength(2);
   });
@@ -77,30 +84,15 @@ describe('sign-in as the server writes it', () => {
     expect(discussion).not.toContain('secret-id');
   });
 
-  it('gives the field the focus where the app does', () => {
-    const focus = (html: string): string | undefined => / data-os-focus="([^"]+)"/.exec(html)?.[1];
-    expect(focus(PLAIN)).toBe('(min-width:600px)');
-    expect(focus(CHATS)).toBe('all');
-    expect(focus(signInView({ place: 'chats', otherWays: 1 }, CTX))).toBe('(min-width:600px)');
-  });
-
-  it('keeps a place for each other way in the build offers', () => {
-    const rooms = (otherWays: 0 | 1 | 2): number =>
-      signInView({ place: null, otherWays }, CTX).split('os-sign-in__room').length - 1;
-    expect([rooms(0), rooms(1), rooms(2)]).toEqual([0, 1, 2]);
-  });
-
   it('says in every form, under the ways in, what going on agrees to', () => {
     for (const place of [null, 'chats', 'discussion', 'campaigns'] as const) {
-      for (const otherWays of [0, 1, 2] as const) {
+      for (const otherWays of [0, 1] as const) {
         const view = signInView({ place, otherWays }, CTX);
         const [, legal = ''] =
           /<p class="os-sign-in__legal">(.*?)<\/p><\/div><\/div><script/.exec(view) ?? [];
         expect(legal.replaceAll(/<[^>]+>/g, '')).toBe(AGREE);
         expect(legal.match(/<a /g)).toHaveLength(2);
-        expect(view.indexOf('os-sign-in__legal')).toBeGreaterThan(
-          Math.max(view.lastIndexOf('os-sign-in__go'), view.lastIndexOf('os-sign-in__room')),
-        );
+        expect(view.indexOf('os-sign-in__legal')).toBeGreaterThan(view.lastIndexOf('</button>'));
       }
     }
   });
@@ -121,7 +113,7 @@ describe('sign-in as the server writes it', () => {
   });
 
   it('has a rule for each of its classes, and declares each color it names', () => {
-    const all = signInView({ place: 'chats', otherWays: 2 }, CTX);
+    const all = signInView({ place: 'chats', otherWays: 1 }, CTX);
     for (const [, name] of all.matchAll(/os-sign-in__([\w-]+)/g)) {
       expect(SIGN_IN_HERO_CSS, name).toContain(`.os-sign-in__${name ?? ''}`);
     }

@@ -715,4 +715,459 @@ describe('OH results contest map', () => {
       ),
     ).toBeNull();
   });
+
+  it('resolves Ohio State Board of Education Districts 1 through 11 and rejects out-of-range districts', () => {
+    const sboeCtx: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'oh-sboe-d6',
+          title: 'Ohio State Board of Education, District 6',
+          jurisdictionKey: 'state:OH',
+          districtKey: 'tiger:state:39',
+          officeTypeId: 'state-education-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('Member of State Board of Education, District 6'), sboeCtx)).toBe(
+      'oh-sboe-d6',
+    );
+    expect(resolveOffice(row('State Board of Education 6th District'), sboeCtx)).toBe('oh-sboe-d6');
+    expect(
+      resolveOffice(row('Member of State Board of Education, District 12'), sboeCtx),
+    ).toBeNull();
+  });
+
+  it('resolves expanded Ohio county ballot title patterns while refusing cross-county ambiguity', () => {
+    const extendedParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:391101', kind: 'city', name: 'Ashland city', parentKey: null },
+        { key: 'census:391102', kind: 'city', name: 'St. Marys city', parentKey: null },
+        { key: 'census:391103', kind: 'city', name: 'Martins Ferry city', parentKey: null },
+        { key: 'census:391104', kind: 'city', name: 'Chillicothe city', parentKey: null },
+        { key: 'census:391105', kind: 'city', name: 'Urbana city', parentKey: null },
+        { key: 'census:391106', kind: 'city', name: 'Eaton city', parentKey: null },
+        { key: 'census:391107', kind: 'city', name: 'Coshocton city', parentKey: null },
+        { key: 'census:391108', kind: 'city', name: 'Findlay city', parentKey: null },
+        { key: 'census:391109', kind: 'city', name: 'Gallipolis village', parentKey: null },
+        { key: 'census:391110', kind: 'city', name: 'Reynoldsburg city', parentKey: null },
+        { key: 'census:391111', kind: 'city', name: 'Brooklyn Heights village', parentKey: null },
+        { key: 'census:391112', kind: 'city', name: 'Lodi village', parentKey: null },
+        { key: 'census:391113', kind: 'city', name: 'Mingo Junction village', parentKey: null },
+        { key: 'census:391114', kind: 'city', name: 'Otway village', parentKey: null },
+        { key: 'census:391201', kind: 'township', name: 'Bennington township', parentKey: null },
+        { key: 'census:391202', kind: 'township', name: 'Dorset township', parentKey: null },
+        { key: 'census:391203', kind: 'township', name: 'Brushcreek township', parentKey: null },
+        { key: 'census:391204', kind: 'township', name: 'Anderson township', parentKey: null },
+        { key: 'census:391205', kind: 'township', name: 'Swancreek township', parentKey: null },
+        // Identically named townships across two counties: must refuse when unscoped!
+        { key: 'census:391206', kind: 'township', name: 'Liberty township', parentKey: null },
+        { key: 'census:391207', kind: 'township', name: 'Liberty township', parentKey: null },
+        {
+          key: 'census:391301',
+          kind: 'school_district',
+          name: 'Bright Local School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:391302',
+          kind: 'school_district',
+          name: 'Barnesville Exempted Village School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:391303',
+          kind: 'school_district',
+          name: 'Blanchester Local School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:391304',
+          kind: 'school_district',
+          name: 'East Knox Local School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:391305',
+          kind: 'school_district',
+          name: 'Bexley City School District',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'oh-ashland-w1',
+          title: 'Ashland city Council, Ward 1',
+          jurisdictionKey: 'census:391101',
+          districtKey: 'parent_fallback:census:391101:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-ashland-aud',
+          title: 'Ashland city Auditor',
+          jurisdictionKey: 'census:391101',
+          districtKey: 'census:391101',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-stmarys-w3',
+          title: 'St. Marys city Council, Ward 3',
+          jurisdictionKey: 'census:391102',
+          districtKey: 'parent_fallback:census:391102:ward-3',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-stmarys-pres',
+          title: 'St. Marys city President of Council',
+          jurisdictionKey: 'census:391102',
+          districtKey: 'census:391102',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-martins-ferry-w1',
+          title: 'Martins Ferry city Council, Ward 1',
+          jurisdictionKey: 'census:391103',
+          districtKey: 'parent_fallback:census:391103:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-chillicothe-w4',
+          title: 'Chillicothe city Council, Ward 4',
+          jurisdictionKey: 'census:391104',
+          districtKey: 'parent_fallback:census:391104:ward-4',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-urbana-w2',
+          title: 'Urbana city Council, Ward 2',
+          jurisdictionKey: 'census:391105',
+          districtKey: 'parent_fallback:census:391105:ward-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-eaton-council',
+          title: 'Eaton city Council',
+          jurisdictionKey: 'census:391106',
+          districtKey: 'census:391106',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-coshocton-al',
+          title: 'Coshocton city Council, At Large',
+          jurisdictionKey: 'census:391107',
+          districtKey: 'census:391107',
+          officeTypeId: 'city-council',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-findlay-al',
+          title: 'Findlay city Council, At Large',
+          jurisdictionKey: 'census:391108',
+          districtKey: 'census:391108',
+          officeTypeId: 'city-council',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-findlay-aud',
+          title: 'Findlay city Auditor',
+          jurisdictionKey: 'census:391108',
+          districtKey: 'census:391108',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-gallipolis-council',
+          title: 'Gallipolis village Council',
+          jurisdictionKey: 'census:391109',
+          districtKey: 'census:391109',
+          officeTypeId: 'city-council',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-reynoldsburg-w1',
+          title: 'Reynoldsburg city Council, Ward 1',
+          jurisdictionKey: 'census:391110',
+          districtKey: 'parent_fallback:census:391110:ward-1',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-reynoldsburg-law',
+          title: 'Reynoldsburg city Director of Law',
+          jurisdictionKey: 'census:391110',
+          districtKey: 'census:391110',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-brooklyn-hts-clerk',
+          title: 'Brooklyn Heights village Clerk',
+          jurisdictionKey: 'census:391111',
+          districtKey: 'census:391111',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-lodi-clerk',
+          title: 'Lodi village Clerk',
+          jurisdictionKey: 'census:391112',
+          districtKey: 'census:391112',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-mingo-jct-clerk',
+          title: 'Mingo Junction village Clerk',
+          jurisdictionKey: 'census:391113',
+          districtKey: 'census:391113',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-otway-clerk',
+          title: 'Otway village Clerk',
+          jurisdictionKey: 'census:391114',
+          districtKey: 'census:391114',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-bennington-tr',
+          title: 'Bennington township Board of Trustees',
+          jurisdictionKey: 'census:391201',
+          districtKey: 'census:391201',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-dorset-fo',
+          title: 'Dorset township Fiscal Officer',
+          jurisdictionKey: 'census:391202',
+          districtKey: 'census:391202',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-brushcreek-tr',
+          title: 'Brushcreek township Board of Trustees',
+          jurisdictionKey: 'census:391203',
+          districtKey: 'census:391203',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-brushcreek-fo',
+          title: 'Brushcreek township Fiscal Officer',
+          jurisdictionKey: 'census:391203',
+          districtKey: 'census:391203',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-anderson-tr',
+          title: 'Anderson township Board of Trustees',
+          jurisdictionKey: 'census:391204',
+          districtKey: 'census:391204',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-swancreek-tr',
+          title: 'Swancreek township Board of Trustees',
+          jurisdictionKey: 'census:391205',
+          districtKey: 'census:391205',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-liberty-a-tr',
+          title: 'Liberty township Board of Trustees',
+          jurisdictionKey: 'census:391206',
+          districtKey: 'census:391206',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-liberty-b-tr',
+          title: 'Liberty township Board of Trustees',
+          jurisdictionKey: 'census:391207',
+          districtKey: 'census:391207',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-bright-lsd',
+          title: 'Bright Local School District Board of Education',
+          jurisdictionKey: 'census:391301',
+          districtKey: 'census:391301',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-barnesville-evsd',
+          title: 'Barnesville Exempted Village School District Board of Education',
+          jurisdictionKey: 'census:391302',
+          districtKey: 'census:391302',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-blanchester-lsd',
+          title: 'Blanchester Local School District Board of Education',
+          jurisdictionKey: 'census:391303',
+          districtKey: 'census:391303',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-east-knox-lsd',
+          title: 'East Knox Local School District Board of Education',
+          jurisdictionKey: 'census:391304',
+          districtKey: 'census:391304',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'oh-bexley-csd',
+          title: 'Bexley City School District Board of Education',
+          jurisdictionKey: 'census:391305',
+          districtKey: 'census:391305',
+          officeTypeId: 'school-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(resolveOffice(row('Member of Council,1st Ward, City of Ashland'), extendedParse)).toBe(
+      'oh-ashland-w1',
+    );
+    expect(resolveOffice(row('For Member of Council - St Marys (3rd Ward)'), extendedParse)).toBe(
+      'oh-stmarys-w3',
+    );
+    expect(resolveOffice(row('President of Council - City of St Marys'), extendedParse)).toBe(
+      'oh-stmarys-pres',
+    );
+    expect(resolveOffice(row('First Ward Council - Martins Ferry'), extendedParse)).toBe(
+      'oh-martins-ferry-w1',
+    );
+    expect(
+      resolveOffice(row('Chillicothe - Fourth Ward For Member of Council'), extendedParse),
+    ).toBe('oh-chillicothe-w4');
+    expect(resolveOffice(row('C-Urbana 2nd Ward'), extendedParse)).toBe('oh-urbana-w2');
+    expect(resolveOffice(row('Member of Council-Eaton City'), extendedParse)).toBe(
+      'oh-eaton-council',
+    );
+    expect(resolveOffice(row('For Member of Coshocton City Council At Large'), extendedParse)).toBe(
+      'oh-coshocton-al',
+    );
+    expect(resolveOffice(row('Council-at-Large for Findlay City'), extendedParse)).toBe(
+      'oh-findlay-al',
+    );
+    expect(resolveOffice(row('Auditor for Findlay City'), extendedParse)).toBe('oh-findlay-aud');
+    expect(resolveOffice(row('Gallipolis City Commission'), extendedParse)).toBe(
+      'oh-gallipolis-council',
+    );
+    expect(
+      resolveOffice(
+        row('RE For Member of Council (1st Ward) City of Reynoldsburg Council'),
+        extendedParse,
+      ),
+    ).toBe('oh-reynoldsburg-w1');
+    expect(resolveOffice(row('RE For City Attorney City of Reynoldsburg'), extendedParse)).toBe(
+      'oh-reynoldsburg-law',
+    );
+    expect(resolveOffice(row('Brooklyn Hts Village Clerk-Treasurer'), extendedParse)).toBe(
+      'oh-brooklyn-hts-clerk',
+    );
+    expect(resolveOffice(row('Clerk-Treasurer Lodi Vig'), extendedParse)).toBe('oh-lodi-clerk');
+    expect(resolveOffice(row('CLERK MINGO JCT VILLAGE'), extendedParse)).toBe('oh-mingo-jct-clerk');
+    expect(resolveOffice(row('OTWAY VILLAGE FISCAL OFFICER'), extendedParse)).toBe(
+      'oh-otway-clerk',
+    );
+    expect(resolveOffice(row('Director of Finance, City of Ashland'), extendedParse)).toBe(
+      'oh-ashland-aud',
+    );
+    expect(resolveOffice(row('Trustee - Township of Bennington'), extendedParse)).toBe(
+      'oh-bennington-tr',
+    );
+    expect(resolveOffice(row('For Fiscal Officer Township of Dorset'), extendedParse)).toBe(
+      'oh-dorset-fo',
+    );
+    expect(resolveOffice(row('Brushcreek Trustee UET 12-31-2025'), extendedParse)).toBe(
+      'oh-brushcreek-tr',
+    );
+    expect(resolveOffice(row('Brushcreek Fiscal Officer'), extendedParse)).toBe('oh-brushcreek-fo');
+    expect(resolveOffice(row('TOWNSHIP OF ANDERSON For Township Trustee'), extendedParse)).toBe(
+      'oh-anderson-tr',
+    );
+    expect(resolveOffice(row('Township Trustee, Swancreek'), extendedParse)).toBe(
+      'oh-swancreek-tr',
+    );
+    expect(resolveOffice(row('Bright Local School District'), extendedParse)).toBe('oh-bright-lsd');
+    expect(resolveOffice(row('Barnesville Exempted Village School Dist'), extendedParse)).toBe(
+      'oh-barnesville-evsd',
+    );
+    expect(
+      resolveOffice(row('Member of Board of Education - Blanchester Local School'), extendedParse),
+    ).toBe('oh-blanchester-lsd');
+    expect(
+      resolveOffice(
+        row('For Member of East Knox Local School District Board of Education'),
+        extendedParse,
+      ),
+    ).toBe('oh-east-knox-lsd');
+    expect(
+      resolveOffice(
+        row('BE For Member of Board of Education Bexley City School District'),
+        extendedParse,
+      ),
+    ).toBe('oh-bexley-csd');
+    // Unscoped identically named townships across two counties MUST return null (zero cross-county bleed).
+    expect(resolveOffice(row('Trustee - Township of Liberty'), extendedParse)).toBeNull();
+  });
 });

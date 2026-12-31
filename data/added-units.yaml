@@ -9512,3 +9512,438 @@
   status_basis: state_register_active
   source_url: https://auditor.mo.gov/LocalGov/SearchLatestFinancialReports?page=0&size=9000
   statute: RSMo 205.010 to 205.042
+- key: ga_jackson:arcade-fire
+  state: GA
+  state_register_id: jackson-arcade-fire
+  name: Arcade Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only; fire advisory boards elsewhere in Georgia are appointed.
+- key: ga_jackson:east-jackson-fire
+  state: GA
+  state_register_id: jackson-east-jackson-fire
+  name: East Jackson Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:harrisburg-fire
+  state: GA
+  state_register_id: jackson-harrisburg-fire
+  name: Harrisburg Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:jackson-trail-fire
+  state: GA
+  state_register_id: jackson-jackson-trail-fire
+  name: Jackson Trail Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:maysville-fire
+  state: GA
+  state_register_id: jackson-maysville-fire
+  name: Maysville Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:nicholson-fire
+  state: GA
+  state_register_id: jackson-nicholson-fire
+  name: Nicholson Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:north-jackson-fire
+  state: GA
+  state_register_id: jackson-north-jackson-fire
+  name: North Jackson Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 6
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only (6 numbered posts on 2022/2024 ballots).
+- key: ga_jackson:plainview-fire
+  state: GA
+  state_register_id: jackson-plainview-fire
+  name: Plainview Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:south-jackson-fire
+  state: GA
+  state_register_id: jackson-south-jackson-fire
+  name: South Jackson Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: ga_jackson:west-jackson-fire
+  state: GA
+  state_register_id: jackson-west-jackson-fire
+  name: West Jackson Fire Advisory Board
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '13157'
+  county_name: Jackson County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: Jackson County Local Fire District Acts (numbered voter-elected fire advisory posts)
+  notes: Elected fire advisory board posts in Jackson County only.
+- key: wa_sos:columbia-county-pool
+  state: WA
+  state_register_id: columbia-county-pool
+  name: Columbia County Pool District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '53013'
+  county_name: Columbia County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 36.69 (park and recreation / pool districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: wa_sos:upper-columbia-pool
+  state: WA
+  state_register_id: upper-columbia-pool
+  name: Upper Columbia Pool District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '53065'
+  county_name: Stevens County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 36.69 (park and recreation / pool districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: wa_sos:clallam-park-rec-1
+  state: WA
+  state_register_id: clallam-park-rec-1
+  name: Clallam County Park and Recreation District 1
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '53009'
+  county_name: Clallam County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 36.69 (park and recreation districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: wa_sos:tonasket-parks
+  state: WA
+  state_register_id: tonasket-parks
+  name: Tonasket Park and Recreation District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '53047'
+  county_name: Okanogan County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 36.69 (park and recreation districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: wa_sos:lopez-island-parks
+  state: WA
+  state_register_id: lopez-island-parks
+  name: Lopez Island Park and Recreation District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '53055'
+  county_name: San Juan County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 36.69 (park and recreation districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: wa_sos:lake-spokane-parks
+  state: WA
+  state_register_id: lake-spokane-parks
+  name: Lake Spokane Park and Recreation District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '53065'
+  county_name: Stevens County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 36.69 (park and recreation districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: wa_sos:skagit-regional-fire
+  state: WA
+  state_register_id: skagit-regional-fire
+  name: Skagit County Regional Fire Authority
+  kind: special_district
+  district_type: 24 - LOCAL FIRE PROTECTION
+  county_geoid: '53057'
+  county_name: Skagit County
+  board_size: 5
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 52.26 (regional fire protection service authorities)
+  notes: Voter-elected governing board verified on Washington Secretary of State race roster.
+- key: wa_sos:lexington-flood-control-zone
+  state: WA
+  state_register_id: lexington-flood-control-zone
+  name: Lexington Flood Control Zone District
+  kind: special_district
+  district_type: 63 - FLOOD CONTROL
+  county_geoid: '53015'
+  county_name: Cowlitz County
+  board_size: 3
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW 86.15.050 (elected flood control zone district supervisors)
+  notes: Voter-elected supervisors verified on Washington Secretary of State race roster.
+- key: wa_sos:crescent-bar-sewer-1
+  state: WA
+  state_register_id: crescent-bar-sewer-1
+  name: Crescent Bar Sewer District 1
+  kind: special_district
+  district_type: 80 - SEWERAGE
+  county_geoid: '53025'
+  county_name: Grant County
+  board_size: 3
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www.sos.wa.gov/elections
+  statute: RCW ch. 57.12 (water-sewer districts)
+  notes: Voter-elected commissioner board verified on Washington Secretary of State race roster.
+- key: nv_county:humboldt-hospital
+  state: NV
+  state_register_id: humboldt-hospital
+  name: Humboldt County Hospital District
+  kind: special_district
+  district_type: 36 - HOSPITALS
+  county_geoid: '32013'
+  county_name: Humboldt County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: NRS ch. 450 (county hospital boards of trustees)
+  notes: Verified on Humboldt County 2022 and 2024 general election ballots (Seats B and C).
+- key: nv_county:lander-hospital
+  state: NV
+  state_register_id: lander-hospital
+  name: Lander County Hospital District
+  kind: special_district
+  district_type: 36 - HOSPITALS
+  county_geoid: '32015'
+  county_name: Lander County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: NRS ch. 450 (county hospital boards of trustees)
+  notes: Verified on Lander County 2022 and 2024 general election ballots (Seats A and C).
+- key: nv_county:white-pine-hospital
+  state: NV
+  state_register_id: white-pine-hospital
+  name: White Pine County Hospital District
+  kind: special_district
+  district_type: 36 - HOSPITALS
+  county_geoid: '32033'
+  county_name: White Pine County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: NRS ch. 450 (county hospital boards of trustees)
+  notes: Verified on White Pine County 2022 and 2024 general election ballots (Seats 2 and 4).
+- key: nv_county:northern-nye-hospital
+  state: NV
+  state_register_id: northern-nye-hospital
+  name: Northern Nye County Hospital District
+  kind: special_district
+  district_type: 36 - HOSPITALS
+  county_geoid: '32023'
+  county_name: Nye County
+  board_size: 5
+  selection: elected
+  status_basis: founding_election_confirmed
+  source_url: https://github.com/MEDSL/2024-elections-official
+  statute: NRS ch. 450 (county hospital boards of trustees)
+  notes: Verified on Nye County 2022 and 2024 general election ballots.
+- key: ks_census:2033250
+  state: KS
+  state_register_id: '2033250'
+  name: Howard city
+  kind: city
+  district_type: Third Class City
+  county_geoid: '20049'
+  county_name: Elk County
+  place_geoid: '2033250'
+  board_size: 6
+  selection: elected
+  status_basis: state_register_active
+  source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+  statute: K.S.A. ch. 15 (cities of the third class)
+  notes: Active county seat of Elk County present in 2026 Census Gazetteer places file (FIPS 2033250) and missing from Census GUS listing.
+- key: ca_riv:home-gardens-cwd
+  state: CA
+  state_register_id: riverside-home-gardens-cwd
+  name: Home Gardens County Water District
+  kind: special_district
+  district_type: 91 - WATER SUPPLY UTILITY
+  county_geoid: '06065'
+  county_name: Riverside County
+  board_size: 5
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://www.hgcwd.com/
+  statute: Cal. Water Code § 30500 (County Water District Law)
+  notes: Voter-elected 5-member county water district board in Riverside County, distinct from Home Gardens Sanitary District. Landowner-voted Napa water/reclamation districts remain on hold.
+- key: ny_li:mattituck-park-district
+  state: NY
+  state_register_id: suffolk-mattituck-park
+  name: Mattituck Park District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '36103'
+  county_name: Suffolk County
+  board_size: 3
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://www.mattituckparks.gov/about-mattituck-park-district
+  statute: N.Y. Town Law art. 13 (improvement district commissioners)
+  notes: Three elected park district commissioners serving Mattituck in Southold, Suffolk County.
+- key: ny_li:cutchogue-new-suffolk-park-district
+  state: NY
+  state_register_id: suffolk-cutchogue-new-suffolk-park
+  name: Cutchogue-New Suffolk Park District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '36103'
+  county_name: Suffolk County
+  board_size: 3
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://cutchoguenewsuffolkparksny.gov/commission/
+  statute: N.Y. Town Law art. 13 (improvement district commissioners)
+  notes: Three elected park district commissioners serving Cutchogue-New Suffolk in Southold, Suffolk County.
+- key: ny_li:orient-east-marion-park-district
+  state: NY
+  state_register_id: suffolk-orient-east-marion-park
+  name: Orient-East Marion Park District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '36103'
+  county_name: Suffolk County
+  board_size: 3
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://www.orienteastmarionparks.gov/
+  statute: N.Y. Town Law art. 13 (improvement district commissioners)
+  notes: Three elected park district commissioners serving Orient-East Marion in Southold, Suffolk County.
+- key: ny_li:great-neck-park-district
+  state: NY
+  state_register_id: nassau-great-neck-park
+  name: Great Neck Park District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '36059'
+  county_name: Nassau County
+  board_size: 3
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://www.gnparksny.gov/150/Board-of-Commissioners
+  statute: Nassau County Civil Divisions Act (Great Neck Park District, three-year terms)
+  notes: Three elected park district commissioners; December 2026 election winners take office January 1, 2027.
+- key: ny_li:manhasset-park-district
+  state: NY
+  state_register_id: nassau-manhasset-park
+  name: Manhasset Park District
+  kind: special_district
+  district_type: 61 - PARKS AND RECREATION
+  county_geoid: '36059'
+  county_name: Nassau County
+  board_size: 3
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://manhassetparkdistrictny.gov/
+  statute: Nassau County Civil Divisions Act (Manhasset Park District)
+  notes: Three elected park district commissioners in North Hempstead, Nassau County.
+- key: ny_li:hempstead-sanitary-district-2
+  state: NY
+  state_register_id: nassau-hempstead-sanitary-2
+  name: Hempstead Sanitary District 2
+  kind: special_district
+  district_type: 81 - SOLID WASTE MANAGEMENT
+  county_geoid: '36059'
+  county_name: Nassau County
+  board_size: 4
+  selection: elected
+  status_basis: statutory_active
+  source_url: https://sani2.com/document/78582
+  statute: Nassau County Civil Divisions Act art. 1 (sanitary districts)
+  notes: Four elected commissioners printed on official district document; total statutory board size not printed on page.

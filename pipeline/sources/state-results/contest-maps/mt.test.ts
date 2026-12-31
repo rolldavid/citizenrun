@@ -503,6 +503,7 @@ describe('MT results contest map', () => {
       kind: 'special',
       party: null,
       electionKey: null,
+      seatKey: 'short-term',
     });
     // Statewide or multi-county district court contests on a CTYALL county page MUST NOT place.
     expect(

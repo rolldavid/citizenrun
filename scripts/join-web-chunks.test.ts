@@ -192,10 +192,10 @@ it('names pages and parts the app has', () => {
   }
 });
 
-it('counts the ways to sign in beside email by the ids of the build', () => {
+it('counts Google where the build has its id, and never Apple, which the web does not offer', () => {
   expect(otherWaysInOf({})).toBe(0);
   expect(otherWaysInOf({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ' ' })).toBe(0);
   expect(
     otherWaysInOf({ EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: 'a', EXPO_PUBLIC_APPLE_SERVICES_ID: 'b' }),
-  ).toBe(2);
+  ).toBe(1);
 });

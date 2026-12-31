@@ -52,12 +52,14 @@ async function measureIdentifier(slug: string): Promise<string> {
 
 describe('the record web status', () => {
   it('records_on decides whether the record family shows', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     expect(await recordsVisible(testApp.deps, now())).toBe(false);
     await turnRecordSwitches(db, testApp.deps.clock, { records: true });
     expect(await recordsVisible(testApp.deps, now())).toBe(true);
   });
 
   it("the record section is shown only with records on and the scope's lists on", async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     expect(await recordSectionShown(testApp.deps, now(), f.member.id)).toBe(false);
     await turnRecordSwitches(db, testApp.deps.clock, { records: true, lists: { US: 'off' } });
     expect(await recordSectionShown(testApp.deps, now(), f.member.id)).toBe(false);
@@ -85,6 +87,7 @@ describe('the record web status', () => {
   });
 
   it('a measure of a shown body has a page named by its identifier', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const slug = f.measures[0]?.slug ?? '';
     expect(await identifierOf(slug)).toBeNull();
     await turnRecordSwitches(db, testApp.deps.clock, { records: true });

@@ -26,6 +26,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
     email: 'fixture@example.test',
     emailStatus: 'ok',
     signInMethods: ['email'],
+    passkeyCount: 0,
     role: 'user',
     status: 'active',
     suspension: null,

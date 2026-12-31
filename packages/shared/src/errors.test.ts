@@ -45,6 +45,11 @@ const ACCOUNT_CODE_STATUSES: Record<string, number> = {
   reauth_mismatch: 409,
   email_already_set: 409,
   email_in_use: 409,
+  passkey_unknown: 422,
+  passkey_removed: 422,
+  passkey_limit_reached: 409,
+  passkey_touch_required: 403,
+  last_sign_in_method: 409,
   handle_taken: 409,
   handle_reserved: 409,
   handle_change_too_soon: 422,
@@ -740,7 +745,7 @@ describe('error registry', () => {
       ]),
     );
     expect(registered).toEqual(ACCOUNT_CODE_STATUSES);
-    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(35);
+    expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(40);
   });
 
   it('the candidate, claim and help codes have their statuses and messages', () => {

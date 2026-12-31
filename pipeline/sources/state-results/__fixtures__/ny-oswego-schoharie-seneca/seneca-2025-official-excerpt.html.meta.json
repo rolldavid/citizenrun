@@ -1,0 +1,11 @@
+{
+  "url": "https://www.senecacountyny.gov/166/2025-General-Official-Election-Results",
+  "fetchedAt": "2026-12-27T10:37:07.000Z",
+  "sha256": "d35e6095abd66cbf2d73f8143320dd8efd13bc59dca626e0e48bcb83381c527d",
+  "contentType": "text/html",
+  "originalSha256": "e28810312683216d26b99eb07f86bed4f11b46d1c39059dc64d955f48d6768da",
+  "transformations": [
+    "retained embedded Contest Overview Data banner and 9 representative contests from 35 total contests",
+    "normalized CRLF line endings to LF"
+  ]
+}

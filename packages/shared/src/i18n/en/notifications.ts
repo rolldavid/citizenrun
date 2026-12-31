@@ -132,6 +132,8 @@ export const notifications = {
     chatRemoved: 'You can no longer take part in one of your chats.',
     chatRemovedAppeal:
       'You can no longer take part in one of your chats. To appeal, email {{supportEmail}}.',
+    wayInAdded: 'A way to sign in was added to your account.',
+    wayInRemoved: 'A way to sign in was removed from your account.',
     chatReadOnly: 'You can no longer write in one of your chats.',
     chatReadOnlyAppeal:
       'You can no longer write in one of your chats. To appeal, email {{supportEmail}}.',

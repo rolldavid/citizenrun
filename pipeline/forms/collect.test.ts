@@ -67,6 +67,11 @@ describe('the forms file', () => {
     const entries = parse(ENTRY);
     expect(entries.map((entry) => entry.id)).toEqual(['zz-fixture-notice', 'zz-fixture-petition']);
     expect(entries[1]?.ballot_line).toBe('independent');
+
+    const withListPage = parse(
+      `${ENTRY.trimEnd()}\n  list_page_url: https://elections.fixture.example/forms/\n`,
+    );
+    expect(withListPage[1]?.list_page_url).toBe('https://elections.fixture.example/forms/');
   });
 
   const cases: readonly [string, string, string][] = [

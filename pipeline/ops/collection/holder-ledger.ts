@@ -10,6 +10,13 @@ import { readHolderInputs } from './holder-inputs.ts';
 import { flag, signals, signalSource } from './holder-signals.ts';
 import type { HolderSignals, Signal } from './holder-signals.ts';
 import { BodyEvidenceSchema, voteSummary } from './vote-feedback.ts';
+import {
+  PHOTO_EXCLUDED_STATES,
+  PhotoLaneCoverageReportSchema,
+  computePhotoLaneCoverage,
+} from './photo-lane-coverage.ts';
+export type { PhotoLaneCoverageReport, PhotoLaneEntry } from './photo-lane-coverage.ts';
+export { PHOTO_EXCLUDED_STATES, PhotoLaneCoverageReportSchema, computePhotoLaneCoverage };
 
 export const holderKey = 'reports/collection/v1/holders/latest.json';
 const count = z.int().nonnegative();
@@ -69,6 +76,7 @@ export const HolderLedgerSchema = z
     signals: z.array(z.string()).refine((list) => list.join('|') === signals.join('|')),
     rows: z.array(pair),
     groups: z.array(group),
+    photoLane: PhotoLaneCoverageReportSchema.optional(),
   })
   .superRefine((book, ctx) => {
     const fail = () => {
@@ -303,6 +311,14 @@ export function assignmentSummary(book: HolderLedger) {
         ' assignments with a known start date and eligible calls. Missing chambers, missing sessions and earlier service require separate review.',
     );
   lines.push(...voteSummary(book.rows));
+  if (book.photoLane !== undefined) {
+    const overall = book.photoLane.overall;
+    const shareText = overall.share === null ? '—' : `${(overall.share * 100).toFixed(1)}%`;
+    lines.push(
+      '',
+      `Known free pictures: ${amount(overall.knownFreePicturesShown)} of ${amount(overall.knownFreePictures)} shown (${shareText}, ${amount(overall.gapCount)} remaining; ${amount(overall.totalOffices)} total offices, excluded states: ${book.photoLane.excludedStates.join(', ')}).`,
+    );
+  }
   return lines.join('\n');
 }
 

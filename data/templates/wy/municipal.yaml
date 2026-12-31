@@ -72,6 +72,7 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.'
             citation: 'W.S. 15-2-104'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
@@ -82,11 +83,13 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.'
             citation: 'W.S. 15-2-104'
+            role: veto
           - power: 'public-employee-bargaining'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.'
             citation: 'W.S. 15-2-104'
+            role: veto
         pay:
           local: true
         pay_range:
@@ -273,6 +276,7 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.'
             citation: 'W.S. 15-3-201'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
@@ -283,11 +287,13 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.'
             citation: 'W.S. 15-3-201'
+            role: veto
           - power: 'public-employee-bargaining'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.'
             citation: 'W.S. 15-3-201'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -458,6 +464,7 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.'
             citation: 'W.S. 15-3-201'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
@@ -468,11 +475,13 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.'
             citation: 'W.S. 15-3-201'
+            role: veto
           - power: 'public-employee-bargaining'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract, or the allowance of any claim.'
             citation: 'W.S. 15-3-201'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -909,6 +918,7 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.'
             citation: 'W.S. 15-2-104'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
@@ -919,11 +929,13 @@ government_types:
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.'
             citation: 'W.S. 15-2-104'
+            role: veto
           - power: 'public-employee-bargaining'
             relevance: 2
             source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
             quote: 'The mayor is entitled to sign or veto any ordinance passed by the governing body and to sign or veto any order, bylaw, resolution, award or vote to enter into any contract or the allowance of any claim.'
             citation: 'W.S. 15-2-104'
+            role: veto
         pay:
           local: true
         pay_range:

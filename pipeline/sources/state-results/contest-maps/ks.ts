@@ -13,6 +13,8 @@ import {
 } from '../../../filings/adapters/ks-sos/contest-map.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat, SeatLabelSpec, SubDistrictKind } from './sole-board.ts';
 
 /** A race: its office, then a number or `<district>-<seat>`, either zero-padded, the first one after a hyphen in 2018. */
 const RACE = /^(.*?)(?:,?\s+(?:District\s+)?)?-?0*(\d{1,3})(?:-0*(\d{1,3}))?$/u;
@@ -190,7 +192,107 @@ function findKsCity(
   return matches.length === 1 ? (matches[0] ?? null) : null;
 }
 
-function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string | null {
+const KS_COUNTY_BRACKET_RE =
+  /^(?<name>.+?)\s*(?:\((?<parenCounty>[^()]+?)\)|\[(?<squareCounty>[^[\]]+?)\])$/u;
+
+const KS_SPECIAL_DISTRICT_RE =
+  /^(?:(?<unit1>.+?)\s*(?:-|\u2013|\u2014)\s*(?:special\s+district\s+board|improvement\s+district\s+board|water\s+district\s+board|board\s+of\s+(?:directors|trustees)|board(?:\s+member)?)|(?<unit2>.+?\s+improvement\s+district)(?:\s*(?:-|\u2013|\u2014|,)?\s*(?:board(?:\s+of\s+(?:directors|trustees))?|directors?|trustees?|members?))?)(?:\s*\(\s*unexpired\s*\))?$/iu;
+
+/**
+ * Strips a trailing county-in-brackets qualifier from a Kansas special/improvement district name
+ * (e.g. `Crestview Country Club Improvement District (Sedgwick County)` or
+ * `Meadowlark Improvement District [Butler]`), returning the clean district name and the
+ * normalized county base name (if any) for disambiguation.
+ */
+export function stripKsCountyBracket(raw: string): {
+  readonly name: string;
+  readonly county: string | null;
+} {
+  const trimmed = raw.replace(/\s+/gu, ' ').trim();
+  const match = KS_COUNTY_BRACKET_RE.exec(trimmed);
+  if (match?.groups?.['name'] === undefined) {
+    return { name: trimmed, county: null };
+  }
+  const bracket = (match.groups['parenCounty'] ?? match.groups['squareCounty'] ?? '').trim();
+  // Do not treat vote-for or term qualifiers as county brackets.
+  if (bracket === '' || /\b(?:vote\s+for|elect|unexpired|term|year|short|full)\b/iu.test(bracket)) {
+    return { name: trimmed, county: null };
+  }
+  const county = plain(bracket)
+    .replace(/\s+county$/u, '')
+    .trim();
+  return {
+    name: match.groups['name'].trim(),
+    county: county === '' ? null : county,
+  };
+}
+
+function findKsSpecialDistrict(
+  rawUnit: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const { name, county: bracketCounty } = stripKsCountyBracket(rawUnit);
+  const wanted = plain(name).replace(/\./gu, '').trim();
+  if (wanted === '') return null;
+  const matches = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'special_district' && plain(unit.name).replace(/\./gu, '') === wanted,
+  );
+  if (matches.length === 1) return matches[0] ?? null;
+  if (matches.length === 0) return null;
+
+  const countyName =
+    bracketCounty ??
+    plain(row.jurisdiction_text ?? '')
+      .replace(/\s+county$/u, '')
+      .trim();
+  if (countyName === '') return null;
+  const countyUnits = parse.jurisdictions.filter(
+    (u) =>
+      u.kind === 'county' &&
+      plain(u.name)
+        .replace(/\s+county$/u, '')
+        .trim() === countyName,
+  );
+  if (countyUnits.length !== 1 || countyUnits[0] === undefined) return null;
+  const countyKey = countyUnits[0].key;
+  const inCounty = matches.filter((u) => u.parentKey === countyKey);
+  return inCounty.length === 1 ? (inCounty[0] ?? null) : null;
+}
+
+function parseKsSeatSpec(seatNorm: string): SeatLabelSpec {
+  const compound =
+    /^(ward|district|precinct|sub-?district)\s+([a-z0-9]+)\s+(position|seat)\s+([a-z0-9]+)$/u.exec(
+      seatNorm,
+    );
+  if (compound !== null) {
+    const rawKind =
+      compound[1] === 'sub-district' || compound[1] === 'subdistrict' ? 'district' : compound[1];
+    return {
+      kind: rawKind as SubDistrictKind,
+      value: compound[2] ?? '',
+      subKind: compound[3] as 'position' | 'seat',
+      subValue: compound[4] ?? '',
+    };
+  }
+  const simple = /^(ward|district|precinct|position|seat)\s+([a-z0-9]+)$/u.exec(seatNorm);
+  if (simple !== null) {
+    return { kind: simple[1] as SubDistrictKind, value: simple[2] ?? '' };
+  }
+  const dir =
+    /^(northeast|northwest|southeast|southwest|north|south|east|west|central)\s+district$/u.exec(
+      seatNorm,
+    );
+  if (dir !== null) {
+    return { kind: 'district', value: dir[1] ?? '' };
+  }
+  return { kind: 'seat', value: seatNorm };
+}
+
+function resolveKsMunicipal(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   const cleaned = row.office_text
     .replace(/\(\s*(?:vote\s+for|elect)\b[^)]*\)/giu, '')
     .replace(/\b(?:unexpired(?:\s+term)?|at[- ]large)\b/giu, '')
@@ -204,7 +306,7 @@ function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
       (mayorMatch.groups?.['city2'] ? findKsCity(mayorMatch.groups['city2'], row, parse) : null) ??
       findKsCity('', row, parse);
     if (city !== null) {
-      return pickOne(
+      const slug = pickOne(
         parse.offices.filter(
           (office) =>
             !office.placeholder &&
@@ -214,6 +316,7 @@ function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
         row,
         parse,
       );
+      if (slug !== null) return { officeSlug: slug, seatLabel: null };
     }
   }
 
@@ -256,8 +359,12 @@ function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
             plain(office.title).endsWith(`, ${seatNorm}`) ||
             office.districtKey.endsWith(`:${seatKebab}`),
         );
-        // Never fall back to an unrelated ward or whole-board office when a specific seat was requested.
-        return bySeat.length > 0 ? pickOne(bySeat, row, parse) : null;
+        return resolveBoardSeat({
+          offices,
+          matched: bySeat,
+          seat: parseKsSeatSpec(seatNorm),
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       const atLargeOnly = offices.filter(
         (office) =>
@@ -265,15 +372,38 @@ function resolveKsMunicipal(row: AllowedFilingRow, parse: ParseContext): string 
           office.districtKey.startsWith('tiger:place:') ||
           plain(office.title).endsWith(', at-large'),
       );
-      return pickOne(atLargeOnly.length > 0 ? atLargeOnly : offices, row, parse);
+      const slug = pickOne(atLargeOnly.length > 0 ? atLargeOnly : offices, row, parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
+    }
+  }
+
+  // Improvement districts and special district boards (stripping trailing county in brackets).
+  const specialMatch = KS_SPECIAL_DISTRICT_RE.exec(cleaned);
+  const rawSpecialUnit = specialMatch?.groups?.['unit1'] ?? specialMatch?.groups?.['unit2'];
+  if (rawSpecialUnit !== undefined) {
+    const unit = findKsSpecialDistrict(rawSpecialUnit, row, parse);
+    if (unit !== null) {
+      const specialOffices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === unit.key &&
+          (office.officeTypeId === 'special-district-other' ||
+            office.officeTypeId === 'water-district-board' ||
+            office.officeTypeId === 'fire-district-board'),
+      );
+      const slug = pickOne(specialOffices, row, parse);
+      if (slug !== null) return { officeSlug: slug, seatLabel: null };
     }
   }
 
   return null;
 }
 
-/** The slug of the one office a race places; null when it places none or several fit. */
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+/** The office slug and optional seat label a race places; null when none or several fit. */
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   const municipal = resolveKsMunicipal(row, parse);
   if (municipal !== null) return municipal;
 
@@ -281,7 +411,7 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (plain(race.office) === DISTRICT_ATTORNEY) {
     if (race.district === null) return null;
     const title = plain(`District Attorney, ${ordinal(race.district)} Judicial District`);
-    return pickOne(
+    const slug = pickOne(
       parse.offices.filter(
         (office) =>
           !office.placeholder &&
@@ -291,11 +421,17 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       row,
       parse,
     );
+    return slug === null ? null : { officeSlug: slug, seatLabel: null };
   }
   const officeText = ksListOfficeText(race);
   const placed = resolveListOffice({ ...row, office_text: officeText }, parse);
-  if (placed !== null || plain(canonicalOffice(race.office)) !== US_SENATE) {
-    return placed;
-  }
-  return senateSeatOfYear(row, parse);
+  if (placed !== null) return { officeSlug: placed, seatLabel: null };
+  if (plain(canonicalOffice(race.office)) !== US_SENATE) return null;
+  const senate = senateSeatOfYear(row, parse);
+  return senate === null ? null : { officeSlug: senate, seatLabel: null };
+}
+
+/** The slug of the one office a race places; null when it places none or several fit. */
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

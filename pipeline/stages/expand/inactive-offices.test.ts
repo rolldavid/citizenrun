@@ -116,6 +116,7 @@ const STATE_OFFICE_BASELINES: Readonly<Record<string, number>> = {
   NV: 559,
   NY: 9294,
   OH: 10285,
+  OK: 3600,
   OR: 1714,
   PA: 11861,
   SC: 2056,
@@ -472,14 +473,14 @@ describe('non-elected special districts and inactive local offices', () => {
         source_url: string;
       }[];
     };
-    expect(doc.removals.length).toBe(1712);
+    expect(doc.removals.length).toBe(1763);
     expect(doc.removals.every((r) => r.office_type_id === 'special-district-other')).toBe(true);
     expect(
       doc.removals.every(
         (r) => r.proof_strength === 'law_or_register' || r.proof_strength === 'kind_summary',
       ),
     ).toBe(true);
-    expect(doc.removals.filter((r) => r.proof_strength === 'law_or_register').length).toBe(1231);
+    expect(doc.removals.filter((r) => r.proof_strength === 'law_or_register').length).toBe(1282);
     expect(doc.removals.filter((r) => r.proof_strength === 'kind_summary').length).toBe(481);
     expect(doc.removals.filter((r) => r.citation !== undefined).length).toBeGreaterThan(1500);
   });

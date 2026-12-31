@@ -3124,12 +3124,7 @@ government_types:
           source_url: https://www.flsenate.gov/Laws/Statutes/2025/99.061
           quote: Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.
           citation: s. 99.061(2), F.S.
-        powers:
-          - power: property-assessment
-            relevance: 3
-            source_url: https://www.flsenate.gov/Laws/Statutes/2025/192.001
-            quote: “County property appraiser” means the county officer charged with determining the value of all property within the county, with maintaining certain records connected therewith, and with determining the tax on taxable property after taxes have been levied.
-            citation: s. 192.001(3), F.S.
+        powers: []
         pay:
           rule: county_pay
         pay_range: null
@@ -5271,12 +5266,7 @@ government_types:
           source_url: https://www.miamidade.gov/charter/library/home-rule-charter.pdf
           quote: Commencing with the general election to be held in November 2008 and every four years thereafter, the Miami-Dade County Property Appraiser shall be elected on a nonpartisan basis, by a majority of the qualified electors voting at a county-wide election held within Miami-Dade County, Florida.
           citation: Miami-Dade County Home Rule Charter, s. 5.04(A)
-        powers:
-          - power: property-assessment
-            relevance: 3
-            source_url: https://www.flsenate.gov/Laws/Statutes/2025/192.001
-            quote: “County property appraiser” means the county officer charged with determining the value of all property within the county, with maintaining certain records connected therewith, and with determining the tax on taxable property after taxes have been levied.
-            citation: s. 192.001(3), F.S.
+        powers: []
         pay:
           rule: county_pay
         pay_range: null

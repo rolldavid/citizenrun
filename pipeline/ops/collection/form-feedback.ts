@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { readInBatches } from '../../bundle/batches.ts';
 import { entryRows, readFormsState } from '../../forms/collect.ts';
 import type { FormEntry, FormStateRecord, HostRefusal } from '../../forms/collect.ts';
+import type { FormEditionAlarm, FormEditionAlarmReason } from '../../forms/edition-guard.ts';
 import { FORM_CHECKS_FILE, FormAccessSchema } from '../../forms/recovery.ts';
 import type { FormAccess } from '../../forms/recovery.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
@@ -108,6 +109,7 @@ type Input = {
   day: string;
   complete: boolean;
   classified: boolean;
+  editionAlarm?: FormEditionAlarm | null;
 };
 
 export function assessForm(input: Input): FormEvidence {
@@ -136,9 +138,16 @@ export function assessForm(input: Input): FormEvidence {
     closing = 0;
   let deadline: string | null = null;
   let disagreement = false;
+  const editionHold =
+    input.editionAlarm !== undefined && input.editionAlarm !== null
+      ? input.editionAlarm.reason === 'stale_edition'
+        ? ('past-edition' as const)
+        : ('review-file' as const)
+      : null;
   const held =
     entry.distribution ??
-    (entry.past_sha256 ? (entry.past_sha256 === digest ? 'past-edition' : 'review-file') : null);
+    (entry.past_sha256 ? (entry.past_sha256 === digest ? 'past-edition' : 'review-file') : null) ??
+    editionHold;
   const withdraw = !!held && scope.some((t) => input.published.has(t.sourceKey));
   for (const target of scope) {
     const row = input.staged.get(target.sourceKey);
@@ -438,6 +447,31 @@ export function rankFormRun(
         ? -1
         : 1;
   });
+}
+
+/** Summarizes zero-PII form edition-guard alarms into Markdown lines for collection feedback. */
+export function formEditionAlarmLines(alarms: readonly FormEditionAlarm[]): string[] {
+  if (alarms.length === 0) return [];
+  const byReason: Record<FormEditionAlarmReason, number> = {
+    stale_edition: 0,
+    party_committee_scope: 0,
+    foreign_county: 0,
+  };
+  for (const alarm of alarms) {
+    byReason[alarm.reason] += 1;
+  }
+  return [
+    '',
+    '#### Held filing forms (edition & scope guard)',
+    '',
+    `- Totals: stale_edition=${String(byReason.stale_edition)}, party_committee_scope=${String(byReason.party_committee_scope)}, foreign_county=${String(byReason.foreign_county)}`,
+    '| State | Form | Reason | Detected year | Next election year |',
+    '|---|---|---|---:|---:|',
+    ...alarms.map(
+      (a) =>
+        `| ${a.state} | ${a.formId} | ${a.reason} | ${a.detectedYear === null ? 'none' : String(a.detectedYear)} | ${a.nextElectionYear === null ? 'none' : String(a.nextElectionYear)} |`,
+    ),
+  ];
 }
 
 export async function orderFormRun(ctx: RunContext, states: readonly string[], local: boolean) {

@@ -193,7 +193,11 @@ describe('New Jersey party family', () => {
         .filter((j) => j.kind === 'party')
         .map((j): [string, string] => [j.source_key, j.name])
         .sort((a, b) => (a[0] < b[0] ? -1 : 1)),
-    ).toEqual(PARTY_JURISDICTIONS.map(([key, name]) => [key, name]));
+    ).toEqual([
+      ...PARTY_JURISDICTIONS.map(([key, name]) => [key, name]),
+      ['party:NJ:state:democratic', 'New Jersey Democratic Party'],
+      ['party:NJ:state:republican', 'New Jersey Republican Party'],
+    ]);
     for (const [key, name] of PARTY_JURISDICTIONS) {
       expect(
         officesOf(run, key).map((o) => [
@@ -225,6 +229,15 @@ describe('New Jersey party family', () => {
           `county_approx:${key}`,
           true,
         ],
+        [
+          `${name} State Committee Member`,
+          'party-committee',
+          1,
+          4,
+          'party_meeting',
+          `county_approx:${key}`,
+          true,
+        ],
       ]);
     }
   });
@@ -234,7 +247,7 @@ describe('New Jersey party family', () => {
     // no office has a derived cycle and none gets an election (D-330, D-923).
     for (const [key] of PARTY_JURISDICTIONS) {
       const offices = officesOf(run, key);
-      expect(offices).toHaveLength(2);
+      expect(offices).toHaveLength(3);
       for (const office of offices) {
         expect(electionsOf(run, office.slug), key).toEqual([]);
       }
@@ -341,6 +354,7 @@ describe('New Jersey statute pass, party', () => {
       ).toEqual([
         ['party-committee', 'party_meeting', null],
         ['party-precinct-committee', 'primary_ballot', null],
+        ['party-committee', 'party_meeting', 4],
       ]);
       const committeeMember = offices.find((o) => o.office_type_id === 'party-precinct-committee');
       expect(committeeMember?.eligibility, jurisdiction).toEqual(rows);

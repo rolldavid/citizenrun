@@ -478,11 +478,18 @@ describe('mi-county-township-rebuild', () => {
       ['Cedar', 'Village President', 'Casey Good'],
     ]);
 
-    // Eaton (and Cass/Shiawassee/Oceana/Benzie) must still refuse the entire directory on an over-seat body.
+    // Per-body over-seat drop applies uniformly across open Michigan county directories too,
+    // leaving out only the over-seat body while keeping clean units and clean bodies intact.
     const eatonRead = parseMiCountyDirectoryPdf([pages], eaton, {
       sourceUrl: eaton.url,
       readOn: '2026-12-28',
     });
-    expect(eatonRead.kind).toBe('format');
+    expect(eatonRead.kind).toBe('ok');
+    if (eatonRead.kind !== 'ok') return;
+    expect(eatonRead.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Maple', 'Clerk', 'Bailey Good'],
+      ['Maple', 'Supervisor', 'Avery Good'],
+      ['Cedar', 'Village President', 'Casey Good'],
+    ]);
   });
 });

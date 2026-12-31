@@ -35,7 +35,10 @@ const BOARD_HEADING_RE =
   /\b(?:board\s+of\s+(?:education|trustees|school\s+(?:trustees|directors))|school\s+(?:board|committee|trustees)|governing\s+board|board\s+members|meet\s+(?:the|our|your)\s+board|trustees)\b/iu;
 
 const DISQUALIFYING_SECTION_RE =
-  /\b(?:superintendent'?s?\s+office|district\s+(?:staff|administration|leadership|office)|cabinet|executive\s+team|former\s+(?:board|trustees|members)|past\s+(?:board|trustees|members)|retired|student\s+(?:board|rep(?:resentative)?s?|council)|advisory\s+(?:board|committee)|pta\b|pto\b)\b/iu;
+  /\b(?:superintendent'?s?\s+office|district\s+(?:staff|administration|leadership|office)|cabinet|executive\s+team|former\s+(?:board|trustees|members)|past\s+(?:board|trustees|members)|retired|student\s+(?:board|rep(?:resentative)?s?|council)|advisory(?:\s+(?:board|committee|council))?|foundation|booster(?:s|\s+club)?|non[- ]?profit|pta\b|pto\b)\b/iu;
+
+const PAGE_DISQUALIFYING_RE =
+  /\b(?:foundation|booster(?:s|\s+club)?|non[- ]?profit|advisory(?:\s+(?:board|committee|council))?|pta\b|pto\b|parent[- ]teacher\s+(?:association|organization))\b/iu;
 
 /**
  * Staff and non-voting titles strictly rejected on ParentSquare school board pages.
@@ -218,7 +221,45 @@ function extractJsonLdMembers($: CheerioAPI): RawCard[] {
   return out;
 }
 
-function hasBoardHeadingContext($: CheerioAPI): boolean {
+function hasDisqualifyingPageOrBreadcrumb($: CheerioAPI, url?: string): boolean {
+  if (url) {
+    try {
+      const path = new URL(url).pathname;
+      if (
+        /\/(?:[a-z0-9_-]*foundation[a-z0-9_-]*|booster[a-z0-9_-]*|pta|pto|nonprofit)\b/iu.test(path)
+      ) {
+        return true;
+      }
+    } catch {
+      // Ignore malformed URL.
+    }
+  }
+  const titleText = words($('title').first().text());
+  if (PAGE_DISQUALIFYING_RE.test(titleText)) return true;
+  const spacedText = (el: Parameters<typeof $>[0]): string => {
+    const clone = $(el).clone();
+    clone.find('li, a, span, div, p, h1, h2, h3, h4, h5, h6').each((_, child) => {
+      $(child).prepend(' ').append(' ');
+    });
+    return words(clone.text());
+  };
+  for (const el of $(
+    'h1, .breadcrumb, .breadcrumbs, [itemtype*="BreadcrumbList"], nav [aria-current="page"], nav .active > a, nav .current-menu-item > a',
+  ).toArray()) {
+    const text = spacedText(el);
+    if (text !== '' && PAGE_DISQUALIFYING_RE.test(text)) return true;
+  }
+  for (const el of $('[aria-label]').toArray()) {
+    const aria = $(el).attr('aria-label') ?? '';
+    if (!/breadcrumb/i.test(aria)) continue;
+    const text = spacedText(el);
+    if (text !== '' && PAGE_DISQUALIFYING_RE.test(text)) return true;
+  }
+  return false;
+}
+
+function hasBoardHeadingContext($: CheerioAPI, url?: string): boolean {
+  if (hasDisqualifyingPageOrBreadcrumb($, url)) return false;
   const titleText = words($('title').first().text());
   if (BOARD_HEADING_RE.test(titleText) && !DISQUALIFYING_SECTION_RE.test(titleText)) return true;
   for (const h of $('h1, h2, h3').toArray()) {
@@ -236,7 +277,12 @@ function extractCardCandidates($: CheerioAPI): RawCard[] {
       continue;
     }
     const sectionHeading = words(
-      card.closest('section, .ps-section').find('h2, h3').first().text(),
+      card
+        .closest('section, .ps-section')
+        .find('h2, h3')
+        .filter((_, h) => $(h).closest(CARD_SELECTOR).length === 0)
+        .first()
+        .text(),
     );
     if (sectionHeading !== '' && DISQUALIFYING_SECTION_RE.test(sectionHeading)) continue;
 
@@ -303,7 +349,7 @@ export function extractParentSquareBoardMembers(
   const jsonLdCandidates = extractJsonLdMembers($);
   $('script, style, noscript, template').remove();
 
-  if (!hasBoardHeadingContext($)) {
+  if (!hasBoardHeadingContext($, opts.url)) {
     return { isParentSquare: isPs, members: [], skippedStaff: 0, skippedNonPerson: 0 };
   }
 

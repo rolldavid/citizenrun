@@ -15,8 +15,8 @@ const chunkPath = z.string().regex(/^\/_expo\/static\/js\/web\/[\w.+[\]()-]+\.js
 
 const ListSchema = z.object({
   version: z.literal(1),
-  /** How many ways to sign in the build offers beside email. */
-  otherWaysIn: z.union([z.literal(0), z.literal(1), z.literal(2)]).default(0),
+  /** How many providers the build offers to sign in with. */
+  otherWaysIn: z.union([z.literal(0), z.literal(1)]).default(0),
   pages: z.array(
     z.object({
       paths: z.array(z.string().startsWith('/')).min(1),

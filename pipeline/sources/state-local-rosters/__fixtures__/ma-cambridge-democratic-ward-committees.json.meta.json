@@ -1,0 +1,10 @@
+{
+  "url": "https://www.cambridgema.gov/-/media/files/electioncommission/2024presidentialprimary/democraticwardcommittee2024.pdf",
+  "fetchedAt": "2026-12-27T11:16:03.672Z",
+  "sha256": "c9eb7b3b17f00b32abe1bea97706f6c517cb7375fd0f4555ceec94a5c57e8627",
+  "contentType": "application/json",
+  "originalSha256": "9a496bafcb4f3ea2405b4fc018db85290970cd16b26b410b653ac584b163deca",
+  "transformations": [
+    "extracted positioned PDF text items from all 11 wards of the official March 5, 2024 Cambridge Democratic Ward Committee totals PDF as JSON"
+  ]
+}

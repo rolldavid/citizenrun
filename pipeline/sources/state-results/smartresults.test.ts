@@ -156,6 +156,97 @@ describe('parseSmartResultsXml', () => {
     expect(parsed.isOfficial).toBe(false);
     expect(parsed.tallies).toHaveLength(1);
   });
+
+  it('parses flat NewDataSet/Table SmartResults XML with RaceName, NumPositions, VoteFor, Party, and withdrawn filtering', () => {
+    const tableXml = `<?xml version="1.0" encoding="utf-8"?>
+<NewDataSet>
+  <GeneratedDate>2023-11-22T15:10:00Z</GeneratedDate>
+  <Table>
+    <RaceID>101</RaceID>
+    <RaceName>CITY OF FAIRFIELD Member of Council (1st Ward)</RaceName>
+    <NumPositions>1</NumPositions>
+    <ContestantName>Morgan Ellis (REP)*</ContestantName>
+    <Party>REP</Party>
+    <PartyName></PartyName>
+    <TotalVotes>1,420</TotalVotes>
+    <ContestantWriteIn>N</ContestantWriteIn>
+    <ContestWithdrawn>N</ContestWithdrawn>
+    <ContestantWithdrawn>N</ContestantWithdrawn>
+  </Table>
+  <Table>
+    <RaceID>101</RaceID>
+    <RaceName>CITY OF FAIRFIELD Member of Council (1st Ward)</RaceName>
+    <NumPositions>1</NumPositions>
+    <ContestantName>Jordan Hayes</ContestantName>
+    <Party>DEM</Party>
+    <TotalVotes>1,115</TotalVotes>
+    <ContestantWriteIn>N</ContestantWriteIn>
+  </Table>
+  <Table>
+    <RaceID>101</RaceID>
+    <RaceName>CITY OF FAIRFIELD Member of Council (1st Ward)</RaceName>
+    <NumPositions>1</NumPositions>
+    <ContestantName>Withdrawn Runner</ContestantName>
+    <TotalVotes>5</TotalVotes>
+    <ContestantWithdrawn>Y</ContestantWithdrawn>
+  </Table>
+  <Table>
+    <RaceID>102</RaceID>
+    <RaceName>ST CLAIR TOWNSHIP Township Trustee</RaceName>
+    <VoteFor>2</VoteFor>
+    <ContestantName>Casey Brooks</ContestantName>
+    <TotalVotes>880</TotalVotes>
+    <ContestantWriteIn>N</ContestantWriteIn>
+  </Table>
+  <Table>
+    <RaceID>102</RaceID>
+    <RaceName>ST CLAIR TOWNSHIP Township Trustee</RaceName>
+    <VoteFor>2</VoteFor>
+    <ContestantName>Taylor Quinn</ContestantName>
+    <TotalVotes>790</TotalVotes>
+    <ContestantWriteIn>N</ContestantWriteIn>
+  </Table>
+  <Table>
+    <RaceID>102</RaceID>
+    <RaceName>ST CLAIR TOWNSHIP Township Trustee</RaceName>
+    <VoteFor>2</VoteFor>
+    <ContestantName>Write-In</ContestantName>
+    <TotalVotes>12</TotalVotes>
+    <ContestantWriteIn>Y</ContestantWriteIn>
+  </Table>
+  <Table>
+    <RaceID>103</RaceID>
+    <RaceName>Withdrawn Contest</RaceName>
+    <NumPositions>1</NumPositions>
+    <ContestantName>Robin Vance</ContestantName>
+    <TotalVotes>10</TotalVotes>
+    <ContestWithdrawn>Y</ContestWithdrawn>
+  </Table>
+</NewDataSet>`;
+
+    const parsed = parseSmartResultsXml(tableXml, { jurisdiction: 'Butler County' });
+    expect(parsed.format).toBe('xml');
+    expect(parsed.isOfficial).toBe(false);
+    expect(parsed.generatedDate).toBe('2023-11-22T15:10:00Z');
+    expect(parsed.tallies).toHaveLength(2);
+
+    const ward = parsed.tallies.find((t) =>
+      t.contestName.includes('CITY OF FAIRFIELD Member of Council'),
+    );
+    expect(ward?.magnitude).toBe(1);
+    expect(ward?.candidates).toEqual([
+      { name: 'Jordan Hayes', partyText: 'DEM', votes: 1115, writeIn: false },
+      { name: 'Morgan Ellis', partyText: 'REP', votes: 1420, writeIn: false },
+    ]);
+
+    const twp = parsed.tallies.find((t) => t.contestName === 'ST CLAIR TOWNSHIP Township Trustee');
+    expect(twp?.magnitude).toBe(2);
+    expect(twp?.writeInTotal).toBe(12);
+    expect(twp?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Casey Brooks', 880],
+      ['Taylor Quinn', 790],
+    ]);
+  });
 });
 
 describe('parseSmartResultsCsv', () => {

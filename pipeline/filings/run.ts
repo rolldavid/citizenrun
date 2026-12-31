@@ -27,6 +27,7 @@ import { checkoutGitSha } from '../bundle/publish.ts';
 import { hourlyEntries, isDue as snapshotIsDue } from '../crawlers/archiver.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { SnapshotSource } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -339,7 +340,7 @@ export function isNoticeAdapter(id: string): boolean {
  * open window (`openStates`, or a statewide one in `open`), else `daily` on the 09:29 run.
  */
 export function dueReason(input: {
-  adapter: Pick<FilingAdapter, 'id' | 'state'>;
+  adapter: Pick<FilingAdapter, 'id' | 'state' | 'opensOn'>;
   jurisdictionKey: string | null;
   open: OpenWindows;
   now: Date;
@@ -350,6 +351,13 @@ export function dueReason(input: {
 }): DueReason | null {
   if (input.forced) {
     return 'forced';
+  }
+  if (
+    input.adapter.opensOn !== undefined &&
+    input.adapter.opensOn !== null &&
+    input.now.toISOString().slice(0, 10) < input.adapter.opensOn
+  ) {
+    return null;
   }
   if (input.planned !== null) {
     return input.planned.has(input.adapter.id) ? 'planned' : null;
@@ -581,6 +589,9 @@ async function fetchSource(
   try {
     snapshot = await adapter.fetch({ run: ctx, parse, previous });
   } catch (error) {
+    if (error instanceof ForbiddenHostError) {
+      return { kind: 'none', reason: 'disallowed', detail: 'forbidden_host' };
+    }
     if (error instanceof FilingFetchError) {
       const errorMessage =
         error.message !== error.reason ? sanitizeErrorMessage(error.message) : null;
@@ -1955,6 +1966,13 @@ export function planFilings(input: {
   const dueEntries: DueSourceIdentity[] = [];
   for (const adapter of input.adapters) {
     if (!inScope(adapter.state)) continue;
+    if (
+      adapter.opensOn !== undefined &&
+      adapter.opensOn !== null &&
+      input.today < adapter.opensOn
+    ) {
+      continue;
+    }
     const jurisdictionKey = input.jurisdictions.get(adapter.id) ?? null;
     const reason = input.due
       ? dueReason({

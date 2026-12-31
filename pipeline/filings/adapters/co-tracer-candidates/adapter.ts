@@ -30,6 +30,8 @@ export const CO_STATE = 'CO';
 export const CO_TRACER_SEARCH_URL =
   'https://tracer.sos.colorado.gov/PublicSite/SearchPages/CandidateSearch.aspx';
 const TRACER_CSV_MAX_BYTES = 20_000_000;
+/** Extended pre-answer headers timeout for TRACER's slow ASP.NET search and CSV export endpoints. */
+export const CO_TRACER_HEADERS_TIMEOUT_MS = 60_000;
 /** TRACER status values queried separately (`1` = Active, `2` = Terminated) to avoid timeouts. */
 const TRACER_STATUS_CODES: readonly { readonly code: string; readonly label: string }[] = [
   { code: '1', label: 'active' },
@@ -362,6 +364,7 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
       method: 'GET',
       state: CO_STATE,
       purpose: `snapshot:${CO_TRACER_CANDIDATES_SOURCE_ID}`,
+      headersTimeoutMs: CO_TRACER_HEADERS_TIMEOUT_MS,
     },
     PAGE_MAX_BYTES,
   );
@@ -370,7 +373,7 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
   }
   const landingHtml = Buffer.from(landing.bytes).toString('utf8');
   const currentYear = ctx.run.now.getUTCFullYear();
-  const discoveredYears = extractTracerYears(landingHtml, currentYear, currentYear + 6);
+  const discoveredYears = extractTracerYears(landingHtml, currentYear, currentYear + 2);
   const years = discoveredYears.length > 0 ? discoveredYears : [currentYear, currentYear + 1];
   const hiddenLanding = extractAspnetHidden(landingHtml);
   const yearField = findControlName(landingHtml, 'lstElectionYear');
@@ -397,6 +400,7 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
           body: new TextEncoder().encode(searchParams.toString()),
           state: CO_STATE,
           purpose: `snapshot:${CO_TRACER_CANDIDATES_SOURCE_ID}`,
+          headersTimeoutMs: CO_TRACER_HEADERS_TIMEOUT_MS,
         },
         PAGE_MAX_BYTES,
       );
@@ -425,6 +429,7 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
           body: new TextEncoder().encode(exportParams.toString()),
           state: CO_STATE,
           purpose: `snapshot:${CO_TRACER_CANDIDATES_SOURCE_ID}`,
+          headersTimeoutMs: CO_TRACER_HEADERS_TIMEOUT_MS,
         },
         TRACER_CSV_MAX_BYTES,
       );

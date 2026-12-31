@@ -1,7 +1,13 @@
 import { expect, it } from 'vitest';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { SCHOOL_ASSETS, schoolPageUrl, schoolAsset } from '../lib/fetch/school-page.ts';
+import {
+  SCHOOL_ASSETS,
+  hasCurrentSchoolPageContent,
+  isDatedSchoolPagePath,
+  schoolAsset,
+  schoolPageUrl,
+} from '../lib/fetch/school-page.ts';
 import { harness, cacheRaw, fetchedOk } from './discover.fixtures.ts';
 import { indexRow } from './page-index.ts';
 import {
@@ -116,4 +122,94 @@ it('rejects script-only text, invisible content, redirects, wrong hashes and ord
     renderedSchoolPage(url, { ...browser, result: { ...browser.result, finalUrl: site } }, dom),
   ).toBe(false);
   expect(renderedSchoolPage(url, null, null)).toBe(false);
+});
+
+it('admits Massachusetts school-committee routes, registered aliases, and dated paths with current content while rejecting subcommittees and dashboards (CR-42)', async () => {
+  // All six Massachusetts school-committee routes pass (Nashoba via explicit registered alias).
+  expect(schoolPageUrl('https://www.hps.holyoke.ma.us/page/school-committee')).toBe(true);
+  expect(schoolPageUrl('https://www.belmont.k12.ma.us/page/school-committee')).toBe(true);
+  expect(schoolPageUrl('https://www.franklinps.net/page/school-committee')).toBe(true);
+  expect(schoolPageUrl('https://www.plymouth.k12.ma.us/page/school-committee')).toBe(true);
+  expect(schoolPageUrl('https://www.schoolsofwestfield.org/page/school-committee-2023')).toBe(true);
+  expect(schoolPageUrl('https://www.nrsd.net/page/nrsc')).toBe(false);
+  expect(schoolPageUrl('https://www.nrsd.net/page/nrsc', { registeredAliases: ['nrsc'] })).toBe(
+    true,
+  );
+  // Dated board route (Newport 2026-27) and Waynesville board directory pass; Waynesville dashboard fails!
+  expect(
+    schoolPageUrl('https://www.newportwildcats.org/page/newport-board-of-education-2026-27/'),
+  ).toBe(true);
+  expect(schoolPageUrl('https://www.waynesville.k12.mo.us/page/board-member-directory')).toBe(true);
+  expect(schoolPageUrl('https://www.waynesville.k12.mo.us/o/wrv/page/dashboard')).toBe(false);
+
+  // Subcommittees, advisory committees, and committee minutes stay strictly rejected.
+  for (const rejected of [
+    'https://district.example.test/page/finance-subcommittee',
+    'https://district.example.test/page/advisory-committee',
+    'https://district.example.test/page/school-committee-minutes',
+    'https://district.example.test/page/school-committee-meetings',
+    'https://district.example.test/page/school-committee-archive',
+  ]) {
+    expect(schoolPageUrl(rejected)).toBe(false);
+  }
+
+  // Dated paths require current content (e.g. Westfield /page/school-committee-2023 carrying 2026-27).
+  const datedUrl = 'https://www.schoolsofwestfield.org/page/school-committee-2023';
+  expect(isDatedSchoolPagePath(datedUrl)).toBe(true);
+  expect(isDatedSchoolPagePath('https://www.hps.holyoke.ma.us/page/school-committee')).toBe(false);
+  expect(
+    hasCurrentSchoolPageContent(
+      'Westfield School Committee 2026-27 Calendar Members',
+      '2026-12-30',
+    ),
+  ).toBe(true);
+  expect(
+    hasCurrentSchoolPageContent('Westfield School Committee 2023-24 Archive Members', '2026-12-30'),
+  ).toBe(false);
+
+  // Visible heading test accepts School Committee and enforces current content on dated paths.
+  const currentCommitteeDom =
+    shell + '<main><h1>School Committee</h1><p>2026-27 Members: Alex Rivera, Chair</p></main>';
+  const staleCommitteeDom =
+    shell + '<main><h1>School Committee</h1><p>2023-24 Members: Alex Rivera, Chair</p></main>';
+  expect(
+    visibleSchoolPage(
+      currentCommitteeDom,
+      'School Committee\n2026-27 Members: Alex Rivera, Chair',
+      { url: datedUrl, today: '2026-12-30' },
+    ),
+  ).toBe(true);
+  expect(
+    visibleSchoolPage(staleCommitteeDom, 'School Committee\n2023-24 Members: Alex Rivera, Chair', {
+      url: datedUrl,
+      today: '2026-12-30',
+    }),
+  ).toBe(false);
+
+  const { bucket } = harness({}, new Date('2026-12-30'));
+  const currentPage = fetchedOk(
+    datedUrl,
+    await cacheRaw(bucket, currentCommitteeDom, 'html'),
+    'html',
+  );
+  const stalePage = fetchedOk(datedUrl, await cacheRaw(bucket, staleCommitteeDom, 'html'), 'html');
+  if (currentPage.result.kind !== 'ok' || stalePage.result.kind !== 'ok') {
+    throw new Error('missing test pages');
+  }
+  expect(
+    renderedSchoolPage(
+      datedUrl,
+      { ...currentPage, result: { ...currentPage.result, via: 'browser' as const } },
+      currentCommitteeDom,
+      '2026-12-30',
+    ),
+  ).toBe(true);
+  expect(
+    renderedSchoolPage(
+      datedUrl,
+      { ...stalePage, result: { ...stalePage.result, via: 'browser' as const } },
+      staleCommitteeDom,
+      '2026-12-30',
+    ),
+  ).toBe(false);
 });

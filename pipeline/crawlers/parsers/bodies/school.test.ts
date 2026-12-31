@@ -404,4 +404,84 @@ describe('expanded district-wide school board layouts', () => {
     ]);
     expect(JSON.stringify(tableRows)).not.toMatch(/Oak|Pine|Maple|417|555/i);
   });
+
+  it('respects not_school_board / foundation classification through every readBodyPage fallback and stops cleanly after last valid member before trailing non-member headings or ended-term lines (CR-46)', () => {
+    const eggHarborFoundation = `<html><head><title>Board of Trustees</title></head><body>
+      <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/education-foundation">Education Foundation</a> / Board of Trustees</nav>
+      <main>
+        <h1>Board of Trustees</h1>
+        <ul>
+          <li>Avery Sample, President</li>
+          <li>Casey Example, Vice President</li>
+          <li>Jordan Fixture, Trustee</li>
+        </ul>
+      </main>
+    </body></html>`;
+    const blocked = readBodyPage({
+      url: 'https://district.example.org/education-foundation/board',
+      html: eggHarborFoundation,
+      role: 'members',
+      today: '2026-12-30',
+      schoolBoard: { seats: 3, districtNumber: false },
+    });
+    expect(blocked.members).toEqual([]);
+    expect(blocked.counts['not_school_board']).toBe(1);
+
+    // Explicit negative classification blocks even a clean-looking roster through all fallbacks.
+    const explicitNegative = readBodyPage({
+      url: 'https://district.example.org/board',
+      html: `<main><h2>Board of Education Members</h2><p>Avery Sample, President</p><p>Casey Example, Vice President</p><p>Jordan Fixture, Member</p></main>`,
+      role: 'members',
+      today: '2026-12-30',
+      schoolBoard: { seats: 3, districtNumber: false },
+      schoolBoardClassification: 'not_school_board',
+    });
+    expect(explicitNegative.members).toEqual([]);
+
+    // Partial district_cms count is refused when explicit verified schoolBoard size is larger.
+    const partialCards = `<html><head><title>School Committee</title></head><body><main>
+      <h1>School Committee</h1>
+      <div class="board-member-card"><h3 class="member-name">Avery Sample</h3><p class="member-role">Chair</p></div>
+      <div class="board-member-card"><h3 class="member-name">Casey Example</h3><p class="member-role">Vice Chair</p></div>
+      <div class="board-member-card"><h3 class="member-name">Jordan Fixture</h3><p class="member-role">Board Member</p></div>
+    </main></body></html>`;
+    const refusedPartial = readBodyPage({
+      url: 'https://district.example.org/school-committee',
+      html: partialCards,
+      role: 'members',
+      today: '2026-12-30',
+      schoolBoard: { seats: 8, districtNumber: false },
+    });
+    expect(refusedPartial.members).toEqual([]);
+    expect(refusedPartial.counts['partial_count_refused']).toBe(1);
+
+    // Mechanicville / Silver Creek: trailing non-member heading or ended-term line after last valid member
+    // stops cleanly right AFTER the last valid member without dropping that member.
+    const trailingHeadingHtml = `<main>
+      <h2>Board of Education Members</h2>
+      <p>Avery Sample, President</p>
+      <p>Casey Example, Vice President</p>
+      <p>Jordan Fixture, Member</p>
+      <h3>Standing Committees</h3>
+      <p>Finance Committee</p>
+    </main>`;
+    expect(read(trailingHeadingHtml, 3).map((r) => r.name.full)).toEqual([
+      'Avery Sample',
+      'Casey Example',
+      'Jordan Fixture',
+    ]);
+
+    const trailingEndedTermHtml = `<main>
+      <h2>Board of Education Members</h2>
+      <p>Avery Sample, President</p>
+      <p>Casey Example, Vice President</p>
+      <p>Jordan Fixture, Member</p>
+      <p>Term ended June 30, 2025: Former Member</p>
+    </main>`;
+    expect(read(trailingEndedTermHtml, 3).map((r) => r.name.full)).toEqual([
+      'Avery Sample',
+      'Casey Example',
+      'Jordan Fixture',
+    ]);
+  });
 });

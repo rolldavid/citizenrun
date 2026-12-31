@@ -1,0 +1,589 @@
+# Verified Virginia independent city council stagger groups, election schedules, and term lengths
+# from the Virginia Department of Elections City Council Elections 2026-2031 schedule.
+schema_version: 1
+sources:
+  - url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+    quote: Virginia Department of Elections, City Council Elections 2026 to 2031 (November).
+sizes:
+  - state: VA
+    unit_key: census:209712
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 6
+        every: 3
+        first: 2027
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 3
+  - state: VA
+    unit_key: census:114559
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 2
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194635
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 3
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194177
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 2
+        every: 4
+        first: 2029
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:114563
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 5
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176778
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 4
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:202748
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2026
+      - group: B
+        seats: 5
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:136059
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:136055
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 6
+        every: 2
+        first: 2026
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 2
+  - state: VA
+    unit_key: census:176780
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176781
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176782
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2027
+      - group: B
+        seats: 4
+        every: 4
+        first: 2029
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:136056
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194637
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:212135
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176783
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:205577
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 4
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:209713
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:202753
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194640
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176784
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176786
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176791
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:194641
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:136058
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 2
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176787
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_june_primary
+    track_set: va_partisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176790
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:191755
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 3
+        every: 4
+        first: 2026
+      - group: B
+        seats: 4
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176788
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 4
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:205578
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+  - state: VA
+    unit_key: census:176789
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    grade: A
+    groups:
+      - group: A
+        seats: 2
+        every: 4
+        first: 2026
+      - group: B
+        seats: 3
+        every: 4
+        first: 2028
+    schedule: va_november_general
+    track_set: va_nonpartisan
+    term_years: 4
+removals: []

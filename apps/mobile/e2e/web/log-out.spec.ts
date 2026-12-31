@@ -222,6 +222,7 @@ test('the next person stands in no screen of the one before', async ({
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
   const email = emailOf(second);
+  await page.getByTestId(auth.emailOpen).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

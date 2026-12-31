@@ -1,8 +1,11 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   EV_PARTY_BATCH21_SOURCES,
   RI_EV_PARTY_COMMITTEES,
   SOURCE_IDS,
+  WA_EV_COUNTIES,
   WA_EV_PCOS,
   parseRiEvPartyCommittees,
   parseWaEvCountyPcos,
@@ -14,6 +17,8 @@ describe('ev-party-batch21 (WA and RI statewide Enhanced Voting party rosters)',
   it('registers SOURCE_IDS cleanly and enforces period gates', () => {
     expect(EV_PARTY_BATCH21_SOURCES.map((s) => s.key)).toEqual([...SOURCE_IDS]);
     expect(WA_EV_PCOS.state).toBe('WA');
+    expect(WA_EV_COUNTIES).toHaveLength(25);
+    expect(WA_EV_COUNTIES.some((c) => c.slug === 'king-county-wa')).toBe(true);
     expect(RI_EV_PARTY_COMMITTEES.state).toBe('RI');
     expect(waEvPcosPeriod('2026-12-23')).toBe(true);
     expect(waEvPcosPeriod('2026-08-01')).toBe(false);
@@ -144,6 +149,28 @@ describe('ev-party-batch21 (WA and RI statewide Enhanced Voting party rosters)',
         '2026-12-23',
       ),
     ).toBeNull();
+  });
+
+  it('parses the redacted King County fixture taking the PCO office from voteFor and holding tied races open', async () => {
+    const { bytes, meta } = await readSavedSample(
+      join(import.meta.dirname, '__fixtures__', 'wa-king-ev-pcos.json'),
+    );
+    const payload = JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+    const parsed = parseWaEvCountyPcos(payload, 'King County', meta.url, '2026-12-27');
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+    expect(parsed.vacant).toBe(2);
+    expect(parsed.rows).toHaveLength(2);
+    expect(parsed.rows.map((r) => [r.seat, r.party, r.holder?.full])).toEqual([
+      ['AUB 47-2700', 'democratic', 'Jordan Sample'],
+      ['ENUMCLAW 31-0396', 'republican', 'Taylor Repwinner'],
+    ]);
+    expect(parsed.rows[0]?.quote).toContain(
+      'AUB 47-2700 (Precinct Committee Officer - Democratic)',
+    );
+    expect(parsed.rows[1]?.quote).toContain(
+      'ENUMCLAW 31-0396 (Precinct Committee Officer - Republican)',
+    );
   });
 
   it('parses certified RI party committees and excludes School Committee contests', () => {

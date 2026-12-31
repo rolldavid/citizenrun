@@ -23,6 +23,8 @@ export const ContestTermRowSchema = z.strictObject({
   end: IsoDateSchema.nullable(),
   /** Explicit four-digit end year (e.g. `Term Ending 2028`) or the year of `end`, else null. */
   end_year: z.int().min(2000).max(2099).nullable().default(null),
+  /** Optional seat label for a seat-specific contest on a multi-member board (e.g. `Seat C`). */
+  seat_label: z.string().min(1).max(100).nullable().optional(),
 });
 export type ContestTermRow = z.infer<typeof ContestTermRowSchema>;
 

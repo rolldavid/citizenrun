@@ -909,6 +909,207 @@ describe('NY results contest map', () => {
     }
   });
 
+  it('places Oswego, Schoharie, and Seneca county, city, town, village, and vacancy headings', () => {
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:360750', kind: 'county', name: 'Oswego County', parentKey: null },
+        { key: 'census:360950', kind: 'county', name: 'Schoharie County', parentKey: null },
+        { key: 'census:360990', kind: 'county', name: 'Seneca County', parentKey: null },
+        { key: 'census:3655574', kind: 'city', name: 'Oswego city', parentKey: 'census:360750' },
+        { key: 'census:3627815', kind: 'city', name: 'Fulton city', parentKey: 'census:360750' },
+        {
+          key: 'census:3660015',
+          kind: 'city',
+          name: 'Pulaski village',
+          parentKey: 'census:360750',
+        },
+        {
+          key: 'census:36075001',
+          kind: 'township',
+          name: 'Hannibal town',
+          parentKey: 'census:360750',
+        },
+        {
+          key: 'census:36095001',
+          kind: 'township',
+          name: 'Broome town',
+          parentKey: 'census:360950',
+        },
+        {
+          key: 'census:3624724',
+          kind: 'city',
+          name: 'Esperance village',
+          parentKey: 'census:360950',
+        },
+        {
+          key: 'census:36099001',
+          kind: 'township',
+          name: 'Fayette town',
+          parentKey: 'census:360990',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        ...Array.from({ length: 25 }, (_, i) => ({
+          slug: `ny-oswego-county-legislature-district-${String(i + 1)}`,
+          title: `Oswego County Legislature, District ${String(i + 1)}`,
+          jurisdictionKey: 'census:360750',
+          districtKey: `parent_fallback:census:360750:district-${String(i + 1)}`,
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        })),
+        {
+          slug: 'ny-oswego-city-council',
+          title: 'Oswego city Council',
+          jurisdictionKey: 'census:3655574',
+          districtKey: 'census:3655574',
+          officeTypeId: 'city-council',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-fulton-city-council-ward-5',
+          title: 'Fulton city Council, Ward 5',
+          jurisdictionKey: 'census:3627815',
+          districtKey: 'parent_fallback:census:3627815:ward-5',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-pulaski-village-trustee',
+          title: 'Pulaski village Trustee',
+          jurisdictionKey: 'census:3660015',
+          districtKey: 'census:3660015',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-hannibal-town-council',
+          title: 'Hannibal town Council',
+          jurisdictionKey: 'census:36075001',
+          districtKey: 'census:36075001',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-broome-town-clerk',
+          title: 'Broome town Clerk',
+          jurisdictionKey: 'census:36095001',
+          districtKey: 'census:36095001',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-esperance-village-mayor',
+          title: 'Esperance village Mayor',
+          jurisdictionKey: 'census:3624724',
+          districtKey: 'census:3624724',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-fayette-town-clerk',
+          title: 'Fayette town Clerk',
+          jurisdictionKey: 'census:36099001',
+          districtKey: 'census:36099001',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row('LEGISLATIVE DISTRICT 1', {
+          jurisdiction_text: 'Oswego County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-oswego-county-legislature-district-1');
+    expect(
+      resolveOffice(
+        row('LEGISLATIVE DISTRICT 25', {
+          jurisdiction_text: 'Oswego County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-oswego-county-legislature-district-25');
+    expect(
+      resolveOffice(
+        row('OSWEGO CITY COUNCILOR WARD 6 (1 YR FILL VAC)', {
+          jurisdiction_text: 'Oswego County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-oswego-city-council');
+    expect(
+      resolveOffice(
+        row('FULTON CITY COUNCILOR WARD 5 (1 YR FILL VAC)', {
+          jurisdiction_text: 'Oswego County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-fulton-city-council-ward-5');
+    expect(
+      resolveOffice(
+        row('VILLAGE OF PULASKI TRUSTEE (1 YR FILL VACANCY)', {
+          jurisdiction_text: 'Oswego County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-pulaski-village-trustee');
+    expect(
+      resolveOffice(
+        row('HANNIBAL TOWN COUNCIL MEMBER (2Y FV)', {
+          jurisdiction_text: 'Oswego County',
+          election_date: '2025-11-04',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-hannibal-town-council');
+    expect(
+      resolveOffice(
+        row('Town Clerk/ Collector - Town of Broome', {
+          jurisdiction_text: 'Schoharie County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-broome-town-clerk');
+    expect(
+      resolveOffice(
+        row('Mayor - Village Esperance', {
+          jurisdiction_text: 'Schoharie County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-esperance-village-mayor');
+    expect(
+      resolveOffice(
+        row('Town Clerk (To Fill Vacancy) (1 Year Term) - Town of Fayette', {
+          jurisdiction_text: 'Seneca County',
+          election_date: '2026-11-03',
+        }),
+        localParse,
+      ),
+    ).toBe('ny-fayette-town-clerk');
+  });
+
   it('resolves NY town council wards, village boards of trustees, city councils/wards, and parses vote-for and unexpired metadata', () => {
     const localParse: ParseContext = {
       ...PARSE,
@@ -1068,6 +1269,256 @@ describe('NY results contest map', () => {
       termYears: 2,
       wardOrDistrict: 'Ward 2',
     });
+  });
+
+  it('keeps Ontario town clerks strictly off county-clerk and resolves Ontario 2023 group-heading & widened NY local forms', () => {
+    const ontarioParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:360069', kind: 'county', name: 'Ontario County', parentKey: null },
+        {
+          key: 'census:366901',
+          kind: 'township',
+          name: 'Bristol town',
+          parentKey: 'census:360069',
+        },
+        {
+          key: 'census:366902',
+          kind: 'township',
+          name: 'East Bloomfield town',
+          parentKey: 'census:360069',
+        },
+        {
+          key: 'census:366903',
+          kind: 'township',
+          name: 'South Bristol town',
+          parentKey: 'census:360069',
+        },
+        {
+          key: 'census:366904',
+          kind: 'city',
+          name: 'Geneva city',
+          parentKey: 'census:360069',
+        },
+        {
+          key: 'census:366905',
+          kind: 'city',
+          name: 'Victor village',
+          parentKey: 'census:360069',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ny-ontario-county-clerk',
+          title: 'Ontario County Clerk',
+          jurisdictionKey: 'census:360069',
+          districtKey: 'tiger:county:36069',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bristol-clerk',
+          title: 'Bristol town Clerk',
+          jurisdictionKey: 'census:366901',
+          districtKey: 'census:366901',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bristol-sup',
+          title: 'Bristol town Supervisor',
+          jurisdictionKey: 'census:366901',
+          districtKey: 'census:366901',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bristol-council',
+          title: 'Bristol town Council',
+          jurisdictionKey: 'census:366901',
+          districtKey: 'census:366901',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bristol-hwy',
+          title: 'Bristol town Superintendent of Highways',
+          jurisdictionKey: 'census:366901',
+          districtKey: 'census:366901',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-bristol-just',
+          title: 'Town Justice of Bristol town',
+          jurisdictionKey: 'census:366901',
+          districtKey: 'census:366901',
+          officeTypeId: 'trial-judge',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-ebloom-clerk',
+          title: 'East Bloomfield town Clerk',
+          jurisdictionKey: 'census:366902',
+          districtKey: 'census:366902',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-sbristol-hwy',
+          title: 'South Bristol town Superintendent of Highways',
+          jurisdictionKey: 'census:366903',
+          districtKey: 'census:366903',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-geneva-alder-w2',
+          title: 'Geneva city Council, Ward 2',
+          jurisdictionKey: 'census:366904',
+          districtKey: 'ward:366904:ward-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ny-victor-trustee',
+          title: 'Victor village Trustee',
+          jurisdictionKey: 'census:366905',
+          districtKey: 'census:366905',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+      ],
+    };
+
+    // Town clerk MUST land on town clerk, NEVER on Ontario County Clerk; even if the town lacks
+    // an office, a title naming a town must return null rather than falling onto county-clerk.
+    expect(
+      resolveOffice(
+        row('Clerk/Tax Collector Town of Bristol', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-bristol-clerk');
+    expect(
+      resolveOffice(
+        row('Clerk/Tax Collector Town of Naples', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBeNull();
+    // Real County Clerk contest still resolves to Ontario County Clerk.
+    expect(
+      resolveOffice(
+        row('County Clerk', { jurisdiction_text: 'Ontario County', election_date: '2025-11-04' }),
+        ontarioParse,
+      ),
+    ).toBe('ny-ontario-county-clerk');
+    expect(
+      resolveOffice(
+        row('Ontario County Clerk', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-ontario-county-clerk');
+
+    // Ontario 2023 group-heading forms (bare role with town in `district_text` or `jurisdiction_text`).
+    expect(
+      resolveOffice(
+        row('Supervisor (2 Year Term)', {
+          district_text: 'Town of Bristol',
+          jurisdiction_text: 'Ontario County',
+          election_date: '2023-11-07',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-bristol-sup');
+    expect(
+      resolveOffice(
+        row('Town Board Member (Vote for 2)', {
+          district_text: 'Town of Bristol',
+          jurisdiction_text: 'Ontario County',
+          election_date: '2023-11-07',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-bristol-council');
+    expect(
+      resolveOffice(
+        row('Supt. of Highways', {
+          jurisdiction_text: 'Town of Bristol',
+          election_date: '2023-11-07',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-bristol-hwy');
+    expect(
+      resolveOffice(
+        row('Town Justice (4 Year Term)', {
+          district_text: 'Town of Bristol',
+          jurisdiction_text: 'Ontario County',
+          election_date: '2023-11-07',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-bristol-just');
+
+    // Widened local forms: abbreviations, `&` clerk/collector, `Hwy. Supt.`, city ward alderman, village trustee.
+    expect(
+      resolveOffice(
+        row('E. Bloomfield Clerk & Tax Collector (4 Year Term)', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-ebloom-clerk');
+    expect(
+      resolveOffice(
+        row('S. Bristol Hwy. Supt.', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-sbristol-hwy');
+    expect(
+      resolveOffice(
+        row('City of Geneva Alderman Ward 2', {
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-geneva-alder-w2');
+    expect(
+      resolveOffice(
+        row('Trustee (Vote for 2)', {
+          district_text: 'Village of Victor',
+          jurisdiction_text: 'Ontario County',
+          election_date: '2025-11-04',
+        }),
+        ontarioParse,
+      ),
+    ).toBe('ny-victor-trustee');
   });
 
   it('keeps town clerk/tax collector contests off county clerk while preserving valid county clerk matches', () => {

@@ -14,7 +14,9 @@ import type {
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
+import { vtdCounty } from './precincts.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import type { MunicipalPartisanEntry } from '../../lib/municipal-partisan.ts';
 import type { OfficeSlugRequest } from '../../lib/slug.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
@@ -71,12 +73,19 @@ export type ExpandInput = {
    * districts are all actual (`precinctInputOf`); absent or null: no precinct offices.
    */
   readonly vtd?: PrecinctInput | null;
+  /**
+   * State precinct districts (`precinct:<ST>:<COUNTY>:`) for expanding government-type
+   * `per_precinct` election-board offices independently of 2020 VTD party committee maps.
+   */
+  readonly unitPrecincts?: readonly BDistrict[] | null;
   /** Whether the state is in data/precinct-rollout.yaml; absent: not. */
   readonly rollout?: boolean;
   /** Optional allowed office types per ward unit GEOID (absent unit allows any office type). */
   readonly wardOfficeTypes?: ReadonlyMap<string, ReadonlySet<string>>;
   /** Optional `${unitGeoid}|${officeType}` or `${jurisdictionKey}|${officeType}` pairs elected by the whole unit. */
   readonly wholeUnitVoters?: ReadonlySet<string>;
+  /** Optional verified per-place municipal ballot partisan entries for this state, keyed by unit_key. */
+  readonly municipalPartisan?: ReadonlyMap<string, MunicipalPartisanEntry>;
 };
 
 /** One county's voting districts in stage 1's `vtd_counties` file: actual and pseudo. */
@@ -246,6 +255,17 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     geometryByKey.set(row.source_key, row);
   }
 
+  const vtdInput = input.vtd;
+  const unitPrecincts: readonly BDistrict[] | undefined =
+    input.unitPrecincts !== undefined && input.unitPrecincts !== null
+      ? input.unitPrecincts
+      : vtdInput !== undefined && vtdInput !== null && input.rollout === true
+        ? vtdInput.districts.filter((d) => {
+            const county = vtdCounty(d.source_key);
+            return county !== null && vtdInput.allActualCounties.has(county);
+          })
+        : undefined;
+
   const ctx: OfficeContext = {
     out: input.template,
     rules: input.rules,
@@ -259,6 +279,10 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     ...(input.wholeUnitVoters === undefined ? {} : { wholeUnitVoters: input.wholeUnitVoters }),
     unionPopulations: new Map(unions.districts.map((d) => [d.source_key, d.population])),
     ...(input.pay === undefined ? {} : { pay: input.pay }),
+    ...(input.municipalPartisan === undefined
+      ? {}
+      : { municipalPartisan: input.municipalPartisan }),
+    ...(unitPrecincts === undefined ? {} : { unitPrecincts }),
   };
 
   const drafts: PartyDraft[] = [];
@@ -298,6 +322,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
     vtd: input.vtd,
     rollout: input.rollout,
     units: input.units,
+    stateName: input.stateName,
   });
   // Both forms of a rollout county's precinct seats: the bundle writer's ramp keeps one (PIPE-precincts).
   drafts.push(...party.drafts, ...party.standIns);

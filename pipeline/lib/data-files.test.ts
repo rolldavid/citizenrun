@@ -25,6 +25,8 @@ import {
   PrecinctMapsSchema,
   PrecinctRolloutSchema,
   RegistryEntrySchema,
+  MUNICIPAL_PARTISAN_FILE,
+  MunicipalPartisanFileSchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -56,6 +58,7 @@ import {
   loadSnapshotSources,
   loadSources,
   GovernorTermsFileSchema,
+  loadMunicipalPartisan,
   loadGovernorTerms,
   loadStatewideWikidata,
   loadTimezones,
@@ -120,6 +123,10 @@ import {
   SPECIAL_WATCH_LIST_FILE,
   SpecialWatchListFileSchema,
   loadSpecialWatchList,
+  NON_CENSUS_UNITS_FILE,
+  NonCensusUnitEntrySchema,
+  NonCensusUnitsFileSchema,
+  loadNonCensusUnits,
 } from './data-files.ts';
 import { loadCrawlRegistries } from '../crawl/registry-schema.ts';
 import { chooseListLink } from './reachability.ts';
@@ -429,6 +436,7 @@ describe('the register files', () => {
       'ca-sos-results',
       'civera-archives',
       'clarity-enr',
+      'co-colorado-springs',
       'co-sos-results',
       'co-wbapc-abstracts',
       'county-archive-official',
@@ -459,6 +467,8 @@ describe('the register files', () => {
       'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
+      'ma-town-results',
+      'md-municipal-results',
       'md-sbe-results',
       'md-sbe-results-dem',
       'md-sbe-results-np',
@@ -490,9 +500,13 @@ describe('the register files', () => {
       'nv-sos-results',
       'ny-dutchess-results',
       'ny-greene-results',
+      'ny-monroe-villages',
       'ny-nyc-boe-results',
+      'ny-oswego-results',
       'ny-otsego-results',
       'ny-sboe-results',
+      'ny-schoharie-results',
+      'ny-seneca-results',
       'ny-westchester-canvass',
       'oh-boe-county-pdfs',
       'oh-county-canvass',
@@ -509,7 +523,9 @@ describe('the register files', () => {
       'sd-sos-results',
       'sd-sos-results-leg',
       'smartresults',
+      'tn-rutherford',
       'tn-sos-results',
+      'tx-may-2026-districts',
       'tx-sos-results',
       'tx-sos-unopposed',
       'tx-tlc-results',
@@ -523,6 +539,7 @@ describe('the register files', () => {
       'wi-wec-results',
       'wv-sos-results',
       'wy-county-results',
+      'wy-november-canvass',
       'wy-sos-results',
     ]);
   });
@@ -924,6 +941,7 @@ describe('sourceHostRules', () => {
       'boe.guernseycounty.gov',
       'boe.ottawa.oh.gov',
       'bondcountyil.gov',
+      'brookshiremwd1.org',
       'candidate.texas-election.com',
       'centrecountypa.gov',
       'citizenparticipation.westchestercountyny.gov',
@@ -931,9 +949,11 @@ describe('sourceHostRules', () => {
       'clintonco.illinois.gov',
       'cms1files.revize.com',
       'cms2.revize.com',
+      'cms3.revize.com',
       'co.taylor.wi.us',
       'co.trempealeau.wi.us',
       'co.washburn.wi.us',
+      'coloradosprings.gov',
       'columbiana.boe.ohio.gov',
       'county.milwaukee.gov',
       'countyelectionresults.nebraska.gov',
@@ -975,6 +995,7 @@ describe('sourceHostRules', () => {
       'elections.hawaii.gov',
       'elections.il.gov',
       'elections.maryland.gov',
+      'elections.mctx.org',
       'elections.ny.gov',
       'electionstats.elections.yolocounty.gov',
       'electionstats.hancockcounty-il.gov',
@@ -986,6 +1007,7 @@ describe('sourceHostRules', () => {
       'extcontent.stlouisco.com',
       'files.hawaii.gov',
       'fultoncountyilelections.gov',
+      'galvestonvotes.org',
       'gcinternetwebsite.co.grant.wi.gov',
       'gec.guam.gov',
       'greenecountyny.gov',
@@ -1000,13 +1022,17 @@ describe('sourceHostRules', () => {
       'livevoterturnout.com',
       'lycomingcountypa.gov',
       'matsugov.us',
+      'mcleancountyil.gov',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
+      'monroecounty.gov',
       'montgomerycountyil.gov',
+      'niobraracounty.org',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
       'oceana.mi.us',
       'ontonagoncounty.org',
+      'parkcounty-wy.gov',
       'pastelections.marincounty.gov',
       'pastresults.contracostavote.gov',
       'platinumelectionresults.com',
@@ -1035,6 +1061,7 @@ describe('sourceHostRules', () => {
       's3.amazonaws.com',
       'salemcountyclerk.org',
       'scvotes.gov',
+      'secured.rutherfordcountytn.gov',
       'services1.arcgis.com',
       'silverstateelection.nv.gov',
       'sos-prod.tnsosgovfiles.com',
@@ -1068,6 +1095,7 @@ describe('sourceHostRules', () => {
       'www.alpinecountyca.gov',
       'www.antrimcountymi.gov',
       'www.aselectionoffice.gov',
+      'www.bighorncountywy.gov',
       'www.boe.ohio.gov',
       'www.buckscounty.gov',
       'www.buffalocountywi.gov',
@@ -1088,12 +1116,15 @@ describe('sourceHostRules', () => {
       'www.co.portage.wi.gov',
       'www.co.sauk.wi.us',
       'www.co.shawano.wi.us',
+      'www.collincountytx.gov',
+      'www.coloradosprings.gov',
       'www.contracostavote.gov',
       'www.cortlandcountyny.gov',
       'www.countyofcolusaca.gov',
       'www.countyofmodoc.gov',
       'www.douglascountywi.gov',
       'www.dupageresults.gov',
+      'www.egovlink.com',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
@@ -1110,6 +1141,7 @@ describe('sourceHostRules', () => {
       'www.kewauneeco.org',
       'www.kodiakak.us',
       'www.livevoterturnout.com',
+      'www.logancountyil.gov',
       'www.maine.gov',
       'www.marquettecountywi.gov',
       'www.menardcountyil.gov',
@@ -1118,18 +1150,23 @@ describe('sourceHostRules', () => {
       'www.michigan.gov',
       'www.mijackson.org',
       'www.monocounty.ca.gov',
+      'www.monroecounty.gov',
       'www.nj.gov',
       'www.northumberlandcountypa.gov',
       'www.nvsos.gov',
       'www.ohiosos.gov',
       'www.oscodacountymi.com',
+      'www.oswegocountyny.gov',
       'www.otsegocountyny.gov',
       'www.pa.gov',
       'www.polkcountywi.gov',
       'www.ri.gov',
       'www.sawyercounty.gov',
+      'www.schohariecounty-ny.gov',
       'www.schuylercountyny.gov',
       'www.sdvote.com',
+      'www.sec.state.ma.us',
+      'www.senecacountyny.gov',
       'www.snydercounty.org',
       'www.sos.alabama.gov',
       'www.sos.arkansas.gov',
@@ -1142,6 +1179,7 @@ describe('sourceHostRules', () => {
       'www.starkco.illinois.gov',
       'www.stclaircountyil.gov',
       'www.sussex.nj.us',
+      'www.tarrantcountytx.gov',
       'www.tehama.gov',
       'www.tillamookcounty.gov',
       'www.unioncountyohio.gov',
@@ -4081,10 +4119,10 @@ describe('data/bundle-withholds.yaml', () => {
 describe('data/special-elections.yaml', () => {
   it('validates the committed special elections file and returns frozen entries', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(214);
+    expect(entries).toHaveLength(215);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
-    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(92);
+    expect(entries.filter((entry) => entry.kind === 'special')).toHaveLength(93);
     expect(entries.filter((entry) => entry.kind === 'general')).toHaveLength(104);
     expect(entries.filter((entry) => entry.kind === 'primary')).toHaveLength(18);
   });
@@ -4270,7 +4308,7 @@ describe('data/unopposed-rules.csv', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 511 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 515 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -4288,26 +4326,26 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(546);
-    expect(ca).toHaveLength(17);
-    expect(wi).toHaveLength(56);
+    expect(entries).toHaveLength(588);
+    expect(ca).toHaveLength(18);
+    expect(wi).toHaveLength(61);
     expect(ny).toHaveLength(33);
-    expect(mi).toHaveLength(28);
-    expect(il).toHaveLength(63);
-    expect(mn).toHaveLength(48);
+    expect(mi).toHaveLength(31);
+    expect(il).toHaveLength(64);
+    expect(mn).toHaveLength(55);
     expect(nd).toHaveLength(25);
-    expect(sd).toHaveLength(17);
-    expect(ks).toHaveLength(37);
-    expect(pa).toHaveLength(20);
+    expect(sd).toHaveLength(18);
+    expect(ks).toHaveLength(41);
+    expect(pa).toHaveLength(25);
     expect(nj).toHaveLength(9);
-    expect(oh).toHaveLength(32);
-    expect(mo).toHaveLength(19);
+    expect(oh).toHaveLength(35);
+    expect(mo).toHaveLength(20);
     expect(wa).toHaveLength(6);
-    expect(tx).toHaveLength(6);
+    expect(tx).toHaveLength(11);
     expect(byState('OR')).toHaveLength(4);
     expect(byState('GA')).toHaveLength(17);
     expect(byState('MT')).toHaveLength(6);
-    expect(byState('SC')).toHaveLength(4);
+    expect(byState('SC')).toHaveLength(5);
     expect(byState('VA')).toHaveLength(4);
     expect(byState('WY')).toHaveLength(13);
     expect(byState('AZ')).toHaveLength(1);
@@ -4317,24 +4355,29 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('MD')).toHaveLength(2);
     expect(byState('WV')).toHaveLength(11);
     expect(byState('AL')).toHaveLength(3);
-    expect(byState('AR')).toHaveLength(2);
+    expect(byState('AR')).toHaveLength(3);
     expect(byState('KY')).toHaveLength(5);
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
-    expect(byState('TN')).toHaveLength(19);
+    expect(byState('TN')).toHaveLength(23);
+    expect(byState('PA')).toHaveLength(25);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(546);
-    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
-    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(588);
+    expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
+    expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
+    expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
+    expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(35);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
-    expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(18);
+    expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(19);
     expect(entries.filter((entry) => entry.shape === 'ca_voter_feed')).toHaveLength(2);
-    expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(4);
+    expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(5);
     expect(entries.filter((entry) => entry.shape === 'fl_soe_directory')).toHaveLength(31);
     expect(entries.filter((entry) => entry.shape === 'midatlantic_local_directory')).toHaveLength(
       18,
     );
-    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(46);
+    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(51);
+    expect(entries.filter((entry) => entry.shape === 'pa_county_directory')).toHaveLength(5);
+    expect(entries.filter((entry) => entry.shape === 'tx_county_tax_directory')).toHaveLength(5);
     expect(entries.filter((entry) => entry.shape === 'id_or_local_directory')).toHaveLength(6);
     expect(entries.filter((entry) => entry.shape === 'wy_budget_forms')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'wy_county_directory')).toHaveLength(10);
@@ -4443,11 +4486,13 @@ describe('data/county-local-directories.yaml', () => {
     ).toBe(true);
     expect(mn.filter((entry) => entry.shape === 'town_pages').map((e) => e.county)).toEqual([
       'Otter Tail',
+      'Cottonwood',
       'Aitkin',
       'McLeod',
       'Grant',
       'Todd',
       'Stearns',
+      'Wadena',
     ]);
     expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
       'Alcona',
@@ -4476,12 +4521,12 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('ny-jefferson-councils-directory');
     expect(entries.map((entry) => entry.directory)).toContain('ny-cattaraugus-local-directory');
     const wiMunicipalBooks = wi.filter((entry) => !entry.directory.endsWith('-county-board'));
-    expect(wiMunicipalBooks).toHaveLength(39);
+    expect(wiMunicipalBooks).toHaveLength(44);
     expect(wiMunicipalBooks.every((entry) => entry.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiMunicipalBooks.every((entry) => entry.expected_refresh_by === '2027-07-31')).toBe(
       true,
     );
-    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(47);
+    expect(wi.filter((entry) => entry.county_board !== null)).toHaveLength(48);
     expect(
       ny.filter((entry) => entry.effective_from === '2027-01-01').map((e) => e.county),
     ).toEqual(['Clinton', 'Warren', 'Wayne']);
@@ -4816,9 +4861,9 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(6);
+    expect(entries).toHaveLength(9);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4848,6 +4893,22 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-11-30',
       closes_on: '2027-01-05',
       closes_time: '17:00',
+    });
+    expect(byId.get('ma-2027-04-13-lynnfield-town')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166509',
+      election_date: '2027-04-13',
+      opens_on: '2027-01-07',
+      closes_on: '2027-02-23',
+      closes_time: '17:00',
+    });
+    expect(byId.get('ma-2027-05-01-chester-town')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166418',
+      election_date: '2027-05-01',
+      opens_on: null,
+      closes_on: '2027-03-12',
+      closes_time: null,
     });
 
     const dc = byId.get('dc-2027-04-06-council-special');
@@ -4881,6 +4942,22 @@ describe('data/filings/season-2027.yaml', () => {
       list_url: 'https://web.sos.ky.gov/CandidateFilings/Default.aspx',
       readers: ['ky-sos', 'ky-sos-statewide'],
     });
+
+    const hi = byId.get('hi-2027-honolulu-neighborhood-boards');
+    expect(hi).toMatchObject({
+      state: 'HI',
+      place: 'Honolulu, Hawaii',
+      jurisdiction_key: 'tiger:county:15003',
+      election_date: '2027-05-21',
+      election_kind: 'general',
+      office_count: 33,
+      opens_on: '2026-12-18',
+      closes_on: '2027-02-19',
+      follow_up_dates: ['2027-03-08'],
+      list_url: 'https://www.honolulu.gov/nco/neighborhood-board-elections/run/',
+      readers: [],
+    });
+    expect(hi?.notes).toContain('web5.hnl.info/nbe');
 
     const sourceIds = new Set((await loadSources()).map((entry) => entry.id));
     for (const entry of entries) {
@@ -5123,6 +5200,148 @@ describe('sources.yaml terms_forbid alignment with terms-decisions.yaml', () => 
       if (rules.modeRules !== undefined) {
         expect(effectiveMode(url, rules.modeRules, {}).mode, id).toBe('http');
       }
+    }
+  });
+});
+
+describe('data/municipal-partisan.yaml', () => {
+  it('validates the committed Illinois per-place municipal partisan file and registers it in DATA_FILE_LOADERS', async () => {
+    const file = await loadMunicipalPartisan();
+    expect(file).not.toBeNull();
+    expect(file?.entries.length).toBe(315);
+    expect(Object.isFrozen(file)).toBe(true);
+    expect(DATA_FILE_LOADERS['municipalPartisan']).toBe(loadMunicipalPartisan);
+    expect(MUNICIPAL_PARTISAN_FILE).toBe('municipal-partisan.yaml');
+
+    const byKey = new Map(file?.entries.map((entry) => [entry.unit_key, entry]) ?? []);
+    // Princeton, Charleston, and Decatur are nonpartisan; the 11 Kankakee/McHenry/Winnebago
+    // towns are nonpartisan; duplicate keys are rejected by the schema.
+    expect(byKey.get('census:162192')?.partisan).toBe(false);
+    expect(byKey.get('census:162228')?.partisan).toBe(false);
+    expect(byKey.get('census:194713')?.partisan).toBe(false);
+    expect(byKey.get('census:162474')?.partisan).toBe(false);
+    expect(byKey.get('census:125095')?.partisan).toBe(false);
+
+    const dup = [
+      'schema_version: 1',
+      'entries:',
+      "  - unit_key: 'census:999001'",
+      "    state: 'ZZ'",
+      "    name: 'Fixture City'",
+      '    partisan: false',
+      "    confidence: 'high'",
+      "    citation: 'Fixture County April 2025 election results'",
+      "    source_url: 'https://example.invalid/elections'",
+      "    quote: 'Nonpartisan municipal ballot.'",
+      "  - unit_key: 'census:999001'",
+      "    state: 'ZZ'",
+      "    name: 'Fixture City'",
+      '    partisan: true',
+      "    confidence: 'high'",
+      "    citation: 'Fixture County April 2025 election results'",
+      "    source_url: 'https://example.invalid/elections'",
+      "    quote: 'Partisan municipal ballot.'",
+    ].join('\n');
+    expect(problemsOf(dup, MunicipalPartisanFileSchema)).not.toEqual([]);
+  });
+});
+
+describe('data/non-census-units.yaml', () => {
+  it('loads data/non-census-units.yaml cleanly and is registered in DATA_FILE_LOADERS', async () => {
+    expect(NON_CENSUS_UNITS_FILE).toBe('non-census-units.yaml');
+    expect(DATA_FILE_LOADERS.nonCensusUnits).toBe(loadNonCensusUnits);
+    const units = await loadNonCensusUnits();
+    expect(Array.isArray(units)).toBe(true);
+    expect(Object.isFrozen(units)).toBe(true);
+  });
+
+  it('validates coop and special_district units and rejects duplicate keys, invalid kinds, non-HTTPS URLs, bare names, self-parenting, and missing fields', async () => {
+    const valid = [
+      "- key: 'bia-tribe:252'",
+      "  name: 'Passamaquoddy Tribe - Indian Township'",
+      '  kind: special_district',
+      '  state: ME',
+      "  parent: 'bia-tribe:251'",
+      '  source_url: https://services1.arcgis.com/UxqqIfhng71wUT9x/arcgis/rest/services/TribalLeadership_Directory/FeatureServer/0',
+      '  class: tribal-affiliate',
+      "  verified_on: '2026-12-27'",
+      "  notes: 'Federally recognized affiliate band linked to Passamaquoddy Tribe.'",
+      "- key: 'coop-ein:123456789'",
+      "  name: 'Example Rural Telephone Cooperative'",
+      '  kind: coop',
+      '  state: SD',
+      "  parent: 'state:SD'",
+      '  source_url: https://www.irs.gov/pub/irs-soi/eo3.csv',
+      '  class: telephone-coop',
+    ].join('\n');
+
+    expect(problemsOf(valid, NonCensusUnitsFileSchema)).toEqual([]);
+    const parsed = parseYamlWith(valid, 'data/non-census-units.yaml', NonCensusUnitsFileSchema);
+    expect(parsed).toHaveLength(2);
+    expect(NonCensusUnitEntrySchema.safeParse(parsed[0]).success).toBe(true);
+
+    // Reject duplicate keys.
+    expect(problemsOf(`${valid}\n${valid}`, NonCensusUnitsFileSchema).join('\n')).toMatch(
+      /duplicate non-census unit key/u,
+    );
+
+    // Reject invalid jurisdiction kinds (must only use existing kinds coop or special_district).
+    for (const badKind of ['tribe', 'city', 'county', 'neighborhood_council']) {
+      expect(
+        problemsOf(
+          valid.replace('kind: special_district', `kind: ${badKind}`),
+          NonCensusUnitsFileSchema,
+        ),
+        badKind,
+      ).not.toEqual([]);
+    }
+
+    // Reject non-HTTPS source_url.
+    expect(
+      problemsOf(
+        valid.replace('https://www.irs.gov', 'http://www.irs.gov'),
+        NonCensusUnitsFileSchema,
+      ),
+    ).not.toEqual([]);
+
+    // Reject bare body names as keys (must be namespaced stable source ID).
+    expect(
+      problemsOf(
+        valid.replace("key: 'bia-tribe:252'", "key: 'Passamaquoddy Tribe'"),
+        NonCensusUnitsFileSchema,
+      ),
+    ).not.toEqual([]);
+
+    // Reject self-parenting.
+    expect(
+      problemsOf(
+        valid.replace("parent: 'bia-tribe:251'", "parent: 'bia-tribe:252'"),
+        NonCensusUnitsFileSchema,
+      ).join('\n'),
+    ).toMatch(/parent must differ from key/u);
+
+    // Reject missing required fields (source_url, parent, state, name, kind, key).
+    expect(
+      problemsOf(
+        valid
+          .split('\n')
+          .filter((line) => !line.includes('source_url: https://www.irs.gov'))
+          .join('\n'),
+        NonCensusUnitsFileSchema,
+      ),
+    ).not.toEqual([]);
+
+    // Returns empty frozen list when absent; loads populated YAML from temp dir.
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-added-units-'));
+    try {
+      await expect(loadNonCensusUnits(dir)).resolves.toEqual([]);
+      await writeFile(join(dir, NON_CENSUS_UNITS_FILE), valid, 'utf8');
+      const loaded = await loadNonCensusUnits(dir);
+      expect(loaded).toHaveLength(2);
+      expect(loaded[0]?.key).toBe('bia-tribe:252');
+      expect(loaded[1]?.kind).toBe('coop');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
     }
   });
 });

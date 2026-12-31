@@ -1,0 +1,10 @@
+{
+  "url": "https://www.oldlymedtc.com/new-2026-2028-dtc-members.html",
+  "fetchedAt": "2026-12-27T11:05:00.000Z",
+  "sha256": "124d081402ea4849e3fae5462f412df5c82474b2f692de27ee876e3f94a2b0a7",
+  "contentType": "text/html",
+  "originalSha256": "511a029790f5407ff64a2841e7645266404937f2bc6df60aa7b5907a7b71ae98",
+  "transformations": [
+    "trimmed 3-column Weebly table to Members and Associate/Honorary/Emeritus columns with synthetic names and contact"
+  ]
+}

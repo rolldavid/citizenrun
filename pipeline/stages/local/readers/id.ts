@@ -1,5 +1,9 @@
 import type { DirectoryReader } from './types.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
+import {
+  LIBRARY_DISTRICT_BOARDS,
+  readLibraryDistrictBoards,
+} from '../../../sources/state-local-rosters/library-districts.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   ID_TRIAL_JUDGES,
@@ -65,6 +69,10 @@ import {
   ID_SOIL_WATER,
   readIdSoilWater,
 } from '../../../sources/state-local-rosters/id-soil-water.ts';
+import {
+  ID_BONNER_UNOPPOSED_PRESS,
+  readIdBonnerUnopposedPress,
+} from '../../../sources/state-local-rosters/id-bonner-unopposed-press.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [TWIN_FALLS.key, readTwinFalls],
@@ -85,8 +93,10 @@ export const READERS: readonly DirectoryReader[] = [
   [ID_BOISE_COUNCIL.key, readIdBoiseCouncil],
   [ID_EV_PRECINCT_COMMITTEEMEN.key, (ctx) => readIdEvPrecinctCommitteemen(ctx)],
   [ID_SOIL_WATER.key, (ctx) => readIdSoilWater(ctx)],
+  [ID_BONNER_UNOPPOSED_PRESS.key, (ctx) => readIdBonnerUnopposedPress(ctx)],
   ...countyLocalDirectoryReaders('ID'),
   civicPatchVerifiedReader('ID'),
+  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'ID')],
 ];
 
 export const GATED_READERS: readonly string[] = [

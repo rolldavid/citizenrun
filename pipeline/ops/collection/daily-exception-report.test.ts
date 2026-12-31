@@ -629,4 +629,68 @@ describe('nightly directory work orders, immediate safety stop, and daily except
       }),
     ).toThrow(/prohibited contact data/u);
   });
+
+  it('includes zero-PII boardPageAlarms and staleOrWrongScopeForms sections in report and Markdown', () => {
+    const { report } = buildDailyExceptionReport({
+      day: '2027-01-15',
+      baselineEditionId: '20270114T120000Z-full',
+      candidateEditionId: '20270115T120000Z-full',
+      boardPageAlarms: [
+        {
+          alarmId: 'bpa:WI:census:550101:stale_after_45_days',
+          state: 'WI',
+          unitKey: 'census:550101',
+          officeTypeId: 'city-council',
+          kind: 'stale_after_45_days',
+          detectedOn: '2027-01-15',
+          seatChangeDay: '2026-12-01',
+          lastCheckedOn: '2027-01-15',
+        },
+        {
+          alarmId: 'bpa:MI:census:260101:half_names_gone',
+          state: 'MI',
+          unitKey: 'census:260101',
+          officeTypeId: 'school-board',
+          kind: 'half_names_gone',
+          detectedOn: '2027-01-15',
+          oldNameCount: 6,
+          newNameCount: 2,
+          removedNameCount: 4,
+        },
+      ],
+      staleOrWrongScopeForms: [
+        {
+          state: 'WI',
+          formId: 'wi-el-169',
+          title: '2026 Nonpartisan Nomination Paper',
+          reason: 'stale_edition',
+          detectedYear: 2026,
+          nextElectionYear: 2027,
+          listPageUrl: 'https://elections.example.gov/forms',
+        },
+        {
+          state: 'GA',
+          formId: 'ga-qualifying',
+          title: 'Fulton County Qualifying Form',
+          reason: 'foreign_county',
+          detectedYear: 2020,
+          nextElectionYear: 2027,
+          listPageUrl: null,
+        },
+      ],
+    });
+
+    expect(report.boardPageAlarms).toHaveLength(2);
+    expect(report.staleOrWrongScopeForms).toHaveLength(2);
+    const md = renderDailyExceptionReportMarkdown(report).join('\n');
+    expect(md).toContain('#### Board-page alarms');
+    expect(md).toContain('stale_after_45_days');
+    expect(md).toContain('half_names_gone');
+    expect(md).toContain('#### Stale or wrong-scope filing forms');
+    expect(md).toContain(
+      '| WI | wi-el-169 | 2026 Nonpartisan Nomination Paper | stale_edition | 2026 | 2027 |',
+    );
+    expect(containsContactPii(md)).toBe(false);
+    expect(containsContactPii(JSON.stringify(report))).toBe(false);
+  });
 });

@@ -289,20 +289,33 @@ describe('Utah municipal family', () => {
     expect(w2027?.signatures?.value).toEqual({ kind: 'none' });
   });
 
-  it('the canvass ends 14 days after the election, and December 6 for the 2023 moved general', () => {
+  it('the canvass ends 14 days after the election before and after May 2025, and December 6 for the 2023 moved general', () => {
     const at = (contest: ContestRef) =>
       rules.certificationDate({ office: TOWN_COUNCIL, contest })?.value ?? null;
     expect(at(primary('2027-08-10'))).toBe('2027-08-24');
     expect(at(general('2027-11-02'))).toBe('2027-11-16');
+    expect(at(general('2025-11-04'))).toBe('2025-11-18');
+    // Elections before 7 May 2025 also use the 14-day canvass rule (Utah Code 20A-4-301(2)(b)).
+    const priorPrimary2023 = rules.certificationDate({
+      office: TOWN_COUNCIL,
+      contest: primary('2023-09-05'),
+    });
+    expect(priorPrimary2023?.value).toBe('2023-09-19');
+    expect(priorPrimary2023?.citation.citation).toBe('Utah Code 20A-4-301(2)(b)');
+    expect(at(general('2021-11-02'))).toBe('2021-11-16');
     const cert2023 = rules.certificationDate({
       office: TOWN_COUNCIL,
       contest: general('2023-11-21'),
     });
     expect(cert2023?.value).toBe('2023-12-06');
     expect(cert2023?.citation.citation).toContain('H.B. 2001');
+    // Unanchored municipal offices (such as 2023/2027-cycle mayors) still use the municipal canvass day.
     expect(
-      rules.certificationDate({ office: CITY_MAYOR, contest: general('2027-11-02') }),
-    ).toBeNull();
+      rules.certificationDate({ office: CITY_MAYOR, contest: general('2023-11-21') })?.value,
+    ).toBe('2023-12-06');
+    expect(
+      rules.certificationDate({ office: CITY_MAYOR, contest: general('2027-11-02') })?.value,
+    ).toBe('2027-11-16');
   });
 
   it('run plans pass the shared check', () => {

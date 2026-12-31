@@ -478,6 +478,59 @@ describe('readDateTallies', () => {
       expect(single.map((t) => t.contestName)).toEqual(['County Commissioner', 'Sheriff']);
     }
   });
+
+  it('accepts noBallotCandidate tallies without failing strict ContestTallySchema validation', async () => {
+    const bucket = createMemoryBucket();
+    const key = exportKey(
+      { id: 'nj-county-results', state: 'NJ' },
+      DATE,
+      '2026-12-31',
+      'sussex.pdf',
+    );
+    await bucket.putBytes(key, Buffer.from('stub'), 'application/pdf');
+    await bucket.putJson(
+      `${key}.json`,
+      {
+        url: 'https://example.test/sussex.pdf',
+        fetched_at: '2026-12-31T00:00:00.000Z',
+        sha256: 'a'.repeat(64),
+        etag: null,
+        last_modified: null,
+        bytes: 4,
+      },
+      ExportSidecarSchema,
+    );
+    const source: StateResultsSource = {
+      ...fakeSource('clarity-enr', { state: 'NJ' }),
+      id: 'nj-county-results',
+      parse: () =>
+        Promise.resolve([
+          {
+            contestName: 'Membership to BOE - Kittatinny Rgnl HS / Fredon Township',
+            jurisdictionText: 'Sussex County',
+            districtText: null,
+            partyText: null,
+            electionLabel: '2026 General Election',
+            magnitude: 1,
+            candidates: [],
+            writeInTotal: 14,
+            noBallotCandidate: true,
+          },
+        ]),
+    };
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-31T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captureLogger().log,
+    });
+    const exports = await listStoredExports(ctx, source);
+    const result = await readDateTallies(ctx, source, DATE, exports);
+    expect(result.failed).toEqual([]);
+    expect(result.read).toHaveLength(1);
+    expect(result.read[0]?.tallies[0]?.noBallotCandidate).toBe(true);
+  });
 });
 
 describe('statesCertified', () => {

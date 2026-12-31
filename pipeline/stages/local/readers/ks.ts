@@ -3,6 +3,10 @@ import {
   readKsBudgetFiles,
 } from '../../../sources/state-local-rosters/ks-budget-files.ts';
 import {
+  KS_SALINE_ARCGIS_OFFICIALS,
+  readKsSalineArcgisOfficials,
+} from '../../../sources/state-local-rosters/ks-saline-arcgis-officials.ts';
+import {
   KS_KCDAA_ATTORNEYS,
   readKsKcdaaAttorneys,
 } from '../../../sources/state-local-rosters/wild-apricot-county-rosters.ts';
@@ -45,6 +49,10 @@ import {
   KS_EVEN_YEAR_CITIES_SOURCE,
   readKsEvenYearCities,
 } from '../../../sources/state-local-rosters/ks-even-year-cities.ts';
+import {
+  KS_TOWNSHIP_CLERKS_2026,
+  readKs2026TownshipClerks,
+} from '../../../sources/state-local-rosters/ks-township-clerks-2026.ts';
 import {
   KS_KSA_SHERIFFS,
   readKsKsaSheriffs,
@@ -125,6 +133,10 @@ import {
   KS_DEMOCRATIC_COUNTY_CHAIRS,
   readKsDemocraticCountyChairs,
 } from '../../../sources/state-local-rosters/ks-party-rosters.ts';
+import {
+  KS_RILEY_TOWNSHIP_RESULTS,
+  readKsRileyTownshipResults,
+} from '../../../sources/state-local-rosters/midwest-township-reconcile.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -173,10 +185,13 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_IKELAB_PRECINCT_COMMITTEE.key, (ctx) => readKsIkeLabPrecinctCommittee(ctx)],
   [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
+  [KS_TOWNSHIP_CLERKS_2026.key, (ctx) => readKs2026TownshipClerks(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   [KS_KCDAA_ATTORNEYS.key, (ctx) => readKsKcdaaAttorneys(ctx)],
+  [KS_RILEY_TOWNSHIP_RESULTS.key, (ctx) => readKsRileyTownshipResults(ctx)],
   [KS_BUDGET_FILES.key, (ctx) => readKsBudgetFiles(ctx)],
+  [KS_SALINE_ARCGIS_OFFICIALS.key, (ctx) => readKsSalineArcgisOfficials(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 

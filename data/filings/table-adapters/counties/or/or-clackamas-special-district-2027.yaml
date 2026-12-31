@@ -62,3 +62,4 @@ contest_rules:
       office_text: 'North Clackamas Parks and Recreation District, Position 2'
       office_key: special-district-other
 election: { from: fixed, date: '2027-05-18', kind: general }
+opens_on: '2027-02-06'

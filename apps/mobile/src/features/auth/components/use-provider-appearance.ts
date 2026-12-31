@@ -11,9 +11,10 @@ export type ProviderAppearance = ComponentProps<
 
 /**
  * The look asked of the two provider buttons in a column `columnWidth` wide: each provider's own
- * light or dark button, as wide as the column up to the widest a provider button is drawn.
+ * light or dark button, as wide as the column up to the widest a provider button is drawn, and as
+ * high as the app's own buttons beside them.
  */
-export function useProviderAppearance(columnWidth: number): ProviderAppearance {
+export function useProviderAppearance(columnWidth: number, height: number): ProviderAppearance {
   const dark = useTheme().name === 'dark';
   return {
     appleStyle: dark ? 'white' : 'black',
@@ -21,6 +22,6 @@ export function useProviderAppearance(columnWidth: number): ProviderAppearance {
     googleShape: 'rectangular',
     googleSize: 'large',
     width: Math.min(columnWidth, size.authButtonMax),
-    height: size.target,
+    height,
   };
 }

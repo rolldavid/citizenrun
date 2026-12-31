@@ -315,13 +315,6 @@ type QuotedRow = readonly [
   url: string | null,
 ];
 
-const BARGAINING: PowerRow = [
-  'public-employee-bargaining',
-  2,
-  rsa('XXIII/273-A/273-A-1.htm'),
-  'RSA 273-A:1, II',
-];
-
 /**
  * A school district's board: it governs instruction in its schools (RSA 189:1-a, II), states the
  * sums the district must raise, which the district's voters appropriate (RSA 198:4, 197:1), and is
@@ -330,18 +323,13 @@ const BARGAINING: PowerRow = [
 const REGULAR_POWERS: readonly PowerRow[] = [
   ['school-governance', 3, rsa('XV/189/189-mrg.htm'), 'RSA 189:1-a, II'],
   ['property-tax-levy', 2, rsa('XV/198/198-mrg.htm'), 'RSA 198:4'],
-  BARGAINING,
 ];
 
 /** A cooperative district's board: RSA 189's powers by RSA 195:5, and its budget by RSA 195:12. */
 const COOPERATIVE_POWERS: readonly PowerRow[] = [
   ['school-governance', 3, rsa('XV/195/195-mrg.htm'), 'RSA 195:5'],
   ['property-tax-levy', 2, rsa('XV/195/195-mrg.htm'), 'RSA 195:12'],
-  BARGAINING,
 ];
-
-const BARGAINING_QUOTE =
-  '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.';
 
 /** The school and education office types no New Hampshire voter elects. */
 const NOT_ELECTED_TYPES = [
@@ -421,7 +409,6 @@ describe('New Hampshire statute pass, school', () => {
         'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools',
         rsa('XV/198/198-mrg.htm'),
       ],
-      ['public-employee-bargaining', 2, BARGAINING_QUOTE, rsa('XXIII/273-A/273-A-1.htm')],
       [
         'school-governance',
         3,
@@ -440,7 +427,6 @@ describe('New Hampshire statute pass, school', () => {
         'At least 30 days prior to the annual meeting, the cooperative school board shall prepare a budget for the ensuing year',
         rsa('XV/195/195-mrg.htm'),
       ],
-      ['public-employee-bargaining', 2, BARGAINING_QUOTE, rsa('XXIII/273-A/273-A-1.htm')],
       [
         'school-governance',
         3,
@@ -466,13 +452,6 @@ describe('New Hampshire statute pass, school', () => {
         quote:
           'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools',
         citation: 'RSA 198:4',
-      },
-      {
-        power: 'public-employee-bargaining',
-        relevance: 2,
-        source_url: rsa('XXIII/273-A/273-A-1.htm'),
-        quote: BARGAINING_QUOTE,
-        citation: 'RSA 273-A:1, II',
       },
     ];
     for (const key of ['city-school-board', 'interstate-school-board']) {

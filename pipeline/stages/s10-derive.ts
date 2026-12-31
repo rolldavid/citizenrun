@@ -1174,13 +1174,53 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         people: mergedChanges.people,
         partyFacts: holders.partyFacts,
         partyFusionLines: holders.partyFusionLines,
+        partyDisagreements: holders.partyDisagreements,
         partisanByLaw: partisanByLawFile,
       });
+      if (holders.partyDisagreements.length > 0) {
+        bump(counts, 'party_disagreements_logged', holders.partyDisagreements.length);
+        ctx.log.warn('derive.party_disagreements', {
+          state,
+          count: holders.partyDisagreements.length,
+          disagreements: holders.partyDisagreements.map((d) => ({
+            person_key: d.personKey,
+            office_key: d.officeKey,
+            parties: d.parties,
+            sources: d.sources,
+          })),
+        });
+      }
       if (enforcedParty.summary.total_cleared > 0) {
         bump(counts, 'party_cleared_by_law', enforcedParty.summary.total_cleared);
         ctx.log.info('derive.party_by_law_enforcement', {
           state,
           ...enforcedParty.summary,
+          cleared_holders: enforcedParty.clearedHolders.map((h) => ({
+            person_key: h.personKey,
+            office_keys: h.officeKeys,
+            previous_party: h.previousParty,
+            reason: h.reason,
+          })),
+        });
+      }
+
+      // DN-27: Emit per-state and per-office-kind seat vote-outcome & holder-status summary.
+      if (holders.seatStatusSummary.totals.total > 0) {
+        for (const [outcomeKey, n] of Object.entries(
+          holders.seatStatusSummary.totals.vote_outcome,
+        )) {
+          if (n > 0) bump(counts, `seat_vote_${outcomeKey}`, n);
+        }
+        for (const [statusKey, n] of Object.entries(
+          holders.seatStatusSummary.totals.holder_status,
+        )) {
+          if (n > 0) bump(counts, `seat_holder_${statusKey}`, n);
+        }
+        ctx.log.info('derive.seat_outcome_summary', {
+          state,
+          totals: holders.seatStatusSummary.totals,
+          by_state: holders.seatStatusSummary.byState,
+          by_office_kind: holders.seatStatusSummary.byOfficeKind,
         });
       }
 

@@ -147,6 +147,8 @@ const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'links_rejected',
   'chat_removed',
   'chat_read_only',
+  'way_in_added',
+  'way_in_removed',
 ]);
 
 // The notices that name the address to write to, and so go nowhere without one.

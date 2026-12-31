@@ -223,15 +223,17 @@ describe('Nevada, the merged template', () => {
       ['city', 'city-council', 'city-council'],
       ['city', 'municipal-judge', 'trial-judge'],
     ]);
-    // D-321's order; three blocks elect a board.
+    // D-321's order; four blocks elect a board.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
       ['general-improvement-district-water', true],
       ['irrigation-district', false],
       ['water-conservancy-district', false],
       ['conservation-district', true],
+      ['general-improvement-district-ex-officio', false],
       ['general-improvement-district', true],
       ['library-district', false],
       ['housing-authority', false],
+      ['county-hospital-district', true],
     ]);
   });
 

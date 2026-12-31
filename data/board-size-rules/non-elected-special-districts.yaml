@@ -12079,3 +12079,360 @@ removals:
     proof_strength: kind_summary
     citation: 'Census of Governments 2022, state descriptions, p. 322: Regional Water and Wastewater Authorities'
     source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+  - state: TX
+    unit_key: 'census:113960'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:113980'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:114041'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:114053'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:135355'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:135393'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:135447'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:135512'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:135630'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:135718'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Transp. Code chs. 451-453, 458 (transit and rural rail authorities appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/TN/htm/TN.451.htm'
+  - state: TX
+    unit_key: 'census:140310'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:140314'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:140330'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:140389'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:140392'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:140411'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:140456'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:140476'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:140525'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:157110'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:157299'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:157322'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:157348'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:157766'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:157838'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:157955'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:157982'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:158095'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:158163'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:158168'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:158231'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:158277'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:158278'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:158305'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:158363'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:158413'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 121.041-121.047 (public health districts appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.121.htm'
+  - state: TX
+    unit_key: 'census:191676'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Transp. Code chs. 451-453, 458 (transit and rural rail authorities appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/TN/htm/TN.451.htm'
+  - state: TX
+    unit_key: 'census:191702'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 534.002-534.003 (community mental health centers appointed by founding counties/cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.534.htm'
+  - state: TX
+    unit_key: 'census:192953'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:192960'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:205515'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Util. Code ch. 163 (municipal power agencies appointed by member cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/UT/htm/UT.163.htm'
+  - state: TX
+    unit_key: 'census:207229'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Health & Safety Code §§ 262.012, 264.011 (municipal/county hospital authorities appointed by governing body)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/HS/htm/HS.262.htm'
+  - state: TX
+    unit_key: 'census:211956'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Transp. Code chs. 451-453, 458 (transit and rural rail authorities appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/TN/htm/TN.451.htm'
+  - state: TX
+    unit_key: 'census:214931'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Util. Code ch. 163 (municipal power agencies appointed by member cities)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/UT/htm/UT.163.htm'
+  - state: TX
+    unit_key: 'census:216599'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Transp. Code chs. 451-453, 458 (transit and rural rail authorities appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/TN/htm/TN.451.htm'
+  - state: TX
+    unit_key: 'census:216616'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Transp. Code chs. 451-453, 458 (transit and rural rail authorities appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/TN/htm/TN.451.htm'
+  - state: TX
+    unit_key: 'census:216716'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Transp. Code chs. 451-453, 458 (transit and rural rail authorities appointed by member governments)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/TN/htm/TN.451.htm'
+  - state: TX
+    unit_key: 'census:225414'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:236114'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'
+  - state: TX
+    unit_key: 'census:236942'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code (appointed improvement/management district)'
+    source_url: 'https://statutes.capitol.texas.gov/Docs/SD/htm/SD.375.htm'
+  - state: TX
+    unit_key: 'census:249089'
+    office_type_id: special-district-other
+    reason: appointed_not_elected
+    proof_strength: law_or_register
+    citation: 'Tex. Special District Local Laws Code / Interlocal Cooperation Act (appointed river, water, waste, or joint authority)'
+    source_url: 'https://www.sos.state.tx.us/elections/index.shtml'

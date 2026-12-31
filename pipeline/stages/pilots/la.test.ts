@@ -330,7 +330,8 @@ describe('Louisiana pilot expansion', () => {
     // Brusly towns each get a mayor placeholder and a governing-authority placeholder.
     expect(placeholderCount(run, 'city')).toBe(14);
     expect(placeholderCount(run, 'county')).toBe(0);
-    expect(placeholderCount(run)).toBe(19);
+    // Plus 4 state party placeholder offices (2 parties × chair + member).
+    expect(placeholderCount(run)).toBe(23);
   });
 
   it('the published 2026 qualifying dates', () => {

@@ -14,6 +14,16 @@ import { getExportDownloadHandler, getExportDownloadRoute } from './get-export-d
 import { getExportHandler, getExportRoute } from './get-export.ts';
 import { getMeHandler, getMeRoute } from './get-me.ts';
 import { getMyDistrictsHandler, getMyDistrictsRoute } from './get-my-districts.ts';
+import {
+  addPasskeyHandler,
+  addPasskeyRoute,
+  listPasskeysHandler,
+  listPasskeysRoute,
+  removePasskeyHandler,
+  removePasskeyRoute,
+  removeSignInMethodHandler,
+  removeSignInMethodRoute,
+} from './passkeys.ts';
 import { queryCampaignsHandler, queryCampaignsRoute } from './query-campaigns.ts';
 import { recordAgeSignalHandler, recordAgeSignalRoute } from './record-age-signal.ts';
 import { recordAppEventsHandler, recordAppEventsRoute } from './record-app-events.ts';
@@ -44,6 +54,10 @@ export function registerMeRoutes(
   registerRoute(router, changeIssuesRoute, changeIssuesHandler(deps), ctx);
   registerRoute(router, skipOnboardingStepRoute, skipOnboardingStepHandler(deps), ctx);
   registerRoute(router, deleteMeRoute, deleteMeHandler(deps), ctx);
+  registerRoute(router, listPasskeysRoute, listPasskeysHandler(deps), ctx);
+  registerRoute(router, addPasskeyRoute, addPasskeyHandler(deps), ctx);
+  registerRoute(router, removePasskeyRoute, removePasskeyHandler(deps), ctx);
+  registerRoute(router, removeSignInMethodRoute, removeSignInMethodHandler(deps), ctx);
   registerRoute(router, requestExportRoute, requestExportHandler(deps), ctx);
   registerRoute(router, getExportRoute, getExportHandler(deps), ctx);
   registerRoute(router, getExportDownloadRoute, getExportDownloadHandler(deps), ctx);

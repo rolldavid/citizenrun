@@ -11,6 +11,7 @@
 //   statutory 60-day post-election hold for odd-year May elections (e.g. 2027-05-04, 2029-05-08).
 // - Enforces board seat capacity: refuses any page printing more directors than seats.
 // - Never reads, retains, or quotes email addresses, phone numbers, or street/mailing addresses.
+import { createHash } from 'node:crypto';
 import { regularSpecialDistrictElection } from '@citizenrun/rules/states/co/special-districts';
 import { IsoDateSchema, looksPersonal, nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
@@ -1802,4 +1803,164 @@ export async function readCoDistrictSitePage(
     return { kind: 'stop' };
   }
   return { kind: 'ok', html, finalUrl: r.finalUrl };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cross-district attachment SHA-256 validation, disjoint range parsing, and ballot-issue guard
+
+/**
+ * Parses explicit district number enumerations and disjoint ranges from a board heading or
+ * document title (e.g. `Nos. 1, 3-5`, `Districts 1 and 9`, `Nos. 2 through 8`, `No. 4`).
+ * Never infers numbers across an omitted gap in a series.
+ */
+export function parseDistrictNumberSet(heading: string): readonly number[] {
+  const clean = normalizeText(heading);
+  const clause =
+    /(?:districts?|dist\.?|mds?|metro(?:politan)?\s+districts?)\s*(?:nos?\.?|numbers?|#)?\s*([0-9][0-9,\s&a-z–-]*)/iu.exec(
+      clean,
+    )?.[1] ??
+    /\b(?:nos?\.?|numbers?|#)\s*([0-9][0-9,\s&a-z–-]*)/iu.exec(clean)?.[1] ??
+    null;
+  if (clause === null) return [];
+
+  // Stop before trailing non-list clauses like "2026 Disclosure" or "Board of Directors".
+  const trimmed = clause
+    .replace(/\b(?:19|20)\d{2}\b.*$/u, '')
+    .replace(
+      /\b(?:board|disclosure|transparency|notice|election|annual|budget|agenda|metropolitan|business|community|authority)\b.*$/iu,
+      '',
+    )
+    .trim();
+
+  const numbers = new Set<number>();
+  const segments = trimmed.split(/\s*(?:,|&|\band\b)\s*/iu).filter(Boolean);
+  for (const seg of segments) {
+    const range = /^(\d{1,3})\s*(?:-|through|thru|to)\s*(\d{1,3})$/iu.exec(seg.trim());
+    if (range?.[1] !== undefined && range[2] !== undefined) {
+      const start = Number(range[1]);
+      const end = Number(range[2]);
+      if (start >= 1 && end >= start && end - start <= 50) {
+        for (let n = start; n <= end; n++) numbers.add(n);
+      }
+      continue;
+    }
+    const single = /^(\d{1,3})$/u.exec(seg.trim());
+    if (single?.[1] !== undefined) {
+      const n = Number(single[1]);
+      if (n >= 1 && n <= 999) numbers.add(n);
+    }
+  }
+  return [...numbers].sort((a, b) => a - b);
+}
+
+/**
+ * Returns true when an election certificate only certifies ballot issues / tax-limit waivers
+ * (e.g. TABOR / Ballot Issue A) without declaring any director candidates elected.
+ */
+export function isBallotIssueOnlyCertificate(text: string): boolean {
+  const clean = normalizeText(text).toLowerCase();
+  const hasBallotIssue =
+    /\b(?:ballot\s+issue\s+[a-z0-9]+|property\s+tax\s+(?:limit|revenue)\s+waiver|de-?brucing|mill\s+levy|debt\s+authorization|ballot\s+question)\b/u.test(
+      clean,
+    );
+  const hasDirectorAward =
+    /\b(?:declared\s+elected|elected\s+to\s+the\s+board|board\s+of\s+directors\s+candidates?|director\s+election\s+results?|elected\s+for\s+a\s+(?:two|three|four)[- ]year\s+term)\b/u.test(
+      clean,
+    );
+  return hasBallotIssue && !hasDirectorAward;
+}
+
+export type AttachmentScopeValidation =
+  | {
+      readonly ok: true;
+      readonly sha256: string;
+      readonly coveredNumbers: readonly number[];
+    }
+  | {
+      readonly ok: false;
+      readonly sha256: string;
+      readonly reason:
+        | 'duplicate_hash_different_district'
+        | 'inner_title_mismatch'
+        | 'district_number_not_in_document'
+        | 'authority_or_bid_scope_mismatch';
+      readonly conflictingDistrict?: string;
+    };
+
+/**
+ * Validates that a downloaded PDF/document attachment actually belongs to the requested Colorado
+ * district before any board member is extracted:
+ * 1. Hashes the raw bytes (SHA-256) and rejects identical bytes previously served under an
+ *    incompatible district claim (unless the document explicitly covers both district numbers).
+ * 2. Checks that the document's inner heading shares the requested district's identifying stem
+ *    tokens and does not substitute a Business Improvement District or Community Authority block
+ *    for a Metropolitan District.
+ * 3. When the requested district carries a number, requires that exact number to appear in the
+ *    document's declared district number set (singletons, enumerations, or disjoint ranges).
+ */
+export function validateDistrictAttachmentScope(params: {
+  readonly requestedDistrict: string;
+  readonly pdfBytes: Uint8Array;
+  readonly innerHeadingText: string;
+  readonly seenHashes?: Map<
+    string,
+    { readonly district: string; readonly numbers: readonly number[] }
+  >;
+}): AttachmentScopeValidation {
+  const sha256 = createHash('sha256').update(params.pdfBytes).digest('hex');
+  const reqId = districtIdentity(params.requestedDistrict);
+  const headingClean = normalizeText(params.innerHeadingText);
+  const headingLow = headingClean.toLowerCase();
+  const reqLow = normalizeText(params.requestedDistrict).toLowerCase();
+
+  // Reject BID / Community Authority cross-attribution when a Metropolitan District was requested.
+  const reqIsBid = /\bbusiness\s+improvement\s+district\b|\bbid\b/u.test(reqLow);
+  const headingIsBid = /\bbusiness\s+improvement\s+district\b|\bbid\b/u.test(headingLow);
+  const reqIsAuthority = /\bcommunity\s+authority\b|\bpublic\s+improvement\s+authority\b/u.test(
+    reqLow,
+  );
+  const headingIsAuthority = /\bcommunity\s+authority\b|\bpublic\s+improvement\s+authority\b/u.test(
+    headingLow,
+  );
+  if (reqIsBid !== headingIsBid || reqIsAuthority !== headingIsAuthority) {
+    return { ok: false, sha256, reason: 'authority_or_bid_scope_mismatch' };
+  }
+
+  const headingTokens = new Set(tokenizeAlphaNum(headingClean));
+  const stemMatches =
+    reqId.stemTokens.length > 0 && reqId.stemTokens.every((tok) => headingTokens.has(tok));
+  if (!stemMatches) {
+    return { ok: false, sha256, reason: 'inner_title_mismatch' };
+  }
+
+  const coveredNumbers = parseDistrictNumberSet(headingClean);
+  if (reqId.districtNumber !== null && !coveredNumbers.includes(reqId.districtNumber)) {
+    return { ok: false, sha256, reason: 'district_number_not_in_document' };
+  }
+
+  if (params.seenHashes !== undefined) {
+    const prior = params.seenHashes.get(sha256);
+    if (prior !== undefined && prior.district !== params.requestedDistrict) {
+      const priorId = districtIdentity(prior.district);
+      const sameFamily =
+        priorId.stemTokens.join(' ') === reqId.stemTokens.join(' ') &&
+        reqId.districtNumber !== null &&
+        prior.numbers.includes(reqId.districtNumber);
+      if (!sameFamily) {
+        return {
+          ok: false,
+          sha256,
+          reason: 'duplicate_hash_different_district',
+          conflictingDistrict: prior.district,
+        };
+      }
+    } else if (prior === undefined) {
+      params.seenHashes.set(sha256, {
+        district: params.requestedDistrict,
+        numbers: coveredNumbers,
+      });
+    }
+  }
+
+  return { ok: true, sha256, coveredNumbers };
 }
