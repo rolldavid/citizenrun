@@ -61,7 +61,6 @@ import { mayLearnOfMe } from './may-learn';
 import {
   chatFor,
   contentsOf,
-  hasUndrawn,
   lineToMark,
   linesOf,
   placedTexts,
@@ -71,6 +70,7 @@ import {
   sealedLines,
   seenText,
   standingNotes,
+  undrawnIn,
   withOld,
 } from './sealed-thread.build';
 import type { SealedBinders } from './sealed-thread.build';
@@ -278,6 +278,8 @@ export function useSealedThreadViewModel(
   const [local, setLocal] = useState<Local>(FRESH);
   // What the callbacks read, written after each render.
   const latest = useRef<Latest>(NOT_YET);
+  /** The texts that a deletion has waited for. */
+  const heldBack = useRef<ReadonlySet<string>>(new Set());
 
   useSealedNews(open);
   const device = useSealedDevice(open);
@@ -849,9 +851,18 @@ export function useSealedThreadViewModel(
     const remove = async (): Promise<void> => {
       const { chat: own, lines: drawn } = latest.current;
       if (listed !== null) {
-        // What came in since the page was drawn is not taken away unseen: it is drawn first.
-        const now = await chats.thread({ chat: listed, before: null, limit: NEWEST });
-        if (hasUndrawn(now?.lines ?? [], drawn)) return refreshSealed(client);
+        // What came in since the page was drawn is not taken away unseen: it is drawn first. Each text holds
+        // a deletion back once, whether the page then draws it or not.
+        const now = await chats
+          .thread({ chat: listed, before: null, limit: NEWEST })
+          .catch(nothing);
+        const isNew = (key: string): boolean => !heldBack.current.has(key);
+        const undrawn = undrawnIn(now?.lines ?? [], drawn);
+        if (undrawn.some(isNew)) {
+          heldBack.current = new Set([...heldBack.current, ...undrawn]);
+          await refreshSealed(client);
+          return;
+        }
         // With the texts goes the server's conversation of the same two people.
         await chats.deleteChat({ chat: listed });
       }

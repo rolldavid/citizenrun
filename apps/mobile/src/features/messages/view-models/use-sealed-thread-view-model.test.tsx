@@ -1392,6 +1392,44 @@ describe('a private chat on this device', () => {
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
   });
 
+  it('deletes at the second press also when the page never draws what came in', async () => {
+    const first = privateText({ message: FIRST, body: 'one' });
+    const second = privateText({ message: SECOND, body: 'two', place: 2 });
+    const third = privateText({ message: THIRD, body: 'three', place: 3 });
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines: [first] });
+    const { data } = await render(open);
+    // The client holds more than it ever gives the page.
+    const client = privateChats(FIXTURE_USER_ID, { chats: [known], lines: [first, second] });
+    const forPage = open.chats.thread.getMockImplementation();
+    open.chats.thread.mockImplementation((ask) =>
+      ask.limit === 50 && forPage !== undefined ? forPage(ask) : client.chats.thread(ask),
+    );
+    const press = () =>
+      run(() => {
+        data().onDeleteConversation();
+      });
+    await press();
+    expect(open.chats.deleteChat).not.toHaveBeenCalled();
+    // Something newer than what held it back counts once as well.
+    client.now.lines = [first, second, third];
+    await press();
+    expect(open.chats.deleteChat).not.toHaveBeenCalled();
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['one']);
+    await press();
+    expect(open.chats.deleteChat).toHaveBeenCalledOnce();
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
+  it('deletes also when the device cannot say whether something came in', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const { data } = await render(open);
+    open.chats.thread.mockRejectedValue(new Error('full'));
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN });
+  });
+
   it('deletes what was written before with a chat that was only begun here', async () => {
     const begun = privateChat({ chat: CHAT, conversation: null, other: OTHER_ID });
     const open = privateChats(FIXTURE_USER_ID, { chats: [begun] });
