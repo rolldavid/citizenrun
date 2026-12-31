@@ -20,6 +20,14 @@ import {
   ME_DEMOCRATIC_STATE_COMMITTEE,
   readMeDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/me-party-batch1.ts';
+import {
+  ME_BIDDEFORD_WARDS,
+  readMeBiddefordWards,
+} from '../../../sources/state-local-rosters/me-ma-ward-and-early-papers.ts';
+import {
+  ME_SHARED_MUNICIPAL_REGIONAL_BOARDS,
+  readMeSharedMunicipalRegionalBoards,
+} from '../../../sources/state-local-rosters/me.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
@@ -28,6 +36,8 @@ export const READERS: readonly DirectoryReader[] = [
   [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
   [ME_DEMOCRATIC_STATE_COMMITTEE.key, readMeDemocraticStateCommittee],
   civicPatchVerifiedReader('ME'),
+  [ME_BIDDEFORD_WARDS.key, (ctx) => readMeBiddefordWards(ctx)],
+  [ME_SHARED_MUNICIPAL_REGIONAL_BOARDS.key, (ctx) => readMeSharedMunicipalRegionalBoards(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [];

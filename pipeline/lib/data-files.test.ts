@@ -4817,7 +4817,7 @@ describe('data/vote-desk.yaml', () => {
 describe('data/filings/season-2027.yaml', () => {
   it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, and KY party filing window', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(5);
+    expect(entries).toHaveLength(7);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4847,6 +4847,22 @@ describe('data/filings/season-2027.yaml', () => {
       opens_on: '2026-11-30',
       closes_on: '2027-01-05',
       closes_time: '17:00',
+    });
+    expect(byId.get('ma-2027-04-13-lynnfield-town')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166509',
+      election_date: '2027-04-13',
+      opens_on: '2027-01-07',
+      closes_on: '2027-02-23',
+      closes_time: '17:00',
+    });
+    expect(byId.get('ma-2027-05-01-chester-town')).toMatchObject({
+      state: 'MA',
+      jurisdiction_key: 'census:166418',
+      election_date: '2027-05-01',
+      opens_on: null,
+      closes_on: '2027-03-12',
+      closes_time: null,
     });
 
     const dc = byId.get('dc-2027-04-06-council-special');

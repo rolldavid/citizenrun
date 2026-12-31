@@ -42,6 +42,10 @@ import {
   MT_SILVER_BOW_PRECINCT_COMMITTEE,
   readMtSilverBowPrecinctCommittee,
 } from '../../../sources/state-local-rosters/mt-silver-bow-party.ts';
+import {
+  MT_CASCADE_CANCELLATIONS,
+  readMtCascadeCancellations,
+} from '../../../sources/state-local-rosters/declared-elected-cancellations.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)],
@@ -56,6 +60,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MT_SILVER_BOW_PRECINCT_COMMITTEE.key, (ctx) => readMtSilverBowPrecinctCommittee(ctx)],
   [MT_COUNTY_SCHOOL_FILINGS_KEY, (ctx) => readMtCountySchoolFilingsDirectory(ctx)],
   ...countyLocalDirectoryReaders('MT'),
+  [MT_CASCADE_CANCELLATIONS.key, (ctx) => readMtCascadeCancellations(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [MT_SILVER_BOW_PRECINCT_COMMITTEE.key];

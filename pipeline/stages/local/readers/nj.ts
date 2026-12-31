@@ -103,6 +103,10 @@ import {
   NJ_REPUBLICAN_COUNTY_CHAIRS,
   readNjRepublicanCountyChairs,
 } from '../../../sources/state-local-rosters/nj-party-batch4.ts';
+import {
+  NY_NJ_PARTY_DISTRICTS,
+  readNyNjPartyDistricts,
+} from '../../../sources/state-local-rosters/party-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NJ_DCA, readNjMayors],
@@ -148,6 +152,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_NJSBA.key, (ctx) => readNjNjsba(ctx)],
   ...countyLocalDirectoryReaders('NJ'),
   civicPatchVerifiedReader('NJ'),
+  [NY_NJ_PARTY_DISTRICTS.key, (ctx) => readNyNjPartyDistricts(ctx, 'NJ')],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -53,6 +53,10 @@ import {
   CO_MANAGEMENT_NOTICES,
   readCoManagementNotices,
 } from '../../../sources/state-local-rosters/co-management-notices.ts';
+import {
+  CO_ELECTION_CANCELLATIONS,
+  readCoElectionCancellations,
+} from '../../../sources/state-local-rosters/declared-elected-cancellations.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [CO_COURTS.key, readCoCourts],
@@ -78,6 +82,7 @@ export const READERS: readonly DirectoryReader[] = [
       }),
   ],
   civicPatchVerifiedReader('CO'),
+  [CO_ELECTION_CANCELLATIONS.key, (ctx) => readCoElectionCancellations(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -79,6 +79,10 @@ import {
   OR_OPENDATA_LIBRARY_DISTRICTS,
   readOrLibraryDistricts,
 } from '../../../sources/state-local-rosters/or-library-websites.ts';
+import {
+  LIBRARY_DISTRICT_BOARDS,
+  readLibraryDistrictBoards,
+} from '../../../sources/state-local-rosters/library-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [OR_PORTLAND_COUNCIL.key, readPortlandCouncil],
@@ -114,6 +118,7 @@ export const READERS: readonly DirectoryReader[] = [
   [OR_OGEC_OFFICIALS.key, (ctx) => readOrOgecOfficials(ctx)],
   ...countyLocalDirectoryReaders('OR'),
   civicPatchVerifiedReader('OR'),
+  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'OR')],
 ];
 
 export const GATED_READERS: readonly string[] = [

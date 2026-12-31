@@ -172,6 +172,14 @@ import {
   IL_PTAX1175_ASSESSORS,
   readIlPtax1175Assessors,
 } from '../../../sources/state-local-rosters/il-ptax1175-assessors.ts';
+import {
+  LIBRARY_DISTRICT_BOARDS,
+  readLibraryDistrictBoards,
+} from '../../../sources/state-local-rosters/library-districts.ts';
+import {
+  IL_MUNICIPAL_TOWNSHIP_LIBRARIES,
+  readIlMunicipalTownshipLibraries,
+} from '../../../sources/imls-library-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...illinoisTownships.map((s): DirectoryReader => [s.key, (ctx) => readIllinoisTownships(ctx, s)]),
@@ -264,6 +272,8 @@ export const READERS: readonly DirectoryReader[] = [
   [IL_IACCR_CLERKS.key, (ctx) => readIlIaccrClerks(ctx)],
   [IL_CORONERS_ROSTER.key, (ctx) => readIlCoronersRoster(ctx)],
   ...countyLocalDirectoryReaders('IL'),
+  [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'IL')],
+  [IL_MUNICIPAL_TOWNSHIP_LIBRARIES.key, (ctx) => readIlMunicipalTownshipLibraries(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
