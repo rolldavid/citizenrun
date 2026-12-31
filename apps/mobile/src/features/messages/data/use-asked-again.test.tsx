@@ -39,7 +39,7 @@ it('asks once a minute while somebody looks at a text for a person without a dev
   expect(sync).toHaveBeenCalledTimes(2);
   rerender({ reasons: ['no_protected_device'], isInFront: false });
   wait(2);
-  rerender({ reasons: ['keys_missing'], isInFront: true });
+  rerender({ reasons: ['lists_missing'], isInFront: true });
   wait(2);
   rerender({ reasons: [], isInFront: true });
   wait(2);
