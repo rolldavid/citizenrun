@@ -25,8 +25,10 @@ import { COPY_KEYS_BODY_BYTES, openTo, protectedRoute } from '../protected-route
 
 // The sealed copy of a person's chats: numbered pieces and a key, neither of which the server can read.
 
-/** 128 KB of pieces at the most, written in the letters of base64. */
-const PIECES_BODY_BYTES = 192 * 1024;
+/** Pieces with their front, 160 KB at the most (`COPY_WRITE_BYTES`), written in the letters of base64. */
+const PIECES_BODY_BYTES = 224 * 1024;
+/** A front beside another change, 64 KB at the most, or a thousand numbers with it. */
+const FRONT_BODY_BYTES = 192 * 1024;
 
 /** What is sealed is held against the list of the account, and has to name what stands beside it. */
 const WRITE_ERRORS = [
@@ -169,12 +171,12 @@ const listChatCopyPiecesHandler =
     return respond(c, wire.ProtectedCopyPiecesSchema, answer);
   };
 
-/** `POST /v1/chat-copy/pieces`: small pieces, all of them or none. */
+/** `POST /v1/chat-copy/pieces`: small pieces with the front that names them, all of them or none. */
 const writeChatCopyPiecesRoute = protectedRoute({
   method: 'post',
   path: '/chat-copy/pieces',
   operationId: 'writeChatCopyPieces',
-  says: 'They stand in the places of the ones before them.',
+  says: 'With the front piece, or that alone. They stand in the places of the ones before them.',
   rateLimit: 'protected.copy',
   bodyLimitBytes: PIECES_BODY_BYTES,
   body: wire.ProtectedCopyPiecesBodySchema,
@@ -198,7 +200,7 @@ const removeChatCopyPiecesRoute = protectedRoute({
   operationId: 'removeChatCopyPieces',
   says: 'They are gone, and the front piece names them no more.',
   rateLimit: 'protected.copy',
-  bodyLimitBytes: PIECES_BODY_BYTES,
+  bodyLimitBytes: FRONT_BODY_BYTES,
   body: wire.ProtectedCopyRemovedBodySchema,
   errors: [...WRITE_ERRORS],
 });
@@ -244,7 +246,7 @@ const settleChatCopyPieceRoute = protectedRoute({
   operationId: 'settleChatCopyPiece',
   says: 'It counts, together with the front piece that names it.',
   rateLimit: 'protected.copy',
-  bodyLimitBytes: PIECES_BODY_BYTES,
+  bodyLimitBytes: FRONT_BODY_BYTES,
   params: NumberParamsSchema,
   body: wire.ProtectedCopyArrivedBodySchema,
   errors: [...WRITE_ERRORS, 'upload_invalid', 'copy_full'],

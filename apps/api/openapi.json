@@ -34366,7 +34366,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.copy",
-          "bodyLimitBytes": 196608
+          "bodyLimitBytes": 229376
         },
         "x-errors": [
           "invalid_request",
@@ -34407,7 +34407,7 @@
         },
         "responses": {
           "204": {
-            "description": "They stand in the places of the ones before them."
+            "description": "With the front piece, or that alone. They stand in the places of the ones before them."
           },
           "400": {
             "description": "One of: invalid_request, client_header_required, copy_invalid.",
