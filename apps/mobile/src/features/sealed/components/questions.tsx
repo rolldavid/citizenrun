@@ -41,3 +41,45 @@ export function SaveFileDialog({
     />
   );
 }
+
+/** Before somebody without a passkey signs out or removes their chats. Closed, nothing has happened. */
+export function KeepChatsDialog({
+  open,
+  before,
+  onClose,
+  onKeep,
+  onLeave,
+}: {
+  open: boolean;
+  before: 'signOut' | 'remove';
+  onClose: () => void;
+  /** Makes the passkey; the person stays signed in. */
+  onKeep: () => void;
+  /** What they had pressed goes on. */
+  onLeave: () => void;
+}): JSX.Element {
+  const { t } = useSealedT();
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="sm"
+      title={t('sealed:card.recovery')}
+      actions={[
+        {
+          label: before === 'signOut' ? t('sealed:card.signOut') : t('sealed:settings.remove'),
+          variant: 'quiet',
+          onPress: onLeave,
+          testID: 'sealed.keep-leave',
+        },
+        {
+          label: t('sealed:card.protect'),
+          variant: 'primary',
+          onPress: onKeep,
+          testID: 'sealed.keep-chats',
+        },
+      ]}
+      testID="sealed.keep-dialog"
+    />
+  );
+}
