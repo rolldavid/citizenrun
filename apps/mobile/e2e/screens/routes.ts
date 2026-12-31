@@ -3218,6 +3218,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-placeholder-dated',
+    path: '/dev/screens/office-slug/officePlaceholderDated',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-minimal',
     path: '/dev/screens/office-slug/officeMinimal',
     auth: 'none',

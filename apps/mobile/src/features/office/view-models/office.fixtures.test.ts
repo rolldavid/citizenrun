@@ -56,6 +56,7 @@ describe('the office fixtures', () => {
         'officeNoElection',
         'officeNoDateWindow',
         'officePlaceholder',
+        'officePlaceholderDated',
         'officeMinimal',
         'officeRecordComplete',
         'officeRecordPartial',
@@ -330,6 +331,9 @@ describe('the office fixtures', () => {
     });
     expect(dataOf(officeFixtures.officeNoElection).actions.runUnavailable).toBe('noElection');
     expect(dataOf(officeFixtures.officePlaceholder).actions.runUnavailable).toBe('placeholder');
+    expect(dataOf(officeFixtures.officePlaceholderDated).actions.runUnavailable).toBe(
+      'filingSteps',
+    );
     expect(dataOf(officeFixtures.officeRetired).actions.runUnavailable).toBe('retired');
     const running = dataOf(officeFixtures.officeRunning);
     expect(running.actions).toMatchObject({ runState: 'running', following: true });

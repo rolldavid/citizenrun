@@ -1192,6 +1192,35 @@ export const officeNoDateWindow: OfficeViewModel = ready(
   }),
 );
 
+/** An office of whose own details nothing is known. The loader labels every one minimal. */
+const PLACEHOLDER = {
+  ...PAY_UNKNOWN,
+  placeholder: true,
+  completeness: 'minimal',
+  hoursPerWeek: null,
+  fitsDayJob: null,
+  fullTime: null,
+  benefits: null,
+  meetingTimes: null,
+  filingFeeCents: null,
+  signaturesRequired: null,
+  whereToFile: null,
+  powers: [],
+  fieldMeta: fieldMetaWithout(
+    'payKind',
+    'payAmountCents',
+    'payAnnualCents',
+    'payPeriod',
+    'benefits',
+    'hoursPerWeek',
+    'fullTime',
+    'meetingTimes',
+    'filingFeeCents',
+    'signaturesRequired',
+    'whereToFile',
+  ),
+} satisfies Partial<OfficeDetail>;
+
 export const officePlaceholder: OfficeViewModel = (() => {
   const election: ElectionView = {
     ...ELECTION,
@@ -1202,40 +1231,18 @@ export const officePlaceholder: OfficeViewModel = (() => {
   };
   return ready(
     withOffice({
-      ...PAY_UNKNOWN,
-      placeholder: true,
-      // The loader labels every placeholder minimal.
-      completeness: 'minimal',
-      hoursPerWeek: null,
-      fitsDayJob: null,
-      fullTime: null,
-      benefits: null,
-      meetingTimes: null,
-      filingFeeCents: null,
-      signaturesRequired: null,
-      whereToFile: null,
+      ...PLACEHOLDER,
       filingDeadline: null,
       filingStatus: 'dates_not_known',
       nextElectionDetail: election,
       upcomingElections: [election],
-      powers: [],
-      fieldMeta: fieldMetaWithout(
-        'payKind',
-        'payAmountCents',
-        'payAnnualCents',
-        'payPeriod',
-        'benefits',
-        'hoursPerWeek',
-        'fullTime',
-        'meetingTimes',
-        'filingFeeCents',
-        'signaturesRequired',
-        'whereToFile',
-        'filingDeadline',
-      ),
+      fieldMeta: without(PLACEHOLDER.fieldMeta, ['filingDeadline']),
     }),
   );
 })();
+
+// The same with its closing day known from the law: only the way to file is missing.
+export const officePlaceholderDated: OfficeViewModel = ready(withOffice(PLACEHOLDER));
 
 // A minimal record: of the five act-on values only the filing deadline is known.
 export const officeMinimal: OfficeViewModel = ready(
