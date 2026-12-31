@@ -212,7 +212,13 @@ export function normalizeWashoeAuthority(raw: string | null | undefined): Washoe
   if (text === '') return 'County';
   const lower = text.toLowerCase();
   if (lower === 'county' || lower === 'washoe' || lower === 'washoe county') return 'County';
-  if (lower === 'state' || lower === 'state of nevada' || lower === 'nevada' || lower === 'sos') {
+  if (
+    lower === 'state' ||
+    lower === 'state of nevada' ||
+    lower === 'nevada' ||
+    lower === 'sos' ||
+    lower === 'secretary of state'
+  ) {
     return 'State';
   }
   if (lower === 'reno' || lower === 'city of reno') return 'City of Reno';
@@ -234,7 +240,12 @@ export function classifyWashoeParty(raw: string | null | undefined): {
     return { party: null, rawParty: null, officeNonpartisan: false };
   }
   const lower = text.toLowerCase();
-  if (lower === 'nonpartisan' || lower === 'non-partisan' || lower === 'np') {
+  if (
+    lower === 'nonpartisan' ||
+    lower === 'non-partisan' ||
+    lower === 'nonpartisan office' ||
+    lower === 'np'
+  ) {
     return { party: 'nonpartisan', rawParty: text, officeNonpartisan: true };
   }
   if (
@@ -246,13 +257,26 @@ export function classifyWashoeParty(raw: string | null | undefined): {
   ) {
     return { party: 'independent', rawParty: text, officeNonpartisan: false };
   }
-  if (lower === 'democratic' || lower === 'democrat' || lower === 'dem' || lower === 'd') {
+  if (
+    lower === 'democratic' ||
+    lower === 'democratic party' ||
+    lower === 'democrat' ||
+    lower === 'dem' ||
+    lower === 'd'
+  ) {
     return { party: 'democratic', rawParty: text, officeNonpartisan: false };
   }
-  if (lower === 'republican' || lower === 'rep' || lower === 'r') {
+  if (lower === 'republican' || lower === 'republican party' || lower === 'rep' || lower === 'r') {
     return { party: 'republican', rawParty: text, officeNonpartisan: false };
   }
-  if (lower === 'libertarian' || lower === 'lib' || lower === 'l' || lower === 'lpn') {
+  if (
+    lower === 'libertarian' ||
+    lower === 'libertarian party' ||
+    lower === 'libertarian party of nevada' ||
+    lower === 'lib' ||
+    lower === 'l' ||
+    lower === 'lpn'
+  ) {
     return { party: 'libertarian', rawParty: text, officeNonpartisan: false };
   }
   if (
@@ -265,7 +289,7 @@ export function classifyWashoeParty(raw: string | null | undefined): {
   if (lower === 'independent' || lower === 'ind') {
     return { party: 'independent', rawParty: text, officeNonpartisan: false };
   }
-  if (lower === 'green' || lower === 'grn') {
+  if (lower === 'green' || lower === 'green party' || lower === 'grn') {
     return { party: 'green', rawParty: text, officeNonpartisan: false };
   }
   return { party: 'other', rawParty: text, officeNonpartisan: false };
@@ -331,24 +355,45 @@ function matchColumnMap(row: readonly (string | null)[]): ColumnMap | null {
     return -1;
   };
 
-  const office = findCol([(h) => h === 'office' || h === 'office title' || h === 'contest']);
+  const office = findCol([
+    (h) => h === 'office' || h === 'office sought' || h === 'office title' || h === 'contest',
+  ]);
   const position = findCol([
     (h) => h === 'position' || h === 'district' || h === 'seat' || h === 'ward' || h === 'dept',
     (h) => h.includes('department') || h.includes('division'),
   ]);
   const authority = findCol([
-    (h) => h === 'filing authority' || h === 'authority' || h === 'jurisdiction',
+    (h) =>
+      h === 'filing authority' ||
+      h === 'filing office' ||
+      h === 'authority' ||
+      h === 'jurisdiction',
     (h) => h.includes('filing authority') || h.includes('filing jurisdiction'),
   ]);
   const candidate = findCol([
-    (h) => h === 'candidate name' || h === 'candidate' || h === 'name' || h === 'ballot name',
+    (h) =>
+      h === 'candidate name' ||
+      h === 'name on ballot' ||
+      h === 'candidate' ||
+      h === 'name' ||
+      h === 'ballot name',
     (h) => h.includes('candidate') && !h.includes('id') && !h.includes('email'),
   ]);
   const party = findCol([
-    (h) => h === 'party' || h === 'political party' || h === 'party affiliation',
+    (h) =>
+      h === 'party' ||
+      h === 'party or nonpartisan office' ||
+      h === 'political party' ||
+      h === 'party affiliation',
+    (h) => h.includes('party'),
   ]);
   const dateFiled = findCol([
-    (h) => h === 'date filed' || h === 'filed date' || h === 'filing date' || h === 'date',
+    (h) =>
+      h === 'date filed' ||
+      h === 'filed date' ||
+      h === 'filing date' ||
+      h === 'filed' ||
+      h === 'date',
     (h) => h.includes('date') && h.includes('file'),
   ]);
   const inPrimary = findCol([

@@ -30,7 +30,7 @@ import type {
 export const PA_PHILA_BOE_SOURCE_ID = 'pa-phila-boe-candidates';
 export const PA_PHILA_BOE_STATE = 'PA';
 export const PA_PHILA_BOE_INDEX_URL =
-  'https://www.phila.gov/departments/board-of-ethics/elections-and-campaign-finance/candidate-information/';
+  'https://www.phila.gov/documents/reported-candidate-committee-campaign-finance-information/';
 export const PA_PHILA_BOE_ALLOWED_HOSTS: readonly string[] = ['www.phila.gov', 'phila.gov'];
 
 const PDF_MAX_BYTES = 20_000_000;
@@ -236,7 +236,30 @@ export function parsePhilaBoePdfText(
 
   for (const rawLine of text.split(/\r?\n|\f/u)) {
     const trimmed = clean(rawLine);
-    if (trimmed === '' || HEADER_NOISE_RE.test(trimmed)) continue;
+    if (
+      trimmed === '' ||
+      HEADER_NOISE_RE.test(trimmed) ||
+      /^\d+$/u.test(trimmed) ||
+      /\bwithdrew\s+from\b/iu.test(trimmed)
+    ) {
+      continue;
+    }
+
+    // Wrapped district continuation line such as `(District 1)\tCommittee Name` -> attach to last record.
+    const wrappedDistrict =
+      /^\((at[\s-]large|district\s+\d+|\d+(?:st|nd|rd|th)\s+district)\)(?:\t|\s{2,}|$)/iu.exec(
+        rawLine.trim(),
+      );
+    if (wrappedDistrict !== null) {
+      const prev = records[records.length - 1];
+      if (prev !== undefined && prev.district === null) {
+        records[records.length - 1] = {
+          ...prev,
+          district: clean(wrappedDistrict[1]),
+        };
+      }
+      continue;
+    }
 
     // Tab- or multi-space-separated tabular rows:
     // Candidate Name \t Office \t Party \t Committee Name \t Committee Address / Email / Phone
@@ -269,8 +292,10 @@ export function parsePhilaBoePdfText(
             const cleaned = stripPhilaBoePersonalData(cell);
             if (
               cleaned !== '' &&
+              !cleaned.startsWith('(') &&
+              !DISTRICT_RE.test(cleaned) &&
               !looksPersonal(cleaned) &&
-              !/\b(?:committee|friends\s+of|for\s+phila|pac\b|for\s+mayor|for\s+council)\b/iu.test(
+              !/\b(?:committee|friends\s+of|for\s+phila|pac\b|for\s+mayor|for\s+council|n\/a)\b/iu.test(
                 cleaned,
               ) &&
               cleaned.split(/\s+/u).length >= 2
