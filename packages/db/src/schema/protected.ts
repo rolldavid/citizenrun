@@ -238,8 +238,6 @@ export const chatQueues = pgTable(
     endedPlace: bigint('ended_place', { mode: 'number' }).notNull().default(0),
     endedChange: bigint('ended_change', { mode: 'number' }).notNull().default(0),
     lists: bigint('lists', { mode: 'number' }).notNull().default(1),
-    /** The highest number in the last roster of a group; 0 while none is known. */
-    rosterTop: bigint('roster_top', { mode: 'number' }).notNull().default(0),
     changeDue: text('change_due').notNull().default('all'),
     renewalsFirst: integer('renewals_first').notNull().default(0),
     renewalsOn: date('renewals_on', { mode: 'string' }),
@@ -308,7 +306,7 @@ export const chatEnvelopes = pgTable(
     messageId: uuid('message_id'),
     removeHash: bytea('remove_hash'),
     bytes: bytea('bytes'),
-    /** Of a change of a group alone: which device sent it. It goes with the change. */
+    /** Of a change or a start in a group alone: which device sent it. It goes with the envelope. */
     senderId: uuid('sender_id'),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
@@ -328,10 +326,7 @@ export const chatEnvelopes = pgTable(
       'chat_envelopes_text_check',
       sql`(${table.kind} = 'text') = (${table.messageId} is not null and ${table.removeHash} is not null)`,
     ),
-    check(
-      'chat_envelopes_sender_check',
-      sql`${table.senderId} is null or ${table.kind} = 'change'`,
-    ),
+    check('chat_envelopes_sender_check', sql`${table.senderId} is null or ${table.kind} <> 'text'`),
     check(
       'chat_envelopes_bytes_check',
       sql`case ${table.kind} when 'change' then ${table.bytes} is not null when 'start' then ${table.bytes} is null else true end`,
@@ -353,6 +348,8 @@ export const chatCursors = pgTable(
     deviceId: uuid('device_id').notNull(),
     status: text('status').notNull().default('active'),
     fetchedPlace: bigint('fetched_place', { mode: 'number' }).notNull().default(0),
+    /** Where the device came in. Nothing of before is given to it. */
+    camePlace: bigint('came_place', { mode: 'number' }).notNull().default(0),
     sendNumber: bigint('send_number', { mode: 'number' }).notNull().default(0),
     pausedPlace: bigint('paused_place', { mode: 'number' }),
     skipped: places('skipped')
