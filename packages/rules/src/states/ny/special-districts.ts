@@ -16,6 +16,7 @@ import {
   firstWeekdayAfter,
   nthWeekdayOfMonth,
   roll,
+  toDayNumber,
 } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { openingNotSet } from '../../opening.ts';
@@ -530,13 +531,7 @@ export function buildImprovementDistrictContests(
 }
 
 function daysBetweenIso(from: IsoDate, to: IsoDate): number {
-  const a = Date.UTC(
-    Number(from.slice(0, 4)),
-    Number(from.slice(5, 7)) - 1,
-    Number(from.slice(8, 10)),
-  );
-  const b = Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1, Number(to.slice(8, 10)));
-  return Math.round((b - a) / 86_400_000);
+  return toDayNumber(to) - toDayNumber(from);
 }
 
 export type NyVacancyServiceResult = {
