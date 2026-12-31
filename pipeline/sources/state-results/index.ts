@@ -40,6 +40,7 @@ import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { asEoResults } from './as-eo.ts';
 import { SOURCE as azSosResults } from './az.ts';
+import { azEnhancedCountyResults } from './az-enhanced-county.ts';
 import {
   arkansasWinnerThreshold,
   resolveContestMagnitude,
@@ -251,7 +252,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AL: [alSosResults],
   AR: [arResults],
   AS: [asEoResults],
-  AZ: [azSosResults],
+  AZ: [azSosResults, azEnhancedCountyResults],
   CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
   CT: [ctSotsResults, ctCtemsResults],

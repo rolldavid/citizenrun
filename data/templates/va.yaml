@@ -1957,6 +1957,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan:
@@ -1991,6 +2000,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
         schedule: va_june_primary
         track_set: va_partisan
         partisan:
@@ -4981,6 +4999,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter14/section15.2-1400/
+          quote: elections for mayor, members of a local governing body, or members of an elected school board shall be held at the time of the November general election for terms to commence January 1.
+          citation: Va. Code § 15.2-1400(E)
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan:

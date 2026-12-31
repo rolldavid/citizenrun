@@ -5,6 +5,7 @@
 // over-seat fail-closed guards, and body-by-body edition retention.
 import { Readable } from 'node:stream';
 import { nameKey, type BJurisdiction } from '@citizenrun/shared';
+import { MN_TURNED_PAGES, tidyMnTownLines, turnedPdfPageLines } from './mn-town-lines.ts';
 import { load } from 'cheerio';
 import {
   loadCountyDirectoryUnitAliasesSync,
@@ -681,6 +682,12 @@ export const SOURCE_IDS = [
   'mt-beaverhead-local-directory',
   'mt-gardiner-resort-directory',
   'mt-petroleum-winnett-directory',
+  'pa-warren-local-directory',
+  'pa-wayne-local-directory',
+  'pa-potter-local-directory',
+  'pa-northumberland-local-directory',
+  'pa-fulton-local-directory',
+  'pa-luzerne-lwv-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -3301,7 +3308,11 @@ export function parseHubbardTownshipGrid(
   const unitNames: readonly { readonly upper: string; readonly display: string }[] =
     units !== undefined && units.length > 0
       ? units
-          .filter((u) => u.kind === 'township')
+          .filter(
+            (u) =>
+              u.kind === 'township' &&
+              (u.parent_key ?? `county:${entry.county_geoid}`) === `county:${entry.county_geoid}`,
+          )
           .map((u) => {
             const bare = words(u.name.replace(/\s+(?:township|town)$/iu, ''));
             return { upper: bare.toUpperCase(), display: bare };
@@ -8330,6 +8341,57 @@ export function parseYoloSpecialDistrictsHtml(
   return { rows, unreadLines: withoutContact(unreadLines) };
 }
 
+/**
+ * Minimum fetched payload size (bytes) at which returning zero rows from an HTTP 200 county
+ * directory page is treated as a reader failure (`format`) rather than a silent empty success.
+ */
+export const SUBSTANTIAL_EMPTY_PAGE_BYTES = 2_048;
+
+const DIAGNOSTIC_TITLE_LINE_RE =
+  /\b(?:mayor|council|trustee|supervisor|clerk|treasurer|chair(?:man|person|woman)?|commissioner|alder(?:man|woman|person)?|select(?:man|woman|person)?|director|board\s+member|president|highway\s+commissioner|assessor)\b/iu;
+
+export type CountyDirectoryLineDiagnostics = {
+  readonly lines: number;
+  readonly titleLines: number;
+  readonly rowsFound: number;
+  readonly droppedReasons: Readonly<Record<string, number>>;
+};
+
+/**
+ * Summarises why a county local directory page produced few or zero rows: total non-empty lines,
+ * lines containing an elected office title keyword, rows emitted, and counts of every drop reason.
+ */
+export function diagnoseCountyDirectoryLines(
+  lines: readonly string[],
+  parsed: Pick<CountyDirectoryParseResult, 'rows' | 'diagnostics' | 'unreadLines'>,
+): CountyDirectoryLineDiagnostics {
+  const nonEmpty = lines.filter((line) => line.trim() !== '');
+  const titleLines = nonEmpty.filter((line) => DIAGNOSTIC_TITLE_LINE_RE.test(line)).length;
+  const droppedReasons: Record<string, number> = {};
+  if (parsed.diagnostics.heldTurnoverRows > 0) {
+    droppedReasons['held_turnover'] = parsed.diagnostics.heldTurnoverRows;
+  }
+  if (parsed.diagnostics.missingPlacesInText.length > 0) {
+    droppedReasons['missing_places'] = parsed.diagnostics.missingPlacesInText.length;
+  }
+  if (parsed.diagnostics.overSeatBodies.length > 0) {
+    droppedReasons['over_seat_bodies'] = parsed.diagnostics.overSeatBodies.length;
+  }
+  if (parsed.unreadLines.length > 0) {
+    droppedReasons['unread_lines'] = parsed.unreadLines.length;
+  }
+  if (parsed.rows.length === 0 && Object.keys(droppedReasons).length === 0 && nonEmpty.length > 0) {
+    droppedReasons[titleLines > 0 ? 'layout_or_unit_unmatched' : 'no_title_lines'] =
+      nonEmpty.length;
+  }
+  return {
+    lines: nonEmpty.length,
+    titleLines,
+    rowsFound: parsed.rows.length,
+    droppedReasons,
+  };
+}
+
 export async function readCountyLocalDirectory(
   ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
@@ -8679,7 +8741,9 @@ export async function readCountyLocalDirectory(
     if (!isPdfBytes(fetched.bytes)) {
       return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
     }
-    pdfPages = await pdfPageLines(fetched.bytes);
+    pdfPages = MN_TURNED_PAGES.has(entry.directory)
+      ? await turnedPdfPageLines(fetched.bytes)
+      : await pdfPageLines(fetched.bytes);
     lines = extractPdfTextLines(
       pdfPages,
       entry.column_split,
@@ -8695,6 +8759,10 @@ export async function readCountyLocalDirectory(
   } else {
     lines = extractHtmlLines(fetched.bytes.toString('utf8'));
   }
+  lines = tidyMnTownLines(entry.directory, lines).map((line) =>
+    // `SUPV: #1 Ada Example`, `#2 Bo Sample, 12 Road`: strip leading seat number before name.
+    line.replace(/(^|:\s*)#\s?\d{1,2}\s+(?=\p{Lu})/u, '$1'),
+  );
 
   const embeddedDocumentDate = extractEmbeddedDocumentDate({
     format: entry.format,
@@ -8772,11 +8840,20 @@ export async function readCountyLocalDirectory(
       : mergedRows;
 
   if (finalRows.length === 0) {
+    const diag = diagnoseCountyDirectoryLines(lines, parsed);
     ctx.log.warn('county_local_directory_empty', {
       directory: entry.directory,
       rows: 0,
+      bytes: fetched.bytes.byteLength,
+      lines: diag.lines,
+      titleLines: diag.titleLines,
+      rowsFound: diag.rowsFound,
+      droppedReasons: diag.droppedReasons,
       heldTurnoverRows: parsed.diagnostics.heldTurnoverRows,
     });
+    if (fetched.bytes.byteLength >= SUBSTANTIAL_EMPTY_PAGE_BYTES) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
   }
 
   const distinctUnits = new Set(

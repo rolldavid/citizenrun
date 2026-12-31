@@ -299,6 +299,13 @@ describe('Arizona courts family', () => {
         'tiger:county:04011',
       ],
     ]);
+    const MOHAVE_JUSTICE_PRECINCTS = [
+      'Bullhead City',
+      'Cerbat',
+      'Kingman',
+      'Lake Havasu',
+      'North Canyon',
+    ] as const;
     expect(view(MOHAVE)).toEqual([
       [
         'Judge of the Superior Court, Mohave County',
@@ -309,15 +316,15 @@ describe('Arizona courts family', () => {
         false,
         'tiger:county:04015',
       ],
-      [
-        'Justice of the Peace, Mohave County',
+      ...MOHAVE_JUSTICE_PRECINCTS.map((precinct) => [
+        `Justice of the Peace, Mohave County, ${precinct} Precinct`,
         'justice-of-the-peace',
         1,
         4,
         true,
-        true,
+        false,
         'tiger:county:04015',
-      ],
+      ]),
     ]);
     expect(view(MARICOPA)).toEqual([
       [
@@ -408,7 +415,8 @@ describe('Arizona courts family', () => {
     // a certified result derives them.
     for (const [key, title] of [
       [MOHAVE, 'Judge of the Superior Court, Mohave County'],
-      [MOHAVE, 'Justice of the Peace, Mohave County'],
+      [MOHAVE, 'Justice of the Peace, Mohave County, Bullhead City Precinct'],
+      [MOHAVE, 'Justice of the Peace, Mohave County, Kingman Precinct'],
       [MARICOPA, 'Judge of the Superior Court, Maricopa County'],
       [PIMA, 'Justice of the Peace, Pima County'],
       [STATE_KEY, 'Justice, Arizona Supreme Court'],

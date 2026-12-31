@@ -8840,6 +8840,7 @@
   county: Kittson
   county_geoid: '27069'
   publisher: Kittson County Auditor-Treasurer
+  enabled: false
   landing_url: https://www.co.kittson.mn.us/2024%20Twp-City%20List.xlsx
   edition_link:
     href_pattern: null
@@ -20433,3 +20434,207 @@
   column_split: false
   name_order: first_last
   notes: 'Petroleum County November 13, 2025 official letter naming Town of Winnett elected officials.'
+
+- directory: pa-warren-local-directory
+  state: PA
+  county: Warren
+  county_geoid: '42123'
+  publisher: Warren County Government
+  landing_url: https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*Officials[-_ ]?Handbook'
+    text_pattern: 'Officials\s+Handbook'
+    direct_url: https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook
+    pick: newest_year
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - judge
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - roadmaster
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - borough
+    - city
+  column_split: false
+  name_order: first_last
+  notes: 'Warren County annual Officials Handbook PDF (new DocumentCenter file number each year); prints township supervisors and tax collectors with terms, does not print auditors.'
+
+- directory: pa-wayne-local-directory
+  state: PA
+  county: Wayne
+  county_geoid: '42127'
+  publisher: Wayne County Department of Planning
+  landing_url: https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index
+  edition_link:
+    href_pattern: 'DocumentCenter/View/.*Municipal[-_ ]?Index'
+    text_pattern: 'Municipal\s+Index'
+    direct_url: https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - judge
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - roadmaster
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - borough
+  column_split: false
+  name_order: first_last
+  notes: 'Wayne County Planning Office Municipal Index PDF; prints no publication date (confirm against November 2025 winners); prints township supervisors and tax collectors, no auditors.'
+
+- directory: pa-potter-local-directory
+  state: PA
+  county: Potter
+  county_geoid: '42105'
+  publisher: Potter County Government
+  landing_url: https://pottercountypa.gov/business_detail_T15_R22.php
+  edition_link:
+    href_pattern: 'business_detail_T15_R\d+\.php'
+    text_pattern: null
+    direct_url: https://pottercountypa.gov/business_detail_T15_R22.php
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - borough
+  column_split: false
+  name_order: first_last
+  notes: 'Potter County per-township municipal pages (business_detail_T15_R*.php); prints no publication date (confirm against November 2025 winners); prints supervisors, auditors, and tax collectors.'
+
+- directory: pa-northumberland-local-directory
+  state: PA
+  county: Northumberland
+  county_geoid: '42097'
+  publisher: Northumberland County Government
+  landing_url: https://northumberlandcountypa.gov/category/municipality/
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://northumberlandcountypa.gov/category/municipality/
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - borough
+    - city
+  column_split: false
+  name_order: first_last
+  notes: 'Northumberland County paginated municipal directory (/category/municipality/), one county page per township with supervisors, auditors, and tax collectors.'
+
+- directory: pa-fulton-local-directory
+  state: PA
+  county: Fulton
+  county_geoid: '42057'
+  publisher: Fulton County Government
+  landing_url: https://www.co.fulton.pa.us/municipalities-wells-township.php
+  edition_link:
+    href_pattern: 'municipalities-[a-z-]+-township\.php'
+    text_pattern: null
+    direct_url: https://www.co.fulton.pa.us/municipalities-wells-township.php
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - county commissioner
+    - commissioners
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: null
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Fulton County per-township pages (municipalities-<name>-township.php); skips site header naming county commissioners first; prints no publication date (confirm against November 2025 winners).'
+
+- directory: pa-luzerne-lwv-directory
+  state: PA
+  county: Luzerne
+  county_geoid: '42079'
+  publisher: League of Women Voters of the Wilkes-Barre Area
+  landing_url: https://www.lwvwba.org/Docs/2026_Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lwvwba.org/Docs/2026_Directory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - judge
+    - appointed
+    - solicitor
+    - secretary
+    - engineer
+    - deputy
+  expected_refresh_by: '2027-01-31'
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+    - borough
+    - city
+  column_split: false
+  name_order: first_last
+  enabled: false
+  notes: 'Private League of Women Voters of the Wilkes-Barre Area 2026 Directory PDF: second source only (disabled for primary ingestion; confirm on official township sites); prints supervisors and tax collectors, no auditors.'

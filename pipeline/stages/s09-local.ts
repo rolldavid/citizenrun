@@ -263,10 +263,7 @@ import {
   COUNTY_LOCAL_DIRECTORY_KEYS,
   countyLocalDirectories,
 } from '../sources/state-local-rosters/county-local-directories.ts';
-import {
-  isSeatNotVotedSinceEdition,
-  type CountyScopedJurisdiction,
-} from '../sources/state-local-rosters/county-directory-block-readers.ts';
+import { isSeatNotVotedSinceEdition } from '../sources/state-local-rosters/county-directory-block-readers.ts';
 import type {
   DirectoryReadAudit,
   DirectoryUnitKind,
@@ -3364,10 +3361,15 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  * retain all county GEOIDs in `county_geoids` so every county directory in which they appear
  * recognizes them cleanly.
  */
-export function enrichUnitsWithCountyKey(
-  units: readonly BJurisdiction[],
+export function enrichUnitsWithCountyKey<
+  T extends Pick<BJurisdiction, 'source_key' | 'kind' | 'parent_key'>,
+>(
+  units: readonly T[],
   refs: readonly Pick<OfficeRefRow, 'jurisdiction_key' | 'county_geoid'>[],
-): readonly CountyScopedJurisdiction[] {
+): readonly (T & {
+  readonly county_geoid?: string | null;
+  readonly county_geoids?: readonly string[];
+})[] {
   const unitCountyGeoids = new Map<string, Set<string>>();
   for (const ref of refs) {
     if (ref.county_geoid === null) continue;
@@ -3379,7 +3381,7 @@ export function enrichUnitsWithCountyKey(
     set.add(ref.county_geoid);
   }
 
-  return units.map((unit): CountyScopedJurisdiction => {
+  return units.map((unit) => {
     if (unit.kind === 'county' || unit.kind === 'state' || unit.kind === 'nation') {
       return unit;
     }

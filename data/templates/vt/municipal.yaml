@@ -68,6 +68,10 @@ government_types:
             role: veto
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -155,6 +159,10 @@ government_types:
             citation: 21 V.S.A. § 1725(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -242,6 +250,10 @@ government_types:
             citation: 21 V.S.A. § 1725(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -314,6 +326,10 @@ government_types:
             citation: 21 V.S.A. § 1725(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -381,6 +397,10 @@ government_types:
             citation: 24 V.S.A. App. ch. 9, § 11.3
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -437,6 +457,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -493,6 +517,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -574,6 +602,10 @@ government_types:
             citation: 21 V.S.A. § 1725(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -655,6 +687,10 @@ government_types:
             citation: 21 V.S.A. § 1725(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -722,6 +758,10 @@ government_types:
             citation: 21 V.S.A. § 1725(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -760,6 +800,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -803,6 +847,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -846,6 +894,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -889,6 +941,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932 (town includes city under 1 V.S.A. § 139; a city charter may provide otherwise)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1025,6 +1081,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1108,6 +1168,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1191,6 +1255,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1274,6 +1342,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1357,6 +1429,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1440,6 +1516,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1523,6 +1603,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1606,6 +1690,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1689,6 +1777,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1772,6 +1864,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1855,6 +1951,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -1938,6 +2038,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2000,6 +2104,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2062,6 +2170,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2124,6 +2236,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2186,6 +2302,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2248,6 +2368,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2310,6 +2434,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2372,6 +2500,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2434,6 +2566,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2496,6 +2632,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2558,6 +2698,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2620,6 +2764,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2682,6 +2830,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2744,6 +2896,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2806,6 +2962,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2868,6 +3028,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2930,6 +3094,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -2992,6 +3160,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3054,6 +3226,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3116,6 +3292,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3178,6 +3358,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3240,6 +3424,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3302,6 +3490,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3364,6 +3556,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3426,6 +3622,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3488,6 +3688,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3550,6 +3754,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3612,6 +3820,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3674,6 +3886,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3736,6 +3952,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3798,6 +4018,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3860,6 +4084,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3922,6 +4150,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -3984,6 +4216,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4046,6 +4282,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4108,6 +4348,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4170,6 +4414,10 @@ government_types:
             citation: 24 V.S.A. § 1571(b), subject to legislative body approval
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4250,6 +4498,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4330,6 +4582,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4410,6 +4666,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4490,6 +4750,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4570,6 +4834,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4650,6 +4918,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4730,6 +5002,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4810,6 +5086,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4890,6 +5170,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -4970,6 +5254,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5050,6 +5338,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5130,6 +5422,10 @@ government_types:
             citation: 32 V.S.A. § 4041, property appraisal by listers
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5205,6 +5501,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5280,6 +5580,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5355,6 +5659,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5430,6 +5738,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5505,6 +5817,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5580,6 +5896,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5655,6 +5975,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5730,6 +6054,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5805,6 +6133,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5880,6 +6212,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -5955,6 +6291,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6030,6 +6370,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6087,6 +6431,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6144,6 +6492,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6201,6 +6553,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6258,6 +6614,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6315,6 +6675,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6372,6 +6736,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6429,6 +6797,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6486,6 +6858,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6543,6 +6919,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6600,6 +6980,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6657,6 +7041,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6714,6 +7102,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6785,6 +7177,10 @@ government_types:
             citation: 24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6852,6 +7248,10 @@ government_types:
             citation: 17 V.S.A. § 2534(b)
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:
@@ -6914,6 +7314,10 @@ government_types:
             citation: 17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot
         pay:
           local: true
+          set_by: town_meeting
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/033/00932'
+          quote: 'Such town in annual meeting may fix the compensation of such officers and of town employees.'
+          citation: '24 V.S.A. § 932'
         pay_range: null
         benefits: null
         eligibility:

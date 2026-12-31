@@ -94,9 +94,9 @@ government_types:
         pay:
           local: true
           set_by: council
-          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.09'
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09/6'
           quote: 'Salaries shall be paid the mayor or alderpersons only when ordered by a vote of three-fourths of all the members of the council.'
-          citation: 'Wis. Stat. 62.09(6)(a)'
+          citation: 'Wis. Stat. § 62.09(6)(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -161,6 +161,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: council
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09/6'
+          quote: 'Salaries shall be paid the mayor or alderpersons only when ordered by a vote of three-fourths of all the members of the council.'
+          citation: 'Wis. Stat. § 62.09(6)(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -225,9 +229,9 @@ government_types:
         pay:
           local: true
           set_by: council
-          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.09'
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09/6'
           quote: 'Salaries shall be paid the mayor or alderpersons only when ordered by a vote of three-fourths of all the members of the council.'
-          citation: 'Wis. Stat. 62.09(6)(a)'
+          citation: 'Wis. Stat. § 62.09(6)(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -306,6 +310,10 @@ government_types:
             citation: Wis. Stat. 7.30(4)(a)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/61/193'
+          quote: 'Except as provided in sub. (3), and subject to s. 61.32, the compensation for an elective village office shall be established before the earliest time for filing nomination papers for the office or, if nomination papers are not used, before the caucus date determined under s. 8.05(1)(a).'
+          citation: 'Wis. Stat. § 61.193(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -593,6 +601,10 @@ government_types:
             citation: Wis. Stat. 7.15(1)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/61/193'
+          quote: 'Except as provided in sub. (3), and subject to s. 61.32, the compensation for an elective village office shall be established before the earliest time for filing nomination papers for the office or, if nomination papers are not used, before the caucus date determined under s. 8.05(1)(a).'
+          citation: 'Wis. Stat. § 61.193(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -869,6 +881,10 @@ government_types:
             citation: Wis. Stat. 61.26(3)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/61/193'
+          quote: 'Except as provided in sub. (3), and subject to s. 61.32, the compensation for an elective village office shall be established before the earliest time for filing nomination papers for the office or, if nomination papers are not used, before the caucus date determined under s. 8.05(1)(a).'
+          citation: 'Wis. Stat. § 61.193(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1110,6 +1126,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/61/193'
+          quote: 'Except as provided in sub. (3), and subject to s. 61.32, the compensation for an elective village office shall be established before the earliest time for filing nomination papers for the office or, if nomination papers are not used, before the caucus date determined under s. 8.05(1)(a).'
+          citation: 'Wis. Stat. § 61.193(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1224,6 +1244,10 @@ government_types:
             citation: Wis. Stat. 34.05(1)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/61/193'
+          quote: 'Except as provided in sub. (3), and subject to s. 61.32, the compensation for an elective village office shall be established before the earliest time for filing nomination papers for the office or, if nomination papers are not used, before the caucus date determined under s. 8.05(1)(a).'
+          citation: 'Wis. Stat. § 61.193(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1338,6 +1362,10 @@ government_types:
             citation: Wis. Stat. 34.05(1)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/61/193'
+          quote: 'Except as provided in sub. (3), and subject to s. 61.32, the compensation for an elective village office shall be established before the earliest time for filing nomination papers for the office or, if nomination papers are not used, before the caucus date determined under s. 8.05(1)(a).'
+          citation: 'Wis. Stat. § 61.193(2)'
         pay_range: null
         benefits: null
         eligibility:

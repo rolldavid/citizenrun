@@ -639,7 +639,9 @@ export function resolveEnhancedCounty(
   source: ResultContestSource | undefined,
   inventory: InventoryResolveContext | null,
 ): ResolvedResultContest | null | undefined {
-  if (source?.id !== 'enhanced-voting') return undefined;
+  if (source?.id !== 'enhanced-voting' && source?.id !== 'az-enhanced-county-results') {
+    return undefined;
+  }
   if (state !== 'ID' && state !== 'WA') {
     return resolveWhollyContainedCountyContest(
       state,

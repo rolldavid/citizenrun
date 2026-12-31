@@ -121,6 +121,35 @@ function cycleContest(office: OfficeRef, year: number, citation: Citation): read
   return cycle !== undefined && inCycle(cycle, year) ? aprilContest(year, citation) : [];
 }
 
+/**
+ * Under 11 O.S. § 16-205, a statutory town's clerk and treasurer serve four-year terms in
+ * alternating odd-numbered April municipal elections (e.g., 2027-04-06 and 2029-04-03).
+ * Given a known odd-year election for one of the two offices, returns the exact alternating
+ * four-year cycle (`first`, `every: 4`, `nextElectionDate`) for the paired office.
+ */
+export function deriveOkAlternatingOfficerCycle(input: {
+  readonly knownRole: 'clerk' | 'treasurer';
+  readonly knownOddYear: number;
+}): {
+  readonly pairedRole: 'clerk' | 'treasurer';
+  readonly first: number;
+  readonly every: 4;
+  readonly electionDate: IsoDate;
+} {
+  if (!Number.isInteger(input.knownOddYear) || !isOddYear(input.knownOddYear)) {
+    throw new RangeError(
+      `ok municipal: expected an odd election year, got ${String(input.knownOddYear)}`,
+    );
+  }
+  const pairedYear = input.knownOddYear + 2;
+  return {
+    pairedRole: input.knownRole === 'clerk' ? 'treasurer' : 'clerk',
+    first: pairedYear,
+    every: 4,
+    electionDate: firstTuesdayOfApril(pairedYear),
+  };
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;

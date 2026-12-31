@@ -313,6 +313,23 @@ const MARICOPA_JP_PRECINCTS = [
 ] as const;
 
 /** The superior court judges of the county's own court and its justice of the peace entries. */
+const COCHISE_JP_PRECINCTS = [
+  'Precinct 1 (Bisbee)',
+  'Precinct 2 (Douglas)',
+  'Precinct 3 (Benson)',
+  'Precinct 4 (Willcox)',
+  'Precinct 5 (Sierra Vista)',
+  'Precinct 6 (Bowie)',
+] as const;
+
+const MOHAVE_JP_PRECINCTS = [
+  'Bullhead City',
+  'Cerbat',
+  'Kingman',
+  'Lake Havasu',
+  'North Canyon',
+] as const;
+
 function courts(name: string, geoid: string, judges: number): Row[] {
   const district = `tiger:county:${geoid}`;
   const justices: Row[] =
@@ -324,7 +341,23 @@ function courts(name: string, geoid: string, judges: number): Row[] {
           false,
           district,
         ])
-      : [[`Justice of the Peace, ${name}`, 'justice-of-the-peace', 1, true, district]];
+      : name === 'Mohave County'
+        ? MOHAVE_JP_PRECINCTS.map((precinct): Row => [
+            `Justice of the Peace, ${name}, ${precinct} Precinct`,
+            'justice-of-the-peace',
+            1,
+            false,
+            district,
+          ])
+        : name === 'Cochise County'
+          ? COCHISE_JP_PRECINCTS.map((precinct): Row => [
+              `Justice of the Peace, ${name}, ${precinct}`,
+              'justice-of-the-peace',
+              1,
+              false,
+              district,
+            ])
+          : [[`Justice of the Peace, ${name}`, 'justice-of-the-peace', 1, true, district]];
   return [
     [`Judge of the Superior Court, ${name}`, 'trial-judge', judges, false, district],
     ...justices,

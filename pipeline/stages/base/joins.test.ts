@@ -639,8 +639,10 @@ describe('the four joins match on each pilot state fixture', () => {
     const rows = [
       mk('170934', 'NY', 'TOWN OF TUXEDO'),
       ...ksProvenPid6s.map((pid6) => mk(pid6, 'KS', `TOWNSHIP ${pid6}`)),
-      // Unproven inactive Kansas township (2024 vote alone): must stay closed.
       mk('164918', 'KS', 'INDIAN CREEK TOWNSHIP'),
+      mk('104844', 'KS', 'SMOKY HILL TOWNSHIP'),
+      // Unproven inactive Kansas township with no 2024 ballot contests: must stay closed.
+      mk('165593', 'KS', 'BEAVER TOWNSHIP'),
     ];
     const out = applyUnitOverrides(rows, overrides, '2026-12-28');
     const byPid = new Map(out.map((r) => [r.pid6, r.active]));
@@ -648,7 +650,15 @@ describe('the four joins match on each pilot state fixture', () => {
     for (const pid6 of ksProvenPid6s) {
       expect(byPid.get(pid6), pid6).toBe(true);
     }
-    expect(byPid.get('164918')).toBe(false);
+    expect(byPid.get('164918')).toBe(true);
+    expect(byPid.get('104844')).toBe(true);
+    expect(byPid.get('165593')).toBe(false);
+
+    // Added Kansas voting townships absent from Census carry unit_type '3 - TOWNSHIP'.
+    const addedKs = out.find((r) => r.pid6 === '992001');
+    expect(addedKs?.active).toBe(true);
+    expect(addedKs?.unit_type).toBe('3 - TOWNSHIP');
+    expect(addedKs ? unitKind(addedKs) : null).toBe('township');
   });
 
   it('adds the five proven SD townships, transitions Northern (MN) from township to city on 2026-11-23, and excludes unorganized Odessa (ND)', async () => {

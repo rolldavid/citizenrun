@@ -60,6 +60,7 @@ function normalizeTownKey(raw: string): string {
     .replace(/\b(?:st)\.?\s+/giu, 'st ')
     .replace(/[-_]+/gu, ' ')
     .replace(/[.,':;]+/gu, '')
+    .replace(/\s+\d{3}\s\d{2}$/u, '') // `Delaware 128-43`: the survey numbers of the town
     .toLowerCase()
     .trim();
 }
@@ -357,6 +358,7 @@ function formatTownDisplayName(raw: string): string {
     .replace(/^(?:town(?:ship)?\s+of)\s+/iu, '')
     .replace(/\s+(?:township|twp\.?)(?:\s+(?:board|officers?|officials?|government))?$/iu, '')
     .replace(/[-_]+/gu, ' ')
+    .replace(/\s+\d{3}\s\d{2}$/u, '')
     .trim();
   const cased =
     cleaned === cleaned.toLowerCase()
@@ -850,17 +852,14 @@ export function parseMnCountyTownPage(
   });
 
   // 4. Plain text lines (`Role: Name`, `Role - Name`, or `Role` line followed by `Name` line).
-  const textLines: string[] = [];
-  $('h1, h2, h3, h4, h5, p, li, div').each((_idx, el) => {
-    const tag = el.tagName.toLowerCase();
-    if (tag === 'div' && $(el).children('h1, h2, h3, h4, h5, p, li, table, div').length > 0) {
-      return;
-    }
-    for (const part of $(el).text().split(/\r?\n/u)) {
-      const clean = words(part);
-      if (clean !== '') textLines.push(clean);
-    }
-  });
+  // A `<br>` and the edge of a block end a line, also when the name is the block's own text.
+  $('br').replaceWith('\n');
+  $('h1, h2, h3, h4, h5, p, li, div, tr, table').before('\n').after('\n');
+  const textLines = $.root()
+    .text()
+    .split(/\r?\n/u)
+    .map(words)
+    .filter((line) => line !== '');
 
   for (let i = 0; i < textLines.length; i++) {
     const line = textLines[i] ?? '';

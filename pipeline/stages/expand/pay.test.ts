@@ -1006,9 +1006,11 @@ describe('Census employment part-time mark (rules A, B, C and exclusions)', () =
  * Carolina's was captured again after its district attorneys gained G.S. 163-1(a) term starts and
  * updated G.S. 7A-61 quotes. Virginia's, North Carolina's and Texas's were captured again when a
  * party seat came to say how it is filled by its own law, or not at all: nothing else differs.
+ * Louisiana's was captured again after La. R.S. 33:381 municipal cycle inheritance added elected
+ * chiefs of police and excluded appointive R.S. 33:381(C) units.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 131, 'd8474b0fea7eaf53ff247d07a4beefe3fcffc080008387833aa5dc1112e8ceae'],
+  la: [laRules, 131, '9f79640c439b6a0c61ef45b3a28da5392d6b3418c00ce732ef08b2e97e469fb0'],
   va: [vaRules, 44, 'a310ac55b0787f4b0ce9e325f3871b8880c3b112ec2831f2c8e04904d8157d35'],
   nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
   tx: [txRules, 337, '355095b796432583a1da4eb0c0d6b142001efdd11b28a9b6f01023f015b3049e'],

@@ -60,7 +60,7 @@ import {
   usedLinks,
 } from './join.ts';
 import type { StateLinkQueueItem, UsedLink } from './join.ts';
-import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
+import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder, stateOfScope } from './local.ts';
 import {
   DonorTableConflict,
   buildStateReceipts,
@@ -102,7 +102,8 @@ import {
   topicPages,
 } from './topics.ts';
 import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
-import type { StateSecondSource } from './scope.ts';
+import { loadLocalFundingThresholds, resolveLocalNoReport } from '../thresholds.ts';
+import type { StateNoReport, StateSecondSource } from './scope.ts';
 import type {
   CategoryCents,
   LinksFileEntry,
@@ -951,6 +952,32 @@ async function buildState(
           );
         };
   const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
+  const jurisdictionByKey = new Map(jurisdictions.map((jur) => [jur.source_key, jur]));
+  const localThresholds = loadLocalFundingThresholds().filter(
+    (item) => item.state === stateOfScope(state),
+  );
+  const noReportOf =
+    filerById.size === 0 || localThresholds.length === 0
+      ? undefined
+      : (personKey: string): StateNoReport | null => {
+          const person = personByKey.get(personKey);
+          if (person?.jurisdictionKey === undefined || person.jurisdictionKey === null) {
+            return null;
+          }
+          const jur = jurisdictionByKey.get(person.jurisdictionKey);
+          if (jur?.kind === undefined) {
+            return null;
+          }
+          return resolveLocalNoReport(
+            {
+              state: stateOfScope(state),
+              officeKind: jur.kind,
+              population: jur.population ?? null,
+              lookedUpInRegister: true,
+            },
+            localThresholds,
+          );
+        };
   const { personCycles, racesPending } = buildStatePersonCycles({
     state,
     rule,
@@ -964,6 +991,7 @@ async function buildState(
     unitemisedCentsOf,
     ...(giftFiguresOf === undefined ? {} : { giftFiguresOf }),
     itemisationThresholdCents: itemisation.itemisation_threshold_cents,
+    ...(noReportOf === undefined ? {} : { noReportOf }),
     now,
   });
   const agreementQueue: StateAgreementQueueFile = personCycles

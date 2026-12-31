@@ -60,6 +60,27 @@
     ],
     [
       "AZ",
+      "census:100309",
+      "school_district",
+      "Double Adobe Elementary District (4179)",
+      "https://www.doubleadobeschool.org/governing-board.html"
+    ],
+    [
+      "AZ",
+      "census:100322",
+      "school_district",
+      "Winslow Unified District",
+      "https://www.wusd1.org/apps/pages/index.jsp?uREC_ID=763933&type=d&pREC_ID=1169184"
+    ],
+    [
+      "AZ",
+      "census:100324",
+      "school_district",
+      "Apache Junction Unified District",
+      "https://www.ajusd.org/meet-the-board"
+    ],
+    [
+      "AZ",
       "census:100331",
       "school_district",
       "Gadsden Elementary District",
@@ -246,6 +267,13 @@
       "https://susd30.us/governing-board",
       "2026-12-29",
       "sahuarita unified school district"
+    ],
+    [
+      "AZ",
+      "census:202909",
+      "school_district",
+      "Stanfield School District 24",
+      "https://www.goroadrunners24.com/governingboardmembers"
     ],
     [
       "AZ",
@@ -3582,6 +3610,13 @@
     ],
     [
       "MA",
+      "census:106113",
+      "school_district",
+      "Deerfield School District",
+      "https://www.frsu38.org/deerfield-school-committee-2/"
+    ],
+    [
+      "MA",
       "census:106129",
       "township",
       "Ashland town",
@@ -3604,6 +3639,13 @@
     ["MA", "census:106159", "township", "Wareham town", "https://www.wareham.gov/397/Select-Board"],
     [
       "MA",
+      "census:106163",
+      "school_district",
+      "Auburn School District",
+      "https://www.auburn.k12.ma.us/members-and-contact"
+    ],
+    [
+      "MA",
       "census:106168",
       "township",
       "Millbury town",
@@ -3615,6 +3657,13 @@
       "township",
       "Paxton town",
       "https://www.paxtonma.gov/1221/Select-Board"
+    ],
+    [
+      "MA",
+      "census:116773",
+      "school_district",
+      "Lee School District",
+      "https://leepublicschools.net/en-US/pages/f029fb77-db7e-4cd9-973b-c8dacbb8cb51"
     ],
     [
       "MA",
@@ -3695,6 +3744,13 @@
       "https://www.cotuitfiredistrict.org/prudential",
       "2026-12-29",
       "cotuit fire district"
+    ],
+    [
+      "MA",
+      "census:160393",
+      "school_district",
+      "Grafton School District",
+      "https://www.graftonps.org/apps/pages/index.jsp?uREC_ID=4364489&type=d"
     ],
     [
       "MA",
@@ -3853,6 +3909,13 @@
       "school_district",
       "Freetown-Lakeville School District",
       "https://www.freelake.org/school-committee"
+    ],
+    [
+      "MA",
+      "census:179788",
+      "school_district",
+      "Northborough-Southborough School District",
+      "https://www.nsboro.k12.ma.us/regional"
     ],
     [
       "MA",
@@ -4092,6 +4155,13 @@
     ],
     [
       "ME",
+      "census:105973",
+      "school_district",
+      "School Administrative District 74",
+      "https://www.carrabec.org/board-district-information/board-of-directors"
+    ],
+    [
+      "ME",
       "census:127885",
       "city",
       "Presque Isle city",
@@ -4248,6 +4318,20 @@
       "township",
       "Parsonsfield town",
       "https://www.parsonsfield.org/1242/Selectboard"
+    ],
+    [
+      "ME",
+      "census:128025",
+      "school_district",
+      "School Administrative District 06",
+      "https://www.bonnyeagle.org/en-US/board-of-directors-d4f3944f"
+    ],
+    [
+      "ME",
+      "census:160284",
+      "school_district",
+      "Brooklin Town Schools",
+      "https://sites.google.com/su76.org/su76-org/school-boards/the-brooklin-school-board"
     ],
     ["ME", "census:166160", "city", "Portland city", "https://portlandmaine.gov/city-council"],
     [
@@ -4579,12 +4663,26 @@
     ["ME", "census:166359", "township", "York town", "https://www.yorkmaine.org/206/Selectboard"],
     [
       "ME",
+      "census:179711",
+      "school_district",
+      "School Administrative District 29",
+      "https://www.rsu29.org/school-board"
+    ],
+    [
+      "ME",
       "census:179715",
       "school_district",
       "School Administrative District 51",
       "https://www.msad51.org/apps/pages/board_of_directors",
       "2026-12-29",
       "msad 51"
+    ],
+    [
+      "ME",
+      "census:179728",
+      "school_district",
+      "School Administrative District 40",
+      "https://rsu40.org/board-committees/"
     ],
     [
       "ME",
@@ -9139,6 +9237,13 @@
     ],
     [
       "NH",
+      "census:130800",
+      "school_district",
+      "Shaker Regional School District",
+      "https://www.sau80.org/school_board/school_board_members"
+    ],
+    [
+      "NH",
       "census:170018",
       "township",
       "Nelson town",
@@ -9271,6 +9376,27 @@
     ],
     [
       "NH",
+      "census:181184",
+      "school_district",
+      "Contoocook Valley School District",
+      "https://schoolboard.conval.edu/en-US/pages/cdfe4858-8abf-40ff-ad62-91d81d287fe9"
+    ],
+    [
+      "NH",
+      "census:181205",
+      "school_district",
+      "South Hampton School District",
+      "https://www.sau21.nh.gov/school-boards/south-hampton/index"
+    ],
+    [
+      "NH",
+      "census:181212",
+      "school_district",
+      "Strafford School District",
+      "https://sites.google.com/strafford.k12.nh.us/straffordsau/school-board"
+    ],
+    [
+      "NH",
       "census:183961",
       "township",
       "Mont Vernon town",
@@ -9282,6 +9408,13 @@
       "township",
       "Rindge town",
       "https://rindgenh.org/boards_commission/board_of_selectmen/index.php"
+    ],
+    [
+      "NH",
+      "census:188408",
+      "school_district",
+      "Merrimack Valley School District",
+      "https://www.mvsdpride.org/school-board/mvsd-board-members"
     ],
     [
       "NH",
@@ -14397,10 +14530,24 @@
     ],
     [
       "VT",
+      "census:183215",
+      "school_district",
+      "Arlington School District",
+      "https://www.svsu.org/apps/pages/index.jsp?uREC_ID=1644900&type=d"
+    ],
+    [
+      "VT",
       "census:187831",
       "township",
       "Hardwick town",
       "https://hardwickvt.gov/government/selectboard/"
+    ],
+    [
+      "VT",
+      "census:187846",
+      "school_district",
+      "Twinfield Union School District 33",
+      "https://www.twinfield.net/141357_3"
     ],
     ["VT", "census:191736", "township", "Rupert town", "https://rupert.vt.gov/government/boards/"],
     ["VT", "census:191738", "township", "Clarendon town", "https://www.clarendonvt.gov/officials/"],
@@ -14467,10 +14614,24 @@
     ["VT", "census:212132", "township", "Marshfield town", "https://marshfieldvt.gov/selectboard"],
     [
       "VT",
+      "census:247500",
+      "school_district",
+      "Mt. Abraham Unified School District",
+      "https://www.mausd.org/apps/pages/index.jsp?uREC_ID=1684642&type=d&pREC_ID=1969425"
+    ],
+    [
+      "VT",
       "census:247510",
       "school_district",
       "Mountain Views Unified Union School District",
       "https://mtnviews.org/school-board-members"
+    ],
+    [
+      "VT",
+      "census:248829",
+      "school_district",
+      "Missisquoi Valley School District 89",
+      "https://www.mvsdschools.org/apps/pages/index.jsp?uREC_ID=3916577&type=d&pREC_ID=2480673"
     ],
     [
       "WA",

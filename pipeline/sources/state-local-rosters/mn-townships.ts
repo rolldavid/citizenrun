@@ -293,14 +293,11 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
       ? !year || day < '2026-12-20'
       : election
         ? !/^(?:3\/2026 … 3\/2028|3\/2025 … 3\/2027|11\/2024 … 11\/2028)$/.test(years)
-        : !(statedRange ? /^202[4-6]-202[7-9]$/ : /^202[7-9]$/).test(years)
+        : !(statedRange ? /^202[1-6]\s*-\s*202[7-9]$/ : /^202[7-9]$/).test(years)
   )
     return null;
   if (!townshipYear(day, years)) return null;
-  if (
-    statedRange &&
-    Number(term[1]) - Number(term[0]) !== (title === 'Clerk' || title === 'Treasurer' ? 2 : 3)
-  )
+  if (statedRange && (Number(term[1]) <= Number(term[0]) || Number(term[1]) - Number(term[0]) > 6))
     return null;
   const row = directoryRow({
     directory: s.key,
@@ -431,7 +428,7 @@ function registerEntries(entries: readonly Entry[], s: Source, day: string): Dir
     if (s.county !== 'Mower') {
       const chairCount = boardCandidates.filter((r) => r.officeTitle === chairTitle).length;
       if (chairCount <= 1) {
-        rows.push(...acceptMnOfficeBucket(boardCandidates, 3));
+        rows.push(...acceptMnOfficeBucket(boardCandidates, 5));
       }
     }
     rows.push(...acceptMnOfficeBucket(clerkCandidates, 1));

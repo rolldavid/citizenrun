@@ -17,6 +17,7 @@ export { noDateText } from './no-date.ts';
 export { officeHoursLines } from './office-hours.ts';
 export { partyLabel } from './party-label.ts';
 export { payMinimum, payMinimumSentence } from './pay-minimum.ts';
+export { paySetByFallback, paySetByLabel } from './pay-set-by.ts';
 export { reasonLabelKey } from './reason-label.ts';
 export { filledAt } from './filled-at.ts';
 export { issuesOnFile } from './issues-on-file.ts';
@@ -29,6 +30,7 @@ export { recordTopicSentences, winLineText, winPathSentences } from './win-path.
 export type { DealInput } from './deal-line.ts';
 export type { TrackDays, WindowConflicts, WindowDispute, WindowTrack } from './disputed-window.ts';
 export type { PayMinimum, PayMinimumInput } from './pay-minimum.ts';
+export type { PaySetByInput } from './pay-set-by.ts';
 export type { UnnamedSeatLine } from './unnamed-seats.ts';
 export type { OfficeLine, WinPathText } from './win-path.ts';
 export {
