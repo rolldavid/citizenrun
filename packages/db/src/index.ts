@@ -57,6 +57,7 @@ export {
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
+  holdLiveSession,
   isLateBan,
   isSessionClosed,
   lockIdentityHashes,

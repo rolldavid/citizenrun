@@ -1,4 +1,4 @@
-import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { recordReports } from '@citizenrun/db/records';
 import {
   AUTOMATIC_ADMIN_ID,
@@ -12,7 +12,6 @@ import {
   chatCopyKeys,
   chatCopyPieces,
   chatPasskeyKeys,
-  chatStoreValues,
   chatStores,
   claims,
   comments,
@@ -203,7 +202,6 @@ const COVERED: readonly string[] = [
   'chat_copy_keys',
   'chat_copy_pieces',
   'chat_passkey_keys',
-  'chat_store_values',
   'chat_stores',
 ];
 
@@ -3587,7 +3585,6 @@ describe('J-account.delete', () => {
     await insertChatCopy(db, { userId: user.id, objectKey: `copies/${newId()}`, asideAt, now });
     const kept = await insertChatCopy(db, { userId: other.id, objectKey: 'copies/kept', now });
     for (const accountId of [user.id, other.id]) {
-      await db.insert(chatStoreValues).values({ accountId, value: randomBytes(32) });
       await db.insert(chatStores).values({ accountId, id: randomUUID() });
     }
     await markDeleting(user.id);
@@ -3596,7 +3593,6 @@ describe('J-account.delete', () => {
     expect(await db.select({ id: chatCopies.id }).from(chatCopies)).toEqual([{ id: kept }]);
     expect(await db.$count(chatCopyKeys)).toBe(1);
     expect(await db.$count(chatPasskeyKeys)).toBe(1);
-    expect(await db.$count(chatStoreValues)).toBe(1);
     expect(await db.$count(chatStores)).toBe(1);
     // Two objects of them wait for the clean-up of the hour, under nobody's name.
     expect(await db.$count(chatCopyPieces, isNull(chatCopyPieces.copyId))).toBe(4);

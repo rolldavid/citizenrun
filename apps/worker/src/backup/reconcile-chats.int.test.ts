@@ -10,6 +10,7 @@ import {
   chatStores,
   closedSessions,
   createEnqueue,
+  holdLiveSession,
   sessions,
   users,
 } from '@citizenrun/db';
@@ -30,15 +31,16 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import type { FakeEntry } from '@citizenrun/db/testing';
-import { deviceLists } from '@citizenrun/messaging/server/protected';
-import { createLogger } from '@citizenrun/shared';
-import { loadKeyRing } from '@citizenrun/shared/crypto';
+import { deviceLists, givePart } from '@citizenrun/messaging/server/protected';
+import { createLogger, newId } from '@citizenrun/shared';
+import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { randomUUID } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { replayLogJob } from '../jobs/ops/replay-log.ts';
+import { writeReplayEntry } from '../lib/replay.ts';
 import { runJob } from '../testing/job.ts';
 import { runReconcile } from './reconcile-run.ts';
 import type { ReconcileReport } from './reconcile-run.ts';
@@ -456,6 +458,41 @@ describe('the browsers that were set aside', () => {
     expect(await storesOf()).toEqual(after);
     expect((await reconcile()).stores).toEqual({ entries: 2, aside: 0 });
     expect(await storesOf()).toEqual(after);
+  });
+
+  it('get nothing for an account that was deleted after the backup', async () => {
+    const db = getTestDb();
+    const [gone, stays] = [await insertUser(db), await insertUser(db)];
+    const key = new Uint8Array(32).fill(7);
+    const keys = { newest: 1, keyOf: (version: number) => (version === 1 ? key : null) };
+    // What the API does for a browser that asks for the part of its key.
+    const asks = (accountId: string, sessionId: string, store: string) =>
+      db.transaction(async (tx) =>
+        (await holdLiveSession(tx, { sessionId, userId: accountId }))
+          ? givePart(tx, keys, {
+              ...{ accountId, sessionId, store, version: 1, isFirst: false },
+              now: new Date(),
+            })
+          : null,
+      );
+    const browsers = [];
+    for (const { id: accountId } of [gone, stays]) {
+      const session = await insertSessionRow(db, { userId: accountId });
+      const store = randomUUID();
+      browsers.push([accountId, session.id, store] as const);
+      expect(await asks(accountId, session.id, store)).toMatchObject({ state: 'open' });
+    }
+    // The database is that of the backup: the session and the store of the account are back.
+    await writeReplayEntry(await getTestBucket('backups'), 'replay/deletions', newId(), {
+      ...{ v: 1, kind: 'account_deleted' },
+      userHash: keyedHash(RING, { kind: 'user', userId: gone.id }),
+      at: ago(5).toISOString(),
+    });
+
+    expect((await reconcile()).deletions.applied).toBe(1);
+    const answers = [];
+    for (const browser of browsers) answers.push(await asks(...browser));
+    expect(answers).toEqual([null, expect.objectContaining({ state: 'open' })]);
   });
 });
 

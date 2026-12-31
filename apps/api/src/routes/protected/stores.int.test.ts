@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { chatStores, endSessions, sessions } from '@citizenrun/db';
+import { chatStores, endSessions, holdLiveSession, sessions, users } from '@citizenrun/db';
 import { captureLogs, getTestDb } from '@citizenrun/db/testing';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
@@ -48,6 +48,8 @@ const setAside = async () =>
   (await queuedJobs(testApp.deps.db, 'replay.log'))
     .map(({ data }) => data as { kind: string })
     .filter(({ kind }) => kind === 'stores_aside');
+const codeOf = async (response: { json: () => Promise<unknown> }): Promise<unknown> =>
+  ((await response.json()) as { error: { code: unknown } }).error.code;
 const signsOutEverywhere = async (phone: TestPhone, store?: string): Promise<void> => {
   expect((await phone.post('/auth/logout-all', { store })).status).toBe(204);
 };
@@ -109,6 +111,63 @@ describe('the part of the server', () => {
     await refused(stranger, 'unauthenticated');
     await openProtected(false);
     await refused(await ann.post('/protected-stores/part', body), 'protected_paused');
+  });
+});
+
+describe('what the part hangs on', () => {
+  it('is the same after a backup from before the first store of the account', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    const first = await asks(ann, store, { isFirst: true });
+    await getTestDb().delete(chatStores);
+    expect(await asks(ann, store, { version: 2 })).toEqual(first);
+  });
+
+  it('is given to no session of an account that is being deleted, not even one a backup brought back', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    await asks(ann, store, { isFirst: true });
+    const [session] = await getTestDb().select().from(sessions);
+    if (session === undefined) throw new Error('There is no session.');
+    const viewer = { sessionId: session.id, userId: ann.account };
+    const isLive = () => testApp.deps.db.transaction((tx) => holdLiveSession(tx, viewer));
+    expect(await isLive()).toBe(true);
+    // As it stands when the session was read a moment before.
+    await getTestDb().update(users).set({ status: 'deleting' }).where(eq(users.id, ann.account));
+    expect(await isLive()).toBe(false);
+    const body = { store, version: 2, isFirst: false };
+    await refused(await ann.post('/protected-stores/part', body), 'unauthenticated');
+  });
+
+  it('is refused for a name that is no random id', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    for (const store of ['', '1', 'my browser', randomUUID().slice(0, 18), randomUUID().slice(1)]) {
+      const response = await ann.post('/protected-stores/part', {
+        store,
+        version: null,
+        isFirst: true,
+      });
+      await refused(response, 'invalid_request');
+    }
+    expect(await getTestDb().$count(chatStores)).toBe(0);
+  });
+
+  it('says nothing about the browser of somebody else', async () => {
+    const [ann, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const [hers, nobodys] = [randomUUID(), randomUUID()];
+    const part = await asks(ann, hers);
+    await signsOutEverywhere(ann);
+    const answers = [];
+    for (const store of [hers, nobodys]) {
+      const { state } = await asks(ben, store);
+      const opened = await ben.post(`/protected-stores/${store}/open`);
+      answers.push({ state, status: opened.status, code: await codeOf(opened) });
+    }
+    expect(answers[0]).toEqual({ state: 'open', status: 404, code: 'not_found' });
+    expect(answers[1]).toEqual(answers[0]);
+    expect(await asks(ben, hers)).not.toEqual(part);
+    // Hers is aside as before.
+    expect(await asks(await ann.another(), hers)).toEqual({ state: 'aside' });
   });
 });
 

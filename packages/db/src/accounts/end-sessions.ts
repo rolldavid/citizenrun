@@ -62,6 +62,25 @@ export async function endSessions(
   return ended.map(({ id, userId }) => ({ id, userId }));
 }
 
+/**
+ * Whether this session is still there, and holds it until the transaction is over: who signs out everywhere
+ * or deletes the account meanwhile waits. No session of an account that is being deleted counts, also not one that a
+ * backup brought back.
+ */
+export async function holdLiveSession(
+  tx: Tx,
+  { sessionId, userId }: { sessionId: string; userId: string },
+): Promise<boolean> {
+  // index: sessions_pkey, users_pkey
+  const [row] = await tx.execute<{ one: number }>(
+    sql`select 1 as one from sessions s join users u on u.id = s.user_id
+        where s.id = ${sessionId}::uuid and s.user_id = ${userId}::uuid and u.status <> 'deleting'
+        for key share of s`,
+    'objects',
+  );
+  return row !== undefined;
+}
+
 /** Whether the session of this token was ended on purpose, and would still run. */
 export async function isSessionClosed(db: Db | Tx, tokenHash: string, now: Date): Promise<boolean> {
   // index: closed_sessions_pkey

@@ -2,30 +2,11 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "e960a145-3c56-409c-b5b0-c150a3406a93",
+  "id": "7fe913bc-d4d4-4931-864e-7f1626db85c1",
   "prevIds": [
     "49a81dc5-ed7a-4c6a-9813-4b39f174e756"
   ],
   "footprints": [
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_store_values"
-      ],
-      "writes": [
-        "s|tbl|public.chat_store_values",
-        "n|tbl|public.chat_store_values",
-        "e|tbl|public.chat_store_values",
-        "n|rel|public.chat_store_values",
-        "n|type|public.chat_store_values",
-        "n|rel|public.chat_store_values_pkey"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
     {
       "statementType": "create_table",
       "statementTarget": [
@@ -43,29 +24,6 @@
       ],
       "reads": [
         "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "chat_store_values"
-      ],
-      "writes": [
-        "s|fk|public.chat_store_values.chat_store_values_account_id_fkey",
-        "n|fk|public.chat_store_values.chat_store_values_account_id_fkey",
-        "e|fk|public.chat_store_values.chat_store_values_account_id_fkey",
-        "n|con|public.chat_store_values.chat_store_values_account_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.chat_store_values",
-        "n|sch|public",
-        "n|tbl|public.users",
-        "n|sch|public",
-        "n|col|public.chat_store_values.account_id",
-        "n|col|public.users.id",
-        "e|uniqueness|public.users.id"
       ]
     },
     {
@@ -97,50 +55,9 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "name": "chat_store_values",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "name": "chat_stores",
         "isRlsEnabled": false,
         "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "chat_store_values",
-        "name": "account_id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "chat_store_values",
-        "name": "value",
-        "type": "bytea",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
       }
     },
     {
@@ -243,26 +160,6 @@
       "op": "create",
       "row": {
         "schema": "public",
-        "table": "chat_store_values",
-        "name": "chat_store_values_account_id_fkey",
-        "nameExplicit": true,
-        "columns": [
-          "account_id"
-        ],
-        "schemaTo": "public",
-        "tableTo": "users",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "CASCADE",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
         "table": "chat_stores",
         "name": "chat_stores_account_id_fkey",
         "nameExplicit": true,
@@ -291,29 +188,6 @@
         ],
         "nameExplicit": true,
         "entityType": "pks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "chat_store_values",
-        "name": "chat_store_values_pkey",
-        "columns": [
-          "account_id"
-        ],
-        "nameExplicit": false,
-        "entityType": "pks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "chat_store_values",
-        "name": "chat_store_values_value_check",
-        "value": "octet_length(\"value\") = 32",
-        "entityType": "checks"
       }
     },
     {

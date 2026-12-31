@@ -1,7 +1,7 @@
+import { holdLiveSession } from '@citizenrun/db';
 import { givePart, openStore, readStoresAside } from '@citizenrun/messaging/server/protected';
 import type { GivenPart, PartKeys } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import type { ProtectedStorePartBody } from './wire.ts';
@@ -20,7 +20,8 @@ const partKeysOf = ({ env: { chatStoreKeys } }: Deps): PartKeys | null =>
 
 /**
  * The part for a store of this account. The session is held meanwhile, so a store that asks while somebody
- * signs out everywhere is either set aside with the others or refused.
+ * signs out everywhere is either set aside with the others or refused. The part comes from the server's key, the account
+ * and the store alone (D-1240), so no session of an account that is being deleted may ask for one.
  */
 export async function partOfStore(
   deps: Deps,
@@ -33,13 +34,7 @@ export async function partOfStore(
   }
   const now = deps.clock.now();
   return deps.db.transaction(async (tx) => {
-    // index: sessions_pkey
-    const live = await tx.execute<{ one: number }>(
-      sql`select 1 as one from sessions
-          where id = ${sessionId}::uuid and user_id = ${userId}::uuid for key share`,
-      'objects',
-    );
-    if (live.length === 0) {
+    if (!(await holdLiveSession(tx, { sessionId, userId }))) {
       throw new ApiError('unauthenticated');
     }
     return givePart(tx, keys, { accountId: userId, sessionId, store, version, isFirst, now });
