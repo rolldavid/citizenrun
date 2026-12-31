@@ -74,7 +74,20 @@ export type RemindersSeen = {
   person: string;
   /** The one that stood last, closed or not, and since when. */
   shown?: { kind: ReminderKind; at: string };
+  /** When something happened that brings the one for the chats back before its time. */
+  wokenAt?: string;
 } & Partial<Record<ReminderKind, ReminderSeen>>;
+
+/** The questions about the other places of the private chats of the person who was here last. */
+export type PlacesNote = {
+  person: string;
+  /** A passkey opened the chats here, and they are to be asked which places are theirs. */
+  asks?: { passkey: string | null };
+  /** They were told of every place that was added up to then. */
+  toldUntil?: string;
+  /** They know that some of the messages are missing. */
+  knowsMissing?: true;
+};
 
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {
@@ -95,6 +108,7 @@ export type StorageEntries = {
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
+  'privateChats.places': PlacesNote; // whose other places are to be asked about, and what was told of them
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over

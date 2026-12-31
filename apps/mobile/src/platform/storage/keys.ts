@@ -5,6 +5,7 @@ import type {
   EndingSession,
   PendingAction,
   PendingActionRecord,
+  PlacesNote,
   PrivateChatsNote,
   RemindersSeen,
   SessionEpoch,
@@ -271,6 +272,7 @@ function isRemindersSeen(value: unknown): value is RemindersSeen {
   if (!isMatch(value.person, UUID)) return false;
   if ('chats' in value && !isReminderSeen(value.chats)) return false;
   if ('email' in value && !isReminderSeen(value.email)) return false;
+  if ('wokenAt' in value && !isIsoInstant(value.wokenAt)) return false;
   if (!('shown' in value)) return true;
   const { shown } = value;
   return (
@@ -281,6 +283,17 @@ function isRemindersSeen(value: unknown): value is RemindersSeen {
     'at' in shown &&
     isIsoInstant(shown.at)
   );
+}
+
+function isPlacesNote(value: unknown): value is PlacesNote {
+  if (typeof value !== 'object' || value === null || !('person' in value)) return false;
+  if (!isMatch(value.person, UUID)) return false;
+  if ('toldUntil' in value && !isIsoInstant(value.toldUntil)) return false;
+  if ('knowsMissing' in value && value.knowsMissing !== true) return false;
+  if (!('asks' in value)) return true;
+  const { asks } = value;
+  if (typeof asks !== 'object' || asks === null || !('passkey' in asks)) return false;
+  return asks.passkey === null || typeof asks.passkey === 'string';
 }
 
 function isEndingSession(value: unknown): value is EndingSession {
@@ -376,6 +389,13 @@ export const STORAGE_KEY_RULES = {
     userData: false,
     isValid: isIsoInstant,
     isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
+    normalize: asIs,
+  },
+  'privateChats.places': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isPlacesNote,
+    isExpired: neverExpires,
     normalize: asIs,
   },
   'reminders.seen': {

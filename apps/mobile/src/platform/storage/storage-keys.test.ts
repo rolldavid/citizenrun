@@ -48,6 +48,7 @@ describe('storage keys', () => {
       'emoji.recent',
       'nudge:dismissed:<nudge id>',
       'privateChats.listSeen',
+      'privateChats.places',
       'privateChats:of:<uuid>',
       'reload.chunkReloaded',
       'reload.personReloaded',
@@ -71,6 +72,7 @@ describe('storage keys', () => {
       | 'appBar.closedAt'
       | 'chats.addedSeen'
       | 'privateChats.listSeen'
+      | 'privateChats.places'
       | 'reminders.seen'
       | 'session.epoch'
       | 'session.ending'
@@ -128,6 +130,29 @@ describe('storage keys', () => {
     }
     expect(NUDGE_DISMISS_DAYS).toBe(30);
     expect(APP_BAR_RETURN_DAYS).toBe(14);
+  });
+
+  it('what was asked and told of the other places stays after a sign-out, for the same person', () => {
+    const { isValid, scope, userData } = STORAGE_KEY_RULES['privateChats.places'];
+    expect([scope, userData]).toEqual(['persistent', false]);
+    const [person, toldUntil] = [CONVERSATION_ID, NOW.toISOString()];
+    for (const value of [
+      { person },
+      { person, asks: { passkey: null } },
+      { person, asks: { passkey: 'one' }, toldUntil, knowsMissing: true },
+    ]) {
+      expect(isValid(value)).toBe(true);
+    }
+    for (const value of [
+      {},
+      { person: 'x' },
+      { person, asks: {} },
+      { person, asks: null },
+      { person, toldUntil: 'yesterday' },
+      { person, knowsMissing: false },
+    ]) {
+      expect(isValid(value)).toBe(false);
+    }
   });
 
   it('what was closed of the reminders stays after a sign-out, for the same person', () => {
