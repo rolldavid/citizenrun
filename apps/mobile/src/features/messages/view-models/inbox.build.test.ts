@@ -10,12 +10,14 @@ import type { ConversationPage } from '../data/use-conversations';
 import { chatOf } from './chat-paths';
 import {
   chatEntries,
-  conversationEntries,
+  askingEntries,
   inboxRouteInputFor,
   pagedStatus,
+  withAsking,
   sharingRef,
   userEntryFor,
 } from './inbox.build';
+import type { ChatEntry } from './inbox.types';
 
 const CONVERSATION = '01890000-0000-7000-8000-000000003001';
 const OTHER = '01890000-0000-7000-8000-000000003002';
@@ -59,82 +61,114 @@ function page(
 
 describe('inboxRouteInputFor', () => {
   it('route input', () => {
-    expect(inboxRouteInputFor('/chats', {}, 'requests')).toEqual({
-      box: 'inbox',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-    expect(inboxRouteInputFor('/chats/requests', {}, 'inbox')).toEqual({
-      box: 'requests',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-    expect(inboxRouteInputFor(`/chats/dm/${CONVERSATION}`, {}, 'requests')).toEqual({
-      box: 'requests',
-      selectedId: CONVERSATION,
-      selectedKind: 'dm',
-      share: false,
-    });
-    expect(inboxRouteInputFor(`/chats/dm/to-${OTHER}`, {}, 'inbox')).toEqual({
-      box: 'inbox',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-    expect(inboxRouteInputFor('/chats/requests/', {}, 'inbox')).toEqual({
-      box: 'requests',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-    expect(inboxRouteInputFor('/chats/', {}, 'requests').box).toBe('inbox');
-    expect(
-      inboxRouteInputFor('/chats/dm/0189ABCD-0000-7000-8000-00000000300A', {}, 'inbox'),
-    ).toEqual({
-      box: 'inbox',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-  });
-
-  it('a room is opened beside the chats, never beside the requests', () => {
-    for (const kind of ['group', 'discussion'] as const) {
-      expect(inboxRouteInputFor(`/chats/${kind}/${CONVERSATION}`, {}, 'requests')).toEqual({
-        box: 'inbox',
+    const none = { selectedId: null, selectedKind: null, share: false };
+    // The page of requests of before is the list of chats.
+    for (const path of ['/chats', '/chats/', '/chats/requests']) {
+      expect(inboxRouteInputFor(path, {}), path).toEqual(none);
+    }
+    for (const kind of ['dm', 'group', 'discussion'] as const) {
+      expect(inboxRouteInputFor(`/chats/${kind}/${CONVERSATION}`, {})).toEqual({
         selectedId: CONVERSATION,
         selectedKind: kind,
         share: false,
       });
     }
-    expect(inboxRouteInputFor('/chats/group/zz', {}, 'inbox').selectedId).toBeNull();
+    for (const path of [
+      `/chats/dm/to-${OTHER}`,
+      '/chats/dm/0189ABCD-0000-7000-8000-00000000300A',
+      '/chats/group/zz',
+    ]) {
+      expect(inboxRouteInputFor(path, {}), path).toEqual(none);
+    }
   });
 
   it('reads share=1 only', () => {
-    expect(inboxRouteInputFor('/chats', { share: '1' }, 'inbox').share).toBe(true);
-    expect(inboxRouteInputFor('/chats', { share: ['1'] }, 'inbox').share).toBe(true);
-    expect(inboxRouteInputFor('/chats', { share: ['0', '1'] }, 'inbox').share).toBe(false);
-    expect(inboxRouteInputFor('/chats', { share: '0' }, 'inbox').share).toBe(false);
-    expect(inboxRouteInputFor('/chats', {}, 'inbox').share).toBe(false);
-    expect(inboxRouteInputFor('/chats', { share: [] }, 'inbox').share).toBe(false);
+    expect(inboxRouteInputFor('/chats', { share: '1' }).share).toBe(true);
+    expect(inboxRouteInputFor('/chats', { share: ['1'] }).share).toBe(true);
+    expect(inboxRouteInputFor('/chats', { share: ['0', '1'] }).share).toBe(false);
+    expect(inboxRouteInputFor('/chats', { share: '0' }).share).toBe(false);
+    expect(inboxRouteInputFor('/chats', {}).share).toBe(false);
+    expect(inboxRouteInputFor('/chats', { share: [] }).share).toBe(false);
   });
 });
 
-describe('conversationEntries', () => {
-  it('entries dedupe and link', () => {
-    const a = conversation(1, user(1));
-    const b = conversation(2, user(2));
-    const entries = conversationEntries([page([a, b], 'next'), page([b])]);
-    expect(entries.map((entry) => entry.conversation.id)).toEqual([a.id, b.id]);
-    expect(entries[0]?.href).toBe(`/chats/dm/${a.id}`);
-    expect(entries[1]?.conversation).toBe(b);
+describe('askingEntries', () => {
+  type Last = NonNullable<ConversationView['lastMessage']>;
+  const words: Last = {
+    id: id(90),
+    isOwn: false,
+    kind: 'text',
+    sharedType: null,
+    preview: 'A fixture line.',
+    hidden: false,
+    removed: false,
+    createdAt: '2026-11-16T12:00:00.000Z',
+  };
+  const rowOf = (last: Last | null, unread = true) =>
+    askingEntries([page([{ ...conversation(1, user(1)), unread, lastMessage: last }])]).rows[0];
+
+  it('each stands once, with its link, and who asks beside them', () => {
+    const [a, b] = [conversation(1, user(1)), conversation(2, user(2))];
+    const { rows, askers } = askingEntries([page([a, b], 'next'), page([b])]);
+    expect(rows.map(({ thread }) => thread.id)).toEqual([a.id, b.id]);
+    expect(rows[0]?.href).toBe(`/chats/dm/${a.id}`);
+    expect(rows[1]?.thread.personId).toBe(b.other.id);
+    expect(askers).toEqual([a.other, b.other]);
+    expect(askingEntries(undefined)).toEqual({ rows: [], askers: [] });
   });
 
-  it('is empty with no pages', () => {
-    expect(conversationEntries(undefined)).toEqual([]);
-    expect(conversationEntries([])).toEqual([]);
+  it('is a row like that of every other chat, with the words and what is new', () => {
+    const row = rowOf(words);
+    expect(row?.thread).toMatchObject({
+      kind: 'dm',
+      unread: true,
+      activityAt: words.createdAt,
+      preview: { text: 'A fixture line.', own: false, attachment: null, shared: false },
+    });
+    expect(row?.isHidden).toBeUndefined();
+    expect(rowOf(words, false)?.thread.unread).toBe(false);
+    expect(rowOf(null)?.thread.preview).toBeNull();
+    expect(rowOf({ ...words, kind: 'photo' })?.thread.preview?.attachment).toBe('photo');
+    expect(rowOf({ ...words, kind: 'shared' })?.thread.preview?.shared).toBe(true);
+  });
+
+  it('gives no words of a message that was taken away, and marks one kept from sight', () => {
+    const gone = rowOf({ ...words, kind: 'photo', hidden: true, removed: true });
+    expect(gone?.thread.preview).toMatchObject({ text: null, attachment: null, shared: false });
+    expect(gone?.isHidden).toBeUndefined();
+    expect(rowOf({ ...words, hidden: true })?.isHidden).toBe(true);
+  });
+});
+
+describe('withAsking', () => {
+  const at = (n: number, hour: number): ChatEntry => ({
+    thread: {
+      kind: 'dm',
+      id: id(n),
+      title: 'Fixture',
+      subtitle: null,
+      photo: null,
+      activityAt: `2026-11-16T${String(hour)}:00:00.000Z`,
+      preview: null,
+      unread: false,
+      muted: false,
+      subject: null,
+      personId: id(n + 50),
+    },
+    href: `/chats/dm/${id(n)}`,
+  });
+  const idsOf = (rows: readonly ChatEntry[]) => rows.map(({ thread }) => thread.id);
+  const chats = [at(1, 15), at(2, 12)];
+
+  it('stands by when each last moved, and once where the person has just said yes', () => {
+    expect(idsOf(withAsking(chats, [at(3, 14), at(2, 13), at(4, 11)], false))).toEqual(
+      [1, 3, 2, 4].map(id),
+    );
+    expect(withAsking(chats, [], false)).toBe(chats);
+  });
+
+  it('waits for the older chats around it before it is shown among them', () => {
+    expect(idsOf(withAsking(chats, [at(3, 14), at(4, 11)], true))).toEqual([1, 3, 2].map(id));
   });
 });
 

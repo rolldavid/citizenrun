@@ -65,14 +65,17 @@ beforeAll(async () => {
 });
 
 describe('a private chat of two', () => {
-  it('looks as any other, with its lock first in the menu', async () => {
+  it('looks as any other, but for the lock at its top and first in the menu', async () => {
     const onDetails = vi.fn();
-    await draw(thread(threads.threadActive));
+    await draw(thread(threads.threadActive, { seal: sealedFixtures.sealIn() }));
     await screen.findAllByTestId('messages.bubble');
     const plain = text();
-    await draw(thread(threads.threadSealed, { seal: sealedFixtures.sealIn({ onDetails }) }));
+    expect(screen.queryByTestId('messages.encrypted')).toBeNull();
+    const notes = [{ key: 'encrypted', after: null, kind: 'encrypted' }] as const;
+    await draw(thread(threads.threadSealed, { seal: sealedFixtures.sealIn({ notes, onDetails }) }));
     await screen.findAllByTestId('messages.bubble');
-    expect(text()).toBe(plain);
+    expect(screen.getAllByTestId('messages.encrypted')).toHaveLength(1);
+    expect(text().replace('End-to-end encrypted', '')).toBe(plain);
     press('messages.menu');
     const items = screen.getAllByRole('menuitem');
     expect(items[0]?.textContent).toBe('End-to-end encrypted');
@@ -113,9 +116,7 @@ describe('a private chat of two', () => {
 
   it('says of what stands above it that it was written before', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedOld} />);
-    expect(text()).toContain(
-      'The messages above are from before chats were private. They can only be read.',
-    );
+    expect(text()).toContain('The messages above are not end-to-end encrypted.');
     expect(await screen.findByTestId('messages.composer')).toBeTruthy();
   });
 
@@ -137,7 +138,7 @@ describe('a private chat of two', () => {
         }),
       }),
     );
-    expect(text()).toContain('Dana set up private chats on a new device.');
+    expect(text()).toContain("Dana's numbers have changed.");
     const button = screen.getByRole('button', { name: 'Compare with Dana' });
     fireEvent.click(button);
     expect(onCompare).toHaveBeenCalledTimes(1);
@@ -147,8 +148,8 @@ describe('a private chat of two', () => {
     await draw(thread(threads.threadSealedLines));
     for (const said of [
       'Waiting to send',
-      "This message can't be shown on this device.",
-      'Encryption restarted',
+      "This message can't be shown.",
+      'End-to-end encrypted',
     ]) {
       expect(text()).toContain(said);
     }
@@ -199,9 +200,9 @@ describe('a private chat of two', () => {
     for (const said of [
       "New messages can't be opened right now.",
       'This request has ended.',
-      "A message from a device that can't be confirmed is not shown.",
-      'The time on this device may be wrong.',
-      "Dana's devices can't be confirmed. Ask them in person.",
+      'A message that may be from somebody else is not shown.',
+      'Check the date and time.',
+      "Something is wrong with Dana's account. Ask them in person.",
     ]) {
       expect(text()).toContain(said);
     }
@@ -235,29 +236,28 @@ describe('a private chat of two', () => {
   it('gives way to a line where this device cannot take part', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedNotLinked} />);
     expect(screen.queryByTestId('messages.composer')).toBeNull();
-    expect(text()).toContain('Your private chats are not in this browser.');
+    expect(text()).toContain("Your earlier chats can't be opened here.");
     expect(screen.getByTestId('messages.sync').textContent).toBe('Start fresh');
     await draw(<ThreadScreenView vm={threads.threadSealedStopped} />);
-    expect(text()).toContain('This chat has stopped.');
+    expect(text()).toContain("Something is wrong with Dana Okafor's account. Ask them in person.");
     await draw(<ThreadScreenView vm={threads.threadSealedNotInChat} />);
-    expect(text()).toContain('Open the chat on your other device once.');
+    expect(text()).toContain("This chat can't be opened here.");
     expect(screen.queryByTestId('messages.sync')).toBeNull();
   });
 
-  it('answers a first message with Accept, Block or Report', async () => {
-    const onReport = vi.fn();
+  it('answers a first message with Accept or Block', async () => {
+    const onAccept = vi.fn();
     const onOpen = vi.fn();
     const data = threadData(threads.threadSealedRequest);
     await draw(
       thread(threads.threadSealedRequest, {
-        seal: sealedFixtures.sealIn({ onReport }),
+        composer: { ...data.composer, onAccept },
         block: { ...data.block, onOpen },
       }),
     );
-    expect(screen.queryByTestId('messages.request-decline')).toBeNull();
-    press('messages.request-report');
+    press('messages.request-accept');
     press('messages.request-block');
-    expect(onReport).toHaveBeenCalledTimes(1);
+    expect(onAccept).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenCalledWith({
       userId: data.other.user.id,
       handle: data.other.user.handle,
@@ -294,9 +294,7 @@ describe('a private chat of two', () => {
   it('asks once, and says what is told and what is not', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedReport} />);
     expect(text()).toContain('Report Dana Okafor?');
-    expect(text()).toContain(
-      'We are told which account you reported, never what was written. Dana Okafor is blocked as well.',
-    );
+    expect(text()).toContain("Dana Okafor is blocked as well. We can't read your chat.");
     expect(screen.getByTestId('sealed.report-confirm').textContent).toBe('Report and block');
     expect(screen.queryByRole('radio')).toBeNull();
   });
@@ -346,9 +344,7 @@ describe('deleting in a private chat', () => {
     press('messages.menu');
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete conversation' }));
     const dialog = await screen.findByTestId('messages.delete-dialog');
-    expect(dialog.textContent).toContain(
-      'Its messages are deleted from this device. Dana Okafor keeps theirs.',
-    );
+    expect(dialog.textContent).toContain('It is deleted for you. Dana Okafor keeps theirs.');
     press('messages.delete-confirm');
     expect(onDeleteConversation).toHaveBeenCalledOnce();
   });
@@ -378,7 +374,7 @@ describe('the list of chats', () => {
   it('names no other device while none can be connected', async () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealSync} />);
     const card = screen.getByTestId('sealed.card').textContent;
-    expect(card).toContain('Your private chats are not in this browser.');
+    expect(card).toContain("Your earlier chats can't be opened here.");
     expect(card).toContain('Start fresh');
     expect(text()).not.toMatch(/other device|Sync/);
   });

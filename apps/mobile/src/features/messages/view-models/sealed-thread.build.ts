@@ -278,9 +278,6 @@ export function sealedLines(input: Input): {
         });
         standing[line.key] = 'unreadable';
         break;
-      case 'restarted':
-        notes.push({ key: line.key, after, kind: 'restarted' });
-        break;
       case 'new_keys': {
         // Of the other one alone: what this person did on their own devices is no news to them.
         if (line.by !== input.other?.id) break;
@@ -311,7 +308,8 @@ export function sealedLines(input: Input): {
         });
         break;
       }
-      // Who came, left and named a group: of groups alone.
+      // Nothing was lost where it restarted. Who came, left and named a group is of groups alone.
+      case 'restarted':
       case 'people':
       case 'named':
       case 'left':
@@ -366,7 +364,6 @@ export function standingNotes({
     const { handle, name, onCompare } = other;
     notes.push({ key: 'alsoNamed', after, kind: 'alsoNamed', handle, name, onCompare });
   }
-  if (chat.orderDiffers) notes.push({ key: 'orderDiffers', after, kind: 'orderDiffers' });
   if (chat.isNotOpened) {
     notes.push({ key: 'notOpened', after, kind: chat.isRequest ? 'notOpened' : 'notOpenedNow' });
   }

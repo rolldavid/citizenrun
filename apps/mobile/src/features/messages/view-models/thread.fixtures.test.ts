@@ -71,6 +71,7 @@ const NAMES = [
   'threadSealedReport',
   'threadSealedReportFailed',
   'threadSealedRequest',
+  'threadSealedRequestLongName',
 ];
 
 // Every key of the API's shapes is present, null where nothing is known.
@@ -154,7 +155,10 @@ describe('the thread fixtures', () => {
       startMode: 'request',
       composer: { mode: 'open', canAttach: false, linksAllowed: false },
     });
-    expect(dataOf(threadFixtures.threadRequestIncoming).composer.mode).toBe('request');
+    expect(dataOf(threadFixtures.threadRequestIncoming)).toMatchObject({
+      seal: { asks: true },
+      composer: { mode: 'open' },
+    });
     expect(dataOf(threadFixtures.threadAwaitingReply).composer.closedReason).toBe('awaiting_reply');
     expect(dataOf(threadFixtures.threadBlocked).composer.closedReason).toBe('not_allowed');
     expect(dataOf(threadFixtures.threadPaused).composer).toMatchObject({

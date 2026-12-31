@@ -31,9 +31,7 @@ export function ThreadScreenPreview({
 }): JSX.Element {
   const panes = useMessagePanes();
   return (
-    <MessagesSplitView
-      list={panes === null ? null : <InboxListPane vm={list} box="inbox" variant="pane" />}
-    >
+    <MessagesSplitView list={panes === null ? null : <InboxListPane vm={list} variant="pane" />}>
       <ThreadScreenView vm={vm} />
     </MessagesSplitView>
   );
@@ -49,9 +47,7 @@ export function RoomScreenPreview({
 }): JSX.Element {
   const panes = useMessagePanes();
   return (
-    <MessagesSplitView
-      list={panes === null ? null : <InboxListPane vm={list} box="inbox" variant="pane" />}
-    >
+    <MessagesSplitView list={panes === null ? null : <InboxListPane vm={list} variant="pane" />}>
       <RoomScreenView vm={vm} />
     </MessagesSplitView>
   );
@@ -73,7 +69,7 @@ export function MessagesSplitPreview({
     return <InboxScreenView vm={vm} />;
   }
   return (
-    <MessagesSplitView list={<InboxListPane vm={vm} box="inbox" variant="pane" />}>
+    <MessagesSplitView list={<InboxListPane vm={vm} variant="pane" />}>
       <ThreadScreenView vm={thread} />
     </MessagesSplitView>
   );

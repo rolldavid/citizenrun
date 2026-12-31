@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useAccountReport, useChatDetails } from '@/features/sealed';
-import type { ChatSeal } from '@/features/sealed';
+import type { ChatNote, ChatSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
@@ -526,9 +526,30 @@ export function useSealedThreadViewModel(
   const onRemovingClose = useCallback(() => {
     setLocal((now) => ({ ...now, removing: null }));
   }, []);
+  const startMode = conversation === null ? (lookup.data?.startMode ?? null) : null;
+  const plain = composerState({
+    suspended: me?.status === 'suspended',
+    dmsOpen: me?.flags.dmsOpen ?? { enabled: true, message: null },
+    // Photos, videos and files of private chats come with a later step.
+    uploadsOpen: false,
+    conversation,
+    startMode,
+    refusal: refusedFor(lines),
+  });
+  // Whether it is a request is what this device knows: the server's answer may still be the one before.
+  const isAsked = chat?.isRequest ?? plain.mode === 'request';
+  const asks = isAsked && plain.closedReason !== 'suspended' && shut === null;
+  const isPausedForAll = me?.flags.dmsOpen.enabled === false;
+  // The field stays open under somebody who asks: an answer is a yes.
+  const composer: typeof plain = isPausedForAll
+    ? { ...plain, mode: 'closed', closedReason: plain.closedReason ?? 'dms_paused' }
+    : plain.mode === 'request' || (isAsked && plain.closedReason !== 'suspended')
+      ? { ...plain, mode: 'open', closedReason: null }
+      : plain;
   const seal: ChatSeal = {
     notes: drawn.notes,
     isRequest: chat?.isRequest ?? null,
+    asks,
     canDelete: chat === null || chat.isRequest || !chat.isNotOpened,
     removing:
       removing === null
@@ -552,25 +573,6 @@ export function useSealedThreadViewModel(
     onReport,
     details,
   };
-
-  const startMode = conversation === null ? (lookup.data?.startMode ?? null) : null;
-  const plain = composerState({
-    suspended: me?.status === 'suspended',
-    dmsOpen: me?.flags.dmsOpen ?? { enabled: true, message: null },
-    // Photos, videos and files of private chats come with a later step.
-    uploadsOpen: false,
-    conversation,
-    startMode,
-    refusal: refusedFor(lines),
-  });
-  // Whether it is a request is what this device knows: the server's answer may still be the one before.
-  const isShutForAll = plain.closedReason === 'suspended' || plain.closedReason === 'dms_paused';
-  const composer: typeof plain =
-    chat?.isRequest === true && !isShutForAll
-      ? { ...plain, mode: 'request', closedReason: null }
-      : plain.mode === 'closed'
-        ? plain
-        : { ...plain, mode: plain.mode === 'request' && chat !== null ? 'open' : plain.mode };
 
   const toConfirm = isLost ? null : (opened?.chat ?? null);
   const isConfirmed = useConfirmed(appFocused, toConfirm, thread);
@@ -624,6 +626,14 @@ export function useSealedThreadViewModel(
     setLocal((now) => ({ ...now, sharing: null }));
   }, []);
 
+  const { accept: acceptOld, setMuted, deleteConversation } = actions;
+  const acceptAsker = useCallback(async (): Promise<void> => {
+    // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
+    await (listed === null ? acceptOld() : chats.accept({ chat: listed }));
+    invalidateConversationLists(client);
+    if (conversationId === null) return;
+    void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
+  }, [acceptOld, chats, client, conversationId, listed]);
   const canSend = mode === 'open' && shut === null;
   const onSend = useCallback(
     (text: string) => {
@@ -641,14 +651,22 @@ export function useSealedThreadViewModel(
         sentHere: new Set([...now.sentHere, ...ids]),
         sharing: null,
       }));
+      let isRefused = false;
       const send = async (): Promise<void> => {
+        if (asks) {
+          await acceptAsker().catch((error: unknown) => {
+            isRefused = true;
+            throw error;
+          });
+        }
         const into = opened ?? (await chats.chatWith({ person: otherId }));
         for (const part of parts) await chats.send({ chat: into, ...part, replyTo: null });
         void refreshSealed(client);
       };
       send().catch((error: unknown) => {
         const isElsewhere = isSomebodyElse(error);
-        if (!isElsewhere && (error as { code?: unknown }).code !== 'content_invalid') {
+        const isUnsendable = (error as { code?: unknown }).code === 'content_invalid';
+        if (!isElsewhere && !isUnsendable && !isRefused) {
           showFailure(error);
           return;
         }
@@ -657,10 +675,13 @@ export function useSealedThreadViewModel(
         keepPrivateDraft(routeId, typed === '' ? text : `${text}\n${typed}`);
         setLocal((now) => ({ ...now, sharing, returned: now.returned + 1 }));
         if (isElsewhere) onSomebodyElse();
-        else showToast({ kind: 'unsendable' });
+        else if (isUnsendable) showToast({ kind: 'unsendable' });
+        else showFailure(error);
       });
     },
     [
+      acceptAsker,
+      asks,
       canSend,
       chats,
       client,
@@ -674,20 +695,14 @@ export function useSealedThreadViewModel(
     ],
   );
 
-  const { accept: acceptOld, setMuted, deleteConversation } = actions;
   const onAccept = useCallback(() => {
     setLocal((now) => ({ ...now, answering: 'accept' }));
-    // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
-    (listed === null ? acceptOld() : chats.accept({ chat: listed }))
-      .then(() => {
-        invalidateConversationLists(client);
-        if (conversationId === null) return;
-        void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
-      }, onFailed)
+    acceptAsker()
+      .catch(onFailed)
       .finally(() => {
         setLocal((now) => ({ ...now, answering: null }));
       });
-  }, [acceptOld, chats, client, conversationId, listed, onFailed]);
+  }, [acceptAsker, onFailed]);
 
   // Reading: the furthest message on screen, while the app and this chat are in front.
   const visible = useRef<ReadonlySet<string>>(new Set());
@@ -789,8 +804,11 @@ export function useSealedThreadViewModel(
   const otherHandle = other?.handle ?? '';
   const isClockWrong = device.data?.isClockWrong === true;
   const hasWaitedLong = useWaitedLong(chat?.unconfirmed?.since ?? null) && online;
+  // It is said of the private part alone, and only where that is what the two have.
+  const isEncrypted = !isUnsure && (chat !== null || canSend);
   const notes = useMemo(() => {
-    const all = [
+    const all: ChatNote[] = [
+      ...(isEncrypted ? [{ key: 'encrypted', after: null, kind: 'encrypted' } as const] : []),
       ...drawn.notes,
       ...standingNotes({
         chat: chat ?? pages?.[0]?.chat ?? null,
@@ -806,6 +824,7 @@ export function useSealedThreadViewModel(
     ];
     return !isAtOld || newestOld === null ? all : withOld(all, newestOld);
   }, [
+    isEncrypted,
     drawn.notes,
     chat,
     pages,

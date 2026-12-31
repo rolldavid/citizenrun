@@ -16,20 +16,14 @@ import {
 } from '../data/use-sealed-chats';
 
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
-import {
-  asElsewhere,
-  asSilent,
-  unnamedIn,
-  withSealedRequests,
-  withSealedRows,
-} from './sealed-inbox.build';
+import { asSilent, unnamedIn, withSealedRows } from './sealed-inbox.build';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
 const NO_CHATS = [] as const;
 const SECOND_MS = 1_000;
 
-/** The inbox and Requests with what this device holds of the private chats. */
+/** The inbox with what this device holds of the private chats. */
 export function useSealedInboxViewModel(
   input: InboxRouteInput,
   open: OpenChats,
@@ -84,23 +78,18 @@ export function useSealedInboxViewModel(
   }, [state, hasTwoLists, isElsewhere, isNews, isClosed, onGo, onTold, onSync, onClose, sync]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
-  const requests = vm.status === 'ready' ? vm.data.conversations.items : NO_CHATS;
+  const askers = vm.status === 'ready' ? vm.data.askers : NO_CHATS;
   const filter = vm.status === 'ready' ? vm.data.chats.filter : 'all';
   const isHere = open.place === 'here';
   // A reload forgets whom the person pressed on. The device has their name.
   const named = useNamesHere(open, unnamedIn(list, recipientFor)).data;
   const items = useMemo(() => {
-    if (!isHere) return asElsewhere(rows);
+    if (!isHere) return asSilent(rows);
     const personOf = (id: string) => recipientFor(id) ?? named?.[id] ?? null;
     const takesDms = filter === 'all' || filter === 'dm';
     return asSilent(withSealedRows(rows, list, { takesDms, personOf }));
   }, [rows, list, filter, isHere, named]);
-  const askers = useMemo(() => requests.map(({ conversation }) => conversation.other), [requests]);
   useSeenNames(open, askers, null);
-  const asked = useMemo(
-    () => (isHere ? asSilent(withSealedRequests(requests, list)) : asElsewhere(requests)),
-    [requests, list, isHere],
-  );
   if (vm.status !== 'ready') return vm;
   const { data } = vm;
   return {
@@ -108,7 +97,6 @@ export function useSealedInboxViewModel(
     data: {
       ...data,
       chats: { ...data.chats, list: { ...data.chats.list, items } },
-      conversations: { ...data.conversations, items: asked },
       seal,
     },
   };

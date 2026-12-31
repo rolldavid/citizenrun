@@ -94,7 +94,7 @@ vi.mock('expo-image', () => ({
 }));
 
 // The pane's view-model is the connected hook, which needs a session and a server. This stands in
-// for it: it keeps what the route gave it and answers a ready inbox with that route's box and row.
+// for it: it keeps what the route gave it and answers a ready inbox with that route's row.
 const seen = vi.hoisted(() => {
   const state: { inputs: InboxRouteInput[] } = { inputs: [] };
   return state;
@@ -104,7 +104,7 @@ vi.mock('../view-models/use-inbox-view-model', async () => {
   return {
     useInboxViewModel: (input: InboxRouteInput): InboxViewModel => {
       seen.inputs.push(input);
-      const ready = input.box === 'requests' ? fixtures.requestsReady : fixtures.inboxReady;
+      const ready = fixtures.inboxReady;
       if (ready.status !== 'ready') {
         throw new Error('the fixture is not a ready state');
       }
@@ -112,7 +112,6 @@ vi.mock('../view-models/use-inbox-view-model', async () => {
         ...ready,
         data: {
           ...ready.data,
-          box: input.box,
           selectedId: input.selectedId,
         },
       };
@@ -223,7 +222,6 @@ describe('MessagesLayout', () => {
     expect(within(pane).queryByTestId('shell.app-bar-back')).toBeNull();
     expect(pane.querySelector('[role="main"]')).toBeNull();
     expect(lastInput()).toEqual({
-      box: 'inbox',
       selectedId: null,
       selectedKind: null,
       share: false,
@@ -239,104 +237,38 @@ describe('MessagesLayout', () => {
     expect(screen.getByTestId('messages.list-pane').style.width).toBe('300px');
     expect(screen.getByTestId('test.stack')).toBeTruthy();
     expect(lastInput()).toEqual({
-      box: 'inbox',
       selectedId: THREAD,
       selectedKind: 'dm',
       share: false,
     });
   });
 
-  it('the pane remembers the box', () => {
-    setRoute('/chats/requests');
+  it('the pane marks the row of what is open, and stays while that changes', () => {
+    setRoute('/chats');
     draw(EXPANDED);
-    expect(lastInput()).toEqual({
-      box: 'requests',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-    expect(headed()).toBe('Requests');
+    const none = { selectedId: null, selectedKind: null, share: false };
+    expect(lastInput()).toEqual(none);
+    expect(headed()).toBe('Chats');
     const stack = screen.getByTestId('test.stack');
-
-    // A thread opened from Requests: the pane keeps that box and marks the thread's row.
-    act(() => {
-      setRoute(`/chats/dm/${THREAD}`);
-    });
-    expect(lastInput()).toEqual({
-      box: 'requests',
-      selectedId: THREAD,
-      selectedKind: 'dm',
-      share: false,
-    });
-    expect(headed()).toBe('Requests');
+    for (const kind of ['dm', 'discussion'] as const) {
+      act(() => {
+        setRoute(`/chats/${kind}/${THREAD}`);
+      });
+      expect(lastInput()).toEqual({ selectedId: THREAD, selectedKind: kind, share: false });
+    }
     // The stack at its right was not drawn anew.
     expect(screen.getByTestId('test.stack')).toBe(stack);
-
-    // Back on the inbox, then on a thread: the inbox is the box it keeps.
-    act(() => {
-      setRoute('/chats');
-    });
-    expect(lastInput()).toEqual({
-      box: 'inbox',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-    act(() => {
-      setRoute(`/chats/dm/${THREAD}`);
-    });
-    expect(lastInput()).toEqual({
-      box: 'inbox',
-      selectedId: THREAD,
-      selectedKind: 'dm',
-      share: false,
-    });
-    expect(headed()).toBe('Chats');
-
     // A pair with no conversation yet is no row: nothing is marked.
     act(() => {
       setRoute('/chats/dm/to-01890000-0000-7000-8000-000000002802');
     });
-    expect(lastInput()).toEqual({
-      box: 'inbox',
-      selectedId: null,
-      selectedKind: null,
-      share: false,
-    });
-  });
-
-  it('a first render on a thread uses the inbox', () => {
-    setRoute(`/chats/dm/${THREAD}`);
-    draw(EXPANDED);
-    expect(lastInput()).toEqual({
-      box: 'inbox',
-      selectedId: THREAD,
-      selectedKind: 'dm',
-      share: false,
-    });
-    expect(headed()).toBe('Chats');
-  });
-
-  it('a room opens beside the chats, with its row marked', () => {
-    setRoute('/chats/requests');
-    draw(EXPANDED);
-    act(() => {
-      setRoute(`/chats/discussion/${THREAD}`);
-    });
-    expect(lastInput()).toEqual({
-      box: 'inbox',
-      selectedId: THREAD,
-      selectedKind: 'discussion',
-      share: false,
-    });
-    expect(headed()).toBe('Chats');
+    expect(lastInput()).toEqual(none);
   });
 
   it('the share request reaches the pane', () => {
     setRoute('/chats', { share: '1' });
     draw(EXPANDED);
     expect(lastInput()).toEqual({
-      box: 'inbox',
       selectedId: null,
       selectedKind: null,
       share: true,
@@ -349,7 +281,7 @@ function drawInbox(viewport: readonly [number, number], stack: ReactElement | nu
   cleanup();
   setRoute('/chats');
   setViewport(viewport[0], viewport[1]);
-  renderWithProviders(<MessagesLayout>{stack ?? <InboxScreen box="inbox" />}</MessagesLayout>);
+  renderWithProviders(<MessagesLayout>{stack ?? <InboxScreen />}</MessagesLayout>);
 }
 
 const searchField = (): HTMLInputElement => screen.getByTestId('messages.picker-search');
@@ -424,7 +356,7 @@ describe('the first view the server wrote for Chats', () => {
       setViewport(viewport[0], viewport[1]);
       renderWithProviders(
         <MessagesLayout>
-          <InboxScreen box="inbox" />
+          <InboxScreen />
         </MessagesLayout>,
       );
       expect(linksFake.calls.filter((call) => call.op === 'removePublicHero')).toEqual([

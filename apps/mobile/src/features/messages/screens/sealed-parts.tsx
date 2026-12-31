@@ -40,7 +40,7 @@ export function SealedInbox({
   const vm = useSealedInboxViewModel(input, open, fresh);
   return (
     <>
-      <InboxListPane vm={vm} box={input.box} variant={variant} />
+      <InboxListPane vm={vm} variant={variant} />
       <ReauthLayer vm={fresh.reauth} />
     </>
   );
