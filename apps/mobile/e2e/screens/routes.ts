@@ -3973,6 +3973,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-settings-keep-sign-out',
+    path: '/dev/screens/settings/settingsKeepSignOut',
+    auth: 'none',
+  },
+  {
+    id: 'settings-settings-keep-remove',
+    path: '/dev/screens/settings/settingsKeepRemove',
+    auth: 'none',
+  },
+  {
     id: 'settings-settings-support',
     path: '/dev/screens/settings/settingsSupport',
     auth: 'none',
@@ -4313,6 +4323,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-private-chats-places-leaving-unkept',
     path: '/dev/screens/settings-private-chats/placesLeavingUnkept',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-lost',
+    path: '/dev/screens/settings-private-chats/placesLeavingLost',
     auth: 'none',
   },
   {
@@ -7727,8 +7742,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'messages-inbox-seal-recovery',
-    path: '/dev/screens/messages/inboxSealRecovery',
+    id: 'messages-inbox-seal-missing',
+    path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
   },
   { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
@@ -8463,6 +8478,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-sealed-not-linked',
     path: '/dev/screens/messages-id/threadSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-locked',
+    path: '/dev/screens/messages-id/threadSealedLocked',
     auth: 'none',
   },
   {
