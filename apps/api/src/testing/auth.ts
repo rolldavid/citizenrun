@@ -14,13 +14,14 @@ export async function signIn(
   db: Db,
   user: { id: string },
   kind: 'bearer' | 'cookie',
-  options: { authenticatedAt?: Date; expiresAt?: Date } = {},
+  options: { authenticatedAt?: Date; expiresAt?: Date; lastSeenAt?: Date | null } = {},
 ): Promise<TestAuth> {
   const { token } = await insertSession(db, {
     userId: user.id,
     platform: kind === 'bearer' ? 'ios' : 'web',
     ...(options.authenticatedAt === undefined ? {} : { authenticatedAt: options.authenticatedAt }),
     ...(options.expiresAt === undefined ? {} : { expiresAt: options.expiresAt }),
+    ...(options.lastSeenAt === undefined ? {} : { lastSeenAt: options.lastSeenAt }),
   });
   return { kind, token };
 }
