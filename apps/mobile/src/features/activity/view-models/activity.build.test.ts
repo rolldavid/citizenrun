@@ -330,6 +330,8 @@ describe('isShownInActivity', () => {
       'export_ready',
       'chat_removed',
       'chat_read_only',
+      'way_in_added',
+      'way_in_removed',
     ] as const) {
       expect(isShownInActivity({ ...VIEWS.account_notice, notice }), notice).toBe(true);
     }
@@ -426,6 +428,8 @@ describe('activityHref', () => {
       profile_reset: '/profile',
       chat_removed: '/activity',
       chat_read_only: '/activity',
+      way_in_added: '/settings/account',
+      way_in_removed: '/settings/account',
     } as const;
     for (const [notice, href] of Object.entries(notices)) {
       expect(

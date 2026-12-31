@@ -19,6 +19,7 @@ import type {
 
 import type {
   AccountDeletionView,
+  AddPasskeyBody,
   ChangeIssuesBody,
   CheckHandleParams,
   ConsentState,
@@ -32,6 +33,7 @@ import type {
   LocationResult,
   Me,
   NotificationSettings,
+  PasskeyList,
   RecordAgeSignalBody,
   RecordAppEventsBody,
   RecordConsentBody,
@@ -1619,6 +1621,266 @@ export const useSkipOnboardingStep = <TError = ErrorType<ErrorEnvelope>, TContex
 > => {
   return useMutation(getSkipOnboardingStepMutationOptions(options), queryClient);
 };
+export const getListPasskeysUrl = () => {
+  return `/v1/me/passkeys`;
+};
+
+export const listPasskeys = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PasskeyList> => {
+  return apiFetch<PasskeyList>(getListPasskeysUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPasskeysQueryKey = () => {
+  return [`/v1/me/passkeys`] as const;
+};
+
+export const getListPasskeysQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPasskeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPasskeysQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPasskeys>>> = ({ signal }) =>
+    listPasskeys({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPasskeys>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPasskeysQueryResult = NonNullable<Awaited<ReturnType<typeof listPasskeys>>>;
+export type ListPasskeysQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPasskeys<
+  TData = Awaited<ReturnType<typeof listPasskeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPasskeys>>,
+          TError,
+          Awaited<ReturnType<typeof listPasskeys>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPasskeys<
+  TData = Awaited<ReturnType<typeof listPasskeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPasskeys>>,
+          TError,
+          Awaited<ReturnType<typeof listPasskeys>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPasskeys<
+  TData = Awaited<ReturnType<typeof listPasskeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPasskeys<
+  TData = Awaited<ReturnType<typeof listPasskeys>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPasskeys>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPasskeysQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAddPasskeyUrl = () => {
+  return `/v1/me/passkeys`;
+};
+
+export const addPasskey = async (
+  addPasskeyBody: AddPasskeyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getAddPasskeyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(addPasskeyBody),
+  });
+};
+
+export const getAddPasskeyMutationKey = () => ['addPasskey'] as const;
+
+export const getAddPasskeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addPasskey>>,
+    TError,
+    AddPasskeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addPasskey>>,
+  TError,
+  AddPasskeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddPasskeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addPasskey>>,
+    AddPasskeyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addPasskey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddPasskeyMutationResult = NonNullable<Awaited<ReturnType<typeof addPasskey>>>;
+export type AddPasskeyMutationBody = AddPasskeyBody;
+export type AddPasskeyMutationError = ErrorType<ErrorEnvelope>;
+export type AddPasskeyMutationVariables = { data: AddPasskeyBody };
+
+export const useAddPasskey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addPasskey>>,
+      TError,
+      AddPasskeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addPasskey>>,
+  TError,
+  AddPasskeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getAddPasskeyMutationOptions(options), queryClient);
+};
+export const getRemovePasskeyUrl = (id: string) => {
+  return `/v1/me/passkeys/${id}`;
+};
+
+export const removePasskey = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRemovePasskeyUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getRemovePasskeyMutationKey = () => ['removePasskey'] as const;
+
+export const getRemovePasskeyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removePasskey>>,
+    TError,
+    RemovePasskeyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removePasskey>>,
+  TError,
+  RemovePasskeyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemovePasskeyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removePasskey>>,
+    RemovePasskeyMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return removePasskey(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemovePasskeyMutationResult = NonNullable<Awaited<ReturnType<typeof removePasskey>>>;
+
+export type RemovePasskeyMutationError = ErrorType<ErrorEnvelope>;
+export type RemovePasskeyMutationVariables = { id: string };
+
+export const useRemovePasskey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removePasskey>>,
+      TError,
+      RemovePasskeyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removePasskey>>,
+  TError,
+  RemovePasskeyMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemovePasskeyMutationOptions(options), queryClient);
+};
 export const getRegisterPushTokenUrl = () => {
   return `/v1/me/push-tokens`;
 };
@@ -1698,4 +1960,82 @@ export const useRegisterPushToken = <TError = ErrorType<ErrorEnvelope>, TContext
   TContext
 > => {
   return useMutation(getRegisterPushTokenMutationOptions(options), queryClient);
+};
+export const getRemoveSignInMethodUrl = (method: 'email' | 'google') => {
+  return `/v1/me/sign-in-methods/${method}`;
+};
+
+export const removeSignInMethod = async (
+  method: 'email' | 'google',
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRemoveSignInMethodUrl(method), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getRemoveSignInMethodMutationKey = () => ['removeSignInMethod'] as const;
+
+export const getRemoveSignInMethodMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeSignInMethod>>,
+    TError,
+    RemoveSignInMethodMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeSignInMethod>>,
+  TError,
+  RemoveSignInMethodMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveSignInMethodMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeSignInMethod>>,
+    RemoveSignInMethodMutationVariables
+  > = (props) => {
+    const { method } = props ?? {};
+
+    return removeSignInMethod(method, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveSignInMethodMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeSignInMethod>>
+>;
+
+export type RemoveSignInMethodMutationError = ErrorType<ErrorEnvelope>;
+export type RemoveSignInMethodMutationVariables = { method: 'email' | 'google' };
+
+export const useRemoveSignInMethod = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeSignInMethod>>,
+      TError,
+      RemoveSignInMethodMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeSignInMethod>>,
+  TError,
+  RemoveSignInMethodMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveSignInMethodMutationOptions(options), queryClient);
 };

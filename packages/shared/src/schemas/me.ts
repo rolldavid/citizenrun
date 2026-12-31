@@ -214,6 +214,8 @@ export const MeSchema = z
     email: z.string().nullable(),
     emailStatus: z.enum(['ok', 'bounced', 'complained', 'disabled']),
     signInMethods: z.array(z.enum(['email', 'apple', 'google'])),
+    /** How many passkeys sign the account in. */
+    passkeyCount: z.number().int().min(0),
     role: z.enum(['user', 'admin']),
     status: z.enum(['active', 'suspended']),
     suspension: z.object({ reason: SuspendedReasonSchema, since: InstantSchema }).nullable(),

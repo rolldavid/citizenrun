@@ -8,6 +8,7 @@ import {
   issues,
   markAccountDeleting,
   offices,
+  passkeys,
   READ_PAGE_ROWS,
   userDistricts,
   users,
@@ -274,6 +275,12 @@ describe('the export file', () => {
     const media = await getTestBucket('media');
     const kind = await insertEveryKind(getTestDb(), media, testKeys(), now);
     const user = await userRow(kind.user.id);
+    const keys = await getTestDb()
+      .select()
+      .from(passkeys)
+      .where(eq(passkeys.userId, kind.user.id))
+      .orderBy(asc(passkeys.createdAt));
+    expect(keys.length).toBeGreaterThan(0);
 
     const file = await buildExportFile(getTestDb(), media, kind.user.id, now, NO_FEATURE_ROWS);
 
@@ -281,8 +288,16 @@ describe('the export file', () => {
       { provider: 'email', email: kind.user.email, createdAt: user.createdAt.toISOString() },
       { provider: 'apple', email: kind.user.email, createdAt: now.toISOString() },
       { provider: 'google', email: kind.user.email, createdAt: now.toISOString() },
+      ...keys.map(({ createdAt, removedAt }) => ({
+        provider: removedAt === null ? 'passkey' : 'removed_passkey',
+        email: null,
+        createdAt: createdAt.toISOString(),
+      })),
     ]);
     const text = JSON.stringify(file.signInMethods);
+    for (const { credentialId } of keys) {
+      expect(text).not.toContain(credentialId);
+    }
     for (const value of [kind.apple.subject, kind.apple.clientId, kind.apple.refreshToken]) {
       expect(text).not.toContain(value);
     }

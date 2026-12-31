@@ -637,6 +637,20 @@ describe('renderPush, social types', () => {
     );
   });
 
+  it('a change of the ways to sign in opens the account settings', () => {
+    const cases = [
+      ['way_in_added', 'A way to sign in was added to your account.'],
+      ['way_in_removed', 'A way to sign in was removed from your account.'],
+    ] as const;
+    for (const [kind, sentence] of cases) {
+      const row = notice(kind, 'user');
+      expect(renderPush([row], { ...ctx, supportEmail: null })).toMatchObject({
+        body: sentence,
+        data: { url: '/settings/account', nid: row.id, t: 'account_notice' },
+      });
+    }
+  });
+
   it('a sanction in a chat names the address to write to, and not the chat', () => {
     const cases = [
       ['chat_removed', 'You can no longer take part in one of your chats.'],
