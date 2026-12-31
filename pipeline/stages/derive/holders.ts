@@ -3571,9 +3571,8 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         input.baselinePeriod ??
         `${String(Number(input.today.slice(0, 4)) - 1).padStart(4, '0')}-12-31`;
       const baselineApplies = unresolved.termEndedOn > baselineCutoff;
-      const baselineNames = baselineApplies
-        ? input.baselineHolderNames?.get(office.slug)
-        : undefined;
+      if (!baselineApplies) return;
+      const baselineNames = input.baselineHolderNames?.get(office.slug);
 
       const markedKeys: string[] = [];
       for (const holder of sourced) {
