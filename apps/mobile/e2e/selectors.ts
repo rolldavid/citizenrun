@@ -352,8 +352,9 @@ export const SELECTORS = {
     unverified: 'messages.unverified',
     // Accept, in the composer's place in a private request.
     requestAccept: 'messages.request-accept',
-    // The button that opens the conversation's menu.
+    // The button that opens the conversation's menu, and the way to the page of the other person.
     menu: 'messages.menu',
+    threadProfile: 'messages.thread-profile',
     // In a room: the line over what is new, the way to the newest message, the way in for somebody
     // outside, and the question before one leaves.
     newLine: 'messages.new-line',
@@ -423,8 +424,9 @@ export const SELECTORS = {
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
-    // Another user's profile.
+    // Another user's profile, and the button of its menu on a wide window.
     menu: 'profile.menu',
+    more: 'profile.more',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',

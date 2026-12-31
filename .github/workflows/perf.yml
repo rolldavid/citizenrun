@@ -8,8 +8,9 @@ name: perf
 # One dispatch starts one measurement, and no input is required, so each job can be dispatched
 # with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs, and
 # `-f run=lighthouse -f lighthouse_paths=<paths>` for the lighthouse job. The rooms job takes
-# `-f run=rooms`, with rooms_minutes and rooms_delay_ms if wanted. The account job takes `-f run=account`
-# alone; it needs no staging, no secret and no account either.
+# `-f run=rooms`, with rooms_minutes and rooms_delay_ms if wanted, and rooms_only=rush for
+# the rush of joins alone. The account job takes `-f run=account` alone; it needs no staging, no
+# secret and no account either.
 on:
   workflow_dispatch:
     inputs:
@@ -47,6 +48,12 @@ on:
         required: false
         type: string
         default: '1'
+      rooms_only:
+        description: Run the crowded rooms and the rush of joins alone
+        required: false
+        type: choice
+        options: [all, rush]
+        default: all
 
 permissions:
   contents: read
@@ -206,10 +213,13 @@ jobs:
         env:
           MINUTES: ${{ inputs.rooms_minutes }}
           DELAY_MS: ${{ inputs.rooms_delay_ms }}
+          ONLY: ${{ inputs.rooms_only }}
         run: |
+          only=()
+          if [[ "$ONLY" == rush ]]; then only=(--only rush); fi
           ulimit -n 65536
           mkdir -p perf-results
-          pnpm exec tsx scripts/perf/rooms.ts --server-url postgres://citizenrun:citizenrun@127.0.0.1:5432/citizenrun --minutes "$MINUTES" --delay-ms "$DELAY_MS" --out perf-results/rooms.json
+          pnpm exec tsx scripts/perf/rooms.ts --server-url postgres://citizenrun:citizenrun@127.0.0.1:5432/citizenrun --minutes "$MINUTES" --delay-ms "$DELAY_MS" "${only[@]}" --out perf-results/rooms.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

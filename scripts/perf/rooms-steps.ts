@@ -8,7 +8,13 @@ import { DISCUSSION_MEMBER_LIMIT, newId } from '@citizenrun/shared';
 import { Crowd } from './rooms-crowd.ts';
 import type { Account } from './rooms-crowd.ts';
 import { ROOMS_LIMITS } from './rooms-report.ts';
-import type { ChatListResult, PhaseResult, RushResult, StepResults } from './rooms-report.ts';
+import type {
+  ChatListResult,
+  PhaseResult,
+  ReturnResult,
+  RushResult,
+  StepResults,
+} from './rooms-report.ts';
 
 type Pool = ReturnType<typeof createPool>;
 
@@ -22,8 +28,6 @@ const LISTS_PER_SECOND = 5;
 /** In one of so many chats the newest message is by the one who is blocked. */
 const BLOCKED_EVERY = 10;
 const WRITERS_AT_ONCE = 5;
-/** Joins into one room are one after the other, so the last of a rush waits for minutes. */
-const RUSH_LIMIT_MS = 600_000;
 
 export type Place = { jurisdictionId: string; districtId: string };
 export type Discussion = { roomId: string; officeId: string };
@@ -113,6 +117,8 @@ export type StepsInput = {
   readers: readonly Account[];
   chats: number;
   rushers: readonly Account[];
+  /** Leaves out the steps before the rush. */
+  onlyRush: boolean;
   run: RunParts;
 };
 
@@ -145,13 +151,18 @@ async function rushInto(
     [room.roomId],
   );
   const start = performance.now();
-  const rushing = crowd.rush(rushers, RUSH_LIMIT_MS).then((tally) => ({
-    tally,
+  const rushing = crowd.rush(rushers).then((result) => ({
+    ...result,
     seconds: Math.round((performance.now() - start) / 1_000),
   }));
   const name = `${String(rushers.length)} joins at once, ${part.name}`;
-  phases.push(...(await run([{ ...part, name }], ROOMS_LIMITS.normalPerSecond)));
-  const { tally, seconds } = await rushing;
+  let rushed: Awaited<typeof rushing>;
+  try {
+    phases.push(...(await run([{ ...part, name }], ROOMS_LIMITS.normalPerSecond)));
+    rushed = await rushing;
+  } finally {
+    crowd.close();
+  }
   const { rows } = await pool.query<{ members: number; counted: number }>(
     `select (select count(*)::int from room_members where room_id = $1 and status = 'active')
               as members,
@@ -160,23 +171,25 @@ async function rushInto(
   );
   const [members, counted] = [rows[0]?.members ?? 0, rows[0]?.counted ?? 0];
   const joined = members - (before[0]?.members ?? 0);
-  return { people: rushers.length, joined, counted, members, seconds, tally };
+  return { people: rushers.length, joined, counted, members, ...rushed };
+}
+
+async function loseAll(input: StepsInput, phases: PhaseResult[]): Promise<ReturnResult> {
+  const { seconds, full, run } = input;
+  const losing = sleep((seconds * 1_000) / 4).then(() =>
+    full.crowd.loseSockets(ROOMS_LIMITS.backWithinMs),
+  );
+  const name = `${full.name}, all sockets lost at once`;
+  phases.push(...(await run([{ ...full, name }], ROOMS_LIMITS.normalPerSecond)));
+  return losing;
 }
 
 /** The four steps, one after the other; adds a part for each room to `phases`. */
 export async function runSteps(input: StepsInput, phases: PhaseResult[]): Promise<StepResults> {
-  const { baseUrl, seconds, full, members, run } = input;
+  const { baseUrl, full, members, run, onlyRush } = input;
   const perSecond = ROOMS_LIMITS.normalPerSecond;
-
-  const losing = sleep((seconds * 1_000) / 4).then(() =>
-    full.crowd.loseSockets(ROOMS_LIMITS.backWithinMs),
-  );
-  phases.push(
-    ...(await run([{ ...full, name: `${full.name}, all sockets lost at once` }], perSecond)),
-  );
-  const sockets = await losing;
-
-  const chatList = await longLists(input, phases);
+  const sockets = onlyRush ? null : await loseAll(input, phases);
+  const chatList = onlyRush ? null : await longLists(input, phases);
   full.crowd.close();
 
   const rooms = [{ roomId: full.roomId, officeId: input.fullOffice }, ...input.others];

@@ -14,6 +14,7 @@ import {
   civicclerkUrl,
   detectCivicClerkTurnoverEvents,
   detectCivicClerkTurnoverInMeeting,
+  extractCivicClerkPassedAppointments,
   extractCivicClerkRosterFromMeetings,
   extractCivicClerkSittingRoster,
   extractCivicClerkUpcomingMeetings,
@@ -577,5 +578,109 @@ describe('CivicClerk', () => {
       readOn: '2026-12-15',
     });
     expect(pureRoster.rows).toEqual([]);
+  });
+
+  it('extracts nested passed council appointment orders (Biddeford Order 2026.125 pattern) while rejecting empty parents, failed items, and advisory committees', () => {
+    const biddefordTenant: CivicClerkTenant = {
+      slug: 'biddefordme',
+      jurisdiction: 'City of Biddeford',
+      state: 'ME',
+      unitKind: 'municipal',
+      primaryBody: 'City Council',
+      censusPid6: '166151',
+    };
+
+    const meetingJson = {
+      id: 3797,
+      items: [
+        {
+          id: 9001,
+          agendaObjectItemNumber: '9',
+          agendaObjectItemName: 'Appointments',
+          agendaObjectItemDescription: 'Council appointment actions',
+          minutesItemVotes: [],
+          childItems: [
+            {
+              id: 9002,
+              agendaObjectItemNumber: '2026.125',
+              agendaObjectItemName: 'Order 2026.125 — Appointment to fill Ward 4 Councilor vacancy',
+              agendaObjectItemDescription:
+                'Motion by Councilor Mover, seconded by Councilor Seconder, to appoint Alex Appointee as Ward 4 City Councilor.',
+              minutesItemVotes: [
+                {
+                  motionName: 'Approve Order 2026.125',
+                  passFail: 1,
+                  yesVotes: [
+                    'Pat Voter1',
+                    'Sam Voter2',
+                    'Chris Voter3',
+                    'Dana Voter4',
+                    'Lee Voter5',
+                    'Robin Voter6',
+                  ],
+                  noVotes: [],
+                  abstainVotes: [],
+                },
+              ],
+            },
+            {
+              id: 9003,
+              agendaObjectItemNumber: '2026.126',
+              agendaObjectItemName: 'Order 2026.126 — Appointment to Ward 2 Councilor (Failed)',
+              minutesItemVotes: [
+                {
+                  motionName: 'Failed Motion',
+                  passFail: 'Fail',
+                  yesVotes: ['Pat Voter1'],
+                  noVotes: ['Sam Voter2', 'Chris Voter3'],
+                  abstainVotes: [],
+                },
+              ],
+            },
+            {
+              id: 9004,
+              agendaObjectItemNumber: '2026.127',
+              agendaObjectItemName: 'Appointment to Historic Preservation Advisory Committee',
+              minutesItemVotes: [
+                {
+                  motionName: 'Approve Committee Appointment',
+                  passFail: 1,
+                  yesVotes: ['Pat Voter1', 'Sam Voter2'],
+                  noVotes: [],
+                  abstainVotes: [],
+                },
+              ],
+            },
+            {
+              id: 9005,
+              agendaObjectItemNumber: '2026.128',
+              agendaObjectItemName: 'Discussion of Ward 4 Vacancy (title-only, no vote)',
+              minutesItemVotes: [],
+            },
+          ],
+        },
+      ],
+    };
+
+    const appointments = extractCivicClerkPassedAppointments({
+      tenant: biddefordTenant,
+      eventId: '4401',
+      eventDate: '2026-09-01',
+      json: meetingJson,
+    });
+
+    expect(appointments).toHaveLength(1);
+    expect(appointments[0]).toMatchObject({
+      tenant: 'biddefordme',
+      eventId: '4401',
+      agendaId: '3797',
+      itemId: '9002:0',
+      matterNumber: '2026.125',
+      approvalDate: '2026-09-01',
+      oathDate: null,
+      yesVoteCount: 6,
+      noVoteCount: 0,
+    });
+    expect(appointments[0]?.voters).toHaveLength(6);
   });
 });

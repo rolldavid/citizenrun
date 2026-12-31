@@ -5,7 +5,7 @@ import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
-import { openRoom } from '../../services/rooms/room.ts';
+import { openRoomInTurn } from '../../services/rooms/openings.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -57,8 +57,7 @@ type Input = {
 export function getRoomHandler(deps: Deps): Handler<RouterEnv, string, Input> {
   return async (c) => {
     const viewer = c.get('viewer');
-    const now = deps.clock.now();
     const { id } = c.req.valid('param');
-    return respond(c, RoomAccessSchema, await openRoom(deps, { viewer, id, now }));
+    return respond(c, RoomAccessSchema, await openRoomInTurn(deps, { viewer, id }));
   };
 }

@@ -1,7 +1,13 @@
 // What other features draw of private chats. The sheets and the page load as they are asked for.
 export { ChatsCardRow, ChatsSealLayer } from './components/chats-card';
 export { ExportBlock } from './components/export-block';
-export { DetailsLayer, DevicesPart, KeepLayer, loadSealedParts } from './components/layers';
+export {
+  DetailsLayer,
+  DevicesPart,
+  KeepLayer,
+  SyncLayer,
+  loadSealedParts,
+} from './components/layers';
 export type { KeepQuestionProps } from './components/keep-question';
 export { SaveFileDialog, SignOutDialog } from './components/questions';
 export { ReportDialog } from './components/report-dialog';

@@ -212,6 +212,30 @@ describe('opening the private chats', () => {
     expect(privateCoreFake.opened).toEqual(['session']);
   });
 
+  it('reports somebody from a browser without them, and blocks as well', async () => {
+    const report = { id: newId(), person: OTHER_ID };
+    const done: StubReply = { kind: 'empty', status: 204 };
+    stub.use([
+      { method: 'GET', path: '/v1/chat-devices', reply: devices(['an-entry']) },
+      { method: 'POST', path: '/v1/protected-reports', reply: json(200, { received: true }) },
+      { method: 'POST', path: `/v1/users/${OTHER_ID}/block`, reply: done },
+    ]);
+    openPrivateChats(FIXTURE_USER_ID);
+    const { chats, place } = await opened();
+    expect(place).toBe('elsewhere');
+    await chats.report(report);
+    const said = stub.requests.slice(1).map(({ path, body }) => [path, body]);
+    expect(said).toEqual([
+      ['/v1/protected-reports', report],
+      [`/v1/users/${OTHER_ID}/block`, null],
+    ]);
+    // It is not said in the name of somebody who has signed in since.
+    vi.spyOn(storage, 'isSessionElsewhere').mockReturnValue(true);
+    await expect(chats.report(report)).rejects.toMatchObject({ code: 'closed' });
+    expect(stub.requests).toHaveLength(3);
+    vi.restoreAllMocks();
+  });
+
   it('has none where this version cannot encrypt, and asks the server nothing', async () => {
     privateCoreFake.setSupported(false);
     openPrivateChats(FIXTURE_USER_ID);

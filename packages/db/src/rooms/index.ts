@@ -1,4 +1,4 @@
-export { enterDiscussion, RoomMovedError } from './enter.ts';
+export { enterDiscussion, previewDiscussion, RoomMovedError } from './enter.ts';
 export type { EnterInput, EnterResult, EnterSource, EnterState } from './enter.ts';
 export { readExportRoomNames, readRoomsOfUser } from './export.ts';
 export type { ExportRoom } from './export.ts';
@@ -13,6 +13,7 @@ export {
   readMemberStanding,
   readRoomAtDoor,
   readRoomForMember,
+  readRoomForMembers,
   readViewerDiscussions,
 } from './state.ts';
 export type { RoomAtDoor, RoomForMember, ViewerChatState, ViewerDiscussion } from './state.ts';

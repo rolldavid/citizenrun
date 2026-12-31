@@ -1,14 +1,17 @@
 import { subjectKey } from '@citizenrun/db';
 import type { Db, DiscussionSubjectRef } from '@citizenrun/db';
-import { ROOM_DB_LANES, ROOM_DB_SLOTS } from '@citizenrun/shared';
+import { ROOM_DB_LANES, ROOM_DB_SLOTS, ROOM_DB_SLOTS_FOR_SENDS } from '@citizenrun/shared';
 
 // One popular discussion must not take the service's database connections: whoever waits for a room's
 // row holds one while waiting. So the changes of one room go one after another inside this process, all
 // rooms together use a few connections, and who has waited too long is told to come back. Those who
 // send have a lane of their own, which no number of readers can fill.
 
-/** `send`: writing and taking away; `read`: the shared reads of open rooms; `other`: all the rest. */
-export type RoomLane = 'send' | 'read' | 'other';
+/**
+ * `send`: writing and taking away; `read`: the shared reads of open rooms; `join`: those who press
+ * Discuss, many at a time; `other`: all the rest.
+ */
+export type RoomLane = 'send' | 'read' | 'join' | 'other';
 
 /** The room is busy; nothing was written. */
 export class RoomBusyError extends Error {
@@ -30,25 +33,39 @@ export type RoomGate = {
 
 /**
  * A gate of `slots` at one time in all, and in each lane of so many, one per key, with at most
- * `waiting` in line for `waitMs`, and of those `waitingPerKey` for one key.
+ * `waiting` in line for `waitMs`, and of those `waitingPerKey` for one key. The other lanes together
+ * leave `forSends` slots to the sends.
  */
 export function createRoomGate(
-  options: { slots: number; lanes: Readonly<Record<RoomLane, LaneRoom>> } = {
+  options: {
+    slots: number;
+    forSends?: number;
+    lanes: Readonly<Record<RoomLane, LaneRoom>>;
+  } = {
     slots: ROOM_DB_SLOTS,
+    forSends: ROOM_DB_SLOTS_FOR_SENDS,
     lanes: ROOM_DB_LANES,
   },
 ): RoomGate {
-  const { slots, lanes } = options;
+  const { slots, forSends = 0, lanes } = options;
   const running: Record<RoomLane, Set<string>> = {
     send: new Set(),
     read: new Set(),
+    join: new Set(),
     other: new Set(),
   };
   const queue: Waiter[] = [];
 
   function isFree(lane: RoomLane, key: string): boolean {
-    const all = running.send.size + running.read.size + running.other.size;
-    return all < slots && running[lane].size < lanes[lane].slots && !running[lane].has(key);
+    const notSends = running.read.size + running.join.size + running.other.size;
+    if (lane !== 'send' && notSends >= slots - forSends) {
+      return false;
+    }
+    return (
+      running.send.size + notSends < slots &&
+      running[lane].size < lanes[lane].slots &&
+      !running[lane].has(key)
+    );
   }
 
   // The oldest waiters whose lane and key are free, as many as there are slots.

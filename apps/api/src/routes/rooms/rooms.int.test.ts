@@ -173,13 +173,14 @@ describe('Discuss', () => {
     const seat = await office();
     const { roomId } = doorOf(await join((await memberOf(testApp)).auth, 'office', seat.id));
     let release: () => void = () => undefined;
-    const held = roomGateOf(db()).run(
-      'other',
-      roomGateOf(db()).ofRoom(roomId ?? ''),
-      () =>
-        new Promise<void>((resolve) => {
-          release = resolve;
-        }),
+    const until = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    // Who presses Discuss waits in a line of their own; everybody else's is that of the room.
+    const held = Promise.all(
+      (['join', 'other'] as const).map((lane) =>
+        roomGateOf(db()).run(lane, roomGateOf(db()).ofRoom(roomId ?? ''), () => until),
+      ),
     );
 
     const refused = await join(auth, 'office', seat.id);
@@ -196,7 +197,7 @@ describe('Discuss', () => {
     expect(waiting).toEqual({ state: 'pending', roomId: null });
     expect(await db().select().from(roomJoinIntents)).toHaveLength(1);
     expect(doorOf(await read(auth, 'office', seat.id)).state).toBe('pending');
-  });
+  }, 30_000);
 });
 
 describe('a wait for the row of the room', () => {

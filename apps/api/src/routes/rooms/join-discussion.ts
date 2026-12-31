@@ -9,7 +9,7 @@ import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
-import { joinDiscussion } from '../../services/rooms/doors.ts';
+import { joinDiscussion } from '../../services/rooms/joins.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -74,12 +74,10 @@ export function joinDiscussionHandler(deps: Deps): Handler<RouterEnv, string, In
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    const now = deps.clock.now();
     const subject = c.req.valid('param');
     const door = await joinDiscussion(deps, {
       viewer: { userId: viewer.userId, createdAt: viewer.createdAt },
       subject,
-      now,
     });
     return respond(c, DiscussionDoorSchema, door);
   };

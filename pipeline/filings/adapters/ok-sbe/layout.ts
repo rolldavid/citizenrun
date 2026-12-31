@@ -20,10 +20,16 @@ export const OK_SBE_SOURCE_ID = 'ok-sbe';
 export const OK_SBE_STATE = 'OK';
 /** The Board's Candidate Filing page, which links the year's book (the snapshot entry's `discover_get` page). */
 export const OK_SBE_PAGE = 'https://oklahoma.gov/elections/candidates/candidate-filing.html';
+/** The Board's Candidate Filing Archives index page, followed between filing cycles when the book moves to archives. */
+export const OK_SBE_ARCHIVES_PAGE =
+  'https://oklahoma.gov/elections/candidates/candidate-filing-archives.html';
 /** The host that serves the page and the book. */
 export const OK_SBE_HOST = 'oklahoma.gov';
 /** A book's path (the snapshot entry's `link_pattern`): the year is in the file name. */
 export const OK_SBE_LINK_PATTERN = /\/\d{4}-candidate-list-book\.pdf$/u;
+/** Year-scoped archive subpages linked from the archives index page. */
+export const OK_SBE_ARCHIVE_YEAR_PATTERN =
+  /^\/elections\/candidates\/candidate-filing-archives\/(\d{4})-[a-z0-9-]+\.html$/u;
 
 export const PART_MARKER = '#PART';
 export const PAGE_MARKER = '#PAGE';
@@ -111,6 +117,78 @@ export function newestBook(html: string, pageUrl: string): OkSbeBook | null {
   }
   const [newest] = [...found.keys()].sort(byteOrder).reverse();
   return newest === undefined ? null : { url: newest, label: found.get(newest) ?? '' };
+}
+
+/**
+ * Pure. The Candidate Filing Archives index link on `oklahoma.gov`, or null when the page does not
+ * link it.
+ */
+export function archiveIndexUrl(html: string, pageUrl: string): string | null {
+  const $ = load(html);
+  for (const element of $('a[href]').toArray()) {
+    const href = $(element).attr('href');
+    if (href === undefined) {
+      continue;
+    }
+    let url: URL;
+    try {
+      url = new URL(href.trim(), pageUrl);
+    } catch {
+      continue;
+    }
+    if (
+      url.protocol === 'https:' &&
+      url.hostname.toLowerCase() === OK_SBE_HOST &&
+      url.search === '' &&
+      url.pathname === '/elections/candidates/candidate-filing-archives.html'
+    ) {
+      url.hash = '';
+      return url.href;
+    }
+  }
+  return null;
+}
+
+/**
+ * Pure. Year-scoped candidate-filing archive pages on `oklahoma.gov`, sorted newest year first
+ * (then descending URL byte order).
+ */
+export function archiveYearPages(
+  html: string,
+  pageUrl: string,
+): readonly { readonly url: string; readonly year: number }[] {
+  const $ = load(html);
+  const found = new Map<string, number>();
+  for (const element of $('a[href]').toArray()) {
+    const href = $(element).attr('href');
+    if (href === undefined) {
+      continue;
+    }
+    let url: URL;
+    try {
+      url = new URL(href.trim(), pageUrl);
+    } catch {
+      continue;
+    }
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname.toLowerCase() !== OK_SBE_HOST ||
+      url.search !== ''
+    ) {
+      continue;
+    }
+    const match = OK_SBE_ARCHIVE_YEAR_PATTERN.exec(url.pathname);
+    if (match === null) {
+      continue;
+    }
+    url.hash = '';
+    if (!found.has(url.href)) {
+      found.set(url.href, Number(match[1]));
+    }
+  }
+  return [...found.entries()]
+    .map(([url, year]) => ({ url, year }))
+    .sort((a, b) => b.year - a.year || byteOrder(b.url, a.url));
 }
 
 /**
@@ -305,7 +383,63 @@ export async function fetchOkSbe(
   if (html === null) {
     throw new FilingFetchError('fetch_failed', 'the page is not in the cache');
   }
-  const book = newestBook(Buffer.from(html).toString('utf8'), page.finalUrl);
+  const pageHtml = Buffer.from(html).toString('utf8');
+  let book = newestBook(pageHtml, page.finalUrl);
+  if (book === null) {
+    const archivesUrl = archiveIndexUrl(pageHtml, page.finalUrl);
+    if (archivesUrl !== null) {
+      assertHostAvailable(ctx.run, archivesUrl);
+      const archivesPage = await fetcher.fetch({
+        url: archivesUrl,
+        class: 'adapter',
+        state: OK_SBE_STATE,
+      });
+      if (archivesPage.kind !== 'ok') {
+        throw archivesPage.kind === 'not_modified'
+          ? new FilingFetchError('fetch_failed')
+          : recordHostFailure(ctx.run, archivesUrl, archivesPage);
+      }
+      const archivesHtmlBytes = await ctx.run.bucket.getBytes(archivesPage.cacheKey);
+      if (archivesHtmlBytes !== null) {
+        const minYear = Number(ctx.run.today.slice(0, 4)) - 1;
+        const yearPages = archiveYearPages(
+          Buffer.from(archivesHtmlBytes).toString('utf8'),
+          archivesPage.finalUrl,
+        );
+        const candidates = yearPages.filter((entry) => entry.year >= minYear);
+        const toCheck = candidates.length > 0 ? candidates : yearPages.slice(0, 2);
+        for (const candidate of toCheck) {
+          assertHostAvailable(ctx.run, candidate.url);
+          const yearPage = await fetcher.fetch({
+            url: candidate.url,
+            class: 'adapter',
+            state: OK_SBE_STATE,
+          });
+          if (yearPage.kind === 'error' && yearPage.status === 404) {
+            continue;
+          }
+          if (yearPage.kind !== 'ok') {
+            throw yearPage.kind === 'not_modified'
+              ? new FilingFetchError('fetch_failed')
+              : recordHostFailure(ctx.run, candidate.url, yearPage);
+          }
+          const yearHtmlBytes = await ctx.run.bucket.getBytes(yearPage.cacheKey);
+          if (yearHtmlBytes === null) {
+            continue;
+          }
+          const archivedBook = newestBook(
+            Buffer.from(yearHtmlBytes).toString('utf8'),
+            yearPage.finalUrl,
+          );
+          if (archivedBook !== null) {
+            ctx.run.log.info('ok_sbe.book_from_archives', { archiveYear: candidate.year });
+            book = archivedBook;
+            break;
+          }
+        }
+      }
+    }
+  }
   if (book === null) {
     throw new FilingFetchError('fetch_failed', 'the page links no candidate list book');
   }

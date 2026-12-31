@@ -22,7 +22,12 @@ describe('the arguments', () => {
       joins: 5_000,
       chats: 2_000,
       delayMs: 1,
+      onlyRush: false,
     });
+  });
+
+  it('may name the rush alone', () => {
+    expect(parseRoomsArgs(['--server-url', SERVER, '--only', 'rush']).onlyRush).toBe(true);
   });
 
   it.each([
@@ -46,6 +51,7 @@ describe('the arguments', () => {
     ],
     [['--server-url', SERVER, '--minutes']],
     [['--server-url', SERVER, '--more', '1']],
+    [['--server-url', SERVER, '--only', 'fill']],
   ])('are refused when they are wrong or name another machine: %j', (argv) => {
     expect(() => parseRoomsArgs(argv)).toThrow(RoomsArgsError);
   });
@@ -115,6 +121,8 @@ function reportOf(change: {
         members: 99_900,
         seconds: 40,
         tally: { ...fine, refused: 900 },
+        opened: 5_000,
+        open: fine,
         ...change.rush,
       },
     },
@@ -128,6 +136,16 @@ describe('the limits', () => {
     // More than normal use: counted, and no failure.
     const rush = { phase: { perSecond: 20 }, requests: { send: { refused: 3 } } };
     expect(missedLimits(reportOf(rush))).toEqual([]);
+  });
+
+  it('of the rush count where it runs alone, and nothing is said of the other steps', () => {
+    const report = reportOf({});
+    const alone = { ...report, steps: { ...report.steps, sockets: null, chatList: null } };
+    expect(missedLimits(alone)).toEqual([]);
+    expect(roomsMarkdown(alone)).not.toMatch(/sockets lost at once|List of/);
+    const { rush } = report.steps;
+    const short = { ...alone, steps: { ...alone.steps, rush: { ...rush, joined: 1, opened: 1 } } };
+    expect(missedLimits(short)).toHaveLength(1);
   });
 
   it.each<[string, Parameters<typeof reportOf>[0]]>([
@@ -165,7 +183,8 @@ describe('the limits', () => {
       { chatList: { tally: { asked: 9, refused: 0, p50: 20, p95: 1_000, p99: 1_100 } } },
     ],
     ['a long list that is cut short', { chatList: { shown: 1_999 } }],
-    ['somebody who does not get in with the rush', { rush: { joined: 4_999 } }],
+    ['somebody who does not get in with the rush', { rush: { joined: 4_999, opened: 4_999 } }],
+    ['somebody who is in and cannot open the room', { rush: { opened: 4_999 } }],
     ['a room that counts wrongly after the rush', { rush: { counted: 99_899 } }],
     ['people the fill-in forgot', { report: { fill: { people: 10, joined: 9, seconds: 1 } } }],
   ])('are missed by %s', (_, change) => {

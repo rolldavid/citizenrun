@@ -85,10 +85,18 @@ export type RushResult = {
   members: number;
   seconds: number;
   tally: Tally;
+  /** Of those who came in, how many have the room open; and what they asked for it. */
+  opened: number;
+  open: Tally;
 };
 
 /** The steps after the parts of the one room. */
-export type StepResults = { sockets: ReturnResult; chatList: ChatListResult; rush: RushResult };
+export type StepResults = {
+  /** Null in a run of the rush alone, as is the list of chats. */
+  sockets: ReturnResult | null;
+  chatList: ChatListResult | null;
+  rush: RushResult;
+};
 
 export type RoomsReport = {
   members: number;
@@ -155,25 +163,35 @@ export function missedLimits(report: RoomsReport): string[] {
 
 function missedInSteps({ sockets, chatList, rush }: StepResults): string[] {
   const missed: string[] = [];
-  if (sockets.apps === 0 || sockets.away > sockets.apps * ROOMS_LIMITS.behindShare) {
+  if (
+    sockets !== null &&
+    (sockets.apps === 0 || sockets.away > sockets.apps * ROOMS_LIMITS.behindShare)
+  ) {
     missed.push(
       `all sockets lost: ${String(sockets.away)} of ${String(sockets.apps)} apps were not back within a minute`,
     );
   }
-  const { p95 } = chatList.tally;
-  if (p95 === null || p95 >= ROOMS_LIMITS.readP95Ms) {
-    missed.push(
-      `list of ${String(chatList.chats)} chats: 95 percent of the reads took up to ${cell(p95)} ms`,
-    );
-  }
-  if (chatList.shown !== chatList.chats) {
-    missed.push(
-      `list of ${String(chatList.chats)} chats: ${String(chatList.shown)} of them were in it`,
-    );
+  if (chatList !== null) {
+    const { p95 } = chatList.tally;
+    if (p95 === null || p95 >= ROOMS_LIMITS.readP95Ms) {
+      missed.push(
+        `list of ${String(chatList.chats)} chats: 95 percent of the reads took up to ${cell(p95)} ms`,
+      );
+    }
+    if (chatList.shown !== chatList.chats) {
+      missed.push(
+        `list of ${String(chatList.chats)} chats: ${String(chatList.shown)} of them were in it`,
+      );
+    }
   }
   if (rush.joined !== rush.people) {
     missed.push(
       `joins at once: ${String(rush.joined)} of ${String(rush.people)} people came into the room`,
+    );
+  }
+  if (rush.opened !== rush.joined) {
+    missed.push(
+      `joins at once: ${String(rush.opened)} of ${String(rush.joined)} people could open the room`,
     );
   }
   if (rush.counted !== rush.members) {
@@ -256,21 +274,30 @@ export function roomsMarkdown(report: RoomsReport): string {
     table(
       ['Step', 'done', 'refused of asked, ms 50 / 95 / 99'],
       [
-        [
-          'All sockets lost at once',
-          `${String(sockets.apps - sockets.away)} of ${String(sockets.apps)} apps back within a minute`,
-          times(sockets.back),
-        ],
-        [
-          `List of ${String(chatList.chats)} chats`,
-          `${String(chatList.shown)} chats in it, page by page`,
-          tally(chatList.tally),
-        ],
+        ...(sockets === null
+          ? []
+          : [
+              [
+                'All sockets lost at once',
+                `${String(sockets.apps - sockets.away)} of ${String(sockets.apps)} apps back within a minute`,
+                times(sockets.back),
+              ],
+            ]),
+        ...(chatList === null
+          ? []
+          : [
+              [
+                `List of ${String(chatList.chats)} chats`,
+                `${String(chatList.shown)} chats in it, page by page`,
+                tally(chatList.tally),
+              ],
+            ]),
         [
           `${String(rush.people)} joins at once`,
           `${String(rush.joined)} in after ${String(rush.seconds)} seconds; the room counts ${String(rush.counted)} and has ${String(rush.members)}`,
           tally(rush.tally),
         ],
+        ['Whoever came in opens the room', `${String(rush.opened)} have it open`, tally(rush.open)],
       ],
     ),
     'Not carried by this runner: more open apps than named, more than one server beside another, a worker that sends notices to phones, phones and their networks. The database, the server and all apps share its processors, so a time here is the longer one.',

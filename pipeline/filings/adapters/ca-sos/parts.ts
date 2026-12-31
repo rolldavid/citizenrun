@@ -18,10 +18,17 @@ export const CA_SOS_INDEX_URL =
   'https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026';
 /** Official California SOS upcoming-elections index used when the pinned election page moves (404). */
 export const CA_SOS_OFFICIAL_INDEX_URL = 'https://www.sos.ca.gov/elections/upcoming-elections';
+/** Official California SOS statewide prior-elections index used between election cycles. */
+export const CA_SOS_PRIOR_INDEX_URL =
+  'https://www.sos.ca.gov/elections/prior-elections/statewide-election-results';
 /** The host that serves the election index pages. */
 const CA_SOS_INDEX_HOST = 'www.sos.ca.gov';
-/** Pattern for statewide election pages linked from the official California SOS index. */
-const CA_SOS_ELECTION_PAGE_PATTERN = /^\/elections\/upcoming-elections\/[a-z0-9-]+$/u;
+/** Pattern for upcoming statewide election pages linked from the official California SOS index. */
+const CA_SOS_UPCOMING_PAGE_PATTERN = /^\/elections\/upcoming-elections\/([a-z0-9-]+)$/u;
+/** Pattern for archived statewide election pages (including statement-vote links whose parent holds the certified list). */
+const CA_SOS_PRIOR_PAGE_PATTERN =
+  /^\/elections\/prior-elections\/statewide-election-results\/([a-z0-9-]+)(?:\/statement-vote)?$/u;
+const SLUG_YEAR_PATTERN = /(?:^|-)((?:19|20)\d{2})(?:-|$)/u;
 /** The host that serves the lists. */
 export const CA_SOS_LIST_HOST = 'elections.cdn.sos.ca.gov';
 /** A certified list's path (the snapshot entry's `link_pattern`); the contact and write-in lists never match. */
@@ -132,11 +139,19 @@ export function caSosFetchError(
   }
 }
 
+function slugYear(slug: string): number | null {
+  const match = SLUG_YEAR_PATTERN.exec(slug);
+  return match === null ? null : Number(match[1]);
+}
+
 /**
- * Pure. Election-page links under `https://www.sos.ca.gov/elections/upcoming-elections/<slug>`
- * found on the official California SOS index, sorted deterministically.
+ * Pure. Election-page links under `https://www.sos.ca.gov/elections/upcoming-elections/<slug>` or
+ * `https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/<slug>` (including
+ * `/statement-vote` links normalized to their parent election page) found on a California SOS
+ * index page, sorted deterministically. When `minYear` is given, archived prior-election slugs
+ * carrying an earlier year are skipped.
  */
-export function caSosElectionPageLinks(html: string, pageUrl: string): string[] {
+export function caSosElectionPageLinks(html: string, pageUrl: string, minYear?: number): string[] {
   const $ = load(html);
   const found = new Set<string>();
   for (const element of $('a[href]').toArray()) {
@@ -155,48 +170,68 @@ export function caSosElectionPageLinks(html: string, pageUrl: string): string[] 
     if (
       url.protocol !== 'https:' ||
       url.hostname.toLowerCase() !== CA_SOS_INDEX_HOST ||
-      url.search !== '' ||
-      !CA_SOS_ELECTION_PAGE_PATTERN.test(pathname)
+      url.search !== ''
     ) {
       continue;
     }
-    url.pathname = pathname;
-    found.add(url.href);
+    if (CA_SOS_UPCOMING_PAGE_PATTERN.test(pathname)) {
+      url.pathname = pathname;
+      found.add(url.href);
+      continue;
+    }
+    const prior = CA_SOS_PRIOR_PAGE_PATTERN.exec(pathname);
+    if (prior !== null) {
+      const slug = prior[1] ?? '';
+      const year = slugYear(slug);
+      if (minYear !== undefined && year !== null && year < minYear) {
+        continue;
+      }
+      url.pathname = `/elections/prior-elections/statewide-election-results/${slug}`;
+      found.add(url.href);
+    }
   }
   return [...found].sort(byteOrder);
 }
 
-async function resolveMovedCaSosParts(
+async function collectCaSosIndexParts(
   ctx: AdapterContext,
   fetcher: Fetcher,
-): Promise<Map<string, { url: string; label: string; electionDate: string }>> {
-  assertHostAvailable(ctx.run, CA_SOS_OFFICIAL_INDEX_URL);
+  indexUrl: string,
+  minYear: number,
+  visited: Set<string>,
+  parts: Map<string, { url: string; label: string; electionDate: string }>,
+): Promise<void> {
+  if (visited.has(indexUrl)) {
+    return;
+  }
+  visited.add(indexUrl);
+  assertHostAvailable(ctx.run, indexUrl);
   const official = await fetcher.fetch({
-    url: CA_SOS_OFFICIAL_INDEX_URL,
+    url: indexUrl,
     class: 'adapter',
     state: CA_SOS_STATE,
   });
   if (official.kind !== 'ok') {
     throw official.kind === 'not_modified'
       ? new FilingFetchError('fetch_failed')
-      : recordHostFailure(ctx.run, CA_SOS_OFFICIAL_INDEX_URL, official);
+      : recordHostFailure(ctx.run, indexUrl, official);
   }
   const officialHtml = await ctx.run.bucket.getBytes(official.cacheKey);
   if (officialHtml === null) {
     throw new FilingFetchError('fetch_failed', 'the official index is not in the cache');
   }
   const officialText = Buffer.from(officialHtml).toString('utf8');
-  const parts = new Map<string, { url: string; label: string; electionDate: string }>();
   for (const link of certifiedListLinks(officialText, official.finalUrl)) {
     const electionDate = longDateOf(link.label);
     if (electionDate !== null) {
       parts.set(link.url, { ...link, electionDate });
     }
   }
-  for (const electionPageUrl of caSosElectionPageLinks(officialText, official.finalUrl)) {
-    if (electionPageUrl === CA_SOS_INDEX_URL) {
+  for (const electionPageUrl of caSosElectionPageLinks(officialText, official.finalUrl, minYear)) {
+    if (electionPageUrl === CA_SOS_INDEX_URL || visited.has(electionPageUrl)) {
       continue;
     }
+    visited.add(electionPageUrl);
     assertHostAvailable(ctx.run, electionPageUrl);
     const page = await fetcher.fetch({
       url: electionPageUrl,
@@ -221,6 +256,19 @@ async function resolveMovedCaSosParts(
         parts.set(link.url, { ...link, electionDate });
       }
     }
+  }
+}
+
+async function resolveMovedCaSosParts(
+  ctx: AdapterContext,
+  fetcher: Fetcher,
+): Promise<Map<string, { url: string; label: string; electionDate: string }>> {
+  const minYear = Number(ctx.run.today.slice(0, 4)) - 1;
+  const visited = new Set<string>([CA_SOS_INDEX_URL]);
+  const parts = new Map<string, { url: string; label: string; electionDate: string }>();
+  await collectCaSosIndexParts(ctx, fetcher, CA_SOS_OFFICIAL_INDEX_URL, minYear, visited, parts);
+  if (parts.size === 0) {
+    await collectCaSosIndexParts(ctx, fetcher, CA_SOS_PRIOR_INDEX_URL, minYear, visited, parts);
   }
   return parts;
 }

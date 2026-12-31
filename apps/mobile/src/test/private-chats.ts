@@ -183,6 +183,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
     chats,
     now,
     place: 'here',
+    readBlocked: vi.fn(() => Promise.resolve()),
     onNews: (listener: () => void) => {
       listeners.add(listener);
       return () => {

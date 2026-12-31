@@ -37,6 +37,8 @@ export function isSomebodyElse(error: unknown): boolean {
 export type OpenChats = {
   chats: ProtectedChats;
   onNews: (listener: () => void) => () => void;
+  /** Asks the server whom the person has blocked, and hides those here and nobody else. */
+  readBlocked: () => Promise<void>;
   /**
    * 'elsewhere': on other devices alone. 'nextVersion': this version of the app cannot encrypt.
    * 'nowhere': this device has none, and while they are paused nothing can be asked of it.
