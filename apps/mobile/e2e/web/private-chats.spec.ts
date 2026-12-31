@@ -114,16 +114,16 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
   return { id: (await me(page)).id, handle, email, context, page };
 }
 
-/** Signs in as a person does, on the way to the chats. */
-async function signIn(page: Page, email: string): Promise<void> {
-  await page.goto('/sign-in?next=/chats');
+/** Signs in as a person does, on the way to the chats or to another page. */
+async function signIn(page: Page, email: string, next = '/chats'): Promise<void> {
+  await page.goto(`/sign-in?next=${next}`);
   await page.getByTestId(auth.emailOpen).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
   await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
   await expect(page.getByTestId(auth.codeField)).toHaveCount(0);
-  await expect(page).toHaveURL(/\/chats$/u);
+  await expect(page).toHaveURL((url) => url.pathname === next);
 }
 
 /** On a phone a page under the one in view is kept, out of sight. */
@@ -133,7 +133,7 @@ function seen(page: Page, testId: string): Locator {
 
 /** Whether the menu stands beside the page, and not under it. */
 function isWide(page: Page): boolean {
-  return (page.viewportSize()?.width ?? 0) >= SIZES.desktop.viewport.width;
+  return (page.viewportSize()?.width ?? 0) >= 1024;
 }
 
 function bubble(page: Page, text: string): Locator {
@@ -158,13 +158,17 @@ async function say(page: Page, text: string): Promise<void> {
   await expect(bubble(page, text)).toBeVisible();
 }
 
-/** What the server knows of the person's devices. Others can write to them once there is one. */
+/** What the server knows of the person's devices. Others can write to them once one has left its keys. */
 async function devicesOf(page: Page): Promise<number> {
   const answer = await page.request.get(operationPath('listChatDevices'), {
     headers: await apiHeaders(page),
   });
   if (!answer.ok()) return 0;
-  return ((await answer.json()) as { entries: unknown[] }).entries.length;
+  const { entries, packagesLeft } = (await answer.json()) as {
+    entries: unknown[];
+    packagesLeft: number;
+  };
+  return packagesLeft === 0 ? 0 : entries.length;
 }
 
 /** The browser becomes a device of its person by itself, on a page that is not one of Chats. */
@@ -629,18 +633,19 @@ async function firstTextWaits(browser: Browser): Promise<void> {
     await expect(bubble(page, HELLO)).toBeVisible();
   });
 
-  await test.step('it leaves by itself once the other one is here, on whatever page, who is told of it', async () => {
+  await test.step('it leaves by itself once the other one is here, whatever page either is on', async () => {
     const there = b.page;
+    await page.goto('/explore');
     await signOut(there);
-    await there.goto('/sign-in?next=/explore');
-    await there.getByTestId(auth.emailOpen).click();
-    await there.getByTestId(auth.emailField).fill(b.email);
-    await there.getByTestId(auth.emailContinue).click();
-    await there.getByTestId(auth.codeField).fill(await readCode(there.request, b.email));
+    await signIn(there, b.email, '/explore');
     await expect.poll(() => devicesOf(there), { timeout: OPENED_MS }).toBe(1);
-    await expect(page.getByText(waits)).toHaveCount(0, { timeout: LEAVES_MS });
-    await expect(seen(there, messages.unreadBadge)).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(there, messages.unreadBadge)).toBeVisible({ timeout: LEAVES_MS });
     await expect(there).toHaveURL(/\/explore/u);
+    await expect(page).toHaveURL(/\/explore/u);
+    await menuItem(page, 'chats').click();
+    await seen(page, messages.row).click();
+    await expect(bubble(page, HELLO)).toBeVisible({ timeout: OPENED_MS });
+    await expect(page.getByText(waits)).toHaveCount(0);
     await menuItem(there, 'chats').click();
     await there.goto('/chats/requests');
     await expect(seen(there, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
@@ -652,27 +657,50 @@ async function firstTextWaits(browser: Browser): Promise<void> {
   for (const { context } of [a, b]) await context.close();
 }
 
-/** Two accounts take turns in one browser, as somebody does who tries it out alone. */
+/**
+ * Two accounts take turns in one browser, as somebody does who tries it out alone. An address gets three
+ * codes in an hour, the one of the sign-up among them: nobody signs in more than twice here, and the
+ * second one comes with the session of their sign-up at first.
+ */
 async function takingTurns(browser: Browser): Promise<void> {
   const a = await somebody(browser, []);
   const b = await somebody(browser, []);
-  await b.context.close();
   const { page } = a;
+  const waits = page.getByText(t('sealed:sending.waiting'));
 
-  await test.step('who signs in after somebody else can be written to from then on', async () => {
-    await signOut(page);
-    await signIn(page, b.email);
-    await expect.poll(() => devicesOf(page), { timeout: OPENED_MS }).toBe(1);
+  await test.step('one writes to somebody who was never here, and signs out', async () => {
+    await reachable(page);
+    await writeTo(page, b);
+    await say(page, HELLO);
+    await expect(waits.first()).toBeVisible({ timeout: LIVE_MS });
     await signOut(page);
   });
 
-  await test.step('one writes and signs out, the other one signs in, accepts and answers', async () => {
-    await signIn(page, a.email);
-    await writeTo(page, b);
-    await say(page, HELLO);
-    await expect(page).toHaveURL(/\/chats\/dm\/[0-9a-f-]{36}$/u, { timeout: OPENED_MS });
-    await expect(page.getByText(t('sealed:sending.waiting'))).toHaveCount(0);
+  await test.step('who is here after somebody else can be written to from then on', async () => {
+    const session = await b.context.cookies();
+    await b.context.close();
+    // A late answer to the one who has just signed out may still take the cookie away.
+    await expect(async () => {
+      await a.context.addCookies(session);
+      await page.goto('/chats');
+      expect((await me(page)).id).toBe(b.id);
+    }).toPass({ timeout: OPENED_MS });
+    await expect.poll(() => devicesOf(page), { timeout: OPENED_MS }).toBe(1);
+    await expect(page.getByText(HELLO)).toHaveCount(0);
     await signOut(page);
+  });
+
+  await test.step('what waited leaves by itself once its writer is back', async () => {
+    await signIn(page, a.email);
+    await expect(seen(page, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
+    await expect(waits).toHaveCount(0, { timeout: LEAVES_MS });
+    await seen(page, messages.row).click();
+    await expect(bubble(page, HELLO)).toBeVisible();
+    await expect(page).toHaveURL(/\/chats\/dm\/[0-9a-f-]{36}$/u, { timeout: OPENED_MS });
+    await signOut(page);
+  });
+
+  await test.step('the other one signs in, accepts and answers', async () => {
     await signIn(page, b.email);
     await expect(page.getByText(HELLO)).toHaveCount(0);
     await page.goto('/chats/requests');
@@ -680,22 +708,17 @@ async function takingTurns(browser: Browser): Promise<void> {
     await expect(bubble(page, HELLO)).toBeVisible({ timeout: OPENED_MS });
     await seen(page, messages.requestAccept).click();
     await say(page, ANSWER);
-    await expect(page.getByText(t('sealed:sending.waiting'))).toHaveCount(0);
+    await expect(waits).toHaveCount(0);
+    await page.goto('/chats');
+    await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
     await signOut(page);
-  });
-
-  await test.step('each finds both texts, however often they take turns', async () => {
-    for (const { email } of [a, b, a]) {
-      await signIn(page, email);
-      await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
-      await seen(page, messages.row).click();
-      for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
-      await signOut(page);
-    }
   });
 
   await test.step('who removes theirs loses them alone, and stays signed in', async () => {
     await signIn(page, a.email);
+    await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
+    await seen(page, messages.row).click();
+    for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
     await page.goto('/settings');
     await page.getByTestId(settings.removeChats).click();
     await page.getByTestId(settings.removeChatsConfirm).click();
@@ -706,6 +729,8 @@ async function takingTurns(browser: Browser): Promise<void> {
     await signOut(page);
     await signIn(page, b.email);
     await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
+    await seen(page, messages.row).click();
+    for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
   });
   await a.context.close();
 }

@@ -19,7 +19,6 @@ import type { AvatarStackProps } from './avatar-stack';
 import { useCrowdedBeside, useLargerText } from './crowded-beside';
 import { Icon } from './icon';
 import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
-import { Notice } from './notice';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
 import { ROW_OUTSET } from './row-room';
@@ -38,18 +37,17 @@ export type NotificationRowProps = {
     | { kind: 'icon'; icon: IconName };
   /** One sentence from one key: the names in bodyStrong, the rest in body. */
   text: ReactNode;
-  /** The same sentence as plain text: the accessible name, and the words of the pinned form. */
+  /** The same sentence as plain text: the accessible name. */
   accessibleText: string;
   /** A line under the sentence that is never cut: its source, and what the sentence leaves out. */
   note?: string | null;
   ageLabel: string;
+  /** New to the reader: the row lies on the blue tint, with a dot at its end. */
   unread: boolean;
-  /** Draws the row as a notice with the pin icon, with no age and no dot. */
-  pinned?: boolean;
-  /** A small C-Button or a C-FollowButton: a target of its own, beside the row or under the notice. */
+  /** A small C-Button or a C-FollowButton: a target of its own beside the row. */
   action?: ReactElement | null;
   href: string | null;
-  /** Called when the row, or a pinned row's notice, is pressed, before `href` is followed. */
+  /** Called when the row is pressed, before `href` is followed. */
   onPress?: () => void;
   testID: string;
 };
@@ -92,7 +90,6 @@ const DOT: ViewStyle = {
 };
 // The part of a row that is a link while its action is a target of its own.
 const LINK_PART: ViewStyle = { flex: 1, minWidth: 0 };
-const PINNED_ACTION: ViewStyle = { marginTop: space.x2, alignItems: 'flex-end' };
 // A row, so the action stands at the end whatever its own alignment.
 const ACTION_UNDER: ViewStyle = {
   marginTop: space.x2,
@@ -144,13 +141,14 @@ function roomOfInitials(leading: Leading): ViewStyle | null {
   }
 }
 
-/** The ground a row stands on while a pointer is on it, while it is pressed, and at rest. */
-function groundFor(hovered: boolean, pressed: boolean): ColorToken {
+/** The ground of a row: a new one keeps its tint, the others fill under a pointer and a press. */
+function groundFor(unread: boolean, hovered: boolean, pressed: boolean): ColorToken {
+  if (unread) return 'tintBlue';
   return pressed ? 'pressedBg' : hovered ? 'hoverBg' : 'surface';
 }
 
 /** What stands before the sentence. Every kind is hidden from screen readers: the sentence names it. */
-function LeadingElement({ leading }: { leading: Leading }): JSX.Element {
+function LeadingElement({ leading, onTint }: { leading: Leading; onTint: boolean }): JSX.Element {
   switch (leading.kind) {
     case 'avatar':
       return (
@@ -160,12 +158,20 @@ function LeadingElement({ leading }: { leading: Leading }): JSX.Element {
           name={leading.name}
           handle={leading.handle}
           decorative={true}
+          ground={onTint ? 'surface' : 'tint'}
         />
       );
     case 'avatars':
       return <AvatarStack people={leading.people} />;
     case 'office':
-      return <OfficeTile size="md" illustration={leading.illustration} decorative={true} />;
+      return (
+        <OfficeTile
+          size="md"
+          illustration={leading.illustration}
+          onTint={onTint}
+          decorative={true}
+        />
+      );
     case 'icon':
       return (
         <View style={ICON_BOX}>
@@ -180,12 +186,12 @@ function LeadingElement({ leading }: { leading: Leading }): JSX.Element {
 /**
  * C-NotificationRow: one row of Activity. A row card with what the notification is about at its
  * start, one sentence of at most three lines with the names in the strong face, a note such as its
- * source where it has one, and its age under it; unread adds a round brand dot at the end and says so in the name. With an address the row
- * is a link, and an action stands beside it as a target of its own, so a press on one never
- * reaches the other. A press is reported once before the address is followed, and a row with a
- * press and no address is a button. A pinned row is an information notice with the pin icon
- * instead, with no age and no dot, and its action under it. An avatar's initials are drawn over
- * the row's target and never in it, so the target's name holds every word in it.
+ * source where it has one, and its age under it. A new row lies on the blue tint with a round dot
+ * at its end, and says so in its name. With an address the row is a link, and an action stands
+ * beside it as a target of its own, so a press on one never reaches the other. A press is reported
+ * once before the address is followed, and a row with a press and no address is a button. An
+ * avatar's initials are drawn over the row's target and never in it, so the target's name holds
+ * every word in it.
  */
 export function NotificationRow({
   leading,
@@ -194,7 +200,6 @@ export function NotificationRow({
   note = null,
   ageLabel,
   unread,
-  pinned = false,
   action = null,
   href,
   onPress,
@@ -206,44 +211,17 @@ export function NotificationRow({
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
   // At the default text size the sentence is cut at three lines; with larger text it is drawn
-  // whole, so a report's outcome and a comment's words are never cut short.
+  // whole, so a report's outcome is never cut short, and beside an action too, for the question the
+  // action answers stands at its end.
   const larger = useLargerText();
-  const lines = larger ? {} : { numberOfLines: 3 };
+  const lines = larger || action !== null ? {} : { numberOfLines: 3 };
   // The sentence keeps a column of its own beside the action until larger text narrows it.
-  const crowded = useCrowdedBeside(!pinned && action !== null) && larger;
+  const crowded = useCrowdedBeside(action !== null) && larger;
   // A row with an address or a press is one target: a link where it leads somewhere, else a button.
   const isTarget = href !== null || onPress !== undefined;
   const role = href === null ? 'button' : 'link';
   const follows = href === null ? {} : { href };
   const reports = onPress === undefined ? {} : { onPress };
-
-  if (pinned) {
-    const said = t('ui.notification.pinned', { text: accessibleText });
-    const notice = (
-      <Notice kind="info" icon="pin" text={accessibleText} testID={`${testID}-notice`} />
-    );
-    return (
-      <View style={UNDER} {...(isTarget ? {} : { testID })}>
-        {!isTarget ? (
-          notice
-        ) : (
-          <Pressable
-            role={role}
-            {...follows}
-            {...reports}
-            label={unread ? t('ui.row.unread', { label: said }) : said}
-            hover="none"
-            feedback="move"
-            radius={radius.control}
-            testID={testID}
-          >
-            {notice}
-          </Pressable>
-        )}
-        {action === null ? null : <View style={PINNED_ACTION}>{action}</View>}
-      </View>
-    );
-  }
 
   const said = t('ui.notification.withAge', { text: accessibleText, age: ageLabel });
   const name = unread ? t('ui.row.unread', { label: said }) : said;
@@ -257,7 +235,7 @@ export function NotificationRow({
       <View style={LEADING}>
         {room === null ? (
           <AvatarStackGroundContext.Provider value={ground}>
-            <LeadingElement leading={leading} />
+            <LeadingElement leading={leading} onTint={unread} />
           </AvatarStackGroundContext.Provider>
         ) : (
           <View style={room} />
@@ -279,7 +257,7 @@ export function NotificationRow({
     </View>
   );
   const dot = unread ? (
-    <View style={[DOT, { backgroundColor: theme.color.brand }]} {...UNSEEN} />
+    <View style={[DOT, { backgroundColor: theme.color.onTintBlue }]} {...UNSEEN} />
   ) : null;
   const tail =
     action === null && dot === null ? null : (
@@ -306,11 +284,12 @@ export function NotificationRow({
       </>
     );
 
+  const rest = groundFor(unread, false, false);
   if (!isTarget) {
     return (
       <View style={UNDER}>
-        <View style={[card, shadow, { backgroundColor: theme.color.surface }]} testID={testID}>
-          {inCard(main('surface'))}
+        <View style={[card, shadow, { backgroundColor: theme.color[rest] }]} testID={testID}>
+          {inCard(main(rest))}
         </View>
       </View>
     );
@@ -321,8 +300,8 @@ export function NotificationRow({
   /** The leading element, over the target, `left` from the start of the box round it. */
   const over = (left: number): ReactNode => (
     <OverTarget left={left}>
-      <AvatarStackGroundContext.Provider value={groundFor(touch.hovered, touch.pressed)}>
-        <LeadingElement leading={leading} />
+      <AvatarStackGroundContext.Provider value={groundFor(unread, touch.hovered, touch.pressed)}>
+        <LeadingElement leading={leading} onTint={unread} />
       </AvatarStackGroundContext.Provider>
     </OverTarget>
   );
@@ -330,7 +309,7 @@ export function NotificationRow({
     // The link holds the leading element and the words; the action is its sibling in the card.
     return (
       <View style={UNDER}>
-        <View style={[card, shadow, { backgroundColor: theme.color.surface }]}>
+        <View style={[card, shadow, { backgroundColor: theme.color[rest] }]}>
           {inCard(
             <View style={LINK_PART}>
               <Pressable
@@ -338,8 +317,9 @@ export function NotificationRow({
                 {...follows}
                 {...reports}
                 label={name}
-                hover="fill"
-                feedback="fill"
+                // A new row keeps its tint under a pointer.
+                hover={unread ? 'none' : 'fill'}
+                feedback={unread ? 'none' : 'fill'}
                 outset={ROW_OUTSET}
                 testID={testID}
               >
@@ -348,7 +328,7 @@ export function NotificationRow({
                     {lettered ? (
                       <TouchTold hovered={hovered} pressed={pressed} tell={tell} />
                     ) : null}
-                    {main(groundFor(hovered, pressed), room)}
+                    {main(groundFor(unread, hovered, pressed), room)}
                   </>
                 )}
               </Pressable>
@@ -373,7 +353,7 @@ export function NotificationRow({
       testID={testID}
     >
       {({ hovered, pressed }) => {
-        const ground = groundFor(hovered, pressed);
+        const ground = groundFor(unread, hovered, pressed);
         return (
           <>
             {lettered ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}

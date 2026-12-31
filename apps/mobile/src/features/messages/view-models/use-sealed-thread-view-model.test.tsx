@@ -5,7 +5,7 @@ import type {
   SharedItem,
   UserSummary,
 } from '@citizenrun/shared';
-import { act } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
@@ -36,7 +36,7 @@ import {
   wrongPerson,
 } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import type { ThreadReady, ThreadViewModel } from './thread.types';
 import { useSealedThreadViewModel } from './use-sealed-thread-view-model';
@@ -168,6 +168,11 @@ async function render(open: OpenChats, routeId = ID, me = fixtureMe()) {
   await flush();
   return { ...hook, data: () => ready(hook.result.current) };
 }
+/** The address of a page that is drawn changes under it: it is no other page. */
+function goesTo(): string | undefined {
+  expect(routerCalls).toEqual([]);
+  return renderHook(() => routerModule.useLocalSearchParams()).result.current['id'];
+}
 async function run(action: () => void): Promise<void> {
   act(action);
   await flush();
@@ -274,7 +279,7 @@ describe('a private chat on this device', () => {
       open.now.chats = [known];
       open.tell();
     });
-    expect(routerCalls[0]).toEqual({ op: 'replace', path: `/chats/dm/${ID}` });
+    expect(goesTo()).toBe(ID);
   });
 
   it('goes to the address of the two as soon as the first text is there, with what was typed since', async () => {
@@ -303,7 +308,7 @@ describe('a private chat on this device', () => {
       open.tell();
     });
     expect(asked()).toBe(before + 1);
-    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
+    expect(goesTo()).toBe(ID);
     unmount();
     const there = await render(open);
     expect(there.data().composer.readDraft()).toBe('and one mo');
@@ -396,7 +401,7 @@ describe('a private chat on this device', () => {
       open.now.lines = [own({ message: FIRST, body: 'Hello', place: 2 })];
       open.tell();
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
+    expect(goesTo()).toBe(ID);
   });
 
   it('stays on screen while the device reads a request it has just opened', async () => {
@@ -482,15 +487,13 @@ describe('a private chat on this device', () => {
     rememberRecipient(OTHER);
     const open = privateChats(FIXTURE_USER_ID);
     const { data, rerender } = await render(open, `to-${OTHER_ID}`);
-    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
-    open.chats.chatWith.mockClear();
+    expect(goesTo()).toBe(ID);
     rerender(ID);
+    // Asked at once whose it is, also where the page was drawn before.
     await flush();
-    await run(() => {
-      void queryClient.get().invalidateQueries();
-    });
     expect(data().other.user).toMatchObject({ name: 'Dana Okafor' });
     expect(data().seal?.shut?.reason).toBe('unsure');
+    open.chats.chatWith.mockClear();
     await run(() => {
       data().composer.onSend('For Dana alone');
     });

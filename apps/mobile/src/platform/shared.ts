@@ -21,7 +21,8 @@ export type PlatformModuleName =
   | 'lights'
   | 'first_view'
   | 'private_core'
-  | 'passkey';
+  | 'passkey'
+  | 'stops';
 
 /**
  * A permission as the caller must treat it.

@@ -290,8 +290,6 @@ export const SELECTORS = {
     list: 'activity.list',
     // Each notification row.
     row: 'activity.row',
-    // Beside the newest day while something is unread.
-    markAllRead: 'activity.mark-all-read',
     pushEnable: 'activity.push-enable',
     pushSettings: 'activity.push-settings',
     emptyExplore: 'activity.empty-explore',

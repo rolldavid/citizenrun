@@ -880,9 +880,9 @@ function ready(
   } = {},
 ): Ready {
   const claim: ClaimAction = { kind: 'claim', status: overrides.claim ?? 'idle', onPress: noop };
-  const { pinned, days } = buildActivity({
+  const rows = buildActivity({
     pages: [pageValue],
-    zone: ZONE,
+    isFresh: (n) => !n.read,
     onOpen: noop,
     onToggleFollow: noop,
     claimAction: () => claim,
@@ -890,14 +890,12 @@ function ready(
   return {
     status: 'ready',
     data: {
-      pinned,
-      days,
+      rows,
       list: { status: overrides.list ?? 'end', onEndReached: noop, onRetryMore: noop },
       push: { ...PUSH_ON, ...overrides.push },
       exploreHref: '/explore',
       zone: ZONE,
       onRefresh: noop,
-      onMarkAllRead: pageValue.items.some((n) => !n.read) && overrides.stale !== true ? noop : null,
     },
     refreshing: false,
     stale: overrides.stale ?? false,

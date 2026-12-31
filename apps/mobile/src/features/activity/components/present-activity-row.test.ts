@@ -201,7 +201,13 @@ function decided(decision: 'approved' | 'rejected' | 'revoked'): NotificationVie
 }
 
 function rowOf(notification: NotificationView, onOpen: () => void = () => undefined): ActivityRow {
-  return { notification, href: activityHref(notification), action: null, onOpen };
+  return {
+    notification,
+    href: activityHref(notification),
+    action: null,
+    fresh: !notification.read,
+    onOpen,
+  };
 }
 
 function onOpen(): void {
@@ -225,7 +231,7 @@ function notice(
 
 /** The sentence of a row, as a screen reader says it. */
 function said(notification: NotificationView, given: ActivityRowCtx = ctx): string | undefined {
-  return presentActivityRow(rowOf(notification), t, given, 'day')?.accessibleText;
+  return presentActivityRow(rowOf(notification), t, given)?.accessibleText;
 }
 
 /** The parts of the sentence a row draws. */
@@ -248,7 +254,7 @@ function saidOf(text: unknown): string {
 describe('presentActivityRow', () => {
   it('a declaration names the person and the office', () => {
     const onOpen = vi.fn();
-    const props = presentActivityRow(rowOf(DECLARED, onOpen), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(DECLARED, onOpen), t, ctx);
     expect(props?.accessibleText).toBe(
       "@test_ames says they're running for Fixture County Treasurer. Not verified.",
     );
@@ -277,7 +283,7 @@ describe('presentActivityRow', () => {
       ...DECLARED,
       actors: [{ ...AMES, avatar }],
     } as NotificationView; // a fixture photo: only its key and its address are read
-    const props = presentActivityRow(rowOf(withPhoto), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(withPhoto), t, ctx);
     expect(props?.leading).toEqual({
       kind: 'avatar',
       image: { key: 'avatars/fixture-ames.jpg', url: 'https://media.example.test/a.jpg' },
@@ -292,7 +298,6 @@ describe('presentActivityRow', () => {
       rowOf(reminder('2027-04-04', null, 'America/New_York')),
       t,
       ctx,
-      'day',
     );
     expect(open?.accessibleText).toBe('Filing for Fixture County Treasurer closes Sun, Apr 4.');
     expect(saidOf(open?.text)).toBe(open?.accessibleText);
@@ -305,7 +310,6 @@ describe('presentActivityRow', () => {
       rowOf(reminder('2027-04-04', '17:00', 'America/Chicago')),
       t,
       ctx,
-      'day',
     );
     expect(timed?.accessibleText).toBe(
       'Filing for Fixture County Treasurer closes Sun, Apr 4 at 5:00 pm Central.',
@@ -317,7 +321,6 @@ describe('presentActivityRow', () => {
       rowOf(reminder('2027-03-03', '17:00', 'America/New_York')),
       t,
       ctx,
-      'day',
     );
     expect(closed?.accessibleText).toBe('Filing for Fixture County Treasurer closed Wed, Mar 3.');
 
@@ -326,12 +329,11 @@ describe('presentActivityRow', () => {
       rowOf(reminder('2027-03-05', null, 'America/New_York')),
       t,
       ctx,
-      'day',
     );
     expect(today?.accessibleText).toBe('Filing for Fixture County Treasurer closes Fri, Mar 5.');
 
     // A date in another year says its year.
-    const nextYear = presentActivityRow(rowOf(reminder('2028-01-10', null, null)), t, ctx, 'day');
+    const nextYear = presentActivityRow(rowOf(reminder('2028-01-10', null, null)), t, ctx);
     expect(nextYear?.accessibleText).toBe(
       'Filing for Fixture County Treasurer closes Jan 10, 2028.',
     );
@@ -351,26 +353,22 @@ describe('presentActivityRow', () => {
       rowOf(reminder('2027-03-05', null, 'America/Los_Angeles')),
       t,
       late,
-      'day',
     );
     expect(pacific?.accessibleText).toBe('Filing for Fixture County Treasurer closes Fri, Mar 5.');
     const eastern = presentActivityRow(
       rowOf(reminder('2027-03-05', null, 'America/New_York')),
       t,
       late,
-      'day',
     );
     expect(eastern?.accessibleText).toBe('Filing for Fixture County Treasurer closed Fri, Mar 5.');
   });
 
   it('a reminder says closed from the closing minute at the office', () => {
     const said = (closesTime: string | null, now: string) =>
-      presentActivityRow(
-        rowOf(reminder('2027-03-05', closesTime, 'America/New_York')),
-        t,
-        { ...ctx, now: new Date(now) },
-        'day',
-      )?.accessibleText;
+      presentActivityRow(rowOf(reminder('2027-03-05', closesTime, 'America/New_York')), t, {
+        ...ctx,
+        now: new Date(now),
+      })?.accessibleText;
     const open = 'Filing for Fixture County Treasurer closes Fri, Mar 5';
     const closed = 'Filing for Fixture County Treasurer closed Fri, Mar 5.';
     // 17:00 in New York is 22:00 UTC.
@@ -380,11 +378,9 @@ describe('presentActivityRow', () => {
     expect(said(null, '2027-03-06T04:59:00.000Z')).toBe(`${open}.`);
   });
 
-  it('a changed deadline is pinned with its age', () => {
-    const props = presentActivityRow(rowOf(CHANGED), t, ctx, 'pinned');
-    expect(props?.pinned).toBe(true);
+  it('a changed deadline has its age', () => {
+    const props = presentActivityRow(rowOf(CHANGED), t, ctx);
     expect(props?.unread).toBe(true);
-    // Every row says how long ago, a pinned one too.
     expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
     expect(props?.accessibleText).toBe(
       'The filing details for Fixture County Treasurer changed. Check your run plan.',
@@ -409,7 +405,7 @@ describe('presentActivityRow', () => {
       sourceUrl: 'https://www.laws.example.test/orders/2027-12',
       ...over,
     });
-    const props = presentActivityRow(rowOf(ends('2027-12-31')), t, ctx, 'pinned');
+    const props = presentActivityRow(rowOf(ends('2027-12-31')), t, ctx);
     expect(saidOf(props?.text)).toBe(
       'The government of Fixture County Treasurer ends on Dec 31, 2027.',
     );
@@ -438,7 +434,6 @@ describe('presentActivityRow', () => {
       }),
       t,
       ctx,
-      'day',
     );
     expect(props?.accessibleText).toBe(
       'Fixture Candidate Ortiz registered to run for Fixture County Treasurer.',
@@ -469,7 +464,7 @@ describe('presentActivityRow', () => {
       },
       ...over,
     });
-    const props = presentActivityRow(rowOf(voted('no')), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(voted('no')), t, ctx);
     expect(saidOf(props?.text)).toBe(
       'Fixture Candidate Ortiz voted no on H.R. 7 "A fixture measure".',
     );
@@ -496,7 +491,7 @@ describe('presentActivityRow', () => {
     expect(said(voted('yes', { rollCallCount: 3 }))).toMatch(/2 more new votes\.$/);
     expect(said(voted('yes', { rollCallCount: 2 }))).toMatch(/1 more new vote\.$/);
     // No sentence without the vote, as while it is held.
-    expect(presentActivityRow(rowOf(voted('no', { vote: null })), t, ctx, 'day')).toBeNull();
+    expect(presentActivityRow(rowOf(voted('no', { vote: null })), t, ctx)).toBeNull();
   });
 
   it('a long measure title is cut', () => {
@@ -519,7 +514,6 @@ describe('presentActivityRow', () => {
       }),
       t,
       ctx,
-      'day',
     );
     expect(saidOf(props?.text).length).toBeLessThan(200);
     expect(saidOf(props?.text)).toContain('…"');
@@ -541,7 +535,7 @@ describe('presentActivityRow', () => {
       sourceUrl: 'https://www.filings.example.test/6',
       ...over,
     });
-    const props = presentActivityRow(rowOf(raised()), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(raised()), t, ctx);
     expect(saidOf(props?.text)).toBe(
       'Fixture Candidate Ortiz has raised $43,210 in 2025-26, as of Sep 30, 2026.',
     );
@@ -554,7 +548,7 @@ describe('presentActivityRow', () => {
       'as of Sep 30, 2026. It was $30,000 as of Jun 30, 2026. Fixture County Treasurer.',
     );
     // In the part of the row that is drawn whole.
-    expect(presentActivityRow(rowOf(raised({ before })), t, ctx, 'day')?.note).toMatch(
+    expect(presentActivityRow(rowOf(raised({ before })), t, ctx)?.note).toMatch(
       /^It was \$30,000 as of Jun 30, 2026\./,
     );
     // The newest person is named, and the others of the office are counted.
@@ -563,9 +557,7 @@ describe('presentActivityRow', () => {
     expect(said(raised({ asOf: null }))).toBe(
       'Fixture Candidate Ortiz has raised $43,210 in 2025-26. Fixture County Treasurer.',
     );
-    expect(
-      presentActivityRow(rowOf(raised({ totalReceiptsCents: null })), t, ctx, 'day'),
-    ).toBeNull();
+    expect(presentActivityRow(rowOf(raised({ totalReceiptsCents: null })), t, ctx)).toBeNull();
   });
 
   it('results say the election, and no count of votes', () => {
@@ -578,7 +570,7 @@ describe('presentActivityRow', () => {
       officeCount: 1,
       sourceUrl: 'https://www.results.example.test/2026',
     };
-    const props = presentActivityRow(rowOf(results), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(results), t, ctx);
     expect(saidOf(props?.text)).toBe('Results are certified: Fixture County Treasurer.');
     expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
     expect(props?.note).toBe('Election of Nov 3, 2026.');
@@ -597,7 +589,7 @@ describe('presentActivityRow', () => {
       officeCount: 1,
       sourceUrl: 'https://council.example.test/members',
     };
-    const props = presentActivityRow(rowOf(taken), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(taken), t, ctx);
     // The office stands in the note, where a long name cannot push it out of the row.
     expect(saidOf(props?.text)).toBe('Fixture Candidate Ortiz is new in office.');
     expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
@@ -608,7 +600,7 @@ describe('presentActivityRow', () => {
     );
     // A day that is not on file any more is not said.
     expect(
-      presentActivityRow(rowOf({ ...taken, since: null, sourceUrl: null }), t, ctx, 'day')?.note,
+      presentActivityRow(rowOf({ ...taken, since: null, sourceUrl: null }), t, ctx)?.note,
     ).toBe('Fixture County Treasurer.');
   });
 
@@ -624,7 +616,6 @@ describe('presentActivityRow', () => {
       }),
       t,
       ctx,
-      'day',
     );
     expect(saidOf(results?.text)).toBe('Certified results for 12 offices.');
     expect(results?.note).toBe('Among them: Fixture County Treasurer.');
@@ -639,44 +630,21 @@ describe('presentActivityRow', () => {
       }),
       t,
       ctx,
-      'day',
     );
     expect(saidOf(holders?.text)).toBe('New people in 12 offices.');
     expect(holders?.note).toBe('Among them: Fixture County Treasurer.');
   });
 
-  it('a read pinned row under its day is drawn in the ordinary form', () => {
-    const read = { ...CHANGED, read: true } satisfies NotificationView;
-    expect(read.pinned).toBe(true);
-    const props = presentActivityRow(rowOf(read), t, ctx, 'day');
-    expect(props?.pinned).toBe(false);
-    expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
-    expect(props?.unread).toBe(false);
-    // The place decides alone: a row with no stored flag is pinned where the pinned list holds it.
-    expect(presentActivityRow(rowOf(DECLARED), t, ctx, 'pinned')?.pinned).toBe(true);
-  });
-
-  it('ages come from relativeAge', () => {
+  it('says how old a row is for a day, and then the day it came', () => {
     const at = (createdAt: string, given: ActivityRowCtx = ctx): string | undefined =>
-      presentActivityRow(rowOf({ ...DECLARED, createdAt }), t, given, 'day')?.ageLabel;
-    for (const createdAt of [
-      '2027-03-05T14:59:40Z',
-      CREATED,
-      '2027-03-05T09:00:00Z',
-      '2027-03-02T15:00:00Z',
-      '2027-02-12T15:00:00Z',
-      '2026-11-27T15:00:00Z',
-    ]) {
-      expect(at(createdAt), createdAt).toBe(relativeAge(createdAt, NOW, 'en', t));
-    }
+      presentActivityRow(rowOf({ ...DECLARED, createdAt }), t, given)?.ageLabel;
     expect(at('2027-03-05T14:59:40Z')).toBe('now');
     expect(at(CREATED)).toBe('56m');
     expect(at('2027-03-05T09:00:00Z')).toBe('6h');
-    expect(at('2027-03-02T15:00:00Z')).toBe('3d');
-    expect(at('2027-02-12T15:00:00Z')).toBe('3w');
-    // An age is the same on every device's clock, and no row says a time of day.
-    expect(at(CREATED, { ...ctx, zone: 'America/Los_Angeles' })).toBe('56m');
-    expect(at(CREATED)).not.toMatch(/\d:\d\d/);
+    expect(at('2027-03-04T15:00:01Z')).toBe('23h');
+    expect(at('2027-03-04T15:00:00Z')).toBe('Mar 4');
+    expect(at('2027-02-12T15:00:00Z')).toBe('Feb 12');
+    expect(at('2026-11-27T15:00:00Z')).toBe('Nov 27, 2026');
   });
 
   it('the notices of the feed are left out', () => {
@@ -695,19 +663,14 @@ describe('presentActivityRow', () => {
       notice('post_failed', 'post'),
     ];
     for (const n of feed) {
-      const row: ActivityRow = { notification: n, href: null, action: null, onOpen };
-      expect(presentActivityRow(row, t, ctx, 'day'), n.type).toBeNull();
+      const row: ActivityRow = { notification: n, href: null, action: null, fresh: true, onOpen };
+      expect(presentActivityRow(row, t, ctx), n.type).toBeNull();
       expect(isShownInActivity(n), n.type).toBe(false);
     }
   });
 
   it('a grouped row shows two people and counts the others', () => {
-    const three = presentActivityRow(
-      rowOf({ ...by([BELL, CRUZ], 3), type: 'follow' }),
-      t,
-      ctx,
-      'day',
-    );
+    const three = presentActivityRow(rowOf({ ...by([BELL, CRUZ], 3), type: 'follow' }), t, ctx);
     expect(three?.accessibleText).toBe('@test_bell and 2 other people followed you.');
     expect(saidOf(three?.text)).toBe(three?.accessibleText);
     expect(strongOf(three?.text)).toEqual(['@test_bell']);
@@ -723,7 +686,7 @@ describe('presentActivityRow', () => {
       '@test_bell and 1 other person followed you.',
     );
     // A group whose second person cannot be shown still counts everyone, behind one face.
-    const alone = presentActivityRow(rowOf({ ...by([BELL], 4), type: 'follow' }), t, ctx, 'day');
+    const alone = presentActivityRow(rowOf({ ...by([BELL], 4), type: 'follow' }), t, ctx);
     expect(alone?.leading.kind).toBe('avatar');
     expect(alone?.accessibleText).toBe('@test_bell and 3 other people followed you.');
   });
@@ -733,7 +696,6 @@ describe('presentActivityRow', () => {
       rowOf({ ...by([BELL, CRUZ], 1_234_567), type: 'follow' }),
       t,
       ctx,
-      'day',
     );
     expect(row?.accessibleText).toBe('@test_bell and 1,234,566 other people followed you.');
   });
@@ -742,7 +704,7 @@ describe('presentActivityRow', () => {
     const onToggle = vi.fn();
     const action = { kind: 'follow', following: false, onToggle } as const;
     const row: ActivityRow = { ...rowOf({ ...by([BELL]), type: 'follow' }), action };
-    const props = presentActivityRow(row, t, ctx, 'day');
+    const props = presentActivityRow(row, t, ctx);
     expect(props?.accessibleText).toBe('@test_bell followed you.');
     expect(strongOf(props?.text)).toEqual(['@test_bell']);
     expect(props?.href).toBe('/u/test_bell');
@@ -759,16 +721,10 @@ describe('presentActivityRow', () => {
       { ...rowOf({ ...by([CRUZ]), type: 'follow' }), action },
       t,
       ctx,
-      'day',
     );
     expect(unnamed?.followBack?.subject).toBe('@test_cruz');
     // Several followers in one row have no one button.
-    const grouped = presentActivityRow(
-      rowOf({ ...by([BELL, CRUZ], 3), type: 'follow' }),
-      t,
-      ctx,
-      'day',
-    );
+    const grouped = presentActivityRow(rowOf({ ...by([BELL, CRUZ], 3), type: 'follow' }), t, ctx);
     expect(grouped?.accessibleText).toBe('@test_bell and 2 other people followed you.');
     expect(grouped?.followBack).toBeNull();
   });
@@ -778,7 +734,6 @@ describe('presentActivityRow', () => {
       rowOf({ ...COMMON, type: 'report_outcome', reportId: REPORT_ID, outcome: 'actioned' }),
       t,
       ctx,
-      'day',
     );
     expect(actioned?.leading).toEqual({ kind: 'icon', icon: 'report' });
     expect(actioned?.accessibleText).toBe(
@@ -805,7 +760,7 @@ describe('presentActivityRow', () => {
       'We removed part of your profile because it broke the content policy. Check your profile.',
     );
     for (const kind of ['restored', 'profile_reset'] as const) {
-      const props = presentActivityRow(rowOf(notice(kind, 'user')), t, ctx, 'day');
+      const props = presentActivityRow(rowOf(notice(kind, 'user')), t, ctx);
       expect(props?.leading).toEqual({ kind: 'icon', icon: 'info' });
       expect(strongOf(props?.text)).toEqual([]);
     }
@@ -817,7 +772,7 @@ describe('presentActivityRow', () => {
       ['way_in_removed', 'A way to sign in was removed from your account.'],
     ] as const) {
       const row = rowOf(notice(kind, 'user'));
-      expect(presentActivityRow(row, t, ctx, 'day')?.accessibleText).toBe(sentence);
+      expect(presentActivityRow(row, t, ctx)?.accessibleText).toBe(sentence);
     }
   });
 
@@ -828,17 +783,17 @@ describe('presentActivityRow', () => {
       ['chat_read_only', 'You can no longer write in one of your chats.'],
     ] as const) {
       const row = rowOf(notice(kind, 'room'));
-      expect(
-        presentActivityRow(row, t, { ...ctx, supportEmail: null }, 'day')?.accessibleText,
-      ).toBe(sentence);
-      expect(presentActivityRow(row, t, withAddress, 'day')?.accessibleText).toBe(
+      expect(presentActivityRow(row, t, { ...ctx, supportEmail: null })?.accessibleText).toBe(
+        sentence,
+      );
+      expect(presentActivityRow(row, t, withAddress)?.accessibleText).toBe(
         `${sentence} To appeal, email help@example.org.`,
       );
     }
   });
 
   it('a suspended notice without a support address reads the banner sentence', () => {
-    const props = presentActivityRow(rowOf(notice('suspended', 'user')), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(notice('suspended', 'user')), t, ctx);
     expect(props?.accessibleText).toBe(
       'Your account is suspended. You can read, but you cannot write.',
     );
@@ -858,7 +813,7 @@ describe('presentActivityRow', () => {
   });
 
   it('an export notice', () => {
-    const props = presentActivityRow(rowOf(EXPORT_READY), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(EXPORT_READY), t, ctx);
     expect(props?.leading).toEqual({ kind: 'icon', icon: 'info' });
     expect(props?.accessibleText).toBe(
       'Your data export is ready. Download it from Settings within 24 hours.',
@@ -868,15 +823,14 @@ describe('presentActivityRow', () => {
     expect(props?.href).toBe('/settings');
   });
 
-  it('unread and read', () => {
-    expect(presentActivityRow(rowOf(DECLARED), t, ctx, 'day')?.unread).toBe(true);
-    expect(presentActivityRow(rowOf({ ...DECLARED, read: true }), t, ctx, 'day')?.unread).toBe(
-      false,
-    );
+  it('is marked while it is new on this visit, read or not', () => {
+    const read = rowOf({ ...DECLARED, read: true });
+    expect(presentActivityRow({ ...read, fresh: true }, t, ctx)?.unread).toBe(true);
+    expect(presentActivityRow(read, t, ctx)?.unread).toBe(false);
   });
 
   it('words a new filing', () => {
-    const props = presentActivityRow(rowOf(FILED), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(FILED), t, ctx);
     expect(props?.accessibleText).toBe(
       'Fixture Candidate Ortiz filed for Fixture County Treasurer.',
     );
@@ -902,22 +856,18 @@ describe('presentActivityRow', () => {
       ...rowOf(PROMPT),
       action: { kind: 'claim', status: 'idle', onPress },
     };
-    // Unread, in the list of pinned rows: the notice form, with the action the row carries.
-    const pinned = presentActivityRow(row, t, ctx, 'pinned');
-    expect(pinned?.accessibleText).toBe('Someone filed for Fixture County Treasurer. Is this you?');
-    expect(saidOf(pinned?.text)).toBe(pinned?.accessibleText);
-    expect(strongOf(pinned?.text)).toEqual(['Fixture County Treasurer']);
-    expect(pinned?.pinned).toBe(true);
-    expect(pinned?.claim).toEqual({ status: 'idle', onPress });
-    expect(pinned?.href).toBe('/c/fixture-candidate-ortiz');
-    // Opened, it arrives under its day: an ordinary row with the office's tile and the same action.
+    const unread = presentActivityRow(row, t, ctx);
+    expect(unread?.accessibleText).toBe('Someone filed for Fixture County Treasurer. Is this you?');
+    expect(saidOf(unread?.text)).toBe(unread?.accessibleText);
+    expect(strongOf(unread?.text)).toEqual(['Fixture County Treasurer']);
+    expect(unread?.claim).toEqual({ status: 'idle', onPress });
+    expect(unread?.href).toBe('/c/fixture-candidate-ortiz');
+    // Once read it keeps the office's tile and the same action.
     const opened = presentActivityRow(
-      { ...row, notification: { ...PROMPT, read: true } },
+      { ...row, notification: { ...PROMPT, read: true }, fresh: false },
       t,
       ctx,
-      'day',
     );
-    expect(opened?.pinned).toBe(false);
     expect(opened?.unread).toBe(false);
     expect(opened?.leading).toEqual({
       kind: 'office',
@@ -929,10 +879,9 @@ describe('presentActivityRow', () => {
       { ...row, action: { kind: 'claim', status: 'sent', onPress } },
       t,
       ctx,
-      'pinned',
     );
     expect(sent?.claim?.status).toBe('sent');
-    expect(presentActivityRow(rowOf(PROMPT), t, ctx, 'pinned')?.claim).toBeNull();
+    expect(presentActivityRow(rowOf(PROMPT), t, ctx)?.claim).toBeNull();
     // Presenting a row presses nothing.
     expect(onPress).not.toHaveBeenCalled();
   });
@@ -944,7 +893,7 @@ describe('presentActivityRow', () => {
       revoked: 'Your claim to the profile of Fixture Candidate Ortiz was withdrawn by an admin.',
     } as const;
     for (const decision of ['approved', 'rejected', 'revoked'] as const) {
-      const props = presentActivityRow(rowOf(decided(decision)), t, ctx, 'day');
+      const props = presentActivityRow(rowOf(decided(decision)), t, ctx);
       expect(props?.accessibleText, decision).toBe(sentences[decision]);
       expect(saidOf(props?.text), decision).toBe(sentences[decision]);
       expect(strongOf(props?.text), decision).toEqual(['Fixture Candidate Ortiz']);
@@ -954,13 +903,11 @@ describe('presentActivityRow', () => {
     }
     // A decision this build does not know is not drawn.
     const unknown = { ...decided('approved'), decision: 'future_decision' };
-    expect(
-      presentActivityRow(rowOf(unknown as unknown as NotificationView), t, ctx, 'day'),
-    ).toBeNull();
+    expect(presentActivityRow(rowOf(unknown as unknown as NotificationView), t, ctx)).toBeNull();
   });
 
   it('words a single and a grouped help offer', () => {
-    const one = presentActivityRow(rowOf({ ...by([AMES]), type: 'help_offer' }), t, ctx, 'day');
+    const one = presentActivityRow(rowOf({ ...by([AMES]), type: 'help_offer' }), t, ctx);
     expect(one?.accessibleText).toBe('@test_ames offered to help your campaign.');
     expect(saidOf(one?.text)).toBe(one?.accessibleText);
     expect(strongOf(one?.text)).toEqual(['@test_ames']);
@@ -975,7 +922,6 @@ describe('presentActivityRow', () => {
       rowOf({ ...by([AMES, BELL, CRUZ]), type: 'help_offer' }),
       t,
       ctx,
-      'day',
     );
     expect(three?.accessibleText).toBe(
       '@test_ames and 2 other people offered to help your campaign.',
@@ -994,7 +940,7 @@ describe('presentActivityRow', () => {
       '@test_ames and 1 other person offered to help your campaign.',
     );
     // An offer whose people are all gone has nobody to name.
-    expect(presentActivityRow(rowOf({ ...by([]), type: 'help_offer' }), t, ctx, 'day')).toBeNull();
+    expect(presentActivityRow(rowOf({ ...by([]), type: 'help_offer' }), t, ctx)).toBeNull();
   });
 
   it('words the links notices without a name', () => {
@@ -1011,7 +957,7 @@ describe('presentActivityRow', () => {
         subjectType: 'person',
         subjectId: ORTIZ.id,
       };
-      const props = presentActivityRow(rowOf(about), t, ctx, 'day');
+      const props = presentActivityRow(rowOf(about), t, ctx);
       expect(props?.accessibleText, kind).toBe(sentences[kind]);
       expect(saidOf(props?.text), kind).toBe(sentences[kind]);
       // The row carries no person, so nothing in it is a name and no slot is left open.
@@ -1026,10 +972,15 @@ describe('presentActivityRow', () => {
     const future = { ...COMMON, type: 'future_type' };
     expect(
       presentActivityRow(
-        { notification: future as unknown as NotificationView, href: null, action: null, onOpen },
+        {
+          notification: future as unknown as NotificationView,
+          href: null,
+          action: null,
+          fresh: false,
+          onOpen,
+        },
         t,
         ctx,
-        'day',
       ),
     ).toBeNull();
     // A kind the list knows and this screen has no sentence for is not drawn either.
@@ -1039,21 +990,21 @@ describe('presentActivityRow', () => {
           notification: { ...COMMON, type: 'admin_alert' } as unknown as NotificationView,
           href: null,
           action: null,
+          fresh: false,
           onOpen,
         },
         t,
         ctx,
-        'day',
       ),
     ).toBeNull();
   });
 
   it('a kind this build does not draw', () => {
     // The removal of something that is not a post, a comment or a declaration has no sentence.
-    expect(presentActivityRow(rowOf(notice('content_removed', 'user')), t, ctx, 'day')).toBeNull();
+    expect(presentActivityRow(rowOf(notice('content_removed', 'user')), t, ctx)).toBeNull();
     // A declaration whose declarer is gone has nobody to name.
     expect(
-      presentActivityRow(rowOf({ ...DECLARED, actors: [], actorCount: 0 }), t, ctx, 'day'),
+      presentActivityRow(rowOf({ ...DECLARED, actors: [], actorCount: 0 }), t, ctx),
     ).toBeNull();
   });
 
@@ -1062,7 +1013,7 @@ describe('presentActivityRow', () => {
       ...DECLARED,
       office: { ...TREASURER, title: 'Fixture\uE001 County\uE000 Treasurer' },
     };
-    const props = presentActivityRow(rowOf(marked), t, ctx, 'day');
+    const props = presentActivityRow(rowOf(marked), t, ctx);
     expect(strongOf(props?.text)).toEqual(['@test_ames', 'Fixture County Treasurer']);
     expect(saidOf(props?.text)).not.toMatch(/[\uE000\uE001]/);
   });
@@ -1088,7 +1039,7 @@ describe('presentActivityRow', () => {
       again: 'Fixture Candidate Ortiz is a candidate for Fixture County Treasurer again.',
     } as const satisfies Record<News, string>;
     for (const news of Object.keys(sentences) as News[]) {
-      const props = presentActivityRow(rowOf(changed(news)), t, ctx, 'day');
+      const props = presentActivityRow(rowOf(changed(news)), t, ctx);
       expect(saidOf(props?.text), news).toBe(sentences[news]);
       expect(strongOf(props?.text), news).toEqual([
         'Fixture Candidate Ortiz',
@@ -1103,11 +1054,11 @@ describe('presentActivityRow', () => {
       expect(props?.href, news).toBe('/c/fixture-candidate-ortiz');
     }
     // An election with no day on file is not named.
-    const dayless = presentActivityRow(rowOf(changed('withdrawn', null)), t, ctx, 'day');
+    const dayless = presentActivityRow(rowOf(changed('withdrawn', null)), t, ctx);
     expect(dayless?.accessibleText).toBe(sentences.withdrawn);
     // News this build does not know is not drawn.
     const later = { ...changed('withdrawn'), news: 'future_news' } as unknown as NotificationView;
-    expect(presentActivityRow(rowOf(later), t, ctx, 'day')).toBeNull();
+    expect(presentActivityRow(rowOf(later), t, ctx)).toBeNull();
   });
 
   it('a filing and a registration say for which election', () => {
@@ -1127,7 +1078,7 @@ describe('presentActivityRow', () => {
       officeCount: 1,
       sourceUrl: null,
     };
-    expect(presentActivityRow(rowOf(results), t, ctx, 'day')?.note).toBe(
+    expect(presentActivityRow(rowOf(results), t, ctx)?.note).toBe(
       'Fixture Candidate Ortiz was in this race. Election of Nov 3, 2026.',
     );
   });
@@ -1137,7 +1088,6 @@ describe('presentActivityRow', () => {
       rowOf({ ...by([BELL]), type: 'new_chat', conversationId: ROOM_ID }),
       t,
       ctx,
-      'day',
     );
     expect(chat?.accessibleText).toBe('New chat with @test_bell.');
     expect(chat?.leading.kind).toBe('avatar');
@@ -1152,7 +1102,6 @@ describe('presentActivityRow', () => {
       }),
       t,
       ctx,
-      'day',
     );
     expect(invited?.accessibleText).toBe('@test_bell invited you to Fixture Neighbors.');
     expect(strongOf(invited?.text)).toEqual(['@test_bell', 'Fixture Neighbors']);
@@ -1164,11 +1113,11 @@ describe('presentActivityRow', () => {
       room: DISCUSSION,
       discussionCount: 1,
     };
-    const one = presentActivityRow(rowOf(added), t, ctx, 'day');
+    const one = presentActivityRow(rowOf(added), t, ctx);
     expect(one?.accessibleText).toBe('Fixture County Treasurer was added to your chats.');
     expect(one?.leading).toEqual({ kind: 'icon', icon: 'chats' });
     expect(one?.href).toBe(`/chats/discussion/${ROOM_ID}`);
-    const several = presentActivityRow(rowOf({ ...added, discussionCount: 3 }), t, ctx, 'day');
+    const several = presentActivityRow(rowOf({ ...added, discussionCount: 3 }), t, ctx);
     expect(several?.accessibleText).toBe('3 discussions were added to your chats.');
     expect(several?.href).toBe('/chats');
 
@@ -1208,7 +1157,7 @@ describe('presentActivityRow', () => {
       },
     ];
     for (const n of gone) {
-      expect(presentActivityRow(rowOf(n), t, ctx, 'day'), n.type).toBeNull();
+      expect(presentActivityRow(rowOf(n), t, ctx), n.type).toBeNull();
       expect(isShownInActivity(n), n.type).toBe(false);
     }
   });

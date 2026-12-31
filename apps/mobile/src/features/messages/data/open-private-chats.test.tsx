@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, PrivateChats } from '@/lib/protected-chats';
+import { hasWaiting } from '@/lib/private-chats-note';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -132,6 +133,42 @@ describe('opening the private chats', () => {
     await expect(
       chats.send({ chat: wrong, message: newId(), content, replyTo: null }),
     ).rejects.toMatchObject(refused);
+  });
+
+  it('tries a text that waits once a minute on every page, until it is gone', async () => {
+    // The client's own pauses go by a timer that is not moved here: only the minute passes.
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    try {
+      privateCoreFake.keep(FIXTURE_USER_ID);
+      answer({ kind: 'network_error' });
+      openPrivateChats(FIXTURE_USER_ID);
+      const { chats } = await opened();
+      const asked = (): number =>
+        stub.requests.filter(({ path }) => path === '/v1/chat-devices').length;
+      const triedIn = async (minutes: number): Promise<boolean> => {
+        await chats.sync(null);
+        const before = asked();
+        vi.advanceTimersByTime(minutes * 61_000);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        return asked() > before;
+      };
+      expect(await triedIn(5)).toBe(false);
+      const chat = await chats.chatWith({ person: OTHER_ID });
+      const message = newId();
+      const content = { t: 'text', body: 'Hello', files: [] } as const;
+      await chats.send({ chat, message, content, replyTo: null });
+      await vi.waitFor(() => {
+        expect(hasWaiting(FIXTURE_USER_ID)).toBe(true);
+      });
+      for (let n = 0; n < 3; n += 1) expect(await triedIn(1.1)).toBe(true);
+      await chats.discard({ message });
+      await vi.waitFor(() => {
+        expect(hasWaiting(FIXTURE_USER_ID)).toBe(false);
+      });
+      expect(await triedIn(5)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('is answered by the stand-in of the other tests as by the device itself', async () => {

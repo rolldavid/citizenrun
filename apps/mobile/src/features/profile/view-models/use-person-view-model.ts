@@ -9,6 +9,7 @@ import {
   replaceWith,
   takeClaimDialogRequest,
 } from '@/lib/navigation';
+import { useEarlyToggle, useIsHere } from '@/lib/early-toggle';
 import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
 import { useAssumedPresence } from '@/lib/session-state';
@@ -296,17 +297,29 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
           onSaveLinks: linksSave.save,
         };
 
+  const askToFollow = (): void => {
+    if (detail === undefined) return;
+    askForAccount(
+      { kind: 'follow_person', personId: detail.id, slug: detail.slug },
+      { subject: personSubject(detail, now) },
+    );
+  };
+  // Until it is known who is here a press on Follow waits, and shows as done.
+  const earlyFollow = useEarlyToggle(detailId, useIsHere(signedIn), {
+    send: (asked) => {
+      if (asked !== detail?.viewer.following) toggleFollow();
+    },
+    ask: askToFollow,
+  });
+  const following = earlyFollow.shown ?? detail?.viewer.following ?? false;
   const onToggleFollow =
     detail === undefined || isOwner
       ? null
-      : signedIn
-        ? toggleFollow
-        : () => {
-            askForAccount(
-              { kind: 'follow_person', personId: detail.id, slug: detail.slug },
-              { subject: personSubject(detail, now) },
-            );
-          };
+      : () => {
+          if (earlyFollow.take(!following)) return;
+          if (signedIn) toggleFollow();
+          else askToFollow();
+        };
 
   // A visitor is not told whether the owner takes messages; that is answered once they have an account.
   const askToMessage =
@@ -326,7 +339,7 @@ export function usePersonViewModel(slug: string, { answer, person }: PersonFirst
         ? null
         : {
             ...buildPerson({
-              person: detail,
+              person: { ...detail, viewer: { ...detail.viewer, following } },
               ...(mapSlug !== null && !mapOffice.isError
                 ? {
                     seatMap: {

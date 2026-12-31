@@ -4,12 +4,16 @@ import { storage } from '@/platform/storage';
 import { storageFake } from '@/test/platform/storage';
 
 import {
+  hasWaiting,
+  isEndAsked,
   isSettled,
+  noteEndAsked,
   noteOnlyHere,
   noteOpen,
   noteRunOut,
   noteSettled,
   noteSignedIn,
+  noteWaiting,
 } from './private-chats-note';
 
 const ADA = '01890000-0000-7000-8000-000000004101';
@@ -37,6 +41,22 @@ it('is settled for one session: the next sign-in looks again', () => {
   expect(isSettled(ADA)).toBe(false);
   noteSignedIn(ADA);
   expect(isSettled(ADA)).toBe(false);
+  expect(storage.privateChatsNotes()).toEqual([{ person: ADA, until: null }]);
+});
+
+it('keeps in mind what waits, whatever else is noted, until it is gone or the session is', () => {
+  noteWaiting(ADA, true);
+  expect(hasWaiting(ADA)).toBe(false);
+  noteOpen(ADA);
+  noteWaiting(ADA, true);
+  noteSettled(ADA);
+  noteEndAsked(ADA);
+  noteOpen(ADA);
+  expect([hasWaiting(ADA), isEndAsked(ADA)]).toEqual([true, true]);
+  noteWaiting(ADA, false);
+  expect([hasWaiting(ADA), isEndAsked(ADA)]).toEqual([false, true]);
+  noteWaiting(ADA, true);
+  noteSignedIn(ADA);
   expect(storage.privateChatsNotes()).toEqual([{ person: ADA, until: null }]);
 });
 

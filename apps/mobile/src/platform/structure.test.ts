@@ -60,6 +60,7 @@ const MODULES: readonly ModuleRow[] = [
   { folder: 'first-view', runtimeExport: 'firstView', extension: 'ts' },
   { folder: 'private-core', runtimeExport: 'privateCore', extension: 'ts' },
   { folder: 'passkey', runtimeExport: 'passkey', extension: 'ts' },
+  { folder: 'stops', runtimeExport: 'stops', extension: 'tsx' },
 ];
 
 const RUNTIME_EXPORT = /^export const ([A-Za-z]+)\b/gm;

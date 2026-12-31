@@ -26,6 +26,7 @@ const MODULE_NAMES: readonly PlatformModuleName[] = [
   'lights',
   'first_view',
   'private_core',
+  'stops',
 ];
 
 // The module folders, by their contract files, read as text so nothing native is loaded.
