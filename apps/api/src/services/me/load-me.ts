@@ -98,6 +98,8 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
     protectedChats: state('protected_chats'),
     protectedFiles: state('protected_files'),
     protectedGroups: state('protected_groups'),
+    protectedLinking: state('protected_linking'),
+    protectedRecovery: state('protected_recovery'),
     protectedOnly: { enabled: (await readableState(deps.db)) !== 'taken', message: null },
   };
 }

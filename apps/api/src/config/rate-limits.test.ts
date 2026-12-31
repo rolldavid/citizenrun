@@ -331,6 +331,9 @@ describe('rate-limit policies', () => {
         { subject: 'user', action: 'pcp_day', limit: 500, window: '1d', store: 'db' },
       ],
       'protected.files': [{ subject: 'user', action: 'pcf', limit: 60, window: '1m', store: 'db' }],
+      'protected.copy': [
+        { subject: 'session', action: 'pcy', limit: 120, window: '1m', store: 'db' },
+      ],
       'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
       'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
       'chats.unread': [{ subject: 'user', action: 'chatu', limit: 120, window: '1m', store: 'db' }],

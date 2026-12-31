@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { newId } from '../ids.ts';
-import { chatAttachmentKeys, sealedFileKey } from './chat-keys.ts';
+import { chatAttachmentKeys, copyPieceKey, sealedFileKey } from './chat-keys.ts';
 
 describe('L-object-keys for attachments', () => {
   it('puts the objects of one attachment under its random place', () => {
@@ -37,6 +37,16 @@ describe('L-object-keys for encrypted files', () => {
     expect(sealedFileKey(place)).toBe(`sealed/${place}`);
     for (const other of [newId(), randomUUID().toUpperCase(), '../x', '']) {
       expect(() => sealedFileKey(other), other).toThrow(RangeError);
+    }
+  });
+});
+
+describe('L-object-keys for the pieces of a sealed copy', () => {
+  it('gives one object under a random place, and takes nothing else for one', () => {
+    const place = randomUUID();
+    expect(copyPieceKey(place)).toBe(`copies/${place}`);
+    for (const other of [newId(), randomUUID().toUpperCase(), '../x', '']) {
+      expect(() => copyPieceKey(other), other).toThrow(RangeError);
     }
   });
 });

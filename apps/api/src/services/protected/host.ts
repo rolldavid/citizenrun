@@ -29,7 +29,13 @@ const WAKE_ONCE_SECONDS = 10;
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
 const isOn = (
-  key: 'protected_chats' | 'protected_files' | 'protected_groups' | 'dms_open' | 'room_sends_open',
+  key:
+    | 'protected_chats'
+    | 'protected_files'
+    | 'protected_groups'
+    | 'protected_recovery'
+    | 'dms_open'
+    | 'room_sends_open',
 ): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
@@ -53,6 +59,7 @@ function isOpen(part: Part): SQL {
     case 'protected_groups_open':
       return sql`(${isOn('protected_chats')} and ${isOn('protected_groups')} and ${isOn('room_sends_open')})`;
     case 'protected_recovery_open':
+      return sql`(${isOn('protected_chats')} and ${isOn('protected_recovery')})`;
     case 'protected_reports_open':
       return sql`false`;
     default:
@@ -181,6 +188,16 @@ export function protectedOf(
 export async function groupsOpen(deps: Deps): Promise<boolean> {
   const flags = flagsOf(deps);
   return (await flags.isOn('protected_chats')) && (await flags.isOn('protected_groups'));
+}
+
+/** 503 protected_paused while the way in for another device, or the sealed copy, is closed. */
+export async function requirePart(
+  deps: Deps,
+  part: 'protected_linking' | 'protected_recovery',
+): Promise<void> {
+  if (!(await flagsOf(deps).isOn(part))) {
+    throw new ApiError('protected_paused');
+  }
 }
 
 /** 503 protected_paused until private messages are encrypted ones. */

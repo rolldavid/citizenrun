@@ -185,6 +185,13 @@ export const notifications = {
       "If this wasn't you, someone else can sign in to your account. Secure your email account first, then log out everywhere in Settings.",
     cta: 'Open account settings',
   },
+  emailChatsCopyAside: {
+    subject: 'The backup of your private chats was turned off or replaced',
+    when: 'This was on {{date}} at {{time}} UTC. Your passkey still opens the old one for 30 days.',
+    notYou:
+      "If this wasn't you, someone else can use one of your devices. Log out everywhere in Settings.",
+    cta: 'Open account settings',
+  },
   emailAccountDeleted: {
     subject: 'Your {{appName}} account has been deleted',
     retained:

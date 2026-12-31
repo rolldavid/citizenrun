@@ -616,3 +616,178 @@ export const chatLogSeen = pgTable(
     check('chat_log_seen_root_check', sql`octet_length(${table.root}) = 32`),
   ],
 );
+
+/**
+ * The sealed copy of a person's chats (T-chat_copies): one that counts, and those set aside for some weeks.
+ * `identity` is the list of devices it was written under.
+ */
+export const chatCopies = pgTable(
+  'chat_copies',
+  {
+    id: uuid('id').primaryKey(),
+    accountId: uuid('account_id').notNull(),
+    identity: bytea('identity').notNull(),
+    state: text('state').notNull().default('current'),
+    version: integer('version').notNull(),
+    highest: integer('highest').notNull().default(0),
+    bytes: bigint('bytes', { mode: 'number' }).notNull().default(0),
+    turnDue: boolean('turn_due').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    asideAt: timestamp('aside_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_copies_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('chat_copies_state_check', sql`${table.state} in ('current', 'aside')`),
+    check(
+      'chat_copies_aside_check',
+      sql`(${table.state} = 'aside') = (${table.asideAt} is not null)`,
+    ),
+    check(
+      'chat_copies_size_check',
+      sql`${table.version} >= 1 and ${table.highest} >= 0 and ${table.bytes} >= 0`,
+    ),
+    uniqueIndex('chat_copies_current')
+      .on(table.accountId)
+      .where(sql`${table.state} = 'current'`),
+    index('chat_copies_aside')
+      .on(table.accountId, table.asideAt)
+      .where(sql`${table.state} = 'aside'`),
+    index('chat_copies_aside_at')
+      .on(table.asideAt)
+      .where(sql`${table.state} = 'aside'`),
+  ],
+);
+
+/**
+ * The key of a copy, sealed once for each device and each passkey on the list (T-chat_copy_keys). Those of a
+ * passkey stay for some weeks after others took their place.
+ */
+export const chatCopyKeys = pgTable(
+  'chat_copy_keys',
+  {
+    copyId: uuid('copy_id').notNull(),
+    toId: uuid('to_id').notNull(),
+    version: integer('version').notNull(),
+    sealed: bytea('sealed').notNull(),
+    goneAt: timestamp('gone_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_copy_keys_copy_id_fkey',
+      columns: [table.copyId],
+      foreignColumns: [chatCopies.id],
+    }).onDelete('cascade'),
+    primaryKey({
+      name: 'chat_copy_keys_pkey',
+      columns: [table.copyId, table.toId, table.version],
+    }),
+    index('chat_copy_keys_gone')
+      .on(table.goneAt)
+      .where(sql`${table.goneAt} is not null`),
+  ],
+);
+
+/**
+ * The key a passkey signs entries of the list with, sealed with the passkey itself (T-chat_passkey_keys).
+ * `credential` is the id the passkey is known by where people sign in.
+ */
+export const chatPasskeyKeys = pgTable(
+  'chat_passkey_keys',
+  {
+    accountId: uuid('account_id').notNull(),
+    identity: bytea('identity').notNull(),
+    keyId: uuid('key_id').notNull(),
+    credential: bytea('credential').notNull(),
+    sealed: bytea('sealed').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    goneAt: timestamp('gone_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_passkey_keys_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    primaryKey({
+      name: 'chat_passkey_keys_pkey',
+      columns: [table.accountId, table.identity, table.keyId],
+    }),
+    index('chat_passkey_keys_gone')
+      .on(table.goneAt)
+      .where(sql`${table.goneAt} is not null`),
+  ],
+);
+
+/**
+ * The pieces of a copy (T-chat_copy_pieces): a small one in its row, a large one in the store of objects.
+ * Which device wrote one is not known any more once it counts. Without a copy a piece is one to delete.
+ */
+export const chatCopyPieces = pgTable(
+  'chat_copy_pieces',
+  {
+    id: uuid('id').primaryKey(),
+    copyId: uuid('copy_id'),
+    number: integer('number').notNull(),
+    revision: integer('revision').notNull(),
+    keyVersion: integer('key_version').notNull(),
+    state: text('state').notNull(),
+    deviceId: uuid('device_id'),
+    bytes: integer('bytes').notNull(),
+    data: bytea('data'),
+    objectKey: text('object_key'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    replacedAt: timestamp('replaced_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_copy_pieces_copy_id_fkey',
+      columns: [table.copyId],
+      foreignColumns: [chatCopies.id],
+    }).onDelete('set null'),
+    unique('chat_copy_pieces_object_key_key').on(table.objectKey),
+    check(
+      'chat_copy_pieces_state_check',
+      sql`${table.state} in ('held', 'stored', 'former', 'gone')`,
+    ),
+    check(
+      'chat_copy_pieces_former_check',
+      sql`${table.state} <> 'former' or ${table.replacedAt} is not null`,
+    ),
+    check(
+      'chat_copy_pieces_where_check',
+      sql`(${table.data} is null) <> (${table.objectKey} is null)`,
+    ),
+    check(
+      'chat_copy_pieces_device_check',
+      sql`(${table.state} = 'held') = (${table.deviceId} is not null)`,
+    ),
+    check(
+      'chat_copy_pieces_size_check',
+      sql`${table.number} >= 0 and ${table.revision} >= 1 and ${table.bytes} > 0`,
+    ),
+    uniqueIndex('chat_copy_pieces_number')
+      .on(table.copyId, table.number)
+      .where(sql`${table.state} = 'stored'`),
+    uniqueIndex('chat_copy_pieces_held')
+      .on(table.copyId, table.number, table.deviceId)
+      .where(sql`${table.state} = 'held'`),
+    index('chat_copy_pieces_former')
+      .on(table.copyId, table.keyVersion)
+      .where(sql`${table.state} = 'former'`),
+    index('chat_copy_pieces_replaced')
+      .on(table.replacedAt)
+      .where(sql`${table.state} = 'former'`),
+    index('chat_copy_pieces_copy').on(table.copyId),
+    index('chat_copy_pieces_age')
+      .on(table.createdAt)
+      .where(sql`${table.state} = 'held'`),
+    index('chat_copy_pieces_gone')
+      .on(table.id)
+      .where(sql`${table.copyId} is null`),
+  ],
+);

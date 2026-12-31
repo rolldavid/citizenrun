@@ -116,18 +116,27 @@ export async function createSealedUpload(
                   ${now.toISOString()}::timestamptz)`,
     );
   });
+  return { file, upload: await uploadOf(deps, key, sealedBytes) };
+}
+
+/** The leave to put exactly so many encrypted bytes under this key, for a few minutes. */
+export async function uploadOf(
+  deps: Deps,
+  key: string,
+  bytes: number,
+): Promise<ProtectedFileTicket['upload']> {
   const { client, bucket } = deps.storage.media;
   const { url, fields } = await createPresignedPost(client, {
     Bucket: bucket,
     Key: key,
     Conditions: [
       ['eq', '$Content-Type', SEALED_TYPE],
-      ['content-length-range', sealedBytes, sealedBytes],
+      ['content-length-range', bytes, bytes],
     ],
     Fields: { 'Content-Type': SEALED_TYPE },
     Expires: UPLOAD_POLICY_TTL_S,
   });
-  return { file, upload: { url, fields } };
+  return { url, fields };
 }
 
 const idArray = (ids: readonly string[]) =>
@@ -176,7 +185,10 @@ export async function noteArrived(
 }
 
 /** Whether the object is there, with the size that was said. */
-async function hasArrived(deps: Deps, file: { key: string; bytes: string }): Promise<boolean> {
+export async function hasArrived(
+  deps: Deps,
+  file: { key: string; bytes: string | number },
+): Promise<boolean> {
   const { client, bucket } = deps.storage.media;
   try {
     const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: file.key }));
@@ -250,20 +262,25 @@ export async function linkSealedFiles(
                           where m.room_id = q.room_id and m.user_id = ${a} and m.status = 'active'))`,
     'objects',
   );
-  const { client, bucket } = deps.storage.media;
   const expiresAt = new Date(now.getTime() + SEALED_FILE_LINK_SECONDS * SECOND_MS).toISOString();
   const links = await Promise.all(
-    rows.map(async ({ id: file, key }) => {
-      const object = new GetObjectCommand({
-        Bucket: bucket,
-        Key: key,
-        ResponseContentType: SEALED_TYPE,
-        ResponseContentDisposition: 'attachment',
-        ResponseCacheControl: 'private, no-store',
-      });
-      const valid = { expiresIn: SEALED_FILE_LINK_SECONDS, signingDate: now };
-      return { file, url: await getSignedUrl(client, object, valid), expiresAt };
-    }),
+    rows.map(async ({ id: file, key }) => ({ file, url: await linkTo(deps, key, now), expiresAt })),
   );
   return { links };
+}
+
+/** A link to an encrypted object, good for `SEALED_FILE_LINK_SECONDS`. */
+export async function linkTo(deps: Deps, key: string, now: Date): Promise<string> {
+  const { client, bucket } = deps.storage.media;
+  const object = new GetObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ResponseContentType: SEALED_TYPE,
+    ResponseContentDisposition: 'attachment',
+    ResponseCacheControl: 'private, no-store',
+  });
+  return getSignedUrl(client, object, {
+    expiresIn: SEALED_FILE_LINK_SECONDS,
+    signingDate: now,
+  });
 }

@@ -14,6 +14,8 @@ export type FakeEntry = {
   device: string;
   deviceClass: DeviceClass;
   by: string;
+  /** Whose place the device takes, with `recovery_replace`. */
+  gone?: string;
   time: number;
   request: string | null;
 };
@@ -74,7 +76,8 @@ function readOn(
     if (entry.time > now + DAY) {
       throw Object.assign(new Error('This is dated ahead.'), { code: 'list_ahead' });
     }
-    devices = devices.filter((one) => one.device !== (action === 'replace' ? by : device));
+    const goes = { replace: by, recovery_replace: entry.gone }[action as string] ?? device;
+    devices = devices.filter((one) => one.device !== goes);
     if (action !== 'remove' && action !== 'recovery_remove') {
       devices = [...devices, { device, deviceClass, signatureKey: keyOf(device) }];
     }
@@ -84,7 +87,7 @@ function readOn(
     return refuse();
   }
   const { entry, hash } = last;
-  const { identity, number, action, device, deviceClass, by, time, request } = entry;
+  const { identity, number, action, device, deviceClass, by, gone = null, time, request } = entry;
   const signatureKey = keyOf(device);
   return {
     account,
@@ -99,7 +102,7 @@ function readOn(
       device,
       deviceClass,
       by,
-      gone: null,
+      gone,
       time,
       request,
       signatureKey,

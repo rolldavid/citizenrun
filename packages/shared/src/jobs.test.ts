@@ -445,6 +445,13 @@ describe('the job list', () => {
     expect(schema.safeParse({ ...payload, device: SAMPLE_ID }).success).toBe(false);
   });
 
+  it('a chats_copy_aside payload names the account and nothing else', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'chats_copy_aside', userId: SAMPLE_ID };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ ...payload, copy: SAMPLE_ID }).success).toBe(false);
+  });
+
   it('an account.delete payload parses without skipDeferral as false', () => {
     const schema = JOB_PAYLOADS['account.delete'];
     expect(schema.parse({ userId: SAMPLE_ID })).toEqual({ userId: SAMPLE_ID, skipDeferral: false });

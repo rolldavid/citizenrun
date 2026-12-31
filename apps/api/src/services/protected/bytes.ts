@@ -1,6 +1,8 @@
 import { TREE_PIECE_INLINE_BYTES, storePieces } from '@citizenrun/messaging/server/protected';
 import type {
   ChangeIn,
+  CopyIn,
+  CopyKey,
   InvitationIn,
   StartIn,
   TextIn,
@@ -10,7 +12,12 @@ import { ApiError } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { protectedOf } from './host.ts';
 import { refused } from './refusals.ts';
-import type { ProtectedChangeBody, ProtectedStartBody, ProtectedTextBody } from './wire.ts';
+import type {
+  ProtectedChangeBody,
+  ProtectedCopyBody,
+  ProtectedStartBody,
+  ProtectedTextBody,
+} from './wire.ts';
 
 // Between the words of the wire and the bytes of the store.
 
@@ -26,6 +33,14 @@ export function idOf(text: string): string {
   }
   return text.toLowerCase();
 }
+
+/** The keys of a sealed copy, one for each on the list. */
+export const keysIn = (keys: ProtectedCopyBody['keys']): CopyKey[] =>
+  keys.map(({ to, sealed }) => ({ to: to.toLowerCase(), sealed: bytesOf(sealed) }));
+
+/** The keys of a sealed copy that came beside an entry of the list; null: none. */
+export const copyIn = (copy: ProtectedCopyBody | undefined): CopyIn =>
+  copy === undefined ? null : { ...copy, keys: keysIn(copy.keys) };
 
 export function textIn(body: ProtectedTextBody): TextIn {
   return { ...body, envelope: bytesOf(body.envelope) };

@@ -32,7 +32,11 @@ export function isEnvelopePath(path: string): boolean {
   return path === '/v1' || ENVELOPE_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 
-type Mapped = { code: ErrorCode; fields: Readonly<Record<string, FieldCode>> };
+type Mapped = {
+  code: ErrorCode;
+  fields: Readonly<Record<string, FieldCode>>;
+  copy?: ApiError['copy'];
+};
 
 // The registry codes E-AUTH-05 redirects with as themselves; every other error becomes `unavailable`.
 const REDIRECT_REASONS: ReadonlySet<ErrorCode> = new Set<ErrorCode>([
@@ -54,15 +58,23 @@ function errorClassOf(error: Error): string {
   }
 }
 
-function envelope(code: ErrorCode, fields: Readonly<Record<string, FieldCode>>): ErrorEnvelope {
-  return { error: { code, message: ERROR_CODES[code].message, fields: { ...fields } } };
+function envelope({ code, fields, copy }: Mapped): ErrorEnvelope {
+  const { message } = ERROR_CODES[code];
+  return {
+    error: {
+      code,
+      message,
+      fields: { ...fields },
+      ...(copy === undefined || copy === null ? {} : { copy }),
+    },
+  };
 }
 
 // Maps an error to its code; an error that is not ours is logged here, an ApiError is not (the
 // request line carries its code).
 function mapError(deps: Deps, error: Error, c: Context<RouterEnv>): Mapped {
   if (error instanceof ApiError) {
-    return { code: error.code, fields: error.fields };
+    return { code: error.code, fields: error.fields, copy: error.copy };
   }
   if (error instanceof HTTPException && error.status === 400) {
     return { code: 'invalid_request', fields: {} };
@@ -90,12 +102,8 @@ function retryAfterOf(error: Error, c: Context<RouterEnv>): number | null {
   return typeof fromContext === 'number' ? fromContext : null;
 }
 
-function answer(
-  c: Context<RouterEnv>,
-  code: ErrorCode,
-  fields: Readonly<Record<string, FieldCode>>,
-  retryAfterSeconds: number | null,
-): Response {
+function answer(c: Context<RouterEnv>, mapped: Mapped, retryAfterSeconds: number | null): Response {
+  const { code } = mapped;
   c.set('errorCode', code);
   const status = ERROR_CODES[code].status;
   if (isEnvelopePath(c.req.path)) {
@@ -107,7 +115,7 @@ function answer(
     if ((status === 429 || status === 503) && retryAfterSeconds !== null) {
       headers['Retry-After'] = String(retryAfterSeconds);
     }
-    return c.json(envelope(code, fields), status, headers);
+    return c.json(envelope(mapped), status, headers);
   }
   const body = PLAIN_TEXT_BODIES[status] ?? (status >= 500 ? 'Internal error' : 'Bad request');
   return c.text(body, status, { 'Content-Type': PLAIN_TEXT });
@@ -143,7 +151,7 @@ export function handleError(deps: Deps, index?: RouteMetaIndex): ErrorHandler<Ro
     if (index?.match(c)?.errorRedirect === true) {
       return redirect(deps, c, mapped.code, error);
     }
-    return answer(c, mapped.code, mapped.fields, retryAfterOf(error, c));
+    return answer(c, mapped, retryAfterOf(error, c));
   };
 }
 

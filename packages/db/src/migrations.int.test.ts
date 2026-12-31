@@ -2380,6 +2380,8 @@ describe('the migrations', () => {
       protected_chats: false,
       protected_files: false,
       protected_groups: false,
+      protected_linking: false,
+      protected_recovery: false,
       protected_key_log: false,
       records_on: false,
       topic_lines_on: false,
@@ -2851,6 +2853,8 @@ describe('the social and moderation tables', () => {
       { key: 'protected_files', enabled: false, message: null, updated_by: null },
       { key: 'protected_groups', enabled: false, message: null, updated_by: null },
       { key: 'protected_key_log', enabled: false, message: null, updated_by: null },
+      { key: 'protected_linking', enabled: false, message: null, updated_by: null },
+      { key: 'protected_recovery', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'room_files_open', enabled: false, message: null, updated_by: null },
       { key: 'room_joins_open', enabled: false, message: null, updated_by: null },
@@ -6792,14 +6796,19 @@ describe('the switches of private chats', () => {
     });
   }
 
-  it('those of the key log and of private groups keep a key they do not know', { timeout: 90_000 }, async () => {
+  it('those that came later keep a key they do not know', { timeout: 90_000 }, async () => {
     const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
     scratchFolders.push(folder);
     cpSync(harnessSettings().migrationsDir, folder, { recursive: true });
     // As if another branch had come in just before it.
     const probe = join(folder, '20261230163344_add_another_switch');
     mkdirSync(probe);
-    const later = ['protected_key_log', 'protected_groups'];
+    const later = [
+      'protected_key_log',
+      'protected_groups',
+      'protected_linking',
+      'protected_recovery',
+    ];
     const list = [...APP_FLAG_KEYS.filter((key) => !later.includes(key)), 'another_on'];
     writeFileSync(
       join(probe, 'migration.sql'),

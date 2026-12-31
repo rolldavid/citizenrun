@@ -153,6 +153,89 @@ export async function countClaim(
   }
 }
 
+/** Requests a day that let a sealed copy grow, and their bytes. */
+export const COPY_WRITES_PER_DAY = 1_000;
+export const COPY_WRITTEN_KB_PER_DAY = 256 * KB;
+/** Pieces a day that take the place of older ones, and their bytes: that is how a text leaves the copy. */
+export const COPY_REPLACED_PER_DAY = 1_000;
+export const COPY_REPLACED_KB_PER_DAY = 512 * KB;
+/** Times a day an account turns the key of its copy without an entry. A key has 256 versions at the most. */
+export const COPY_TURNS_PER_DAY = 10;
+/** Times a day the key of the copy is given for a passkey, and to one device. */
+export const COPY_KEYS_FOR_PASSKEY_PER_DAY = 20;
+export const COPY_KEYS_FOR_DEVICE_PER_DAY = 100;
+
+/** Counts these in one go; 429 as soon as one of them is over. */
+async function countDay(
+  db: Db | Tx,
+  userId: string,
+  numbers: readonly (readonly [action: string, count: number, most: number])[],
+  now: Date,
+): Promise<void> {
+  for (const [action, count, most] of numbers) {
+    if ((await countWindow(db, userKey(userId, action, '1d'), '1d', now, count)) > most) {
+      throw new ApiError('daily_limit_reached', {
+        retryAfterSeconds: retryAfterSeconds('1d', now),
+      });
+    }
+  }
+}
+
+/**
+ * Counts what a write did to the sealed copy, once it is stored. One that replaces older pieces counts there
+ * with all it brings, so whoever deletes something never waits for what others have written. Taking pieces
+ * away whole is not counted at all.
+ */
+export async function countCopy(
+  tx: Tx,
+  userId: string,
+  { added, replaced, bytes }: { added: number; replaced: number; bytes: number },
+  now: Date,
+): Promise<void> {
+  if (added + replaced === 0) {
+    return;
+  }
+  const kilobytes = Math.ceil(bytes / KB);
+  await countDay(
+    tx,
+    userId,
+    replaced > 0
+      ? [
+          ['copy_replaced', added + replaced, COPY_REPLACED_PER_DAY],
+          ['copy_replaced_kb', kilobytes, COPY_REPLACED_KB_PER_DAY],
+        ]
+      : [
+          ['copy_writes', 1, COPY_WRITES_PER_DAY],
+          ['copy_written_kb', kilobytes, COPY_WRITTEN_KB_PER_DAY],
+        ],
+    now,
+  );
+}
+
+/** Counts new keys of the copy that came without an entry, once they are stored. */
+export const countCopyTurn = (tx: Tx, userId: string, now: Date): Promise<void> =>
+  countDay(tx, userId, [['copy_turns', 1, COPY_TURNS_PER_DAY]], now);
+
+/** Counts that somebody asks for the key of the copy: for the passkey if they proved one, else for the device. */
+export async function countCopyKey(
+  db: Db,
+  userId: string,
+  readers: readonly ({ device: string } | object)[],
+  now: Date,
+): Promise<void> {
+  const [reader] = readers;
+  await countDay(
+    db,
+    userId,
+    [
+      reader !== undefined && 'device' in reader
+        ? [`copy_key_${reader.device}`, 1, COPY_KEYS_FOR_DEVICE_PER_DAY]
+        : ['copy_key', 1, COPY_KEYS_FOR_PASSKEY_PER_DAY],
+    ],
+    now,
+  );
+}
+
 const IN_CHAT_PER_DAY = {
   change: CHANGES_PER_DAY,
   move: MOVES_PER_DAY,

@@ -4,7 +4,7 @@ import {
   ChatRefusedError,
   DeviceIdTakenError,
 } from '@citizenrun/messaging/server/protected';
-import type { WriteRefusal } from '@citizenrun/messaging/server/protected';
+import type { CopyRefusal, NotWritten, WriteRefusal } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -35,6 +35,7 @@ type OurWord = keyof typeof IN_OUR_WORDS;
 export type StoreRefusal =
   | Exclude<WriteRefusal['code'], OurWord>
   | OurWord
+  | CopyRefusal
   | 'proof_invalid'
   | 'list_full'
   | 'list_ahead'
@@ -63,6 +64,10 @@ export function refused(code: StoreRefusal, now: Date): ApiError {
 export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
   return code === 'device_not_active' ? new ApiError('device_not_in_chat') : refused(code, now);
 }
+
+/** The same for a write to the sealed copy, with what the device needs to go on. */
+export const refusedInCopy = ({ code, state }: NotWritten): ApiError =>
+  new ApiError(code, { copy: state });
 
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;

@@ -622,7 +622,7 @@ export const LegalHoldPayloadSchema = z
 export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
 
 /** The places of the store J-cleanup.retention W1 reads. */
-export const SWEEP_PLACES = ['chats', 'incoming', 'trees'] as const;
+export const SWEEP_PLACES = ['chats', 'incoming', 'trees', 'copies'] as const;
 export type SweepPlace = (typeof SWEEP_PLACES)[number];
 export const SweepAllowanceSchema = z
   .object({ place: z.enum(SWEEP_PLACES), objects: z.int().min(1).max(10_000_000) })
@@ -701,6 +701,8 @@ export const JOB_PAYLOADS = {
       .strict(),
     // Private chats began anew, and the devices that were there are out (D-1208).
     z.object({ template: z.literal('chats_fresh_start'), userId: Id }).strict(),
+    // The sealed copy of the private chats was set aside (D-1224).
+    z.object({ template: z.literal('chats_copy_aside'), userId: Id }).strict(),
     z.object({ template: z.literal('deadline_reminder'), notificationId: Id }).strict(),
     z
       .object({

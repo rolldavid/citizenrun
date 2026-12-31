@@ -29,7 +29,7 @@ import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.t
 
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
-type ChatsFreshStart = Extract<EmailPayload, { template: 'chats_fresh_start' }>;
+type ChatsNotice = Extract<EmailPayload, { template: 'chats_fresh_start' | 'chats_copy_aside' }>;
 type DeadlineEmail = Extract<
   EmailPayload,
   { template: 'deadline_reminder' | 'deadline_changed' | 'government_ends' }
@@ -151,7 +151,7 @@ async function deliverCounted(
  * created in the transaction of what it tells of, so its creation is the time of that.
  */
 async function sendSecurityNotice(
-  payload: SigninMethodAdded | ChatsFreshStart,
+  payload: SigninMethodAdded | ChatsNotice,
   ctx: JobContext,
 ): Promise<void> {
   const { template } = payload;
@@ -175,11 +175,7 @@ async function sendSecurityNotice(
           { provider: payload.provider, date: at.slice(0, 10), locale, contacts },
           t,
         )
-      : renderEmail(
-          'chats_fresh_start',
-          { at, locale, contacts, publicUrl: ctx.env.PUBLIC_URL },
-          t,
-        );
+      : renderEmail(payload.template, { at, locale, contacts, publicUrl: ctx.env.PUBLIC_URL }, t);
   await deliverCounted(ctx, template, rendered, recipient, contacts, now);
 }
 
@@ -525,6 +521,7 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
     switch (payload.template) {
       case 'signin_method_added':
       case 'chats_fresh_start':
+      case 'chats_copy_aside':
         return sendSecurityNotice(payload, ctx);
       case 'deadline_reminder':
       case 'deadline_changed':

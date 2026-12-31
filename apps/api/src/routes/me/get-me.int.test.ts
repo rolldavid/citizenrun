@@ -567,6 +567,8 @@ describe('GET /v1/me notifications', () => {
       protectedChats: sharesOpen,
       protectedFiles: sharesOpen,
       protectedGroups: sharesOpen,
+      protectedLinking: sharesOpen,
+      protectedRecovery: sharesOpen,
       ...noSwitch,
     });
     await testApp.deps.db.execute(
@@ -585,11 +587,13 @@ describe('GET /v1/me notifications', () => {
       protectedChats: sharesOpen,
       protectedFiles: sharesOpen,
       protectedGroups: sharesOpen,
+      protectedLinking: sharesOpen,
+      protectedRecovery: sharesOpen,
       ...noSwitch,
     });
   });
 
-  it('the nine user-facing switches and protectedOnly are present, and ai_screening_on is not', async () => {
+  it('the eleven user-facing switches and protectedOnly are present, and ai_screening_on is not', async () => {
     const { auth } = await newUser();
     const hidden = 'Fixture message of a switch never sent';
     await testApp.deps.db.execute(
@@ -616,6 +620,8 @@ describe('GET /v1/me notifications', () => {
       'protectedChats',
       'protectedFiles',
       'protectedGroups',
+      'protectedLinking',
+      'protectedRecovery',
     ]);
     expect(text).not.toContain(hidden);
     expect(text).not.toMatch(/ai_?screening/i);

@@ -20,7 +20,8 @@ export const pgChatSize: ChatSizeReader = async (db) => {
         from unnest(array['chat_envelopes', 'chat_tree_pieces', 'chat_invitations', 'chat_welcomes',
                           'chat_key_packages', 'chat_key_claims', 'chat_device_lists', 'chat_pairings',
                           'chat_device_proofs', 'chat_queues', 'chat_cursors', 'chat_people',
-                          'chat_devices', 'chat_identities', 'chat_sealed_files']) as t (name)`,
+                          'chat_devices', 'chat_identities', 'chat_sealed_files', 'chat_copies', 'chat_copy_keys',
+                          'chat_copy_pieces', 'chat_passkey_keys']) as t (name)`,
     'objects',
   );
   const bytes = Number(row?.bytes ?? Number.NaN);

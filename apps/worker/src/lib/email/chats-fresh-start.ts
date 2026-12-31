@@ -5,32 +5,54 @@ import type { EmailParts, EmailTemplateData, NotificationsT } from './render.ts'
 // into each call's options, so the catalog check reads only the interpolated values.
 const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 
-/**
- * The security notice after a fresh start of private chats, which ended every other device of the
- * account (D-1208): when it was, what to do if it was somebody else, and a button to the account
- * settings. It names no device, and nobody can turn it off.
- */
-export function chatsFreshStartParts(
-  data: EmailTemplateData['chats_fresh_start'],
+type NoticeData = EmailTemplateData['chats_fresh_start'];
+type When = { date: string; time: string };
+
+/** A security notice on private chats: two paragraphs, a button to the account settings and the address. */
+function noticeParts(
+  { at, locale, contacts: { postalAddress }, publicUrl }: NoticeData,
   t: NotificationsT,
+  words: (when: When) => Pick<EmailParts, 'subject' | 'paragraphs'> & { cta: string },
 ): EmailParts {
-  const { at, locale, contacts, publicUrl } = data;
-  const { postalAddress } = contacts;
-  const date = formatDate(at.slice(0, 10), locale, 'long');
-  const time = formatInstant(at, 'UTC', locale, 'time');
+  const { subject, paragraphs, cta } = words({
+    date: formatDate(at.slice(0, 10), locale, 'long'),
+    time: formatInstant(at, 'UTC', locale, 'time'),
+  });
   return {
-    subject: t('notifications:emailChatsFreshStart.subject', PLAIN_TEXT),
-    paragraphs: [
-      t('notifications:emailChatsFreshStart.when', { date, time, ...PLAIN_TEXT }),
-      t('notifications:emailChatsFreshStart.notYou', PLAIN_TEXT),
-    ],
-    button: {
-      label: t('notifications:emailChatsFreshStart.cta', PLAIN_TEXT),
-      url: `${publicUrl}/settings/account`,
-    },
+    subject,
+    paragraphs,
+    button: { label: cta, url: `${publicUrl}/settings/account` },
     footer:
       postalAddress === null
         ? null
         : t('notifications:email.footerAddress', { postalAddress, ...PLAIN_TEXT }),
   };
+}
+
+/**
+ * The security notice after a fresh start of private chats, which ended every other device of the
+ * account (D-1208): when it was, what to do if it was somebody else, and a button to the account
+ * settings. It names no device, and nobody can turn it off.
+ */
+export function chatsFreshStartParts(data: NoticeData, t: NotificationsT): EmailParts {
+  return noticeParts(data, t, ({ date, time }) => ({
+    subject: t('notifications:emailChatsFreshStart.subject', PLAIN_TEXT),
+    paragraphs: [
+      t('notifications:emailChatsFreshStart.when', { date, time, ...PLAIN_TEXT }),
+      t('notifications:emailChatsFreshStart.notYou', PLAIN_TEXT),
+    ],
+    cta: t('notifications:emailChatsFreshStart.cta', PLAIN_TEXT),
+  }));
+}
+
+/** The same after the copy that brings private chats back was set aside (D-1224), without a fresh start. */
+export function chatsCopyAsideParts(data: NoticeData, t: NotificationsT): EmailParts {
+  return noticeParts(data, t, ({ date, time }) => ({
+    subject: t('notifications:emailChatsCopyAside.subject', PLAIN_TEXT),
+    paragraphs: [
+      t('notifications:emailChatsCopyAside.when', { date, time, ...PLAIN_TEXT }),
+      t('notifications:emailChatsCopyAside.notYou', PLAIN_TEXT),
+    ],
+    cta: t('notifications:emailChatsCopyAside.cta', PLAIN_TEXT),
+  }));
 }

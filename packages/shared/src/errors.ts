@@ -143,6 +143,10 @@ export const ERROR_STATUSES = {
   device_not_in_chat: 403,
   too_many_changes: 429,
   later: 429,
+  copy_missing: 409,
+  copy_moved: 409,
+  copy_invalid: 400,
+  copy_full: 409,
   snapshot_expired: 409,
   outcome_not_allowed: 422,
   target_gone: 422,
@@ -217,22 +221,37 @@ export const FIELD_CODES = [
 export type FieldCode = (typeof FIELD_CODES)[number];
 
 /** An error a handler or service throws; one middleware turns it into the error envelope. */
+/** What a device has to know of the sealed copy before it writes again (`ProtectedCopyState`). */
+export type CopyStanding = {
+  readonly version: number;
+  readonly highest: number;
+  readonly isDue: boolean;
+  readonly revisions: { readonly front: number | null; readonly highest: number | null };
+};
+
 export class ApiError extends Error {
   override readonly name = 'ApiError';
   readonly code: ErrorCode;
   readonly status: number;
   readonly fields: Readonly<Record<string, FieldCode>>;
   readonly retryAfterSeconds: number | null;
+  /** Beside `copy_moved` and `copy_missing`: how the sealed copy of private chats stands. */
+  readonly copy: CopyStanding | null;
 
   constructor(
     code: ErrorCode,
-    options?: { fields?: Readonly<Record<string, FieldCode>>; retryAfterSeconds?: number },
+    options?: {
+      fields?: Readonly<Record<string, FieldCode>>;
+      retryAfterSeconds?: number;
+      copy?: CopyStanding | null;
+    },
   ) {
     super(code);
     this.code = code;
     this.status = ERROR_STATUSES[code];
     this.fields = options?.fields ?? {};
     this.retryAfterSeconds = options?.retryAfterSeconds ?? null;
+    this.copy = options?.copy ?? null;
   }
 }
 

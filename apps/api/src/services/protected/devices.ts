@@ -14,8 +14,8 @@ import { sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
-import { protectedOf } from './host.ts';
+import { bytesOf, changeIn, copyIn, idOf, textOf } from './bytes.ts';
+import { protectedOf, requirePart } from './host.ts';
 import { countEntry } from './limits.ts';
 import type { Signed } from './limits.ts';
 import { deviceIdOf } from './own-device.ts';
@@ -23,11 +23,13 @@ import { refused, refusedInChat, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
   ProtectedDevices,
+  ProtectedEntryBody,
   ProtectedPackagesBody,
   ProtectedPairing,
   ProtectedPairingAnswerBody,
   ProtectedProofBody,
   ProtectedProofValue,
+  ProtectedResetBody,
 } from './wire.ts';
 
 // The devices of an account: their signed list, their sign-ins, their packages and how a new one is let
@@ -151,13 +153,25 @@ async function writeEntry<T>(
 export async function addEntry(
   deps: Deps,
   viewer: Viewer,
-  body: { entry: string; expected: number },
+  { entry, expected, copy, passkey }: ProtectedEntryBody,
 ): Promise<number> {
-  const input = { ...personOf(viewer), entry: bytesOf(body.entry), expected: body.expected };
+  const input = {
+    ...personOf(viewer),
+    entry: bytesOf(entry),
+    expected,
+    copy: copyIn(copy),
+    passkey:
+      passkey === undefined
+        ? null
+        : { credential: bytesOf(passkey.credential), sealed: bytesOf(passkey.sealed) },
+  };
   return writeEntry(deps, viewer, false, async (store, tx, now) => {
     const added = await store.addEntry(tx, { ...input, now });
     if (!added.ok) {
       throw refused(added.code, now);
+    }
+    if (await hasSetAsideAt(tx, viewer.userId, now)) {
+      await tellByEmail(deps, tx, 'chats_copy_aside', viewer.userId);
     }
     return added.number;
   });
@@ -179,12 +193,41 @@ async function hasRemovedAt(tx: Tx, accountId: string, now: Date): Promise<boole
   return gone.length > 0;
 }
 
+/** Whether the sealed copy was set aside at `now`, the time of the running transaction. */
+async function hasSetAsideAt(tx: Tx, accountId: string, now: Date): Promise<boolean> {
+  // index: chat_copies_aside
+  const aside = await tx.execute<{ one: number }>(
+    sql`select 1 as one from chat_copies
+        where account_id = ${accountId}::uuid and state = 'aside'
+          and aside_at = ${now.toISOString()}::timestamptz
+        limit 1`,
+    'objects',
+  );
+  return aside.length > 0;
+}
+
+const tellByEmail = (
+  deps: Deps,
+  tx: Tx,
+  template: 'chats_fresh_start' | 'chats_copy_aside',
+  userId: string,
+): Promise<unknown> => enqueueOf(deps)('notify.email', { template, userId }, { tx });
+
 /**
  * A new identity, for somebody who has no device left. It needs a recent sign-in. Whoever had a device is
  * told by email (D-1208): those devices are signed out by now, so no screen could say it.
  */
-export async function resetIdentity(deps: Deps, viewer: Viewer, entry: string): Promise<void> {
-  const input = { ...personOf(viewer), entry: bytesOf(entry), signedInAt: viewer.authenticatedAt };
+export async function resetIdentity(
+  deps: Deps,
+  viewer: Viewer,
+  { entry, copy }: ProtectedResetBody,
+): Promise<void> {
+  const input = {
+    ...personOf(viewer),
+    entry: bytesOf(entry),
+    signedInAt: viewer.authenticatedAt,
+    copy: copyIn(copy),
+  };
   await writeEntry(deps, viewer, true, async (store, tx, now) => {
     const done = await store.resetIdentity(tx, { ...input, now });
     if (!done.ok) {
@@ -192,7 +235,9 @@ export async function resetIdentity(deps: Deps, viewer: Viewer, entry: string): 
     }
     const { userId } = viewer;
     if (await hasRemovedAt(tx, userId, now)) {
-      await enqueueOf(deps)('notify.email', { template: 'chats_fresh_start', userId }, { tx });
+      await tellByEmail(deps, tx, 'chats_fresh_start', userId);
+    } else if (await hasSetAsideAt(tx, userId, now)) {
+      await tellByEmail(deps, tx, 'chats_copy_aside', userId);
     }
   });
 }
@@ -228,6 +273,7 @@ export async function openPairing(
   viewer: Viewer,
   body: { request: string; offer: string },
 ): Promise<{ expiresAt: string }> {
+  await requirePart(deps, 'protected_linking');
   const input = { ...personOf(viewer), request: body.request, offer: bytesOf(body.offer) };
   return writeProtected(
     deps,
@@ -247,6 +293,7 @@ export async function readOwnPairing(
   viewer: Viewer,
   request: string,
 ): Promise<ProtectedPairing> {
+  await requirePart(deps, 'protected_linking');
   const now = deps.clock.now();
   const found = await readPairing(deps.db, { ...personOf(viewer), request: idOf(request), now });
   if (found === null) {
@@ -267,6 +314,7 @@ export async function answerPairing(
   request: string,
   body: ProtectedPairingAnswerBody,
 ): Promise<{ place: number }> {
+  await requirePart(deps, 'protected_linking');
   const id = idOf(request);
   return writeEntry(
     deps,
@@ -297,6 +345,7 @@ export async function answerPairing(
         answer: bytesOf(body.answer),
         lists: change.lists,
         alongside,
+        copy: copyIn(body.copy),
         now,
       });
       if (!done.ok) {

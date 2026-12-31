@@ -218,6 +218,10 @@ const ROOM_CODE_STATUSES: Record<string, number> = {
   device_not_in_chat: 403,
   too_many_changes: 429,
   later: 429,
+  copy_missing: 409,
+  copy_moved: 409,
+  copy_invalid: 400,
+  copy_full: 409,
 };
 
 // The repost and message codes: status, developer message and `errors:` text, written out by hand.

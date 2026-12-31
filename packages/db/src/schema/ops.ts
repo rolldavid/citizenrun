@@ -204,7 +204,7 @@ export const appFlags = pgTable(
     'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',
     'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',
     'data_engine_on', 'protected_chats', 'protected_files', 'protected_key_log',
-    'protected_groups')`,
+    'protected_groups', 'protected_linking', 'protected_recovery')`,
     ),
   ],
 );

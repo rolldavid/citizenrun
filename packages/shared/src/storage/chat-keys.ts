@@ -28,6 +28,17 @@ export function treePieceKey(place: string): string {
   return `${TREE_OBJECTS_PREFIX}${place}`;
 }
 
+/** `copies/`: the large pieces of the sealed copies of private chats. */
+export const COPY_OBJECTS_PREFIX = 'copies/';
+
+/** The object of one such piece under a place made at random. */
+export function copyPieceKey(place: string): string {
+  if (!RANDOM_UUID.test(place)) {
+    throw new RangeError('The place of a piece must be a random lower-case uuid');
+  }
+  return `${COPY_OBJECTS_PREFIX}${place}`;
+}
+
 /** The objects of one attachment under a place made at random; what a kind does not have is null. */
 export function chatAttachmentKeys(
   place: string,

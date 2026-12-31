@@ -8,7 +8,7 @@ import type {
 import { accountDeletedParts } from './account-deleted.ts';
 import { accountNoticeParts } from './account-notice.ts';
 import { adminAlertParts } from './admin-alert.ts';
-import { chatsFreshStartParts } from './chats-fresh-start.ts';
+import { chatsCopyAsideParts, chatsFreshStartParts } from './chats-fresh-start.ts';
 import { deadlineChangedParts } from './deadline-changed.ts';
 import { deadlineReminderParts } from './deadline-reminder.ts';
 import { governmentEndsParts } from './government-ends.ts';
@@ -38,6 +38,7 @@ export type EmailTemplateData = {
   };
   // `at` is the instant of the start, in ISO form.
   chats_fresh_start: { at: string; locale: string; contacts: EmailContacts; publicUrl: string };
+  chats_copy_aside: { at: string; locale: string; contacts: EmailContacts; publicUrl: string };
   account_deleted: { locale: string; contacts: EmailContacts };
   deadline_reminder: {
     locale: string;
@@ -126,6 +127,8 @@ function partsOf<T extends EmailTemplate>(
       return signinMethodAddedParts(data as EmailTemplateData['signin_method_added'], t); // T is this member here
     case 'chats_fresh_start':
       return chatsFreshStartParts(data as EmailTemplateData['chats_fresh_start'], t); // T is this member here
+    case 'chats_copy_aside':
+      return chatsCopyAsideParts(data as EmailTemplateData['chats_copy_aside'], t); // T is this member here
     case 'account_deleted':
       // Every template's data holds the locale and the contacts, all this one reads.
       return accountDeletedParts(data, t);

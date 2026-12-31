@@ -44,6 +44,12 @@ export const GROUP_BODY_BYTES = 8 * 1024 * 1024;
 /** Pieces of a tree that go ahead: a megabyte of them. */
 export const TREES_BODY_BYTES = 1_536 * 1024;
 
+/**
+ * What carries keys of the sealed copy, one of up to 16 KB for each device and each passkey of a person,
+ * with an entry of their list.
+ */
+export const COPY_KEYS_BODY_BYTES = 256 * 1024;
+
 type Shape = {
   method: 'get' | 'post';
   path: string;

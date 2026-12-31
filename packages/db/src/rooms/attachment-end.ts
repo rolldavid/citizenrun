@@ -247,13 +247,15 @@ export async function selectLeftOriginals(
   return [...rows];
 }
 
-/** The bytes of every attachment that is stored, and of every encrypted file of a protected chat. */
+/** The bytes of every attachment that is stored, of every encrypted file of a protected chat, and of the copies. */
 export async function sumAttachmentBytes(db: Db): Promise<number> {
   // Once a day. index: none
   const [row] = await db.execute<{ bytes: string }>(
     sql`select (select coalesce(sum(size_bytes), 0) from chat_attachments
                 where object_deleted_at is null)::bigint
-             + (select coalesce(sum(sealed_bytes), 0) from chat_sealed_files)::bigint as bytes`,
+             + (select coalesce(sum(sealed_bytes), 0) from chat_sealed_files)::bigint
+             + (select coalesce(sum(bytes), 0) from chat_copy_pieces
+                where object_key is not null)::bigint as bytes`,
     'objects',
   );
   return Number(row?.bytes ?? 0);
