@@ -44,24 +44,28 @@ async function namesIn(
 
 /**
  * Brings chats that were kept for now alone into the store that stays, all of them in one write, and only
- * then takes the old ones away: cut short at any point, the next opening does the whole of it again.
+ * then takes the old ones away: cut short before the write, the next opening does the whole of it again.
+ * A store that holds anything is left as it is: cut short after the write, they have gone on there, and
+ * the chats of another tab are those of another device.
  */
 export async function moveRows(
   factory: IDBFactory,
-  name: string,
+  names: { from: string; to: string },
   from: Store,
   openLasting: () => Promise<Store>,
 ): Promise<Store> {
-  const changes: Changes[number][] = [];
-  for (const { table, key } of await namesIn(factory, name)) {
-    const row = await from.get(table, key);
-    if (row !== null) {
-      const { group, order, bytes } = row;
-      changes.push({ table, key, row: { group, order, bytes } });
-    }
-  }
   const to = await openLasting();
-  await to.write(changes);
+  if ((await namesIn(factory, names.to)).length === 0) {
+    const changes: Changes[number][] = [];
+    for (const { table, key } of await namesIn(factory, names.from)) {
+      const row = await from.get(table, key);
+      if (row !== null) {
+        const { group, order, bytes } = row;
+        changes.push({ table, key, row: { group, order, bytes } });
+      }
+    }
+    await to.write(changes);
+  }
   await from.erase();
   return to;
 }
