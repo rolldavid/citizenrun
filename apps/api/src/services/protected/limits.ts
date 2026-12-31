@@ -21,6 +21,9 @@ export const PERIODS_PER_DAY = 10;
  */
 export const CHANGES_PER_DAY = 200;
 
+/** Times a day the devices of one person ask in one chat to be taken in again. Each makes work for the others. */
+export const REJOINS_PER_DAY = 10;
+
 /** What a session without a device brings in a day: requests to be let in, for some two hundred codes. */
 export const OFFERED_KB_PER_DAY = KB;
 
@@ -85,20 +88,26 @@ export async function countClaim(
   }
 }
 
+const IN_CHAT_PER_DAY = {
+  change: CHANGES_PER_DAY,
+  period: PERIODS_PER_DAY,
+  rejoin: REJOINS_PER_DAY,
+} as const;
+
 /**
- * Counts a change or a new period that a person made in a chat, once it is stored. The two stand in the
+ * Counts what a person did in a chat, once it is stored: a change, a new period, asking to be taken in
+ * again. The two stand in the
  * counter as one keyed hash, so that it tells nobody who writes where.
  */
 export async function countInChat(
   tx: Tx,
   keyRing: KeyRing,
-  of: { chat: string; userId: string; what: 'change' | 'period' },
+  of: { chat: string; userId: string; what: keyof typeof IN_CHAT_PER_DAY },
   now: Date,
 ): Promise<void> {
   const { chat, userId, what } = of;
-  const most = what === 'period' ? PERIODS_PER_DAY : CHANGES_PER_DAY;
   const key = `cm:${keyedHash(keyRing, { kind: 'pair', from: userId, to: chat })}:${what}:1d`;
-  if ((await countWindow(tx, key, '1d', now)) > most) {
+  if ((await countWindow(tx, key, '1d', now)) > IN_CHAT_PER_DAY[what]) {
     throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
 }

@@ -574,6 +574,7 @@ export async function askAgain(
     async (tx, now) => {
       const device = await requireDevice(tx, viewer);
       const input = { queueId, device, package: bytesOf(body.package), now };
+      const wasAsking = await isAskingAlready(tx, queueId, device.id);
       const asked = await protectedOf(deps, viewer.userId).askAgain(tx, input);
       if (!asked.ok) {
         const people = [viewer.userId];
@@ -583,9 +584,24 @@ export async function askAgain(
         }
         throw refusedInChat(asked.code, now);
       }
+      // Asking again before anybody took it in gives the others nothing new to do.
+      if (!wasAsking) {
+        const of = { chat: queueId, userId: viewer.userId, what: 'rejoin' } as const;
+        await countInChat(tx, deps.keyRing, of, now);
+      }
     },
     { viewer, body },
   );
+}
+
+async function isAskingAlready(tx: Tx, queueId: string, deviceId: string): Promise<boolean> {
+  // index: chat_cursors_pkey
+  const [row] = await tx.execute<{ asks: boolean }>(
+    sql`select rejoin_package is not null as asks from chat_cursors
+        where queue_id = ${queueId}::uuid and device_id = ${deviceId}::uuid`,
+    'objects',
+  );
+  return row?.asks === true;
 }
 
 /** Whether a message is stored, for somebody in its chat, however old its id is. */
