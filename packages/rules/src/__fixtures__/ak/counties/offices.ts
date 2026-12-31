@@ -70,7 +70,7 @@ export const FAIRBANKS_ASSEMBLY: FixtureOffice = {
     'county-commission',
     'county',
     FAIRBANKS,
-    'ak_county_regular',
+    'ak_county_fairbanks',
     null,
     3,
   ),
