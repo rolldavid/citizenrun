@@ -66,6 +66,7 @@ import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { placesOverlapsJob } from './jobs/places/overlaps.ts';
+import { zipSharesLoadJob } from './jobs/places/zip-shares.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
 import { sitemapBuild } from './jobs/web/sitemap-build.ts';
 import { JobFailedError, PermanentJobError, errorClassOf } from './jobs/types.ts';
@@ -105,6 +106,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   scoreOffices,
   tilesPrewarmJob,
   placesOverlapsJob,
+  zipSharesLoadJob,
   roomsSweepJoins,
   roomsReconcile,
   activityRead,
@@ -360,6 +362,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'skip',
+  },
+  // Daily: a file made by hand is read by the next morning, and so is a district that arrived since.
+  {
+    id: 'S-zip-shares.load',
+    queue: 'zip-shares.load',
+    cron: '15 10 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
   },
   // Daily, so next month's partitions exist well before the month turns (D-237).
   {
