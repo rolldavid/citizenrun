@@ -28,7 +28,9 @@ const WAKE_ONCE_SECONDS = 10;
 
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
-const isOn = (key: 'protected_chats' | 'protected_files' | 'dms_open'): SQL =>
+const isOn = (
+  key: 'protected_chats' | 'protected_files' | 'protected_groups' | 'dms_open' | 'room_sends_open',
+): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
 
@@ -47,7 +49,9 @@ function isOpen(part: Part): SQL {
       return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
     case 'protected_files_open':
       return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
+    // Like every message of a room, those of a group stop with the switch of the rooms.
     case 'protected_groups_open':
+      return sql`(${isOn('protected_chats')} and ${isOn('protected_groups')} and ${isOn('room_sends_open')})`;
     case 'protected_recovery_open':
     case 'protected_reports_open':
       return sql`false`;
@@ -171,6 +175,12 @@ export function protectedOf(
     made.set(deps, store);
   }
   return store;
+}
+
+/** Whether private groups are open. While they are not, nothing here is larger than two people need. */
+export async function groupsOpen(deps: Deps): Promise<boolean> {
+  const flags = flagsOf(deps);
+  return (await flags.isOn('protected_chats')) && (await flags.isOn('protected_groups'));
 }
 
 /** 503 protected_paused until private messages are encrypted ones. */

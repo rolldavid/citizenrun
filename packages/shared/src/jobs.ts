@@ -622,7 +622,7 @@ export const LegalHoldPayloadSchema = z
 export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
 
 /** The places of the store J-cleanup.retention W1 reads. */
-export const SWEEP_PLACES = ['chats', 'incoming'] as const;
+export const SWEEP_PLACES = ['chats', 'incoming', 'trees'] as const;
 export type SweepPlace = (typeof SWEEP_PLACES)[number];
 export const SweepAllowanceSchema = z
   .object({ place: z.enum(SWEEP_PLACES), objects: z.int().min(1).max(10_000_000) })

@@ -795,7 +795,7 @@ describe('bytes that nobody can read', () => {
   it('are refused when one piece or the whole is larger than any real one', async () => {
     const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
     const { chat } = ada.chatWith(ben);
-    const large = some(33 * 1024);
+    const large = some(129 * 1024);
     chat.start.invitation?.pieces.push(large);
     chat.start.invitation?.tree.push(hashOfText(large));
     await refused(await ada.post('/protected-chats', chat), 'payload_too_large');

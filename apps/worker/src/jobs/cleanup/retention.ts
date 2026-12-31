@@ -37,6 +37,7 @@ import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import {
   CHAT_OBJECTS_PREFIX,
+  TREE_OBJECTS_PREFIX,
   INCOMING_PREFIX,
   exportKey,
   postPrefix,
@@ -2173,6 +2174,21 @@ const SWEEPS: readonly Sweep[] = [
         held: await idsBeingHeld(ctx),
         removedKeepDays: REMOVED_POST_MEDIA_WINDOW_DAYS,
       }),
+  },
+  {
+    // Pieces of trees that no row names: the request failed after they were put there, or somebody else
+    // had brought the same piece meanwhile.
+    place: 'trees',
+    prefix: TREE_OBJECTS_PREFIX,
+    find: async (ctx, keys) => {
+      // index: chat_tree_pieces_object_key_key
+      const rows = await ctx.db.execute<{ key: string }>(
+        sql`select k.key from unnest(${sql.param([...keys])}::text[]) k (key)
+            where not exists (select 1 from chat_tree_pieces p where p.object_key = k.key)`,
+        'objects',
+      );
+      return rows.map(({ key }) => ({ key, uploadId: null, noCopy: true }));
+    },
   },
 ];
 

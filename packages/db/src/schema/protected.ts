@@ -235,6 +235,8 @@ export const chatQueues = pgTable(
     headPlace: bigint('head_place', { mode: 'number' }).notNull().default(0),
     /** The place of the newest text; 0 while there is none. */
     lastText: bigint('last_text', { mode: 'number' }).notNull().default(0),
+    /** Of a group: when it came, for its place in the list of chats. Not on the room, whose row others hold. */
+    lastTextAt: timestamp('last_text_at', { withTimezone: true, mode: 'date' }),
     endedPlace: bigint('ended_place', { mode: 'number' }).notNull().default(0),
     endedChange: bigint('ended_change', { mode: 'number' }).notNull().default(0),
     lists: bigint('lists', { mode: 'number' }).notNull().default(1),

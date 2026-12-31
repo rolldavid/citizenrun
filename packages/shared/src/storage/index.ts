@@ -7,8 +7,10 @@ export { MEDIA_URL_EXPIRES_S, MEDIA_URL_WINDOW_MS, mediaUrl } from './media-url.
 export {
   CHAT_OBJECTS_PREFIX,
   SEALED_OBJECTS_PREFIX,
+  TREE_OBJECTS_PREFIX,
   chatAttachmentKeys,
   sealedFileKey,
+  treePieceKey,
 } from './chat-keys.ts';
 export { messageMediaKeys } from './message-keys.ts';
 export {

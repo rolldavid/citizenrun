@@ -302,6 +302,7 @@ describe('SessionInfo', () => {
         sharesOpen: { enabled: false, message: null },
         protectedChats: { enabled: false, message: null },
         protectedFiles: { enabled: false, message: null },
+        protectedGroups: { enabled: false, message: null },
         protectedOnly: { enabled: false, message: null },
       },
       personalize: true,

@@ -78,6 +78,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       sharesOpen: { enabled: true, message: null },
       protectedChats: { enabled: false, message: null },
       protectedFiles: { enabled: false, message: null },
+      protectedGroups: { enabled: false, message: null },
       protectedOnly: { enabled: false, message: null },
     },
     personalize: true,

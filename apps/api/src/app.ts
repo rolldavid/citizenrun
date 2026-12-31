@@ -10,6 +10,7 @@ import { gatesMiddleware } from './middleware/gates.ts';
 import { logRequest } from './middleware/log-request.ts';
 import { originCheckMiddleware } from './middleware/origin-check.ts';
 import { dailyReads } from './middleware/daily-reads.ts';
+import { largeBody } from './middleware/large-body.ts';
 import { addressHash, rateLimitV1 } from './middleware/rate-limit.ts';
 import { requestId } from './middleware/request-id.ts';
 import { createRouteMetaIndex } from './middleware/route-meta.ts';
@@ -68,6 +69,7 @@ export function createApp(deps: Deps, options: AppOptions = {}): OpenAPIHono<Rou
   app.use('/v1/*', originCheckMiddleware(deps, index));
   app.use('/v1/*', gatesMiddleware(deps, index));
   app.use('/v1/*', rateLimitV1(deps, index, RATE_LIMIT_POLICIES));
+  app.use('/v1/*', largeBody(deps, index));
   app.use('/v1/*', dailyReads(deps, index));
   app.use('/v1/*', cacheHeaders(index));
 

@@ -27,14 +27,15 @@ import { canStartConversation } from '../messages/lookup.ts';
 import { decideNewPair } from '../messages/start.ts';
 import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
 import { requireDevice } from './devices.ts';
-import { countInChat } from './limits.ts';
+import { countInChat, movesSomebody } from './limits.ts';
 import { noteArrived, refuseFilesInRequest } from './files.ts';
-import { protectedOf } from './host.ts';
+import { groupsOpen, protectedOf } from './host.ts';
 import { deviceIdOf } from './own-device.ts';
 import { countRead } from './reads.ts';
 import { refusedInChat, writeProtected } from './refusals.ts';
 import { refuseTurnedAway } from './reports.ts';
 import { sayable } from './sayable.ts';
+import { keepLargePieces, linkOfPiece } from './trees.ts';
 import type {
   ProtectedChangeBody,
   ProtectedChatBody,
@@ -137,17 +138,24 @@ async function queueFor(tx: Tx, device: ActiveDevice, queueId: string): Promise<
 
 /** With whom a new chat is, and whether the viewer may begin it. */
 async function chatOf(
+  deps: Deps,
   tx: Tx,
   viewer: Viewer,
-  body: Pick<ProtectedChatBody, 'kind' | 'person'>,
+  body: Pick<ProtectedChatBody, 'kind' | 'person' | 'room'>,
   now: Date,
 ): Promise<ChatOf> {
   if (body.kind === 'own') {
     return { kind: 'own' };
   }
-  const { person } = body;
-  if (body.kind === 'group' || person === null) {
-    throw new ApiError('protected_paused');
+  const { person, room } = body;
+  if (body.kind === 'group' && room !== null) {
+    if (!(await groupsOpen(deps))) {
+      throw new ApiError('protected_paused');
+    }
+    return { kind: 'group', room };
+  }
+  if (person === null) {
+    throw new ApiError('invalid_request');
   }
   const viewerId = viewer.userId;
   const { recipient, policy, mode, recipientFollowsSender } = await canStartConversation(tx, {
@@ -177,8 +185,9 @@ async function chatOf(
 }
 
 /**
- * Moves the conversation of a chat of two to the time of its newest text, so that the lists show it.
- * Only the time: neither the message nor who sent it. The same text sent again moves nothing.
+ * Moves the conversation of a chat of two, or the chat of a group, to the time of its newest text, so that
+ * the lists show it. Only the time: neither the message nor who sent it. The same text sent again moves
+ * nothing.
  */
 async function noteTextTime(tx: Tx, queueId: string): Promise<void> {
   // index: chat_queues_pkey, chat_envelopes_pkey, conversations_pkey
@@ -187,6 +196,13 @@ async function noteTextTime(tx: Tx, queueId: string): Promise<void> {
         from chat_queues q
         join chat_envelopes e on e.queue_id = q.id and e.place = q.last_text
         where q.id = ${queueId}::uuid and c.id = q.conversation_id`,
+  );
+  // index: chat_queues_pkey, chat_envelopes_pkey
+  await tx.execute<never>(
+    sql`update chat_queues q set last_text_at = greatest(q.last_text_at, e.created_at)
+        from chat_envelopes e
+        where q.id = ${queueId}::uuid and q.room_id is not null
+          and e.queue_id = q.id and e.place = q.last_text`,
   );
 }
 
@@ -220,7 +236,7 @@ export async function startChat(
     deps,
     async (tx, now) => {
       const device = await requireDevice(tx, viewer);
-      const of = await chatOf(tx, viewer, body, now);
+      const of = await chatOf(deps, tx, viewer, body, now);
       const start = await startIn(tx, deps, body.start, now);
       const { chat } = body;
       const started = await protectedOf(deps, viewer.userId).startChat(tx, {
@@ -240,7 +256,10 @@ export async function startChat(
     {
       viewer,
       body,
-      before: () => noteArrived(deps, viewer, files),
+      before: async () => {
+        await keepLargePieces(deps, body.start.invitation);
+        await noteArrived(deps, viewer, files);
+      },
     },
   );
 }
@@ -294,7 +313,10 @@ export async function startPeriod(
     {
       viewer,
       body,
-      before: () => noteArrived(deps, viewer, files),
+      before: async () => {
+        await keepLargePieces(deps, body.invitation);
+        await noteArrived(deps, viewer, files);
+      },
     },
   );
 }
@@ -345,6 +367,7 @@ export async function sendChange(
       const device = await requireDevice(tx, viewer);
       await requireInChat(tx, viewer, queueId);
       const wasDue = await isChangeDue(tx, queueId);
+      const moves = await movesSomebody(tx, queueId, body);
       const change = await changeIn(tx, deps, body, now);
       const stored = await protectedOf(deps, viewer.userId).storeChange(tx, {
         queueId,
@@ -358,12 +381,13 @@ export async function sendChange(
       // One that had to come, because a list of devices moved, is never refused for its number: there are
       // no more of them than entries on the lists.
       if (!wasDue || (await isChangeDue(tx, queueId))) {
-        const of = { chat: queueId, userId: viewer.userId, what: 'change' } as const;
+        const what = moves ? 'move' : 'change';
+        const of = { chat: queueId, userId: viewer.userId, what } as const;
         await countInChat(tx, deps.keyRing, of, now);
       }
       return { place: stored.place };
     },
-    { viewer, body },
+    { viewer, body, before: () => keepLargePieces(deps, body.invitation) },
   );
 }
 
@@ -542,11 +566,13 @@ export async function readOwnInvitation(
     welcome: textOf(found.welcome),
     secrets: textOf(found.secrets),
     roster: textOf(found.roster),
-    tree: found.tree.map(({ hash, body }) => ({
-      hash,
-      bytes: body === null ? null : textOf(body),
-      url: null,
-    })),
+    tree: await Promise.all(
+      found.tree.map(async ({ hash, body, objectKey }) => ({
+        hash,
+        bytes: body === null ? null : textOf(body),
+        url: objectKey === null ? null : await linkOfPiece(deps, objectKey),
+      })),
+    ),
   };
 }
 

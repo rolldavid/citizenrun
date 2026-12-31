@@ -3,6 +3,7 @@ import type { Db, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
+import { sql } from 'drizzle-orm';
 import { countWindow, retryAfterSeconds, userKey } from '../../middleware/rate-limit-store.ts';
 import type { Viewer } from '../../middleware/session.ts';
 
@@ -16,10 +17,15 @@ export const WRITTEN_KB_PER_DAY = 64 * KB;
 /** New periods one person begins in one chat in a day. One is needed when nobody can follow the old one any more. */
 export const PERIODS_PER_DAY = 10;
 /**
- * Changes one person makes in one chat in a day, beside those that are due because a list of devices
- * moved. This is for chats of two. A group needs a number of its own once groups open.
+ * Changes one person makes in one chat in a day that move nobody, beside those that are due because a list
+ * of devices moved.
  */
 export const CHANGES_PER_DAY = 200;
+/**
+ * And of those that bring a device in or take one out. Whoever leads a group lets in everybody who said
+ * yes, in as many changes as it takes; this only stops somebody who makes work.
+ */
+export const MOVES_PER_DAY = 2_000;
 
 /** Times a day the devices of one person ask in one chat to be taken in again. Each makes work for the others. */
 export const REJOINS_PER_DAY = 10;
@@ -57,29 +63,36 @@ export async function countWritten(
  */
 export const CLAIMS_PER_DAY = 3;
 /**
- * Of how many people a day one person may take keys, beside those they are in an accepted chat with. This
- * is for chats of two. Bringing a group together needs a number of its own once groups open.
+ * The same for a person of a group both are in: after a new period everybody has to be brought in again.
+ * Each person of a group may do that, for as many as there are.
+ */
+export const GROUP_CLAIMS_PER_DAY = 10;
+/**
+ * Of how many people a day one person may take keys, beside those they are in an accepted chat or in a
+ * group with.
  */
 export const CLAIMED_PEOPLE_PER_DAY = 50;
 
 /**
  * Counts that somebody takes keys of another person's devices: each taking uses some up. The two stand in
  * the counter as one keyed hash, so that it tells nobody who asked for whom. How many different people it
- * were stands under the one who asks. `isTalking`: the two are in an accepted chat.
+ * were stands under the one who asks. `isTalking`: the two are in an accepted chat. `isTogether`: it is for a
+ * group that has both; that has a number of its own, and takes nothing from the one for chats of two.
  */
 export async function countClaim(
   tx: Tx,
   keyRing: KeyRing,
-  between: { from: string; to: string; isTalking: boolean },
+  between: { from: string; to: string; isTalking: boolean; isTogether: boolean },
   now: Date,
 ): Promise<void> {
-  const { from, to, isTalking } = between;
-  const key = `pc:${keyedHash(keyRing, { kind: 'pair', from, to })}:1d`;
+  const { from, to, isTalking, isTogether } = between;
+  const [about, most] = isTogether ? [`group:${to}`, GROUP_CLAIMS_PER_DAY] : [to, CLAIMS_PER_DAY];
+  const key = `pc:${keyedHash(keyRing, { kind: 'pair', from, to: about })}:1d`;
   const times = await countWindow(tx, key, '1d', now);
-  if (times > CLAIMS_PER_DAY) {
+  if (times > most) {
     throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
-  if (times > 1 || isTalking) {
+  if (times > 1 || isTalking || isTogether) {
     return;
   }
   const people = await countWindow(tx, userKey(from, 'claimed_people', '1d'), '1d', now);
@@ -90,6 +103,7 @@ export async function countClaim(
 
 const IN_CHAT_PER_DAY = {
   change: CHANGES_PER_DAY,
+  move: MOVES_PER_DAY,
   period: PERIODS_PER_DAY,
   rejoin: REJOINS_PER_DAY,
 } as const;
@@ -110,6 +124,32 @@ export async function countInChat(
   if ((await countWindow(tx, key, '1d', now)) > IN_CHAT_PER_DAY[what]) {
     throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
+}
+
+/** Whether a change brings in a device that is outside, or takes out one that is inside. */
+export async function movesSomebody(
+  tx: Tx,
+  queueId: string,
+  change: {
+    invitation: { devices: readonly { device: string }[] } | null;
+    removed: readonly { device: string }[];
+  },
+): Promise<boolean> {
+  const comers = [...new Set(change.invitation?.devices.map(({ device }) => device))];
+  const goers = change.removed.map(({ device }) => device).filter((id) => !comers.includes(id));
+  if (comers.length + goers.length === 0) {
+    return false;
+  }
+  // index: chat_cursors_pkey
+  const [row] = await tx.execute<{ inside: number; gone: number }>(
+    sql`select count(*) filter (where device_id = any(${sql.param(comers)}::uuid[]))::int as inside,
+               count(*) filter (where device_id = any(${sql.param(goers)}::uuid[]))::int as gone
+        from chat_cursors
+        where queue_id = ${queueId}::uuid and status = 'active'
+          and device_id = any(${sql.param([...comers, ...goers])}::uuid[])`,
+    'objects',
+  );
+  return (row?.inside ?? 0) < comers.length || (row?.gone ?? 0) > 0;
 }
 
 /** Entries a device signs for the list it stands on in a day, whatever comes of them. */

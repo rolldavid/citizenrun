@@ -60,6 +60,7 @@ type FlagKey =
   | 'web_video_open'
   | 'protected_chats'
   | 'protected_files'
+  | 'protected_groups'
   | 'ai_screening_on';
 
 // Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
@@ -148,6 +149,15 @@ function askForFile(testApp: TestApp, viewer: Member): Promise<TestResponse> {
     client: IOS,
     ip: freshIp(),
     body: { chat: null, sealedBytes: 20 },
+  });
+}
+
+function sendTreePiece(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  return testApp.request.post('/v1/chat-trees', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { pieces: ['AAAA'] },
   });
 }
 
@@ -312,6 +322,16 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       },
     },
     {
+      key: 'protected_groups',
+      meKey: 'protectedGroups',
+      whileOff: async (viewer) => {
+        await expectRefused(await sendTreePiece(testApp, viewer), 'protected_paused');
+      },
+      whenOn: async (viewer) => {
+        await expectRefused(await sendTreePiece(testApp, viewer), 'device_not_active');
+      },
+    },
+    {
       key: 'uploads_open',
       meKey: 'uploadsOpen',
       whileOff: async (viewer) => {
@@ -375,6 +395,7 @@ const ME_KEYS = [
   'postingOpen',
   'protectedChats',
   'protectedFiles',
+  'protectedGroups',
   'protectedOnly',
   'sharesOpen',
   'signupsOpen',
@@ -393,6 +414,7 @@ describe('the kill switches', () => {
     await setFlag(testApp, admin.id, 'shares_open', true, null);
     await setFlag(testApp, admin.id, 'protected_chats', true, null);
     await setFlag(testApp, admin.id, 'protected_files', true, null);
+    await setFlag(testApp, admin.id, 'protected_groups', true, null);
 
     for (const entry of switchCases(testApp, post.id)) {
       const message = `Fixture pause of ${entry.key}.`;

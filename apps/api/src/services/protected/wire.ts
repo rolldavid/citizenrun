@@ -25,6 +25,7 @@ export type ProtectedProofValue = z.infer<typeof wire.ProtectedProofValueSchema>
 export type ProtectedQueue = z.infer<typeof wire.ProtectedQueueSchema>;
 export type ProtectedQueuePage = z.infer<typeof wire.ProtectedQueuePageSchema>;
 export type ProtectedStartBody = z.infer<typeof wire.ProtectedStartBodySchema>;
+export type ProtectedTreesBody = z.infer<typeof wire.ProtectedTreesBodySchema>;
 export type ProtectedTextBody = z.infer<typeof wire.ProtectedTextBodySchema>;
 
 /**

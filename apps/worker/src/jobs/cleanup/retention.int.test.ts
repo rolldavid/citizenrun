@@ -106,6 +106,7 @@ import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
+import { treePieceKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -3602,6 +3603,26 @@ describe('J-cleanup.retention', () => {
       [live.key, longRemoved.key, oldAvatar.key].map((key) => trashed(key, clock.now())).sort(),
     );
     expect(captureLogs().lines.some((line) => line.raw.includes('incoming/'))).toBe(false);
+  });
+
+  it('the weekly sweep takes a piece of a tree that no row names, and leaves those of groups', async () => {
+    const clock = new FakeClock();
+    const [kept, stray] = [treePieceKey(randomUUID()), treePieceKey(randomUUID())];
+    await getTestDb().execute(
+      sql`insert into chat_tree_pieces (hash, body, object_key, bytes, created_at)
+          values (decode(repeat('ab', 48), 'hex'), null, ${kept}, 200000, ${clock.now().toISOString()})`,
+    );
+    for (const key of [kept, stray]) await putObject(key);
+    await runScope('weekly', clock);
+    // One that has just been put there may still get its row.
+    expect(await stillStored([kept, stray])).toEqual([kept, stray]);
+    clock.advance(3 * DAY_MS);
+    captureLogs().clear();
+    await runScope('weekly', clock);
+    expect(await stillStored([kept, stray])).toEqual([kept]);
+    // They hold public keys alone and are made again, so no copy of one is kept.
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(captureLogs().lines.some((line) => line.raw.includes('trees/'))).toBe(false);
   });
 
   it('the weekly sweep deletes nothing and raises an alert when it finds too much', async () => {

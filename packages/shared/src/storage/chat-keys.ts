@@ -17,6 +17,17 @@ export function sealedFileKey(place: string): string {
   return `${SEALED_OBJECTS_PREFIX}${place}`;
 }
 
+/** `trees/`: large pieces of the trees of private groups, which hold public keys alone. */
+export const TREE_OBJECTS_PREFIX = 'trees/';
+
+/** The object of one such piece under a place made at random: its link tells nothing of the group. */
+export function treePieceKey(place: string): string {
+  if (!RANDOM_UUID.test(place)) {
+    throw new RangeError('The place of a piece must be a random lower-case uuid');
+  }
+  return `${TREE_OBJECTS_PREFIX}${place}`;
+}
+
 /** The objects of one attachment under a place made at random; what a kind does not have is null. */
 export function chatAttachmentKeys(
   place: string,

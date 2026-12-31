@@ -3086,6 +3086,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   changeChatGroup: 'A sealed change of the keys and bytes sealed for devices; no text is in one.',
   startChatPeriod: 'The start of a group; the text it may carry is the one of startProtectedChat.',
   reportFromProtectedChat: 'A random id and a user id.',
+  reportPrivateGroup: 'The id of a group.',
+  keepChatTree: 'Public keys.',
   listInvitations: 'An opaque cursor the server made.',
   listGroupMembers: 'An opaque cursor the server made.',
   listSentInvitations: 'An opaque cursor the server made.',

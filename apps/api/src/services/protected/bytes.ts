@@ -45,13 +45,15 @@ async function invitationIn(
     return null;
   }
   const pieces = protectedOf(deps).namePieces(body.pieces.map(bytesOf));
-  // A tree of two people's devices is small: every piece stands in its row.
-  if (pieces === null || pieces.some(({ bytes }) => bytes.length > TREE_PIECE_INLINE_BYTES)) {
+  if (pieces === null) {
     throw refused('too_large', now);
   }
   // Nobody would ever ask for a piece that the tree does not name.
   const named = new Set(body.tree);
-  const wanted = pieces.filter(({ hash }) => named.has(hash));
+  // The large ones are in the store of objects already.
+  const wanted = pieces.filter(
+    ({ hash, bytes }) => named.has(hash) && bytes.length <= TREE_PIECE_INLINE_BYTES,
+  );
   await storePieces(tx, { pieces: wanted.map((piece) => ({ ...piece, objectKey: null })), now });
   return {
     welcome: bytesOf(body.welcome),
