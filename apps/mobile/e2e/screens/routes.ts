@@ -4210,6 +4210,12 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-account-with-chats',
+    path: '/dev/screens/settings-account/accountWithChats',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
+  },
+  {
     id: 'settings-account-logout-all-dialog',
     path: '/dev/screens/settings-account/accountWithEmail',
     auth: 'none',

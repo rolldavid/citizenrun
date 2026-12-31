@@ -6,6 +6,7 @@ import { useMe, writeMeToCache } from '@/features/system';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
+import { useChatsElsewhere } from '../data/chats-elsewhere';
 import type { SettingsAccountViewModel } from './settings-account.types';
 
 type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'];
@@ -29,6 +30,7 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
     onRecentSignInRequired: reauth.openFor,
   });
   const logoutAll = useLogoutEverywhere();
+  const chatsElsewhere = useChatsElsewhere(me) ? 'removed' : null;
 
   useEffect(() => {
     closeFlow.current = flow.close;
@@ -58,6 +60,7 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
+            chatsElsewhere,
             onOpenAddEmail: flow.open,
             onCloseAddEmail: flow.close,
             onLogoutAll: logoutAll.run,
