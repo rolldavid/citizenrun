@@ -187,26 +187,6 @@
       "statementTarget": [
         "index",
         "public",
-        "chat_copy_keys",
-        "chat_copy_keys_gone"
-      ],
-      "writes": [
-        "s|idx|public.chat_copy_keys_gone",
-        "n|idx|public.chat_copy_keys_gone",
-        "e|idx|public.chat_copy_keys_gone",
-        "n|rel|public.chat_copy_keys_gone"
-      ],
-      "reads": [
-        "n|tbl|public.chat_copy_keys",
-        "n|sch|public",
-        "n|col|public.chat_copy_keys.gone_at"
-      ]
-    },
-    {
-      "statementType": "create_index",
-      "statementTarget": [
-        "index",
-        "public",
         "chat_copy_pieces",
         "chat_copy_pieces_number"
       ],
@@ -1195,30 +1175,6 @@
         ],
         "isUnique": false,
         "where": "\"state\" = 'aside'",
-        "with": "",
-        "method": "btree",
-        "concurrently": false,
-        "entityType": "indexes"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "chat_copy_keys",
-        "name": "chat_copy_keys_gone",
-        "nameExplicit": true,
-        "columns": [
-          {
-            "value": "gone_at",
-            "isExpression": false,
-            "asc": true,
-            "nullsFirst": false,
-            "opclass": null
-          }
-        ],
-        "isUnique": false,
-        "where": "\"gone_at\" is not null",
         "with": "",
         "method": "btree",
         "concurrently": false,

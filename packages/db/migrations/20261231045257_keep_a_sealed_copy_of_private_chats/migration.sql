@@ -60,7 +60,6 @@ CREATE TABLE "chat_passkey_keys" (
 CREATE UNIQUE INDEX "chat_copies_current" ON "chat_copies" ("account_id") WHERE "state" = 'current';--> statement-breakpoint
 CREATE INDEX "chat_copies_aside" ON "chat_copies" ("account_id","aside_at") WHERE "state" = 'aside';--> statement-breakpoint
 CREATE INDEX "chat_copies_aside_at" ON "chat_copies" ("aside_at") WHERE "state" = 'aside';--> statement-breakpoint
-CREATE INDEX "chat_copy_keys_gone" ON "chat_copy_keys" ("gone_at") WHERE "gone_at" is not null;--> statement-breakpoint
 CREATE UNIQUE INDEX "chat_copy_pieces_number" ON "chat_copy_pieces" ("copy_id","number") WHERE "state" = 'stored';--> statement-breakpoint
 CREATE UNIQUE INDEX "chat_copy_pieces_held" ON "chat_copy_pieces" ("copy_id","number","device_id") WHERE "state" = 'held';--> statement-breakpoint
 CREATE INDEX "chat_copy_pieces_former" ON "chat_copy_pieces" ("copy_id","key_version") WHERE "state" = 'former';--> statement-breakpoint

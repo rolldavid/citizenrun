@@ -286,6 +286,9 @@ describe('what a device of the list hands in', () => {
     // Nor does it take off a passkey that nobody touches.
     const off = { action: 'recovery_remove', device: passkey } as const;
     await refused(await list.sign(off), 'passkey_touch_required');
+    // One that somebody added who came later goes without that.
+    await ann.took(await list.sign({ ...off, addedLater: true }));
+    expect(await copiesOf(ann)).toEqual([]);
   });
 
   it('keeps nobody from coming back with the passkey, or from taking the device off', async () => {

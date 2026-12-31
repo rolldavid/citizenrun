@@ -22,6 +22,8 @@ export type FakeEntry = {
   gone?: string;
   /** The passkey somebody touched, for taking one off. */
   touchedBy?: string;
+  /** Of a passkey taken off: added by a device that came after the one that signs. */
+  addedLater?: boolean;
   time: number;
   request: string | null;
 };
@@ -102,7 +104,7 @@ function readOn(
   }
   const { entry, hash } = last;
   const { identity, number, action, device, deviceClass, by, time, request } = entry;
-  const { gone = null, touchedBy = null } = entry;
+  const { gone = null, touchedBy = null, addedLater = false } = entry;
   const signatureKey = keyOf(device);
   return {
     account,
@@ -119,6 +121,7 @@ function readOn(
       by,
       gone,
       touchedBy,
+      addedLater,
       time,
       request,
       signatureKey,

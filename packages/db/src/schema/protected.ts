@@ -668,7 +668,7 @@ export const chatCopies = pgTable(
 
 /**
  * The key of a copy, sealed once for each device and each passkey on the list (T-chat_copy_keys). Those of a
- * passkey stay for some weeks after others took their place.
+ * passkey stay after others took their place, until some weeks after it went.
  */
 export const chatCopyKeys = pgTable(
   'chat_copy_keys',
@@ -689,9 +689,6 @@ export const chatCopyKeys = pgTable(
       name: 'chat_copy_keys_pkey',
       columns: [table.copyId, table.toId, table.version],
     }),
-    index('chat_copy_keys_gone')
-      .on(table.goneAt)
-      .where(sql`${table.goneAt} is not null`),
   ],
 );
 
@@ -729,7 +726,7 @@ export const chatPasskeyKeys = pgTable(
 /**
  * The pieces of a copy (T-chat_copy_pieces): a small one in its row, a large one in the store of objects.
  * Which device wrote one is not known any more once it counts, but for the front (number 0), whose own bytes
- * name it: each device's last one is kept for some weeks. Without a copy a piece is one to delete.
+ * name it: each device's last one under a key is kept as long as somebody has that key. Without a copy a piece is one to delete.
  */
 export const chatCopyPieces = pgTable(
   'chat_copy_pieces',
