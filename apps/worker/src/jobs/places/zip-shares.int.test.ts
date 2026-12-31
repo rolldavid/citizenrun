@@ -58,17 +58,26 @@ describe('J-zip-shares.load', () => {
     }
   });
 
-  it('writes what the file says, once, and leaves out a district the database does not hold', async () => {
-    await store([
-      { zip: '99001', district: 'county:99001', outline: A, share: 1 },
-      { zip: '99001', district: 'place:9900001', outline: B, share: 0.25 },
-      { zip: '99001', district: 'place:9900009', outline: B, share: 0.5 },
-    ]);
-    expect(await load()).toBe('completed');
-    expect(await rows()).toEqual(['99001 county:99001 1 a', '99001 place:9900001 0.25 b']);
-    expect(lastLine('zip_shares.loaded')).toMatchObject({ rows: 3, written: 2, removed: 0 });
+  // Two districts the database holds, and one it does not.
+  const FILE: readonly ZipShare[] = [
+    { zip: '99001', district: 'county:99001', outline: A, share: 1 },
+    { zip: '99001', district: 'place:9900001', outline: B, share: 0.25 },
+    { zip: '99001', district: 'place:9900009', outline: B, share: 0.5 },
+  ];
+  const WRITTEN = ['99001 county:99001 1 a', '99001 place:9900001 0.25 b'];
 
+  it('writes what the file says, and leaves out a district the database does not hold', async () => {
+    await store(FILE);
     expect(await load()).toBe('completed');
+    expect(await rows()).toEqual(WRITTEN);
+    expect(lastLine('zip_shares.loaded')).toMatchObject({ rows: 3, written: 2, removed: 0 });
+  });
+
+  it('is idempotent', async () => {
+    await store(FILE);
+    await load();
+    expect(await load()).toBe('completed');
+    expect(await rows()).toEqual(WRITTEN);
     expect(lastLine('zip_shares.loaded')).toMatchObject({ rows: 3, written: 0, removed: 0 });
   });
 
