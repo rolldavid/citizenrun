@@ -22,7 +22,7 @@
     "test:integration": "vitest run --config vitest.int.config.ts"
   },
   "dependencies": {
-    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.2.0-preview.6.3.tgz",
+    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.2.0-preview.6.4.tgz",
     "@citizenrun/shared": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "catalog:",
