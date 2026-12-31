@@ -268,7 +268,7 @@ Do-not-track signals change nothing here, because nothing is tracked.
 
 ## Changes to this policy
 
-When we make a material change, we tell you in the app and ask you to agree again. The effective date at the top of this page shows when the current version took effect.
+We may change this policy. If a change would do something new with information we already have about you, the app asks you first. Any other change applies from the effective date at the top of this page.
 
 ## Reviewing and correcting your data
 

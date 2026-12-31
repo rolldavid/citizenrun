@@ -6,7 +6,7 @@ description: The rules for using {{appName}}.
 
 ## Accepting these terms
 
-You accept these terms by ticking the box when you sign up. Each version of these terms has a date. When we publish a new version with a material change, the app shows it to you and asks you to agree before you continue.
+You accept these terms when you create an account. Each version of these terms has a date. If a change needs your agreement, the app shows it to you and asks you before it applies to you.
 
 ## Who can use
 
@@ -88,7 +88,7 @@ These terms are governed by the laws of the United States and of the state in th
 
 ## Changes to these terms
 
-We may change these terms. A material change takes effect only after the app has shown you the new version and you have agreed to it. The effective date at the top of this page shows when the current version took effect.
+We may change these terms. A change that needs your agreement applies to you only after the app has shown it to you and you have agreed. Any other change applies from the effective date at the top of this page.
 
 ## Related pages
 
