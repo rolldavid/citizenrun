@@ -1,15 +1,12 @@
 import { BRAND } from '@citizenrun/shared';
 import type { BrandContacts } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useLogout } from '@/features/auth';
 import { useMe, useThemeChoice } from '@/features/system';
-import { privateStandingOf } from '@/lib/protected-chats';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 import { session } from '@/platform/session';
-
-import { loadPrivateChatsParts } from '../components/private-chats-late';
 
 import { documentUrl, openDocument } from './document-links';
 import type { SettingsViewModel } from './settings.types';
@@ -22,15 +19,34 @@ function supportEmailOf(): string | null {
   return contacts.supportEmail;
 }
 
+/** The way to take a person's private chats off this device; null where there are none here. */
+function useRemoveChats(person: string | null): (() => void) | null {
+  const [holder, setHolder] = useState<string | null>(null);
+  useEffect(() => {
+    if (person === null) return undefined;
+    let isStale = false;
+    void session.hasPrivateChats(person).then((has) => {
+      if (!isStale) setHolder(has ? person : null);
+    });
+    return () => {
+      isStale = true;
+    };
+  }, [person]);
+  const remove = useCallback(() => {
+    session.removePrivateChats();
+    setHolder(null);
+  }, []);
+  return holder !== null && holder === person ? remove : null;
+}
+
 /** SCR-settings: E-ME-01; E-AUTH-09 through useLogout (PC6C-15). */
 export function useSettingsViewModel(): SettingsViewModel {
   const { me, source } = useMe();
   const online = useIsOnline();
   const logout = useLogout();
   const themeChoice = useThemeChoice();
-  // Null before it was ever asked.
-  const [asksToLeave, setAsksToLeave] = useState<boolean | null>(null);
   const { run: leave } = logout;
+  const onRemoveChats = useRemoveChats(me?.id ?? null);
 
   // Absolute on phones, '' on the web; read here, never at module scope (PM-session).
   const origin = session.apiOrigin;
@@ -51,35 +67,8 @@ export function useSettingsViewModel(): SettingsViewModel {
         },
         supportEmail,
         logoutStatus: logout.status,
-        // Only where private chats have begun there may be some to lose, and their code tells.
-        onLogout: () => {
-          if (privateStandingOf(me) === 'none') {
-            leave();
-            return;
-          }
-          void loadPrivateChatsParts()
-            .then((parts) => parts.losesPrivateChats(me.id))
-            .catch(() => false)
-            .then((loses) => {
-              if (loses) setAsksToLeave(true);
-              else leave();
-            });
-        },
-        ...(asksToLeave === null
-          ? {}
-          : {
-              loses: {
-                open: asksToLeave,
-                inBrowser: session.credential === 'cookie',
-                onCancel: () => {
-                  setAsksToLeave(false);
-                },
-                onConfirm: () => {
-                  setAsksToLeave(false);
-                  leave();
-                },
-              },
-            }),
+        onLogout: leave,
+        onRemoveChats,
         onOpenLegal: openDocument,
         themeChoice,
         onContactSupport:

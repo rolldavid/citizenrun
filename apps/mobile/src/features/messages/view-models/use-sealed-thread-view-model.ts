@@ -37,6 +37,8 @@ import {
 } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
 import {
+  useAskedAgain,
+  useNamesHere,
   refreshSealed,
   rereadSealedList,
   useSealedDevice,
@@ -234,7 +236,11 @@ function useConfirmed(
 }
 
 /** SCR-messages-id of a private chat: its texts come from this device, who it is with from the server. */
-export function useSealedThreadViewModel(routeId: string, open: OpenChats): ThreadViewModel {
+export function useSealedThreadViewModel(
+  routeId: string,
+  open: OpenChats,
+  onSync: (isHere: boolean) => void,
+): ThreadViewModel {
   const { chats, place } = open;
   const route = useMemo(() => parseThreadRoute(routeId), [routeId]);
   const conversationId = route.kind === 'conversation' ? route.id : null;
@@ -265,7 +271,16 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     (conversationId === null ? null : (heldPrivately().meant.get(conversationId) ?? null));
   const said: UserSummary | null = conversation?.other ?? known?.other ?? null;
   const isOther = meantId !== null && said !== null && said.id !== meantId;
-  const recipient = meantId === null ? null : recipientFor(meantId);
+  const remembered = meantId === null ? null : recipientFor(meantId);
+  // A reload forgets them. Where this device has a chat with them, it has their name as well.
+  const nameless = remembered === null ? meantId : null;
+  const theirs =
+    nameless === null
+      ? undefined
+      : list.data?.find(({ kind, other: one }) => kind === 'dm' && one === nameless);
+  const namesHere = useNamesHere(open, theirs === undefined ? [] : [theirs.onScreen]);
+  const isNaming = theirs !== undefined && namesHere.isPending;
+  const recipient = remembered ?? (nameless === null ? null : (namesHere.data?.[nameless] ?? null));
   const other = said === null || isOther ? recipient : said;
   // The one person of this screen: whose name stands on it, whose chat it shows, and who is written to.
   const otherId = other?.id ?? null;
@@ -275,6 +290,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   );
   const isUnsure = found.isUnsure || isOther;
   const chat = isUnsure ? null : found.chat;
+  useAskedAgain(open, chat, appFocused);
   const mayLearn = mayLearnOfMe({ chat, isUnsure, state: conversation?.state ?? null });
   // One without a word in it stands in no list. What the device knows of the person comes with it.
   const begun = !isUnsure && local.begun?.person === otherId ? local.begun : null;
@@ -360,14 +376,8 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   }, [isGone, leave]);
   const isLost = lost !== null;
 
-  // Blocking goes to the server as everywhere in the app, and hides the chat on this device.
-  const hide = useCallback(
-    (person: string) => {
-      chats.block({ person, isBlocked: true }).catch(showFailure);
-    },
-    [chats, showFailure],
-  );
-  const block = useBlockFlow({ onBlocked: hide });
+  // As everywhere in the app: the chats of this device follow what the server has taken.
+  const block = useBlockFlow();
   const reportFlow = useReportFlow();
   const report = useAccountReport(
     useCallback(
@@ -465,6 +475,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const hasData =
     me !== null &&
     hasLines &&
+    !isNaming &&
     (conversationId === null ? lookup.data !== undefined : conversationQuery.data !== undefined);
   const openedWith = useMemo(
     () => local.openedWith ?? placedTexts(lines),
@@ -491,11 +502,10 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
     : isUnsure
       ? 'unsure'
       : shutHere({ device: device.data, chat, lines, isOld: place === 'nextVersion' });
-  const onSync = useCallback(() => {
-    const path: string = CHATS_PATH;
-    assertRouterPath(path);
-    router.push(path);
-  }, [router]);
+  const hasThemHere = place === 'here' && device.data?.state !== 'new';
+  const onFresh = useCallback(() => {
+    onSync(hasThemHere);
+  }, [hasThemHere, onSync]);
   const { removing } = local;
   const onRemovingClose = useCallback(() => {
     setLocal((now) => ({ ...now, removing: null }));
@@ -515,7 +525,12 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
             onClose: onRemovingClose,
           },
     standing: drawn.standing,
-    shut: shut === null ? null : shut === 'notLinked' ? { reason: shut, onSync } : { reason: shut },
+    shut:
+      shut === null
+        ? null
+        : shut === 'notLinked'
+          ? { reason: shut, onSync: onFresh }
+          : { reason: shut },
     onDetails,
     report,
     onReport,
@@ -794,6 +809,7 @@ export function useSealedThreadViewModel(routeId: string, open: OpenChats): Thre
   const sources: QuerySource[] = [
     querySource(device),
     querySource(list),
+    ...(isNaming ? [querySource(namesHere)] : []),
     ...(opened === null || isArriving ? [] : [querySource(thread)]),
     querySource(conversationId === null ? lookup : conversationQuery),
     meSource,

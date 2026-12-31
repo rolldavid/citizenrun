@@ -504,6 +504,7 @@ const EXPECTED_OBJECTS = {
     'sessions',
     'closed_sessions',
     'restore_credentials',
+    'passkeys',
     'auth_challenges',
     'user_consents',
     'reserved_handles',
@@ -646,6 +647,10 @@ const EXPECTED_OBJECTS = {
     'sessions_token_hash_key',
     'sessions_user',
     'sessions_expires',
+    'sessions_passkey',
+    'passkeys_pkey',
+    'passkeys_user',
+    'passkeys_removed',
     'closed_sessions_pkey',
     'closed_sessions_expires',
     'restore_credentials_pkey',
@@ -1253,6 +1258,7 @@ const EXPECTED_OBJECTS = {
     'closed_sessions_pkey',
     'restore_credentials_pkey',
     'restore_credentials_session_id_key',
+    'passkeys_pkey',
     'auth_challenges_pkey',
     'auth_challenges_secret_hash_key',
     'user_consents_pkey',
@@ -1442,6 +1448,8 @@ const EXPECTED_OBJECTS = {
 const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   auth_identities_user_id_fkey: 'c',
   sessions_user_id_fkey: 'c',
+  sessions_passkey_credential_id_fkey: 'n',
+  passkeys_user_id_fkey: 'c',
   restore_credentials_session_id_fkey: 'c',
   auth_challenges_user_id_fkey: 'c',
   auth_challenges_session_id_fkey: 'c',
@@ -6075,6 +6083,94 @@ describe('the restore key migration', () => {
         expect(await keyCount()).toBe(1);
         await client.query('delete from sessions where user_id = $1::uuid', [userId]);
         expect(await keyCount()).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the passkey migration', () => {
+  it(
+    'applies on a database with sessions and challenges in it, which the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_passkeys'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const userId = newId();
+      // The previous code's writes; none of them names a passkey.
+      const signIn = async (mark: string): Promise<string> => {
+        const id = newId();
+        await client.query(
+          `insert into sessions (id, user_id, token_hash, platform, last_seen_at, expires_at)
+           values ($1::uuid, $2::uuid, $3, 'web', now(), now() + interval '90 days')`,
+          [id, userId, mark.repeat(64)],
+        );
+        await client.query(
+          `insert into auth_challenges (id, kind, secret_hash, platform, expires_at)
+           values ($1::uuid, 'nonce', $2, 'web', now() + interval '10 minutes')`,
+          [newId(), mark.repeat(64)],
+        );
+        return id;
+      };
+      const challenge = (kind: string, sessionId: string | null) =>
+        client.query(
+          `insert into auth_challenges (id, kind, secret_hash, session_id, expires_at)
+           values ($1::uuid, $2, $3, $4::uuid, now() + interval '5 minutes')`,
+          [newId(), kind, newId(), sessionId],
+        );
+      try {
+        await client.query('insert into users (id) values ($1::uuid)', [userId]);
+        const before = await signIn('a');
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        await signIn('b');
+        const addKey = (id: string, algorithm: number) =>
+          client.query(
+            `insert into passkeys (credential_id, user_id, user_handle, public_key, algorithm, transports,
+                                   backup_eligible, backed_up)
+             values ($1, $2::uuid, decode('01', 'hex'), decode('02', 'hex'), $3, '{}', true, true)`,
+            [id, userId, algorithm],
+          );
+        await addKey('a2V5LWE', -7);
+        await expect(addKey('a2V5LWI', -8)).rejects.toMatchObject({
+          constraint: 'passkeys_algorithm_check',
+        });
+        await client.query(
+          `update sessions set passkey_credential_id = 'a2V5LWE', passkey_proved_at = now()
+           where id = $1::uuid`,
+          [before],
+        );
+        await challenge('passkey_sign_in', null);
+        await challenge('passkey_prove', before);
+        await expect(challenge('passkey_sign_in', before)).rejects.toMatchObject({
+          constraint: 'auth_challenges_session_id_check',
+        });
+        // A session outlives the passkey it was made with.
+        await client.query('delete from passkeys');
+        const left = await client.query(
+          'select passkey_credential_id from sessions where id = $1::uuid',
+          [before],
+        );
+        expect(left.rows).toEqual([{ passkey_credential_id: null }]);
+        await addKey('a2V5LWM', -257);
+        await client.query('delete from users where id = $1::uuid', [userId]);
+        expect((await client.query('select 1 from passkeys')).rowCount).toBe(0);
       } finally {
         await client.end();
       }

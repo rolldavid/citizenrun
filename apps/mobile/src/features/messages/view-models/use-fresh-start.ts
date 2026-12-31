@@ -65,7 +65,6 @@ export function useFreshStart({ chats }: OpenChats): {
             onFresh: () => {
               run(me?.session.sensitiveActionsUntil ?? null, begin);
             },
-            onKeep: nothing,
             onBack: onClose,
             onClose,
           },

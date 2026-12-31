@@ -90,6 +90,7 @@ export const auth: Auth = {
   }),
   AppleSignInButton,
   GoogleSignInButton,
+  hasScripts: () => state.hasScripts,
   leaveScripts: () => {
     if (state.hasScripts) calls.push({ op: 'leaveScripts' });
     return state.hasScripts;

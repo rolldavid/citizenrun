@@ -285,26 +285,40 @@ export async function readRoomForMember(
   roomId: string,
   userId: string,
 ): Promise<RoomForMember | null> {
+  return (await readRoomForMembers(db, roomId, [userId])).get(userId) ?? null;
+}
+
+/** The same of many people in one statement. */
+export async function readRoomForMembers(
+  db: Db | Tx,
+  roomId: string,
+  userIds: readonly string[],
+): Promise<Map<string, RoomForMember>> {
   // index: rooms_pkey, room_members_pkey
-  const [row] = await db.execute<{
+  const rows = await db.execute<{
+    userId: string;
     muted: boolean;
     lastReadPosition: string;
     latestPosition: string;
   }>(
-    sql`select m.muted, m.last_read_position as "lastReadPosition",
+    sql`select m.user_id as "userId", m.muted, m.last_read_position as "lastReadPosition",
                greatest(coalesce(r.last_position, 0), m.history_floor) as "latestPosition"
         from room_members m
         join rooms r on r.id = m.room_id
-        where m.room_id = ${roomId}::uuid and m.user_id = ${userId}::uuid and m.status = 'active'`,
+        where m.room_id = ${roomId}::uuid and m.user_id = any(${uuidArray(userIds)})
+          and m.status = 'active'`,
     'objects',
   );
-  return row === undefined
-    ? null
-    : {
+  return new Map(
+    rows.map((row) => [
+      row.userId,
+      {
         muted: row.muted,
         lastReadPosition: Number(row.lastReadPosition),
         latestPosition: Number(row.latestPosition),
-      };
+      },
+    ]),
+  );
 }
 
 /** Whether `room` is the one that stands for the record this member came for. */

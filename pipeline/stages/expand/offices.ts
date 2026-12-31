@@ -22,6 +22,7 @@ import type { ConflictRow } from '../../lib/conflicts.ts';
 import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
+import { findPayAuthorityFallback } from '../../pay/authority-rules.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
 import {
   HI_EXECUTIVES,
@@ -692,6 +693,27 @@ export function entryOffices(
     });
     // Overwriting a key keeps its place, so the template's benefits proof keeps its position.
     const fieldMeta: Record<string, FieldMetaRow> = { ...facts, ...joined.meta };
+    // Apply statutory pay-authority fallback only when no template pay_set_by and no concrete
+    // dollar/unpaid pay was resolved from templates, statutes, or pay registers.
+    const payAuthorityFallback =
+      !placeholder && paySetBy === null && joined.columns.pay_kind === null
+        ? findPayAuthorityFallback(
+            {
+              state: ctx.state,
+              jurisdiction_kind: target.jurisdictionKind,
+              office_type_id: entry.office_type,
+              special_district_function: target.specialDistrictFunction ?? null,
+              population,
+              placeholder,
+            },
+            ctx.pay?.authorityRules ?? [],
+            ctx.now,
+          )
+        : null;
+    if (payAuthorityFallback !== null) {
+      fieldMeta['pay_set_by'] = payAuthorityFallback.meta;
+    }
+    const resolvedPaySetBy = paySetBy?.set_by ?? payAuthorityFallback?.set_by ?? null;
     if (mnTown !== null) {
       if (mnTown.termYears === null) {
         delete fieldMeta['term_years'];
@@ -746,7 +768,7 @@ export function entryOffices(
         party_selection: ref.party_selection,
         ...EMPTY_COLUMNS,
         ...joined.columns,
-        ...(paySetBy === null ? {} : { pay_set_by: paySetBy.set_by }),
+        ...(resolvedPaySetBy === null ? {} : { pay_set_by: resolvedPaySetBy }),
         ...(powersSetBy === null ? {} : { powers_set_by: powersSetBy.set_by }),
         eligibility: entryEligibility(ctx.out, entry, path, identity),
         field_meta: fieldMeta,

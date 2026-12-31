@@ -92,7 +92,7 @@ What we can see: that the two of you have a chat, when messages are sent and rea
 
 A message waits on our servers, encrypted, until each of the devices it is for has fetched it, and for 60 days at most. While a request waits for an answer, its messages stay until it is answered, and for at most 30 days after it began. After that we keep only that there was a message, and when.
 
-Your chats are kept on your devices. If you lose all of them, we cannot bring your private chats back.
+Your chats are kept on your devices. If you lose all of them, we cannot bring your private chats back. After you log out, your private chats stay on that device, encrypted, until you remove them or delete your account.
 
 In a private chat you report the person, not a single message: from the menu of the chat, or under a request. We then learn which account it is about and that you reported it, never what was written, and the person is blocked for you. Private messages are never sent to the AI service and never used for ranking or training. We could not do either.
 
@@ -268,7 +268,7 @@ Do-not-track signals change nothing here, because nothing is tracked.
 
 ## Changes to this policy
 
-When we make a material change, we tell you in the app and ask you to agree again. The effective date at the top of this page shows when the current version took effect.
+We may change this policy. If a change would do something new with information we already have about you, the app asks you first. Any other change applies from the effective date at the top of this page.
 
 ## Reviewing and correcting your data
 

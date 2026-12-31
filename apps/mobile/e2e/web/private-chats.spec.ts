@@ -20,7 +20,7 @@ import { readSeedFacts } from './helpers/seed-facts.ts';
 // server. They are switched on for the whole stack, so this is a project of its own
 // (playwright.config.ts). Everybody here is new.
 
-const { auth, messages, office, profile, sealed, settings, share, shell } = SELECTORS;
+const { auth, messages, office, profile, safety, sealed, settings, share, shell } = SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The build of the encryption the app ships, as its package is named. */
@@ -42,6 +42,8 @@ const SWITCHED_MS = 45_000;
 const LIVE_MS = 15_000;
 /** The first time a browser makes its keys. */
 const OPENED_MS = 30_000;
+/** A text that waits for a device is tried again once a minute. */
+const LEAVES_MS = 100_000;
 const JOURNEY_MS = 300_000;
 const SWITCHING_MS = 60_000;
 
@@ -155,15 +157,31 @@ async function say(page: Page, text: string): Promise<void> {
   await expect(bubble(page, text)).toBeVisible();
 }
 
-/** Takes private chats into the browser from the card over the list, which stands before no chat. */
-async function openHere(page: Page): Promise<void> {
-  await page.goto('/chats');
-  await seen(page, sealed.cardKeep).click();
-  await expect(seen(page, sealed.card)).toHaveCount(0, { timeout: OPENED_MS });
-  // The card goes with the press. A page left before the browser holds anything is asked again.
-  await expect
-    .poll(async () => (await leftIn(page)).keys, { timeout: OPENED_MS })
-    .toBeGreaterThan(0);
+/** What the server knows of the person's devices. Others can write to them once there is one. */
+async function devicesOf(page: Page): Promise<number> {
+  const answer = await page.request.get(operationPath('listChatDevices'), {
+    headers: await apiHeaders(page),
+  });
+  if (!answer.ok()) return 0;
+  return ((await answer.json()) as { entries: unknown[] }).entries.length;
+}
+
+/** The browser becomes a device of its person by itself, on a page that is not one of Chats. */
+async function reachable(page: Page): Promise<void> {
+  await page.goto('/explore');
+  await expect.poll(() => devicesOf(page), { timeout: OPENED_MS }).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/explore/u);
+}
+
+/** The row of the menu that leads to Chats, or to Explore. */
+function menuItem(page: Page, name: 'chats' | 'explore'): Locator {
+  return seen(page, (isWide(page) ? shell.rail : shell.tab).id(name));
+}
+
+async function signOut(page: Page): Promise<void> {
+  await page.goto('/settings');
+  await page.getByTestId(settings.logout).click();
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/u);
 }
 
 async function writeTo(from: Page, to: Person): Promise<void> {
@@ -208,24 +226,20 @@ async function journey(browser: Browser): Promise<void> {
   const a = await somebody(browser, sent);
   const b = await somebody(browser, sent);
 
-  await test.step('a card over the list asks what the browser keeps, and a chat asks too', async () => {
-    await b.page.goto('/chats');
-    await expect(seen(b.page, sealed.card)).toBeVisible();
-    await expect(b.page.getByTestId(sealed.keepSheet)).toHaveCount(0);
-    await expectNoA11yViolations(b.page);
-    await openHere(b.page);
-
+  await test.step('who is here can be written to on any page, and a press on a person opens the chat', async () => {
+    await reachable(b.page);
     await writeTo(a.page, b);
-    const sheet = a.page.getByTestId(sealed.keepSheet);
-    await expect(sheet).toBeVisible();
-    await expect(seen(a.page, messages.composer)).toHaveCount(0);
-    await expectNoA11yViolations(a.page);
-    await sheet.getByRole('button', { name: t('sealed:keep.here') }).click();
     await expect(seen(a.page, messages.composer)).toBeVisible({ timeout: OPENED_MS });
+    await expect(a.page.getByRole('dialog')).toHaveCount(0);
+    await expectNoA11yViolations(a.page);
   });
 
   await test.step('a first message arrives as a request, and is accepted', async () => {
     await say(a.page, HELLO);
+    // They stand on another page, and never were in Chats.
+    await expect(seen(b.page, messages.unreadBadge)).toBeVisible({ timeout: OPENED_MS });
+    await menuItem(b.page, 'chats').click();
+    await expect(seen(b.page, sealed.card)).toHaveCount(0);
     await b.page.goto('/chats/requests');
     const row = seen(b.page, messages.row);
     await expect(row).toContainText(HELLO, { timeout: LIVE_MS });
@@ -295,7 +309,10 @@ async function journey(browser: Browser): Promise<void> {
   await test.step('what is written without a connection leaves once there is one', async () => {
     await a.context.setOffline(true);
     await say(a.page, OFFLINE);
-    await expect(a.page.getByText(t('sealed:sending.waiting'))).toBeVisible({ timeout: LIVE_MS });
+    // Beside it, on a wide window, the list says so as well.
+    await expect(bubble(a.page, OFFLINE).getByText(t('sealed:sending.waiting'))).toBeVisible({
+      timeout: LIVE_MS,
+    });
     await say(b.page, WHILE_AWAY);
     await expect(bubble(b.page, OFFLINE)).toHaveCount(0);
     await a.context.setOffline(false);
@@ -305,8 +322,7 @@ async function journey(browser: Browser): Promise<void> {
   });
 
   await test.step('on another page Chats says that something is new, and not once they were opened', async () => {
-    const item = (name: 'chats' | 'explore'): Locator =>
-      seen(a.page, (isWide(a.page) ? shell.rail : shell.tab).id(name));
+    const item = (name: 'chats' | 'explore'): Locator => menuItem(a.page, name);
     const badge = seen(a.page, messages.unreadBadge);
     const chats = t('common:ui.nav.chats');
     const isNew = t('common:ui.nav.itemNew', { item: chats });
@@ -354,20 +370,17 @@ async function journey(browser: Browser): Promise<void> {
     await expect(seen(a.page, messages.bubble)).toHaveCount(1);
   });
 
-  await test.step('a sign-out asks first, and leaves nothing in the browser, in no tab', async () => {
+  await test.step('a sign-out is one press, and the chats are there again after signing in', async () => {
     const second = await a.context.newPage();
     await second.goto('/chats');
     await expect(seen(second, messages.row)).toContainText(AGAIN, { timeout: OPENED_MS });
-    expect(await leftIn(a.page)).toMatchObject({ databases: [`private-chats/${a.id}`], keys: 1 });
-    await a.page.goto('/settings');
-    await a.page.getByTestId(settings.logout).click();
-    await a.page.getByTestId(sealed.signOutConfirm).click();
-    await expect(a.page).toHaveURL(/^https?:\/\/[^/]+\/$/u);
+    const kept = { databases: [`private-chats/${a.id}`], keys: 1, tab: [] };
+    await signOut(a.page);
     await expect(second).toHaveURL(/\/sign-in/u);
-    for (const page of [a.page, second]) {
-      await expect.poll(() => leftIn(page)).toEqual({ databases: [], keys: 0, tab: [] });
-    }
+    for (const page of [a.page, second]) expect(await leftIn(page)).toEqual(kept);
     await second.close();
+    await signIn(a.page, a.email);
+    await expect(seen(a.page, messages.row)).toContainText(AGAIN, { timeout: OPENED_MS });
   });
 
   // Nothing of what they wrote was in any request of either browser.
@@ -379,23 +392,24 @@ async function sessions(browser: Browser): Promise<void> {
   const a = await somebody(browser, []);
   const b = await somebody(browser, []);
   const c = await somebody(browser, []);
-  const kept = { databases: [`private-chats/${a.id}`], keys: 1 };
+  const nameOf = ({ id }: Person): string => `private-chats/${id}`;
 
   await test.step('a session that ran out leaves the chats closed, and the next person sees nothing', async () => {
-    await openHere(b.page);
-    await openHere(a.page);
+    await reachable(b.page);
+    await reachable(a.page);
     await writeTo(a.page, b);
     await say(a.page, HELLO);
     await a.context.clearCookies();
     await a.page.goto('/chats');
     await expect(a.page).toHaveURL(/\/sign-in/u);
-    expect(await leftIn(a.page)).toMatchObject(kept);
+    expect(await leftIn(a.page)).toMatchObject({ databases: [nameOf(a)], keys: 1 });
 
+    // They have their own here at once, beside those of the one before.
     await signIn(a.page, c.email);
-    await expect(seen(a.page, sealed.card)).toBeVisible();
+    await expect.poll(() => devicesOf(a.page), { timeout: OPENED_MS }).toBe(1);
     await expect(seen(a.page, messages.row)).toHaveCount(0);
     for (const word of [HELLO, b.handle]) await expect(a.page.getByText(word)).toHaveCount(0);
-    expect(await leftIn(a.page)).toMatchObject(kept);
+    expect((await leftIn(a.page)).databases.sort()).toEqual([nameOf(a), nameOf(c)].sort());
     await a.context.clearCookies();
   });
 
@@ -417,7 +431,7 @@ async function sessions(browser: Browser): Promise<void> {
     await expect(a.page.locator('#os-hero')).toHaveCount(0);
   });
 
-  await test.step('logged out everywhere from another browser, this one keeps nothing', async () => {
+  await test.step('logged out everywhere from another browser, this one keeps nothing of them', async () => {
     await a.page.close();
     const other = await browser.newContext();
     const there = await other.newPage();
@@ -429,7 +443,7 @@ async function sessions(browser: Browser): Promise<void> {
     // The next time the app runs here, on whatever page.
     const page = await a.context.newPage();
     await page.goto('/');
-    await expect.poll(() => leftIn(page)).toEqual({ databases: [], keys: 0, tab: [] });
+    await expect.poll(() => leftIn(page)).toEqual({ databases: [nameOf(c)], keys: 1, tab: [] });
     await other.close();
   });
   for (const { context } of [a, b, c]) await context.close();
@@ -447,7 +461,7 @@ async function writesOn(browser: Browser): Promise<void> {
     });
     expect(followed.ok(), 'the writer is followed').toBe(true);
   }
-  for (const { page } of [other, writer, third]) await openHere(page);
+  for (const { page } of [other, writer, third]) await reachable(page);
   await writeTo(third.page, other);
   await say(third.page, HELLO);
   const { page } = writer;
@@ -526,8 +540,8 @@ async function freshStart(browser: Browser): Promise<void> {
   const other = await browser.newContext();
   const page = await other.newPage();
 
-  await openHere(b.page);
-  await openHere(a.page);
+  await reachable(b.page);
+  await reachable(a.page);
   await writeTo(a.page, b);
   await say(a.page, HELLO);
   await b.page.goto('/chats/requests');
@@ -535,26 +549,23 @@ async function freshStart(browser: Browser): Promise<void> {
   await seen(b.page, messages.requestAccept).click();
   await say(b.page, ANSWER);
 
-  await test.step('another browser says where the chats are, and never takes them by itself', async () => {
+  await test.step('another browser says that the chats are not in it, and never takes them by itself', async () => {
     await signIn(page, a.email);
-    await expect(seen(page, sealed.card)).toContainText(t('sealed:card.sync'));
+    await expect(seen(page, sealed.card)).toContainText(t('sealed:card.notHere'));
     await expect(page.getByText(ANSWER)).toHaveCount(0);
     await expectNoA11yViolations(page);
   });
 
   await test.step('a fresh start brings nothing back, and new messages arrive', async () => {
     await seen(page, sealed.card)
-      .getByRole('button', { name: t('sealed:sync') })
+      .getByRole('button', { name: t('sealed:link.freshConfirm') })
       .click();
     await expectNoA11yViolations(page);
-    await page.getByTestId(sealed.fresh).click();
-    const sheet = page.getByTestId(sealed.keepSheet);
     // What is written before the server has the new device is still for the old one alone.
     const isFresh = page.waitForResponse(
       (answer) => answer.url().endsWith('/chat-devices/reset') && answer.ok(),
     );
-    await sheet.getByRole('button', { name: t('sealed:keep.here') }).click();
-    await expect(sheet).toHaveCount(0, { timeout: OPENED_MS });
+    await page.getByTestId(sealed.fresh).click();
     await isFresh;
     await say(b.page, AFTER);
     const row = seen(page, messages.row);
@@ -581,10 +592,183 @@ async function freshStart(browser: Browser): Promise<void> {
     await expect(card).toContainText(STARTED_FRESH);
     await card.getByRole('button', { name: t('common:ui.close') }).click();
     await a.page.reload();
-    await expect(card).toContainText(t('sealed:card.sync'), { timeout: OPENED_MS });
+    await expect(card).toContainText(t('sealed:card.notHere'), { timeout: OPENED_MS });
     await expect(a.page.getByText(STARTED_FRESH)).toHaveCount(0);
   });
   for (const context of [a.context, b.context, other]) await context.close();
+}
+
+/** Somebody writes to a person who has not been here since private chats are open. */
+async function firstTextWaits(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const { page } = a;
+  const waits = t('sealed:sending.waiting');
+  await reachable(page);
+  await writeTo(page, b);
+  await say(page, HELLO);
+  await expect(bubble(page, HELLO).getByText(waits)).toBeVisible({ timeout: LIVE_MS });
+  await expect(page).toHaveURL(new RegExp(`/chats/dm/to-${b.id}$`, 'u'));
+
+  await test.step('after a reload its page has the text and the person, and says that it waits', async () => {
+    await page.reload();
+    await expect(bubble(page, HELLO)).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, messages.threadProfile)).toContainText(b.handle);
+    await expect(bubble(page, HELLO).getByText(waits)).toBeVisible();
+    await expect(seen(page, messages.composer)).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  await test.step('it stands in the list, which says so too, and leads there', async () => {
+    await page.goto('/chats');
+    const row = seen(page, messages.row);
+    await expect(row).toContainText(waits, { timeout: OPENED_MS });
+    await expect(row).toContainText(b.handle);
+    await row.click();
+    await expect(bubble(page, HELLO)).toBeVisible();
+  });
+
+  await test.step('it leaves by itself once the other one is here, on whatever page, who is told of it', async () => {
+    const there = b.page;
+    await signOut(there);
+    await there.goto('/sign-in?next=/explore');
+    await there.getByTestId(auth.emailField).fill(b.email);
+    await there.getByTestId(auth.emailContinue).click();
+    await there.getByTestId(auth.codeField).fill(await readCode(there.request, b.email));
+    await expect.poll(() => devicesOf(there), { timeout: OPENED_MS }).toBe(1);
+    await expect(page.getByText(waits)).toHaveCount(0, { timeout: LEAVES_MS });
+    await expect(seen(there, messages.unreadBadge)).toBeVisible({ timeout: OPENED_MS });
+    await expect(there).toHaveURL(/\/explore/u);
+    await menuItem(there, 'chats').click();
+    await there.goto('/chats/requests');
+    await expect(seen(there, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
+    await seen(there, messages.row).click();
+    await seen(there, messages.requestAccept).click();
+    await say(there, ANSWER);
+    await expect(bubble(page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+  });
+  for (const { context } of [a, b]) await context.close();
+}
+
+/** Two accounts take turns in one browser, as somebody does who tries it out alone. */
+async function takingTurns(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  await b.context.close();
+  const { page } = a;
+
+  await test.step('who signs in after somebody else can be written to from then on', async () => {
+    await signOut(page);
+    await signIn(page, b.email);
+    await expect.poll(() => devicesOf(page), { timeout: OPENED_MS }).toBe(1);
+    await signOut(page);
+  });
+
+  await test.step('one writes and signs out, the other one signs in, accepts and answers', async () => {
+    await signIn(page, a.email);
+    await writeTo(page, b);
+    await say(page, HELLO);
+    await expect(page).toHaveURL(/\/chats\/dm\/[0-9a-f-]{36}$/u, { timeout: OPENED_MS });
+    await expect(page.getByText(t('sealed:sending.waiting'))).toHaveCount(0);
+    await signOut(page);
+    await signIn(page, b.email);
+    await expect(page.getByText(HELLO)).toHaveCount(0);
+    await page.goto('/chats/requests');
+    await seen(page, messages.row).click();
+    await expect(bubble(page, HELLO)).toBeVisible({ timeout: OPENED_MS });
+    await seen(page, messages.requestAccept).click();
+    await say(page, ANSWER);
+    await expect(page.getByText(t('sealed:sending.waiting'))).toHaveCount(0);
+    await signOut(page);
+  });
+
+  await test.step('each finds both texts, however often they take turns', async () => {
+    for (const { email } of [a, b, a]) {
+      await signIn(page, email);
+      await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
+      await seen(page, messages.row).click();
+      for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
+      await signOut(page);
+    }
+  });
+
+  await test.step('who removes theirs loses them alone, and stays signed in', async () => {
+    await signIn(page, a.email);
+    await page.goto('/settings');
+    await page.getByTestId(settings.removeChats).click();
+    await page.getByTestId(settings.removeChatsConfirm).click();
+    await expect(page.getByTestId(settings.removeChats)).toHaveCount(0);
+    await page.goto('/chats');
+    await expect(seen(page, sealed.card)).toBeVisible({ timeout: OPENED_MS });
+    await expect(page.getByText(ANSWER)).toHaveCount(0);
+    await signOut(page);
+    await signIn(page, b.email);
+    await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
+  });
+  await a.context.close();
+}
+
+/** Somebody is blocked and unblocked in one window that is never loaded again. */
+async function blockedAndBack(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const { page } = a;
+  const blockItem = t('common:block', { handle: b.handle });
+  await reachable(b.page);
+  await reachable(page);
+  await writeTo(page, b);
+  await say(page, HELLO);
+  await b.page.goto('/chats/requests');
+  await seen(b.page, messages.row).click();
+  await seen(b.page, messages.requestAccept).click();
+  await say(b.page, ANSWER);
+  await expect(bubble(page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+  let starts = 0;
+  page.on('load', () => {
+    starts += 1;
+  });
+  const go = async (name: string): Promise<void> => {
+    await seen(page, shell.rail.id(name)).click();
+  };
+  const unblock = async (): Promise<void> => {
+    await go('profile');
+    await seen(page, profile.settings).click();
+    await seen(page, settings.rowBlocked).click();
+    await seen(page, settings.blockedUnblock).click();
+    await expect(seen(page, settings.blockedUnblock)).toHaveCount(0);
+    await go('chats');
+  };
+
+  await test.step('unblocked in Settings, the chat has its history, and takes and shows new texts', async () => {
+    await openMenuItem(page, blockItem);
+    await page.getByTestId(safety.blockConfirm).click();
+    await expect(page).toHaveURL(/\/chats$/u);
+    await expect(seen(page, messages.row)).toHaveCount(0);
+    await unblock();
+    await seen(page, messages.row).click();
+    for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
+    await say(page, AFTER);
+    // Their page of the chat was open while they were blocked, and was told that there is none.
+    await b.page.goto('/chats');
+    await expect(seen(b.page, messages.row)).toContainText(AFTER, { timeout: OPENED_MS });
+    await seen(b.page, messages.row).click();
+    await expect(bubble(b.page, AFTER)).toBeVisible();
+  });
+
+  await test.step('blocked on their profile, the chat is gone from the list as well', async () => {
+    await seen(page, messages.threadProfile).click();
+    await seen(page, profile.more).click();
+    await page.getByRole('menuitem', { name: blockItem }).click();
+    await page.getByTestId(safety.blockConfirm).click();
+    await expect(seen(page, profile.unblock)).toBeVisible();
+    await go('chats');
+    await expect(page).toHaveURL(/\/chats$/u);
+    await expect(seen(page, messages.row)).toHaveCount(0);
+    await unblock();
+    await expect(seen(page, messages.row)).toContainText(AFTER);
+  });
+  expect(starts, 'the window was never loaded again').toBe(0);
+  for (const { context } of [a, b]) await context.close();
 }
 
 /** The server names somebody else as the person of a private chat. */
@@ -595,8 +779,8 @@ async function mixedUp(browser: Browser): Promise<void> {
   const c = await somebody(browser, sent);
   const { page } = a;
 
-  await openHere(b.page);
-  await openHere(page);
+  await reachable(b.page);
+  await reachable(page);
   await writeTo(page, b);
   await say(page, HELLO);
   await page.goto('/chats');
@@ -699,13 +883,16 @@ async function mixedUp(browser: Browser): Promise<void> {
 async function sameMoment(browser: Browser): Promise<void> {
   const a = await somebody(browser, []);
   const b = await somebody(browser, []);
-  await openHere(a.page);
-  await openHere(b.page);
+  await reachable(a.page);
+  await reachable(b.page);
   await writeTo(a.page, b);
   await writeTo(b.page, a);
   await seen(a.page, messages.composer).fill(HELLO);
   await seen(b.page, messages.composer).fill(ANSWER);
   await Promise.all([a, b].map(({ page }) => seen(page, messages.send).click()));
+  // A page that is left before its words are drawn may not have stored them.
+  await expect(bubble(a.page, HELLO)).toBeVisible();
+  await expect(bubble(b.page, ANSWER)).toBeVisible();
 
   await test.step('one of them has the request of the other, and loses no words of their own', async () => {
     const accept = (page: Page): Locator => seen(page, messages.requestAccept);
@@ -748,8 +935,8 @@ async function lostWhileAsked(browser: Browser): Promise<void> {
     const { pathname } = new URL(request.url());
     if (request.method() === 'POST' && /\/(read|accept)$/u.test(pathname)) told.push(pathname);
   });
-  await openHere(b.page);
-  await openHere(a.page);
+  await reachable(b.page);
+  await reachable(a.page);
   await writeTo(a.page, b);
   await say(a.page, HELLO);
   await b.page.goto('/chats/requests');
@@ -833,8 +1020,8 @@ async function lostWhileAsked(browser: Browser): Promise<void> {
 async function declined(browser: Browser): Promise<void> {
   const a = await somebody(browser, []);
   const b = await somebody(browser, []);
-  await openHere(a.page);
-  await openHere(b.page);
+  await reachable(a.page);
+  await reachable(b.page);
   await writeTo(a.page, b);
   await say(a.page, HELLO);
   await b.page.goto('/chats/requests');
@@ -879,8 +1066,8 @@ async function pause(browser: Browser): Promise<void> {
   const b = await somebody(browser, sent);
   const paused = t('sealed:shut.paused');
 
-  await openHere(b.page);
-  await openHere(a.page);
+  await reachable(b.page);
+  await reachable(a.page);
   await writeTo(a.page, b);
   await say(a.page, HELLO);
   await b.page.goto('/chats/requests');
@@ -986,6 +1173,24 @@ test('who has no other device any more starts fresh, and everybody is told', asy
 }) => {
   test.setTimeout(JOURNEY_MS);
   await freshStart(browser);
+});
+
+test('a first text that has to wait keeps its chat, and leaves by itself', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await firstTextWaits(browser);
+});
+
+test('two accounts take turns in one browser, and each finds their chats', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await takingTurns(browser);
+});
+
+test.describe('in one window', () => {
+  test.use({ ...SIZES.desktop, actionTimeout: OPENED_MS });
+  test('who is blocked and unblocked again has the chat as before', async ({ browser }) => {
+    test.setTimeout(JOURNEY_MS);
+    await blockedAndBack(browser);
+  });
 });
 
 test('a private chat is shown with its own person or not at all', async ({ browser }) => {

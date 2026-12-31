@@ -27,6 +27,7 @@ const keys = {
   all: [KEY],
   device: [KEY, 'device'],
   list: [KEY, 'list'],
+  names: (chats: readonly ChatOnScreen[]) => [KEY, 'names', chats],
   // By whom it is with: the chat of two people may go on as another one, and its page stays.
   thread: (chat: ChatOnScreen | null, visit: number) => [
     KEY,
@@ -59,6 +60,31 @@ export function useSealedNews({ onNews }: OpenChats): void {
       void refreshSealed(client);
     });
   }, [client, onNews]);
+}
+
+/** The client itself tries a chat again no sooner than this. */
+const ASK_AGAIN_MS = 60_000;
+
+/**
+ * While somebody looks at a text that waits for a person without a device, the server is asked once a
+ * minute whether there is one now. By itself the client would wait longer each time.
+ */
+export function useAskedAgain(
+  { chats }: OpenChats,
+  chat: Pick<ChatView, 'waitsFor'> | null,
+  isInFront: boolean,
+): void {
+  const waits = chat?.waitsFor.some(({ reason }) => reason === 'no_protected_device') === true;
+  const isAsking = waits && isInFront;
+  useEffect(() => {
+    if (!isAsking) return undefined;
+    const timer = setInterval(() => {
+      chats.sync(null).catch(() => undefined);
+    }, ASK_AGAIN_MS);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [chats, isAsking]);
 }
 
 export function useSealedDevice({ chats }: OpenChats): UseQueryResult<ThisDevice> {
@@ -109,6 +135,53 @@ export function useSealedThread(
     initialPageParam: null,
     getNextPageParam: (page) => (page?.hasBefore === true ? page.lines[0]?.stands : undefined),
   });
+}
+
+export type NamesHere = Readonly<Record<string, UserSummary>>;
+
+/**
+ * What this device calls the people of these chats, by their ids: of a chat whose first text has not left
+ * yet the server says nothing. Somebody this device has no name for is left out.
+ */
+export function useNamesHere(
+  { chats }: OpenChats,
+  unnamed: readonly ChatOnScreen[],
+): UseQueryResult<NamesHere> {
+  return useQuery<NamesHere>({
+    ...LOCAL,
+    queryKey: keys.names(unnamed),
+    // While one more is asked for, the names of the others stay.
+    placeholderData: (before) => before,
+    queryFn:
+      unnamed.length === 0
+        ? skipToken
+        : async () => {
+            const threads = await Promise.all(
+              unnamed.map((chat) =>
+                chats.thread({ chat, before: null, limit: 1 }).catch(() => null),
+              ),
+            );
+            return Object.fromEntries(
+              threads.flatMap((thread) =>
+                (thread?.people ?? []).flatMap(({ account, named }) =>
+                  named === null ? [] : [[account, knownHere(account, named.now)] as const],
+                ),
+              ),
+            );
+          },
+  });
+}
+
+/** Somebody as this device alone knows them: without a picture, which it does not keep. */
+function knownHere(id: string, { handle, name }: { handle: string; name: string }): UserSummary {
+  return {
+    id,
+    handle,
+    name: name === '' ? null : name,
+    avatar: null,
+    claimedPerson: null,
+    viewer: { following: false },
+  };
 }
 
 /**

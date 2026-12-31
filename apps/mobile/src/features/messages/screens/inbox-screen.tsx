@@ -2,11 +2,13 @@ import { usePathname } from 'expo-router';
 import type { JSX } from 'react';
 
 import { head } from '@/platform/head';
+import { useFrameRemoval } from '@/ui/use-frame-removal';
 
 import { InboxListPane } from '../components/inbox-list-pane';
 import { useInboxT } from '../components/inbox-t';
 import { MessagesSplitView } from '../components/messages-split';
 import { MessagesPaneEmpty } from '../components/pane-empty';
+import { useInboxParts } from '../components/ready-parts';
 import { useMessagePanes } from '../components/use-message-panes';
 import { inboxRouteInputFor } from '../view-models/inbox.build';
 import type { InboxViewModel } from '../view-models/inbox.types';
@@ -74,6 +76,7 @@ function ConnectedInbox({
 export function InboxScreen({ box, share }: { box: Box; share?: string | string[] }): JSX.Element {
   const { t } = useInboxT();
   const panes = useMessagePanes();
+  useFrameRemoval(useInboxParts(), 'messages.inbox');
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('messages:title') })}</head.Title>

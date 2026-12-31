@@ -10,6 +10,7 @@ import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
   LEGAL_VERSIONS,
+  LEGAL_VERSIONS_ENOUGH,
 } from '@citizenrun/shared';
 import type { ConsentState, ErrorCode } from '@citizenrun/shared';
 import { asc, eq } from 'drizzle-orm';
@@ -272,6 +273,28 @@ describe('POST /v1/me/consents', () => {
     );
     await expectEnvelope(
       await record({ kind: 'privacy_policy', version: OLD_VERSION, granted: true }, { auth }),
+      'consent_version_outdated',
+    );
+    expect(await rowsOf(user.id)).toEqual(before);
+  });
+
+  it('an app that was built before the newest text can still record what is enough', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    let state: ConsentState | null = null;
+    for (const kind of ['terms', 'content_policy', 'privacy_policy'] as const) {
+      const body = { kind, version: LEGAL_VERSIONS_ENOUGH[kind], granted: true };
+      state = await expectConsents(await record(body, { auth }));
+    }
+    expect(state?.needed).toEqual([]);
+    expect(state?.terms.agreedVersion).toBe(LEGAL_VERSIONS_ENOUGH.terms);
+  });
+
+  it('a version that is not out yet answers consent_version_outdated', async () => {
+    const { user, auth } = await member();
+    const before = await rowsOf(user.id);
+    await expectEnvelope(
+      await record({ kind: 'terms', version: '2999-01-01', granted: true }, { auth }),
       'consent_version_outdated',
     );
     expect(await rowsOf(user.id)).toEqual(before);

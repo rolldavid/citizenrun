@@ -12,7 +12,7 @@ import {
 } from '@/features/onboarding/components/location-messages';
 import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translation';
 import { ADDRESS_MIN } from '@/features/onboarding/view-models/location-flow';
-import type { OnboardingLocationViewModel } from '@/features/onboarding/view-models/location.types';
+import type { LocationFlowViewModel } from '@/features/onboarding/view-models/location.types';
 import { AddressField } from '@/ui/components/address-field';
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
@@ -21,17 +21,7 @@ import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
 export type LocationControlsViewProps = {
-  flow: Pick<
-    OnboardingLocationViewModel,
-    | 'device'
-    | 'suggestions'
-    | 'submit'
-    | 'onUseDevice'
-    | 'onQueryChange'
-    | 'onSelectSuggestion'
-    | 'onSubmitAddress'
-    | 'onOpenSettings'
-  >;
+  flow: LocationFlowViewModel;
   /** No connection, content shown from the cache, or another action of the screen is running. */
   disabled: boolean;
   testIDs: { device: string; address: string; find: string; settings: string; retry: string };
@@ -54,7 +44,7 @@ type DeviceParts = {
 };
 type FindParts = { busy: boolean; disabled: boolean; onPress: () => void };
 
-export type LocationControls = {
+type LocationControls = {
   field: JSX.Element;
   /** Null where the device has no way to say where it is. */
   device: DeviceParts | null;
@@ -64,15 +54,16 @@ export type LocationControls = {
 };
 
 /**
- * The parts both location screens are drawn from: the field with its suggestions, and the presses of
+ * The parts the controls are drawn from: the field with its suggestions, and the presses of
  * "Use my location" and "Find my districts". The typed text lives here and nowhere else. Only the
  * control that sent a request waits; the others take no press until it ends. A request sent by picking
  * a suggestion waits on Find, because the suggestion leaves with its list.
  */
-export function useLocationControls(
-  { flow, disabled, testIDs }: LocationControlsViewProps,
-  autoFocus = false,
-): LocationControls {
+function useLocationControls({
+  flow,
+  disabled,
+  testIDs,
+}: LocationControlsViewProps): LocationControls {
   const { t } = useTranslation(STEP_NAMESPACES);
   const [text, setText] = useState('');
   const [pressed, setPressed] = useState<Pressed>(null);
@@ -166,7 +157,6 @@ export function useLocationControls(
         message={message === null ? null : { kind: message.kind, text: t(message.key) }}
         credits={creditsOf(suggestions.attribution, t)}
         disabled={disabled || running}
-        autoFocus={autoFocus}
         testID={testIDs.address}
       />
     ),
@@ -195,7 +185,7 @@ export function useLocationControls(
 }
 
 /** The word between the two ways to say where one lives. */
-export function LocationOr(): JSX.Element {
+function LocationOr(): JSX.Element {
   const { t } = useTranslation(STEP_NAMESPACES);
   return (
     <View style={OR}>

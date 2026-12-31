@@ -1,5 +1,6 @@
 import { users } from '@citizenrun/db';
-import { ApiError, territoryAt } from '@citizenrun/shared';
+import type { Db } from '@citizenrun/db';
+import { ApiError, territoryAt, territoryOfZip, zipOf } from '@citizenrun/shared';
 import type { SetLocationBody, Territory } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
@@ -8,22 +9,41 @@ import type { Platform, Viewer } from '../../middleware/session.ts';
 import { CensusUnavailableError, censusOf } from '../geo/census.ts';
 import type { CensusMatch } from '../geo/census.ts';
 import { coveredStatesOf } from '../geo/covered-states.ts';
+import { zipCentre } from '../geo/zip-place.ts';
+import { isCertain } from './location-state.ts';
 import { advanceOnboarding } from './onboarding.ts';
 import { resolveDistricts } from './resolve-districts.ts';
 import type { ResolvedDistrict } from './resolve-districts.ts';
 import { feedRevisionAfter, replaceDistricts } from './user-districts.ts';
-
-// A bare ZIP or ZIP+4 asks for a street address (E-ME-13 step 2).
-const BARE_ZIP = /^[0-9]{5}(-[0-9]{4})?$/;
 
 type LocatedPoint = {
   point: { lat: number; lng: number };
   precision: 'exact' | 'approx';
   census: CensusMatch | null;
 };
+/** A ZIP code of a territory: we hold no centre for those, and the code alone names the territory. */
+type LocatedTerritory = { territory: Territory };
 
-// Step 2: the body's point, or the Census Geocoder's match of the typed address (D-211).
-async function locate(deps: Deps, body: SetLocationBody): Promise<LocatedPoint> {
+/** A typed ZIP code as the centre we hold for it, which is an approximate point (D-1220). */
+async function locateZip(db: Db, zip: string): Promise<LocatedPoint | LocatedTerritory> {
+  const centre = await zipCentre(db, zip);
+  if (centre !== null) {
+    return {
+      point: { lat: centre.lat, lng: centre.lng },
+      precision: 'approx',
+      census: null,
+    };
+  }
+  const territory = territoryOfZip(zip);
+  if (territory === null) {
+    throw new ApiError('address_not_found');
+  }
+  return { territory };
+}
+
+// Step 2: the body's point, the centre of a typed ZIP code, or the Census Geocoder's match of the
+// typed address (D-211).
+async function locate(deps: Deps, body: SetLocationBody): Promise<LocatedPoint | LocatedTerritory> {
   const { address } = body;
   if (address === undefined) {
     const { lat, lng, precision } = body;
@@ -33,8 +53,10 @@ async function locate(deps: Deps, body: SetLocationBody): Promise<LocatedPoint> 
     }
     return { point: { lat, lng }, precision, census: null };
   }
-  if (BARE_ZIP.test(address)) {
-    throw new ApiError('need_street_address');
+  // A ZIP code never goes to the Census Geocoder.
+  const zip = zipOf(address);
+  if (zip !== null) {
+    return locateZip(deps.db, zip);
   }
   let result;
   try {
@@ -61,10 +83,10 @@ function matchedState(exact: readonly ResolvedDistrict[]): string | null {
 }
 
 /**
- * E-ME-13: turns a point or a typed address into stored district ids (D-210, D-211, D-463).
+ * E-ME-13: turns a point, a typed ZIP code or a typed address into stored district ids (D-210, D-211, D-463).
  * Nothing is written until every check passes; the districts, `location_precision`, the cleared
- * stale mark and the onboarding step are written in one transaction. The point, the address, the
- * geocoder's answer and the district ids are never logged, stored elsewhere or sent anywhere but
+ * stale mark and the onboarding step are written in one transaction. The point, the ZIP code, the
+ * address, the geocoder's answer and the district ids are never logged, stored elsewhere or sent anywhere but
  * the Census Geocoder. `platform` is the request's client platform, for the onboarding events
  * (L-app-events).
  */
@@ -73,18 +95,20 @@ export async function setLocation(
   input: { viewer: Viewer; platform: Platform; body: SetLocationBody; now: Date },
 ): Promise<{
   outcome: 'matched' | 'not_covered_yet';
+  precision: 'exact' | 'approx' | null;
   territory: Territory | null;
   districtIds: string[];
+  /** The stored districts that are certainly the person's own (isCertain). */
   exactIds: string[];
 }> {
   const { viewer, now } = input;
   const located = await locate(deps, input.body);
 
   // Step 3.
-  const { districts, disagreements } = await resolveDistricts(deps.db, {
-    point: located.point,
-    census: located.census,
-  });
+  const { districts, disagreements } =
+    'territory' in located
+      ? { districts: [], disagreements: [] }
+      : await resolveDistricts(deps.db, { point: located.point, census: located.census });
   const log = deps.logger;
   for (const layer of disagreements) {
     log.info('geo.census_disagreement', { layer });
@@ -95,9 +119,11 @@ export async function setLocation(
   let outcome: 'matched' | 'not_covered_yet' = 'matched';
   let territory: Territory | null = null;
   if (!exact.some((district) => district.level === 'state')) {
-    territory = territoryAt(located.point.lat, located.point.lng);
+    const isZip = 'territory' in located;
+    territory = isZip ? located.territory : territoryAt(located.point.lat, located.point.lng);
     if (territory === null || (await coveredStatesOf(deps).get(now)).has(territory)) {
-      throw new ApiError('outside_us');
+      // A territory we cover, with no centre for this ZIP code: the code is what we do not know.
+      throw new ApiError(isZip ? 'address_not_found' : 'outside_us');
     }
     outcome = 'not_covered_yet';
   }
@@ -121,9 +147,10 @@ export async function setLocation(
   }
 
   const stored = outcome === 'matched' ? districts : [];
+  const precision = 'territory' in located ? null : located.precision;
   const districtIds = stored.map((district) => district.id);
   const exactIds = stored
-    .filter((district) => !district.approximate)
+    .filter((district) => !district.approximate && isCertain(district, precision))
     .map((district) => district.id);
 
   // Step 6.
@@ -132,7 +159,7 @@ export async function setLocation(
     await tx
       .update(users)
       .set({
-        locationPrecision: outcome === 'matched' ? located.precision : null,
+        locationPrecision: outcome === 'matched' ? precision : null,
         districtsStaleAt: null,
         feedRevision: feedRevisionAfter(changed),
       })
@@ -147,5 +174,5 @@ export async function setLocation(
     });
   });
 
-  return { outcome, territory, districtIds, exactIds };
+  return { outcome, precision, territory, districtIds, exactIds };
 }

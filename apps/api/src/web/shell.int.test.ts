@@ -1,4 +1,12 @@
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +27,7 @@ import {
   ExploreItemPageSchema,
   IssuePageSchema,
   DOCUMENT_PAGE_CSS,
+  LIST_HERO_CSS,
   OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   PROTECTED_CORE_FILES,
@@ -39,6 +48,8 @@ import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
 import { HERO_FIRST_JS } from './hero-first.ts';
+import { pageContextOf } from './public-pages/context.ts';
+import { listViewAt } from './public-pages/list-view.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
@@ -259,7 +270,7 @@ describe('the web shell and static files', () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
-    await expectShell(await send(testApp, 'GET', '/chats', cookieHeader(auth.token)), 'account');
+    await expectShell(await send(testApp, 'GET', '/profile', cookieHeader(auth.token)), 'account');
   });
 
   it('the shell policy is enforced with the template hashes', async () => {
@@ -722,6 +733,74 @@ describe('logged-out redirects and route classes', () => {
     const office = await closingOffice(testApp, 'TX', 40, {});
     const visitor = await (await send(testApp, 'GET', '/explore')).text();
     expect(visitor).toContain(`href="/office/${office.slug}"`);
+  });
+
+  it('/campaigns and /chats have the frame of their list, the same for everybody', async () => {
+    const testApp = await createTestApp();
+    const [first, second] = [await insertUser(testApp.deps.db), await insertUser(testApp.deps.db)];
+    const [one, other] = [
+      await signIn(testApp.deps.db, first, 'cookie'),
+      await signIn(testApp.deps.db, second, 'cookie'),
+    ];
+    for (const path of ['/campaigns', '/chats']) {
+      const response = await send(testApp, 'GET', path, cookieHeader(one.token));
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('cache-control'), path).toBe('no-cache');
+      expect(varyValues(response), path).toContain('Cookie');
+      const html = await response.text();
+      expect(html, path).toContain(`<title>${escapeHtml(displayName())}</title>`);
+      expect(html, path).toContain(`<style>${LIST_HERO_CSS}</style>`);
+      // The announcement bar may stand over the view, inside its first tag.
+      const view = listViewAt(path, pageContextOf(testApp.deps.env)) ?? '';
+      expect(html, path).toContain(view.slice(view.indexOf('<div class="os-list__page">')));
+      expect(html, path).toContain('<meta id="os-viewer" name="os-viewer" content="account">');
+      expect(html, path).not.toContain('id="os-page-data"');
+      expect(await (await send(testApp, 'GET', path, cookieHeader(other.token))).text()).toBe(html);
+    }
+    // What asks the app for something of its own, and every page under them, is the plain app.
+    for (const path of ['/chats?share=1', '/chats/requests', '/chats/dm/m1']) {
+      await expectShell(await send(testApp, 'GET', path, cookieHeader(one.token)), 'account');
+    }
+  });
+
+  it('the pages whose first view stands fetch their own code beside the app, and no other does', async () => {
+    const dir = temporaryDir();
+    cpSync(FIXTURE_DIR, dir, { recursive: true });
+    mkdirSync(join(dir, '_expo/static/js/first'));
+    const scriptOf = (name: string): string =>
+      `/_expo/static/js/first/${name}-${'0a'.repeat(16)}.js`;
+    const pages = ['explore', 'campaigns', 'chats', 'activity', 'office'].map((name) => ({
+      paths: [name === 'office' ? '/office/:slug' : `/${name}`],
+      script: scriptOf(name),
+    }));
+    const map = { paths: ['/explore'], query: ['view'], script: scriptOf('explore-map') };
+    writeFileSync(
+      join(dir, '_expo/static/js/first/pages.json'),
+      JSON.stringify({ version: 1, pages: [map, ...pages] }),
+    );
+    const testApp = await createTestApp({ env: { WEB_DIST_DIR: dir } });
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    const auth = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
+    const fetchedBy = async (
+      path: string,
+      headers = cookieHeader(auth.token),
+    ): Promise<string[]> => {
+      const html = await (await send(testApp, 'GET', path, headers)).text();
+      return [...html.matchAll(/<link rel="preload" as="script" href="([^"]+)"/g)].map(
+        (match) => match[1] ?? '',
+      );
+    };
+    // On a slow line the two would come together, and the app's first file, which everything waits for, late.
+    for (const path of [
+      '/explore',
+      '/campaigns',
+      '/chats',
+      '/activity',
+      `/office/${office.slug}`,
+    ]) {
+      expect(await fetchedBy(path), path).toEqual([]);
+    }
+    expect(await fetchedBy('/explore', {})).toEqual([]);
   });
 
   it('/activity logged out redirects to /sign-in?next=%2Factivity with no-store', async () => {

@@ -1,7 +1,7 @@
 import { comments, follows, helpOffers, likes, posts, reports, roomMembers } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { DISCUSS_JOINS_PER_DAY, LIMITS, isNewAccount, uuidFloor } from '@citizenrun/shared';
-import { and, eq, gt, gte, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, sql } from 'drizzle-orm';
 
 // L-social-limits: the daily product limits counted from the real tables over the 24 hours
 // before `now` (D-240, D-472). The numbers are LIMITS' (D-475).
@@ -107,22 +107,34 @@ async function countHelpOffers(tx: Db | Tx, userId: string, window: Window): Pro
   return { n: row?.n ?? 0, oldest: row?.oldest ?? null };
 }
 
-async function countDiscussJoins(tx: Db | Tx, userId: string, window: Window): Promise<Counted> {
+async function countDiscussJoinsOf(
+  tx: Db | Tx,
+  userIds: readonly string[],
+  window: Window,
+): Promise<Map<string, Counted>> {
   // index: room_members_user, room_members_ended
-  const [row] = await tx
+  const rows = await tx
     .select({
+      userId: roomMembers.userId,
       n: sql<number>`count(*)::int`,
       oldest: sql<Date | null>`min(${roomMembers.joinedAt})`.mapWith(roomMembers.joinedAt),
     })
     .from(roomMembers)
     .where(
       and(
-        eq(roomMembers.userId, userId),
+        inArray(roomMembers.userId, [...userIds]),
         eq(roomMembers.entry, 'discuss'),
         gt(roomMembers.joinedAt, window.since),
       ),
-    );
-  return { n: row?.n ?? 0, oldest: row?.oldest ?? null };
+    )
+    .groupBy(roomMembers.userId);
+  return new Map(rows.map(({ userId, n, oldest }) => [userId, { n, oldest }]));
+}
+
+const NOTHING: Counted = { n: 0, oldest: null };
+
+async function countDiscussJoins(tx: Db | Tx, userId: string, window: Window): Promise<Counted> {
+  return (await countDiscussJoinsOf(tx, [userId], window)).get(userId) ?? NOTHING;
 }
 
 const COUNT_OF: Record<
@@ -152,19 +164,69 @@ export async function countInTurn(tx: Tx, userId: string): Promise<void> {
   await tx.execute<never>(sql`select 1 from users where id = ${userId}::uuid for no key update`);
 }
 
-/** Whether the viewer may add one more row of `kind` in the 24 hours before `now`. */
-export async function checkDailyLimit(
-  tx: Db | Tx,
-  kind: DailyLimitKind,
-  viewer: { userId: string; createdAt: Date },
-  now: Date,
-): Promise<DailyLimitResult> {
-  const limit = LIMIT_OF[kind](isNewAccount(viewer.createdAt, now));
+/**
+ * The same for many at once: the ones whose row is held now. Whose row somebody else holds is left
+ * out, so that nobody waits for another person.
+ */
+export async function countInTurnTogether(
+  tx: Tx,
+  userIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+  // index: users_pkey
+  const rows = await tx.execute<{ id: string }>(
+    sql`select id from users where id = any(${sql.param([...userIds])}::uuid[])
+        order by id for no key update skip locked`,
+    'objects',
+  );
+  return new Set(rows.map(({ id }) => id));
+}
+
+type Limited = { userId: string; createdAt: Date };
+
+const windowOf = (now: Date): Window => {
   const since = new Date(now.getTime() - WINDOW_MS);
-  const counted = await COUNT_OF[kind](tx, viewer.userId, { since, floor: uuidFloor(since) });
+  return { since, floor: uuidFloor(since) };
+};
+
+function verdictOf(
+  kind: DailyLimitKind,
+  viewer: Limited,
+  counted: Counted,
+  now: Date,
+): DailyLimitResult {
+  const limit = LIMIT_OF[kind](isNewAccount(viewer.createdAt, now));
   if (counted.n < limit || counted.oldest === null) {
     return { ok: true };
   }
   const waitMs = counted.oldest.getTime() + WINDOW_MS - now.getTime();
   return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil(waitMs / SECOND_MS)) };
+}
+
+/** `checkDailyLimit` of `discussJoins` for many people, by user id. */
+export async function checkDiscussJoins(
+  tx: Tx,
+  viewers: readonly Limited[],
+  now: Date,
+): Promise<Map<string, DailyLimitResult>> {
+  if (viewers.length === 0) {
+    return new Map();
+  }
+  const userIds = viewers.map(({ userId }) => userId);
+  const counted = await countDiscussJoinsOf(tx, userIds, windowOf(now));
+  return new Map(
+    viewers.map((viewer) => [
+      viewer.userId,
+      verdictOf('discussJoins', viewer, counted.get(viewer.userId) ?? NOTHING, now),
+    ]),
+  );
+}
+
+/** Whether the viewer may add one more row of `kind` in the 24 hours before `now`. */
+export async function checkDailyLimit(
+  tx: Db | Tx,
+  kind: DailyLimitKind,
+  viewer: Limited,
+  now: Date,
+): Promise<DailyLimitResult> {
+  return verdictOf(kind, viewer, await COUNT_OF[kind](tx, viewer.userId, windowOf(now)), now);
 }

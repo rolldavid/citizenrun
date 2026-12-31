@@ -5,13 +5,14 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
-import { privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
+import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, PrivateChats } from '@/lib/protected-chats';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
+import { privateCore } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -84,23 +85,21 @@ afterEach(() => {
 });
 
 describe('opening the private chats', () => {
-  it('asks a browser that is the first device, and opens nothing before an answer', async () => {
-    answer(devices([]));
+  it.each([
+    ['an empty list', devices([])],
+    ['no list yet', apiError(404, 'not_found')],
+  ])('makes this browser the first device without a question, with %s', async (_name, reply) => {
+    answer(reply);
     openPrivateChats(FIXTURE_USER_ID);
-    const asked = await until('asking');
-    expect(asked.isWanted).toBe(false);
-    asked.onClose();
-    expect(privateChatsNow()).toBe(asked);
-    expect(privateCoreFake.opened).toEqual([]);
-    asked.onKeep('trusted');
     expect((await opened()).place).toBe('here');
-    expect(privateCoreFake.opened).toEqual(['trusted']);
+    expect(privateCoreFake.opened).toEqual([FIXTURE_USER_ID]);
   });
 
-  it('asks an account that has no devices yet, for which the server knows no list', async () => {
-    answer(apiError(404, 'not_found'));
+  it('goes on here where another tab made this browser a device meanwhile', async () => {
+    answer(devices(['an-entry']));
+    vi.spyOn(privateCore, 'kept').mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     openPrivateChats(FIXTURE_USER_ID);
-    expect((await until('asking')).isWanted).toBe(false);
+    expect((await opened()).place).toBe('here');
   });
 
   it('stores nothing in a page whose session has ended in another one', async () => {
@@ -116,7 +115,7 @@ describe('opening the private chats', () => {
     answer({ kind: 'network_error' });
     openPrivateChats(FIXTURE_USER_ID);
     const { chats } = await opened();
-    expect(privateCoreFake.opened).toEqual(['trusted']);
+    expect(privateCoreFake.opened).toEqual([FIXTURE_USER_ID]);
     // What is written stays here until it can leave.
     const chat = await chats.chatWith({ person: OTHER_ID });
     const content = { t: 'text', body: 'Hello', files: [] } as const;
@@ -133,13 +132,6 @@ describe('opening the private chats', () => {
     await expect(
       chats.send({ chat: wrong, message: newId(), content, replyTo: null }),
     ).rejects.toMatchObject(refused);
-  });
-
-  it('goes on after a reload with chats that are kept for now, without a question', async () => {
-    privateCoreFake.keep(FIXTURE_USER_ID, 'session');
-    openPrivateChats(FIXTURE_USER_ID);
-    await opened();
-    expect(privateCoreFake.opened).toEqual(['session']);
   });
 
   it('is answered by the stand-in of the other tests as by the device itself', async () => {
@@ -177,15 +169,13 @@ describe('opening the private chats', () => {
     privateCoreFake.keep(OTHER_ID);
     answer(apiError(404, 'not_found'));
     openPrivateChats(FIXTURE_USER_ID);
-    const asked = await until('asking');
-    expect(privateCoreFake.stores()).toBe(0);
-    asked.onKeep('trusted');
     const { chats } = await opened();
+    expect(privateCoreFake.opened).toEqual([FIXTURE_USER_ID]);
     expect(await chats.device(null)).toMatchObject({ account: FIXTURE_USER_ID });
     expect(await chats.list(null)).toEqual([]);
   });
 
-  it('starts fresh where the account has them on other devices, after the same question', async () => {
+  it('starts fresh where the account has them on other devices, by a press alone', async () => {
     answer(devices(['an-entry']));
     openPrivateChats(FIXTURE_USER_ID);
     const { chats, place } = await opened();
@@ -199,17 +189,36 @@ describe('opening the private chats', () => {
         replyTo: null,
       }),
     ).rejects.toMatchObject({ code: 'device_not_active' });
+    expect(privateCoreFake.opened).toEqual([]);
     await chats.startFresh(null);
-    const asked = await until('asking');
-    expect(asked.isWanted).toBe(true);
-    asked.onClose();
-    expect((await opened()).place).toBe('elsewhere');
-    await (await opened()).chats.startFresh(null);
-    (await until('asking')).onKeep('session');
     await vi.waitFor(() => {
       expect(stub.requests.some(({ path }) => path === '/v1/chat-devices/reset')).toBe(true);
     });
-    expect(privateCoreFake.opened).toEqual(['session']);
+    expect(privateCoreFake.opened).toEqual([FIXTURE_USER_ID]);
+  });
+
+  it('reports somebody from a browser without them, and blocks as well', async () => {
+    const report = { id: newId(), person: OTHER_ID };
+    const done: StubReply = { kind: 'empty', status: 204 };
+    stub.use([
+      { method: 'GET', path: '/v1/chat-devices', reply: devices(['an-entry']) },
+      { method: 'POST', path: '/v1/protected-reports', reply: json(200, { received: true }) },
+      { method: 'POST', path: `/v1/users/${OTHER_ID}/block`, reply: done },
+    ]);
+    openPrivateChats(FIXTURE_USER_ID);
+    const { chats, place } = await opened();
+    expect(place).toBe('elsewhere');
+    await chats.report(report);
+    const said = stub.requests.slice(1).map(({ path, body }) => [path, body]);
+    expect(said).toEqual([
+      ['/v1/protected-reports', report],
+      [`/v1/users/${OTHER_ID}/block`, null],
+    ]);
+    // It is not said in the name of somebody who has signed in since.
+    vi.spyOn(storage, 'isSessionElsewhere').mockReturnValue(true);
+    await expect(chats.report(report)).rejects.toMatchObject({ code: 'closed' });
+    expect(stub.requests).toHaveLength(3);
+    vi.restoreAllMocks();
   });
 
   it('has none where this version cannot encrypt, and asks the server nothing', async () => {
@@ -265,7 +274,14 @@ describe('opening the private chats', () => {
     const failed = await until('failed');
     answer(devices([]));
     failed.onRetry();
-    await until('asking');
+    expect((await opened()).place).toBe('here');
+  });
+
+  it('is closed again where nobody waits for it, and opens at the next chance', async () => {
+    answer(apiError(503, 'protected_paused'));
+    heldPrivately().isAhead = true;
+    openPrivateChats(FIXTURE_USER_ID);
+    await until('closed');
   });
 
   it('hears of news on the one socket, and nothing once the session is over', async () => {
@@ -306,30 +322,16 @@ describe('opening the private chats', () => {
   it('begins and notes nothing by an answer that comes after the session is over', async () => {
     answer(devices([]));
     openPrivateChats(FIXTURE_USER_ID);
-    const asked = await until('asking');
     act(() => {
       endSession();
     });
     readSessionPersonWith(() => ({ id: OTHER_ID, signedInAt: '2026-11-17T12:00:00.000Z' }));
-    asked.onKeep('trusted');
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
     expect(privateChatsNow().status).toBe('closed');
     expect(privateCoreFake.opened).toEqual([]);
     expect(storage.privateChatsNotes()).toEqual([]);
-  });
-
-  it('takes nothing of the next person by a question that closes late', async () => {
-    answer(devices(['an-entry']));
-    openPrivateChats(FIXTURE_USER_ID);
-    await (await opened()).chats.startFresh(null);
-    const asked = await until('asking');
-    act(() => {
-      endSession();
-    });
-    readSessionPersonWith(() => ({ id: OTHER_ID, signedInAt: '2026-11-17T12:00:00.000Z' }));
-    const theirs = { status: 'open', open: privateChats(OTHER_ID) } as const;
-    showPrivateChats(theirs);
-    asked.onClose();
-    expect(privateChatsNow()).toBe(theirs);
   });
 
   it('asks nothing for the person of before by a press that comes late', async () => {

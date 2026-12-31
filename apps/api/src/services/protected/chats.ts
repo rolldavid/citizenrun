@@ -433,8 +433,8 @@ export async function readWaiting(
 }
 
 /**
- * Whether a text waits for the device of this session, by the rules of the push: in a chat that is
- * accepted, neither muted nor with somebody blocked, and after what this person deleted.
+ * Whether a text waits for the device of this session: in a chat that is neither muted nor with somebody
+ * blocked, and after what this person deleted. Unlike a push, the first text of somebody unknown counts.
  */
 export async function hasWaiting(deps: Deps, viewer: Viewer): Promise<boolean> {
   if (!(await flagsOf(deps).isOn('protected_chats'))) {
@@ -454,7 +454,8 @@ export async function hasWaiting(deps: Deps, viewer: Viewer): Promise<boolean> {
             and d.status = 'active' and q.last_text > coalesce(p.cleared_place, 0)
             and (exists (select 1 from conversations c
                          join conversation_members m on m.conversation_id = c.id and m.user_id = ${a}
-                         where c.id = q.conversation_id and c.status = 'active' and not m.muted
+                         where c.id = q.conversation_id and not m.muted
+                           and (c.status = 'active' or (c.status = 'request' and c.requested_by <> ${a}))
                            and ${visibleTo(viewer.userId, other)})
                  or exists (select 1 from room_members m
                             where m.room_id = q.room_id and m.user_id = ${a}

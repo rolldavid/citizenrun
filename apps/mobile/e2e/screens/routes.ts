@@ -148,6 +148,13 @@ function typeAddress(field: string, find: string): (page: Page) => Promise<void>
   };
 }
 
+/** Sends a ZIP code that is not whole, so the field says what is missing. */
+async function sendShortZip(page: Page): Promise<void> {
+  await typeInto(page, 'onboarding.location-zip', '000');
+  await page.getByTestId('onboarding.location-find').click();
+  await expect(page.getByTestId('onboarding.location-zip')).toHaveAccessibleDescription(/\S/);
+}
+
 /** The longest handle the field takes, which is the one its line about length stands under. */
 const LONGEST_HANDLE = 'test_fixture_handles';
 
@@ -2741,65 +2748,10 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-no-device',
-    path: '/dev/screens/onboarding-location/locationNoDevice',
+    id: 'onboarding-location-location-short',
+    path: '/dev/screens/onboarding-location/locationIdle',
     auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-asking',
-    path: '/dev/screens/onboarding-location/locationAsking',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-locating',
-    path: '/dev/screens/onboarding-location/locationLocating',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-denied',
-    path: '/dev/screens/onboarding-location/locationDenied',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-blocked',
-    path: '/dev/screens/onboarding-location/locationBlocked',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-blocked-web',
-    path: '/dev/screens/onboarding-location/locationBlockedWeb',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-services-off',
-    path: '/dev/screens/onboarding-location/locationServicesOff',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-failed',
-    path: '/dev/screens/onboarding-location/locationFailed',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-suggestions-loading',
-    path: '/dev/screens/onboarding-location/locationSuggestionsLoading',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-suggestions',
-    path: '/dev/screens/onboarding-location/locationSuggestions',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-long-text',
-    path: '/dev/screens/onboarding-location/locationLongText',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-suggestions-none',
-    path: '/dev/screens/onboarding-location/locationSuggestionsNone',
-    auth: 'none',
-    prepare: typeAddress('onboarding.location-address', 'onboarding.location-find'),
+    prepare: sendShortZip,
   },
   {
     id: 'onboarding-location-location-sending',
@@ -2807,23 +2759,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-need-street',
-    path: '/dev/screens/onboarding-location/locationNeedStreet',
-    auth: 'none',
-  },
-  {
     id: 'onboarding-location-location-not-found',
     path: '/dev/screens/onboarding-location/locationNotFound',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-us-only',
-    path: '/dev/screens/onboarding-location/locationUsOnly',
-    auth: 'none',
-  },
-  {
-    id: 'onboarding-location-location-lookup-down',
-    path: '/dev/screens/onboarding-location/locationLookupDown',
     auth: 'none',
   },
   {
@@ -2901,6 +2838,17 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'onboarding-reveal-reveal-approximate',
     path: '/dev/screens/onboarding-reveal/revealApproximate',
+    auth: 'none',
+  },
+  // What a ZIP code finds: the state for certain, the other districts as possible ones.
+  {
+    id: 'onboarding-reveal-reveal-zip',
+    path: '/dev/screens/onboarding-reveal/revealZip',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-zip-x130',
+    path: '/dev/screens/onboarding-reveal/revealZip?textScale=1.3',
     auth: 'none',
   },
   // The reveal held mid-sequence: six districts drawn, six rows, no closing line yet.
@@ -3015,11 +2963,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-sign-in-state',
     path: '/dev/screens/sign-in/signInState',
-    auth: 'none',
-  },
-  {
-    id: 'sign-in-sign-in-agreements',
-    path: '/dev/screens/sign-in/signInAgreements',
     auth: 'none',
   },
   {
@@ -4030,6 +3973,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-settings-with-chats',
+    path: '/dev/screens/settings/settingsWithChats',
+    auth: 'none',
+  },
+  {
     id: 'settings-settings-support',
     path: '/dev/screens/settings/settingsSupport',
     auth: 'none',
@@ -4069,7 +4017,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings/settingsRowLocationApprox',
     auth: 'none',
   },
-  { id: 'settings-losing', path: '/dev/screens/settings/settingsLosing', auth: 'none' },
   {
     id: 'settings-profile-profile-edit',
     path: '/dev/screens/settings-profile/profileEdit',
@@ -6504,8 +6451,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: deleteDialogAtRest,
   },
   {
-    id: 'onboarding-location-location-long-text-x130',
-    path: '/dev/screens/onboarding-location/locationLongText?textScale=1.3',
+    id: 'onboarding-location-location-not-found-x130',
+    path: '/dev/screens/onboarding-location/locationNotFound?textScale=1.3',
     auth: 'none',
   },
   {
@@ -7649,11 +7596,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-inbox-sync-connected',
     path: '/dev/screens/messages/inboxSyncConnected',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-sync-connected-browser',
-    path: '/dev/screens/messages/inboxSyncConnectedBrowser',
     auth: 'none',
   },
   { id: 'messages-inbox-sync-fresh', path: '/dev/screens/messages/inboxSyncFresh', auth: 'none' },

@@ -25,8 +25,8 @@ import {
 } from '../data/sign-in-requests';
 
 import type { EmailCodeEvent } from './email-code.machine';
-import { INITIAL_SIGN_IN_STATE, isSigningUp, signInReducer } from './sign-in.machine';
-import type { PendingCredential, SignInEvent } from './sign-in.machine';
+import { INITIAL_SIGN_IN_STATE, ageAnswerOf, isSigningUp, signInReducer } from './sign-in.machine';
+import type { AgeCheckedEvent, PendingCredential, SignInEvent } from './sign-in.machine';
 import type { SignInViewModel } from './sign-in.types';
 import { signInReasonOf } from './sign-in-reason';
 import { buildSignupDetails } from './signup-details';
@@ -54,6 +54,9 @@ function isStateRequired(failure: ApiFailure): boolean {
     failure.fields['signup.state'] === 'required'
   );
 }
+
+/** A new account on its way: the credential, and what its request says of the person. */
+type SignUp = { pending: PendingCredential; age: SignupDetails['age']; state: string | null };
 
 // SCR-sign-in rule 1: the first credential, repeated with the sign-up answers.
 function repeatWithSignup(
@@ -95,7 +98,7 @@ function repeatWithSignup(
 }
 
 // PM-age-assurance "Callers": the sign-up account step. It asks the person nothing (D-897).
-async function checkAge(): Promise<SignInEvent> {
+async function checkAge(): Promise<AgeCheckedEvent> {
   if (!ageAssurance.storeSignalSupported) return { type: 'storeSignalUnsupported' };
   let outcome: AgeOutcome;
   try {
@@ -139,6 +142,13 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const offline = !useIsOnline();
   const client = useQueryClient();
   const inFlight = useRef(false);
+  const isHere = useRef(true);
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
   const resending = useRef(false);
   const { emailCode } = state;
   // A person who may not have an account finishes nothing (D-1088).
@@ -158,9 +168,38 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     dispatch({ type: 'signedIn' });
   };
 
+  const finish = async (signUp: SignUp): Promise<void> => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const { pending, ...answers } = signUp;
+    const outcome = await repeatWithSignup(pending, buildSignupDetails(answers));
+    inFlight.current = false;
+    if (outcome.ok) {
+      await finishSignIn(outcome.value);
+      return;
+    }
+    if (isStateRequired(outcome.failure)) {
+      dispatch({ type: 'stateRequired' });
+      return;
+    }
+    dispatch({
+      type: 'finishRefused',
+      code: failureCode(outcome.failure),
+      retryAfterSeconds: retryAfterOf(outcome.failure),
+    });
+  };
+
+  // A new person: the account is made at once, with nothing asked in between (D-1220).
   const startSignup = (pending: PendingCredential): void => {
     dispatch({ type: 'signupRequired', pending });
-    void checkAge().then(dispatch);
+    void (async () => {
+      const checked = await checkAge();
+      // Whoever has left the screen meanwhile gets no account.
+      if (!isHere.current) return;
+      dispatch(checked);
+      const age = ageAnswerOf(checked);
+      if (age !== null) await finish({ pending, age, state: null });
+    })();
   };
 
   const providers = useProviders({
@@ -279,41 +318,11 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     })();
   };
 
-  const finish = (answers: { state: string | null }): void => {
-    const { pending, age } = state;
-    if (pending === null || age === null || inFlight.current) return;
-    const signup = buildSignupDetails({ age, ...answers });
-    inFlight.current = true;
-    void (async () => {
-      const outcome = await repeatWithSignup(pending, signup);
-      inFlight.current = false;
-      if (outcome.ok) {
-        await finishSignIn(outcome.value);
-        return;
-      }
-      if (isStateRequired(outcome.failure)) {
-        dispatch({ type: 'stateRequired' });
-        return;
-      }
-      dispatch({
-        type: 'finishRefused',
-        code: failureCode(outcome.failure),
-        retryAfterSeconds: retryAfterOf(outcome.failure),
-      });
-    })();
-  };
-
-  // D-900: the screen calls this only once the box is ticked.
-  const onAgree = (): void => {
-    if (offline || inFlight.current) return;
-    dispatch({ type: 'agreed' });
-    finish({ state: null });
-  };
-
   const onSubmitState = (code: string): void => {
-    if (offline || inFlight.current) return;
+    const { pending, age } = state;
+    if (offline || inFlight.current || pending === null || age === null) return;
     dispatch({ type: 'statePicked', code });
-    finish({ state: code });
+    void finish({ pending, age, state: code });
   };
 
   const onBack = (): void => {
@@ -369,13 +378,6 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
           }
         : null,
     statePicker: state.stage === 'state' ? { codes: STATE_CODES, onSubmit: onSubmitState } : null,
-    agreements:
-      state.stage === 'agreements'
-        ? {
-            links: { terms: publicPageUrl('/terms'), privacyPolicy: publicPageUrl('/privacy') },
-            onAgree,
-          }
-        : null,
     blocked: state.blocked,
     offline,
     canLeave,

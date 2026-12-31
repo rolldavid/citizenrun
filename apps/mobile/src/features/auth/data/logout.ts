@@ -4,6 +4,8 @@ import { logoutAll } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { clearRememberedNext, leaveForStart } from '@/lib/navigation';
+import { noteOpen, noteRunOut } from '@/lib/private-chats-note';
+import { namedPerson, noteEndedHere, sessionOwner } from '@/lib/session-generation';
 import { setSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode, useIsOnline } from '@/lib/view-models/query';
 import { session } from '@/platform/session';
@@ -62,10 +64,21 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   const timer = setTimeout(() => {
     controller.abort();
   }, LOGOUT_TIMEOUT_MS);
+  // Before the server is asked: another request of this browser may be told first that the session is
+  // closed, and that would take the private chats away, as it does on a device somebody has lost.
+  const person = namedPerson() ?? sessionOwner();
+  if (person !== null) {
+    noteRunOut(person); // the other tabs read it
+    noteEndedHere(person);
+  }
   const outcome = await attempt(() => logoutAll({}, { signal: controller.signal }));
   clearTimeout(timer);
   if (!outcome.ok) {
-    return { ok: false, code: failureCode(outcome.failure) };
+    const code = failureCode(outcome.failure);
+    // They go on here. Where no answer came the server may have done it all the same.
+    if (outcome.failure.kind === 'api') noteEndedHere(null);
+    if (person !== null && !isSignedOutCode(code)) noteOpen(person);
+    return { ok: false, code };
   }
   setSessionPresence('absent');
   clearRememberedNext();

@@ -26,6 +26,12 @@ export const settings = {
   },
   logout: 'Log out',
   version: 'Version {{version}}',
+  chats: {
+    remove: 'Remove private chats from this browser',
+    title: 'Remove your private chats?',
+    body: "They can't be brought back.",
+    confirm: 'Remove',
+  },
   unsaved: {
     title: 'Discard your changes?',
     body: 'What you changed on this page has not been saved.',
@@ -136,6 +142,8 @@ export const settings = {
   },
   export: {
     body: 'Get a copy of your profile, issues, follows, runs and messages as one file.',
+    bodyWithout:
+      'Get a copy of your profile, issues, follows, runs and messages as one file. Your private messages are not in it.',
     request: 'Request my data',
     building: 'Building your file',
     download: 'Download',

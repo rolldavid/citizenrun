@@ -33,6 +33,27 @@
     ],
     [
       "AZ",
+      "census:100309",
+      "school_district",
+      "Double Adobe Elementary District (4179)",
+      "https://www.doubleadobeschool.org/governing-board.html"
+    ],
+    [
+      "AZ",
+      "census:100322",
+      "school_district",
+      "Winslow Unified District",
+      "https://www.wusd1.org/apps/pages/index.jsp?uREC_ID=763933&type=d&pREC_ID=1169184"
+    ],
+    [
+      "AZ",
+      "census:100324",
+      "school_district",
+      "Apache Junction Unified District",
+      "https://www.ajusd.org/meet-the-board"
+    ],
+    [
+      "AZ",
       "census:115671",
       "school_district",
       "Mobile Elementary District",
@@ -120,6 +141,13 @@
       "https://santacruzcenter.org/governing-board/",
       "2026-12-27",
       "santa cruz county provisional community college district"
+    ],
+    [
+      "AZ",
+      "census:202909",
+      "school_district",
+      "Stanfield School District 24",
+      "https://www.goroadrunners24.com/governingboardmembers"
     ],
     [
       "AZ",
@@ -3328,6 +3356,13 @@
     ],
     [
       "MA",
+      "census:106113",
+      "school_district",
+      "Deerfield School District",
+      "https://www.frsu38.org/deerfield-school-committee-2/"
+    ],
+    [
+      "MA",
       "census:106129",
       "township",
       "Ashland town",
@@ -3350,6 +3385,13 @@
     ["MA", "census:106159", "township", "Wareham town", "https://www.wareham.gov/397/Select-Board"],
     [
       "MA",
+      "census:106163",
+      "school_district",
+      "Auburn School District",
+      "https://www.auburn.k12.ma.us/members-and-contact"
+    ],
+    [
+      "MA",
       "census:106168",
       "township",
       "Millbury town",
@@ -3361,6 +3403,13 @@
       "township",
       "Paxton town",
       "https://www.paxtonma.gov/1221/Select-Board"
+    ],
+    [
+      "MA",
+      "census:116773",
+      "school_district",
+      "Lee School District",
+      "https://leepublicschools.net/en-US/pages/f029fb77-db7e-4cd9-973b-c8dacbb8cb51"
     ],
     [
       "MA",
@@ -3432,6 +3481,13 @@
       "township",
       "Hubbardston town",
       "https://www.hubbardstonma.gov/334/Select-Board"
+    ],
+    [
+      "MA",
+      "census:160393",
+      "school_district",
+      "Grafton School District",
+      "https://www.graftonps.org/apps/pages/index.jsp?uREC_ID=4364489&type=d"
     ],
     [
       "MA",
@@ -3590,6 +3646,13 @@
       "school_district",
       "Freetown-Lakeville School District",
       "https://www.freelake.org/school-committee"
+    ],
+    [
+      "MA",
+      "census:179788",
+      "school_district",
+      "Northborough-Southborough School District",
+      "https://www.nsboro.k12.ma.us/regional"
     ],
     [
       "MA",
@@ -3829,6 +3892,13 @@
     ],
     [
       "ME",
+      "census:105973",
+      "school_district",
+      "School Administrative District 74",
+      "https://www.carrabec.org/board-district-information/board-of-directors"
+    ],
+    [
+      "ME",
       "census:127885",
       "city",
       "Presque Isle city",
@@ -3985,6 +4055,20 @@
       "township",
       "Parsonsfield town",
       "https://www.parsonsfield.org/1242/Selectboard"
+    ],
+    [
+      "ME",
+      "census:128025",
+      "school_district",
+      "School Administrative District 06",
+      "https://www.bonnyeagle.org/en-US/board-of-directors-d4f3944f"
+    ],
+    [
+      "ME",
+      "census:160284",
+      "school_district",
+      "Brooklin Town Schools",
+      "https://sites.google.com/su76.org/su76-org/school-boards/the-brooklin-school-board"
     ],
     ["ME", "census:166160", "city", "Portland city", "https://portlandmaine.gov/city-council"],
     [
@@ -4314,6 +4398,20 @@
       "https://www.southberwickmaine.org/government/town_council/index.php"
     ],
     ["ME", "census:166359", "township", "York town", "https://www.yorkmaine.org/206/Selectboard"],
+    [
+      "ME",
+      "census:179711",
+      "school_district",
+      "School Administrative District 29",
+      "https://www.rsu29.org/school-board"
+    ],
+    [
+      "ME",
+      "census:179728",
+      "school_district",
+      "School Administrative District 40",
+      "https://rsu40.org/board-committees/"
+    ],
     [
       "ME",
       "census:183891",
@@ -4845,10 +4943,122 @@
     ],
     [
       "MI",
+      "census:106660",
+      "school_district",
+      "Mid Michigan Community College",
+      "https://midmich.edu/about/governance/board/"
+    ],
+    [
+      "MI",
+      "census:106662",
+      "school_district",
+      "Bay De Noc Community College",
+      "https://www.baycollege.edu/about/leadership/board-of-trustees.php"
+    ],
+    [
+      "MI",
+      "census:106671",
+      "school_district",
+      "Berlin Township School District 3",
+      "https://btwpschools.org/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:106675",
+      "school_district",
+      "Hanover-Horton Schools",
+      "https://www.hanoverhorton.org/board-members/"
+    ],
+    [
+      "MI",
+      "census:106679",
+      "school_district",
+      "Caledonia Community Schools",
+      "https://www.calschools.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:106681",
+      "school_district",
+      "Grand Rapids Community College",
+      "https://www.grcc.edu/about-grcc/leadership-administration/board-trustees"
+    ],
+    [
+      "MI",
+      "census:106684",
+      "school_district",
+      "Adrian City School District",
+      "https://www.adrianmaples.org/district/board-of-education.php"
+    ],
+    [
+      "MI",
       "census:106694",
       "school_district",
       "Vestaburg Community Schools",
       "https://www.vcs-k12.net/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:106695",
+      "school_district",
+      "Muskegon City School District",
+      "https://muskegonpublicschools.org/about-us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:106697",
+      "school_district",
+      "Oakland Community College District",
+      "https://www.oaklandcc.edu/about/board-of-trustees/"
+    ],
+    [
+      "MI",
+      "census:106700",
+      "school_district",
+      "Ontonagon Area Schools",
+      "https://www.oasd.k12.mi.us/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116867",
+      "school_district",
+      "Boyne Falls Public School District",
+      "https://boynefalls.org/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116874",
+      "school_district",
+      "Fowler Public Schools",
+      "https://fowlerschools.net/staff-directory-2/"
+    ],
+    [
+      "MI",
+      "census:116875",
+      "school_district",
+      "St. Johns Public Schools",
+      "https://www.sjredwings.org/our-district/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:116877",
+      "school_district",
+      "Breitung Township Schools",
+      "https://www.kingsford.org/63692"
+    ],
+    [
+      "MI",
+      "census:116880",
+      "school_district",
+      "Eaton Rapids Public Schools",
+      "https://www.erpsk12.org/board-of-education"
+    ],
+    [
+      "MI",
+      "census:116883",
+      "school_district",
+      "Westwood Heights Schools",
+      "https://www.hamadyhawks.net/administration/board_of_education/board_members"
     ],
     [
       "MI",
@@ -4873,10 +5083,80 @@
     ],
     [
       "MI",
+      "census:116908",
+      "school_district",
+      "Hale Area Schools",
+      "https://www.haleschools.net/ourdistrict/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:116915",
+      "school_district",
+      "Lowell Area Schools",
+      "https://www.lowellschools.com/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116916",
+      "school_district",
+      "Wyoming Public Schools",
+      "https://wyomingps.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116918",
+      "school_district",
+      "Almont Community Schools",
+      "https://www.almontschools.org/board"
+    ],
+    [
+      "MI",
+      "census:116920",
+      "school_district",
+      "Northport Public School District",
+      "https://northportps.org/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116921",
+      "school_district",
+      "Addison Community Schools",
+      "https://www.addisonschools.org/board-of-ed/board-members/"
+    ],
+    [
+      "MI",
       "census:116924",
       "school_district",
       "Howell Public Schools",
       "https://www.howellschools.com/services/board_of_education/meet_the_board"
+    ],
+    [
+      "MI",
+      "census:116929",
+      "school_district",
+      "Warren Woods Public Schools",
+      "https://www.warrenwoods.misd.net/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116932",
+      "school_district",
+      "Mount Clemens Community School District",
+      "https://www.mtcps.org/district/school-board/school-board-members/"
+    ],
+    [
+      "MI",
+      "census:116936",
+      "school_district",
+      "Ishpeming Public School District",
+      "https://www.ishpemingschools.org/district/board_of_education"
+    ],
+    [
+      "MI",
+      "census:116938",
+      "school_district",
+      "Powell Township Schools",
+      "https://www.powellschool.com/en-US/board-of-education-af27ed3b/board-members-ee0a78ec"
     ],
     [
       "MI",
@@ -4894,10 +5174,45 @@
     ],
     [
       "MI",
+      "census:116951",
+      "school_district",
+      "Ravenna Public Schools",
+      "https://www.ravennaschools.org/ourdistrict/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:116952",
+      "school_district",
+      "Fremont Public School District",
+      "https://www.fremont.net/district/boe/"
+    ],
+    [
+      "MI",
+      "census:116953",
+      "school_district",
+      "Avondale School District",
+      "https://www.avondaleschools.org/about/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116958",
+      "school_district",
+      "Royal Oak City School District",
+      "https://www.royaloakschools.org/district/board_of_education/meet_board_of_ed"
+    ],
+    [
+      "MI",
       "census:116962",
       "school_district",
       "Coopersville Public School District",
       "https://coopersvillebroncos.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116963",
+      "school_district",
+      "Allendale Public School District",
+      "https://www.allendale.k12.mi.us/district/boardofeducation/"
     ],
     [
       "MI",
@@ -4912,6 +5227,41 @@
       "school_district",
       "Zeeland Public Schools",
       "https://www.zps.org/about-us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116971",
+      "school_district",
+      "Mendon Community School District",
+      "https://mendonschools.org/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116972",
+      "school_district",
+      "Brown City Community School District",
+      "https://www.browncityschools.org/board-of-education-home"
+    ],
+    [
+      "MI",
+      "census:116976",
+      "school_district",
+      "Caro Community Schools",
+      "https://www.carok12.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:116977",
+      "school_district",
+      "Unionville-Sebewaing Area School District",
+      "https://www.think-usa.org/board-home"
+    ],
+    [
+      "MI",
+      "census:116984",
+      "school_district",
+      "Saline Area Schools",
+      "https://www.salineschools.org/board-of-ed/"
     ],
     [
       "MI",
@@ -5238,6 +5588,55 @@
       "township",
       "Marilla township",
       "https://marillatownshipmi.gov/officials/"
+    ],
+    [
+      "MI",
+      "census:128588",
+      "special_district",
+      "Cromaine District Library",
+      "https://www.cromaine.org/board"
+    ],
+    [
+      "MI",
+      "census:128609",
+      "special_district",
+      "Paw Paw District Library",
+      "https://www.pawpawlib.org/board/"
+    ],
+    [
+      "MI",
+      "census:128610",
+      "special_district",
+      "Ypsilanti District Library",
+      "https://www.ypsilibrary.org/about/board/"
+    ],
+    [
+      "MI",
+      "census:128625",
+      "school_district",
+      "Gwinn Area Community Schools",
+      "https://www.gwinnschools.org/apps/pages/index.jsp?uREC_ID=4468235&type=d&pREC_ID=2741909"
+    ],
+    [
+      "MI",
+      "census:128627",
+      "school_district",
+      "Monroe County Community College",
+      "https://www.monroeccc.edu/board"
+    ],
+    [
+      "MI",
+      "census:128628",
+      "school_district",
+      "Muskegon Community College District",
+      "https://www.muskegoncc.edu/about/board-of-trustees/"
+    ],
+    [
+      "MI",
+      "census:149813",
+      "special_district",
+      "Plymouth Library District",
+      "https://plymouthlibrary.org/board/"
     ],
     [
       "MI",
@@ -5932,10 +6331,150 @@
     ],
     [
       "MI",
+      "census:179795",
+      "school_district",
+      "Allegan Public Schools",
+      "https://alleganps.org/boe/"
+    ],
+    [
+      "MI",
+      "census:179796",
+      "school_district",
+      "Martin Public Schools",
+      "https://www.martinpublicschools.org/apps/pages/index.jsp?uREC_ID=546598&type=d"
+    ],
+    [
+      "MI",
+      "census:179804",
+      "school_district",
+      "Delta College District",
+      "https://www.delta.edu/board-of-trustees/index.html"
+    ],
+    [
+      "MI",
       "census:179805",
       "school_district",
       "Frankfort-Elberta Area Schools",
       "https://www.frankfort.k12.mi.us/home/board-of-education"
+    ],
+    [
+      "MI",
+      "census:179810",
+      "school_district",
+      "Niles Community School District",
+      "https://nilesschools.org/ncs/about-ncs/schools/ballard-elementary-school/district/board-of-education/board-members/"
+    ],
+    [
+      "MI",
+      "census:179816",
+      "school_district",
+      "Battle Creek Public Schools",
+      "https://www.battlecreekpublicschools.org/about/boardofeducation"
+    ],
+    [
+      "MI",
+      "census:179821",
+      "school_district",
+      "Marcellus Community Schools",
+      "https://marcelluscs.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179823",
+      "school_district",
+      "Charlevoix Public Schools",
+      "https://www.rayder.net/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179833",
+      "school_district",
+      "Pewamo-Westphalia Community School District",
+      "https://www.pwschools.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179834",
+      "school_district",
+      "Gladstone Area Schools",
+      "https://www.gladstoneschools.com/district/board_of_education"
+    ],
+    [
+      "MI",
+      "census:179840",
+      "school_district",
+      "Grand Ledge Public Schools",
+      "https://www.glcomets.net/boardofeducation/meettheboard/"
+    ],
+    [
+      "MI",
+      "census:179841",
+      "school_district",
+      "Potterville Public Schools",
+      "https://www.ppsvikings.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179844",
+      "school_district",
+      "Public Schools of Petoskey",
+      "https://www.petoskeyschools.org/district/school-board/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:179850",
+      "school_district",
+      "Goodrich Area Schools",
+      "https://goodrichschools.org/board-of-education-members"
+    ],
+    [
+      "MI",
+      "census:179857",
+      "school_district",
+      "Buckley Community School District",
+      "https://www.buckleyschools.com/about/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179861",
+      "school_district",
+      "Adams Township School District",
+      "https://adamstownshipschools.org/district-board.php"
+    ],
+    [
+      "MI",
+      "census:179862",
+      "school_district",
+      "Calumet Public Schools",
+      "https://www.clkschools.org/district-board.php"
+    ],
+    [
+      "MI",
+      "census:179864",
+      "school_district",
+      "Houghton-Portage Township Schools",
+      "https://www.houghton.k12.mi.us/district-board.php"
+    ],
+    [
+      "MI",
+      "census:179869",
+      "school_district",
+      "Owendale-Gagetown Area Schools",
+      "https://www.owengage.org/board-members/"
+    ],
+    [
+      "MI",
+      "census:179872",
+      "school_district",
+      "Ubly Community Schools",
+      "https://ublyschools.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179873",
+      "school_district",
+      "East Lansing School District",
+      "https://elps.us/our-district/board-of-education/"
     ],
     [
       "MI",
@@ -5946,10 +6485,45 @@
     ],
     [
       "MI",
+      "census:179877",
+      "school_district",
+      "Waverly Community Schools",
+      "https://www.waverlycommunityschools.net/board-of-education/board-members/"
+    ],
+    [
+      "MI",
+      "census:179888",
+      "school_district",
+      "Jackson College",
+      "https://www.jccmi.edu/about/leadership/board-of-trustees/members/"
+    ],
+    [
+      "MI",
       "census:179892",
       "school_district",
       "Rockford Public Schools",
       "https://www.rockfordschools.org/our-district/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:179894",
+      "school_district",
+      "Grand Rapids Public Schools",
+      "https://grps.org/our-district/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:179896",
+      "school_district",
+      "Comstock Park Public Schools",
+      "https://www.cppschools.com/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179897",
+      "school_district",
+      "Grandville Public Schools",
+      "https://www.gpsbulldogs.org/apps/pages/board"
     ],
     [
       "MI",
@@ -5967,6 +6541,27 @@
     ],
     [
       "MI",
+      "census:179908",
+      "school_district",
+      "Blissfield Community Schools",
+      "https://www.blissfieldschools.us/schoolboard"
+    ],
+    [
+      "MI",
+      "census:179910",
+      "school_district",
+      "Onsted Community Schools",
+      "https://www.onstedschools.us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179911",
+      "school_district",
+      "Hartland Consolidated Schools",
+      "https://www.hartlandschools.us/Board-of-Education/index.html"
+    ],
+    [
+      "MI",
       "census:179914",
       "school_district",
       "Chippewa Valley Schools",
@@ -5981,6 +6576,20 @@
     ],
     [
       "MI",
+      "census:179919",
+      "school_district",
+      "Macomb Community College",
+      "https://www.macomb.edu/about-macomb/board-of-trustees/index.html"
+    ],
+    [
+      "MI",
+      "census:179920",
+      "school_district",
+      "Manistee Area Schools",
+      "https://www.manisteemariners.org/board/"
+    ],
+    [
+      "MI",
       "census:179925",
       "school_district",
       "Wells Township School District",
@@ -5992,6 +6601,76 @@
       "school_district",
       "North Central Area Schools",
       "https://ncajets.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179934",
+      "school_district",
+      "Airport Community School District",
+      "https://airportschools.com/en-US/board-of-education"
+    ],
+    [
+      "MI",
+      "census:179936",
+      "school_district",
+      "Whiteford Agricultural School District",
+      "https://www.whiteford.k12.mi.us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179937",
+      "school_district",
+      "Central Montcalm Public Schools",
+      "https://central-montcalm.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179938",
+      "school_district",
+      "Atlanta Community Schools",
+      "https://www.atlantaschools.us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179939",
+      "school_district",
+      "Fruitport Community Schools",
+      "https://www.fruitportschools.net/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:179941",
+      "school_district",
+      "Orchard View Schools",
+      "https://www.orchardview.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179943",
+      "school_district",
+      "Big Jackson School District",
+      "https://www.bigjackson.net/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179947",
+      "school_district",
+      "Clawson City School District",
+      "https://www.clawsonschools.org/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:179949",
+      "school_district",
+      "Hazel Park City School District",
+      "https://www.hazelparkschools.org/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179953",
+      "school_district",
+      "Oak Park City School District",
+      "https://www.oakparkschools.org/district/board-of-education/"
     ],
     [
       "MI",
@@ -6013,6 +6692,34 @@
       "school_district",
       "Hudsonville Public School District",
       "https://www.hudsonvillepublicschools.org/boe/boardofed"
+    ],
+    [
+      "MI",
+      "census:179966",
+      "school_district",
+      "Kirtland Community College",
+      "https://www.kirtland.edu/board-of-trustees/"
+    ],
+    [
+      "MI",
+      "census:179973",
+      "school_district",
+      "St. Clair County Community College",
+      "https://sc4.edu/board-of-trustees/"
+    ],
+    [
+      "MI",
+      "census:179975",
+      "school_district",
+      "Three Rivers Community Schools",
+      "https://www.trschools.org/our-district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:179983",
+      "school_district",
+      "Laingsburg Community School District",
+      "https://www.laingsburg.k12.mi.us/central-office/board-of-education/"
     ],
     [
       "MI",
@@ -6056,6 +6763,69 @@
       "township",
       "Stanton township",
       "https://www.stantontownship.com/board/directory/"
+    ],
+    [
+      "MI",
+      "census:185980",
+      "school_district",
+      "Glenn Public School District",
+      "https://www.glennpublicschool.org/copy-of-about-us"
+    ],
+    [
+      "MI",
+      "census:185984",
+      "school_district",
+      "Big Bay de Noc School District",
+      "https://www.bigbayschool.com/school_dist/school_board"
+    ],
+    [
+      "MI",
+      "census:185986",
+      "school_district",
+      "Northwestern Michigan College",
+      "https://www.nmc.edu/about/board-of-trustees/index.html"
+    ],
+    [
+      "MI",
+      "census:188299",
+      "school_district",
+      "Thornapple Kellogg School District",
+      "https://www.tkschools.org/apps/pages/index.jsp?uREC_ID=307840&type=d&pREC_ID=staff"
+    ],
+    [
+      "MI",
+      "census:188301",
+      "school_district",
+      "Wolverine Community Schools",
+      "https://www.wolverineschools.org/board"
+    ],
+    [
+      "MI",
+      "census:188303",
+      "school_district",
+      "Maple Valley Schools",
+      "https://mvs.k12.mi.us/district/school-board/"
+    ],
+    [
+      "MI",
+      "census:188305",
+      "school_district",
+      "Forest Area Community Schools",
+      "https://forestarea.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:188310",
+      "school_district",
+      "Byron Center Public Schools",
+      "https://www.bcpsk12.net/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:188313",
+      "school_district",
+      "Anchor Bay School District",
+      "https://www.anchorbay.misd.net/departments/board-of-education/"
     ],
     [
       "MI",
@@ -6162,6 +6932,20 @@
       "township",
       "Blumfield township",
       "https://www.blumfieldtwp.org/townshipboard"
+    ],
+    [
+      "MI",
+      "census:194325",
+      "school_district",
+      "Buchanan Community School District",
+      "https://www.buchananschools.com/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:194326",
+      "school_district",
+      "Bendle Public Schools",
+      "https://www.bendleschools.org/district/board_of_education"
     ],
     [
       "MI",
@@ -6290,10 +7074,38 @@
     ["MI", "census:201950", "township", "Flynn township", "https://flynntownship.org/officials"],
     [
       "MI",
+      "census:201972",
+      "school_district",
+      "Charlotte Public Schools",
+      "https://www.charlotteorioles.com/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:201973",
+      "school_district",
+      "North Central Michigan College",
+      "https://www.ncmich.edu/about-us/our-team/board-of-trustees/index.html"
+    ],
+    [
+      "MI",
       "census:201980",
       "school_district",
       "Climax-Scotts Community School District",
       "https://www.csschools.net/ourdistrict/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:201983",
+      "school_district",
+      "Jefferson Schools",
+      "https://www.jeffersonschools.org/apps/pages/index.jsp?uREC_ID=1174682&type=d&pREC_ID=1422633"
+    ],
+    [
+      "MI",
+      "census:201989",
+      "school_district",
+      "Holland City School District",
+      "https://www.hollandpublicschools.org/the-district/school-board/"
     ],
     [
       "MI",
@@ -6311,10 +7123,101 @@
     ],
     [
       "MI",
+      "census:203261",
+      "school_district",
+      "Athens Area Schools",
+      "https://www.athensk12.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:203262",
+      "school_district",
+      "Tekonsha Community Schools",
+      "https://www.tekonshaschools.org/board_of_education/board_members"
+    ],
+    [
+      "MI",
+      "census:203275",
+      "school_district",
+      "Kent City Community Schools",
+      "https://www.kentcityschools.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:203276",
+      "school_district",
+      "Sparta Area Schools",
+      "https://www.spartaschools.org/about/departments/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:203277",
+      "school_district",
+      "Kenowa Hills Public Schools",
+      "https://khps.org/board-of-education"
+    ],
+    [
+      "MI",
       "census:203279",
       "school_district",
       "Britton Deerfield School District",
       "https://www.bdschools.us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:203280",
+      "school_district",
+      "Fowlerville Community Schools",
+      "https://www.fowlervilleschools.org/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:203281",
+      "school_district",
+      "Morley Stanwood Community Schools",
+      "https://www.morleystanwood.org/districtinfo/boardofeducation/"
+    ],
+    [
+      "MI",
+      "census:203284",
+      "school_district",
+      "Ida Public School District",
+      "https://www.idaschools.org/district/administration/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:203287",
+      "school_district",
+      "North Muskegon Public Schools",
+      "https://www.nmps.net/our-district/school-board/"
+    ],
+    [
+      "MI",
+      "census:203289",
+      "school_district",
+      "Newaygo Public School District",
+      "https://www.newaygo.net/board/board-members/"
+    ],
+    [
+      "MI",
+      "census:203293",
+      "school_district",
+      "Marysville Public Schools",
+      "https://www.marysville.k12.mi.us/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:203297",
+      "school_district",
+      "Akron-Fairgrove Schools",
+      "https://www.akronfairgrove.org/district_office/board_of_education/board_members"
+    ],
+    [
+      "MI",
+      "census:203298",
+      "school_district",
+      "Mayville Community School District",
+      "https://www.mayvilleschools.org/BOE"
     ],
     [
       "MI",
@@ -6387,6 +7290,13 @@
       "https://www.villageofcapac.com/council-members"
     ],
     ["MI", "census:204675", "township", "Valley township", "https://valleytwp.org/boards.htm"],
+    [
+      "MI",
+      "census:204730",
+      "school_district",
+      "Lake Michigan College District",
+      "https://www.lakemichigancollege.edu/about/board-of-trustees"
+    ],
     [
       "MI",
       "census:208282",
@@ -6547,10 +7457,31 @@
     ],
     [
       "MI",
+      "census:210417",
+      "school_district",
+      "Alpena Community College District",
+      "https://discover.alpenacc.edu/board/trustees.php"
+    ],
+    [
+      "MI",
       "census:210418",
       "school_district",
       "Harper Creek Community Schools",
       "https://www.harpercreek.net/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:210421",
+      "school_district",
+      "DeWitt Public Schools",
+      "https://www.dewittschools.net/board-of-education"
+    ],
+    [
+      "MI",
+      "census:210423",
+      "school_district",
+      "Charles S Mott Community College",
+      "https://www.mcc.edu/about/board-of-trustees.shtml"
     ],
     [
       "MI",
@@ -6568,10 +7499,31 @@
     ],
     [
       "MI",
+      "census:210429",
+      "school_district",
+      "Ionia Township School District 2",
+      "https://www.ioniaisd.org/about-us/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:210433",
+      "school_district",
+      "Comstock Public Schools",
+      "https://www.comstockps.org/District/board_of_education"
+    ],
+    [
+      "MI",
       "census:210435",
       "school_district",
       "Vicksburg Community Schools",
       "https://www.vicksburgschools.org/our-district/board-of-education/meet-the-board/"
+    ],
+    [
+      "MI",
+      "census:210438",
+      "school_district",
+      "Brighton Area Schools",
+      "https://www.brightonk12.com/district/board-of-education"
     ],
     [
       "MI",
@@ -6582,10 +7534,45 @@
     ],
     [
       "MI",
+      "census:210444",
+      "school_district",
+      "Montabella Community Schools",
+      "https://www.montabella.com/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:210447",
+      "school_district",
+      "Holton Public Schools",
+      "https://www.holtonschools.org/ourdistrict/board-of-education/schoolboard/"
+    ],
+    [
+      "MI",
+      "census:210449",
+      "school_district",
+      "Whitehall School District",
+      "https://www.whitehallschools.net//"
+    ],
+    [
+      "MI",
       "census:210452",
       "school_district",
       "Evart Public Schools",
       "https://evartps.org/our-district/board-member-directory/"
+    ],
+    [
+      "MI",
+      "census:210461",
+      "school_district",
+      "Manchester Community Schools",
+      "https://www.manchesterschools.us/district/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:210462",
+      "school_district",
+      "Whitmore Lake Public Schools",
+      "https://www.wlps.net/board-members"
     ],
     [
       "MI",
@@ -6600,6 +7587,13 @@
       "school_district",
       "Michigan Center School District",
       "https://www.mccardinals.org/board/index"
+    ],
+    [
+      "MI",
+      "census:211545",
+      "school_district",
+      "Montague Area Public Schools",
+      "https://www.mapsk12.org/ourdistrict/board-of-education/"
     ],
     [
       "MI",
@@ -6646,10 +7640,24 @@
     ["MI", "census:212225", "city", "Croswell city", "https://croswellmi.gov/city-council/"],
     [
       "MI",
+      "census:212812",
+      "school_district",
+      "Escanaba Area Public Schools",
+      "https://www.eskymos.com/departments/boe/members"
+    ],
+    [
+      "MI",
       "census:212813",
       "school_district",
       "Holt Public Schools",
       "https://www.hpsk12.net/board-of-education/meet-our-board-members/"
+    ],
+    [
+      "MI",
+      "census:212814",
+      "school_district",
+      "Clarenceville School District",
+      "https://www.clarenceville.k12.mi.us/district/board-of-education/meet-the-board/"
     ],
     [
       "MI",
@@ -6671,6 +7679,20 @@
       "school_district",
       "Mason Consolidated Schools",
       "https://eriemason.k12.mi.us/board-of-education"
+    ],
+    [
+      "MI",
+      "census:213265",
+      "school_district",
+      "Lansing Public School District",
+      "https://www.lansingschools.net/board-of-education/"
+    ],
+    [
+      "MI",
+      "census:213266",
+      "school_district",
+      "Eastpointe Community Schools",
+      "https://www.eastpointeschools.org/board-of-education/"
     ],
     ["MI", "census:225264", "city", "Muir village", "https://villageofmuirmi.gov/village-council/"],
     [
@@ -7943,6 +8965,13 @@
     ],
     [
       "NH",
+      "census:130800",
+      "school_district",
+      "Shaker Regional School District",
+      "https://www.sau80.org/school_board/school_board_members"
+    ],
+    [
+      "NH",
       "census:170018",
       "township",
       "Nelson town",
@@ -8066,6 +9095,27 @@
     ],
     [
       "NH",
+      "census:181184",
+      "school_district",
+      "Contoocook Valley School District",
+      "https://schoolboard.conval.edu/en-US/pages/cdfe4858-8abf-40ff-ad62-91d81d287fe9"
+    ],
+    [
+      "NH",
+      "census:181205",
+      "school_district",
+      "South Hampton School District",
+      "https://www.sau21.nh.gov/school-boards/south-hampton/index"
+    ],
+    [
+      "NH",
+      "census:181212",
+      "school_district",
+      "Strafford School District",
+      "https://sites.google.com/strafford.k12.nh.us/straffordsau/school-board"
+    ],
+    [
+      "NH",
       "census:183961",
       "township",
       "Mont Vernon town",
@@ -8077,6 +9127,13 @@
       "township",
       "Rindge town",
       "https://rindgenh.org/boards_commission/board_of_selectmen/index.php"
+    ],
+    [
+      "NH",
+      "census:188408",
+      "school_district",
+      "Merrimack Valley School District",
+      "https://www.mvsdpride.org/school-board/mvsd-board-members"
     ],
     [
       "NH",
@@ -8972,6 +10029,20 @@
     ],
     [
       "NY",
+      "census:109800",
+      "special_district",
+      "Port Washington Public Library",
+      "https://pwpl.org/board-of-trustees/"
+    ],
+    [
+      "NY",
+      "census:109815",
+      "special_district",
+      "Florida Public Library",
+      "https://www.floridapubliclibrary.org/board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:109831",
       "special_district",
       "Thiells Roseville Fire District",
@@ -8997,6 +10068,13 @@
       "special_district",
       "East Brentwood Fire District",
       "https://www.ebfd.org/commissioners.html"
+    ],
+    [
+      "NY",
+      "census:109874",
+      "special_district",
+      "Highland Public Library",
+      "https://highlandlibrary.org/board-of-trustees/"
     ],
     [
       "NY",
@@ -9345,6 +10423,13 @@
     ],
     [
       "NY",
+      "census:131494",
+      "special_district",
+      "Sidney Memorial Public Library",
+      "https://www.sidneylibrary.org/index.php/library-board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:131497",
       "special_district",
       "Fairview Fire District",
@@ -9401,6 +10486,13 @@
     ],
     [
       "NY",
+      "census:131584",
+      "special_district",
+      "Tomkins Cove Public Library",
+      "https://www.tomkinscovelibrary.org/governance"
+    ],
+    [
+      "NY",
       "census:131590",
       "special_district",
       "Jonesville Fire District",
@@ -9436,6 +10528,13 @@
     ],
     [
       "NY",
+      "census:131618",
+      "special_district",
+      "Huntington Public Library",
+      "https://myhpl.org/board-of-trustees-8792"
+    ],
+    [
+      "NY",
       "census:131629",
       "special_district",
       "Bloomingburg Joint Fire District",
@@ -9454,6 +10553,13 @@
       "special_district",
       "Ellenville Joint Fire District",
       "https://www.ellenvillefiredistrict.org/content/officers/"
+    ],
+    [
+      "NY",
+      "census:131645",
+      "special_district",
+      "Crandall Library District",
+      "https://www.crandalllibrary.org/governance/board-of-trustees/"
     ],
     [
       "NY",
@@ -9513,6 +10619,13 @@
     ],
     [
       "NY",
+      "census:139419",
+      "special_district",
+      "Poughkeepsie Public Library District",
+      "https://poklib.org/your-library/about-us/board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:139425",
       "special_district",
       "Avon Part Town Fire District",
@@ -9531,6 +10644,13 @@
       "special_district",
       "Montgomery Fire District",
       "https://montgomeryfirerescue.com/fire-district/"
+    ],
+    [
+      "NY",
+      "census:139444",
+      "special_district",
+      "Esopus Library District",
+      "https://www.esopuslibrary.org/board-of-trustees"
     ],
     [
       "NY",
@@ -9573,6 +10693,20 @@
       "special_district",
       "Hillside Fire District",
       "https://www.hillsidefiredistrict.com/commissioners"
+    ],
+    [
+      "NY",
+      "census:153003",
+      "special_district",
+      "Tupper Lake Goff-nelson Memorial Library",
+      "https://tupperlakepubliclibrary.org/board-of-trustees/"
+    ],
+    [
+      "NY",
+      "census:153014",
+      "special_district",
+      "Catskill Public Library",
+      "https://www.catskillpubliclibrary.org/board-of-trustees/"
     ],
     [
       "NY",
@@ -9625,6 +10759,13 @@
     ],
     [
       "NY",
+      "census:153153",
+      "special_district",
+      "Cornwall Public Library",
+      "https://www.cornwallpubliclibrary.org/about-us/library-board/"
+    ],
+    [
+      "NY",
       "census:153159",
       "special_district",
       "Pocatello Fire District",
@@ -9664,6 +10805,13 @@
       "special_district",
       "Stony Point Fire District",
       "https://stonypointfire.com/fire-district/"
+    ],
+    [
+      "NY",
+      "census:153207",
+      "special_district",
+      "Pearl River Public Library",
+      "https://pearlriverlibrary.org/board-of-trustees/"
     ],
     [
       "NY",
@@ -9709,6 +10857,20 @@
     ],
     [
       "NY",
+      "census:153301",
+      "special_district",
+      "Montauk Library",
+      "https://montauklibrary.org/board-of-trustees/"
+    ],
+    [
+      "NY",
+      "census:153304",
+      "special_district",
+      "North Shore Public Library",
+      "https://northshorepubliclibrary.org/library-board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:153307",
       "special_district",
       "West Islip Fire District",
@@ -9734,6 +10896,13 @@
       "special_district",
       "Stone Ridge Fire District",
       "https://stoneridgefire.org/our-services/commissioners/"
+    ],
+    [
+      "NY",
+      "census:153377",
+      "special_district",
+      "Lyons School District Public Library",
+      "https://lyonspubliclibrary.org/board-of-trustees/"
     ],
     [
       "NY",
@@ -10180,6 +11349,13 @@
     ],
     [
       "NY",
+      "census:186725",
+      "special_district",
+      "Babylon Public Library",
+      "https://babylonlibrary.org/board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:186726",
       "special_district",
       "Fire Island Pines Fire District",
@@ -10228,6 +11404,13 @@
       "https://www.schoharieschools.org/board-of-education/members/"
     ],
     ["NY", "census:190990", "township", "Le Ray town", "https://www.townofleray.gov/town-board"],
+    [
+      "NY",
+      "census:191002",
+      "special_district",
+      "Voorheesville Central School District Public Library",
+      "https://voorheesvillelibrary.org/board-of-trustees/"
+    ],
     [
       "NY",
       "census:191016",
@@ -10298,6 +11481,20 @@
       "school_district",
       "Eastport-South Manor Central School District",
       "https://www.esmonline.org/board-home"
+    ],
+    [
+      "NY",
+      "census:198536",
+      "special_district",
+      "North Greenbush Library District",
+      "https://www.northgreenbushlibrary.org/index.php/board-of-trustees/"
+    ],
+    [
+      "NY",
+      "census:202240",
+      "special_district",
+      "Fairport Public Library",
+      "https://www.fairportlibrary.org/about/board-of-trustees/"
     ],
     [
       "NY",
@@ -10392,6 +11589,13 @@
     ],
     [
       "NY",
+      "census:205020",
+      "special_district",
+      "Oxford Memorial Library",
+      "https://oxfordmemoriallibrary.org/library-board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:205022",
       "special_district",
       "Hy-view Fire District 8",
@@ -10410,6 +11614,20 @@
       "special_district",
       "U Crest Fire District 4",
       "https://www.ucrestfire.org/leadership/"
+    ],
+    [
+      "NY",
+      "census:206857",
+      "special_district",
+      "Lake Placid Public Library",
+      "https://lakeplacidlibrary.org/about/board/"
+    ],
+    [
+      "NY",
+      "census:206878",
+      "special_district",
+      "Plainview-old Bethpage Public Library",
+      "https://www.poblib.org/about/board-of-trustees"
     ],
     [
       "NY",
@@ -10434,6 +11652,13 @@
     ],
     [
       "NY",
+      "census:206915",
+      "special_district",
+      "Sachem Public Library",
+      "https://www.sachemlibrary.org/about/board-of-trustees/"
+    ],
+    [
+      "NY",
       "census:206925",
       "special_district",
       "Milton Fire District",
@@ -10445,6 +11670,13 @@
       "special_district",
       "West Hurley Fire District 1",
       "https://westhurleyfire.org/commissioners/"
+    ],
+    [
+      "NY",
+      "census:206929",
+      "special_district",
+      "Ulster (town) Library District",
+      "https://townofulsterlibrary.org/about-us/board-of-trustees/"
     ],
     [
       "NY",
@@ -10561,6 +11793,13 @@
     ],
     [
       "NY",
+      "census:211944",
+      "special_district",
+      "Comsewogue Public Library",
+      "https://www.cplib.org/board"
+    ],
+    [
+      "NY",
       "census:212830",
       "school_district",
       "Alexandria Central School District",
@@ -10579,6 +11818,13 @@
       "school_district",
       "Ogdensburg City School District",
       "https://www.ogdensburgk12.org/board-of-education/members/"
+    ],
+    [
+      "NY",
+      "census:212935",
+      "special_district",
+      "West Hurley Library District",
+      "https://westhurleylibrary.org/about/library-board/"
     ],
     [
       "NY",
@@ -10610,258 +11856,6 @@
     ],
     [
       "NY",
-      "census:221313",
-      "special_district",
-      "Monticello Joint Fire District",
-      "https://monticellofd.com/officers-members.html"
-    ],
-    [
-      "NY",
-      "census:221317",
-      "special_district",
-      "Southampton Fire District",
-      "https://www.southamptonfiredistrict.org/content/commissioners/"
-    ],
-    [
-      "NY",
-      "census:248717",
-      "special_district",
-      "Bloomington Fire District",
-      "https://bloomingtonfiredepartment.com/officers/"
-    ],
-    [
-      "NY",
-      "census:251388",
-      "special_district",
-      "Corning Joint Fire District",
-      "https://www.corningjfd.org/leadership/"
-    ],
-    [
-      "NY",
-      "census:251925",
-      "special_district",
-      "Great Sacandaga Lake Fire District",
-      "https://greatsacandagalakefiredistrictny.gov/government/boards-and-committees"
-    ],
-    [
-      "NY",
-      "census:253326",
-      "special_district",
-      "Irondequoit Fire District",
-      "https://irondequoitfire.org/about/district-officers/"
-    ],
-    [
-      "NY",
-      "census:253329",
-      "special_district",
-      "Plotterkill Fire District",
-      "https://www.plotterkillfiredistrict.org/about-us/commissioners"
-    ],
-    [
-      "NY",
-      "census:253331",
-      "special_district",
-      "Belmont Fire District",
-      "https://www.belmontfiredistrict.org/leadership"
-    ],
-    [
-      "NY",
-      "census:253332",
-      "special_district",
-      "Albion Joint Fire District",
-      "https://albionjointfdny.gov/board-of-fire-commissioners/"
-    ],
-    [
-      "NY",
-      "census:109800",
-      "special_district",
-      "Port Washington Public Library",
-      "https://pwpl.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:109815",
-      "special_district",
-      "Florida Public Library",
-      "https://www.floridapubliclibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:109874",
-      "special_district",
-      "Highland Public Library",
-      "https://highlandlibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:131494",
-      "special_district",
-      "Sidney Memorial Public Library",
-      "https://www.sidneylibrary.org/index.php/library-board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:131584",
-      "special_district",
-      "Tomkins Cove Public Library",
-      "https://www.tomkinscovelibrary.org/governance"
-    ],
-    [
-      "NY",
-      "census:131618",
-      "special_district",
-      "Huntington Public Library",
-      "https://myhpl.org/board-of-trustees-8792"
-    ],
-    [
-      "NY",
-      "census:131645",
-      "special_district",
-      "Crandall Library District",
-      "https://www.crandalllibrary.org/governance/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:139419",
-      "special_district",
-      "Poughkeepsie Public Library District",
-      "https://poklib.org/your-library/about-us/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:139444",
-      "special_district",
-      "Esopus Library District",
-      "https://www.esopuslibrary.org/board-of-trustees"
-    ],
-    [
-      "NY",
-      "census:153003",
-      "special_district",
-      "Tupper Lake Goff-nelson Memorial Library",
-      "https://tupperlakepubliclibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:153014",
-      "special_district",
-      "Catskill Public Library",
-      "https://www.catskillpubliclibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:153153",
-      "special_district",
-      "Cornwall Public Library",
-      "https://www.cornwallpubliclibrary.org/about-us/library-board/"
-    ],
-    [
-      "NY",
-      "census:153207",
-      "special_district",
-      "Pearl River Public Library",
-      "https://pearlriverlibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:153301",
-      "special_district",
-      "Montauk Library",
-      "https://montauklibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:153304",
-      "special_district",
-      "North Shore Public Library",
-      "https://northshorepubliclibrary.org/library-board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:153377",
-      "special_district",
-      "Lyons School District Public Library",
-      "https://lyonspubliclibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:186725",
-      "special_district",
-      "Babylon Public Library",
-      "https://babylonlibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:191002",
-      "special_district",
-      "Voorheesville Central School District Public Library",
-      "https://voorheesvillelibrary.org/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:198536",
-      "special_district",
-      "North Greenbush Library District",
-      "https://www.northgreenbushlibrary.org/index.php/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:202240",
-      "special_district",
-      "Fairport Public Library",
-      "https://www.fairportlibrary.org/about/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:205020",
-      "special_district",
-      "Oxford Memorial Library",
-      "https://oxfordmemoriallibrary.org/library-board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:206857",
-      "special_district",
-      "Lake Placid Public Library",
-      "https://lakeplacidlibrary.org/about/board/"
-    ],
-    [
-      "NY",
-      "census:206878",
-      "special_district",
-      "Plainview-old Bethpage Public Library",
-      "https://www.poblib.org/about/board-of-trustees"
-    ],
-    [
-      "NY",
-      "census:206915",
-      "special_district",
-      "Sachem Public Library",
-      "https://www.sachemlibrary.org/about/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:206929",
-      "special_district",
-      "Ulster (town) Library District",
-      "https://townofulsterlibrary.org/about-us/board-of-trustees/"
-    ],
-    [
-      "NY",
-      "census:211944",
-      "special_district",
-      "Comsewogue Public Library",
-      "https://www.cplib.org/board"
-    ],
-    [
-      "NY",
-      "census:212935",
-      "special_district",
-      "West Hurley Library District",
-      "https://westhurleylibrary.org/about/library-board/"
-    ],
-    [
-      "NY",
       "census:214919",
       "special_district",
       "Hurley Public Library District",
@@ -10887,6 +11881,20 @@
       "special_district",
       "Albany Public Library",
       "https://www.albanypubliclibrary.org/about/board-of-trustees/"
+    ],
+    [
+      "NY",
+      "census:221313",
+      "special_district",
+      "Monticello Joint Fire District",
+      "https://monticellofd.com/officers-members.html"
+    ],
+    [
+      "NY",
+      "census:221317",
+      "special_district",
+      "Southampton Fire District",
+      "https://www.southamptonfiredistrict.org/content/commissioners/"
     ],
     [
       "NY",
@@ -11072,10 +12080,59 @@
     ],
     [
       "NY",
+      "census:248717",
+      "special_district",
+      "Bloomington Fire District",
+      "https://bloomingtonfiredepartment.com/officers/"
+    ],
+    [
+      "NY",
+      "census:251388",
+      "special_district",
+      "Corning Joint Fire District",
+      "https://www.corningjfd.org/leadership/"
+    ],
+    [
+      "NY",
       "census:251389",
       "special_district",
       "Dunkirk Public Library",
       "https://dunkirklibrary.org/about/board-of-trustees/"
+    ],
+    [
+      "NY",
+      "census:251925",
+      "special_district",
+      "Great Sacandaga Lake Fire District",
+      "https://greatsacandagalakefiredistrictny.gov/government/boards-and-committees"
+    ],
+    [
+      "NY",
+      "census:253326",
+      "special_district",
+      "Irondequoit Fire District",
+      "https://irondequoitfire.org/about/district-officers/"
+    ],
+    [
+      "NY",
+      "census:253329",
+      "special_district",
+      "Plotterkill Fire District",
+      "https://www.plotterkillfiredistrict.org/about-us/commissioners"
+    ],
+    [
+      "NY",
+      "census:253331",
+      "special_district",
+      "Belmont Fire District",
+      "https://www.belmontfiredistrict.org/leadership"
+    ],
+    [
+      "NY",
+      "census:253332",
+      "special_district",
+      "Albion Joint Fire District",
+      "https://albionjointfdny.gov/board-of-fire-commissioners/"
     ],
     [
       "OH",
@@ -11367,6 +12424,15 @@
       "Margaretta township",
       "https://www.margarettatwp.org/elected-officials"
     ],
+    [
+      "OK",
+      "census:244272",
+      "city",
+      "Carlton Landing town",
+      "https://www.carltonlandingok.gov/Government/Government-Home",
+      "2026-12-29",
+      "carlton landing"
+    ],
     ["OR", "census:111588", "city", "Sumpter city", "https://cityofsumpteror.com/council"],
     ["OR", "census:111604", "city", "Phoenix city", "https://www.phoenixoregon.gov/city-council/"],
     [
@@ -11375,6 +12441,24 @@
       "city",
       "North Plains city",
       "https://northplains.gov/government/city_council/members/index.php"
+    ],
+    [
+      "OR",
+      "census:111734",
+      "special_district",
+      "Lyons Mehama Water District",
+      "https://lyons-mehamawaterdistrict.com/about-us/",
+      "2026-12-29",
+      "lyons mehama water district"
+    ],
+    [
+      "OR",
+      "census:111751",
+      "special_district",
+      "Port of Morrow",
+      "https://www.portofmorrow.com/port-commission",
+      "2026-12-29",
+      "port of morrow"
     ],
     [
       "OR",
@@ -11421,6 +12505,51 @@
       "school_district",
       "Blue Mountain Community College District",
       "https://bluecc.edu/board-of-education/"
+    ],
+    [
+      "OR",
+      "census:154740",
+      "special_district",
+      "Winston Dillard Water District",
+      "https://www.wdwd.us/board-of-commissioners-",
+      "2026-12-29",
+      "winston dillard water district"
+    ],
+    [
+      "OR",
+      "census:154912",
+      "special_district",
+      "Lincoln County Soil and Water Conservation District",
+      "https://www.lincolnswcd.org/who-we-are/board-of-directors/",
+      "2026-12-29",
+      "lincoln soil water conservation district"
+    ],
+    [
+      "OR",
+      "census:154927",
+      "special_district",
+      "Lyons Rural Fire Protection District",
+      "https://www.lyonsrfd.org/board-information.html",
+      "2026-12-29",
+      "lyons rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:154928",
+      "special_district",
+      "Scio Rural Fire Protection District",
+      "https://www.sciofire.org/about-us",
+      "2026-12-29",
+      "scio rural fire protection district"
+    ],
+    [
+      "OR",
+      "census:154929",
+      "special_district",
+      "Sweet Home Fire and Ambulance District",
+      "https://sweethomefireor.gov/board-of-directors/",
+      "2026-12-29",
+      "sweet home fire ambulance district"
     ],
     [
       "OR",
@@ -11561,6 +12690,15 @@
     ],
     [
       "OR",
+      "census:191316",
+      "special_district",
+      "Stayton Rural Fire Protection District",
+      "https://staytonfire.org/board-of-directors/",
+      "2026-12-29",
+      "stayton rural fire protection district"
+    ],
+    [
+      "OR",
       "census:191327",
       "school_district",
       "Chemeketa Cmty College",
@@ -11568,7 +12706,25 @@
       "2026-12-27",
       "chemeketa community college"
     ],
+    [
+      "OR",
+      "census:192865",
+      "special_district",
+      "Winchester Bay Sanitary District",
+      "https://winchesterbaysd.com/board-members/",
+      "2026-12-29",
+      "winchester bay sanitary district"
+    ],
     ["OR", "census:193960", "city", "Bend city", "https://bendoregon.gov/city-council/"],
+    [
+      "OR",
+      "census:198780",
+      "special_district",
+      "Central Oregon Coast Fire and Rescue District",
+      "https://centraloregoncoastfire.gov/board-of-directors/",
+      "2026-12-29",
+      "central oregon coast fire rescue"
+    ],
     [
       "OR",
       "census:202430",
@@ -11585,6 +12741,24 @@
     ],
     ["OR", "census:202432", "city", "Jefferson city", "https://jeffersonoregon.org/city-council/"],
     ["OR", "census:202433", "city", "Keizer city", "https://www.keizeror.gov/164/City-Council"],
+    [
+      "OR",
+      "census:202449",
+      "special_district",
+      "Central Lincoln Peoples Utility District",
+      "https://clpud.org/about-us/board-information/board-of-directors/",
+      "2026-12-29",
+      "central lincoln peoples utility district"
+    ],
+    [
+      "OR",
+      "census:202450",
+      "special_district",
+      "Southwest Lincoln County Water People's Utility District",
+      "https://swlcwpud.org/directors-%26-commissioners",
+      "2026-12-29",
+      "southwest lincoln county water"
+    ],
     ["OR", "census:205213", "city", "Astoria city", "https://www.astoria.gov/City_Council.aspx"],
     [
       "OR",
@@ -11592,6 +12766,15 @@
       "city",
       "Manzanita city",
       "https://ci.manzanita.or.us/council-commission-committee-directory/"
+    ],
+    [
+      "OR",
+      "census:205232",
+      "special_district",
+      "Lower Umpqua Hospital District",
+      "https://www.lowerumpquahospital.org/lower-umpqua-hospital-district-board-of-directors/",
+      "2026-12-29",
+      "lower umpqua hospital district"
     ],
     [
       "OR",
@@ -11613,6 +12796,15 @@
     ],
     [
       "OR",
+      "census:207079",
+      "special_district",
+      "Harney County Health District",
+      "https://harneydh.com/about/board/",
+      "2026-12-29",
+      "harney county health district"
+    ],
+    [
+      "OR",
       "census:209188",
       "city",
       "Milwaukie city",
@@ -11628,6 +12820,51 @@
       "https://www.cgcc.edu/board-of-education"
     ],
     ["OR", "census:211429", "city", "Irrigon city", "https://ci.irrigon.or.us/city-council/"],
+    [
+      "OR",
+      "census:212895",
+      "special_district",
+      "Lebanon Rural Fire Protection District",
+      "https://www.lebanonfireoregon.gov/284/Board-of-Directors",
+      "2026-12-29",
+      "lebanon fire district"
+    ],
+    [
+      "OR",
+      "census:249963",
+      "special_district",
+      "Greater Toledo Pool and Recreation District",
+      "https://greatertoledopool.org/board/",
+      "2026-12-29",
+      "greater toledo pool recreation district"
+    ],
+    [
+      "OR",
+      "census:249965",
+      "special_district",
+      "Lower Umpqua Library District",
+      "https://www.luld.org/library-board",
+      "2026-12-29",
+      "lower umpqua library district"
+    ],
+    [
+      "OR",
+      "census:249968",
+      "special_district",
+      "North Douglas Library District",
+      "https://www.ndld.org/board",
+      "2026-12-29",
+      "north douglas library district"
+    ],
+    [
+      "OR",
+      "census:249984",
+      "special_district",
+      "Lake Chinook Fire & Rescue Protection District",
+      "https://lakechinookfireandrescue.org/board-of-directors-bod",
+      "2026-12-29",
+      "lake chinook fire rescue"
+    ],
     [
       "PA",
       "census:112784",
@@ -12599,10 +13836,24 @@
     ],
     [
       "VT",
+      "census:183215",
+      "school_district",
+      "Arlington School District",
+      "https://www.svsu.org/apps/pages/index.jsp?uREC_ID=1644900&type=d"
+    ],
+    [
+      "VT",
       "census:187831",
       "township",
       "Hardwick town",
       "https://hardwickvt.gov/government/selectboard/"
+    ],
+    [
+      "VT",
+      "census:187846",
+      "school_district",
+      "Twinfield Union School District 33",
+      "https://www.twinfield.net/141357_3"
     ],
     ["VT", "census:191736", "township", "Rupert town", "https://rupert.vt.gov/government/boards/"],
     ["VT", "census:191738", "township", "Clarendon town", "https://www.clarendonvt.gov/officials/"],
@@ -12669,10 +13920,24 @@
     ["VT", "census:212132", "township", "Marshfield town", "https://marshfieldvt.gov/selectboard"],
     [
       "VT",
+      "census:247500",
+      "school_district",
+      "Mt. Abraham Unified School District",
+      "https://www.mausd.org/apps/pages/index.jsp?uREC_ID=1684642&type=d&pREC_ID=1969425"
+    ],
+    [
+      "VT",
       "census:247510",
       "school_district",
       "Mountain Views Unified Union School District",
       "https://mtnviews.org/school-board-members"
+    ],
+    [
+      "VT",
+      "census:248829",
+      "school_district",
+      "Missisquoi Valley School District 89",
+      "https://www.mvsdschools.org/apps/pages/index.jsp?uREC_ID=3916577&type=d&pREC_ID=2480673"
     ],
     [
       "WA",
@@ -13015,7 +14280,15 @@
       "https://www.townofhollandwi.gov/government/town-board/"
     ],
     ["WI", "census:115215", "township", "Wiota town", "https://www.townofwiota.com/town-board"],
+    ["WI", "census:115238", "township", "Wilton town", "https://www.townofwiltonwi.com/town-board"],
     ["WI", "census:115242", "township", "Stiles town", "https://townofstiles.org/town-board/"],
+    [
+      "WI",
+      "census:115245",
+      "township",
+      "Ellington town",
+      "https://www.townofellington.wi.gov/board"
+    ],
     ["WI", "census:115259", "township", "Lima town", "https://townoflimarockwi.com/town-board/"],
     ["WI", "census:115260", "township", "Magnolia town", "https://magnoliawi.gov/town-board/"],
     [
@@ -13331,6 +14604,13 @@
     ],
     [
       "WI",
+      "census:136536",
+      "city",
+      "Eden village",
+      "https://www.villageofeden.com/boardmembers.html"
+    ],
+    [
+      "WI",
       "census:136545",
       "city",
       "Monticello village",
@@ -13345,6 +14625,13 @@
       "https://kingstonvillagewi.com/village-officials/"
     ],
     ["WI", "census:136548", "city", "Princeton city", "https://www.cityofprincetonwi.com/council"],
+    [
+      "WI",
+      "census:136556",
+      "city",
+      "Gratiot village",
+      "https://www.gratiot.us/residents/village-board"
+    ],
     [
       "WI",
       "census:136559",
@@ -13381,10 +14668,18 @@
       "New Richmond city",
       "https://www.newrichmondwi.gov/government/mayor_and_city_council.php"
     ],
+    ["WI", "census:136592", "city", "Waldo village", "https://www.villageofwaldo.com/board"],
     ["WI", "census:136607", "city", "Neenah city", "https://www.ci.neenah.wi.us/common-council/"],
     ["WI", "census:136649", "township", "Clyman town", "https://townofclymanwi.gov/town-board/"],
     ["WI", "census:136650", "township", "Herman town", "https://townofherman-wi.gov/town-board/"],
     ["WI", "census:136651", "township", "Lebanon town", "https://lebanondodgewi.gov/town-board/"],
+    [
+      "WI",
+      "census:136652",
+      "township",
+      "Oak Grove town",
+      "https://www.tn.oakgrove.wi.gov/electedofficials"
+    ],
     ["WI", "census:136659", "township", "Grant town", "https://townofgrant-dunn.com/town-board/"],
     [
       "WI",
@@ -13396,7 +14691,15 @@
     ["WI", "census:136681", "township", "Albany town", "https://townofalbanywi.com/officials/"],
     ["WI", "census:136682", "township", "Jordan town", "https://townofjordan.com/town-board/"],
     ["WI", "census:136683", "township", "Brooklyn town", "https://tn.brooklyn.wi.gov/town-board/"],
+    [
+      "WI",
+      "census:136708",
+      "township",
+      "Bradley town",
+      "https://www.townofbradley.org/pg/electedofficers/"
+    ],
     ["WI", "census:136709", "township", "Merrill town", "https://townofmerrillwi.gov/town-board/"],
+    ["WI", "census:136710", "township", "Schley town", "https://townofschley.com/town-members"],
     ["WI", "census:136716", "township", "Berlin town", "https://townberlinmcwi.gov/officials.php"],
     ["WI", "census:136717", "township", "Cassel town", "https://townofcasselwi.gov/townboard.htm"],
     ["WI", "census:136718", "township", "Elderon town", "https://townofelderonwi.com/town-board/"],
@@ -13437,6 +14740,14 @@
       "https://townoflenroot.net/government/town-officials/"
     ],
     ["WI", "census:136776", "township", "Winter town", "https://www.townofwinter.com/town-board/"],
+    [
+      "WI",
+      "census:136783",
+      "township",
+      "Mitchell town",
+      "https://www.townofmitchell.com/town-board.html"
+    ],
+    ["WI", "census:136784", "township", "Russell town", "https://townrussell.com/officials.php"],
     ["WI", "census:136785", "township", "Wilson town", "https://townwilson.com/town-board/"],
     [
       "WI",
@@ -13447,6 +14758,7 @@
     ],
     ["WI", "census:136788", "township", "Pershing town", "https://townofpershingwi.com/the-board/"],
     ["WI", "census:136810", "township", "Aurora town", "https://townaurora.com/officials.php"],
+    ["WI", "census:136811", "township", "Dakota town", "https://townofdakota.org/town-board"],
     [
       "WI",
       "census:136813",
@@ -13551,6 +14863,13 @@
     ],
     [
       "WI",
+      "census:177145",
+      "city",
+      "Mount Calvary village",
+      "https://villageofmtcalvary.com/officials.php"
+    ],
+    [
+      "WI",
       "census:177150",
       "city",
       "Brooklyn village",
@@ -13578,6 +14897,7 @@
       "Onalaska city",
       "https://www.onalaskawi.gov/government/city_officials.php"
     ],
+    ["WI", "census:177170", "city", "Rockland village", "https://www.villageofrockland.org/board"],
     ["WI", "census:177171", "city", "Benton village", "https://www.bentonwi.us/village-board/"],
     [
       "WI",
@@ -13793,6 +15113,7 @@
       "Marshfield town",
       "https://townmarshfield.com/officials.php"
     ],
+    ["WI", "census:177442", "township", "Metomen town", "https://www.townofmetomen.com/town-board"],
     ["WI", "census:177444", "township", "Ripon town", "https://www.townofripon.com/town-board/"],
     [
       "WI",
@@ -13848,6 +15169,21 @@
       "Shelby town",
       "https://townofshelbywi.gov/content/your-government/town-board"
     ],
+    ["WI", "census:177537", "township", "Corning town", "https://tn.corning.wi.gov/officials.php"],
+    [
+      "WI",
+      "census:177538",
+      "township",
+      "Rock Falls town",
+      "https://townofrockfalls.com/about-rock-falls/board-members/"
+    ],
+    [
+      "WI",
+      "census:177552",
+      "township",
+      "Bevent town",
+      "https://townofbevent.com/government/board-members.php"
+    ],
     [
       "WI",
       "census:177557",
@@ -13885,6 +15221,7 @@
       "https://www.townofwestonwi.com/town-board/"
     ],
     ["WI", "census:177593", "township", "Tomah town", "https://townoftomah.wi.gov/town-board"],
+    ["WI", "census:177616", "township", "Dale town", "https://townofdale.org/town-board/"],
     ["WI", "census:177619", "township", "Kaukauna town", "https://townofkaukauna.com/town-board"],
     [
       "WI",
@@ -13966,6 +15303,13 @@
       "township",
       "Lyndon town",
       "https://lyndonshebcowi.gov/departments/town-officers/"
+    ],
+    [
+      "WI",
+      "census:177736",
+      "township",
+      "Plymouth town",
+      "https://www.townofplymouth.wi.gov/townofficials"
     ],
     ["WI", "census:177737", "township", "Rhine town", "https://townrhine.com/town-officials/"],
     [
@@ -14103,6 +15447,13 @@
     ],
     [
       "WI",
+      "census:183499",
+      "school_district",
+      "Beaver Dam School District",
+      "https://www.bdusd.org/district/board-of-education.cfm"
+    ],
+    [
+      "WI",
       "census:183500",
       "school_district",
       "Dodgeland School District",
@@ -14135,6 +15486,13 @@
       "school_district",
       "Elk Mound Area School District",
       "https://www.elkmound.k12.wi.us/district/boardofeducation.cfm"
+    ],
+    [
+      "WI",
+      "census:183509",
+      "school_district",
+      "North Fond du Lac School District",
+      "https://www.nfdlschools.org/district/board.cfm"
     ],
     [
       "WI",
@@ -14476,6 +15834,13 @@
     ],
     [
       "WI",
+      "census:188625",
+      "school_district",
+      "Mineral Point School District",
+      "https://mineralpointschools.org/mpsd/board-members/"
+    ],
+    [
+      "WI",
       "census:188627",
       "school_district",
       "Edgar School District",
@@ -14487,6 +15852,13 @@
       "school_district",
       "Maple Dale-Indian Hill School District",
       "https://www.mapledale.k12.wi.us/board/board-members.cfm"
+    ],
+    [
+      "WI",
+      "census:188630",
+      "school_district",
+      "Shiocton School District",
+      "https://www.shiocton.k12.wi.us/district/school_board.cfm"
     ],
     [
       "WI",
@@ -14570,6 +15942,7 @@
       "https://villageofstarprairie.com/village-board/"
     ],
     ["WI", "census:194239", "township", "Fox Lake town", "https://townoffoxlake.org/town-board/"],
+    ["WI", "census:194255", "township", "Adrian town", "https://adriantownshipwi.gov/town-board"],
     [
       "WI",
       "census:194257",
@@ -14600,6 +15973,13 @@
       "https://www.adamstownshipwi.com/board-members"
     ],
     ["WI", "census:202836", "township", "Decatur town", "https://townofdecaturwi.gov/town-board/"],
+    [
+      "WI",
+      "census:202838",
+      "township",
+      "Russell town",
+      "https://www.townofrussellwi.com/pg/town-board/"
+    ],
     [
       "WI",
       "census:202840",
@@ -14950,6 +16330,13 @@
     ],
     [
       "WI",
+      "census:211149",
+      "school_district",
+      "Hustisford School District",
+      "https://www.hustisford.k12.wi.us/district/board-meetings.cfm"
+    ],
+    [
+      "WI",
       "census:211154",
       "school_district",
       "Monroe School District",
@@ -15082,6 +16469,7 @@
       "Colfax village",
       "https://www.villageofcolfaxwi.org/village-board"
     ],
+    ["WI", "census:212147", "city", "Medford city", "https://medfordwi.gov/city-mayor"],
     [
       "WI",
       "census:212863",
@@ -15150,6 +16538,13 @@
     ],
     [
       "WI",
+      "census:225865",
+      "city",
+      "Hatley village",
+      "https://villageofhatley.org/government/village-board/"
+    ],
+    [
+      "WI",
       "census:225870",
       "city",
       "Somerset village",
@@ -15169,6 +16564,7 @@
       "Fox Crossing village",
       "https://foxcrossingwi.gov/government/village-board/"
     ],
+    ["WI", "census:248856", "city", "Raymond village", "https://www.raymondwi.com/board"],
     [
       "WI",
       "census:249464",
@@ -15217,1241 +16613,6 @@
       "school_district",
       "Fremont County School District 21",
       "https://www.fortwashakieschool.com/board-of-education"
-    ],
-    [
-      "MI",
-      "census:106660",
-      "school_district",
-      "Mid Michigan Community College",
-      "https://midmich.edu/about/governance/board/"
-    ],
-    [
-      "MI",
-      "census:106662",
-      "school_district",
-      "Bay De Noc Community College",
-      "https://www.baycollege.edu/about/leadership/board-of-trustees.php"
-    ],
-    [
-      "MI",
-      "census:106671",
-      "school_district",
-      "Berlin Township School District 3",
-      "https://btwpschools.org/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:106675",
-      "school_district",
-      "Hanover-Horton Schools",
-      "https://www.hanoverhorton.org/board-members/"
-    ],
-    [
-      "MI",
-      "census:106679",
-      "school_district",
-      "Caledonia Community Schools",
-      "https://www.calschools.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:106681",
-      "school_district",
-      "Grand Rapids Community College",
-      "https://www.grcc.edu/about-grcc/leadership-administration/board-trustees"
-    ],
-    [
-      "MI",
-      "census:106684",
-      "school_district",
-      "Adrian City School District",
-      "https://www.adrianmaples.org/district/board-of-education.php"
-    ],
-    [
-      "MI",
-      "census:106695",
-      "school_district",
-      "Muskegon City School District",
-      "https://muskegonpublicschools.org/about-us/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:106697",
-      "school_district",
-      "Oakland Community College District",
-      "https://www.oaklandcc.edu/about/board-of-trustees/"
-    ],
-    [
-      "MI",
-      "census:106700",
-      "school_district",
-      "Ontonagon Area Schools",
-      "https://www.oasd.k12.mi.us/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116867",
-      "school_district",
-      "Boyne Falls Public School District",
-      "https://boynefalls.org/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116874",
-      "school_district",
-      "Fowler Public Schools",
-      "https://fowlerschools.net/staff-directory-2/"
-    ],
-    [
-      "MI",
-      "census:116875",
-      "school_district",
-      "St. Johns Public Schools",
-      "https://www.sjredwings.org/our-district/boardofeducation/"
-    ],
-    [
-      "MI",
-      "census:116877",
-      "school_district",
-      "Breitung Township Schools",
-      "https://www.kingsford.org/63692"
-    ],
-    [
-      "MI",
-      "census:116880",
-      "school_district",
-      "Eaton Rapids Public Schools",
-      "https://www.erpsk12.org/board-of-education"
-    ],
-    [
-      "MI",
-      "census:116883",
-      "school_district",
-      "Westwood Heights Schools",
-      "https://www.hamadyhawks.net/administration/board_of_education/board_members"
-    ],
-    [
-      "MI",
-      "census:116908",
-      "school_district",
-      "Hale Area Schools",
-      "https://www.haleschools.net/ourdistrict/boardofeducation/"
-    ],
-    [
-      "MI",
-      "census:116915",
-      "school_district",
-      "Lowell Area Schools",
-      "https://www.lowellschools.com/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116916",
-      "school_district",
-      "Wyoming Public Schools",
-      "https://wyomingps.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116918",
-      "school_district",
-      "Almont Community Schools",
-      "https://www.almontschools.org/board"
-    ],
-    [
-      "MI",
-      "census:116920",
-      "school_district",
-      "Northport Public School District",
-      "https://northportps.org/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116921",
-      "school_district",
-      "Addison Community Schools",
-      "https://www.addisonschools.org/board-of-ed/board-members/"
-    ],
-    [
-      "MI",
-      "census:116929",
-      "school_district",
-      "Warren Woods Public Schools",
-      "https://www.warrenwoods.misd.net/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116932",
-      "school_district",
-      "Mount Clemens Community School District",
-      "https://www.mtcps.org/district/school-board/school-board-members/"
-    ],
-    [
-      "MI",
-      "census:116936",
-      "school_district",
-      "Ishpeming Public School District",
-      "https://www.ishpemingschools.org/district/board_of_education"
-    ],
-    [
-      "MI",
-      "census:116938",
-      "school_district",
-      "Powell Township Schools",
-      "https://www.powellschool.com/en-US/board-of-education-af27ed3b/board-members-ee0a78ec"
-    ],
-    [
-      "MI",
-      "census:116951",
-      "school_district",
-      "Ravenna Public Schools",
-      "https://www.ravennaschools.org/ourdistrict/boardofeducation/"
-    ],
-    [
-      "MI",
-      "census:116952",
-      "school_district",
-      "Fremont Public School District",
-      "https://www.fremont.net/district/boe/"
-    ],
-    [
-      "MI",
-      "census:116953",
-      "school_district",
-      "Avondale School District",
-      "https://www.avondaleschools.org/about/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116958",
-      "school_district",
-      "Royal Oak City School District",
-      "https://www.royaloakschools.org/district/board_of_education/meet_board_of_ed"
-    ],
-    [
-      "MI",
-      "census:116963",
-      "school_district",
-      "Allendale Public School District",
-      "https://www.allendale.k12.mi.us/district/boardofeducation/"
-    ],
-    [
-      "MI",
-      "census:116971",
-      "school_district",
-      "Mendon Community School District",
-      "https://mendonschools.org/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116972",
-      "school_district",
-      "Brown City Community School District",
-      "https://www.browncityschools.org/board-of-education-home"
-    ],
-    [
-      "MI",
-      "census:116976",
-      "school_district",
-      "Caro Community Schools",
-      "https://www.carok12.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:116977",
-      "school_district",
-      "Unionville-Sebewaing Area School District",
-      "https://www.think-usa.org/board-home"
-    ],
-    [
-      "MI",
-      "census:116984",
-      "school_district",
-      "Saline Area Schools",
-      "https://www.salineschools.org/board-of-ed/"
-    ],
-    [
-      "MI",
-      "census:128588",
-      "special_district",
-      "Cromaine District Library",
-      "https://www.cromaine.org/board"
-    ],
-    [
-      "MI",
-      "census:128609",
-      "special_district",
-      "Paw Paw District Library",
-      "https://www.pawpawlib.org/board/"
-    ],
-    [
-      "MI",
-      "census:128610",
-      "special_district",
-      "Ypsilanti District Library",
-      "https://www.ypsilibrary.org/about/board/"
-    ],
-    [
-      "MI",
-      "census:128625",
-      "school_district",
-      "Gwinn Area Community Schools",
-      "https://www.gwinnschools.org/apps/pages/index.jsp?uREC_ID=4468235&type=d&pREC_ID=2741909"
-    ],
-    [
-      "MI",
-      "census:128627",
-      "school_district",
-      "Monroe County Community College",
-      "https://www.monroeccc.edu/board"
-    ],
-    [
-      "MI",
-      "census:128628",
-      "school_district",
-      "Muskegon Community College District",
-      "https://www.muskegoncc.edu/about/board-of-trustees/"
-    ],
-    [
-      "MI",
-      "census:149813",
-      "special_district",
-      "Plymouth Library District",
-      "https://plymouthlibrary.org/board/"
-    ],
-    [
-      "MI",
-      "census:179795",
-      "school_district",
-      "Allegan Public Schools",
-      "https://alleganps.org/boe/"
-    ],
-    [
-      "MI",
-      "census:179796",
-      "school_district",
-      "Martin Public Schools",
-      "https://www.martinpublicschools.org/apps/pages/index.jsp?uREC_ID=546598&type=d"
-    ],
-    [
-      "MI",
-      "census:179804",
-      "school_district",
-      "Delta College District",
-      "https://www.delta.edu/board-of-trustees/index.html"
-    ],
-    [
-      "MI",
-      "census:179810",
-      "school_district",
-      "Niles Community School District",
-      "https://nilesschools.org/ncs/about-ncs/schools/ballard-elementary-school/district/board-of-education/board-members/"
-    ],
-    [
-      "MI",
-      "census:179816",
-      "school_district",
-      "Battle Creek Public Schools",
-      "https://www.battlecreekpublicschools.org/about/boardofeducation"
-    ],
-    [
-      "MI",
-      "census:179821",
-      "school_district",
-      "Marcellus Community Schools",
-      "https://marcelluscs.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179823",
-      "school_district",
-      "Charlevoix Public Schools",
-      "https://www.rayder.net/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179833",
-      "school_district",
-      "Pewamo-Westphalia Community School District",
-      "https://www.pwschools.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179834",
-      "school_district",
-      "Gladstone Area Schools",
-      "https://www.gladstoneschools.com/district/board_of_education"
-    ],
-    [
-      "MI",
-      "census:179840",
-      "school_district",
-      "Grand Ledge Public Schools",
-      "https://www.glcomets.net/boardofeducation/meettheboard/"
-    ],
-    [
-      "MI",
-      "census:179841",
-      "school_district",
-      "Potterville Public Schools",
-      "https://www.ppsvikings.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179844",
-      "school_district",
-      "Public Schools of Petoskey",
-      "https://www.petoskeyschools.org/district/school-board/meet-the-board/"
-    ],
-    [
-      "MI",
-      "census:179850",
-      "school_district",
-      "Goodrich Area Schools",
-      "https://goodrichschools.org/board-of-education-members"
-    ],
-    [
-      "MI",
-      "census:179857",
-      "school_district",
-      "Buckley Community School District",
-      "https://www.buckleyschools.com/about/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179861",
-      "school_district",
-      "Adams Township School District",
-      "https://adamstownshipschools.org/district-board.php"
-    ],
-    [
-      "MI",
-      "census:179862",
-      "school_district",
-      "Calumet Public Schools",
-      "https://www.clkschools.org/district-board.php"
-    ],
-    [
-      "MI",
-      "census:179864",
-      "school_district",
-      "Houghton-Portage Township Schools",
-      "https://www.houghton.k12.mi.us/district-board.php"
-    ],
-    [
-      "MI",
-      "census:179869",
-      "school_district",
-      "Owendale-Gagetown Area Schools",
-      "https://www.owengage.org/board-members/"
-    ],
-    [
-      "MI",
-      "census:179872",
-      "school_district",
-      "Ubly Community Schools",
-      "https://ublyschools.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179873",
-      "school_district",
-      "East Lansing School District",
-      "https://elps.us/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179877",
-      "school_district",
-      "Waverly Community Schools",
-      "https://www.waverlycommunityschools.net/board-of-education/board-members/"
-    ],
-    [
-      "MI",
-      "census:179888",
-      "school_district",
-      "Jackson College",
-      "https://www.jccmi.edu/about/leadership/board-of-trustees/members/"
-    ],
-    [
-      "MI",
-      "census:179894",
-      "school_district",
-      "Grand Rapids Public Schools",
-      "https://grps.org/our-district/board-of-education/meet-the-board/"
-    ],
-    [
-      "MI",
-      "census:179896",
-      "school_district",
-      "Comstock Park Public Schools",
-      "https://www.cppschools.com/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179897",
-      "school_district",
-      "Grandville Public Schools",
-      "https://www.gpsbulldogs.org/apps/pages/board"
-    ],
-    [
-      "MI",
-      "census:179908",
-      "school_district",
-      "Blissfield Community Schools",
-      "https://www.blissfieldschools.us/schoolboard"
-    ],
-    [
-      "MI",
-      "census:179910",
-      "school_district",
-      "Onsted Community Schools",
-      "https://www.onstedschools.us/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179911",
-      "school_district",
-      "Hartland Consolidated Schools",
-      "https://www.hartlandschools.us/Board-of-Education/index.html"
-    ],
-    [
-      "MI",
-      "census:179919",
-      "school_district",
-      "Macomb Community College",
-      "https://www.macomb.edu/about-macomb/board-of-trustees/index.html"
-    ],
-    [
-      "MI",
-      "census:179920",
-      "school_district",
-      "Manistee Area Schools",
-      "https://www.manisteemariners.org/board/"
-    ],
-    [
-      "MI",
-      "census:179934",
-      "school_district",
-      "Airport Community School District",
-      "https://airportschools.com/en-US/board-of-education"
-    ],
-    [
-      "MI",
-      "census:179936",
-      "school_district",
-      "Whiteford Agricultural School District",
-      "https://www.whiteford.k12.mi.us/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179937",
-      "school_district",
-      "Central Montcalm Public Schools",
-      "https://central-montcalm.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179938",
-      "school_district",
-      "Atlanta Community Schools",
-      "https://www.atlantaschools.us/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179939",
-      "school_district",
-      "Fruitport Community Schools",
-      "https://www.fruitportschools.net/board-of-education/meet-the-board/"
-    ],
-    [
-      "MI",
-      "census:179941",
-      "school_district",
-      "Orchard View Schools",
-      "https://www.orchardview.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179943",
-      "school_district",
-      "Big Jackson School District",
-      "https://www.bigjackson.net/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179947",
-      "school_district",
-      "Clawson City School District",
-      "https://www.clawsonschools.org/board-of-education/meet-the-board/"
-    ],
-    [
-      "MI",
-      "census:179949",
-      "school_district",
-      "Hazel Park City School District",
-      "https://www.hazelparkschools.org/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179953",
-      "school_district",
-      "Oak Park City School District",
-      "https://www.oakparkschools.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179966",
-      "school_district",
-      "Kirtland Community College",
-      "https://www.kirtland.edu/board-of-trustees/"
-    ],
-    [
-      "MI",
-      "census:179973",
-      "school_district",
-      "St. Clair County Community College",
-      "https://sc4.edu/board-of-trustees/"
-    ],
-    [
-      "MI",
-      "census:179975",
-      "school_district",
-      "Three Rivers Community Schools",
-      "https://www.trschools.org/our-district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:179983",
-      "school_district",
-      "Laingsburg Community School District",
-      "https://www.laingsburg.k12.mi.us/central-office/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:185980",
-      "school_district",
-      "Glenn Public School District",
-      "https://www.glennpublicschool.org/copy-of-about-us"
-    ],
-    [
-      "MI",
-      "census:185984",
-      "school_district",
-      "Big Bay de Noc School District",
-      "https://www.bigbayschool.com/school_dist/school_board"
-    ],
-    [
-      "MI",
-      "census:185986",
-      "school_district",
-      "Northwestern Michigan College",
-      "https://www.nmc.edu/about/board-of-trustees/index.html"
-    ],
-    [
-      "MI",
-      "census:188299",
-      "school_district",
-      "Thornapple Kellogg School District",
-      "https://www.tkschools.org/apps/pages/index.jsp?uREC_ID=307840&type=d&pREC_ID=staff"
-    ],
-    [
-      "MI",
-      "census:188301",
-      "school_district",
-      "Wolverine Community Schools",
-      "https://www.wolverineschools.org/board"
-    ],
-    [
-      "MI",
-      "census:188303",
-      "school_district",
-      "Maple Valley Schools",
-      "https://mvs.k12.mi.us/district/school-board/"
-    ],
-    [
-      "MI",
-      "census:188305",
-      "school_district",
-      "Forest Area Community Schools",
-      "https://forestarea.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:188310",
-      "school_district",
-      "Byron Center Public Schools",
-      "https://www.bcpsk12.net/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:188313",
-      "school_district",
-      "Anchor Bay School District",
-      "https://www.anchorbay.misd.net/departments/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:194325",
-      "school_district",
-      "Buchanan Community School District",
-      "https://www.buchananschools.com/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:194326",
-      "school_district",
-      "Bendle Public Schools",
-      "https://www.bendleschools.org/district/board_of_education"
-    ],
-    [
-      "MI",
-      "census:201972",
-      "school_district",
-      "Charlotte Public Schools",
-      "https://www.charlotteorioles.com/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:201973",
-      "school_district",
-      "North Central Michigan College",
-      "https://www.ncmich.edu/about-us/our-team/board-of-trustees/index.html"
-    ],
-    [
-      "MI",
-      "census:201983",
-      "school_district",
-      "Jefferson Schools",
-      "https://www.jeffersonschools.org/apps/pages/index.jsp?uREC_ID=1174682&type=d&pREC_ID=1422633"
-    ],
-    [
-      "MI",
-      "census:201989",
-      "school_district",
-      "Holland City School District",
-      "https://www.hollandpublicschools.org/the-district/school-board/"
-    ],
-    [
-      "MI",
-      "census:203261",
-      "school_district",
-      "Athens Area Schools",
-      "https://www.athensk12.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:203262",
-      "school_district",
-      "Tekonsha Community Schools",
-      "https://www.tekonshaschools.org/board_of_education/board_members"
-    ],
-    [
-      "MI",
-      "census:203275",
-      "school_district",
-      "Kent City Community Schools",
-      "https://www.kentcityschools.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:203276",
-      "school_district",
-      "Sparta Area Schools",
-      "https://www.spartaschools.org/about/departments/boardofeducation/"
-    ],
-    [
-      "MI",
-      "census:203277",
-      "school_district",
-      "Kenowa Hills Public Schools",
-      "https://khps.org/board-of-education"
-    ],
-    [
-      "MI",
-      "census:203280",
-      "school_district",
-      "Fowlerville Community Schools",
-      "https://www.fowlervilleschools.org/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:203281",
-      "school_district",
-      "Morley Stanwood Community Schools",
-      "https://www.morleystanwood.org/districtinfo/boardofeducation/"
-    ],
-    [
-      "MI",
-      "census:203284",
-      "school_district",
-      "Ida Public School District",
-      "https://www.idaschools.org/district/administration/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:203287",
-      "school_district",
-      "North Muskegon Public Schools",
-      "https://www.nmps.net/our-district/school-board/"
-    ],
-    [
-      "MI",
-      "census:203289",
-      "school_district",
-      "Newaygo Public School District",
-      "https://www.newaygo.net/board/board-members/"
-    ],
-    [
-      "MI",
-      "census:203293",
-      "school_district",
-      "Marysville Public Schools",
-      "https://www.marysville.k12.mi.us/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:203297",
-      "school_district",
-      "Akron-Fairgrove Schools",
-      "https://www.akronfairgrove.org/district_office/board_of_education/board_members"
-    ],
-    [
-      "MI",
-      "census:203298",
-      "school_district",
-      "Mayville Community School District",
-      "https://www.mayvilleschools.org/BOE"
-    ],
-    [
-      "MI",
-      "census:204730",
-      "school_district",
-      "Lake Michigan College District",
-      "https://www.lakemichigancollege.edu/about/board-of-trustees"
-    ],
-    [
-      "MI",
-      "census:210417",
-      "school_district",
-      "Alpena Community College District",
-      "https://discover.alpenacc.edu/board/trustees.php"
-    ],
-    [
-      "MI",
-      "census:210421",
-      "school_district",
-      "DeWitt Public Schools",
-      "https://www.dewittschools.net/board-of-education"
-    ],
-    [
-      "MI",
-      "census:210423",
-      "school_district",
-      "Charles S Mott Community College",
-      "https://www.mcc.edu/about/board-of-trustees.shtml"
-    ],
-    [
-      "MI",
-      "census:210429",
-      "school_district",
-      "Ionia Township School District 2",
-      "https://www.ioniaisd.org/about-us/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:210433",
-      "school_district",
-      "Comstock Public Schools",
-      "https://www.comstockps.org/District/board_of_education"
-    ],
-    [
-      "MI",
-      "census:210438",
-      "school_district",
-      "Brighton Area Schools",
-      "https://www.brightonk12.com/district/board-of-education"
-    ],
-    [
-      "MI",
-      "census:210444",
-      "school_district",
-      "Montabella Community Schools",
-      "https://www.montabella.com/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:210447",
-      "school_district",
-      "Holton Public Schools",
-      "https://www.holtonschools.org/ourdistrict/board-of-education/schoolboard/"
-    ],
-    [
-      "MI",
-      "census:210449",
-      "school_district",
-      "Whitehall School District",
-      "https://www.whitehallschools.net//"
-    ],
-    [
-      "MI",
-      "census:210461",
-      "school_district",
-      "Manchester Community Schools",
-      "https://www.manchesterschools.us/district/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:210462",
-      "school_district",
-      "Whitmore Lake Public Schools",
-      "https://www.wlps.net/board-members"
-    ],
-    [
-      "MI",
-      "census:211545",
-      "school_district",
-      "Montague Area Public Schools",
-      "https://www.mapsk12.org/ourdistrict/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:212812",
-      "school_district",
-      "Escanaba Area Public Schools",
-      "https://www.eskymos.com/departments/boe/members"
-    ],
-    [
-      "MI",
-      "census:212814",
-      "school_district",
-      "Clarenceville School District",
-      "https://www.clarenceville.k12.mi.us/district/board-of-education/meet-the-board/"
-    ],
-    [
-      "MI",
-      "census:213265",
-      "school_district",
-      "Lansing Public School District",
-      "https://www.lansingschools.net/board-of-education/"
-    ],
-    [
-      "MI",
-      "census:213266",
-      "school_district",
-      "Eastpointe Community Schools",
-      "https://www.eastpointeschools.org/board-of-education/"
-    ],
-    ["WI", "census:115238", "township", "Wilton town", "https://www.townofwiltonwi.com/town-board"],
-    [
-      "WI",
-      "census:115245",
-      "township",
-      "Ellington town",
-      "https://www.townofellington.wi.gov/board"
-    ],
-    [
-      "WI",
-      "census:136536",
-      "city",
-      "Eden village",
-      "https://www.villageofeden.com/boardmembers.html"
-    ],
-    [
-      "WI",
-      "census:136556",
-      "city",
-      "Gratiot village",
-      "https://www.gratiot.us/residents/village-board"
-    ],
-    ["WI", "census:136592", "city", "Waldo village", "https://www.villageofwaldo.com/board"],
-    [
-      "WI",
-      "census:136652",
-      "township",
-      "Oak Grove town",
-      "https://www.tn.oakgrove.wi.gov/electedofficials"
-    ],
-    [
-      "WI",
-      "census:136708",
-      "township",
-      "Bradley town",
-      "https://www.townofbradley.org/pg/electedofficers/"
-    ],
-    ["WI", "census:136710", "township", "Schley town", "https://townofschley.com/town-members"],
-    [
-      "WI",
-      "census:136783",
-      "township",
-      "Mitchell town",
-      "https://www.townofmitchell.com/town-board.html"
-    ],
-    ["WI", "census:136784", "township", "Russell town", "https://townrussell.com/officials.php"],
-    ["WI", "census:136811", "township", "Dakota town", "https://townofdakota.org/town-board"],
-    [
-      "WI",
-      "census:177145",
-      "city",
-      "Mount Calvary village",
-      "https://villageofmtcalvary.com/officials.php"
-    ],
-    ["WI", "census:177170", "city", "Rockland village", "https://www.villageofrockland.org/board"],
-    ["WI", "census:177442", "township", "Metomen town", "https://www.townofmetomen.com/town-board"],
-    ["WI", "census:177537", "township", "Corning town", "https://tn.corning.wi.gov/officials.php"],
-    [
-      "WI",
-      "census:177538",
-      "township",
-      "Rock Falls town",
-      "https://townofrockfalls.com/about-rock-falls/board-members/"
-    ],
-    [
-      "WI",
-      "census:177552",
-      "township",
-      "Bevent town",
-      "https://townofbevent.com/government/board-members.php"
-    ],
-    ["WI", "census:177616", "township", "Dale town", "https://townofdale.org/town-board/"],
-    [
-      "WI",
-      "census:177736",
-      "township",
-      "Plymouth town",
-      "https://www.townofplymouth.wi.gov/townofficials"
-    ],
-    [
-      "WI",
-      "census:183499",
-      "school_district",
-      "Beaver Dam School District",
-      "https://www.bdusd.org/district/board-of-education.cfm"
-    ],
-    [
-      "WI",
-      "census:183509",
-      "school_district",
-      "North Fond du Lac School District",
-      "https://www.nfdlschools.org/district/board.cfm"
-    ],
-    [
-      "WI",
-      "census:188625",
-      "school_district",
-      "Mineral Point School District",
-      "https://mineralpointschools.org/mpsd/board-members/"
-    ],
-    [
-      "WI",
-      "census:188630",
-      "school_district",
-      "Shiocton School District",
-      "https://www.shiocton.k12.wi.us/district/school_board.cfm"
-    ],
-    ["WI", "census:194255", "township", "Adrian town", "https://adriantownshipwi.gov/town-board"],
-    [
-      "WI",
-      "census:202838",
-      "township",
-      "Russell town",
-      "https://www.townofrussellwi.com/pg/town-board/"
-    ],
-    [
-      "WI",
-      "census:211149",
-      "school_district",
-      "Hustisford School District",
-      "https://www.hustisford.k12.wi.us/district/board-meetings.cfm"
-    ],
-    ["WI", "census:212147", "city", "Medford city", "https://medfordwi.gov/city-mayor"],
-    [
-      "WI",
-      "census:225865",
-      "city",
-      "Hatley village",
-      "https://villageofhatley.org/government/village-board/"
-    ],
-    ["WI", "census:248856", "city", "Raymond village", "https://www.raymondwi.com/board"],
-    [
-      "OK",
-      "census:244272",
-      "city",
-      "Carlton Landing town",
-      "https://www.carltonlandingok.gov/Government/Government-Home",
-      "2026-12-29",
-      "carlton landing"
-    ],
-    [
-      "OR",
-      "census:111734",
-      "special_district",
-      "Lyons Mehama Water District",
-      "https://lyons-mehamawaterdistrict.com/about-us/",
-      "2026-12-29",
-      "lyons mehama water district"
-    ],
-    [
-      "OR",
-      "census:111751",
-      "special_district",
-      "Port of Morrow",
-      "https://www.portofmorrow.com/port-commission",
-      "2026-12-29",
-      "port of morrow"
-    ],
-    [
-      "OR",
-      "census:154740",
-      "special_district",
-      "Winston Dillard Water District",
-      "https://www.wdwd.us/board-of-commissioners-",
-      "2026-12-29",
-      "winston dillard water district"
-    ],
-    [
-      "OR",
-      "census:154912",
-      "special_district",
-      "Lincoln County Soil and Water Conservation District",
-      "https://www.lincolnswcd.org/who-we-are/board-of-directors/",
-      "2026-12-29",
-      "lincoln soil water conservation district"
-    ],
-    [
-      "OR",
-      "census:154927",
-      "special_district",
-      "Lyons Rural Fire Protection District",
-      "https://www.lyonsrfd.org/board-information.html",
-      "2026-12-29",
-      "lyons rural fire protection district"
-    ],
-    [
-      "OR",
-      "census:154928",
-      "special_district",
-      "Scio Rural Fire Protection District",
-      "https://www.sciofire.org/about-us",
-      "2026-12-29",
-      "scio rural fire protection district"
-    ],
-    [
-      "OR",
-      "census:154929",
-      "special_district",
-      "Sweet Home Fire and Ambulance District",
-      "https://sweethomefireor.gov/board-of-directors/",
-      "2026-12-29",
-      "sweet home fire ambulance district"
-    ],
-    [
-      "OR",
-      "census:191316",
-      "special_district",
-      "Stayton Rural Fire Protection District",
-      "https://staytonfire.org/board-of-directors/",
-      "2026-12-29",
-      "stayton rural fire protection district"
-    ],
-    [
-      "OR",
-      "census:192865",
-      "special_district",
-      "Winchester Bay Sanitary District",
-      "https://winchesterbaysd.com/board-members/",
-      "2026-12-29",
-      "winchester bay sanitary district"
-    ],
-    [
-      "OR",
-      "census:198780",
-      "special_district",
-      "Central Oregon Coast Fire and Rescue District",
-      "https://centraloregoncoastfire.gov/board-of-directors/",
-      "2026-12-29",
-      "central oregon coast fire rescue"
-    ],
-    [
-      "OR",
-      "census:202449",
-      "special_district",
-      "Central Lincoln Peoples Utility District",
-      "https://clpud.org/about-us/board-information/board-of-directors/",
-      "2026-12-29",
-      "central lincoln peoples utility district"
-    ],
-    [
-      "OR",
-      "census:202450",
-      "special_district",
-      "Southwest Lincoln County Water People's Utility District",
-      "https://swlcwpud.org/directors-%26-commissioners",
-      "2026-12-29",
-      "southwest lincoln county water"
-    ],
-    [
-      "OR",
-      "census:205232",
-      "special_district",
-      "Lower Umpqua Hospital District",
-      "https://www.lowerumpquahospital.org/lower-umpqua-hospital-district-board-of-directors/",
-      "2026-12-29",
-      "lower umpqua hospital district"
-    ],
-    [
-      "OR",
-      "census:207079",
-      "special_district",
-      "Harney County Health District",
-      "https://harneydh.com/about/board/",
-      "2026-12-29",
-      "harney county health district"
-    ],
-    [
-      "OR",
-      "census:212895",
-      "special_district",
-      "Lebanon Rural Fire Protection District",
-      "https://www.lebanonfireoregon.gov/284/Board-of-Directors",
-      "2026-12-29",
-      "lebanon fire district"
-    ],
-    [
-      "OR",
-      "census:249963",
-      "special_district",
-      "Greater Toledo Pool and Recreation District",
-      "https://greatertoledopool.org/board/",
-      "2026-12-29",
-      "greater toledo pool recreation district"
-    ],
-    [
-      "OR",
-      "census:249965",
-      "special_district",
-      "Lower Umpqua Library District",
-      "https://www.luld.org/library-board",
-      "2026-12-29",
-      "lower umpqua library district"
-    ],
-    [
-      "OR",
-      "census:249968",
-      "special_district",
-      "North Douglas Library District",
-      "https://www.ndld.org/board",
-      "2026-12-29",
-      "north douglas library district"
-    ],
-    [
-      "OR",
-      "census:249984",
-      "special_district",
-      "Lake Chinook Fire & Rescue Protection District",
-      "https://lakechinookfireandrescue.org/board-of-directors-bod",
-      "2026-12-29",
-      "lake chinook fire rescue"
     ]
   ]
 }

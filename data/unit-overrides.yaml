@@ -1648,3 +1648,712 @@
   ended_on: 2026-10-01
   source_url: https://idahonews.com/newsletter-daily/blaine-county-fire-rescue-to-launch-oct-1-2026-after-district-consolidation
   reason: Wood River Fire Protection District consolidated with Ketchum Fire District into the Blaine County Fire District effective October 1, 2026.
+
+# Kansas voting townships marked inactive in Census 2026 but holding November 2024 township contests.
+- pid6: '164918'
+  active: true
+  reason: Indian Creek Township (Anderson County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '164922'
+  active: true
+  reason: Ozark Township (Anderson County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '165054'
+  active: true
+  reason: Crawford Township (Crawford County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '127039'
+  active: true
+  reason: Howard Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165101'
+  active: true
+  reason: Liberty Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165102'
+  active: true
+  reason: Longton Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '104833'
+  active: true
+  reason: Oak Valley Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165103'
+  active: true
+  reason: Paw Paw Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '193362'
+  active: true
+  reason: Union Center Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165104'
+  active: true
+  reason: Wildcat Township (Elk County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '104844'
+  active: true
+  reason: Smoky Hill Township (Geary County, KS) (spelled Smokey Hill on the 2024 ballot) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '127096'
+  active: true
+  reason: Franklin Township (Lincoln County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165467'
+  active: true
+  reason: Crystal Township (Phillips County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '104944'
+  active: true
+  reason: Dayton Township (Phillips County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '104945'
+  active: true
+  reason: Plainview Township (Phillips County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '127161'
+  active: true
+  reason: Achilles Township (Rawlins County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165496'
+  active: true
+  reason: Driftwood Township (Rawlins County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165504'
+  active: true
+  reason: Herl Township (Rawlins County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165498'
+  active: true
+  reason: Jefferson Township (Rawlins County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '104954'
+  active: true
+  reason: Rocewood Township (Rawlins County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165503'
+  active: true
+  reason: Union Township (Rawlins County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165587'
+  active: true
+  reason: Liberty Township (Saline County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165589'
+  active: true
+  reason: Smoky Hill Township (Saline County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165592'
+  active: true
+  reason: Washington Township (Saline County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '165611'
+  active: true
+  reason: Liberal Township (Seward County, KS) is marked inactive in the Census listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+
+# Kansas voting townships absent from Census 2026 but holding November 2024 township contests.
+- pid6: '992001'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Caneyville Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Caneyville Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992002'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Harrison Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Harrison Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992003'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Hendricks Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Hendricks Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992004'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Jefferson Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Jefferson Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992005'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Salt Creek Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Salt Creek Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992006'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Sedan Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Sedan Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992007'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Summit Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Summit Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992008'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Washington Township
+  fips_state: '20'
+  fips_county: '019'
+  county_area_name: Chautauqua
+  reason: Washington Township (Chautauqua County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992009'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Ottumwa Township
+  fips_state: '20'
+  fips_county: '031'
+  county_area_name: Coffey
+  reason: Ottumwa Township (Coffey County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992010'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Center Township
+  fips_state: '20'
+  fips_county: '039'
+  county_area_name: Decatur
+  reason: Center Township (Decatur County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992011'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Adrian Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Adrian Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992012'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Banner Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Banner Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992013'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Cedar Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Cedar Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '992014'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Douglas Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Douglas Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992015'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Franklin Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Franklin Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992016'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Garfield Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Garfield Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992017'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Grant Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Grant Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992018'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Jefferson Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Jefferson Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992019'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Liberty Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Liberty Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992020'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Lincoln Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Lincoln Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992021'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Netawaka Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Netawaka Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992022'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Soldier Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Soldier Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992023'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Straight Creek Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Straight Creek Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992024'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Washington Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Washington Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992025'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Whiting Township
+  fips_state: '20'
+  fips_county: '085'
+  county_area_name: Jackson
+  reason: Whiting Township (Jackson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992026'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Olathe Township
+  fips_state: '20'
+  fips_county: '091'
+  county_area_name: Johnson
+  reason: Olathe Township (Johnson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992027'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Beaver Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Beaver Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992028'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Cedron Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Cedron Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '992029'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Elkhorn Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Elkhorn Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992030'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Grant Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Grant Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992031'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Hanover Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Hanover Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992032'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Highland Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Highland Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992033'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Indiana Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Indiana Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '992034'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Marion Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Marion Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '992035'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Orange Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Orange Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992036'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Valley Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Valley Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992037'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Vesper Township
+  fips_state: '20'
+  fips_county: '105'
+  county_area_name: Lincoln
+  reason: Vesper Township (Lincoln County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992038'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Blaine Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Blaine Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992039'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Clark Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Clark Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992040'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Colfax Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Colfax Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992041'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Lost Springs Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Lost Springs Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992042'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Milton Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Milton Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992043'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Moore Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Moore Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992044'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Summit Township
+  fips_state: '20'
+  fips_county: '115'
+  county_area_name: Marion
+  reason: Summit Township (Marion County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992045'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Overland Township
+  fips_state: '20'
+  fips_county: '127'
+  county_area_name: Morris
+  reason: Overland Township (Morris County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992046'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Township 1
+  fips_state: '20'
+  fips_county: '127'
+  county_area_name: Morris
+  reason: Township 1 (Morris County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992047'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Township 3
+  fips_state: '20'
+  fips_county: '127'
+  county_area_name: Morris
+  reason: Township 3 (Morris County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992048'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Township 4
+  fips_state: '20'
+  fips_county: '127'
+  county_area_name: Morris
+  reason: Township 4 (Morris County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992049'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Township 6
+  fips_state: '20'
+  fips_county: '127'
+  county_area_name: Morris
+  reason: Township 6 (Morris County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992050'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Cimarron Township
+  fips_state: '20'
+  fips_county: '129'
+  county_area_name: Morton
+  reason: Cimarron Township (Morton County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992051'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Jones Township
+  fips_state: '20'
+  fips_county: '129'
+  county_area_name: Morton
+  reason: Jones Township (Morton County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992052'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Richfield Township
+  fips_state: '20'
+  fips_county: '129'
+  county_area_name: Morton
+  reason: Richfield Township (Morton County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992053'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Rolla Township
+  fips_state: '20'
+  fips_county: '129'
+  county_area_name: Morton
+  reason: Rolla Township (Morton County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992054'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Taloga Township
+  fips_state: '20'
+  fips_county: '129'
+  county_area_name: Morton
+  reason: Taloga Township (Morton County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992055'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Westola Township
+  fips_state: '20'
+  fips_county: '129'
+  county_area_name: Morton
+  reason: Westola Township (Morton County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992056'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Lincoln Township
+  fips_state: '20'
+  fips_county: '157'
+  county_area_name: Republic
+  reason: Lincoln Township (Republic County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992057'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Solomon Township
+  fips_state: '20'
+  fips_county: '179'
+  county_area_name: Sheridan
+  reason: Solomon Township (Sheridan County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992058'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Big Bow Township
+  fips_state: '20'
+  fips_county: '187'
+  county_area_name: Stanton
+  reason: Big Bow Township (Stanton County, KS) is absent from the Census 2026 Government Units Listing, but held 1 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '992059'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Manter Township
+  fips_state: '20'
+  fips_county: '187'
+  county_area_name: Stanton
+  reason: Manter Township (Stanton County, KS) is absent from the Census 2026 Government Units Listing, but held 1 township contests on the November 2024 general ballot (1 with named winners).
+- pid6: '992060'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Stanton Township
+  fips_state: '20'
+  fips_county: '187'
+  county_area_name: Stanton
+  reason: Stanton Township (Stanton County, KS) is absent from the Census 2026 Government Units Listing, but held 1 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992061'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Banner Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: Banner Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992062'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Center 1 Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: Center 1 Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992063'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Center 2 Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: Center 2 Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992064'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Harmony Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: Harmony Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992065'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Moscow Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: Moscow Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992066'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Voorhees Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: Voorhees Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992067'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: West Center Township
+  fips_state: '20'
+  fips_county: '189'
+  county_area_name: Stevens
+  reason: West Center Township (Stevens County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992068'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Clifton Township
+  fips_state: '20'
+  fips_county: '205'
+  county_area_name: Wilson
+  reason: Clifton Township (Wilson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (0 with named winners).
+- pid6: '992069'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Duck Creek Township
+  fips_state: '20'
+  fips_county: '205'
+  county_area_name: Wilson
+  reason: Duck Creek Township (Wilson County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).
+- pid6: '992070'
+  add: true
+  tab: General Purpose
+  unit_type: 3 - TOWNSHIP
+  name: Delaware Township
+  fips_state: '20'
+  fips_county: '209'
+  county_area_name: Wyandotte
+  reason: Delaware Township (Wyandotte County, KS) is absent from the Census 2026 Government Units Listing, but held 2 township contests on the November 2024 general ballot (2 with named winners).

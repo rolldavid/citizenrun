@@ -7,7 +7,7 @@ import { resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import { privateChat, privateChats } from '@/test/private-chats';
+import { privateChat, privateChats, privatePerson } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -117,7 +117,7 @@ afterEach(() => {
 /** Presses what the line over the list offers. */
 function press(data: Awaited<ReturnType<typeof render>>): void {
   const card = data().seal?.card;
-  if (card === null || card === undefined || card.kind === 'keep') throw new Error('no line');
+  if (card === null || card === undefined) throw new Error('no line');
   act(card.onGo);
 }
 
@@ -134,6 +134,28 @@ describe('the chats with what this device holds', () => {
     expect(data().chats.list.items[0]?.thread).toMatchObject({
       preview: { text: 'Are you there?' },
       unread: true,
+    });
+  });
+
+  it('has a chat whose first text still waits, by the name the device knows', async () => {
+    const newId = '01890000-0000-7000-8000-0000000063b9';
+    const names = { handle: 'ben.ito', name: 'Ben Ito' };
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [
+        privateChat({
+          chat: 'new',
+          other: newId,
+          last: { ...said('Hello'), from: FIXTURE_USER_ID, isOwn: true, state: 'waiting' },
+        }),
+      ],
+      people: [privatePerson(newId, { named: { first: names, now: names, changedAt: null } })],
+    });
+    const data = await render(open);
+    const row = () => data().chats.list.items.find(({ thread }) => thread.personId === newId);
+    expect(row()).toMatchObject({
+      thread: { title: 'Ben Ito', photo: null },
+      href: `/chats/dm/to-${newId}`,
+      unsent: 'waiting',
     });
   });
 

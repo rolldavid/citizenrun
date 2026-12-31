@@ -32,16 +32,11 @@ export const SELECTORS = {
       (code: string) => `auth.state-select-options-${code}`,
     ),
     stateContinue: 'auth.state-continue',
-    agreeTerms: 'auth.agree-terms',
-    agreePrivacy: 'auth.agree-privacy',
     reauthSheet: 'auth.reauth-sheet',
     reauthEmail: 'auth.reauth-email',
     addEmailSheet: 'auth.add-email-sheet',
   },
   onboarding: {
-    // The first step of sign-up is drawn by the sign-in screen.
-    termsAgree: 'onboarding.terms-agree',
-    termsContinue: 'onboarding.terms-continue',
     photo: 'onboarding.photo',
     photoChoose: 'onboarding.photo-choose',
     photoSkip: 'onboarding.photo-skip',
@@ -61,12 +56,9 @@ export const SELECTORS = {
     issuesPart: derived('onboarding.issues', (part: 'retry') => `onboarding.issues-${part}`),
     location: 'onboarding.location',
     locationSkip: 'onboarding.location-skip',
-    locationDevice: 'onboarding.location-device',
-    locationAddress: 'onboarding.location-address',
+    locationZip: 'onboarding.location-zip',
     locationFind: 'onboarding.location-find',
     locationContinue: 'onboarding.location-continue',
-    locationSettings: 'onboarding.location-settings',
-    locationRetry: 'onboarding.location-retry',
     // The district reveal, drawn by the location step in place of its content.
     reveal: 'onboarding.reveal',
     revealMap: 'onboarding.reveal-map',
@@ -74,7 +66,6 @@ export const SELECTORS = {
     // Each district's row.
     revealRow: 'onboarding.reveal-row',
     revealMayInclude: 'onboarding.reveal-may-include',
-    revealApproximate: 'onboarding.reveal-approximate',
     revealContinue: 'onboarding.reveal-continue',
   },
   // The window that shares an office, a person, a vote, a period's money or a result.
@@ -352,8 +343,9 @@ export const SELECTORS = {
     unverified: 'messages.unverified',
     // Accept, in the composer's place in a private request.
     requestAccept: 'messages.request-accept',
-    // The button that opens the conversation's menu.
+    // The button that opens the conversation's menu, and the way to the page of the other person.
     menu: 'messages.menu',
+    threadProfile: 'messages.thread-profile',
     // In a room: the line over what is new, the way to the newest message, the way in for somebody
     // outside, and the question before one leaves.
     newLine: 'messages.new-line',
@@ -391,16 +383,11 @@ export const SELECTORS = {
     deleteConfirm: 'messages.delete-confirm',
   },
   sealed: {
-    // What a browser is to keep of private chats: the card over the list and the sheet before a chat.
+    // The one line over the list.
     card: 'sealed.card',
-    cardKeep: 'sealed.card-keep-trusted',
-    cardSession: 'sealed.card-keep-session',
-    keepSheet: 'sealed.keep-sheet',
     // Where the chats are on another device: the sheet, and its way to begin anew.
     noOther: 'sealed.no-other',
     fresh: 'sealed.fresh',
-    // The question before a sign-out takes them away.
-    signOutConfirm: 'sealed.sign-out-confirm',
     // The one press that tells of an account and blocks it.
     reportConfirm: 'sealed.report-confirm',
   },
@@ -423,8 +410,9 @@ export const SELECTORS = {
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
-    // Another user's profile.
+    // Another user's profile, and the button of its menu on a wide window.
     menu: 'profile.menu',
+    more: 'profile.more',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',
@@ -506,6 +494,8 @@ export const SELECTORS = {
     rowAppearance: 'settings.row-appearance',
     rowExport: 'settings.row-export',
     rowDeleteAccount: 'settings.row-delete-account',
+    removeChats: 'settings.remove-chats',
+    removeChatsConfirm: 'settings.remove-chats-confirm',
     rowAbout: 'settings.row-about',
     // The settings list beside a page on a wide window, and the question about an unsaved change.
     listPane: 'settings.list-pane',

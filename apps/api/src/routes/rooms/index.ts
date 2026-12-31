@@ -60,8 +60,6 @@ export function registerRoomRoutes(
     return roomGateOf(deps.db).ofRecord({ kind, id: named(c) });
   };
   const byViewer: Line = viewerLine;
-  // Visitors have no line of their own.
-  const byDoor: Line = (c) => (c.get('viewer') === null ? byRoom(c) : viewerLine(c));
   // What names no room stands in the line of the person who asks, and is answered there.
   const byMessage: Line = async (c) => {
     const roomId = await roomOfMessage(deps.db, named(c));
@@ -96,8 +94,9 @@ export function registerRoomRoutes(
   inLane('send')(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
 
   add(getDiscussionRoute, getDiscussionHandler(deps), byViewer);
-  add(joinDiscussionRoute, joinDiscussionHandler(deps), byRecord);
-  add(getRoomRoute, getRoomHandler(deps), byDoor);
+  // Who joins and who opens a room is answered together too, by their services.
+  registerRoute(router, joinDiscussionRoute, joinDiscussionHandler(deps), ctx);
+  registerRoute(router, getRoomRoute, getRoomHandler(deps), ctx);
   add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
   add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
   add(acceptInvitationRoute, acceptInvitationHandler(deps), byInvitation);

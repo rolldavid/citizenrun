@@ -10,7 +10,7 @@ import {
   users,
 } from '@citizenrun/db';
 import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
-import { LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
+import { LEGAL_VERSIONS, LEGAL_VERSIONS_ENOUGH, MeSchema } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import {
   keyedHash,
@@ -233,6 +233,22 @@ describe('POST /v1/auth/email/verify', () => {
     );
     expect((await challengeRow(row.id))?.attempts).toBe(0);
     expect(await userCount()).toBe(0);
+  });
+
+  it('an app that was built before the newest texts signs up, and the newest are recorded', async () => {
+    const { pendingToken, code } = await challenge('older-app@example.test');
+    const older = signup();
+    older.agreements = {
+      termsVersion: LEGAL_VERSIONS_ENOUGH.terms,
+      contentPolicyVersion: LEGAL_VERSIONS_ENOUGH.content_policy,
+      privacyPolicyVersion: LEGAL_VERSIONS_ENOUGH.privacy_policy,
+    };
+    const info = await expectSignedIn(await verify({ pendingToken, code, signup: older }));
+    expect(info.created).toBe(true);
+    expect(info.me.consents.needed).toEqual([]);
+    expect(info.me.consents.terms.agreedVersion).toBe(LEGAL_VERSIONS.terms);
+    expect(info.me.consents.contentPolicy.agreedVersion).toBe(LEGAL_VERSIONS.content_policy);
+    expect(info.me.consents.privacyPolicy.agreedVersion).toBe(LEGAL_VERSIONS.privacy_policy);
   });
 
   it('no store signal on the web', async () => {

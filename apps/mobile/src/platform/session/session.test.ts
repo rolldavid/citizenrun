@@ -799,7 +799,7 @@ describe('session tokens', () => {
     expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
   });
 
-  it('the private chats noted for a person run out with the session, and go with every other end', async () => {
+  it('the private chats noted for a person stay for them after a session, and go with the account', async () => {
     const phone = await load('native');
     const ada = '01890000-0000-7000-8000-000000004101';
     const ben = '01890000-0000-7000-8000-000000004102';
@@ -822,9 +822,12 @@ describe('session tokens', () => {
     await phone.session.endLocal('unauthorized');
     await signIn(ada);
     expect(noted()).toEqual({ [ada]: true });
-    await phone.session.endLocal('unauthorized');
-    expect(noted()).toEqual({ [ada]: false });
-    for (const reason of ['logout', 'logout_all', 'account_deleted', 'account_minor'] as const) {
+    for (const reason of ['unauthorized', 'logout', 'logout_all'] as const) {
+      storage.set(`privateChats:of:${ada}`, { until: null });
+      await phone.session.endLocal(reason);
+      expect(noted(), reason).toEqual({ [ada]: false });
+    }
+    for (const reason of ['account_deleted', 'account_minor'] as const) {
       storage.set(`privateChats:of:${ada}`, { until: null });
       await phone.session.endLocal(reason);
       expect(noted(), reason).toEqual({});

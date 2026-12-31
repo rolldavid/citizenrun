@@ -149,6 +149,14 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "packages/shared/src/legal/versions.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Version date of the published legal texts, set by hand when their wording changes."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-local-rosters/ar.ts",
       "state": "AR",
       "status": "review",
@@ -617,6 +625,22 @@
       "state": "AZ",
       "status": "law",
       "notes": "Statutory effective or election calendar date in state rules."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-results/ga.ts",
+      "state": "GA",
+      "status": "law",
+      "notes": "Georgia statutory judicial term start date January 1, 2027 for November 2026 superior court winners."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mi-courts-directory.ts",
+      "state": "MI",
+      "status": "law",
+      "notes": "Michigan statutory judicial term start date January 1, 2027 (Mich. Const. art. VI, sec. 12) when certified November 2026 winners supersede stale directory entries."
     },
     {
       "finder": "line",
@@ -3417,6 +3441,14 @@
       "state": "AR",
       "status": "law",
       "notes": "Default January 1, 2027 term start date for Arkansas November 2026 general-election local office winners (Ark. Const. art. 19, s. 5)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-07",
+      "target": "pipeline/sources/state-local-rosters/ne-townships.ts",
+      "state": "NE",
+      "status": "law",
+      "notes": "Nebraska Constitution art. XVII, s. 5 default township term start (first Thursday after first Tuesday in January 2027)."
     }
   ]
 }

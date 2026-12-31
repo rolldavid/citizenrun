@@ -224,6 +224,35 @@ describe('openDiscussion', () => {
       }
     });
 
+    it('brings in who went to another page while it was full, and opens nothing there', async () => {
+      vi.useFakeTimers();
+      try {
+        let turns = 0;
+        let isHere = true;
+        stub.use([
+          {
+            method: 'POST',
+            path: JOIN,
+            reply: () => {
+              turns += 1;
+              return turns < 12
+                ? apiError(503, 'unavailable', { retryAfterSeconds: 1 })
+                : json(200, door('joined'));
+            },
+          },
+        ]);
+        const came = openDiscussion(OFFICE, { isWanted: () => isHere });
+        await vi.advanceTimersByTimeAsync(500);
+        isHere = false;
+        await vi.advanceTimersByTimeAsync(5 * 60_000);
+        await expect(came).resolves.toEqual({ status: 'joined', roomId: ROOM });
+        expect(turns).toBe(12);
+        expect(routerCalls).toEqual([]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('opens nothing for somebody who does not wait for it any more', async () => {
       stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('joined')) }]);
       await expect(openDiscussion(OFFICE, { isWanted: () => false })).resolves.toEqual({

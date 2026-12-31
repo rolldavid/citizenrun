@@ -192,14 +192,9 @@ function textEntry(
   const page = !removed && content.t === 'shared' ? content : null;
   const isUnreadable = !removed && body === null && page === null;
   const isOutgoing = isOwn && !removed && state !== 'read' && state !== 'blocked';
-  // Nobody has refused it: it waits for a later day, or for private chats to go on, until it is asked for.
-  const isHeld =
-    state === 'ask_again' && (line.waitsFor === 'keys_later' || line.waitsFor === 'paused');
-  const sent = isOutgoing
-    ? outgoingOf(isHeld ? 'waiting' : state)
-    : { local: null, standing: null };
+  const sent = isOutgoing ? outgoingOf(state) : { local: null, standing: null };
+  // Refused, or it goes no more by itself: the person sends it again or drops it.
   const hasFailed = sent.local === 'failed';
-  const canAnswer = hasFailed || (isOutgoing && isHeld);
   const mayBeUnread = isOutgoing && line.mayBeUnread;
   // Nothing makes these words whole: they can only be dropped.
   const isBroken = state === 'refused' && line.refusal === 'malformed';
@@ -218,12 +213,12 @@ function textEntry(
       failureCode: hasFailed ? refusalCode(line.refusal) : null,
       enter: isNew && !hasFailed ? (isOwn ? 'sent' : 'incoming') : null,
       onRetry:
-        (canAnswer && !isBroken) || mayBeUnread
+        (hasFailed && !isBroken) || mayBeUnread
           ? () => {
               bind.retry(message);
             }
           : null,
-      onDiscard: canAnswer
+      onDiscard: hasFailed
         ? () => {
             bind.discard(message);
           }

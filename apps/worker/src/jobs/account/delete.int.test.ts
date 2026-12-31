@@ -109,6 +109,7 @@ const COVERED: readonly string[] = [
   'auth_challenges',
   'sessions',
   'restore_credentials',
+  'passkeys',
   'user_consents',
   'user_issues',
   'uploads',

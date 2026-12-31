@@ -6,8 +6,9 @@ import {
   readRoomNames,
   setRoomMuted,
 } from '@citizenrun/db';
+import type { RoomForMember } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
-import type { RoomAccess, RoomView } from '@citizenrun/shared';
+import type { DiscussionSubject, RoomAccess, RoomSubject, RoomView } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { roomIdOf } from './doors.ts';
 import { openAsMember, sendStateOf } from './member.ts';
@@ -18,7 +19,10 @@ import { discussionSubject, roomSubject } from './subjects.ts';
 // record of a discussion and nothing about the room itself, or the one 404 that a missing room, a
 // group, a hidden or closed discussion and an id that is none all give.
 
-type Viewer = { userId: string; createdAt: Date };
+export type Viewer = { userId: string; createdAt: Date };
+
+/** What the view shows of the public record, and of the one whose discussion goes on elsewhere. */
+type Shown = { title: string; subject: RoomSubject | null; movedTo: DiscussionSubject | null };
 
 /** The room as the member who opened it sees it. */
 export async function roomViewOf(
@@ -27,7 +31,7 @@ export async function roomViewOf(
   viewer: Viewer,
   now: Date,
 ): Promise<RoomView> {
-  const { id, facts, standing } = opened;
+  const { id, standing } = opened;
   const viewerId = viewer.userId;
   const own = await readRoomForMember(deps.db, id, viewerId);
   const { record, movedTo } = standing;
@@ -37,13 +41,28 @@ export async function roomViewOf(
   if (own === null || title === undefined) {
     throw new ApiError('not_found');
   }
+  return viewOf(deps, opened, viewer, now, own, {
+    title,
+    subject,
+    movedTo: movedTo === null ? null : await discussionSubject(deps, movedTo),
+  });
+}
+
+/** The view of an opened room, from what was read for it. */
+export async function viewOf(
+  deps: Deps,
+  opened: OpenedRoom,
+  viewer: Viewer,
+  now: Date,
+  own: RoomForMember,
+  shown: Shown,
+): Promise<RoomView> {
+  const { id, facts } = opened;
   const group = facts.kind === 'group';
   return {
     id,
     kind: facts.kind,
-    title,
-    subject,
-    movedTo: movedTo === null ? null : await discussionSubject(deps, movedTo),
+    ...shown,
     audience: group ? 'invited_members' : 'any_member_signed_in',
     epoch: facts.epoch,
     role: facts.role,
@@ -53,7 +72,7 @@ export async function roomViewOf(
     memberCount: group
       ? await countGroupMembers(deps.db, {
           roomId: id,
-          viewerId,
+          viewerId: viewer.userId,
           runsGroup: facts.role !== 'member',
         })
       : null,

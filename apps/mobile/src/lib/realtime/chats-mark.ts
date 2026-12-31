@@ -72,7 +72,9 @@ export const chatsMark = {
   /** A frame of the live connection, of whatever kind. What the person did elsewhere is not new. */
   heard: (raw: unknown, client: QueryClient): void => {
     if (typeof raw !== 'object' || raw === null || !('type' in raw)) return;
-    if (raw.type !== 'chat_queue' || ('own' in raw && raw.own === true)) return;
+    // Of the first text of somebody unknown the server says that a request came.
+    if (raw.type !== 'chat_queue' && raw.type !== 'request') return;
+    if ('own' in raw && raw.own === true) return;
     if (!isInChats) void ask(client);
   },
   /**

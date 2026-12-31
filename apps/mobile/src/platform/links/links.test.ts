@@ -855,8 +855,12 @@ describe('app hand-over', () => {
   });
 
   it('remove the hero', () => {
-    const hero = { ...element(''), contains: () => false };
+    let isBarAlone = true;
+    const hero = { ...element(''), contains: () => false, hasAttribute: () => isBarAlone };
     pageWith('os-hero', hero);
+    // Its announcement bar alone, over the app's page.
+    expect(web.hasPublicHero()).toBe(false);
+    isBarAlone = false;
     expect(web.hasPublicHero()).toBe(true);
     web.removePublicHero();
     expect(hero.remove).toHaveBeenCalledTimes(1);

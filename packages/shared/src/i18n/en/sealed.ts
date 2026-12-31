@@ -78,6 +78,7 @@ export const sealed = {
   },
   delete:
     'Its messages and files are deleted from all your devices and your recovery copy. {{name}} keeps theirs.',
+  deleteHere: 'Its messages are deleted from this device. {{name}} keeps theirs.',
   remove: 'It is removed for both of you. {{name}} may have read it already.',
   group: {
     full: 'A group can have {{n}} people.',
@@ -116,6 +117,7 @@ export const sealed = {
   },
   card: {
     sync: 'Your private chats are on your other device.',
+    notHere: 'Your private chats are not in this browser.',
     arriving: 'Getting your chats from your other device',
     added: '{{device}} can read your private chats now.',
     see: 'Devices',
@@ -154,30 +156,6 @@ export const sealed = {
     unavailable: "Recovery isn't available on this device. Connect another device instead.",
     recoveryDone: 'Recovery ready.',
     recoveryFailed: "That didn't work. Your chats stay on this device.",
-    browser: 'This browser',
-    session: 'Use for this session',
-    sessionBody: 'Removed when you sign out or close the browser.',
-    trust: 'Trust this browser',
-    trustBody:
-      'Stays until you sign out. If your sign-in runs out, your chats wait 30 days for you.',
-    browserNote: 'In a browser, protection also depends on our server.',
-  },
-  keep: {
-    title: 'Keep your private chats in this browser?',
-    card: 'Get private messages in this browser',
-    cardBody: 'Kept until you sign out, or only for now.',
-    here: 'Keep them here',
-    hereBody: 'Until you sign out. If your sign-in runs out, they wait 30 days for you.',
-    now: 'Only for now',
-    nowBody:
-      'Removed when you sign out or close the browser. Some browsers bring closed tabs back.',
-  },
-  signOut: {
-    browserTitle: 'Sign out?',
-    browserBody: "The private chats in this browser are removed. They can't be brought back.",
-    title: 'Sign out and lose your private chats?',
-    body: 'They are only on this device. Protect them or connect another device first.',
-    confirm: 'Sign out',
   },
   file: {
     title: 'Save this file?',

@@ -11,9 +11,11 @@ import {
 import {
   HANDLE_CHANGE_DAYS,
   LEGAL_VERSIONS,
+  LEGAL_VERSIONS_ENOUGH,
   MeSchema,
   NEW_ACCOUNT_DAYS,
   SENSITIVE_RECENT_SIGNIN_MS,
+  agreementStands,
   resolveNotificationSettings,
 } from '@citizenrun/shared';
 import { ApiError } from '@citizenrun/shared';
@@ -46,7 +48,10 @@ function iso(at: Date | null): string | null {
   return at === null ? null : at.toISOString();
 }
 
-/** ConsentState of L-age-consent for one user, against LEGAL_VERSIONS. */
+/**
+ * ConsentState of L-age-consent for one user. A document is needed only where the recorded version is
+ * older than the oldest one that is still enough, or where there is none (D-1220).
+ */
 export async function loadConsentState(db: Db | Tx, userId: string): Promise<ConsentState> {
   // index: user_consents_user
   const agreed = await db
@@ -73,7 +78,9 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
     terms: consentOf('terms'),
     contentPolicy: consentOf('content_policy'),
     privacyPolicy: consentOf('privacy_policy'),
-    needed: AGREEMENTS.filter((kind) => agreedVersions.get(kind) !== LEGAL_VERSIONS[kind]),
+    needed: AGREEMENTS.filter(
+      (kind) => !agreementStands(agreedVersions.get(kind), LEGAL_VERSIONS_ENOUGH[kind]),
+    ),
   };
 }
 

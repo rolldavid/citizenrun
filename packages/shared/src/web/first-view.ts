@@ -14,6 +14,8 @@ export const FIRST_VIEW = {
   entered: 'data-os-entered',
   /** On a field that has the focus as the page opens: the window it has it in, as a media query. */
   focus: 'data-os-focus',
+  /** On a view that went but for its announcement bar, which the app has not drawn yet. */
+  barLeft: 'data-os-bar-left',
 } as const;
 
 /** The controls of Explore's first view: the test id each has in the app. */
@@ -34,6 +36,25 @@ export const EXPLORE_TOPIC_CONTROLS = {
   filter: 'explore.issue-chip',
   heart: 'explore.issue-heart',
   all: 'all',
+} as const;
+
+/** The controls of the first view of Campaigns. Its links are links and need no name here. */
+export const CAMPAIGNS_CONTROLS = {
+  search: 'campaigns.search',
+  all: 'campaigns.filter-all',
+  offices: 'campaigns.filter-offices',
+  people: 'campaigns.filter-people',
+  order: 'campaigns.order',
+} as const;
+
+/** The controls of the first view of Chats: New chat stands over the list, and in the pane beside it too. */
+export const CHATS_CONTROLS = {
+  all: 'messages.filter-all',
+  dm: 'messages.filter-dm',
+  group: 'messages.filter-group',
+  discussion: 'messages.filter-discussion',
+  start: 'messages.new',
+  startBeside: 'messages.pane-new',
 } as const;
 
 /** The announcement bar over a first view: the box both sides find it by, and its two controls in the app. */

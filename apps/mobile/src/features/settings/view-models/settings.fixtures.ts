@@ -22,6 +22,7 @@ function readyWith(overrides: Partial<SettingsData> = {}): Ready {
       supportEmail: null,
       logoutStatus: 'idle',
       onLogout: noop,
+      onRemoveChats: null,
       onOpenLegal: noop,
       themeChoice: 'system',
       onContactSupport: null,
@@ -34,6 +35,10 @@ function readyWith(overrides: Partial<SettingsData> = {}): Ready {
 
 export const settingsDefault = readyWith() satisfies SettingsViewModel;
 
+export const settingsWithChats = readyWith({
+  onRemoveChats: noop,
+}) satisfies SettingsViewModel;
+
 export const settingsSupport = readyWith({
   supportEmail: 'support@example.test',
   onContactSupport: noop,
@@ -41,10 +46,6 @@ export const settingsSupport = readyWith({
 
 export const settingsLoggingOut = readyWith({
   logoutStatus: 'sending',
-}) satisfies SettingsViewModel;
-
-export const settingsLosing = readyWith({
-  loses: { open: true, inBrowser: true, onCancel: noop, onConfirm: noop },
 }) satisfies SettingsViewModel;
 
 const LOCATION_SET: Me['location'] = {

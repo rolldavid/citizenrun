@@ -7,12 +7,12 @@ import { queryClient } from '@/platform/query-client';
 import { CAMPAIGNS_KEY } from './campaigns-key';
 import { joinsOpenNow } from './joins-open';
 import { keepForSignIn } from './pending-action';
-import { refreshChatsNow } from './realtime/refresh';
+import { refreshAfterJoin } from './realtime/refresh';
 import { assertRouterPath } from './router-path';
 import { holdSession } from './session-generation';
 import { getSessionPresence } from './session-state';
 import { failureCode, readApiFailure } from './view-models/query';
-import { whenFree } from './when-free';
+import { untilDecided, whenFree } from './when-free';
 
 // The one way into a civic discussion (D-1175). Every Discuss of the app calls it, and no other code
 // knows the request behind it.
@@ -93,21 +93,25 @@ function cameOf(
  * Takes up the membership the person had ended. The door says which one that is; where another device
  * was quicker, it is read once more.
  */
-async function rejoin(path: string, isWanted: () => boolean): Promise<DiscussionDoor> {
+async function rejoin(
+  path: string,
+  isWanted: () => boolean,
+  isSameSession: () => boolean,
+): Promise<DiscussionDoor> {
   const read = (): Promise<DiscussionDoor> =>
     whenFree(() => apiFetch<DiscussionDoor>(path, { method: 'GET' }), isWanted);
   const door = await read();
   const { state, roomId, epoch } = door;
   if (state !== 'left' || roomId === null || epoch === null) return door;
   try {
-    return await whenFree(
+    return await untilDecided(
       () =>
         apiFetch<DiscussionDoor>(`/v1/rooms/${roomId}/rejoin`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ epoch }),
         }),
-      isWanted,
+      isSameSession,
     );
   } catch (error) {
     if (error instanceof ApiError && error.code === 'membership_changed') return read();
@@ -117,8 +121,9 @@ async function rejoin(path: string, isWanted: () => boolean): Promise<Discussion
 
 /**
  * Joins the subject's discussion and opens it. It never follows and never opens the record page. Where
- * many come at once it waits for its turn. `isWanted` says whether the person still waits for it: a
- * chat never opens over another page than the one it was asked for on.
+ * many come at once it waits for its turn, also when the person goes to another page meanwhile: they
+ * have pressed. `isWanted` says whether they still stand there: a chat never opens over another page than
+ * the one it was asked for on.
  */
 export async function openDiscussion(
   subject: DiscussionSubject,
@@ -144,14 +149,14 @@ export async function openDiscussion(
   try {
     const door =
       options.rejoin === true
-        ? await rejoin(path, isStillHere)
-        : await whenFree(
+        ? await rejoin(path, isStillHere, isSameSession)
+        : await untilDecided(
             () => apiFetch<DiscussionDoor>(`${path}/join`, { method: 'POST' }),
-            isStillHere,
+            isSameSession,
           );
     if (door.state === 'joined' && isSameSession()) {
       const client = queryClient.get();
-      refreshChatsNow(client);
+      refreshAfterJoin(client);
       void client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
     }
     return cameOf(subject, door, isStillHere);

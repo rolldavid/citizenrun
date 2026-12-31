@@ -496,4 +496,19 @@ export const office = {
       benchmarkNational: 'Compared with winners of this office nationwide.',
     },
   },
+  boundary: {
+    mayServeHeading: 'May serve your address',
+    legalBorder: 'Legal district border.',
+    legalBorderYear: 'Border from the state map, {{year}}.',
+    taxMap: 'Border from the county tax map.',
+    taxMapYear: 'Border from the county tax map, {{year}}.',
+    taxMapOlder: 'Map of {{year}}, the border may have moved since.',
+    serviceArea: 'Area where this fire department answers, the tax border can differ.',
+    coterminousTown: 'This district covers the whole town.',
+    coterminousCounty: 'This district covers the whole county.',
+    noLineCounty:
+      'This district covers parts of {{county}}. We do not know yet if your address lies in it. Your property tax bill usually names the districts that tax you.',
+    noLineGeneric:
+      'We do not know yet if your address lies in this district. Your property tax bill usually names the districts that tax you.',
+  },
 } as const;

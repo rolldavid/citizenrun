@@ -10,7 +10,7 @@ import type {
 
 import type { SignInReason } from './sign-in-reason';
 
-export type SignInStage = 'methods' | 'code' | 'checkingAge' | 'state' | 'agreements' | 'finishing';
+export type SignInStage = 'methods' | 'code' | 'checkingAge' | 'state' | 'finishing';
 
 type Bound<P> = ComponentType<
   Pick<P, Extract<keyof P, 'appearance' | 'testID' | 'accessibilityLabel'>>
@@ -39,7 +39,7 @@ export type SignInViewModel = {
     code: ErrorCode | 'provider_unavailable' | 'generic'; // SCR-sign-in
     retryAfterSeconds: number | null;
   } | null;
-  /** The public pages the methods stage names under its options. */
+  /** The public pages of the sentence under the ways in: whoever goes on agrees to both (D-1220). */
   legalLinks: { terms: string; privacyPolicy: string };
   email: {
     status: 'idle' | 'sending';
@@ -58,11 +58,6 @@ export type SignInViewModel = {
     onChangeEmail: () => void;
   } | null;
   statePicker: { codes: readonly string[]; onSubmit: (code: string) => void } | null; // SCR-sign-in
-  /** The one box of sign-up (D-900). The screen holds the tick; `onAgree` is Continue once it is ticked. */
-  agreements: {
-    links: { terms: string; privacyPolicy: string };
-    onAgree: () => void;
-  } | null;
   blocked: 'adultsOnly' | { stateUnavailable: string } | null; // SCR-sign-in
   offline: boolean;
   /** Whether the first screen has a page behind it to go back to. */

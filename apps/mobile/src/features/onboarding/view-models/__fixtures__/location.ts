@@ -1,9 +1,9 @@
 import type { ViewerDistrict } from '@citizenrun/shared';
 
-import type { OnboardingLocationViewModel } from '../location.types';
+import type { LocationFlowViewModel } from '../location.types';
 
 /** Five suggestion rows, as the location view-models hand them to the screens: no point on a row. */
-export const FIXTURE_SUGGESTIONS: OnboardingLocationViewModel['suggestions']['items'] = [
+export const FIXTURE_SUGGESTIONS: LocationFlowViewModel['suggestions']['items'] = [
   { id: 's0', label: '100 Fixture Street, Fixture City, ZZ 00001', kind: 'address' },
   { id: 's1', label: '102 Fixture Street, Fixture City, ZZ 00001', kind: 'address' },
   { id: 's2', label: '104 Fixture Avenue, Fixture City, ZZ 00002', kind: 'address' },

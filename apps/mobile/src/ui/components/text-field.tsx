@@ -29,7 +29,7 @@ export type TextFieldProps = {
   status?: 'none' | 'error' | 'valid';
   statusText?: string;
   /** Sets the keyboard, the capitalization and what the system may fill in. Default 'text'. */
-  kind?: 'text' | 'email' | 'url' | 'number' | 'multiline';
+  kind?: 'text' | 'email' | 'url' | 'number' | 'zip' | 'multiline';
   /** `off` where the field stands on a ground of its own: a browser draws what it fills in its own colors. */
   autoComplete?: 'off';
   maxLength?: number;
@@ -99,6 +99,12 @@ const KIND_PROPS = {
   },
   url: { inputMode: 'url', autoComplete: 'url', autoCapitalize: 'none', autoCorrect: false },
   number: { inputMode: 'numeric', autoCapitalize: 'none' },
+  zip: {
+    inputMode: 'numeric',
+    autoComplete: 'postal-code',
+    autoCorrect: false,
+    textContentType: 'postalCode',
+  },
   multiline: { multiline: true, autoCapitalize: 'sentences', textAlignVertical: 'top' },
 } as const;
 

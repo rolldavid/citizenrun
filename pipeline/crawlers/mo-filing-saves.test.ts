@@ -114,4 +114,23 @@ describe('Missouri April 2027 live filing saves catalog', () => {
     const jan26 = activeMoFilingSaves(entries, MO_APRIL_2027_CERTIFICATION_DEADLINE.date);
     expect(jan26).toHaveLength(entries.length);
   });
+
+  it('tracks Dec 31 district closures, Phelps #1 15:00 local close, West County quarantined 2026 condition, and Audrain merger hold', async () => {
+    const entries = await loadMoFilingSaves();
+
+    const centralFire = entries.find((e) => e.entry === 'mo-central-county-fire-april-2027');
+    expect(centralFire?.holiday_closures).toContain('2026-12-31');
+    expect(centralFire?.filing_closes_on).toBe('2027-01-05');
+
+    const westFire = entries.find((e) => e.entry === 'mo-west-county-ems-fire-april-2027');
+    expect(westFire?.holiday_closures).toContain('2026-12-31');
+    expect(westFire?.quarantined_conditions?.[0]).toContain('2026 eligibility year');
+
+    const phelps = entries.find((e) => e.entry === 'mo-phelps-pwsd1-april-2027');
+    expect(phelps?.local_close_time).toBe('15:00');
+    expect(phelps?.filing_closes_time).toBe('17:00');
+
+    const audrain = entries.find((e) => e.entry === 'mo-audrain-consolidated-pwsd1-april-2027');
+    expect(audrain?.quarantined_conditions?.[0]).toContain('census:186278');
+  });
 });

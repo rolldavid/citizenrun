@@ -67,44 +67,65 @@ export function roomTransaction<T>(
   });
 }
 
-/** Brings one person in. When a load moved the record meanwhile it looks a second time. */
-export async function enterAs(
+type Entering = {
+  subject: DiscussionSubjectRef;
+  source: EnterInput['source'];
+  rejoinEpoch?: number;
+  lockMs: number;
+  now: Date;
+};
+
+/**
+ * Brings people in, in one transaction, and says what became of each; null when the subject names
+ * nothing. `who` is asked first in it, before any row of the room is held, for those who may try; the
+ * others are missing in the answer. When a load moved the record meanwhile it looks a second time.
+ */
+export async function enterTogether(
   deps: Deps,
-  input: {
-    subject: DiscussionSubjectRef;
-    userId: string;
-    source: EnterInput['source'];
-    rejoinEpoch?: number;
-    lockMs: number;
-    now: Date;
-    /** Asked first in the transaction, before any row of the room is held; it may refuse. */
-    first?: (tx: Tx) => Promise<void>;
+  input: Entering & {
+    userIds: readonly string[];
+    who?: (tx: Tx, joinsOpen: boolean) => Promise<readonly string[]>;
   },
-): Promise<EnterResult | null> {
+): Promise<ReadonlyMap<string, EnterResult> | null> {
   // Read before the transaction: a request holds one connection at a time (D-138).
   const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
-  const { subject, userId, lockMs, first, ...rest } = input;
-  const once = (): Promise<EnterResult | null> =>
+  const { subject, userIds, lockMs, who, ...rest } = input;
+  const once = (): Promise<ReadonlyMap<string, EnterResult> | null> =>
     roomTransaction(deps, lockMs, async (tx) => {
-      await first?.(tx);
-      const results = await enterDiscussion(tx, { subject, userIds: [userId], joinsOpen, ...rest });
-      const result = results?.get(userId) ?? null;
-      if (rest.source === 'follow' && result?.entered === true && result.roomId !== null) {
-        await tellAdded(enqueueOf(deps), { userId, roomId: result.roomId }, tx);
+      const asking = who === undefined ? userIds : await who(tx, joinsOpen);
+      if (asking.length === 0) {
+        return new Map();
       }
-      return result;
+      const results = await enterDiscussion(tx, { subject, userIds: asking, joinsOpen, ...rest });
+      for (const [userId, { entered, roomId }] of rest.source === 'follow' ? (results ?? []) : []) {
+        if (entered && roomId !== null) {
+          await tellAdded(enqueueOf(deps), { userId, roomId }, tx);
+        }
+      }
+      return results;
     });
-  let result: EnterResult | null;
+  let results: ReadonlyMap<string, EnterResult> | null;
   try {
-    result = await once();
+    results = await once();
   } catch (error) {
     if (!(error instanceof RoomMovedError)) {
       throw error;
     }
-    result = await once();
+    results = await once();
   }
-  if (result?.state === 'joined' && result.roomId !== null) {
-    roomGateOf(deps.db).learn(subject, result.roomId);
+  const joined = [...(results?.values() ?? [])].find(
+    ({ state, roomId }) => state === 'joined' && roomId !== null,
+  );
+  if (joined?.roomId != null) {
+    roomGateOf(deps.db).learn(subject, joined.roomId);
   }
-  return result;
+  return results;
+}
+
+/** Brings one person in; null when the subject names nothing. */
+export async function enterAs(
+  deps: Deps,
+  { userId, ...input }: Entering & { userId: string },
+): Promise<EnterResult | null> {
+  return (await enterTogether(deps, { ...input, userIds: [userId] }))?.get(userId) ?? null;
 }

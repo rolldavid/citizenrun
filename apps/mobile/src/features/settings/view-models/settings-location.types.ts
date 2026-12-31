@@ -1,21 +1,12 @@
 import type { LocationResult, Me } from '@citizenrun/shared';
 
-import type { OnboardingLocationViewModel } from '@/features/onboarding';
+import type { LocationFlowViewModel } from '@/features/onboarding';
 import type { StateUnavailableViewModel } from '@/features/system';
 import type { ViewState } from '@/lib/view-state';
 
 // SCR-settings-location
 export type SettingsLocationViewModel = ViewState<
-  Omit<
-    OnboardingLocationViewModel,
-    | 'result'
-    | 'skipStatus'
-    | 'skipErrorCode'
-    | 'onSkip'
-    | 'onContinueWithoutDistricts'
-    | 'onBack'
-    | 'offline'
-  > & {
+  LocationFlowViewModel & {
     location: Me['location'];
     result:
       | null

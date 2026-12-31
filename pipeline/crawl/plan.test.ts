@@ -314,7 +314,9 @@ describe('the crawl registries and data/sources.yaml', () => {
     const cited = new Set(entries.map(({ entry }) => entry.listed_by.source));
     expect(cited.size).toBeGreaterThan(10);
     for (const id of cited) {
-      expect(['daily', 'weekly'], id).toContain(sources.get(id)?.cadence);
+      expect(['daily', 'weekly', 'hourly_in_filing_window'], id).toContain(
+        sources.get(id)?.cadence,
+      );
     }
     expect(sources.get('crawl-daily')).toMatchObject({
       cadence: 'daily',

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
@@ -177,6 +178,46 @@ export const emailCodes = pgTable(
 export type EmailCodeRow = typeof emailCodes.$inferSelect;
 export type NewEmailCodeRow = typeof emailCodes.$inferInsert;
 
+/**
+ * The passkeys an account signs in with (T-passkeys, D-1231). `user_handle` is random and names nobody.
+ * A row with `removed_at` no longer signs in; it stays for a while to open what was sealed to it.
+ */
+export const passkeys = pgTable(
+  'passkeys',
+  {
+    credentialId: text('credential_id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    userHandle: bytea('user_handle').notNull(),
+    publicKey: bytea('public_key').notNull(),
+    algorithm: integer('algorithm').notNull(),
+    counter: bigint('counter', { mode: 'number' }).notNull().default(0),
+    transports: text('transports').array().notNull(),
+    backupEligible: boolean('backup_eligible').notNull(),
+    backedUp: boolean('backed_up').notNull(),
+    aaguid: uuid('aaguid'),
+    givesSecret: boolean('gives_secret'),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'date' }),
+    removedAt: timestamp('removed_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'passkeys_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('passkeys_algorithm_check', sql`${table.algorithm} in (-7, -257)`),
+    check('passkeys_counter_check', sql`${table.counter} >= 0`),
+    index('passkeys_user').on(table.userId),
+    index('passkeys_removed')
+      .on(table.removedAt)
+      .where(sql`${table.removedAt} is not null`),
+  ],
+);
+
+export type PasskeyRow = typeof passkeys.$inferSelect;
+export type NewPasskeyRow = typeof passkeys.$inferInsert;
+
 /** Signed-in sessions for phones and the website (T-sessions). */
 export const sessions = pgTable(
   'sessions',
@@ -190,6 +231,9 @@ export const sessions = pgTable(
       .defaultNow(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'date' }),
     expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+    /** The passkey last touched in this session, and when. */
+    passkeyCredentialId: text('passkey_credential_id'),
+    passkeyProvedAt: timestamp('passkey_proved_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -198,10 +242,18 @@ export const sessions = pgTable(
       columns: [table.userId],
       foreignColumns: [users.id],
     }).onDelete('cascade'),
+    foreignKey({
+      name: 'sessions_passkey_credential_id_fkey',
+      columns: [table.passkeyCredentialId],
+      foreignColumns: [passkeys.credentialId],
+    }).onDelete('set null'),
     unique('sessions_token_hash_key').on(table.tokenHash),
     check('sessions_platform_check', sql`${table.platform} in ('ios', 'android', 'web')`),
     index('sessions_user').on(table.userId),
     index('sessions_expires').on(table.expiresAt),
+    index('sessions_passkey')
+      .on(table.passkeyCredentialId)
+      .where(sql`${table.passkeyCredentialId} is not null`),
   ],
 );
 
@@ -256,6 +308,8 @@ export const authChallenges = pgTable(
     userId: uuid('user_id'),
     sessionId: uuid('session_id'),
     platform: text('platform'),
+    /** The user handle of the passkey that is to be made. */
+    passkeyHandle: bytea('passkey_handle'),
     expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
     usedAt: timestamp('used_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
@@ -274,12 +328,12 @@ export const authChallenges = pgTable(
     unique('auth_challenges_secret_hash_key').on(table.secretHash),
     check(
       'auth_challenges_kind_check',
-      sql`${table.kind} in ('nonce', 'apple_handoff', 'ws_ticket')`,
+      sql`${table.kind} in ('nonce', 'apple_handoff', 'ws_ticket', 'passkey_sign_in', 'passkey_sign_up', 'passkey_add', 'passkey_prove')`,
     ),
     check('auth_challenges_platform_check', sql`${table.platform} in ('ios', 'android', 'web')`),
     check(
       'auth_challenges_session_id_check',
-      sql`${table.sessionId} is null or ${table.kind} = 'ws_ticket'`,
+      sql`${table.sessionId} is null or ${table.kind} in ('ws_ticket', 'passkey_add', 'passkey_prove')`,
     ),
     index('auth_challenges_expires').on(table.expiresAt),
     index('auth_challenges_session')

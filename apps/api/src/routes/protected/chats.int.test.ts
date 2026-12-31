@@ -505,10 +505,17 @@ describe('the mark of what waits', () => {
     expect(await waits(await ben.another())).toBe(false);
   });
 
-  it('is not lit by a request, a muted chat, a deleted one, one of the blocked, or while closed', async () => {
+  it('is lit by the first text of somebody unknown, for the one who was asked alone', async () => {
     const { ann: cat, ben: dan } = await two(testApp);
-    await cat.took(await cat.post('/protected-chats', cat.chatWith(dan).chat));
+    const { chat } = cat.chatWith(dan);
+    await cat.took(await cat.post('/protected-chats', chat));
+    expect(await waits(dan)).toBe(true);
+    expect(await waits(cat)).toBe(false);
+    await insertBlock(getTestDb(), { blockerId: dan.account, blockedId: cat.account });
     expect(await waits(dan)).toBe(false);
+  });
+
+  it('is not lit by a muted chat, a deleted one, one of the blocked, or while closed', async () => {
     const { ann, ben, chat, conversationId } = await chatting(testApp);
     const mute = async (muted: boolean) => {
       const path = `/v1/conversations/${conversationId}`;

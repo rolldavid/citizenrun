@@ -5,6 +5,7 @@ import {
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
   LANDING_HERO_CSS,
+  LIST_HERO_CSS,
   OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   FONT_FACE_CSS,
@@ -394,6 +395,7 @@ describe('server CSS from tokens', () => {
       PUBLIC_HERO_CSS,
       EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
+      LIST_HERO_CSS,
       SIGN_IN_HERO_CSS,
       OFFICE_HERO_CSS,
       PAGE_HERO_CSS,
@@ -519,11 +521,14 @@ describe('server CSS from tokens', () => {
     }
   });
 
-  it('EXPLORE_HERO_CSS declares what it uses in both themes and hands over as the other heroes do', () => {
-    expect(EXPLORE_HERO_CSS.startsWith(tokensCss())).toBe(true);
-    const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);
+  it.each([
+    ['EXPLORE_HERO_CSS', EXPLORE_HERO_CSS],
+    ['LIST_HERO_CSS', LIST_HERO_CSS],
+  ])('%s declares what it uses in both themes and hands over as the other heroes do', (_, css) => {
+    expect(css.startsWith(tokensCss())).toBe(true);
+    const rules = css.slice(tokensCss().length + 1);
     for (const [, name] of rules.matchAll(/var\((--[\w-]+)\)/g)) {
-      expect(EXPLORE_HERO_CSS, name).toContain(`${name ?? ''}:`);
+      expect(css, name).toContain(`${name ?? ''}:`);
     }
     const [light, dark] = rules.split('\n');
     const named = (line = ''): string[] =>
@@ -539,6 +544,7 @@ describe('server CSS from tokens', () => {
   it('every page that keeps the announcement bar its place draws it there, and the landing does not', () => {
     const sheets = [
       EXPLORE_HERO_CSS,
+      LIST_HERO_CSS,
       SIGN_IN_HERO_CSS,
       PAGE_HERO_CSS,
       OFFICE_HERO_CSS,
@@ -782,6 +788,7 @@ describe('server CSS from tokens', () => {
     for (const css of [
       EXPLORE_HERO_CSS,
       LANDING_HERO_CSS,
+      LIST_HERO_CSS,
       SIGN_IN_HERO_CSS,
       OFFICE_HERO_CSS,
       PAGE_HERO_CSS,

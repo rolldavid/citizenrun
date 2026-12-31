@@ -1,6 +1,12 @@
 import { authIdentities, userConsents, users } from '@citizenrun/db';
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
-import { ApiError, LEGAL_VERSIONS, SIGNUPS_PER_ADDRESS_PER_DAY, newId } from '@citizenrun/shared';
+import {
+  ApiError,
+  LEGAL_VERSIONS,
+  SIGNUPS_PER_ADDRESS_PER_DAY,
+  agreementAccepted,
+  newId,
+} from '@citizenrun/shared';
 import type { SignInIntent, SignupDetails } from '@citizenrun/shared';
 import { and, eq, isNull } from 'drizzle-orm';
 import {
@@ -44,13 +50,14 @@ function requireSignup(signup: SignupDetails | null): SignupDetails {
   return signup;
 }
 
-// Check 3: each agreement at its current version.
+// Check 3: each agreement at a version that is still enough. An app that was built before the newest
+// text links to the newest text all the same, so the current versions are what is recorded.
 function checkAgreements(signup: SignupDetails): void {
   const { agreements } = signup;
   if (
-    agreements.termsVersion !== LEGAL_VERSIONS.terms ||
-    agreements.contentPolicyVersion !== LEGAL_VERSIONS.content_policy ||
-    agreements.privacyPolicyVersion !== LEGAL_VERSIONS.privacy_policy
+    !agreementAccepted('terms', agreements.termsVersion) ||
+    !agreementAccepted('content_policy', agreements.contentPolicyVersion) ||
+    !agreementAccepted('privacy_policy', agreements.privacyPolicyVersion)
   ) {
     throw new ApiError('consent_version_outdated');
   }

@@ -1,121 +1,35 @@
 import type { StateUnavailableViewModel } from '@/features/system';
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
-import { FIXTURE_SUGGESTIONS } from './__fixtures__/location';
 import type { OnboardingLocationViewModel } from './location.types';
-import { revealFourteen } from './reveal.fixtures';
+import { revealZip } from './reveal.fixtures';
 
 export const locationIdle = {
-  device: { supported: true, settingsSupported: true, status: 'idle', failure: null },
-  suggestions: { status: 'idle', items: [], attribution: null },
   submit: { status: 'idle', errorCode: null, retryAfterSeconds: null },
   result: null,
   skipStatus: 'idle',
   skipErrorCode: null,
   offline: false,
-  onUseDevice: noop,
-  onQueryChange: noop,
-  onSelectSuggestion: noop,
-  onSubmitAddress: noop,
-  onOpenSettings: noop,
+  onZipChange: noop,
+  onSubmitZip: () => false,
   onSkip: noop,
   onContinueWithoutDistricts: noop,
   onBack: noop,
 } satisfies OnboardingLocationViewModel;
 
-type Device = OnboardingLocationViewModel['device'];
 type Submit = OnboardingLocationViewModel['submit'];
-
-function withDevice(device: Partial<Device>): OnboardingLocationViewModel {
-  return { ...locationIdle, device: { ...locationIdle.device, ...device } };
-}
 
 function withSubmit(submit: Partial<Submit>): OnboardingLocationViewModel {
   return { ...locationIdle, submit: { ...locationIdle.submit, ...submit } };
 }
 
-export const locationNoDevice = withDevice({
-  supported: false,
-}) satisfies OnboardingLocationViewModel;
-
-export const locationAsking = withDevice({
-  status: 'asking',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationLocating = withDevice({
-  status: 'locating',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationDenied = withDevice({
-  failure: 'denied',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationBlocked = withDevice({
-  failure: 'blocked',
-  settingsSupported: true,
-}) satisfies OnboardingLocationViewModel;
-
-export const locationBlockedWeb = withDevice({
-  failure: 'blocked',
-  settingsSupported: false,
-}) satisfies OnboardingLocationViewModel;
-
-export const locationServicesOff = withDevice({
-  failure: 'services_off',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationFailed = withDevice({
-  failure: 'failed',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationSuggestionsLoading = {
-  ...locationIdle,
-  suggestions: { status: 'loading', items: [], attribution: null },
-} satisfies OnboardingLocationViewModel;
-
-export const locationSuggestions = {
-  ...locationIdle,
-  suggestions: { status: 'ready', items: FIXTURE_SUGGESTIONS, attribution: 'geoapify' },
-} satisfies OnboardingLocationViewModel;
-
-/** Suggestions whose addresses are in a place with a long name. */
-export const locationLongText = {
-  ...locationIdle,
-  suggestions: {
-    status: 'ready',
-    items: FIXTURE_SUGGESTIONS.map((item) =>
-      item.kind === 'address'
-        ? { ...item, label: `100 Fixture Street, ${LONG_TEXT.placeName}, ZZ 00001` }
-        : item,
-    ),
-    attribution: 'geoapify',
-  },
-} satisfies OnboardingLocationViewModel;
-
-export const locationSuggestionsNone = {
-  ...locationIdle,
-  suggestions: { status: 'unavailable', items: [], attribution: null },
-} satisfies OnboardingLocationViewModel;
-
 export const locationSending = withSubmit({
   status: 'sending',
 }) satisfies OnboardingLocationViewModel;
 
-export const locationNeedStreet = withSubmit({
-  errorCode: 'need_street_address',
-}) satisfies OnboardingLocationViewModel;
-
+/** A ZIP code we do not know. */
 export const locationNotFound = withSubmit({
   errorCode: 'address_not_found',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationUsOnly = withSubmit({
-  errorCode: 'outside_us',
-}) satisfies OnboardingLocationViewModel;
-
-export const locationLookupDown = withSubmit({
-  errorCode: 'geocoder_unavailable',
 }) satisfies OnboardingLocationViewModel;
 
 export const locationNotCovered = {
@@ -161,8 +75,8 @@ export const locationSkipError = {
   skipErrorCode: 'rate_limited',
 } satisfies OnboardingLocationViewModel;
 
-/** SCR-onboarding-reveal in place of the step's content: a match with exact districts. */
+/** SCR-onboarding-reveal in place of the step's content: the districts at the centre of a ZIP code. */
 export const locationReveal = {
   ...locationIdle,
-  result: { kind: 'reveal', reveal: revealFourteen },
+  result: { kind: 'reveal', reveal: revealZip },
 } satisfies OnboardingLocationViewModel;

@@ -1,7 +1,8 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 
 import type { DiscussOutcome } from '@/lib/discuss';
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
 import { setScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
@@ -62,4 +63,17 @@ it('the way back into a chat goes with the page that offered it', async () => {
     setScreenFocused(false);
   });
   expect(screen.queryByRole('button', { name: 'Rejoin chat' })).toBeNull();
+});
+
+it('takes the first view the server wrote off once what draws the list is here', async () => {
+  linksFake.reset();
+  renderWithProviders(<CampaignsScreen />);
+  // Its code is read from the disk here, which takes a busy machine longer than a second.
+  await waitFor(
+    () => {
+      expect(linksFake.calls).toContainEqual({ op: 'removePublicHero', list: 'campaigns.list' });
+    },
+    { timeout: 10_000 },
+  );
+  expect(screen.getByTestId('campaigns.search')).toBeTruthy();
 });

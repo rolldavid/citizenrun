@@ -593,12 +593,12 @@ describe('pseudo-locale renders', () => {
   });
 
   it("accepts the two lines of an address suggestion's label", () => {
-    const data = fixtureData('onboarding-location', 'locationSuggestions');
+    const data = fixtureData('settings-location', 'locationSuggestions');
     for (const line of ['100 Fixture Street', 'Fixture City, ZZ 00001', '00001', 'ZZ']) {
       expect(data.has(line), line).toBe(true);
     }
     // Only what a suggestion's label is drawn as: no other fixture string is taken apart.
-    expect(fixtureData('onboarding-location', 'locationIdle').has('ZZ')).toBe(false);
+    expect(fixtureData('settings-location', 'locationIdle').has('ZZ')).toBe(false);
   });
 
   it("accepts only the fixture's own data and the brand's name", () => {

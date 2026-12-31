@@ -15,7 +15,6 @@ import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
-import { locationFake } from '@/test/platform/location';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -54,7 +53,7 @@ let stub: ApiStub;
 
 const AT_LOCATION = fixtureMe({ onboardingStep: 'location', onboardedAt: null });
 const DONE = fixtureMe({ onboardingStep: 'done' });
-const ADDRESS = '100 Fixture Street, Fixture City';
+const ZIP = '00001';
 
 function resultWith(overrides: Partial<LocationResult>): LocationResult {
   return {
@@ -93,7 +92,7 @@ describe('useOnboardingLocationViewModel', () => {
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
 
     act(() => {
-      hook.result.current.onSubmitAddress(ADDRESS);
+      hook.result.current.onSubmitZip(ZIP);
     });
 
     await waitFor(() => {
@@ -119,7 +118,7 @@ describe('useOnboardingLocationViewModel', () => {
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
 
     act(() => {
-      hook.result.current.onSubmitAddress(ADDRESS);
+      hook.result.current.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.result).toEqual({ kind: 'notCoveredYet', territory: 'GU' });
@@ -148,7 +147,7 @@ describe('useOnboardingLocationViewModel', () => {
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
 
     act(() => {
-      hook.result.current.onSubmitAddress(ADDRESS);
+      hook.result.current.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.result?.kind).toBe('stateUnavailable');
@@ -164,6 +163,35 @@ describe('useOnboardingLocationViewModel', () => {
     expect(hook.result.current.result).toBeNull();
   });
 
+  it('sends nothing for a text that is no ZIP code', () => {
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+    for (const text of ['', '1234', '123456', '100 Fixture Street', '00001-12']) {
+      act(() => {
+        expect(hook.result.current.onSubmitZip(text), text).toBe(false);
+      });
+    }
+    expect(stub.requests).toEqual([]);
+    expect(hook.result.current.submit.status).toBe('idle');
+  });
+
+  it('drops what was said of a ZIP code once another is typed, and asks for no suggestion', async () => {
+    stub.use([
+      { method: 'PUT', path: '/v1/me/location', reply: apiError(422, 'address_not_found') },
+    ]);
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+    act(() => {
+      hook.result.current.onSubmitZip(ZIP);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.submit.errorCode).toBe('address_not_found');
+    });
+    act(() => {
+      hook.result.current.onZipChange();
+    });
+    expect(hook.result.current.submit.errorCode).toBeNull();
+    expect(stub.requests.map((request) => request.path)).toEqual(['/v1/me/location']);
+  });
+
   it('leaves the cached account alone after a refusal', async () => {
     stub.use([
       { method: 'PUT', path: '/v1/me/location', reply: apiError(422, 'address_not_found') },
@@ -171,7 +199,7 @@ describe('useOnboardingLocationViewModel', () => {
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
 
     act(() => {
-      hook.result.current.onSubmitAddress(ADDRESS);
+      hook.result.current.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.submit.errorCode).toBe('address_not_found');
@@ -227,7 +255,7 @@ describe('useOnboardingLocationViewModel', () => {
     ]);
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
     act(() => {
-      hook.result.current.onSubmitAddress(ADDRESS);
+      hook.result.current.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(stub.requests).toHaveLength(1);
@@ -316,7 +344,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     const hook = mountWithFlag();
 
     act(() => {
-      hook.result.current.vm.onSubmitAddress(ADDRESS);
+      hook.result.current.vm.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.vm.result?.kind).toBe('reveal');
@@ -348,7 +376,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     answerReveal();
     const hook = mountWithFlag();
     act(() => {
-      hook.result.current.vm.onSubmitAddress(ADDRESS);
+      hook.result.current.vm.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.vm.result?.kind).toBe('reveal');
@@ -393,7 +421,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     ]);
     const hook = mountWithFlag();
     act(() => {
-      hook.result.current.vm.onSubmitAddress(ADDRESS);
+      hook.result.current.vm.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(readMeFromCache(hook.client)?.onboardingStep).toBe('done');
@@ -421,7 +449,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     ]);
     const hook = mountWithFlag();
     act(() => {
-      hook.result.current.vm.onSubmitAddress(ADDRESS);
+      hook.result.current.vm.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.vm.result).toEqual({ kind: 'notCoveredYet', territory: 'PR' });
@@ -434,7 +462,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     answerReveal();
     const hook = mountWithFlag();
     act(() => {
-      hook.result.current.vm.onSubmitAddress(ADDRESS);
+      hook.result.current.vm.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(hook.result.current.showing).toBe(true);
@@ -451,7 +479,7 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     answerReveal(apiError(500, 'internal'));
     const hook = mountWithFlag();
     act(() => {
-      hook.result.current.vm.onSubmitAddress(ADDRESS);
+      hook.result.current.vm.onSubmitZip(ZIP);
     });
     await waitFor(() => {
       expect(revealOf(hook.result.current.vm).map.status).toBe('error');
@@ -470,19 +498,12 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     expect(hook.result.current.showing).toBe(false);
   });
 
-  it('the reveal holds no position', async () => {
-    locationFake.scriptPermission('granted');
-    locationFake.scriptPosition({
-      kind: 'position',
-      lat: 35.9871,
-      lng: -78.9123,
-      precision: 'exact',
-    });
+  it('the ZIP code goes in the request body alone, and is held nowhere', async () => {
     answerReveal();
     const hook = mountWithFlag();
 
     act(() => {
-      hook.result.current.vm.onUseDevice();
+      expect(hook.result.current.vm.onSubmitZip(' 00001-1234 ')).toBe(true);
     });
     await waitFor(() => {
       expect(hook.result.current.vm.result?.kind).toBe('reveal');
@@ -490,14 +511,13 @@ describe('useOnboardingLocationViewModel and the district reveal', () => {
     await waitFor(() => {
       expect(revealOf(hook.result.current.vm).map.status).toBe('ready');
     });
-    // The point went in the request body only.
+    // The five digits are all that is sent, and no point goes with them.
     expect(stub.requests.find((request) => request.method === 'PUT')?.body).toEqual({
-      lat: 35.9871,
-      lng: -78.9123,
-      precision: 'exact',
+      address: '00001',
     });
+    expect(stub.requests.every((request) => !request.path.includes('00001'))).toBe(true);
     const text = JSON.stringify(hook.result.current.vm);
-    expect(text).not.toContain('35.9871');
-    expect(text).not.toContain('78.9123');
+    expect(text).not.toContain('00001-');
+    expect(text).not.toContain('"00001"');
   });
 });

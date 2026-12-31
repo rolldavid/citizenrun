@@ -12454,11 +12454,15 @@
   validators: { etag: false, last_modified: false, checked_on: 2026-12-09 }
   list_format: csv_export
   export_control: Export List
-  notes: 'Adapter class fragmented, offices whose candidates file for the election the portal has set current: federal, statewide, Public Education Commission and judicial (retention included) candidates, who file with the Secretary of State, and legislative, county, magistrate and probate candidates, whom county clerks take and the portal keeps under their filing county. Municipal, school and special-district candidates of the regular local election are not on the list for a general election. The page (ASP.NET, Filing County "State" by default) shows the election in its header ("2026 General Election Contest/Candidate List") and has an Export List control beside a format select whose default, Excel (xls), returns an HTML table; the adapter reads the header and the default export in one browser session and stores one CSV of the election and the export''s columns. Columns of the 2026 general export: Contest, District, Filing County, First Name, Middle Name, Last Name, Party, Mailing Address, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status. Personal-data columns: Mailing Address, Address, City, State, Zip, Phone and Email, never read. Status labels Qualified, Withdrawn, Disqualified; party codes DEM, REP, LIB, DTS (declined to select, no party) and FWD (Forward). Robots, candidateportal.servis.sos.state.nm.us: /robots.txt answers 200; its groups name GPTBot, ChatGPT-User and OAI-SearchBot, and the * group disallows only /App_Data/, /bin/ and /Scripts/. The export answers with neither ETag nor Last-Modified.'
+  notes: 'Adapter class fragmented, offices whose candidates file for the election the portal has set current: federal, statewide, Public Education Commission and judicial (retention included) candidates, who file with the Secretary of State, and legislative, county, magistrate and probate candidates, whom county clerks take and the portal keeps under their filing county. Municipal, school and special-district candidates of the regular local election are not on the list for a general election. The page (ASP.NET, Filing County "State" by default) shows the election in its header ("2026 General Election Contest/Candidate List") and has an Export List control beside a format select whose default, Excel (xls), returns an HTML table; the adapter reads the header and the default export in one browser session and stores one CSV of the election and the export''s columns. Columns of the 2026 general export: Contest, District, Filing County, First Name, Middle Name, Last Name, Party, Mailing Address, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status. Personal-data columns: Mailing Address, Address, City, State, Zip, Phone and Email, never read. Status labels Qualified, Withdrawn, Disqualified; party codes DEM, REP, LIB, DTS (declined to select, no party) and FWD (Forward). Refused on 2026-12-30: candidateportal.servis.sos.state.nm.us (like login.cfis.sos.state.nm.us) answered HTTP 403 from F5 Distributed Cloud WAF (volt-adc, "The requested URL was rejected. Please consult with your administrator.") to both HTTP and honest Playwright requests; left for local collection / owner-saved copies (D-087, D-1005).'
   hosts: [candidateportal.servis.sos.state.nm.us]
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   recipe: nm-sos-candidate-list
+  mode: browser-local
+  mode_reason: challenge_honest_browser
+  mode_checked_on: '2026-12-30'
+  owner_item: nm-sos-candidate-list
 
 - id: nv-sos
   kind: adapter
@@ -83841,6 +83845,586 @@
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
+- id: sd-pay-notices
+  kind: dataset
+  name: 'South Dakota Statutory Annual Salary Notices (SDCL 6-1-10)'
+  publisher: 'South Dakota News Media Association / Local Government Auditors'
+  url: https://sdpublicnotices.com/
+  terms_url: https://sdpublicnotices.com/robots.txt
+  terms_read_on: 2026-12-30
+  basis: 'Statutory annual salary publications required by SDCL 6-1-10 in county, municipal, and school board first-meeting minutes; robots.txt allows / and reader parses search grid preview rows only.'
+  licence_spdx: null
+  attribution: 'South Dakota News Media Association Public Notices (SDCL 6-1-10)'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SD
+  hosts: [sdpublicnotices.com]
+  fetch_class: adapter
+  notes: 'Searches sdpublicnotices.com during January 1 to March 15 for SDCL 6-1-10 and salaries notices, reading search list preview rows only, extracting elected-office pay rates while stripping all employee names and staff rows and rejecting biweekly, hourly, or raise-only figures.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+  credit: false
+
+- id: wi-pay-notices
+  kind: dataset
+  name: 'Wisconsin Statutory County and City Salary Resolutions (Wis. Stat. 59.22)'
+  publisher: 'Wisconsin Newspaper Association / County Boards'
+  url: https://wna.eclipping.org/
+  terms_url: https://wna.eclipping.org/
+  terms_read_on: 2026-12-30
+  basis: 'Statutory county and municipal elected-official compensation resolutions published under Wis. Stat. 59.22(1) and 62.09(6) on the Wisconsin Newspaper Association public notice search.'
+  licence_spdx: null
+  attribution: 'Wisconsin Newspaper Association Public Notices'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WI
+  hosts: [wna.eclipping.org]
+  fetch_class: adapter
+  notes: 'Searches wna.eclipping.org during January 15 to May 15 for adopted county and municipal elected-officer salary resolutions, keeping resolution numbers and multi-year adopted rates while excluding committee proposals, failed amendments, staff rows, and person names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+  credit: false
+
+- id: mi-courts-directory
+  kind: crawl_host
+  name: 'Michigan Courts County Directory API (Circuit, District, and Probate Judges)'
+  publisher: 'Michigan Supreme Court / State Court Administrative Office'
+  url: https://www.courts.michigan.gov/api/directory/county/1
+  terms_url: https://www.courts.michigan.gov/terms-of-use/
+  terms_read_on: 2026-12-30
+  basis: 'Public Michigan Courts county judicial directory JSON endpoints (counties 1-83). Reads judge names and court assignments only; resolves bare Chief Judge rows against 2022/2024/2026 SOS election winners and drops all contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Michigan Supreme Court / State Court Administrative Office'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MI
+  hosts: [www.courts.michigan.gov]
+  fetch_class: adapter
+  notes: 'Reads Circuit, District, and Probate Court judges from courts.michigan.gov/api/directory/county/1..83; certified November 2026 judicial winners supersede stale directory entries starting 2027-01-01.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dca-judges
+  kind: crawl_host
+  name: 'Florida District Courts of Appeal Sitting Judges (Districts 1-6)'
+  publisher: 'Florida District Courts of Appeal'
+  url: https://1dca.flcourts.gov/Judges
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Florida District Courts of Appeal (1st through 6th Districts) sitting judge pages. Parses __NEXT_DATA__ direct judge links only, excluding former, previous, senior, and all-judges subtrees.'
+  licence_spdx: null
+  attribution: 'Florida District Courts of Appeal'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts:
+    [
+      1dca.flcourts.gov,
+      2dca.flcourts.gov,
+      3dca.flcourts.gov,
+      4dca.flcourts.gov,
+      5dca.flcourts.gov,
+      6dca.flcourts.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Extracts sitting judges across all six Florida District Courts of Appeal from __NEXT_DATA__ JSON (72 sitting judges across 73 statutory seats, leaving the vacant Fourth District seat open).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-17cir-judges
+  kind: crawl_host
+  name: 'Florida Seventeenth Judicial Circuit & Broward County Judges (Broward SOE)'
+  publisher: 'Broward County Supervisor of Elections'
+  url: https://browardvotes.gov/candidates/elected-officials
+  terms_url: https://browardvotes.gov/privacy-policy
+  terms_read_on: 2026-12-30
+  basis: 'Official Broward County Supervisor of Elections elected officials directory listing Circuit 17 judges (58 groups) and Broward County Court judges (32 groups). Drops all personal contact data in memory.'
+  licence_spdx: null
+  attribution: 'Broward County Supervisor of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts: [browardvotes.gov]
+  fetch_class: adapter
+  notes: 'Reads Circuit 17 and Broward County Court judge groups from browardvotes.gov/candidates/elected-officials.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-18cir-judges
+  kind: crawl_host
+  name: 'Florida Eighteenth Judicial Circuit Judges Directory PDF (Brevard & Seminole)'
+  publisher: 'Eighteenth Judicial Circuit of Florida'
+  url: https://flcourts18.org/docs/cir/Judgepublic.pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Eighteenth Judicial Circuit judicial roster PDF listing Circuit 18 judges (26), Brevard County Court judges (11), and Seminole County Court judges (6) with DESG group column. Drops assistants and phones in memory.'
+  licence_spdx: null
+  attribution: 'Eighteenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts: [flcourts18.org]
+  fetch_class: adapter
+  notes: 'Parses Judgepublic.pdf for Circuit 18, Brevard County Court, and Seminole County Court judges while excluding senior judges, magistrates, and contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-enhanced-county-results
+  kind: adapter
+  name: 'Arizona Four-County Enhanced Voting Results (Cochise, Coconino, Mohave, Navajo)'
+  publisher: 'Cochise, Coconino, Mohave, and Navajo County Elections'
+  url: https://app.enhancedvoting.com/results/public/api/jurisdictions/navajo-county-az
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-30
+  basis: 'Official county Enhanced Voting public election results APIs for Cochise, Coconino, Mohave, and Navajo Counties naming Justices of the Peace, Superior Court Judges, Clerks of Superior Court, and Constables.'
+  licence_spdx: null
+  attribution: 'Cochise, Coconino, Mohave, and Navajo County Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AZ
+  hosts: [app.enhancedvoting.com]
+  results_host: true
+  fetch_class: adapter
+  notes: 'Reads summaryResults.ballotOptions from Enhanced Voting APIs for cochise-county-az, coconino-county-az, mohave-county-az, and navajo-county-az while folding write-in lines into writeInTotal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: az-yuma-school-boards
+  kind: crawl_host
+  name: 'Yuma County ESA School Governing Board Members Directory'
+  publisher: 'Yuma County School Superintendent / Education Service Agency'
+  url: https://yumaesa.org/board-members.html
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Yuma County Education Service Agency school governing board directory covering nine Yuma County districts with printed term end dates. Filters expired terms and strips contact data in memory.'
+  licence_spdx: null
+  attribution: 'Yuma County School Superintendent / Education Service Agency'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: AZ
+  hosts: [yumaesa.org]
+  fetch_class: adapter
+  notes: 'Reads governing board rosters for nine Yuma County school districts, excluding terms expiring on or before readOn.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-union-school-boards-me
+  kind: crawl_host
+  name: 'Maine Supervisory Union, Regional School Board, and Town Director Pages'
+  publisher: 'Maine Public School Supervisory Unions, RSUs, SADs & Member Towns'
+  url: https://www.bonnyeagle.org/en-US/board-of-directors-d4f3944f
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Maine regional school board and member town pages naming school directors. Strips all home addresses, private phones, and emails in memory.'
+  licence_spdx: null
+  attribution: 'Maine Public School Supervisory Unions, RSUs, SADs & Member Towns'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ME
+  hosts:
+    [
+      www.bonnyeagle.org,
+      www.carrabec.org,
+      www.rsu29.org,
+      rsu40.org,
+      sites.google.com,
+      www.townofnewburghmaine.com,
+      www.cariboumaine.org,
+      www.pattenmaine.org,
+      www.randolphmaine.org,
+      norwaymaine.com,
+      www.stetsonmaine.net,
+    ]
+  fetch_class: adapter
+  notes: 'Covers five open Maine school district pages (SAD 06, SAD 74, SAD 29, SAD 40, Brooklin) and six member town pages listing regional RSU/SAD directors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-union-school-boards-nh
+  kind: crawl_host
+  name: 'New Hampshire Supervisory Union & Regional School Board Pages'
+  publisher: 'New Hampshire School Administrative Units & School Districts'
+  url: https://www.sau7.org/en-US/pages/03364f69-fbbe-4b38-8392-35af600b5e34
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official New Hampshire SAU and school district board member pages covering 21 school boards. Isolates per-board blocks on shared pages, drops student members and expired terms, and strips contact fields in memory.'
+  licence_spdx: null
+  attribution: 'New Hampshire School Administrative Units & School Districts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NH
+  hosts:
+    [
+      www.sau7.org,
+      www.sau67nh.gov,
+      www.sau19.org,
+      www.sau24.org,
+      sau.sau53.org,
+      sites.google.com,
+      www.sau35.org,
+      schoolboard.conval.edu,
+      www.mvsdpride.org,
+      www.sau21.nh.gov,
+      www.sau80.org,
+    ]
+  fetch_class: adapter
+  notes: 'Covers 21 New Hampshire school boards on open SAU and regional district websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-union-school-boards-vt
+  kind: crawl_host
+  name: 'Vermont Supervisory Union & Unified Union School Board Pages'
+  publisher: 'Vermont Supervisory Unions & School Districts'
+  url: https://www.mvsdschools.org/apps/pages/index.jsp?uREC_ID=3916577&type=d&pREC_ID=2480673
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Vermont supervisory union and unified school district board member pages covering 11 school boards. Reads current-year blocks only and strips contact fields in memory.'
+  licence_spdx: null
+  attribution: 'Vermont Supervisory Unions & School Districts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: VT
+  hosts:
+    [
+      www.mvsdschools.org,
+      www.mausd.org,
+      www.twinfield.net,
+      wsesu.org,
+      www.wrvsu.org,
+      www.ncsuvt.org,
+      www.svsu.org,
+    ]
+  fetch_class: adapter
+  notes: 'Covers 11 Vermont school boards including multi-board SVSU and current-block-only North Country SU pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-union-school-boards-ma
+  kind: crawl_host
+  name: 'Massachusetts Supervisory Union & School Committee Pages'
+  publisher: 'Massachusetts Public School Districts & Supervisory Unions'
+  url: https://www.tantasqua.org/apps/pages/index.jsp?uREC_ID=3615137&type=d&pREC_ID=2409146
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Massachusetts school committee and supervisory union pages covering 13 school districts. Strips soft hyphens, excludes ex-officio mayors, isolates per-town sections on joint pages, and drops contact data in memory.'
+  licence_spdx: null
+  attribution: 'Massachusetts Public School Districts & Supervisory Unions'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MA
+  hosts:
+    [
+      www.tantasqua.org,
+      www.frsu38.org,
+      www.auburn.k12.ma.us,
+      www.graftonps.org,
+      schoolcommittee.gloucesterschools.com,
+      leepublicschools.net,
+      www.union28.org,
+      www.nsboro.k12.ma.us,
+    ]
+  fetch_class: adapter
+  notes: 'Covers 13 Massachusetts school committees on open union and district websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: county-tax-map-boundaries-services1
+  kind: dataset
+  name: 'County Tax Map Special District Boundaries (ArcGIS services1)'
+  publisher: 'Kane County GIS, Woodford County GIS, Jefferson County MO GIS, Boone County MO GIS, Jasper County MO GIS, Ontario County GIS, Deschutes County GIS, Marion County OR GIS'
+  url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Fire/FeatureServer/1
+  terms_url: https://services1.arcgis.com/oRKmdBXD6EbdmVgJ/arcgis/rest/services/KaneCo_IL_Districts_Fire/FeatureServer/1?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public county tax map ArcGIS FeatureServer boundary layers published by county GIS offices in IL, MO, NY, and OR. Requests district name/code fields only (never owner or contact columns).'
+  licence_spdx: null
+  attribution: 'Kane County GIS, Woodford County GIS, Jefferson County MO GIS, Boone County MO GIS, Jasper County MO GIS, Ontario County GIS, Deschutes County GIS, Marion County OR GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [services1.arcgis.com]
+  fetch_class: dataset
+  notes: 'Covers verified county tax map special district layers on services1.arcgis.com.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: county-tax-map-boundaries-services2
+  kind: dataset
+  name: 'County Tax Map Special District Boundaries (ArcGIS services2)'
+  publisher: 'Kankakee County GIS, Tri-County Regional Planning Commission, St. Louis County GIS, Putnam County NY GIS, Oregon Metro RLIS'
+  url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/10
+  terms_url: https://services2.arcgis.com/wtCeg7DiC1GyX2L9/arcgis/rest/services/TaxingDistricts/FeatureServer/10?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public county and regional tax map ArcGIS FeatureServer boundary layers in IL, MO, NY, and OR.'
+  licence_spdx: null
+  attribution: 'Kankakee County GIS, Tri-County Regional Planning Commission, St. Louis County GIS, Putnam County NY GIS, Oregon Metro RLIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: US
+  hosts: [services2.arcgis.com]
+  fetch_class: dataset
+  notes: 'Covers verified county and regional tax map special district layers on services2.arcgis.com.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: ny-saratoga-fire-areas-map
+  kind: dataset
+  name: 'Saratoga County Fire Response Areas Map'
+  publisher: 'Saratoga County GIS'
+  url: https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/Fire_Districts/FeatureServer/51
+  terms_url: https://services8.arcgis.com/L31p4Kvi5t2HjDqc/arcgis/rest/services/Fire_Districts/FeatureServer/51?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public Saratoga County GIS fire response area layer (content of 2018; displayed with service-area caveat).'
+  licence_spdx: null
+  attribution: 'Saratoga County GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [services8.arcgis.com]
+  fetch_class: dataset
+  notes: 'Saratoga County NY fire response areas layer 51.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: il-rock-island-tax-districts-map
+  kind: dataset
+  name: 'Rock Island County Tax Districts Map (January 2022)'
+  publisher: 'Rock Island County GIS'
+  url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/2
+  terms_url: https://services9.arcgis.com/6FnscPPlUa9DXXOk/arcgis/rest/services/TaxDistricts/FeatureServer/2?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public Rock Island County GIS fire, library, and park tax district boundary layers (January 2022; displayed with map year caveat).'
+  licence_spdx: null
+  attribution: 'Rock Island County GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts: [services9.arcgis.com]
+  fetch_class: dataset
+  notes: 'Rock Island County IL tax district layers 2, 5, and 8.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: il-peoria-tax-districts-map
+  kind: dataset
+  name: 'Peoria County 2024 Tax Districts Map'
+  publisher: 'Peoria County GIS'
+  url: https://gis.peoriacounty.gov/arcgis/rest/services/DP/TaxDistricts1/MapServer/2
+  terms_url: https://gis.peoriacounty.gov/arcgis/rest/services/DP/TaxDistricts1/MapServer/2?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public Peoria County GIS 2024 parcel tax district map service dissolved by district name.'
+  licence_spdx: null
+  attribution: 'Peoria County GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: IL
+  hosts: [gis.peoriacounty.gov]
+  fetch_class: dataset
+  notes: 'Peoria County IL 2024 tax district boundary layer.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: ny-westchester-fire-districts-map
+  kind: dataset
+  name: 'Westchester County Fire Districts Map'
+  publisher: 'Westchester County GIS'
+  url: https://giswww.westchestergov.com/arcgis/rest/services/Datahub_Boundaries/MapServer/153
+  terms_url: https://giswww.westchestergov.com/arcgis/rest/services/Datahub_Boundaries/MapServer/153?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public Westchester County GIS Datahub Boundaries fire district map layer 153.'
+  licence_spdx: null
+  attribution: 'Westchester County GIS'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NY
+  hosts: [giswww.westchestergov.com]
+  fetch_class: dataset
+  notes: 'Westchester County NY fire districts layer 153.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: ca-ventura-lafco-districts-map
+  kind: dataset
+  name: 'Ventura County LAFCo Special District Boundaries'
+  publisher: 'Ventura County LAFCo'
+  url: https://maps.venturacounty.gov/arcgis/rest/services/LAFCo/SpecialDistricts_CurrentBoundary/FeatureServer/60
+  terms_url: https://maps.venturacounty.gov/arcgis/rest/services/LAFCo/SpecialDistricts_CurrentBoundary/FeatureServer/60?f=pjson
+  terms_read_on: 2026-12-30
+  basis: 'Public Ventura County Local Agency Formation Commission (LAFCo) special district boundary service (excluding mislabeled Fillmore-Piru layer 290).'
+  licence_spdx: null
+  attribution: 'Ventura County LAFCo'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CA
+  hosts: [maps.venturacounty.gov]
+  fetch_class: dataset
+  notes: 'Ventura County CA LAFCo special district boundaries.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  credit: false
+
+- id: pa-warren-local-directory
+  kind: crawl_host
+  name: 'Warren County Officials Handbook'
+  publisher: 'Warren County Government'
+  url: https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official annual Officials Handbook PDF published by Warren County, Pennsylvania. Streamed transiently in memory; drops address, phone, and email fields and keeps township supervisors and tax collectors with printed terms.'
+  licence_spdx: null
+  attribution: 'Warren County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [warrencountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://warrencountypa.gov/DocumentCenter/View/3431/2026-Officials-Handbook',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Warren County township supervisors and tax collectors (no auditors printed).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-wayne-local-directory
+  kind: crawl_host
+  name: 'Wayne County Planning Office Municipal Index'
+  publisher: 'Wayne County Department of Planning'
+  url: https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Municipal Index PDF published by the Wayne County Department of Planning. Streamed transiently in memory; drops contact PII and retains township supervisors and tax collectors (undated; confirm with November 2025 results).'
+  licence_spdx: null
+  attribution: 'Wayne County Department of Planning'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [planning.waynecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://planning.waynecountypa.gov/DocumentCenter/View/8058/Municipal-Index',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Wayne County township supervisors and tax collectors (no auditors printed).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-potter-local-directory
+  kind: crawl_host
+  name: 'Potter County Municipal Pages'
+  publisher: 'Potter County Government'
+  url: https://pottercountypa.gov/business_detail_T15_R22.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official per-township municipal pages published by Potter County, Pennsylvania. Streamed transiently in memory; drops contact PII and keeps supervisors, auditors, and tax collectors (undated; confirm with November 2025 results).'
+  licence_spdx: null
+  attribution: 'Potter County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [pottercountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://pottercountypa.gov/business_detail_T15_R22.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Potter County per-township pages (business_detail_T15_R*.php).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-northumberland-local-directory
+  kind: crawl_host
+  name: 'Northumberland County Municipal Directory'
+  publisher: 'Northumberland County Government'
+  url: https://northumberlandcountypa.gov/category/municipality/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official paginated municipal directory published by Northumberland County, Pennsylvania. Streamed transiently in memory; drops contact PII and keeps township supervisors, auditors, and tax collectors.'
+  licence_spdx: null
+  attribution: 'Northumberland County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [northumberlandcountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://northumberlandcountypa.gov/category/municipality/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Northumberland County paginated municipal pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-fulton-local-directory
+  kind: crawl_host
+  name: 'Fulton County Township Pages'
+  publisher: 'Fulton County Government'
+  url: https://www.co.fulton.pa.us/municipalities-wells-township.php
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official per-township pages published by Fulton County, Pennsylvania. Streamed transiently in memory; skips site-wide county commissioner header and drops contact PII while retaining township supervisors, auditors, and tax collectors.'
+  licence_spdx: null
+  attribution: 'Fulton County Government'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.co.fulton.pa.us]
+  robots_decisions:
+    - {
+        url: 'https://www.co.fulton.pa.us/municipalities-wells-township.php',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Table-driven PA county local directory reader for Fulton County per-township pages (municipalities-<name>-township.php).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-luzerne-lwv-directory
+  kind: crawl_host
+  name: 'League of Women Voters of the Wilkes-Barre Area 2026 Directory'
+  publisher: 'League of Women Voters of the Wilkes-Barre Area'
+  url: https://www.lwvwba.org/Docs/2026_Directory.pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Private civic directory published by the League of Women Voters of the Wilkes-Barre Area. Second source only (disabled for primary ingestion); confirm all names on official township sites.'
+  licence_spdx: null
+  attribution: 'League of Women Voters of the Wilkes-Barre Area'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: PA
+  hosts: [www.lwvwba.org]
+  robots_decisions:
+    - {
+        url: 'https://www.lwvwba.org/Docs/2026_Directory.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-30,
+      }
+  fetch_class: adapter
+  notes: 'Second-source-only PA county directory reference for Luzerne County townships (disabled in county-local-directories.yaml; prints supervisors and tax collectors, no auditors).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mo-nwmorcog-municipal-directory
   kind: crawl_host
   name: 'Northwest Missouri Regional Council of Governments Municipal Officials Directory'
@@ -84082,4 +84666,117 @@
   fetch_class: adapter
   notes: 'Reads five direct Arkansas county Quorum Court pages (51 Justices of the Peace) and verified live .gov municipal council websites, applying 2027-01-04 turnover refresh awareness and never labeling unfiled seats as vacant.'
   cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-stamford-board-of-reps
+  kind: crawl_host
+  name: 'Stamford Board of Representatives District Listing'
+  publisher: 'City of Stamford Board of Representatives'
+  url: https://www.boardofreps.org/district-listing.aspx
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal legislative district roster published by the City of Stamford Board of Representatives covering 20 paired districts (40 unpaid members, 4-year cycle).'
+  licence_spdx: null
+  attribution: 'City of Stamford Board of Representatives'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: CT
+  hosts: [www.boardofreps.org, boardofreps.org]
+  fetch_class: adapter
+  notes: 'Reads Stamford Board of Representatives district table (20 paired districts x 2 peers = 40 unpaid members) and cross-checks alphabetical index and roll-call action reports; drops all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-special-districts
+  kind: crawl_host
+  name: 'Missouri Special District Direct Board Rosters'
+  publisher: 'Missouri Public Water Supply, Fire Protection, and Ambulance Districts'
+  url: https://www.sccad.com/about/command-structure/board-of-directors/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public governing board rosters published directly by resident-voter Missouri special districts under RSMo chapters 190, 247, and 321; excludes landowner-only boards and drops all contact fields.'
+  licence_spdx: null
+  attribution: 'Missouri Special District Boards'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MO
+  hosts:
+    - www.sccad.com
+    - centraltaneycountyfire.org
+    - krakowwater.com
+    - ccwd1.com
+    - consolidatedwater.com
+    - www.waterdistrict2.com
+    - www.daviess2.com
+    - www.pwsd5water.com
+  fetch_class: adapter
+  notes: 'Reads resident-voter Missouri PWSD, fire protection, and ambulance district director rosters with cell-boundary preservation, cross-county host conflict blocking, and subdistrict disposition guards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-knox-townships
+  kind: crawl_host
+  name: 'Knox County Nebraska Township Officers Directory'
+  publisher: 'Knox County Clerk'
+  url: https://knoxcountyne.gov/wp-content/uploads/sites/37/2026/07/2026-7-9-Township-Officers.pdf
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public Knox County Clerk township officers directory PDF covering 30 elected township boards (Neb. Rev. Stat. 32-530); drops all street addresses, phones, and emails at parse time.'
+  licence_spdx: null
+  attribution: 'Knox County Clerk, Nebraska'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NE
+  hosts: [knoxcountyne.gov, www.knoxcountyne.gov]
+  fetch_class: adapter
+  notes: 'Reads Knox County Township Officers PDF by dynamic column x-boundaries, joins wrapped two-line township headings, attaches inline appointment dates without adding a 4th seat, and drops contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-south-portland-wards
+  kind: crawl_host
+  name: 'South Portland Elected Wardens and Ward Clerks'
+  publisher: 'City of South Portland'
+  url: https://southportland.gov/594/Serve-as-an-Election-Worker
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public municipal listing of South Portland elected Wardens and Ward Clerks across Voting Districts 1-5 under South Portland Charter §§1001-1004.'
+  licence_spdx: null
+  attribution: 'City of South Portland'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: ME
+  hosts: [southportland.gov, www.southportland.gov]
+  fetch_class: adapter
+  notes: 'Reads South Portland Districts 1-5 Wardens and Ward Clerks, keeping pro tempore service strictly separate from permanent holders and never extrapolating to Maine towns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-school-districts
+  kind: crawl_host
+  name: 'Wyoming Direct School District Trustee Rosters'
+  publisher: 'Wyoming Public School Districts'
+  url: https://laramie1.org/board-of-trustees
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public governing board trustee pages published directly by Wyoming public school districts under W.S. 21-3-106 and 22-22-102; drops all contact fields and excludes charter and staff sections.'
+  licence_spdx: null
+  attribution: 'Wyoming Public School Districts'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: WY
+  hosts:
+    - laramie1.org
+    - www.hotsprings1.org
+    - www.natronaschools.org
+    - www.sublette9.org
+    - www.arapahoeschools.com
+    - www.uinta4.com
+    - www.wsh2.k12.wy.us
+    - www.wcsd1.org
+    - lcsd2.org
+    - www.sub1.org
+  fetch_class: adapter
+  notes: 'Reads direct Wyoming school district trustee rosters preserving Laramie 1 triad areas vs at-large seats, Sublette 9 5-seat capacity with short remainder guard, and printed term precision.'
+  cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

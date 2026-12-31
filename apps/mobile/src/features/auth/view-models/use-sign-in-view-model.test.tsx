@@ -17,6 +17,8 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { ageAssuranceFake } from '@/test/platform/age-assurance';
 import { authFake } from '@/test/platform/auth';
+import { ageAssurance } from '@/platform/age-assurance';
+import type { AgeOutcome } from '@/platform/age-assurance';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
@@ -78,7 +80,7 @@ let stub: ApiStub;
 
 type Reply = StubReply | ((index: number) => StubReply);
 
-function answers(options: { start?: Reply; verify?: Reply; google?: Reply }): void {
+function answers(options: { start?: Reply; verify?: Reply; apple?: Reply; google?: Reply }): void {
   const pick = (reply: Reply, index: number): StubReply =>
     typeof reply === 'function' ? reply(index) : reply;
   stub.use([
@@ -101,6 +103,11 @@ function answers(options: { start?: Reply; verify?: Reply; google?: Reply }): vo
       method: 'POST',
       path: '/v1/auth/email/verify',
       reply: (_request, index) => pick(options.verify ?? json(200, RETURNING), index),
+    },
+    {
+      method: 'POST',
+      path: '/v1/auth/apple',
+      reply: (_request, index) => pick(options.apple ?? json(200, RETURNING), index),
     },
     {
       method: 'POST',
@@ -149,14 +156,6 @@ async function reachStage(hook: Hook, stage: string): Promise<void> {
   await waitFor(() => {
     expect(hook.result.current.stage).toBe(stage);
   });
-}
-
-/** Continue on the agreements, as the screen calls it once the box is ticked: the account is made next. */
-function agree(hook: Hook): void {
-  act(() => {
-    hook.result.current.agreements?.onAgree();
-  });
-  expect(hook.result.current.stage).toBe('finishing');
 }
 
 const APPEARANCE: ProviderButtonAppearance = {
@@ -231,8 +230,6 @@ describe('the sign-in refusals and the Apple rule', () => {
     ageAssuranceFake.setStoreSignalSupported(false);
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    agree(hook);
     await reachStage(hook, 'methods');
     expect(hook.result.current.notice).toEqual({ code: 'signups_closed', retryAfterSeconds: null });
     expect(hook.result.current.signingUp).toBe(false);
@@ -295,15 +292,8 @@ describe('useSignInViewModel', () => {
     ageAssuranceFake.scriptSignal({ kind: 'adult', tier: 'declared' });
     const hook = render('/settings');
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
+    await reachStage(hook, 'finishing');
     expect(hook.result.current.signingUp).toBe(true);
-    expect(hook.result.current.agreements?.links).toEqual({
-      terms: 'http://api.test/terms',
-      privacyPolicy: 'http://api.test/privacy',
-    });
-
-    agree(hook);
-    expect(hook.result.current.stage).toBe('finishing');
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });
@@ -331,14 +321,11 @@ describe('useSignInViewModel', () => {
     ageAssuranceFake.setStoreSignalSupported(false);
     const hook = render();
     await submitCode(hook);
-    // The agreements follow the code: no stage between them asks anything.
-    await reachStage(hook, 'agreements');
-    expect(hook.result.current.blocked).toBeNull();
-    expect(Object.keys(hook.result.current)).not.toContain('ageGate');
-    agree(hook);
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });
+    expect(hook.result.current.blocked).toBeNull();
+    expect(Object.keys(hook.result.current)).not.toContain('ageGate');
 
     expect(verifyBodies()).toEqual([
       { pendingToken: PENDING, code: CODE, intent: 'sign_in' },
@@ -361,12 +348,10 @@ describe('useSignInViewModel', () => {
     ageAssuranceFake.scriptSignal({ kind: 'unavailable' });
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    expect(hook.result.current.blocked).toBeNull();
-    agree(hook);
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });
+    expect(hook.result.current.blocked).toBeNull();
 
     expect(verifyBodies()[1]).toEqual({
       pendingToken: PENDING,
@@ -457,24 +442,26 @@ describe('useSignInViewModel', () => {
     expect(routerCalls).toEqual([{ op: 'replace', path: '/welcome' }]);
   });
 
-  it('makes no account before the agreement, and asks and sends no AI answer', async () => {
+  it('makes the account right after the code, and asks and sends nothing more', async () => {
     answers({ verify: newPerson() });
-    const hook = render();
-    await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    // The stage waits for the person: nothing was sent with sign-up details, and no session exists.
-    expect(verifyBodies()).toEqual([{ pendingToken: PENDING, code: CODE, intent: 'sign_in' }]);
-    expect(getSessionPresence()).not.toBe('present');
-    expect(hook.result.current.agreements?.links).toEqual({
-      terms: 'http://api.test/terms',
-      privacyPolicy: 'http://api.test/privacy',
+    const stages: string[] = [];
+    const hook = renderHookWithClient(() => {
+      const vm = useSignInViewModel({ next: null });
+      if (stages.at(-1) !== vm.stage) stages.push(vm.stage);
+      return vm;
     });
-    expect(Object.keys(hook.result.current)).not.toContain('aiConsent');
-
-    agree(hook);
+    await submitCode(hook);
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });
+    // Nothing between the code and the account waits for the person: only the store is asked.
+    expect(stages.filter((stage) => stage !== 'checkingAge')).toEqual([
+      'methods',
+      'code',
+      'finishing',
+    ]);
+    expect(Object.keys(hook.result.current)).not.toContain('agreements');
+    expect(Object.keys(hook.result.current)).not.toContain('aiConsent');
     expect(verifyBodies()).toHaveLength(2);
     // Exactly the age record and the three document versions.
     expect(verifyBodies()[1]).toEqual({
@@ -487,6 +474,47 @@ describe('useSignInViewModel', () => {
     expect(requests('/v1/me/consents')).toEqual([]);
   });
 
+  it('makes no account for a person who left while the store was asked', async () => {
+    answers({ verify: newPerson() });
+    let answer = (_outcome: AgeOutcome): void => undefined;
+    const asked = vi.spyOn(ageAssurance, 'requestStoreSignal').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        }),
+    );
+    try {
+      const hook = render();
+      await submitCode(hook);
+      await reachStage(hook, 'checkingAge');
+      hook.unmount();
+      await act(async () => {
+        answer({ kind: 'adult', tier: 'declared' });
+        await Promise.resolve();
+      });
+      expect(verifyBodies()).toHaveLength(1);
+      expect(getSessionPresence()).not.toBe('present');
+    } finally {
+      asked.mockRestore();
+    }
+  });
+
+  it('goes back from the state to the methods, and forgets what was pending', async () => {
+    answers({
+      verify: newPerson(
+        apiError(400, 'invalid_request', { fields: { 'signup.state': 'required' } }),
+      ),
+    });
+    const hook = render();
+    await submitCode(hook);
+    await reachStage(hook, 'state');
+    act(() => {
+      hook.result.current.onBack();
+    });
+    expect(hook.result.current).toMatchObject({ stage: 'methods', signingUp: false, notice: null });
+    expect(getSessionPresence()).not.toBe('present');
+  });
+
   it('asks for the state only when the server says so', async () => {
     answers({
       verify: newPerson(
@@ -495,9 +523,7 @@ describe('useSignInViewModel', () => {
     });
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
     expect(hook.result.current.statePicker).toBeNull();
-    agree(hook);
     await reachStage(hook, 'state');
     expect(hook.result.current.statePicker?.codes).toEqual(STATE_CODES);
 
@@ -526,8 +552,6 @@ describe('useSignInViewModel', () => {
     });
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    agree(hook);
     await reachStage(hook, 'state');
     act(() => {
       hook.result.current.statePicker?.onSubmit('VT');
@@ -549,8 +573,6 @@ describe('useSignInViewModel', () => {
     ageAssuranceFake.setStoreSignalSupported(false);
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    agree(hook);
     await reachStage(hook, 'methods');
     expect(hook.result.current.notice).toEqual({
       code: 'age_signal_required',
@@ -562,10 +584,10 @@ describe('useSignInViewModel', () => {
     answers({ verify: newPerson(apiError(422, 'code_expired')) });
     const hook = render();
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    agree(hook);
-    await reachStage(hook, 'code');
-    expect(hook.result.current.code?.status).toBe('expired');
+    await waitFor(() => {
+      expect(hook.result.current.code?.status).toBe('expired');
+    });
+    expect(hook.result.current.stage).toBe('code');
     expect(hook.result.current.signingUp).toBe(false);
   });
 
@@ -817,16 +839,11 @@ describe('useSignInViewModel', () => {
       screen.vm().email.onSubmit(EMAIL);
     });
     expect(requests('/v1/auth/email/start')).toEqual([]);
-    await waitFor(() => {
-      expect(screen.vm().stage).toBe('agreements');
-    });
-    expect(screen.vm().providersBusy).toBe(false);
-    act(() => {
-      screen.vm().agreements?.onAgree();
-    });
+    // The account is made with nothing asked in between.
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });
+    expect(screen.vm()).toMatchObject({ stage: 'finishing', providersBusy: false });
 
     expect(requests('/v1/auth/google').map((request) => request.body)).toEqual([
       { idToken: 'fixture-id-token', nonce: 'n'.repeat(43), intent: 'sign_in' },
@@ -842,13 +859,49 @@ describe('useSignInViewModel', () => {
     ]);
   });
 
+  it('makes an account by Apple with nothing asked in between', async () => {
+    answers({ apple: newPerson() });
+    const screen = renderWithButtons();
+    await waitFor(() => {
+      expect(authFake.calls).toContainEqual(
+        expect.objectContaining({ op: 'mount', provider: 'apple' }),
+      );
+    });
+    act(() => {
+      authFake.emitApple({
+        kind: 'token',
+        idToken: 'fixture-id-token',
+        code: 'fixture-code',
+        name: null,
+      });
+    });
+    await waitFor(() => {
+      expect(getSessionPresence()).toBe('present');
+    });
+    expect(screen.vm().stage).toBe('finishing');
+    const first = {
+      idToken: 'fixture-id-token',
+      code: 'fixture-code',
+      nonce: 'n'.repeat(43),
+      intent: 'sign_in',
+    };
+    expect(requests('/v1/auth/apple').map((request) => request.body)).toEqual([
+      first,
+      {
+        ...first,
+        signup: {
+          age: { method: 'store_signal', sourceTier: 'declared' },
+          agreements: AGREEMENTS,
+        },
+      },
+    ]);
+  });
+
   it('keeps typed values out of URLs and the device', async () => {
     answers({ verify: newPerson() });
     ageAssuranceFake.setStoreSignalSupported(false);
     const hook = render('/settings');
     await submitCode(hook);
-    await reachStage(hook, 'agreements');
-    agree(hook);
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
     });

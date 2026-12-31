@@ -39,6 +39,8 @@ import { verifiedServiceSchedule, type VerifiedSchedule } from '../../pay/servic
 import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
 import { miStateBoardCheck } from '../../pay/michigan-service.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
+import { isDisplayablePayStage, loadPayAuthorityRules } from '../../pay/authority-rules.ts';
+import type { PayAuthorityRule } from '../../pay/authority-rules.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayFile } from '../../pay/data-files.ts';
 import {
@@ -54,10 +56,16 @@ import { patternMatches } from './match.ts';
 export type PayInputs = {
   readonly register: readonly PayRegisterRow[];
   readonly statute: readonly StatutePayRow[];
+  /** Optional state/kind statutory pay-authority fallback rules (`data/pay/authority-rules.yaml`). */
+  readonly authorityRules?: readonly PayAuthorityRule[];
 };
 
 /** No register row and no statute entry: every office keeps its template and county pay. */
-export const NO_PAY_INPUTS: PayInputs = Object.freeze({ register: [], statute: [] });
+export const NO_PAY_INPUTS: PayInputs = Object.freeze({
+  register: [],
+  statute: [],
+  authorityRules: [],
+});
 
 /**
  * The statute rows the join reads: one per entry of the state's statute pay file as the repository
@@ -129,7 +137,13 @@ export async function readPayInputs(
     statuteRows: current.rows.length,
     unmarkedParts: current.unmarkedParts,
   });
-  return { register: register ?? [], registerPresent: register !== null, statute: current.rows };
+  const authorityRules = loadPayAuthorityRules().filter((rule) => rule.state === state);
+  return {
+    register: register ?? [],
+    registerPresent: register !== null,
+    statute: current.rows,
+    authorityRules,
+  };
 }
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
@@ -358,6 +372,7 @@ function matchedRegisterRows(
   const title = office.title.toLowerCase();
   return rows.filter(
     (row) =>
+      isDisplayablePayStage(row.pay_stage) &&
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
       arkansasOffice(row, office) &&

@@ -1334,6 +1334,19 @@ describe('useExploreViewModel', () => {
     expect(requests('GET', '/v1/me/districts')).toEqual([]);
   });
 
+  it('opens on the districts at the centre of a ZIP code, and not on the whole state', async () => {
+    const STATE_BOX: [number, number, number, number] = [-84.3, 33.8, -75.4, 36.6];
+    useRoutes({
+      'GET /v1/me/districts': json(200, {
+        districts: [{ ...LOCAL_DISTRICT, approximate: true }],
+      }),
+    });
+    const hook = await withMap({
+      me: fixtureMe({ location: { ...WITH_PLACE, precision: 'approx', bbox: STATE_BOX } }),
+    });
+    expect(propsOf(hook).homeBounds).toEqual(HOME);
+  });
+
   it('the map waits for the viewer’s districts', async () => {
     const BBOX: [number, number, number, number] = [-80.2, 35.3, -79.8, 35.7];
     const withBox = fixtureMe({ location: { ...WITH_PLACE, bbox: BBOX } });

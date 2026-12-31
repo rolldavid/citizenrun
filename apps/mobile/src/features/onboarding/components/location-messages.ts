@@ -2,12 +2,12 @@ import { assertNever } from '@citizenrun/shared';
 
 import type {
   LocationSubmitError,
-  OnboardingLocationViewModel,
+  LocationFlowViewModel,
 } from '@/features/onboarding/view-models/location.types';
 
 import type { StepT } from './step-translation';
 
-// What the two location screens say for each outcome (SCR-onboarding-location, PM-location).
+// What the location screens say for each outcome (SCR-onboarding-location, PM-location).
 
 export type FieldMessageKey =
   | 'onboarding:location.needStreet'
@@ -38,6 +38,27 @@ export function fieldMessageOf(
   }
 }
 
+/** What the ZIP code field of sign-up says for a submit error, or null when a notice says it. */
+export function zipMessageOf(
+  code: LocationSubmitError | null,
+): 'onboarding:location.unknownZip' | null {
+  switch (code) {
+    case 'address_not_found':
+    case 'outside_us':
+      return 'onboarding:location.unknownZip';
+    // No answer to a ZIP code.
+    case 'need_street_address':
+    case 'geocoder_unavailable':
+    case 'age_signal_required':
+    case 'rate_limited':
+    case 'generic':
+    case null:
+      return null;
+    default:
+      return assertNever(code);
+  }
+}
+
 export type DeviceNoticeKey =
   | 'common:device.location.denied'
   | 'common:device.location.blocked'
@@ -46,7 +67,7 @@ export type DeviceNoticeKey =
 
 /** The notice under "Use my location" for a device failure. */
 export function deviceNoticeOf(
-  failure: OnboardingLocationViewModel['device']['failure'],
+  failure: LocationFlowViewModel['device']['failure'],
   settingsSupported: boolean,
 ): { key: DeviceNoticeKey; action: 'openSettings' | 'tryAgain' | null } | null {
   switch (failure) {

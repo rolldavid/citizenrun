@@ -89,8 +89,6 @@ export const NUDGE_DISMISS_DAYS = 30; // PM-storage
 
 /** Days after which the closed announcement bar returns. */
 export const APP_BAR_RETURN_DAYS = 14; // PM-storage
-/** How long the line that asks what a browser keeps of private chats stays away. */
-export const KEEP_RETURN_DAYS = 14;
 
 /** An ISO 8601 UTC instant as Date.prototype.toISOString() writes it, naming a real time. */
 function isIsoInstant(value: unknown): value is string {
@@ -235,7 +233,8 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     typeof value === 'object' &&
     value !== null &&
     'until' in value &&
-    (value.until === null || isIsoInstant(value.until))
+    (value.until === null || isIsoInstant(value.until)) &&
+    (!('isSettled' in value) || value.isSettled === true)
   );
 }
 
@@ -245,7 +244,7 @@ export function privateChatsNotesIn(
 ): (PrivateChatsNote & { person: string })[] {
   return entries.flatMap(([key, value]) =>
     isStorageKey(key) && key.startsWith(PRIVATE_CHATS_OF) && isPrivateChatsNote(value)
-      ? [{ person: key.slice(PRIVATE_CHATS_OF.length), until: value.until }]
+      ? [{ person: key.slice(PRIVATE_CHATS_OF.length), ...value }]
       : [],
   );
 }
@@ -329,13 +328,6 @@ export const STORAGE_KEY_RULES = {
     userData: true,
     isValid: isIsoInstant,
     isExpired: neverExpires,
-    normalize: asIs,
-  },
-  'privateChats.askedAt': {
-    scope: 'persistent',
-    userData: false,
-    isValid: isIsoInstant,
-    isExpired: expiresAfterDays(KEEP_RETURN_DAYS),
     normalize: asIs,
   },
   'privateChats.listSeen': {

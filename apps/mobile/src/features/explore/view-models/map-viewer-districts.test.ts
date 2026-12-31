@@ -1,7 +1,7 @@
 import type { ViewerDistrict } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { toMapViewerDistrict, toMapViewerDistricts } from './map-viewer-districts';
+import { toHomeDistricts, toMapViewerDistrict, toMapViewerDistricts } from './map-viewer-districts';
 
 function item(
   n: number,
@@ -48,5 +48,24 @@ describe('toMapViewerDistrict', () => {
         (district) => district.districtId,
       ),
     ).toEqual(['d3', 'd1']);
+  });
+});
+
+describe('toHomeDistricts', () => {
+  const items = [item(1, 'exact', true), item(2, 'parent_fallback', true), item(3, 'exact', false)];
+
+  it('opens on the districts at the centre of an approximate place', () => {
+    expect(toHomeDistricts(items, 'approx').map((district) => district.exact)).toEqual([
+      true,
+      // A shape that is not the district's own is no place to open on.
+      false,
+      true,
+    ]);
+  });
+
+  it('opens on the certain ones of an exact place', () => {
+    for (const precision of ['exact', null] as const) {
+      expect(toHomeDistricts(items, precision)).toEqual(toMapViewerDistricts(items));
+    }
   });
 });

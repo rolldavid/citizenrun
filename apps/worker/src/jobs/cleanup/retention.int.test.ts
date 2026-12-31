@@ -16,6 +16,7 @@ import {
   chatSealedFiles,
   chatInvitations,
   chatTreePieces,
+  passkeys,
   closedSessions,
   createEnqueue,
   dataBundles,
@@ -97,6 +98,7 @@ import {
   insertTileVersion,
   insertUpload,
   insertUsageCounter,
+  insertPasskey,
   insertUser,
   listTestKeys,
   monthPartitionName,
@@ -188,6 +190,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N42: 'N42 the text and file of a removed message of a room after 14 days',
   N43: 'N43 the row of a refused file of a direct message 14 days after its removal',
   N44: 'N44 what is left of devices and groups of protected chats that are no more',
+  N45: 'N45 a removed passkey thirty days after its removal, and no other',
   W1: 'W1 objects of chats that are on no row and originals nothing needs, once a week',
 };
 
@@ -202,6 +205,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   sessions: { rules: ['N1'] },
   closed_sessions: { rules: ['N1'] },
   restore_credentials: { none: 'ends with its session' },
+  // Otherwise kept until the account is deleted.
+  passkeys: { rules: ['N45'] },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
   uploads: { rules: ['H4', 'H13', 'N3'] },
@@ -3863,6 +3868,21 @@ describe('J-cleanup.retention', () => {
     }
   });
 
+  it(RULE_CASES.N45, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const { id: userId } = await insertUser(db);
+    const over = 30 * DAY_MS;
+    await insertPasskey(db, { userId, credentialId: 'over', removedAt: shift(now, -over) });
+    await insertPasskey(db, { userId, credentialId: 'removed', removedAt: shift(now, 1 - over) });
+    await insertPasskey(db, { userId, credentialId: 'used', createdAt: shift(now, -2 * over) });
+    await runScope('nightly', clock);
+    const left = await db.select({ id: passkeys.credentialId }).from(passkeys);
+    expect(left.map((row) => row.id).sort()).toEqual(['removed', 'used']);
+    expect(ruleRows()['N45']).toBe(1);
+  });
+
   it(RULE_CASES.N44, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -4146,6 +4166,8 @@ describe('J-cleanup.retention', () => {
     const userId = (await insertUser(getTestDb())).id;
     await insertSession(userId, { expiresAt: shift(now, -MINUTE_MS) });
     await insertSession(userId, { expiresAt: shift(now, DAY_MS) });
+    await insertPasskey(getTestDb(), { userId, removedAt: shift(now, -31 * DAY_MS) });
+    await insertPasskey(getTestDb(), { userId, removedAt: now });
     await insertReservedHandle(shift(now, -MINUTE_MS));
     await insertReservedHandle(shift(now, DAY_MS));
     const sentAgainCreated = shift(now, -2 * HOUR_MS);
@@ -4494,6 +4516,7 @@ describe('J-cleanup.retention', () => {
       'N42',
       'N43',
       'N44',
+      'N45',
       'N30',
     ]);
     captureLogs().clear();

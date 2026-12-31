@@ -28,6 +28,7 @@ import {
   EXPORT_FILE_TTL_MS,
   PACKAGE_ANSWER_KEPT_MINUTES,
   REMOVED_CONTENT_KEEP_DAYS,
+  REMOVED_PASSKEY_KEEP_DAYS,
   ROOM_ENDED_KEEP_DAYS,
   ROOM_HISTORY_KEEP_DAYS,
   SESSION_ABSOLUTE_MAX_MS,
@@ -250,6 +251,7 @@ export type RetentionRuleId =
   | 'N42'
   | 'N43'
   | 'N44'
+  | 'N45'
   | 'W1';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
@@ -1858,6 +1860,27 @@ const N37: RetentionRule = {
   },
 };
 
+// T-passkeys: a removed passkey thirty days after its removal.
+const N45: RetentionRule = {
+  id: 'N45',
+  scope: 'nightly',
+  tables: ['passkeys'],
+  run: (ctx, now) => {
+    const cutoff = before(now, REMOVED_PASSKEY_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: passkeys_removed
+        changed(
+          ctx,
+          sql`delete from passkeys where credential_id in (
+                select credential_id from passkeys where removed_at <= ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 // T-room_sanctions: a sanction one year after it was lifted, or after its time ran out.
 const N38: RetentionRule = {
   id: 'N38',
@@ -2523,6 +2546,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N42,
   N43,
   N44,
+  N45,
   W1,
   // Last: it never sees a copy this run made, which is dated today.
   N30,

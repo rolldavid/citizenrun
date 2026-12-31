@@ -8,6 +8,9 @@ export const VISITOR_PAGE_MAX = 24; // D-1088
 /** The most rows of one list for a visitor, over all its pages. */
 export const VISITOR_LIST_MAX = 480; // D-1088
 
+/** The longest a ZIP code is written: ZIP+4, with its hyphen. */
+export const ZIP_TEXT_MAX = 10;
+
 const ZIP_TEXT = /^\s*([0-9]{5})(?:-[0-9]{4})?\s*$/;
 
 /** The five digits of a typed ZIP code (`78701`, `78701-1234`), or null when the text is not one. */

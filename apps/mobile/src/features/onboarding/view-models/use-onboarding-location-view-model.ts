@@ -1,3 +1,4 @@
+import { zipOf } from '@citizenrun/shared';
 import type { ErrorCode, LocationResult, Me } from '@citizenrun/shared';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -99,6 +100,18 @@ export function useOnboardingLocationViewModel(): OnboardingLocationViewModel {
 
   const flow = useLocationFlow({ onMatched, onNotCoveredYet, onStateUnavailable });
 
+  // The code travels in the request's body and is held nowhere (INV-04).
+  const onSubmitZip = (text: string): boolean => {
+    const zip = zipOf(text);
+    if (zip === null) return false;
+    if (!skipping.current) flow.onSubmitAddress(zip);
+    return true;
+  };
+
+  const onZipChange = (): void => {
+    flow.onQueryChange('');
+  };
+
   const onContinueWithoutDistricts = (): void => {
     const me = heldMe.current;
     if (me === null) return;
@@ -131,18 +144,13 @@ export function useOnboardingLocationViewModel(): OnboardingLocationViewModel {
   };
 
   return {
-    device: flow.device,
-    suggestions: flow.suggestions,
     submit: flow.submit,
     result: reveal === null ? result : { kind: 'reveal', reveal },
     skipStatus,
     skipErrorCode,
     offline: flow.offline,
-    onUseDevice: flow.onUseDevice,
-    onQueryChange: flow.onQueryChange,
-    onSelectSuggestion: flow.onSelectSuggestion,
-    onSubmitAddress: flow.onSubmitAddress,
-    onOpenSettings: flow.onOpenSettings,
+    onZipChange,
+    onSubmitZip,
     onSkip,
     onContinueWithoutDistricts,
     onBack,

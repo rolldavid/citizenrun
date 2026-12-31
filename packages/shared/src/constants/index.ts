@@ -1,4 +1,5 @@
 export * from './accounts.ts';
+export * from './boundary-transparency.ts';
 export * from './unread.ts';
 export * from './contact-desks.ts';
 export * from './contact-points.ts';
@@ -6,6 +7,7 @@ export * from './form-choices.ts';
 export * from './geo.ts';
 export * from './no-date.ts';
 export * from './restore-key.ts';
+export * from './passkey.ts';
 export * from './people-over-time.ts';
 export * from './unnamed-seats.ts';
 export * from './uploads.ts';

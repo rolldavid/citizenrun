@@ -9,6 +9,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import { showPrivateChats } from '@/lib/protected-chats';
 import type { ChatOnScreen, ChatView, OpenChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
 import {
@@ -112,6 +113,7 @@ function oldText(minute: number): MessageView {
 const NOTHING: StubReply = { kind: 'empty', status: 204 };
 
 let stub: ApiStub;
+const onSync = vi.fn<(isHere: boolean) => void>();
 function answer(row: ConversationView = conversation()): void {
   stub.use([
     { method: 'GET', path: `/v1/conversations/${ID}`, reply: json(200, row) },
@@ -160,7 +162,7 @@ function meWith(isOpen: boolean): Me {
 
 async function render(open: OpenChats, routeId = ID, me = fixtureMe()) {
   writeMeToCache(queryClient.get(), me);
-  const hook = renderHookWithClient((id: string) => useSealedThreadViewModel(id, open), {
+  const hook = renderHookWithClient((id: string) => useSealedThreadViewModel(id, open, onSync), {
     initialProps: routeId,
   });
   await flush();
@@ -305,6 +307,72 @@ describe('a private chat on this device', () => {
     unmount();
     const there = await render(open);
     expect(there.data().composer.readDraft()).toBe('and one mo');
+  });
+
+  describe('with somebody who has not opened Chats yet, after a reload', () => {
+    // The app has forgotten whom the person pressed on, and the server knows of nothing.
+    const waiting = privateChat({
+      chat: CHAT,
+      other: OTHER_ID,
+      last: {
+        message: FIRST,
+        from: FIXTURE_USER_ID,
+        isOwn: true,
+        time: 1_795_000_000,
+        content: { t: 'text', body: 'Hello', files: [] },
+        state: 'waiting',
+      },
+    });
+    const text = own({ message: FIRST, body: 'Hello', place: null, state: 'waiting' });
+    const names = { handle: 'dana.okafor', name: 'Dana Okafor' };
+    const dana = privatePerson(OTHER_ID, { named: { first: names, now: names, changedAt: null } });
+
+    it('has the chat by the name the device knows, and sends as soon as it can', async () => {
+      const open = privateChats(FIXTURE_USER_ID, {
+        chats: [waiting],
+        lines: [text],
+        people: [dana],
+      });
+      const { data, result } = await render(open, `to-${OTHER_ID}`);
+      expect(data().other.user).toMatchObject({ id: OTHER_ID, ...names, avatar: null });
+      expect(data().messages.items.map(({ message, enter }) => [message.body, enter])).toEqual([
+        ['Hello', null],
+      ]);
+      expect(data().seal?.standing).toEqual({ [FIRST]: 'waiting' });
+      expect(data().composer.mode).toBe('open');
+      await run(() => {
+        data().composer.onSend('Are you there?');
+      });
+      expect(open.chats.send).toHaveBeenCalledWith(
+        expect.objectContaining({ chat: { kind: 'dm', chat: CHAT, person: OTHER_ID } }),
+      );
+      // Hours later the other one is there.
+      await run(() => {
+        open.now.lines = [own({ message: FIRST, body: 'Hello', place: 1 })];
+        open.tell();
+      });
+      expect(result.current.status).toBe('ready');
+      expect(data().seal?.standing).toEqual({});
+    });
+
+    it('says after a day that it was not sent, and sends it again when asked', async () => {
+      const open = privateChats(FIXTURE_USER_ID, {
+        chats: [waiting],
+        lines: [{ ...text, state: 'ask_again', waitsFor: 'keys_later' } as typeof text],
+        people: [dana],
+      });
+      const { data } = await render(open, `to-${OTHER_ID}`);
+      const [entry] = data().messages.items;
+      expect(entry?.local).toBe('failed');
+      await run(() => entry?.onRetry?.());
+      expect(open.chats.sendAgain).toHaveBeenCalledWith({ message: FIRST });
+    });
+
+    it('is not found where the device has no name for them either', async () => {
+      const open = privateChats(FIXTURE_USER_ID, { chats: [waiting], lines: [text] });
+      const { result } = await render(open, `to-${OTHER_ID}`);
+      expect(result.current).toMatchObject({ status: 'error', code: 'not_found' });
+    });
   });
 
   it('stays where it is while the server has nothing at the address the device remembers', async () => {
@@ -509,7 +577,7 @@ describe('a private chat on this device', () => {
   });
 
   it.each(['keys_later', 'paused'] as const)(
-    'one that waits for %s is never said to have failed, and can be sent again',
+    'one that waited for %s until it goes no more says that it was not sent, and can be sent again',
     async (waitsFor) => {
       const open = privateChats(FIXTURE_USER_ID, {
         chats: [known],
@@ -517,8 +585,8 @@ describe('a private chat on this device', () => {
       });
       const { data } = await render(open);
       const [entry] = data().messages.items;
-      expect(entry?.local).toBe('pending');
-      expect(data().seal?.standing).toEqual({ [FIRST]: 'waiting' });
+      expect(entry?.local).toBe('failed');
+      expect(data().seal?.standing).toEqual({});
       await run(() => entry?.onRetry?.());
       expect(open.chats.sendAgain).toHaveBeenCalledWith({ message: FIRST });
     },
@@ -865,7 +933,7 @@ describe('a private chat on this device', () => {
       unmount();
       open.chats.thread.mockReturnValue(new Promise(() => undefined));
       writeMeToCache(queryClient.get(), fixtureMe());
-      const { result } = renderHookWithClient(() => useSealedThreadViewModel(ID, open));
+      const { result } = renderHookWithClient(() => useSealedThreadViewModel(ID, open, onSync));
       await flush();
       expect(result.current.status).toBe('loading');
     });
@@ -1053,6 +1121,7 @@ describe('a private chat on this device', () => {
 
   it('a block hides the chat on the device as well', async () => {
     const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    showPrivateChats({ status: 'open', open });
     const { data } = await render(open);
     await run(() => {
       data().block.onOpen({ userId: OTHER_ID, handle: 'dana.okafor' });
@@ -1165,7 +1234,13 @@ describe('a private chat on this device', () => {
     const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, ...chat }] });
     open.now.device = { ...open.now.device, state };
     const { data } = await render(open);
-    expect(data().seal?.shut?.reason).toBe(reason);
+    const shut = data().seal?.shut;
+    expect(shut?.reason).toBe(reason);
+    if (shut?.reason === 'notLinked') {
+      // Its texts are still here: a fresh start keeps them.
+      act(shut.onSync);
+      expect(onSync).toHaveBeenLastCalledWith(true);
+    }
     await run(() => {
       data().composer.onSend('Hello');
     });

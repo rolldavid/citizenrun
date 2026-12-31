@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PROVIDER_CREDIT_LINKS } from '@/features/onboarding/components/location-messages';
-import * as fixtures from '@/features/onboarding/view-models/location.fixtures';
+import * as fixtures from '@/features/onboarding/view-models/__fixtures__/location-flow';
 import { renderWithProviders } from '@/test/render';
 import { ADDRESS_QUIET_MS } from '@/ui/components/address-field';
 import { size } from '@/ui/tokens';
@@ -370,7 +370,7 @@ describe('LocationControlsView', () => {
 
   it('says what the lookup found on the field', () => {
     const cases = [
-      [fixtures.locationNeedStreet, 'Add a street address.'],
+      [fixtures.locationNeedStreet, 'Enter an address or a ZIP code.'],
       [
         fixtures.locationNotFound,
         'We could not find that address. Check it, or use your location.',

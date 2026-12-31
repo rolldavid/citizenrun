@@ -127,3 +127,18 @@ export function territoryAt(lat: number, lng: number): Territory | null {
   }
   return null;
 }
+
+/** The ZIP codes of each territory: the first three digits, or the first and the last whole code. */
+const TERRITORY_ZIPS: readonly (readonly [from: string, to: string, Territory])[] = [
+  ['00600', '00799', 'PR'],
+  ['00800', '00899', 'VI'],
+  ['00900', '00999', 'PR'],
+  ['96799', '96799', 'AS'],
+  ['96910', '96932', 'GU'],
+  ['96950', '96952', 'MP'],
+];
+
+/** The territory a five-digit ZIP code is in, or null: we hold no centre for the ones of a territory. */
+export function territoryOfZip(zip: string): Territory | null {
+  return TERRITORY_ZIPS.find(([from, to]) => zip >= from && zip <= to)?.[2] ?? null;
+}

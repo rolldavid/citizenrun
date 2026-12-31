@@ -15,6 +15,7 @@ import {
   blockUser,
   listChatDevices,
   listMyBlocks,
+  reportFromProtectedChat,
   unblockUser,
 } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
@@ -22,13 +23,15 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import {
+  heldPrivately,
   isPrivateOnly,
   isStranger,
   privateStandingOf,
+  showFailed,
   showPrivateChats,
 } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
-import { noteOpen } from '@/lib/private-chats-note';
+import { noteOpen, noteSettled } from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
@@ -38,7 +41,7 @@ import { readAgain } from '@/lib/realtime/read-again';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
-import type { Keep, PrivateParts } from '@/platform/private-core';
+import type { PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -187,7 +190,7 @@ async function fetching(fetch: () => Promise<null>): Promise<null> {
 }
 
 /** A frame about private chats. It is a hint: what counts is what the engine then reads. */
-function take(raw: unknown, chats: ProtectedChats): void {
+function take(raw: unknown, { chats, readBlocked }: OpenChats): void {
   if (typeof raw !== 'object' || raw === null) return;
   const frame: Readonly<Record<string, unknown>> = { ...raw };
   const { type, chat, head, own, message, isOwn } = frame;
@@ -216,6 +219,10 @@ function take(raw: unknown, chats: ProtectedChats): void {
       if (isId(chat) && isId(message) && typeof isOwn === 'boolean') {
         tell(chats.heardRead({ chat, message, isOwn }));
       }
+      return;
+    case 'rooms_reset':
+      // Somebody was blocked or unblocked on another device. Not every connection is told of it.
+      readBlocked().catch(nothing);
   }
 }
 
@@ -231,6 +238,7 @@ function chatsElsewhere(
   startFresh: () => Promise<null>,
 ): ProtectedChats {
   const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
+  const onlyHere = onlyWhile(() => sessionOwner() === account && !storage.isSessionElsewhere());
   return {
     device: () =>
       Promise.resolve({
@@ -259,7 +267,12 @@ function chatsElsewhere(
     deleteChat: refuse,
     accept: refuse,
     block: refuse,
-    report: refuse,
+    // It needs no device: the server is told who it is, and has them blocked as well.
+    report: async ({ id, person }) => {
+      await onlyHere(reportFromProtectedChat)({ id, person });
+      await onlyHere(blockUser)(person);
+      return null;
+    },
     beforeBlocked: refuse,
     setBlocked: refuse,
     numbers: refuse,
@@ -283,16 +296,20 @@ function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
   return runsIn === null ? t('sealed:device.web') : t('sealed:device.browserOn', runsIn);
 }
 
-const NEVER = (): (() => void) => () => undefined;
+/** What such chats have beside their answers: no news, and nobody to hide. */
+const NOTHING_HERE = {
+  onNews: (): (() => void) => () => undefined,
+  readBlocked: () => Promise.resolve(),
+} as const;
 
 /** Opens them on this device, as a new one of the account where it is none yet. */
-function run(account: string, keep: Keep, isFresh: boolean): void {
-  // An answer to a question from an earlier session: nothing begins, and nothing is noted.
+function run(account: string, isFresh: boolean): void {
+  // A press from an earlier session: nothing begins, and nothing is noted.
   if (sessionOwner() !== account) return;
   stop();
   showPrivateChats({ status: 'opening' });
   noteOpen(account);
-  const parts = privateCore.parts(account, keep);
+  const parts = privateCore.parts(account);
   const listeners = new Set<() => void>();
   let isOver = false;
   let isShown = false;
@@ -334,11 +351,8 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
       } catch (error) {
         if (!isOver) {
           stop();
-          showPrivateChats({
-            status: 'failed',
-            onRetry: () => {
-              openPrivateChats(account);
-            },
+          showFailed(() => {
+            openPrivateChats(account);
           });
         }
         throw error;
@@ -350,9 +364,15 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     },
   });
   const chats = chatsThrough(pages);
+  // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
+  const readBlocked = async (): Promise<void> => {
+    const asked = await chats.beforeBlocked(null);
+    await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
+  };
   const open: OpenChats = {
     chats,
     place: 'here',
+    readBlocked,
     onNews: (listener) => {
       listeners.add(listener);
       return () => {
@@ -371,11 +391,6 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     const device = await chats.device(null).catch(nothing);
     if (device !== null && device.state !== 'new') show();
   };
-  // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
-  const readBlocked = async (): Promise<void> => {
-    const asked = await chats.beforeBlocked(null);
-    await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
-  };
   const sync = (): void => {
     fetching(() => chats.sync(null)).catch(nothing);
     readBlocked().catch(nothing);
@@ -390,7 +405,7 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     opened: sync,
     closed: () => undefined,
     frame: (raw) => {
-      take(raw, chats);
+      take(raw, open);
     },
   });
   const stopSession = onSessionEnd(stop);
@@ -402,41 +417,32 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     liveRooms.readBeside(null);
     void pages.close();
   };
+  heldPrivately().stop = stop;
 
   void (async () => {
     await chats.sync(null).catch(nothing);
     if (isFresh) await chats.startFresh(null).catch(nothing);
+    const device = await chats.device(null).catch(nothing);
+    // The server knows this browser as a device of the account, in this session.
+    if (isStillHere() && device?.round === 'ready' && device.state !== 'new') noteSettled(account);
     show();
     sync();
   })();
 }
 
-/** Asks what this browser is to keep for a fresh start; closing the question opens nothing. */
-function askForFresh(account: string, onClose: () => void): void {
-  if (sessionOwner() !== account) return;
-  showPrivateChats({
-    status: 'asking',
-    isWanted: true,
-    onKeep: (keep) => {
-      run(account, keep, true);
-    },
-    onClose,
-  });
-}
-
 /** The account has them on other devices: from here one can only start fresh. */
 function showElsewhere(account: string): void {
-  // The question of an earlier session may close, or be pressed, in the next one.
-  if (sessionOwner() !== account) return;
   const startFresh = (): Promise<null> => {
-    askForFresh(account, () => {
-      showElsewhere(account);
-    });
+    run(account, true);
     return Promise.resolve(null);
   };
   showPrivateChats({
     status: 'open',
-    open: { chats: chatsElsewhere(account, 'new', startFresh), onNews: NEVER, place: 'elsewhere' },
+    open: {
+      chats: chatsElsewhere(account, 'new', startFresh),
+      ...NOTHING_HERE,
+      place: 'elsewhere',
+    },
   });
 }
 
@@ -444,18 +450,7 @@ function showNowhere(account: string): void {
   const chats = chatsElsewhere(account, 'active', () =>
     Promise.reject(new AskedError('device_not_active')),
   );
-  showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nowhere' } });
-}
-
-function askFirst(account: string): void {
-  showPrivateChats({
-    status: 'asking',
-    isWanted: false,
-    onKeep: (keep) => {
-      run(account, keep, false);
-    },
-    onClose: () => undefined,
-  });
+  showPrivateChats({ status: 'open', open: { chats, ...NOTHING_HERE, place: 'nowhere' } });
 }
 
 /** Opens the private chats of who is signed in, or shows what stands in the way. */
@@ -469,15 +464,15 @@ export function openPrivateChats(account: string, isPaused = false): void {
     const chats = chatsElsewhere(account, 'active', () =>
       Promise.reject(new AskedError('device_not_active')),
     );
-    showPrivateChats({ status: 'open', open: { chats, onNews: NEVER, place: 'nextVersion' } });
+    showPrivateChats({ status: 'open', open: { chats, ...NOTHING_HERE, place: 'nextVersion' } });
     return;
   }
   showPrivateChats({ status: 'opening' });
   const look = async (): Promise<void> => {
     // What this browser keeps for somebody opens for nobody else, whoever the server names.
-    const kept = isStranger(account) ? null : await privateCore.kept(account);
-    if (kept !== null) {
-      if (isHere()) run(account, kept, false);
+    const isKept = !isStranger(account) && (await privateCore.kept(account));
+    if (isKept) {
+      if (isHere()) run(account, false);
       return;
     }
     if (isPaused || isStranger(account)) {
@@ -486,18 +481,20 @@ export function openPrivateChats(account: string, isPaused = false): void {
       return;
     }
     const onlyHere = onlyWhile(() => isHere() && !storage.isSessionElsewhere());
-    const hasDevices = await onlyHere(hasOwnDevices)();
+    // Another tab may have made this browser a device in between.
+    const isElsewhere = (await onlyHere(hasOwnDevices)()) && !(await privateCore.kept(account));
     if (!isHere()) return;
-    if (hasDevices) showElsewhere(account);
-    else askFirst(account);
+    if (!isElsewhere) {
+      run(account, false);
+      return;
+    }
+    noteSettled(account);
+    showElsewhere(account);
   };
   look().catch(() => {
     if (!isHere()) return;
-    showPrivateChats({
-      status: 'failed',
-      onRetry: () => {
-        openPrivateChats(account, isPaused);
-      },
+    showFailed(() => {
+      openPrivateChats(account, isPaused);
     });
   });
 }

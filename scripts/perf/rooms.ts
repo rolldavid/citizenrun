@@ -1,10 +1,11 @@
 // The load test of one full discussion:
 //   tsx scripts/perf/rooms.ts --server-url <postgres url> [--out <file>] [--members <n>]
 //     [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--joins <n>] [--chats <n>]
-//     [--delay-ms <n>]
+//     [--delay-ms <n>] [--only rush]
 // Makes a database of its own on that server, fills it with made-up people, starts the built API
 // (pnpm --filter @citizenrun/api build) on it and opens the room in so many apps; the steps of
-// rooms-steps.ts follow. Writes the numbers as
+// rooms-steps.ts follow. `--only rush`
+// leaves out all that comes before the crowded rooms and the rush. Writes the numbers as
 // a table to GITHUB_STEP_SUMMARY, or to the terminal, and exits 1 when a limit was not kept. The server
 // has to be on this machine: nothing else is ever touched. Importing this file runs nothing.
 import { execFile, spawn } from 'node:child_process';
@@ -58,7 +59,7 @@ const COST_MESSAGES = 20;
 const SMALL_ROOM = 10;
 const FILL_RATE = 5;
 const USAGE =
-  'usage: tsx scripts/perf/rooms.ts --server-url <postgres url> [--out <file>] [--members <n>] [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--joins <n>] [--chats <n>] [--delay-ms <n>]';
+  'usage: tsx scripts/perf/rooms.ts --server-url <postgres url> [--out <file>] [--members <n>] [--apps <n,n>] [--rates <n,n>] [--minutes <n>] [--fill <n>] [--joins <n>] [--chats <n>] [--delay-ms <n>] [--only rush]';
 
 export type RoomsArgs = {
   serverUrl: string;
@@ -73,6 +74,7 @@ export type RoomsArgs = {
   /** Discussions in the long lists of chats. */
   chats: number;
   delayMs: number;
+  onlyRush: boolean;
 };
 
 /** A bad argument; its message names the flag and never repeats a value. */
@@ -115,6 +117,10 @@ export function parseRoomsArgs(argv: readonly string[]): RoomsArgs {
     throw new RoomsArgsError('--server-url takes the address of a server on this machine');
   }
   const out = take('--out', '');
+  const only = take('--only', '');
+  if (only !== '' && only !== 'rush') {
+    throw new RoomsArgsError('--only takes rush');
+  }
   const args = {
     serverUrl,
     out: out === '' ? null : out,
@@ -126,6 +132,7 @@ export function parseRoomsArgs(argv: readonly string[]): RoomsArgs {
     joins: one('--joins', '5000', 1, 20_000),
     chats: one('--chats', '2000', 1, 2_000),
     delayMs: one('--delay-ms', '1', 0, 50),
+    onlyRush: only === 'rush',
   };
   const [unknown] = given.keys();
   if (unknown !== undefined) {
@@ -594,7 +601,7 @@ async function measure(args: RoomsArgs): Promise<RoomsReport> {
     });
     const phases: PhaseResult[] = [];
     let fill: FillResult | null = null;
-    for (const [index, apps] of args.apps.entries()) {
+    for (const [index, apps] of args.onlyRush ? [] : args.apps.entries()) {
       await open.openApps(apps);
       for (const perSecond of args.rates) {
         phases.push(...(await run([fullRoom(apps)], perSecond)));
@@ -617,6 +624,7 @@ async function measure(args: RoomsArgs): Promise<RoomsReport> {
         readers: accounts(args.members + joiners + 1, LIST_READERS),
         chats: args.chats,
         rushers: accounts(args.members - args.joins + 1, args.joins),
+        onlyRush: args.onlyRush,
         run,
       },
       phases,

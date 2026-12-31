@@ -1,4 +1,8 @@
 import type { DirectoryReader } from './types.ts';
+import {
+  NE_UNION_SCHOOL_BOARDS_ME,
+  readNeUnionSchoolBoards,
+} from '../../../sources/state-local-rosters/ne-union-school-boards.ts';
 import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   ME_MPA_DISTRICT_ATTORNEYS,
@@ -20,6 +24,10 @@ import {
   ME_DEMOCRATIC_STATE_COMMITTEE,
   readMeDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/me-party-batch1.ts';
+import {
+  ME_SOUTH_PORTLAND_WARDS,
+  readMeSouthPortlandWards,
+} from '../../../sources/state-local-rosters/me-ward-officials.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [ME_MCCA_COUNTY_OFFICIALS.key, readMeMccaCountyOfficials],
@@ -27,6 +35,8 @@ export const READERS: readonly DirectoryReader[] = [
   [ME_MACD_CONSERVATION_WEBSITES.key, readMeMacdConservationWebsites],
   [ME_MRDA_DEEDS_WEBSITES.key, readMeMrdaDeedsWebsites],
   [ME_DEMOCRATIC_STATE_COMMITTEE.key, readMeDemocraticStateCommittee],
+  [NE_UNION_SCHOOL_BOARDS_ME.key, (ctx) => readNeUnionSchoolBoards(ctx, 'ME')],
+  [ME_SOUTH_PORTLAND_WARDS.key, (ctx) => readMeSouthPortlandWards(ctx)],
   civicPatchVerifiedReader('ME'),
 ];
 

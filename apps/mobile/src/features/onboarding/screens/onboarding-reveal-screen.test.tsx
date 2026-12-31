@@ -242,7 +242,6 @@ describe('OnboardingRevealScreenView', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
 
     expect(screen.queryByTestId('onboarding.reveal-may-include')).toBeNull();
-    expect(screen.queryByTestId('onboarding.reveal-approximate')).toBeNull();
   });
 
   it('gives the heading the focus', () => {
@@ -302,14 +301,12 @@ describe('OnboardingRevealScreenView', () => {
     );
   });
 
-  it('names the districts that may include the person, and says the location is approximate', () => {
+  it('names the districts that may include the person in one line, and asks for no address', () => {
     draw(fixtures.revealApproximate, STILL);
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toBe(
       '2 more districts may include you.',
     );
-    expect(screen.getByTestId('onboarding.reveal-approximate').textContent).toBe(
-      'Based on your approximate location. Add your address for exact districts.',
-    );
+    expect(document.body.textContent).not.toMatch(/address/i);
     // They are named in that one line: neither drawn, nor counted, nor given a row.
     expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
     expect(screen.getAllByTestId(ROW)).toHaveLength(14);
@@ -398,7 +395,6 @@ describe('OnboardingRevealScreenView', () => {
     draw(fixtures.revealApproximate, {}, 6);
     expect(rowNames()).toHaveLength(6);
     expect(screen.queryByTestId('onboarding.reveal-may-include')).toBeNull();
-    expect(screen.queryByTestId('onboarding.reveal-approximate')).toBeNull();
     // A pin holds the step under reduced motion too, as a capture is taken.
     draw(fixtures.revealSequence, STILL, 6);
     expect(rowNames()).toHaveLength(6);
@@ -437,9 +433,8 @@ describe('OnboardingRevealScreenView', () => {
     expect(rowNames().join('|')).not.toContain('Fixture Unmapped Ward');
     expect(screen.queryByTestId(SUMMARY)).toBeNull();
     expect(screen.queryByTestId('onboarding.reveal-may-include')).toBeNull();
-    expect(screen.queryByTestId('onboarding.reveal-approximate')).toBeNull();
 
-    // The last district: the line with both figures, every row, the caption and the notice.
+    // The last district: the line with both figures, every row and the caption.
     draw(vm, {}, 14);
     const line = screen.getByTestId(SUMMARY);
     expect(line.textContent).toBe('You live in 15 districts with 38\u00a0elected\u00a0offices.');
@@ -454,14 +449,12 @@ describe('OnboardingRevealScreenView', () => {
     expect(screen.getByTestId('onboarding.reveal-may-include').textContent).toContain(
       '2 more districts may include you.',
     );
-    expect(screen.getByTestId('onboarding.reveal-approximate')).toBeTruthy();
     expect(heldLines()).toEqual([]);
 
     draw(fixtures.revealApproximate, {}, fixtures.revealApproximate.districts.length);
     expect(screen.getByTestId(SUMMARY).textContent).toBe(FOURTEEN);
     expect(rowNames()).toHaveLength(fixtures.revealApproximate.rows.length);
     expect(screen.getByTestId('onboarding.reveal-may-include')).toBeTruthy();
-    expect(screen.getByTestId('onboarding.reveal-approximate')).toBeTruthy();
   });
 
   it('the line takes focus when it arrives', () => {

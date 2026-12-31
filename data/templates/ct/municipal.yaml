@@ -84,6 +84,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(a); the Mayor is the chief executive officer, Hartford Charter ch. V, § 1'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -173,6 +177,10 @@ government_types:
             citation: 'Hartford Charter ch. IV, § 2(h)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -242,6 +250,10 @@ government_types:
             citation: 'Hartford Charter ch. VI, § 2(d)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -301,6 +313,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -379,6 +395,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(a); the Mayor is the chief executive officer, Waterbury Charter § 1B-2'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -443,6 +463,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-135b(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -499,6 +523,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-232j, provisional ballots at federal elections'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -550,6 +578,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -636,6 +668,10 @@ government_types:
             citation: 'Waterbury Charter § 3A-2(f)(1)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -710,6 +746,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-229(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -779,6 +819,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-229(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -842,6 +886,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 8-1(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -898,6 +946,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -954,6 +1006,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1010,6 +1066,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1192,6 +1252,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(a); the first selectman is the chief executive officer, § 7-12a'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1275,6 +1339,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1346,6 +1414,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(b)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1454,6 +1526,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(b)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1562,6 +1638,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 12-65b(a)(1)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1673,6 +1753,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-232j, provisional ballots at federal elections'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1813,6 +1897,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-400, budget approval and authorized investments, towns under § 7-359'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -1959,6 +2047,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 12-130(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2051,6 +2143,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 12-113, assessment reductions subject to statutory procedures'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2114,6 +2210,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(a); the first selectman is the chief executive officer, § 7-12a'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2177,6 +2277,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-474(b)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2225,6 +2329,10 @@ government_types:
         powers: *ct-town-clerk-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2276,6 +2384,10 @@ government_types:
         powers: *ct-town-treasurer-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2328,6 +2440,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 12-130(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2381,6 +2497,10 @@ government_types:
         powers: *ct-town-board-of-assessment-appeals-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2446,6 +2566,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 9-229(a), appointment of moderators'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2619,6 +2743,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 7-344'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2631,6 +2759,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'At each such election thereafter, the town shall elect, in the same manner as the town officers are elected, two electors of such town as members of such board of finance to serve for six years.'
+          citation: 'Conn. Gen. Stat. § 9-202'
       # Union's elected board of finance (May municipal election; Conn. Gen. Stat. §§ 7-340, 9-202).
       - key: union-board-of-finance
         office_type: township-officer
@@ -2671,6 +2804,10 @@ government_types:
         powers: *ct-town-board-of-finance-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2683,6 +2820,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'At each such election thereafter, the town shall elect, in the same manner as the town officers are elected, two electors of such town as members of such board of finance to serve for six years.'
+          citation: 'Conn. Gen. Stat. § 9-202'
       # Elected constables in the 39 November towns whose Register entry lists them
       # (Conn. Gen. Stat. § 9-200: not more than seven constables; exact count varies by town).
       - key: town-constables
@@ -2771,6 +2913,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2823,6 +2969,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2884,6 +3034,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2942,6 +3096,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -2998,6 +3156,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3077,6 +3239,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3141,6 +3307,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3218,6 +3388,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3276,6 +3450,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3345,6 +3523,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3411,6 +3593,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3467,6 +3653,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3524,6 +3714,10 @@ government_types:
         powers: *ct-planning-zoning-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3595,6 +3789,10 @@ government_types:
             citation: 'Conn. Gen. Stat. § 8-5(a)'
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3723,6 +3921,10 @@ government_types:
         powers: *ct-zba-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3784,6 +3986,10 @@ government_types:
         powers: *ct-zba-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3840,6 +4046,10 @@ government_types:
         powers: *ct-zba-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3896,6 +4106,10 @@ government_types:
         powers: *ct-zba-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -3952,6 +4166,10 @@ government_types:
         powers: *ct-zba-powers
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4016,6 +4234,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4089,6 +4311,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4149,6 +4375,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4221,6 +4451,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4282,6 +4516,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4342,6 +4580,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4402,6 +4644,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4462,6 +4708,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4526,6 +4776,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4583,6 +4837,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4640,6 +4898,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4696,6 +4958,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4752,6 +5018,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4808,6 +5078,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4864,6 +5138,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4923,6 +5201,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -4980,6 +5262,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
@@ -5036,6 +5322,10 @@ government_types:
         powers: []
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_113.htm'
+          quote: 'Unless otherwise specifically provided in the general statutes, any municipality or subdivision thereof, through its legislative body, may fix the compensation of its officials and employees, subject to the approval of its budget authority.'
+          citation: 'Conn. Gen. Stat. § 7-460'
         pay_range: null
         benefits: null
         eligibility:
