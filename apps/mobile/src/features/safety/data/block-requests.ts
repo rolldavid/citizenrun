@@ -26,17 +26,14 @@ async function asking(
 export function blockUser(userId: string): Promise<Outcome<void>> {
   return asking(
     () => requestBlock(userId),
-    ({ chats }) => chats.block({ person: userId, isBlocked: true }),
+    ({ chats }) => chats.heardBlock({ person: userId, isBlocked: true }),
   );
 }
 
-/**
- * Unblocks a user (E-USR-08). The private chats read the list again: told of the unblocking itself, they
- * would tell the server once more, and could undo a newer block from another device with it.
- */
+/** Unblocks a user (E-USR-08). Their private chat is here again at once. */
 export function unblockUser(userId: string): Promise<Outcome<void>> {
   return asking(
     () => requestUnblock(userId),
-    ({ readBlocked }) => readBlocked(),
+    ({ chats }) => chats.heardBlock({ person: userId, isBlocked: false }),
   );
 }

@@ -120,6 +120,38 @@ it('has the chats of this device wait for the answer outside of Chats, and not f
   expect(read).not.toHaveBeenCalled();
 });
 
+it('drops the question of the person before, and asks the next one at once', async () => {
+  chatsMark.heard(QUEUE, client);
+  await pass(1);
+  // This one waits for its turn as the session ends.
+  chatsMark.heard(QUEUE, client);
+  chatsMark.forget();
+  read.mockClear();
+  const fetched = vi.fn();
+  void chatsMark.beforeFetch(client).then(fetched);
+  await pass(1);
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(fetched).toHaveBeenCalledTimes(1);
+  await pass(10_000);
+  expect(read).toHaveBeenCalledTimes(1);
+  // Nor does an answer for them light anything for whoever comes next.
+  let answer: () => void = () => undefined;
+  read.mockReturnValueOnce(
+    new Promise((resolve) => {
+      answer = () => {
+        resolve({ threads: 0, waiting: true });
+      };
+    }),
+  );
+  chatsMark.forget();
+  chatsMark.heard(QUEUE, client);
+  await pass(1);
+  chatsMark.forget();
+  answer();
+  await pass(1);
+  expect(isLit()).toBe(false);
+});
+
 it('goes out with the way to Chats, stays out there, and says so to the other tabs', async () => {
   const told = vi.spyOn(storage, 'announceChatsSeen');
   chatsMark.answered(true);

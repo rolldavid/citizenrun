@@ -131,7 +131,7 @@ async function threadReady(page: Page): Promise<void> {
   await expect(page.getByTestId(messages.bubble).first()).toBeVisible();
 }
 
-test('messages arrive live, requests wait, and polling covers a closed socket', async ({
+test('messages arrive live, somebody new stands in the list, and polling covers a closed socket', async ({
   browser,
 }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
@@ -217,10 +217,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     expect(fourth.status(), 'E-MSG-05 refuses a fourth request message').toBe(422);
     expect(ErrorEnvelopeSchema.parse(await fourth.json()).error.code).toBe('awaiting_reply');
     await withLiveSocket(bInbox, () => bInbox.goto('/chats'));
-    const requestsRow = bInbox.getByTestId(messages.requestsRow);
-    await expect(requestsRow).toContainText(/[1-9]/);
-    await requestsRow.click();
-    // The inbox stays in the document behind the requests of a phone, with older requests of these words.
+    // Older ones of these words may stand there too.
     const rows = bInbox.getByTestId(messages.row).filter({ visible: true });
     const requestRow = rows
       .filter({ hasText: REQUESTS[2] })
@@ -228,7 +225,6 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
       .first();
     await expect(requestRow).toBeVisible();
     await expectNoA11yViolations(bInbox);
-    await shot(bInbox, 'messages-requests', { mask: timeMasks(bInbox) });
     await requestRow.click();
     await threadReady(bInbox);
     await expectOnlyRead(bInbox);
@@ -238,7 +234,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     // Step 4b: a declined request stays pending for its sender.
     const d = await pickFreshRequester(browser, DECLINED_POOL, b.id);
     others.push(d);
-    await withLiveSocket(bInbox, () => bInbox.goto('/chats/requests'));
+    await withLiveSocket(bInbox, () => bInbox.goto('/chats'));
     const declinedRequest = await sendByApi(d, b.id, DECLINED);
     const declinedRow = bInbox.getByTestId(messages.row).filter({ hasText: DECLINED });
     await expect(declinedRow).toBeVisible({ timeout: LIVE_MS });
@@ -247,7 +243,7 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
       { headers: await apiHeaders(b.page) },
     );
     expect(declined.ok(), 'E-MSG-08 declines the request').toBe(true);
-    await withLiveSocket(bInbox, () => bInbox.goto('/chats/requests'));
+    await withLiveSocket(bInbox, () => bInbox.goto('/chats'));
     await expect(bInbox.getByTestId(messages.row).first()).toBeVisible();
     await expect(declinedRow).toHaveCount(0);
     const dHeaders = await apiHeaders(d.page);

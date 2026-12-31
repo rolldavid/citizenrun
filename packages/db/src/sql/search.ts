@@ -67,12 +67,12 @@ select coalesce(
      join districts d on d.id = ud.district_id
      join jurisdictions j on j.id = d.jurisdiction_id
     where ud.user_id = ${viewerId} and d.level = 'state' and d.retired_at is null
-    order by j.state limit 1),
+    order by ud.share_rank nulls last, j.state limit 1),
   (select j.state from user_districts ud
      join districts d on d.id = ud.district_id
      join jurisdictions j on j.id = d.jurisdiction_id
     where ud.user_id = ${viewerId} and d.retired_at is null
-    group by j.state order by count(*) desc, j.state limit 1)
+    group by j.state order by min(ud.share_rank) nulls last, count(*) desc, j.state limit 1)
 ) as state`,
     'objects',
   );

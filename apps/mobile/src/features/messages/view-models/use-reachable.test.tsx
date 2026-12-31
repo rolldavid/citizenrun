@@ -2,7 +2,7 @@ import type { Me } from '@citizenrun/shared';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { noteOpen, noteSettled } from '@/lib/private-chats-note';
+import { noteOpen, noteSettled, noteWaiting } from '@/lib/private-chats-note';
 import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import { endSession, nameSession } from '@/lib/session-generation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
@@ -56,6 +56,17 @@ it('makes this browser reachable for whoever is here, away from Chats, once the 
   expect(openPrivateChats).toHaveBeenCalledExactlyOnceWith(said.id, false);
   // Nobody waits for them: what fails is no error on a page of Chats later.
   expect(heldPrivately().isAhead).toBe(true);
+});
+
+it('opens them on any page while a text waits here, also where all else is settled', async () => {
+  noteSettled(said.id);
+  noteWaiting(said.id, true);
+  renderHook(() => {
+    useReachable(meWith(true));
+  });
+  linksFake.beQuiet();
+  await wait(5_000);
+  expect(openPrivateChats).toHaveBeenCalledExactlyOnceWith(said.id, false);
 });
 
 const nothing = (): void => undefined;

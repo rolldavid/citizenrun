@@ -1,4 +1,4 @@
-import { assertNever, localDateTimeIn, notificationDeepLink } from '@citizenrun/shared';
+import { assertNever, notificationDeepLink } from '@citizenrun/shared';
 import type {
   ActivityRoomRef,
   NotificationView,
@@ -254,12 +254,9 @@ export function claimPromptPeople(pages: readonly NotificationsPage[]): PersonSu
   return people;
 }
 
-/** The calendar day ('YYYY-MM-DD') of an instant in the given zone, never the host's. */
-export function localDayOf(iso: string, zone: string): string {
-  return localDateTimeIn(zone, new Date(iso)).date;
-}
-
 type RowCallbacks = {
+  /** Whether the row is new on this visit. */
+  isFresh: (n: NotificationView) => boolean;
   onOpen: (n: NotificationView) => void;
   onToggleFollow: (user: UserSummary) => void;
   claimAction: (n: ClaimPrompt) => ClaimAction | null;
@@ -269,6 +266,7 @@ function rowOf(n: NotificationView, callbacks: RowCallbacks): ActivityRow {
   return {
     notification: n,
     href: activityHref(n),
+    fresh: callbacks.isFresh(n),
     action:
       n.type === 'claim_prompt'
         ? callbacks.claimAction(n)
@@ -279,34 +277,25 @@ function rowOf(n: NotificationView, callbacks: RowCallbacks): ActivityRow {
   };
 }
 
-/** The pinned rows of the first page apart; every page's items grouped by local day, newest day first. */
-export function buildActivity(input: {
-  pages: readonly NotificationsPage[];
-  zone: string;
-  onOpen: (n: NotificationView) => void;
-  onToggleFollow: (user: UserSummary) => void;
-  /** The action of every claim_prompt row, wherever it sits; never called for another type. */
-  claimAction: (n: ClaimPrompt) => ClaimAction | null;
-}): { pinned: ActivityRow[]; days: { date: string; rows: ActivityRow[] }[] } {
-  const first = input.pages[0];
-  const pinned = (first?.pinned ?? []).filter(isShownInActivity).map((n) => rowOf(n, input));
-  const byDay = new Map<string, ActivityRow[]>();
-  for (const page of input.pages) {
-    for (const n of page.items) {
-      if (!isShownInActivity(n)) continue;
-      const date = localDayOf(n.createdAt, input.zone);
-      const rows = byDay.get(date);
-      if (rows === undefined) {
-        byDay.set(date, [rowOf(n, input)]);
-      } else {
-        rows.push(rowOf(n, input));
-      }
-    }
-  }
-  const days = [...byDay.entries()]
-    .map(([date, rows]) => ({ date, rows }))
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  return { pinned, days };
+/** A changed deadline and the end of a government stand before the other rows that stay first. */
+function isUrgent(n: NotificationView): boolean {
+  return n.type === 'deadline_changed' || n.type === 'government_ends';
+}
+
+/**
+ * Every row in one list, newest first. What the server keeps first while it is unread stays first
+ * for the whole visit that reads it, and stands among the others from the next one on.
+ */
+export function buildActivity(
+  input: RowCallbacks & { pages: readonly NotificationsPage[] },
+): ActivityRow[] {
+  const items = input.pages.flatMap((page) => page.items).filter(isShownInActivity);
+  const isFirst = (n: NotificationView): boolean => n.pinned && input.isFresh(n);
+  const first = [
+    ...(input.pages[0]?.pinned ?? []).filter(isShownInActivity),
+    ...items.filter(isFirst),
+  ].sort((a, b) => Number(isUrgent(b)) - Number(isUrgent(a)) || (a.id < b.id ? 1 : -1));
+  return [...first, ...items.filter((n) => !isFirst(n))].map((n) => rowOf(n, input));
 }
 
 /** Every row of the loaded pages, the pinned ones of the first page among them. */
@@ -314,7 +303,7 @@ export function loadedRows(pages: readonly NotificationsPage[]): NotificationVie
   return [...(pages[0]?.pinned ?? []), ...pages.flatMap((page) => page.items)];
 }
 
-/** The newest id of the rows given, up to which "Mark all as read" reaches; null with none. */
+/** The newest id of the rows given, up to which opening the page reads; null with none. */
 export function newestId(rows: readonly NotificationView[]): string | null {
   // The text of two version 7 ids sorts as their times do.
   return rows.reduce<string | null>(

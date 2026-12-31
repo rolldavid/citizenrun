@@ -39,7 +39,7 @@ const PARAGRAPHS = [
   'Deleting your account removes your profile, follows, runs and messages.',
   'It finishes within 24 hours.',
   'It cannot be undone.',
-  "On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there.",
+  'Your private chats are deleted from our servers. What the other person already has stays.',
 ];
 
 const KEPT = [

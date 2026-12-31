@@ -66,6 +66,9 @@ export const SELECTORS = {
     // Each district's row.
     revealRow: 'onboarding.reveal-row',
     revealMayInclude: 'onboarding.reveal-may-include',
+    // A district that may include the person, and the control that shows more of them.
+    revealMayRow: 'onboarding.reveal-may-row',
+    revealMayMore: 'onboarding.reveal-may-more',
     revealContinue: 'onboarding.reveal-continue',
   },
   // The window that shares an office, a person, a vote, a period's money or a result.
@@ -285,8 +288,6 @@ export const SELECTORS = {
     list: 'activity.list',
     // Each notification row.
     row: 'activity.row',
-    // Beside the newest day while something is unread.
-    markAllRead: 'activity.mark-all-read',
     pushEnable: 'activity.push-enable',
     pushSettings: 'activity.push-settings',
     emptyExplore: 'activity.empty-explore',
@@ -297,16 +298,14 @@ export const SELECTORS = {
     claimAction: 'activity.claim-action',
   },
   messages: {
-    // The list of chats of the inbox, and of requests; the quiet row that leads to them.
+    // The list of chats.
     inbox: 'messages.inbox',
-    requestsList: 'messages.requests',
-    requestsRow: 'messages.requests-row',
     filterAll: 'messages.filter-all',
     filterDm: 'messages.filter-dm',
     filterGroup: 'messages.filter-group',
     filterDiscussion: 'messages.filter-discussion',
     newMessage: 'messages.new',
-    // Each chat, and each request.
+    // Each chat.
     row: 'messages.row',
     // New chat: a person, a group, or a discussion; then its steps.
     newDirect: 'messages.new-direct',
@@ -341,7 +340,8 @@ export const SELECTORS = {
     waitError: 'messages.wait-error',
     // The line under the app bar of a help thread while the candidate has no approved claim.
     unverified: 'messages.unverified',
-    // Accept, in the composer's place in a private request.
+    // The bar over a chat with somebody new, and its Accept.
+    request: 'messages.sealed-request',
     requestAccept: 'messages.request-accept',
     // The button that opens the conversation's menu, and the way to the page of the other person.
     menu: 'messages.menu',

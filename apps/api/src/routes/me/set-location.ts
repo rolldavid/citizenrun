@@ -82,12 +82,14 @@ export function setLocationHandler(deps: Deps): Handler<RouterEnv, string, SetLo
     const now = deps.clock.now();
     const result = await setLocation(deps, { viewer, platform, body, now });
     // Step 7, after the commit.
+    const districts = await viewerDistricts(deps.db, result.held, result.precision);
+    const certainIds = districts.filter((row) => !row.approximate).map((row) => row.district.id);
     return respond(c, LocationResultSchema, {
       outcome: result.outcome,
       territory: result.territory,
-      districts: await viewerDistricts(deps.db, result.districtIds, result.precision),
-      exactDistrictCount: result.exactIds.length,
-      officeCount: await countOfficesInDistricts(deps.db, result.exactIds),
+      districts,
+      exactDistrictCount: certainIds.length,
+      officeCount: await countOfficesInDistricts(deps.db, certainIds),
       me: await loadMe(deps, { userId, sessionId, now, client }),
     });
   };

@@ -1,11 +1,9 @@
-import type { ConversationView, TFunction } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import type { ChatThread } from '../view-models/inbox.types';
 
-import type { ChatThread, ConversationEntry } from '../view-models/inbox.types';
-
-import { chatPreview, chatTime, presentChatRow, presentRequestRow } from './present-chat-row';
+import { chatPreview, chatTime, presentChatRow } from './present-chat-row';
 import type { RowCtx } from './present-chat-row';
 
 /** A stand-in for the translate function: the last part of the key, then its values. */
@@ -149,66 +147,5 @@ describe('presentChatRow', () => {
     expect(row({}, true)).toMatchObject({ unread: false, selected: true });
     expect(row({}).muted).toBeNull();
     expect(row({ muted: true }).muted).toBe('muted');
-  });
-});
-
-describe('presentRequestRow', () => {
-  type Last = NonNullable<ConversationView['lastMessage']>;
-
-  function request(last: Partial<Last> | null, name: string | null = 'Jo Fixture') {
-    const entry: ConversationEntry = {
-      href: `/chats/dm/${ID}`,
-      conversation: {
-        id: ID,
-        other: fixtureUser({ handle: 'test_jo', name, avatar: null }),
-        state: 'request_incoming',
-        muted: false,
-        unread: true,
-        lastReadId: null,
-        otherLastReadId: null,
-        canSend: false,
-        requestMessagesLeft: null,
-        linksClickable: false,
-        unverifiedCandidate: false,
-        createdAt: '2027-03-04T15:00:00.000Z',
-        lastMessage:
-          last === null
-            ? null
-            : {
-                id: ID,
-                isOwn: false,
-                kind: 'text',
-                sharedType: null,
-                preview: 'A fixture line.',
-                hidden: false,
-                removed: false,
-                createdAt: '2027-03-05T14:42:00.000Z',
-                ...last,
-              },
-      },
-    };
-    return presentRequestRow(entry, t, ctx, false);
-  }
-
-  it('says who asks and the first words', () => {
-    expect(request({})).toMatchObject({
-      title: 'Jo Fixture',
-      detail: '@test_jo',
-      preview: 'A fixture line.',
-      unread: true,
-      href: `/chats/dm/${ID}`,
-    });
-    expect(request({}, null)).toMatchObject({ title: '@test_jo', detail: 'dm' });
-  });
-
-  it('never shows the words of a hidden or a removed message', () => {
-    expect(request({ hidden: true }).preview).toBe('hidden');
-    expect(request({ removed: true, hidden: true }).preview).toBe('removed');
-    expect(request({ removed: true, kind: 'photo' }).preview).toBe('removed');
-    expect(request({ preview: null }).preview).toBe('removed');
-    expect(request({ kind: 'photo', preview: 'Words with it' }).preview).toBe('photo');
-    expect(request({ kind: 'shared', sharedType: 'user' }).preview).toBe('sharedUser');
-    // With no message left, the time is the conversation's own.
-    expect(request(null)).toMatchObject({ preview: 'removed', time: 'yesterday' });
   });
 });

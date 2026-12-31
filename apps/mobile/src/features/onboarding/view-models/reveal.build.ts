@@ -6,7 +6,7 @@ import type { Level, LocationResult, MapMeta } from '@citizenrun/shared';
 import { toMapViewerDistricts } from '@/features/explore';
 import type { MapViewerDistrict } from '@/features/explore';
 
-import type { DistrictRevealViewModel } from './reveal.types';
+import type { DistrictRevealViewModel, RevealRow } from './reveal.types';
 
 /** Where two districts of the same size fall: the level closest to home first (MAP-district-reveal). */
 export const REVEAL_LEVEL_ORDER: readonly Level[] = [
@@ -37,6 +37,10 @@ function drawnDistricts(result: LocationResult): MapViewerDistrict[] {
   );
 }
 
+function toRow(district: MapViewerDistrict): RevealRow {
+  return { id: district.districtId, name: district.name, level: district.level };
+}
+
 /**
  * The reveal's rows: the outlined exact districts smallest box first, ties by level and then name;
  * then the exact districts without an outline, by level and then name. Approximate districts are not rows.
@@ -50,11 +54,7 @@ export function revealRows(result: LocationResult): DistrictRevealViewModel['row
     .sort((a, b) => a.area - b.area || compareLevelThenName(a.district, b.district))
     .map(({ district }) => district);
   const plain = exact.filter((district) => district.outline === null).sort(compareLevelThenName);
-  return [...outlined, ...plain].map((district) => ({
-    id: district.districtId,
-    name: district.name,
-    level: district.level,
-  }));
+  return [...outlined, ...plain].map(toRow);
 }
 
 /** A style URL with the tile version, as the map loads it (MAP-office-map's style URL rule). */
@@ -87,7 +87,9 @@ export function buildDistrictReveal(
     rows: revealRows(result),
     exactDistrictCount: result.exactDistrictCount,
     officeCount: result.officeCount,
-    approximateCount: result.districts.filter((item) => item.approximate).length,
+    mayInclude: toMapViewerDistricts(result.districts.filter((item) => item.approximate)).map(
+      toRow,
+    ),
     precision: result.me.location.precision === 'approx' ? 'approx' : 'exact',
     map: revealMap(meta),
     sequence: true,

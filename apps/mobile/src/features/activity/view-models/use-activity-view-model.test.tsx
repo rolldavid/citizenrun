@@ -1,5 +1,6 @@
 import type { Me, NotificationView, NotificationsPage, PersonSummary } from '@citizenrun/shared';
 import { getListNotificationsInfiniteQueryKey } from '@citizenrun/shared/api';
+import { focusManager } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -157,13 +158,29 @@ async function focus(focused: boolean): Promise<void> {
   await flush();
 }
 
-/** The unread rows of the screen, the pinned ones first. */
-function unreadIds(vm: ActivityViewModel): string[] {
-  const { pinned, days } = readyData(vm);
-  return [...pinned, ...days.flatMap((day) => day.rows)]
-    .filter((row) => !row.notification.read)
+/** The rows drawn as new, in their order. */
+function freshIds(vm: ActivityViewModel): string[] {
+  return readyData(vm)
+    .rows.filter((row) => row.fresh)
     .map((row) => row.notification.id);
 }
+
+function countAtMenu(): number | undefined {
+  return queryClient.get().getQueryData<Me>(meQueryKey())?.unreadNotifications;
+}
+
+const NEW = [PINNED.id, UNREAD_A.id, UNREAD_B.id];
+const NEWEST = [PINNED, UNREAD_A, UNREAD_B, READ_C]
+  .map((n) => n.id)
+  .sort()
+  .at(-1);
+
+/** The list as the server gives it once everything is read. */
+const ALL_READ: NotificationsPage = {
+  items: [PINNED, ...FIRST.items].map((n) => ({ ...n, read: true })),
+  pinned: [],
+  nextCursor: null,
+};
 
 function readyData(vm: ActivityViewModel) {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
@@ -193,98 +210,158 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   queryClientFake.setOnline(true);
+  focusManager.setFocused(undefined);
 });
 
 describe('useActivityViewModel', () => {
-  it('reads no row by being looked at', async () => {
-    answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
+  it('reads everything on opening, once, and still shows what was new', async () => {
+    answer({ '': json(200, FIRST) }, json(200, { unread: 0 }));
     const hook = await render();
     expect(hook.result.current.status).toBe('ready');
     expect(requestsTo('GET', LIST)[0]?.query).toEqual({ limit: String(ACTIVITY_PAGE_SIZE) });
+    expect(readBodies()).toEqual([{ upTo: NEWEST }]);
+    expect(countAtMenu()).toBe(0);
+    expect(freshIds(hook.result.current)).toEqual(NEW);
     await advance(60_000);
-    expect(readBodies()).toEqual([]);
-    expect(unreadIds(hook.result.current)).toEqual([PINNED.id, UNREAD_A.id, UNREAD_B.id]);
+    expect(readBodies()).toHaveLength(1);
+    expect(freshIds(hook.result.current)).toEqual(NEW);
   });
 
-  it('a row is read when it is opened, and its mark goes at once', async () => {
-    answer({ '': json(200, FIRST) }, json(200, { unread: 2 }));
-    const hook = await render();
-    const row = readyData(hook.result.current).days[0]?.rows[0];
-    expect(row?.notification.id).toBe(UNREAD_A.id);
-    act(() => {
-      row?.onOpen();
-    });
-    await flush();
-    expect(readBodies()).toEqual([{ ids: [UNREAD_A.id] }]);
-    expect(unreadIds(hook.result.current)).toEqual([PINNED.id, UNREAD_B.id]);
-    expect(queryClient.get().getQueryData<Me>(meQueryKey())?.unreadNotifications).toBe(2);
-    // An unpinned row needs no new read of the list, and the link itself opens the page.
-    expect(requestsTo('GET', LIST)).toHaveLength(1);
-    expect(routerCalls).toEqual([]);
-  });
-
-  it('an opened pinned row is read, and the list asked again for its place', async () => {
-    answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
-    const hook = await render();
-    const pinnedRow = readyData(hook.result.current).pinned[0];
-    expect(pinnedRow?.notification.id).toBe(PINNED.id);
-    act(() => {
-      pinnedRow?.onOpen();
-    });
-    await flush();
-    expect(readBodies()).toEqual([{ ids: [PINNED.id] }]);
-    expect(requestsTo('GET', LIST)).toHaveLength(2);
-    expect(routerCalls).toEqual([]);
-  });
-
-  it('marks all as read up to the newest row shown, once, and then offers it no more', async () => {
+  it('shows them as new until the page is left', async () => {
     let served = FIRST;
     stub.use([
       { method: 'GET', path: LIST, reply: () => json(200, served) },
       { method: 'POST', path: READ, reply: json(200, { unread: 0 }) },
     ]);
     const hook = await render();
-    const onMarkAllRead = readyData(hook.result.current).onMarkAllRead;
-    const read = (n: NotificationView): NotificationView => ({ ...n, read: true });
-    served = { ...FIRST, items: [...FIRST.pinned, ...FIRST.items].map(read), pinned: [] };
+    served = ALL_READ;
+    // The list comes again while the page is open: nothing changes its place or its color.
+    const order = readyData(hook.result.current).rows.map((row) => row.notification.id);
     act(() => {
-      onMarkAllRead?.();
+      readyData(hook.result.current).onRefresh();
     });
-    // Gone at the press, before the server answers.
-    expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
-    expect(unreadIds(hook.result.current)).toEqual([]);
     await flush();
-    const newest = [PINNED, UNREAD_A, UNREAD_B, READ_C]
-      .map((n) => n.id)
-      .sort()
-      .at(-1);
-    expect(readBodies()).toEqual([{ upTo: newest }]);
-    expect(queryClient.get().getQueryData<Me>(meQueryKey())?.unreadNotifications).toBe(0);
-    expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
-    expect(readyData(hook.result.current).pinned).toEqual([]);
+    expect(readyData(hook.result.current).rows.every((row) => row.notification.read)).toBe(true);
+    expect(readyData(hook.result.current).rows.map((row) => row.notification.id)).toEqual(order);
+    expect(freshIds(hook.result.current)).toEqual(NEW);
+    await focus(false);
+    expect(freshIds(hook.result.current)).toEqual([]);
+    await focus(true);
+    expect(freshIds(hook.result.current)).toEqual([]);
+    expect(readBodies()).toHaveLength(1);
   });
 
-  it('offers mark all as read again when it failed', async () => {
+  it('an opened row is new no more, and the server is not asked again', async () => {
+    answer({ '': json(200, FIRST) }, json(200, { unread: 0 }));
+    const hook = await render();
+    // The list is drawn again with its rows read.
+    await advance(50);
+    const row = readyData(hook.result.current).rows[1];
+    expect(row?.notification.read).toBe(true);
+    expect(row?.notification.id).toBe(UNREAD_A.id);
+    act(() => {
+      row?.onOpen();
+    });
+    await flush();
+    expect(freshIds(hook.result.current)).toEqual([PINNED.id, UNREAD_B.id]);
+    expect(readBodies()).toHaveLength(1);
+    // The link itself opens the page.
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('reads a row that comes while the page is open, and shows it as new', async () => {
+    let served: NotificationsPage = { items: [READ_C], pinned: [], nextCursor: null };
+    stub.use([
+      { method: 'GET', path: LIST, reply: () => json(200, served) },
+      { method: 'POST', path: READ, reply: json(200, { unread: 0 }) },
+    ]);
+    const hook = await render(fixtureMe({ unreadNotifications: 0 }));
+    expect(readBodies()).toEqual([]);
+    const later = declared(9, false);
+    served = { ...served, items: [later, READ_C] };
+    act(() => {
+      readyData(hook.result.current).onRefresh();
+    });
+    await flush();
+    expect(readBodies()).toEqual([{ upTo: later.id }]);
+    expect(freshIds(hook.result.current)).toEqual([later.id]);
+  });
+
+  it('reads nothing while another page or another app is in front', async () => {
+    answer({ '': json(200, FIRST) }, json(200, { unread: 0 }));
+    act(() => {
+      setScreenFocused(false);
+    });
+    const hook = await render();
+    expect(readBodies()).toEqual([]);
+    expect(countAtMenu()).toBe(3);
+    act(() => {
+      focusManager.setFocused(false);
+    });
+    await focus(true);
+    expect(readBodies()).toEqual([]);
+    act(() => {
+      focusManager.setFocused(true);
+    });
+    await flush();
+    expect(readBodies()).toEqual([{ upTo: NEWEST }]);
+    expect(freshIds(hook.result.current)).toEqual(NEW);
+  });
+
+  it('waits for the refresh of a return, so its rows are read with it', async () => {
+    let served = ALL_READ;
+    stub.use([
+      { method: 'GET', path: LIST, reply: () => json(200, served) },
+      { method: 'POST', path: READ, reply: json(200, { unread: 0 }) },
+    ]);
+    const hook = await render(fixtureMe({ unreadNotifications: 0 }));
+    await focus(false);
+    const later = declared(9, false);
+    served = { ...ALL_READ, items: [later, ...ALL_READ.items] };
+    writeMeToCache(queryClient.get(), fixtureMe({ unreadNotifications: 1 }));
+    await focus(true);
+    expect(readBodies()).toEqual([{ upTo: later.id }]);
+    expect(freshIds(hook.result.current)).toEqual([later.id]);
+    expect(countAtMenu()).toBe(0);
+  });
+
+  it('a failure puts the count back, and the next visit tries again', async () => {
     answer({ '': json(200, FIRST) }, apiError(500, 'internal'));
     const hook = await render();
+    await advance(60_000);
+    expect(readBodies()).toHaveLength(1);
+    expect(countAtMenu()).toBe(3);
+    expect(freshIds(hook.result.current)).toEqual(NEW);
+    answer({ '': json(200, FIRST) }, json(200, { unread: 2 }));
+    // A row that is opened meanwhile is told to the server by itself.
     act(() => {
-      readyData(hook.result.current).onMarkAllRead?.();
+      readyData(hook.result.current).rows[1]?.onOpen();
     });
     await flush();
-    expect(unreadIds(hook.result.current)).toEqual([PINNED.id, UNREAD_A.id, UNREAD_B.id]);
-    expect(readyData(hook.result.current).onMarkAllRead).not.toBeNull();
+    expect(readBodies().at(-1)).toEqual({ ids: [UNREAD_A.id] });
+    expect(freshIds(hook.result.current)).toEqual([PINNED.id, UNREAD_B.id]);
+    answer({ '': json(200, FIRST) }, json(200, { unread: 0 }));
+    await focus(false);
+    await focus(true);
+    expect(readBodies()).toHaveLength(3);
+    expect(readBodies().at(-1)).toEqual({ upTo: NEWEST });
+    expect(countAtMenu()).toBe(0);
   });
 
-  it('offers it while the count of the menu is not zero, though no row shown is unread', async () => {
+  it('clears the count though no row shown is unread', async () => {
     const quiet = { items: [READ_C], pinned: [], nextCursor: 'more' };
     answer({ '': json(200, quiet) }, json(200, { unread: 0 }));
-    const hook = await render(fixtureMe({ unreadNotifications: 2 }));
-    expect(readyData(hook.result.current).onMarkAllRead).not.toBeNull();
-    act(() => {
-      readyData(hook.result.current).onMarkAllRead?.();
-    });
-    await flush();
-    expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
+    await render(fixtureMe({ unreadNotifications: 2 }));
+    expect(readBodies()).toEqual([{ upTo: READ_C.id }]);
+    expect(countAtMenu()).toBe(0);
+  });
+
+  it('a count that stays asks once, not again and again', async () => {
+    const quiet = { items: [READ_C], pinned: [], nextCursor: null };
+    answer({ '': json(200, quiet) }, json(200, { unread: 1 }));
+    await render(fixtureMe({ unreadNotifications: 2 }));
+    await advance(60_000);
+    expect(readBodies()).toHaveLength(1);
   });
 
   it('refetches when the tab regains focus', async () => {
@@ -333,9 +410,7 @@ describe('useActivityViewModel', () => {
       'c1',
     ]);
     expect(readyData(hook.result.current).list.status).toBe('end');
-    expect(
-      readyData(hook.result.current).days.flatMap((day) => day.rows.map((r) => r.notification.id)),
-    ).toContain(id(5));
+    expect(readyData(hook.result.current).rows.map((row) => row.notification.id)).toContain(id(5));
 
     act(() => {
       readyData(hook.result.current).list.onEndReached();
@@ -395,11 +470,11 @@ describe('useActivityViewModel', () => {
       expect(readBodies()).toEqual([]);
       // A writing callback does nothing while offline.
       act(() => {
-        readyData(hook.result.current).pinned[0]?.onOpen();
+        readyData(hook.result.current).rows[0]?.onOpen();
       });
       await flush();
       expect(readBodies()).toEqual([]);
-      expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
+      expect(countAtMenu()).toBe(3);
     });
   });
 
@@ -446,8 +521,8 @@ describe('useActivityViewModel', () => {
     });
 
     const hook = await render();
-    const action = () => readyData(hook.result.current).days[0]?.rows[0]?.action ?? null;
-    expect(readyData(hook.result.current).days[0]?.rows[0]?.href).toBe('/u/test_bell');
+    const action = () => readyData(hook.result.current).rows[0]?.action ?? null;
+    expect(readyData(hook.result.current).rows[0]?.href).toBe('/u/test_bell');
     expect(action()).toMatchObject({ kind: 'follow', following: false });
 
     act(() => {
@@ -535,8 +610,8 @@ describe('useActivityViewModel', () => {
       ]);
     }
 
-    function pinnedAction(vm: ActivityViewModel) {
-      return readyData(vm).pinned[0]?.action ?? null;
+    function promptAction(vm: ActivityViewModel) {
+      return readyData(vm).rows[0]?.action ?? null;
     }
 
     // Real timers: the person read answers after the list, and the wait polls for it.
@@ -558,7 +633,7 @@ describe('useActivityViewModel', () => {
       answerWithPrompt(personDetail({ claimStatus: null, claims: true }));
       markNavigationReady();
       const hook = await renderReady();
-      const action = pinnedAction(hook.result.current);
+      const action = promptAction(hook.result.current);
       expect(action).toMatchObject({ kind: 'claim', status: 'idle' });
 
       act(() => {
@@ -568,12 +643,12 @@ describe('useActivityViewModel', () => {
       // The person page is asked for its dialog, then opened.
       expect(takeClaimDialogRequest(PERSON.id)).toBe(true);
       expect(routerCalls).toEqual([{ op: 'push', path: '/c/fixture-candidate-ortiz' }]);
-      // Nothing is sent: no claim, and the prompt is not marked read by the press.
+      // Nothing is sent: no claim, and the opening of the page alone has read the prompt.
       expect(stub.requests.filter((request) => request.path === CLAIM_PATH)).toEqual([]);
-      expect(requestsTo('POST', READ)).toEqual([]);
+      expect(readBodies()).toEqual([{ upTo: PROMPT.id }]);
       const vm = hook.result.current;
-      expect(readyData(vm).pinned.map((row) => row.notification.id)).toEqual([PROMPT.id]);
-      expect(pinnedAction(vm)).toMatchObject({ kind: 'claim', status: 'idle' });
+      expect(readyData(vm).rows.map((row) => row.notification.id)).toEqual([PROMPT.id]);
+      expect(promptAction(vm)).toMatchObject({ kind: 'claim', status: 'idle' });
     });
 
     it('shows a pending claim as sent', async () => {
@@ -581,10 +656,10 @@ describe('useActivityViewModel', () => {
       markNavigationReady();
       const hook = await renderReady();
       await waitFor(() => {
-        expect(pinnedAction(hook.result.current)).toMatchObject({ kind: 'claim', status: 'sent' });
+        expect(promptAction(hook.result.current)).toMatchObject({ kind: 'claim', status: 'sent' });
       });
       act(() => {
-        const action = pinnedAction(hook.result.current);
+        const action = promptAction(hook.result.current);
         if (action?.kind !== 'claim') throw new Error('expected a claim action');
         action.onPress();
       });
@@ -597,15 +672,15 @@ describe('useActivityViewModel', () => {
       answerWithPrompt(personDetail({ claimStatus: null, claims: false }));
       const hook = await renderReady();
       await waitFor(() => {
-        expect(pinnedAction(hook.result.current)).toBeNull();
+        expect(promptAction(hook.result.current)).toBeNull();
       });
-      expect(readyData(hook.result.current).pinned[0]?.notification.id).toBe(PROMPT.id);
+      expect(readyData(hook.result.current).rows[0]?.notification.id).toBe(PROMPT.id);
     });
 
     it('starts idle while the person has not answered', async () => {
       answerWithPrompt({ kind: 'hang' });
       const hook = await renderReady();
-      expect(pinnedAction(hook.result.current)).toMatchObject({ kind: 'claim', status: 'idle' });
+      expect(promptAction(hook.result.current)).toMatchObject({ kind: 'claim', status: 'idle' });
     });
   });
 });

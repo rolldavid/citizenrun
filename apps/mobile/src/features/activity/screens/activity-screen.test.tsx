@@ -1,6 +1,6 @@
-import { createI18n, relativeAge } from '@citizenrun/shared';
+import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -9,14 +9,14 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
-import { Icon } from '@/ui/components/icon';
-import { size, space } from '@/ui/tokens';
+import { color } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/activity.fixtures';
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
 
 import { ActivityScreenView } from './activity-screen';
 import { loadActivityList } from '../components/activity-list-loader';
+import { rowAge } from '../components/row-age';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -175,22 +175,18 @@ function withData(vm: ActivityViewModel, data: Partial<ReadyActivity['data']>): 
   return { ...ready, data: { ...ready.data, ...data } };
 }
 
-/** The first row under the first day, and the fixture with that row's press counted. */
+/** The first row, and the fixture with that row's press counted. */
 function withFirstRowPress(
   vm: ActivityViewModel,
   onOpen: () => void,
 ): { vm: ReadyActivity; row: ActivityRow } {
   const ready = readyOf(vm);
-  const [day, ...laterDays] = ready.data.days;
-  const [row, ...laterRows] = day?.rows ?? [];
-  if (day === undefined || row === undefined) {
+  const [row, ...later] = ready.data.rows;
+  if (row === undefined) {
     throw new Error('the fixture has no row');
   }
   const pressed = { ...row, onOpen };
-  return {
-    vm: withData(ready, { days: [{ ...day, rows: [pressed, ...laterRows] }, ...laterDays] }),
-    row: pressed,
-  };
+  return { vm: withData(ready, { rows: [pressed, ...later] }), row: pressed };
 }
 
 function rows(): HTMLElement[] {
@@ -198,33 +194,29 @@ function rows(): HTMLElement[] {
 }
 
 /** Every row a ready fixture was given, in the order the screen draws them. */
-function given(vm: ActivityViewModel): ActivityRow[] {
-  const { data } = readyOf(vm);
-  return [...data.pinned, ...data.days.flatMap((day) => day.rows)];
+function given(vm: ActivityViewModel): readonly ActivityRow[] {
+  return readyOf(vm).data.rows;
 }
 
-/** How long ago a row was written, as the screen says it. */
+/** How old a row is, or the day it came, as the screen says it. */
 function ageOf(row: ActivityRow | undefined): string {
   if (row === undefined) {
     throw new Error('the fixture has no such row');
   }
-  return relativeAge(row.notification.createdAt, NOW, 'en', t);
+  return rowAge(row.notification.createdAt, 'America/New_York', NOW, 'en', t);
 }
 
 /** The first row of a fixture, with what it calls replaced as given. */
 function withFirstRow(vm: ActivityViewModel, change: Partial<ActivityRow>): ReadyActivity {
   const ready = readyOf(vm);
-  const [day, ...laterDays] = ready.data.days;
-  const [row, ...laterRows] = day?.rows ?? [];
-  if (day === undefined || row === undefined) {
+  const [row, ...later] = ready.data.rows;
+  if (row === undefined) {
     throw new Error('the fixture has no row');
   }
-  return withData(ready, {
-    days: [{ ...day, rows: [{ ...row, ...change }, ...laterRows] }, ...laterDays],
-  });
+  return withData(ready, { rows: [{ ...row, ...change }, ...later] });
 }
 
-function dayHeads(): HTMLElement[] {
+function subheads(): HTMLElement[] {
   return screen.queryAllByRole('heading', { level: 2 });
 }
 
@@ -245,15 +237,17 @@ function listPart(part: 'header' | 'footer'): HTMLElement {
   return found;
 }
 
-/** The path the pin icon draws, read from the icon itself. */
-function pinPath(): string {
-  cleanup();
-  const view = renderWithProviders(<Icon name="pin" />);
-  const d = view.container.querySelector('svg path')?.getAttribute('d');
-  if (typeof d !== 'string') {
-    throw new Error('the pin icon draws no path');
-  }
-  return d;
+/** A color as the page writes it back. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
+/** The ground of the card a row is drawn as. */
+function groundOf(row: HTMLElement | undefined): string {
+  const card = row?.querySelector<HTMLElement>('[style*="background-color"]') ?? null;
+  return card?.style.backgroundColor ?? '';
 }
 
 afterEach(() => {
@@ -359,11 +353,10 @@ describe('ActivityScreenView', () => {
           }
           // A ready screen draws one row for each notification it was given.
           if (vm.status === 'ready') {
-            const count =
-              vm.data.pinned.length + vm.data.days.reduce((sum, day) => sum + day.rows.length, 0);
+            const count = vm.data.rows.length;
             expect(rows(), said).toHaveLength(count);
-            // With nothing to list, the one level 2 heading is the empty state's sentence.
-            expect(dayHeads(), said).toHaveLength(count === 0 ? 1 : vm.data.days.length);
+            // No heads among the rows: the one there is, is the empty state's sentence.
+            expect(subheads(), said).toHaveLength(count === 0 ? 1 : 0);
           }
         }
       }
@@ -387,19 +380,12 @@ describe('ActivityScreenView', () => {
     }
   });
 
-  it('days under their heads, newest first', () => {
+  it('is one list with no heads, and nothing to press to have it read', () => {
     draw(fixtures.activityMixed);
-    const heads = dayHeads();
-    expect(heads.map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
-    const [today, yesterday] = heads;
-    if (today === undefined || yesterday === undefined) throw new Error('two days are drawn');
+    expect(subheads()).toEqual([]);
+    expect(screen.queryByText(/Today|Yesterday|Mark all/)).toBeNull();
     const all = rows();
     expect(all).toHaveLength(6);
-    // Four rows of today stand between the two heads, and yesterday's two after the second.
-    const underToday = all.filter((row) => before(today, row) && before(row, yesterday));
-    const underYesterday = all.filter((row) => before(yesterday, row));
-    expect(underToday).toHaveLength(4);
-    expect(underYesterday).toHaveLength(2);
     // Each is a link named by its whole sentence and its age.
     expect(nameOf(all[0] ?? document.body)).toBe(
       `Unread. @test_ames says they're running for Fixture County Treasurer. Not verified. ${ageOf(
@@ -409,7 +395,6 @@ describe('ActivityScreenView', () => {
     expect(all.filter((row) => nameOf(row).startsWith('Unread. '))).toHaveLength(1);
     for (const row of all) {
       expect(row.getAttribute('role')).toBe('link');
-      expect(nameOf(row)).not.toContain('Pinned.');
     }
     // The names are in the strong face inside the sentence, and nothing else is.
     const handle = within(all[0] ?? document.body).getByText('@test_ames');
@@ -425,65 +410,65 @@ describe('ActivityScreenView', () => {
     );
   });
 
-  it('pinned notices come first', () => {
-    const pin = pinPath();
+  it('what is new on this visit lies on the tint, and the rest does not', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      draw(fixtures.activityMixed, COMPACT, { theme });
+      const [first, ...others] = rows();
+      expect(groundOf(first), theme).toBe(written(color[theme].tintBlue));
+      for (const row of others) {
+        expect(groundOf(row), theme).toBe(written(color[theme].surface));
+      }
+      // Read on the server and still new to the reader.
+      const read = given(fixtures.activityMixed)[0]?.notification;
+      if (read === undefined) throw new Error('the fixture has a row');
+      draw(
+        withFirstRow(fixtures.activityMixed, {
+          notification: { ...read, read: true },
+          fresh: true,
+        }),
+        COMPACT,
+        { theme },
+      );
+      expect(groundOf(rows()[0]), theme).toBe(written(color[theme].tintBlue));
+      expect(nameOf(rows()[0] ?? document.body)).toMatch(/^Unread\. /);
+    }
+  });
+
+  it('a changed deadline comes first, in the form of every other row', () => {
     draw(fixtures.activityPinned);
-    const [firstHead] = dayHeads();
-    if (firstHead === undefined) throw new Error('a day is drawn');
-    // Two changed deadlines, then the claim prompt: each the same notice with the pin.
-    const notices = screen.getAllByTestId('activity.row-notice');
-    expect(notices).toHaveLength(3);
     const all = rows();
     expect(all).toHaveLength(9);
-    for (const [index, notice] of notices.entries()) {
-      expect(notice.getAttribute('role')).toBe('status');
-      expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
-      expect(before(notice, firstHead)).toBe(true);
-      // The notice is the row's link.
-      const row = all[index];
-      expect(row?.contains(notice)).toBe(true);
-      expect(row?.getAttribute('role')).toBe('link');
-    }
     // A changed deadline leads to the run plan of its office.
-    for (const row of all.slice(0, 2)) {
+    for (const [index, row] of all.slice(0, 2).entries()) {
       expect(row.getAttribute('href')).toMatch(/^\/office\/[a-z0-9-]+\/run$/);
-      expect(nameOf(row)).toMatch(/^Unread\. Pinned\. The filing details for /);
+      expect(nameOf(row)).toMatch(/^Unread\. The filing details for /);
+      expect(nameOf(row).endsWith(ageOf(given(fixtures.activityPinned)[index]))).toBe(true);
     }
-    expect(notices[0]?.textContent).toBe(
-      'The filing details for Fixture County Treasurer changed. Check your run plan.',
-    );
-    // Every other row stands under a day, in the ordinary form.
-    for (const row of all.slice(3)) {
-      expect(before(firstHead, row)).toBe(true);
-      expect(nameOf(row)).not.toContain('Pinned.');
-    }
+    expect(nameOf(all[2] ?? document.body)).toContain('Is this you?');
   });
 
   it('renders the candidate fixtures', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     const drawn = [
-      { name: 'activityPinned', vm: fixtures.activityPinned, notices: 3, claim: 'This is me' },
+      { name: 'activityPinned', vm: fixtures.activityPinned, claim: 'This is me' },
       {
         name: 'activityCandidates',
         vm: fixtures.activityCandidates,
-        notices: 0,
         claim: 'This is me',
       },
       {
         name: 'activityClaimSent',
         vm: fixtures.activityClaimSent,
-        notices: 3,
         claim: 'Sent for review',
       },
     ] as const;
     for (const theme of ['light', 'dark'] as const) {
       for (const viewport of [COMPACT, EXPANDED]) {
-        for (const { name, vm, notices, claim } of drawn) {
+        for (const { name, vm, claim } of drawn) {
           const said = `${name} ${theme} ${String(viewport[0])}`;
           draw(vm, viewport, { theme });
           expect(rows(), said).toHaveLength(9);
-          expect(screen.queryAllByTestId('activity.row-notice'), said).toHaveLength(notices);
           expect(
             screen.getAllByTestId('activity.claim-action').map((button) => button.textContent),
             said,
@@ -525,7 +510,7 @@ describe('ActivityScreenView', () => {
     const sent = readyOf(fixtures.activityClaimSent);
     draw(
       withData(sent, {
-        pinned: sent.data.pinned.map((row) =>
+        rows: sent.data.rows.map((row) =>
           row.action?.kind === 'claim' ? { ...row, action: { ...row.action, onPress } } : row,
         ),
       }),
@@ -543,7 +528,7 @@ describe('ActivityScreenView', () => {
     const ready = readyOf(fixtures.activityPinned);
     draw(
       withData(ready, {
-        pinned: ready.data.pinned.map((row) =>
+        rows: ready.data.rows.map((row) =>
           row.action?.kind === 'claim'
             ? { ...row, onOpen, action: { ...row.action, onPress } }
             : row,
@@ -553,11 +538,11 @@ describe('ActivityScreenView', () => {
     const claim = screen.getByTestId('activity.claim-action');
     expect(claim.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(claim);
-    // The press is the button's own: the prompt is not opened, so it stays unread and pinned.
+    // The press is the button's own: the prompt is not opened, so it stays marked.
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
     expect(routerCalls).toEqual([]);
-    // The notice itself still opens the person's page.
+    // The row itself still opens the person's page.
     const prompt = rows().find((row) => nameOf(row).includes('Is this you?'));
     fireEvent.click(prompt ?? document.body);
     expect(onOpen).toHaveBeenCalledTimes(1);
@@ -565,107 +550,30 @@ describe('ActivityScreenView', () => {
     expect(routerCalls).toEqual([{ op: 'push', path: '/c/fixture-candidate-ortiz' }]);
   });
 
-  it('draws This is me under a pinned claim prompt', () => {
-    const pin = pinPath();
-    draw(fixtures.activityPinned);
-    const [firstHead] = dayHeads();
-    if (firstHead === undefined) throw new Error('a day is drawn');
-    // Before the first day: the changed deadlines, then the claim prompt.
-    const first = rows().filter((row) => before(row, firstHead));
-    expect(first.map(nameOf)).toEqual([
-      'Unread. Pinned. The filing details for Fixture County Treasurer changed. Check your run plan.',
-      'Unread. Pinned. The filing details for Fixture School Board Member changed. Check your run plan.',
-      'Unread. Pinned. Someone filed for Fixture County Treasurer. Is this you?',
-    ]);
-    const prompt = first[2];
-    if (prompt === undefined) throw new Error('the claim prompt is drawn');
-    expect(prompt.getAttribute('role')).toBe('link');
-    expect(prompt.getAttribute('href')).toBe('/c/fixture-candidate-ortiz');
-    // The same notice as a changed deadline: the pin, the sentence as plain words, no age, no dot.
-    const notice = within(prompt).getByTestId('activity.row-notice');
-    expect(notice.getAttribute('role')).toBe('status');
-    expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
-    expect(notice.textContent).toBe('Someone filed for Fixture County Treasurer. Is this you?');
-    // One "This is me", after the notice's words and before the first day, outside the link.
-    const claims = screen.getAllByTestId('activity.claim-action');
-    expect(claims).toHaveLength(1);
-    const [claim] = claims;
-    if (claim === undefined) throw new Error('the claim action is drawn');
-    expect(claim.textContent).toBe('This is me');
-    expect(claim.getAttribute('role')).toBe('button');
-    expect(before(notice, claim)).toBe(true);
-    expect(before(claim, firstHead)).toBe(true);
-    expect(prompt.contains(claim)).toBe(false);
-    expect(claim.closest('a, [role="link"]')).toBeNull();
-    // The changed deadlines carry no action.
-    for (const row of first.slice(0, 2)) {
-      expect(before(row, claim)).toBe(true);
+  it('draws This is me beside a claim prompt, new or read', () => {
+    for (const vm of [fixtures.activityPinned, fixtures.activityCandidates]) {
+      draw(vm);
+      const asked = given(vm).find((row) => row.notification.type === 'claim_prompt');
+      const prompt = rows().find((row) => nameOf(row).includes('Is this you?'));
+      if (prompt === undefined || asked === undefined) throw new Error('the prompt is drawn');
+      expect(nameOf(prompt)).toBe(
+        `${asked.fresh ? 'Unread. ' : ''}Someone filed for Fixture County Treasurer. Is this you? ${ageOf(
+          asked,
+        )}`,
+      );
+      expect(prompt.getAttribute('role')).toBe('link');
+      expect(prompt.getAttribute('href')).toBe('/c/fixture-candidate-ortiz');
+      // "This is me" ends the row, a target of its own beside the row's link.
+      const claims = screen.getAllByTestId('activity.claim-action');
+      expect(claims).toHaveLength(1);
+      const [claim] = claims;
+      if (claim === undefined) throw new Error('the claim action is drawn');
+      expect(claim.textContent).toBe('This is me');
+      expect(claim.getAttribute('role')).toBe('button');
+      expect(before(prompt, claim)).toBe(true);
+      expect(prompt.contains(claim)).toBe(false);
+      expect(claim.closest('a, [role="link"]')).toBeNull();
     }
-  });
-
-  it('draws an opened claim prompt in its day', () => {
-    draw(fixtures.activityCandidates);
-    const heads = dayHeads();
-    expect(heads.map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
-    const [today, yesterday] = heads;
-    if (today === undefined || yesterday === undefined) throw new Error('two days are drawn');
-    // Nothing is pinned: no row stands before the first day, and no notice is drawn.
-    expect(rows().filter((row) => before(row, today))).toHaveLength(0);
-    expect(screen.queryAllByTestId('activity.row-notice')).toHaveLength(0);
-    // The opened prompt keeps its stored flag and is an ordinary row of yesterday.
-    const opened = given(fixtures.activityCandidates).find(
-      (row) => row.notification.type === 'claim_prompt',
-    );
-    expect(opened?.notification.pinned).toBe(true);
-    expect(opened?.notification.read).toBe(true);
-    const prompt = rows().find((row) => nameOf(row).includes('Is this you?'));
-    if (prompt === undefined) throw new Error('the claim prompt is drawn');
-    expect(before(yesterday, prompt)).toBe(true);
-    expect(nameOf(prompt)).toBe(
-      `Someone filed for Fixture County Treasurer. Is this you? ${ageOf(opened)}`,
-    );
-    expect(nameOf(prompt)).not.toContain('Pinned.');
-    expect(prompt.getAttribute('href')).toBe('/c/fixture-candidate-ortiz');
-    // "This is me" ends the row, a target of its own beside the row's link.
-    const claims = screen.getAllByTestId('activity.claim-action');
-    expect(claims).toHaveLength(1);
-    const [claim] = claims;
-    if (claim === undefined) throw new Error('the claim action is drawn');
-    expect(claim.textContent).toBe('This is me');
-    expect(before(yesterday, claim)).toBe(true);
-    expect(before(prompt, claim)).toBe(true);
-    expect(prompt.contains(claim)).toBe(false);
-    expect(claim.closest('a, [role="link"]')).toBeNull();
-  });
-
-  it('a read row with a stored pin is drawn under its day in the ordinary form', () => {
-    const ready = readyOf(fixtures.activityPinned);
-    const [opened, kept] = ready.data.pinned;
-    const [today, ...earlier] = ready.data.days;
-    if (opened === undefined || kept === undefined || today === undefined) {
-      throw new Error('the fixture has two pinned rows and a day');
-    }
-    // The row was opened: it keeps its stored flag and arrives among today's rows.
-    const read: ActivityRow = { ...opened, notification: { ...opened.notification, read: true } };
-    expect(read.notification.pinned).toBe(true);
-    draw(
-      withData(ready, {
-        pinned: [kept],
-        days: [{ ...today, rows: [read, ...today.rows] }, ...earlier],
-      }),
-    );
-    expect(screen.getAllByTestId('activity.row-notice')).toHaveLength(1);
-    const [firstHead] = dayHeads();
-    if (firstHead === undefined) throw new Error('a day is drawn');
-    const moved = rows().find(
-      (row) =>
-        before(firstHead, row) && nameOf(row).startsWith('The filing details for Fixture County'),
-    );
-    expect(moved).toBeDefined();
-    expect(nameOf(moved ?? document.body)).not.toContain('Pinned.');
-    expect(nameOf(moved ?? document.body).endsWith(` Check your run plan. ${ageOf(read)}`)).toBe(
-      true,
-    );
   });
 
   it('every row about a chat is one whole sentence, to its chat', () => {
@@ -709,56 +617,6 @@ describe('ActivityScreenView', () => {
       draw(vm);
       expect(screen.getByTestId('activity.screen').textContent).not.toMatch(/source|confirm/i);
     }
-  });
-
-  it('mark all as read stands beside the newest day, and nothing moves as it goes', () => {
-    const onMarkAllRead = vi.fn();
-    const firstHeadBox = (): HTMLElement | null =>
-      dayHeads()[0]?.closest<HTMLElement>('[data-cell] > div > div') ?? null;
-    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
-      for (const vm of [fixtures.activityMixed, fixtures.activityPinned]) {
-        onMarkAllRead.mockClear();
-        draw(withData(vm, { onMarkAllRead }), viewport);
-        const buttons = screen.getAllByTestId('activity.mark-all-read');
-        expect(buttons).toHaveLength(1);
-        const [button] = buttons;
-        const [today, yesterday] = dayHeads();
-        if (button === undefined || today === undefined || yesterday === undefined) {
-          throw new Error('a button and two days are drawn');
-        }
-        expect(button.getAttribute('role')).toBe('button');
-        expect(nameOf(button) || button.textContent).toBe('Mark all as read');
-        expect(before(today, button)).toBe(true);
-        expect(before(button, yesterday)).toBe(true);
-        fireEvent.click(button);
-        expect(onMarkAllRead).toHaveBeenCalledTimes(1);
-        const room = firstHeadBox()?.style.minHeight;
-        expect(room).toBe(`${String(size.buttonSmall + space.x2)}px`);
-        draw(withData(vm, { onMarkAllRead: null }), viewport);
-        expect(screen.queryByTestId('activity.mark-all-read')).toBeNull();
-        expect(firstHeadBox()?.style.minHeight).toBe(room);
-      }
-    }
-  });
-
-  it('a focus on mark all as read goes to the title when the button goes', async () => {
-    cleanup();
-    setViewport(EXPANDED[0], EXPANDED[1]);
-    const page = (vm: ActivityViewModel): ReactElement => (
-      <NowOverrideContext.Provider value={NOW}>
-        <ActivityScreenView vm={vm} />
-      </NowOverrideContext.Provider>
-    );
-    const drawn = renderWithProviders(page(fixtures.activityMixed));
-    const button = screen.getByTestId('activity.mark-all-read');
-    act(() => {
-      button.focus();
-    });
-    expect(document.activeElement).toBe(button);
-    drawn.rerender(page(withData(fixtures.activityMixed, { onMarkAllRead: null })));
-    await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
-    });
   });
 
   it('a single new follower can be followed back', () => {
@@ -818,7 +676,7 @@ describe('ActivityScreenView', () => {
     expect(screen.queryByTestId('activity.follow-back')).toBeNull();
   });
 
-  it('ages come from relativeAge', () => {
+  it('every row has its age or its day', () => {
     const drawn = {
       mixed: fixtures.activityMixed,
       social: fixtures.activitySocial,
@@ -835,9 +693,6 @@ describe('ActivityScreenView', () => {
         expect(age).not.toMatch(/\d:\d\d/);
       }
     }
-    // The days keep their heads.
-    draw(fixtures.activitySocial);
-    expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
   });
 
   it('reminders say the date', () => {
@@ -865,18 +720,6 @@ describe('ActivityScreenView', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(row.href).toBe('/office/fixture-county-treasurer');
     expect(routerCalls).toEqual([{ op: 'push', path: row.href }]);
-  });
-
-  it('a pinned notice press marks it and follows its link', () => {
-    const onOpen = vi.fn();
-    const ready = readyOf(fixtures.activityPinned);
-    const [pinned, ...others] = ready.data.pinned;
-    if (pinned === undefined) throw new Error('the fixture has a pinned row');
-    draw(withData(ready, { pinned: [{ ...pinned, onOpen }, ...others] }));
-    const [notice] = screen.getAllByTestId('activity.row-notice');
-    fireEvent.click(notice ?? document.body);
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(routerCalls).toEqual([{ op: 'push', path: '/office/fixture-county-treasurer/run' }]);
   });
 
   it('push off offers to turn on', () => {
@@ -959,8 +802,7 @@ describe('ActivityScreenView', () => {
   it('loading', () => {
     draw(fixtures.activityLoading);
     const bars = screen.getAllByRole('progressbar');
-    // The head's bar and five rows.
-    expect(bars).toHaveLength(6);
+    expect(bars).toHaveLength(5);
     for (const bar of bars) {
       expect(bar.getAttribute('aria-label')).toBe(t('common:ui.loading'));
       expect(bar.getAttribute('aria-busy')).toBe('true');
@@ -1027,17 +869,16 @@ describe('ActivityScreenView', () => {
     for (const textScale of [1, 1.3]) {
       draw(fixtures.activityLongText, COMPACT, { textScale });
       const all = rows();
-      const { pinned, days } = fixtures.activityLongText.data;
-      const listed = days.flatMap((day) => day.rows);
-      const given = [...pinned, ...listed].map((row) => row.notification);
+      const given = fixtures.activityLongText.data.rows.map((row) => row.notification);
       expect(all).toHaveLength(given.length);
-      // At the default size each row's sentence under a day is cut at three lines; with larger text
-      // it is drawn whole (06a section 9 rule 6). The three other limits are the app bar's title and,
-      // at the default size alone, the labels of the claim prompt's button and of "Mark all as read".
+      // At the default size each row's sentence is cut at three lines, but for one with a button
+      // beside it; with larger text it is drawn whole (06a section 9 rule 6). The other limits are the app bar's title and, at the default
+      // size alone, the label of the claim prompt's button.
+      const cut = fixtures.activityLongText.data.rows.filter((row) => row.action === null);
       const limits = texts.props
         .map((props) => props['numberOfLines'])
         .filter((lines) => lines !== undefined);
-      expect(limits).toEqual(textScale === 1 ? [1, 2, 2, ...listed.map(() => 3)] : [1]);
+      expect([...limits].sort()).toEqual(textScale === 1 ? [1, 2, ...cut.map(() => 3)] : [1]);
       for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
         expect(sentence['style']).not.toHaveProperty('height');
         expect(sentence['style']).not.toHaveProperty('maxHeight');
@@ -1088,11 +929,11 @@ describe('ActivityScreenView', () => {
   it('one column at every width', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       draw(fixtures.activityPinned, viewport);
-      // The same page: the title, the list, the notices and the days.
+      // The same page: the title and the list.
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
       expect(screen.getByTestId('activity.list')).toBeDefined();
       expect(rows()).toHaveLength(9);
-      expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
+      expect(subheads()).toEqual([]);
     }
   });
 });

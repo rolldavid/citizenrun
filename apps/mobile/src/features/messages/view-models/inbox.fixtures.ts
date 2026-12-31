@@ -1,23 +1,17 @@
-import type { ConversationLastMessage, ConversationView, UserSummary } from '@citizenrun/shared';
+import type { UserSummary } from '@citizenrun/shared';
 
 import { sealedFixtures } from '@/features/sealed/fixtures';
 import type { Paged } from '@/lib/view-models/common.types';
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 
 import type { ChatThread, ChatsFilter } from '../data/chat-types';
 
 import { chatPath } from './chat-paths';
-import type {
-  ChatEntry,
-  ConversationEntry,
-  InboxReady,
-  InboxViewModel,
-  InvitationsViewModel,
-} from './inbox.types';
+import type { ChatEntry, InboxReady, InboxViewModel, InvitationsViewModel } from './inbox.types';
 
-// Invented conversations for the inbox and Requests: the accounts dana.okafor,
+// Invented conversations for the inbox: the accounts dana.okafor,
 // carol.wynn, test_jo, test_river, test_rivera and test_longname, and the fixture office in the state ZZ. No real
 // person or official appears. Avatars are null, so the rows draw initials discs.
 
@@ -29,9 +23,6 @@ function person(n: number, handle: string, name: string | null): UserSummary {
   return fixtureUser({ id: fixtureId(n), handle, name, avatar: null });
 }
 
-const ASHA = person(6, 'test_asha', 'Asha Fixture');
-const BEN = person(7, 'test_ben', 'Ben Fixture');
-const CLEO = person(8, 'test_cleo', null);
 const RIVERA = person(9, 'test_rivera', 'Rivera Fixture');
 
 const LONG_NAME = 'Maximiliana Featherstonehaugh-Montgomery Abernathy Wellingsy'; // 60 characters
@@ -39,50 +30,6 @@ const LONG_NAME = 'Maximiliana Featherstonehaugh-Montgomery Abernathy Wellingsy'
 const LONG_PREVIEW = 'Fixture message with a long line of words that wraps across the row. '
   .repeat(3)
   .slice(0, 140);
-
-function lastMessage(
-  n: number,
-  createdAt: string,
-  fields: Partial<ConversationLastMessage>,
-): ConversationLastMessage {
-  return {
-    id: fixtureId(100 + n),
-    isOwn: false,
-    kind: 'text',
-    sharedType: null,
-    preview: null,
-    hidden: false,
-    removed: false,
-    createdAt,
-    ...fields,
-  };
-}
-
-function conversation(
-  n: number,
-  other: UserSummary,
-  fields: Partial<ConversationView> & { lastMessage: ConversationLastMessage | null },
-): ConversationView {
-  return {
-    id: fixtureId(200 + n),
-    other,
-    state: 'active',
-    muted: false,
-    unread: false,
-    lastReadId: null,
-    otherLastReadId: null,
-    canSend: true,
-    requestMessagesLeft: null,
-    linksClickable: true,
-    unverifiedCandidate: false,
-    createdAt: '2026-11-01T15:00:00.000Z',
-    ...fields,
-  };
-}
-
-function entry(item: ConversationView): ConversationEntry {
-  return { conversation: item, href: `/chats/dm/${item.id}` };
-}
 
 type Subject = NonNullable<ChatThread['subject']>;
 
@@ -166,36 +113,13 @@ const CHAT_ROWS: readonly ChatEntry[] = [
   }),
 ];
 
-const REQUEST_ROWS: readonly ConversationEntry[] = [
-  entry(
-    conversation(11, ASHA, {
-      state: 'request_incoming',
-      unread: true,
-      canSend: false,
-      linksClickable: false,
-      lastMessage: lastMessage(11, '2026-11-16T14:20:00.000Z', {
-        preview: 'Hello, are you the one running for the school board here?',
-      }),
-    }),
-  ),
-  entry(
-    conversation(12, BEN, {
-      state: 'request_incoming',
-      canSend: false,
-      linksClickable: false,
-      lastMessage: lastMessage(12, '2026-11-14T10:00:00.000Z', { hidden: true }),
-    }),
-  ),
-  entry(
-    conversation(13, CLEO, {
-      state: 'request_incoming',
-      canSend: false,
-      linksClickable: false,
-      lastMessage: lastMessage(13, '2026-11-13T08:45:00.000Z', {
-        preview: 'The meeting notes are at https://example.test/a if you want them.',
-      }),
-    }),
-  ),
+/** Two people who have written for the first time: one's words are kept from sight. */
+const ASKING_ROWS: readonly ChatEntry[] = [
+  chat(11, 'dm', 'Asha Fixture', '2026-11-16T14:20:00.000Z', {
+    unread: true,
+    preview: said('Hello, are you the one running for the school board here?'),
+  }),
+  { ...chat(12, 'dm', 'Ben Fixture', '2026-11-14T10:00:00.000Z'), isHidden: true },
 ];
 
 const LONG_CHATS: readonly ChatEntry[] = [
@@ -228,29 +152,6 @@ function longChat({ thread, href }: ChatEntry): ChatEntry {
   };
 }
 
-/** The row with its name, handle and preview at their longest; what is null in it stays null. */
-function longRow({ conversation: item, href }: ConversationEntry): ConversationEntry {
-  const { other, lastMessage: last } = item;
-  return {
-    href,
-    conversation: {
-      ...item,
-      other: {
-        ...other,
-        name: other.name === null ? null : LONG_TEXT.personName,
-        handle: LONG_TEXT.handle,
-      },
-      lastMessage:
-        last === null ? null : { ...last, preview: last.preview === null ? null : LONG_PREVIEW },
-    },
-  };
-}
-
-const LONG_COUNTS: InboxReady['counts'] = {
-  requests: LONG_NUMBERS.count,
-  invitations: 0,
-};
-
 function list<T>(items: readonly T[], status: Paged<T>['status']): Paged<T> {
   return { items, status, onEndReached: noop, onRetryMore: noop };
 }
@@ -266,18 +167,16 @@ function inbox(
 }
 
 const READY_DATA: InboxReady = {
-  box: 'inbox',
   chats: inbox(CHAT_ROWS),
-  conversations: list([], 'end'),
+  askers: [],
   invitations: null,
   added: null,
   rooms: 'open',
-  counts: { requests: 2, invitations: 0 },
+  invited: 0,
   zone: 'America/New_York',
   dmsOpen: { enabled: true, message: null },
   selectedId: null,
   inboxHref: '/chats',
-  requestsHref: '/chats/requests',
   exploreHref: '/explore',
   onRefresh: noop,
   toast: null,
@@ -310,13 +209,6 @@ const INVITED: InvitationsViewModel = {
   toast: null,
 };
 
-const REQUESTS_DATA: InboxReady = {
-  ...READY_DATA,
-  box: 'requests',
-  conversations: list(REQUEST_ROWS, 'end'),
-  invitations: { ...INVITED, items: [] },
-};
-
 function ready(data: InboxReady, stale = false): InboxViewModel {
   return { status: 'ready', data, refreshing: false, stale };
 }
@@ -328,7 +220,6 @@ export const inboxReady: InboxViewModel = ready(READY_DATA);
 export const inboxEmpty: InboxViewModel = ready({
   ...READY_DATA,
   chats: inbox([]),
-  counts: { requests: 0, invitations: 0 },
 });
 
 export const inboxDms: InboxViewModel = ready({ ...READY_DATA, chats: inbox(CHAT_ROWS, 'dm') });
@@ -384,7 +275,6 @@ export const inboxSoonEmpty: InboxViewModel = ready({
   ...READY_DATA,
   rooms: 'soon',
   chats: inbox([]),
-  counts: { requests: 0, invitations: 0 },
 });
 export const inboxSoonGroups: InboxViewModel = ready({
   ...READY_DATA,
@@ -407,7 +297,6 @@ export const inboxLongNames: InboxViewModel = ready({
 export const inboxLongText: InboxViewModel = ready({
   ...READY_DATA,
   chats: inbox(CHAT_ROWS.map(longChat)),
-  counts: LONG_COUNTS,
 });
 
 export const inboxError: InboxViewModel = { status: 'error', code: 'internal', onRetry: noop };
@@ -416,43 +305,40 @@ export const inboxOffline: InboxViewModel = { status: 'offline', onRetry: noop }
 
 export const inboxStale: InboxViewModel = ready(READY_DATA, true);
 
-export const requestsLoading: InboxViewModel = { status: 'loading' };
-
-export const requestsReady: InboxViewModel = ready(REQUESTS_DATA);
-
-export const requestsEmpty: InboxViewModel = ready({
-  ...REQUESTS_DATA,
-  conversations: list([], 'end'),
-  counts: { requests: 0, invitations: 0 },
+// Somebody new stands in the list like everybody else.
+export const inboxAsked: InboxViewModel = ready({
+  ...READY_DATA,
+  chats: inbox(
+    [...CHAT_ROWS, ...ASKING_ROWS].sort((a, b) =>
+      a.thread.activityAt < b.thread.activityAt ? 1 : -1,
+    ),
+  ),
 });
 
-export const requestsInvited: InboxViewModel = ready({ ...REQUESTS_DATA, invitations: INVITED });
+const INVITED_DATA: InboxReady = { ...READY_DATA, invited: 2, invitations: INVITED };
 
-export const requestsInvitedOnly: InboxViewModel = ready({
-  ...REQUESTS_DATA,
-  conversations: list([], 'end'),
-  invitations: {
-    ...INVITED,
-    more: 'idle',
-    answering: { id: fixtureId(140), way: 'accept' },
-  },
+export const inboxInvited: InboxViewModel = ready(INVITED_DATA);
+
+export const inboxInvitedAnswering: InboxViewModel = ready({
+  ...INVITED_DATA,
+  chats: inbox([], 'group'),
+  invitations: { ...INVITED, more: 'idle', answering: { id: fixtureId(140), way: 'accept' } },
 });
 
-export const requestsInvitedLoading: InboxViewModel = ready({
-  ...REQUESTS_DATA,
-  conversations: list([], 'end'),
+export const inboxInvitedLoading: InboxViewModel = ready({
+  ...INVITED_DATA,
   invitations: { ...INVITED, items: [], status: 'loading' },
 });
 
-export const requestsInvitedFailed: InboxViewModel = ready({
-  ...REQUESTS_DATA,
+export const inboxInvitedFailed: InboxViewModel = ready({
+  ...INVITED_DATA,
   invitations: { ...INVITED, items: [], status: 'failed' },
 });
 
-// requestsReady with every name, handle, preview and count at its longest.
-export const requestsLongText: InboxViewModel = ready({
-  ...REQUESTS_DATA,
-  conversations: list(REQUEST_ROWS.map(longRow), 'end'),
+// inboxInvited with every name and preview at its longest.
+export const inboxInvitedLongText: InboxViewModel = ready({
+  ...INVITED_DATA,
+  chats: inbox(CHAT_ROWS.map(longChat)),
   invitations: {
     ...INVITED,
     items: INVITED.items.map((item) => ({
@@ -461,14 +347,7 @@ export const requestsLongText: InboxViewModel = ready({
       inviter: { ...item.inviter, name: LONG_TEXT.personName },
     })),
   },
-  counts: LONG_COUNTS,
 });
-
-export const requestsError: InboxViewModel = { status: 'error', code: 'internal', onRetry: noop };
-
-export const requestsOffline: InboxViewModel = { status: 'offline', onRetry: noop };
-
-export const requestsStale: InboxViewModel = ready(REQUESTS_DATA, true);
 
 function withSeal(seal: InboxReady['seal']): InboxViewModel {
   return ready(seal === undefined ? READY_DATA : { ...READY_DATA, seal });

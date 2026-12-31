@@ -31,6 +31,8 @@ const OF_TWO = [
 /** The files that make the address of a chat of two. */
 const WAYS = [
   'src/features/messages/components/thread-code.ts',
+  // The one page itself: it tells from its own address whom a new chat is with.
+  'src/features/messages/screens/thread-screen.tsx',
   'src/features/messages/view-models/chat-paths.ts',
   'src/features/messages/view-models/inbox.types.ts',
   'src/features/messages/view-models/new-chat.build.ts',
@@ -136,10 +138,16 @@ describe('writing to one other person', () => {
       'src/features/messages/components/thread-composer.tsx',
     ]);
     const composer = files.find(({ path }) => path.endsWith('/thread-composer.tsx'))?.text ?? '';
-    const closed = composer.indexOf("if (seal === null || composer.mode === 'closed')");
+    const closed = composer.indexOf("if (seal === null || composer.mode !== 'open')");
     expect(closed).toBeGreaterThan(0);
     expect(composer.indexOf('<OpenBar')).toBeGreaterThan(closed);
-    expect(composer.indexOf('<SealedRequest')).toBeGreaterThan(closed);
+    // The bar that asks about somebody new stands over a private chat alone, and has no field.
+    expect(filesWith(/<SealedRequest\b/)).toEqual([
+      'src/features/messages/components/thread-ready.tsx',
+    ]);
+    const page = files.find(({ path }) => path.endsWith('/thread-ready.tsx'))?.text ?? '';
+    expect(page).toContain('const asks = seal?.asks === true;');
+    expect(page.match(/\{asks \? \(\s*<View[^>]*>\s*<SealedRequest\b/g)).toHaveLength(1);
   });
 });
 

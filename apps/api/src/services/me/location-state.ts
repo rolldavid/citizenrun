@@ -2,6 +2,9 @@ import type { Db, Tx } from '@citizenrun/db';
 import { roundHalfAwayFromZero } from '@citizenrun/shared';
 import type { Level, LocationState, ViewerDistrict } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { certainSql } from '../geo/held-districts.ts';
+import type { HeldDistrict } from '../geo/held-districts.ts';
 
 // Coordinates leave the API at six decimals (about 0.1 metre).
 const COORDINATE_DECIMALS = 6;
@@ -27,18 +30,29 @@ export type Precision = 'exact' | 'approx' | null;
 const WHOLE_STATE = /^tiger:(state:[0-9]{2}|cd:[0-9]{2}(00|98))$/;
 
 /**
- * Whether a district found at a point is certainly the person's own. An approximate point (the centre
- * of a ZIP code, a device's rough position) says only which districts are there: the person can live
- * across any line inside the state, and we hold no area of a ZIP code to tell (D-1220).
+ * Whether a district is certainly the person's own. Of a ZIP code that was measured, one that holds
+ * all of it is (D-1233). Any other approximate point (the centre of a ZIP code, a device's rough
+ * position) says only which districts are there: the person can live across any line inside the state
+ * (D-1220).
  */
-export function isCertain(
-  district: { sourceKey: string; geometryQuality: string },
+function isCertain(
+  district: { sourceKey: string; geometryQuality: string; certain: boolean | null },
   precision: Precision,
 ): boolean {
   return (
     district.geometryQuality === 'exact' &&
-    (precision !== 'approx' || WHOLE_STATE.test(district.sourceKey))
+    (precision !== 'approx' || (district.certain ?? WHOLE_STATE.test(district.sourceKey)))
   );
+}
+
+/**
+ * The order in which a district `d` of jurisdiction `j` gives a place its name: the smallest local one,
+ * else the county. Of a ZIP code the town or township with the largest part of it comes first.
+ */
+export function placeNameOrder(rank: SQL): SQL {
+  return sql`(d.level = 'local') desc,
+             (${rank} is null or d.source_key ~ '^tiger:(place|cousub|concity):') desc,
+             ${rank} asc nulls last, st_area(d.geom) asc nulls last, d.id`;
 }
 
 /** Live, non-placeholder offices of the given exact districts (E-ME-13 step 7). */
@@ -91,13 +105,17 @@ function compareNames(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-/** ViewerDistrict of each id, `approximate` where it is not certainly the person's: exact districts first, then by level local, county, special, state, federal, then name, then id. */
+/**
+ * ViewerDistrict of each district, `approximate` where it is not certainly the person's: the certain
+ * ones first, then by level local, county, special, state, federal, then the largest part of a measured
+ * ZIP code first, then name, then id.
+ */
 export async function viewerDistricts(
   db: Db | Tx,
-  ids: readonly string[],
+  held: readonly HeldDistrict[],
   precision: Precision,
 ): Promise<ViewerDistrict[]> {
-  if (ids.length === 0) {
+  if (held.length === 0) {
     return [];
   }
   // Geometry never leaves SQL beyond the label point's two numbers (D-235). index: districts_pkey
@@ -105,12 +123,18 @@ export async function viewerDistricts(
     sql`select d.id, d.source_key, d.tile_id, d.name, d.level, d.geometry_quality, d.outline_svg, d.outline_bbox,
                st_x(d.label_point) as label_x, st_y(d.label_point) as label_y
         from districts d
-        where d.id = any(${sql.param([...ids])}::uuid[])`,
+        where d.id = any(${sql.param(held.map((district) => district.id))}::uuid[])`,
     'objects',
   );
+  const known = new Map(held.map((district) => [district.id, district]));
+  const rankOf = (id: string): number => known.get(id)?.rank ?? Number.MAX_SAFE_INTEGER;
   const districts = rows.map((row): ViewerDistrict => {
     const approximate = !isCertain(
-      { sourceKey: row.source_key, geometryQuality: row.geometry_quality },
+      {
+        sourceKey: row.source_key,
+        geometryQuality: row.geometry_quality,
+        certain: known.get(row.id)?.certain ?? null,
+      },
       precision,
     );
     return {
@@ -133,6 +157,7 @@ export async function viewerDistricts(
     (a, b) =>
       Number(a.approximate) - Number(b.approximate) ||
       LEVEL_ORDER[a.district.level] - LEVEL_ORDER[b.district.level] ||
+      rankOf(a.district.id) - rankOf(b.district.id) ||
       compareNames(a.district.name, b.district.name) ||
       compareNames(a.district.id, b.district.id),
   );
@@ -203,13 +228,19 @@ export async function loadLocationState(
           and d.geometry_quality = 'exact'
           and d.retired_at is null
           and d.level in ('local', 'county')
-        order by (d.level = 'local') desc, st_area(d.geom) asc nulls last, d.id
+        order by ${placeNameOrder(sql`ud.share_rank`)}
         limit 1`,
     'objects',
   );
   // index: user_districts_pkey
-  const rows = await db.execute<{ id: string; sourceKey: string; geometryQuality: string }>(
-    sql`select d.id, d.source_key as "sourceKey", d.geometry_quality as "geometryQuality"
+  const rows = await db.execute<{
+    id: string;
+    sourceKey: string;
+    geometryQuality: string;
+    certain: boolean | null;
+  }>(
+    sql`select d.id, d.source_key as "sourceKey", d.geometry_quality as "geometryQuality",
+               ${certainSql} as certain
         from user_districts ud
         join districts d on d.id = ud.district_id
         where ud.user_id = ${userId}`,

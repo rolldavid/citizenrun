@@ -13,6 +13,7 @@ import type { ErrorCode } from '@citizenrun/shared';
 import { keyedHash } from '@citizenrun/shared/crypto';
 import { ServerRefusal, httpPost } from '@citizenrun/messaging/protected/client';
 import { ProtectedClaimedSchema } from '@citizenrun/messaging/schemas/protected';
+import { TREE_PIECE_INLINE_BYTES } from '@citizenrun/messaging/server/protected';
 import { chatKeyClaims, chatKeyPackages, rateLimits } from '@citizenrun/db';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -799,7 +800,7 @@ describe('bytes that nobody can read', () => {
   it('are refused when one piece or the whole is larger than any real one', async () => {
     const [ada, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
     const { chat } = ada.chatWith(ben);
-    const large = some(129 * 1024);
+    const large = some(TREE_PIECE_INLINE_BYTES + 1);
     chat.start.invitation?.pieces.push(large);
     chat.start.invitation?.tree.push(hashOfText(large));
     await refused(await ada.post('/protected-chats', chat), 'payload_too_large');
@@ -1161,7 +1162,7 @@ describe('the devices of others', () => {
     expect(taken.packages).toHaveLength(1);
   });
 
-  it('are given to the client in use as before, which sends no id with its request', async () => {
+  it('are given to a client from before, which sends no id with its request', async () => {
     const [ada, eve] = [await TestPhone.signedIn(testApp), await TestPhone.ready(testApp)];
     await ada.took(await ada.post('/chat-devices/entries', ada.firstEntry()));
     const sent: unknown[] = [];
@@ -1169,8 +1170,11 @@ describe('the devices of others', () => {
     const post = httpPost(
       {
         request: async ({ path, body }) => {
-          sent.push(body);
-          const answer = await eve.post(path, body);
+          // The client of now names each request: one from before did not.
+          const { request, ...asBefore } = body as { request: string };
+          expect(request).toMatch(/^[0-9a-f-]{36}$/u);
+          sent.push(asBefore);
+          const answer = await eve.post(path, asBefore);
           if (answer.status !== 200) {
             const { error } = await answer.json<{ error: { code: string } }>();
             const after = Number(answer.headers.get('retry-after'));
@@ -1188,14 +1192,16 @@ describe('the devices of others', () => {
     );
     const devices = [{ account: ada.account, device: ada.device }];
     // It asks three times a day at most, and looks again when there was nothing.
-    expect(await post.packages(null, devices)).toEqual([]);
-    expect(await post.packages(null, devices)).toEqual([]);
+    expect(await post.packages(null, devices, randomUUID())).toEqual([]);
+    expect(await post.packages(null, devices, randomUUID())).toEqual([]);
     await ada.took(await ada.post('/chat-devices/packages', ada.packages(5)));
     for (let n = 0; n < CLAIMS_PER_DAY; n += 1) {
-      expect(await post.packages(null, devices)).toMatchObject(devices);
+      expect(await post.packages(null, devices, randomUUID())).toMatchObject(devices);
     }
     // Another device of the same person hears the same word as ever, and how long it lasts.
-    const refusal = await post.packages(null, devices).catch((error: unknown) => error);
+    const refusal = await post
+      .packages(null, devices, randomUUID())
+      .catch((error: unknown) => error);
     expect(refusal).toMatchObject({ code: 'later' });
     expect((refusal as { afterSeconds: number }).afterSeconds).toBeGreaterThan(0);
     expect(new Set(sent.map((body) => JSON.stringify(body)))).toEqual(

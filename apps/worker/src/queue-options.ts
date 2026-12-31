@@ -367,6 +367,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 30,
     },
   },
+  'zip-shares.load': {
+    queue: {
+      policy: JOB_POLICIES['zip-shares.load'], // D-1233
+      retryLimit: 2, // D-238
+      retryDelay: 300,
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600,
+      expireInSeconds: 1800,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 30,
+    },
+  },
   'notify.event': {
     queue: {
       policy: JOB_POLICIES['notify.event'], // J-notify.event

@@ -12,3 +12,4 @@ export * from './people-over-time.ts';
 export * from './unnamed-seats.ts';
 export * from './uploads.ts';
 export * from './visitor.ts';
+export * from './zip-shares.ts';

@@ -62,31 +62,6 @@ export function useSealedNews({ onNews }: OpenChats): void {
   }, [client, onNews]);
 }
 
-/** The client itself tries a chat again no sooner than this. */
-const ASK_AGAIN_MS = 60_000;
-
-/**
- * While somebody looks at a text that waits for a person without a device, the server is asked once a
- * minute whether there is one now. By itself the client would wait longer each time.
- */
-export function useAskedAgain(
-  { chats }: OpenChats,
-  chat: Pick<ChatView, 'waitsFor'> | null,
-  isInFront: boolean,
-): void {
-  const waits = chat?.waitsFor.some(({ reason }) => reason === 'no_protected_device') === true;
-  const isAsking = waits && isInFront;
-  useEffect(() => {
-    if (!isAsking) return undefined;
-    const timer = setInterval(() => {
-      chats.sync(null).catch(() => undefined);
-    }, ASK_AGAIN_MS);
-    return () => {
-      clearInterval(timer);
-    };
-  }, [chats, isAsking]);
-}
-
 export function useSealedDevice({ chats }: OpenChats): UseQueryResult<ThisDevice> {
   return useQuery<ThisDevice>({
     ...LOCAL,

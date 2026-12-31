@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { cloneElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
@@ -19,7 +19,8 @@ import type { ApiStub } from '@/test/api-stub';
 import { authFake } from '@/test/platform/auth';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { renderWithProviders, setViewport } from '@/test/render';
-import { resetRouterMock } from '@/test/router-mock';
+import { privateChats } from '@/test/private-chats';
+import { resetRouterMock, routerModule } from '@/test/router-mock';
 
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 
@@ -245,6 +246,54 @@ it.each([
     expect(stub.requests.filter(({ method }) => method !== 'GET')).toEqual([]);
   },
 );
+
+it('keeps the field, the words in it and the keyboard when the chat gets its address', async () => {
+  const { other } = CONVERSATION;
+  const lookup = `/v1/conversations/with/${other.id}`;
+  const none = { conversation: null, startMode: 'dm' };
+  stub.use([{ method: 'GET', path: lookup, reply: json(200, none) }]);
+  rememberRecipient(other);
+  const open = privateChats(fixtureMe().id);
+  showPrivateChats({ status: 'open', open });
+  routerModule.router.setParams({ id: `to-${other.id}` });
+  function Route(): ReactElement {
+    const { id = '' } = routerModule.useLocalSearchParams();
+    return (
+      <div data-testid="route" title={id}>
+        <ThreadScreen routeId={id} />
+      </div>
+    );
+  }
+  await draw(<Route />);
+  const field = await screen.findByTestId<HTMLTextAreaElement>('messages.composer');
+  field.focus();
+  fireEvent.change(field, { target: { value: 'and one mo' } });
+  answerThread();
+  stub.use([
+    {
+      method: 'GET',
+      path: lookup,
+      reply: json(200, { conversation: CONVERSATION, startMode: null }),
+    },
+  ]);
+  const seen: boolean[] = [];
+  const watch = new MutationObserver(() => seen.push(field.isConnected));
+  watch.observe(document.body, { childList: true, subtree: true, attributes: true });
+  await act(async () => {
+    await queryClient.get().invalidateQueries();
+  });
+  await waitFor(() => {
+    expect(screen.getByTestId('route').title).toBe(ID);
+  });
+  await act(async () => {
+    await queryClient.get().invalidateQueries();
+  });
+  watch.disconnect();
+  expect(seen).not.toContain(false);
+  expect(screen.getByTestId('messages.composer') === field, 'the same field').toBe(true);
+  expect(field.value).toBe('and one mo');
+  expect(document.activeElement === field, 'still written in').toBe(true);
+});
 
 it('never draws an open chat in place of a private one that is still opening', async () => {
   showPrivateChats({ status: 'opening' });

@@ -5,7 +5,7 @@ export * as groupFixtures from './view-models/group.fixtures';
 export * as inboxFixtures from './view-models/inbox.fixtures';
 // The views the registry draws those fixtures with. The feature's index does not name them: what
 // reads the unread counts through it would carry the screen with it.
-export { InboxScreenView, RequestsScreenView } from './screens/inbox-screen';
+export { InboxScreenView } from './screens/inbox-screen';
 export * as newChatFixtures from './view-models/new-chat.fixtures';
 export * as roomFixtures from './view-models/room.fixtures';
 export * as threadFixtures from './view-models/thread.fixtures';

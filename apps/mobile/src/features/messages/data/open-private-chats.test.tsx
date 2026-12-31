@@ -1,4 +1,4 @@
-import { AnswerTooLarge, httpPost } from '@citizenrun/messaging/protected/client';
+import { AnswerTooLarge, Engine, httpPost } from '@citizenrun/messaging/protected/client';
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, PrivateChats } from '@/lib/protected-chats';
+import { hasWaiting } from '@/lib/private-chats-note';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -132,6 +133,47 @@ describe('opening the private chats', () => {
     await expect(
       chats.send({ chat: wrong, message: newId(), content, replyTo: null }),
     ).rejects.toMatchObject(refused);
+  });
+
+  it('looks for whoever a text waits for every half minute on every page, until it is gone', async () => {
+    // The client's own pauses go by a timer that is not moved here.
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const lookFor = vi.spyOn(Engine.prototype, 'inFront');
+    const tryAll = vi.spyOn(Engine.prototype, 'look');
+    try {
+      privateCoreFake.keep(FIXTURE_USER_ID);
+      answer({ kind: 'network_error' });
+      openPrivateChats(FIXTURE_USER_ID);
+      const { chats } = await opened();
+      const pass = async (minutes: number): Promise<void> => {
+        vi.advanceTimersByTime(minutes * 60_000);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      };
+      await pass(5);
+      expect(lookFor).not.toHaveBeenCalled();
+      const chat = await chats.chatWith({ person: OTHER_ID });
+      const message = newId();
+      const content = { t: 'text', body: 'Hello', files: [] } as const;
+      await chats.send({ chat, message, content, replyTo: null });
+      await vi.waitFor(() => {
+        expect(hasWaiting(FIXTURE_USER_ID)).toBe(true);
+      });
+      tryAll.mockClear();
+      await pass(2);
+      expect(lookFor.mock.calls).toEqual(Array(4).fill([chat.chat]));
+      // Each round of everything would use up one of the few tries a day for the keys of a new device.
+      expect(tryAll).not.toHaveBeenCalled();
+      await chats.discard({ message });
+      await vi.waitFor(() => {
+        expect(hasWaiting(FIXTURE_USER_ID)).toBe(false);
+      });
+      lookFor.mockClear();
+      await pass(5);
+      expect(lookFor).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
   });
 
   it('is answered by the stand-in of the other tests as by the device itself', async () => {

@@ -100,6 +100,9 @@ export const common = {
       servicesOff: 'Location services are off on this device. Turn them on, or type your address.',
       failed: "We couldn't get your location. Try again, or type your address.",
       approximate: 'Based on your approximate location. Add your address for exact districts.',
+      showMore: 'Show {{count}} more',
+      showMoreName_one: 'Show {{count}} more district that may include you',
+      showMoreName_other: 'Show {{count}} more districts that may include you',
     },
     auth: {
       providerUnavailable:
@@ -351,7 +354,7 @@ export const common = {
     keys: { enter: 'Enter', left: 'Left arrow', right: 'Right arrow' },
     row: { unread: 'Unread. {{label}}' },
     tabs: { withCount: '{{label}}, {{count}}' },
-    notification: { withAge: '{{text}} {{age}}', pinned: 'Pinned. {{text}}' },
+    notification: { withAge: '{{text}} {{age}}' },
     avatar: { label: 'Photo of {{name}}' },
     badge: { overflow: '99+', atLeast: '{{count}}+' },
     issueGrid: { star: 'Star {{name}}' },

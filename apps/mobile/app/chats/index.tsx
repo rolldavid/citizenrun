@@ -5,5 +5,5 @@ import { InboxScreen } from '@/features/messages/screens/inbox-screen';
 
 export default function ChatsRoute() {
   const { share } = useLocalSearchParams<{ share?: string }>();
-  return <InboxScreen box="inbox" {...(share === undefined ? {} : { share })} />;
+  return <InboxScreen {...(share === undefined ? {} : { share })} />;
 }

@@ -26,6 +26,7 @@ import {
   waitForMapAtPlace,
   waitForMapReady,
 } from './helpers/map.ts';
+import { openExplore } from './helpers/explore-list.ts';
 import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
@@ -228,20 +229,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   let selectedDistrict: string | null = null;
 
   await test.step('opens the grid of offices', async () => {
-    const listExplore = operationPath('listExplore');
-    // The grid's first page: the one asked for without a cursor.
-    const firstPage = page.waitForResponse((response) => {
-      const url = new URL(response.url());
-      return (
-        url.pathname === listExplore &&
-        response.request().method() === 'GET' &&
-        !url.searchParams.has('cursor')
-      );
-    });
-    await page.goto('/explore');
-    const answer = await firstPage;
-    expect(answer.ok(), 'GET /v1/explore answers').toBe(true);
-    const { items } = ExploreKindsSchema.parse(await answer.json());
+    const { items } = ExploreKindsSchema.parse(await openExplore(page));
     expect(items.length, 'the grid has items').toBeGreaterThan(0);
     // The grid mixes posts and candidates in among the offices (L-explore-mix).
     expect(

@@ -26,7 +26,6 @@ const DETAILS: DetailsViewModel = {
   isGroup: false,
   other: { name: 'Dana Okafor', handle: 'dana.okafor' },
   compared: { state: 'never' },
-  inBrowser: false,
   numbers: null,
   differs: false,
   hasNewNumbers: false,
@@ -51,7 +50,6 @@ export const details = {
   same: {
     ...DETAILS,
     compared: { state: 'same', at: '2026-05-03T10:00:00.000Z' },
-    inBrowser: true,
   },
   changed: { ...DETAILS, compared: { state: 'changed' } },
   group: { ...DETAILS, isGroup: true, other: null, compared: null, onBlock: null },
@@ -67,6 +65,7 @@ const SEAL: ChatSeal = {
   standing: {},
   shut: null,
   isRequest: null,
+  asks: false,
   canDelete: true,
   removing: null,
   onDetails: noop,

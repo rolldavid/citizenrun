@@ -46,7 +46,17 @@ export type PrivateChatsNote = {
   until: string | null;
   /** In this session it is settled where they are: on this device, or on others alone. */
   isSettled?: true;
+  /** A text of theirs has not left this device yet. */
+  hasWaiting?: true;
+  /** In this session the end of every session was asked for in this browser. */
+  isEndAsked?: true;
+  /**
+   * An answer to somebody who asks waits here, and the server has not taken the yes that it is: which text
+   * in which chat, by ids that say nothing of who or what.
+   */
+  saidYes?: readonly SaidYes[];
 };
+export type SaidYes = { chat: string; message: string };
 
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {

@@ -243,7 +243,7 @@ async function journey(browser: Browser): Promise<void> {
     await expect(a.page.getByRole('heading', { level: 1, name: GROUP })).toBeVisible();
     groupPath = pathOf(a.page);
 
-    await b.page.goto('/chats/requests');
+    await b.page.goto('/chats');
     const invitation = seen(b.page, messages.invitation);
     await expect(invitation).toContainText(GROUP);
     await expect(invitation).toContainText(a.handle);

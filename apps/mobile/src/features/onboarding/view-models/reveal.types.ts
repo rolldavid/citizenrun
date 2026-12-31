@@ -2,13 +2,16 @@ import type { Level, MapMeta } from '@citizenrun/shared';
 
 import type { MapViewerDistrict } from '@/features/explore';
 
+/** One district as the reveal names it. */
+export type RevealRow = { id: string; name: string; level: Level };
+
 // SCR-onboarding-reveal
 export type DistrictRevealViewModel = {
   districts: readonly MapViewerDistrict[]; // the exact districts that have an outline
-  rows: readonly { id: string; name: string; level: Level }[]; // outlined in the reveal's order, then those without
+  rows: readonly RevealRow[]; // outlined in the reveal's order, then those without
   exactDistrictCount: number; // LocationResult.exactDistrictCount
   officeCount: number; // LocationResult.officeCount
-  approximateCount: number; // districts with approximate true: named in one line, never drawn or counted
+  mayInclude: readonly RevealRow[]; // those with approximate true, in the answer's order; never drawn or counted
   precision: 'exact' | 'approx'; // me.location.precision after the request
   map: {
     status: 'loading' | 'ready' | 'error';

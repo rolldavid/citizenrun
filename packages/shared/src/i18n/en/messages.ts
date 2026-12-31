@@ -1,7 +1,6 @@
 export const messages = {
   title: 'Chats',
   new: 'New chat',
-  requests: 'Requests',
   filters: {
     label: 'Kinds of chats',
     all: 'All',
@@ -17,8 +16,6 @@ export const messages = {
   sharedPage: { office: 'An office', person: 'A person', open: 'Open the page' },
   thread: {
     seen: 'Seen',
-    newActive: 'This starts a conversation.',
-    newRequest: "They don't follow you, so this goes to their requests as text only.",
     waiting: 'Waiting for them to accept.',
     closed: "You can't message this account.",
     unavailable: 'Chats between two people are not available right now.',

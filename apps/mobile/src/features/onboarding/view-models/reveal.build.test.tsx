@@ -153,7 +153,10 @@ describe('buildDistrictReveal', () => {
     const reveal = buildDistrictReveal(result, NO_META, noop);
     expect(reveal.exactDistrictCount).toBe(17);
     expect(reveal.officeCount).toBe(41);
-    expect(reveal.approximateCount).toBe(2);
+    expect(reveal.mayInclude.map((row) => [row.name, row.level])).toEqual([
+      ['Fixture Fire District', 'special'],
+      ['Fixture Library District', 'special'],
+    ]);
   });
 
   it('approximate precision', () => {

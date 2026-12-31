@@ -158,7 +158,7 @@ export const settings = {
     when: 'It finishes within 24 hours.',
     undo: 'It cannot be undone.',
     threads:
-      "On our servers each of your private chats is deleted for both of you. What the other person's devices already hold stays there.",
+      'Your private chats are deleted from our servers. What the other person already has stays.',
     keptTitle: 'What we keep',
     keptHolds: 'Material we are legally required to preserve.',
     keptReports: 'Reports that were decided, with your name unlinked.',

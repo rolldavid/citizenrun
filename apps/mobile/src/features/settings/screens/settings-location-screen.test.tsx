@@ -68,6 +68,7 @@ const NAMES = [
   'settingsLocationApprox',
   'settingsLocationNeedsConfirmation',
   'settingsLocationSaved',
+  'settingsLocationSavedZip',
   'settingsLocationLongText',
   'settingsLocationRemoveSending',
   'settingsLocationRemoved',
@@ -329,6 +330,29 @@ describe('SettingsLocationScreenView', () => {
     draw(fixtures.settingsLocationSet);
     expect(screen.queryAllByTestId('settings.location-district')).toEqual([]);
     expect(announced).not.toHaveBeenCalled();
+  });
+
+  it('shows three of a level that may include the person, and the others after one press', () => {
+    draw(fixtures.settingsLocationSavedZip);
+    const names = (): string[] =>
+      screen.getAllByTestId('settings.location-district').map((row) => row.textContent);
+    const first = [
+      'Fixture County County',
+      'Fixture City A Local · may include you',
+      'Fixture City B Local · may include you',
+      'Fixture School District A Special district · may include you',
+      'Fixture School District B Special district · may include you',
+      'Fixture Water District A Special district · may include you',
+    ];
+    expect(names()).toEqual(first);
+    const more = screen.getByTestId('settings.location-districts-more');
+    expect(more.textContent).toBe('Show 1 more');
+    expect(more.getAttribute('aria-label')).toBe('Show 1 more district that may include you');
+    fireEvent.click(more);
+    const last = 'Fixture Water District B Special district · may include you';
+    expect(names()).toEqual([...first, last]);
+    expect(screen.queryByTestId('settings.location-districts-more')).toBeNull();
+    expect(document.activeElement?.textContent).toBe(last);
   });
 
   it('tells a screen reader of each saved place once, and shows no message', () => {

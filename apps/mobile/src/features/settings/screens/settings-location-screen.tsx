@@ -189,7 +189,11 @@ export function SettingsLocationScreenView({ vm }: { vm: SettingsLocationViewMod
               </View>
               {result?.kind === 'saved' ? (
                 <View style={GROUP}>
-                  <DistrictRows districts={result.districts} />
+                  {/* Another place starts with its own first rows. */}
+                  <DistrictRows
+                    key={result.districts.map((item) => item.district.id).join()}
+                    districts={result.districts}
+                  />
                 </View>
               ) : null}
               {location.isSet ? (
