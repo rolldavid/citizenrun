@@ -27,7 +27,10 @@ function holder(gate: ReturnType<typeof createRoomGate>, started: string[]) {
 
 /** A gate whose lanes are all alike. */
 function gateOf(lane: { slots: number; waiting: number; waitingPerKey: number; waitMs: number }) {
-  return createRoomGate({ slots: lane.slots, lanes: { send: lane, read: lane, other: lane } });
+  return createRoomGate({
+    slots: lane.slots,
+    lanes: { send: lane, read: lane, join: lane, other: lane },
+  });
 }
 
 const settle = async (): Promise<void> => {
@@ -167,5 +170,26 @@ describe('the gate of the rooms', () => {
       release();
     });
     await Promise.all([sent, second, ...held].map(({ done }) => done));
+  });
+
+  it('keeps a slot for somebody who writes, whatever else goes on', async () => {
+    const started: string[] = [];
+    const hold = holder(createRoomGate(), started);
+    const held = [
+      hold('r1', 'r1', 'read'),
+      hold('r2', 'r2', 'read'),
+      hold('j1', 'j1', 'join'),
+      hold('o1', 'o1', 'other'),
+      hold('o2', 'o2', 'other'),
+    ];
+    await settle();
+    expect(started).toEqual(['r1', 'r2', 'j1', 'o1']);
+    const written = hold('s1', 's1', 'send');
+    await settle();
+    expect(started.at(-1)).toBe('s1');
+    for (const { release } of [...held, written]) {
+      release();
+    }
+    await Promise.all([...held, written].map(({ done }) => done));
   });
 });

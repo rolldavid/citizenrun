@@ -60,8 +60,6 @@ export function registerRoomRoutes(
     return roomGateOf(deps.db).ofRecord({ kind, id: named(c) });
   };
   const byViewer: Line = viewerLine;
-  // Visitors have no line of their own.
-  const byDoor: Line = (c) => (c.get('viewer') === null ? byRoom(c) : viewerLine(c));
   // What names no room stands in the line of the person who asks, and is answered there.
   const byMessage: Line = async (c) => {
     const roomId = await roomOfMessage(deps.db, named(c));
@@ -85,10 +83,14 @@ export function registerRoomRoutes(
     };
   const add = inLane('other');
 
-  // What every open app asks when a room moves: these are answered together, in a lane of their own.
+  // What every app asks that opens a room, and when it moves: these are answered together, in a lane of their own.
   registerRoute(router, listRoomChangesRoute, listRoomChangesHandler(deps), ctx);
   registerRoute(router, listRoomMessagesRoute, listRoomMessagesHandler(deps), ctx);
+  registerRoute(router, getRoomRoute, getRoomHandler(deps), ctx);
   registerRoute(router, readRoomRoute, readRoomHandler(deps), ctx);
+
+  // So are all who press Discuss of one record at the same moment.
+  registerRoute(router, joinDiscussionRoute, joinDiscussionHandler(deps), ctx);
 
   // Who writes has a lane that no reader can fill; a message stands in the line of its room only
   // while it is stored.
@@ -96,8 +98,6 @@ export function registerRoomRoutes(
   inLane('send')(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
 
   add(getDiscussionRoute, getDiscussionHandler(deps), byViewer);
-  add(joinDiscussionRoute, joinDiscussionHandler(deps), byRecord);
-  add(getRoomRoute, getRoomHandler(deps), byDoor);
   add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
   add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
   add(acceptInvitationRoute, acceptInvitationHandler(deps), byInvitation);

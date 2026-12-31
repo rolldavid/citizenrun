@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RoomBusyError } from './gate.ts';
 import { createTogether } from './together.ts';
 
@@ -92,5 +92,46 @@ describe('what many ask of one room at a time', () => {
     });
     const refused = await Promise.allSettled([closed.ask('room', 'a'), closed.ask('room', 'b')]);
     expect(refused.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
+  });
+
+  it('refuses who has waited too long, and who finds too many in all lines together', async () => {
+    vi.useFakeTimers();
+    try {
+      let open: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => {
+        open = resolve;
+      });
+      const answered: string[][] = [];
+      const together = createTogether<string, string>({
+        atOnce: 10,
+        waiting: 10,
+        waitingInAll: 2,
+        waitMs: 1_000,
+        turn: async (_key, run) => {
+          await held;
+          await run();
+        },
+        work: (_key, asks) => {
+          answered.push([...asks]);
+          return Promise.resolve(asks);
+        },
+      });
+      const early = expect(together.ask('one', 'early')).rejects.toThrow(RoomBusyError);
+      await vi.advanceTimersByTimeAsync(600);
+      const late = together.ask('two', 'late');
+      await expect(together.ask('three', 'much')).rejects.toThrow(RoomBusyError);
+      await vi.advanceTimersByTimeAsync(400);
+      await early;
+      // The place of the one who went is free again.
+      const next = together.ask('one', 'next');
+      open();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(await Promise.all([late, next])).toEqual(['late', 'next']);
+      expect(answered.flat().sort()).toEqual(['late', 'next']);
+      // A line that everybody has left is a line for the next one.
+      expect(await together.ask('one', 'again')).toBe('again');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
