@@ -106,11 +106,12 @@ export function noteSettled(person: string): void {
 }
 
 /**
- * Whether a text of that person waits on this device. Then their chats open on every page: it leaves only
- * from here.
+ * Whether a text of that person waits on this device, or an answer whose yes has not arrived. Then their
+ * chats open on every page: it leaves only from here.
  */
 export function hasWaiting(person: string): boolean {
-  return noteOf(person)?.hasWaiting === true;
+  const note = noteOf(person);
+  return note?.hasWaiting === true || (note?.saidYes ?? []).length > 0;
 }
 
 /** As above, of the person who is here. */
@@ -141,9 +142,19 @@ function keepYeses(person: string, change: (now: readonly SaidYes[]) => readonly
   storage.set(keyOf(person), { ...rest, ...(next.length === 0 ? {} : { saidYes: next }) });
 }
 
-/** That text is an answer, and so a yes. It is noted once the text is stored, and before the yes is said. */
+/**
+ * That text is an answer, and so a yes. It is noted before the text is stored, as the page may go at any
+ * moment after that; one whose text never came says nothing.
+ */
 export function noteYes(person: string, yes: SaidYes): void {
-  keepYeses(person, (now) => [...now, yes]);
+  keepYeses(person, (now) =>
+    now.some(({ message }) => message === yes.message) ? now : [...now, yes],
+  );
+}
+
+/** That text was not stored, or was taken back: it answers nobody. */
+export function dropAnswer(person: string, message: string): void {
+  keepYeses(person, (now) => now.filter((one) => one.message !== message));
 }
 
 /** The yes in that chat was taken, or there is nothing to say it for any more. */

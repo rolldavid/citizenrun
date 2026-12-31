@@ -113,6 +113,34 @@ it('says a yes again that did not arrive, for the noted text in the noted chat a
   clock.stop();
 });
 
+it('keeps a yes whose text was only just stored, or is being stored, and says it', async () => {
+  // The client has not tried the text yet: it does not say that it waits.
+  const { last, ...chat } = waitingFor('answered');
+  const isNew = { ...chat, last: last && { ...last, state: 'not_sent' as const }, isRequest: true };
+  const theirs = last && { ...last, message: 'theirs', isOwn: false, state: null };
+  noteYes(FIXTURE_USER_ID, { chat: 'answered', message: 'never-stored' });
+  const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...isNew, last: theirs }] });
+  const clock = tryWaiting(FIXTURE_USER_ID, open.chats, onAccepted);
+  // Pressed while this page has them open: noted first, and stored a moment later.
+  noteYes(FIXTURE_USER_ID, { chat: 'answered', message: 'answered-text' });
+  clock.look();
+  await passed(0);
+  expect(yesesOf(FIXTURE_USER_ID).map(({ message }) => message)).toEqual(['answered-text']);
+  expect(open.chats.accept).not.toHaveBeenCalled();
+  open.now.chats = [isNew];
+  clock.look();
+  await passed(0);
+  expect(yesesOf(FIXTURE_USER_ID)).toHaveLength(1);
+  clock.stop();
+  // The page goes, and the next one finds it as it was left.
+  const next = tryWaiting(FIXTURE_USER_ID, open.chats, onAccepted);
+  next.look();
+  await passed(0);
+  expect(open.chats.accept).toHaveBeenCalledOnce();
+  expect(yesesOf(FIXTURE_USER_ID)).toEqual([]);
+  next.stop();
+});
+
 it('forgets a yes once the person is blocked, the chat is gone or the text was taken back', async () => {
   const noted = ['blocked', 'dropped', 'known'];
   for (const chat of noted) noteYes(FIXTURE_USER_ID, { chat, message: `${chat}-text` });
