@@ -99,7 +99,18 @@ export type ChatSeal = {
     | { reason: 'notLinked'; onSync: () => void }
     /** The person said no to who is to lead the group, and it has gone on elsewhere. */
     | { reason: 'undecided'; onAsk: () => void }
-    | { reason: 'paused' | 'unsure' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' }
+    /** 'leaving': the person has left the group. 'noRoom': as many devices as it can hold are in it. */
+    | {
+        reason:
+          | 'paused'
+          | 'unsure'
+          | 'notInChat'
+          | 'replaced'
+          | 'stopped'
+          | 'outdated'
+          | 'leaving'
+          | 'noRoom';
+      }
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */
   isRequest: boolean | null;

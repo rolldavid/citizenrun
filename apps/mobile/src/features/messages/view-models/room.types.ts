@@ -70,28 +70,30 @@ export type RoomComposer = {
   onSend: (text: string) => void;
 };
 
-/** Who leads a group: the person of this device, or somebody else; null for somebody who is hidden. */
-export type GroupLead = 'viewer' | UserSummary | null;
+/** Somebody of a group: the person of this device, or somebody else; null for somebody who is hidden. */
+export type GroupSomebody = 'viewer' | UserSummary | null;
+
+/** What a yes changes in a private group, all of it: nobody agrees to what is not named here. */
+export type GroupChanges = {
+  comeIn: readonly (UserSummary | null)[];
+  /** They become admins; somebody who comes in as one stands in both. */
+  admins: readonly GroupSomebody[];
+  noAdmins: readonly GroupSomebody[];
+  gone: readonly (UserSummary | null)[];
+};
 
 /** What only the person of this device can say about a private group. One at a time. */
 export type RoomQuestion = {
-  /** Another one for another question. */
+  /** Another one as soon as anything of what is asked is another: an answer is for this one alone. */
   key: string;
-  about:
-    /** Somebody is to come in whom nobody has named on a device of this group. */
-    | { kind: 'comesIn'; person: UserSummary | null }
-    /** Somebody is to have a role that this person has not given. */
-    | { kind: 'becomes'; person: UserSummary | null; role: 'admin' | 'owner' }
-    /** This device knows one lead, and is told another. A yes takes `comeIn` as well. */
-    | {
-        kind: 'leads';
-        now: GroupLead;
-        next: GroupLead;
-        comeIn: readonly (UserSummary | null)[];
-      };
+  /** This device knows one lead, and is told another; null where the lead stays. */
+  lead: { now: GroupSomebody; next: GroupSomebody } | null;
+  /** Besides the lead. What the old lead does from then on stands here too. */
+  changes: GroupChanges;
   answering: 'yes' | 'no' | null;
-  onYes: () => void;
-  onNo: () => void;
+  /** Both take the key of what was on the screen. */
+  onYes: (key: string) => void;
+  onNo: (key: string) => void;
 };
 
 /** The sheet of a group over its chat; a new `seq` is a new sheet. */
@@ -177,7 +179,19 @@ export type RoomOutside = {
   onJoin: () => void;
 };
 
-export type RoomReady = (RoomMember | RoomOutside) & {
+/** A private group as somebody sees it who is invited: nothing that is written in it is here. */
+export type RoomInvited = {
+  access: 'invited';
+  name: string;
+  inviter: UserSummary | null;
+  people: number;
+  isFull: boolean;
+  answering: 'join' | 'notNow' | null;
+  onJoin: () => void;
+  onNotNow: () => void;
+};
+
+export type RoomReady = (RoomMember | RoomOutside | RoomInvited) & {
   zone: string;
   toast: RoomToast | null;
   onRefresh: () => void;

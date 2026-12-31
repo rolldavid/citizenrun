@@ -1,115 +1,48 @@
-import type { TFunction, UserSummary } from '@citizenrun/shared';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SEALED } from '@/lib/private-chats';
 import { Button } from '@/ui/components/button';
+import { List } from '@/ui/components/list';
+import { ROW_ROOM } from '@/ui/components/row-room';
+import { Sheet } from '@/ui/components/sheet';
+import { SheetHead } from '@/ui/components/sheet-head';
 import { Text } from '@/ui/components/text';
+import { useKeptForm } from '@/ui/components/use-kept-form';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
 
-import type { GroupLead, RoomQuestion } from '../view-models/room.types';
+import type { GroupChanges, RoomQuestion } from '../view-models/room.types';
 
 import { useInboxT } from './inbox-t';
-import { personFace } from './person-line';
+import { DIALOG_BODY, SHEET_BODY } from './new-chat-sheet';
+import { PersonLine, personFace } from './person-line';
+import { changeLines, presentQuestion } from './present-question';
+import type { ChangeLine } from './present-question';
 
-const AT = '@';
+const FULL = ['full'] as const;
 const BAR: ViewStyle = { borderTopWidth: rule.hairline, paddingTop: space.x3, gap: space.x3 };
 const HEAD: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
+const TO_LIST: ViewStyle = { alignItems: 'flex-start' };
 const ANSWERS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
 // Both answers have the same room and the same look: none is chosen for the person.
 const ANSWER: ViewStyle = { flexGrow: 1, flexBasis: size.target * 2 };
-
-/** Somebody by the name they gave themselves and the one nobody else can have. */
-function whoOf(user: UserSummary | null, t: TFunction): string {
-  if (user === null) return t('messages:members.hidden');
-  return user.name === null
-    ? AT + user.handle
-    : t('sealed:ask.who', { name: user.name, handle: user.handle });
-}
-function calledOf(user: UserSummary | null, t: TFunction): string {
-  return user === null ? t('messages:members.hidden') : (user.name ?? AT + user.handle);
-}
-
-type Words = { question: string; meaning: string; yes: string; no: string };
-
-function leadWords(
-  now: GroupLead,
-  next: GroupLead,
-  t: TFunction,
-): Pick<Words, 'question' | 'meaning'> {
-  const today =
-    now === 'viewer' ? t('sealed:ask.youLead') : t('sealed:ask.leads', { who: whoOf(now, t) });
-  return next === 'viewer'
-    ? {
-        question: t('sealed:ask.leadYou'),
-        meaning: `${today} ${t('sealed:ask.leadYouMeans')}`,
-      }
-    : {
-        question: t('sealed:ask.lead', { who: whoOf(next, t) }),
-        meaning: `${today} ${t('sealed:ask.leadMeans', { name: calledOf(next, t) })}`,
-      };
-}
-
-/** One question, what a yes means, and the word of the yes. */
-export function questionWords(about: RoomQuestion['about'], t: TFunction): Words {
-  switch (about.kind) {
-    case 'comesIn':
-      return {
-        question: t('sealed:ask.comesIn', { who: whoOf(about.person, t) }),
-        meaning: t('sealed:ask.comesInMeans'),
-        yes: t('sealed:ask.letIn'),
-        no: t('sealed:ask.no'),
-      };
-    case 'becomes':
-      return about.role === 'admin'
-        ? {
-            question: t('sealed:ask.admin', { who: whoOf(about.person, t) }),
-            meaning: t('sealed:ask.adminMeans'),
-            yes: t('messages:members.makeAdmin'),
-            no: t('sealed:ask.no'),
-          }
-        : {
-            question: t('messages:members.ownerTitle', { name: whoOf(about.person, t) }),
-            meaning: t('messages:members.ownerBody'),
-            yes: t('messages:members.makeOwner'),
-            no: t('sealed:ask.no'),
-          };
-    case 'leads': {
-      const { question, meaning } = leadWords(about.now, about.next, t);
-      const [first] = about.comeIn;
-      const also =
-        first === undefined
-          ? null
-          : about.comeIn.length === 1
-            ? t('sealed:ask.alsoIn', { who: whoOf(first, t) })
-            : t('sealed:ask.alsoInMany', { n: about.comeIn.length });
-      return {
-        question,
-        meaning: also === null ? meaning : `${meaning} ${also}`,
-        yes: t('sealed:ask.yes'),
-        no: t('sealed:ask.noLead'),
-      };
-    }
-  }
-}
-
-function faceOf(about: RoomQuestion['about']): JSX.Element | null {
-  if (about.kind !== 'leads') return personFace(about.person);
-  return about.next === 'viewer' ? null : personFace(about.next);
-}
+const ROWS: ViewStyle = { ...ROW_ROOM.area, ...ROW_ROOM.content, paddingBottom: space.x4 };
+const MANY: ViewStyle = { flex: 1, minHeight: 0, ...ROW_ROOM.area };
+const BESIDE: ViewStyle = { paddingHorizontal: ROW_ROOM.content.paddingHorizontal };
+const HEADING: ViewStyle = { paddingTop: space.x4 };
 
 /** Holds back presses that were meant for what stood in this place a moment before. */
-function useSettled(key: string): (press: () => void) => () => void {
+function useSettled(): (press: () => void) => () => void {
   const since = useRef(0);
   useEffect(() => {
     since.current = Date.now();
-  }, [key]);
+  }, []);
   return useCallback(
     (press) => () => {
       if (Date.now() - since.current >= SEALED.questionRestMs) press();
@@ -118,24 +51,113 @@ function useSettled(key: string): (press: () => void) => () => void {
   );
 }
 
+function Line({ line }: { line: ChangeLine }): JSX.Element {
+  const { t } = useInboxT();
+  if (line.heading !== null) {
+    return (
+      <View style={HEADING}>
+        <Text role="label" heading={3} testID="messages.question-group">
+          {line.heading}
+        </Text>
+      </View>
+    );
+  }
+  return line.somebody === 'viewer' ? (
+    <Text role="label" testID="messages.question-person">
+      {t('messages:row.you')}
+    </Text>
+  ) : (
+    <PersonLine user={line.somebody} testID="messages.question-person" />
+  );
+}
+
+/** Everybody a yes is about, by name and handle. It is read here, and answered in the question. */
+function ChangesSheet({
+  changes,
+  open,
+  onClose,
+}: {
+  changes: GroupChanges;
+  open: boolean;
+  onClose: () => void;
+}): JSX.Element {
+  const { t } = useInboxT();
+  const isSheet = useKeptForm(open);
+  const lines = changeLines(changes, t);
+  const title = t('sealed:ask.listTitle');
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      detents={FULL}
+      label={title}
+      testID="messages.question-list"
+    >
+      <SheetHead
+        title={title}
+        takesFocus={false}
+        onBack={null}
+        onClose={onClose}
+        closeLabel={t('common:done')}
+        testID="messages.question-list"
+      />
+      <View style={isSheet ? SHEET_BODY : DIALOG_BODY}>
+        {lines.length > SEALED.searchFrom ? (
+          <View style={MANY}>
+            <List<ChangeLine>
+              items={lines}
+              renderItem={(line) => (
+                <View style={BESIDE}>
+                  <Line line={line} />
+                </View>
+              )}
+              keyOf={({ key }) => key}
+              inset={ROW_ROOM.content.paddingHorizontal}
+              status="end"
+              testID="messages.question-rows"
+            />
+          </View>
+        ) : (
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={ROWS}>
+              {lines.map((line) => (
+                <Line key={line.key} line={line} />
+              ))}
+            </View>
+          </ScrollView>
+        )}
+      </View>
+    </Sheet>
+  );
+}
+
 /**
  * What only the person of this device can say about a private group, in the place of the message bar:
  * who reads the next message hangs on it. One question, what a yes means, and two answers that weigh
- * the same. What was typed waits behind it.
+ * the same. What was typed waits behind it. Another question is drawn anew, with its list closed.
  */
-export function RoomQuestionBar({
-  question: { key, about, answering, onYes, onNo },
+export function RoomQuestionBar(props: {
+  question: RoomQuestion;
+  /** There is no connection: nothing can be answered. */
+  stale: boolean;
+}): JSX.Element {
+  return <Asked key={props.question.key} {...props} />;
+}
+
+function Asked({
+  question: { key: asked, lead, changes, answering, onYes, onNo },
   stale,
 }: {
   question: RoomQuestion;
   stale: boolean;
 }): JSX.Element {
-  const { t } = useInboxT();
   const theme = useTheme();
   const { gutter } = useBreakpoint();
   const insets = useSafeAreaInsets();
-  const settled = useSettled(key);
-  const { question, meaning, yes, no } = questionWords(about, t);
+  const { t, locale } = useInboxT();
+  const settled = useSettled();
+  const [isListOpen, setListOpen] = useState(false);
+  const words = presentQuestion({ lead, changes }, { t, locale });
   const held = stale || answering !== null;
   return (
     <View
@@ -152,26 +174,42 @@ export function RoomQuestionBar({
       testID="messages.question"
     >
       <View style={HEAD}>
-        {faceOf(about)}
+        {words.face === undefined ? null : personFace(words.face)}
         <View style={WORDS} aria-live="polite">
           <Text role="label" heading={2} testID="messages.question-asked">
-            {question}
+            {words.question}
           </Text>
           <Text role="caption" tone="secondary" testID="messages.question-means">
-            {meaning}
+            {words.meaning}
           </Text>
         </View>
       </View>
+      {words.toList === null ? null : (
+        <View style={TO_LIST}>
+          <Button
+            variant="quiet"
+            size="sm"
+            label={words.toList}
+            trailingIcon="chevronRight"
+            onPress={() => {
+              setListOpen(true);
+            }}
+            testID="messages.question-see"
+          />
+        </View>
+      )}
       <View style={ANSWERS}>
         <View style={ANSWER}>
           <Button
             variant="secondary"
             size="lg"
             fullWidth={true}
-            label={yes}
+            label={words.yes}
             busy={answering === 'yes'}
             disabled={held}
-            onPress={settled(onYes)}
+            onPress={settled(() => {
+              onYes(asked);
+            })}
             testID="messages.question-yes"
           />
         </View>
@@ -180,14 +218,25 @@ export function RoomQuestionBar({
             variant="secondary"
             size="lg"
             fullWidth={true}
-            label={no}
+            label={words.no}
             busy={answering === 'no'}
             disabled={held}
-            onPress={settled(onNo)}
+            onPress={settled(() => {
+              onNo(asked);
+            })}
             testID="messages.question-no"
           />
         </View>
       </View>
+      {words.toList === null ? null : (
+        <ChangesSheet
+          changes={changes}
+          open={isListOpen}
+          onClose={() => {
+            setListOpen(false);
+          }}
+        />
+      )}
     </View>
   );
 }

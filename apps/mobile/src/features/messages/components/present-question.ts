@@ -1,0 +1,206 @@
+import { formatNumber } from '@citizenrun/shared';
+import type { TFunction, UserSummary } from '@citizenrun/shared';
+
+import type { GroupChanges, GroupSomebody, RoomQuestion } from '../view-models/room.types';
+
+const AT = '@';
+const KINDS = ['comeIn', 'admins', 'noAdmins', 'gone'] as const;
+const ROLES = ['admins', 'noAdmins'] as const;
+type Kind = (typeof KINDS)[number];
+
+export type QuestionWords = {
+  /** Whose face stands beside it; undefined where it is about several, or about the viewer. */
+  face: UserSummary | null | undefined;
+  question: string;
+  meaning: string;
+  /** Leads to the list of everybody it is about; null where all of them are named already. */
+  toList: string | null;
+  yes: string;
+  no: string;
+};
+
+type Ctx = { t: TFunction; locale: string };
+
+function handleOf(user: UserSummary): string {
+  return AT + user.handle;
+}
+
+/** Somebody by the name they gave themselves and the one nobody else can have. */
+export function whoOf(user: UserSummary | null, t: TFunction): string {
+  if (user === null) return t('messages:members.hidden');
+  return user.name === null
+    ? handleOf(user)
+    : t('sealed:ask.who', { name: user.name, handle: user.handle });
+}
+
+function calledOf(user: UserSummary | null, t: TFunction): string {
+  return user === null ? t('messages:members.hidden') : (user.name ?? handleOf(user));
+}
+
+/** A count as the words take it: for their form, and as it is written. */
+export function countOf(count: number, locale: string): { count: number; n: string } {
+  return { count, n: formatNumber(count, locale) };
+}
+
+/** One change that comes with what is asked, by name. */
+function alsoText(kind: Kind, somebody: GroupSomebody, t: TFunction): string {
+  if (somebody === 'viewer') {
+    return kind === 'admins' ? t('sealed:ask.alsoAdminYou') : t('sealed:ask.alsoNoAdminYou');
+  }
+  const who = whoOf(somebody, t);
+  switch (kind) {
+    case 'comeIn':
+      return t('sealed:ask.alsoIn', { who });
+    case 'admins':
+      return t('sealed:ask.alsoAdmin', { who });
+    case 'noAdmins':
+      return t('sealed:ask.alsoNoAdmin', { who });
+    case 'gone':
+      return t('sealed:ask.alsoGoes', { who });
+  }
+}
+
+/** Several changes that come with what is asked, counted. */
+function moreText(changes: GroupChanges, kinds: readonly Kind[], ctx: Ctx): string {
+  const sizeOf = (kind: Kind): number => (kinds.includes(kind) ? changes[kind].length : 0);
+  const roles = sizeOf('admins') + sizeOf('noAdmins');
+  return [
+    sizeOf('comeIn') === 0
+      ? null
+      : ctx.t('sealed:ask.moreIn', countOf(sizeOf('comeIn'), ctx.locale)),
+    roles === 0 ? null : ctx.t('sealed:ask.moreRoles', countOf(roles, ctx.locale)),
+    sizeOf('gone') === 0 ? null : ctx.t('sealed:ask.moreGo', countOf(sizeOf('gone'), ctx.locale)),
+  ]
+    .filter((part) => part !== null)
+    .join(' ');
+}
+
+type Asked = Pick<QuestionWords, 'face' | 'question' | 'meaning' | 'yes' | 'no'>;
+
+function aboutLead({ now, next }: NonNullable<RoomQuestion['lead']>, t: TFunction): Asked {
+  const today =
+    now === 'viewer' ? t('sealed:ask.youLead') : t('sealed:ask.leads', { who: whoOf(now, t) });
+  const answers = { yes: t('sealed:ask.yes'), no: t('sealed:ask.noLead') };
+  return next === 'viewer'
+    ? {
+        ...answers,
+        face: undefined,
+        question: t('sealed:ask.leadYou'),
+        meaning: `${today} ${t('sealed:ask.leadYouMeans')}`,
+      }
+    : {
+        ...answers,
+        face: next,
+        question: t('sealed:ask.lead', { who: whoOf(next, t) }),
+        meaning: `${today} ${t('sealed:ask.leadMeans', { name: calledOf(next, t) })}`,
+      };
+}
+
+function aboutPeople(kind: 'comeIn' | 'gone', people: GroupChanges['comeIn'], ctx: Ctx): Asked {
+  const { t } = ctx;
+  const comes = kind === 'comeIn';
+  const [first = null] = people;
+  const isOne = people.length === 1;
+  return {
+    face: isOne ? first : undefined,
+    question: isOne
+      ? t(comes ? 'sealed:ask.comesIn' : 'sealed:ask.goes', { who: whoOf(first, t) })
+      : t(comes ? 'sealed:ask.comeIn' : 'sealed:ask.go', countOf(people.length, ctx.locale)),
+    meaning: t(comes ? 'sealed:ask.comesInMeans' : 'sealed:ask.goesMeans'),
+    yes: t(comes ? 'sealed:ask.letIn' : 'sealed:ask.remove'),
+    no: t('sealed:ask.no'),
+  };
+}
+
+function aboutRoles({ admins, noAdmins }: GroupChanges, ctx: Ctx): Asked {
+  const { t } = ctx;
+  const [first = null] = [...admins, ...noAdmins];
+  const count = admins.length + noAdmins.length;
+  if (count > 1) {
+    return {
+      face: undefined,
+      question: ctx.t('sealed:ask.roles', countOf(count, ctx.locale)),
+      meaning: t('sealed:ask.adminMeans'),
+      yes: t('sealed:ask.change'),
+      no: t('sealed:ask.no'),
+    };
+  }
+  const gets = admins.length === 1;
+  return first === 'viewer'
+    ? {
+        face: undefined,
+        question: t(gets ? 'sealed:ask.adminYou' : 'sealed:ask.noAdminYou'),
+        meaning: t(gets ? 'sealed:ask.adminMeans' : 'sealed:ask.noAdminYouMeans'),
+        yes: t('sealed:ask.yes'),
+        no: t('sealed:ask.noLead'),
+      }
+    : {
+        face: first,
+        question: t(gets ? 'sealed:ask.admin' : 'sealed:ask.noAdmin', { who: whoOf(first, t) }),
+        meaning: t(gets ? 'sealed:ask.adminMeans' : 'sealed:ask.noAdminMeans'),
+        yes: gets ? t('messages:members.makeAdmin') : t('sealed:ask.remove'),
+        no: t('sealed:ask.no'),
+      };
+}
+
+/**
+ * What is asked: who leads, else who comes in, else the roles, else who is out. The rest of what a yes
+ * changes is said with it, by name where it is one and as a count that leads to the list where it is
+ * more.
+ */
+export function presentQuestion(
+  { lead, changes }: Pick<RoomQuestion, 'lead' | 'changes'>,
+  ctx: Ctx,
+): QuestionWords {
+  const roles = changes.admins.length + changes.noAdmins.length;
+  const [asked, about]: [readonly Kind[], Asked] =
+    lead !== null
+      ? [[], aboutLead(lead, ctx.t)]
+      : changes.comeIn.length > 0
+        ? [['comeIn'], aboutPeople('comeIn', changes.comeIn, ctx)]
+        : roles > 0
+          ? [ROLES, aboutRoles(changes, ctx)]
+          : [['gone'], aboutPeople('gone', changes.gone, ctx)];
+  const others = KINDS.filter((kind) => !asked.includes(kind));
+  const more = others.flatMap((kind) => changes[kind].map((somebody) => ({ kind, somebody })));
+  const [first] = more;
+  const named =
+    more.length === 1 && first !== undefined ? alsoText(first.kind, first.somebody, ctx.t) : null;
+  const isAboutMany = asked.reduce((sum, kind) => sum + changes[kind].length, 0) > 1;
+  return {
+    ...about,
+    meaning: named === null ? about.meaning : `${about.meaning} ${named}`,
+    toList:
+      more.length > 1
+        ? moreText(changes, others, ctx)
+        : isAboutMany
+          ? ctx.t('sealed:ask.see')
+          : null,
+  };
+}
+
+/** A line of the list of changes: the words over a group of people, or one of them. */
+export type ChangeLine =
+  { key: string; heading: string } | { key: string; heading: null; somebody: GroupSomebody };
+
+/** Everybody whom a yes is about, group by group; a group with nobody is left out. */
+export function changeLines(changes: GroupChanges, t: TFunction): ChangeLine[] {
+  const headings: Record<Kind, string> = {
+    comeIn: t('sealed:ask.listIn'),
+    admins: t('sealed:ask.listAdmins'),
+    noAdmins: t('sealed:ask.listNoAdmins'),
+    gone: t('sealed:ask.listGone'),
+  };
+  return KINDS.flatMap((kind): ChangeLine[] =>
+    changes[kind].length === 0
+      ? []
+      : [
+          { key: kind, heading: headings[kind] },
+          ...changes[kind].map((somebody, at) => ({
+            key: `${kind}-${String(at)}`,
+            heading: null,
+            somebody,
+          })),
+        ],
+  );
+}

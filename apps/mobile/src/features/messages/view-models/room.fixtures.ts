@@ -20,8 +20,10 @@ import {
 } from './__fixtures__/attachments';
 import { edgeOf, replyOf } from './room.build';
 import type {
+  GroupChanges,
   RoomComposer,
   RoomEntry,
+  RoomInvited,
   RoomMember,
   RoomMessageView,
   RoomOutside,
@@ -233,7 +235,7 @@ const roomMember: RoomMember = {
 };
 
 function ready(
-  data: RoomMember | RoomOutside,
+  data: RoomMember | RoomOutside | RoomInvited,
   more: Partial<Pick<RoomReady, 'toast'>> & { stale?: boolean } = {},
 ): RoomViewModel {
   const { stale = false, toast = null } = more;
@@ -541,47 +543,127 @@ export const roomSealedReport = member({
   seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.group }),
 });
 
+const NO_CHANGES: GroupChanges = { comeIn: [], admins: [], noAdmins: [], gone: [] };
+
 /** A question in the place of the message bar. */
-function asked(about: RoomQuestion['about'], more: Partial<RoomQuestion> = {}): RoomViewModel {
+function asked(
+  changes: Partial<GroupChanges>,
+  lead: RoomQuestion['lead'] = null,
+  answering: RoomQuestion['answering'] = null,
+): RoomViewModel {
   return member({
     ...SEALED_GROUP,
     room: { ...GROUP, role: 'member' },
     onHandOver: null,
     seal: sealedFixtures.sealIn({}),
-    question: { key: 'question', about, answering: null, onYes: noop, onNo: noop, ...more },
+    question: {
+      key: 'question',
+      lead,
+      changes: { ...NO_CHANGES, ...changes },
+      answering,
+      onYes: noop,
+      onNo: noop,
+    },
   });
 }
 const SAM = person(5, 'sam.reed', 'Sam Reed');
 const CAROL = person(6, 'carol.wynn', 'Carol Wynn');
 const DANA = person(7, 'dana.okafor', 'Dana Okafor');
+const RIVER = person(8, 'test_river', null);
+const TO_CAROL = { now: DANA, next: CAROL } as const;
 
-export const roomAskComesIn = asked({ kind: 'comesIn', person: SAM });
-export const roomAskComesInHandle = asked({
-  kind: 'comesIn',
-  person: person(8, 'test_river', null),
+export const roomAskComesIn = asked({ comeIn: [SAM] });
+export const roomAskComesInHandle = asked({ comeIn: [RIVER] });
+export const roomAskComesInLong = asked({ comeIn: [LONG_PERSON] });
+export const roomAskAnswering = asked({ comeIn: [SAM] }, null, 'yes');
+export const roomAskComeIn = asked({ comeIn: [SAM, RIVER, LONG_PERSON] });
+export const roomAskComeInAndRole = asked({ comeIn: [SAM, RIVER, LEE], admins: [SAM] });
+/** So many that the list is searched by scrolling: it draws what is in view. */
+export const roomAskComeInMany = asked({
+  comeIn: Array.from({ length: 240 }, (_, n) =>
+    person(1_000 + n, `test_${String(n + 1)}`, `Fixture ${String(n + 1)}`),
+  ),
 });
-export const roomAskComesInLong = asked({ kind: 'comesIn', person: LONG_PERSON });
-export const roomAskAnswering = asked({ kind: 'comesIn', person: SAM }, { answering: 'yes' });
-export const roomAskAdmin = asked({ kind: 'becomes', person: SAM, role: 'admin' });
-export const roomAskOwner = asked({ kind: 'becomes', person: SAM, role: 'owner' });
-export const roomAskLeads = asked({ kind: 'leads', now: DANA, next: CAROL, comeIn: [] });
-export const roomAskLeadsFromYou = asked({
-  kind: 'leads',
-  now: 'viewer',
-  next: CAROL,
-  comeIn: [],
-});
-export const roomAskLeadsYou = asked({ kind: 'leads', now: DANA, next: 'viewer', comeIn: [] });
+export const roomAskAdmin = asked({ admins: [SAM] });
+export const roomAskAdminYou = asked({ admins: ['viewer'] });
+export const roomAskNoAdmin = asked({ noAdmins: [SAM] });
+export const roomAskRoles = asked({ admins: [SAM], noAdmins: [LEE] });
+export const roomAskGoes = asked({ gone: [SAM] });
+export const roomAskLeads = asked({}, TO_CAROL);
+export const roomAskLeadsFromYou = asked({}, { now: 'viewer', next: CAROL });
+export const roomAskLeadsYou = asked({}, { now: DANA, next: 'viewer' });
 /** The yes takes somebody in as well, so the question says it. */
-export const roomAskLeadsAndIn = asked({ kind: 'leads', now: DANA, next: CAROL, comeIn: [SAM] });
-export const roomAskLeadsAndInMany = asked({
-  kind: 'leads',
-  now: DANA,
-  next: CAROL,
-  comeIn: [SAM, JO, LEE],
-});
+export const roomAskLeadsAndIn = asked({ comeIn: [SAM] }, TO_CAROL);
+export const roomAskLeadsAndMore = asked(
+  { comeIn: [SAM, JO, LEE], admins: [DANA, 'viewer'], noAdmins: [LONG_PERSON], gone: [null] },
+  TO_CAROL,
+);
 /** After a no to who leads. */
 export const roomUndecided = member({
   ...SEALED_GROUP,
   seal: sealedFixtures.sealIn({ shut: { reason: 'undecided', onAsk: noop } }),
 });
+
+export const roomSealedLeaving = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  leaving: true,
+});
+/** Out of the group; the devices of the others have not all taken it in. */
+export const roomSealedLeft = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'leaving' } }),
+});
+export const roomSealedNoRoom = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'noRoom' } }),
+});
+/** The newest held here stand at once; what came since is read in behind them, a page at a time. */
+export const roomSealedReadingOn = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  newer: 'loading',
+  atEnd: false,
+});
+export const roomSealedOlder = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  older: 'loading',
+});
+/** What is answered is not on this device, or is not what the answer says it is: both read the same. */
+export const roomSealedReplyGone = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  entries: [
+    ...roomMember.entries,
+    entry(
+      message(9, '15:41', LEE, 'Yes, that one works for me.', {
+        replyTo: {
+          ...replyOf(QUESTIONS),
+          position: null,
+          author: null,
+          text: null,
+          attachment: null,
+        },
+      }),
+    ),
+  ],
+});
+
+function invitedTo(more: Partial<RoomInvited> = {}): RoomViewModel {
+  return ready({
+    access: 'invited',
+    name: GROUP.title,
+    inviter: DANA,
+    people: 12,
+    isFull: false,
+    answering: null,
+    onJoin: noop,
+    onNotNow: noop,
+    ...more,
+  });
+}
+export const roomInvited = invitedTo();
+export const roomInvitedJoining = invitedTo({ answering: 'join' });
+export const roomInvitedFull = invitedTo({ people: 1_000, isFull: true });
+export const roomInvitedLong = invitedTo({ name: LONG_TEXT.officeTitle, inviter: LONG_PERSON });

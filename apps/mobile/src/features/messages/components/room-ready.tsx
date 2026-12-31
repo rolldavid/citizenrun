@@ -23,6 +23,7 @@ import { authorName, presentRoomHead, presentRoomMessage, roomRows } from './pre
 import type { RoomBubbleCtx } from './present-room';
 import { AudienceStrip, roomAppBarProps } from './room-bar';
 import { RoomComposerBar } from './room-composer';
+import { InvitedRoom } from './room-invited';
 import { RoomList } from './room-list';
 import { withNotes } from './seal-rows';
 import { RoomBubbleMenu, RoomMenu } from './room-menus';
@@ -319,6 +320,9 @@ export function ReadyRoom({
   onBack: (() => void) | null;
 }): JSX.Element {
   useThreadToast(data.toast);
+  if (data.access === 'invited') {
+    return <InvitedRoom vm={data} stale={stale} onBack={onBack} onRefresh={data.onRefresh} />;
+  }
   return data.access === 'member' ? (
     <MemberRoom
       vm={data}

@@ -7,6 +7,7 @@ import type { MenuProps } from '@/ui/components/menu';
 import type { RoomEntry, RoomMember } from '../view-models/room.types';
 
 import { useInboxT } from './inbox-t';
+import { shutOf } from './room-composer';
 
 type Item = MenuProps['items'][number];
 
@@ -65,14 +66,18 @@ export function RoomMenu({
             onSelect: onReportRoom,
           } as const,
         ]),
-    {
-      id: 'leave',
-      label: t('messages:leave.confirm'),
-      icon: 'logOut',
-      destructive: true,
-      disabled: vm.leaving,
-      onSelect: onAskLeave,
-    },
+    ...(vm.seal?.shut?.reason === 'leaving'
+      ? []
+      : [
+          {
+            id: 'leave',
+            label: t('messages:leave.confirm'),
+            icon: 'logOut',
+            destructive: true,
+            disabled: vm.leaving,
+            onSelect: onAskLeave,
+          } as const,
+        ]),
   ];
   return (
     <Menu
@@ -84,6 +89,11 @@ export function RoomMenu({
       testID="messages.menu-list"
     />
   );
+}
+
+/** Nothing is answered where nothing can be written, nor while a question stands in the bar's place. */
+function canWrite(vm: RoomMember): boolean {
+  return vm.composer.closed === null && shutOf(vm) === null && vm.question == null;
 }
 
 /** The menu of one message of a room, behind a long press or its more button. */
@@ -122,7 +132,7 @@ export function RoomBubbleMenu({
   }
   if (message !== null) {
     const { id, own, author, body, status, position, canRemove } = message;
-    if (status === 'sent' && position !== null && vm.composer.closed === null) {
+    if (status === 'sent' && position !== null && canWrite(vm)) {
       items.push({
         id: 'reply',
         label: t('messages:room.reply'),

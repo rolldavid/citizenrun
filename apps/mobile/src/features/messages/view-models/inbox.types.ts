@@ -35,8 +35,11 @@ export type ChatEntry = {
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it
 
 /** The groups that invited this person, with the two answers. */
+/** An invitation, with what a private group tells of itself before a yes: how many are in it. */
+export type InvitationEntry = InvitationView & { seal?: { people: number; isFull: boolean } };
+
 export type InvitationsViewModel = {
-  items: readonly InvitationView[];
+  items: readonly InvitationEntry[];
   status: 'loading' | 'failed' | 'ready';
   /** Older ones: to be asked for, on their way, or none. */
   more: 'idle' | 'loading' | null;

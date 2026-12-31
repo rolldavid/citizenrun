@@ -428,6 +428,19 @@ export const requestsEmpty: InboxViewModel = ready({
 
 export const requestsInvited: InboxViewModel = ready({ ...REQUESTS_DATA, invitations: INVITED });
 
+/** Two private groups, one of them with no room at the moment. */
+export const requestsInvitedPrivate: InboxViewModel = ready({
+  ...REQUESTS_DATA,
+  conversations: list([], 'end'),
+  invitations: {
+    ...INVITED,
+    items: INVITED.items.map((item, at) => ({
+      ...item,
+      seal: { people: at === 0 ? 12 : 1_000, isFull: at === 1 },
+    })),
+  },
+});
+
 export const requestsInvitedOnly: InboxViewModel = ready({
   ...REQUESTS_DATA,
   conversations: list([], 'end'),

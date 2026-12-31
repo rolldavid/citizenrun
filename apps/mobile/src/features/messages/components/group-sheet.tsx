@@ -52,11 +52,12 @@ function calledOf(person: GroupPerson | null): string {
 /** What somebody does in the group, and whether it is the viewer. */
 function useNote(): (person: GroupPerson) => string | null {
   const { t } = useInboxT();
-  return ({ role, isViewer }) => {
+  return ({ role, isViewer, isLeaving }) => {
     const parts = [
       isViewer ? t('messages:row.you') : null,
       role === 'owner' ? t('messages:members.owner') : null,
       role === 'admin' ? t('messages:members.admin') : null,
+      isLeaving === true ? t('sealed:group.wantsToLeave') : null,
     ].filter((part) => part !== null);
     return parts.length === 0 ? null : parts.join(' · ');
   };

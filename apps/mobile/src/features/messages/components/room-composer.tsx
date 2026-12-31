@@ -3,6 +3,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { useContext, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
+import type { ChatSeal } from '@/features/sealed';
 import { NowOverrideContext, useNow } from '@/lib/now';
 
 import type { RoomClosed, RoomMember } from '../view-models/room.types';
@@ -71,6 +72,12 @@ function clockText(seconds: number): string {
   return `${String(Math.floor(seconds / MINUTE))}:${String(seconds % MINUTE).padStart(2, '0')}`;
 }
 
+/** Why this device cannot write in a private group. Whoever leaves writes nothing more, from the press on. */
+export function shutOf({ seal, leaving }: RoomMember): ChatSeal['shut'] {
+  if (seal === undefined) return null;
+  return seal.shut ?? (leaving ? { reason: 'leaving' } : null);
+}
+
 /** What stands at the foot of a room: the message bar, or why nothing can be written. */
 export function RoomComposerBar({
   vm,
@@ -89,7 +96,7 @@ export function RoomComposerBar({
 }): JSX.Element {
   const { t, locale } = useInboxT();
   const { composer, room } = vm;
-  const shut = vm.seal?.shut ?? null;
+  const shut = shutOf(vm);
   const { closed } = composer;
   if (closed !== null) {
     return (

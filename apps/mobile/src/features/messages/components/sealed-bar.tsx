@@ -43,24 +43,18 @@ export function SealedBar({
       />
     );
   }
-  return (
-    <ClosedBar
-      text={
-        shut.reason === 'outdated'
-          ? t('sealed:shut.outdated')
-          : shut.reason === 'paused'
-            ? t('sealed:shut.paused')
-            : shut.reason === 'unsure'
-              ? t('sealed:shut.unsure')
-              : shut.reason === 'replaced'
-                ? t('sealed:shut.replaced')
-                : shut.reason === 'notInChat'
-                  ? t('sealed:shut.notInChat')
-                  : otherName === null
-                    ? t('sealed:shut.stoppedGroup')
-                    : t('sealed:shut.stopped', { name: otherName })
-      }
-      testID="messages.composer-closed"
-    />
-  );
+  const words = {
+    outdated: t('sealed:shut.outdated'),
+    paused: t('sealed:shut.paused'),
+    unsure: t('sealed:shut.unsure'),
+    replaced: t('sealed:shut.replaced'),
+    notInChat: t('sealed:shut.notInChat'),
+    leaving: t('sealed:shut.leaving'),
+    noRoom: t('sealed:shut.noRoom'),
+    stopped:
+      otherName === null
+        ? t('sealed:shut.stoppedGroup')
+        : t('sealed:shut.stopped', { name: otherName }),
+  } as const;
+  return <ClosedBar text={words[shut.reason]} testID="messages.composer-closed" />;
 }

@@ -109,6 +109,23 @@ export const groupPerson: GroupViewModel = {
   onBack: noop,
 };
 export const groupSealedPerson: GroupViewModel = { ...groupPerson, onReport: noop };
+/** Somebody has left, and the devices of the others have not all taken it in. */
+export const groupSealedLeaving: GroupViewModel = {
+  ...OWNED,
+  people: OWNED.people.map((one, at) => (at === 2 ? { ...one, isLeaving: true } : one)),
+};
+/** A member who leads nothing sees who is in it, and nobody who is only invited. */
+export const groupSealedMember: GroupViewModel = {
+  ...groupSealedLeaving,
+  runs: false,
+  invited: [],
+};
+export const groupSealedDayFull: GroupViewModel = {
+  ...OWNED,
+  step: 'invite',
+  chosen: { ...newChatChosen.chosen, isFull: true, dayIsFull: true },
+  onBack: noop,
+};
 export const groupAdmin: GroupViewModel = { ...groupPerson, person: ADMIN };
 export const groupRemove = CONFIRM;
 export const groupNewOwner: GroupViewModel = { ...CONFIRM, question: 'owner' };

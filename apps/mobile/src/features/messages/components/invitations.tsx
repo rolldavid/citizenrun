@@ -1,4 +1,3 @@
-import type { InvitationView } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -6,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { userHref } from '@/lib/view-models/user-href';
 import { Button } from '@/ui/components/button';
 import { GroupLetters } from '@/ui/components/chat-row';
+import { Icon } from '@/ui/components/icon';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -14,11 +14,12 @@ import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
-import type { InvitationsViewModel } from '../view-models/inbox.types';
+import type { InvitationEntry, InvitationsViewModel } from '../view-models/inbox.types';
 
 import { useInboxT } from './inbox-t';
 import { chatTime } from './present-chat-row';
 import type { RowCtx } from './present-chat-row';
+import { countOf, whoOf } from './present-question';
 import { useSheetToast } from './use-sheet-toast';
 
 // The gap of the rows, also under the last one.
@@ -32,23 +33,24 @@ const CARD: ViewStyle = {
 const HEAD: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const ANSWERS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+const KIND: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x1 };
 const AT = '@';
 
 /**
  * One invitation: the group's name, who invites, who can read the group, and the two answers. It shows
- * no message of the group and no number of members.
+ * no message of the group. How many are in it is told of a private group alone.
  */
 function Invitation({
-  invitation: { id, groupName, inviter, createdAt },
+  invitation: { id, groupName, inviter, createdAt, seal },
   vm,
   ctx,
 }: {
-  invitation: InvitationView;
+  invitation: InvitationEntry;
   vm: InvitationsViewModel;
   ctx: RowCtx;
 }): JSX.Element {
   const theme = useTheme();
-  const { t } = useInboxT();
+  const { t, locale } = useInboxT();
   const way = vm.answering?.id === id ? vm.answering.way : null;
   const held = vm.answering !== null;
   const name = inviter.name ?? AT + inviter.handle;
@@ -60,9 +62,14 @@ function Invitation({
       <View style={HEAD}>
         <GroupLetters name={groupName} />
         <View style={WORDS}>
-          <Text role="caption" tone="secondary" numberOfLines={1}>
-            {t('messages:invitation.group', { time: chatTime(createdAt, t, ctx) })}
-          </Text>
+          <View style={KIND}>
+            {seal === undefined ? null : <Icon name="lock" size="small" tone="secondary" />}
+            <Text role="caption" tone="secondary" numberOfLines={1}>
+              {t(seal === undefined ? 'messages:invitation.group' : 'sealed:invited.groupAt', {
+                time: chatTime(createdAt, t, ctx),
+              })}
+            </Text>
+          </View>
           <Text role="label" heading={2}>
             {groupName}
           </Text>
@@ -71,29 +78,43 @@ function Invitation({
             line={{ role: 'caption' }}
             testID="messages.invitation-from"
           >
-            {t('messages:invitation.from', { name })}
+            {seal === undefined
+              ? t('messages:invitation.from', { name })
+              : t('sealed:invited.from', { who: whoOf(inviter, t) })}
           </Link>
         </View>
       </View>
       <Text role="caption" tone="secondary">
-        {t('messages:invitation.audience')}
+        {seal === undefined
+          ? t('messages:invitation.audience')
+          : `${t('sealed:invited.people', countOf(seal.people, locale))} · ${t(
+              seal.isFull ? 'sealed:invited.full' : 'sealed:invited.newOnly',
+            )}`}
       </Text>
       <View style={ANSWERS}>
-        <Button
-          variant="primary"
-          label={t('messages:request.accept')}
-          accessibilityLabel={t('messages:invitation.accept', { name: groupName })}
-          busy={way === 'accept'}
-          disabled={held && way !== 'accept'}
-          onPress={() => {
-            vm.onAccept(id);
-          }}
-          testID="messages.invitation-accept"
-        />
+        {seal?.isFull === true ? null : (
+          <Button
+            variant="primary"
+            label={t(seal === undefined ? 'messages:request.accept' : 'sealed:invited.join')}
+            accessibilityLabel={t(
+              seal === undefined ? 'messages:invitation.accept' : 'sealed:invited.joinTo',
+              { name: groupName },
+            )}
+            busy={way === 'accept'}
+            disabled={held && way !== 'accept'}
+            onPress={() => {
+              vm.onAccept(id);
+            }}
+            testID="messages.invitation-accept"
+          />
+        )}
         <Button
           variant="quiet"
-          label={t('messages:request.decline')}
-          accessibilityLabel={t('messages:invitation.decline', { name: groupName })}
+          label={t(seal === undefined ? 'messages:request.decline' : 'sealed:invited.notNow')}
+          accessibilityLabel={t(
+            seal === undefined ? 'messages:invitation.decline' : 'sealed:invited.notNowTo',
+            { name: groupName },
+          )}
           busy={way === 'decline'}
           disabled={held && way !== 'decline'}
           onPress={() => {
