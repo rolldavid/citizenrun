@@ -2,11 +2,23 @@
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { createGzip, gzipSync } from 'node:zlib';
+import { KIND_MANIFEST_MAX_BYTES } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 
 /** The gzip header's operating-system byte, fixed because zlib writes another value on macOS than on Linux. */
 const GZIP_OS_BYTE = 0x03;
 const BATCH_CHARS = 256 * 1024;
+
+/** What is wrong with a money or records manifest the loader would not read for its size; null when it would. */
+export function manifestOverLimit(manifest: unknown): { bytes: number; detail: string } | null {
+  const bytes = Buffer.byteLength(JSON.stringify(manifest));
+  return bytes <= KIND_MANIFEST_MAX_BYTES
+    ? null
+    : {
+        bytes,
+        detail: `${String(bytes)} bytes; the loader reads ${String(KIND_MANIFEST_MAX_BYTES)}`,
+      };
+}
 
 /** A row that fails its bundle schema: a defect of the writer. Names the file and the key only. */
 export class BundleRowInvalid extends Error {

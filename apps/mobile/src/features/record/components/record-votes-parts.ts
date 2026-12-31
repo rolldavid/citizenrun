@@ -12,6 +12,7 @@ export const VOTES_TEST_IDS = {
   topic: 'votes.topic',
   detail: 'votes.detail',
   empty: 'votes.empty',
+  older: 'votes.older',
   fromVote: 'votes.from-vote',
   newest: 'votes.newest',
   newerLines: 'votes.newer-lines',

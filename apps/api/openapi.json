@@ -19725,6 +19725,9 @@
               "null"
             ],
             "maxLength": 512
+          },
+          "olderUnlisted": {
+            "type": "boolean"
           }
         },
         "required": [
