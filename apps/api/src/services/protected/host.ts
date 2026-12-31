@@ -15,7 +15,7 @@ import type { ProtectedHost } from '@citizenrun/messaging/server/protected';
 import { ApiError, assertNever, newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
 import { sayableChecks } from './sayable.ts';
@@ -56,12 +56,18 @@ function isOpen(part: Part): SQL {
   }
 }
 
-/** Tells a person that something waits. The job names them alone, so no table says who wrote to whom. */
-async function wakePerson(deps: Deps, tx: Tx, userId: string): Promise<void> {
-  await enqueueOf(deps)(
+/**
+ * Tells people that something waits. Each job names one of them alone, so no table says who wrote to whom
+ * or who is in a chat together. A group may be a thousand, and its row is held meanwhile.
+ */
+async function wakePeople(deps: Deps, tx: Tx, people: readonly string[]): Promise<void> {
+  await deps.queue.enqueueEach(
     'notify.push',
-    { kind: 'waiting', userId, sessionIds: null },
-    { tx, debounce: { seconds: WAKE_ONCE_SECONDS, key: `waiting:${userId}` } },
+    people.map((userId) => ({
+      key: `waiting:${userId}`,
+      payload: { kind: 'waiting', userId, sessionIds: null },
+    })),
+    { tx, seconds: WAKE_ONCE_SECONDS },
   );
 }
 
@@ -93,9 +99,7 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
       }
     },
     wake: async (tx, { queueId, from }) => {
-      for (const userId of await peopleToWake(tx, { queueId, from })) {
-        await wakePerson(deps, tx, userId);
-      }
+      await wakePeople(deps, tx, await peopleToWake(tx, { queueId, from }));
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
@@ -126,7 +130,7 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
         if (notice.event !== 'chat_started' || tx === undefined) {
           throw new Error('A protected chat told what it cannot know.');
         }
-        return wakePerson(deps, tx, notice.userId);
+        return wakePeople(deps, tx, [notice.userId]);
       },
       settleFlags: () => Promise.reject(new Error('No text of a protected chat is ever flagged.')),
       settleNewChat,

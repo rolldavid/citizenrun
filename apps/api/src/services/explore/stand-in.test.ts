@@ -31,7 +31,10 @@ beforeEach(() => {
     ...createUnitDeps(),
     // Counting the minute asks the database too, which is as busy as for the page.
     db: { execute: () => Promise.reject(busy()) } as never,
-    queue: { enqueue: () => Promise.reject(busy()) },
+    queue: {
+      enqueue: () => Promise.reject(busy()),
+      enqueueEach: () => Promise.reject(busy()),
+    },
   };
   now = deps.clock.now();
 });
