@@ -66,7 +66,7 @@ We have zero tolerance for child sexual abuse and exploitation. We remove it, cl
 
 ## Intimate images
 
-We remove intimate images shared without consent within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, or report the message it is in, in a group or discussion.
+We remove intimate images shared without consent within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, or report it in the chat it is in.
 
 ## Copyright
 
