@@ -2,6 +2,7 @@ import {
   appOfferedTo,
   BRAND,
   brandVariant,
+  FIRST_VIEW,
   goHost,
   parseSafeUrl,
   SOURCE_URL_MAX,
@@ -520,7 +521,8 @@ export const links: Links = {
     const view = document.getElementById('os-hero');
     if (view !== null) removeView(view, list);
   },
-  hasPublicHero: () => document.getElementById('os-hero') !== null,
+  hasPublicHero: () =>
+    document.getElementById('os-hero')?.hasAttribute(FIRST_VIEW.barLeft) === false,
   keepAddress,
   sendBeacon: beacon,
   get viewTransitionsSupported() {

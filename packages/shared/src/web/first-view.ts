@@ -14,6 +14,8 @@ export const FIRST_VIEW = {
   entered: 'data-os-entered',
   /** On a field that has the focus as the page opens: the window it has it in, as a media query. */
   focus: 'data-os-focus',
+  /** On a view that went but for its announcement bar, which the app has not drawn yet. */
+  barLeft: 'data-os-bar-left',
 } as const;
 
 /** The controls of Explore's first view: the test id each has in the app. */

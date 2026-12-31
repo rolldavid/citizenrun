@@ -44,8 +44,24 @@ it('leaves the frame until what draws the page is here, and takes it off once', 
 
 it("waits for the app's faces, so no word changes its look", () => {
   hasFaces = false;
+  linksFake.scriptFontsReady(false);
   const hook = mount({ ...WAITING, parts: {} });
   expect(removals()).toBe(0);
+  hasFaces = true;
+  hook.rerender({ ...WAITING, parts: {} });
+  expect(removals()).toBe(1);
+});
+
+it('takes it off as the faces come, before the app has drawn everything for them', async () => {
+  hasFaces = false;
+  const hook = mount({ ...WAITING, parts: {} });
+  expect(removals()).toBe(0);
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(removals()).toBe(1);
+  // The frame has no word in the fourth.
+  const asked = linksFake.calls.flatMap((call) => (call.op === 'fontsReady' ? call.faces : []));
+  expect(asked.map(({ weight }) => weight)).toEqual([400, 600, 700]);
   hasFaces = true;
   hook.rerender({ ...WAITING, parts: {} });
   expect(removals()).toBe(1);

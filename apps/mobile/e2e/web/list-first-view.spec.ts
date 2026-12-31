@@ -99,3 +99,28 @@ test('a new chat asked for before the app is there is begun', async ({ page }) =
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByTestId(CHATS_CONTROLS.group)).toHaveAttribute('aria-selected', 'true');
 });
+
+test('the page does not wait for the app to draw its announcement bar', async ({ page }) => {
+  let come: () => void = () => undefined;
+  const bar = new Promise<void>((resolve) => {
+    come = resolve;
+  });
+  await page.route('**/_expo/static/js/web/*.js', async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes('appbar.reserved')) {
+      await bar;
+    }
+    await route.fulfill({ response });
+  });
+  await page.goto('/campaigns', { waitUntil: 'commit' });
+  // The page answers under the bar of the view, which stands as it stood.
+  await inApp(page, CAMPAIGNS_CONTROLS.people).click();
+  await expect(inApp(page, CAMPAIGNS_CONTROLS.people)).toHaveAttribute('aria-checked', 'true');
+  const shown = page.locator('#os-hero [data-os-bar]');
+  await expect(shown).toBeVisible();
+  await expect(page.getByTestId('appbar.close')).toHaveCount(0);
+  const stood = await shown.boundingBox();
+  come();
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  expect((await page.getByTestId('appbar.bar').boundingBox())?.height).toBe(stood?.height);
+});

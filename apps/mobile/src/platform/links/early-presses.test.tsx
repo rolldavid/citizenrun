@@ -1,4 +1,5 @@
 import {
+  APP_BAR_VIEW,
   EXPLORE_CONTROLS,
   EXPLORE_TOPIC_CONTROLS,
   LANDING_CONTROLS,
@@ -170,7 +171,7 @@ describe('what was done before the app was there', () => {
     expect(EXPLORE_CONTROLS.zipGo).toBe(`${zipField}-submit`);
   });
 
-  it('leaves the view until the app has drawn the bar over it, unless that bar is closed', () => {
+  it('leaves the bar alone over the page until the app has drawn its own, unless it is closed', () => {
     const bar = document.createElement('div');
     bar.setAttribute('data-os-bar', '');
     view.append(bar);
@@ -178,6 +179,9 @@ describe('what was done before the app was there', () => {
     act(() => {
       removeView(view, LIST);
     });
+    // The page waits for no bar.
+    expect([...view.children]).toEqual([bar]);
+    expect(view.hasAttribute('data-os-bar-left')).toBe(true);
     settle(200);
     expect(view.isConnected).toBe(true);
     rerender(
@@ -195,6 +199,38 @@ describe('what was done before the app was there', () => {
     act(() => {
       removeView(view, LIST);
     });
+    expect(view.isConnected).toBe(false);
+  });
+
+  it('asks for the app where the bar said so, once that bar is there, and holds nothing up for it', () => {
+    const bar = document.createElement('div');
+    bar.setAttribute('data-os-bar', '');
+    pressed(APP_BAR_VIEW.getApp, 1);
+    bar.append(...view.children);
+    view.append(bar);
+    pressed(EXPLORE_CONTROLS.filters, 2);
+    const { rerender } = open(<Page />);
+    act(() => {
+      removeView(view, LIST);
+    });
+    settle();
+    expect(did).toEqual(['filters']);
+    expect([...view.children]).toEqual([bar]);
+    rerender(
+      <>
+        <Page />
+        <Button
+          variant="secondary"
+          label="Get the app"
+          onPress={() => did.push('app')}
+          testID={APP_BAR_VIEW.getApp}
+        />
+        <Button variant="secondary" label="Close" testID={APP_BAR_VIEW.close} />
+      </>,
+    );
+    settle(50);
+    settle();
+    expect(did).toEqual(['filters', 'app']);
     expect(view.isConnected).toBe(false);
   });
 
