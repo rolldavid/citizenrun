@@ -211,8 +211,8 @@ describe('AL school and education boards', () => {
       ['school-board', 'County Board of Education, Baldwin County School District', 1, true],
     ]);
     const board = officeTitled('County Board of Education, Baldwin County School District');
-    // A placeholder office carries no act-on value (PIPE-expand step 2).
-    expect(board.term_years).toBeNull();
+    // A placeholder office carries its statutory term_years while body_size stays null.
+    expect(board.term_years).toBe(6);
     expect(board.body_size).toBeNull();
     // Six-year terms and no cited or derived cycle: no election year is guessed (D-923).
     expect(electionsOf(run, board.slug)).toEqual([]);

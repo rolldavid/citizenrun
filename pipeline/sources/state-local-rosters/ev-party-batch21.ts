@@ -1,7 +1,7 @@
 // Statewide Enhanced Voting certified 2026 Primary party-office rosters
 // (`isOfficialResults === true`, zero personal contact fields):
 // 1. Washington Statewide August 4, 2026 Primary Contested Precinct Committee Officers
-//    (RCW 29A.80.041, 2026-2028 term) across all 24 counties reporting certified winners
+//    (RCW 29A.80.041, 2026-2028 term) across all 25 counties reporting certified winners
 //    on results.votewa.gov.
 // 2. Rhode Island Statewide September 9, 2026 Primary Democratic Party Committees
 //    (R.I. Gen. Laws § 17-12-6 / § 17-12-7) on app.enhancedvoting.com — State Committee,
@@ -56,6 +56,7 @@ export const WA_EV_COUNTIES = [
   { slug: 'franklin-county-wa', county: 'Franklin County' },
   { slug: 'grays-harbor-county-wa', county: 'Grays Harbor County' },
   { slug: 'island-county-wa', county: 'Island County' },
+  { slug: 'king-county-wa', county: 'King County' },
   { slug: 'kitsap-county-wa', county: 'Kitsap County' },
   { slug: 'kittitas-county-wa', county: 'Kittitas County' },
   { slug: 'klickitat-county-wa', county: 'Klickitat County' },
@@ -91,7 +92,7 @@ export const WA_EV_PCOS: DirectorySource = {
   },
   fields: [...PARTY_FIELDS],
   notes:
-    'Official Washington Secretary of State Enhanced Voting August 4, 2026 Primary Election certified JSON across 24 counties reporting contested Democratic and Republican Precinct Committee Officer winners (isOfficialResults === true). Emits deterministic winners strictly outvoting cutoff ties and write-in totals; zero personal contact fields.',
+    'Official Washington Secretary of State Enhanced Voting August 4, 2026 Primary Election certified JSON across 25 counties reporting contested Democratic and Republican Precinct Committee Officer winners (isOfficialResults === true). Supports county feeds where the office title is carried in voteFor and emits deterministic winners strictly outvoting cutoff ties and write-in totals; zero personal contact fields.',
 };
 
 export const RI_EV_PARTY_COMMITTEES: DirectorySource = {
@@ -230,7 +231,9 @@ function extractWaSeat(contestTitle: string): string {
     const right = tokens.slice(half).join(' ').toLowerCase();
     if (left === right) cleaned = tokens.slice(0, half).join(' ');
   }
-  const formatted = titleCasePlace(cleaned.replace(/^[-–—,\s]+|[-–—,\s]+$/gu, ''));
+  const trimmed = cleaned.replace(/^[-–—,\s]+|[-–—,\s]+$/gu, '');
+  if (/^[A-Z][A-Z .'-]{1,24}\s+\d{2}-\d{4}$/u.test(trimmed)) return trimmed;
+  const formatted = titleCasePlace(trimmed);
   return formatted || 'At-Large';
 }
 
@@ -272,16 +275,20 @@ export function parseWaEvCountyPcos(
   const rows: DirectoryRow[] = [];
   let vacant = 0;
 
+  const pcoPattern = /\b(?:precinct\s+committee\s+officer|pco)\b/iu;
+
   for (const item of data.ballotItems) {
     const title = englishText(item.name);
-    if (!/\b(?:precinct\s+committee\s+officer|pco)\b/iu.test(title)) continue;
+    const voteForText = englishText(item.voteFor);
+    const titleHasOffice = pcoPattern.test(title);
+    if (!titleHasOffice && !pcoPattern.test(voteForText)) continue;
     const options = item.summaryResults?.ballotOptions ?? [];
     if (!options.length) {
       vacant++;
       continue;
     }
 
-    const voteFor = parseVoteFor(englishText(item.voteFor), 1);
+    const voteFor = parseVoteFor(voteForText, 1);
     const { tallies, writeInCeiling } = optionListTallies(options, cleanWaOptionName);
     const picked = pickDeterministicWinners(tallies, voteFor, writeInCeiling);
     if (!picked.length) {
@@ -290,9 +297,11 @@ export function parseWaEvCountyPcos(
     }
 
     const seat = extractWaSeat(title);
+    const partyContext = titleHasOffice ? title : `${title} ${voteForText}`;
+    const quoteTitle = titleHasOffice ? title : `${title} (${voteForText})`;
     for (const w of picked) {
       const opt = options.find((o) => englishText(o.name) === w.rawName);
-      const party = detectWaParty(title, w.rawName, opt?.party?.abbreviation ?? '');
+      const party = detectWaParty(partyContext, w.rawName, opt?.party?.abbreviation ?? '');
       if (!party) continue;
       const partyLabel = party === 'democratic' ? 'Democratic' : 'Republican';
       const row = directoryRow({
@@ -313,7 +322,9 @@ export function parseWaEvCountyPcos(
         termEnd: '2028-11-30',
         bodyPage: sourceUrl,
         sourceUrl,
-        quote: ['Washington Secretary of State', countyName, title, w.holder.full].join(PARTY_SEP),
+        quote: ['Washington Secretary of State', countyName, quoteTitle, w.holder.full].join(
+          PARTY_SEP,
+        ),
         readOn: day,
         asOf: electionDate,
       });

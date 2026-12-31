@@ -349,6 +349,42 @@ describe('renderCoverageReport', () => {
     expect(section(render(stats), 'ZZ')).toContain('- Incumbent cash known: not known yet');
   });
 
+  it('prints 3-way seat counts and on_hold per state and office kind when present', () => {
+    const stats = fixtureStats(['ZZ'], {
+      ZZ: {
+        by_office_type: {
+          'county-commission': {
+            seats_with_person: 4,
+            seats_with_address: 2,
+            seats_with_neither: 1,
+            seats_on_hold: 0,
+          },
+          'water-district-board': {
+            seats_with_person: 0,
+            seats_with_address: 0,
+            seats_with_neither: 0,
+            seats_on_hold: 5,
+          },
+          'party-precinct-committee': {
+            seats_with_person: 10,
+            seats_with_address: 3,
+            seats_with_neither: 0,
+            seats_on_hold: 0,
+          },
+        },
+      },
+    });
+    const lines = section(render(stats), 'ZZ');
+    expect(lines).toContain(
+      '- Seats: 4 with_person, 2 with_address, 1 with_neither; 5 on_hold; party committees apart: 10 with_person, 3 with_address, 0 with_neither',
+    );
+    expect(lines).toContain(
+      '| Office kind | with_person | with_address | with_neither | on_hold |',
+    );
+    expect(lines).toContain('| county-commission | 4 | 2 | 1 | 0 |');
+    expect(lines).toContain('| water-district-board | 0 | 0 | 0 | 5 |');
+  });
+
   it('filing adapter and blocked hosts', () => {
     const stats = fixtureStats(['ZY', 'ZZ'], {
       ZZ: {

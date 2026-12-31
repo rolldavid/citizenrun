@@ -44,16 +44,19 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
+import { validateFiledReports } from '../../money/state/filed-reports.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
+  HeldFiledReport,
   StateAdapterEntry,
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
   StateExpenditureRow,
   StateExpenditureTotal,
+  StateFiledReport,
   StateFiler,
   StateMoneyAdapter,
   StateSummaryRow,
@@ -185,6 +188,12 @@ export const CA_TEXT_COLUMNS = {
 export const CA_EXPENSE_SCHEDULE = 'E';
 /** The summary line of the spending lines' second source: Form 460 line 6, payments made (Schedule E line 4). */
 export const CA_SUMMARY_PAYMENTS = { form: 'F460', line: '6' } as const;
+/** Form 460 Part III Cash Summary lines for DN-230 four-figure filed reports. */
+export const CA_SUMMARY_OPENING_CASH = { form: 'F460', line: '12' } as const;
+export const CA_SUMMARY_CASH_RECEIPTS = { form: 'F460', line: '13' } as const;
+export const CA_SUMMARY_MISC_CASH = { form: 'F460', line: '14' } as const;
+export const CA_SUMMARY_CASH_PAYMENTS = { form: 'F460', line: '15' } as const;
+export const CA_SUMMARY_ENDING_CASH = { form: 'F460', line: '16' } as const;
 /**
  * The columns of an expenditures row the adapter reads. `EXPN_DSCR` goes only to the run's purpose
  * lookup; the payee's names and ZIP code only to the run's payee test (A1b). The payee's city and
@@ -1377,6 +1386,125 @@ export function parseCaPaymentsLine(
   };
 }
 
+/** One Form 460 Part III Cash Summary line (lines 12..16), for DN-230 four-figure filed reports. */
+export type CaCashLine = {
+  readonly filingId: string;
+  readonly amend: number;
+  readonly kind: 'opening' | 'receipts' | 'misc' | 'payments' | 'closing';
+  readonly cents: number | null;
+};
+
+/** Parses Form 460 Cash Summary lines 12 (beginning cash), 13 (cash receipts), 14 (misc cash), 15 (cash payments), 16 (ending cash). */
+export function parseCaCashLine(
+  record: readonly string[],
+  cols: Columns,
+  filings: ReadonlyMap<string, CaFiling> | null,
+): CaCashLine | null {
+  const filingId = cell(record, cols.at('FILING_ID'));
+  if (
+    !FILING_ID.test(filingId) ||
+    (filings !== null && !filings.has(filingId)) ||
+    cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_SUMMARY_OPENING_CASH.form
+  ) {
+    return null;
+  }
+  const line = cell(record, cols.at('LINE_ITEM'));
+  let kind: CaCashLine['kind'];
+  if (line === CA_SUMMARY_OPENING_CASH.line) kind = 'opening';
+  else if (line === CA_SUMMARY_CASH_RECEIPTS.line) kind = 'receipts';
+  else if (line === CA_SUMMARY_MISC_CASH.line) kind = 'misc';
+  else if (line === CA_SUMMARY_CASH_PAYMENTS.line) kind = 'payments';
+  else if (line === CA_SUMMARY_ENDING_CASH.line) kind = 'closing';
+  else return null;
+  const amendText = cell(record, cols.at('AMEND_ID'));
+  if (!AMEND_ID.test(amendText)) {
+    return null;
+  }
+  return {
+    filingId,
+    amend: Number.parseInt(amendText, 10),
+    kind,
+    cents: centsOf(cell(record, cols.at('AMOUNT_A'))),
+  };
+}
+
+/**
+ * Builds CA Form 460 filed four-figure reports for the window's filers (DN-230):
+ * opening (line 12), raised (line 13 + line 14), spent (line 15), and closing (line 16),
+ * taking only the latest `AMEND_ID` per `FILING_ID` and holding any report whose four figures do
+ * not balance (`opening + raised - spent !== closing`). Loans received are inside line 13
+ * (`loansIncludedInRaised: true`); beginning cash is separate (`carryForwardIncludedInRaised: false`).
+ */
+export function caFiledReportsOf(
+  cashLines: readonly CaCashLine[],
+  filings: ReadonlyMap<string, CaFiling>,
+  window: StateWindow,
+  latest: (filingId: string) => number,
+): {
+  readonly raw: StateFiledReport[];
+  readonly reports: StateFiledReport[];
+  readonly held: HeldFiledReport[];
+  readonly superseded: number;
+} {
+  const wanted = new Set(window.filerIds);
+  const byFiling = new Map<
+    string,
+    {
+      opening: number | null;
+      receipts: number | null;
+      misc: number | null;
+      payments: number | null;
+      closing: number | null;
+    }
+  >();
+  for (const line of cashLines) {
+    const filing = filings.get(line.filingId);
+    if (
+      filing === undefined ||
+      !wanted.has(filing.filerId) ||
+      !inWindowDate(filing.thru, window) ||
+      line.amend !== latest(line.filingId) ||
+      line.cents === null
+    ) {
+      continue;
+    }
+    const entry = byFiling.get(line.filingId) ?? {
+      opening: null,
+      receipts: null,
+      misc: null,
+      payments: null,
+      closing: null,
+    };
+    entry[line.kind] = line.cents;
+    byFiling.set(line.filingId, entry);
+  }
+  const raw: StateFiledReport[] = [];
+  for (const filingId of [...byFiling.keys()].sort(idOrder)) {
+    const filing = filings.get(filingId);
+    const entry = byFiling.get(filingId);
+    if (filing === undefined || entry === undefined || filing.thru === null) continue;
+    if (entry.receipts === null || entry.payments === null) continue;
+    const from = filing.from !== null && filing.from <= filing.thru ? filing.from : filing.thru;
+    raw.push({
+      filerId: filing.filerId,
+      reportId: filingId,
+      isAmendment: filing.amend > 0,
+      periodFrom: from,
+      periodTo: filing.thru,
+      reportDate: filing.thru,
+      openingCashCents: entry.opening,
+      raisedCents: entry.receipts + (entry.misc ?? 0),
+      spentCents: entry.payments,
+      closingCashCents: entry.closing,
+      loansIncludedInRaised: true,
+      carryForwardIncludedInRaised: false,
+      sourceUrl: null,
+    });
+  }
+  const { valid, held, superseded } = validateFiledReports(raw);
+  return { raw, reports: valid, held, superseded };
+}
+
 /** A window's expenditures and their filings' payments lines, with the reasons rows were left out. */
 export type CaSpending = {
   readonly rows: StateExpenditureRow[];
@@ -1663,6 +1791,7 @@ type ExportSnapshot = {
   readonly receiptAmend: Map<string, number>;
   readonly expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[];
   readonly payments: CaPaymentsLine[];
+  readonly cashLines: CaCashLine[];
   readonly spendAmend: Map<string, number>;
 };
 
@@ -1676,6 +1805,7 @@ const EMPTY_SNAPSHOT: ExportSnapshot = {
   receiptAmend: new Map(),
   expenses: [],
   payments: [],
+  cashLines: [],
   spendAmend: new Map(),
 };
 
@@ -1839,6 +1969,7 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     const rawSummaries: CaSummaryLine[] = [];
     const rawExpenses: Exclude<ParsedExpense, { kind: 'skip' }>[] = [];
     const rawPayments: CaPaymentsLine[] = [];
+    const rawCashLines: CaCashLine[] = [];
 
     const readers = new Map<string, MemberReader>([
       [
@@ -1931,6 +2062,10 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
               const paid = parseCaPaymentsLine(record, cols, knownIndex);
               if (paid !== null) {
                 rawPayments.push(paid);
+              }
+              const cashLine = parseCaCashLine(record, cols, knownIndex);
+              if (cashLine !== null) {
+                rawCashLines.push(cashLine);
               }
             },
           );
@@ -2038,6 +2173,7 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     const summaryLines = rawSummaries.filter((line) => index.has(line.filingId));
     const transfers = rawTransfers.filter((t) => index.has(t.filingId));
     const payments = rawPayments.filter((line) => index.has(line.filingId));
+    const cashLines = rawCashLines.filter((line) => index.has(line.filingId));
     const receiptAmend = new Map<string, number>();
     const seeReceipt = (filingId: string, amend: number): void => {
       if (amend > (receiptAmend.get(filingId) ?? -1)) {
@@ -2082,6 +2218,9 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     for (const line of payments) {
       seeSpend(line.filingId, line.amend);
     }
+    for (const line of cashLines) {
+      seeSpend(line.filingId, line.amend);
+    }
     const expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[] = [];
     for (const raw of rawExpenses) {
       const filing = index.get(raw.filingId);
@@ -2117,6 +2256,7 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
       receiptAmend,
       expenses,
       payments,
+      cashLines,
       spendAmend,
     };
     return snapshot;
@@ -2399,6 +2539,24 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
       read.totalsServed = true;
       release(window, read);
       yield* read.totals;
+    },
+
+    async *filedReports(ctx, window) {
+      if (window.rule !== 'two_year_dated') {
+        throw new CaCalaccessError('window_rule_unsupported');
+      }
+      const data = await readExport(ctx);
+      if (data.unchanged) return;
+      const wanted = new Set(window.filerIds);
+      const filings = new Map<string, CaFiling>();
+      for (const [filingId, filing] of data.index) {
+        if (wanted.has(filing.filerId)) {
+          filings.set(filingId, filing);
+        }
+      }
+      const latest = (filingId: string): number =>
+        Math.max(data.receiptAmend.get(filingId) ?? -1, data.spendAmend.get(filingId) ?? -1);
+      yield* caFiledReportsOf(data.cashLines, filings, window, latest).raw;
     },
 
     report() {

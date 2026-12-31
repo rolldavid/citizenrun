@@ -7,6 +7,9 @@
 //   null; only publisher `raisedCents` and `spentCents` are emitted.
 // - Some attachments are 1-byte placeholders; files below `ME_MIN_ATTACHMENT_BYTES` are rejected
 //   so the last good edition is kept.
+// - Explicit edition timestamps (`MMDDYYYY HHMMAM/PM`) and full ISO `version.when` timestamps
+//   control edition ordering; stale re-uploads whose embedded edition date is older than an
+//   already-available edition are rejected, and `Transactions` dumps are always excluded.
 // - Phone, email, and street address columns are dropped immediately and never stored or logged.
 import { parse } from 'csv-parse/sync';
 import type { ContestJurisdiction, ContestOffice } from '../../filings/types.ts';
@@ -45,19 +48,151 @@ export const ME_STATEWIDE_MAP: Readonly<Record<string, string>> = Object.freeze(
   Governor: 'governor',
 });
 
+export type MeAttachmentFamily = 'candidate_registrations' | 'primary_cash_on_hand';
+
 export type MeAttachment = {
   readonly id: string;
   readonly title: string;
+  readonly family: MeAttachmentFamily;
   readonly downloadUrl: string;
   readonly fileSize: number;
+  /** Explicit edition timestamp parsed from the attachment title (`YYYY-MM-DDTHH:MM:00`), or null. */
+  readonly editionTimestamp: string | null;
+  /** Full UTC ISO timestamp preserved from Confluence `version.when`, or null. */
+  readonly versionWhen: string | null;
+  /** Calendar date prefix (`YYYY-MM-DD`) of `versionWhen`, preserved for backwards compatibility. */
   readonly versionDate: string | null;
 };
 
+const TRANSACTIONS_TITLE_RE = /\btransactions\b/iu;
+const PRIMARY_COH_TITLE_RE = /primary\s+cash[- ]on[- ]hand/iu;
+const CANDIDATE_REG_TITLE_RE =
+  /(?:all\s+filers|candidate\s+registrations?|registered\s+candidates?)/iu;
+
+const EDITION_MDY_TIME_RE =
+  /(?:^|[^\d])(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(20\d{2})[\s_-]+(\d{1,2}):?([0-5]\d)\s*(AM|PM)\b/iu;
+const EDITION_MDY_ONLY_RE = /(?:^|[^\d])(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(20\d{2})(?:[^\d]|$)/u;
+const EDITION_ISO_TIME_RE =
+  /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[\s_T-]+(\d{1,2}):?([0-5]\d)\s*(AM|PM)?\b/iu;
+const EDITION_ISO_ONLY_RE = /\b(20\d{2})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b/u;
+
+function validCalendarIsoDate(year: number, month: number, day: number): string | null {
+  const iso = `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  if (Number.isNaN(dt.getTime()) || dt.toISOString().slice(0, 10) !== iso) {
+    return null;
+  }
+  return iso;
+}
+
 /**
- * Parses the Confluence attachment list JSON and selects valid non-empty CSV attachments matching
- * `Primary Cash-on-Hand` or `All Filers`. Tiny 1-byte files are skipped.
+ * Parses an explicit edition date and optional time from a Maine Confluence attachment title
+ * (e.g. `12212026 1130AM` -> `2026-12-21T11:30:00`, `12142026 915AM` -> `2026-12-14T09:15:00`,
+ * or `2026-12-21` -> `2026-12-21T00:00:00`). Rejects invalid calendar dates or dates after `today`.
  */
-export function selectMeAttachments(text: string, today: string): MeAttachment[] {
+export function parseMeEditionTimestamp(title: string, today?: string): string | null {
+  const mdyTime = EDITION_MDY_TIME_RE.exec(title);
+  if (mdyTime !== null) {
+    const month = Number(mdyTime[1]);
+    const day = Number(mdyTime[2]);
+    const year = Number(mdyTime[3]);
+    const hour12 = Number(mdyTime[4]);
+    const minute = Number(mdyTime[5]);
+    const meridiem = (mdyTime[6] ?? '').toUpperCase();
+    if (hour12 < 1 || hour12 > 12 || minute < 0 || minute > 59) return null;
+    const date = validCalendarIsoDate(year, month, day);
+    if (date === null || (today !== undefined && date > today)) return null;
+    const hour24 =
+      meridiem === 'AM' ? (hour12 === 12 ? 0 : hour12) : hour12 === 12 ? 12 : hour12 + 12;
+    return `${date}T${String(hour24).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
+  }
+
+  const mdyOnly = EDITION_MDY_ONLY_RE.exec(title);
+  if (mdyOnly !== null) {
+    const date = validCalendarIsoDate(Number(mdyOnly[3]), Number(mdyOnly[1]), Number(mdyOnly[2]));
+    if (date === null || (today !== undefined && date > today)) return null;
+    return `${date}T00:00:00`;
+  }
+
+  const isoTime = EDITION_ISO_TIME_RE.exec(title);
+  if (isoTime !== null) {
+    const date = validCalendarIsoDate(Number(isoTime[1]), Number(isoTime[2]), Number(isoTime[3]));
+    if (date === null || (today !== undefined && date > today)) return null;
+    const rawHour = Number(isoTime[4]);
+    const minute = Number(isoTime[5]);
+    const meridiem = isoTime[6]?.toUpperCase();
+    let hour24 = rawHour;
+    if (meridiem !== undefined) {
+      if (rawHour < 1 || rawHour > 12) return null;
+      hour24 =
+        meridiem === 'AM' ? (rawHour === 12 ? 0 : rawHour) : rawHour === 12 ? 12 : rawHour + 12;
+    } else if (rawHour < 0 || rawHour > 23) {
+      return null;
+    }
+    if (minute < 0 || minute > 59) return null;
+    return `${date}T${String(hour24).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
+  }
+
+  const isoOnly = EDITION_ISO_ONLY_RE.exec(title);
+  if (isoOnly !== null) {
+    const date = validCalendarIsoDate(Number(isoOnly[1]), Number(isoOnly[2]), Number(isoOnly[3]));
+    if (date === null || (today !== undefined && date > today)) return null;
+    return `${date}T00:00:00`;
+  }
+
+  return null;
+}
+
+/**
+ * Preserves the full ISO timestamp from Confluence `version.when` (normalised to UTC ISO-8601)
+ * without truncating to `YYYY-MM-DD`. Rejects unparseable or future dates when `today` is given.
+ */
+export function parseMeVersionWhen(value: unknown, today?: string): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+  const parsedMs = Date.parse(trimmed);
+  if (Number.isNaN(parsedMs)) return null;
+  const iso = new Date(parsedMs).toISOString();
+  const datePart = iso.slice(0, 10);
+  if (today !== undefined && datePart > today) {
+    return null;
+  }
+  return iso;
+}
+
+/**
+ * Classifies a Maine Confluence CSV attachment title into its report family.
+ * Always excludes `Transactions` dumps (`/\btransactions\b/iu`).
+ */
+export function classifyMeAttachmentFamily(title: string): MeAttachmentFamily | null {
+  if (TRANSACTIONS_TITLE_RE.test(title)) {
+    return null;
+  }
+  if (PRIMARY_COH_TITLE_RE.test(title)) {
+    return 'primary_cash_on_hand';
+  }
+  if (CANDIDATE_REG_TITLE_RE.test(title)) {
+    return 'candidate_registrations';
+  }
+  return null;
+}
+
+/**
+ * Parses the Confluence attachment list JSON and selects valid non-empty CSV attachments classified
+ * into `candidate_registrations` vs `primary_cash_on_hand`.
+ *
+ * - Always excludes `Transactions` dumps and tiny `< ME_MIN_ATTACHMENT_BYTES` placeholders.
+ * - Sorts by explicit title edition timestamp descending, then full `version.when` timestamp
+ *   descending.
+ * - Rejects stale re-uploads whose upload timestamp (`version.when`) is newer than an already-
+ *   available attachment in the same family whose embedded edition timestamp is newer.
+ */
+export function selectMeAttachments(
+  text: string,
+  today: string,
+  options?: { readonly family?: MeAttachmentFamily },
+): MeAttachment[] {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -71,7 +206,7 @@ export function selectMeAttachments(text: string, today: string): MeAttachment[]
   if (!Array.isArray(results)) {
     return [];
   }
-  const out: MeAttachment[] = [];
+  const candidates: MeAttachment[] = [];
   for (const item of results) {
     if (typeof item !== 'object' || item === null) {
       continue;
@@ -82,7 +217,11 @@ export function selectMeAttachments(text: string, today: string): MeAttachment[]
     if (id === '' || title === '' || !/\.csv$/iu.test(title)) {
       continue;
     }
-    if (!/(?:primary\s+cash[- ]on[- ]hand|all\s+filers)/iu.test(title)) {
+    const family = classifyMeAttachmentFamily(title);
+    if (family === null) {
+      continue;
+    }
+    if (options?.family !== undefined && family !== options.family) {
       continue;
     }
     const extensions =
@@ -108,11 +247,65 @@ export function selectMeAttachments(text: string, today: string): MeAttachment[]
       typeof obj['version'] === 'object' && obj['version'] !== null
         ? (obj['version'] as Record<string, unknown>)
         : {};
-    const versionDate = parseIsoDate(version['when'], today);
-    out.push({ id, title, downloadUrl, fileSize, versionDate });
+    const editionTimestamp = parseMeEditionTimestamp(title, today);
+    const versionWhen = parseMeVersionWhen(version['when'], today);
+    const versionDate =
+      versionWhen !== null ? versionWhen.slice(0, 10) : parseIsoDate(version['when'], today);
+    candidates.push({
+      id,
+      title,
+      family,
+      downloadUrl,
+      fileSize,
+      editionTimestamp,
+      versionWhen,
+      versionDate,
+    });
   }
-  return out.sort(
-    (a, b) => byteOrder(b.versionDate ?? '', a.versionDate ?? '') || byteOrder(a.title, b.title),
+
+  // Within each family, find the newest explicit edition timestamp and reject any attachment that
+  // was uploaded later (`versionWhen` newer) while carrying an older embedded edition date.
+  const newestEditionByFamily = new Map<
+    MeAttachmentFamily,
+    { readonly editionTimestamp: string; readonly versionWhen: string | null }
+  >();
+  for (const att of candidates) {
+    if (att.editionTimestamp === null) continue;
+    const prev = newestEditionByFamily.get(att.family);
+    if (
+      prev === undefined ||
+      att.editionTimestamp > prev.editionTimestamp ||
+      (att.editionTimestamp === prev.editionTimestamp &&
+        (att.versionWhen ?? '') > (prev.versionWhen ?? ''))
+    ) {
+      newestEditionByFamily.set(att.family, {
+        editionTimestamp: att.editionTimestamp,
+        versionWhen: att.versionWhen,
+      });
+    }
+  }
+
+  const filtered = candidates.filter((att) => {
+    const newest = newestEditionByFamily.get(att.family);
+    if (newest === undefined || att.editionTimestamp === null) {
+      return true;
+    }
+    if (
+      att.editionTimestamp < newest.editionTimestamp &&
+      att.versionWhen !== null &&
+      newest.versionWhen !== null &&
+      att.versionWhen > newest.versionWhen
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  return filtered.sort(
+    (a, b) =>
+      byteOrder(b.editionTimestamp ?? '', a.editionTimestamp ?? '') ||
+      byteOrder(b.versionWhen ?? '', a.versionWhen ?? '') ||
+      byteOrder(a.title, b.title),
   );
 }
 

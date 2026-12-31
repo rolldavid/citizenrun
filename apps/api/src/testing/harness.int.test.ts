@@ -70,6 +70,7 @@ describe('the sign-in test harness', () => {
       .from(sessions)
       .where(eq(sessions.tokenHash, sha256Hex(auth.token)));
     expect(row?.authenticatedAt).toEqual(authenticatedAt);
+    expect(row?.lastSeenAt).toEqual(authenticatedAt);
     expect(row?.expiresAt).toEqual(expiresAt);
   });
 

@@ -380,18 +380,25 @@ government_types:
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-45-5.htm
             quote: The president of the board of trustees may exercise the same veto power and powers in Section 3.1-40-30, and with like effect, as the mayor of a city.
             citation: 65 ILCS 5/3.1-45-5
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-45-5.htm
             quote: The president of the board of trustees may exercise the same veto power and powers in Section 3.1-40-30, and with like effect, as the mayor of a city.
             citation: 65 ILCS 5/3.1-45-5
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-45-5.htm
             quote: The president of the board of trustees may exercise the same veto power and powers in Section 3.1-40-30, and with like effect, as the mayor of a city.
             citation: 65 ILCS 5/3.1-45-5
+            role: veto
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -507,6 +514,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -535,6 +546,261 @@ government_types:
           name_pattern: ' village$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:102569
+            - census:102584
+            - census:102629
+            - census:102680
+            - census:102685
+            - census:102689
+            - census:102705
+            - census:102717
+            - census:102719
+            - census:102760
+            - census:102781
+            - census:102787
+            - census:102799
+            - census:102820
+            - census:102836
+            - census:102842
+            - census:124863
+            - census:124865
+            - census:124875
+            - census:124878
+            - census:124879
+            - census:124881
+            - census:124897
+            - census:124899
+            - census:124902
+            - census:124904
+            - census:124910
+            - census:124912
+            - census:124913
+            - census:124914
+            - census:124923
+            - census:124931
+            - census:124933
+            - census:124934
+            - census:124946
+            - census:124957
+            - census:124958
+            - census:124960
+            - census:124963
+            - census:124971
+            - census:124981
+            - census:124989
+            - census:124990
+            - census:124992
+            - census:124993
+            - census:124995
+            - census:124998
+            - census:125002
+            - census:125007
+            - census:125008
+            - census:125010
+            - census:125013
+            - census:125032
+            - census:125033
+            - census:125041
+            - census:125042
+            - census:125043
+            - census:125044
+            - census:125045
+            - census:125059
+            - census:125060
+            - census:125061
+            - census:125062
+            - census:125063
+            - census:125078
+            - census:125081
+            - census:125086
+            - census:125093
+            - census:125094
+            - census:137892
+            - census:137893
+            - census:162189
+            - census:162190
+            - census:162191
+            - census:162194
+            - census:162215
+            - census:162216
+            - census:162217
+            - census:162218
+            - census:162222
+            - census:162224
+            - census:162225
+            - census:162227
+            - census:162229
+            - census:162244
+            - census:162246
+            - census:162258
+            - census:162261
+            - census:162270
+            - census:162271
+            - census:162272
+            - census:162273
+            - census:162283
+            - census:162285
+            - census:162288
+            - census:162291
+            - census:162293
+            - census:162295
+            - census:162297
+            - census:162306
+            - census:162315
+            - census:162323
+            - census:162326
+            - census:162328
+            - census:162345
+            - census:162346
+            - census:162367
+            - census:162368
+            - census:162371
+            - census:162373
+            - census:162400
+            - census:162401
+            - census:162403
+            - census:162404
+            - census:162405
+            - census:162409
+            - census:162411
+            - census:162412
+            - census:162413
+            - census:162415
+            - census:162450
+            - census:162454
+            - census:162456
+            - census:162460
+            - census:162461
+            - census:162476
+            - census:162477
+            - census:162478
+            - census:162480
+            - census:162481
+            - census:162482
+            - census:162483
+            - census:162484
+            - census:162485
+            - census:162487
+            - census:162490
+            - census:162492
+            - census:162493
+            - census:162494
+            - census:162495
+            - census:162496
+            - census:162497
+            - census:162508
+            - census:162514
+            - census:162517
+            - census:162525
+            - census:162534
+            - census:162545
+            - census:162550
+            - census:162555
+            - census:162565
+            - census:162567
+            - census:162569
+            - census:162573
+            - census:162574
+            - census:162575
+            - census:162576
+            - census:162581
+            - census:162582
+            - census:162583
+            - census:162589
+            - census:162591
+            - census:162592
+            - census:162593
+            - census:162596
+            - census:162600
+            - census:162623
+            - census:162624
+            - census:162625
+            - census:162626
+            - census:162627
+            - census:162635
+            - census:162636
+            - census:162637
+            - census:162639
+            - census:162672
+            - census:162683
+            - census:162701
+            - census:162706
+            - census:162708
+            - census:162718
+            - census:184971
+            - census:184973
+            - census:184998
+            - census:185017
+            - census:185021
+            - census:189924
+            - census:189937
+            - census:189938
+            - census:189939
+            - census:189945
+            - census:189949
+            - census:193182
+            - census:193183
+            - census:193184
+            - census:193185
+            - census:193186
+            - census:193188
+            - census:193195
+            - census:193196
+            - census:193201
+            - census:193202
+            - census:193203
+            - census:193207
+            - census:194700
+            - census:194706
+            - census:198303
+            - census:198304
+            - census:201616
+            - census:201620
+            - census:201623
+            - census:201625
+            - census:201627
+            - census:201629
+            - census:204270
+            - census:204271
+            - census:204280
+            - census:204283
+            - census:204284
+            - census:204290
+            - census:204291
+            - census:204292
+            - census:204295
+            - census:204297
+            - census:204298
+            - census:207781
+            - census:207785
+            - census:207789
+            - census:207790
+            - census:207796
+            - census:207807
+            - census:207809
+            - census:207812
+            - census:207813
+            - census:207814
+            - census:207816
+            - census:207817
+            - census:207831
+            - census:207832
+            - census:207834
+            - census:207839
+            - census:207844
+            - census:207855
+            - census:207856
+            - census:207857
+            - census:207860
+            - census:207861
+            - census:211678
+            - census:212000
+            - census:219540
+            - census:219829
+            - census:225249
+            - census:225782
+            - census:225784
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -574,6 +840,10 @@ government_types:
             citation: 10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -650,6 +920,10 @@ government_types:
             citation: 65 ILCS 5/3.1-40-45
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -675,7 +949,41 @@ government_types:
           population_max: null
           exclude_unit_keys:
             - census:189929
+            - census:102589
+            - census:102657
+            - census:102716
+            - census:102751
+            - census:102780
+            - census:102847
+            - census:124909
+            - census:124922
+            - census:124962
+            - census:124979
+            - census:124996
+            - census:125069
+            - census:162177
+            - census:162192
+            - census:162228
+            - census:162289
             - census:162299
+            - census:162305
+            - census:162307
+            - census:162523
+            - census:162598
+            - census:162651
+            - census:162710
+            - census:189922
+            - census:189926
+            - census:189929
+            - census:193190
+            - census:193199
+            - census:194708
+            - census:194713
+            - census:201619
+            - census:204303
+            - census:207804
+            - census:207841
+            - census:207849
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -715,6 +1023,10 @@ government_types:
             citation: 10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -740,7 +1052,84 @@ government_types:
           population_max: null
           exclude_unit_keys:
             - census:189929
+            - census:102588
+            - census:102589
+            - census:102649
+            - census:102657
+            - census:102660
+            - census:102684
+            - census:102687
+            - census:102701
+            - census:102704
+            - census:102713
+            - census:102716
+            - census:102751
+            - census:102780
+            - census:102847
+            - census:124885
+            - census:124895
+            - census:124907
+            - census:124909
+            - census:124922
+            - census:124932
+            - census:124941
+            - census:124948
+            - census:124949
+            - census:124962
+            - census:124979
+            - census:124991
+            - census:124996
+            - census:125016
+            - census:125069
+            - census:162177
+            - census:162192
+            - census:162220
+            - census:162228
+            - census:162239
+            - census:162259
+            - census:162263
+            - census:162284
+            - census:162287
+            - census:162289
             - census:162299
+            - census:162305
+            - census:162307
+            - census:162324
+            - census:162330
+            - census:162340
+            - census:162342
+            - census:162355
+            - census:162381
+            - census:162475
+            - census:162479
+            - census:162507
+            - census:162513
+            - census:162516
+            - census:162523
+            - census:162598
+            - census:162651
+            - census:162681
+            - census:162710
+            - census:189922
+            - census:189926
+            - census:189929
+            - census:193190
+            - census:193197
+            - census:193199
+            - census:194693
+            - census:194707
+            - census:194708
+            - census:194713
+            - census:201619
+            - census:201630
+            - census:204303
+            - census:207774
+            - census:207794
+            - census:207804
+            - census:207811
+            - census:207841
+            - census:207843
+            - census:207849
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -780,6 +1169,10 @@ government_types:
             citation: 65 ILCS 5/3.1-35-50(c)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1081,6 +1474,384 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: il-commission-form-commissioners
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Cedar Point village|Leland village|Seneca village|Oglesby city|Ottawa city|South Beloit city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-1.htm
+            quote: Every municipality which has the commission form of municipal government shall be governed by a council, consisting of the mayor and 4 commissioners, as provided in this Article.
+            citation: 65 ILCS 5/4-3-1
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-1.htm
+          quote: Every municipality which has the commission form of municipal government shall be governed by a council, consisting of the mayor and 4 commissioners, as provided in this Article.
+          citation: 65 ILCS 5/4-3-1
+        stagger:
+          - group: A
+            seats: 4
+            every: 4
+            first: 2023
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-4.htm
+          quote: Except as otherwise provided in this Article, the mayor and commissioners elected under Section 4-3-1 shall hold their respective offices for the term of 4 years and until their successors are elected and have qualified.
+          citation: 65 ILCS 5/4-3-4
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan:
+          value: false
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K4-3-5.htm
+          quote: All candidates for nomination to be voted for at all general municipal elections at which a mayor and 4 commissioners are to be elected under this Article shall be nominated from the municipality at large by a primary election, except that no primary shall be held where the names of not more than 2 persons are entitled to be printed on the primary ballot as a candidate for the nomination for each office to be filled at an election at which no other offices are to be voted on and such persons, having filed the statement of candidacy and petition required by the general election law, shall be the candidates for office at the general municipal election.
+          citation: 65 ILCS 5/4-3-5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: elgin-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Elgin city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 8
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+            quote: If a city or village adopts the managerial form of municipal government and also elects to choose alderpersons or trustees, then in cities, the number of councilmen shall be 4 unless the city has adopted the option of electing a larger council.
+            citation: 65 ILCS 5/5-2-12; City of Elgin Council-Manager form (8 councilmembers elected at large)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+          quote: If a city or village adopts the managerial form of municipal government and also elects to choose alderpersons or trustees, then in cities, the number of councilmen shall be 4 unless the city has adopted the option of electing a larger council.
+          citation: 65 ILCS 5/5-2-12; City of Elgin Council-Manager form
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Half of the at-large council seats are elected at each odd-year consolidated election (April 6, 2027 and every two years).
+          citation: 10 ILCS 5/2A-27; 65 ILCS 5/5-2-12
+      - key: streator-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Streator city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+            quote: If a city or village adopts the managerial form of municipal government, the council shall consist of the mayor and 4 councilmen elected at large.
+            citation: 65 ILCS 5/5-2-12; City of Streator Council-Manager form (4 councilmembers elected at large)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K5-2-12.htm
+          quote: If a city or village adopts the managerial form of municipal government, the council shall consist of the mayor and 4 councilmen elected at large.
+          citation: 65 ILCS 5/5-2-12; City of Streator Council-Manager form
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Half of the at-large council seats are elected at each odd-year consolidated election (April 6, 2027 and every two years).
+          citation: 10 ILCS 5/2A-27; 65 ILCS 5/5-2-12
+      - key: city-alderpersons-five-ward-a
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Loves Park|Geneva|St\. Charles) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Alderperson, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+            quote: In a city of less than 100,000 inhabitants, a proposition to restrict the number of alderpersons to one-half of the total authorized by Section 3.1-20-10, with one alderperson representing each ward, or to maintain 5 wards (10 alderpersons) by ordinance, may be adopted.
+            citation: 65 ILCS 5/3.1-20-20; Loves Park, Geneva, and St. Charles 5-ward councils
+          label_pattern: Ward {n}
+        body_size:
+          value: 10
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+          quote: Loves Park, Geneva, and St. Charles each elect 10 alderpersons across 5 wards (2 per ward on staggered 4-year terms).
+          citation: 65 ILCS 5/3.1-20-20; Winnebago and Kane county candidate lists (DN-183)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-five-ward-b
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Loves Park|Geneva|St\. Charles) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Alderperson, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+            quote: In a city of less than 100,000 inhabitants, a proposition to restrict the number of alderpersons to one-half of the total authorized by Section 3.1-20-10, with one alderperson representing each ward, or to maintain 5 wards (10 alderpersons) by ordinance, may be adopted.
+            citation: 65 ILCS 5/3.1-20-20; Loves Park, Geneva, and St. Charles 5-ward councils
+          label_pattern: Ward {n}
+        body_size:
+          value: 10
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-20.htm
+          quote: Loves Park, Geneva, and St. Charles each elect 10 alderpersons across 5 wards (2 per ward on staggered 4-year terms).
+          citation: 65 ILCS 5/3.1-20-20; Winnebago and Kane county candidate lists (DN-183)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: machesney-park-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Machesney Park village$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Trustee, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-75.htm
+            quote: After a village with a population of 5,000 or more adopts the provisions of this Section in the manner prescribed in Section 3.1-25-80 and 3.1-25-85, the board of trustees by ordinance shall divide and, whenever necessary thereafter, shall redistrict the village into 6 compact and contiguous districts of approximately equal population as required by law.
+            citation: 65 ILCS 5/3.1-25-75(a); Village of Machesney Park 6 trustee districts
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-75.htm
+          quote: After a village with a population of 5,000 or more adopts the provisions of this Section in the manner prescribed in Section 3.1-25-80 and 3.1-25-85, the board of trustees by ordinance shall divide and, whenever necessary thereafter, shall redistrict the village into 6 compact and contiguous districts of approximately equal population as required by law.
+          citation: 65 ILCS 5/3.1-25-75(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm
+          quote: In each village incorporated under this Code, the electors of the village shall elect 6 trustees. The term of office of the trustees shall be 4 years and until their successors are elected and have qualified.
+          citation: 65 ILCS 5/3.1-25-5
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: fixed
+              month: 6
+              day: 30
+              year_offset: 0
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: The terms of elected municipal officers shall commence at the first regular or special meeting of the corporate authorities after receipt of the official election results from the county clerk
+          citation: 65 ILCS 5/3.1-10-15
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: city-alderpersons-to-3000-a
         office_type: city-council
         applies_to:
@@ -1182,6 +1953,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1300,6 +2075,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1320,7 +2099,7 @@ government_types:
       - key: city-alderpersons-to-15000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Oglesby|South Beloit|Streator) city$).* city$'
           population_min: 3001
           population_max: 15000
           exclude_unit_keys:
@@ -1418,6 +2197,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1438,7 +2221,7 @@ government_types:
       - key: city-alderpersons-to-15000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Oglesby|South Beloit|Streator) city$).* city$'
           population_min: 3001
           population_max: 15000
           exclude_unit_keys:
@@ -1536,6 +2319,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1556,7 +2343,7 @@ government_types:
       - key: city-alderpersons-to-20000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Ottawa city$).* city$'
           population_min: 15001
           population_max: 20000
           exclude_unit_keys:
@@ -1654,6 +2441,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1674,7 +2465,7 @@ government_types:
       - key: city-alderpersons-to-20000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Ottawa city$).* city$'
           population_min: 15001
           population_max: 20000
           exclude_unit_keys:
@@ -1772,6 +2563,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1792,7 +2587,7 @@ government_types:
       - key: city-alderpersons-to-50000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Loves Park|Geneva|St\. Charles) city$).* city$'
           population_min: 20001
           population_max: 50000
           exclude_unit_keys:
@@ -1890,6 +2685,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -1910,7 +2709,7 @@ government_types:
       - key: city-alderpersons-to-50000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(?:Loves Park|Geneva|St\. Charles) city$).* city$'
           population_min: 20001
           population_max: 50000
           exclude_unit_keys:
@@ -2008,6 +2807,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2126,6 +2929,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2244,6 +3051,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2362,6 +3173,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2480,6 +3295,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2500,7 +3319,7 @@ government_types:
       - key: city-alderpersons-to-500000-a
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Elgin city$).* city$'
           population_min: 90001
           population_max: 500000
           exclude_unit_keys:
@@ -2600,6 +3419,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2620,7 +3443,7 @@ government_types:
       - key: city-alderpersons-to-500000-b
         office_type: city-council
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Elgin city$).* city$'
           population_min: 90001
           population_max: 500000
           exclude_unit_keys:
@@ -2720,6 +3543,10 @@ government_types:
             citation: 65 ILCS 5/3.1-50-10
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2796,6 +3623,10 @@ government_types:
             citation: 65 ILCS 5/11-1-2(c); 65 ILCS 5/1-1-2(2)(b)
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -2819,6 +3650,12 @@ government_types:
           name_pattern: ' town$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:102750
+            - census:124903
+            - census:162365
+            - census:162366
+            - census:162491
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -2858,6 +3695,10 @@ government_types:
             citation: 10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official
         pay:
           local: true
+          set_by: governing_body
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm'
+          quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance. They may fix the salary of all officers who hold elective office for a definite term in an ordinance other than the appropriation or budget ordinance.'
+          citation: '65 ILCS 5/3.1-50-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -3021,6 +3862,10 @@ government_types:
             citation: 60 ILCS 1/70-10(a)
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3085,6 +3930,10 @@ government_types:
             citation: 10 ILCS 5/28-5 and 5/1-3(10), township clerk as local election official for public questions
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3164,6 +4013,10 @@ government_types:
             citation: 60 ILCS 1/70-10(a)
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -3241,6 +4094,10 @@ government_types:
             citation: 605 ILCS 5/6-506
         pay:
           local: true
+          set_by: township_board
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K65-20.htm'
+          quote: 'Compensation of township officers shall be set by the township board at least 180 days before the beginning of the terms of officers'
+          citation: '60 ILCS 1/65-20(a)'
         pay_range: null
         benefits: null
         eligibility:

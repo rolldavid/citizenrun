@@ -7,6 +7,8 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { novemberElectionDay } from '@citizenrun/rules';
 import { IsoDateSchema, looksPersonal, normaliseOfficeText } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import { ForbiddenHostError } from '../../../lib/fetch/errors.ts';
+import type { PipelineFetcher } from '../../../lib/fetch/fetcher.ts';
 import type { Fetcher, StreamMeta, StreamResult } from '../../../lib/fetch/types.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
@@ -457,27 +459,40 @@ function streamError(result: Exclude<StreamResult, { kind: 'streamed' }>): Filin
 }
 
 async function readTransientText(fetcher: Fetcher, url: string): Promise<string> {
+  const pipeline = fetcher as Partial<PipelineFetcher>;
+  const host = new URL(url).hostname.toLowerCase();
+  if (typeof pipeline.isForbidden === 'function' && pipeline.isForbidden(host)) {
+    throw new FilingFetchError('disallowed');
+  }
   const chunks: Uint8Array[] = [];
   let responseMeta: StreamMeta | null = null;
-  const result = await fetcher.stream(
-    {
-      url,
-      class: 'adapter',
-      state: AL_FCPA_FINANCE_STATE,
-      purpose: `stream:${AL_FCPA_FINANCE_SOURCE_ID}`,
-      maxBytes: MAX_BYTES,
-      transientStream: true,
-    },
-    async (body, meta) => {
-      responseMeta = meta;
-      if (meta.status !== 200) return 'abort';
-      for await (const chunk of body) {
-        if (!(chunk instanceof Uint8Array)) return 'abort';
-        chunks.push(chunk);
-      }
-      return 'done';
-    },
-  );
+  let result: StreamResult;
+  try {
+    result = await fetcher.stream(
+      {
+        url,
+        class: 'adapter',
+        state: AL_FCPA_FINANCE_STATE,
+        purpose: `stream:${AL_FCPA_FINANCE_SOURCE_ID}`,
+        maxBytes: MAX_BYTES,
+        transientStream: true,
+      },
+      async (body, meta) => {
+        responseMeta = meta;
+        if (meta.status !== 200) return 'abort';
+        for await (const chunk of body) {
+          if (!(chunk instanceof Uint8Array)) return 'abort';
+          chunks.push(chunk);
+        }
+        return 'done';
+      },
+    );
+  } catch (error) {
+    if (error instanceof ForbiddenHostError) {
+      throw new FilingFetchError('disallowed');
+    }
+    throw error;
+  }
   if (result.kind !== 'streamed') {
     throw streamError(result);
   }

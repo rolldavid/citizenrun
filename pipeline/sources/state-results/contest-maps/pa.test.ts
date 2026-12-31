@@ -234,6 +234,33 @@ const OFFICES: readonly ContestOffice[] = [
     seats: 9,
     placeholder: false,
   },
+  {
+    slug: 'pa-allegheny-judge-swissvale-d-2',
+    title: 'Allegheny County Judge of Elections, Precinct SWISSVALE D 2',
+    jurisdictionKey: 'census:420001',
+    districtKey: 'precinct:PA:42003:00F750',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'pa-allegheny-inspector-swissvale-d-2',
+    title: 'Allegheny County Inspector of Elections, Precinct SWISSVALE D 2',
+    jurisdictionKey: 'census:420001',
+    districtKey: 'precinct:PA:42003:00F750',
+    officeTypeId: 'county-clerk',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'pa-phila-judge-w-1-p-1',
+    title: 'Philadelphia Judge of Elections, Precinct PHILADELPHIA W 1 P 1',
+    jurisdictionKey: 'census:420101',
+    districtKey: 'precinct:PA:42101:000101',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
 ];
 
 const PARSE: ParseContext = {
@@ -314,6 +341,32 @@ describe('PA results contest map', () => {
       'pa-pgh-council-8',
     );
     expect(resolveOffice(row('Township Commissioner Unknown Twp'), PARSE)).toBeNull();
+  });
+
+  it('resolves precinct Judge of Elections and Inspector of Elections contests', () => {
+    expect(
+      resolveOffice(
+        row('Swissvale District 02 Judge of Elections', { jurisdiction_text: 'Allegheny County' }),
+        PARSE,
+      ),
+    ).toBe('pa-allegheny-judge-swissvale-d-2');
+    expect(
+      resolveOffice(
+        row('Majority Inspector of Elections Swissvale D 2', {
+          jurisdiction_text: 'Allegheny County',
+        }),
+        PARSE,
+      ),
+    ).toBe('pa-allegheny-inspector-swissvale-d-2');
+    expect(
+      resolveOffice(
+        row('Judge of Elections', {
+          jurisdiction_text: 'Philadelphia',
+          district_text: 'Philadelphia Ward 01 Division 01',
+        }),
+        PARSE,
+      ),
+    ).toBe('pa-phila-judge-w-1-p-1');
   });
 
   it('matches PA school districts anywhere in the title, with short forms/abbreviations and county disambiguation', () => {
@@ -627,5 +680,199 @@ describe('PA results contest map', () => {
       'Tunkhannock Township',
       'Third Ward',
     ]);
+  });
+
+  it('resolves city, borough, township, ward, and high constable contests while enforcing legal type words and county scoping', () => {
+    const constableJurisdictions: readonly ContestJurisdiction[] = [
+      { key: 'state:PA', kind: 'state', name: 'Pennsylvania', parentKey: null },
+      { key: 'census:42095', kind: 'county', name: 'Northampton County', parentKey: null },
+      { key: 'census:42049', kind: 'county', name: 'Erie County', parentKey: null },
+      { key: 'census:42007', kind: 'county', name: 'Beaver County', parentKey: null },
+      { key: 'census:42101', kind: 'city', name: 'Philadelphia city', parentKey: null },
+      { key: 'census:420951', kind: 'city', name: 'Bethlehem city', parentKey: 'census:42095' },
+      {
+        key: 'census:420952',
+        kind: 'township',
+        name: 'Bethlehem township',
+        parentKey: 'census:42095',
+      },
+      { key: 'census:420071', kind: 'city', name: 'Darlington borough', parentKey: 'census:42007' },
+      {
+        key: 'census:420072',
+        kind: 'township',
+        name: 'Darlington township',
+        parentKey: 'census:42007',
+      },
+      { key: 'census:420491', kind: 'city', name: 'Girard borough', parentKey: 'census:42049' },
+      {
+        key: 'census:420492',
+        kind: 'township',
+        name: 'Girard township',
+        parentKey: 'census:42049',
+      },
+    ];
+
+    const constableOffices: readonly ContestOffice[] = [
+      {
+        slug: 'pa-bethlehem-city-constable-ward-1',
+        title: 'Bethlehem city Constable, Ward 1',
+        jurisdictionKey: 'census:420951',
+        districtKey: 'parent_fallback:census:420951:ward-1',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-bethlehem-city-constable-ward-2',
+        title: 'Bethlehem city Constable, Ward 2',
+        jurisdictionKey: 'census:420951',
+        districtKey: 'parent_fallback:census:420951:ward-2',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-bethlehem-township-constable',
+        title: 'Bethlehem township Constable',
+        jurisdictionKey: 'census:420952',
+        districtKey: 'tiger:cousub:4209506096',
+        officeTypeId: 'county-row-other',
+        seats: 2,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-darlington-borough-high-constable',
+        title: 'Darlington borough High Constable',
+        jurisdictionKey: 'census:420071',
+        districtKey: 'tiger:place:4218224',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-darlington-borough-constable',
+        title: 'Darlington borough Constable',
+        jurisdictionKey: 'census:420071',
+        districtKey: 'tiger:place:4218224',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'pa-girard-township-constable',
+        title: 'Girard township Constable',
+        jurisdictionKey: 'census:420492',
+        districtKey: 'tiger:cousub:4204929544',
+        officeTypeId: 'county-row-other',
+        seats: 1,
+        placeholder: false,
+      },
+    ];
+
+    const parseCtx: ParseContext = {
+      state: 'PA',
+      today: '2027-11-15',
+      checkedAt: '2027-11-15T12:00:00Z',
+      jurisdictions: constableJurisdictions,
+      districts: [],
+      offices: constableOffices,
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+
+    // Ward-specific city constable and township constable resolve cleanly.
+    expect(
+      resolveOffice(
+        row('Constable Bethlehem City Ward 1', {
+          jurisdiction_text: 'Northampton County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBe('pa-bethlehem-city-constable-ward-1');
+
+    expect(
+      resolveOffice(
+        row('Bethlehem Township Constable (6 Year Term)', {
+          jurisdiction_text: 'Northampton County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBe('pa-bethlehem-township-constable');
+
+    // High Constable resolves to the high-constable seat distinct from regular constable.
+    expect(
+      resolveOffice(
+        row('High Constable Darlington Borough', {
+          jurisdiction_text: 'Beaver County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBe('pa-darlington-borough-high-constable');
+
+    expect(
+      resolveOffice(
+        row('Constable Darlington Borough', {
+          jurisdiction_text: 'Beaver County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBe('pa-darlington-borough-constable');
+
+    // Bare collision-prone municipality names without legal type words fail closed (return null).
+    expect(
+      resolveOffice(
+        row('Constable Bethlehem', {
+          jurisdiction_text: 'Northampton County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBeNull();
+
+    expect(
+      resolveOffice(
+        row('Constable Girard', {
+          jurisdiction_text: 'Erie County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBeNull();
+
+    // Explicit type word in Erie County resolves cleanly.
+    expect(
+      resolveOffice(
+        row('Constable Girard Township', {
+          jurisdiction_text: 'Erie County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBe('pa-girard-township-constable');
+
+    // Deputy constable and Philadelphia are rejected cleanly.
+    expect(
+      resolveOffice(
+        row('Deputy Constable Bethlehem Township', {
+          jurisdiction_text: 'Northampton County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        row('Constable Philadelphia City', {
+          jurisdiction_text: 'Philadelphia County',
+          election_date: '2027-11-02',
+        }),
+        parseCtx,
+      ),
+    ).toBeNull();
   });
 });

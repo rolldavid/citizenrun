@@ -172,6 +172,12 @@ describe('Ohio pilot expansion', () => {
         false,
       ],
       ['Ohio Secretary of State', 'secretary-of-state', 1, false],
+      ...[1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9].map((n): [string, string, number, boolean] => [
+        `Ohio State Board of Education, District ${String(n)}`,
+        'state-education-board',
+        1,
+        false,
+      ]),
       ['Ohio Treasurer of State', 'state-treasurer', 1, false],
       [
         'Public Employees Retirement Board, employee members elected by the employee members of the system',

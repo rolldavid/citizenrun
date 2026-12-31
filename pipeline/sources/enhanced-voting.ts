@@ -139,6 +139,11 @@ const TextsSchema = z
   .nullable();
 type Texts = z.infer<typeof TextsSchema>;
 
+const ContestGroupSchema = z.object({
+  id: z.string(),
+  name: TextsSchema.optional(),
+});
+
 const ElectionSchema = z.object({
   name: TextsSchema,
   electionDate: z
@@ -147,6 +152,7 @@ const ElectionSchema = z.object({
     .nullable(),
   isOfficialResults: z.boolean().nullable(),
   isPrimary: z.boolean().nullable().optional(),
+  contestGroups: z.array(ContestGroupSchema).nullable().optional(),
 });
 
 const OptionSchema = z.object({
@@ -162,12 +168,16 @@ const BallotItemSchema = z.object({
   voteFor: TextsSchema,
   contestType: z.string().nullable(),
   partyName: z.string().nullable().optional(),
+  contestGroupId: z.string().nullable().optional(),
+  contestGroupName: z.union([z.string(), TextsSchema]).nullable().optional(),
+  groupName: z.union([z.string(), TextsSchema]).nullable().optional(),
   summaryResults: z.object({ ballotOptions: z.array(OptionSchema).nullable() }).nullable(),
 });
 
 const DataSchema = z.object({
   jurisdiction: z.object({ name: TextsSchema }),
   election: ElectionSchema,
+  contestGroups: z.array(ContestGroupSchema).nullable().optional(),
   ballotItems: z.array(BallotItemSchema),
 });
 
@@ -266,6 +276,26 @@ export function parseEnhancedVotingData(
   const { jurisdiction, election, ballotItems } = parsed.data;
   const jurisdictionName = english(jurisdiction.name);
   const about = electionOf(election);
+  const groupNameById = new Map<string, string>();
+  for (const group of [...(parsed.data.contestGroups ?? []), ...(election.contestGroups ?? [])]) {
+    const label = english(group.name ?? null);
+    if (label !== null) groupNameById.set(group.id, label);
+  }
+  const resolveGroupText = (item: z.infer<typeof BallotItemSchema>): string | null => {
+    const inline = item.contestGroupName ?? item.groupName ?? null;
+    if (typeof inline === 'string') {
+      const clean = inline.trim().replace(/\s+/gu, ' ');
+      return clean === '' ? null : clean;
+    }
+    if (inline !== null) {
+      const clean = english(inline);
+      if (clean !== null) return clean;
+    }
+    if (item.contestGroupId !== null && item.contestGroupId !== undefined) {
+      return groupNameById.get(item.contestGroupId) ?? null;
+    }
+    return null;
+  };
   const tallies: ContestTally[] = [];
   for (const item of ballotItems) {
     const contestName = english(item.name);
@@ -297,7 +327,9 @@ export function parseEnhancedVotingData(
         magnitude,
       });
     }
-    tallies.push(accumulator.tally(source, scope === 'county' ? jurisdictionName : null));
+    const built = accumulator.tally(source, scope === 'county' ? jurisdictionName : null);
+    const contestGroupText = resolveGroupText(item);
+    tallies.push(contestGroupText !== null ? { ...built, contestGroupText } : built);
   }
   return {
     ...about,

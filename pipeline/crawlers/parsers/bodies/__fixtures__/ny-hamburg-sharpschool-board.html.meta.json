@@ -1,0 +1,11 @@
+{
+  "url": "https://www.hamburgschools.org/our_district/board_of_education",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "72e7d9d53110184c664d6e95d1b27cdcf2a5aaa36af6065a510a6f6ef6ec0754",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2930e7ae91ce32f534ebdd3d4657b8d87fe5f38ea3f9bfdc4dc59a47b5130821",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and form inputs.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

@@ -10,7 +10,7 @@ import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { expandState } from './expand-state.ts';
-import { MA_WARD_COMMITTEE_2024, maWardSeatsActive } from './ma-ct-party.ts';
+import { MA_WARDED_CITIES, MA_WARD_COMMITTEE_2024, maWardSeatsActive } from './ma-ct-party.ts';
 import type { ExpandUnit } from './units.ts';
 
 const TODAY = '2026-12-27';
@@ -75,7 +75,16 @@ async function loadStateTemplate(state: 'MA' | 'CT') {
 }
 
 describe('MA and CT municipal and ward party committee expansion', () => {
-  it('expands Boston (22 wards), Cambridge (11 wards), and MA towns/cities into kind=party units with printed ward seats', async () => {
+  it('expands all 39 warded MA cities (including Boston 22, Cambridge 11, Chelsea 4, Lawrence A-F, Worcester 10) plus towns and non-warded cities into kind=party units', async () => {
+    // Verify complete statutory MA warded-city inventory: 39 cities, 285 wards total.
+    expect(Object.keys(MA_WARDED_CITIES)).toHaveLength(39);
+    const totalMaWards = Object.values(MA_WARDED_CITIES).reduce(
+      (sum, wards) => sum + wards.length,
+      0,
+    );
+    expect(totalMaWards).toBe(285);
+    expect(MA_WARDED_CITIES['lawrence']).toEqual(['A', 'B', 'C', 'D', 'E', 'F']);
+
     const { template, rules } = await loadStateTemplate('MA');
     const relevanceDefaults = await loadRelevanceDefaults(repoRoot());
 
@@ -95,12 +104,21 @@ describe('MA and CT municipal and ward party committee expansion', () => {
       placeGeoid: '2511000',
       ownDistrictKey: 'tiger:place:2511000',
     });
-    const abington = makeUnit({
-      key: 'census:100100',
-      kind: 'township',
-      name: 'Abington town',
-      countyGeoid: '25023',
-      ownDistrictKey: 'tiger:cousub:2502300170',
+    const lawrence = makeUnit({
+      key: 'census:109500',
+      kind: 'city',
+      name: 'Lawrence city',
+      countyGeoid: '25009',
+      placeGeoid: '2534550',
+      ownDistrictKey: 'tiger:place:2534550',
+    });
+    const worcester = makeUnit({
+      key: 'census:129900',
+      kind: 'city',
+      name: 'Worcester city',
+      countyGeoid: '25027',
+      placeGeoid: '2582000',
+      ownDistrictKey: 'tiger:place:2582000',
     });
     const chelsea = makeUnit({
       key: 'census:106075',
@@ -110,6 +128,21 @@ describe('MA and CT municipal and ward party committee expansion', () => {
       placeGeoid: '2513205',
       ownDistrictKey: 'tiger:place:2513205',
     });
+    const abington = makeUnit({
+      key: 'census:100100',
+      kind: 'township',
+      name: 'Abington town',
+      countyGeoid: '25023',
+      ownDistrictKey: 'tiger:cousub:2502300170',
+    });
+    const amesbury = makeUnit({
+      key: 'census:100400',
+      kind: 'city',
+      name: 'Amesbury city',
+      countyGeoid: '25009',
+      placeGeoid: '2501260',
+      ownDistrictKey: 'tiger:place:2501260',
+    });
     const inactiveTown = makeUnit({
       key: 'census:199999',
       kind: 'township',
@@ -118,7 +151,16 @@ describe('MA and CT municipal and ward party committee expansion', () => {
       ownDistrictKey: 'tiger:cousub:2502399999',
     });
 
-    const units = [boston, cambridge, abington, chelsea, inactiveTown];
+    const units = [
+      boston,
+      cambridge,
+      lawrence,
+      worcester,
+      chelsea,
+      abington,
+      amesbury,
+      inactiveTown,
+    ];
     const geometry = new Map<string, BGeometry>([
       ['tiger:state:25', geom('tiger:state:25')],
       ...template.template.county_sets.flatMap((cs) =>
@@ -198,18 +240,62 @@ describe('MA and CT municipal and ward party committee expansion', () => {
       (j) =>
         j.source_key.startsWith('party:MA:ward:110000:') && j.source_key.endsWith(':republican'),
     );
+    const lawrenceDem = partyUnits.filter(
+      (j) =>
+        j.source_key.startsWith('party:MA:ward:109500:') && j.source_key.endsWith(':democratic'),
+    );
+    const worcesterDem = partyUnits.filter(
+      (j) =>
+        j.source_key.startsWith('party:MA:ward:129900:') && j.source_key.endsWith(':democratic'),
+    );
+    const chelseaDem = partyUnits.filter(
+      (j) =>
+        j.source_key.startsWith('party:MA:ward:106075:') && j.source_key.endsWith(':democratic'),
+    );
     expect(bostonDem).toHaveLength(22);
     expect(bostonRep).toHaveLength(22);
     expect(cambridgeDem).toHaveLength(11);
     expect(cambridgeRep).toHaveLength(11);
+    expect(lawrenceDem.map((j) => j.source_key)).toEqual([
+      'party:MA:ward:109500:wa:democratic',
+      'party:MA:ward:109500:wb:democratic',
+      'party:MA:ward:109500:wc:democratic',
+      'party:MA:ward:109500:wd:democratic',
+      'party:MA:ward:109500:we:democratic',
+      'party:MA:ward:109500:wf:democratic',
+    ]);
+    expect(lawrenceDem[0]?.name).toBe('Lawrence Ward A Democratic Ward Committee');
+    expect(worcesterDem).toHaveLength(10);
+    expect(chelseaDem).toHaveLength(4);
 
-    // One party body per town/city and party for non-ward cities and towns; inactive skipped.
+    // Every warded city also gets 1 statutory City Committee per party (Chair only, no duplicate Member office).
+    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:128108:democratic')).toBe(true);
+    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:128108:republican')).toBe(true);
+    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:110000:democratic')).toBe(true);
+    const bostonDemCityOffices = result.offices.filter(
+      (o) => o.jurisdiction_key === 'party:MA:muni:128108:democratic',
+    );
+    expect(bostonDemCityOffices.map((o) => [o.office_type_id, o.title])).toEqual([
+      ['party-committee', 'Boston Democratic City Committee Chair'],
+    ]);
+
+    // One party body per town/non-warded city and party; inactive skipped.
     expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:100100:democratic')).toBe(true);
     expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:100100:republican')).toBe(true);
-    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:106075:democratic')).toBe(true);
-    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:106075:republican')).toBe(true);
+    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:100400:democratic')).toBe(true);
+    expect(partyUnits.some((j) => j.source_key === 'party:MA:muni:100400:republican')).toBe(true);
     expect(partyUnits.some((j) => j.source_key.includes('199999'))).toBe(false);
-    expect(partyUnits).toHaveLength(22 * 2 + 11 * 2 + 2 * 2);
+    // 5 warded cities (22+11+6+10+4 = 53 wards + 5 city committees) + 2 non-warded (Abington, Amesbury) = 60 x 2 = 120, plus 2 state party units = 122.
+    expect(partyUnits).toHaveLength((53 + 5 + 2) * 2 + 2);
+
+    // Unverified wards (e.g. Worcester, Lawrence) stay placeholder:true, seats:1 (never hardcoded sizes).
+    const worcesterWard1Member = result.offices.find(
+      (o) =>
+        o.jurisdiction_key === 'party:MA:ward:129900:w01:democratic' &&
+        o.office_type_id === 'party-precinct-committee',
+    );
+    expect(worcesterWard1Member?.placeholder).toBe(true);
+    expect(worcesterWard1Member?.seats).toBe(1);
 
     // Printed 2024 seat counts: Boston D = 655, Boston R = 621, Cambridge D = 380; Cambridge R stays placeholder.
     const memberSeats = (prefix: string, suffix: string) =>
@@ -391,12 +477,14 @@ describe('MA and CT municipal and ward party committee expansion', () => {
 
     expect(result.checks.filter((c) => !c.passed)).toEqual([]);
 
-    // Exactly 5 towns/consolidated units (East Haven, Hartford, Naugatuck, Litchfield, Groton) x 2 parties = 10.
+    // 5 towns/consolidated units (East Haven, Hartford, Naugatuck, Litchfield, Groton) x 2 parties = 10, plus 2 state party units = 12.
     const partyNames = result.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => j.name)
       .sort();
     expect(partyNames).toEqual([
+      'Connecticut Democratic Party',
+      'Connecticut Republican Party',
       'East Haven Democratic Town Committee',
       'East Haven Republican Town Committee',
       'Groton Democratic Town Committee',
@@ -427,8 +515,11 @@ describe('MA and CT municipal and ward party committee expansion', () => {
       ['party-committee', 'East Haven Democratic Town Committee Chair'],
       ['party-precinct-committee', 'East Haven Democratic Town Committee Member'],
     ]);
-    // The rules of the party say how a chair is chosen, so nothing is said of it.
-    const ctChairs = result.offices.filter((o) => o.office_type_id === 'party-committee');
+    // The rules of the party say how a town chair is chosen, so nothing is said of it.
+    const ctChairs = result.offices.filter(
+      (o) =>
+        o.jurisdiction_key.startsWith('party:CT:town:') && o.office_type_id === 'party-committee',
+    );
     expect(ctChairs.length).toBeGreaterThan(0);
     for (const chair of ctChairs) {
       expect(chair.party_selection).toBeNull();

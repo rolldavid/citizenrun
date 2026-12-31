@@ -23,13 +23,14 @@ import {
   repeatedScopedWinners,
   suspiciousWinnerReason,
 } from '../../sources/state-results/winner-guard.ts';
+import { buildNoVoteProof } from './unopposed-no-vote.ts';
 
 export type UnifiedWinnerInput = {
   /** Verified office slug when pre-resolved by an adapter; otherwise matched uniquely by title/seat. */
   readonly officeSlug?: string | null;
   readonly winner: UnopposedWinnerRecord;
   readonly kind?: ElectionKind;
-  /** Whether the off-ballot source is an official certified record (default `true`). */
+  /** Whether the off-ballot source is an official certified record (defaults to `false`; must be explicitly `true`). */
   readonly certified?: boolean;
   readonly dataset?: string;
   /** Statutory basis for declaring the winner without a vote. */
@@ -376,22 +377,16 @@ export function mergeUnifiedWinnersIntoResults(input: {
       continue;
     }
 
-    const noVoteLaw = (first.item.noVote?.law ?? first.item.winner.statutoryBasis ?? '').trim();
-    const rawLawUrl = first.item.noVote?.lawUrl ?? null;
-    const noVoteLawUrl =
-      rawLawUrl !== null && SafeUrlSchema.safeParse(rawLawUrl).success ? rawLawUrl : null;
-    const noVoteSeats = Math.max(
-      first.item.noVote?.seats ?? first.item.winner.magnitude,
-      deduped.length,
-    );
-    const noVote =
-      noVoteLaw !== ''
-        ? {
-            seats: noVoteSeats,
-            law: noVoteLaw.slice(0, 300),
-            law_url: noVoteLawUrl,
-          }
-        : undefined;
+    const certified = deduped.every((entry) => entry.item.certified === true);
+    const contestSeats = first.item.noVote?.seats ?? first.item.winner.magnitude;
+    const cappedContestSeats =
+      first.office.seats >= 1 ? Math.min(contestSeats, first.office.seats) : contestSeats;
+    const noVoteSeats = Math.max(cappedContestSeats, deduped.length);
+    const noVote = buildNoVoteProof({
+      seats: noVoteSeats,
+      law: first.item.noVote?.law ?? first.item.winner.statutoryBasis,
+      lawUrl: first.item.noVote?.lawUrl ?? null,
+    });
 
     const row = BResultSchema.parse({
       source_key: first.sourceKey,
@@ -413,10 +408,10 @@ export function mergeUnifiedWinnersIntoResults(input: {
           votes: 0,
           winner: true,
         })),
-      certified: deduped.every((entry) => entry.item.certified !== false),
+      certified,
       source_url: first.item.winner.sourceUrl,
       checked_at: input.checkedAt,
-      ...(noVote === undefined ? {} : { no_vote: noVote }),
+      ...(noVote !== null ? { no_vote: noVote } : {}),
     });
     added.push(row);
   }

@@ -1,0 +1,1274 @@
+# Verified New York school district board sizes from each district's official Board of Education page.
+# Covers 95 previously unsized NY school districts (paired with 4 already in data/verified-board-sizes.yaml
+# for all 99 ParentSquare Smart Sites NY school boards = 681 elected seats).
+schema_version: 1
+sources:
+  - url: https://www.addisoncsd.org/meet-the-board
+    quote: Addison Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.alexandercsd.org/29931_2
+    quote: Alexander Central School District official Board of Education page states
+      5 members and lists all 5 elected board members.
+  - url: https://www.apwschools.org/boe
+    quote: Altmar-Parish-Williamstown Central School District official Board of
+      Education page lists a complete 7-member elected school board.
+  - url: https://www.amityvilleschools.org/board-of-education-2
+    quote: Amityville Union Free School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.andovercsd.org/board-of-education
+    quote: Andover Central School District official Board of Education page lists a
+      complete 5-member elected school board.
+  - url: https://www.avoncsd.org/66498_3
+    quote: Avon Central School District official Board of Education page lists a
+      complete 5-member elected school board.
+  - url: https://www.bville.org/board
+    quote: Baldwinsville Central School District official Board of Education page
+      lists a complete 9-member elected school board.
+  - url: https://www.brcsd.org/35057_3
+    quote: Beaver River Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.bhpanthers.org/board-of-education-home
+    quote: Belleville Henderson Central School District official Board of Education
+      page lists a complete 7-member elected school board.
+  - url: https://www.bridgehampton.k12.ny.us/200740_3
+    quote: Bridgehampton Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.bcsd.org/84795_2
+    quote: Brighton Central School District official Board of Education page states
+      7 members and lists all 7 elected board members.
+  - url: https://www.bcs1.org/26813_3
+    quote: Brockport Central School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.comsewogue.k12.ny.us/meet-the-board
+    quote: Brookhaven-Comsewogue Union Free School District official Board of
+      Education page states 7 members and lists all 7 elected board members.
+  - url: https://www.canandaiguaschools.org/board-of-education-home
+    quote: Canandaigua City School District official Board of Education page states
+      9 members and lists all 9 elected board members.
+  - url: https://www.canastotacsd.org/board-of-education
+    quote: Canastota Central School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.ccsdk12.org/members
+    quote: Canton Central School District official Board of Education page lists a
+      complete 9-member elected school board.
+  - url: https://www.catomeridian.org/80360_3
+    quote: Cato-Meridian Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.cmschools.org/94133_2
+    quote: Center Moriches Union Free School District official Board of Education
+      page lists a complete 5-member elected school board.
+  - url: https://www.cforks.org/board-of-education-home
+    quote: Chenango Forks Central School District official Board of Education page
+      lists a complete 5-member elected school board.
+  - url: https://www.cvscs.org/board-of-education-home
+    quote: Cherry Valley-Springfield Central School District official Board of
+      Education page lists a complete 5-member elected school board.
+  - url: https://www.cc.cnyric.org/board-of-education-home
+    quote: Cincinnatus Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.crcsd.org/meet-the-board-of-education
+    quote: Cobleskill-Richmondville Central School District official Board of
+      Education page lists a complete 7-member elected school board.
+  - url: https://www.ccsdli.org/129484_2
+    quote: Connetquot Central School District official Board of Education page lists
+      a complete 5-member elected school board.
+  - url: https://www.ccsknights.org/241297_3
+    quote: Copenhagen Central School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.bloomfieldcsd.org/boe-members
+    quote: East Bloomfield Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.eastiron.org/board-of-education-home
+    quote: East Irondequoit Central School District official Board of Education page
+      states 9 members and lists all 9 elected board members.
+  - url: https://www.eastquogue.k12.ny.us/board-home
+    quote: East Quogue Union Free School District official Board of Education page
+      lists a complete 5-member elected school board.
+  - url: https://www.esmschools.org/boe
+    quote: East Syracuse-Minoa Central School District official Board of Education
+      page states 9 members and lists all 9 elected board members.
+  - url: https://www.esmonline.org/board-home
+    quote: Eastport-South Manor Central School District official Board of Education
+      page states 7 members and lists all 7 elected board members.
+  - url: https://www.lakeshorecsd.org/boardmembers
+    quote: Evans-Brant Central School District (Lake Shore) official Board of
+      Education page lists a complete 7-member elected school board.
+  - url: https://www.fairport.org/boe
+    quote: Fairport Central School District official Board of Education page states
+      7 members and lists all 7 elected board members.
+  - url: https://www.farmingdaleschools.org/board-of-education-home
+    quote: Farmingdale Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.franklincsd.org/57298_3
+    quote: Franklin Central School District official Board of Education page states
+      5 members and lists all 5 elected board members.
+  - url: https://www.fultoncsd.org/61313_3
+    quote: Fulton City School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://galwaycsd.org/48473_2
+    quote: Galway Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.gufs.org/44303_2
+    quote: Garrison Union Free School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.geneseocsd.org/board-of-education-home
+    quote: Geneseo Central School District official Board of Education page states 7
+      members and lists all 7 elected board members.
+  - url: https://www.germantowncsd.org/members
+    quote: Germantown Central School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.gilboa-conesville.k12.ny.us/67900_3
+    quote: Gilboa-Conesville Central School District official Board of Education
+      page lists a complete 5-member elected school board.
+  - url: https://www.greenecsd.org/about-us-2
+    quote: Greene Central School District official Board of Education page states 7
+      members and lists all 7 elected board members.
+  - url: https://www.hlcs.org/board-members
+    quote: Hadley-Luzerne Central School District official Board of Education page
+      lists a complete 5-member elected school board.
+  - url: https://www.hbschools.us/board-of-education-home
+    quote: Hampton Bays Union Free School District official Board of Education page
+      lists a complete 5-member elected school board.
+  - url: https://www.hannibalcsd.org/board-of-education-home
+    quote: Hannibal Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.harborfieldscsd.net/boe
+    quote: Harborfields Central School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.hicksvillepublicschools.org/boe-member-profiles
+    quote: Hicksville Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.hilton.k12.ny.us/board-members
+    quote: Hilton Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.homercentral.org/53887_3
+    quote: Homer Central School District official Board of Education page lists a
+      complete 9-member elected school board.
+  - url: https://www.hfcsd.org/board-of-education-home
+    quote: Hudson Falls Central School District official Board of Education page
+      states 9 members and lists all 9 elected board members.
+  - url: https://www.islandtrees.org/board-of-education-members
+    quote: Island Trees Union Free School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.jerichoschools.org/boehome
+    quote: Jericho Union Free School District official Board of Education page lists
+      a complete 5-member elected school board.
+  - url: https://www.johnsburgcsd.org/board-members
+    quote: Johnsburg Central School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.leroycsd.org/board-of-education
+    quote: Le Roy Central School District official Board of Education page states 7
+      members and lists all 7 elected board members.
+  - url: https://www.lfcsd.org/30881_3
+    quote: Little Falls City School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.lyndonvillecsd.org/board-of-education-home
+    quote: Lyndonville Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.medinacsd.org/board-of-education-home
+    quote: Medina Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.mexicocsd.org/board-of-education-members
+    quote: Mexico Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.mineola.k12.ny.us/board-of-education-2
+    quote: Mineola Union Free School District official Board of Education page lists
+      a complete 5-member elected school board.
+  - url: https://www.montaukschool.org/40151_3
+    quote: Montauk Union Free School District official Board of Education page lists
+      a complete 5-member elected school board.
+  - url: https://www.moraviaschool.org/home-2
+    quote: Moravia Central School District official Board of Education page states 7
+      members and lists all 7 elected board members.
+  - url: https://www.mtsinai.k12.ny.us/56119_2
+    quote: Mount Sinai Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.nanuetsd.org/410437_2
+    quote: Nanuet Union Free School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.newarkcsd.org/board-of-education-members
+    quote: Newark Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.newfane.wnyric.org/482921_2
+    quote: Newfane Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.northbabylonschools.net/42033_3
+    quote: North Babylon Union Free School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.oahornets.org/87495_3
+    quote: Oakfield-Alabama Central School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.oesj.org/board-of-education-home
+    quote: Oppenheim-Ephratah-St. Johnsville Central School District official Board
+      of Education page lists a complete 5-member elected school board.
+  - url: https://www.obenschools.org/board-homepage
+    quote: Oyster Bay-East Norwich Central School District official Board of
+      Education page lists a complete 7-member elected school board.
+  - url: https://www.pancent.org/70774_3
+    quote: Panama Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.peekskillcsd.org/home-2
+    quote: Peekskill City School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.phoenixcsd.org/43866_3
+    quote: Phoenix Central School District official Board of Education page lists a
+      complete 9-member elected school board.
+  - url: https://www.pval.org/boe
+    quote: Pine Valley Central School District (South Dayton) official Board of
+      Education page lists a complete 9-member elected school board.
+  - url: https://www.plainedgeschools.org/meet-your-board-of-education
+    quote: Plainedge Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.portjeffschools.org/members-of-the-board-of-education
+    quote: Port Jefferson Union Free School District official Board of Education
+      page lists a complete 7-member elected school board.
+  - url: https://www.roxburycs.org/407510_2
+    quote: Roxbury Central School District official Board of Education page lists a
+      complete 5-member elected school board.
+  - url: https://www.sachem.edu/board-of-education-2
+    quote: Sachem Central School District official Board of Education page states 9
+      members and lists all 9 elected board members.
+  - url: https://www.sacketspatriots.org/38909_3
+    quote: Sackets Harbor Central School District official Board of Education page
+      lists a complete 5-member elected school board.
+  - url: https://www.sagharborschools.org/279953_2
+    quote: Sag Harbor Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.swrschools.org/board-of-education-home
+    quote: Shoreham-Wading River Central School District official Board of Education
+      page lists a complete 7-member elected school board.
+  - url: https://www.shufsd.org/71061_2
+    quote: South Huntington Union Free School District official Board of Education
+      page lists a complete 7-member elected school board.
+  - url: https://www.spartanpride.org/43235_3
+    quote: South Jefferson Central School District official Board of Education page
+      states 7 members and lists all 7 elected board members.
+  - url: https://www.southamptonschools.org/62252_2
+    quote: Southampton Union Free School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.southoldufsd.com/44056_3
+    quote: Southold Union Free School District official Board of Education page
+      lists a complete 5-member elected school board.
+  - url: https://www.spencerportschools.org/312169_2
+    quote: Spencerport Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.1000islandsschools.org/board-of-education-home
+    quote: Thousand Islands Central School District official Board of Education page
+      states 9 members and lists all 9 elected board members.
+  - url: https://www.uvstorm.org/board-members
+    quote: Unadilla Valley Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://www.unionspringscsd.org/board-members
+    quote: Union Springs Central School District official Board of Education page
+      lists a complete 9-member elected school board.
+  - url: https://www.wantaghschools.org/32387_2
+    quote: Wantagh Union Free School District official Board of Education page
+      states 5 members and lists all 5 elected board members.
+  - url: https://www.warsawcsd.org/41102_2
+    quote: Warsaw Central School District official Board of Education page lists a
+      complete 7-member elected school board.
+  - url: https://www.whufsd.org/46819_2
+    quote: Waterford-Halfmoon Union Free School District official Board of Education
+      page lists a complete 7-member elected school board.
+  - url: https://www.waynecsd.org/board-members
+    quote: Wayne Central School District official Board of Education page lists a
+      complete 9-member elected school board.
+  - url: https://www.weedsport.org/board-of-education-home
+    quote: Weedsport Central School District official Board of Education page lists
+      a complete 5-member elected school board.
+  - url: https://www.wellsvilleschools.org/11721_4
+    quote: Wellsville Central School District official Board of Education page lists
+      a complete 7-member elected school board.
+  - url: https://www.wbschools.org/trustees
+    quote: West Babylon Union Free School District official Board of Education page
+      lists a complete 9-member elected school board.
+  - url: https://www.railroaders.net/boemembers
+    quote: Whitehall Central School District official Board of Education page lists
+      a complete 9-member elected school board.
+  - url: https://www.wpcsd.org/board-of-education
+    quote: Whitney Point Central School District official Board of Education page
+      lists a complete 7-member elected school board.
+  - url: https://api.column.us/v1/column/default/search/public-notices
+    quote: 'New York annual school district election notices on Column (2024, 2025, 2026) stating full 3-year terms up for election each May: Lake Placid CSD (2+2+3=7), Sullivan West CSD (3+3+3=9), Whitesboro CSD (3+2+2=7).'
+sizes:
+  - state: NY
+    unit_key: census:109949
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: Addison Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210669
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 1
+    derived_from: Alexander Central School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181604
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 2
+    derived_from: Altmar-Parish-Williamstown Central School District official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109952
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: Amityville Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181460
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 4
+    derived_from: Andover Central School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181546
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: Avon Central School District official school board page (5 elected
+      seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117873
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 6
+    derived_from: Baldwinsville Central School District official school board page
+      (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181545
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: Beaver River Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203484
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 8
+    derived_from: Belleville Henderson Central School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181667
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 9
+    derived_from: Bridgehampton Union Free School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117844
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 10
+    derived_from: Brighton Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117849
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 11
+    derived_from: Brockport Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181653
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 12
+    derived_from: Brookhaven-Comsewogue Union Free School District official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181589
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 13
+    derived_from: Canandaigua City School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:186735
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 14
+    derived_from: Canastota Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181619
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 15
+    derived_from: Canton Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117787
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 16
+    derived_from: Cato-Meridian Central School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181656
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 17
+    derived_from: Center Moriches Union Free School District official school board
+      page (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203467
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 18
+    derived_from: Chenango Forks Central School District official school board page
+      (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210695
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 19
+    derived_from: Cherry Valley-Springfield Central School District official school
+      board page (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181501
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 20
+    derived_from: Cincinnatus Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210700
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 21
+    derived_from: Cobleskill-Richmondville Central School District official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117917
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 22
+    derived_from: Connetquot Central School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181544
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: Copenhagen Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181590
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 24
+    derived_from: East Bloomfield Central School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181552
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 25
+    derived_from: East Irondequoit Central School District official school board
+      page (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117923
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 26
+    derived_from: East Quogue Union Free School District official school board page
+      (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109934
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 27
+    derived_from: East Syracuse-Minoa Central School District official school board
+      page (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:196260
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 28
+    derived_from: Eastport-South Manor Central School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117812
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 29
+    derived_from: Evans-Brant Central School District (Lake Shore) official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:202270
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 30
+    derived_from: Fairport Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210680
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: Farmingdale Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117803
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 32
+    derived_from: Franklin Central School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203497
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 33
+    derived_from: Fulton City School District official school board page (7 elected
+      seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:131668
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 34
+    derived_from: Galway Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117888
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 35
+    derived_from: Garrison Union Free School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117839
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 36
+    derived_from: Geneseo Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181498
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 37
+    derived_from: Germantown Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109948
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 38
+    derived_from: Gilboa-Conesville Central School District official school board
+      page (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:186732
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 39
+    derived_from: Greene Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210710
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 40
+    derived_from: Hadley-Luzerne Central School District official school board page
+      (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117924
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 41
+    derived_from: Hampton Bays Union Free School District official school board page
+      (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181605
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 42
+    derived_from: Hannibal Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181659
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 43
+    derived_from: Harborfields Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181568
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 44
+    derived_from: Hicksville Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:188441
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 45
+    derived_from: Hilton Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181502
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 46
+    derived_from: Homer Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210712
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 47
+    derived_from: Hudson Falls Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181566
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 48
+    derived_from: Island Trees Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117859
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 49
+    derived_from: Jericho Union Free School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117939
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 50
+    derived_from: Johnsburg Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117828
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 51
+    derived_from: Le Roy Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109916
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 52
+    derived_from: Little Falls City School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109939
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 53
+    derived_from: Lyndonville Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:212832
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 54
+    derived_from: Medina Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181606
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 55
+    derived_from: Mexico Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181572
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 56
+    derived_from: Mineola Union Free School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181657
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 57
+    derived_from: Montauk Union Free School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:191035
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 58
+    derived_from: Moravia Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109953
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 59
+    derived_from: Mount Sinai Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117893
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 60
+    derived_from: Nanuet Union Free School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181693
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 61
+    derived_from: Newark Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109931
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 62
+    derived_from: Newfane Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117909
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 63
+    derived_from: North Babylon Union Free School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:213112
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 64
+    derived_from: Oakfield-Alabama Central School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109913
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 65
+    derived_from: Oppenheim-Ephratah-St. Johnsville Central School District official
+      school board page (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210683
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 66
+    derived_from: Oyster Bay-East Norwich Central School District official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117794
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 67
+    derived_from: Panama Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117956
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 68
+    derived_from: Peekskill City School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203499
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 69
+    derived_from: Phoenix Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117791
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 70
+    derived_from: Pine Valley Central School District (South Dayton) official school
+      board page (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109929
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 71
+    derived_from: Plainedge Union Free School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181654
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 72
+    derived_from: Port Jefferson Union Free School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203473
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 73
+    derived_from: Roxbury Central School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117910
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 74
+    derived_from: Sachem Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:202269
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 75
+    derived_from: Sackets Harbor Central School District official school board page
+      (5 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181658
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 76
+    derived_from: Sag Harbor Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117920
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 77
+    derived_from: Shoreham-Wading River Central School District official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:213054
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 78
+    derived_from: South Huntington Union Free School District official school board
+      page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109917
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 79
+    derived_from: South Jefferson Central School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210707
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 80
+    derived_from: Southampton Union Free School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117927
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 81
+    derived_from: Southold Union Free School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210678
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 82
+    derived_from: Spencerport Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117835
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 83
+    derived_from: Thousand Islands Central School District official school board
+      page (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117799
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 84
+    derived_from: Unadilla Valley Central School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210659
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 85
+    derived_from: Union Springs Central School District official school board page
+      (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:109926
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 86
+    derived_from: Wantagh Union Free School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203520
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 87
+    derived_from: Warsaw Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181630
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 88
+    derived_from: Waterford-Halfmoon Union Free School District official school
+      board page (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181694
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 89
+    derived_from: Wayne Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:210658
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 90
+    derived_from: Weedsport Central School District official school board page (5
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181464
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 91
+    derived_from: Wellsville Central School District official school board page (7
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:181647
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 92
+    derived_from: West Babylon Union Free School District official school board page
+      (9 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117943
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 93
+    derived_from: Whitehall Central School District official school board page (9
+      elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:203469
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 94
+    derived_from: Whitney Point Central School District official school board page
+      (7 elected seats; verified from the same board page)
+    arrangement: at_large
+    grade: A
+  - state: NY
+    unit_key: census:117819
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 95
+    derived_from: 'Column annual school election notices 2024 (2 seats, 3-yr), 2025 (2 seats, 3-yr), 2026 (3 seats, 3-yr): 2+2+3=7 seats'
+    arrangement: at_large
+    term_years: 3
+    as_of: 2026
+  - state: NY
+    unit_key: census:196262
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 95
+    derived_from: 'Column annual school election notices 2024 (3 seats, 3-yr), 2025 (3 seats, 3-yr), 2026 (3 seats, 3-yr): 3+3+3=9 seats'
+    arrangement: at_large
+    term_years: 3
+    as_of: 2026
+  - state: NY
+    unit_key: census:117869
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 95
+    derived_from: 'Column annual school election notices 2024 (3 seats, 3-yr), 2025 (2 seats, 3-yr), 2026 (2 seats, 3-yr): 3+2+2=7 seats'
+    arrangement: at_large
+    term_years: 3
+    as_of: 2026
+removals: []

@@ -160,6 +160,87 @@
       "kind": "village",
       "county": "Nassau County",
       "boardPageUrl": "https://www.villageofroslynestates.gov/boardoftrustees"
+    },
+    {
+      "state": "WI",
+      "censusPid6": "115082",
+      "unit": "Unity village",
+      "kind": "village",
+      "county": "Marathon County",
+      "boardPageUrl": "https://www.villageofunitywi.gov/electedofficials",
+      "allowedCategories": ["Elected Officials"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "115261",
+      "unit": "Plymouth town",
+      "kind": "township",
+      "county": "Rock County",
+      "boardPageUrl": "https://plymouthrockwi.gov/officials",
+      "allowedCategories": ["Town Board"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "115262",
+      "unit": "Rock town",
+      "kind": "township",
+      "county": "Rock County",
+      "boardPageUrl": "https://www.townofrockwi.gov/townboard",
+      "allowedCategories": ["Town Board"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "177466",
+      "unit": "Cadiz town",
+      "kind": "township",
+      "county": "Green County",
+      "boardPageUrl": "https://www.townofcadizwi.gov/electedofficials",
+      "allowedCategories": ["Elected Officials"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "177677",
+      "unit": "Milton town",
+      "kind": "township",
+      "county": "Rock County",
+      "boardPageUrl": "https://www.townofmiltonrcwi.gov/board",
+      "allowedCategories": ["Town Board"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "177680",
+      "unit": "Turtle town",
+      "kind": "township",
+      "county": "Rock County",
+      "boardPageUrl": "https://www.townofturtlewi.gov/townboard",
+      "allowedCategories": ["Town Board"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "209912",
+      "unit": "Harmony town",
+      "kind": "township",
+      "county": "Rock County",
+      "boardPageUrl": "https://townofharmonyrc.gov/board",
+      "allowedCategories": ["Town Board"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "209927",
+      "unit": "Omro town",
+      "kind": "township",
+      "county": "Winnebago County",
+      "boardPageUrl": "https://www.townofomro.gov/townboard",
+      "allowedCategories": ["Town Board"]
+    },
+    {
+      "state": "WI",
+      "censusPid6": "217659",
+      "unit": "Caledonia village",
+      "kind": "village",
+      "county": "Racine County",
+      "boardPageUrl": "https://www.caledonia-wi.gov/board",
+      "allowedCategories": ["Village Board"]
     }
   ]
 }

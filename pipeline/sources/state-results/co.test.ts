@@ -608,6 +608,142 @@ describe('co contest map', () => {
     ).toBeNull();
   });
 
+  it('sums multi-county Colorado school boards and 3-county Confluence Early Childhood Development Service District before ranking winners', () => {
+    const adamsChild = {
+      stored: {
+        date: '2025-11-04',
+        objectKey: 'co-sos-results/2025-11-04/county-adams-124412-summary.json',
+        url: 'https://results.enr.clarityelections.com/CO/Adams/124412/367255/json/en/summary.json',
+        sha256: '1'.repeat(64),
+        etag: null,
+        lastModified: null,
+        fetchedAt: '2026-12-29T00:00:00.000Z',
+      },
+      tallies: [
+        {
+          contestName: 'Adams 12 Five Star School District Director - District 3',
+          districtText: null,
+          jurisdictionText: 'Adams',
+          partyText: null,
+          electionLabel: '2025 Coordinated',
+          magnitude: 1,
+          candidates: [
+            { name: 'Jordan Sample', partyText: null, votes: 4200, writeIn: false },
+            { name: 'Taylor Sample', partyText: null, votes: 3800, writeIn: false },
+          ],
+          writeInTotal: 10,
+        },
+        {
+          contestName: 'Confluence Early Childhood Development Service District Board of Directors',
+          districtText: null,
+          jurisdictionText: 'Adams',
+          partyText: null,
+          electionLabel: '2025 Coordinated',
+          magnitude: 5,
+          candidates: [
+            { name: 'Avery Sample', partyText: null, votes: 1100, writeIn: false },
+            { name: 'Blake Sample', partyText: null, votes: 900, writeIn: false },
+          ],
+          writeInTotal: 5,
+        },
+      ],
+      certifiedStated: false,
+    };
+    const broomfieldChild = {
+      stored: {
+        date: '2025-11-04',
+        objectKey: 'co-sos-results/2025-11-04/county-broomfield-124418-summary.json',
+        url: 'https://results.enr.clarityelections.com/CO/Broomfield/124418/367200/json/en/summary.json',
+        sha256: '2'.repeat(64),
+        etag: null,
+        lastModified: null,
+        fetchedAt: '2026-12-29T00:00:00.000Z',
+      },
+      tallies: [
+        // Differing county spelling for the same district/seat; Taylor overtakes Jordan once summed!
+        {
+          contestName: 'Adams 12 Five Star Schools School Director - District 3',
+          districtText: null,
+          jurisdictionText: 'Broomfield',
+          partyText: null,
+          electionLabel: '2025 Coordinated',
+          magnitude: 1,
+          candidates: [
+            { name: 'Jordan Sample', partyText: null, votes: 1100, writeIn: false },
+            { name: 'Taylor Sample', partyText: null, votes: 2400, writeIn: false },
+          ],
+          writeInTotal: 4,
+        },
+        {
+          contestName: 'Confluence Early Childhood Development Service District Board of Directors',
+          districtText: null,
+          jurisdictionText: 'Broomfield',
+          partyText: null,
+          electionLabel: '2025 Coordinated',
+          magnitude: 5,
+          candidates: [
+            { name: 'Avery Sample', partyText: null, votes: 800, writeIn: false },
+            { name: 'Blake Sample', partyText: null, votes: 1400, writeIn: false },
+          ],
+          writeInTotal: 3,
+        },
+      ],
+      certifiedStated: false,
+    };
+    const thirdCountyChild = {
+      stored: {
+        date: '2025-11-04',
+        objectKey: 'co-sos-results/2025-11-04/county-weld-124460-summary.json',
+        url: 'https://results.enr.clarityelections.com/CO/Weld/124460/367201/json/en/summary.json',
+        sha256: '3'.repeat(64),
+        etag: null,
+        lastModified: null,
+        fetchedAt: '2026-12-29T00:00:00.000Z',
+      },
+      tallies: [
+        {
+          contestName: 'Confluence Early Childhood Development Special District Director',
+          districtText: null,
+          jurisdictionText: 'Weld',
+          partyText: null,
+          electionLabel: '2025 Coordinated',
+          magnitude: 5,
+          candidates: [
+            { name: 'Avery Sample', partyText: null, votes: 600, writeIn: false },
+            { name: 'Blake Sample', partyText: null, votes: 700, writeIn: false },
+          ],
+          writeInTotal: 2,
+        },
+      ],
+      certifiedStated: false,
+    };
+
+    const aggregated = SOURCE.aggregateDateExports?.([
+      adamsChild,
+      broomfieldChild,
+      thirdCountyChild,
+    ]);
+    const allTallies = (aggregated ?? []).flatMap((item) => item.tallies);
+    expect(allTallies).toHaveLength(2);
+
+    const adams12 = allTallies.find((t) => t.contestName.includes('Adams 12'));
+    expect(adams12?.jurisdictionText).toBeNull();
+    expect(adams12?.writeInTotal).toBe(14);
+    expect(adams12?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Jordan Sample', 5300],
+      ['Taylor Sample', 6200],
+    ]);
+
+    const confluence = allTallies.find((t) => t.contestName.includes('Confluence'));
+    expect(confluence?.jurisdictionText).toBeNull();
+    expect(confluence?.magnitude).toBe(5);
+    expect(confluence?.writeInTotal).toBe(10);
+    expect(confluence?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Avery Sample', 2500],
+      ['Blake Sample', 3000],
+    ]);
+  });
+
   it('parses combined Colorado management-firm Judges Abstracts: splits districts, fixes OCR No. S/l, drops ineligible candidates, and holds contested groups', () => {
     expect(normalizeCoDistrictHeading('Stonebridge Metropolitan District No. S')).toBe(
       'Stonebridge Metropolitan District No. 5',

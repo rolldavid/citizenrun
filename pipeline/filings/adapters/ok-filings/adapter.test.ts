@@ -320,7 +320,8 @@ describe('ok-filings adapter', () => {
     ]);
     expect(extracted.soleByType).toEqual({ BOT1B: 2 });
 
-    // Edmond Public Schools I-12: Holloway withdrew, leaving Vargas sole filer for April 2027
+    // Edmond Public Schools I-12: Holloway withdrew, leaving Vargas sole filer for next cycle;
+    // December filings MUST NOT fabricate an April election/seating date without ballot/declaration evidence.
     expect(extracted.pendingOfficials).toEqual([
       {
         filingCounty: 'Oklahoma',
@@ -334,7 +335,8 @@ describe('ok-filings adapter', () => {
         filingDate: '2026-12-02',
         unexpired: false,
         seatingStatus: 'pending_future',
-        expectedSeatingDate: '2027-04-06',
+        electionDate: null,
+        expectedSeatingDate: null,
       },
     ]);
     expect(extracted.heldReplacedOfficials).toEqual([]);
@@ -654,9 +656,15 @@ describe('ok-filings adapter', () => {
     expect(dayBefore.officials.some((o) => o.candidateName === 'Carter, Robert')).toBe(false);
     expect(dayBefore.pendingOfficials.some((o) => o.candidateName === 'Carter, Robert')).toBe(true);
 
-    // On April 6, 2027 (statutory general election date): December 2026 sole filers become seated.
+    // On April 6, 2027: December 2026 sole filers leave pending_future for board-page join,
+    // while keeping filingDate separate and NEVER fabricating electionDate or expectedSeatingDate.
     const onElectionDay = extractOkUnopposedOfficials(zip, { asOf: '2027-04-06' });
-    expect(onElectionDay.officials.some((o) => o.candidateName === 'Carter, Robert')).toBe(true);
+    const carter = onElectionDay.officials.find((o) => o.candidateName === 'Carter, Robert');
+    expect(carter).toMatchObject({
+      filingDate: '2026-12-07',
+      electionDate: null,
+      expectedSeatingDate: null,
+    });
     expect(onElectionDay.officials.some((o) => o.candidateName === 'Mercer, Dana')).toBe(true);
     expect(onElectionDay.officials.some((o) => o.candidateName === 'Hale, Jordan')).toBe(false);
   });
@@ -1195,7 +1203,8 @@ describe('ok-filings adapter', () => {
       ['02', 'SeatTwo, SeparateCode', undefined],
     ]);
 
-    // Council cycles: 2-year cycle dated to 2027-04-06, 1-year gap excluded, Dec 2026 gets Feb 9 & Apr 6!
+    // Council cycles: 2-year cycle dated to 2027-04-06, 1-year gap excluded, Dec 2026 gets Feb 9
+    // primary without fabricating an April general date when no declaration/ballot evidence exists!
     const cycles = extractOkCouncilCycles(zip, { asOf: '2027-01-07' });
     const seat01 = cycles.seats.find((s) => s.officeCode === '01');
     expect(seat01?.cycle?.every).toBe(2);
@@ -1205,7 +1214,7 @@ describe('ok-filings adapter', () => {
     expect(seat03?.cycle).toBeNull();
     const seat04 = cycles.seats.find((s) => s.officeCode === '04');
     expect(seat04?.nextPrimaryDate).toBe('2027-02-09');
-    expect(seat04?.nextElectionDate).toBe('2027-04-06');
+    expect(seat04?.nextElectionDate).toBeNull();
     expect(cycles.boards).toEqual([
       expect.objectContaining({
         entityName: 'City of Noble',

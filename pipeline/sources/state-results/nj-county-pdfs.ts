@@ -281,10 +281,15 @@ const NJ_PARTY_CODE_MAP: Readonly<Record<string, string | null>> = Object.freeze
   NON: null,
 });
 
+/** True when a line starts with a vote count + percentage (e.g. Salem write-in tail `"1 0.02% CHARGE OF PV"`). */
+const NJ_VOTE_PCT_PREFIX_RE = /^\d{1,3}(?:,\d{3})*\s+\d{1,3}(?:\.\d+)?%(?:\s|$)/u;
+
 /** Strips trailing PDF table column headers (Election Day, Early Voting, Mail-In, Total, etc.) from an NJ contest title. */
 export function cleanNjPdfContestTitle(raw: string): string {
   let title = cleanCell(raw);
-  if (title === '' || NJ_COLUMN_HEADER_ONLY_RE.test(title)) return '';
+  if (title === '' || NJ_COLUMN_HEADER_ONLY_RE.test(title) || NJ_VOTE_PCT_PREFIX_RE.test(title)) {
+    return '';
+  }
   let prev = '';
   while (title !== prev) {
     prev = title;
@@ -293,7 +298,7 @@ export function cleanNjPdfContestTitle(raw: string): string {
       .replace(/[\s|:–—-]+$/u, '')
       .trim();
   }
-  return NJ_COLUMN_HEADER_ONLY_RE.test(title) ? '' : title;
+  return NJ_COLUMN_HEADER_ONLY_RE.test(title) || NJ_VOTE_PCT_PREFIX_RE.test(title) ? '' : title;
 }
 
 /** True when a parsed choice label is turnout/summary metadata (such as `Times Cast`) rather than a candidate. */
@@ -643,11 +648,18 @@ function wrapNjTalliesResult(
 /** Parses one verified New Jersey county summary PDF into `CountyCanvassParseResult`. */
 export async function parseNjCountySummaryPdf(
   raw: Uint8Array,
-  entry: Pick<NjCountyPdfEntry, 'county' | 'date' | 'sumChannelColumns'>,
+  entry: Pick<NjCountyPdfEntry, 'county' | 'date' | 'sumChannelColumns' | 'recountForMunicipality'>,
 ): Promise<CountyCanvassParseResult> {
   const year = entry.date.slice(0, 4);
   const electionLabel = `${year} General Election`;
   const lines = await extractCanvassPdfLines(raw, { sourceId: SOURCE_ID });
+  // A scanned supplemental recount certificate (such as Sussex Andover Township View/4970) may
+  // lack an embedded text layer while the primary county canvass PDF already provides the county's
+  // machine-readable results. Return 0 tallies cleanly rather than failing the county export check
+  // or inventing figures.
+  if (lines.length === 0 && entry.recountForMunicipality !== undefined) {
+    return wrapNjTalliesResult([], electionLabel);
+  }
   if (entry.sumChannelColumns === true) {
     const summed = parseColumnSummedNjSummaryLines(lines, {
       county: entry.county,
@@ -709,7 +721,7 @@ export const njCountyPdfResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(ALL_DATES);

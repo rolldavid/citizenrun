@@ -68,6 +68,24 @@ const MORGANTOWN_ELECTION_DAY: Citation = {
   validTo: null,
 };
 
+const MORGANTOWN_MAY_PRIMARY_DATE_ELECTION: Citation = {
+  citation: 'Morgantown City Charter; Morgantown Ordinance 2026-20; W. Va. Code § 3-5-1',
+  sourceUrl: MORGANTOWN_ORDINANCE_URL,
+  quote:
+    'Beginning in 2030 for odd-numbered wards and 2032 for even-numbered wards, regular four-year general municipal council elections are held on the West Virginia state primary election date (second Tuesday in May under W. Va. Code § 3-5-1), with no party primary and no directly elected mayor.',
+  validFrom: '2026-01-01',
+  validTo: null,
+};
+
+const MORGANTOWN_CERTIFICATE_WINDOW: Citation = {
+  citation: 'Morgantown City Charter § 7.02(b); Morgantown Ordinance 2026-20',
+  sourceUrl: MORGANTOWN_ORDINANCE_URL,
+  quote:
+    'Certificates of announcement open on the second Monday in January and close on the last Saturday in January preceding the regular municipal election.',
+  validFrom: '2026-01-01',
+  validTo: null,
+};
+
 const MORGANTOWN_FILING_WINDOW: Citation = {
   citation: 'Morgantown City Charter; Morgantown Ordinance 2026-20',
   sourceUrl: MORGANTOWN_ORDINANCE_URL,
@@ -76,6 +94,9 @@ const MORGANTOWN_FILING_WINDOW: Citation = {
   validFrom: '2026-01-01',
   validTo: null,
 };
+
+const MORGANTOWN_DESIGNATED_OFFICIAL =
+  'the filing official designated by Morgantown City Charter and Ordinance 2026-20';
 
 function morgantownWardNumber(office: Pick<OfficeRef, 'districtKey'>): number | null {
   const key = office.districtKey ?? null;
@@ -86,7 +107,83 @@ function morgantownWardNumber(office: Pick<OfficeRef, 'districtKey'>): number | 
   return Number.isInteger(n) && n >= 1 && n <= 7 ? n : null;
 }
 
-/** Morgantown charter petition window for an April election year: first Monday in Jan to second Monday in Feb. */
+/** Morgantown Ordinance 2026-20 bridge and post-2030 ward term window. */
+export type MorgantownWardTerm = {
+  readonly ward: number;
+  readonly electionDate: IsoDate;
+  readonly isBridgeTerm: boolean;
+  readonly termYears: 3 | 4;
+  readonly termStart: IsoDate;
+  readonly termEnd: IsoDate;
+  readonly citation: Citation;
+};
+
+/**
+ * Returns the Morgantown Ordinance 2026-20 election date and term window for a council ward in `year`:
+ * - 2027 odd wards (1, 3, 5, 7): 2027-04-27, 3-year bridge term (2027-07-01..2030-06-30)
+ * - 2029 even wards (2, 4, 6): 2029-04-24, 3-year bridge term (2029-07-01..2032-06-30)
+ * - 2030+ odd wards (2030, 2034, ...) & 2032+ even wards (2032, 2036, ...): 4-year general
+ *   municipal contests on the WV state May primary date (2nd Tuesday in May, W. Va. Code § 3-5-1).
+ */
+export function morgantownWardTerm(ward: number, year: number): MorgantownWardTerm | null {
+  if (!Number.isInteger(ward) || ward < 1 || ward > 7) return null;
+  const isOddWard = ward % 2 === 1;
+  if (isOddWard && year === 2027) {
+    return {
+      ward,
+      electionDate: nthWeekdayOfMonth(2027, 4, TUESDAY, -1),
+      isBridgeTerm: true,
+      termYears: 3,
+      termStart: '2027-07-01',
+      termEnd: '2030-06-30',
+      citation: MORGANTOWN_ELECTION_DAY,
+    };
+  }
+  if (!isOddWard && year === 2029) {
+    return {
+      ward,
+      electionDate: nthWeekdayOfMonth(2029, 4, TUESDAY, -1),
+      isBridgeTerm: true,
+      termYears: 3,
+      termStart: '2029-07-01',
+      termEnd: '2032-06-30',
+      citation: MORGANTOWN_ELECTION_DAY,
+    };
+  }
+  if (isOddWard && year >= 2030 && (year - 2030) % 4 === 0) {
+    return {
+      ward,
+      electionDate: nthWeekdayOfMonth(year, 5, TUESDAY, 2),
+      isBridgeTerm: false,
+      termYears: 4,
+      termStart: `${String(year)}-07-01`,
+      termEnd: `${String(year + 4)}-06-30`,
+      citation: MORGANTOWN_MAY_PRIMARY_DATE_ELECTION,
+    };
+  }
+  if (!isOddWard && year >= 2032 && (year - 2032) % 4 === 0) {
+    return {
+      ward,
+      electionDate: nthWeekdayOfMonth(year, 5, TUESDAY, 2),
+      isBridgeTerm: false,
+      termYears: 4,
+      termStart: `${String(year)}-07-01`,
+      termEnd: `${String(year + 4)}-06-30`,
+      citation: MORGANTOWN_MAY_PRIMARY_DATE_ELECTION,
+    };
+  }
+  return null;
+}
+
+/** Morgantown Charter § 7.02(b) certificate of announcement window: second Monday to last Saturday in January. */
+export function morgantownCertificatePeriod(year: number): { opens: IsoDate; closes: IsoDate } {
+  return {
+    opens: nthWeekdayOfMonth(year, 1, MONDAY, 2),
+    closes: nthWeekdayOfMonth(year, 1, SATURDAY, -1),
+  };
+}
+
+/** Morgantown charter nominating petition window: first Monday in Jan to second Monday in Feb. */
 export function morgantownFilingPeriod(year: number): { opens: IsoDate; closes: IsoDate } {
   return {
     opens: nthWeekdayOfMonth(year, 1, MONDAY, 1),
@@ -99,11 +196,13 @@ export function morgantownFilingPeriod(year: number): { opens: IsoDate; closes: 
  * election by agreement with the county commission (8-5-5(a), 3-1-31(a)), or its charter's day until
  * the charter conforms (8-5-5(b)). No contest is given for general municipalities (D-330);
  * Charleston holds its quadrennial municipal election concurrently with the November general
- * election (2018, 2022, 2026, 2030, ...); Morgantown elects odd wards (1, 3, 5, 7) on the last
- * Tuesday in April 2027 and even wards (2, 4, 6) on the last Tuesday in April 2029.
+ * election (2018, 2022, 2026, 2030, ...); Morgantown elects odd wards (1, 3, 5, 7) on April 27,
+ * 2027 (3-year bridge) and even wards (2, 4, 6) on April 24, 2029 (3-year bridge), transitioning
+ * in 2030 (odd) and 2032 (even) to 4-year general contests on the WV state May primary date
+ * (2nd Tuesday in May, W. Va. Code § 3-5-1) with no party primary and no directly elected mayor.
  */
 function contests(input: {
-  readonly office: Pick<OfficeRef, 'schedule' | 'districtKey'>;
+  readonly office: Pick<OfficeRef, 'schedule' | 'districtKey' | 'officeTypeId'>;
   readonly year: number;
 }): readonly ContestOut[] {
   switch (input.office.schedule) {
@@ -128,21 +227,21 @@ function contests(input: {
       ];
     }
     case WV_MUNI_MORGANTOWN: {
+      // Morgantown has no directly elected mayor under its council-manager charter.
+      if (input.office.officeTypeId === 'mayor') return [];
       const ward = morgantownWardNumber(input.office);
       if (ward === null) return [];
-      const isOddWard = ward % 2 === 1;
-      if ((isOddWard && input.year === 2027) || (!isOddWard && input.year === 2029)) {
-        return [
-          {
-            date: nthWeekdayOfMonth(input.year, 4, TUESDAY, -1),
-            kind: 'general',
-            party: null,
-            dateCitation: MORGANTOWN_ELECTION_DAY,
-            electsOutright: true,
-          },
-        ];
-      }
-      return [];
+      const term = morgantownWardTerm(ward, input.year);
+      if (term === null) return [];
+      return [
+        {
+          date: term.electionDate,
+          kind: 'general',
+          party: null,
+          dateCitation: term.citation,
+          electsOutright: true,
+        },
+      ];
     }
     default:
       throw new RangeError(`wv municipal: unknown schedule ${input.office.schedule}`);
@@ -186,18 +285,333 @@ export function wvMunicipalFilingPeriod(year: number): { opens: IsoDate; closes:
   };
 }
 
+// ---------------------------------------------------------------------------------------------
+// West Virginia Municipal Exceptions (CR-80): Resolved BEFORE generic WV_MUNI_LOCAL_FILING fallback.
+
+export type CaponBridgeContestSpec = {
+  readonly contestId: string;
+  readonly office: 'Mayor' | 'Council' | 'Recorder';
+  readonly seats: number;
+  readonly isUnexpired: boolean;
+  readonly termStart: IsoDate | null;
+  readonly electionDate: '2027-06-08';
+};
+
+export type CaponBridgeFilingSchedule = {
+  readonly electionDate: '2027-06-08';
+  readonly timeZone: 'America/New_York';
+  readonly whereToFile: 'Capon Bridge Town Clerk';
+  readonly inPersonWeekdays: {
+    readonly from: '2027-01-11';
+    readonly to: '2027-01-29';
+    readonly hours: '09:00-17:00';
+    readonly excludesHolidays: true;
+  };
+  readonly inPersonSaturday: {
+    readonly date: '2027-01-30';
+    readonly hours: '09:00-23:59';
+  };
+  readonly uspsPostmarkCutoff: {
+    readonly date: '2027-01-30';
+    readonly beforeTime: '23:59';
+  };
+  readonly fee: null;
+  readonly indigentPetitionAlternative: {
+    readonly signaturesPerDollar: 4;
+    readonly signerRequirement: 'registered town voters';
+  };
+  readonly contests: readonly CaponBridgeContestSpec[];
+};
+
+const CAPON_BRIDGE_NOTICE_CITATION: Citation = {
+  citation: 'Town of Capon Bridge 2027 Election Notice; W. Va. Code §§ 3-5-7(c), 3-5-8a, 8-5-6',
+  sourceUrl: sectionUrl('3-5-8a'),
+  quote:
+    'Regular municipal election June 8, 2027 for Mayor (full), Council (3 full seats), Council (1 unexpired seat), and Recorder (1 unexpired seat). Filing with Capon Bridge Town Clerk weekdays Jan 11–29 (09:00–17:00 excl. holidays), Saturday Jan 30 (09:00–23:59), or USPS postmarked before midnight Jan 30; indigent petition alternative of 4 registered town voter signatures per $1 of filing fee.',
+  validFrom: '2026-01-01',
+  validTo: null,
+};
+
+export const CAPON_BRIDGE_2027_NOTICE: CaponBridgeFilingSchedule = Object.freeze({
+  electionDate: '2027-06-08',
+  timeZone: 'America/New_York',
+  whereToFile: 'Capon Bridge Town Clerk',
+  inPersonWeekdays: Object.freeze({
+    from: '2027-01-11',
+    to: '2027-01-29',
+    hours: '09:00-17:00',
+    excludesHolidays: true,
+  }),
+  inPersonSaturday: Object.freeze({
+    date: '2027-01-30',
+    hours: '09:00-23:59',
+  }),
+  uspsPostmarkCutoff: Object.freeze({
+    date: '2027-01-30',
+    beforeTime: '23:59',
+  }),
+  fee: null,
+  indigentPetitionAlternative: Object.freeze({
+    signaturesPerDollar: 4,
+    signerRequirement: 'registered town voters',
+  }),
+  contests: Object.freeze<readonly CaponBridgeContestSpec[]>([
+    {
+      contestId: 'capon-bridge-2027-mayor-full',
+      office: 'Mayor',
+      seats: 1,
+      isUnexpired: false,
+      termStart: '2027-07-01',
+      electionDate: '2027-06-08',
+    },
+    {
+      contestId: 'capon-bridge-2027-council-full',
+      office: 'Council',
+      seats: 3,
+      isUnexpired: false,
+      termStart: '2027-07-01',
+      electionDate: '2027-06-08',
+    },
+    {
+      contestId: 'capon-bridge-2027-council-unexpired',
+      office: 'Council',
+      seats: 1,
+      isUnexpired: true,
+      termStart: null,
+      electionDate: '2027-06-08',
+    },
+    {
+      contestId: 'capon-bridge-2027-recorder-unexpired',
+      office: 'Recorder',
+      seats: 1,
+      isUnexpired: true,
+      termStart: null,
+      electionDate: '2027-06-08',
+    },
+  ]),
+});
+
+const HARPERS_FERRY_ART_103: Citation = {
+  citation: 'Town of Harpers Ferry Codified Ordinances Art. 103; W. Va. Code § 8-5-6',
+  sourceUrl: sectionUrl('8-5-6'),
+  quote:
+    'Harpers Ferry municipal elections are nonpartisan under Art. 103; the Recorder serves as chief election official; filing fee is 0.5% of annual salary; 5 council seats are distinct from the 7-member governing body (5 council, Mayor, Recorder).',
+  validFrom: '2025-01-01',
+  validTo: null,
+};
+
+export type WvMunicipalException =
+  | {
+      readonly municipality: 'capon-bridge';
+      readonly action: 'notice_override';
+      readonly notice: CaponBridgeFilingSchedule;
+      readonly suppressGenericFallback: true;
+    }
+  | {
+      readonly municipality: 'lewisburg';
+      readonly action: 'hold_conflicting_rules';
+      readonly reason: 'conflicting_convention_rules';
+      readonly suppressGenericFallback: true;
+    }
+  | {
+      readonly municipality: 'beverly';
+      readonly action: 'fixed_printed_date';
+      readonly printedElectionDate: '2027-05-05';
+      readonly weekday: 'Wednesday';
+      readonly rollToTuesday: false;
+      readonly suppressGenericFallback: true;
+    }
+  | {
+      readonly municipality: 'clendenin';
+      readonly action: 'date_only_override';
+      readonly electionDate: '2027-06-08';
+      readonly filingWindowVerified: false;
+      readonly suppressGenericFallback: true;
+    }
+  | {
+      readonly municipality: 'harpers-ferry';
+      readonly action: 'charter_override';
+      readonly partisan: false;
+      readonly ordinanceArticle: 'Art. 103';
+      readonly chiefElectionOfficial: 'Recorder';
+      readonly feePercentAnnualSalary: 0.5;
+      readonly councilSeats: 5;
+      readonly governingBodySize: 7;
+      readonly suppressGenericFallback: true;
+    }
+  | {
+      readonly municipality: 'flatwoods';
+      readonly action: 'term_end_only_hold';
+      readonly termEnd: '2029-06-30';
+      readonly electionDate: null;
+      readonly deriveElectionFromTermEnd: false;
+      readonly suppressGenericFallback: true;
+    };
+
+const WV_MUNI_EXCEPTION_PATTERNS: readonly (readonly [RegExp, WvMunicipalException])[] = [
+  [
+    /\bcapon[-_ ]?bridge\b/iu,
+    {
+      municipality: 'capon-bridge',
+      action: 'notice_override',
+      notice: CAPON_BRIDGE_2027_NOTICE,
+      suppressGenericFallback: true,
+    },
+  ],
+  [
+    /\blewisburg\b/iu,
+    {
+      municipality: 'lewisburg',
+      action: 'hold_conflicting_rules',
+      reason: 'conflicting_convention_rules',
+      suppressGenericFallback: true,
+    },
+  ],
+  [
+    /\bbeverly\b/iu,
+    {
+      municipality: 'beverly',
+      action: 'fixed_printed_date',
+      printedElectionDate: '2027-05-05',
+      weekday: 'Wednesday',
+      rollToTuesday: false,
+      suppressGenericFallback: true,
+    },
+  ],
+  [
+    /\bclendenin\b/iu,
+    {
+      municipality: 'clendenin',
+      action: 'date_only_override',
+      electionDate: '2027-06-08',
+      filingWindowVerified: false,
+      suppressGenericFallback: true,
+    },
+  ],
+  [
+    /\bharpers[-_ ]?ferry\b/iu,
+    {
+      municipality: 'harpers-ferry',
+      action: 'charter_override',
+      partisan: false,
+      ordinanceArticle: 'Art. 103',
+      chiefElectionOfficial: 'Recorder',
+      feePercentAnnualSalary: 0.5,
+      councilSeats: 5,
+      governingBodySize: 7,
+      suppressGenericFallback: true,
+    },
+  ],
+  [
+    /\bflatwoods\b/iu,
+    {
+      municipality: 'flatwoods',
+      action: 'term_end_only_hold',
+      termEnd: '2029-06-30',
+      electionDate: null,
+      deriveElectionFromTermEnd: false,
+      suppressGenericFallback: true,
+    },
+  ],
+];
+
+/**
+ * Resolves a West Virginia municipal exception guard by municipality slug, name, templateKey, or
+ * jurisdiction/district identifier BEFORE falling back to generic `WV_MUNI_LOCAL_FILING`.
+ */
+export function resolveWvMunicipalException(
+  identifier: string | null | undefined,
+): WvMunicipalException | null {
+  if (!identifier) return null;
+  for (const [pattern, exception] of WV_MUNI_EXCEPTION_PATTERNS) {
+    if (pattern.test(identifier)) return exception;
+  }
+  return null;
+}
+
+function officeExceptionOf(
+  office: Pick<OfficeRef, 'trackSet'> &
+    Partial<Pick<OfficeRef, 'jurisdictionKey' | 'templateKey' | 'districtKey'>>,
+): WvMunicipalException | null {
+  return (
+    resolveWvMunicipalException(office.jurisdictionKey) ??
+    resolveWvMunicipalException(office.templateKey) ??
+    resolveWvMunicipalException(office.districtKey)
+  );
+}
+
 /**
  * For spring and June municipal elections (such as May primary-concurrent or June 1 / June 8 towns),
- * general law sets candidate filing from the second Monday to the last Saturday in January
- * (W. Va. Code § 3-5-7(c), applied via § 8-5-6 unless a charter or ordinance provides otherwise).
+ * resolves named municipal exception guards first (Capon Bridge 2027 notice, Lewisburg, Beverly,
+ * Clendenin, Harpers Ferry, Flatwoods) before applying general-law candidate filing from the second
+ * Monday to the last Saturday in January (W. Va. Code § 3-5-7(c), applied via § 8-5-6 unless a
+ * charter or ordinance provides otherwise).
  */
 function filingTracks(input: {
-  readonly office: { readonly trackSet: string };
+  readonly office: Pick<OfficeRef, 'trackSet'> &
+    Partial<Pick<OfficeRef, 'jurisdictionKey' | 'templateKey' | 'districtKey' | 'officeTypeId'>>;
   readonly contest: ContestRef;
 }): readonly TrackOut[] {
   switch (input.office.trackSet) {
     case WV_MUNI_LOCAL_FILING: {
       const { date, kind } = input.contest;
+      const exception = officeExceptionOf(input.office);
+      if (exception !== null) {
+        if (exception.municipality === 'capon-bridge') {
+          if (kind !== 'general' || date !== '2027-06-08') return [];
+          return [
+            {
+              track: 'nonpartisan',
+              opensOn: computed('2027-01-11', CAPON_BRIDGE_NOTICE_CITATION),
+              closesOn: computed('2027-01-30', CAPON_BRIDGE_NOTICE_CITATION),
+              closesTime: computed('23:59', CAPON_BRIDGE_NOTICE_CITATION),
+              petitionOpens: null,
+              petitionDue: null,
+              fee: null,
+              signatures: null,
+              alternatives: [
+                {
+                  kind: 'petition_in_lieu_of_fee',
+                  signatures: computed({ kind: 'fixed', count: 4 }, CAPON_BRIDGE_NOTICE_CITATION),
+                },
+              ],
+              whereToFile: computed(
+                CAPON_BRIDGE_2027_NOTICE.whereToFile,
+                CAPON_BRIDGE_NOTICE_CITATION,
+              ),
+              withdrawalDeadline: null,
+            },
+          ];
+        }
+        if (exception.municipality === 'harpers-ferry') {
+          const month = date.slice(5, 7);
+          if (kind !== 'general' || (month !== '05' && month !== '06')) return [];
+          const year = Number(date.slice(0, 4));
+          const { opens, closes } = wvMunicipalFilingPeriod(year);
+          return [
+            {
+              track: 'nonpartisan',
+              opensOn: computed(opens, GENERAL_LAW_FILING_PERIOD),
+              closesOn: computed(closes, GENERAL_LAW_FILING_PERIOD),
+              closesTime: computed('23:59', GENERAL_LAW_FILING_PERIOD),
+              petitionOpens: null,
+              petitionDue: null,
+              fee: computed({ kind: 'percent_of_annual_pay', percent: 0.5 }, HARPERS_FERRY_ART_103),
+              signatures: null,
+              alternatives: [],
+              whereToFile: computed(
+                'Harpers Ferry Recorder (chief election official under Art. 103)',
+                HARPERS_FERRY_ART_103,
+              ),
+              withdrawalDeadline: null,
+            },
+          ];
+        }
+        // Lewisburg (conflicting convention rules), Beverly (fixed Wed 2027-05-05), Clendenin
+        // (date-only 2027-06-08), and Flatwoods (term end 2029-06-30 only) never fall through to
+        // generic WV_MUNI_LOCAL_FILING.
+        return [];
+      }
       const month = date.slice(5, 7);
       if ((kind !== 'general' && kind !== 'primary') || (month !== '05' && month !== '06')) {
         return [];
@@ -224,30 +638,60 @@ function filingTracks(input: {
       ];
     }
     case WV_MUNI_MORGANTOWN_FILING: {
+      if (input.office.officeTypeId === 'mayor') return [];
       const { date, kind } = input.contest;
       const year = Number(date.slice(0, 4));
-      if (kind !== 'general' || (year !== 2027 && year !== 2029)) {
-        return [];
+      if (kind !== 'general') return [];
+
+      // 2027 and 2029 bridge elections (last Tuesday in April): separate certificate of
+      // announcement window (§ 7.02(b): 2nd Mon – last Sat in Jan) from nominating petition
+      // window (1st Mon in Jan – 2nd Mon in Feb).
+      if ((year === 2027 || year === 2029) && date === nthWeekdayOfMonth(year, 4, TUESDAY, -1)) {
+        const cert = morgantownCertificatePeriod(year);
+        const petition = morgantownFilingPeriod(year);
+        return [
+          {
+            track: 'nonpartisan',
+            opensOn: computed(cert.opens, MORGANTOWN_CERTIFICATE_WINDOW),
+            closesOn: computed(cert.closes, MORGANTOWN_CERTIFICATE_WINDOW),
+            closesTime: null,
+            petitionOpens: computed(petition.opens, MORGANTOWN_FILING_WINDOW),
+            petitionDue: computed(petition.closes, MORGANTOWN_FILING_WINDOW),
+            fee: null,
+            signatures: null,
+            alternatives: [],
+            whereToFile: computed(MORGANTOWN_DESIGNATED_OFFICIAL, MORGANTOWN_FILING_WINDOW),
+            withdrawalDeadline: null,
+          },
+        ];
       }
-      if (date !== nthWeekdayOfMonth(year, 4, TUESDAY, -1)) {
-        return [];
+
+      // 2030+ general municipal elections on the WV state May primary date (2nd Tuesday in May):
+      // certificate of announcement (2nd Mon – last Sat in Jan) + nominating petition window.
+      if (year >= 2030 && year % 2 === 0 && date === nthWeekdayOfMonth(year, 5, TUESDAY, 2)) {
+        const cert = morgantownCertificatePeriod(year);
+        const petition = morgantownFilingPeriod(year);
+        return [
+          {
+            track: 'nonpartisan',
+            opensOn: computed(cert.opens, MORGANTOWN_CERTIFICATE_WINDOW),
+            closesOn: computed(cert.closes, MORGANTOWN_CERTIFICATE_WINDOW),
+            closesTime: null,
+            petitionOpens: computed(petition.opens, MORGANTOWN_MAY_PRIMARY_DATE_ELECTION),
+            petitionDue: computed(petition.closes, MORGANTOWN_MAY_PRIMARY_DATE_ELECTION),
+            fee: null,
+            signatures: null,
+            alternatives: [],
+            whereToFile: computed(
+              MORGANTOWN_DESIGNATED_OFFICIAL,
+              MORGANTOWN_MAY_PRIMARY_DATE_ELECTION,
+            ),
+            withdrawalDeadline: null,
+          },
+        ];
       }
-      const { opens, closes } = morgantownFilingPeriod(year);
-      return [
-        {
-          track: 'nonpartisan',
-          opensOn: computed(opens, MORGANTOWN_FILING_WINDOW),
-          closesOn: computed(closes, MORGANTOWN_FILING_WINDOW),
-          closesTime: null,
-          petitionOpens: computed(opens, MORGANTOWN_FILING_WINDOW),
-          petitionDue: computed(closes, MORGANTOWN_FILING_WINDOW),
-          fee: null,
-          signatures: null,
-          alternatives: [],
-          whereToFile: computed('Morgantown City Clerk', MORGANTOWN_FILING_WINDOW),
-          withdrawalDeadline: null,
-        },
-      ];
+
+      return [];
     }
     default:
       throw new RangeError(`wv municipal: unknown track set ${input.office.trackSet}`);

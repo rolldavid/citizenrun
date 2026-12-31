@@ -20,6 +20,7 @@ import { looksPersonal, nameKey } from '@citizenrun/shared';
 import { isSuspiciousPage } from '../../crawlers/domain-guard.ts';
 import { termFromText } from '../../crawlers/parsers/bodies/terms.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { extractSubdistrictSeat } from './district-service-crosswalk.ts';
 import { RURAL_WATER_IMPACT_SITES } from './rural-water-impact-data.ts';
 import type { RuralWaterImpactSite } from './rural-water-impact-data.ts';
 import {
@@ -53,7 +54,7 @@ export const RURAL_WATER_IMPACT_SOURCE: DirectorySource = {
     sentence: null,
     readOn: '2026-12-30',
   },
-  fields: ['officeTitle', 'holder', 'termEnd', 'selection'],
+  fields: ['officeTitle', 'seat', 'holder', 'termEnd', 'selection'],
   notes:
     'Public `/board-members` pages on Rural Water Impact / MunicipalImpact water, sewer, utility, and community services district sites. Verifies title and footer state/ZIP, excludes staff and appointed persons, counts explicit vacancies, and drops the Contact column.',
 };
@@ -103,7 +104,7 @@ const STAFF_OR_APPOINTED_RE =
   /\b(?:appointed|general\s+manager|district\s+manager|manager|clerk|district\s+clerk|board\s+clerk|operator|attorney|counsel|bookkeeper|accountant|auditor|engineer|superintendent|office\s+manager|billing|administrator|staff|employee|recording\s+secretary|secretary\s+to\s+the\s+board)\b/iu;
 
 const ELECTED_ROLE_RE =
-  /\b(?:president|vice[- ]?president|v-?p\b|chair(?:man|woman|person)?|vice[- ]?chair(?:man|woman|person)?|director|trustee|commissioner|board\s+member|member|treasurer|secretary\/?treasurer|secretary\s*(?:&|and)\s*treasurer)\b/iu;
+  /\b(?:president|vice[- ]?president|v-?p\b|chair(?:man|woman|person)?|vice[- ]?chair(?:man|woman|person)?|director|trustee|commissioner|board\s+member|member|treasurer|secretary\/?treasurer|secretary\s*(?:&|and)\s*treasurer|sub-?district\s*(?:#|no\.?\s*)?\d+|division\s*(?:#|no\.?\s*)?\d+|ward\s*(?:#|no\.?\s*)?\d+|zone\s*(?:#|no\.?\s*)?\d+)\b/iu;
 
 const VACANT_RE =
   /\b(?:vacan(?:t|cy)|open\s+(?:seat|position)|unfilled|tbd|to\s+be\s+(?:appointed|filled|determined))\b/iu;
@@ -116,6 +117,7 @@ const STATE_ZIP_RE = /\b([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/gu;
 export type RuralWaterImpactMember = {
   readonly name: string;
   readonly position: string;
+  readonly seat: string | null;
   readonly termEnd: string | null;
   readonly quote: string;
 };
@@ -237,7 +239,13 @@ export function parseRuralWaterImpactHtml(
       .find('th, td')
       .map((_, c) => words($(c).text()).toLowerCase())
       .get();
-    const posCol = headers.findIndex((h) => /\b(?:position|title|office|role|seat)\b/u.test(h));
+    const posCol = headers.findIndex((h) =>
+      /\b(?:position|title|office|role|seat|sub-?district|division|ward|zone)\b/u.test(h),
+    );
+    const seatCol = headers.findIndex(
+      (h, idx) =>
+        idx !== posCol && /\b(?:seat|sub-?district|division|ward|zone|district)\b/u.test(h),
+    );
     const nameCol = headers.findIndex((h) => /\b(?:name|director|member|trustee)\b/u.test(h));
     const termCol = headers.findIndex((h) => /\b(?:term|expires?|expiration|dates?)\b/u.test(h));
     if (nameCol === -1) continue;
@@ -247,9 +255,14 @@ export function parseRuralWaterImpactHtml(
         .find('td, th')
         .map((_, c) => words($(c).text()))
         .get();
-      // Strictly read ONLY Position, Name, and Term columns — never touch the Contact column.
+      // Strictly read ONLY Position, Seat/Subdistrict, Name, and Term columns — never touch Contact.
       const cellName = scrubContact(cells[nameCol] ?? '');
-      const cellPos = posCol !== -1 ? scrubContact(cells[posCol] ?? '') : 'Director';
+      const cellPosRaw = posCol !== -1 ? scrubContact(cells[posCol] ?? '') : 'Director';
+      const cellSeatRaw = seatCol !== -1 ? scrubContact(cells[seatCol] ?? '') : '';
+      const cellPos =
+        cellSeatRaw !== '' && !cellPosRaw.toLowerCase().includes(cellSeatRaw.toLowerCase())
+          ? words(`${cellPosRaw} ${cellSeatRaw}`)
+          : cellPosRaw;
       const cellTerm = termCol !== -1 ? scrubContact(cells[termCol] ?? '') : null;
       if (cellName === '') continue;
       if (VACANT_RE.test(cellName)) {
@@ -327,6 +340,7 @@ export function parseRuralWaterImpactHtml(
       item.position
         .replace(/,?\s*(?:20\d{2}\s*(?:to|-|–|—)\s*20\d{2}|term.*|expires?.*)$/iu, '')
         .trim() || 'Director';
+    const seat = extractSubdistrictSeat(cleanPosition);
     const quote = words(
       `${site.body} | ${parsed.full} | ${cleanPosition}${termEnd ? ` | Term ends ${termEnd}` : ''}`,
     );
@@ -336,6 +350,7 @@ export function parseRuralWaterImpactHtml(
     members.push({
       name: parsed.full,
       position: cleanPosition,
+      seat,
       termEnd,
       quote,
     });
@@ -398,6 +413,7 @@ export async function readRuralWaterImpactBoards(
             county: site.county,
           },
           officeTitle: 'Director',
+          seat: member.seat,
           role: member.position,
           holder,
           termEnd: member.termEnd,

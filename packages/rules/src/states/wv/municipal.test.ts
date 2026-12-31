@@ -15,6 +15,7 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  CAPON_BRIDGE_2027_NOTICE,
   WV_MUNI_CHARLESTON_GENERAL,
   WV_MUNI_LOCAL_DATE,
   WV_MUNI_LOCAL_FILING,
@@ -22,7 +23,10 @@ import {
   WV_MUNI_MORGANTOWN_FILING,
   WV_MUNI_RUN_PLAN_FROM,
   WV_MUNI_RUN_PLAN_TYPES,
+  morgantownCertificatePeriod,
   morgantownFilingPeriod,
+  morgantownWardTerm,
+  resolveWvMunicipalException,
   wvMunicipalFilingPeriod,
   wvMunicipalPart,
 } from './municipal.ts';
@@ -131,9 +135,48 @@ describe('West Virginia municipal family', () => {
     expect(rules.contests({ office: charlestonMayor, year: 2028 })).toEqual([]);
   });
 
-  it('computes Morgantown odd wards on 27 April 2027 with petitions opening 4 January and closing 8 February', () => {
+  it('computes Morgantown Ordinance 2026-20 bridge terms (2027/2029), 2030+/2032+ state May primary-date general contests, separated certificate vs petition tracks, and ordinance-designated filing official (CR-80)', () => {
+    expect(morgantownCertificatePeriod(2027)).toEqual({
+      opens: '2027-01-11',
+      closes: '2027-01-30',
+    });
     expect(morgantownFilingPeriod(2027)).toEqual({ opens: '2027-01-04', closes: '2027-02-08' });
+
+    // No directly elected mayor in Morgantown.
+    const morgantownMayor = office({
+      templateKey: 'morgantown-mayor',
+      officeTypeId: 'mayor',
+      districtKey: 'ward:census:225856:ward-1',
+      schedule: WV_MUNI_MORGANTOWN,
+      trackSet: WV_MUNI_MORGANTOWN_FILING,
+      partisan: false,
+    });
+    expect(rules.contests({ office: morgantownMayor, year: 2027 })).toEqual([]);
+    expect(rules.contests({ office: morgantownMayor, year: 2030 })).toEqual([]);
+
     for (const ward of [1, 3, 5, 7]) {
+      expect(morgantownWardTerm(ward, 2027)).toMatchObject({
+        electionDate: '2027-04-27',
+        isBridgeTerm: true,
+        termYears: 3,
+        termStart: '2027-07-01',
+        termEnd: '2030-06-30',
+      });
+      expect(morgantownWardTerm(ward, 2030)).toMatchObject({
+        electionDate: '2030-05-14',
+        isBridgeTerm: false,
+        termYears: 4,
+        termStart: '2030-07-01',
+        termEnd: '2034-06-30',
+      });
+      expect(morgantownWardTerm(ward, 2034)).toMatchObject({
+        electionDate: '2034-05-09',
+        isBridgeTerm: false,
+        termYears: 4,
+        termStart: '2034-07-01',
+        termEnd: '2038-06-30',
+      });
+
       const wardOffice = office({
         templateKey: 'morgantown-council-ward',
         officeTypeId: 'city-council',
@@ -147,18 +190,56 @@ describe('West Virginia municipal family', () => {
         ['2027-04-27', 'general', true],
       ]);
       expect(rules.contests({ office: wardOffice, year: 2029 })).toEqual([]);
-      const tracks = rules.filingTracks({
+      // Starting 2030, odd wards move to WV state May primary date as general contests (no party primary).
+      expect(
+        rules
+          .contests({ office: wardOffice, year: 2030 })
+          .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+      ).toEqual([['2030-05-14', 'general', null, true]]);
+      expect(
+        rules.contests({ office: wardOffice, year: 2034 }).map((c) => [c.date, c.kind, c.party]),
+      ).toEqual([['2034-05-09', 'general', null]]);
+
+      // Separated certificate of announcement (§ 7.02(b)) vs nominating petition track,
+      // using ordinance-designated filing official wording (not hardcoded City Clerk).
+      const tracks2027 = rules.filingTracks({
         office: wardOffice,
         contest: { date: '2027-04-27', kind: 'general', party: null },
       });
-      expect(tracks).toHaveLength(1);
-      expect(tracks[0]?.opensOn?.value).toBe('2027-01-04');
-      expect(tracks[0]?.closesOn.value).toBe('2027-02-08');
-      expect(tracks[0]?.petitionOpens?.value).toBe('2027-01-04');
-      expect(tracks[0]?.petitionDue?.value).toBe('2027-02-08');
-      expect(tracks[0]?.whereToFile?.value).toBe('Morgantown City Clerk');
+      expect(tracks2027).toHaveLength(1);
+      expect(tracks2027[0]?.opensOn?.value).toBe('2027-01-11');
+      expect(tracks2027[0]?.closesOn.value).toBe('2027-01-30');
+      expect(tracks2027[0]?.petitionOpens?.value).toBe('2027-01-04');
+      expect(tracks2027[0]?.petitionDue?.value).toBe('2027-02-08');
+      expect(tracks2027[0]?.whereToFile?.value).toContain('designated by Morgantown City Charter');
+      expect(tracks2027[0]?.whereToFile?.value).not.toBe('Morgantown City Clerk');
+
+      // 2030+ May-primary-date filing track.
+      const tracks2030 = rules.filingTracks({
+        office: wardOffice,
+        contest: { date: '2030-05-14', kind: 'general', party: null },
+      });
+      expect(tracks2030).toHaveLength(1);
+      expect(tracks2030[0]?.opensOn?.value).toBe('2030-01-14');
+      expect(tracks2030[0]?.closesOn.value).toBe('2030-01-26');
+      expect(tracks2030[0]?.petitionOpens?.value).toBe('2030-01-07');
+      expect(tracks2030[0]?.petitionDue?.value).toBe('2030-02-11');
     }
     for (const ward of [2, 4, 6]) {
+      expect(morgantownWardTerm(ward, 2029)).toMatchObject({
+        electionDate: '2029-04-24',
+        isBridgeTerm: true,
+        termYears: 3,
+        termStart: '2029-07-01',
+        termEnd: '2032-06-30',
+      });
+      expect(morgantownWardTerm(ward, 2032)).toMatchObject({
+        electionDate: '2032-05-11',
+        isBridgeTerm: false,
+        termYears: 4,
+        termStart: '2032-07-01',
+        termEnd: '2036-06-30',
+      });
       const wardOffice = office({
         templateKey: 'morgantown-council-ward',
         officeTypeId: 'city-council',
@@ -171,7 +252,130 @@ describe('West Virginia municipal family', () => {
       expect(
         rules.contests({ office: wardOffice, year: 2029 }).map((c) => [c.date, c.kind]),
       ).toEqual([['2029-04-24', 'general']]);
+      expect(
+        rules.contests({ office: wardOffice, year: 2032 }).map((c) => [c.date, c.kind, c.party]),
+      ).toEqual([['2032-05-11', 'general', null]]);
+      expect(
+        rules.contests({ office: wardOffice, year: 2036 }).map((c) => [c.date, c.kind, c.party]),
+      ).toEqual([['2036-05-13', 'general', null]]);
     }
+  });
+
+  it('enforces Capon Bridge 2027 notice override and Lewisburg/Beverly/Clendenin/Harpers Ferry/Flatwoods exception guards before generic WV_MUNI_LOCAL_FILING fallback (CR-80)', () => {
+    // Capon Bridge 2027 notice: 4 separate contests (full & unexpired NEVER merged), filing schedule & indigent petition.
+    expect(CAPON_BRIDGE_2027_NOTICE.electionDate).toBe('2027-06-08');
+    expect(CAPON_BRIDGE_2027_NOTICE.timeZone).toBe('America/New_York');
+    expect(CAPON_BRIDGE_2027_NOTICE.inPersonWeekdays).toEqual({
+      from: '2027-01-11',
+      to: '2027-01-29',
+      hours: '09:00-17:00',
+      excludesHolidays: true,
+    });
+    expect(CAPON_BRIDGE_2027_NOTICE.inPersonSaturday).toEqual({
+      date: '2027-01-30',
+      hours: '09:00-23:59',
+    });
+    expect(CAPON_BRIDGE_2027_NOTICE.uspsPostmarkCutoff).toEqual({
+      date: '2027-01-30',
+      beforeTime: '23:59',
+    });
+    expect(CAPON_BRIDGE_2027_NOTICE.fee).toBeNull();
+    expect(CAPON_BRIDGE_2027_NOTICE.indigentPetitionAlternative).toEqual({
+      signaturesPerDollar: 4,
+      signerRequirement: 'registered town voters',
+    });
+    expect(CAPON_BRIDGE_2027_NOTICE.contests).toHaveLength(4);
+    expect(
+      CAPON_BRIDGE_2027_NOTICE.contests.map((c) => [c.office, c.seats, c.isUnexpired, c.termStart]),
+    ).toEqual([
+      ['Mayor', 1, false, '2027-07-01'],
+      ['Council', 3, false, '2027-07-01'],
+      ['Council', 1, true, null],
+      ['Recorder', 1, true, null],
+    ]);
+
+    const caponOffice = office({ jurisdictionKey: 'wv:capon-bridge' });
+    const caponTracks = rules.filingTracks({
+      office: caponOffice,
+      contest: { date: '2027-06-08', kind: 'general', party: null },
+    });
+    expect(caponTracks).toHaveLength(1);
+    expect(caponTracks[0]?.whereToFile?.value).toBe('Capon Bridge Town Clerk');
+    expect(caponTracks[0]?.fee).toBeNull();
+    expect(caponTracks[0]?.alternatives).toEqual([
+      expect.objectContaining({
+        kind: 'petition_in_lieu_of_fee',
+        signatures: expect.objectContaining({ value: { kind: 'fixed', count: 4 } }),
+      }),
+    ]);
+
+    // Exception guards before generic WV_MUNI_LOCAL_FILING fallback:
+    expect(resolveWvMunicipalException('Lewisburg')).toMatchObject({
+      municipality: 'lewisburg',
+      action: 'hold_conflicting_rules',
+      reason: 'conflicting_convention_rules',
+    });
+    expect(
+      rules.filingTracks({
+        office: office({ jurisdictionKey: 'wv:lewisburg' }),
+        contest: { date: '2027-06-08', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+
+    expect(resolveWvMunicipalException('Beverly')).toMatchObject({
+      municipality: 'beverly',
+      printedElectionDate: '2027-05-05',
+      weekday: 'Wednesday',
+      rollToTuesday: false,
+    });
+    expect(
+      rules.filingTracks({
+        office: office({ jurisdictionKey: 'wv:beverly' }),
+        contest: { date: '2027-05-05', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+
+    expect(resolveWvMunicipalException('Clendenin')).toMatchObject({
+      municipality: 'clendenin',
+      electionDate: '2027-06-08',
+      filingWindowVerified: false,
+    });
+    expect(
+      rules.filingTracks({
+        office: office({ jurisdictionKey: 'wv:clendenin' }),
+        contest: { date: '2027-06-08', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+
+    expect(resolveWvMunicipalException('Harpers Ferry')).toMatchObject({
+      municipality: 'harpers-ferry',
+      partisan: false,
+      ordinanceArticle: 'Art. 103',
+      chiefElectionOfficial: 'Recorder',
+      feePercentAnnualSalary: 0.5,
+      councilSeats: 5,
+      governingBodySize: 7,
+    });
+    const harpersTracks = rules.filingTracks({
+      office: office({ jurisdictionKey: 'wv:harpers-ferry' }),
+      contest: { date: '2027-06-08', kind: 'general', party: null },
+    });
+    expect(harpersTracks).toHaveLength(1);
+    expect(harpersTracks[0]?.whereToFile?.value).toContain('Harpers Ferry Recorder');
+    expect(harpersTracks[0]?.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 0.5 });
+
+    expect(resolveWvMunicipalException('Flatwoods')).toMatchObject({
+      municipality: 'flatwoods',
+      termEnd: '2029-06-30',
+      electionDate: null,
+      deriveElectionFromTermEnd: false,
+    });
+    expect(
+      rules.filingTracks({
+        office: office({ jurisdictionKey: 'wv:flatwoods' }),
+        contest: { date: '2029-06-30', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
   });
 
   it('computes the January general-law filing window for spring and June municipal elections', () => {

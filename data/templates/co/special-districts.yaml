@@ -1372,7 +1372,6 @@ special_districts:
         - census:143552
         - census:143562
         - census:143563
-        - census:143878
         - census:143880
         - census:143973
         - census:189767
@@ -1567,3 +1566,100 @@ special_districts:
         - census:143693
         - census:206136
     offices: []
+  # Grand Valley Drainage District (formerly Grand Junction Drainage District, Mesa County,
+  # C.R.S. Title 37, Article 31): unlike ordinary landowner-voter drainage districts under
+  # C.R.S. 37-20/37-21, each of its three divisions elects one resident director by vote of
+  # qualified resident electors of that division for staggered three-year terms in May.
+  - key: 'grand-valley-drainage-district'
+    enabling_statute:
+      value: 'C.R.S. 37-31 (Grand Valley Drainage District): resident-elected three-division board'
+      source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+      quote: 'The district shall be divided into three divisions, and one director shall be elected from each division by the qualified electors residing within that division.'
+      citation: 'C.R.S. 37-31-104; 37-31-109'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+      quote: 'One director shall be elected at each regular May election for a term of three years by the qualified resident electors of the division.'
+      citation: 'C.R.S. 37-31-109; 37-31-114'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+      name_patterns: []
+      unit_keys:
+        - census:143878
+    offices:
+      - key: 'grand-valley-drainage-district-board'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+            quote: 'The board of directors consists of three directors, one resident director elected from each of the three divisions of the district.'
+            citation: 'C.R.S. 37-31-104'
+          label_pattern: 'Division {n}'
+        body_size:
+          value: 3
+          source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+          quote: 'The board of directors consists of three directors, one resident director elected from each of the three divisions of the district.'
+          citation: 'C.R.S. 37-31-104'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+          quote: 'One regular three-year term is elected each May from the rotating division by resident electors.'
+          citation: 'C.R.S. 37-31-109'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 44
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: the regular term of office of a nonpartisan officer elected at a regular election commences the earlier of the following
+          citation: C.R.S. 1-13.5-112(1)
+        retention: null
+        schedule: 'co_district_regular'
+        track_set: 'co_district_self_nomination'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.htm'
+          quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
+          citation: 'C.R.S. 1-13.5-102(1)'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+            quote: 'The board of directors shall determine the amount of money necessary to be raised by taxation for the district and certify the levy to the board of county commissioners.'
+            citation: 'C.R.S. 37-31-137'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+            quote: 'The board of directors manages the fiscal affairs and funds of the Grand Valley Drainage District.'
+            citation: 'C.R.S. 37-31-105'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified resident elector of the division'
+            source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+            quote: 'Each director must be a qualified resident elector of the division of the district from which the director is elected.'
+            citation: 'C.R.S. 37-31-104; 37-31-109'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-37.htm'
+          quote: 'One division seat rotates each May for a three-year term.'
+          citation: 'C.R.S. 37-31-109'

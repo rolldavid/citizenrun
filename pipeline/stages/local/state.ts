@@ -477,6 +477,7 @@ export const DirectoryHolderSchema = z.strictObject({
     )
     .optional(),
   directory: Text(100),
+  unit_key: Text(200).nullable().optional(),
   unit_name: Text(300),
   unit_county: Text(200).nullable().optional(),
   unit_kind: z
@@ -504,11 +505,19 @@ export const DirectoryHolderSchema = z.strictObject({
   term_start: WrittenDate.nullable(),
   term_end: WrittenDate.nullable(),
   term_years: z.number().positive().max(15).nullable(),
+  election_month: z.int().min(1).max(12).nullable().optional(),
+  election_years: z.array(z.int().min(1990).max(2100)).max(20).optional(),
+  seats_by_year: z
+    .record(z.string().regex(/^\d{4}$/), z.int().min(1).max(200))
+    .nullable()
+    .optional(),
   body_size: z.int().min(1).max(1000).nullable(),
   meeting_schedule: Text(1000).nullable(),
   unit_site: SafeUrlSchema.nullable(),
   body_page: SafeUrlSchema.nullable(),
   person_website: SafeUrlSchema.nullable().optional(),
+  partial: z.boolean().optional(),
+  requires_second_proof: z.boolean().optional(),
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,

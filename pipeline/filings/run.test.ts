@@ -11,6 +11,7 @@ import { readStateFilings } from '../bundle/filings-inputs.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
 import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
 import { captureLogger } from '../testing/capture-log.ts';
@@ -1427,6 +1428,64 @@ describe('runFilings', () => {
         });
         expect(result.exitCode).toBe(1);
       }
+    });
+
+    it('maps ForbiddenHostError to disallowed so manual/forbidden localOnly adapters do not fail the run', async () => {
+      const bucket = await windowBucket();
+      const forbiddenAdapter = fakeAdapter({
+        id: 'zz-manual-forbidden',
+        state: 'ZZ',
+        class: 'single_file',
+        conditional: false,
+        bodies: [],
+        rows: (raw) => parseNames(raw),
+        fetch: () => Promise.reject(new ForbiddenHostError('forbidden.example.test')),
+      });
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [forbiddenAdapter],
+        localOnly: new Set(['zz-manual-forbidden']),
+        publish: false,
+      });
+      expect(result.outcomes.map((o) => [o.source, o.outcome, o.reason])).toEqual([
+        ['zz-manual-forbidden', 'none', 'disallowed'],
+      ]);
+      expect(result.exitCode).toBe(0);
+    });
+
+    it('skips future-window adapters before opensOn unless explicitly forced', () => {
+      const open = { states: new Set(['ZZ']), jurisdictions: new Set<string>() };
+      const futureAdapter = { id: 'zz-future-2028', state: 'ZZ', opensOn: '2028-01-03' };
+      expect(
+        dueReason({
+          adapter: futureAdapter,
+          jurisdictionKey: null,
+          open,
+          now: new Date('2026-12-31T09:29:00.000Z'),
+          forced: false,
+          planned: new Set(['zz-future-2028']),
+        }),
+      ).toBeNull();
+      expect(
+        dueReason({
+          adapter: futureAdapter,
+          jurisdictionKey: null,
+          open,
+          now: new Date('2028-01-03T09:29:00.000Z'),
+          forced: false,
+          planned: null,
+        }),
+      ).toBe('window');
+      expect(
+        dueReason({
+          adapter: futureAdapter,
+          jurisdictionKey: null,
+          open,
+          now: new Date('2026-12-31T09:29:00.000Z'),
+          forced: true,
+          planned: null,
+        }),
+      ).toBe('forced');
     });
   });
 

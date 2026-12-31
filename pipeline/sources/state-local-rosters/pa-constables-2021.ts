@@ -32,6 +32,17 @@ import {
 } from './pa-pccd-constables.ts';
 import type { PaCountyConstableWinner, ParsedPaMunicipalityUnit } from './pa-pccd-constables.ts';
 import {
+  filterServablePaWriteInAwards,
+  historicalDeclinedPaWriteInAwards,
+  joinPaWriteInAcceptanceStatus,
+} from '../state-results/pa-writein-acceptance.ts';
+import type {
+  PaAcceptanceStatusRow,
+  PaWriteInAcceptanceDecision,
+  PaWriteInAcceptanceJoinResult,
+  PaWriteInAwardInput,
+} from '../state-results/pa-writein-acceptance.ts';
+import {
   cleanRows,
   countsOf,
   directoryRow,
@@ -146,15 +157,148 @@ export const PA_COUNTY_CONSTABLE_RESULTS_2021: DirectorySource = {
 
 export type PaCountyResultFormat = 'pdf' | 'xml' | 'csv' | 'html';
 export type PaResultOfficialStatus = 'official' | 'unofficial';
+export type PaConstableElectionYear = 2021 | 2023 | 2027;
+
+export const PA_2027_CONSTABLE_ELECTION_DATE = '2027-11-02' as const;
 
 export type PaCountyResultSourceSpec = {
   readonly id: string;
   readonly county: string;
-  readonly electionYear: 2021 | 2023;
+  readonly electionYear: PaConstableElectionYear;
   readonly format: PaCountyResultFormat;
   readonly officialStatus: PaResultOfficialStatus;
   readonly url: string;
+  /** Optional separate county write-in tally file paired with the regular county results file. */
+  readonly writeInUrl?: string | undefined;
+  readonly writeInFormat?: PaCountyResultFormat | undefined;
 };
+
+/** Returns the ISO date of the first Monday in January for `year`. */
+export function firstMondayOfJanuary(year: number): string {
+  const jan1 = new Date(Date.UTC(year, 0, 1));
+  const dow = jan1.getUTCDay();
+  const day = 1 + (dow === 1 ? 0 : (8 - dow) % 7);
+  return `${String(year)}-01-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Computes statutory 6-year Pennsylvania constable term start and end dates from the first Monday
+ * in January following the municipal election (44 Pa.C.S. § 7111).
+ * Example: 2027-11-02 election -> 2028-01-03 through 2034-01-02.
+ */
+export function paConstableTermDates(electionYear: PaConstableElectionYear): {
+  readonly termStart: string;
+  readonly termEnd: string;
+} {
+  return {
+    termStart: firstMondayOfJanuary(electionYear + 1),
+    termEnd: firstMondayOfJanuary(electionYear + 7),
+  };
+}
+
+/** Builds a Nov 2, 2027 PA county constable result source entry with optional separate write-in file. */
+export function buildPa2027CountyResultSource(input: {
+  readonly county: string;
+  readonly format: PaCountyResultFormat;
+  readonly url: string;
+  readonly officialStatus?: PaResultOfficialStatus | undefined;
+  readonly writeInUrl?: string | undefined;
+  readonly writeInFormat?: PaCountyResultFormat | undefined;
+}): PaCountyResultSourceSpec {
+  const slug = input.county.trim().toLowerCase().replace(/\s+/gu, '-');
+  return {
+    id: `pa-${slug}-2027`,
+    county: input.county.trim(),
+    electionYear: 2027,
+    format: input.format,
+    officialStatus: input.officialStatus ?? 'official',
+    url: input.url,
+    ...(input.writeInUrl !== undefined ? { writeInUrl: input.writeInUrl } : {}),
+    ...(input.writeInFormat !== undefined ? { writeInFormat: input.writeInFormat } : {}),
+  };
+}
+
+/**
+ * Nov 2, 2027 Pennsylvania county result source registry across 15 counties ready for the
+ * 2027 municipal constable cycle (6-year terms running 2028-01-03 to 2034-01-02).
+ */
+export const PA_2027_COUNTY_RESULT_SOURCES: readonly PaCountyResultSourceSpec[] = Object.freeze([
+  buildPa2027CountyResultSource({
+    county: 'Adams',
+    format: 'pdf',
+    url: 'https://www.adamscountypa.gov/departments/electionsandvoterregistration/electionresults',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Allegheny',
+    format: 'csv',
+    url: 'https://data.wprdc.org/dataset/allegheny-county-election-results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Beaver',
+    format: 'pdf',
+    url: 'https://www.beavercountypa.gov/departments/election-bureau/election-results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Berks',
+    format: 'pdf',
+    url: 'https://www.berkspa.gov/departments/election-services/election-results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Bucks',
+    format: 'pdf',
+    url: 'https://www.buckscounty.gov/252/Election-Results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Butler',
+    format: 'pdf',
+    url: 'https://www.butlercountypa.gov/296/Election-Results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Centre',
+    format: 'pdf',
+    url: 'https://centrecountypa.gov/275/Election-Results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Chester',
+    format: 'pdf',
+    url: 'https://www.chesco.org/156/Voter-Services',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Delaware',
+    format: 'html',
+    url: 'https://election.co.delaware.pa.us/eb/November_2027/reports/Cumulative.html',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Erie',
+    format: 'pdf',
+    url: 'https://eriecountypa.gov/departments/elections-voting/election-results/',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Lancaster',
+    format: 'html',
+    url: 'https://vr.co.lancaster.pa.us/ElectionReturns/November_2,_2027_-_Municipal_Election/Categories.html',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Lehigh',
+    format: 'xml',
+    url: 'https://www.livevoterturnout.com/ENR/lehighpaenr/index.html',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Luzerne',
+    format: 'pdf',
+    url: 'https://www.luzernecounty.org/571/Election-Results',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Montgomery',
+    format: 'pdf',
+    url: 'https://assets.montgomerycountypa.gov/election-results/2027-municipal',
+  }),
+  buildPa2027CountyResultSource({
+    county: 'Northampton',
+    format: 'pdf',
+    url: 'https://www.norcopa.gov/elections-results',
+  }),
+]);
 
 /** Verified 2021 and 2023 Pennsylvania county election result files for constables and auditors. */
 export const PA_2021_COUNTY_RESULT_SOURCES: readonly PaCountyResultSourceSpec[] = Object.freeze([
@@ -597,7 +741,9 @@ export type PaConstableContestOutcome = 'ballot_winner' | 'write_in_only' | 'no_
 
 export type PaConstableContestResult = {
   readonly county: string;
-  readonly electionYear: 2021 | 2023;
+  readonly electionYear: PaConstableElectionYear;
+  readonly termStart: string;
+  readonly termEnd: string;
   readonly officialStatus: PaResultOfficialStatus;
   readonly municipality: string;
   readonly unitKind: DirectoryUnitKind;
@@ -620,9 +766,11 @@ export type PaConstableBoardSizeRecord = {
   readonly county: string;
   readonly municipality: string;
   readonly unitKind: DirectoryUnitKind;
-  readonly electionYear: 2021 | 2023;
+  readonly electionYear: PaConstableElectionYear;
   readonly seatCount: number;
+  readonly arrangement: 'at_large' | 'by_district';
   readonly wards: readonly string[];
+  readonly wardSeatCounts: Readonly<Record<string, number>>;
   readonly hasHighConstable: boolean;
   readonly sourceUrl: string;
   readonly derivedFrom: string;
@@ -631,7 +779,7 @@ export type PaConstableBoardSizeRecord = {
 export type PaTownshipAuditorWinner = {
   readonly county: string;
   readonly township: string;
-  readonly electionYear: 2021 | 2023;
+  readonly electionYear: PaConstableElectionYear;
   readonly officialStatus: PaResultOfficialStatus;
   readonly termEnd: string;
   readonly holder: HolderName;
@@ -799,7 +947,7 @@ function evaluateContestBlocks(
   blocks: readonly RawContestBlock[],
   source: {
     readonly county: string;
-    readonly electionYear: 2021 | 2023;
+    readonly electionYear: PaConstableElectionYear;
     readonly officialStatus: PaResultOfficialStatus;
     readonly sourceUrl: string;
   },
@@ -814,6 +962,7 @@ function evaluateContestBlocks(
     };
   }
 
+  const termDates = paConstableTermDates(source.electionYear);
   const constables: PaConstableContestResult[] = [];
   const auditors: PaTownshipAuditorWinner[] = [];
   const unread: string[] = [];
@@ -855,6 +1004,8 @@ function evaluateContestBlocks(
       constables.push({
         county,
         electionYear: source.electionYear,
+        termStart: termDates.termStart,
+        termEnd: termDates.termEnd,
         officialStatus: source.officialStatus,
         municipality: parsedPlace.unit.name,
         unitKind: parsedPlace.unit.kind,
@@ -918,10 +1069,20 @@ function evaluateContestBlocks(
   return { constables, boardSizes, auditors, unread: withoutContact(unread) };
 }
 
+function compareWardLabels(a: string, b: string): number {
+  const numA = /\b(\d+)\b/u.exec(a)?.[1];
+  const numB = /\b(\d+)\b/u.exec(b)?.[1];
+  if (numA !== undefined && numB !== undefined) {
+    const diff = Number(numA) - Number(numB);
+    if (diff !== 0) return diff;
+  }
+  return byteOrder(a, b);
+}
+
 /**
- * Derives municipal constable seat counts and ward lists directly from parsed 2021/2023 county
- * constable contests (single reader covering both constable town/winner extraction and office
- * board sizing).
+ * Derives ward-aware municipal constable seat counts and ward lists directly from parsed
+ * 2021/2023/2027 county constable contests (single reader covering both constable town/winner
+ * extraction and office board sizing).
  */
 export function derivePaConstableBoardSizes(
   contests: readonly PaConstableContestResult[],
@@ -956,9 +1117,15 @@ export function derivePaConstableBoardSizes(
       }
     }
 
-    const wards = [...wardSeats.keys()].sort((a, b) => byteOrder(a, b));
+    const wards = [...wardSeats.keys()].sort(compareWardLabels);
+    const wardSeatCounts: Record<string, number> = {};
+    for (const ward of wards) {
+      const count = wardSeats.get(ward);
+      if (count !== undefined) wardSeatCounts[ward] = count;
+    }
     let seatCount: number;
     let derivedFrom: string;
+    const arrangement: 'at_large' | 'by_district' = wards.length > 0 ? 'by_district' : 'at_large';
 
     if (wards.length > 0) {
       const wardTotal = [...wardSeats.values()].reduce((sum, n) => sum + n, 0);
@@ -980,7 +1147,9 @@ export function derivePaConstableBoardSizes(
       unitKind: first.unitKind,
       electionYear: first.electionYear,
       seatCount,
+      arrangement,
       wards,
+      wardSeatCounts,
       hasHighConstable,
       sourceUrl: first.sourceUrl,
       derivedFrom,
@@ -1122,7 +1291,7 @@ export function parsePa2021ResultsText(
   text: string,
   source: {
     readonly county: string;
-    readonly electionYear: 2021 | 2023;
+    readonly electionYear: PaConstableElectionYear;
     readonly officialStatus: PaResultOfficialStatus;
     readonly sourceUrl: string;
   },
@@ -1223,7 +1392,7 @@ export function parsePa2021LiveVoterTurnoutXml(
   xml: string,
   source: {
     readonly county: string;
-    readonly electionYear: 2021 | 2023;
+    readonly electionYear: PaConstableElectionYear;
     readonly officialStatus: PaResultOfficialStatus;
     readonly sourceUrl: string;
   },
@@ -1270,7 +1439,7 @@ export function parsePa2021WprdcCsv(
   csv: string,
   source: {
     readonly county: string;
-    readonly electionYear: 2021 | 2023;
+    readonly electionYear: PaConstableElectionYear;
     readonly officialStatus: PaResultOfficialStatus;
     readonly sourceUrl: string;
   },
@@ -1361,7 +1530,7 @@ export function parsePa2021ResultsHtml(
   html: string,
   source: {
     readonly county: string;
-    readonly electionYear: 2021 | 2023;
+    readonly electionYear: PaConstableElectionYear;
     readonly officialStatus: PaResultOfficialStatus;
     readonly sourceUrl: string;
   },
@@ -2292,4 +2461,630 @@ export async function readPaErieCourtConstables(ctx: RunContext): Promise<Direct
     failed: [],
     unreadLines,
   };
+}
+
+// --- Separate County Write-In Tally Files & Acceptance Gate -----------------------------------
+
+export type PaCountyWriteInConstableTally = {
+  readonly county: string;
+  readonly electionYear: PaConstableElectionYear;
+  readonly electionDate: string;
+  readonly officialStatus: PaResultOfficialStatus;
+  readonly municipality: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly ward: string | null;
+  readonly isHighConstable: boolean;
+  readonly voteFor: number;
+  readonly winnerName: string;
+  readonly holder: HolderName;
+  readonly personKey: string;
+  readonly votes: number;
+  readonly precinctLabel: string;
+  readonly sourceUrl: string;
+  readonly quote: string;
+};
+
+export type PaCountyWriteInConstablesParse = {
+  readonly tallies: readonly PaCountyWriteInConstableTally[];
+  readonly unread: readonly string[];
+};
+
+export type PaAcceptedWriteInConstable = {
+  readonly county: string;
+  readonly electionYear: PaConstableElectionYear;
+  readonly termStart: string;
+  readonly termEnd: string;
+  readonly officialStatus: PaResultOfficialStatus;
+  readonly municipality: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly ward: string | null;
+  readonly isHighConstable: boolean;
+  readonly voteFor: number;
+  readonly holder: HolderName;
+  readonly personKey: string;
+  readonly votes: number;
+  readonly sourceUrl: string;
+  readonly quote: string;
+  readonly seatingAuthority: 'write_in_acceptance';
+};
+
+export type PaWriteInConstableGateResult = {
+  readonly seatedWinners: readonly PaAcceptedWriteInConstable[];
+  readonly historicalDeclined: readonly PaWriteInAcceptanceDecision[];
+  readonly heldPendingAcceptance: readonly PaWriteInAcceptanceDecision[];
+  readonly joinResult: PaWriteInAcceptanceJoinResult;
+};
+
+const NAMED_WRITEIN_PREFIX_RE = /^write[\s-]*in\s*[:–—-]\s*(.+)$/iu;
+
+function paElectionDateForYear(electionYear: PaConstableElectionYear): string {
+  switch (electionYear) {
+    case 2021:
+      return '2021-11-02';
+    case 2023:
+      return '2023-11-07';
+    case 2027:
+      return PA_2027_CONSTABLE_ELECTION_DATE;
+  }
+}
+
+function buildConstablePrecinctLabel(
+  municipality: string,
+  unitKind: DirectoryUnitKind,
+  ward: string | null,
+): string {
+  const kindWord = unitKindWord(unitKind);
+  const base = kindWord !== '' ? `${municipality} ${kindWord}` : municipality;
+  return ward !== null && ward !== 'High Constable' ? `${base} ${ward}` : base;
+}
+
+/**
+ * Parses a county's separate write-in tally report (text/PDF extract) for named constable write-in
+ * winners per municipality and ward, enforcing legal type-word disambiguation.
+ */
+export function parsePaCountyWriteInConstablesText(
+  text: string,
+  source: {
+    readonly county: string;
+    readonly electionYear: PaConstableElectionYear;
+    readonly officialStatus: PaResultOfficialStatus;
+    readonly sourceUrl: string;
+  },
+): PaCountyWriteInConstablesParse {
+  const county = normalizePaConstableCounty(source.county);
+  if (county === null) {
+    return { tallies: [], unread: [`unknown_county:${source.county}`] };
+  }
+
+  const lines = text.split(/\r?\n/u);
+  const tallies: PaCountyWriteInConstableTally[] = [];
+  const unread: string[] = [];
+  const electionDate = paElectionDateForYear(source.electionYear);
+
+  let currentHeading: string | null = null;
+  let currentVoteFor = 1;
+  let currentCandidates: {
+    readonly holder: HolderName;
+    readonly personKey: string;
+    readonly votes: number;
+  }[] = [];
+
+  const flush = (): void => {
+    if (currentHeading === null) return;
+    const heading = currentHeading;
+    const voteFor = currentVoteFor;
+    const candidates = currentCandidates;
+    currentHeading = null;
+    currentVoteFor = 1;
+    currentCandidates = [];
+
+    if (!CONSTABLE_CONTEST_RE.test(heading) || DEPUTY_LINE_RE.test(heading)) return;
+    const { placeText, isHighConstable } = cleanContestHeadingPlace(heading, 'constable');
+    const parsedPlace = parsePaMunicipalityUnit(
+      placeText,
+      isHighConstable ? 'High Constable' : '',
+      county,
+    );
+    if (parsedPlace.kind === 'ambiguous_missing_type_word') {
+      unread.push(
+        `ambiguous_municipality_missing_type_word:${county.toLowerCase()}|${parsedPlace.place.toLowerCase()}`,
+      );
+      return;
+    }
+    if (parsedPlace.kind !== 'ok') {
+      unread.push(`unparsed_writein_constable_heading:${county.toLowerCase()}|${heading}`);
+      return;
+    }
+
+    const merged = new Map<string, { holder: HolderName; personKey: string; votes: number }>();
+    for (const c of candidates) {
+      const prev = merged.get(c.personKey);
+      if (prev === undefined) merged.set(c.personKey, { ...c });
+      else prev.votes += c.votes;
+    }
+    const ranked = [...merged.values()]
+      .filter((c) => c.votes > 0)
+      .sort((a, b) => b.votes - a.votes || byteOrder(a.personKey, b.personKey));
+    const limit = Math.max(1, Math.min(voteFor, 2));
+    const winners = ranked.slice(0, limit).filter((c, idx) => {
+      const next = ranked[limit];
+      return !(idx === limit - 1 && next !== undefined && next.votes === c.votes);
+    });
+
+    const unit = parsedPlace.unit;
+    const precinctLabel = buildConstablePrecinctLabel(unit.name, unit.kind, unit.seat);
+    for (const winner of winners) {
+      tallies.push({
+        county,
+        electionYear: source.electionYear,
+        electionDate,
+        officialStatus: source.officialStatus,
+        municipality: unit.name,
+        unitKind: unit.kind,
+        ward: unit.seat,
+        isHighConstable,
+        voteFor,
+        winnerName: winner.holder.full,
+        holder: winner.holder,
+        personKey: winner.personKey,
+        votes: winner.votes,
+        precinctLabel,
+        sourceUrl: source.sourceUrl,
+        quote: words(
+          [
+            `${county} County`,
+            `${String(source.electionYear)} write-in`,
+            heading,
+            winner.holder.full,
+            `votes=${String(winner.votes)}`,
+          ].join(' | '),
+        ),
+      });
+    }
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (trimmed === '' || HEADER_BREAK_RE.test(trimmed)) continue;
+    const collapsed = words(trimmed);
+
+    const pureVoteFor = /^vote\s+for\s+(?:not\s+more\s+than\s+|up\s+to\s+)?(\d+)\.?$/iu.exec(
+      collapsed,
+    );
+    if (pureVoteFor?.[1] !== undefined && currentHeading !== null) {
+      currentVoteFor = Number(pureVoteFor[1]);
+      continue;
+    }
+
+    const looksLikeTallyLine =
+      CANDIDATE_LINE_RE.test(trimmed) ||
+      (/[\d,]+\s+\d{1,3}(?:\.\d+)?%$/u.test(collapsed) &&
+        CANDIDATE_SINGLE_SPACE_TALLY_RE.test(collapsed));
+
+    if (!looksLikeTallyLine) {
+      if (CONSTABLE_CONTEST_RE.test(collapsed)) {
+        flush();
+        currentHeading = collapsed;
+        const vf = VOTE_FOR_RE.exec(collapsed);
+        currentVoteFor = vf?.[1] !== undefined ? Number(vf[1]) : 1;
+        continue;
+      }
+      if (
+        currentHeading !== null &&
+        /\b(?:mayor|council|supervisor|tax\s+collector|auditor|judge\s+of\s+election|inspector\s+of\s+election|school\s+director|commissioner)\b/iu.test(
+          collapsed,
+        )
+      ) {
+        flush();
+        continue;
+      }
+    }
+
+    if (currentHeading === null) continue;
+    const match =
+      CANDIDATE_LINE_RE.exec(trimmed) ?? CANDIDATE_SINGLE_SPACE_TALLY_RE.exec(collapsed);
+    if (match?.[1] === undefined || match[2] === undefined) continue;
+    const rawCandidate = words(match[1]);
+    const votes = Number(match[2].replace(/,/gu, ''));
+    if (!Number.isFinite(votes) || votes <= 0) continue;
+
+    const strippedPrefix = NAMED_WRITEIN_PREFIX_RE.exec(rawCandidate)?.[1] ?? rawCandidate;
+    if (NON_CANDIDATE_RE.test(strippedPrefix) || WRITE_IN_ROW_RE.test(strippedPrefix)) continue;
+
+    const { holder } = parsePaConstableName(strippedPrefix);
+    if (holder === null) continue;
+    const personKey = nameKey(holder.first, holder.last);
+    if (!personKey) continue;
+    currentCandidates.push({ holder, personKey, votes });
+  }
+
+  flush();
+  return { tallies, unread: withoutContact(unread) };
+}
+
+/**
+ * Parses a county's separate write-in CSV export (`contest,candidate,votes[,vote_for]`) for named
+ * constable write-in tallies.
+ */
+export function parsePaCountyWriteInConstablesCsv(
+  csv: string,
+  source: {
+    readonly county: string;
+    readonly electionYear: PaConstableElectionYear;
+    readonly officialStatus: PaResultOfficialStatus;
+    readonly sourceUrl: string;
+  },
+): PaCountyWriteInConstablesParse {
+  let records: Record<string, string | undefined>[];
+  try {
+    records = parseCsv<Record<string, string | undefined>>(csv.replace(/^\uFEFF/u, ''), {
+      columns: true,
+      skip_empty_lines: true,
+      relax_column_count: true,
+    });
+  } catch {
+    return { tallies: [], unread: ['invalid_writein_csv'] };
+  }
+
+  const pick = (row: Record<string, string | undefined>, keys: readonly string[]): string => {
+    for (const k of keys) {
+      for (const [col, val] of Object.entries(row)) {
+        if (col.trim().toLowerCase() === k && val !== undefined) return words(val);
+      }
+    }
+    return '';
+  };
+
+  const linesByContest = new Map<string, { voteFor: number; lines: string[] }>();
+  for (const row of records) {
+    const heading = pick(row, ['contest_name', 'contest', 'office', 'race', 'office_name']);
+    if (heading === '' || !CONSTABLE_CONTEST_RE.test(heading)) continue;
+    const candidate = pick(row, [
+      'candidate_name',
+      'candidate',
+      'choice_name',
+      'choice',
+      'write_in',
+    ]);
+    const votes = pick(row, ['total_votes', 'votes', 'ballots']).replace(/,/gu, '');
+    const rawVoteFor = pick(row, ['vote_for', 'seats', 'num_to_elect']);
+    if (candidate === '' || !/^\d+$/u.test(votes)) continue;
+    const bucket = linesByContest.get(heading) ?? {
+      voteFor: /^\d+$/u.test(rawVoteFor) ? Number(rawVoteFor) : 1,
+      lines: [],
+    };
+    bucket.lines.push(`${candidate}   ${votes}`);
+    linesByContest.set(heading, bucket);
+  }
+
+  const syntheticText = [...linesByContest.entries()]
+    .map(([heading, b]) => `${heading}\nVote For ${String(b.voteFor)}\n${b.lines.join('\n')}`)
+    .join('\n\n');
+  return parsePaCountyWriteInConstablesText(syntheticText, source);
+}
+
+/**
+ * Gates named write-in constable winners from separate county write-in tally files through the
+ * independent acceptance/declination join (`pa-writein-acceptance.ts`).
+ *
+ * Declined and unaccepted write-in winners are NEVER seated; accepted conflict-free winners carry
+ * their statutory 6-year term dates (`termStart` -> `termEnd`).
+ */
+export function gatePaWriteInConstables(
+  writeInTallies: readonly PaCountyWriteInConstableTally[],
+  statusRows: readonly PaAcceptanceStatusRow[],
+  options?: { readonly allowPlusOneLineOffset?: boolean },
+): PaWriteInConstableGateResult {
+  const byAwardId = new Map<string, PaCountyWriteInConstableTally>();
+  const awards: PaWriteInAwardInput[] = [];
+
+  for (let i = 0; i < writeInTallies.length; i += 1) {
+    const tally = writeInTallies[i];
+    if (tally === undefined) continue;
+    const awardId = `pa-constable-wi-${tally.county.toLowerCase()}-${String(i + 1)}`;
+    byAwardId.set(awardId, tally);
+    awards.push({
+      awardId,
+      county: tally.county,
+      precinctRaw: tally.precinctLabel,
+      role: tally.isHighConstable ? 'high_constable' : 'constable',
+      winnerName: tally.winnerName,
+      status: 'certified_writein_winner',
+      electionDate: tally.electionDate,
+      sourceUrl: tally.sourceUrl,
+    });
+  }
+
+  const joinResult = joinPaWriteInAcceptanceStatus({
+    awards,
+    statusRows,
+    ...(options?.allowPlusOneLineOffset !== undefined
+      ? { allowPlusOneLineOffset: options.allowPlusOneLineOffset }
+      : {}),
+  });
+
+  const servable = filterServablePaWriteInAwards(joinResult);
+  const seatedWinners: PaAcceptedWriteInConstable[] = [];
+  for (const decision of servable) {
+    const tally = byAwardId.get(decision.awardId);
+    if (tally === undefined) continue;
+    const dates = paConstableTermDates(tally.electionYear);
+    seatedWinners.push({
+      county: tally.county,
+      electionYear: tally.electionYear,
+      termStart: dates.termStart,
+      termEnd: dates.termEnd,
+      officialStatus: tally.officialStatus,
+      municipality: tally.municipality,
+      unitKind: tally.unitKind,
+      ward: tally.ward,
+      isHighConstable: tally.isHighConstable,
+      voteFor: tally.voteFor,
+      holder: tally.holder,
+      personKey: tally.personKey,
+      votes: tally.votes,
+      sourceUrl: tally.sourceUrl,
+      quote: `${tally.quote} | write_in_acceptance=accepted | term=${dates.termStart}..${dates.termEnd}`,
+      seatingAuthority: 'write_in_acceptance',
+    });
+  }
+
+  const historicalDeclined = historicalDeclinedPaWriteInAwards(joinResult);
+  const heldPendingAcceptance = joinResult.decisions.filter(
+    (d) => d.category === 'missing_status_hold' || d.category === 'duplicate_role_conflict_hold',
+  );
+
+  return {
+    seatedWinners,
+    historicalDeclined,
+    heldPendingAcceptance,
+    joinResult,
+  };
+}
+
+/**
+ * Merges regular county ballot constable winners with ONLY accepted write-in constable winners
+ * (never seating declined or unaccepted write-ins, and never overwriting an existing ballot winner
+ * for the same municipality/ward seat).
+ */
+export function mergePaConstableWinnersWithWriteIns(
+  regularContests: readonly PaConstableContestResult[],
+  acceptedWriteIns: readonly PaAcceptedWriteInConstable[],
+): readonly PaCountyConstableWinner[] {
+  const regularWinners = extractCountyWinnersForPccdJoin(regularContests);
+  const occupiedSeats = new Set(
+    regularWinners.map(
+      (w) =>
+        `${w.county.toLowerCase()}|${w.unitKind}|${w.municipality.toLowerCase()}|${(w.ward ?? '').toLowerCase()}`,
+    ),
+  );
+
+  const out: PaCountyConstableWinner[] = [...regularWinners];
+  for (const wi of acceptedWriteIns) {
+    const seatKey = `${wi.county.toLowerCase()}|${wi.unitKind}|${wi.municipality.toLowerCase()}|${(wi.ward ?? '').toLowerCase()}`;
+    if (occupiedSeats.has(seatKey)) continue;
+    occupiedSeats.add(seatKey);
+    out.push({
+      county: wi.county,
+      municipality: wi.municipality,
+      unitKind: wi.unitKind,
+      ward: wi.ward,
+      rawCandidateName: wi.holder.full,
+      electionYear: wi.electionYear,
+      voteFor: wi.voteFor,
+      officialStatus: wi.officialStatus,
+      sourceUrl: wi.sourceUrl,
+    });
+  }
+  return out;
+}
+
+export type ReadPaCountyConstableOptions = {
+  readonly sources?: readonly PaCountyResultSourceSpec[];
+  readonly acceptanceStatusRows?: readonly PaAcceptanceStatusRow[];
+  readonly stateListAuditors?: ReadonlyMap<
+    string,
+    { readonly count: number; readonly personKeys?: ReadonlySet<string> }
+  >;
+};
+
+export type PaCountyConstableCollection = {
+  readonly read: DirectoryRead;
+  readonly countyWinners: readonly PaCountyConstableWinner[];
+  readonly boardSizes: readonly PaConstableBoardSizeRecord[];
+  readonly acceptedWriteIns: readonly PaAcceptedWriteInConstable[];
+  readonly historicalDeclinedWriteIns: readonly PaWriteInAcceptanceDecision[];
+  readonly heldWriteIns: readonly PaWriteInAcceptanceDecision[];
+};
+
+async function parseCountySourceBytes(
+  bytes: Uint8Array,
+  source: PaCountyResultSourceSpec,
+  finalUrl: string,
+): Promise<Pa2021CountyResultsParse | null> {
+  const meta = {
+    county: source.county,
+    electionYear: source.electionYear,
+    officialStatus: source.officialStatus,
+    sourceUrl: finalUrl,
+  };
+  switch (source.format) {
+    case 'pdf': {
+      try {
+        const extracted = await extractPdfLines(bytes);
+        return parsePa2021ResultsText(extracted.text, meta);
+      } catch {
+        return null;
+      }
+    }
+    case 'xml':
+      return parsePa2021LiveVoterTurnoutXml(new TextDecoder('utf-8').decode(bytes), meta);
+    case 'csv':
+      return parsePa2021WprdcCsv(new TextDecoder('utf-8').decode(bytes), meta);
+    case 'html':
+      return parsePa2021ResultsHtml(new TextDecoder('utf-8').decode(bytes), meta);
+  }
+}
+
+async function parseCountyWriteInBytes(
+  bytes: Uint8Array,
+  source: PaCountyResultSourceSpec,
+  finalUrl: string,
+): Promise<PaCountyWriteInConstablesParse | null> {
+  const meta = {
+    county: source.county,
+    electionYear: source.electionYear,
+    officialStatus: source.officialStatus,
+    sourceUrl: finalUrl,
+  };
+  const fmt = source.writeInFormat ?? source.format;
+  switch (fmt) {
+    case 'pdf': {
+      try {
+        const extracted = await extractPdfLines(bytes);
+        return parsePaCountyWriteInConstablesText(extracted.text, meta);
+      } catch {
+        return null;
+      }
+    }
+    case 'csv':
+      return parsePaCountyWriteInConstablesCsv(new TextDecoder('utf-8').decode(bytes), meta);
+    case 'xml':
+    case 'html':
+      return parsePaCountyWriteInConstablesText(new TextDecoder('utf-8').decode(bytes), meta);
+  }
+}
+
+/**
+ * Streams configured Pennsylvania county election result files (2021/2023/2027) and any paired
+ * county write-in tally files strictly in memory, gates named write-in constable winners through
+ * `pa-writein-acceptance.ts`, and returns county winners, board sizes, and clean `DirectoryRow`s.
+ */
+export async function collectPaCountyConstableResults(
+  ctx: RunContext,
+  options?: ReadPaCountyConstableOptions,
+): Promise<PaCountyConstableCollection> {
+  const directory = PA_COUNTY_CONSTABLE_RESULTS_2021.key;
+  const sources =
+    options?.sources ??
+    (ctx.today >= PA_2027_CONSTABLE_ELECTION_DATE
+      ? [...PA_2021_COUNTY_RESULT_SOURCES, ...PA_2027_COUNTY_RESULT_SOURCES]
+      : PA_2021_COUNTY_RESULT_SOURCES);
+
+  const allContests: PaConstableContestResult[] = [];
+  const allAuditors: PaTownshipAuditorWinner[] = [];
+  const allWriteInTallies: PaCountyWriteInConstableTally[] = [];
+  const unread: string[] = [];
+  const refused: string[] = [];
+  const failed: string[] = [];
+  let documents = 0;
+
+  for (const source of sources) {
+    const streamed = await streamBytes(ctx, source.url);
+    if (!('bytes' in streamed)) {
+      if (streamed.kind === 'refused') refused.push(source.url);
+      else failed.push(source.url);
+      continue;
+    }
+    documents += 1;
+    const parsed = await parseCountySourceBytes(streamed.bytes, source, streamed.finalUrl);
+    if (parsed === null) {
+      failed.push(streamed.finalUrl);
+      continue;
+    }
+    allContests.push(...parsed.constables);
+    allAuditors.push(...parsed.auditors);
+    unread.push(...parsed.unread);
+
+    if (source.writeInUrl !== undefined) {
+      const wiStreamed = await streamBytes(ctx, source.writeInUrl);
+      if ('bytes' in wiStreamed) {
+        documents += 1;
+        const wiParsed = await parseCountyWriteInBytes(
+          wiStreamed.bytes,
+          source,
+          wiStreamed.finalUrl,
+        );
+        if (wiParsed !== null) {
+          allWriteInTallies.push(...wiParsed.tallies);
+          unread.push(...wiParsed.unread);
+        } else {
+          failed.push(wiStreamed.finalUrl);
+        }
+      } else if (wiStreamed.kind === 'refused') {
+        refused.push(source.writeInUrl);
+      } else {
+        failed.push(source.writeInUrl);
+      }
+    }
+  }
+
+  const gated = gatePaWriteInConstables(allWriteInTallies, options?.acceptanceStatusRows ?? []);
+  const countyWinners = mergePaConstableWinnersWithWriteIns(allContests, gated.seatedWinners);
+  const boardSizes = derivePaConstableBoardSizes(allContests);
+
+  const rawRows: DirectoryRow[] = [];
+  for (const wi of gated.seatedWinners) {
+    rawRows.push(
+      directoryRow({
+        directory,
+        unit: {
+          state: 'PA',
+          name: wi.municipality,
+          kind: wi.unitKind,
+          county: wi.county,
+        },
+        officeTitle: wi.isHighConstable ? 'High Constable' : 'Constable',
+        seat: wi.ward === 'High Constable' ? null : wi.ward,
+        holder: wi.holder,
+        termEnd: wi.termEnd,
+        selection: 'elected',
+        sourceUrl: wi.sourceUrl,
+        quote: wi.quote,
+        readOn: ctx.today,
+      }),
+    );
+  }
+  if (options?.stateListAuditors !== undefined) {
+    const supplemental = selectSupplementalPaTownshipAuditors(
+      allAuditors,
+      options.stateListAuditors,
+      ctx.today,
+    );
+    rawRows.push(...supplemental.rows);
+  }
+
+  const clean = cleanRows(rawRows);
+  const unreadLines = withoutContact(unread);
+
+  const read: DirectoryRead =
+    documents === 0 && failed.length > 0 && refused.length === 0
+      ? { kind: 'fetch_error', directory, url: failed[0] ?? PA_COUNTY_CONSTABLE_RESULTS_2021.url }
+      : {
+          kind: 'ok',
+          directory,
+          rows: clean.rows,
+          counts: countsOf(clean.rows, documents, clean.droppedContact, unreadLines.length),
+          refused,
+          failed,
+          unreadLines,
+        };
+
+  return {
+    read,
+    countyWinners,
+    boardSizes,
+    acceptedWriteIns: gated.seatedWinners,
+    historicalDeclinedWriteIns: gated.historicalDeclined,
+    heldWriteIns: gated.heldPendingAcceptance,
+  };
+}
+
+/** Async directory reader for Pennsylvania 2021/2023/2027 county constable results & gated write-ins. */
+export async function readPaCountyConstableResults(
+  ctx: RunContext,
+  options?: ReadPaCountyConstableOptions,
+): Promise<DirectoryRead> {
+  const collected = await collectPaCountyConstableResults(ctx, options);
+  return collected.read;
 }

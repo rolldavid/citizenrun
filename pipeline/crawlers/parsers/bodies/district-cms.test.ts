@@ -1,14 +1,39 @@
 import { describe, expect, it } from 'vitest';
+import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
 import { textKeys } from '../../../extract/grounding.ts';
 import { extractHtmlText } from '../../text-html.ts';
-import { parseKyEmeetingBoardRecords, parseNuxtSchoolBoardRoster } from './district-cms.ts';
-import { readMembers } from './members.ts';
+import {
+  compareNuxtWithRenderedRoster,
+  computeNuxtRosterDigest,
+  parseKyEmeetingBoardRecords,
+  parseNuxtSchoolBoardRoster,
+  readSchoolBoardBlock,
+  reconcileKyBoardEvidence,
+} from './district-cms.ts';
+import { AT_LARGE_LABEL, memberName, readMembers, roleOfTitle, seatLabelOf } from './members.ts';
+import { hasStaleOrNonCurrentSchoolYear } from './school.ts';
 import { termFromText } from './terms.ts';
+
+const HELPERS = {
+  memberName,
+  seatLabelOf,
+  roleOfTitle,
+  atLargeLabel: AT_LARGE_LABEL,
+};
 
 function parse(html: string, url = 'https://fixture-usd.example.test/board') {
   const keys = textKeys(extractHtmlText(html));
   return readMembers(html, url, keys);
+}
+
+function parseBlock(
+  html: string,
+  url = 'https://fixture-csd.example.test/board-members',
+  today = '2026-12-27',
+) {
+  const keys = textKeys(extractHtmlText(html));
+  return readSchoolBoardBlock(load(html), url, keys, HELPERS, { today });
 }
 
 describe('school-board and special-district CMS parsers', () => {
@@ -264,7 +289,148 @@ describe('school-board and special-district CMS parsers', () => {
       start: null,
       end: '2028-11',
     });
+    expect(termFromText('Term: 2025-28')).toEqual({ start: '2025', end: '2028' });
+    expect(termFromText('President Term expiration: 06/30/27')).toEqual({
+      start: null,
+      end: '2027-06-30',
+    });
     expect(termFromText('(555) 234-5678')).toBeNull();
+  });
+
+  it('reads ParentSquare Smart Sites icon, lightbox, directory, and column blocks with term ends, same-page board size, and zero PII', () => {
+    const html = `<!doctype html><html><head><title>Fixture Central School District - Board Members</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <p>The Fixture Board of Education is composed of five members from the Fixture School District community.</p>
+        <div class="ss-im-icons-list">
+          <div class="ss-im-icon-wrapper">
+            <button class="ss-im-link ss-lightbox-link">
+              <h3 class="ss-icon-title">Alice Fixture</h3>
+              <div class="ss-icon-text">President 14612 Term Ends: 2028</div>
+            </button>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <a class="ss-im-link" href="mailto:bsample@fixturecsd.example.test">
+              <h3 class="ss-icon-title">Robert Sample</h3>
+              <div class="ss-icon-text">Vice President Term expiration: 06/30/27</div>
+            </a>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <a class="dir_name" href="/board?personID=3">Jennifer<br>Mañón</a>
+            <div class="dir_title">Trustee</div>
+            <div class="capt dir_title">Term Expires: June 2029</div>
+            <div>123 Maple Street, Fixture, NY 14612</div>
+            <div>(555) 234-5678</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Laura Post</h3>
+            <div class="ss-icon-text">Term: 2025-28</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">David Specimen</h3>
+            <div class="ss-icon-text">Appointment Ends: May 18, 2027</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Dr. Carla Boss</h3>
+            <div class="ss-icon-text">Superintendent of Schools</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Evan Scribe</h3>
+            <div class="ss-icon-text">District Clerk</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Fiona Ledger</h3>
+            <div class="ss-icon-text">District Treasurer</div>
+          </div>
+          <div class="ss-im-icon-wrapper">
+            <h3 class="ss-icon-title">Grace Youth</h3>
+            <div class="ss-icon-text">Student Ex-Officio Representative</div>
+          </div>
+        </div>
+      </main>
+    </body></html>`;
+
+    const block = parseBlock(html);
+    expect(block.status).toBe('ok');
+    expect(block.statedSize).toBe(5);
+    expect(block.verifiedBoardSize).toMatchObject({
+      size: 5,
+      basis: 'stated_and_matched',
+      statedOnPage: 5,
+    });
+    expect(block.members.map((m) => m.nameText)).toEqual([
+      'Alice Fixture',
+      'Robert Sample',
+      'Jennifer Mañón',
+      'Laura Post',
+      'David Specimen',
+    ]);
+    expect(block.members.map((m) => m.titleText)).toEqual([
+      'President',
+      'Vice President',
+      'Trustee',
+      'Board Member',
+      'Board Member',
+    ]);
+    expect(block.members.map((m) => m.term?.end ?? null)).toEqual([
+      '2028',
+      '2027-06-30',
+      '2029-06',
+      '2028',
+      '2027-05-18',
+    ]);
+    for (const m of block.members) {
+      expect(looksPersonal(m.quote)).toBe(false);
+      expect(m.quote).not.toContain('@');
+      expect(m.quote).not.toContain('555');
+      expect(m.quote).not.toContain('Maple Street');
+      if (m.termQuote !== null) expect(looksPersonal(m.termQuote)).toBe(false);
+    }
+  });
+
+  it('rejects town boards, expired terms, conflicting sizes, and multiple presidents in school board block mode', () => {
+    const townHtml = `<!doctype html><html><head><title>Town of Fixture - Town Board</title></head><body>
+      <main>
+        <h1>Town Board</h1>
+        <p>Alice Fixture, President</p>
+        <p>Robert Sample, Vice President</p>
+        <p>Carol Placeholder, Trustee</p>
+        <p>David Specimen, Trustee</p>
+        <p>Eve Template, Trustee</p>
+      </main>
+    </body></html>`;
+    expect(parseBlock(townHtml, 'https://townoffixture.example.gov/town-board').status).toBe(
+      'not_school_board',
+    );
+
+    const expiredHtml = `<!doctype html><html><head><title>Fixture CSD - Board of Education</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <p>Alice Fixture, President — Term Ends: June 30, 2026</p>
+        <p>Robert Sample, Vice President — Term Ends: June 30, 2027</p>
+        <p>Carol Placeholder, Trustee — Term Ends: June 30, 2028</p>
+        <p>David Specimen, Trustee — Term Ends: June 30, 2028</p>
+        <p>Eve Template, Trustee — Term Ends: June 30, 2029</p>
+      </main>
+    </body></html>`;
+    expect(parseBlock(expiredHtml).status).toBe('ended_term');
+
+    const mismatchHtml = `<!doctype html><html><head><title>Fixture CSD - Board of Education</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <p>The Board of Education consists of seven members.</p>
+        <p>Alice Fixture, President</p>
+        <p>Robert Sample, Vice President</p>
+        <p>Carol Placeholder, Trustee</p>
+        <p>David Specimen, Trustee</p>
+        <p>Eve Template, Trustee</p>
+      </main>
+    </body></html>`;
+    const mismatched = parseBlock(mismatchHtml);
+    expect(mismatched.status).toBe('ok');
+    expect(mismatched.statedSize).toBe(7);
+    expect(mismatched.members).toHaveLength(5);
+    expect(mismatched.verifiedBoardSize).toBeNull();
   });
 
   it('parses inert Nuxt published-page school board payloads while respecting published/protection/stale-year guards and blank division labels', () => {
@@ -507,5 +673,281 @@ describe('school-board and special-district CMS parsers', () => {
     });
     expect(financeCorp.excluded).toBe(true);
     expect(financeCorp.memberVotes).toEqual([]);
+  });
+
+  it('recovers Chair and all 8 elected Taunton members after skipping ex-officio Mayor card and refuses overwriting verified size with partial count (CR-46)', () => {
+    const tauntonHtml = `<!doctype html><html><head><title>School Committee | Fixture Public Schools</title></head><body>
+      <main>
+        <h1>School Committee</h1>
+        <div class="board-grid">
+          <div class="board-member-card">
+            <h3 class="member-name">Mayor Morgan Exofficio</h3>
+            <p class="member-role">Mayor (Ex-Officio)</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Avery Quill</h3>
+            <p class="member-role">School Committee Chair</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Blake Marrow</h3>
+            <p class="member-role">Vice Chair</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Casey Vale</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Dana North</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Emery Lane</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Finley Harper</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Gray Mercer</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+          <div class="board-member-card">
+            <h3 class="member-name">Hayden Brooks</h3>
+            <p class="member-role">School Committee Member</p>
+          </div>
+        </div>
+      </main>
+    </body></html>`;
+
+    const res = parse(tauntonHtml, 'https://www.fixture-schools.example.org/school-committee');
+    expect(res.family).toBe('district_cms');
+    expect(res.members).toHaveLength(8);
+    expect(res.members[0]?.name.full).toBe('Avery Quill');
+    expect(res.members.some((m) => m.name.full.includes('Exofficio'))).toBe(false);
+  });
+
+  it('recombines split Vice + Chairperson lines (Brookfield CT), rejects TBD/TBA cards (Tombstone AZ), strips action words (Macomb IL), and keeps last valid member before trailing non-member heading (Mechanicville/Silver Creek NY) (CR-46)', () => {
+    const html = `<!doctype html><html><head><title>Board of Education | Fixture District</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <div class="board-member-card">
+          <h3 class="member-name"><a href="mailto:aquill@fixture.example.org">Email Avery Quill</a></h3>
+          <p class="member-role">Chairperson</p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name"><a href="/contact/marrow">Blake Marrow Email</a></h3>
+          <p class="member-role"><span>Vice</span><br><span>Chairperson</span></p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name">TBD</h3>
+          <p class="member-role">Board Member</p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name">TBA</h3>
+          <p class="member-role">Board Member</p>
+        </div>
+        <div class="board-member-card">
+          <h3 class="member-name"><a href="mailto:cvale@fixture.example.org">Contact Casey Vale</a></h3>
+          <p class="member-role">Board Member</p>
+          <p class="term">Term Expires: 2028</p>
+          <p class="bio">Term ended 2024</p>
+          <p class="bio">Board Committees</p>
+        </div>
+      </main>
+    </body></html>`;
+
+    const res = parse(html);
+    expect(res.family).toBe('district_cms');
+    expect(res.members.map((m) => [m.name.full, m.title, m.memberPage])).toEqual([
+      ['Avery Quill', 'Chairperson', null],
+      ['Blake Marrow', 'Vice Chairperson', null],
+      ['Casey Vale', 'Board Member', null],
+    ]);
+  });
+
+  it('compares Nuxt payloads against rendered output, deduplicates Berea through Dec 31, joins Russellville spelling variants, and flags Lincoln 6-actor over-capacity (CR-35)', () => {
+    const nuxtRows = [
+      { name: 'Alex Rivera', roleTitle: 'Chair', divisionLabel: null },
+      { name: 'Jordan Patel', roleTitle: 'Vice Chair', divisionLabel: null },
+      { name: 'Morgan Chen', roleTitle: 'Member', divisionLabel: null },
+    ];
+    const matching = compareNuxtWithRenderedRoster(nuxtRows, [...nuxtRows].reverse());
+    expect(matching.matched).toBe(true);
+    expect(matching.requiresBrowserReview).toBe(false);
+    expect(matching.nuxtDigest).toBe(computeNuxtRosterDigest(nuxtRows));
+    expect(matching.nuxtDigest).toBe(matching.renderedDigest);
+
+    const drifted = compareNuxtWithRenderedRoster(nuxtRows, [
+      ...nuxtRows.slice(0, 2),
+      { name: 'Taylor Brooks', roleTitle: 'Member', divisionLabel: null },
+    ]);
+    expect(drifted.matched).toBe(false);
+    expect(drifted.requiresBrowserReview).toBe(true);
+    expect(drifted.missingInRendered).toEqual(['Morgan Chen']);
+    expect(drifted.extraInRendered).toEqual(['Taylor Brooks']);
+
+    // Two-line HTML Member Votes list + lowercase "Item c." heading
+    const htmlMeeting = `
+      <div>Regular Board Meeting</div>
+      <div>Item c. Open-Session Appointment</div>
+      <div>Motion Passed: Appoint Alex M. Rivera to local board seat 5 through December 31, 2026 passed with a motion by Jordan Patel and a second by Morgan Chen.</div>
+      <div>Member Votes:</div>
+      <ul>
+        <li><div>Alex Rivera</div><div>Yea</div></li>
+        <li><div>Jordan Patel</div><div>Yea</div></li>
+      </ul>
+    `;
+    const parsedHtml = parseKyEmeetingBoardRecords({
+      htmlOrText: htmlMeeting,
+      meetingId: '55576',
+      meetingTitle: 'Regular Board Meeting',
+      evidenceDate: '2026-10-12',
+    });
+    expect(parsedHtml.passedActions).toHaveLength(1);
+    expect(parsedHtml.memberVotes).toHaveLength(2);
+
+    // Berea deduplication: appointee + Dec 14 Member Votes -> ONE identity, active Dec 30, stopped Jan 1!
+    const bereaDec30 = reconcileKyBoardEvidence({
+      asOf: '2026-12-30',
+      boardSeats: 5,
+      passedAppointments: parsedHtml.passedActions,
+      memberVotes: [
+        {
+          memberName: 'Alex Rivera',
+          voteStatus: 'yea',
+          isAffirmativeOrNegative: true,
+          agendaItem: 'Consent',
+          meetingId: '100834',
+          evidenceDate: '2026-12-14',
+          method: 'member_votes',
+        },
+      ],
+      motionLeads: [
+        {
+          actorName: 'Alex Rivera',
+          role: 'seconder',
+          passed: true,
+          impliesYesVote: false,
+          agendaItem: 'Adjourn',
+          meetingId: '100863',
+          evidenceDate: '2026-12-15',
+          method: 'motion_lead',
+        },
+      ],
+    });
+    expect(bereaDec30.members).toHaveLength(1);
+    expect(bereaDec30.members[0]).toMatchObject({
+      status: 'active',
+      localSeatLabel: 'local board seat 5',
+      divisionLabel: null,
+      explicitTermEnd: '2026-12-31',
+      affirmativeOrNegativeVoteCount: 1,
+    });
+    // Russellville middle-initial spelling preservation
+    expect(bereaDec30.members[0]?.observedSpellings).toEqual(['Alex M. Rivera', 'Alex Rivera']);
+
+    const bereaJan1 = reconcileKyBoardEvidence({
+      asOf: '2027-01-01',
+      boardSeats: 5,
+      passedAppointments: parsedHtml.passedActions,
+      memberVotes: [
+        {
+          memberName: 'Alex Rivera',
+          voteStatus: 'yea',
+          isAffirmativeOrNegative: true,
+          agendaItem: 'Consent',
+          meetingId: '100834',
+          evidenceDate: '2026-12-14',
+          method: 'member_votes',
+        },
+      ],
+    });
+    expect(bereaJan1.members[0]?.status).toBe('expired_stop');
+
+    // Lincoln County: 6 distinct motion actors on a 5-seat board -> overCapacityIntervalReview, never 6 seats!
+    const lincoln = reconcileKyBoardEvidence({
+      asOf: '2026-12-30',
+      boardSeats: 5,
+      motionLeads: [
+        'Alex Rivera',
+        'Jordan Patel',
+        'Morgan Chen',
+        'Taylor Brooks',
+        'Casey Nguyen',
+        'Riley Morales',
+      ].map((actorName, i) => ({
+        actorName,
+        role: i % 2 === 0 ? ('mover' as const) : ('seconder' as const),
+        passed: true,
+        impliesYesVote: false,
+        agendaItem: `Item ${String(i + 1)}`,
+        meetingId: `m-${String(i)}`,
+        evidenceDate: '2026-12-10',
+        method: 'motion_lead' as const,
+      })),
+    });
+    expect(lincoln.overCapacityIntervalReview).toBe(true);
+    expect(lincoln.distinctMotionActorCount).toBe(6);
+    expect(lincoln.members).toEqual([]);
+    expect(lincoln.motionOnlyLeads).toHaveLength(6);
+  });
+
+  it('recovers controlled HTML school rosters beyond title-only main, split-digit term spans, trailing UI actions, training years, and name-only member cards (CR-52)', () => {
+    // 1. Title-only <main> + sibling roster cards + Rutland split-digit spans ("202 7" / "202 9")
+    //    + Pennoyer completed-training year (never term end) + Fairbury trailing "Contact Me".
+    const html = `<!doctype html><html><head><title>Board of Education | Fixture District 230</title></head><body>
+      <main><h1>Board of Education</h1></main>
+      <div class="board-wrapper">
+        <div class="board-member-card"><h3>Alex Rivera Contact Me</h3><p>Board President</p><p>Term Expires: <span>202</span> <span>7</span></p><p>Completed OMA/PDLT Training: 2024</p></div>
+        <div class="board-member-card"><h3>Jordan Patel Contact Me</h3><p>Vice President</p><p>Term Expires: <span>202</span> <span>9</span></p></div>
+        <div class="board-member-card"><h3>Morgan Chen Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>7</span></p></div>
+        <div class="board-member-card"><h3>Taylor Brooks Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>9</span></p></div>
+        <div class="board-member-card"><h3>Casey Nguyen Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>7</span></p></div>
+        <div class="board-member-card"><h3>Riley Morales Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>9</span></p></div>
+        <div class="board-member-card"><h3>Quinn Foster Contact Me</h3><p>Board Member</p><p>Term Expires: <span>202</span> <span>7</span></p></div>
+      </div>
+    </body></html>`;
+
+    const res = parse(html, 'https://fixture230.example.test/school-board');
+    expect(res.family).toBe('district_cms');
+    expect(res.members).toHaveLength(7);
+    expect(res.members[0]).toMatchObject({
+      name: { full: 'Alex Rivera' },
+      termEnd: '2027',
+    });
+    expect(res.members[1]).toMatchObject({
+      name: { full: 'Jordan Patel' },
+      termEnd: '2029',
+    });
+    // Pennoyer completed-training year does not produce a term or trip stale-school-year checks.
+    expect(termFromText('Completed OMA/PDLT Training: 2024')).toBeNull();
+    expect(hasStaleOrNonCurrentSchoolYear('Completed OMA/PDLT Training: 2024', '2026-12-30')).toBe(
+      false,
+    );
+
+    // 2. McCool Junction: 6 current members (4 titled officers + 2 name-only member cards).
+    const mcCoolHtml = `<!doctype html><html><head><title>Board of Education | Fixture Schools</title></head><body>
+      <main>
+        <h1>Board of Education</h1>
+        <div class="board-member-card"><h3>Alex Rivera</h3><p>President</p></div>
+        <div class="board-member-card"><h3>Jordan Patel</h3><p>Vice President</p></div>
+        <div class="board-member-card"><h3>Morgan Chen</h3><p>Board Member</p></div>
+        <div class="board-member-card"><h3>Taylor Brooks</h3><p>Board Member</p></div>
+        <div class="board-member-card"><h3>Casey Nguyen</h3></div>
+        <div class="board-member-card"><h3>Riley Morales</h3></div>
+      </main>
+    </body></html>`;
+
+    const mcCool = parse(mcCoolHtml, 'https://fixture-mc.example.test/boardofeducation');
+    expect(mcCool.family).toBe('district_cms');
+    expect(mcCool.members.map((m) => m.name.full)).toEqual([
+      'Alex Rivera',
+      'Jordan Patel',
+      'Morgan Chen',
+      'Taylor Brooks',
+      'Casey Nguyen',
+      'Riley Morales',
+    ]);
   });
 });

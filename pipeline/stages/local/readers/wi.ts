@@ -87,6 +87,14 @@ import {
   readWiWrdaRegisters,
 } from '../../../sources/state-local-rosters/wi-wrda-registers.ts';
 import { WI_TOWN_CAUCUS_KEY, readWiTownCaucus } from '../../../sources/wi-town-caucus.ts';
+import {
+  WI_LAKE_DISTRICTS,
+  readWiLakeDistricts,
+} from '../../../sources/state-local-rosters/wi-lakes.ts';
+import {
+  WI_PSC_UTILITY_REPORTS,
+  readWiPscUtilityReports,
+} from '../../../sources/state-local-rosters/wi-psc-utility-reports.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -123,6 +131,8 @@ export const READERS: readonly DirectoryReader[] = [
   ...countyLocalDirectoryReaders('WI'),
   [WI_TYPE_A_SPRING_NOTICES.key, (ctx) => readWiSpringNotices(ctx)],
   [WI_CESA_SCHOOL_BOARDS.key, (ctx) => readWiCesaSchoolBoards(ctx)],
+  [WI_LAKE_DISTRICTS.key, (ctx) => readWiLakeDistricts(ctx)],
+  [WI_PSC_UTILITY_REPORTS.key, (ctx) => readWiPscUtilityReports(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

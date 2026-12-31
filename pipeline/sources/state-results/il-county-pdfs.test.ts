@@ -15,6 +15,7 @@ import {
   parseIlAprilCountyScanLines,
   parseIlAprilCountyScanPdf,
   parseIlCountyAbstractPdf,
+  parseIlCountyCsv,
 } from './il-county-pdfs.ts';
 import { ResultsFormatError } from './types.ts';
 
@@ -76,24 +77,54 @@ async function buildMultiPageWithRotatedSyntheticPdf(
 }
 
 describe('il-county-pdfs', () => {
-  it('registers all verified official county abstract URLs (including Crawford signed canvass) and 5 unofficial election-night scans', async () => {
+  it('registers all verified official county result URLs from data/county-result-files.yaml for April 2023 and April 2025 and 5 unofficial election-night scans', async () => {
     expect(await ilCountyPdfResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
 
-    const counties2025 = ilCountyPdfEntriesForDate('2025-04-01').map((e) => e.slug);
-    expect(counties2025).toEqual([
+    const machine2025 = ilCountyPdfEntriesForDate('2025-04-01').map((e) => e.slug);
+    expect(machine2025).toEqual([
       'st-clair',
       'clinton',
       'wayne',
-      'crawford',
       'menard',
       'fulton',
       'jasper',
+      'mclean',
+      'iroquois',
+      'lee',
+      'jackson',
+      'white',
+      'richland',
+      'douglas',
+      'logan',
+      'vermilion',
     ]);
+    const all2025 = ilCountyPdfEntriesForDate('2025-04-01', { includeScans: true }).map(
+      (e) => e.slug,
+    );
+    expect(all2025).toContain('crawford');
+    expect(all2025).toContain('jo-daviess');
+    expect(all2025).toContain('effingham');
 
-    const counties2023 = ilCountyPdfEntriesForDate('2023-04-04').map((e) => e.slug);
-    expect(counties2023).toEqual(['st-clair', 'fulton']);
+    const machine2023 = ilCountyPdfEntriesForDate('2023-04-04').map((e) => e.slug);
+    expect(machine2023).toEqual([
+      'st-clair',
+      'fulton',
+      'jasper',
+      'lee',
+      'douglas',
+      'logan',
+      'vermilion',
+      'stephenson',
+      'lasalle',
+      'adams',
+    ]);
+    const all2023 = ilCountyPdfEntriesForDate('2023-04-04', { includeScans: true }).map(
+      (e) => e.slug,
+    );
+    expect(all2023).toContain('effingham');
+    expect(all2023).toContain('stark');
 
-    expect(IL_OFFICIAL_COUNTY_PDFS).toHaveLength(9);
+    expect(IL_OFFICIAL_COUNTY_PDFS).toHaveLength(30);
     for (const entry of IL_OFFICIAL_COUNTY_PDFS) {
       expect(assertAllowedIlCountyPdfUrl(entry.url)).toEqual(entry);
       expect(entry.countyFips).toMatch(/^17\d{3}$/u);
@@ -114,6 +145,81 @@ describe('il-county-pdfs', () => {
       // Unofficial election-night scans must NEVER be admitted by the direct official URL allowlist.
       expect(() => assertAllowedIlCountyPdfUrl(entry.url)).toThrow(ResultsFormatError);
     }
+  });
+
+  it('parses McLean County CSV exports and two-column Dominion county PDFs cleanly', async () => {
+    const mcleanEntry = IL_OFFICIAL_COUNTY_PDFS.find(
+      (e) => e.slug === 'mclean' && e.date === '2025-04-01',
+    );
+    expect(mcleanEntry).toBeDefined();
+    if (mcleanEntry === undefined) return;
+
+    const csv = [
+      'Contest,Candidate,Party,Vote For,Votes',
+      'Town of Normal Mayor,Chris Koos,NP,1,4210',
+      'Town of Normal Mayor,Kathleen Lorenz,NP,1,3890',
+      'Town of Normal Mayor,TotalVotes,,1,8100',
+      'Bloomington Public Library District Trustee,Nora Grant,NP,2,1950',
+      'Bloomington Public Library District Trustee,Paul Davis,NP,2,1740',
+      'School Tax Referendum,YES,,1,2000',
+      'School Tax Referendum,NO,,1,1500',
+    ].join('\n');
+
+    const csvTallies = parseIlCountyCsv(csv, mcleanEntry);
+    expect(csvTallies).toHaveLength(2);
+    const lib = csvTallies.find((t) => t.contestName.includes('Library'));
+    expect(lib?.magnitude).toBe(2);
+    expect(lib?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Nora Grant', 1950],
+      ['Paul Davis', 1740],
+    ]);
+
+    const loganEntry = IL_OFFICIAL_COUNTY_PDFS.find(
+      (e) => e.slug === 'logan' && e.date === '2025-04-01',
+    );
+    expect(loganEntry?.columns).toEqual([0, 306]);
+    if (loganEntry === undefined) return;
+
+    // Build a synthetic two-column Dominion summary PDF (left: Park, right: Library)
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    const page = doc.addPage([612, 792]);
+    const leftLines = [
+      'FINAL RESULTS - Logan County, Illinois',
+      'Lincoln Park District Commissioner',
+      'Vote For 2',
+      'Alice Grant 412 55.0%',
+      'Brian Cole 337 45.0%',
+      'Total Votes Cast 749',
+    ];
+    const rightLines = [
+      '2025 Consolidated Election',
+      'Lincoln Public Library District Trustee',
+      'Vote For 1',
+      'Clara Reed 510 60.0%',
+      'David Park 340 40.0%',
+      'Total Votes Cast 850',
+    ];
+    leftLines.forEach((line, i) => {
+      page.drawText(line, { x: 30, y: 740 - i * 14, size: 8, font });
+    });
+    rightLines.forEach((line, i) => {
+      page.drawText(line, { x: 330, y: 740 - i * 14, size: 8, font });
+    });
+    const twoColBytes = new Uint8Array(await doc.save());
+
+    const parsed = await parseIlCountyAbstractPdf(twoColBytes, loganEntry);
+    expect(parsed.tallies).toHaveLength(2);
+    const park = parsed.tallies.find((t) => t.contestName.includes('Park'));
+    expect(park?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Alice Grant', 412],
+      ['Brian Cole', 337],
+    ]);
+    const library = parsed.tallies.find((t) => t.contestName.includes('Library'));
+    expect(library?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Clara Reed', 510],
+      ['David Park', 340],
+    ]);
   });
 
   it('strictly rejects Hancock PDF, Ford County, McDonough County, and unregistered URLs', () => {

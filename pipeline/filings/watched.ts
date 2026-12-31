@@ -1429,3 +1429,185 @@ export function reconcileCandidateListAgainstResult(input: {
 export function watchedDiscoveredFilingUrls(state?: string): readonly OtherLaneUrlEntry[] {
   return discoveredFilingWatchUrls(state !== undefined ? { state } : {});
 }
+
+// ---------------------------------------------------------------------------------------------
+// DN-214: Parked-page `/lander` guard and weekly federal `.gov` domain comparison helper,
+// plus DN-49 / DN-50 / DN-233 local watch schedules.
+
+const PARKED_LANDER_MAX_BYTES = 500;
+const PARKED_LANDER_REDIRECT_RE =
+  /(?:http-equiv\s*=\s*["']?refresh["']?[^>]*\/lander|location(?:\.href|\.replace|\.assign)?\s*[=(]\s*["'][^"']*\/lander|window\.location[^;\n]*\/lander|href\s*=\s*["'][^"']*\/lander["'])/iu;
+
+/**
+ * Parked-domain guard (`DN-214`): returns `true` when an HTTP `200` response body is shorter
+ * than 500 bytes and only redirects/jumps to `/lander`. Callers treat such responses as dead
+ * rather than accepting them as live official government pages.
+ */
+export function isParkedLanderResponse(status: number, body: string | Uint8Array): boolean {
+  if (status !== 200) return false;
+  const byteLength = typeof body === 'string' ? Buffer.byteLength(body, 'utf8') : body.byteLength;
+  if (byteLength >= PARKED_LANDER_MAX_BYTES) return false;
+  const text = typeof body === 'string' ? body : Buffer.from(body).toString('utf8');
+  return PARKED_LANDER_REDIRECT_RE.test(text);
+}
+
+export interface FederalDotGovCityRecord {
+  readonly domain: string;
+  readonly state: string;
+  readonly city: string;
+  readonly domainType?: string;
+}
+
+export interface DotGovDomainComparisonResult {
+  readonly missingFromSiteTables: readonly FederalDotGovCityRecord[];
+  readonly alreadyPresentCount: number;
+  readonly skippedNonCityCount: number;
+}
+
+function normalizeHost(raw: string): string {
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed === '') return '';
+  try {
+    const url = /^https?:\/\//u.test(trimmed) ? new URL(trimmed) : new URL(`https://${trimmed}/`);
+    return url.hostname.replace(/^www\./u, '');
+  } catch {
+    return trimmed.replace(/^www\./u, '').replace(/\/.*$/u, '');
+  }
+}
+
+/**
+ * Weekly federal `.gov` registry comparison helper (`DN-214`). Compares municipal/city `.gov`
+ * domains published in the federal CISA `.gov` list against our stored official site table
+ * entries (`[state, unitKey, url, strictFlag]`) so newly registered `.gov` city sites surface
+ * automatically for onboarding with strict identity checking (`1`).
+ */
+export function diffFederalDotGovDomains(
+  federalDomains: readonly FederalDotGovCityRecord[],
+  existingSiteTableEntries: readonly (readonly [string, string, string, number])[],
+): DotGovDomainComparisonResult {
+  const knownHosts = new Set<string>();
+  for (const [, , url] of existingSiteTableEntries) {
+    const host = normalizeHost(url);
+    if (host !== '') knownHosts.add(host);
+  }
+
+  const missing: FederalDotGovCityRecord[] = [];
+  const seenMissing = new Set<string>();
+  let alreadyPresentCount = 0;
+  let skippedNonCityCount = 0;
+
+  for (const record of federalDomains) {
+    const host = normalizeHost(record.domain);
+    if (host === '' || !host.endsWith('.gov')) {
+      skippedNonCityCount += 1;
+      continue;
+    }
+    if (
+      record.domainType !== undefined &&
+      record.domainType.trim() !== '' &&
+      !/^(?:city|municipal|municipality|town|village|borough)$/iu.test(record.domainType.trim())
+    ) {
+      skippedNonCityCount += 1;
+      continue;
+    }
+    if (knownHosts.has(host)) {
+      alreadyPresentCount += 1;
+      continue;
+    }
+    if (seenMissing.has(host)) continue;
+    seenMissing.add(host);
+    missing.push({
+      domain: host,
+      state: record.state.trim().toUpperCase(),
+      city: record.city.trim(),
+      ...(record.domainType !== undefined ? { domainType: record.domainType } : {}),
+    });
+  }
+
+  missing.sort(
+    (a, b) => byText(a.state, b.state) || byText(a.city, b.city) || byText(a.domain, b.domain),
+  );
+
+  return {
+    missingFromSiteTables: missing,
+    alreadyPresentCount,
+    skippedNonCityCount,
+  };
+}
+
+export interface LocalElectionWatchRule {
+  readonly key: string;
+  readonly state: StateCode;
+  readonly cadence: 'daily' | 'weekly';
+  readonly windowStart: string | null;
+  readonly windowEnd: string | null;
+  readonly electionDate: string | null;
+  readonly registryKeys: readonly string[];
+  readonly notes: string;
+}
+
+/**
+ * Scheduled watch rules for early-2027 local candidate & notice portals (`DN-49`, `DN-50`,
+ * `DN-233`).
+ */
+export const SPRING_2027_LOCAL_WATCH_RULES: readonly LocalElectionWatchRule[] = [
+  {
+    key: 'dn-233-ga-springfield-weekly-watch',
+    state: 'GA',
+    cadence: 'weekly',
+    windowStart: '2026-12-30',
+    windowEnd: '2027-03-31',
+    electionDate: null,
+    registryKeys: ['ga-springfield-city-clerk'],
+    notes:
+      'City of Springfield council seat vacant from 2026-12-31 with special election due in March 2027; exact election day and qualifying dates NOT announced yet (do not assume 2027-03-16).',
+  },
+  {
+    key: 'dn-50-md-municipal-portal-daily',
+    state: 'MD',
+    cadence: 'daily',
+    windowStart: '2026-12-30',
+    windowEnd: '2027-11-30',
+    electionDate: null,
+    registryKeys: ['md-sbe-municipal-elections-2027'],
+    notes:
+      'Maryland State Board of Elections municipal elections portal; compare filenames daily, open new notices and *Voting.pdf files, drop clerk PII, and alarm if *Voting.pdf is absent 14 calendar days / 10 business days after filing close.',
+  },
+  {
+    key: 'dn-49-nh-march-towns-daily',
+    state: 'NH',
+    cadence: 'daily',
+    windowStart: '2027-01-20',
+    windowEnd: '2027-02-09',
+    electionDate: '2027-03-09',
+    registryKeys: [
+      'nh-derry-town-clerk',
+      'nh-windham-town-clerk',
+      'nh-strafford-town-clerk',
+      'nh-rollinsford-town-clerk',
+      'nh-newmarket-town-clerk',
+      'nh-hampstead-town-clerk',
+      'nh-bradford-town-clerk',
+      'nh-greenfield-town-clerk',
+      'nh-middleton-town-clerk',
+    ],
+    notes:
+      'NH March 2027 town & school filing window Jan 20–29, 2027; watch daily through Feb 2 and recheck Feb 9 / Mar 1.',
+  },
+  {
+    key: 'dn-49-vt-march-towns-daily',
+    state: 'VT',
+    cadence: 'daily',
+    windowStart: '2027-01-25',
+    windowEnd: '2027-02-12',
+    electionDate: '2027-03-02',
+    registryKeys: [
+      'vt-hardwick-town-clerk',
+      'vt-fair-haven-town-clerk',
+      'vt-moretown-town-clerk',
+      'vt-brattleboro-town-clerk',
+    ],
+    notes:
+      'VT March 2027 Town Meeting Day petitions close Jan 25, 2027 at 5:00 p.m.; watch daily Jan 26–Feb 12 for sample ballots. Excludes Stowe (refuses our tool).',
+  },
+];

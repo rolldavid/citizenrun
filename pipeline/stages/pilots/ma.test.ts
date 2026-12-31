@@ -183,7 +183,7 @@ describe('Massachusetts, the merged template', () => {
       'township',
       'school_district',
     ]);
-    expect(template.special_districts).toHaveLength(7);
+    expect(template.special_districts).toHaveLength(9);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
     expect(template.county_pay).toBe('mixed');
     expect(template.party_committee.offices.map((o) => o.key)).toEqual([

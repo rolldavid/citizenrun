@@ -34,7 +34,7 @@ describe('ny-sboe-results', () => {
     });
     expect(parseNyCandidateLabel('Casey Quinn (CON)')).toEqual({
       name: 'Casey Quinn',
-      partyText: 'CON',
+      partyText: 'Conservative',
     });
     expect(parseNyBanner('Governor/ Lt. Governor - General Election - November 3, 2026')).toEqual({
       contestName: 'Governor and Lieutenant Governor',

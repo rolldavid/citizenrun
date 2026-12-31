@@ -1,0 +1,10 @@
+{
+  "url": "https://www.somersetcountyvotes.com/Rcom.html",
+  "fetchedAt": "2026-12-27T11:16:03.672Z",
+  "sha256": "06b1ab899d06caf1959a1313af51109eda8de483581b5f7288ac92f18a1c3521",
+  "contentType": "text/html",
+  "originalSha256": "937cfef3763d3070a65cb28e2050ee10c20c4f72c4faddbada556368e02426e2",
+  "transformations": [
+    "replaced all residential street addresses and personal names with synthetic placeholders while preserving all 21 municipal tables, 267 districts, and vacant rows"
+  ]
+}

@@ -76,6 +76,78 @@ const INVERTED_BOROUGH_ENTITIES: Readonly<Record<string, string>> = {
   'city and borough of yakutat': 'Yakutat City and Borough',
 };
 
+// Organized Alaska boroughs containing incorporated cities; a resident may lawfully hold a
+// municipal office in a city and an assembly or mayor seat in its enclosing borough at the same time.
+const AK_CITY_TO_BOROUGH: Readonly<Record<string, string>> = {
+  akutan: 'aleutians east borough',
+  'cold bay': 'aleutians east borough',
+  'false pass': 'aleutians east borough',
+  'king cove': 'aleutians east borough',
+  'sand point': 'aleutians east borough',
+  anderson: 'denali borough',
+  fairbanks: 'fairbanks north star borough',
+  'north pole': 'fairbanks north star borough',
+  homer: 'kenai peninsula borough',
+  kachemak: 'kenai peninsula borough',
+  kenai: 'kenai peninsula borough',
+  seldovia: 'kenai peninsula borough',
+  seward: 'kenai peninsula borough',
+  soldotna: 'kenai peninsula borough',
+  ketchikan: 'ketchikan gateway borough',
+  saxman: 'ketchikan gateway borough',
+  akhiok: 'kodiak island borough',
+  kodiak: 'kodiak island borough',
+  'larsen bay': 'kodiak island borough',
+  'old harbor': 'kodiak island borough',
+  ouzinkie: 'kodiak island borough',
+  'port lions': 'kodiak island borough',
+  chignik: 'lake and peninsula borough',
+  egegik: 'lake and peninsula borough',
+  newhalen: 'lake and peninsula borough',
+  nondalton: 'lake and peninsula borough',
+  'pilot point': 'lake and peninsula borough',
+  'port heiden': 'lake and peninsula borough',
+  houston: 'matanuska-susitna borough',
+  palmer: 'matanuska-susitna borough',
+  wasilla: 'matanuska-susitna borough',
+  'anaktuvuk pass': 'north slope borough',
+  atqasuk: 'north slope borough',
+  barrow: 'north slope borough',
+  kaktovuk: 'north slope borough',
+  nuiqsut: 'north slope borough',
+  'point hope': 'north slope borough',
+  utqiagvik: 'north slope borough',
+  wainwright: 'north slope borough',
+  ambler: 'northwest arctic borough',
+  buckland: 'northwest arctic borough',
+  deering: 'northwest arctic borough',
+  kiana: 'northwest arctic borough',
+  kivalina: 'northwest arctic borough',
+  kobuk: 'northwest arctic borough',
+  kotzebue: 'northwest arctic borough',
+  noorvik: 'northwest arctic borough',
+  selawik: 'northwest arctic borough',
+  shungnak: 'northwest arctic borough',
+  kupreanof: 'petersburg borough',
+};
+
+function normalizeAkPlace(raw: string): string {
+  return raw
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/** True when `cityName` is an incorporated city located inside `boroughName`. */
+export function isAkCityInsideBorough(cityName: string, boroughName: string): boolean {
+  const cityKey = normalizeAkPlace(cityName).replace(/\s+city$/u, '');
+  const boroughKey = normalizeAkPlace(boroughName);
+  const expected = AK_CITY_TO_BOROUGH[cityKey];
+  return expected !== undefined && expected === boroughKey;
+}
+
 /**
  * Reconstructs the expected DCRA `EntityName` prefix from a normalized `unitName` and `unitKind`
  * for receipt verification (compared case-insensitively because the layer varies case).
@@ -384,23 +456,62 @@ export function akDirectoryRows(
   }
 
   const candidates: CandidateFeature[] = [...nonMayorCandidates, ...mayorByPlace.values()];
-  const seen = new Map<string, { readonly placeKey: string; readonly titles: Set<string> }>();
+  const seen = new Map<
+    string,
+    Map<
+      string,
+      {
+        readonly unitKind: DirectoryUnitKind;
+        readonly unitName: string;
+        readonly titles: Set<string>;
+      }
+    >
+  >();
   const ambiguous = new Set<string>();
 
   for (const candidate of candidates) {
-    const prev = seen.get(candidate.personKey);
-    if (prev !== undefined) {
-      // Same person in two different places, or listed twice in the same office of one place.
-      if (prev.placeKey !== candidate.placeKey || prev.titles.has(candidate.spec.officeTitle)) {
+    let byPlace = seen.get(candidate.personKey);
+    if (byPlace === undefined) {
+      byPlace = new Map();
+      seen.set(candidate.personKey, byPlace);
+    }
+    const existing = byPlace.get(candidate.placeKey);
+    if (existing !== undefined) {
+      // Same person listed twice in the same office of one place stays ambiguous.
+      if (existing.titles.has(candidate.spec.officeTitle)) {
         ambiguous.add(candidate.personKey);
       } else {
-        prev.titles.add(candidate.spec.officeTitle);
+        existing.titles.add(candidate.spec.officeTitle);
       }
     } else {
-      seen.set(candidate.personKey, {
-        placeKey: candidate.placeKey,
+      byPlace.set(candidate.placeKey, {
+        unitKind: candidate.spec.unitKind,
+        unitName: candidate.spec.unitName,
         titles: new Set([candidate.spec.officeTitle]),
       });
+    }
+  }
+
+  for (const [personKey, byPlace] of seen) {
+    if (ambiguous.has(personKey) || byPlace.size <= 1) continue;
+    if (byPlace.size > 2) {
+      ambiguous.add(personKey);
+      continue;
+    }
+    const [first, second] = [...byPlace.values()];
+    if (first === undefined || second === undefined) {
+      ambiguous.add(personKey);
+      continue;
+    }
+    const borough =
+      first.unitKind === 'county' ? first : second.unitKind === 'county' ? second : null;
+    const city = first.unitKind === 'city' ? first : second.unitKind === 'city' ? second : null;
+    if (
+      borough === null ||
+      city === null ||
+      !isAkCityInsideBorough(city.unitName, borough.unitName)
+    ) {
+      ambiguous.add(personKey);
     }
   }
 

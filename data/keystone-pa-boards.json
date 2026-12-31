@@ -1,0 +1,2179 @@
+{
+  "version": 1,
+  "verified_on": "2026-12-30",
+  "portal": "Keystone Agenda",
+  "base_url": "https://meetings.keystoneagenda.com/Public",
+  "excluded_test_org_ids": ["3916", "3918", "3919", "3924", "3954", "4039"],
+  "boards": [
+    {
+      "orgId": "3993",
+      "portalName": "21 Century Cyber Charter School",
+      "state": "PA",
+      "boardKind": "charter_school",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "21 Century Cyber Charter School",
+      "seats": null
+    },
+    {
+      "orgId": "4135",
+      "portalName": "Allegheny Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210869",
+      "unitName": "Allegheny Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4316",
+      "portalName": "Allentown School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112779",
+      "unitName": "Allentown City School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4004",
+      "portalName": "Annville-Cleona School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:213079",
+      "unitName": "Annville-Cleona School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4110",
+      "portalName": "Appalachia IU 8",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Appalachia IU 8",
+      "seats": null
+    },
+    {
+      "orgId": "3985",
+      "portalName": "Armstrong School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182506",
+      "unitName": "Armstrong School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4112",
+      "portalName": "Bald Eagle Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112756",
+      "unitName": "Bald Eagle Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4391",
+      "portalName": "Beaver County CTC",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Beaver County CTC",
+      "seats": null
+    },
+    {
+      "orgId": "4299",
+      "portalName": "Beaver Valley IU 27",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Beaver Valley IU 27",
+      "seats": null
+    },
+    {
+      "orgId": "4138",
+      "portalName": "Belle Vernon Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182707",
+      "unitName": "Belle Vernon Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4084",
+      "portalName": "Bellefonte Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182548",
+      "unitName": "Bellefonte Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4079",
+      "portalName": "Bensalem Township School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:202533",
+      "unitName": "Bensalem Township School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4008",
+      "portalName": "Bentworth School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:212898",
+      "unitName": "Bentworth School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4341",
+      "portalName": "Bermudian Springs School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112732",
+      "unitName": "Bermudian Springs School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4060",
+      "portalName": "Bethel Park School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210864",
+      "unitName": "Bethel Park School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3930",
+      "portalName": "Bethlehem Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182658",
+      "unitName": "Bethlehem Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4125",
+      "portalName": "Blackhawk School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182509",
+      "unitName": "Blackhawk School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4057",
+      "portalName": "Blast IU 17",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Blast IU 17",
+      "seats": null
+    },
+    {
+      "orgId": "4130",
+      "portalName": "Blue Mountain School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:188541",
+      "unitName": "Blue Mountain School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3997",
+      "portalName": "Bradford Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118523",
+      "unitName": "Bradford Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4001",
+      "portalName": "Brookville Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182603",
+      "unitName": "Brookville Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4052",
+      "portalName": "Bucks County IU 22",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Bucks County IU 22",
+      "seats": null
+    },
+    {
+      "orgId": "4297",
+      "portalName": "Bucks County Technical High School",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Bucks County Technical High School",
+      "seats": null
+    },
+    {
+      "orgId": "4334",
+      "portalName": "Butler Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112747",
+      "unitName": "Butler Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4137",
+      "portalName": "Cambria Heights School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:134377",
+      "unitName": "Cambria Heights School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4333",
+      "portalName": "Cameron County School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182546",
+      "unitName": "Cameron County School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3961",
+      "portalName": "Canon-McMillan School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118564",
+      "unitName": "Canon-McMillan School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3977",
+      "portalName": "Carbondale Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182605",
+      "unitName": "Carbondale Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4061",
+      "portalName": "Career Institute of Technology",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Career Institute of Technology",
+      "seats": null
+    },
+    {
+      "orgId": "4035",
+      "portalName": "Carlynton School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182490",
+      "unitName": "Carlynton School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3921",
+      "portalName": "Carmichaels Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118496",
+      "unitName": "Carmichaels Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3941",
+      "portalName": "Centennial School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203659",
+      "unitName": "Centennial School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4005",
+      "portalName": "Central Bucks School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182531",
+      "unitName": "Central Bucks School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4050",
+      "portalName": "Central Columbia School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182564",
+      "unitName": "Central Columbia School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3950",
+      "portalName": "Central Dauphin School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112765",
+      "unitName": "Central Dauphin School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3971",
+      "portalName": "Central Intermediate Unit 10",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Central Intermediate Unit 10",
+      "seats": null
+    },
+    {
+      "orgId": "3989",
+      "portalName": "Central Westmoreland CTC",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Central Westmoreland CTC",
+      "seats": null
+    },
+    {
+      "orgId": "4102",
+      "portalName": "Central York School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Central York School District",
+      "seats": null
+    },
+    {
+      "orgId": "4082",
+      "portalName": "Charleroi Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182691",
+      "unitName": "Charleroi Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4026",
+      "portalName": "Chartiers Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210870",
+      "unitName": "Chartiers Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3990",
+      "portalName": "Chartiers-Houston School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112797",
+      "unitName": "Chartiers Houston School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4142",
+      "portalName": "Cheltenham School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182649",
+      "unitName": "Cheltenham School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4294",
+      "portalName": "Chestnut Ridge School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182515",
+      "unitName": "Chestnut Ridge School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4108",
+      "portalName": "Chichester School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203669",
+      "unitName": "Chichester School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4121",
+      "portalName": "Clairton City School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112736",
+      "unitName": "Clairton City School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3937",
+      "portalName": "Claysburg-Kimmel School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182524",
+      "unitName": "Claysburg Kimmel School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4032",
+      "portalName": "Columbia Montour AVTS",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Columbia Montour AVTS",
+      "seats": null
+    },
+    {
+      "orgId": "3967",
+      "portalName": "Conestoga Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118510",
+      "unitName": "Conestoga Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4352",
+      "portalName": "Conrad Weiser Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118445",
+      "unitName": "Conrad Weiser Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4022",
+      "portalName": "Council Rock School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112746",
+      "unitName": "Council Rock School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4059",
+      "portalName": "Cumberland Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210885",
+      "unitName": "Cumberland Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3933",
+      "portalName": "Dallastown Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210912",
+      "unitName": "Dallastown Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4140",
+      "portalName": "Daniel Boone Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118448",
+      "unitName": "Daniel Boone Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4042",
+      "portalName": "Dauphin County Technical School",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Dauphin County Technical School",
+      "seats": null
+    },
+    {
+      "orgId": "4128",
+      "portalName": "Delaware Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118546",
+      "unitName": "Delaware Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4150",
+      "portalName": "Derry Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Derry Area School District",
+      "seats": null
+    },
+    {
+      "orgId": "3976",
+      "portalName": "Dover Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112805",
+      "unitName": "Dover School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4136",
+      "portalName": "East Allegheny School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182502",
+      "unitName": "East Allegheny School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4088",
+      "portalName": "East Penn School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203677",
+      "unitName": "East Penn School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4011",
+      "portalName": "Eastern Center for Arts and Technology",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Eastern Center for Arts and Technology",
+      "seats": null
+    },
+    {
+      "orgId": "4021",
+      "portalName": "Elizabethtown Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182607",
+      "unitName": "Elizabethtown Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4055",
+      "portalName": "Elk Lake School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182685",
+      "unitName": "Elk Lake School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4063",
+      "portalName": "Ellwood City School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182616",
+      "unitName": "Ellwood City Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4320",
+      "portalName": "Executive Education Academy Charter School",
+      "state": "PA",
+      "boardKind": "charter_school",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Executive Education Academy Charter School",
+      "seats": null
+    },
+    {
+      "orgId": "3943",
+      "portalName": "Forest Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Forest Area School District",
+      "seats": null
+    },
+    {
+      "orgId": "4072",
+      "portalName": "Forest City Regional School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Forest City Regional School District",
+      "seats": null
+    },
+    {
+      "orgId": "4043",
+      "portalName": "Forest Hills School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112753",
+      "unitName": "Forest Hills School District",
+      "seats": 9
+    },
+    {
+      "orgId": "2141",
+      "portalName": "Fort Cherry School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182695",
+      "unitName": "Fort Cherry School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3944",
+      "portalName": "Franklin Regional School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Franklin Regional School District",
+      "seats": null
+    },
+    {
+      "orgId": "4146",
+      "portalName": "Freedom Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118435",
+      "unitName": "Freedom Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4315",
+      "portalName": "Galeton Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118547",
+      "unitName": "Galeton Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4073",
+      "portalName": "Gateway School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112739",
+      "unitName": "Gateway School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3975",
+      "portalName": "Girard School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182582",
+      "unitName": "Girard School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4075",
+      "portalName": "Glendale School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118470",
+      "unitName": "Glendale School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3942",
+      "portalName": "Governor Mifflin School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210874",
+      "unitName": "Governor Mifflin School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4062",
+      "portalName": "Greater Altoona Career & Technology Center",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Greater Altoona Career & Technology Center",
+      "seats": null
+    },
+    {
+      "orgId": "3980",
+      "portalName": "Greater Johnstown CTC",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Greater Johnstown CTC",
+      "seats": null
+    },
+    {
+      "orgId": "4127",
+      "portalName": "Greater Latrobe School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203690",
+      "unitName": "Greater Latrobe School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4045",
+      "portalName": "Greensburg Salem School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182700",
+      "unitName": "Greensburg Salem School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4077",
+      "portalName": "Greenville Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182639",
+      "unitName": "Greenville Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4117",
+      "portalName": "Harbor Creek School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182583",
+      "unitName": "Harbor Creek School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4114",
+      "portalName": "Harrisburg School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203666",
+      "unitName": "Harrisburg City School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3947",
+      "portalName": "Hatboro-Horsham School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:213080",
+      "unitName": "Hatboro-Horsham School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4006",
+      "portalName": "Hempfield Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Hempfield Area School District",
+      "seats": null
+    },
+    {
+      "orgId": "4131",
+      "portalName": "Hempfield School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Hempfield School District",
+      "seats": null
+    },
+    {
+      "orgId": "4312",
+      "portalName": "Hopewell Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182511",
+      "unitName": "Hopewell Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3987",
+      "portalName": "Huntingdon Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210890",
+      "unitName": "Huntingdon Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4298",
+      "portalName": "Huntingdon County Career and Technology",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Huntingdon County Career and Technology",
+      "seats": null
+    },
+    {
+      "orgId": "4100",
+      "portalName": "Intermediate Unit 1",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Intermediate Unit 1",
+      "seats": null
+    },
+    {
+      "orgId": "4116",
+      "portalName": "Iroquois School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182586",
+      "unitName": "Iroquois School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4085",
+      "portalName": "Jeannette City School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112802",
+      "unitName": "Jeannette City School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3920",
+      "portalName": "Jefferson-Morgan School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182597",
+      "unitName": "Jefferson-Morgan School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3960",
+      "portalName": "Jenkintown School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:212850",
+      "unitName": "Jenkintown School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4151",
+      "portalName": "Jersey Shore Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182632",
+      "unitName": "Jersey Shore Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4310",
+      "portalName": "Jim Thorpe Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118460",
+      "unitName": "Jim Thorpe Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4314",
+      "portalName": "Juniata County School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182604",
+      "unitName": "Juniata County School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4081",
+      "portalName": "Kane Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:188537",
+      "unitName": "Kane Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4122",
+      "portalName": "Keystone Central School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Keystone Central School District",
+      "seats": null
+    },
+    {
+      "orgId": "3992",
+      "portalName": "Kiski Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118566",
+      "unitName": "Kiski Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3948",
+      "portalName": "Lancaster County Career & Technology Center",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Lancaster County Career & Technology Center",
+      "seats": null
+    },
+    {
+      "orgId": "4101",
+      "portalName": "Lancaster-Lebanon IU 13",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Lancaster-Lebanon IU 13",
+      "seats": null
+    },
+    {
+      "orgId": "4147",
+      "portalName": "Laurel School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:212775",
+      "unitName": "Laurel School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4326",
+      "portalName": "Lebanon County Career & Technology Center",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Lebanon County Career & Technology Center",
+      "seats": null
+    },
+    {
+      "orgId": "4003",
+      "portalName": "Lebanon School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:134381",
+      "unitName": "Lebanon School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4105",
+      "portalName": "Leechburg Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:188526",
+      "unitName": "Leechburg Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4012",
+      "portalName": "Lehigh Career & Technical Institute",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Lehigh Career & Technical Institute",
+      "seats": null
+    },
+    {
+      "orgId": "4302",
+      "portalName": "Lehigh Valley Academy Regional Charter School",
+      "state": "PA",
+      "boardKind": "charter_school",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Lehigh Valley Academy Regional Charter School",
+      "seats": null
+    },
+    {
+      "orgId": "3995",
+      "portalName": "Lehighton Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203662",
+      "unitName": "Lehighton Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4099",
+      "portalName": "Lenape Technical School",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Lenape Technical School",
+      "seats": null
+    },
+    {
+      "orgId": "4098",
+      "portalName": "Lower Dauphin School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182573",
+      "unitName": "Lower Dauphin School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4065",
+      "portalName": "Lower Moreland Township School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112788",
+      "unitName": "Lower Moreland Township School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3934",
+      "portalName": "Manheim Central School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Manheim Central School District",
+      "seats": null
+    },
+    {
+      "orgId": "4064",
+      "portalName": "Manheim Township School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Manheim Township School District",
+      "seats": null
+    },
+    {
+      "orgId": "4107",
+      "portalName": "Marion Center Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118502",
+      "unitName": "Marion Center Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4040",
+      "portalName": "McKeesport Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210865",
+      "unitName": "McKeesport Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4025",
+      "portalName": "Meyersdale Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203684",
+      "unitName": "Meyersdale Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4106",
+      "portalName": "Mid Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118507",
+      "unitName": "Mid Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3978",
+      "portalName": "Midd-West School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182679",
+      "unitName": "Midd-West School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4080",
+      "portalName": "Middle Bucks Institute of Technology",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Middle Bucks Institute of Technology",
+      "seats": null
+    },
+    {
+      "orgId": "4296",
+      "portalName": "Mifflin County Academy of Science and Technology",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Mifflin County Academy of Science and Technology",
+      "seats": null
+    },
+    {
+      "orgId": "3999",
+      "portalName": "Mifflin County School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118530",
+      "unitName": "Mifflin County School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4293",
+      "portalName": "Mifflinburg Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210909",
+      "unitName": "Mifflinburg Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3958",
+      "portalName": "Millersburg Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118480",
+      "unitName": "Millersburg Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3931",
+      "portalName": "Millville Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118473",
+      "unitName": "Millville Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4009",
+      "portalName": "Milton Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118541",
+      "unitName": "Milton Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4123",
+      "portalName": "Mohawk Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112776",
+      "unitName": "Mohawk Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4327",
+      "portalName": "Monroe Career & Technical Institute",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Monroe Career & Technical Institute",
+      "seats": null
+    },
+    {
+      "orgId": "3966",
+      "portalName": "Montgomery County IU",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Montgomery County IU",
+      "seats": null
+    },
+    {
+      "orgId": "3988",
+      "portalName": "Montoursville Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182633",
+      "unitName": "Montoursville Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4000",
+      "portalName": "Mount Union Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118499",
+      "unitName": "Mount Union Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4029",
+      "portalName": "Mt. Lebanon School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182493",
+      "unitName": "Mount Lebanon School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4303",
+      "portalName": "Muhlenberg School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118443",
+      "unitName": "Muhlenberg School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3964",
+      "portalName": "Nazareth Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:188539",
+      "unitName": "Nazareth Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4311",
+      "portalName": "Neshannock Township School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182617",
+      "unitName": "Neshannock Township School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3968",
+      "portalName": "New Hope-Solebury School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182528",
+      "unitName": "New Hope Solebury School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3974",
+      "portalName": "North Hills School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118430",
+      "unitName": "North Hills School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4013",
+      "portalName": "North Penn School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203682",
+      "unitName": "North Penn School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4027",
+      "portalName": "North Star School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210904",
+      "unitName": "North Star School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4036",
+      "portalName": "Northampton Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:202539",
+      "unitName": "Northampton Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4328",
+      "portalName": "Northeast Bradford School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203658",
+      "unitName": "Northeast Bradford School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4132",
+      "portalName": "Northern Lebanon School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182620",
+      "unitName": "Northern Lebanon School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3965",
+      "portalName": "Northern Tioga School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182686",
+      "unitName": "Northern Tioga School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4048",
+      "portalName": "Northwestern School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203670",
+      "unitName": "Northwestern School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3983",
+      "portalName": "Norwin School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203689",
+      "unitName": "Norwin School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3959",
+      "portalName": "Palisades School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182532",
+      "unitName": "Palisades School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4309",
+      "portalName": "Panther Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118461",
+      "unitName": "Panther Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4120",
+      "portalName": "Parkland School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118512",
+      "unitName": "Parkland School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4318",
+      "portalName": "Parkway West Career and Technology Center",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Parkway West Career and Technology Center",
+      "seats": null
+    },
+    {
+      "orgId": "3956",
+      "portalName": "Pen Argyl Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182659",
+      "unitName": "Pen Argyl Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3973",
+      "portalName": "Penn-Trafford School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182706",
+      "unitName": "Penn Trafford School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3953",
+      "portalName": "Pennridge School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203660",
+      "unitName": "Pennridge School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4292",
+      "portalName": "Pennsbury School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182533",
+      "unitName": "Pennsbury School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4076",
+      "portalName": "Philipsburg-Osceola Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182560",
+      "unitName": "Philipsburg-Osceola Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4002",
+      "portalName": "Pleasant Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118531",
+      "unitName": "Pleasant Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4047",
+      "portalName": "Pottsville Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182674",
+      "unitName": "Pottsville Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4015",
+      "portalName": "Quakertown Community School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118456",
+      "unitName": "Quakertown Community School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4014",
+      "portalName": "Reading Muhlenberg CTC",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Reading Muhlenberg CTC",
+      "seats": null
+    },
+    {
+      "orgId": "4139",
+      "portalName": "Reading School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210872",
+      "unitName": "Reading School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4395",
+      "portalName": "Redbank Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182556",
+      "unitName": "Redbank Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3938",
+      "portalName": "Reynolds School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203678",
+      "unitName": "Reynolds School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4097",
+      "portalName": "Richland School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182540",
+      "unitName": "Richland School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4087",
+      "portalName": "Ridgway Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:212849",
+      "unitName": "Ridgway Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4111",
+      "portalName": "Ringgold School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:202544",
+      "unitName": "Ringgold School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4031",
+      "portalName": "Riverview School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:211591",
+      "unitName": "Riverview School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3962",
+      "portalName": "Salisbury-Elk Lick School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210905",
+      "unitName": "Salisbury-Elk Lick School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4086",
+      "portalName": "Sayre Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182525",
+      "unitName": "Sayre Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4083",
+      "portalName": "School District of Springfield Township",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "School District of Springfield Township",
+      "seats": null
+    },
+    {
+      "orgId": "3952",
+      "portalName": "Schuylkill IU 29",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Schuylkill IU 29",
+      "seats": null
+    },
+    {
+      "orgId": "4016",
+      "portalName": "Seneca Highlands IU9",
+      "state": "PA",
+      "boardKind": "intermediate_unit",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Seneca Highlands IU9",
+      "seats": null
+    },
+    {
+      "orgId": "3939",
+      "portalName": "Shanksville-Stonycreek School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210906",
+      "unitName": "Shanksville-Stonycreek School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4301",
+      "portalName": "Sharon City School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182641",
+      "unitName": "Sharon City School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4046",
+      "portalName": "Sharpsville Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118528",
+      "unitName": "Sharpsville Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4049",
+      "portalName": "Shikellamy School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118542",
+      "unitName": "Shikellamy School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3946",
+      "portalName": "Somerset Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182682",
+      "unitName": "Somerset Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4010",
+      "portalName": "Souderton Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118532",
+      "unitName": "Souderton Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3979",
+      "portalName": "South Eastern School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112806",
+      "unitName": "South Eastern School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4096",
+      "portalName": "South Park School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210867",
+      "unitName": "South Park School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4078",
+      "portalName": "Southeast Delco School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118483",
+      "unitName": "Southeast Delco School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4053",
+      "portalName": "Southern Columbia Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112761",
+      "unitName": "Southern Columbia Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4038",
+      "portalName": "Southern Lehigh School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118513",
+      "unitName": "Southern Lehigh School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3969",
+      "portalName": "Southern York County School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210914",
+      "unitName": "Southern York County School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3963",
+      "portalName": "Spring Cove School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210877",
+      "unitName": "Spring Cove School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4141",
+      "portalName": "Spring Grove Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182712",
+      "unitName": "Spring Grove Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3998",
+      "portalName": "State College Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203663",
+      "unitName": "State College Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3996",
+      "portalName": "Sto-Rox School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118425",
+      "unitName": "Sto-Rox School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3981",
+      "portalName": "Stroudsburg Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:211596",
+      "unitName": "Stroudsburg Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4118",
+      "portalName": "SUN Area Technical Institute",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "SUN Area Technical Institute",
+      "seats": null
+    },
+    {
+      "orgId": "4054",
+      "portalName": "Susquehanna County Career & Tech Center",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Susquehanna County Career & Tech Center",
+      "seats": null
+    },
+    {
+      "orgId": "4033",
+      "portalName": "Susquehanna Township School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "several",
+      "unitKey": null,
+      "unitName": "Susquehanna Township School District",
+      "seats": null
+    },
+    {
+      "orgId": "4113",
+      "portalName": "Susquenita School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182664",
+      "unitName": "Susquenita School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4030",
+      "portalName": "The School District of Lancaster",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182609",
+      "unitName": "Lancaster School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3940",
+      "portalName": "Tri-Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182677",
+      "unitName": "Tri Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4119",
+      "portalName": "Trinity Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182697",
+      "unitName": "Trinity Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4109",
+      "portalName": "Troy Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210878",
+      "unitName": "Troy Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3955",
+      "portalName": "Tunkhannock Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182709",
+      "unitName": "Tunkhannock Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4007",
+      "portalName": "Tuscarora School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182593",
+      "unitName": "Tuscarora School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4024",
+      "portalName": "Tyrone Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210876",
+      "unitName": "Tyrone Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4028",
+      "portalName": "Upper Bucks County Technical School",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "Upper Bucks County Technical School",
+      "seats": null
+    },
+    {
+      "orgId": "3984",
+      "portalName": "Upper Moreland Township School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118533",
+      "unitName": "Upper Moreland Township School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4133",
+      "portalName": "Valley Grove School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118561",
+      "unitName": "Valley Grove School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4034",
+      "portalName": "Wallenpaupack Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182699",
+      "unitName": "Wallenpaupack Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4020",
+      "portalName": "Warren County School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:212776",
+      "unitName": "Warren County School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4149",
+      "portalName": "Warrior Run School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:213081",
+      "unitName": "Warrior Run School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4044",
+      "portalName": "Warwick School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182610",
+      "unitName": "Warwick School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4295",
+      "portalName": "Wayne Highlands School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:112800",
+      "unitName": "Wayne Highlands School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3935",
+      "portalName": "West Chester Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182553",
+      "unitName": "West Chester Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4069",
+      "portalName": "West Jefferson Hills School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:203654",
+      "unitName": "West Jefferson Hills School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3951",
+      "portalName": "West Middlesex Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182642",
+      "unitName": "West Middlesex Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3949",
+      "portalName": "West York Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118570",
+      "unitName": "West York Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4126",
+      "portalName": "Whitehall-Coplay School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182623",
+      "unitName": "Whitehall-Coplay School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4148",
+      "portalName": "Williams Valley School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118552",
+      "unitName": "Williams Valley School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3986",
+      "portalName": "Williamsport Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182634",
+      "unitName": "Williamsport Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4319",
+      "portalName": "Woodland Hills School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:210868",
+      "unitName": "Woodland Hills School District",
+      "seats": 9
+    },
+    {
+      "orgId": "3957",
+      "portalName": "Wyalusing Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:182526",
+      "unitName": "Wyalusing Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4051",
+      "portalName": "Wyomissing Area School District",
+      "state": "PA",
+      "boardKind": "school_district",
+      "matchStatus": "one",
+      "unitKey": "census:118447",
+      "unitName": "Wyomissing Area School District",
+      "seats": 9
+    },
+    {
+      "orgId": "4340",
+      "portalName": "York Academy Regional Charter School",
+      "state": "PA",
+      "boardKind": "charter_school",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "York Academy Regional Charter School",
+      "seats": null
+    },
+    {
+      "orgId": "4056",
+      "portalName": "York County School of Technology",
+      "state": "PA",
+      "boardKind": "career_center",
+      "matchStatus": "none",
+      "unitKey": null,
+      "unitName": "York County School of Technology",
+      "seats": null
+    }
+  ]
+}

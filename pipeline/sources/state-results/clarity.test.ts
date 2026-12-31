@@ -30,12 +30,16 @@ import {
   isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
+  parseClarityDetailXmlElectorate,
+  parseClaritySummaryCsvElectorate,
   parseClaritySummaryJson,
+  parseClaritySummaryZipElectorate,
   parseParticipatingCounties,
   participatingCountyDetailXmlUrl,
   participatingCountySummaryJsonUrl,
   stripLeadingChoiceParty,
   summaryJsonUrl,
+  summaryZipUrl,
 } from './clarity.ts';
 import { listStoredExports, readDateTallies } from './store.ts';
 import type { ClarityElection } from './clarity.ts';
@@ -1352,7 +1356,7 @@ describe('a results source that serves several states', () => {
     expect(contest(generalTallies, 'Democratic Committee Member').partyText).toBeNull();
   });
 
-  it('lists the eight verified official NY Enhanced Voting counties and enables backfillListedDates', async () => {
+  it('lists the verified NY Enhanced Voting counties (including the 2023-2026 backfill) and enables backfillListedDates', async () => {
     const nySource = enhancedVotingSource('NY');
     expect(nySource.backfillListedDates).toBe(true);
     const clarityIa = claritySource('IA', 'county');
@@ -1364,7 +1368,23 @@ describe('a results source that serves several states', () => {
         .filter((entry) => entry.state === 'NY' && entry.election_date === '2026-11-03')
         .map((entry) => entry.county_fips),
     );
-    for (const fips of ['36009', '36019', '36021', '36045', '36051', '36053', '36079', '36105']) {
+    for (const fips of [
+      '36007',
+      '36009',
+      '36015',
+      '36019',
+      '36021',
+      '36045',
+      '36051',
+      '36053',
+      '36055',
+      '36071',
+      '36079',
+      '36083',
+      '36103',
+      '36105',
+      '36117',
+    ]) {
       expect(ny2026.has(fips), fips).toBe(true);
     }
     // Verified official 2023 Enhanced Voting counties (including Broome and Chemung).
@@ -1375,6 +1395,22 @@ describe('a results source that serves several states', () => {
     );
     for (const fips of ['36007', '36015', '36019', '36045', '36053', '36065', '36069', '36087']) {
       expect(ny2023.has(fips), fips).toBe(true);
+    }
+    const nyUrls = new Set(list.filter((e) => e.state === 'NY').map((e) => e.site_url));
+    for (const expectedUrl of [
+      'https://app.enhancedvoting.com/results/public/broome-county-ny/elections/GE23',
+      'https://app.enhancedvoting.com/results/public/broome-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/broome-county-ny/elections/GE2026_20261028105146',
+      'https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/2023GeneralElection',
+      'https://app.enhancedvoting.com/results/public/chemung-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/monroe-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/monroe-county-ny/elections/GE2026',
+      'https://app.enhancedvoting.com/results/public/rensselaer-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/suffolk-county-ny/elections/GE25',
+      'https://app.enhancedvoting.com/results/public/suffolk-county-ny/elections/GE2026_20261028145605',
+      'https://app.enhancedvoting.com/results/public/wayne-county-ny/elections/GE2026',
+    ]) {
+      expect(nyUrls.has(expectedUrl), expectedUrl).toBe(true);
     }
     // Orange County 2023 and 2025 stay excluded until official status is confirmed.
     expect(
@@ -1795,5 +1831,204 @@ describe('a results source that serves several states', () => {
     ]);
     expect(deduped[0]?.tallies.map((t) => t.contestName)).toEqual(['Governor']);
     expect(deduped[1]?.tallies.map((t) => t.contestName)).toEqual(['Town Council Due West']);
+
+    // Multi-county summing across county children when mergeMultiCountyChildren is enabled
+    const merged = dedupeClarityCountyChildren(
+      [
+        {
+          stored: {
+            date: '2025-11-04',
+            objectKey: 'co/county-adams-summary.json',
+            url: 'https://results.enr.clarityelections.com/CO/Adams/124412/367255/json/en/summary.json',
+            sha256: 'b'.repeat(64),
+            etag: null,
+            lastModified: null,
+            fetchedAt: '2026-12-29T00:00:00.000Z',
+          },
+          tallies: [
+            {
+              contestName: 'Joint District 28J Board of Directors',
+              districtText: null,
+              jurisdictionText: 'Adams',
+              partyText: null,
+              electionLabel: '2025 Coordinated',
+              magnitude: 3,
+              candidates: [
+                { name: 'Morgan Sample', partyText: null, votes: 200, writeIn: false },
+                { name: 'Riley Sample', partyText: null, votes: 300, writeIn: false },
+              ],
+              writeInTotal: 2,
+            },
+          ],
+          certifiedStated: false,
+        },
+        {
+          stored: {
+            date: '2025-11-04',
+            objectKey: 'co/county-arapahoe-summary.json',
+            url: 'https://results.enr.clarityelections.com/CO/Arapahoe/124411/367256/json/en/summary.json',
+            sha256: 'c'.repeat(64),
+            etag: null,
+            lastModified: null,
+            fetchedAt: '2026-12-29T00:00:00.000Z',
+          },
+          tallies: [
+            {
+              contestName: 'Joint District 28J Board of Directors',
+              districtText: null,
+              jurisdictionText: 'Arapahoe',
+              partyText: null,
+              electionLabel: '2025 Coordinated',
+              magnitude: 3,
+              candidates: [
+                { name: 'Morgan Sample', partyText: null, votes: 500, writeIn: false },
+                { name: 'Riley Sample', partyText: null, votes: 150, writeIn: false },
+              ],
+              writeInTotal: 5,
+            },
+          ],
+          certifiedStated: false,
+        },
+      ],
+      { mergeMultiCountyChildren: true },
+    );
+    const combinedTallies = merged.flatMap((m) => m.tallies);
+    expect(combinedTallies).toHaveLength(1);
+    expect(combinedTallies[0]?.jurisdictionText).toBeNull();
+    expect(combinedTallies[0]?.writeInTotal).toBe(7);
+    expect(combinedTallies[0]?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Morgan Sample', 700],
+      ['Riley Sample', 450],
+    ]);
+  });
+
+  it('extracts local contest registered voters and ballots cast from county detail.xml and summary.zip while refusing statewide files', async () => {
+    expect(summaryZipUrl(SITE, '355869')).toBe(
+      'https://results.enr.clarityelections.com/PA/Allegheny/122424/355869/reports/summary.zip',
+    );
+
+    const countyXml = Buffer.from(
+      `<?xml version="1.0" encoding="utf-8"?>
+      <ElectionResult>
+        <Region>Maple County</Region>
+        <ElectionName>2026 General Election</ElectionName>
+        <VoterTurnout totalVoters="1000" ballotsCast="650">
+          <Precincts>
+            <Precinct name="P1" totalVoters="300" ballotsCast="200" />
+            <Precinct name="P2" totalVoters="250" ballotsCast="150" />
+            <Precinct name="P3" totalVoters="450" ballotsCast="300" />
+            <Precinct name="P4" totalVoters="0" ballotsCast="0" />
+          </Precincts>
+        </VoterTurnout>
+        <Contest text="County Commissioner District 1 (Vote For 1)" voteFor="1">
+          <Choice text="Avery Pine" totalVotes="210">
+            <VoteType name="Election Day" votes="150">
+              <Precinct name="P1" votes="90" />
+              <Precinct name="P2" votes="60" />
+            </VoteType>
+            <VoteType name="Absentee" votes="60">
+              <Precinct name="P1" votes="40" />
+              <Precinct name="P2" votes="20" />
+            </VoteType>
+          </Choice>
+        </Contest>
+        <Contest text="County Sheriff" voteFor="1">
+          <Choice text="Blair Oak" totalVotes="500">
+            <VoteType name="Election Day" votes="500">
+              <Precinct name="P1" votes="160" />
+              <Precinct name="P2" votes="120" />
+              <Precinct name="P3" votes="220" />
+            </VoteType>
+          </Choice>
+        </Contest>
+        <Contest text="Unsupplied Local Board" voteFor="1">
+          <Choice text="Casey Zero" totalVotes="0">
+            <VoteType name="Election Day" votes="0">
+              <Precinct name="P4" votes="0" />
+            </VoteType>
+          </Choice>
+        </Contest>
+      </ElectionResult>`,
+      'utf8',
+    );
+
+    const xmlElectorate = parseClarityDetailXmlElectorate(countyXml, 'county');
+    expect(xmlElectorate).toEqual([
+      {
+        contestName: 'County Commissioner District 1',
+        county: 'Maple County',
+        registeredVoters: 550,
+        ballotsCast: 350,
+        countyRegistered: 1000,
+        precinctCount: 2,
+        isSubCounty: true,
+        basis: 'at_most',
+      },
+      {
+        contestName: 'County Sheriff',
+        county: 'Maple County',
+        registeredVoters: 1000,
+        ballotsCast: 650,
+        countyRegistered: 1000,
+        precinctCount: 3,
+        isSubCounty: false,
+        basis: 'at_most',
+      },
+    ]);
+
+    // Statewide detail.xml (with <ElectionVoterTurnout>) MUST return empty — never use statewide totals!
+    const statewideXml = Buffer.from(
+      `<?xml version="1.0" encoding="utf-8"?>
+      <ElectionResult>
+        <ElectionName>2026 General Election</ElectionName>
+        <ElectionVoterTurnout totalVoters="2000000" ballotsCast="1200000" />
+        <Contest text="State Representative District 1" voteFor="1">
+          <Choice text="Dana State" totalVotes="5000" />
+        </Contest>
+      </ElectionResult>`,
+      'utf8',
+    );
+    expect(parseClarityDetailXmlElectorate(statewideXml, 'county')).toEqual([]);
+    expect(parseClarityDetailXmlElectorate(countyXml, 'statewide')).toEqual([]);
+
+    // County summary.zip / summary.csv extraction and statewide refusal.
+    const summaryCsv = [
+      'contest name,registered voters,ballots cast',
+      'County Sheriff,1000,650',
+      'Maple School Board District 2 (Vote For 1),420,275',
+      'Zero Supplied Contest,0,0',
+    ].join('\n');
+    const summaryZip = storedZip([{ name: 'summary.csv', data: Buffer.from(summaryCsv, 'utf8') }]);
+    const zipElectorate = await parseClaritySummaryZipElectorate(
+      new Uint8Array(summaryZip),
+      'county',
+      'Maple',
+    );
+    expect(zipElectorate).toEqual([
+      {
+        contestName: 'County Sheriff',
+        county: 'Maple',
+        registeredVoters: 1000,
+        ballotsCast: 650,
+        countyRegistered: 1000,
+        precinctCount: null,
+        isSubCounty: false,
+        basis: 'at_most',
+      },
+      {
+        contestName: 'Maple School Board District 2',
+        county: 'Maple',
+        registeredVoters: 420,
+        ballotsCast: 275,
+        countyRegistered: 1000,
+        precinctCount: null,
+        isSubCounty: true,
+        basis: 'at_most',
+      },
+    ]);
+    expect(parseClaritySummaryCsvElectorate(summaryCsv, 'statewide', null)).toEqual([]);
+    expect(
+      await parseClaritySummaryZipElectorate(new Uint8Array(summaryZip), 'statewide', null),
+    ).toEqual([]);
   });
 });

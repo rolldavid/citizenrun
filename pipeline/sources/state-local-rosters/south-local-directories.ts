@@ -66,13 +66,16 @@ import {
   parseTnMontgomeryLocalDirectoryPdf,
   parseTnPickettLocalDirectoryPdf,
   parseTnScottLocalDirectory,
+  parseTnScottOneidaSchoolBoard,
   parseTnScottSchoolBoard,
+  parseTnScottTownDirectory,
   parseTnSullivanLocalDirectory,
   parseTnTiptonLocalDirectoryPdf,
   parseTnUnicoiLocalDirectoryPdf,
   parseTnVanBurenLocalDirectory,
   parseTnWpCardDirectory,
 } from './south-local-tn.ts';
+import { parseScUpperSavannahRegionalDirectoryPdf } from './sc-upper-savannah.ts';
 import { readFailure, type DirectoryRead, type DirectoryRow } from './types.ts';
 
 export * from './south-local-shared.ts';
@@ -168,6 +171,13 @@ export async function readSouthLocalDirectory(
         break;
       case 'tn-unicoi-local-directory':
         rows = parseTnUnicoiLocalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'sc-upper-savannah-regional-directory':
+        rows = parseScUpperSavannahRegionalDirectoryPdf(pages, {
+          directory: entry.directory,
+          sourceUrl: fetched.finalUrl,
+          readOn: ctx.today,
+        });
         break;
       case 'tn-pickett-local-directory':
         rows = parseTnPickettLocalDirectoryPdf(pages, parseCtx);
@@ -269,6 +279,18 @@ export async function readSouthLocalDirectory(
         break;
       case 'tn-scott-school-board':
         rows = parseTnScottSchoolBoard(html, parseCtx);
+        break;
+      case 'tn-scott-town-of-huntsville':
+        rows = parseTnScottTownDirectory(html, parseCtx, 'Huntsville');
+        break;
+      case 'tn-scott-town-of-oneida':
+        rows = parseTnScottTownDirectory(html, parseCtx, 'Oneida');
+        break;
+      case 'tn-scott-town-of-winfield':
+        rows = parseTnScottTownDirectory(html, parseCtx, 'Winfield');
+        break;
+      case 'tn-scott-oneida-special-school-district':
+        rows = parseTnScottOneidaSchoolBoard(html, parseCtx);
         break;
       case 'tn-van-buren-local-directory':
         rows = parseTnVanBurenLocalDirectory(html, parseCtx);

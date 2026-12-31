@@ -255,10 +255,23 @@ describe('Minnesota special districts', () => {
   });
 
   it('supervisors elected every two years for four-year terms with no group have no known years', () => {
-    // Supervisors serve four years and are elected at every even-year general election; no source
-    // says which seats are up when, so no year is guessed (the seats' years read not known yet).
+    // Metro SWCDs without a cited stagger stay empty, while non-metro SWCD supervisors carry
+    // elected_in_part (Minn. Stat. 103C.315, subd. 2) on every even-year general election.
     expect(elections(ANOKA_SWCD)).toEqual([]);
-    expect(elections(NORTH_ST_LOUIS_SWCD)).toEqual([]);
+    expect(elections(NORTH_ST_LOUIS_SWCD)).toEqual([
+      [
+        'North St Louis Soil and Water Conservation District Supervisor',
+        '2026-11-03',
+        'general',
+        null,
+      ],
+      [
+        'North St Louis Soil and Water Conservation District Supervisor',
+        '2028-11-07',
+        'general',
+        null,
+      ],
+    ]);
   });
 });
 

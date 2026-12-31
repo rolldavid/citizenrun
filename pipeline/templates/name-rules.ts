@@ -107,6 +107,15 @@ export function checkTemplateNameRules(
           scopedUnits,
         );
       }
+      const perPrecinct = entry.per_precinct;
+      if (perPrecinct !== undefined && perPrecinct !== true) {
+        testPattern(
+          `government_types.${String(i)}.offices.${String(j)}.per_precinct.name_pattern`,
+          perPrecinct.name_pattern,
+          type.kind,
+          scopedUnits,
+        );
+      }
     });
   });
 

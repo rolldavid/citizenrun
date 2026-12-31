@@ -7,6 +7,8 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:IA';
 const STATE_FIPS = '19';
@@ -19,7 +21,7 @@ export type IaResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 /** Optional trailing party marker in Clarity primary exports (` - Democratic`, ` - Democratic Party`, ` (REP)`). */
@@ -516,18 +518,24 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
       if (district === null) return null;
       const districtNum = readNumber(m, row);
       const base = normaliseOfficeText(district.name);
-      const expectedTitle =
-        districtNum === null
-          ? `${base} board of directors`
-          : `${base} board of directors, district ${String(districtNum)}`;
+      const offices = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === district.key &&
+          office.officeTypeId === 'school-board',
+      );
+      if (districtNum !== null) {
+        const expectedTitle = `${base} board of directors, district ${String(districtNum)}`;
+        return resolveBoardSeat({
+          offices,
+          matched: offices.filter((office) => normaliseOfficeText(office.title) === expectedTitle),
+          seat: { kind: 'district', value: districtNum },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+      }
+      const expectedTitle = `${base} board of directors`;
       return pickOne(
-        parse.offices.filter(
-          (office) =>
-            !office.placeholder &&
-            office.jurisdictionKey === district.key &&
-            office.officeTypeId === 'school-board' &&
-            normaliseOfficeText(office.title) === expectedTitle,
-        ),
+        offices.filter((office) => normaliseOfficeText(office.title) === expectedTitle),
         row,
         parse,
       );
@@ -660,21 +668,25 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
       );
       if (ward !== '') {
         const expectedTitle = `${cityTitle} council, ward ${String(Number(ward))}`;
-        return pickOne(
-          councilOffices.filter((office) => normaliseOfficeText(office.title) === expectedTitle),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: councilOffices,
+          matched: councilOffices.filter(
+            (office) => normaliseOfficeText(office.title) === expectedTitle,
+          ),
+          seat: { kind: 'ward', value: Number(ward) },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       if (atLarge) {
-        const explicitAtLarge = pickOne(
-          councilOffices.filter(
+        const resolved = resolveBoardSeat({
+          offices: councilOffices,
+          matched: councilOffices.filter(
             (office) => normaliseOfficeText(office.title) === `${cityTitle} council, at large`,
           ),
-          row,
-          parse,
-        );
-        if (explicitAtLarge !== null) return explicitAtLarge;
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+        if (resolved !== null) return resolved;
         const hasWardSeats = councilOffices.some((office) =>
           /,\s*(?:ward|district)\s+\d+$/u.test(normaliseOfficeText(office.title)),
         );
@@ -683,6 +695,96 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
       return pickOne(
         councilOffices.filter(
           (office) => normaliseOfficeText(office.title) === `${cityTitle} council`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-hospital-trustees',
+    test: rx(
+      `(?:(?<city>.+?)(?: - | ))?(?:city )?hospital(?: board of)? trustees?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} hospital board of trustees`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-park-board',
+    test: rx(
+      `(?:(?<city>.+?)(?: - | ))?park (?:board(?: member)?|commissioner|trustee)s?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} park board`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-treasurer',
+    test: rx(`(?:(?<city>.+?)(?: - | ))?city treasurer${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} treasurer`,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-library-trustees',
+    test: rx(
+      `(?:(?<city>.+?)(?: - | ))?(?:city |public )?library(?: board of)? trustees?${TERM_TAIL}${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === `${cityTitle} library board of trustees`,
         ),
         row,
         parse,
@@ -744,10 +846,20 @@ export function iaResultsRuleOf(
   return null;
 }
 
-/** The slug of the one Iowa office a results contest places; null when none or several fit. */
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+/** The office slug and optional seat label of the one Iowa office a results contest places; null when none or several fit. */
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'IA') return null;
   const found = iaResultsRuleOf(row.office_text);
   if (found === null) return null;
-  return found.rule.resolve(found.match, row, parse);
+  const placed = found.rule.resolve(found.match, row, parse);
+  if (placed === null) return null;
+  return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+}
+
+/** The slug of the one Iowa office a results contest places; null when none or several fit. */
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

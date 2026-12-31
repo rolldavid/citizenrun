@@ -1,0 +1,10 @@
+{
+  "url": "https://schoollandtrust.schools.utah.gov/api/fallrequirementspublicreport/public-report/110796/2027",
+  "fetchedAt": "2026-12-27T11:14:20.000Z",
+  "sha256": "0117ea541b54f18f94a8e22dbea3acfe38b659212193dca5fe230c2be523f2d9",
+  "contentType": "application/json",
+  "originalSha256": "f3e2e9c6be9eb0650eadf63cfd7d8524cb9fb5646103dc4652ccc64de9b06c77",
+  "transformations": [
+    "Bundled 3 Alpine District reports and nulled phone, email, and submittedBy"
+  ]
+}

@@ -1,7 +1,7 @@
 // Permanent self-updating engine spine:
 // 1. All-season statutory handover calendar (`data/turnover-windows.yaml`) covering all 51
 //    jurisdictions across January, Spring, Mid-Year, and Post-Election windows, driving automatic
-//    post-turnover verification checkpoints (`term_start + 3d`, `+10d`, `+21d`).
+//    post-turnover verification checkpoints (`term_start + 7d`, `+21d`, `+45d`).
 // 2. 18-lane office retrieval routes (`OfficeFieldRouteSchema`) with automatic failover to an
 //    independent public publisher fallback when `consecutive_failures >= 3` or site-health reports
 //    a broken/dead/sold primary host.
@@ -33,6 +33,7 @@ import type {
 import { RouteUrlSchema } from '../../stages/derive/office-watch.ts';
 import type { OfficeWatchFieldName } from '../../stages/derive/office-watch.ts';
 import { addCalendarDays } from '../../stages/shared/turnover.ts';
+import { computeNextBodyReadOn } from '../../crawl/body-freshness-clock.ts';
 import { normalizeHealthHost } from './site-health.ts';
 import type { SiteHealthHostSnapshot, SiteHealthSnapshot } from './site-health.ts';
 
@@ -42,7 +43,9 @@ export const TURNOVER_WINDOWS_FILE = 'turnover-windows.yaml';
 export const FAILOVER_FAILURE_THRESHOLD = 3;
 
 /** Default post-turnover verification checkpoints in days after statutory `term_start`. */
-export const DEFAULT_POST_TURNOVER_OFFSETS_DAYS = [3, 10, 21] as const;
+export const DEFAULT_POST_TURNOVER_OFFSETS_DAYS = [7, 21, 45] as const;
+
+export { computeNextBodyReadOn };
 
 /** All 18 engine-spine data lanes tracked per office for self-updating retrieval and gap latching. */
 export const ENGINE_SPINE_DATA_LANES = [
@@ -635,7 +638,7 @@ export function resolveWindowTermStart(
   return `${String(year)}-${window.typical_term_start_md}`;
 }
 
-/** Computes exact post-turnover verification ISO dates (`term_start + 3d`, `+10d`, `+21d`). */
+/** Computes exact post-turnover verification ISO dates (`term_start + 7d`, `+21d`, `+45d` by default). */
 export function postTurnoverCheckDates(
   termStart: string,
   offsetsDays: readonly number[] = DEFAULT_POST_TURNOVER_OFFSETS_DAYS,

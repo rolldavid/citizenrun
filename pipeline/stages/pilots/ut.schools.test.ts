@@ -148,7 +148,7 @@ describe('UT school and education boards', () => {
     }
     const board = officeTitled('Salt Lake City School District Board of Education');
     expect(board.partisan).toBe(false);
-    expect(board.term_years).toBeNull();
+    expect(board.term_years).toBe(4);
     expect(board.district_key).toBe('tiger:unsd:4900870');
   });
 

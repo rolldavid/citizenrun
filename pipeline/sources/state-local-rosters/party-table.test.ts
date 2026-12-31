@@ -60,11 +60,21 @@ describe('joinOfficialPartyTable', () => {
     });
   });
 
-  it('never overwrites an existing party, never assigns on nonpartisan offices, and drops conflicts', () => {
+  it('keeps agreeing existing party, flags disagreements so neither is shown, never assigns on nonpartisan or unmarked offices, and drops conflicts', () => {
     const res = joinOfficialPartyTable(
       [
-        target({ personKey: 'p-known', currentParty: 'republican' }),
+        target({ personKey: 'p-known-agree', currentParty: 'democratic' }),
+        target({
+          personKey: 'p-known-disagree',
+          officeKey: 'wi-dane-treasurer',
+          office: 'County Treasurer',
+          fullName: 'Morgan Vale',
+          firstName: 'Morgan',
+          lastName: 'Vale',
+          currentParty: 'republican',
+        }),
         target({ personKey: 'p-nonpartisan', officePartisan: false }),
+        target({ personKey: 'p-unmarked', officePartisan: null }),
         target({
           personKey: 'p-conflict',
           officeKey: 'wi-dane-sheriff',
@@ -76,6 +86,12 @@ describe('joinOfficialPartyTable', () => {
       ],
       [
         row(),
+        row({
+          office: 'County Treasurer',
+          fullName: 'Morgan Vale',
+          partyPrinted: 'D',
+          partyKey: 'democratic',
+        }),
         row({
           office: 'Sheriff',
           fullName: 'Alex Example',
@@ -92,12 +108,18 @@ describe('joinOfficialPartyTable', () => {
       ],
     );
     expect(res.fills).toEqual([]);
+    expect(res.disagreements).toHaveLength(2);
+    expect(res.disagreements.find((d) => d.personKey === 'p-known-disagree')).toMatchObject({
+      parties: ['democratic', 'republican'],
+      clearsExistingParty: true,
+    });
     expect(res.counts).toMatchObject({
-      matched: 3,
+      matched: 5,
       filled: 0,
       already_known: 1,
-      nonpartisan_skipped: 1,
-      ambiguous: 1,
+      nonpartisan_skipped: 2,
+      ambiguous: 2,
+      disagreements: 2,
     });
   });
 

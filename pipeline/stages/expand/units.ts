@@ -251,23 +251,30 @@ export function mergeAddedUnits(
     }
 
     const ownDistrictKey =
-      entry.county_geoid !== null
-        ? `county_approx:${entry.key}`
-        : `parent_fallback:${entry.key}:all`;
+      entry.kind === 'city' && entry.place_geoid
+        ? `tiger:place:${entry.place_geoid}`
+        : entry.county_geoid !== null
+          ? `county_approx:${entry.key}`
+          : `parent_fallback:${entry.key}:all`;
     const unit: ExpandUnit = {
       key: entry.key,
-      kind: 'special_district',
+      kind: entry.kind,
       name: entry.name,
       population: null,
       censusActive: true,
       timezone: opts.defaultTimezone ?? null,
       unitTypeCode: null,
-      functionName: entry.district_type,
+      functionName: entry.kind === 'special_district' ? entry.district_type : null,
       schoolLevel: null,
       countyGeoid: entry.county_geoid,
-      placeGeoid: null,
+      placeGeoid: entry.place_geoid ?? null,
       ownDistrictKey,
-      exactViaKeys: entry.county_geoid !== null ? [`tiger:county:${entry.county_geoid}`] : [],
+      exactViaKeys:
+        entry.kind === 'city' && entry.place_geoid
+          ? [`tiger:place:${entry.place_geoid}`]
+          : entry.county_geoid !== null
+            ? [`tiger:county:${entry.county_geoid}`]
+            : [],
       stateRegisterId: entry.state_register_id,
       verifiedBoardSize: entry.board_size,
     };

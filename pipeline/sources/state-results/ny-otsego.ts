@@ -11,9 +11,11 @@ import type { RunContext } from '../../lib/runner.ts';
 import { evaluateCanvassCertification, parseCountyCanvassPdf } from './county-canvass-pdf.ts';
 import {
   ContestAccumulator,
+  cleanCanvassContestTitle,
   cleanCell,
   decodeText,
   fetchPage,
+  isCanvassTitleNoiseLine,
   parseSeatCountFromTitle,
   parseVoteForInstruction,
   sortTallies,
@@ -41,14 +43,18 @@ const PARTY_CODE_MAP: Readonly<Record<string, string | null>> = {
   REP: 'REP',
   REPUBLICAN: 'REP',
   R: 'REP',
-  CON: 'CON',
-  CONSERVATIVE: 'CON',
-  C: 'CON',
+  CON: 'Conservative',
+  CONSERVATIVE: 'Conservative',
+  CRV: 'Conservative',
+  C: 'Conservative',
   WFP: 'WFP',
   WOR: 'WFP',
+  WF: 'WFP',
   'WORKING FAMILIES': 'WFP',
-  IND: 'IND',
-  INDEPENDENT: 'IND',
+  IND: 'Independence',
+  INDEPENDENCE: 'Independence',
+  IDP: 'Independence',
+  INDEPENDENT: 'Independence',
   LIB: 'LIB',
   LIBERTARIAN: 'LIB',
   GRN: 'GRN',
@@ -289,11 +295,12 @@ export async function parseOtsegoResults(
   let pendingHeading: string | null = null;
 
   const openRace = (titleRaw: string, mag: number | null): OpenRace | null => {
-    const cleaned = titleRaw
+    const stripped = titleRaw
       .replace(/\(\s*(?:vote\s+for|elect)\b[^)]*\)/giu, '')
       .replace(/\s*[-–]\s*(?:vote\s+for|elect)\b.*$/iu, '')
       .replace(/\s+/gu, ' ')
       .trim();
+    const cleaned = cleanCanvassContestTitle(stripped);
     if (cleaned === '' || BALLOT_QUESTION_RE.test(cleaned)) {
       return null;
     }
@@ -309,7 +316,7 @@ export async function parseOtsegoResults(
   };
 
   for (const line of lines) {
-    if (SKIP_CUMULATIVE_LINE.test(line)) {
+    if (SKIP_CUMULATIVE_LINE.test(line) || isCanvassTitleNoiseLine(line)) {
       pendingHeading = null;
       continue;
     }
@@ -373,8 +380,9 @@ export async function parseOtsegoResults(
     }
 
     // Potential contest heading.
-    if (line.length <= 160 && !/^\d/u.test(line)) {
-      pendingHeading = line;
+    const cleanedHeading = cleanCanvassContestTitle(line);
+    if (cleanedHeading !== '' && cleanedHeading.length <= 160 && !/^\d/u.test(cleanedHeading)) {
+      pendingHeading = cleanedHeading;
     } else {
       pendingHeading = null;
     }

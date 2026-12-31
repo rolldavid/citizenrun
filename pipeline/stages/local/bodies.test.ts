@@ -22,6 +22,7 @@ import {
   bodyFacts,
   bodyOfficeOf,
   canKeepNonLosingIncumbents,
+  classifyMemberCurrency,
   cleanBodyMemberName,
   hasPreTermStartBaseline,
   isUnitDirectionPlaceName,
@@ -38,6 +39,7 @@ import {
   shouldHoldPostElectionPageMember,
   stripUnitNameFromTitle,
   termRunsPastStart,
+  unitHomePageContactFacts,
   winnerKeyForBody,
 } from './bodies.ts';
 import type { BodyOffice, RecentOfficeTermStart, StoredBodyPage } from './bodies.ts';
@@ -2504,6 +2506,81 @@ describe('post-election undated-page guard', () => {
     expect(kitsapOut.members.map((m) => m.name)).toEqual(['Jordan Sample', 'Taylor Sample']);
     expect(kitsapOut.counts['members_place_name_held']).toBe(3);
   });
+
+  it('copies official own-site contact_url from stored home pages where empty while keeping bodies.ts first and excluding judges and prosecutors', () => {
+    const bigUnit = 'census:510901';
+    const smallUnit = 'census:510902';
+    const bigSite = 'https://www.bigcity.example.gov/';
+    const smallSite = 'https://www.smalltown.example.gov/';
+
+    const offices: BodyOffice[] = [
+      office('va-bigcity-council', bigUnit, 'city-council', 'Big City Council', 5),
+      office('va-bigcity-mayor', bigUnit, 'mayor', 'Big City Mayor', 1),
+      office('va-bigcity-judge', bigUnit, 'trial-judge', 'Big City Circuit Judge', 1),
+      office('va-bigcity-da', bigUnit, 'district-attorney', "Big City Commonwealth's Attorney", 1),
+      office('va-smalltown-council', smallUnit, 'city-council', 'Small Town Council', 5),
+    ];
+
+    const pages = new Map<string, StoredBodyPage>([
+      [
+        bigSite,
+        stored(
+          bigSite,
+          `<!doctype html><html><head><title>City of Big City</title></head><body>
+            <a href="/contact-us">Contact Us</a>
+            <a href="/police/contact">Police Contact</a>
+            <a href="/contact?tab=1">Query Contact</a>
+          </body></html>`,
+        ),
+      ],
+      [
+        smallSite,
+        stored(
+          smallSite,
+          `<!doctype html><html><head><title>Town of Small Town</title></head><body>
+            <a href="/contact">Contact Us</a>
+          </body></html>`,
+        ),
+      ],
+    ]);
+
+    const out = unitHomePageContactFacts({
+      jurisdictions: [
+        {
+          source_key: smallUnit,
+          name: 'Small Town town',
+          state: 'VA',
+          kind: 'city',
+          website: smallSite,
+          population: 2_500,
+          census_active: true,
+        },
+        {
+          source_key: bigUnit,
+          name: 'Big City city',
+          state: 'VA',
+          kind: 'city',
+          website: bigSite,
+          population: 300_000,
+          census_active: true,
+        },
+      ],
+      offices,
+      pages,
+      // Council already got a contact_url from bodies.ts -> must stay untouched.
+      existingContactSlugs: new Set(['va-bigcity-council']),
+    });
+
+    // Big City (larger population) is processed first; only Mayor (not already-filled Council, not Judge, not DA)
+    // and Small Town Council receive homepage contact_url facts.
+    expect(out.facts.map((f) => [f.key, f.field, f.value])).toEqual([
+      ['va-bigcity-mayor', 'contact_url', 'https://www.bigcity.example.gov/contact-us'],
+      ['va-smalltown-council', 'contact_url', 'https://www.smalltown.example.gov/contact'],
+    ]);
+    expect(out.facts.some((f) => f.key === 'va-bigcity-council')).toBe(false);
+    expect(out.facts.some((f) => f.key === 'va-bigcity-judge')).toBe(false);
+    expect(out.facts.some((f) => f.key === 'va-bigcity-da')).toBe(false);
+  });
 });
 
 describe('unit-name seat labels, single-seat executive township guards, and same-page suffixes', () => {
@@ -2712,6 +2789,130 @@ describe('unit-name seat labels, single-seat executive township guards, and same
       'Clara Benton',
       'David Harper',
       'Fiona Reyes',
+    ]);
+  });
+
+  it('classifies members under the 4-proof currency rule and ignores footer copyright years', () => {
+    // 1. Explicit future term end -> current / future_term_end
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Alice Sample',
+        termEnd: '2028-12-31',
+        termQuote: 'Term expires December 31, 2028',
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'future_term_end',
+      seen_on: null,
+    });
+
+    // Footer copyright year must NEVER count as future_term_end or election_year_match.
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Alice Sample',
+        termEnd: '2027',
+        termQuote: 'Copyright © 2027 Sample City. All rights reserved.',
+        memberQuote: 'Alice Sample — Copyright 2026 Sample City',
+        lastRegularElectionYear: 2026,
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'seen_on_day',
+      currency_proof: null,
+      seen_on: '2026-12-29',
+    });
+
+    // 2. Explicit election year match -> current / election_year_match
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Bob Sample',
+        termEnd: null,
+        memberQuote: 'Bob Sample, Elected November 2026',
+        lastRegularElectionYear: 2026,
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'election_year_match',
+      seen_on: null,
+    });
+
+    // 3. Recent meeting minutes within 60 days -> current / recent_minutes_60d (61 days fails)
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Carol Sample',
+        termEnd: null,
+        latestMinutesDate: '2026-11-01',
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'recent_minutes_60d',
+      seen_on: null,
+    });
+    expect(
+      classifyMemberCurrency({
+        memberName: 'Carol Sample',
+        termEnd: null,
+        latestMinutesDate: '2026-10-30',
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'seen_on_day',
+      currency_proof: null,
+      seen_on: '2026-12-29',
+    });
+
+    // 4. Certified result or state official list match -> current / certified_or_state_list
+    expect(
+      classifyMemberCurrency({
+        memberName: 'David Sample',
+        termEnd: null,
+        certifiedOrStateListNames: ['Sample, David'],
+        today: '2026-12-30',
+        checkedAt: '2026-12-29T10:00:00.000Z',
+      }),
+    ).toEqual({
+      currency_status: 'current',
+      currency_proof: 'certified_or_state_list',
+      seen_on: null,
+    });
+
+    // Individual-member expiry keeps other members intact while tagging currency fields in bodyFacts.
+    const sbUnit = 'census:230902';
+    const sbUrl = 'https://www.fixturehamlet.example.gov/council';
+    const sbBody = body(
+      sbUnit,
+      ['city-council'],
+      'City Council',
+      'https://www.fixturehamlet.example.gov/',
+      [{ url: sbUrl, role: 'members' }],
+    );
+    const sbOffice = office('zz-hamlet-council', sbUnit, 'city-council', 'City Council', 3);
+    const html = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Title</th><th>Term Expires</th></tr>
+      <tr><td>Elena Brooks</td><td>Council Member</td><td>2025-12-31</td></tr>
+      <tr><td>Frank Mercer</td><td>Council Member</td><td>2028-12-31</td></tr>
+      <tr><td>Grace Nolan</td><td>Council Member</td><td></td></tr>
+    </table></main>`;
+    const out = bodyFacts({
+      bodies: [sbBody],
+      offices: [sbOffice],
+      pages: new Map([[sbUrl, { url: sbUrl, html, checkedAt: CHECKED }]]),
+      today: TODAY,
+    });
+    // Elena Brooks expired (2025-12-31 < 2026-12-14), Frank Mercer is current (future_term_end), Grace Nolan is seen_on_day.
+    expect(
+      out.members.map((m) => [m.name, m.currency_status, m.currency_proof, m.seen_on]),
+    ).toEqual([
+      ['Frank Mercer', 'current', 'future_term_end', null],
+      ['Grace Nolan', 'seen_on_day', null, '2026-12-13'],
     ]);
   });
 });

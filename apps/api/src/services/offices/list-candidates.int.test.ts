@@ -12,6 +12,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { turnFundingOff } from '../funding/testing/worked-examples.ts';
 import { resetRecordContextCache } from '../records/context.ts';
 import {
   insertFormerSenator,
@@ -48,6 +49,7 @@ function page(officeId: string, limit: number) {
 describe('listOfficeCandidates positions', () => {
   it('every holder and candidate carries positions from one read', async () => {
     const f = await insertRecordFixture(db, { stage: 'listed', auditStatus: 'none' });
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const off = await page(f.officeId, 20);
     expect(off.items.map((item) => item.positions)).toEqual([null]);
     await turnRecordSwitches(db, testApp.deps.clock, { records: true, lists: { US: 'on' } });
@@ -96,6 +98,10 @@ describe('track records of the people an office lists', () => {
   const NOT_KNOWN = { votes: { status: 'not_known', bodies: [] }, funding };
   const OFF = { votes: { status: 'off', bodies: [] }, funding };
 
+  beforeEach(async () => {
+    await turnFundingOff(testApp);
+  });
+
   /** A House race with the fixture's sitting member, a former senator and a newcomer in it. */
   async function race() {
     const m = await insertM16RecordFixture(db);
@@ -122,6 +128,7 @@ describe('track records of the people an office lists', () => {
 
   it('every person has one, off for all or by what is on file for each', async () => {
     const { m, former, newcomer } = await race();
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const off = await page(m.officeId, 20);
     expect(off.items.length).toBeGreaterThanOrEqual(3);
     expect(off.items.every((item) => item.trackRecord.votes.status === 'off')).toBe(true);

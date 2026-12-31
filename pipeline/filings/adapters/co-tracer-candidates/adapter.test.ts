@@ -9,6 +9,7 @@ import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/typ
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext, ParseContext, RawPart } from '../../types.ts';
 import {
+  CO_TRACER_HEADERS_TIMEOUT_MS,
   CO_TRACER_SEARCH_URL,
   combineCoTracerParts,
   coTracerCandidates,
@@ -142,6 +143,7 @@ describe('the Colorado TRACER candidate registrations', () => {
     const terminatedCsv = `${HEAD}\r\n"QUINN, CASEY","Non-Partisan","2027","ARAPAHOE","SCHOOL BOARD DIRECTOR","CHERRY CREEK 5","Inactive","Terminated","20270003"\r\n`;
 
     const bodies: string[] = [];
+    const timeouts: (number | undefined)[] = [];
     let lastStatus = '1';
     const fetcher = {
       userAgent: 'test-agent',
@@ -152,6 +154,7 @@ describe('the Colorado TRACER candidate registrations', () => {
           meta: { status: number; finalUrl: string; contentType: string | null },
         ) => Promise<'done' | 'abort'>,
       ): Promise<StreamResult> {
+        timeouts.push(req.headersTimeoutMs);
         let payload: string;
         if (req.method === 'GET') {
           payload = landingHtml;
@@ -199,6 +202,7 @@ describe('the Colorado TRACER candidate registrations', () => {
       throw new Error('expected snapshot');
     }
     expect(bodies).toHaveLength(4);
+    expect(timeouts).toEqual(Array(5).fill(CO_TRACER_HEADERS_TIMEOUT_MS));
     const saved = await bucket.getBytes(snap.bodyKey);
     if (saved === null) {
       throw new Error('expected saved snapshot body');

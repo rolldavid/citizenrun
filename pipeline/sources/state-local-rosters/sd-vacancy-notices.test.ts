@@ -1,16 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  SD_FILING_CALENDAR_2027,
+  SD_MINUTES_SEARCH_QUERIES,
   SD_PUBLIC_NOTICES_URL,
+  SD_PUBLIC_NOTICE_MINUTES,
   SD_VACANCY_NOTICES,
+  SD_VACANCY_SEARCH_QUERIES,
+  SOURCE_IDS,
   isCurrentWinterVacancyNotice,
+  parseSdMinutesGridHtml,
+  parseSdMinutesPreviewText,
+  parseSdMinutesUnit,
   parseSdVacancyGridHtml,
   parseSdVacancyNoticeText,
   parseSdVacancyUnit,
+  readSdPublicNoticeMinutes,
   readSdVacancyNotices,
   sdJuneElectionDate,
   sdTownshipMeetingDate,
   sdVacancyTermEnd,
+  validateSdFilingCalendar2027,
 } from './sd-vacancy-notices.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -244,5 +254,213 @@ describe('sd-vacancy-notices', () => {
     expect(read.directory).toBe(SD_VACANCY_NOTICES.key);
     expect(read.rows).toHaveLength(3);
     expect(read.counts.droppedContact).toBe(0);
+  });
+
+  it('exports both source IDs, includes will become vacant query, and documents/validates SD_FILING_CALENDAR_2027', () => {
+    expect(SOURCE_IDS).toEqual(['sd-vacancy-notices', 'sd-public-notice-minutes']);
+    expect(SD_VACANCY_SEARCH_QUERIES).toContain('will become vacant');
+    expect(SD_MINUTES_SEARCH_QUERIES).toEqual([
+      'town of',
+      'town board',
+      'trustees',
+      'members present',
+      'school board members present',
+    ]);
+    expect(SD_PUBLIC_NOTICE_MINUTES.key).toBe('sd-public-notice-minutes');
+
+    expect(SD_FILING_CALENDAR_2027.june).toEqual({
+      electionDate: '2027-06-08',
+      municipalityPetitionStart: '2027-02-08',
+      schoolPetitionStart: '2027-01-01',
+      filingDeadlineDate: '2027-03-16',
+      filingDeadlineTime: '17:00',
+    });
+    expect(SD_FILING_CALENDAR_2027.november).toEqual({
+      electionDate: '2027-11-02',
+      municipalityPetitionStart: '2027-07-02',
+      schoolPetitionStart: '2027-06-01',
+      filingDeadlineDate: '2027-08-17',
+      filingDeadlineTime: '17:00',
+    });
+
+    // School notice printing municipal Feb 8 start date is flagged and corrected to Jan 1.
+    const schoolBadDate = validateSdFilingCalendar2027('school_district', 'june', '2027-02-08');
+    expect(schoolBadDate).toMatchObject({
+      mismatch: true,
+      expectedPetitionStart: '2027-01-01',
+      correctedPetitionStart: '2027-01-01',
+      filingDeadlineDate: '2027-03-16',
+      filingDeadlineTime: '17:00',
+    });
+
+    // Town notice printing July 2 on the Nov 2 cycle matches cleanly.
+    const townNovOk = validateSdFilingCalendar2027('town', 'november', '2027-07-02');
+    expect(townNovOk).toMatchObject({
+      mismatch: false,
+      expectedPetitionStart: '2027-07-02',
+      filingDeadlineDate: '2027-08-17',
+    });
+  });
+
+  it('parses SD public-notice minutes grid previews while rejecting truncation, surnames, staff/guests, and school/town collisions', () => {
+    const fakePhone = ['605', '555', '0144'].join('-');
+    const fakeEmail = ['finance', 'example.invalid'].join('@');
+
+    // School district with explicit district number 49-1 never collides with Town of Baltic.
+    expect(
+      parseSdMinutesUnit('Baltic School District 49-1 School Board Regular Meeting Minutes'),
+    ).toEqual({
+      name: 'Baltic School District 49-1',
+      kind: 'school_district',
+      county: null,
+    });
+    // Unnumbered school board notice is held rather than colliding with a town.
+    expect(parseSdMinutesUnit('Baltic School Board Regular Meeting Minutes')).toBeNull();
+    // Town of Baltic classifies as town.
+    expect(parseSdMinutesUnit('Town of Baltic Board of Trustees Regular Meeting')).toEqual({
+      name: 'Baltic',
+      kind: 'town',
+      county: null,
+    });
+
+    const minutesGridHtml = `
+      <html><body>
+      <form action="./Search.aspx" method="post">
+        <input type="hidden" name="__VIEWSTATE" value="m1" />
+        <table id="GridView1">
+          <tr><td>Page 1 of 1 Pages</td></tr>
+          <tr><td>
+            <div>Minnehaha Messenger</div>
+            <div>Thursday, December 17, 2026</div>
+            <div>TOWN OF BALTIC Regular Meeting Minutes. Trustees present: President Avery Pine, Jordan Cedar, Morgan Birch. Also present: Finance Officer Casey Clerk (${fakePhone}, ${fakeEmail}), Guests: Taylor Visitor, Smith.</div>
+            <div><a onclick="location.href='Details.aspx?SID=abc&amp;ID=501'">click 'view' to open the full text.</a></div>
+          </td></tr>
+          <tr><td>
+            <div>Minnehaha Messenger</div>
+            <div>Thursday, December 17, 2026</div>
+            <div>BALTIC SCHOOL DISTRICT 49-1 School Board Minutes. Members present: Quinn Willow, Rowan Spruce, Sage Elm, Dak ...</div>
+            <div><a onclick="location.href='Details.aspx?SID=abc&amp;ID=502'">click 'view' to open the full text.</a></div>
+          </td></tr>
+          <tr><td>
+            <div>Brookings Ledger</div>
+            <div>Wednesday, December 16, 2026</div>
+            <div>ELKTON SCHOOL DISTRICT 06-1 Regular Meeting. School board members present: Riley Oak, Pat Ash, Superintendent Sam Admin, Business Manager Alex Staff.</div>
+            <div><a onclick="location.href='Details.aspx?SID=abc&amp;ID=503'">click 'view' to open the full text.</a></div>
+          </td></tr>
+        </table>
+      </form>
+      </body></html>
+    `;
+
+    const parsed = parseSdMinutesGridHtml(minutesGridHtml, {
+      sourceUrl: SD_PUBLIC_NOTICES_URL,
+      readOn: '2026-12-27',
+    });
+    expect(parsed.noticesRead).toBe(3);
+    expect(
+      parsed.rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.role, r.holder?.full]),
+    ).toEqual([
+      ['town', 'Baltic', 'Town Trustee', 'President', 'Avery Pine'],
+      ['town', 'Baltic', 'Town Trustee', null, 'Jordan Cedar'],
+      ['town', 'Baltic', 'Town Trustee', null, 'Morgan Birch'],
+      [
+        'school_district',
+        'Baltic School District 49-1',
+        'School Board Member',
+        null,
+        'Quinn Willow',
+      ],
+      [
+        'school_district',
+        'Baltic School District 49-1',
+        'School Board Member',
+        null,
+        'Rowan Spruce',
+      ],
+      ['school_district', 'Baltic School District 49-1', 'School Board Member', null, 'Sage Elm'],
+      ['school_district', 'Elkton School District 06-1', 'School Board Member', null, 'Riley Oak'],
+      ['school_district', 'Elkton School District 06-1', 'School Board Member', null, 'Pat Ash'],
+    ]);
+    expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+
+    // Single-word surnames only preview produces zero rows.
+    const surnamesOnly = parseSdMinutesPreviewText(
+      {
+        text: 'Town of Revillo Board of Trustees. Members present: Olson, Nelson, Hanson.',
+        publishedDate: '2026-12-18',
+        sourceUrl: SD_PUBLIC_NOTICES_URL,
+      },
+      '2026-12-27',
+    );
+    expect(surnamesOnly.rows).toEqual([]);
+  });
+
+  it('runs readSdPublicNoticeMinutes using grid previews only without ever opening Details.aspx', async () => {
+    const minutesGridHtml = `
+      <html><body>
+      <form action="./Search.aspx" method="post">
+        <input type="hidden" name="__VIEWSTATE" value="m2" />
+        <table id="GridView1">
+          <tr><td>Page 1 of 1 Pages</td></tr>
+          <tr><td>
+            <div>Grant Gazette</div>
+            <div>Thursday, December 17, 2026</div>
+            <div>Town of Stockholm Town Board Regular Meeting. Members present: Avery Maple, Jordan Birch, Taylor Cedar. Guests: Visitor Person.</div>
+            <div><a onclick="location.href='Details.aspx?SID=xyz&amp;ID=808'">click 'view' to open the full text.</a></div>
+          </td></tr>
+        </table>
+      </form>
+      </body></html>
+    `;
+
+    const seenUrls: string[] = [];
+    const bytesByKey = new Map<string, Uint8Array>();
+    let seq = 0;
+    const ctx = {
+      today: '2026-12-27',
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      bucket: {
+        getBytes: (key: string) => Promise.resolve(bytesByKey.get(key) ?? null),
+      },
+      fetcher: {
+        fetch: (req: { url: string; method?: string }) => {
+          seenUrls.push(req.url);
+          seq += 1;
+          const key = `m:${String(seq)}`;
+          if (req.method === 'POST') {
+            bytesByKey.set(key, new Uint8Array(Buffer.from(minutesGridHtml, 'utf8')));
+            return Promise.resolve({
+              kind: 'ok',
+              finalUrl: 'https://sdpublicnotices.com/(S(s1))/Search.aspx',
+              status: 200,
+              cacheKey: key,
+              contentType: 'text/html',
+            });
+          }
+          bytesByKey.set(key, new Uint8Array(Buffer.from(LANDING_HTML, 'utf8')));
+          return Promise.resolve({
+            kind: 'ok',
+            finalUrl: 'https://sdpublicnotices.com/(S(s1))/default.aspx',
+            status: 200,
+            cacheKey: key,
+            contentType: 'text/html',
+          });
+        },
+      },
+    } as unknown as RunContext;
+
+    const read = await readSdPublicNoticeMinutes(ctx, {
+      queries: ['town of'],
+      maxPagesPerQuery: 1,
+    });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.directory).toBe('sd-public-notice-minutes');
+    expect(seenUrls.some((u) => u.includes('Details.aspx'))).toBe(false);
+    expect(read.rows.map((r) => [r.unit.name, r.holder?.full])).toEqual([
+      ['Stockholm', 'Avery Maple'],
+      ['Stockholm', 'Jordan Birch'],
+      ['Stockholm', 'Taylor Cedar'],
+    ]);
   });
 });

@@ -842,6 +842,7 @@ government_types:
             source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'
             quote: 'To approve or veto any ordinance or resolution as provided in Section 3.10 of this Charter.'
             citation: 'Cuyahoga County Charter art. II, sec. 2.03(4)'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://cuyahogacms.blob.core.windows.net/home/docs/default-source/council/legislation/county-charter/articleii.pdf?sfvrsn=7a0ab7b1_4'

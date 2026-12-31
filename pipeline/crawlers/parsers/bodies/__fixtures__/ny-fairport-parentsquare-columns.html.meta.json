@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fairport.org/boe",
+  "fetchedAt": "2026-12-27T11:07:00.000Z",
+  "sha256": "8cd46d5d252ba85072952eaa1b54cafff4e0bb027a2595e30d36fb35c1b4be82",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "aae221447d3f2f999af1371425ce0e3a08f6762b0161144dfd8aa5ef6c098df5",
+  "transformations": [
+    "Retained page title and main board content; removed scripts, styles, navigation chrome, and forms.",
+    "Redacted all email addresses, mailto/tel links, phone numbers, and street/mailing addresses."
+  ]
+}

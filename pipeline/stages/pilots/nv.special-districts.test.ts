@@ -195,6 +195,7 @@ describe('Nevada special districts', () => {
         true,
         [['soil-water-conservation-board', 5, 4, 'nv_district_conservation', false]],
       ],
+      ['general-improvement-district-ex-officio', false, []],
       [
         'general-improvement-district',
         true,
@@ -202,6 +203,11 @@ describe('Nevada special districts', () => {
       ],
       ['library-district', false, []],
       ['housing-authority', false, []],
+      [
+        'county-hospital-district',
+        true,
+        [['hospital-district-board', 5, 4, 'nv_district_biennial', false]],
+      ],
     ]);
     // Each board is elected in parts with no split a source gives per district (D-993 item 1).
     for (const block of template.special_districts) {
@@ -223,7 +229,8 @@ describe('Nevada special districts', () => {
     }
     expect(Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
       'conservation-district active': 28,
-      'general-improvement-district active': 50,
+      'general-improvement-district active': 49,
+      'general-improvement-district-ex-officio active': 1,
       'general-improvement-district-water active': 10,
       'housing-authority active': 2,
       'irrigation-district active': 3,

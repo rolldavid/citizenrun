@@ -416,10 +416,43 @@ export function alYearDates(html: string): ReadonlyMap<string, string> {
   return out;
 }
 
+/** The turnout summary rows preserved for local electorate extraction rather than emitted as contests. */
+const TURNOUT_SUMMARY_ROW = /^(?:REGISTERED VOTERS|BALLOTS CAST)\b/iu;
 /** The titles that are no contest: registration and turnout counts and the straight-party line. */
 const NOT_A_CONTEST = /^(?:REGISTERED VOTERS|BALLOTS CAST|STRAIGHT PARTY)\b/iu;
 /** A ballot question's choices: `Yes`, `No - Local Amendment No. 1`, `For Proposed Taxation`. */
 const QUESTION_CHOICE = /^(?:yes|no|for|against)\b/iu;
+/** Federal, statewide, and multi-county legislative/judicial titles excluded from single-county electorate sums. */
+const AL_NON_LOCAL_ELECTORATE_TITLE =
+  /\b(?:president|united states senat|u\.?\s*s\.?\s*senat|united states representative|u\.?\s*s\.?\s*representative|congressional|governor|lieutenant governor|attorney general|secretary of state|state treasurer|state auditor|commissioner of agriculture|public service commission|supreme court|court of civil appeals|court of criminal appeals|state board of education|state senat|state representative|house of representatives|circuit court|district attorney|constitutional amendment|statewide amendment|local amendment)\b/iu;
+
+/** Preserved registered-voter and ballot counts for one local contest in an Alabama county workbook. */
+export type AlContestElectorate = {
+  readonly county: string;
+  readonly contestName: string;
+  /** Sum of `REGISTERED VOTERS` over precincts with cells in this contest; null when county reports 0. */
+  readonly registeredVoters: number | null;
+  /** Sum of `BALLOTS CAST` over precincts with cells in this contest (present across all 67 counties). */
+  readonly ballotsCast: number;
+  readonly countyRegistered: number | null;
+  readonly countyBallotsCast: number;
+  readonly precinctCount: number;
+  readonly totalPrecincts: number;
+  readonly isSubCounty: boolean;
+  readonly basis: 'at_most';
+};
+
+/** Preserved `REGISTERED VOTERS` and `BALLOTS CAST` turnout rows plus local contest counts for one AL county. */
+export type AlCountyElectorateSummary = {
+  readonly county: string;
+  readonly hasRegisteredRow: boolean;
+  readonly hasBallotsCastRow: boolean;
+  readonly registeredByColumn: ReadonlyMap<number, number>;
+  readonly ballotsCastByColumn: ReadonlyMap<number, number>;
+  readonly countyRegistered: number | null;
+  readonly countyBallotsCast: number;
+  readonly contests: readonly AlContestElectorate[];
+};
 
 function text(cell: BiffCell | undefined): string {
   return typeof cell === 'string' ? cell.replace(/\s+/gu, ' ').trim() : '';
@@ -465,8 +498,7 @@ function parseAlVoteCell(cell: BiffCell | undefined): number {
   return Number(trimmed);
 }
 
-/** The contest parts of one county's workbook (.xls or .xlsx), a part per title (and party, in a primary); ballot questions left out. */
-export function alCountyParts(entry: string, raw: Uint8Array): readonly Part[] {
+function readAlCountyRows(entry: string, raw: Uint8Array): readonly (readonly BiffCell[])[] {
   let rows: readonly (readonly BiffCell[])[];
   if (/\.xlsx$/iu.test(entry) || (raw[0] === 0x50 && raw[1] === 0x4b)) {
     try {
@@ -483,6 +515,146 @@ export function alCountyParts(entry: string, raw: Uint8Array): readonly Part[] {
   if (!isResultsHeader(header)) {
     fail('a county workbook has a layout the reader does not know');
   }
+  return rows;
+}
+
+function cellHasContestData(cell: BiffCell | undefined): boolean {
+  if (cell === null || cell === undefined) return false;
+  if (typeof cell === 'number') return true;
+  const trimmed = cell.trim();
+  return trimmed !== '' && trimmed !== '-';
+}
+
+/**
+ * Preserves the `REGISTERED VOTERS` and `BALLOTS CAST` rows of one Alabama county workbook
+ * (which `alCountyParts` excludes from candidate tallies) and computes upper-bound (`at_most`)
+ * electorate counts for county-scoped local contests (county commission, county board of
+ * education, and other county/local districts) by summing over every precinct column where the
+ * contest has a cell. Counties reporting all zeros for `REGISTERED VOTERS` emit `null` for
+ * `registeredVoters` while still preserving `ballotsCast`. Statewide and legislative contests
+ * are never emitted here so zero-reporting counties cannot corrupt cross-county sums.
+ */
+export function alCountyElectorate(entry: string, raw: Uint8Array): AlCountyElectorateSummary {
+  const rows = readAlCountyRows(entry, raw);
+  const header = rows[0] ?? [];
+  const county = countyOf(entry);
+
+  const precinctCols: number[] = [];
+  for (let col = 3; col < header.length; col += 1) {
+    if (text(header[col]) !== '') {
+      precinctCols.push(col);
+    }
+  }
+
+  let hasRegisteredRow = false;
+  let hasBallotsCastRow = false;
+  const registeredByColumn = new Map<number, number>();
+  const ballotsCastByColumn = new Map<number, number>();
+  const contestColumns = new Map<string, Set<number>>();
+  const contestChoices = new Map<string, string[]>();
+
+  for (const row of rows.slice(1)) {
+    const title = text(row[0]);
+    if (title === '' && row.every((c) => c === null || (typeof c === 'string' && c.trim() === '')))
+      continue;
+    if (title === '') fail('a row of a county workbook names no contest');
+
+    if (TURNOUT_SUMMARY_ROW.test(title)) {
+      const isRegistered = /^REGISTERED VOTERS\b/iu.test(title);
+      if (isRegistered) hasRegisteredRow = true;
+      else hasBallotsCastRow = true;
+      const target = isRegistered ? registeredByColumn : ballotsCastByColumn;
+      for (const col of precinctCols) {
+        const val = parseAlVoteCell(row[col]);
+        target.set(col, (target.get(col) ?? 0) + val);
+      }
+      continue;
+    }
+    if (NOT_A_CONTEST.test(title)) continue;
+
+    const choice = text(row[2]);
+    if (choice !== '') {
+      const choices = contestChoices.get(title) ?? [];
+      choices.push(choice);
+      contestChoices.set(title, choices);
+    }
+    const cols = contestColumns.get(title) ?? new Set<number>();
+    for (const col of precinctCols) {
+      if (cellHasContestData(row[col])) {
+        cols.add(col);
+      }
+    }
+    contestColumns.set(title, cols);
+  }
+
+  const rawCountyRegistered = [...registeredByColumn.values()].reduce((sum, n) => sum + n, 0);
+  const countyRegistered = hasRegisteredRow && rawCountyRegistered > 0 ? rawCountyRegistered : null;
+  const countyBallotsCast = [...ballotsCastByColumn.values()].reduce((sum, n) => sum + n, 0);
+
+  const contests: AlContestElectorate[] = [];
+  for (const [contestName, cols] of contestColumns) {
+    if (AL_NON_LOCAL_ELECTORATE_TITLE.test(contestName)) continue;
+    const choices = contestChoices.get(contestName) ?? [];
+    if (choices.length > 0 && choices.every((c) => QUESTION_CHOICE.test(c))) continue;
+    if (cols.size === 0) continue;
+
+    let regSum = 0;
+    let balSum = 0;
+    for (const col of cols) {
+      regSum += registeredByColumn.get(col) ?? 0;
+      balSum += ballotsCastByColumn.get(col) ?? 0;
+    }
+    const registeredVoters = countyRegistered !== null && regSum > 0 ? regSum : null;
+    contests.push({
+      county,
+      contestName,
+      registeredVoters,
+      ballotsCast: balSum,
+      countyRegistered,
+      countyBallotsCast,
+      precinctCount: cols.size,
+      totalPrecincts: precinctCols.length,
+      isSubCounty: cols.size < precinctCols.length,
+      basis: 'at_most',
+    });
+  }
+
+  contests.sort((a, b) => a.contestName.localeCompare(b.contestName));
+  return {
+    county,
+    hasRegisteredRow,
+    hasBallotsCastRow,
+    registeredByColumn,
+    ballotsCastByColumn,
+    countyRegistered,
+    countyBallotsCast,
+    contests,
+  };
+}
+
+/** Extracts preserved local contest electorate counts across every county workbook in an AL zip. */
+export async function parseAlElectorateZip(
+  raw: Uint8Array,
+): Promise<readonly AlContestElectorate[]> {
+  return withZip(SOURCE_ID, raw, async (zip) => {
+    const entries = zip.names.filter(
+      (name) => /\.xlsx?$/iu.test(name) && !name.startsWith('__MACOSX') && !name.endsWith('/'),
+    );
+    if (entries.length === 0) fail('the zip holds no county workbook');
+    const out: AlContestElectorate[] = [];
+    for (const entry of entries) {
+      const summary = alCountyElectorate(entry, new Uint8Array(await zip.read(entry)));
+      out.push(...summary.contests);
+    }
+    return out.sort(
+      (a, b) => a.county.localeCompare(b.county) || a.contestName.localeCompare(b.contestName),
+    );
+  });
+}
+
+/** The contest parts of one county's workbook (.xls or .xlsx), a part per title (and party, in a primary); ballot questions left out. */
+export function alCountyParts(entry: string, raw: Uint8Array): readonly Part[] {
+  const rows = readAlCountyRows(entry, raw);
   const county = countyOf(entry);
   const base = entry.slice(entry.lastIndexOf('/') + 1).replace(/\.xlsx?$/iu, '');
   const dash = base.lastIndexOf('-');
@@ -651,3 +823,41 @@ export const SOURCE: StateResultsSource = {
 };
 
 export const alResults: StateResultsSource = SOURCE;
+
+export {
+  AL_COUNTY_FIPS,
+  applyAlCertificationTimeline,
+  canonicalizeAlControlledTitle,
+  classifyAlContestFamily,
+  extractAlSampleBallotContests,
+  isAlInternalPartyContest,
+  normalizeAlCandidateLabel,
+  normalizeAlContestTitle,
+  normalizeAlCountyKey,
+  normalizeAlParty,
+  parseAlCountyPartySlateHtml,
+  partitionAlCertificationAttachments,
+  reconcileAlLocalCandidateChain,
+  reconcileAlReturnsWithSampleBallots,
+  resolveAlCountyFromFilename,
+} from './al-qualifications.ts';
+export type {
+  AlCandidateTimelineState,
+  AlCertificationAttachmentPage,
+  AlContestFamily,
+  AlCountyPartySlateObservation,
+  AlCountyPartySlateStage,
+  AlLocalChainComparison,
+  AlLocalChainRow,
+  AlLocalChainSummary,
+  AlParsedCertificationAttachments,
+  AlPartyCode,
+  AlPdfTextItem,
+  AlReturnRow,
+  AlRevisionEvent,
+  AlSampleBallotObservation,
+  AlSampleMatchResult,
+  AlSampleMatchStatus,
+  AlSampleReconciliationSummary,
+  AlScopeWorkOrder,
+} from './al-qualifications.ts';

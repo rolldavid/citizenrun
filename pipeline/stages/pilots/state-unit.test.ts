@@ -322,6 +322,7 @@ const PILOT_EXPECT: Readonly<
       'pension-board',
       'secretary-of-state',
       'state-appellate-judge',
+      'state-education-board',
       'state-treasurer',
       'statewide-executive-other',
       'trial-judge',

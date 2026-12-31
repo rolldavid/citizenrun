@@ -194,6 +194,7 @@ describe('Colorado special districts', () => {
       ['groundwater-management-district', true],
       ['conservancy-district-flood', false],
       ['appointed-regional-metropolitan-district', false],
+      ['grand-valley-drainage-district', true],
     ]);
   });
 
@@ -204,6 +205,7 @@ describe('Colorado special districts', () => {
         (b) =>
           b.elected.value &&
           b.key !== 'regional-transportation-district' &&
+          b.key !== 'grand-valley-drainage-district' &&
           b.key !== 'conservation-district' &&
           b.key !== 'groundwater-management-district',
       )
@@ -259,6 +261,42 @@ describe('Colorado special districts', () => {
     expect(directors?.seats.district_count?.value).toBe(15);
     expect(directors?.seats.label_pattern).toBe('District {letter}');
     expect(directors?.schedule).toBe('co_district_rtd');
+  });
+
+  it('classifies Grand Valley Drainage District as a three-division resident-elected board while keeping landowner drainage districts excluded', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const grandValley: ExpandUnit = {
+      ...district('GRAND VALLEY DRAINAGE DISTRICT', '51 - DRAINAGE'),
+      key: 'census:143878',
+      ownDistrictKey: 'county_approx:census:143878',
+    };
+    const gvMatch = matchUnit(grandValley, template);
+    expect(gvMatch.kind).toBe('special_district');
+    if (gvMatch.kind === 'special_district') {
+      const block = template.special_districts[gvMatch.index];
+      expect(block?.key).toBe('grand-valley-drainage-district');
+      expect(block?.elected.value).toBe(true);
+      const [office] = block?.offices ?? [];
+      expect(office?.seats.arrangement).toBe('by_district');
+      expect(office?.seats.district_count?.value).toBe(3);
+      expect(office?.seats.label_pattern).toBe('Division {n}');
+      expect(office?.term_years?.value).toBe(3);
+      expect(office?.body_size?.value).toBe(3);
+    }
+
+    const ordinaryDrainage: ExpandUnit = {
+      ...district('ORCHARD MESA DRAINAGE DISTRICT', '51 - DRAINAGE'),
+      key: 'census:143880',
+      ownDistrictKey: 'county_approx:census:143880',
+    };
+    const ordMatch = matchUnit(ordinaryDrainage, template);
+    expect(ordMatch.kind).toBe('special_district');
+    if (ordMatch.kind === 'special_district') {
+      const block = template.special_districts[ordMatch.index];
+      expect(block?.key).toBe('drainage-district');
+      expect(block?.elected.value).toBe(false);
+      expect(block?.offices).toEqual([]);
+    }
   });
 
   it('classifies listing names by function value and name', async () => {

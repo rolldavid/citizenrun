@@ -622,11 +622,11 @@ describe('New Hampshire, the full-state check', () => {
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
-    // Party jurisdictions are made by step 6, not stage 1: the capture's 2 counties x 2 parties,
-    // each with its committee office (10 x 2 = 20 over the state).
+    // Party jurisdictions are made by step 6, not stage 1: the capture's 2 counties x 2 parties
+    // plus the 2 state party units (6 total).
     const party = family('party').expand.jurisdictions.filter((j) => j.kind === 'party');
-    expect(party).toHaveLength(4);
-    for (const j of party) {
+    expect(party).toHaveLength(6);
+    for (const j of party.filter((u) => !u.source_key.includes(':state:'))) {
       expect(officesOf(family('party'), j.source_key), j.source_key).toHaveLength(1);
     }
   });
@@ -720,7 +720,6 @@ describe('New Hampshire statute pass, merged', () => {
     const commission = (county: string) => [
       ['police-jail-budget', 2, RSA('II/30-B/30-B-mrg.htm')],
       ['property-tax-levy', 2, RSA('II/24/24-mrg.htm')],
-      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
       ...(county === 'Coos' ? [['zoning-land-use', 2, RSA('II/28/28-mrg.htm')]] : []),
     ];
     expect(cited('counties', COOS, 'Coos County Commissioner, District 1')).toEqual(
@@ -782,7 +781,6 @@ describe('New Hampshire statute pass, merged', () => {
     expect(cited('municipal', MANCHESTER, 'Mayor, Manchester city')).toEqual([
       ['building-energy-codes', 2, RSA('XII/155-A/155-A-mrg.htm')],
       ['police-jail-budget', 2, RSA('III/47/47-mrg.htm')],
-      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
       ['zoning-land-use', 2, RSA('LXIV/674/674-mrg.htm')],
     ]);
     // Concord Charter § 10: the council regulates campaign reporting by ordinance.
@@ -802,14 +800,12 @@ describe('New Hampshire statute pass, merged', () => {
     // RSA 198:4, 273-A:1, II, 189:1-a, II; RSA 195:5 and 195:12 for a cooperative board.
     expect(cited('schools', ALTON, 'Alton School District School Board')).toEqual([
       ['property-tax-levy', 2, RSA('XV/198/198-mrg.htm')],
-      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
       ['school-governance', 3, RSA('XV/189/189-mrg.htm')],
     ]);
     expect(
       cited('schools', OYSTER_RIVER, 'Oyster River Cooperative School District School Board'),
     ).toEqual([
       ['property-tax-levy', 2, RSA('XV/195/195-mrg.htm')],
-      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
       ['school-governance', 3, RSA('XV/195/195-mrg.htm')],
     ]);
     // A placeholder office takes no powers.

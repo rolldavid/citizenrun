@@ -153,11 +153,11 @@ describe('Georgia special districts', () => {
       ...gaSpecialDistrictsPart.trackSets,
     ]);
     // Twenty-two multi-county districts with one elected supervisor per county (139 entries),
-    // two one- and two-county district blocks with unknown seat count, and three appointed
-    // authority blocks.
-    expect(template.special_districts).toHaveLength(27);
-    expect(entries).toHaveLength(141);
-    expect(template.special_districts.filter((b) => b.elected.value)).toHaveLength(24);
+    // two one- and two-county district blocks with unknown seat count, one Jackson County fire
+    // advisory board block, and three appointed authority blocks.
+    expect(template.special_districts).toHaveLength(28);
+    expect(entries).toHaveLength(142);
+    expect(template.special_districts.filter((b) => b.elected.value)).toHaveLength(25);
     expect(template.special_districts.filter((b) => !b.elected.value).map((b) => b.key)).toEqual([
       'housing-authority',
       'hospital-authority',
@@ -165,9 +165,13 @@ describe('Georgia special districts', () => {
     ]);
     const fixedEntries = entries.filter((e) => e.seat_count_known !== false);
     const unknownSeatEntries = entries.filter((e) => e.seat_count_known === false);
-    expect(fixedEntries).toHaveLength(139);
+    expect(fixedEntries).toHaveLength(140);
     expect(unknownSeatEntries).toHaveLength(2);
-    for (const entry of fixedEntries) {
+    const swcdFixedEntries = fixedEntries.filter(
+      (e) => e.key !== 'jackson-county-fire-advisory-board-posts',
+    );
+    expect(swcdFixedEntries).toHaveLength(139);
+    for (const entry of swcdFixedEntries) {
       expect(entry.office_type).toBe('soil-water-conservation-board');
       expect(entry.seats.count?.value).toBe(1);
       expect(entry.term_years?.value).toBe(4);
@@ -175,6 +179,13 @@ describe('Georgia special districts', () => {
       expect(entry.elected_in_part?.value).toBe(true);
       expect(entry.stagger).toEqual([]);
     }
+    const fireEntry = fixedEntries.find(
+      (e) => e.key === 'jackson-county-fire-advisory-board-posts',
+    );
+    expect(fireEntry?.office_type).toBe('fire-district-board');
+    expect(fireEntry?.seats.count?.value).toBe(5);
+    expect(fireEntry?.term_years?.value).toBe(4);
+    expect(fireEntry?.partisan?.value).toBe(false);
     for (const entry of unknownSeatEntries) {
       expect(entry.office_type).toBe('soil-water-conservation-board');
       expect(entry.seats.count).toBeNull();

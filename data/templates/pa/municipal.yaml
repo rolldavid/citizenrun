@@ -71,11 +71,13 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: Every ordinance enacted by council shall be presented to the mayor for the mayor's approval.
             citation: 8 Pa.C.S. § 3301.3(a)(1)
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
             quote: If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections.
             citation: 8 Pa.C.S. § 3301.3(c)(1)
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
@@ -83,6 +85,10 @@ government_types:
             citation: 8 Pa.C.S. § 1123.1(a)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -115,6 +121,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: borough
       - key: borough-council
         office_type: city-council
         applies_to:
@@ -219,6 +226,10 @@ government_types:
             citation: 8 Pa.C.S. § 1316(a)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -256,6 +267,7 @@ government_types:
           source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
           quote: Biennially, at the municipal election, a sufficient number of members of council shall be elected to fill the places of members whose terms shall, under this part, expire on the first Monday of January following the election.
           citation: 8 Pa.C.S. § 811
+        city_class: borough
       - key: borough-tax-collector
         office_type: city-officer
         applies_to:
@@ -306,6 +318,10 @@ government_types:
             citation: 72 P.S. § 5511.5b (Local Tax Collection Law § 5.2)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1193,6 +1209,10 @@ government_types:
             citation: 8 Pa.C.S. § 1041(b)(1)-(2)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/08/00.010.006.000..HTM'
+          quote: 'To fix the compensation of all of the borough officers, appointees and employees.'
+          citation: '8 Pa.C.S. 1006(6)'
         pay_range:
           min_cents: 0
           max_cents: 200000
@@ -1230,6 +1250,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: borough
       - key: borough-controller
         office_type: city-officer
         applies_to:
@@ -1322,6 +1343,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: borough
       - key: city-mayor
         office_type: mayor
         applies_to:
@@ -1374,11 +1396,13 @@ government_types:
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: The legislative power of every city shall be vested in a council composed of the mayor and council members.
             citation: 11 Pa.C.S. § 11002
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
             quote: The legislative power of every city shall be vested in a council composed of the mayor and council members.
             citation: 11 Pa.C.S. § 11002
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
@@ -1386,6 +1410,10 @@ government_types:
             citation: 11 Pa.C.S. § 12007
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/00.112.008.000..HTM'
+          quote: "Council shall, by ordinance, fix the amount of salary to be paid to the mayor for the mayor's services"
+          citation: '11 Pa.C.S. 11208(a)(2)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1403,6 +1431,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: city-council
         office_type: city-council
         applies_to:
@@ -1515,6 +1544,10 @@ government_types:
             citation: 11 Pa.C.S. § 11804.1(b)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/00.110.016.000..HTM'
+          quote: "Except as provided in subsection (b), a council member shall receive an annual salary for the member's service during the member's term. The salary shall be fixed by ordinance and payable in regular installments."
+          citation: '11 Pa.C.S. 11016(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1537,12 +1570,32 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: city-controller
         office_type: city-officer
         applies_to:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111865
+            - census:111893
+            - census:111991
+            - census:112012
+            - census:112064
+            - census:133509
+            - census:133582
+            - census:133587
+            - census:173796
+            - census:173825
+            - census:173941
+            - census:173991
+            - census:174012
+            - census:174025
+            - census:174047
+            - census:174128
+            - census:191355
+            - census:205261
         title: '{jurisdiction} Controller'
         seats:
           arrangement: at_large
@@ -1587,6 +1640,10 @@ government_types:
             citation: 11 Pa.C.S. § 14341(a) (the pension board invests the pension fund, § 14347)
         pay:
           local: true
+          set_by: council
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/11/00.117.001.000..HTM'
+          quote: 'The city controller shall receive a fixed annual salary set by ordinance in an amount not less than the compensation paid to members of council.'
+          citation: '11 Pa.C.S. 11701(c)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1609,12 +1666,37 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: city-treasurer
         office_type: city-officer
         applies_to:
           name_pattern: ^(?!(Philadelphia|Pittsburgh|Scranton) city$)(.* city|Clairton municipality)$
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:111865
+            - census:111893
+            - census:111991
+            - census:133509
+            - census:133582
+            - census:133593
+            - census:133633
+            - census:173796
+            - census:173825
+            - census:173929
+            - census:173941
+            - census:173991
+            - census:174001
+            - census:174012
+            - census:174015
+            - census:174025
+            - census:174034
+            - census:174047
+            - census:174128
+            - census:191355
+            - census:194880
+            - census:205261
+            - census:213139
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -1681,6 +1763,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: third_class
       - key: philadelphia-council-at-large
         office_type: city-council
         applies_to:
@@ -1791,6 +1874,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: first_class
       - key: philadelphia-council-district
         office_type: city-council
         applies_to:
@@ -1897,6 +1981,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: first_class
       - key: philadelphia-mayor
         office_type: mayor
         applies_to:
@@ -1986,6 +2071,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: first_class
       - key: municipal-mayor
         office_type: mayor
         applies_to: null
@@ -2006,22 +2092,7 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers:
-          - power: zoning-land-use
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Every ordinance enacted by council shall be presented to the mayor for the mayor's approval.
-            citation: 8 Pa.C.S. § 3301.3(a)(1)
-          - power: property-tax-levy
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections.
-            citation: 8 Pa.C.S. § 3301.3(c)(1)
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: The mayor shall have full charge and control of the chief of police and the police force.
-            citation: 8 Pa.C.S. § 1123.1(a)
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -2032,6 +2103,16 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        city_class: mixed
+        unquoted_powers:
+          - power: zoning-land-use
+            relevance: 2
+            role: veto
+          - power: property-tax-levy
+            relevance: 2
+            role: veto
+          - power: police-jail-budget
+            relevance: 2
       - key: municipal-council
         office_type: city-council
         applies_to: null
@@ -2053,61 +2134,11 @@ government_types:
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
         powers:
-          - power: zoning-land-use
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
-            citation: 8 Pa.C.S. § 1202(21)
-          - power: building-energy-codes
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).
-            citation: 8 Pa.C.S. § 1202(15)
-          - power: property-tax-levy
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes
-            citation: 8 Pa.C.S. § 1302(a)
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
             quote: Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.
             citation: 72 P.S. § 4724(a)
-          - power: water-supply-rates
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.
-            citation: 8 Pa.C.S. § 2401(c)
-          - power: public-power-governance
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.
-            citation: 8 Pa.C.S. § 24A02(a)
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Council may, by ordinance, establish a police department.
-            citation: 8 Pa.C.S. § 1121(a)
-          - power: public-health-programs
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.
-            citation: 8 Pa.C.S. § 1202(40)
-          - power: local-transport-funding
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements
-            citation: 8 Pa.C.S. § 1304(a)
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.
-            citation: 8 Pa.C.S. § 1101
-          - power: public-fund-investment
-            relevance: 3
-            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
-            quote: Council shall invest borough funds consistent with sound business practice.
-            citation: 8 Pa.C.S. § 1316(a)
         pay:
           local: true
         pay_range: null
@@ -2118,6 +2149,28 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        city_class: mixed
+        unquoted_powers:
+          - power: zoning-land-use
+            relevance: 3
+          - power: building-energy-codes
+            relevance: 2
+          - power: property-tax-levy
+            relevance: 3
+          - power: water-supply-rates
+            relevance: 3
+          - power: public-power-governance
+            relevance: 3
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-health-programs
+            relevance: 2
+          - power: local-transport-funding
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
+          - power: public-fund-investment
+            relevance: 3
   - key: township
     kind: township
     unit_type_codes:

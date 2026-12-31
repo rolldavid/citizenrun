@@ -14168,3 +14168,317 @@
     read_on: '2026-12-30'
     decision: no_terms_found
   notes: '2027 townwide nomination papers open Nov 30, 2026 and due Jan 5, 2027 at 5:00 p.m.; Annual Town Election March 30, 2027.'
+- key: ga-springfield-city-clerk
+  state: GA
+  name: 'City of Springfield Municipal Clerk'
+  site: 'https://springfieldga.org/'
+  pages:
+    - url: 'https://springfieldga.org/'
+      page_kind: notice
+  listed_by:
+    source: ga-sos-ga-gov-georgia-secretary-states-office
+    page: 'https://sos.ga.gov/elections-division-georgia-secretary-states-office'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'Weekly watch (DN-233): council seat vacant from 2026-12-31 with special election due in March 2027; exact election day and qualifying dates not yet announced (do not fill in 2027-03-16).'
+- key: md-sbe-municipal-elections-2027 # gitleaks:allow
+  state: MD
+  name: 'Maryland State Board of Elections Municipal Elections 2027'
+  site: 'https://elections.maryland.gov/elections/municipal/2027/index.html'
+  pages:
+    - url: 'https://elections.maryland.gov/elections/municipal/2027/index.html'
+      page_kind: candidate_list_page
+  listed_by:
+    source: md-sbe-local
+    page: 'https://elections.maryland.gov/elections/municipal/2027/index.html'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'Daily watch (DN-50): compares filenames against prior snapshot, opens new municipal notices and *Voting.pdf candidate lists, drops clerk contact PII, and alarms if no *Voting.pdf appears within 2 weeks after filing closes.'
+- key: nh-derry-town-clerk
+  state: NH
+  name: 'Town of Derry Clerk Office'
+  site: 'https://derrynh.gov/'
+  pages:
+    - url: 'https://derrynh.gov/858/Candidates-for-the-2027-Town-Election'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school candidate watch (DN-49); filing Jan 20 to Jan 29, 2027 at 5:00 p.m.; election March 9, 2027.'
+- key: nh-windham-town-clerk
+  state: NH
+  name: 'Town of Windham Clerk Office'
+  site: 'https://www.windhamnh.gov/'
+  pages:
+    - url: 'https://www.windhamnh.gov/226/Voter-Information'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school voter and candidate watch (DN-49); filing Jan 20 to Jan 29, 2027.'
+- key: nh-strafford-town-clerk
+  state: NH
+  name: 'Town of Strafford Clerk Office'
+  site: 'https://strafford.nh.gov/'
+  pages:
+    - url: 'https://strafford.nh.gov/election-results-reports/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school candidate watch (DN-49); filing Jan 20 to Jan 29, 2027.'
+- key: nh-rollinsford-town-clerk
+  state: NH
+  name: 'Town of Rollinsford Clerk Office'
+  site: 'https://rollinsfordnh.gov/'
+  pages:
+    - url: 'https://rollinsfordnh.gov/candidates-for-2026-election/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school candidate watch (DN-49); posts town and school candidates when filing closes Jan 29.'
+- key: nh-newmarket-town-clerk
+  state: NH
+  name: 'Town of Newmarket Clerk Office'
+  site: 'https://www.newmarketnh.gov/'
+  pages:
+    - url: 'https://www.newmarketnh.gov/574/2027-Town-Filing-Period'
+      page_kind: candidate_list_page
+    - url: 'https://www.newmarketnh.gov/576/Town-Meeting-2027'
+      page_kind: notice
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school candidate table watch (DN-49); filing Jan 20 to Jan 29, 2027.'
+- key: nh-hampstead-town-clerk
+  state: NH
+  name: 'Town of Hampstead Clerk Office'
+  site: 'https://www.hampsteadnh.us/'
+  pages:
+    - url: 'https://www.hampsteadnh.us/243/Voting-Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school candidate watch (DN-49); lists open offices, seats, and term lengths for March 9, 2027.'
+- key: nh-bradford-town-clerk
+  state: NH
+  name: 'Town of Bradford Clerk Office'
+  site: 'https://bradfordnh.gov/'
+  pages:
+    - url: 'https://bradfordnh.gov/news/sign-up-begins-1-20-2027-for-any-open-town-positions'
+      page_kind: notice
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town filing notice and candidate watch (DN-49); filing opens Jan 20, 2027.'
+- key: nh-greenfield-town-clerk
+  state: NH
+  name: 'Town of Greenfield Clerk Office'
+  site: 'https://www.greenfield-nh.gov/'
+  pages:
+    - url: 'https://www.greenfield-nh.gov/1602/2027-Declaration-of-Candidacy'
+      page_kind: notice
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town declaration of candidacy watch (DN-49); filing Jan 20 to Jan 29, 2027.'
+- key: nh-middleton-town-clerk
+  state: NH
+  name: 'Town of Middleton Clerk Office'
+  site: 'https://middletonnh.gov/'
+  pages:
+    - url: 'https://middletonnh.gov/news/candidates-for-open-town-positions'
+      page_kind: candidate_list_page
+    - url: 'https://middletonnh.gov/news/candidates-for-open-school-board-positions'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town & school declared candidate watch (DN-49); filing Jan 20 to Jan 29, 2027.'
+- key: nh-goffstown-town-clerk
+  state: NH
+  name: 'Town of Goffstown Clerk Office'
+  site: 'https://goffstownnh.gov/'
+  pages:
+    - url: 'https://goffstownnh.gov/325/Elections'
+      page_kind: candidate_list_page
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town elections and sample ballot watch (DN-49).'
+- key: nh-hampton-town-clerk
+  state: NH
+  name: 'Town of Hampton Clerk Office'
+  site: 'https://www.hamptonnh.gov/'
+  pages:
+    - url: 'https://www.hamptonnh.gov/284/Elections'
+      page_kind: candidate_list_page
+    - url: 'https://www.hamptonnh.gov/793/Sample-Ballots'
+      page_kind: notice
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town elections and sample ballot watch (DN-49).'
+- key: nh-hudson-town-clerk
+  state: NH
+  name: 'Town of Hudson Clerk Office'
+  site: 'https://www.hudsonnh.gov/'
+  pages:
+    - url: 'https://www.hudsonnh.gov/1555/Election-Information'
+      page_kind: candidate_list_page
+    - url: 'https://www.hudsonnh.gov/1586/Election-ResultsBallots'
+      page_kind: notice
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town elections and sample ballot watch (DN-49).'
+- key: nh-wolfeboro-town-clerk
+  state: NH
+  name: 'Town of Wolfeboro Clerk Office'
+  site: 'https://www.wolfeboronh.us/'
+  pages:
+    - url: 'https://www.wolfeboronh.us/333/Voting-Elections'
+      page_kind: candidate_list_page
+    - url: 'https://www.wolfeboronh.us/717/2027-Budget-and-Town-Meeting'
+      page_kind: notice
+  listed_by:
+    source: nh-sos
+    page: 'https://www.sos.nh.gov/elections/voters'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'NH March 2027 town elections and town meeting watch (DN-49).'
+- key: vt-hardwick-town-clerk
+  state: VT
+  name: 'Town of Hardwick Clerk Office'
+  site: 'https://hardwickvt.gov/'
+  pages:
+    - url: 'https://hardwickvt.gov/government/town-clerk/elections/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: vt-sos
+    page: 'https://sos.vermont.gov/elections'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'VT March 2027 Town Meeting Day sample ballot watch (DN-49); petitions close Jan 25, 2027 at 5:00 p.m.; covers town and two school unions.'
+- key: vt-fair-haven-town-clerk
+  state: VT
+  name: 'Town of Fair Haven Clerk Office'
+  site: 'https://fairhavenvt.gov/'
+  pages:
+    - url: 'https://fairhavenvt.gov/fair-haven-vermont/elections-fair-haven-vermont/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: vt-sos
+    page: 'https://sos.vermont.gov/elections'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'VT March 2027 Town Meeting Day sample ballot watch (DN-49); petitions close Jan 25, 2027 at 5:00 p.m.'
+- key: vt-moretown-town-clerk
+  state: VT
+  name: 'Town of Moretown Clerk Office'
+  site: 'https://www.moretownvt.org/'
+  pages:
+    - url: 'https://www.moretownvt.org/town-meeting-day/'
+      page_kind: candidate_list_page
+  listed_by:
+    source: vt-sos
+    page: 'https://sos.vermont.gov/elections'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'VT March 2027 Town Meeting Day sample ballot watch (DN-49); petitions close Jan 25, 2027 at 5:00 p.m.'
+- key: vt-brattleboro-town-clerk
+  state: VT
+  name: 'Town of Brattleboro Clerk Office'
+  site: 'https://brattleboro.gov/'
+  pages:
+    - url: 'https://brattleboro.gov/sample-ballots'
+      page_kind: candidate_list_page
+  listed_by:
+    source: vt-sos
+    page: 'https://sos.vermont.gov/elections'
+  read_on: '2026-12-30'
+  terms:
+    url: null
+    read_on: '2026-12-30'
+    decision: no_terms_found
+  notes: 'VT March 2027 Town Meeting Day sample ballot watch (DN-49); petitions close Jan 25, 2027 at 5:00 p.m. (Stowe excluded: host refuses our tool).'

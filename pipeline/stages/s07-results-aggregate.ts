@@ -5,6 +5,7 @@ import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
 import type { MedslRow } from '../sources/medsl.ts';
+import { effectiveContestSeatLimit } from './derive/unopposed-no-vote.ts';
 
 /**
  * Under and over votes, blanks, totals and ballot-type counts: never a candidate, never counted
@@ -480,19 +481,26 @@ export function buildResult(
   if (order.some((candidate) => looksLikeMarker(candidate.name))) {
     return { skip: 'marker' };
   }
-  const last = order[magnitude - 1];
-  const next = order[magnitude];
+  const winnerLimit = effectiveContestSeatLimit({
+    state: c.slug.slice(0, 2).toUpperCase(),
+    kind: c.kind,
+    party: c.party,
+    magnitude,
+  });
+  const last = order[winnerLimit - 1];
+  const next = order[winnerLimit];
   if (last !== undefined && next !== undefined && last.votes === next.votes) {
     return { skip: 'tie' };
   }
-  const winners = order.slice(0, magnitude);
+  const winners = order.slice(0, winnerLimit);
   const lowestWinner = winners[winners.length - 1];
   const total =
     order.reduce((sum, candidate) => sum + candidate.votes, 0) + c.aggregateWriteinVotes;
   const listed = order
-    .map((candidate, i) => ({ ...candidate, winner: i < magnitude }))
+    .map((candidate, i) => ({ ...candidate, winner: i < winnerLimit }))
     .filter((candidate) => !candidate.writein || candidate.winner)
     .slice(0, MAX_CANDIDATES);
+  const namedBallotCandidateCount = order.filter((candidate) => !candidate.writein).length;
   const sourceKey = resultKey(c);
   const row = BResultSchema.parse({
     source_key: sourceKey,
@@ -506,7 +514,10 @@ export function buildResult(
     winner_votes: lowestWinner?.votes ?? null,
     margin_votes:
       lowestWinner === undefined || next === undefined ? null : lowestWinner.votes - next.votes,
-    contested: order.filter((candidate) => !candidate.writein).length > magnitude,
+    contested:
+      namedBallotCandidateCount === 0 || total <= 0
+        ? null
+        : namedBallotCandidateCount > winnerLimit,
     candidates: listed.map((candidate) => ({
       name: candidate.name,
       party: candidate.party,

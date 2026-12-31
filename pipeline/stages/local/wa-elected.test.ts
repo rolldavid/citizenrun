@@ -5,15 +5,22 @@ import { waElectedMember, waElectedSource } from '../../sources/state-local-rost
 import { directoryHolderOf, placeDirectoryRows, mergeRosterHolders } from '../s09-local.ts';
 import { waElectionFallback, waInactiveReports, waRosterDistrict } from './wa-elected.ts';
 const day = '2026-12-21';
-function fixture(label = '02-101', geoid = '002101', county = 'pierce', seat = label) {
+function fixture(
+  label = '02-101',
+  geoid = '002101',
+  county = 'pierce',
+  seat = label,
+  party: 'democratic' | 'republican' = 'democratic',
+) {
   const s = waElectedSource('wa-' + county + '-elected-pcos');
   if (!s) throw Error('missing county');
-  const r = waElectedMember(s, 'democratic', seat, 'Avery Example', day);
+  const r = waElectedMember(s, party, seat, 'Avery Example', day);
   const row = r && directoryHolderOf(r);
   if (!row) throw Error('missing fixture');
-  const unit = jurisdiction('party:WA:' + s.fips + ':democratic', {
+  const partyLabel = party === 'democratic' ? 'Democratic' : 'Republican';
+  const unit = jurisdiction('party:WA:' + s.fips + ':' + party, {
     state: 'WA',
-    name: s.county + ' County Democratic Party',
+    name: s.county + ' County ' + partyLabel + ' Party',
     kind: 'party',
   });
   const target = office('example-wa', {
@@ -32,7 +39,7 @@ function fixture(label = '02-101', geoid = '002101', county = 'pierce', seat = l
     template_key: 'precinct-committee-officer',
     ramp: 'precinct',
     county_geoid: s.fips,
-    party: 'democratic',
+    party,
     party_selection: 'primary_ballot',
     partisan: true,
     seats: 1,
@@ -288,5 +295,23 @@ describe('VoteWA precinct officer evidence', () => {
         partisan: true,
       }),
     ).toBe(false);
+  });
+
+  it('places Clallam County Republican PCOs on both numbered and named VTDs while rejecting Democratic rows', () => {
+    const clallam = waElectedSource('wa-clallam-elected-pcos');
+    if (!clallam) throw Error('missing Clallam source');
+    expect(
+      waElectedMember(clallam, 'democratic', 'PORT ANGELES 101', 'Avery Example', day),
+    ).toBeNull();
+    expect(
+      placeDirectoryRows(
+        fixture('PORT ANGELES 101', '000101', 'clallam', 'PORT ANGELES 101', 'republican').args,
+      ).holdings,
+    ).toHaveLength(1);
+    expect(
+      placeDirectoryRows(
+        fixture('BELLEVIEW', '000205', 'clallam', 'BELLEVIEW 205', 'republican').args,
+      ).holdings,
+    ).toHaveLength(1);
   });
 });

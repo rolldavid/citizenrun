@@ -18,15 +18,19 @@ import { emptyRows } from './assemble.ts';
 import type { Assembled } from './assemble.ts';
 import {
   DIRECTORY_FUNNEL_FILE,
+  DIRECTORY_OUT_OF_SCOPE_ALARM_COUNT,
   STATE_HOLDER_DROP_ALARM_PERCENT,
   STATE_HOLDER_DROP_MIN_PERCENT,
   buildNightlyDirectoryLines,
   buildSilentDirectoryHost,
   buildStateDirectoryFunnel,
+  detectDirectoryReaderAlarms,
   detectStateHolderDropAlarms,
   detectStateHolderDrops,
   detectUnexplainedHolderDropFallbacks,
+  directoryReaderAlarmChecks,
   emitBundleDirectoryFunnelLogs,
+  formatDirectoryReaderAlarmLine,
   evaluateTwoNightDirectoryWorkOrders,
   formatNightlyDirectoryLine,
   holderDropFallbackActive,
@@ -710,6 +714,343 @@ describe('directory funnel accounting', () => {
           line.parsed.event === 'bundle.directory_funnel_unreadable' && line.parsed.state === 'ZZ',
       ),
     ).toBe(true);
+  });
+
+  it('emits one structured alarm line per zero-row or zero-placement reader while sparing gated and dormant readers', () => {
+    expect(DIRECTORY_OUT_OF_SCOPE_ALARM_COUNT).toBe(100);
+
+    const stageFunnel = buildStateDirectoryFunnel({
+      state: 'SC',
+      registeredDirectories: [
+        'sc-empty-ok',
+        'sc-refused-zero',
+        'sc-named-unplaced',
+        'sc-masc-partial-oos',
+        'sc-masc-boundary-oos',
+        'sc-healthy',
+        'sc-evidence-only',
+        'sc-not-due-gated',
+        'sc-skipped-unrun',
+        'sc-dormant-listed',
+      ],
+      outcomes: {
+        'sc-empty-ok': 'ok',
+        'sc-refused-zero': 'refused',
+        'sc-named-unplaced': 'ok',
+        'sc-masc-partial-oos': 'ok',
+        'sc-masc-boundary-oos': 'ok',
+        'sc-healthy': 'ok',
+        'sc-evidence-only': 'ok',
+        'sc-dormant-listed': 'ok',
+      },
+      freshRawRows: new Map([
+        ['sc-empty-ok', 0],
+        ['sc-refused-zero', 0],
+        ['sc-named-unplaced', 667],
+        ['sc-masc-partial-oos', 180],
+        ['sc-masc-boundary-oos', 120],
+        ['sc-healthy', 25],
+        ['sc-evidence-only', 8],
+        ['sc-dormant-listed', 0],
+      ]),
+      freshOutcomes: new Map([
+        ['sc-empty-ok', 'ok'],
+        ['sc-refused-zero', 'refused'],
+        ['sc-named-unplaced', 'ok'],
+        ['sc-masc-partial-oos', 'ok'],
+        ['sc-masc-boundary-oos', 'ok'],
+        ['sc-healthy', 'ok'],
+        ['sc-evidence-only', 'ok'],
+        ['sc-dormant-listed', 'ok'],
+      ]),
+      storedRowsByDirectory: new Map(),
+      holdersReadByDirectory: new Map([
+        ['sc-evidence-only', 0],
+        ['sc-named-unplaced', 667],
+      ]),
+      lastGoodReadOnByDirectory: new Map([
+        ['sc-refused-zero', '2026-12-20'],
+        ['sc-named-unplaced', '2026-12-26'],
+      ]),
+      notDueDirectories: new Set(['sc-not-due-gated']),
+      placementTelemetry: [
+        {
+          directory: 'sc-named-unplaced',
+          rows: 667,
+          holders: 667,
+          placed: 0,
+          dropReasons: { no_office: 667 },
+        },
+        {
+          directory: 'sc-masc-partial-oos',
+          rows: 180,
+          holders: 180,
+          placed: 20,
+          dropReasons: { directory_out_of_scope: 160 },
+        },
+        {
+          directory: 'sc-masc-boundary-oos',
+          rows: 120,
+          holders: 120,
+          placed: 20,
+          dropReasons: { directory_out_of_scope: 100 },
+        },
+      ],
+      matchedHoldingsByDirectory: new Map([
+        ['sc-masc-partial-oos', 20],
+        ['sc-masc-boundary-oos', 20],
+        ['sc-healthy', 25],
+      ]),
+      mergeAttribution: {
+        'sc-masc-partial-oos': {
+          peopleSeated: 20,
+          soleSource: 20,
+          confirmedSource: 0,
+          lossReasons: {},
+          seatedByOffice: { 'sc-mayor-a': 20 },
+        },
+        'sc-masc-boundary-oos': {
+          peopleSeated: 20,
+          soleSource: 20,
+          confirmedSource: 0,
+          lossReasons: {},
+          seatedByOffice: { 'sc-mayor-b': 20 },
+        },
+        'sc-healthy': {
+          peopleSeated: 25,
+          soleSource: 25,
+          confirmedSource: 0,
+          lossReasons: {},
+          seatedByOffice: { 'sc-mayor-c': 25 },
+        },
+      },
+    });
+
+    const makeHolders = (slug: string, count: number) =>
+      Array.from({ length: count }, (_, i) => holder(slug, `person:${slug}:${String(i + 1)}`));
+
+    const summary = summarizeBundleDirectoryFunnel({
+      states: [
+        {
+          state: 'SC',
+          offices: [office('sc-mayor-a'), office('sc-mayor-b'), office('sc-mayor-c')],
+          officeholders: [
+            ...makeHolders('sc-mayor-a', 20),
+            ...makeHolders('sc-mayor-b', 20),
+            ...makeHolders('sc-mayor-c', 25),
+          ],
+          directoryFunnel: stageFunnel,
+        },
+      ],
+      dormantDirectories: new Set(['sc-dormant-listed']),
+      previousHolders: {
+        status: 'ok',
+        version: '20261226T020000Z-full',
+        counts: new Map([['SC', 65]]),
+      },
+    });
+
+    expect(summary.totals.zero_placement_directories).toBe(1);
+    expect(summary.totals.alarmed_directories).toBe(4);
+    expect(summary.readerAlarms).toEqual([
+      {
+        directory: 'sc-empty-ok',
+        state: 'SC',
+        kind: 'zero_rows',
+        status: 'empty',
+        outcome: 'ok',
+        rows_read: 0,
+        names_read: 0,
+        rows_matched: 0,
+        people_seated: 0,
+        people_landed: 0,
+        main_reason: 'zero_rows',
+        last_good_read_on: null,
+      },
+      {
+        directory: 'sc-masc-partial-oos',
+        state: 'SC',
+        kind: 'high_out_of_scope',
+        status: 'ok',
+        outcome: 'ok',
+        rows_read: 180,
+        names_read: 180,
+        rows_matched: 20,
+        people_seated: 20,
+        people_landed: 20,
+        main_reason: 'directory_out_of_scope',
+        last_good_read_on: null,
+      },
+      {
+        directory: 'sc-named-unplaced',
+        state: 'SC',
+        kind: 'zero_placement',
+        status: 'ok',
+        outcome: 'ok',
+        rows_read: 667,
+        names_read: 667,
+        rows_matched: 0,
+        people_seated: 0,
+        people_landed: 0,
+        main_reason: 'office_unmatched',
+        last_good_read_on: '2026-12-26',
+      },
+      {
+        directory: 'sc-refused-zero',
+        state: 'SC',
+        kind: 'zero_rows',
+        status: 'failed',
+        outcome: 'refused',
+        rows_read: 0,
+        names_read: 0,
+        rows_matched: 0,
+        people_seated: 0,
+        people_landed: 0,
+        main_reason: 'refused',
+        last_good_read_on: '2026-12-20',
+      },
+    ]);
+
+    const logged: Array<{
+      level: string;
+      event: string;
+      fields: Readonly<Record<string, unknown>> | undefined;
+    }> = [];
+    emitBundleDirectoryFunnelLogs(
+      {
+        info: (event, fields) => logged.push({ level: 'info', event, fields }),
+        warn: (event, fields) => logged.push({ level: 'warn', event, fields }),
+      },
+      summary,
+    );
+
+    const readerAlarmLogs = logged.filter(
+      (entry) => entry.event === 'bundle.directory_reader_alarm',
+    );
+    expect(readerAlarmLogs).toHaveLength(4);
+    expect(readerAlarmLogs.map((entry) => entry.fields?.['reader'])).toEqual([
+      'sc-empty-ok',
+      'sc-masc-partial-oos',
+      'sc-named-unplaced',
+      'sc-refused-zero',
+    ]);
+    expect(readerAlarmLogs[2]).toEqual({
+      level: 'warn',
+      event: 'bundle.directory_reader_alarm',
+      fields: {
+        reader: 'sc-named-unplaced',
+        state: 'SC',
+        kind: 'zero_placement',
+        status: 'ok',
+        outcome: 'ok',
+        rows_read: 667,
+        names_read: 667,
+        rows_matched: 0,
+        people_seated: 0,
+        people_landed: 0,
+        main_reason: 'office_unmatched',
+        last_good_read_on: '2026-12-26',
+        summary:
+          'SC sc-named-unplaced zero_placement outcome=ok rows=667 names=667 placed=0 reason=office_unmatched last_good=2026-12-26',
+        baseline_version: '20261226T020000Z-full',
+      },
+    });
+    const refusedAlarm = summary.readerAlarms[3];
+    expect(refusedAlarm).toBeDefined();
+    expect(refusedAlarm ? formatDirectoryReaderAlarmLine(refusedAlarm) : '').toBe(
+      'SC sc-refused-zero zero_rows outcome=refused rows=0 names=0 placed=0 reason=refused last_good=2026-12-20',
+    );
+
+    const checks = directoryReaderAlarmChecks(summary);
+    expect(checks).toHaveLength(1);
+    expect(checks[0]).toMatchObject({
+      name: 'directory_reader_alarms',
+      passed: true,
+    });
+    expect(checks[0]?.detail).toContain('total=4 zero_rows=2 zero_placement=1 high_out_of_scope=1');
+    expect(checks[0]?.detail).toContain('SC:sc-named-unplaced(zero_placement)');
+    expect(checks[0]?.detail).not.toContain('sc-not-due-gated');
+    expect(checks[0]?.detail).not.toContain('sc-skipped-unrun');
+    expect(checks[0]?.detail).not.toContain('sc-dormant-listed');
+    expect(checks[0]?.detail).not.toContain('sc-evidence-only');
+    expect(checks[0]?.detail).not.toContain('sc-healthy');
+    expect(checks[0]?.detail).not.toContain('sc-masc-boundary-oos');
+  });
+
+  it('alarms on readers whose seated holders are all dropped during bundle reconciliation and stays silent when healthy', () => {
+    const stageFunnel = buildStateDirectoryFunnel({
+      state: 'NJ',
+      registeredDirectories: ['nj-ramped-to-zero'],
+      outcomes: { 'nj-ramped-to-zero': 'ok' },
+      freshRawRows: new Map([['nj-ramped-to-zero', 12]]),
+      freshOutcomes: new Map([['nj-ramped-to-zero', 'ok']]),
+      storedRowsByDirectory: new Map([['nj-ramped-to-zero', 12]]),
+      matchedHoldingsByDirectory: new Map([['nj-ramped-to-zero', 12]]),
+      mergeAttribution: {
+        'nj-ramped-to-zero': {
+          peopleSeated: 12,
+          soleSource: 12,
+          confirmedSource: 0,
+          lossReasons: {},
+          seatedByOffice: { 'nj-standin-office': 12 },
+        },
+      },
+    });
+
+    const reconciled = reconcileBundleDirectoryFunnel({
+      rows: stageFunnel,
+      finalOffices: [],
+      finalOfficeholders: [],
+      rampDroppedOffices: new Set(['nj-standin-office']),
+    });
+    const alarms = detectDirectoryReaderAlarms(reconciled);
+    expect(alarms).toEqual([
+      {
+        directory: 'nj-ramped-to-zero',
+        state: 'NJ',
+        kind: 'zero_placement',
+        status: 'ok',
+        outcome: 'ok',
+        rows_read: 12,
+        names_read: 12,
+        rows_matched: 12,
+        people_seated: 12,
+        people_landed: 0,
+        main_reason: 'precinct_ramp_dropped',
+        last_good_read_on: null,
+      },
+    ]);
+
+    const healthySummary = summarizeBundleDirectoryFunnel({
+      states: [
+        {
+          state: 'NJ',
+          offices: [office('nj-live-office')],
+          officeholders: [holder('nj-live-office', 'person:nj:1')],
+          directoryFunnel: buildStateDirectoryFunnel({
+            state: 'NJ',
+            registeredDirectories: ['nj-live-reader', 'nj-gated-reader'],
+            outcomes: { 'nj-live-reader': 'ok' },
+            freshRawRows: new Map([['nj-live-reader', 1]]),
+            freshOutcomes: new Map([['nj-live-reader', 'ok']]),
+            storedRowsByDirectory: new Map([['nj-live-reader', 1]]),
+            notDueDirectories: new Set(['nj-gated-reader']),
+            matchedHoldingsByDirectory: new Map([['nj-live-reader', 1]]),
+            mergeAttribution: {
+              'nj-live-reader': {
+                peopleSeated: 1,
+                soleSource: 1,
+                confirmedSource: 0,
+                lossReasons: {},
+                seatedByOffice: { 'nj-live-office': 1 },
+              },
+            },
+          }),
+        },
+      ],
+    });
+    expect(healthySummary.readerAlarms).toEqual([]);
+    expect(directoryReaderAlarmChecks(healthySummary)).toEqual([]);
   });
 
   it('filters expected directory losses, triggers work orders only after 2 consecutive qualifying nights, and flags silent hosts approaching 21-day expiry', () => {

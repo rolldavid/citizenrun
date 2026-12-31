@@ -633,6 +633,20 @@ function findUnit(
         : match.groups?.[rule.unit_from];
   const name = collapse(raw);
   if (name === null) return 'unit_not_found';
+  // Utah guard (DN-60): Ogden Valley City is a newly incorporated Weber County municipality
+  // distinct from Ogden City. Never allow an Ogden Valley contest to fall back onto Ogden City,
+  // and never allow an Ogden City contest to match Ogden Valley City.
+  if (rule.state === 'UT' && rule.unit_kind === 'city') {
+    const contestIsOgdenValley =
+      /\bogden\s+valley\b/iu.test(group.officeText) || /\bogden\s+valley\b/iu.test(name);
+    if (contestIsOgdenValley) {
+      const ovHits = units.filter(
+        (u) => u.active && u.kind === 'city' && /\bogden\s+valley\b/iu.test(u.folded),
+      );
+      if (ovHits.length === 1 && ovHits[0] !== undefined) return ovHits[0];
+      return ovHits.length > 1 ? 'unit_ambiguous' : 'unit_not_found';
+    }
+  }
   const index = unitsNamed(units, rule);
   const asWritten = index.get(foldUnitName(name, [])) ?? [];
   const folded = foldUnitName(name, rule.strip_words);
@@ -730,8 +744,27 @@ function findUnit(
     }
     return first;
   }
-  // Several units share the name: the row's county tells them apart.
-  const fips = group.countyFips;
+  // Several units share the name: the row's county (or a county captured in brackets by the rule)
+  // tells them apart.
+  let fips = group.countyFips;
+  if (fips === null) {
+    const rawBracketCounty = collapse(match.groups?.['county'] ?? match.groups?.['county_sq']);
+    if (rawBracketCounty !== null) {
+      const countyFolded = foldUnitName(rawBracketCounty, ['county']);
+      if (countyFolded !== '') {
+        const countyMatches = units.filter(
+          (u) =>
+            u.active &&
+            u.kind === 'county' &&
+            u.countyGeoids.length === 1 &&
+            foldUnitName(u.name, ['county']) === countyFolded,
+        );
+        if (countyMatches.length === 1) {
+          fips = countyMatches[0]?.countyGeoids[0] ?? null;
+        }
+      }
+    }
+  }
   const inCounty = fips === null ? [] : named.filter((u) => u.countyGeoids.includes(fips));
   const [only] = inCounty;
   return only !== undefined && inCounty.length === 1 ? only : 'unit_ambiguous';
@@ -1116,12 +1149,6 @@ export function parseInventoryKey(key: string): {
     : { state, unitKey, officeTypeId, label, role };
 }
 
-/**
- * Places one contest: tries rules of the state and source whose anchored pattern matches the office
- * text in file order. When a matching rule finds no unit of its kind (`unit_not_found`), later
- * matching rules for another unit kind are tried; ambiguity or an unreadable seat label stops
- * immediately.
- */
 /**
  * Places one contest: tries rules of the state and source whose anchored pattern matches the raw
  * office text in file order. When no rule places the raw title (or a matched title only fails on

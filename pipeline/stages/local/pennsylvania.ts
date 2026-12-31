@@ -2,6 +2,7 @@ import { isRosterReadKept } from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE } from '../../sources/state-local-rosters/pa.ts';
 import {
+  buildPaCountyCorroborationIndex,
   paRosterEvidence,
   resolvePaGroup,
 } from '../../sources/state-local-rosters/pa-statewide.ts';
@@ -246,6 +247,32 @@ export function pennsylvaniaSeats(input: {
       addTarget(targets, county + '|' + paUnitKey(baseName + ' township') + '|MAYOR', candidate);
     }
   }
+  const countyCorroboration = buildPaCountyCorroborationIndex(
+    input.rows
+      .filter(
+        (row) =>
+          (row.directory === 'pa-lycoming-local-directory' ||
+            row.directory === 'pa-indiana-tax-collectors') &&
+          row.name !== null &&
+          row.read_on <= input.today &&
+          isRosterReadKept(row.read_on, input.today),
+      )
+      .map((row) => ({
+        county:
+          row.directory === 'pa-lycoming-local-directory'
+            ? 'LYCOMING'
+            : row.directory === 'pa-indiana-tax-collectors'
+              ? 'INDIANA'
+              : null,
+        unitName: row.unit_name,
+        unitKind: row.unit_kind,
+        officeTitle: row.office_title,
+        first: row.first,
+        last: row.last,
+        termEnd: row.term_end,
+        sourceUrl: row.source_url,
+      })),
+  );
   const groups = new Map<
     Candidate,
     { row: DirectoryHolder; e: NonNullable<ReturnType<typeof paRosterEvidence>> }[]
@@ -261,14 +288,14 @@ export function pennsylvaniaSeats(input: {
       !isRosterReadKept(row.read_on, input.today)
     )
       continue;
-    const e = paRosterEvidence(row.quote, input.today);
+    const e = paRosterEvidence(row.quote, input.today, countyCorroboration);
     if (
       !e ||
       e.row.asOf === null ||
       e.row.asOf > row.read_on ||
       e.row.asOf !== row.as_of ||
       e.row.officeTitle !== row.office_title ||
-      e.row.termEnd !== row.term_end ||
+      (!e.corroborated && e.row.termEnd !== row.term_end) ||
       e.row.unit.kind !== row.unit_kind ||
       e.row.unit.name !== row.unit_name ||
       e.row.holder?.full !== row.name ||

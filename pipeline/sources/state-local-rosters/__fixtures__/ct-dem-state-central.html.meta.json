@@ -1,0 +1,10 @@
+{
+  "url": "https://www.ctdems.org/dscc",
+  "fetchedAt": "2026-12-27T12:15:00.000Z",
+  "sha256": "80adc543819acfc57adaa268499a7e4734cbe3e6273706f546c811887d4597a8",
+  "contentType": "text/html",
+  "originalSha256": "114f6dd852c33b6a465a7419b0bf441354368881799286cfdc1e7c3d657c672f",
+  "transformations": [
+    "extracted officers and representative Senate district list items with synthetic names and redacted example.invalid emails"
+  ]
+}

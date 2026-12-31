@@ -1,15 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { looksPersonal } from '@citizenrun/shared';
 import {
+  NY_FIRE_DISTRICT_EXCEPTIONS,
   NY_FIRE_DISTRICT_WINNERS_2026,
   NY_FIRE_STATE_CODE_COLLISIONS,
   NyFireWinnersFileSchema,
   SOURCE_IDS,
+  checkNyFireAssociationHostLink,
   checkNyFireDistrictCollision,
+  evaluateNyFireMeetingRecord,
+  evaluateNyFireNoticeAndMinutes,
+  evaluateNyFireNoticeCurrency,
+  evaluateNyFireOcrConsensus,
   evaluateNyFireTreasurerAppointment,
+  evaluateNyFireVacancyTiming,
+  extractAspNetVisibleLines,
   loadNyFireDistrictWinners2026,
   parseNyFireDistrictBoardRoll,
   readNyFireDistrictWinners2026,
+  resolveNyFireElectionCalendar,
   rowsFromNyFireDistrictWinners2026,
 } from './ny-fire-district-winners.ts';
 import { placeDirectoryRows } from '../../stages/s09-local.ts';
@@ -432,5 +441,191 @@ describe('New York December 8, 2026 fire district winners', () => {
         printedAppointmentYear: 2025,
       }).status,
     ).toBe('held_year_conflict');
+  });
+
+  it('CR-59: resolves fire election calendar exceptions, multi-term contests, minutes petition/declaration signals, ASP.NET forms, OCR review, and host guards', () => {
+    // Ordinary 2027 schedule (Dec 14, pub window Nov 10-17, filing cutoff Nov 24, 72h canvass)
+    const ordinary = resolveNyFireElectionCalendar({ censusKey: 'census:152862' });
+    expect(ordinary).toMatchObject({
+      electionDate: '2027-12-14',
+      firstPublicationWindowStart: '2027-11-10',
+      firstPublicationWindowEnd: '2027-11-17',
+      candidateFilingDeadline: '2027-11-24',
+      canvassFilingHours: 72,
+      canvassAuthorityCitation: 'Town Law § 175(5)',
+      organizingWindowStart: '2028-01-01',
+      organizingWindowEnd: '2028-01-15',
+      termYears: 5,
+      signatureRequirement: null,
+      clearExistingHolderOnVanish: false,
+    });
+
+    // Exceptions: Belfast Dec 7, Salisbury Herkimer Nov 2, Garden City Park 3-yr combined board, Pittsford 7-seat hold
+    expect(NY_FIRE_DISTRICT_EXCEPTIONS.length).toBeGreaterThanOrEqual(5);
+    expect(resolveNyFireElectionCalendar({ censusKey: 'census:152882' }).electionDate).toBe(
+      '2027-12-07',
+    );
+    expect(resolveNyFireElectionCalendar({ censusKey: 'census:153017' }).electionDate).toBe(
+      '2027-11-02',
+    );
+    const gcp = resolveNyFireElectionCalendar({
+      censusKey: 'census:153074',
+      provedImprovementDistrictUnderSec210: true,
+    });
+    expect(gcp).toMatchObject({
+      termYears: 3,
+      signatureRequirement: 25,
+      canvassFilingHours: 24,
+      canvassAuthorityCitation: 'Town Law § 212 (verified § 210)',
+    });
+    expect(
+      resolveNyFireElectionCalendar({ censusKey: 'census:131529' })
+        .sizeOverrideHeldPendingInstrument,
+    ).toBe(true);
+
+    // Town Law § 176(3) post-October-1 vacancy check
+    expect(
+      evaluateNyFireVacancyTiming({
+        vacancyDate: '2026-10-15',
+        originalTermEnd: '2028-12-31',
+      }),
+    ).toEqual({
+      aroseAfterOctober1: true,
+      originalTermEndsThisDecember: false,
+      nextElectionYear: 2027,
+    });
+
+    // Lyons two simultaneous terms (5-yr + 2-yr) + distinct filing vs voter cutoffs
+    const lyons = evaluateNyFireNoticeAndMinutes({
+      printedElectionDate: '2026-12-08',
+      printedFilingCutoff: '2026-11-18',
+      printedVoterRegCutoff: '2026-11-16',
+      seats: [
+        { termYears: 5, termStart: '2027-01-01', printedTermEnd: '2031-12-31' },
+        { termYears: 2, termStart: '2027-01-01', printedTermEnd: '2028-12-31' },
+      ],
+    });
+    expect(lyons.status).toBe('ok');
+    expect(lyons.combineVotesAcrossTermsAllowed).toBe(false);
+    expect(lyons.filingAndVoterCutoffsDistinct).toBe(true);
+    expect(lyons.seats.map((s) => s.termEnd)).toEqual(['2031-12-31', '2028-12-31']);
+
+    // Lido/Point Lookout petition counts (5 distributed + 3 received != 8 candidates) + declining reelection != vacancy
+    // + Pittsford URL path year mismatch (/2026/ path containing 2025-12-09 vote) + written declaration
+    const minutesCheck = evaluateNyFireNoticeAndMinutes({
+      urlPathYear: 2026,
+      printedElectionDate: '2025-12-09',
+      seats: [{ termYears: 3, termStart: '2027-01-01' }], // derived end date
+      petitionsDistributed: 5,
+      petitionsReceived: 3,
+      incumbentDecliningReelection: true,
+      writtenDeclarationsMeetingDate: '2026-11-12',
+    });
+    expect(minutesCheck.urlYearMismatch).toBe(true);
+    expect(minutesCheck.seats[0]).toMatchObject({ termEnd: '2029-12-31', derivedTermEnd: true });
+    expect(minutesCheck.minutesSignal).toMatchObject({
+      petitionsDistributed: 5,
+      petitionsReceived: 3,
+      sumsAcrossStages: false,
+      generatesCandidateNames: false,
+      incumbentDecliningReelection: true,
+      createsImmediateVacancy: false,
+      declaredOnOrBefore: '2026-11-12',
+      ballotStatusKnown: false,
+    });
+
+    // Le Roy contradictory boilerplate (2027 terms mixed with 2022/2023 dates) -> held
+    expect(
+      evaluateNyFireNoticeAndMinutes({
+        printedElectionDate: '2026-12-08',
+        seats: [{ termYears: 5, termStart: '2027-01-01' }],
+        printedBoilerplateYears: [2022, 2023],
+      }).status,
+    ).toBe('held_contradictory_notice');
+
+    // Goshen ASP.NET <form> HTML preservation without losing commissioner lines
+    const aspLines = extractAspNetVisibleLines(
+      `<form id="aspnetForm"><input type="hidden" name="__VIEWSTATE" value="xyz"/><p>Commissioner: Alex Rivera</p><p>Commissioner: Jordan Patel</p><p>Email: test@example.invalid</p></form>`,
+    );
+    expect(aspLines).toEqual(['Commissioner: Alex Rivera', 'Commissioner: Jordan Patel']);
+
+    // Ridge Road OCR consensus guard & association cross-link guards
+    expect(
+      evaluateNyFireOcrConsensus({
+        candidateLineAgreement: 10,
+        declarationLineAgreement: 3,
+        totalRuns: 10,
+        handwrittenTotalsUncertain: true,
+      }),
+    ).toEqual({
+      requiresVisualReview: true,
+      voteCountStatus: 'blank_uncertain',
+      autoMergeNicknameAllowed: false,
+    });
+
+    expect(
+      checkNyFireAssociationHostLink({
+        targetCensusKey: 'census:153155',
+        candidateUrlOrLabel: 'https://greenvillefd.org/',
+      }).allowed,
+    ).toBe(false);
+    expect(
+      checkNyFireAssociationHostLink({
+        targetCensusKey: 'census:153198',
+        candidateUrlOrLabel: 'https://nyackfire.example.invalid/',
+      }).allowed,
+    ).toBe(false);
+  });
+
+  it('CR-66: separates historical 2024 filing notices from future 2029 term ends and tracks meeting/path/mentioned/observed dates with present+excused corroboration', () => {
+    // Niskayuna District 2 live annual notice: Nov 20, 2024 filing + Dec 31, 2029 term end -> historical_notice!
+    const d2Notice = evaluateNyFireNoticeCurrency({
+      printedFilingDate: '2024-11-20',
+      printedTermEndDate: '2029-12-31',
+      currentCycleYear: 2026,
+    });
+    expect(d2Notice).toEqual({
+      filingDate: '2024-11-20',
+      filingYear: 2024,
+      termEndDate: '2029-12-31',
+      termEndYear: 2029,
+      currentCycleYear: 2026,
+      classification: 'historical_notice',
+      promotedToCurrentNotice: false,
+    });
+
+    // Niskayuna District 1 Nov 11, 2026 minutes hosted under /2026/12/ referencing Dec 8 voting:
+    // 4 present + 1 excused = all 5 recognized surnames corroborated without auto-merging or inferring vacancy.
+    const d1Meeting = evaluateNyFireMeetingRecord({
+      meetingDate: '2026-11-11',
+      hostedPathUrl:
+        'https://niskayunafire1.org/wp-content/uploads/2026/12/2026_11_11_regular_meeting_min.pdf',
+      mentionedEventDate: '2026-12-08',
+      firstObservedDate: '2026-12-30',
+      rollLines: [
+        'Commissioners Present:',
+        'Commissioner: Alex Rivera',
+        'Commissioner: Jordan Patel',
+        'Commissioner: Morgan Chen',
+        'Commissioner: Taylor Brooks',
+        'Commissioners Excused:',
+        'Commissioner: Casey Nguyen (Excused)',
+        'Appointed Officers:',
+        'Treasurer: Riley Morales',
+      ],
+      rosterSurnames: ['Rivera', 'Patel', 'Chen', 'Brooks', 'Nguyen'],
+    });
+    expect(d1Meeting).toEqual({
+      meetingDate: '2026-11-11',
+      hostedPathMonth: '2026-12',
+      mentionedEventDate: '2026-12-08',
+      firstObservedDate: '2026-12-30',
+      presentCount: 4,
+      excusedCount: 1,
+      totalRecognizedCommissioners: 5,
+      corroboratedSurnamesCount: 5,
+      autoIdentityMergeOnSurnameAllowed: false,
+      vacancyInferredFromSmallerAttendance: false,
+    });
   });
 });

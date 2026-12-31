@@ -183,35 +183,38 @@ describe('the database harness', () => {
     expect(after.filter((row) => row.state === 'ZZ')).toHaveLength(1);
   });
 
-  it('resetDb restores funding_on to off', async () => {
+  it('resetDb restores funding_on to on', async () => {
     const db = getTestDb();
-    await db.execute(sql`update app_flags set enabled = true where key = 'funding_on'`);
+    await db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
     const { on } = await one<{ on: boolean }>(
       sql`select enabled as on from app_flags where key = 'funding_on'`,
     );
-    expect(on).toBe(true);
+    expect(on).toBe(false);
     await resetDb();
     const { enabled } = await one<{ enabled: boolean }>(
       sql`select enabled from app_flags where key = 'funding_on'`,
     );
-    expect(enabled).toBe(false);
+    expect(enabled).toBe(true);
   });
 
   it('resetDb restores the record switches and scope rules', async () => {
     const db = getTestDb();
     const admin = await insertUser(db);
-    await db.execute(
-      sql`update app_flags set enabled = true where key in ('records_on', 'topic_lines_on')`,
-    );
+    await db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
+    await db.execute(sql`update app_flags set enabled = true where key = 'topic_lines_on'`);
     await db.execute(
       sql`update record_scope_rules set directions = 'on', updated_by = ${admin.id}
           where scope = 'US'`,
     );
-    const { turned } = await one<{ turned: number }>(
-      sql`select count(*)::int as turned from app_flags
-          where key in ('records_on', 'topic_lines_on') and enabled`,
+    const changed = await getTestDb().execute<{ key: string; enabled: boolean }>(
+      sql`select key, enabled from app_flags where key in ('records_on', 'topic_lines_on')
+          order by key`,
+      'objects',
     );
-    expect(turned).toBe(2);
+    expect(changed).toEqual([
+      { key: 'records_on', enabled: false },
+      { key: 'topic_lines_on', enabled: true },
+    ]);
     await resetDb();
     const flags = await getTestDb().execute<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags where key in ('records_on', 'topic_lines_on')
@@ -219,7 +222,7 @@ describe('the database harness', () => {
       'objects',
     );
     expect(flags).toEqual([
-      { key: 'records_on', enabled: false },
+      { key: 'records_on', enabled: true },
       { key: 'topic_lines_on', enabled: false },
     ]);
     const us = await one<{ directions: string; lists: string; updated_by: string | null }>(

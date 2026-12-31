@@ -1,0 +1,66 @@
+# Coos County Elections: May 18, 2027 Special District & Local Candidate Filings
+# (ORS 255.335, 255.235). Follows links from the county elections page to the 2027 log of
+# open and filed positions. Contact columns are never mapped.
+source: or-coos-local-2027
+state: OR
+jurisdiction_key: 'tiger:county:41011'
+page: https://co.coos.or.us/elections
+link_pattern: '(?:may[-_ ]?(?:18[-_ ]?)?2027|2027.*(?:filed|candidate|special[-_ ]?district))'
+format: html
+conditional: false
+header:
+  - District
+  - Position
+  - Candidate
+  - Date Filed
+  - Status
+columns:
+  jurisdiction: District
+  office: Position
+  name: Candidate
+  filed_on: Date Filed
+  status: Status
+name_format: first_last
+presence_status: filed
+status_map:
+  'Filed': filed
+  'Qualified': qualified
+  'Certified': on_ballot
+  'Withdrawn': withdrawn
+contest_rules:
+  - id: community-college-board
+    office_text: '^southwestern oregon community college district,\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: community-college-board
+    jurisdiction: row
+    case:
+      office_text: 'Southwestern Oregon Community College District, Zone 1'
+      office_key: community-college-board
+  - id: school-board
+    office_text: '^(?<jurisdiction>.+ (?:school|education service) district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: school-board
+    jurisdiction: row
+    case:
+      office_text: 'Coos Bay School District, Position 1'
+      office_key: school-board
+  - id: fire-district-board
+    office_text: '^(?<jurisdiction>.+ (?:fire(?: protection)? district|rfpd)),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: fire-district-board
+    jurisdiction: row
+    case:
+      office_text: 'Millington Rural Fire Protection District, Position 1'
+      office_key: fire-district-board
+  - id: water-district-board
+    office_text: '^(?<jurisdiction>.+ (?:water|sanitary|sewer) district),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: water-district-board
+    jurisdiction: row
+    case:
+      office_text: 'Lakeside Water District, Position 2'
+      office_key: water-district-board
+  - id: special-district-other
+    office_text: '^(?<jurisdiction>(?:port of .+|.+ (?:park|recreation|library|port|cemetery|hospital)[^,]*)),\s*(?<district>(?:position|zone) \d+.*)$'
+    office_key: special-district-other
+    jurisdiction: row
+    case:
+      office_text: 'Port of Coos Bay, Position 1'
+      office_key: special-district-other
+election: { from: fixed, date: '2027-05-18', kind: general }

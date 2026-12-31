@@ -212,6 +212,24 @@ special_districts:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec285'
           quote: 'The county clerk of the county in which a conservation district is situated, or the county clerk’s designee, shall conduct a biennial nonpartisan election for the replacement of any supervisors whose terms are about to expire and shall pay all costs of that election from county funds.'
           citation: 'NRS 548.285(1)'
+  - key: 'general-improvement-district-ex-officio'
+    enabling_statute:
+      value: 'NRS 318.0953 (general improvement district governed ex officio by county commissioners)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec0953'
+      quote: 'in counties whose population is less than 700,000 the board of county commissioners may be, ex officio the board of trustees of each district organized or reorganized pursuant to this chapter'
+      citation: 'NRS 318.0953(1)'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec0953'
+      quote: 'in counties whose population is less than 700,000 the board of county commissioners may be, ex officio the board of trustees of each district organized or reorganized pursuant to this chapter'
+      citation: 'NRS 318.0953(1)'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns: []
+      unit_keys:
+        - census:220014
+    offices: []
   - key: 'general-improvement-district'
     enabling_statute:
       value: 'NRS chapter 318 (general improvement districts)'
@@ -360,3 +378,82 @@ special_districts:
       function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
       name_patterns: ['\bhousing authority\b']
     offices: []
+  - key: 'county-hospital-district'
+    enabling_statute:
+      value: 'NRS ch. 450 (county public hospitals and hospital districts)'
+      source_url: 'https://github.com/MEDSL/2024-elections-official'
+      quote: 'Humboldt, Lander, White Pine, and Northern Nye county hospital trustee seats elected on 2022 and 2024 general election ballots.'
+      citation: 'NRS ch. 450; MEDSL 2022/2024 Nevada precinct results'
+    elected:
+      value: true
+      source_url: 'https://github.com/MEDSL/2024-elections-official'
+      quote: 'Nonpartisan hospital trustees elected by county or district voters in even-numbered years.'
+      citation: 'NRS ch. 450; MEDSL 2022/2024 Nevada precinct results'
+    classifier:
+      function_names:
+        - '36 - HOSPITALS'
+      name_patterns:
+        - '\bhospital district\b'
+      unit_keys:
+        - 'nv_county:humboldt-hospital'
+        - 'nv_county:lander-hospital'
+        - 'nv_county:white-pine-hospital'
+        - 'nv_county:northern-nye-hospital'
+    offices:
+      - key: 'county-hospital-district-trustees'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://github.com/MEDSL/2024-elections-official'
+            quote: 'Five-member elected hospital board verified across 2022 and 2024 county general election ballots.'
+            citation: 'NRS ch. 450; county election results'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: 'Five-member elected hospital board verified across 2022 and 2024 county general election ballots.'
+          citation: 'NRS ch. 450'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: 'Four-year staggered terms elected at biennial general elections.'
+          citation: 'NRS ch. 450'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday: { n: 1, weekday: 'mon' }
+            year_offset: 1
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: 'Terms begin on the first Monday in January following the general election.'
+          citation: 'NRS ch. 450'
+        retention: null
+        schedule: 'nv_district_biennial'
+        track_set: 'nv_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: null
+          citation: 'NRS ch. 450'
+          note: 'County hospital district trustees in Nevada are elected on nonpartisan ballots in even-numbered years.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://github.com/MEDSL/2024-elections-official'
+          quote: 'Hospital district trustees serve staggered four-year terms elected in part at each biennial general election.'
+          citation: 'NRS ch. 450; MEDSL 2022/2024 Nevada precinct results'
