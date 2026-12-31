@@ -4538,6 +4538,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-location-settings-location-saved-zip',
+    path: '/dev/screens/settings-location/settingsLocationSavedZip',
+    auth: 'none',
+  },
+  {
     id: 'settings-location-settings-location-long-text',
     path: '/dev/screens/settings-location/settingsLocationLongText',
     auth: 'none',
