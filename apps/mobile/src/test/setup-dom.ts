@@ -11,6 +11,7 @@ import {
   loadShareCatalogs,
 } from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
+import { createElement } from 'react';
 import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
 import { resetSystemState } from '@/features/system/data/system-state';
@@ -57,6 +58,11 @@ vi.mock('expo-router/head', () => ({ default: () => null }));
 // bar draws nothing on the web; the device is English.
 vi.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
+// expo-image loads the expo package too. Its view loads on demand, so without a stand-in the import
+// fails some time after the first photo, and every photo drawn after that throws.
+vi.mock('expo-image', () => ({
+  Image: () => createElement('div', { 'data-stand-in': 'photo' }),
+}));
 // The original expo-router does not import in jsdom; src/ui uses no other member of it.
 vi.mock('expo-router', async () => {
   const { TestLink, useTestIsFocused, useTestNavigation } = await import('./router');
