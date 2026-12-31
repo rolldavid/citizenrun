@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { OfficeTile } from '@/ui/components/office-tile';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
 
-import { officeRowClosing, officeRowLine } from './office-row-parts';
+import { officeCardLines } from './office-row-parts';
 
 /**
  * An office as a row card (D-521): where a canvas would be too narrow, and inside a message. Its
@@ -21,8 +21,6 @@ export function presentRowCard(
   /** The vote its filing day is for, where the caller says another vote beside it. */
   filedVote: string | null = null,
 ): Omit<SharedItemCardProps, 'testID'> {
-  const { state, text } = officeRowClosing(office, t, ctx);
-  const isKnown = state !== 'unknown' && text !== t('common:ui.closingRow.none');
   return {
     kind: 'office',
     // The title is printed beside it.
@@ -32,10 +30,7 @@ export function presentRowCard(
       decorative: true,
     }),
     title: office.title,
-    lines: [
-      officeRowLine(office, t, ctx),
-      ...(isKnown ? [filedVote === null ? text : `${text} · ${filedVote}`] : []),
-    ],
+    lines: officeCardLines(office, t, ctx, filedVote),
     href: `/office/${office.slug}`,
   };
 }
