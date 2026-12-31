@@ -16,10 +16,13 @@ import type { ThemeName } from './tokens.ts';
 import { typeRoles } from './type.ts';
 
 /**
- * The windows a title is fitted to beside its plate, by the least width of each: the phones people
- * have, then the two blocks of a wider window. The server fits it, for a stylesheet cannot.
+ * The windows a title is fitted to beside its plate, by the least width of each: what large text leaves
+ * of a phone's window (a browser enlarges the page and so narrows it), the phones people have, then the
+ * two blocks of a wider window. The server fits it, for a stylesheet cannot.
  */
-export const PAGE_FIT_FROM = [320, 360, 375, 390, 412, 430, 480, 600, 768, 1024] as const;
+export const PAGE_FIT_FROM = [
+  240, 260, 276, 288, 300, 312, 320, 340, 360, 375, 390, 412, 430, 480, 600, 768, 1024,
+] as const;
 
 /** The class of a title whose plate is small, or stands above it, in the window that starts so wide. */
 export const pageFitClass = (fit: 'small' | 'up', from: number): string =>
@@ -133,6 +136,8 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
     `.os-page__more{padding:${px(space.x6)} var(--side) 0}`,
     `.os-page__more h2{padding-bottom:${px(space.x2)};color:var(--brand-text);text-transform:uppercase;${cssRole('eyebrow')}}`,
     `.os-page__part{display:flex;width:100%;align-items:center;text-align:left;gap:${px(space.x3)};min-height:${px(size.listRowMin)};padding:${px(space.x2)} 0;color:var(--brand-text)}`,
+    // The space between its two lines is there to be read, and is no line of its own.
+    `.os-page__part .os-page__said{white-space:normal}.os-page__part .os-page__said>*{${WRAPS_AS_THE_APP}}`,
     `.os-page__part b{display:block;color:var(--text);${cssRole('bodyStrong')}}`,
     `.os-page__claim{padding:${px(space.x6)} var(--side) 0}.os-page__claim button{margin-left:${px(-space.x2)};${quiet}}`,
     '.os-page__aside{display:none}',
