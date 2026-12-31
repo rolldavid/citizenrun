@@ -962,7 +962,13 @@ describe('presentActivityRow', () => {
     const future = { ...COMMON, type: 'future_type' };
     expect(
       presentActivityRow(
-        { notification: future as unknown as NotificationView, href: null, action: null, onOpen },
+        {
+          notification: future as unknown as NotificationView,
+          href: null,
+          action: null,
+          fresh: false,
+          onOpen,
+        },
         t,
         ctx,
       ),
@@ -974,6 +980,7 @@ describe('presentActivityRow', () => {
           notification: { ...COMMON, type: 'admin_alert' } as unknown as NotificationView,
           href: null,
           action: null,
+          fresh: false,
           onOpen,
         },
         t,
