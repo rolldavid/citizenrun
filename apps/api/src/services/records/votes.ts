@@ -4,6 +4,7 @@ import {
   personLabelledVotes,
   personVotePlace,
   personVotesPage,
+  personVotesUnlisted,
 } from '@citizenrun/db/records';
 import type {
   FamilyRow,
@@ -15,7 +16,7 @@ import { IsoDateSchema } from '@citizenrun/shared';
 import type {
   NotCountedReason,
   Page,
-  PersonVoteRow,
+  PersonVoteRowPage,
   RecordTier,
   RecordVoteRow,
   RenderedLine,
@@ -606,7 +607,7 @@ export async function buildPersonVotesPage(
   db: Db,
   ctx: RecordContext,
   input: PersonVotesInput,
-): Promise<Page<PersonVoteRow> | 'not_found'> {
+): Promise<PersonVoteRowPage | 'not_found'> {
   return db.transaction(
     async (tx) => {
       await tx.execute(
@@ -622,7 +623,7 @@ async function readPersonVotesPage(
   tx: Tx,
   ctx: RecordContext,
   input: PersonVotesInput,
-): Promise<Page<PersonVoteRow> | 'not_found'> {
+): Promise<PersonVoteRowPage | 'not_found'> {
   const after = input.cursor === null ? null : decodeCursor(VotesCursorSchema, input.cursor);
   const section = await resolveRecordSection(tx, ctx, input.id);
   if (section === 'not_found') {
@@ -677,7 +678,10 @@ async function readPersonVotesPage(
     labels.size === 0 ? null : await countedByIssue(tx, section, directedIds, families);
 
   const last = page.at(-1);
+  const more = rows.length > input.limit;
   return {
+    // Said where the list ends, and nowhere else.
+    ...(more ? {} : { olderUnlisted: await personVotesUnlisted(tx, { personId, bodyIds }) }),
     items: page.map((row) => {
       const labelled = labels.get(row.rollCallId) ?? null;
       const out = voteRowOut(row, labelled, {
@@ -695,7 +699,7 @@ async function readPersonVotesPage(
       };
     }),
     nextCursor:
-      rows.length > input.limit && last !== undefined
+      more && last !== undefined
         ? encodeCursor(VotesCursorSchema, { d: last.voteDate, k: last.rollCallKey })
         : null,
   };

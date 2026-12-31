@@ -33,7 +33,7 @@ const NOW = new Date('2026-11-15T17:00:00.000Z');
 const COMPACT = [390, 844] as const;
 const EXPANDED = [1440, 900] as const;
 const SCREEN = 'votes.screen';
-const TITLE = 'All votes';
+const TITLE = 'Votes';
 const NEWER = 'Some lines need a newer version of the app.';
 
 type ReadyModel = Extract<RecordVotesViewModel, { status: 'ready' }>;
@@ -111,6 +111,24 @@ describe('RecordVotesScreenView', () => {
     expect(warnings).not.toHaveBeenCalled();
     errors.mockRestore();
     warnings.mockRestore();
+  });
+
+  it('says at its end that older votes are not all listed, once, and only where they are not', () => {
+    const LINE = 'Older votes are not all listed yet.';
+    const vm = readyOf(fixtures.recordVotesOlder);
+    const root = draw(vm);
+    expect(screen.getByTestId('votes.older').textContent).toBe(LINE);
+    expect(root.textContent.split(LINE)).toHaveLength(2);
+    expect(root.textContent).not.toMatch(/all votes|topic/iu);
+
+    draw(fixtures.recordVotesReady);
+    expect(screen.queryByTestId('votes.older')).toBeNull();
+    // More rows are still to come: the end is not reached.
+    draw({
+      ...vm,
+      data: { ...vm.data, votes: { ...vm.data.votes, status: 'ready' } },
+    });
+    expect(screen.queryByTestId('votes.older')).toBeNull();
   });
 
   it('a vote with a topic leads to it, and one with none is the same row and says nothing of it', () => {
