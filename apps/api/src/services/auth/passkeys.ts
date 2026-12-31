@@ -508,9 +508,9 @@ async function requireRemovable(
  * The last email to an address that is about to leave the account. It goes first, and the address
  * stays when it cannot be sent: nobody loses the address without hearing of it. It is sent from here
  * and not by a job, so the address is written nowhere for it. It names a passkey of the last day too:
- * the email about that one finds no address once this one is gone.
+ * the email about that one finds no address once this one is gone. Answers the address it is about.
  */
-async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
+async function tellRemovedAddress(deps: Deps, userId: string): Promise<string | null> {
   // index: users_pkey
   const [own] = await deps.db
     .select({ email: users.email, emailStatus: users.emailStatus, locale: users.locale })
@@ -521,7 +521,7 @@ async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
   }
   await requireRemovable(deps.db, { userId, method: 'email', email: own.email });
   if (own.email === null || own.emailStatus !== 'ok') {
-    return;
+    return own.email;
   }
   const now = deps.clock.now();
   // index: passkeys_user
@@ -537,6 +537,7 @@ async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
     now,
     passkeyAddedAt: added?.at ?? null,
   });
+  return own.email;
 }
 
 /**
@@ -545,14 +546,20 @@ async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
  */
 export async function removeSignInMethod(
   deps: Deps,
-  input: { userId: string; method: RemovableSignInMethod },
+  input: { viewer: Viewer; method: RemovableSignInMethod },
 ): Promise<void> {
-  const { userId, method } = input;
-  if (method === 'email') {
-    await tellRemovedAddress(deps, userId);
-  }
+  const { viewer, method } = input;
+  const { userId, sessionId } = viewer;
+  const told = method === 'email' ? await tellRemovedAddress(deps, userId) : null;
   await deps.db.transaction(async (tx) => {
     const { email, address } = await lockAccount(tx, userId);
+    // The email took its time: the session may have ended meanwhile, and the address may be another.
+    if ((await tx.$count(sessions, eq(sessions.id, sessionId))) === 0) {
+      throw new ApiError('unauthenticated');
+    }
+    if (method === 'email' && address !== told) {
+      throw new ApiError('not_found');
+    }
     await requireRemovable(tx, { userId, method, email: method === 'email' ? address : email });
     if (method === 'email') {
       // index: users_pkey

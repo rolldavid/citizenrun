@@ -3,7 +3,7 @@ import { BRAND } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import { newEmailCode } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertEmailCode } from '../../testing/factories.ts';
@@ -134,11 +134,11 @@ describe('DELETE /v1/me/sign-in-methods/{method}', () => {
     expect(testApp.fakes.mailer.sent.map(({ to, subject }) => ({ to, subject }))).toEqual([
       {
         to: [email],
-        subject: `A sign-in method was removed from your ${BRAND.displayName} account`,
+        subject: `Your email is being removed from your ${BRAND.displayName} account`,
       },
     ]);
     expect(testApp.fakes.mailer.last(email)?.text).toContain(
-      `The email was removed from your ${BRAND.displayName} account on `,
+      `This email address is being removed from your ${BRAND.displayName} account.`,
     );
     expect(testApp.logs.length).toBeGreaterThan(linesBefore);
     expect(JSON.stringify(testApp.logs)).not.toContain(email);
@@ -160,6 +160,28 @@ describe('DELETE /v1/me/sign-in-methods/{method}', () => {
     expect(kept?.email).toBe(email);
     await expectStatus(await removeMethod(auth, 'email'), 204);
     expect(testApp.fakes.mailer.sent).toHaveLength(1);
+  });
+
+  it('keeps the address when the session ends while the email is on its way', async () => {
+    const { userId, auth, email } = await emailAccount();
+    await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
+    const { db } = testApp.deps;
+    const before = await db.select().from(authIdentities);
+    const { mailer } = testApp.fakes;
+    const send = mailer.sendEmail.bind(mailer);
+    vi.spyOn(mailer, 'sendEmail').mockImplementationOnce(async (message) => {
+      await send(message);
+      const everywhere = await testApp.request.post('/v1/auth/logout-all', {
+        auth,
+        ip: passkeyIp(),
+      });
+      await expectStatus(everywhere, 204);
+    });
+    await expectError(await removeMethod(auth, 'email'), 'unauthenticated');
+    const [kept] = await db.select().from(users).where(eq(users.id, userId));
+    expect(kept?.email).toBe(email);
+    expect(before).not.toEqual([]);
+    expect(await db.select().from(authIdentities)).toEqual(before);
   });
 
   it('has no address to take off, and tells nobody', async () => {

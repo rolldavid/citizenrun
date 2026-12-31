@@ -203,7 +203,7 @@ export function removeSignInMethodHandler(
 ): Handler<RouterEnv, string, RemoveSignInMethodInput> {
   return async (c) => {
     await removeSignInMethod(deps, {
-      userId: viewerOf(c).userId,
+      viewer: viewerOf(c),
       method: c.req.valid('param').method,
     });
     return c.body(null, 204);

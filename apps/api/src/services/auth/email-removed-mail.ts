@@ -9,7 +9,10 @@ const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 /** The brand's public contacts; each is null until the brand file holds it. */
 type Contacts = { supportEmail: string | null; postalAddress: string | null };
 
-/** The last email to an address taken off an account (D-1231), in the words of the other sign-in notices. */
+/**
+ * The last email to an address that leaves its account (D-1231). It goes before the address does, so
+ * it says that this is happening, not that it has happened.
+ */
 export function renderEmailRemoved(input: {
   locale: string;
   now: Date;
@@ -24,13 +27,13 @@ export function renderEmailRemoved(input: {
   const { locale } = input;
   const { supportEmail, postalAddress } = input.contacts;
   const t = translatorFor(locale);
-  const subject = t('notifications:emailSigninMethod.removedSubject', PLAIN_TEXT);
+  const subject = t('notifications:emailSigninMethod.removingSubject', PLAIN_TEXT);
   const dayOf = (at: Date): string => formatDate(at.toISOString().slice(0, 10), locale, 'long');
   const date = dayOf(input.now);
   const blocks: EmailBlock[] = [
     {
       style: 'paragraph',
-      text: t('notifications:emailSigninMethod.removedEmail', { date, ...PLAIN_TEXT }),
+      text: t('notifications:emailSigninMethod.removingEmail', { date, ...PLAIN_TEXT }),
     },
   ];
   if (input.passkeyAddedAt !== null) {

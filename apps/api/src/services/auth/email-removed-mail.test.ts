@@ -9,18 +9,18 @@ describe('renderEmailRemoved', () => {
     contacts: { supportEmail: null, postalAddress: null },
   });
 
-  it('says what was removed and on which day', () => {
+  it('says what is being removed and on which day it was asked for', () => {
     expect(email.subject).toBe(
-      `A sign-in method was removed from your ${BRAND.displayName} account`,
+      `Your email is being removed from your ${BRAND.displayName} account`,
     );
     expect(email.text).toContain(
-      `The email was removed from your ${BRAND.displayName} account on March 5, 2027.`,
+      `This email address is being removed from your ${BRAND.displayName} account. This was asked for on March 5, 2027.`,
     );
   });
 
   it('says the same on its page, with no link and no image', () => {
     expect(email.html).toContain(`<title>${email.subject}</title>`);
-    expect(email.html).toContain('account on March 5, 2027.</p>');
+    expect(email.html).toContain('asked for on March 5, 2027.</p>');
     expect(email.html).not.toMatch(/<a |<img /);
   });
 
