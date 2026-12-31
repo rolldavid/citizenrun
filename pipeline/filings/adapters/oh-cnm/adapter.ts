@@ -193,14 +193,15 @@ const MONTHS: Readonly<Record<string, number>> = {
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gu;
 const PHONE_RE = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]\d{3}[-.\s]\d{4}\b/gu;
 const STREET_TAIL_RE =
-  /(?:,?\s+(?:\d{1,6}\s+[A-Za-z0-9.'# -]+?\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Ct|Court|Blvd|Boulevard|Cir(?:cle)?|Way|Pl(?:ace)?|Trl|Trail|Pkwy|Parkway|Hwy|Highway|Route|Rt|Terr?(?:ace)?|Twp\.?\s*Rd\.?|County\s+Rd\.?|C\.?R\.?\s*\d+|S\.?R\.?\s*\d+)\b.*|P\.?\s*O\.?\s*Box\s+\d+.*|R\.?R\.?\s*\d+.*))$/iu;
+  /(?:,?\s+(?:\d{1,6}\s+(?:[A-Za-z0-9.'# -]+?\s+(?:St(?:reet)?|Ave(?:nue)?|Rd|Road|Dr(?:ive)?|Ln|Lane|Ct|Court|Blvd|Boulevard|Cir(?:cle)?|Way|Pl(?:ace)?|Trl|Trail|Pkwy|Parkway|Hwy|Highway|Route|Rt|Terr?(?:ace)?|P(?:ike|k)?)|(?:Twp\.?\s*Rd\.?|County\s+Rd\.?|Co\.?\s*Rd\.?|T\.?R\.?|C\.?R\.?|S\.?R\.?|U\.?S\.?)\s*\d+)\b.*|\d{2,6}\s+[A-Z][A-Za-z0-9.'# -]+,\s*[A-Za-z .'-]+.*|P\.?\s*O\.?\s*Box\s+\d+.*|R\.?R\.?\s*\d+.*))$/iu;
 const OH_CITY_ZIP_TAIL_RE = /,?\s+[A-Za-z .'-]+,\s*(?:OH|Ohio)\s+\d{5}(?:-\d{4})?.*$/iu;
 const ZIP_ONLY_TAIL_RE = /\s+\b\d{5}(?:-\d{4})?\b.*$/u;
 
 const NO_CANDIDATE_RE =
   /^(?:no\s+valid\s+candidates?\s+filed|no\s+candidates?(?:\s+filed)?|none\s+filed|no\s+filings?)$/iu;
 const NOISE_LINE_RE =
-  /^(?:page\s+\d+(?:\s+of\s+\d+)?|printed\s+on|revised\s+|form\s+120|unofficial\s+candidate|official\s+candidate|certified\s+candidate|candidates?\s+and\s+issues|federal\s+write-?in|vote\s+for\s+(?:not\s+more\s+than\s+)?\d+|full\s+term\s+commencing|unexpired\s+term\s+ending|name\s+address|candidate\s+name\s+party)/iu;
+  /^(?:page\s+\d+(?:\s+of\s+\d+)?|printed\s+on|revised\s+|form\s+120|unofficial\s+candidate|official\s+candidate|certified\s+candidate|candidates?\s+and\s+issues|federal\s+write-?in|vote\s+for\s+(?:not\s+more\s+than\s+)?\d+|elect\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b|full\s+term\s+commencing|unexpired\s+term\s+ending|name\s+address|candidate\s+name\s+party)/iu;
+const STREET_ONLY_LINE_RE = /^\d{1,6}\s+[A-Za-z]/u;
 const OFFICE_HEADING_RE =
   /\b(?:mayor|council|city\s+of|village\s+of|township|trustee|fiscal\s+officer|board\s+of\s+education|school\s+district|local\s+school|exempted\s+village|city\s+school|educational\s+service\s+center|municipal\s+court|judge|clerk\s+of\s+court|law\s+director|auditor|treasurer|president\s+of\s+council|commissioner|member\s+of\s+council)\b/iu;
 const PARTY_SUFFIX_RE =
@@ -241,6 +242,24 @@ function ohioMayPrimaryDay(year: number): string {
 }
 
 /**
+ * Strips emails, phone numbers, and street/ZIP tails from an office heading without splitting on
+ * internal spaces (handles PDFs where a prior candidate's email/phone is merged onto the next
+ * office heading line).
+ */
+function stripOhOfficePersonalData(raw: string): string {
+  return clean(
+    raw
+      .replace(EMAIL_RE, '')
+      .replace(PHONE_RE, '')
+      .replace(STREET_TAIL_RE, '')
+      .replace(OH_CITY_ZIP_TAIL_RE, '')
+      .replace(ZIP_ONLY_TAIL_RE, ''),
+  )
+    .replace(/^[,;|:\-–—\s]+|[,;|]+$/gu, '')
+    .trim();
+}
+
+/**
  * Strips street addresses, PO boxes, Ohio city/state/ZIP tails, emails, and phone numbers in
  * memory so personal contact information from Ohio county PDFs never reaches snapshots or rows.
  */
@@ -254,6 +273,7 @@ export function stripOhPersonalData(raw: string): string {
     .map(clean)
     .filter((seg) => seg !== '' && !looksPersonal(seg));
   return clean(segments[0] ?? out)
+    .replace(/^\*+\s*/u, '')
     .replace(/[,;|]+$/u, '')
     .trim();
 }
@@ -513,14 +533,17 @@ export function parseOhCandidatePdfText(
       continue;
     }
     if (OFFICE_HEADING_RE.test(trimmed) && !rawLine.includes('\t')) {
-      currentOffice = trimmed;
+      const sanitizedOffice = stripOhOfficePersonalData(trimmed);
+      if (sanitizedOffice !== '' && !looksPersonal(sanitizedOffice)) {
+        currentOffice = sanitizedOffice;
+      }
       continue;
     }
-    if (currentOffice === '') {
+    if (currentOffice === '' || STREET_ONLY_LINE_RE.test(trimmed)) {
       continue;
     }
     const { name, party } = splitCandidateAndParty(rawLine);
-    if (name === '' || looksPersonal(name)) {
+    if (name === '' || looksPersonal(name) || STREET_ONLY_LINE_RE.test(name)) {
       continue;
     }
     if (name.split(/\s+/u).filter(Boolean).length < 2) {
@@ -794,9 +817,16 @@ export function parseOhCnm(raw: Uint8Array): OhCnmParseResult {
   }[] = [];
   const partyLabels = new Set<string>();
   const statusLabels = new Set<string>();
-  const seen = new Map<string, string>();
+  const seenIndex = new Map<string, number>();
   const seenNoCand = new Set<string>();
   let errors = 0;
+
+  const statusRank = (s: CandidacyStatusFromFiling): number => {
+    if (s === 'withdrawn') return 4;
+    if (s === 'on_ballot') return 3;
+    if (s === 'qualified') return 2;
+    return 1;
+  };
 
   for (const record of data) {
     if (record.length !== OH_CNM_COLUMNS.length) {
@@ -807,7 +837,7 @@ export function parseOhCnm(raw: Uint8Array): OhCnmParseResult {
     const sourceUrlRaw = clean(record[COLUMN.sourceUrl]);
     const electionDate = clean(record[COLUMN.electionDate]);
     const rawKind = clean(record[COLUMN.electionKind]);
-    const officeText = clean(record[COLUMN.officeText]);
+    const officeText = stripOhOfficePersonalData(clean(record[COLUMN.officeText]));
     const entryState = clean(record[COLUMN.entryState]);
     const candidateName = stripOhPersonalData(clean(record[COLUMN.candidateName]));
     const rawParty = clean(record[COLUMN.party]);
@@ -876,13 +906,15 @@ export function parseOhCnm(raw: Uint8Array): OhCnmParseResult {
       officeText: row.office_text,
       rawName: row.name,
     });
-    const plain = JSON.stringify({ row, electionKind, officeHint: null });
-    const before = seen.get(key);
-    if (before !== undefined) {
-      if (before !== plain) errors += 1;
+    const existingIdx = seenIndex.get(key);
+    if (existingIdx !== undefined) {
+      const existing = rows[existingIdx];
+      if (existing !== undefined && statusRank(row.status) > statusRank(existing.row.status)) {
+        rows[existingIdx] = { ...existing, row };
+      }
       continue;
     }
-    seen.set(key, plain);
+    seenIndex.set(key, rows.length);
     rows.push({ row, electionKind, officeHint: null, facts: [] });
   }
 

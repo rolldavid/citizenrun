@@ -13,6 +13,7 @@ import {
   CO_TRACER_SEARCH_URL,
   combineCoTracerParts,
   coTracerCandidates,
+  extractTracerStatuses,
   parseCoTracerLists,
 } from './adapter.ts';
 
@@ -211,5 +212,89 @@ describe('the Colorado TRACER candidate registrations', () => {
     expect(parsed.errors).toBe(0);
     expect(parsed.rows.map((r) => r.row.name).sort()).toEqual(['BROOKS, TAYLOR', 'QUINN, CASEY']);
     expect(FilingFetchError.name).toBe('FilingFetchError');
+  });
+
+  it('extracts live ddlStatus option values (1=Active, 4=Terminated) and advances minYear after November election day', async () => {
+    const liveSelectHtml = `<html><body>
+      <select name="_ctl0:Content:lstElectionYear">
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+      </select>
+      <select name="_ctl0:Content:ddlStatus">
+        <option value="Select all statuses...">Select all statuses...</option>
+        <option value="1">Active</option>
+        <option value="4">Terminated</option>
+      </select>
+      <input type="submit" name="_ctl0:Content:btnSearch" value="Search" />
+    </body></html>`;
+    expect(extractTracerStatuses(liveSelectHtml)).toEqual([
+      { code: '1', label: 'active' },
+      { code: '4', label: 'terminated' },
+    ]);
+
+    const queriedYears = new Set<string>();
+    const queriedStatuses = new Set<string>();
+    const resultsHtml = `<html><body><input type="hidden" name="__VIEWSTATE" value="vs1" /><input type="image" name="_ctl0:Content:ucExport:ibtnCSV" /></body></html>`;
+    const csv2027 = `${HEAD}\r\n"MERCER, ALEX","Non-Partisan","2027","DENVER","SCHOOL BOARD DIRECTOR","DENVER 1","Active","Active","20270010"\r\n`;
+    const fetcher = {
+      userAgent: 'test-agent',
+      async stream(
+        req: FetchRequest,
+        consume: (
+          body: Readable,
+          meta: { status: number; finalUrl: string; contentType: string | null },
+        ) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> {
+        let payload: string;
+        if (req.method === 'GET') {
+          payload = liveSelectHtml;
+        } else {
+          const params = new URLSearchParams(
+            req.body !== undefined ? Buffer.from(req.body).toString('utf8') : '',
+          );
+          if (params.has('_ctl0:Content:btnSearch')) {
+            queriedYears.add(params.get('_ctl0:Content:lstElectionYear') ?? '');
+            queriedStatuses.add(params.get('_ctl0:Content:ddlStatus') ?? '');
+            payload = resultsHtml;
+          } else {
+            payload = csv2027;
+          }
+        }
+        const buf = Buffer.from(payload, 'utf8');
+        await consume(Readable.from([buf]), {
+          status: 200,
+          finalUrl: CO_TRACER_SEARCH_URL,
+          contentType: 'text/plain',
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          finalUrl: CO_TRACER_SEARCH_URL,
+          bytes: buf.byteLength,
+          aborted: false,
+        };
+      },
+    } as unknown as Fetcher;
+
+    const bucket = createMemoryBucket();
+    const ctx: AdapterContext = {
+      run: {
+        bucket,
+        fetcher,
+        now: new Date('2026-12-31T12:00:00.000Z'),
+        today: '2026-12-31',
+        runId: 'test-co-tracer-rollover',
+        dryRun: false,
+        log: { info: () => undefined, warn: () => undefined, error: () => undefined },
+      } as unknown as AdapterContext['run'],
+      parse: EMPTY,
+      previous: null,
+    };
+    const snap = await coTracerCandidates.fetch(ctx);
+    expect(snap).not.toBeNull();
+    // 2026-11-03 has passed on 2026-12-31, so 2026 is skipped and only 2027/2028 are queried.
+    expect([...queriedYears].sort()).toEqual(['2027', '2028']);
+    expect([...queriedStatuses].sort()).toEqual(['1', '4']);
   });
 });

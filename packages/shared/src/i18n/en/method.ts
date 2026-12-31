@@ -272,7 +272,7 @@ export const method = {
   },
   record: {
     intro:
-      "The Record lists a person's recorded floor votes under topics, each with a link to the official record. After a body's labels are checked, it also counts votes on clean, single-subject measures under one published rule.",
+      "The Record lists a person's recorded floor votes, each with a link to the official record. A body's votes are sorted by topic once our check of its topics has passed. After its labels are audited, the Record also counts votes on clean, single-subject measures under one published rule.",
   },
   counting: {
     rule1: "It is the member's deciding vote on the measure in their own chamber.",

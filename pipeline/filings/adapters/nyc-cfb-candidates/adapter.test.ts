@@ -399,4 +399,61 @@ describe('nyc-cfb-candidates adapter', () => {
       }),
     ).rejects.toThrow(FilingFetchError);
   });
+
+  it('parses live object-map cycle-labels and snake_case candidate-list API records', () => {
+    const cycleMapJson = JSON.stringify({
+      '2025': 'Citywide Elections',
+      '2026': 'City Council District 3 Election',
+      '2026A': 'City Council District 3 Special Election',
+      '2026T': 'City Council District 3 Transition and Inaugural Cycle',
+      '2029': 'Citywide Elections',
+    });
+    expect(parseNycCfbCycleLabels(cycleMapJson, 2026)).toEqual(['2026', '2026A', '2029']);
+
+    const apiJson = JSON.stringify([
+      {
+        cand_name: 'Alex M. Rivera',
+        office_cd: '5     ',
+        office_name: 'City Council',
+        boro_cd: '      ',
+        boro_name: null,
+        district_cd: '04    ',
+        cand_id: '9101 ',
+        termination_date: null,
+        candidate_classification_cd: 'UN',
+        class_name: 'Undetermined',
+        office_sought: 'City Council District 04',
+      },
+      {
+        cand_name: 'Morgan Patel',
+        office_cd: '4     ',
+        office_name: 'Borough President',
+        boro_cd: 'K     ',
+        boro_name: 'Brooklyn',
+        district_cd: '      ',
+        cand_id: '9102 ',
+        termination_date: null,
+        candidate_classification_cd: 'P',
+        class_name: 'Participant',
+        office_sought: 'Borough President Brooklyn',
+      },
+    ]);
+    const extracted = extractNycCfbCandidatesFromApi(apiJson, '2029');
+    expect(extracted).toHaveLength(2);
+    expect(extracted[0]).toMatchObject({
+      candId: '9101',
+      candidateName: 'Alex M. Rivera',
+      officeCode: '5',
+      officeLabel: 'City Council',
+      district: '4',
+      participationClass: 'Undetermined',
+    });
+    expect(extracted[1]).toMatchObject({
+      candId: '9102',
+      candidateName: 'Morgan Patel',
+      officeCode: '4',
+      officeLabel: 'Borough President',
+      district: 'K',
+    });
+  });
 });

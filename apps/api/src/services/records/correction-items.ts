@@ -75,6 +75,8 @@ type MeasureRow = {
   stage: 'off' | 'listed' | 'directed' | null;
   audit_status: string | null;
   retired: boolean | null;
+  /** Whether any label of the measure's legislature, or of its local body, is in the edition. */
+  topics_open: boolean;
 };
 
 const FEDERAL = 'federal';
@@ -193,10 +195,16 @@ async function measuresOf(
   if (ids.length === 0 && keys.length === 0) {
     return [];
   }
-  // index: measures_pkey, measures_source_key_key, roll_calls_measure, record_bodies_pkey
+  // index: measures_pkey, measures_source_key_key, roll_calls_measure, record_bodies_pkey, measure_labels_measure
   return tx.execute<MeasureRow>(
     sql`select m.id, m.source_key, m.slug, m.identifier, b.scope, b.stage, b.audit_status,
-               b.retired_at is not null as retired
+               b.retired_at is not null as retired,
+               exists (select 1 from measure_labels l
+                       join measures o on o.id = l.measure_id
+                       left join record_bodies ob on ob.id = o.body_id and ob.tier = 'local'
+                       where o.scope = m.scope
+                         and ob.id is not distinct from (case when b.tier = 'local' then b.id end)
+                      ) as topics_open
         from measures m
         left join record_bodies b on b.id = coalesce(
           m.body_id,
@@ -276,7 +284,9 @@ function measureSubject(ctx: RecordContext, measure: MeasureRow | undefined): Su
     measure.scope === null ||
     measure.stage === null ||
     measure.audit_status === null ||
-    measure.retired === true
+    measure.retired === true ||
+    // A change names its topic, and a legislature with no label in the edition shows none (D-1238).
+    !measure.topics_open
   ) {
     return null;
   }

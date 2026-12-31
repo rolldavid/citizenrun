@@ -5963,6 +5963,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-votes-record-votes-older',
+    path: '/dev/screens/c-slug-record-votes/recordVotesOlder',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-votes-record-votes-logged-out',
     path: '/dev/screens/c-slug-record-votes/recordVotesLoggedOut',
     auth: 'none',

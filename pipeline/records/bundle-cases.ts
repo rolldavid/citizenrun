@@ -415,6 +415,25 @@ export function recordsBundleCases(make: MakeBucket): void {
     );
   });
 
+  it('without a passed recall check the votes go out with no topic, and opening it later is no change of a label', async () => {
+    const bucket = await make('a');
+    await writeHome(bucket);
+    const closed = fixtureInputs({ audits: new Map() });
+    const version = await publishedVersion(runBundle(bucket, { inputs: closed }));
+    expect((await bundleRows(bucket, version, 'roll_calls')).length).toBeGreaterThan(0);
+    expect((await bundleRows(bucket, version, 'member_votes')).length).toBeGreaterThan(0);
+    expect(await bundleRows(bucket, version, 'measure_labels')).toEqual([]);
+    expect(await bundleRows(bucket, version, 'position_claims')).toEqual([]);
+    const bodies = await bundleRows(bucket, version, 'record_bodies');
+    expect(bodies.every((body) => body.asymmetry === null && body.composition === null)).toBe(true);
+    const stage = await readScopeOutput(bundleContext(bucket), 'US');
+    expect(stage?.rows.measure_labels.length).toBeGreaterThan(0);
+
+    const opened = await publishedVersion(runBundle(bucket, { now: LATER }));
+    expect((await bundleRows(bucket, opened, 'measure_labels')).length).toBeGreaterThan(0);
+    expect(await bundleRows(bucket, opened, 'label_changes')).toEqual([]);
+  });
+
   it('the manifest carries motion_rules and recall for every body with the held stage in detail, people_missing for every body with the dropped count in detail, rubric_phrases and personal_data', async () => {
     const bucket = await make('a');
     await writeHome(bucket);

@@ -56,7 +56,7 @@ import {
 import { annualOnlyConflicts } from './coop-assignments.ts';
 import { doublePeople } from './double-people.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
-import type { PartiesFile } from '../lib/data-files.ts';
+import type { PartiesFile, PowerPhrasesRow, SearchSynonymRow } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
 import { PARTY_LABEL_RANK, normaliseParty, partyName } from '../lib/party.ts';
 import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
@@ -64,7 +64,7 @@ import type { StageId, StageMeta } from '../lib/runner.ts';
 import { listRowOf } from '../stages/local/later-vote-rows.ts';
 import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
-import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
+import type { AssetRow, BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { combinePersonMergeCandidates } from './person-merges.ts';
 import type { PersonMergeCandidate } from './person-merges.ts';
@@ -1548,6 +1548,130 @@ function assembleState(
   };
 }
 
+/** Output of assembling one state or nation before finalizing the full `Assembled` bundle. */
+export type AssembledScopeOutput = {
+  readonly state: AssembledState;
+  readonly geometry: readonly BGeometry[];
+};
+
+/**
+ * Incremental streaming bundle assembler: accepts one state at a time (releasing each raw
+ * `StateInputs` immediately afterwards), then optionally the nation (`US`), and produces the exact
+ * `Assembled` structure returned by `assemble()`.
+ */
+export type BundleAssembler = {
+  addState(input: StateInputs, activity?: RecordActivityContext): AssembledScopeOutput;
+  addNation(nation: NationInputs, activity?: RecordActivityContext): AssembledScopeOutput;
+  finish(national: {
+    readonly givenNameAliases: readonly BGivenNameAlias[];
+    readonly powerPhrases?: readonly PowerPhrasesRow[];
+    readonly searchSynonyms?: readonly SearchSynonymRow[];
+    readonly zipCentroids: readonly BZipCentroid[];
+    readonly personMerges?: readonly PersonMergeCandidate[];
+    readonly states?: readonly AssembledState[];
+    readonly geometry?: ReadonlyMap<string, readonly BGeometry[]>;
+  }): Assembled;
+};
+
+/**
+ * Creates a streaming bundle assembler. When `retainStates` or `retainGeometry` is `false`, the
+ * caller owns storage (e.g., spilling geometry/facts to disk) and passes the retained summaries
+ * into `finish()`.
+ */
+export function createBundleAssembler(
+  today?: string,
+  opts?: { readonly retainStates?: boolean; readonly retainGeometry?: boolean },
+): BundleAssembler {
+  const retainStates = opts?.retainStates ?? true;
+  const retainGeometry = opts?.retainGeometry ?? true;
+  const states: AssembledState[] = [];
+  const geometry = new Map<string, readonly BGeometry[]>();
+  const officeRefs = new Map<string, OfficeRefRow>();
+  const assets = new Map<string, AssetRow>();
+  const statePeople = new Set<string>();
+  const mergeCandidateLists: (readonly PersonMergeCandidate[] | undefined)[] = [];
+  let electorContests: BElectorContest[] = [];
+  const nationPeople = new Map<string, BPerson>();
+
+  return {
+    addState(input, activity = null) {
+      const built = assembleState(input, activity, today);
+      for (const person of built.state.rows.people) {
+        statePeople.add(person.source_key);
+      }
+      if (retainStates) states.push(built.state);
+      if (retainGeometry) geometry.set(input.state, built.geometry);
+      for (const ref of built.refs) {
+        officeRefs.set(ref.slug, ref);
+      }
+      for (const asset of built.assets) {
+        assets.set(asset.path, asset);
+      }
+      mergeCandidateLists.push(built.state.personMergeCandidates);
+      return { state: built.state, geometry: built.geometry };
+    },
+    addNation(nation, activity = null) {
+      const built = assembleState(nation, activity);
+      for (const person of built.state.rows.people) {
+        if (statePeople.has(person.source_key)) nationPeople.set(person.source_key, person);
+      }
+      const merged = mergeElectorContests(nation.electorContests, nation.electorResults.rows);
+      electorContests = merged.rows;
+      const counts: ElectorCounts = {
+        nation_offices: built.state.rows.offices.length,
+        elector_contests: merged.rows.length,
+        elector_results: merged.results,
+        elector_conflicts: merged.conflicts,
+      };
+      const nationState: AssembledState = {
+        ...built.state,
+        rows: {
+          ...built.state.rows,
+          people: built.state.rows.people.filter((person) => !statePeople.has(person.source_key)),
+        },
+        counts: { ...built.state.counts, ...counts },
+      };
+      if (retainStates) states.push(nationState);
+      if (retainGeometry) geometry.set(nation.state, built.geometry);
+      for (const asset of built.assets) {
+        assets.set(asset.path, asset);
+      }
+      mergeCandidateLists.push(nationState.personMergeCandidates);
+      return { state: nationState, geometry: built.geometry };
+    },
+    finish(national) {
+      const personMergeCandidates = combinePersonMergeCandidates(
+        ...mergeCandidateLists,
+        national.personMerges,
+      );
+      return {
+        electorContests,
+        nationPeople,
+        ...(personMergeCandidates.length > 0 ? { personMergeCandidates } : {}),
+        states: national.states ? [...national.states] : states,
+        givenNameAliases: [...national.givenNameAliases],
+        powerPhrases: (national.powerPhrases ?? []).map((row) => ({
+          source_key: row.power_id,
+          power_id: row.power_id,
+          phrases: [...row.phrases],
+        })),
+        searchSynonyms: (national.searchSynonyms ?? []).map((row) => ({
+          source_key: row.term,
+          term: row.term,
+          expands_to: [...row.expands_to],
+        })),
+        geometry: national.geometry ?? geometry,
+        zipCentroids: [...national.zipCentroids],
+        officeRefs,
+        assets: [...assets.keys()].sort(byteOrder).flatMap((path) => {
+          const asset = assets.get(path);
+          return asset === undefined ? [] : [asset];
+        }),
+      };
+    },
+  };
+}
+
 /** Builds every state's rows from its stage outputs; duplicate keys are kept for the integrity check. */
 export function assemble(
   inputs: BundleInputs,
@@ -1559,91 +1683,30 @@ export function assemble(
     readonly onNationAssembled?: () => void;
   },
 ): Assembled {
-  const states: AssembledState[] = [];
-  const geometry = new Map<string, readonly BGeometry[]>();
-  const officeRefs = new Map<string, OfficeRefRow>();
-  const assets = new Map<string, AssetRow>();
+  const assembler = createBundleAssembler(today);
   const records = inputs.records ?? null;
   const activity: RecordActivityContext =
     RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;
   for (let i = 0; i < inputs.states.length; i += 1) {
     const input = inputs.states[i];
     if (input === undefined) continue;
-    const built = assembleState(input, activity, today);
-    states.push(built.state);
-    geometry.set(input.state, built.geometry);
-    for (const ref of built.refs) {
-      officeRefs.set(ref.slug, ref);
-    }
-    for (const asset of built.assets) {
-      assets.set(asset.path, asset);
-    }
+    assembler.addState(input, activity);
     opts?.onStateAssembled?.(i);
   }
   // The nation (D-943) after the states, under `US`: its geometry is a file of its own, and a
   // person a state already carries (a holder who also sits in Congress) keeps that state's row.
-  let electorContests: BElectorContest[] = [];
-  const nationPeople = new Map<string, BPerson>();
   const nation = inputs.nation ?? null;
   if (nation !== null) {
-    const built = assembleState(nation, activity);
-    const statePeople = new Set<string>();
-    for (const state of states) {
-      for (const person of state.rows.people) statePeople.add(person.source_key);
-    }
-    for (const person of built.state.rows.people) {
-      if (statePeople.has(person.source_key)) nationPeople.set(person.source_key, person);
-    }
-    const merged = mergeElectorContests(nation.electorContests, nation.electorResults.rows);
-    electorContests = merged.rows;
-    const counts: ElectorCounts = {
-      nation_offices: built.state.rows.offices.length,
-      elector_contests: merged.rows.length,
-      elector_results: merged.results,
-      elector_conflicts: merged.conflicts,
-    };
-    states.push({
-      ...built.state,
-      rows: {
-        ...built.state.rows,
-        people: built.state.rows.people.filter((person) => !statePeople.has(person.source_key)),
-      },
-      counts: { ...built.state.counts, ...counts },
-    });
-    geometry.set(nation.state, built.geometry);
-    for (const asset of built.assets) {
-      assets.set(asset.path, asset);
-    }
+    assembler.addNation(nation, activity);
     opts?.onNationAssembled?.();
   }
-  const personMergeCandidates = combinePersonMergeCandidates(
-    ...states.map((state) => state.personMergeCandidates),
-    inputs.personMerges,
-  );
-  return {
-    electorContests,
-    nationPeople,
-    ...(personMergeCandidates.length > 0 ? { personMergeCandidates } : {}),
-    states,
-    givenNameAliases: [...inputs.givenNameAliases],
-    powerPhrases: (inputs.powerPhrases ?? []).map((row) => ({
-      source_key: row.power_id,
-      power_id: row.power_id,
-      phrases: [...row.phrases],
-    })),
-    searchSynonyms: (inputs.searchSynonyms ?? []).map((row) => ({
-      source_key: row.term,
-      term: row.term,
-      expands_to: [...row.expands_to],
-    })),
-    geometry,
-    zipCentroids: [...inputs.zipCentroids],
-    officeRefs,
-    assets: [...assets.keys()].sort(byteOrder).flatMap((path) => {
-      const asset = assets.get(path);
-      return asset === undefined ? [] : [asset];
-    }),
-  };
+  return assembler.finish({
+    givenNameAliases: inputs.givenNameAliases,
+    ...(inputs.powerPhrases !== undefined ? { powerPhrases: inputs.powerPhrases } : {}),
+    ...(inputs.searchSynonyms !== undefined ? { searchSynonyms: inputs.searchSynonyms } : {}),
+    zipCentroids: inputs.zipCentroids,
+    ...(inputs.personMerges !== undefined ? { personMerges: inputs.personMerges } : {}),
+  });
 }
 
 /** A printed party label with the time its source was read: a parties row's `checked_at`. */
