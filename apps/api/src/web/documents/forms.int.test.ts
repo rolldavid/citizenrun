@@ -18,7 +18,7 @@ import {
   insertUser,
   itWithFeedOpen,
 } from '@citizenrun/db/testing';
-import { BRAND, brandVariant, createI18n, newId } from '@citizenrun/shared';
+import { BRAND, LEGAL_DATE, brandVariant, createI18n, formatDate, newId } from '@citizenrun/shared';
 import { signToken, verifyToken } from '@citizenrun/shared/crypto';
 import { itemUrl } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -51,8 +51,8 @@ const STATEMENT =
   'I have a good-faith belief that this image of me was published without my consent, and the information in this request is accurate.';
 // Each page with the date its wording last changed.
 const NEW_PAGES = [
-  ['/child-safety', 'December 30, 2026'],
-  ['/delete-account', 'December 30, 2026'],
+  ['/child-safety', formatDate(LEGAL_DATE, 'en', 'long')],
+  ['/delete-account', formatDate(LEGAL_DATE, 'en', 'long')],
   ['/dmca', 'December 21, 2026'],
   ['/credits', 'December 21, 2026'],
 ] as const;
