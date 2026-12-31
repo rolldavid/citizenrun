@@ -1043,6 +1043,43 @@ async function lostWhileAsked(browser: Browser): Promise<void> {
   for (const { context } of [a, b]) await context.close();
 }
 
+/** An answer whose yes did not reach the server is not lost with the page, and nobody hears of it before. */
+async function answerOutlasts(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  await reachable(b.page);
+  await reachable(a.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats');
+  await seen(b.page, messages.row).click();
+  await expect(seen(b.page, messages.request)).toBeVisible({ timeout: OPENED_MS });
+  const accept = `**${pathOf('acceptConversation', '*')}`;
+  let tries = 0;
+  await b.page.route(accept, async (route) => {
+    tries += 1;
+    await route.abort('connectionfailed');
+  });
+  await say(b.page, ANSWER);
+  await expect.poll(() => tries, { timeout: OPENED_MS }).toBeGreaterThan(0);
+  const inChat = seen(b.page, messages.thread);
+  await expect(inChat.getByText(t('sealed:sending.waiting'))).toBeVisible({ timeout: OPENED_MS });
+  await expect(seen(b.page, messages.request)).toBeVisible();
+  await expect(bubble(a.page, HELLO)).toBeVisible();
+  await expect(bubble(a.page, ANSWER)).toHaveCount(0);
+
+  // Any page of the app says it again: nobody has to go back to the chat.
+  await b.page.unrouteAll({ behavior: 'wait' });
+  await b.page.goto('/explore');
+  await expect(bubble(a.page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+  await b.page.goto('/chats');
+  await seen(b.page, messages.row).click();
+  await expect(bubble(b.page, ANSWER)).toBeVisible({ timeout: OPENED_MS });
+  await expect(seen(b.page, messages.request)).toHaveCount(0);
+  await expect(inChat.getByText(t('sealed:sending.waiting'))).toHaveCount(0);
+  for (const { context } of [a, b]) await context.close();
+}
+
 /** A first message that is turned away: who wrote it is not told. */
 async function declined(browser: Browser): Promise<void> {
   const a = await somebody(browser, []);
@@ -1249,6 +1286,11 @@ test('a request keeps its Accept, and the chat goes on, when the server says tha
 }) => {
   test.setTimeout(JOURNEY_MS);
   await lostWhileAsked(browser);
+});
+
+test('an answer outlasts a page that is closed before its yes has arrived', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await answerOutlasts(browser);
 });
 
 test('who turned a request away can write later, and nobody is told', async ({ browser }) => {
