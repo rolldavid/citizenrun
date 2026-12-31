@@ -83840,3 +83840,154 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
+
+- id: tn-tncamp-reports
+  kind: dataset
+  credit: false
+  name: 'Tennessee Registry of Election Finance (tncamp) filed report summaries'
+  publisher: 'Tennessee Registry of Election Finance'
+  url: https://apps.tn.gov/tncamp/public/cpsearch.htm
+  terms_url: https://apps.tn.gov/apps/html/privacy.html
+  terms_read_on: 2026-12-30
+  basis: 'Public campaign finance disclosures published by the Registry; reader extracts only the four report summary totals in memory and never stores donor lists or raw HTML.'
+  licence_spdx: null
+  attribution: 'Tennessee Registry of Election Finance'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: TN
+  hosts: [apps.tn.gov]
+  fetch_class: adapter
+  notes: 'Reads state candidate filed campaign finance report summary totals (opening cash, raised, spent, closing cash) strictly in memory while discarding all itemized donor records.'
+  cadence: weekly
+  schedule:
+    none: 'Read by the Tennessee campaign finance filed-report summary reader.'
+
+- id: mt-copp-threshold-marks
+  kind: dataset
+  credit: false
+  name: 'Montana COPP CERS candidate threshold ($500) statements'
+  publisher: 'Montana Commissioner of Political Practices'
+  url: https://cers-ext.mt.gov/CampaignTracker/public/search
+  terms_url: https://cers-ext.mt.gov/CampaignTracker/dashboard
+  terms_read_on: 2026-12-30
+  basis: "Public candidate search register showing each candidate's Box B (<$500) reporting declaration."
+  licence_spdx: null
+  attribution: 'Montana Commissioner of Political Practices'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MT
+  hosts: [cers-ext.mt.gov]
+  fetch_class: adapter
+  notes: 'Reads per-candidate Box B (<$500) no-report threshold declarations with declaration date and source link.'
+  cadence: weekly
+  schedule:
+    none: 'Read by the Montana COPP per-person no-report mark reader.'
+
+- id: fl-dos-cf-waivers
+  kind: dataset
+  credit: false
+  name: 'Florida Division of Elections campaign finance waiver (W) register'
+  publisher: 'Florida Department of State, Division of Elections'
+  url: https://dos.elections.myflorida.com/cgi-bin/TreSel.exe
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-30
+  basis: 'Public government campaign finance database open for non-commercial civic collection; waiver (W) marks under Fla. Stat. § 106.07(7).'
+  licence_spdx: null
+  attribution: 'Florida Department of State, Division of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: FL
+  hosts: [dos.elections.myflorida.com]
+  fetch_class: adapter
+  notes: 'Reads per-candidate waiver (W) filing status marks with filing date and source link.'
+  cadence: weekly
+  schedule:
+    none: 'Read by the Florida Division of Elections waiver mark reader.'
+
+- id: md-sbe-municipal-elections-2027
+  kind: crawl_host
+  name: 'Maryland State Board of Elections Municipal Elections 2027 Portal'
+  publisher: 'Maryland State Board of Elections'
+  url: https://elections.maryland.gov/elections/municipal/2027/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-12-30
+  basis: 'Official Maryland State Board of Elections municipal election notices and Voting.pdf candidate files posted under 2026 Maryland Laws Ch. 523; strips all municipal clerk contact details.'
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MD
+  hosts: [elections.maryland.gov]
+  fetch_class: adapter
+  notes: 'Watches the Maryland State Board of Elections 2027 municipal portal index daily for new notices and Voting.pdf candidate files, discarding clerk names, phones, and emails.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nh-march-town-candidates-2027
+  kind: crawl_host
+  name: 'New Hampshire Municipal Clerks March 2027 Town & School Candidate Pages'
+  publisher: 'New Hampshire Municipal Town Clerks'
+  url: https://derrynh.gov/858/Candidates-for-the-2027-Town-Election
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official New Hampshire town clerk election and filing pages published under RSA 669:19 for March 2027 town and school district elections.'
+  licence_spdx: null
+  attribution: 'New Hampshire Municipal Town Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: NH
+  hosts:
+    [
+      derrynh.gov,
+      www.windhamnh.gov,
+      www.straffordnh.gov,
+      www.rollinsford.nh.us,
+      www.newmarketnh.gov,
+      www.hampsteadnh.us,
+      www.bradfordnh.org,
+      www.greenfield-nh.gov,
+      www.middletonnh.gov,
+    ]
+  fetch_class: adapter
+  notes: 'Reads official New Hampshire municipal clerk candidate filings and sample ballots for March 2027 town and school elections, keeping 1-, 2-, and 3-year terms as distinct contests.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-march-town-candidates-2027
+  kind: crawl_host
+  name: 'Vermont Municipal Clerks March 2027 Town Meeting Day Sample Ballot Pages'
+  publisher: 'Vermont Municipal Town Clerks'
+  url: https://hardwickvt.gov/government/town-clerk/elections/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Vermont town clerk election and sample ballot pages for March 2027 Town Meeting Day elections (excluding hosts that refuse automated access).'
+  licence_spdx: null
+  attribution: 'Vermont Municipal Town Clerks'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: VT
+  hosts: [hardwickvt.gov, www.fairhavenvt.gov, www.moretownvt.org, www.brattleboro.gov]
+  fetch_class: adapter
+  notes: 'Reads official Vermont municipal clerk Town Meeting Day sample ballots and school union candidate lists, keeping 1-, 2-, and 3-year terms as distinct contests and skipping floor-vote offices without candidate names.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-springfield-city-clerk
+  kind: crawl_host
+  name: 'City of Springfield Georgia Municipal Notices'
+  publisher: 'City of Springfield, Georgia'
+  url: https://springfieldga.org/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official City of Springfield, Georgia municipal notice page watched weekly for the March 2027 special council election date and qualifying notice.'
+  licence_spdx: null
+  attribution: 'City of Springfield, Georgia'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: GA
+  hosts: [springfieldga.org]
+  fetch_class: crawl
+  notes: 'Weekly watch for City of Springfield council special election date announcement; seat vacant from 2026-12-31 with March 2027 election day not yet announced.'
+  cadence: weekly
+  schedule:
+    none: 'Watched weekly for the City of Springfield special election date announcement.'

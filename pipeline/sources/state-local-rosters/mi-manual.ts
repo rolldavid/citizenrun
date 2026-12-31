@@ -595,32 +595,70 @@ export function parseMsuTrusteesHtml(
     const role = roleMatch?.[1] ? words(roleMatch[1]) : null;
 
     // Walk up to the enclosing trustee card containing the heading/name alongside the term line.
+    // Prefer an explicit heading element (`h2, h3, h4, a`) before falling back to inline text
+    // preceding the term line so separate party/role `<p>` tags are never mistaken for the name.
     let rawName = '';
     let node = $(el);
+    let cardNode = $(el);
     for (let depth = 0; depth < 5; depth += 1) {
       node = node.parent();
       const heading = words(node.find('h2, h3, h4, a').first().text());
       if (heading !== '' && !/\b(?:Term ends|Read Bio|Meet the Trustees)\b/iu.test(heading)) {
         rawName = heading;
+        cardNode = node;
         break;
       }
-      const combined = words(node.text());
-      const idx = combined.indexOf(termText);
-      if (idx > 2) {
-        const before = words(combined.slice(0, idx));
-        if (before !== '' && before.length <= 80 && !/\bBoard of Trustees\b/iu.test(before)) {
-          rawName = before;
-          break;
+    }
+    if (rawName === '') {
+      node = $(el);
+      for (let depth = 0; depth < 5; depth += 1) {
+        node = node.parent();
+        const combined = words(node.text());
+        const idx = combined.indexOf(termText);
+        if (idx > 2) {
+          const before = words(combined.slice(0, idx));
+          if (
+            before !== '' &&
+            before.length <= 80 &&
+            !/\bBoard of Trustees\b/iu.test(before) &&
+            !/^(?:Democrat(?:ic)?|Republican|Independent)$/iu.test(before)
+          ) {
+            rawName = before;
+            cardNode = node;
+            break;
+          }
         }
       }
     }
 
-    const holder = holderName(rawName);
+    const cardText = words(
+      cardNode
+        .find('*')
+        .toArray()
+        .map((child) =>
+          words(
+            $(child)
+              .contents()
+              .filter((_, c) => c.nodeType === 3)
+              .text(),
+          ),
+        )
+        .filter((s) => s !== '')
+        .join(' ') || cardNode.text(),
+    );
+    let party: 'democratic' | 'republican' | null = null;
+    const hasDem = /\bDemocrat(?:ic)?\b|\(\s*D\s*\)/iu.test(cardText);
+    const hasRep = /\bRepublican\b|\(\s*R\s*\)/iu.test(cardText);
+    if (hasDem && !hasRep) party = 'democratic';
+    else if (hasRep && !hasDem) party = 'republican';
+
+    const cleanRawName = words(rawName.replace(/\s*\(\s*[DR]\s*\)\s*$/iu, ''));
+    const holder = holderName(cleanRawName);
     if (
       holder === null ||
       holder.first === null ||
       holder.last === null ||
-      hasUnsafeComma(rawName, holder)
+      hasUnsafeComma(cleanRawName, holder)
     ) {
       return;
     }
@@ -638,7 +676,7 @@ export function parseMsuTrusteesHtml(
       boardName: 'Michigan State University Board of Trustees',
       holder,
       role,
-      party: null,
+      party,
       termEnd: parsedDate.termEnd,
       statutoryTermEnd: parsedDate.statutoryTermEnd,
       sourceUrl,

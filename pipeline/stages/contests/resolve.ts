@@ -633,6 +633,20 @@ function findUnit(
         : match.groups?.[rule.unit_from];
   const name = collapse(raw);
   if (name === null) return 'unit_not_found';
+  // Utah guard (DN-60): Ogden Valley City is a newly incorporated Weber County municipality
+  // distinct from Ogden City. Never allow an Ogden Valley contest to fall back onto Ogden City,
+  // and never allow an Ogden City contest to match Ogden Valley City.
+  if (rule.state === 'UT' && rule.unit_kind === 'city') {
+    const contestIsOgdenValley =
+      /\bogden\s+valley\b/iu.test(group.officeText) || /\bogden\s+valley\b/iu.test(name);
+    if (contestIsOgdenValley) {
+      const ovHits = units.filter(
+        (u) => u.active && u.kind === 'city' && /\bogden\s+valley\b/iu.test(u.folded),
+      );
+      if (ovHits.length === 1 && ovHits[0] !== undefined) return ovHits[0];
+      return ovHits.length > 1 ? 'unit_ambiguous' : 'unit_not_found';
+    }
+  }
   const index = unitsNamed(units, rule);
   const asWritten = index.get(foldUnitName(name, [])) ?? [];
   const folded = foldUnitName(name, rule.strip_words);

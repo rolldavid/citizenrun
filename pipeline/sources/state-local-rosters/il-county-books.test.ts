@@ -985,17 +985,24 @@ describe('Marshall County township list and Iroquois County highway commissioner
     expect(parsed.rows).toHaveLength(8);
     expect(parsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
     expect(parsed.rows.every((r) => r.termEnd === '2029-05-21')).toBe(true);
-    // Multi-township assessor appears once per township with normalized township name.
+    // Multi-township assessor appears once per township with normalized township name and preserved party.
     const assessors = parsed.rows.filter((r) => r.officeTitle === 'Assessor');
-    expect(assessors.map((r) => [r.unit.name, r.holder?.full])).toEqual([
-      ['Bell Plain', 'Grace Brooks'],
-      ['La Prairie', 'Grace Brooks'],
+    expect(assessors.map((r) => [r.unit.name, r.holder?.full, r.party])).toEqual([
+      ['Bell Plain', 'Grace Brooks', 'Republican'],
+      ['La Prairie', 'Grace Brooks', 'Republican'],
     ]);
-    // Appt markers stripped from names cleanly.
+    // Appt markers stripped from names cleanly while party tags remain preserved on the row.
     expect(parsed.rows.find((r) => r.officeTitle === 'Clerk')?.holder?.full).toBe('Clara Nguyen');
     expect(
-      parsed.rows.filter((r) => r.officeTitle === 'Trustee').map((r) => r.holder?.full),
-    ).toEqual(['Elena Rivera', 'Frank Miller']);
+      parsed.rows.filter((r) => r.officeTitle === 'Trustee').map((r) => [r.holder?.full, r.party]),
+    ).toEqual([
+      ['Elena Rivera', 'Republican'],
+      ['Frank Miller', 'Republican'],
+    ]);
+    expect(parsed.rows.find((r) => r.officeTitle === 'Highway Commissioner')).toMatchObject({
+      holder: { full: 'David Patel' },
+      party: 'Independent',
+    });
     // Zero street addresses or phone numbers in quotes.
     for (const row of parsed.rows) {
       expect(row.quote).not.toMatch(/555-01|Main St|Oak Rd|Pine Ln|Cedar St|Maple St/);

@@ -685,3 +685,89 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: fire-protection-district-elected
+    enabling_statute:
+      value: 70 ILCS 705/4a (Fire Protection District Act — elected boards of trustees)
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K4a.htm
+      quote: Any fire protection district organized under this Act may determine, in either manner provided in the following items (1) and (2) of this Section, to have an elected, rather than an appointed, board of trustees.
+      citation: 70 ILCS 705/4a
+    elected:
+      value: true
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K4a.htm
+      quote: If the district has 3 trustees, one trustee shall be elected at each consolidated election to succeed the trustee whose term expires in that year; if the district has 5 or 7 trustees, trustees shall be elected at the consolidated election in odd-numbered years for staggered 6-year terms.
+      citation: 70 ILCS 705/4a; 10 ILCS 5/2A-36
+    classifier:
+      function_names:
+        - 24 - FIRE PROTECTION
+      name_patterns:
+        - '^(?!barrington countryside fire protection district$).*fire protection district$'
+    offices:
+      - key: fire-protection-trustees
+        office_type: fire-district-board
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K4a.htm
+          quote: Trustees elected under this Section shall serve 6-year staggered terms beginning on the third Monday in May following the consolidated election.
+          citation: 70 ILCS 705/4a; 10 ILCS 5/2A-36
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: mon
+            year_offset: 0
+          source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf
+          quote: The third Monday in May following the consolidated election.
+          citation: Illinois State Board of Elections, 2027 Candidates Guide (70 ILCS 705/4a)
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.elections.il.gov/Main/Publications.aspx
+          quote: Schools and special purpose districts (e.g., parks and libraries) nominate candidates only on a nonpartisan basis.
+          citation: Illinois State Board of Elections, 2027 Candidates Guide
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K14.htm
+            quote: The Board of Trustees may levy and collect other taxes for all corporate purposes, including, without limiting the generality of the foregoing, the payment of all obligations incurred in taking over the fire protection facilities of any city, village or incorporated town located within the boundaries of any such district, including all pension or annuity plans of any such city, village or incorporated town applicable to the maintenance of fire protection facilities, and further for the purposes of building, repairing and improving fire houses, of the renting of buildings and property for corporate purposes, of procuring firehouse land or sites, fire-fighting apparatus and supplies, and of operating fire alarm systems,
+            citation: 70 ILCS 705/14
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Qualified voter residing in the fire protection district.
+            source_url: https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf
+            quote: Qualified elector residing in the fire protection district.
+            citation: 70 ILCS 705/4a; 2027 Candidates Guide
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+            - 7
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/007007050K4a.htm
+          quote: Elected boards of trustees of fire protection districts consist of 3, 5, or 7 members.
+          citation: 70 ILCS 705/4, 4a
+        elected_in_part:
+          value: true
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-36.htm
+          quote: A trustee of a Fire Protection District shall be elected at each consolidated election to succeed each incumbent trustee whose term ends before the following consolidated election.
+          citation: 10 ILCS 5/2A-36

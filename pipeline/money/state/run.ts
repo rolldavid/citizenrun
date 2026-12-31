@@ -8,7 +8,7 @@
 // agreement queues and a run report, and writes them through the runner. Where the adapter reads
 // expenditures it also writes the linked filers' spending lines and organisation payees by purpose
 // (step 4b). Logs carry counts, state codes, stage ids, filer ids and person keys only.
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, nameKey } from '@citizenrun/shared';
 import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
@@ -63,6 +63,7 @@ import type { StateLinkQueueItem, UsedLink } from './join.ts';
 import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
 import {
   DonorTableConflict,
+  aggregateCycleFiledReports,
   buildStateReceipts,
   classify,
   donorCategoryIndex,
@@ -70,6 +71,7 @@ import {
   inStateWindow,
   latestDatedRow,
   latestSummaries,
+  personSpentFromExpenditureTotals,
   personTotals,
   secondSourceSum,
   stateDonorEntities,
@@ -81,10 +83,12 @@ import {
   ProfileInvalidError,
   assertStatewideProfile,
   buildStatePersonCycles,
+  resolvePersonNoReport,
   scopeItemisationRule,
   seatGroupOf,
   stateFinanceLinks,
   stateScopeRow,
+  validateNoReportMark,
   windowsFor,
 } from './scope.ts';
 import {
@@ -102,13 +106,16 @@ import {
   topicPages,
 } from './topics.ts';
 import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
-import type { StateSecondSource } from './scope.ts';
+import type { StateNoReport, StateSecondSource } from './scope.ts';
 import type {
   CategoryCents,
   LinksFileEntry,
+  PersonCycleFigures,
   StateAdapterEntry,
   StateContributionRow,
+  StateFiledReport,
   StateFiler,
+  StateNoReportRegisterMark,
   StateScopeEntry,
   StateSpendingRow,
   StateSummaryRow,
@@ -361,6 +368,12 @@ export const StateRunReportSchema = z.strictObject({
   summary_rows: Counts,
   // The spending lines (step 4b): rows read and kept, lines by basis, filers by agreement.
   spending_lines: StateSpendingReportSchema,
+  // Filed four-figure reports (DN-230, DN-232): read, balanced, held (imbalanced), superseded.
+  filed_reports: z
+    .strictObject({ read: Count, balanced: Count, held: Count, superseded: Count })
+    .optional(),
+  // Per-person no-report register marks (DN-231): read, accepted, held (e.g. KY > $5,000).
+  no_report_marks: z.strictObject({ read: Count, accepted: Count, held: Count }).optional(),
 });
 export type StateRunReport = z.infer<typeof StateRunReportSchema>;
 
@@ -844,6 +857,26 @@ async function buildState(
       );
     }
   }
+  // Filed four-figure reports (DN-230, DN-232) and per-person no-report marks (DN-231) fail on
+  // their own without blocking contributions or spending lines.
+  const filedReportRows: StateFiledReport[] = [];
+  if (adapter.filedReports !== undefined) {
+    try {
+      for (const window of windows) {
+        filedReportRows.push(...(await collect(adapter.filedReports(ctx, window))));
+      }
+    } catch (error) {
+      ctx.log.warn('money_state.filed_reports_failed', { state, errorClass: errorClass(error) });
+    }
+  }
+  const rawNoReportMarks: StateNoReportRegisterMark[] = [];
+  if (adapter.noReportMarks !== undefined) {
+    try {
+      rawNoReportMarks.push(...(await collect(adapter.noReportMarks(ctx))));
+    } catch (error) {
+      ctx.log.warn('money_state.no_report_marks_failed', { state, errorClass: errorClass(error) });
+    }
+  }
   const summaries = latestSummaries(summaryRows);
   summaryCounts.kept = summaries.size;
   const adapterReport = adapter.report();
@@ -950,6 +983,86 @@ async function buildState(
             }) ?? null
           );
         };
+  // Filed reports aggregation (DN-230, DN-232): opening, raised, spent, closing cash + period.
+  const filedReportStats = { read: filedReportRows.length, balanced: 0, held: 0, superseded: 0 };
+  const cycleFiguresMemo = new Map<string, PersonCycleFigures | null>();
+  const cycleFiguresOf =
+    filedReportRows.length === 0
+      ? undefined
+      : (personKey: string, cycle: number): PersonCycleFigures | null => {
+          const memoKey = JSON.stringify([personKey, cycle]);
+          if (cycleFiguresMemo.has(memoKey)) {
+            return cycleFiguresMemo.get(memoKey) ?? null;
+          }
+          const { filerIds, window } = personWindow(personKey, cycle);
+          if (window === undefined) {
+            cycleFiguresMemo.set(memoKey, null);
+            return null;
+          }
+          const aggregated = aggregateCycleFiledReports(filerIds, window, filedReportRows);
+          filedReportStats.held += aggregated.held.length;
+          filedReportStats.superseded += aggregated.superseded;
+          if (aggregated.figures !== null) {
+            filedReportStats.balanced += aggregated.figures.reportIds.length;
+          }
+          cycleFiguresMemo.set(memoKey, aggregated.figures);
+          return aggregated.figures;
+        };
+  // Fallback total_spent_cents from expenditureTotals when filedReports did not provide one.
+  const totalSpentCentsOf =
+    expenditureReads === null && filedReportRows.length === 0
+      ? undefined
+      : (personKey: string, cycle: number): number | null => {
+          if (expenditureReads === null) return null;
+          const { filerIds, window } = personWindow(personKey, cycle);
+          if (window === undefined) return null;
+          const read = expenditureReads.find((entry) => entry.window === window);
+          return read === undefined
+            ? null
+            : personSpentFromExpenditureTotals(filerIds, window, read.totals);
+        };
+  // Per-person no-report register marks (DN-231): validated and matched to unlinked persons by
+  // normalized name + cycle. Marks that fail validation (e.g. KY exempt > $5,000) are held.
+  const noReportStats = { read: rawNoReportMarks.length, accepted: 0, held: 0 };
+  const validMarksByNameCycle = new Map<string, StateNoReportRegisterMark[]>();
+  const heldMarksByNameCycle = new Map<string, StateNoReportRegisterMark[]>();
+  for (const mark of rawNoReportMarks) {
+    const keyName = nameKey(mark.candidateName, null);
+    const verdict = validateNoReportMark(mark);
+    if (!verdict.ok) {
+      noReportStats.held += 1;
+      if (keyName !== null) {
+        const k = `${keyName}|${String(mark.cycle)}`;
+        const list = heldMarksByNameCycle.get(k) ?? [];
+        list.push(mark);
+        heldMarksByNameCycle.set(k, list);
+      }
+      continue;
+    }
+    noReportStats.accepted += 1;
+    if (keyName !== null) {
+      const k = `${keyName}|${String(mark.cycle)}`;
+      const list = validMarksByNameCycle.get(k) ?? [];
+      list.push(verdict.mark);
+      validMarksByNameCycle.set(k, list);
+    }
+  }
+  const noReportOf =
+    rawNoReportMarks.length === 0
+      ? undefined
+      : (personKey: string, cycle: number): StateNoReport | null => {
+          const person = personByKey.get(personKey);
+          if (person === undefined) return null;
+          const keyName = nameKey(person.firstName, person.lastName) ?? nameKey(person.name, null);
+          if (keyName === null) return null;
+          const k = `${keyName}|${String(cycle)}`;
+          if ((heldMarksByNameCycle.get(k)?.length ?? 0) > 0) {
+            return null;
+          }
+          const matches = validMarksByNameCycle.get(k) ?? [];
+          if (matches.length !== 1) return null;
+          return resolvePersonNoReport({ registerMark: matches[0] }).noReport;
+        };
   const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
   const { personCycles, racesPending } = buildStatePersonCycles({
     state,
@@ -963,6 +1076,9 @@ async function buildState(
     secondSourceOf,
     unitemisedCentsOf,
     ...(giftFiguresOf === undefined ? {} : { giftFiguresOf }),
+    ...(cycleFiguresOf === undefined ? {} : { cycleFiguresOf }),
+    ...(totalSpentCentsOf === undefined ? {} : { totalSpentCentsOf }),
+    ...(noReportOf === undefined ? {} : { noReportOf }),
     itemisationThresholdCents: itemisation.itemisation_threshold_cents,
     now,
   });
@@ -1232,6 +1348,8 @@ async function buildState(
     ]),
     summary_rows: { ...summaryCounts },
     spending_lines: spending.report,
+    ...(filedReportStats.read > 0 ? { filed_reports: filedReportStats } : {}),
+    ...(noReportStats.read > 0 ? { no_report_marks: noReportStats } : {}),
   };
 
   // Step 6: write, rows sorted by source_key, keys in schema order (the schema's parse).
