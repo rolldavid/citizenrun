@@ -27,6 +27,7 @@ import {
   StillTouch,
 } from './objects';
 import type { Place, PlaceId } from './story';
+import { CARD_ART, WholeOfficePage, WholePersonPage } from './whole-pictures';
 
 const { card, map, page, pin, room } = landingScene;
 const NAME_HALF = 13;
@@ -39,7 +40,10 @@ const ROOM = {
   room: room.still,
 } as const;
 
-/** A place as the moving scene shows it, whole, with the name and the drawing where they come to stand. */
+/**
+ * A place as the moving scene shows it, whole, with the name and the drawing where they come to stand;
+ * in larger text its words hold the name themselves, and it is as high as they are.
+ */
 function Picture({
   id,
   place,
@@ -53,6 +57,19 @@ function Picture({
 }): JSX.Element {
   const isLarge = id === 1 || id === 2;
   const artSide = isLarge ? card.artSide : size.officeTile.lg;
+  if (shape.whole) {
+    return (
+      <View style={{ width: place.w }}>
+        <Plate place={id} shape={shape} />
+        {children}
+        {id === 1 ? (
+          <View style={CARD_ART}>
+            <OfficeDrawing />
+          </View>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <View style={{ width: place.w, height: place.h }}>
       <Plate place={id} shape={shape} />
@@ -100,7 +117,9 @@ export function StillPicture({
   /** How many times as large the reader's text is. */
   grown: number;
 }): JSX.Element {
-  const { places, shape } = drawnAt(width, ROOM, width < landingScene.object, grown);
+  const whole = grown > 1;
+  const { places, shape: drawn } = drawnAt(width, ROOM, whole || width < landingScene.object);
+  const shape = { ...drawn, whole };
   const at = (id: PlaceId, children: ReactNode): JSX.Element | null => {
     const place = places[id];
     return place === undefined ? null : (
@@ -113,7 +132,13 @@ export function StillPicture({
     explore: () => {
       const middle = map.still / 2 + (places[1]?.h ?? 0) / 2;
       return (
-        <View style={{ height: map.still, overflow: 'hidden', borderRadius: radius.card }}>
+        <View
+          style={{
+            [whole ? 'minHeight' : 'height']: map.still,
+            overflow: 'hidden',
+            borderRadius: radius.card,
+          }}
+        >
           <StillAt x={width / 2} y={middle} scale={HOME_ZOOM / HOME_SCALE} side={HOME_BOX}>
             <HomeMap />
           </StillAt>
@@ -122,18 +147,30 @@ export function StillPicture({
           >
             <Pin />
           </View>
-          <View style={{ alignItems: 'center', paddingTop: space.x6 }}>
-            {at(1, <OfficeCard touch={StillTouch} />)}
+          <View
+            style={{
+              alignItems: 'center',
+              paddingTop: space.x6,
+              ...(whole ? { paddingBottom: space.x6 } : {}),
+            }}
+          >
+            {at(1, <OfficeCard touch={StillTouch} whole={whole} />)}
           </View>
         </View>
       );
     },
-    offices: () => (
-      <>
-        {at(2, <OfficePage shape={shape} open={open} />)}
-        {at(3, <PersonPage shape={shape} open={open} />)}
-      </>
-    ),
+    offices: () =>
+      whole ? (
+        <>
+          <WholeOfficePage open={open} />
+          <WholePersonPage open={open} />
+        </>
+      ) : (
+        <>
+          {at(2, <OfficePage shape={shape} open={open} />)}
+          {at(3, <PersonPage shape={shape} open={open} />)}
+        </>
+      ),
     campaigns: () => (
       <>
         {at(4, <CampaignOffice shape={shape} open={open} />)}
@@ -143,12 +180,12 @@ export function StillPicture({
     chats: () => (
       <>
         {at(5, <Conversation shape={shape} open={open} touch={StillTouch} />)}
-        {open.rooms ? <GroupRow /> : null}
+        {open.rooms ? <GroupRow whole={whole} /> : null}
       </>
     ),
     activity: () => (
       <>
-        {at(6, <NewsOfOffice />)}
+        {at(6, <NewsOfOffice whole={whole} />)}
         {open.dms ? <NewsOfChat /> : null}
       </>
     ),

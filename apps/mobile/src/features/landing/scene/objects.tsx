@@ -11,7 +11,7 @@ import { Avatar } from '@/ui/components/avatar';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { Icon } from '@/ui/components/icon';
 import { OfficeTile } from '@/ui/components/office-tile';
-import { Text } from '@/ui/components/text';
+import { Text, TextScaleLimit } from '@/ui/components/text';
 import { TextGrow } from '@/ui/components/text-grow';
 import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
@@ -39,29 +39,34 @@ const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, lef
 export const CENTER: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 const NAME_LINE: ViewStyle = { height: row.name };
 
+/** A picture of a fixed height keeps each text on one line; one that is `whole` grows with its words. */
+type Grows = { whole?: boolean };
+const linesOf = (whole: boolean): { numberOfLines?: number } => (whole ? {} : { numberOfLines: 1 });
+
 /** The words of a row: the kind over the name, and the line under it. The name's own line may stay empty. */
 export function RowWords({
   kind,
   name,
   line,
-}: {
+  whole = false,
+}: Grows & {
   kind: string;
   name: string | null;
   line: string;
 }): JSX.Element {
   return (
     <View style={GROW}>
-      <Text role="eyebrow" tone="secondary" numberOfLines={1}>
+      <Text role="eyebrow" tone="secondary" {...linesOf(whole)}>
         {kind}
       </Text>
-      <View style={NAME_LINE}>
+      <View style={whole ? null : NAME_LINE}>
         {name === null ? null : (
-          <Text role="bodyStrong" numberOfLines={1}>
+          <Text role="bodyStrong" {...linesOf(whole)}>
             {name}
           </Text>
         )}
       </View>
-      <Text role="caption" tone="secondary" numberOfLines={1}>
+      <Text role="caption" tone="secondary" {...linesOf(whole)}>
         {line}
       </Text>
     </View>
@@ -73,7 +78,8 @@ export function Pictured({
   label,
   kind,
   grow,
-}: {
+  whole = false,
+}: Grows & {
   label: string;
   kind: 'quiet' | 'brand' | 'run';
   grow: number;
@@ -96,12 +102,13 @@ export function Pictured({
           borderRadius: radius.control,
           backgroundColor: ground,
         },
+        whole ? { paddingVertical: space.x2 } : null,
       ]}
     >
       <Text
         role="label"
         tone={{ quiet: 'brand', brand: 'onBrand', run: 'onAccent' }[kind] as 'brand'}
-        numberOfLines={1}
+        {...(whole ? { align: 'center' } : { numberOfLines: 1 })}
       >
         {label}
       </Text>
@@ -131,9 +138,13 @@ function Surface({ children, tall = false }: { children: ReactNode; tall?: boole
   );
 }
 
-export function PersonRow({ name, line }: { name: string; line: string }): JSX.Element {
+export function PersonRow({
+  name,
+  line,
+  whole = false,
+}: Grows & { name: string; line: string }): JSX.Element {
   return (
-    <Surface>
+    <Surface tall={whole}>
       <Avatar size="sm" image={null} name={name} handle={null} decorative />
       <View style={GROW}>
         <Text role="bodyStrong">{name}</Text>
@@ -147,7 +158,10 @@ export function PersonRow({ name, line }: { name: string; line: string }): JSX.E
 }
 
 /** 1: the office's card, over its pin. */
-export function OfficeCard({ touch: Touched }: { touch: Touch }): JSX.Element {
+export function OfficeCard({
+  touch: Touched,
+  whole = false,
+}: Grows & { touch: Touch }): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
   return (
@@ -181,7 +195,7 @@ export function OfficeCard({ touch: Touched }: { touch: Touch }): JSX.Element {
         </View>
       </View>
       <View style={{ paddingHorizontal: space.x4 }}>
-        <View style={{ height: card.name }} />
+        {whole ? <OfficeName onHero={false} whole /> : <View style={{ height: card.name }} />}
         <Text role="caption" tone="secondary">
           {t('example.place')}
         </Text>
@@ -218,11 +232,15 @@ export function Disc({ icon, at }: { icon: 'back' | 'share'; at: 'left' | 'right
   );
 }
 
+/** So much larger, half of a narrow page still holds a day whole. */
+const FACT_MOST = 1.05;
+
 export function Fact({
   label,
   value,
   line,
-}: {
+  whole = false,
+}: Grows & {
   label: string;
   value: string;
   line: string;
@@ -233,22 +251,27 @@ export function Fact({
       style={[
         elevationStyle(theme.name, 'raised'),
         {
-          flex: 1,
-          height: page.facts,
           justifyContent: 'center',
           paddingHorizontal: row.padding,
           borderRadius: radius.row,
           backgroundColor: theme.color.surface,
         },
+        whole ? { paddingVertical: row.padding } : { flex: 1, height: page.facts },
       ]}
     >
       <Text role="eyebrow" tone="secondary">
         {label}
       </Text>
-      <Text role="heading" numberOfLines={1}>
-        {value}
-      </Text>
-      <Text role="caption" tone="secondary" numberOfLines={1}>
+      {whole ? (
+        <Text role="heading">{value}</Text>
+      ) : (
+        <TextScaleLimit max={FACT_MOST}>
+          <Text role="heading" numberOfLines={1}>
+            {value}
+          </Text>
+        </TextScaleLimit>
+      )}
+      <Text role="caption" tone="secondary" {...linesOf(whole)}>
         {line}
       </Text>
     </View>
@@ -388,12 +411,20 @@ export function PersonPage({ shape, open }: { shape: Shape; open: LandingOpen })
   );
 }
 
-function RowButtons({ open, stacked }: { open: LandingOpen; stacked: boolean }): JSX.Element {
+function RowButtons({
+  open,
+  shape: { stacked, whole },
+}: {
+  open: LandingOpen;
+  shape: Shape;
+}): JSX.Element {
   const { t } = useTranslation('landing');
   return (
     <View style={{ flexDirection: 'row', gap: row.gap, width: stacked ? '100%' : BESIDE }}>
-      <Pictured kind="quiet" label={t('example.view')} grow={1} />
-      {open.rooms ? <Pictured kind="brand" label={t('example.discuss')} grow={1} /> : null}
+      <Pictured kind="quiet" label={t('example.view')} grow={1} whole={whole} />
+      {open.rooms ? (
+        <Pictured kind="brand" label={t('example.discuss')} grow={1} whole={whole} />
+      ) : null}
     </View>
   );
 }
@@ -411,10 +442,15 @@ export function CampaignOffice({ shape, open }: { shape: Shape; open: LandingOpe
       }}
     >
       <View style={[ROW, { gap: row.gap }, shape.stacked ? null : GROW]}>
-        <View style={{ width: row.tile, height: row.tile }} />
-        <RowWords kind={t('example.kindOffice')} name={null} line={t('example.current')} />
+        {shape.whole ? <OfficeMark /> : <View style={{ width: row.tile, height: row.tile }} />}
+        <RowWords
+          kind={t('example.kindOffice')}
+          name={shape.whole ? t('example.office') : null}
+          line={t('example.current')}
+          whole={shape.whole}
+        />
       </View>
-      <RowButtons open={open} stacked={shape.stacked} />
+      <RowButtons open={open} shape={shape} />
     </View>
   );
 }
@@ -442,9 +478,10 @@ export function CampaignPerson({ shape, open }: { shape: Shape; open: LandingOpe
           kind={t('example.kindHolder')}
           name={t('example.holder')}
           line={t('example.office')}
+          whole={shape.whole}
         />
       </View>
-      <RowButtons open={open} stacked={shape.stacked} />
+      <RowButtons open={open} shape={shape} />
     </View>
   );
 }
@@ -499,14 +536,24 @@ export function Conversation({
 }): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
+  const { whole } = shape;
+  const head = whole ? { minHeight: room.head, paddingVertical: space.x3 } : { height: room.head };
   return (
-    <View style={GROW}>
-      <View style={[ROW, { height: room.head, gap: row.gap, paddingHorizontal: space.x4 }]}>
+    <View style={whole ? null : GROW}>
+      <View style={[ROW, head, { gap: row.gap, paddingHorizontal: space.x4 }]}>
         <Icon name="back" size="medium" />
-        <View style={{ width: room.tile, height: room.tile }} />
+        {whole ? (
+          <OfficeTile illustration={PICTURED_OFFICE} size="md" />
+        ) : (
+          <View style={{ width: room.tile, height: room.tile }} />
+        )}
         <View style={GROW}>
-          <View style={NAME_LINE} />
-          <Text role="caption" tone="secondary" numberOfLines={1}>
+          {whole ? (
+            <Text role="bodyStrong">{t('example.office')}</Text>
+          ) : (
+            <View style={NAME_LINE} />
+          )}
+          <Text role="caption" tone="secondary" {...linesOf(whole)}>
             {open.rooms ? t('example.discussion') : t('example.direct')}
           </Text>
         </View>
@@ -528,7 +575,7 @@ export function Conversation({
       )}
       <View
         style={[
-          GROW,
+          whole ? null : GROW,
           { justifyContent: 'flex-end', overflow: 'hidden', gap: space.x2, padding: space.x4 },
         ]}
       >
@@ -561,7 +608,7 @@ export function Conversation({
             GROW,
             {
               justifyContent: 'space-between',
-              height: size.target,
+              [whole ? 'minHeight' : 'height']: size.target,
               paddingLeft: space.x4,
               paddingRight: space.x1,
               borderRadius: radius.full,
@@ -601,17 +648,21 @@ function Strong({ children }: { children?: ReactNode }): JSX.Element {
 export const NAMES = { name: <Strong /> };
 
 /** 6: what Activity says of it. */
-export function NewsOfOffice(): JSX.Element {
+export function NewsOfOffice({ whole = false }: Grows): JSX.Element {
   const { t } = useTranslation('landing');
   const theme = useTheme();
   return (
     <View style={[ROW, { padding: row.padding, gap: row.gap }]}>
-      <View style={{ width: row.tile, height: row.tile }} />
+      {whole ? <OfficeMark /> : <View style={{ width: row.tile, height: row.tile }} />}
       <View style={GROW}>
-        <Text role="body" numberOfLines={1}>
-          <Trans t={t} i18nKey="example.filed" components={NAMES} />
+        <Text role="body" {...linesOf(whole)}>
+          {whole ? (
+            <Trans t={t} i18nKey="example.filedWhole" components={NAMES} />
+          ) : (
+            <Trans t={t} i18nKey="example.filed" components={NAMES} />
+          )}
         </Text>
-        <View style={NAME_LINE} />
+        {whole ? null : <View style={NAME_LINE} />}
         <Text role="caption" tone="secondary">
           {t('example.now')}
         </Text>
@@ -647,7 +698,7 @@ export function NewsOfChat(): JSX.Element {
 }
 
 /** Beside the discussion in the still page: a group. */
-export function GroupRow(): JSX.Element {
+export function GroupRow({ whole = false }: Grows): JSX.Element {
   const { t } = useTranslation('landing');
   return (
     <Surface tall>
@@ -656,6 +707,7 @@ export function GroupRow(): JSX.Element {
         kind={t('example.groupKind')}
         name={t('example.group')}
         line={t('example.groupLine')}
+        whole={whole}
       />
     </Surface>
   );
@@ -700,23 +752,23 @@ export function Plate({ place, shape }: { place: PlaceId; shape: Shape }): JSX.E
   );
 }
 
-/** The office's name, one line, at the size every place scales. */
-export function OfficeName({ onHero }: { onHero: boolean }): JSX.Element {
+/** The office's name, at the size every place scales: on one line, unless its picture grows with it. */
+export function OfficeName({ onHero, whole = false }: Grows & { onHero: boolean }): JSX.Element {
   const { t } = useTranslation('landing');
   return (
-    <Text role="heading" tone={onHero ? 'onHero' : 'primary'} numberOfLines={1}>
+    <Text role="heading" tone={onHero ? 'onHero' : 'primary'} {...linesOf(whole)}>
       {t('example.office')}
     </Text>
   );
 }
 
-/** The office's drawing at the size it is drawn once. */
-export function OfficeDrawing(): JSX.Element {
+/** The office's drawing, at the size it is drawn once where nothing else is asked. */
+export function OfficeDrawing({ side = card.artSide }: { side?: number }): JSX.Element {
   const ink = useTheme().color;
   return (
     <OfficeArtSvg
       id={PICTURED_OFFICE}
-      size={card.artSide}
+      size={side}
       roles={{
         ink: ink.artStart,
         paper: ink.surface,

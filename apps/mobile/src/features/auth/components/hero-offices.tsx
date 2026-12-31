@@ -21,6 +21,7 @@ import Animated from 'react-native-reanimated';
 
 import { useOfficeNow } from '@/lib/filing-clock';
 import { useFontsReady } from '@/ui/fonts';
+import { MeasureRuns } from '@/ui/components/measure-runs';
 import { Text } from '@/ui/components/text';
 import { motion, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -137,14 +138,16 @@ function OfficePlate({
   words: { title, place, figure },
   says,
   tile,
+  scale,
 }: {
   id: string;
   words: PlateWords;
   /** The same for the three, so their lines stand level. */
   says: PlateSays;
   tile: BandTile;
+  /** How many times as large its words are drawn. */
+  scale: number;
 }): JSX.Element {
-  const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
   const high = plateWords(says, scale);
   const measure = (tile.width - 2 * PLATE_INSET) / scale;
   return (
@@ -203,10 +206,12 @@ function DrawnOffice({
   id,
   says,
   tile,
+  scale,
 }: {
   id: (typeof DRAWINGS)[number];
   says: PlateSays;
   tile: BandTile;
+  scale: number;
 }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const names = {
@@ -228,6 +233,7 @@ function DrawnOffice({
             words={{ title: names[id], place: null, figure: null }}
             says={says}
             tile={tile}
+            scale={scale}
           />
         ) : (
           <View style={SMALL_PLATE}>
@@ -256,10 +262,12 @@ function DrawnOffice({
 function OfficeRow({
   offices,
   tile: box,
+  scale,
 }: {
   offices: readonly OfficeSummary[];
   /** The size of each, and how it is drawn. */
   tile: BandTile;
+  scale: number;
 }): JSX.Element {
   const { t, i18n } = useTranslation(['cards', 'common']);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
@@ -313,7 +321,6 @@ function OfficeRow({
     [ready, offices, words, locale, now],
   );
   // The place comes before the pay: a pay with no place says little.
-  const scale = Math.max(useBreakpoint().fontScale, theme.textScale);
   const says: PlateSays =
     tiles.length === 0
       ? 'name'
@@ -348,14 +355,61 @@ function OfficeRow({
                 }}
                 says={says}
                 tile={box}
+                scale={scale}
               />
             )}
           </View>
         </View>
       ))}
-      {ready ? drawings.map((id) => <DrawnOffice key={id} id={id} says={says} tile={box} />) : null}
+      {ready
+        ? drawings.map((id) => (
+            <DrawnOffice key={id} id={id} says={says} tile={box} scale={scale} />
+          ))
+        : null}
     </Animated.View>
   );
+}
+
+/** Letters drawn this much larger than the app asks for are the browser's doing, not a rounding. */
+const LARGER_FROM = 1.05;
+/** A line of figures, long enough for its width to tell the size. Nobody sees or hears it. */
+const MEASURED = '0'.repeat(20);
+
+/**
+ * How many times as large the words here are drawn: the text size the app is told, or a larger one that
+ * only the browser gives its letters, which nothing tells the app and a line of words shows. `onScale`
+ * hears it each time the line is measured.
+ */
+function useDrawnScale(
+  hasWords: boolean,
+  onScale: ((scale: number) => void) | undefined,
+): {
+  scale: number;
+  line: JSX.Element | null;
+} {
+  const told = Math.max(useBreakpoint().fontScale, useTheme().textScale);
+  const ready = useFontsReady();
+  const [scale, setScale] = useState(told);
+  const measured = (width: number): void => {
+    const drawn = width / measureText(MEASURED, TITLE);
+    const next = drawn > told * LARGER_FROM ? drawn : told;
+    setScale(next);
+    onScale?.(next);
+  };
+  return {
+    scale: Math.max(told, scale),
+    // Out of sight, in the role of a plate's title.
+    line:
+      ready && hasWords ? (
+        <MeasureRuns
+          role="meta"
+          runs={[MEASURED]}
+          onRun={(_, width) => {
+            measured(width);
+          }}
+        />
+      ) : null,
+  };
 }
 
 /**
@@ -368,11 +422,15 @@ function OfficeRow({
 export function HeroOffices({
   offices,
   tile,
+  onScale,
 }: {
   /** Null while they are on their way. */
   offices: readonly OfficeSummary[] | null;
   tile: BandTile;
+  /** How many times as large the words are drawn, for whoever chooses the tile. */
+  onScale?: (scale: number) => void;
 }): JSX.Element {
+  const { scale, line } = useDrawnScale(tile.kind === 'plate', onScale);
   // The drawings that stood in the offices' places go once the offices have faded in over them.
   const [standing, setStanding] = useState(offices === null);
   const arrived = offices === null || (standing && offices.length === 0) ? null : offices;
@@ -388,10 +446,11 @@ export function HeroOffices({
   }, [isCovered]);
   return (
     <View>
-      {standing ? <OfficeRow offices={NO_OFFICES} tile={tile} /> : null}
+      {line}
+      {standing ? <OfficeRow offices={NO_OFFICES} tile={tile} scale={scale} /> : null}
       {arrived === null ? null : (
         <View style={standing ? OVER : null}>
-          <OfficeRow offices={arrived.slice(0, HERO_PICTURES)} tile={tile} />
+          <OfficeRow offices={arrived.slice(0, HERO_PICTURES)} tile={tile} scale={scale} />
         </View>
       )}
     </View>

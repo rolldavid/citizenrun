@@ -133,6 +133,38 @@ describe('HeroOffices', () => {
     expect(linesAt('Bartlett township Treasurer', room)).toEqual(whole);
   });
 
+  it('sees larger letters that only the browser draws, and says so', () => {
+    const meta = { face: 'medium', size: typeRoles.meta.size } as const;
+    let drawnAs = 1;
+    const width = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function measured(this: HTMLElement) {
+        return Math.round(measureText(this.textContent, meta) * drawnAs);
+      });
+    try {
+      const title = 'Bartlett township Treasurer';
+      const long = [fixtureOfficeSummary({ id: 'long', title })];
+      const linesOf = (onScale: (scale: number) => void): string[] => {
+        const tile = { ...TILE, width: Math.ceil(measureText('Bartlett township', meta)) + 16 };
+        const page = renderWithProviders(
+          <HeroOffices offices={long} tile={tile} onScale={onScale} />,
+        );
+        const said = screen.getByText(/^Bartlett/).textContent;
+        page.unmount();
+        return said.split('\n');
+      };
+      const usual = vi.fn();
+      expect(linesOf(usual)).toEqual(['Bartlett township', 'Treasurer']);
+      expect(usual).toHaveBeenLastCalledWith(1);
+      drawnAs = 1.3;
+      const larger = vi.fn();
+      expect(linesOf(larger)[0]).toBe('Bartlett');
+      expect(larger.mock.lastCall?.[0]).toBeCloseTo(1.3, 1);
+    } finally {
+      width.mockRestore();
+    }
+  });
+
   it('draws the offices alone where they are there from the start', () => {
     renderWithProviders(<HeroOffices offices={OFFICES} tile={TILE} />);
     expect([drawn(), offices()]).toEqual([0, 3]);
