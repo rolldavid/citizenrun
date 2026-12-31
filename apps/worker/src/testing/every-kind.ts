@@ -68,6 +68,7 @@ import {
   insertRecordOverride,
   insertRecordReport,
   insertReport,
+  insertPasskey,
   insertRestoreCredential,
   insertRoomMessageRow,
   insertRepost,
@@ -1450,6 +1451,28 @@ export async function everyKindRestoreCredentials(build: EveryKindBuild): Promis
   }
 }
 
+/** `passkeys`: one of the user, with which a session was made, one they removed, and one of the other user. */
+export async function everyKindPasskeys(build: EveryKindBuild): Promise<void> {
+  const { db, now, user, other } = build;
+  for (const [userId, removedAt] of [
+    [user.id, null],
+    [user.id, now],
+    [other.id, null],
+  ] as const) {
+    const key = await insertPasskey(db, { userId, removedAt });
+    build.forbidden.push(
+      Buffer.from(key.userHandle).toString('base64url'),
+      Buffer.from(key.publicKey).toString('base64url'),
+    );
+    if (removedAt === null) {
+      await db
+        .update(sessions)
+        .set({ passkeyCredentialId: key.credentialId, passkeyProvedAt: now })
+        .where(eq(sessions.id, await iosSessionOf(build, userId)));
+    }
+  }
+}
+
 /**
  * The rooms: the user and the other user are in the discussion of the followed office, the user has
  * left another one and waits for a third, was read-only once in the first, and each has invited the
@@ -1654,6 +1677,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindConversations,
   everyKindCandidates,
   everyKindRestoreCredentials,
+  everyKindPasskeys,
   everyKindRooms,
   everyKindProtected,
 ];

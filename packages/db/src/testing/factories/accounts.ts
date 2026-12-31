@@ -8,6 +8,7 @@ import {
   authIdentities,
   dataExports,
   pushTokens,
+  passkeys,
   restoreCredentials,
   sessions,
   userConsents,
@@ -17,10 +18,12 @@ import {
 import type {
   DataExportRow,
   NewDataExportRow,
+  NewPasskeyRow,
   NewPushTokenRow,
   NewRestoreCredentialRow,
   NewUserConsentRow,
   NewUserRow,
+  PasskeyRow,
   PushTokenRow,
   RestoreCredentialRow,
   SessionRow,
@@ -292,6 +295,36 @@ export async function insertRestoreCredential(
     .returning();
   if (row === undefined) {
     throw new Error('The restore_credentials insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * A `passkeys` row of a user (a new one unless `userId` is given): random bytes as its id, its handle
+ * and its public key, so it never verifies a signature.
+ */
+export async function insertPasskey(
+  db: Db,
+  overrides: Partial<NewPasskeyRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<PasskeyRow> {
+  const userId = overrides.userId ?? (await insertUser(db, {}, ctx)).id;
+  const [row] = await db
+    .insert(passkeys)
+    .values({
+      credentialId: randomBytes(32).toString('base64url'),
+      userHandle: new Uint8Array(randomBytes(32)),
+      publicKey: new Uint8Array(randomBytes(77)),
+      algorithm: -7,
+      transports: ['internal'],
+      backupEligible: true,
+      backedUp: true,
+      ...overrides,
+      userId,
+    })
+    .returning();
+  if (row === undefined) {
+    throw new Error('The passkeys insert returned no row.');
   }
   return row;
 }
