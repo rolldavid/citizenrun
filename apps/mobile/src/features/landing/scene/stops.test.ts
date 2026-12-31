@@ -173,6 +173,21 @@ describe.each(FORMS)('$name', ({ route, height }) => {
     expect(page.where() * height).toBeCloseTo(1800, 6);
   });
 
+  it('comes to its step though slow fingers follow, and gives way when they go back', () => {
+    const [first = 0, second = 0] = route.stops;
+    const page = pageOf(route, height, first);
+    page.send([100], 420);
+    page.send(new Array<number>(4).fill(3));
+    expect(page.held.isGoing).toBe(true);
+    page.settle();
+    expect(page.where()).toBeCloseTo(second, 6);
+    const back = pageOf(route, height, first);
+    back.send([100], 200);
+    back.send([-3, -3]);
+    expect(back.held.isGoing).toBe(false);
+    expect(back.where()).toBeLessThan(second);
+  });
+
   it('leads on from the step that stands where slow fingers left the page', () => {
     const [, first = 0, second = 0, third = 0] = route.stops;
     const page = pageOf(route, height, first);

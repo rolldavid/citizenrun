@@ -38,6 +38,10 @@ const LATE_MS = 600;
 const CARD_STEP = 6;
 /** How long the card is watched: past the last thing that takes its place. */
 const CARD_WATCH_MS = 4_000;
+/** A finger is seen this often. */
+const FRAME_MS = 16;
+/** More flicks than the page has steps, with either form of it. */
+const FLICKS = 12;
 const titleOf = (step: LandingStepId): string => t(`landing:steps.${step}.title`);
 const TITLES = landingSteps({ dms: true, rooms: true, activity: true }).map((step) =>
   t(`landing:steps.${step}.title`),
@@ -50,6 +54,9 @@ const SIZES = [
   [844, 390],
   [1440, 900],
 ] as const;
+
+/** A text without its spaces, which may be of either kind. */
+const plain = (text: string): string => text.replace(/\s+/gu, '');
 
 /** The titles of the steps whose words are on the screen, whole and seen. */
 function stepsRead(page: Page): Promise<string[]> {
@@ -82,6 +89,63 @@ async function scrollTo(page: Page, windows: number): Promise<void> {
   await page.getByTestId(landing.screen).evaluate((view, at) => {
     view.scrollTop = at * view.clientHeight;
   }, windows);
+}
+
+/** A finger's flick up or down the page; the browser runs it out by itself. */
+async function flickFinger(page: Page, way: 1 | -1): Promise<void> {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  const session = await page.context().newCDPSession(page);
+  const x = width / 2;
+  const from = height * (way > 0 ? 0.75 : 0.25);
+  const begun = Date.now();
+  const sent: Promise<unknown>[] = [];
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y: number, at: number): void => {
+    const touchPoints = type === 'touchEnd' ? [] : [{ x, y }];
+    const timestamp = (begun + at) / 1000;
+    sent.push(session.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp }));
+  };
+  touch('touchStart', from, 0);
+  for (let at = FRAME_MS; at <= 8 * FRAME_MS; at += FRAME_MS) {
+    touch('touchMove', from - way * height * 0.3 * (at / (8 * FRAME_MS)), at);
+  }
+  touch('touchEnd', from, 8 * FRAME_MS + 4);
+  await Promise.all(sent);
+  await session.detach();
+}
+
+/** A trackpad's flick: 45 events in 0.75 seconds that fall off to nothing, over one window long. */
+async function flickPad(page: Page, way: 1 | -1): Promise<void> {
+  await page.getByTestId(landing.screen).evaluate(async (view, sign) => {
+    const long = 750;
+    const total = view.clientHeight * 1.2;
+    /** How far the flick has gone after `time`. */
+    const gone = (time: number): number => total * (1 - (1 - Math.min(1, time / long)) ** 3);
+    const begun = performance.now();
+    for (let last = 0; last < long;) {
+      await new Promise((resolve) => setTimeout(resolve, 16));
+      const now = performance.now() - begun;
+      const deltaY = sign * (gone(now) - gone(last));
+      view.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }));
+      last = now;
+    }
+  }, way);
+}
+
+/** Waits until the page stands, and answers where, in windows. */
+async function placeOfRest(page: Page): Promise<number> {
+  let before = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const now = await placeOf(page);
+        const stands = now === before;
+        before = now;
+        return stands;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+  return before;
 }
 
 /** Where each link stands, and where it leads. */
@@ -397,6 +461,59 @@ test.describe('with its moving scene', () => {
       await expectOneCard(page, slower);
     });
   }
+
+  test('one flick leads to the next step and rests there, down and up', async ({
+    page,
+    isMobile,
+  }) => {
+    const flick = isMobile ? flickFinger : flickPad;
+    await page.goto('/');
+    await expect(page.locator('#os-hero')).toHaveCount(0);
+    await page.waitForLoadState('networkidle');
+    /** The words read after each flick, until one moves the page no further. */
+    const readOn = async (way: 1 | -1): Promise<string[]> => {
+      const read: string[] = [];
+      let at = await placeOfRest(page);
+      for (let count = 0; count < FLICKS; count += 1) {
+        await flick(page, way);
+        const now = await placeOfRest(page);
+        if (Math.abs(now - at) < 0.15) return read;
+        expect((now - at) * way).toBeGreaterThan(0);
+        at = now;
+        await expect.poll(async () => (await stepsRead(page)).length).toBeLessThanOrEqual(1);
+        const [step] = await stepsRead(page);
+        // The upright page tells of an office in two places.
+        if (step !== undefined && read.at(-1) !== step) read.push(step);
+      }
+      throw new Error('the page has no end');
+    };
+    const shown = await page.getByRole('heading', { level: 2 }).allTextContents();
+    const open = TITLES.filter((title) => shown.some((text) => plain(text) === plain(title)));
+    expect(open.length).toBeGreaterThanOrEqual(3);
+    expect(await readOn(1)).toEqual(open);
+    expect(await readOn(-1)).toEqual([...open].reverse());
+    expect(await placeOf(page)).toBe(0);
+  });
+
+  test.describe('and a mouse', () => {
+    test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+
+    test('every turn of a wheel leads on, and none back', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await page.waitForLoadState('networkidle');
+      await page.mouse.move(400, 400);
+      let at = 0;
+      for (let turn = 1; turn <= 3; turn += 1) {
+        await page.mouse.wheel(0, 100);
+        await expect.poll(() => placeOf(page)).toBeGreaterThan(at);
+        const now = await placeOfRest(page);
+        expect(now - at, `turn ${String(turn)}`).toBeGreaterThan(0.15);
+        at = now;
+        await expect.poll(async () => (await stepsRead(page)).length).toBe(1);
+      }
+    });
+  });
 
   test('keeps the step when a window is pulled or a phone is turned', async ({ page }) => {
     await page.goto('/');

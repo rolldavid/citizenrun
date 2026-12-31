@@ -1,6 +1,6 @@
 // A browser scrolls on for as long as a trackpad's flick runs out, and says nowhere which of its events
 // a finger made. This tells them apart by their speed: a flick leads to the next step, what is left of
-// it is let go, and whatever a reader does next counts at once (held.test.ts). Times in milliseconds.
+// it is let go, and whatever a reader does next counts at once (the landing's stops.test.ts). Times in milliseconds.
 import type { StopPlaces } from './types';
 
 type Way = 1 | -1;
@@ -202,6 +202,8 @@ export function holdScroll(places: StopPlaces, end: () => number, start: number)
       else if (size >= SHORT_TURN) turns += 1;
       const isFlick = speed >= FLICK || (isTurn && size >= TURN) || turns >= TURNS;
       if (isFlick && lead()) return;
+      // On its way to a step the page gives way to slow fingers only when they go the other way.
+      if (going !== null && (going.to - at) * way > 0) return;
       going = null;
       move(at + delta);
     },
