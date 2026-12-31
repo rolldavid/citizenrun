@@ -191,6 +191,9 @@ export const PERSONAL_DATA_HOLD_MAX_PERCENT = 2;
 /** Maximum absolute number of quotes/person-documents that may be held back for personal-data patterns before refusing the records bundle. */
 export const PERSONAL_DATA_HOLD_MAX_ROWS = 50;
 
+/** Fallback motion label used when a scraped local council motion carries a parcel address or contact. */
+export const REDACTED_LOCAL_MOTION_TEXT = 'Local council motion (details omitted)';
+
 export type PersonalDataFilterResult =
   | { readonly kind: 'none' }
   | {
@@ -201,6 +204,8 @@ export type PersonalDataFilterResult =
       readonly totalQuotes: number;
       readonly heldDocuments: number;
       readonly totalDocuments: number;
+      readonly redactedRollCalls: number;
+      readonly totalRollCalls: number;
       readonly strippedClaimEvidence: number;
       readonly keys: readonly string[];
       readonly byFile: Record<string, number>;
@@ -211,15 +216,19 @@ export type PersonalDataFilterResult =
       readonly totalQuotes: number;
       readonly heldDocuments: number;
       readonly totalDocuments: number;
+      readonly redactedRollCalls: number;
+      readonly totalRollCalls: number;
       readonly byFile: Record<string, number>;
     };
 
 /**
- * Scans scraped `person_quotes` and `person_documents` (never `record_bodies` or `roll_calls`)
- * with `looksPersonal`. When only an isolated bounded set of rows matches (`<= 2%` per table and
- * `<= 50` rows total), holds back those specific rows (relinking quote history and stripping any
- * quote evidence references in `position_claims` so Gate 01 remains intact) so the authoritative
- * `personalDataCheck` still guarantees zero personal data enters a published records bundle.
+ * Scans scraped `person_quotes`, `person_documents`, and `legistar:` local-minutes `roll_calls`
+ * (never `record_bodies` or federal/state legislative `roll_calls`) with `looksPersonal`. When
+ * only an isolated bounded set of rows matches (`<= 2%` per table and `<= 50` rows total), holds
+ * back affected quotes/documents (relinking quote history and stripping quote evidence references
+ * in `position_claims` so Gate 01 remains intact) and redacts matched `legistar:` local motion
+ * labels to `REDACTED_LOCAL_MOTION_TEXT`, while the authoritative `personalDataCheck` still
+ * guarantees zero personal data enters a published records bundle.
  */
 export function filterPersonalDataRows(input: {
   readonly rows: FinalRows;
@@ -227,6 +236,7 @@ export function filterPersonalDataRows(input: {
 }): PersonalDataFilterResult {
   const heldQuoteKeys = new Set<string>();
   const heldDocumentKeys = new Set<string>();
+  const redactedRollCallKeys = new Set<string>();
   const keys: string[] = [];
 
   for (const quote of input.rows.person_quotes) {
@@ -244,20 +254,29 @@ export function filterPersonalDataRows(input: {
       if (quoteHit) keys.push(`person_documents ${doc.source_key} quote`);
     }
   }
+  for (const rollCall of input.rows.roll_calls) {
+    if (rollCall.source_key.startsWith('legistar:') && looksPersonal(rollCall.motion_text)) {
+      redactedRollCallKeys.add(rollCall.source_key);
+      keys.push(`roll_calls ${rollCall.source_key} motion_text`);
+    }
+  }
 
   const heldQuotes = heldQuoteKeys.size;
   const heldDocuments = heldDocumentKeys.size;
-  if (heldQuotes === 0 && heldDocuments === 0) {
+  const redactedRollCalls = redactedRollCallKeys.size;
+  if (heldQuotes === 0 && heldDocuments === 0 && redactedRollCalls === 0) {
     return { kind: 'none' };
   }
 
   const totalQuotes = input.rows.person_quotes.length;
   const totalDocuments = input.documents.length;
+  const totalRollCalls = input.rows.roll_calls.length;
   const byFile: Record<string, number> = {};
   if (heldQuotes > 0) byFile['person_quotes'] = heldQuotes;
   if (heldDocuments > 0) byFile['person_documents'] = heldDocuments;
+  if (redactedRollCalls > 0) byFile['roll_calls'] = redactedRollCalls;
 
-  const totalHeld = heldQuotes + heldDocuments;
+  const totalHeld = heldQuotes + heldDocuments + redactedRollCalls;
   const quotesWithinLimit =
     heldQuotes === 0 ||
     (heldQuotes <= PERSONAL_DATA_HOLD_MAX_ROWS &&
@@ -266,13 +285,24 @@ export function filterPersonalDataRows(input: {
     heldDocuments === 0 ||
     (heldDocuments <= PERSONAL_DATA_HOLD_MAX_ROWS &&
       heldDocuments * 100 <= totalDocuments * PERSONAL_DATA_HOLD_MAX_PERCENT);
-  if (!quotesWithinLimit || !documentsWithinLimit || totalHeld > PERSONAL_DATA_HOLD_MAX_ROWS) {
+  const rollCallsWithinLimit =
+    redactedRollCalls === 0 ||
+    (redactedRollCalls <= PERSONAL_DATA_HOLD_MAX_ROWS &&
+      redactedRollCalls * 100 <= totalRollCalls * PERSONAL_DATA_HOLD_MAX_PERCENT);
+  if (
+    !quotesWithinLimit ||
+    !documentsWithinLimit ||
+    !rollCallsWithinLimit ||
+    totalHeld > PERSONAL_DATA_HOLD_MAX_ROWS
+  ) {
     return {
       kind: 'over_threshold',
       heldQuotes,
       totalQuotes,
       heldDocuments,
       totalDocuments,
+      redactedRollCalls,
+      totalRollCalls,
       byFile,
     };
   }
@@ -303,6 +333,15 @@ export function filterPersonalDataRows(input: {
           return nextEvidence.length === 0 ? [] : [{ ...claim, evidence: nextEvidence }];
         });
 
+  const rollCalls =
+    redactedRollCallKeys.size === 0
+      ? input.rows.roll_calls
+      : input.rows.roll_calls.map((rollCall) =>
+          redactedRollCallKeys.has(rollCall.source_key)
+            ? { ...rollCall, motion_text: REDACTED_LOCAL_MOTION_TEXT }
+            : rollCall,
+        );
+
   const documents =
     heldDocumentKeys.size === 0
       ? input.documents
@@ -314,12 +353,15 @@ export function filterPersonalDataRows(input: {
       ...input.rows,
       person_quotes: personQuotes,
       position_claims: positionClaims,
+      roll_calls: rollCalls,
     },
     documents,
     heldQuotes,
     totalQuotes,
     heldDocuments,
     totalDocuments,
+    redactedRollCalls,
+    totalRollCalls,
     strippedClaimEvidence,
     keys,
     byFile,
@@ -1573,6 +1615,8 @@ export async function runRecordsBundle(
       totalQuotes: personalDataFilter.totalQuotes,
       heldDocuments: personalDataFilter.heldDocuments,
       totalDocuments: personalDataFilter.totalDocuments,
+      redactedRollCalls: personalDataFilter.redactedRollCalls,
+      totalRollCalls: personalDataFilter.totalRollCalls,
       strippedClaimEvidence: personalDataFilter.strippedClaimEvidence,
       byFile: personalDataFilter.byFile,
       keys: personalDataFilter.keys.slice(0, GATE_SHOWN_KEYS),
