@@ -71,6 +71,7 @@ ALTER TABLE "chat_copies" ADD CONSTRAINT "chat_copies_account_id_fkey" FOREIGN K
 ALTER TABLE "chat_copy_keys" ADD CONSTRAINT "chat_copy_keys_copy_id_fkey" FOREIGN KEY ("copy_id") REFERENCES "chat_copies"("id") ON DELETE CASCADE;--> statement-breakpoint
 ALTER TABLE "chat_copy_pieces" ADD CONSTRAINT "chat_copy_pieces_copy_id_fkey" FOREIGN KEY ("copy_id") REFERENCES "chat_copies"("id") ON DELETE SET NULL;--> statement-breakpoint
 ALTER TABLE "chat_passkey_keys" ADD CONSTRAINT "chat_passkey_keys_account_id_fkey" FOREIGN KEY ("account_id") REFERENCES "users"("id") ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE "sessions" ADD COLUMN "passkey_copy_read_at" timestamp with time zone;--> statement-breakpoint
 -- Encrypted bytes do not get smaller, so nobody tries.
 ALTER TABLE "chat_copy_keys" ALTER COLUMN "sealed" SET STORAGE EXTERNAL;--> statement-breakpoint
 ALTER TABLE "chat_passkey_keys" ALTER COLUMN "sealed" SET STORAGE EXTERNAL;--> statement-breakpoint

@@ -2,9 +2,9 @@
   "type": "diff",
   "version": "9",
   "dialect": "postgres",
-  "id": "1212920f-32f4-427f-a9a4-c22537190d74",
+  "id": "c3daf145-4151-4f8d-838a-f26219c05a03",
   "prevIds": [
-    "ef0a8099-3a92-48a1-b9a3-8fa5f9c9c3b4",
+    "e95b482e-93c2-4a16-b1dd-a274fe57fe18",
     "3d1535ab-d5bc-4796-9729-72065b014dde"
   ],
   "footprints": [
@@ -82,6 +82,24 @@
         "n|rel|public.chat_passkey_keys_pkey"
       ],
       "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sessions",
+        "passkey_copy_read_at"
+      ],
+      "writes": [
+        "s|col|public.sessions.passkey_copy_read_at",
+        "n|col|public.sessions.passkey_copy_read_at",
+        "e|col|public.sessions.passkey_copy_read_at"
+      ],
+      "reads": [
+        "n|tbl|public.sessions",
         "n|sch|public"
       ]
     },
@@ -494,6 +512,22 @@
         "name": "chat_passkey_keys",
         "isRlsEnabled": false,
         "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sessions",
+        "name": "passkey_copy_read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
       }
     },
     {

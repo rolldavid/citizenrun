@@ -355,7 +355,7 @@ function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
       },
       whenOn: async (viewer) => {
         // Open: there is only no device yet that could let this one in.
-        await expectRefused(await askToLink(testApp, viewer), 'not_found');
+        await expectRefused(await askToLink(testApp, viewer), 'list_changed');
       },
     },
     {

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Tx } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import {
   COPY_WRITE_BYTES,
   readCopies,
@@ -29,6 +29,7 @@ import type {
 import { ApiError } from '@citizenrun/shared';
 import type { ProtectedFileTicket } from '@citizenrun/shared';
 import { copyPieceKey } from '@citizenrun/shared/storage';
+import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -87,8 +88,10 @@ async function readersOf(
   now: Date,
 ): Promise<CopyReader[]> {
   const { sessionId } = viewer;
-  const withinMs = of === 'pieces' ? PIECES_AFTER_TOUCH_MS : undefined;
-  const proven = await passkeyProof(deps.db, { sessionId, now, withinMs });
+  const proven = await passkeyProof(deps.db, {
+    ...{ sessionId, now },
+    ...(of === 'pieces' ? { withinMs: PIECES_AFTER_TOUCH_MS } : {}),
+  });
   if (proven === null || (of === 'key' && !(await useTouch(deps.db, sessionId, now)))) {
     return [{ device: await deviceIdOf(deps.db, viewer) }];
   }

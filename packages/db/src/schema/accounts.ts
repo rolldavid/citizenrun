@@ -236,6 +236,8 @@ export const sessions = pgTable(
     /** The passkey last touched in this session, and when. */
     passkeyCredentialId: text('passkey_credential_id'),
     passkeyProvedAt: timestamp('passkey_proved_at', { withTimezone: true, mode: 'date' }),
+    /** When that touch gave the key of the sealed copy of the chats, which it does once (D-1232). */
+    passkeyCopyReadAt: timestamp('passkey_copy_read_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
