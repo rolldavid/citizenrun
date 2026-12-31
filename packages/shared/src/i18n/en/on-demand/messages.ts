@@ -70,7 +70,6 @@ export const messages = {
     from: 'Invited by {{name}}',
     accept: 'Accept the invitation to {{name}}',
     decline: 'Decline the invitation to {{name}}',
-    audience: 'You see new messages once you accept.',
     failed: 'Your invitations could not be loaded.',
     more: 'Show more invitations',
   },

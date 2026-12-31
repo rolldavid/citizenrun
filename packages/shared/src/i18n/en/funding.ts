@@ -432,7 +432,7 @@ export const funding = {
     },
     outside: {
       title: 'Outside spending',
-      note: 'Others spent this. The campaign did not receive it, and it is not part of the money raised.',
+      note: 'Not received by the campaign.',
       for: 'For',
       against: 'Against',
       noSide: 'Side not stated',
