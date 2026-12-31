@@ -1,10 +1,7 @@
 // What the screens of private chats draw, and what a press on them asks for. Nothing here holds a
 // secret: a code is drawn from its modules, and the numbers are what two people may read aloud.
 
-/** What a device is, as far as it says so itself. */
-export type DeviceName =
-  /** What the device calls itself; only the own devices are told. */
-  { kind: 'named'; name: string } | { kind: 'apple' | 'android' | 'web' | 'recovery' };
+import type { NewPlace } from './places.types';
 
 /** The modules of a QR code, row by row, true for a dark one. */
 export type CodeMatrix = readonly (readonly boolean[])[];
@@ -114,102 +111,37 @@ export type ChatSeal = {
   details: DetailsViewModel | null;
 };
 
-// ---- Linking two devices
-
-export type LinkProblem = 'refused' | 'broken';
-
-/** The sheet of a device that is new. */
-export type SyncViewModel = {
-  open: boolean;
-  step:
-    /** Null while the code is made. One that ran out gives way to a new one by itself. */
-    | { kind: 'code'; code: CodeMatrix | null }
-    | { kind: 'connected' }
-    /** `isHere`: this device has private chats and keeps what it has read. */
-    | { kind: 'fresh'; busy: boolean; isHere: boolean };
-  /** Why the last try linked nothing, said over the code. */
-  problem: LinkProblem | null;
-  /** Null where recovery was never set up, or this device cannot use it. */
-  onPasskey: (() => void) | null;
-  onNoOther: () => void;
-  onFresh: () => void;
-  /** From the question back to the code. */
-  onBack: () => void;
-  onClose: () => void;
-};
-
-/** The sheet of a device that is used already. */
-export type AddViewModel = {
-  open: boolean;
-  step:
-    | { kind: 'camera'; state: 'asking' | 'on' | 'off' }
-    /** It read the code. `busy` while this device asks for its unlock. */
-    | { kind: 'found'; device: DeviceName; busy: boolean }
-    | { kind: 'connected' };
-  problem: LinkProblem | null;
-  /** The camera read a code; without it the sheet draws `state` and holds no camera. */
-  onCode?: (text: string) => void;
-  onConnect: () => void;
-  onClose: () => void;
-};
-
-// ---- Settings
-
-export type OwnDevice = {
-  id: string;
-  name: DeviceName;
-  addedAt: string;
-  /** When it was last used; null for this one, for the passkey and where it is not known. */
-  seenAt: string | null;
-  isThis: boolean;
-  /** It was removed here, and that is not yet confirmed. */
-  leaving: boolean;
-};
-
-/** 'stale': it was ready, and would not bring back what stands now. */
-export type RecoveryState = 'off' | 'saving' | 'ready' | 'stale' | 'unavailable';
-
-/** A result to say once for each `seq`. */
-export type SealedToast = { seq: number; kind: 'recoveryReady' | 'recoveryFailed' };
-
-export type DevicesReady = {
-  devices: readonly OwnDevice[];
-  /** What is known of the own devices cannot be confirmed, and that for days. */
-  isUnsure: boolean;
-  recovery: RecoveryState;
-  /** This device is new: from this time on it can remove others. Null where it can. */
-  removesFrom: string | null;
-  /** The device whose removal is asked about. */
-  removing: { device: OwnDevice; busy: boolean } | null;
-  /** Null before it was ever opened. */
-  add: AddViewModel | null;
-  toast: SealedToast | null;
-  onAdd: () => void;
-  onProtect: () => void;
-  onAskRemove: (id: string) => void;
-  onRemove: () => void;
-  onKeepDevice: () => void;
-};
-
 // ---- The list of chats
 
-/** The one line over the chats: what it says, its button, and its way out. */
-export type ChatsCard = (
-  | { kind: 'sync' }
-  | { kind: 'added'; device: DeviceName }
-  /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
-  | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
-  | { kind: 'recovery' }
-) & { onGo: () => void; onClose: () => void };
+/** The question before somebody begins again without their earlier private chats. */
+export type FreshStart = {
+  open: boolean;
+  isBusy: boolean;
+  /** This device has private chats and keeps what it has read. */
+  isHere: boolean;
+  /** The last try did not go through. */
+  isBroken: boolean;
+  onFresh: () => void;
+  onClose: () => void;
+};
+
+/** The one card over the chats: a line with its button and its way out, or the news of a new place. */
+export type ChatsCard =
+  | ((
+      | { kind: 'sync' }
+      /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
+      | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
+      | { kind: 'recovery' }
+    ) & { onGo: () => void; onClose: () => void })
+  | ({ kind: 'added' } & NewPlace);
 
 /** What the list of chats adds. */
 export type ChatsSeal = {
   /** This device is linked and does not have its chats yet. */
   arriving: boolean;
   card: ChatsCard | null;
-  /** Null before the sheet was ever opened. */
-  sync: SyncViewModel | null;
-  toast: SealedToast | null;
+  /** Null before the question was ever asked. */
+  sync: FreshStart | null;
 };
 
 /** What this app knows of the passkey that brings somebody's private chats back. */

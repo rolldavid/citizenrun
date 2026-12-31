@@ -294,9 +294,19 @@ function chatsElsewhere(
 }
 
 /** What the person's other devices call this one. The words go to them alone, encrypted. */
-function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
+export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
   const { t } = getI18n();
-  return runsIn === null ? t('sealed:device.web') : t('sealed:device.browserOn', runsIn);
+  if (runsIn === null) return t('sealed:device.web');
+  switch (runsIn.system) {
+    case 'Mac':
+    case 'Chromebook':
+      return t('sealed:device.browserOnA', runsIn);
+    case 'iPhone':
+    case 'iPad':
+      return t('sealed:device.browserOnAn', runsIn);
+    default:
+      return t('sealed:device.browserOn', runsIn);
+  }
 }
 
 /** What such chats have beside their answers: no news, and nobody to hide. */

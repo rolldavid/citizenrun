@@ -21,7 +21,7 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { privateChats } from '@/test/private-chats';
 
-import { openPrivateChats } from './open-private-chats';
+import { deviceNameOf, openPrivateChats } from './open-private-chats';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -468,5 +468,16 @@ describe('opening the private chats', () => {
     readSessionPersonWith(() => null);
     openPrivateChats(FIXTURE_USER_ID);
     expect(privateChatsNow().status).toBe('closed');
+  });
+});
+
+describe('what a browser calls itself to the own others', () => {
+  it.each([
+    [{ browser: 'Chrome', system: 'Mac' }, 'Chrome on a Mac'],
+    [{ browser: 'Safari', system: 'iPad' }, 'Safari on an iPad'],
+    [{ browser: 'Edge', system: 'Windows' }, 'Edge on Windows'],
+    [null, 'Browser'],
+  ])('%o reads as part of a sentence', (runsIn, name) => {
+    expect(deviceNameOf(runsIn)).toBe(name);
   });
 });

@@ -101,7 +101,7 @@ export function useSealedInboxViewModel(
             onClose: reminder.onDone,
           };
     const card = (isClosed ? null : lasting) ?? news ?? recovery;
-    return { arriving: state === 'waiting', card, sync, toast: null };
+    return { arriving: state === 'waiting', card, sync };
   }, [
     state,
     hasTwoLists,

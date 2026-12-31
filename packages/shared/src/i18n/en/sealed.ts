@@ -1,13 +1,12 @@
 // The words of private chats, which only the people in them can read, and of the devices they are on.
 export const sealed = {
   encrypted: 'End-to-end encrypted',
-  sync: 'Sync',
+  // What a browser calls itself to the person's other devices.
   device: {
-    apple: 'iPhone or iPad',
-    android: 'Android device',
     web: 'Browser',
     browserOn: '{{browser}} on {{system}}',
-    recovery: 'Passkey',
+    browserOnA: '{{browser}} on a {{system}}',
+    browserOnAn: '{{browser}} on an {{system}}',
   },
   line: {
     newDevice: "{{name}}'s encryption has changed.",
@@ -36,7 +35,6 @@ export const sealed = {
   },
   shut: {
     outdated: 'Update {{appName}} to read and write here.',
-    notLinked: 'Add this device to read and write here.',
     paused: 'Private chats are paused right now. Try again later.',
     unsure: "This chat can't be opened right now.",
     replaced: 'Something is wrong with your account.',
@@ -73,26 +71,7 @@ export const sealed = {
     leave: 'Leave group',
   },
   link: {
-    sync: 'Sync private chats',
-    add: 'Connect a device',
-    code: 'Code for your other device',
-    codeHow:
-      'On a phone or tablet you already use, open Settings, Connected devices, Connect a device. Then scan this code.',
-    camera: 'Camera',
-    cameraHow: 'On the new device, open Chats and choose Sync. Point the camera at its code.',
-    noCamera:
-      "The camera can't be used here. Open {{appName}} on a phone or tablet you already use, and scan the code there.",
-    usePasskey: 'Use your passkey',
-    noOther: 'I have no other device',
-    asking: '{{device}}, just now',
-    askingBody: 'Connect it only if it is yours and in front of you.',
-    connect: 'Connect',
-    connected: 'Connected',
-    connectedHere:
-      'Your chats arrive one after another. Keep your other device on until they are here.',
-    connectedOther: 'Your new device can read your private chats now.',
-    refused: 'It was not confirmed, so nothing was connected. Try again.',
-    broken: "That didn't work, so nothing was connected. Try again.",
+    broken: "That didn't work. Try again.",
     fresh: 'Start fresh?',
     freshBody: "Your earlier private messages can't be brought back.",
     freshHere: 'Your private chats stop working everywhere else.',
@@ -100,11 +79,8 @@ export const sealed = {
     freshBack: 'Go back',
   },
   card: {
-    sync: 'Your private chats are on your other device.',
     notHere: "Your earlier chats can't be opened here.",
     arriving: 'Getting your chats from your other device',
-    added: '{{device}} can read your private chats now.',
-    see: 'Devices',
     replaced: 'Something is wrong with your account. Try again later, or start fresh.',
     twoLists: 'Something is wrong with your account. Starting fresh ends that.',
     wasReplaced: 'Somebody else may have had access to your account.',
@@ -112,34 +88,6 @@ export const sealed = {
     recovery: "Don't lose your chats",
     protect: 'Keep them',
     signOut: 'Log out',
-  },
-  settings: {
-    thisDevice: 'This device · added {{date}}',
-    usedToday: 'Used today · added {{date}}',
-    lastUsed: 'Last used {{seen}} · added {{date}}',
-    added: 'Added {{date}}',
-    recoveryDevice: 'For recovery · added {{date}}',
-    leaving: 'Being removed',
-    unsure:
-      "We can't confirm your list of devices right now. If this stays, compare numbers with somebody you trust.",
-    remove: 'Remove',
-    removeNamed: 'Remove {{device}}',
-    removeTitle: 'Remove {{device}}?',
-    removeBody:
-      "Once it is removed, it can't read new private messages. What it already has may stay on it.",
-    tooNew: 'This device can remove others from {{date}}.',
-    stale: 'Recovery needs to be set up again.',
-    full: 'You can use {{n}} devices. Remove one to connect another.',
-    recovery: 'When you change phones',
-    onlyHere: "Your private chats are only on this device. Protect them, so you don't lose them.",
-    elsewhere: 'Your other device brings your chats to a new phone. A passkey can do it too.',
-    protect: 'Protect my chats',
-    ready: 'Recovery ready',
-    readyHow:
-      'Your passkey opens an encrypted copy of your chats. Apple or Google brings the passkey to your next phone, so this way back also depends on them.',
-    unavailable: "Recovery isn't available on this device. Connect another device instead.",
-    recoveryDone: 'Recovery ready.',
-    recoveryFailed: "That didn't work. Your chats stay on this device.",
   },
   file: {
     title: 'Save this file?',

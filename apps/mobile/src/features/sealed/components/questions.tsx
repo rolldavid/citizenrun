@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 
 import { Dialog } from '@/ui/components/dialog';
+import { Notice } from '@/ui/components/notice';
 
 import { shownFileName } from '../files';
 
@@ -46,12 +47,18 @@ export function SaveFileDialog({
 export function KeepChatsDialog({
   open,
   before,
+  busy = null,
+  isFailed = false,
   onClose,
   onKeep,
   onLeave,
 }: {
   open: boolean;
   before: 'signOut' | 'remove';
+  /** Which of the two is under way; the other waits. */
+  busy?: 'keep' | 'leave' | null;
+  /** The last press did not go through; both can be pressed again. */
+  isFailed?: boolean;
   onClose: () => void;
   /** Makes the passkey; the person stays signed in. */
   onKeep: () => void;
@@ -65,21 +72,30 @@ export function KeepChatsDialog({
       onClose={onClose}
       size="sm"
       title={t('sealed:card.recovery')}
+      dismissible={busy === null}
       actions={[
         {
-          label: before === 'signOut' ? t('sealed:card.signOut') : t('sealed:settings.remove'),
+          label: before === 'signOut' ? t('sealed:card.signOut') : t('places:remove'),
           variant: 'quiet',
           onPress: onLeave,
+          busy: busy === 'leave',
+          disabled: busy === 'keep',
           testID: 'sealed.keep-leave',
         },
         {
           label: t('sealed:card.protect'),
           variant: 'primary',
           onPress: onKeep,
+          busy: busy === 'keep',
+          disabled: busy === 'leave',
           testID: 'sealed.keep-chats',
         },
       ]}
       testID="sealed.keep-dialog"
-    />
+    >
+      {isFailed ? (
+        <Notice kind="error" text={t('errors:generic')} testID="sealed.keep-failed" />
+      ) : null}
+    </Dialog>
   );
 }
