@@ -145,6 +145,7 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(namesOf(accountFixtures)).toEqual(
       [
         'accountWithEmail',
+        'accountWithChats',
         'accountLongText',
         'accountNoEmail',
         'accountEmailBounced',

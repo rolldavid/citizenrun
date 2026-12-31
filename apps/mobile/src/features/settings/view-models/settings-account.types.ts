@@ -13,6 +13,8 @@ export type SettingsAccountViewModel = ViewState<{
   };
   reauth: ReauthViewModel;
   logoutAll: { status: 'idle' | 'sending'; errorCode: ErrorCode | null };
+  /** What logging out everywhere does to private chats on other devices; null where there are none. */
+  chatsElsewhere: 'removed' | null;
   onOpenAddEmail: () => void;
   onCloseAddEmail: () => void;
   onLogoutAll: () => void;
