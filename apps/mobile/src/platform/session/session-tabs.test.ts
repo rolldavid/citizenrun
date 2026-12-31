@@ -333,6 +333,40 @@ describe('the session of a browser over its tabs', () => {
       expect(until(again, A)).toBeNull();
     });
 
+    it.each(['another tab', 'this page after a reload'])(
+      'a sign-out everywhere whose answer never came leaves them, whoever hears of it first: %s',
+      async (who) => {
+        const other = await begin({ id: A, signedInAt: A_SIGNED_IN });
+        await signIn(other, { id: A, signedInAt: A_SIGNED_IN });
+        const asking = await openTab({ id: A, signedInAt: A_SIGNED_IN });
+        const { noteEndAsked, noteOpen, noteSettled } = await import('@/lib/private-chats-note');
+        noteEndAsked(A);
+        // No answer came: they go on here, and what the tabs write meanwhile forgets nothing of it.
+        noteOpen(A);
+        noteSettled(A);
+        const hears = who === 'another tab' ? other : await openTab();
+        await hears.session.hydrate();
+        hears.api.onUnauthorized('session_closed');
+        await settled();
+        expect(databases).toEqual(new Set([nameOf(A)]));
+        expect(until(asking, A)).toBeTypeOf('string');
+      },
+    );
+
+    it('one that the server refused, or that was before the last sign-in, protects nothing', async () => {
+      for (const then of ['refused', 'signed in'] as const) {
+        const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+        await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+        const { noteEndAsked, noteEndRefused } = await import('@/lib/private-chats-note');
+        noteEndAsked(A);
+        if (then === 'refused') noteEndRefused(A);
+        else await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+        tab.api.onUnauthorized('session_closed');
+        await settled();
+        expect(databases.size, then).toBe(0);
+      }
+    });
+
     it('a day that an earlier version wrote takes nothing away once it has come', async () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
       tab.storage.set(`privateChats:of:${A}`, { until: '2026-12-01T00:00:00.000Z' });

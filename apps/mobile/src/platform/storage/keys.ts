@@ -234,7 +234,8 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     value !== null &&
     'until' in value &&
     (value.until === null || isIsoInstant(value.until)) &&
-    (!('isSettled' in value) || value.isSettled === true)
+    (!('isSettled' in value) || value.isSettled === true) &&
+    (!('isEndAsked' in value) || value.isEndAsked === true)
   );
 }
 

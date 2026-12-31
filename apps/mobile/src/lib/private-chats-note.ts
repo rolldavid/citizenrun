@@ -17,6 +17,10 @@ function noteOf(person: string): PrivateChatsNote | null {
   return storage.privateChatsNotes().find((note) => note.person === person) ?? null;
 }
 
+/** What of a note outlasts all that is written in the same session. */
+const askedOf = (note: PrivateChatsNote | null): Pick<PrivateChatsNote, 'isEndAsked'> =>
+  note?.isEndAsked === true ? { isEndAsked: true } : {};
+
 /** Whether a note stands for that person: private chats have begun for them on this device. */
 export function isNoted(person: string): boolean {
   const note = noteOf(person);
@@ -33,6 +37,27 @@ export function hasRunOut(person: string): boolean {
   return typeof noteOf(person)?.until === 'string';
 }
 
+/**
+ * The end of every session of that person is asked for here. Whoever hears of it first in this browser,
+ * another tab or this one after a reload, lets the chats stay. It counts until the server refuses it, or
+ * until the next sign-in.
+ */
+export function noteEndAsked(person: string): void {
+  if (storage.isSessionElsewhere() || noteOf(person)?.until !== null) return;
+  storage.set(keyOf(person), { until: STAYS, isEndAsked: true });
+}
+
+export function isEndAsked(person: string): boolean {
+  return noteOf(person)?.isEndAsked === true;
+}
+
+/** The server has refused it: the session goes on as before. */
+export function noteEndRefused(person: string): void {
+  if (!storage.isSessionElsewhere() && isEndAsked(person)) {
+    storage.set(keyOf(person), { until: null });
+  }
+}
+
 /** They are open for this person, who is here. Those of anybody else are not any more. */
 export function noteOpen(person: string): void {
   noteOnlyHere(person);
@@ -41,7 +66,7 @@ export function noteOpen(person: string): void {
   // opened again.
   const note = noteOf(person);
   if (note === null || (note.until !== null && note.until !== GOES)) {
-    storage.set(keyOf(person), { until: null });
+    storage.set(keyOf(person), { until: null, ...askedOf(note) });
   }
 }
 
@@ -57,7 +82,7 @@ export function isSettled(person: string): boolean {
 export function noteSettled(person: string): void {
   const note = noteOf(person);
   if (storage.isSessionElsewhere() || note?.until !== null || note.isSettled === true) return;
-  storage.set(keyOf(person), { until: null, isSettled: true });
+  storage.set(keyOf(person), { until: null, isSettled: true, ...askedOf(note) });
 }
 
 /** Somebody signed in: theirs are open again, and nobody else's are. */
