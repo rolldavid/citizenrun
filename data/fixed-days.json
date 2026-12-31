@@ -149,6 +149,14 @@
     {
       "finder": "line",
       "day": "2026-12-31",
+      "target": "packages/shared/src/legal/versions.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Version date of the published legal texts, set by hand when their wording changes."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
       "target": "pipeline/sources/state-local-rosters/ar.ts",
       "state": "AR",
       "status": "review",
