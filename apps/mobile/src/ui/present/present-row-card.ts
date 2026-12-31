@@ -1,12 +1,11 @@
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
+import { officeCardLines } from '@citizenrun/shared/pages/office-row';
 import { createElement } from 'react';
 
 import { OfficeTile } from '@/ui/components/office-tile';
 import type { SharedItemCardProps } from '@/ui/components/shared-item-card';
-
-import { officeCardLines } from './office-row-parts';
 
 /**
  * An office as a row card (D-521): where a canvas would be too narrow, and inside a message. Its
