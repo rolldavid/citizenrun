@@ -56,7 +56,8 @@ export function frameRules(): string[] {
 export function frameTabRules(): string[] {
   const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
   return [
-    `.os-frame__tabs{display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
+    // Over the tiles of a list that is longer than the window, which are placed too.
+    `.os-frame__tabs{position:relative;display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
     '.os-frame__tabs a{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center}',
     `.os-frame__tabs i{padding:${px(space.pip)} ${px(space.x4)};border-radius:${px(radius.full)}}`,
     `.os-frame__tabs span{font:${cssFont('caption')}}`,
