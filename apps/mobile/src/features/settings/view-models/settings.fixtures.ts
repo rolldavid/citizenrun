@@ -39,6 +39,26 @@ export const settingsWithChats = readyWith({
   onRemoveChats: noop,
 }) satisfies SettingsViewModel;
 
+const SHUT = {
+  open: false,
+  busy: null,
+  isFailed: false,
+  onClose: noop,
+  onKeep: noop,
+  onLeave: noop,
+} as const;
+const KEEP_FIRST = { signOut: SHUT, remove: SHUT, onAskRemove: noop, isKept: false };
+
+export const settingsKeepSignOut = readyWith({
+  onRemoveChats: noop,
+  keepFirst: { ...KEEP_FIRST, signOut: { ...SHUT, open: true } },
+}) satisfies SettingsViewModel;
+
+export const settingsKeepRemove = readyWith({
+  onRemoveChats: noop,
+  keepFirst: { ...KEEP_FIRST, remove: { ...SHUT, open: true } },
+}) satisfies SettingsViewModel;
+
 export const settingsSupport = readyWith({
   supportEmail: 'support@example.test',
   onContactSupport: noop,
