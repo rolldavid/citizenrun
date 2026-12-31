@@ -19,6 +19,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   PERSONAL_DATA_HOLD_MAX_PERCENT,
   PERSONAL_DATA_HOLD_MAX_ROWS,
+  REDACTED_LOCAL_MOTION_TEXT,
   UNKNOWN_PERSON_MAX_PERCENT,
   executiveGate,
   filterPersonalDataRows,
@@ -1120,6 +1121,41 @@ describe(
         },
       });
       expect(bodyLog.lines.map((line) => line.raw).join('\n')).not.toContain('test@example.test');
+
+      // 5. Bounded local-minutes (`legistar:`) roll_calls.motion_text with a parcel street address
+      //    (<= 2% and <= 50 rows) redacts only motion_text while preserving the roll call and keeping
+      //    personal_data strict on all published rows.
+      const baseRc = us.roll_calls[0];
+      expect(baseRc).toBeDefined();
+      if (baseRc !== undefined) {
+        const cleanRcs = Array.from({ length: 99 }, (_, i) => ({
+          ...baseRc,
+          source_key: `legistar:minutes-fixture-town-zz-city-council:${String(1000 + i)}`,
+          motion_text: `Approve fixture ordinance ${String(i + 1)}`,
+        }));
+        const dirtyLocalRc = {
+          ...baseRc,
+          source_key: 'legistar:minutes-fixture-town-zz-city-council:9999',
+          motion_text: 'Motion to approve rezoning at 412 Elm Street',
+        };
+        const filtered = filterPersonalDataRows({
+          rows: { ...emptyRows(), roll_calls: [...cleanRcs, dirtyLocalRc] },
+          documents: [],
+        });
+        expect(filtered).toMatchObject({
+          kind: 'held_back',
+          redactedRollCalls: 1,
+          totalRollCalls: 100,
+          byFile: { roll_calls: 1 },
+          keys: ['roll_calls legistar:minutes-fixture-town-zz-city-council:9999 motion_text'],
+        });
+        if (filtered.kind === 'held_back') {
+          const redacted = filtered.rows.roll_calls.find(
+            (rc) => rc.source_key === dirtyLocalRc.source_key,
+          );
+          expect(redacted?.motion_text).toBe(REDACTED_LOCAL_MOTION_TEXT);
+        }
+      }
     });
   },
 );
