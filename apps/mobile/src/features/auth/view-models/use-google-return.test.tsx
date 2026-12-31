@@ -1,9 +1,11 @@
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { authFake } from '@/test/platform/auth';
@@ -11,7 +13,7 @@ import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
-import { handedToSignIn, handToSignIn } from '../data/google-return';
+import { keepGoogleRedirect } from '../data/google-return';
 import type { SignInIntent } from '../data/sign-in-requests';
 
 import { useGoogleReturn } from './use-google-return';
@@ -65,6 +67,20 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+});
+
+describe('keepGoogleRedirect', () => {
+  const KEPT = { nonce: NONCE, nonceHash: 'fixture-hash', state: 'fixture-state' };
+
+  it.each([
+    ['/activity', '/activity'],
+    ['activity', null],
+    ['//other.example', null],
+    ['https://other.example', null],
+  ])('goes on after %s at %s', (back, kept) => {
+    keepGoogleRedirect(KEPT, { intent: 'sign_in', back });
+    expect(storage.get('google.redirect')).toMatchObject({ ...KEPT, back: kept });
+  });
 });
 
 describe('useGoogleReturn', () => {

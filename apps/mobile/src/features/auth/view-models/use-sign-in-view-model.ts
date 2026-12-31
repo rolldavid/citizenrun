@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
+import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
 import { joinsOpenKnown, joinsOpenNow } from '@/lib/joins-open';
 import { canGoBack, goBack, publicPageUrl, rememberNext, replaceWith } from '@/lib/navigation';
 import { dropPendingAction } from '@/lib/pending-action';
@@ -15,7 +16,6 @@ import { ageAssurance } from '@/platform/age-assurance';
 import type { AgeOutcome } from '@/platform/age-assurance';
 import { storage } from '@/platform/storage';
 
-import { handedToSignIn, handToSignIn } from '../data/google-return';
 import { startSession } from '../data/session-start';
 import {
   postAppleHandoff,
@@ -193,6 +193,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     inFlight.current = false;
     if (outcome.ok) {
       if (pending.kind === 'passkey') {
+        pending.onAnswer(null);
         notePasskeyUsed();
         notePasskeyOwner(outcome.value.me.id, pending.owner);
       }
@@ -208,6 +209,8 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
       code: failureCode(outcome.failure),
       retryAfterSeconds: retryAfterOf(outcome.failure),
     });
+    // Behind it, as what goes on by itself begins on the screen of the two buttons.
+    if (pending.kind === 'passkey') pending.onAnswer(outcome.failure);
   };
 
   // A new person: the account is made at once, with nothing asked in between (D-1220).

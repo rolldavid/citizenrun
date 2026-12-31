@@ -8,6 +8,7 @@ import { noteStorageHydrated, useAppBarPlace } from '@/features/nudges/root';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
+import { followGoogleAnswer } from '@/lib/google-answer';
 import {
   clearRememberedNext,
   currentPath,
@@ -84,6 +85,7 @@ export function useRootViewModel(): RootViewModel {
     const tab = tabItemOf(path);
     if (tab !== null) rememberTabItem(tab);
     followVisitorPath(path, routeClass);
+    followGoogleAnswer(path);
   }, [path, routeClass]);
 
   // A loaded Me means a session exists.

@@ -1,5 +1,6 @@
 import type { ErrorCode, PasskeyRegistration, SignupDetails } from '@citizenrun/shared';
 
+import type { ApiFailure } from '@/lib/view-models/query';
 import type { AgeOutcome } from '@/platform/age-assurance';
 import type { PasskeyOwner } from '@/platform/passkey';
 
@@ -24,6 +25,8 @@ export type PendingCredential =
       credential: PasskeyRegistration;
       givesSecret: boolean | null;
       owner: PasskeyOwner;
+      /** Told what the server said to it; null is an account. */
+      onAnswer: (failure: ApiFailure | null) => void;
     };
 
 export type SignInMachineState = {

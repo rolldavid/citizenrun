@@ -124,7 +124,7 @@ describe('the secret of a passkey', () => {
       ['clientDataJSON', 'authenticatorData', 'signature', 'userHandle'],
     ],
   ] as const)(
-    'is in no request, no line of the log and no store after %s',
+    'is in no request, no line of the log, no store and no address after %s',
     async (way, path, members) => {
       const hook = renderHookWithClient(() => useSignInViewModel({ next: null }));
       act(() => {
@@ -147,7 +147,15 @@ describe('the secret of a passkey', () => {
       expect(Object.keys(credential).sort()).toEqual(['id', 'response', 'type']);
       expect(Object.keys(credential['response'] ?? {}).sort()).toEqual([...members].sort());
 
-      const everything = JSON.stringify([stub.requests, logged, storageFake.calls]);
+      const everything = JSON.stringify([
+        stub.requests,
+        logged,
+        storageFake.calls,
+        window.location.href,
+        window.history.state,
+        document.cookie,
+        ...[window.sessionStorage, window.localStorage].map((store) => Object.entries(store)),
+      ]);
       expect(everything).not.toMatch(/prf|clientExtensionResults/i);
       for (const written of WRITTEN) expect(everything).not.toContain(written);
     },

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { notePasskeyOwner } from '@/lib/passkey-name';
 import { failureCode } from '@/lib/view-models/query';
+import type { ApiFailure } from '@/lib/view-models/query';
 import { passkey } from '@/platform/passkey';
 import { storage } from '@/platform/storage';
 
@@ -9,6 +10,7 @@ import { postPasskey, retryAfterOf } from '../data/sign-in-requests';
 import type { SignInIntent } from '../data/sign-in-requests';
 
 import { createChallengeKeeper } from './passkey-challenge';
+import type { PendingCredential } from './sign-in.machine';
 import type { SignInViewModel } from './sign-in.types';
 import type { ProviderAttempt } from './use-providers';
 
@@ -31,6 +33,11 @@ type PasskeyFlow = {
   stop: () => void;
 };
 
+type MadePasskey = Extract<PendingCredential, { kind: 'passkey' }>;
+
+/** Refusals of the passkey itself: the same one cannot do better. */
+const NOT_THIS_ONE: ReadonlySet<string> = new Set(['identity_token_invalid', 'invalid_request']);
+
 const GENERIC = { code: 'generic', retryAfterSeconds: null } as const;
 
 /** Notes that a passkey signs somebody in in this browser, so that the next press asks for it at once. */
@@ -44,6 +51,10 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
   let running: object | null = null;
   /** The server has been asked: it may have signed them in, so its answer is taken whatever happens. */
   let isSent = false;
+  /** One that was made here and has no account yet that we know of: it is sent again, and no second is made. */
+  let made: MadePasskey | null = null;
+  /** Its challenge is spent, so its account is there already or never will be: a touch tells. */
+  let isSpent = false;
   const signInChallenge = createChallengeKeeper('sign_in');
   const signUpChallenge = createChallengeKeeper('sign_up');
 
@@ -68,13 +79,23 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
     options.onChoose(notice);
   }
 
-  async function touch(quietly: boolean, isOver: () => boolean): Promise<() => void> {
+  async function touch(
+    isOver: () => boolean,
+    { quietly = false, only = null }: { quietly?: boolean; only?: MadePasskey | null } = {},
+  ): Promise<() => void> {
     const { intent } = options;
     const asked = await signInChallenge.take();
     if (!asked.ok) return refusal(asked.failure);
     if (isOver()) return () => undefined;
     const { challenge, rpId } = asked.value;
-    const touched = await passkey.touch(asked.value, { quietly });
+    const named =
+      only === null
+        ? asked.value
+        : {
+            ...asked.value,
+            passkeys: [{ id: only.credential.id, transports: only.credential.response.transports }],
+          };
+    const touched = await passkey.touch(named, { quietly });
     if (touched.kind !== 'touched') {
       return () => {
         choose(touched.kind === 'failed' ? GENERIC : null);
@@ -88,41 +109,61 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
       const info = outcome.value;
       const { userHandle } = credential.response;
       return () => {
+        made = null;
         notePasskeyUsed();
         if (userHandle !== null) notePasskeyOwner(info.me.id, { rpId, userHandle });
         options.onAttempt({ kind: 'session', info });
       };
     }
     const { failure } = outcome;
-    if (failure.kind === 'api' && failure.code === 'passkey_unknown') {
+    const code = failure.kind === 'api' ? failure.code : null;
+    if (code === 'passkey_unknown' || code === 'passkey_removed') {
       return () => {
-        passkey.forget(rpId, credential.id);
+        // One that was removed may still open what was sealed to it, so its manager keeps it (D-1235).
+        if (code === 'passkey_unknown') passkey.forget(rpId, credential.id);
+        if (made?.credential.id === credential.id) made = null;
         storage.remove('passkey.used');
-        choose({ code: 'passkey_unknown', retryAfterSeconds: null });
+        choose({ code, retryAfterSeconds: null });
       };
     }
     return refusal(failure);
   }
 
+  function send(pending: MadePasskey): () => void {
+    return () => {
+      options.onAttempt({ kind: 'signupRequired', pending });
+    };
+  }
+
+  function answered(failure: ApiFailure | null): void {
+    if (failure === null || (failure.kind === 'api' && NOT_THIS_ONE.has(failure.code))) {
+      made = null;
+    } else if (failure.kind !== 'api' || failure.status >= 500) {
+      // The account may be there all the same: the next press asks for this passkey first.
+      notePasskeyUsed();
+    } else if (failure.code === 'nonce_invalid') {
+      isSpent = true;
+      run((isOver) => touch(isOver, { only: made }));
+    }
+  }
+
   async function make(isOver: () => boolean): Promise<() => void> {
+    if (made !== null) return isSpent ? touch(isOver, { only: made }) : send(made);
     const asked = await signUpChallenge.take();
     if (!asked.ok) return refusal(asked.failure);
     if (isOver()) return () => undefined;
     const { challenge, rpId, userHandle } = asked.value;
-    const made = await passkey.make(asked.value, null);
-    if (made.kind !== 'made' || userHandle === null) {
+    const answer = await passkey.make(asked.value, null);
+    if (answer.kind !== 'made' || userHandle === null) {
       return () => {
-        choose(made.kind === 'closed' ? null : GENERIC);
+        choose(answer.kind === 'closed' ? null : GENERIC);
       };
     }
-    const { credential, givesSecret } = made;
+    const { credential, givesSecret } = answer;
     const owner = { rpId, userHandle };
-    return () => {
-      options.onAttempt({
-        kind: 'signupRequired',
-        pending: { kind: 'passkey', challenge, credential, givesSecret, owner },
-      });
-    };
+    isSpent = false;
+    made = { kind: 'passkey', challenge, credential, givesSecret, owner, onAnswer: answered };
+    return send(made);
   }
 
   function refusal(failure: Parameters<typeof failureCode>[0]): () => void {
@@ -155,11 +196,12 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
     },
     press: () => {
       if (running !== null) return;
-      if (asksAtOnce()) run((isOver) => touch(storage.get('passkey.used') !== true, isOver));
-      else choose(null);
+      if (asksAtOnce()) {
+        run((isOver) => touch(isOver, { quietly: storage.get('passkey.used') !== true }));
+      } else choose(null);
     },
     signIn: () => {
-      run((isOver) => touch(false, isOver));
+      run((isOver) => touch(isOver));
     },
     create: () => {
       run(make);

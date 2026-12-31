@@ -2,10 +2,11 @@ import { START_PATH } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
+import { handToSignIn } from '@/lib/google-answer';
 import { replaceWith, signInHref } from '@/lib/navigation';
 import { failureCode } from '@/lib/view-models/query';
 
-import { handToSignIn, takeGoogleReturn } from '../data/google-return';
+import { takeGoogleReturn } from '../data/google-return';
 import type { GoogleReturn } from '../data/google-return';
 import { startSession } from '../data/session-start';
 import { postGoogleToken, retryAfterOf } from '../data/sign-in-requests';

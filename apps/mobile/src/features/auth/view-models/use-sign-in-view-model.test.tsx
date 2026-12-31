@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache } from '@/features/system';
+import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
 import { markNavigationReady, peekRememberedNext, resetNavigationState } from '@/lib/navigation';
 import { askForAccount, takePendingAction } from '@/lib/pending-action';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
@@ -25,8 +26,6 @@ import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
-
-import { handedToSignIn, handToSignIn } from '../data/google-return';
 
 import type { SignInViewModel } from './sign-in.types';
 import { useSignInViewModel } from './use-sign-in-view-model';
@@ -1107,6 +1106,97 @@ describe('a passkey', () => {
     press(hook, 'onCreate');
     await waitFor(() => {
       expect(getSessionPresence()).toBe('present');
+    });
+  });
+
+  it('leads on from a removed passkey the same way, and its password manager keeps it', async () => {
+    passkeyFake.support();
+    used();
+    answers({ passkeyIn: apiError(422, 'passkey_removed') });
+    const hook = render();
+    await asked(hook);
+    expect(hook.result.current.notice?.code).toBe('passkey_removed');
+    expect(passkeyFake.calls.map(({ op }) => op)).toEqual(['touch']);
+    expect(storageFake.calls).toContainEqual({ op: 'remove', key: 'passkey.used' });
+  });
+
+  describe('where the answer to a new account did not come', () => {
+    const makes = () => passkeyFake.calls.filter(({ op }) => op === 'make');
+    const LOST = apiError(503, 'unavailable');
+
+    /** Up to the notice after the first try; `later` answers each one after it. */
+    async function lost(first: StubReply, ...later: StubReply[]): Promise<Hook> {
+      passkeyFake.support();
+      answers({
+        passkeyUp: (index) => [first, ...later][index] ?? json(200, CREATED),
+        passkeyIn: json(200, RETURNING),
+      });
+      const hook = render();
+      await asked(hook);
+      press(hook, 'onCreate');
+      await waitFor(() => {
+        expect(hook.result.current.notice?.code).toBe('unavailable');
+      });
+      expect(hook.result.current.stage).toBe('passkey');
+      return hook;
+    }
+
+    async function signedIn(): Promise<void> {
+      await waitFor(() => {
+        expect(getSessionPresence()).toBe('present');
+      });
+    }
+
+    it.each([
+      ['an outage', LOST],
+      ['a broken line', { kind: 'network_error' } as const],
+    ])('sends the same passkey again after %s, and makes no second one', async (_name, first) => {
+      const hook = await lost(first);
+      press(hook, 'onCreate');
+      await signedIn();
+      expect(makes()).toHaveLength(1);
+      const [one, two] = requests(PATHS.signUp).map(({ body }) => body);
+      expect(two).toEqual(one);
+    });
+
+    it('signs in with it where the account was made after all', async () => {
+      const hook = await lost(LOST, apiError(422, 'nonce_invalid'));
+      press(hook, 'onCreate');
+      await signedIn();
+      expect(makes()).toHaveLength(1);
+      expect(touches()).toMatchObject([{ passkeys: [MADE.credential.id] }]);
+      expect(requests(PATHS.signUp)).toHaveLength(2);
+    });
+
+    it('asks for it first where the person begins anew', async () => {
+      const hook = await lost(LOST);
+      act(() => {
+        hook.result.current.onBack();
+      });
+      press(hook);
+      await signedIn();
+      expect(makes()).toHaveLength(1);
+      expect(touches()).toHaveLength(1);
+    });
+
+    it('makes another one only where the server never took it', async () => {
+      const hook = await lost(LOST, apiError(422, 'nonce_invalid'));
+      answers({
+        passkeyUp: apiError(422, 'nonce_invalid'),
+        passkeyIn: apiError(422, 'passkey_unknown'),
+      });
+      passkeyFake.scriptTouches({
+        kind: 'touched',
+        credential: { ...TOUCHED.credential, id: MADE.credential.id },
+      });
+      press(hook, 'onCreate');
+      await waitFor(() => {
+        expect(hook.result.current.notice?.code).toBe('passkey_unknown');
+      });
+      answers({});
+      press(hook, 'onCreate');
+      await signedIn();
+      expect(makes()).toHaveLength(2);
     });
   });
 
