@@ -13,6 +13,7 @@ import {
   ErrorEnvelopeSchema,
   GetMyDistrictsResponseSchema,
   LocationResultSchema,
+  OfficeListPageSchema,
 } from '@citizenrun/shared';
 import type { ErrorCode, LocationResult } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
@@ -316,6 +317,13 @@ describe('PUT /v1/me/location', () => {
       await (await testApp.request.get('/v1/me/districts', { auth })).json(),
     );
     expect(mine.districts).toEqual(result.districts);
+    // Explore still lists the offices of every one of them, the uncertain ones too.
+    const listed = await testApp.request.get('/v1/offices', { auth });
+    expect(listed.status).toBe(200);
+    const { items } = OfficeListPageSchema.parse(await listed.json());
+    expect(new Set(items.map((office) => office.district.id))).toEqual(
+      new Set([fixture.city.id, fixture.countyA.id, fixture.special.id]),
+    );
 
     // The address says it exactly, and every district is the person's own again.
     const exact = await expectResult(await put({ address: FIXTURE_ADDRESS }, { auth }));
