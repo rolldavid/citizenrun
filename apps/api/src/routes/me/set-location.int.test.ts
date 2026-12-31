@@ -6,6 +6,7 @@ import {
   insertRateCounter,
   insertUser,
   insertZipCentroid,
+  insertZipDistricts,
   setUserDistricts,
 } from '@citizenrun/db/testing';
 import {
@@ -329,6 +330,57 @@ describe('PUT /v1/me/location', () => {
     const exact = await expectResult(await put({ address: FIXTURE_ADDRESS }, { auth }));
     expect(exact.exactDistrictCount).toBe(5);
     expect(exact.officeCount).toBe(3);
+  });
+
+  it('of a measured ZIP code keeps what is certain and the order, and no share', async () => {
+    const { db } = testApp.deps;
+    await insertZipCentroid(db, { zip: '99001', ...ZIP_POINT });
+    const away = 'POLYGON((-41 31,-40.9 31,-40.9 31.1,-41 31.1,-41 31))';
+    const place = await insertJurisdiction(db, { name: 'Next Town', kind: 'city', state: 'AA' });
+    // Another state's district that the ZIP code reaches into; its centre lies outside.
+    const next = await insertDistrict(db, { jurisdictionId: place.id, level: 'local', wkt: away });
+    await insertZipDistricts(db, '99001', [
+      { districtId: next.id, share: 0.2 },
+      { districtId: fixture.city.id, share: 0.8 },
+      { districtId: fixture.countyA.id, share: 1 },
+      { districtId: fixture.state.id, share: 0.8 },
+    ]);
+    const { user, auth } = await signedInUser();
+    const result = await expectResult(await put({ address: '99001' }, { auth }));
+    const shown = (body: { districts: LocationResult['districts'] }) =>
+      body.districts.map((entry) => [entry.district.id, entry.approximate]);
+    const order = [
+      // The county holds all of it. The state does not, for the ZIP code crosses its line.
+      [fixture.countyA.id, false],
+      [fixture.city.id, true],
+      [next.id, true],
+      [fixture.special.id, true],
+      [fixture.state.id, true],
+      [fixture.senate.id, true],
+    ];
+    expect(shown(result)).toEqual(order);
+    expect(result.exactDistrictCount).toBe(1);
+    expect(result.me.location).toMatchObject({ districtCount: 6, placeName: 'Fixture City' });
+    const kept = await db.execute<{ id: string; rank: number | null; certain: string | null }>(
+      sql`select district_id as id, share_rank as rank, certain_outline as certain
+          from user_districts where user_id = ${user.id} order by share_rank nulls last, district_id`,
+      'objects',
+    );
+    expect(kept.map((row) => row.rank)).toEqual([1, 2, 2, 3, null, null]);
+    expect(kept.filter((row) => row.certain !== null).map((row) => row.id)).toEqual([
+      fixture.countyA.id,
+    ]);
+
+    const mine = async () =>
+      GetMyDistrictsResponseSchema.parse(
+        await (await testApp.request.get('/v1/me/districts', { auth })).json(),
+      );
+    expect(shown(await mine())).toEqual(order);
+    // With a new outline the county is no longer known to hold the ZIP code.
+    await db.execute(
+      sql`update districts set geom_hash = repeat('a', 64) where id = ${fixture.countyA.id}::uuid`,
+    );
+    expect((await mine()).districts.filter((entry) => !entry.approximate)).toEqual([]);
   });
 
   it('a rough position of the device says as little as a ZIP code', async () => {

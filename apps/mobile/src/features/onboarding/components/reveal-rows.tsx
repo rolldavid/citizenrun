@@ -10,21 +10,21 @@ import { motion, useRise } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
-import type { DistrictRevealViewModel } from '../view-models/reveal.types';
+import type { RevealRow } from '../view-models/reveal.types';
 
 import { revealRowLevel } from './present-reveal';
-
-type Row = DistrictRevealViewModel['rows'][number];
+import type { Landing } from './use-may-include';
 
 export type RevealRowsProps = {
-  rows: readonly Row[];
+  rows: readonly RevealRow[];
   /** Whether a row's district has been drawn: until then the row holds its place, unseen. */
-  isShown: (row: Row) => boolean;
+  isShown: (row: RevealRow) => boolean;
   columns: 1 | 2;
   t: TFunction;
+  /** The row that takes the focus from code. */
+  landing?: Landing<RevealRow> | null;
+  testID: string;
 };
-
-export const REVEAL_ROW_TEST_ID = 'onboarding.reveal-row';
 
 const ROWS: ViewStyle = { gap: space.x2 };
 const LINE: ViewStyle = { flexDirection: 'row', gap: space.x2 };
@@ -44,10 +44,10 @@ export const HELD = {
   importantForAccessibility: 'no-hide-descendants',
 } as const;
 
-type CardProps = { name: string; level: string; shown: boolean };
+type CardProps = { name: string; level: string; shown: boolean; testID: string };
 
 /** One district: its name and, under it, its level. It rises into its place as the map draws it. */
-function DistrictCard({ name, level, shown }: CardProps): JSX.Element {
+function DistrictCard({ name, level, shown, testID }: CardProps): JSX.Element {
   const theme = useTheme();
   const raised = useElevation('raised');
   const rise = useRise(shown, motion.distance.riseIncoming, motion.duration.revealStep);
@@ -59,7 +59,7 @@ function DistrictCard({ name, level, shown }: CardProps): JSX.Element {
             accessible: true,
             role: 'group' as const,
             'aria-label': `${name}, ${level}`,
-            testID: REVEAL_ROW_TEST_ID,
+            testID,
           }
         : HELD)}
     >
@@ -78,7 +78,14 @@ function DistrictCard({ name, level, shown }: CardProps): JSX.Element {
  * them, one or two in a line. Every place is there from the start, so nothing moves as they arrive.
  * A card is read, not pressed.
  */
-export function RevealRows({ rows, isShown, columns, t }: RevealRowsProps): JSX.Element {
+export function RevealRows({
+  rows,
+  isShown,
+  columns,
+  t,
+  landing = null,
+  testID,
+}: RevealRowsProps): JSX.Element {
   const lines = Array.from({ length: Math.ceil(rows.length / columns) }, (_, line) =>
     rows.slice(line * columns, (line + 1) * columns),
   );
@@ -87,11 +94,16 @@ export function RevealRows({ rows, isShown, columns, t }: RevealRowsProps): JSX.
       {lines.map((line) => (
         <View key={line[0]?.id} style={LINE}>
           {line.map((row) => (
-            <View key={row.id} style={CELL}>
+            <View
+              key={row.id}
+              style={landing?.item.id === row.id ? [CELL, landing.style] : CELL}
+              {...(landing?.item.id === row.id ? landing.props : {})}
+            >
               <DistrictCard
                 name={row.name}
                 level={revealRowLevel(row.level, t)}
                 shown={isShown(row)}
+                testID={testID}
               />
             </View>
           ))}

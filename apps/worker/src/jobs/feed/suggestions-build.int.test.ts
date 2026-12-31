@@ -176,6 +176,58 @@ describe('J-suggestions.build', () => {
     expect(rows[0]?.score).toBeCloseTo(0.9, 6);
   });
 
+  it('of a ZIP code only the districts that hold it, and the largest part of each level', async () => {
+    const db = getTestDb();
+    const viewer = await activeUser(db);
+    const hash = (outline: string): string => outline.repeat(64).slice(0, 64);
+    // One office with one public declaration in a district of its own.
+    const place = async (district: {
+      level: 'local' | 'county' | 'state';
+      rank: number | null;
+      whole?: 'now' | 'before';
+      retired?: true;
+    }): Promise<{ declarer: string; districtId: string }> => {
+      const office = await insertOffice(db);
+      const declarer = await insertUser(db);
+      await insertDeclaration(db, { userId: declarer.id, officeId: office.id, public: true });
+      await db.execute(
+        sql`update districts set level = ${district.level}, geom_hash = ${hash('a')},
+              retired_at = ${district.retired === undefined ? null : daysAgo(1)}
+            where id = ${office.districtId}::uuid`,
+      );
+      const certain =
+        district.whole === undefined
+          ? null
+          : hash(district.whole === 'now' ? 'a' : 'b').slice(0, 16);
+      await db.insert(userDistricts).values({
+        userId: viewer.id,
+        districtId: office.districtId,
+        shareRank: district.rank,
+        certainOutline: certain,
+      });
+      return { declarer: declarer.id, districtId: office.districtId };
+    };
+    const county = await place({ level: 'county', rank: 1, whole: 'now' });
+    // Whole by an outline it no longer has: it may include them, and still has the largest part.
+    const redrawn = await place({ level: 'state', rank: 1, whole: 'before' });
+    const sliverOfState = await place({ level: 'state', rank: 4 });
+    await place({ level: 'local', rank: 2, retired: true });
+    const city = await place({ level: 'local', rank: 3 });
+    const village = await place({ level: 'local', rank: 5 });
+    const atCentre = await place({ level: 'local', rank: null });
+    // Beside a county that holds the whole, the largest of the others counts too.
+    const neighbour = await place({ level: 'county', rank: 6 });
+
+    await build();
+    const suggested = new Set((await rowsOf(db, viewer.id)).map((row) => row.target_id));
+    for (const { declarer } of [county, redrawn, city, atCentre, neighbour]) {
+      expect(suggested.has(declarer)).toBe(true);
+    }
+    for (const { declarer } of [sliverOfState, village]) {
+      expect(suggested.has(declarer)).toBe(false);
+    }
+  });
+
   it("posts in the viewer's districts", async () => {
     const db = getTestDb();
     const { viewer, officeId } = await viewerInDistrict(db);

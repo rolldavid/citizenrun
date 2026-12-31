@@ -66,6 +66,9 @@ export const SELECTORS = {
     // Each district's row.
     revealRow: 'onboarding.reveal-row',
     revealMayInclude: 'onboarding.reveal-may-include',
+    // A district that may include the person, and the control that shows more of them.
+    revealMayRow: 'onboarding.reveal-may-row',
+    revealMayMore: 'onboarding.reveal-may-more',
     revealContinue: 'onboarding.reveal-continue',
   },
   // The window that shares an office, a person, a vote, a period's money or a result.
