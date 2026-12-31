@@ -929,6 +929,7 @@ describe('GET /v1/people/:idOrSlug funding', () => {
     const uncovered = (await holder()).person;
     await insertFederalScope(testApp.deps.db);
     await insertCoveredCycle(testApp.deps.db, { id: person.id, sourceKey: person.sourceKey });
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { funding: false });
     expect((await detailOf(person.slug)).funding).toBeNull();
     await turnFundingOn(testApp);
     expect((await detailOf(person.slug)).funding).toEqual({ cycle: 2026 });
@@ -940,6 +941,7 @@ describe('GET /v1/people/:idOrSlug record', () => {
   it("record appears on a person's detail when on and is null when off", async () => {
     resetRecordContextCache();
     const f = await insertRecordFixture(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     expect((await detailOf(f.member.slug)).record).toBeNull();
     await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
       records: true,
@@ -969,6 +971,7 @@ describe('GET /v1/people/:idOrSlug positions', () => {
   it('PersonDetail carries positions', async () => {
     resetRecordContextCache();
     const f = await insertRecordFixture(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     expect((await detailOf(f.member.slug)).positions).toBeNull();
     await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
       records: true,
@@ -1004,6 +1007,7 @@ describe('GET /v1/people/:idOrSlug positions', () => {
   it('no-store when positions are sent', async () => {
     resetRecordContextCache();
     const f = await insertRecordFixture(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     const hidden = await get(f.member.slug);
     expect(hidden.headers.get('cache-control')).toBe('private, no-cache');
     await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {

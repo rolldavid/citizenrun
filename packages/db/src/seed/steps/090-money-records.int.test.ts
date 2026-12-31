@@ -181,6 +181,7 @@ async function firstTwoReceipts(): Promise<Receipt[]> {
 describe('seed step 090-money-records', () => {
   it('loads nothing without the folders', async () => {
     await insertSeedUsers();
+    await db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
     const before = await moneyCounts();
     const result = await seedMoneyRecords(db, ANCHOR, paths());
     expect(result).toEqual({ loaded: false, recordsLoaded: false });
@@ -196,6 +197,7 @@ describe('seed step 090-money-records', () => {
     expect(existsSync(MONEY_SAMPLE_MANIFEST)).toBe(false);
     expect(existsSync(RECORDS_SAMPLE_MANIFEST)).toBe(false);
     await insertSeedUsers();
+    await db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
     const media = await getTestBucket('media');
     await db.transaction(async (tx) => {
       await step.run(tx, {

@@ -598,3 +598,183 @@ describe('departing members and federal executives', () => {
     ]);
   });
 });
+
+describe('mid-term special-election U.S. House winners', () => {
+  it('links a newly sworn-in House special-election winner with empty fec_ids via unambiguous statutory cn26 match and handles special+general elections', async () => {
+    const specialMember = 'bioguide:Z000607';
+    const specialCandidateId = 'H6ZZ01607';
+    const specialCommitteeId = 'C99607001';
+    const specialCn: CnRow = {
+      cycle: 2026,
+      candidateId: specialCandidateId,
+      name: 'SPECIAL, FIXTURE REPRESENTATIVE',
+      electionYear: 2026,
+      officeState: 'ZZ',
+      office: 'H',
+      district: '01',
+      incumbentChallenger: 'O',
+      status: 'C',
+      principalCommitteeId: specialCommitteeId,
+    };
+    const specialCcl = [
+      {
+        cycle: 2026,
+        candidateId: specialCandidateId,
+        candidateElectionYear: 2025,
+        fecElectionYear: 2026,
+        committeeId: specialCommitteeId,
+        committeeType: 'H',
+        designation: 'P',
+        linkageId: '6071',
+      },
+      {
+        cycle: 2026,
+        candidateId: specialCandidateId,
+        candidateElectionYear: 2026,
+        fecElectionYear: 2026,
+        committeeId: specialCommitteeId,
+        committeeType: 'H',
+        designation: 'P',
+        linkageId: '6072',
+      },
+    ];
+    const specialCm: LinkInputs['cm'] = [
+      {
+        cycle: 2026,
+        committeeId: specialCommitteeId,
+        name: 'FIXTURE SPECIAL FOR CONGRESS',
+        designation: 'P',
+        type: 'H',
+        filingFrequency: 'Q',
+        orgType: null,
+        connectedOrgName: null,
+        candidateId: specialCandidateId,
+      },
+    ];
+    const legislator = {
+      personKey: specialMember,
+      bioguideId: 'Z000607',
+      fecIds: [],
+      senateClass: null,
+      chamber: 'house' as const,
+      state: 'ZZ',
+      district: '1',
+      nameTokens: ['FIXTURE', 'SPECIAL'],
+    };
+
+    const built = buildLinks(
+      {
+        legislators: [legislator],
+        filedCandidates: [],
+        cn: [specialCn],
+        ccl: specialCcl,
+        cm: specialCm,
+        links: [],
+        loadedCycles: [2026],
+        previous: [],
+      },
+      FIXTURE_NOW,
+    );
+    expect(built.queue.some((q) => q.kind === 'missing_candidate_id')).toBe(false);
+    expect(
+      built.rows.map((r) => [r.person_key, r.filer_kind, r.fec_candidate_id, r.fec_committee_id]),
+    ).toEqual([
+      [specialMember, 'fec_committee', specialCandidateId, specialCommitteeId],
+      [specialMember, 'fec_candidate', specialCandidateId, null],
+    ]);
+
+    // Odd-year special-election cn row (2025 in 2026 cycle) + dual 2025/2026 CCL rows also pass windowLinks.
+    const oddYearCn: CnRow = { ...specialCn, electionYear: 2025 };
+    const winInput: WindowInputs = {
+      ...input,
+      cycles: [2026],
+      currentCycle: 2026,
+      legislators: [],
+      links: built.rows,
+      checked: new Map(built.checked.map((c) => [`${c.personKey}|${String(c.cycle)}`, c])),
+      ccl: specialCcl,
+      cm: new Map(specialCm.map((row) => [`${String(row.cycle)}|${row.committeeId}`, row])),
+      rows: [],
+    };
+    const kept = await windowLinks(winInput, () =>
+      Promise.resolve({
+        cm: specialCm,
+        today: '2026-12-01',
+        decisions: [],
+        people: new Set([specialMember]),
+        candidates: [oddYearCn],
+      }),
+    );
+    expect(kept.heldLinks).toBe(0);
+    expect(kept.links).toEqual(built.rows);
+
+    // When a sitting House special-election winner has both a special and a general filing in 2026,
+    // buildWindows attaches the person cycle to the general election.
+    const elections = [
+      {
+        electionKey: 'us-house-zz-01|2026-06-02|special|',
+        officeKey: 'us-house-zz-01',
+        officeType: 'us-house' as const,
+        state: 'ZZ',
+        district: '01',
+        date: '2026-06-02',
+        kind: 'special',
+      },
+      {
+        electionKey: 'us-house-zz-01|2026-11-03|general|',
+        officeKey: 'us-house-zz-01',
+        officeType: 'us-house' as const,
+        state: 'ZZ',
+        district: '01',
+        date: '2026-11-03',
+        kind: 'general',
+      },
+    ];
+    const windows = buildWindows({
+      ...winInput,
+      legislators: [legislator],
+      officeholders: [
+        { personKey: specialMember, officeKey: 'us-house-zz-01', officeType: 'us-house' },
+      ],
+      elections,
+      filedCandidates: elections.map((e) => ({
+        personKey: `filing:${e.electionKey}`,
+        filingKey: e.electionKey,
+        officeKey: 'us-house-zz-01',
+        officeType: 'us-house' as const,
+        state: 'ZZ',
+        district: '01',
+        electionKey: e.electionKey,
+        source: 'fec',
+        fecCandidateId: specialCandidateId,
+        nameTokens: ['FIXTURE', 'SPECIAL'],
+      })),
+    });
+    expect(windows.personCycles[0]).toMatchObject({
+      person_key: specialMember,
+      cycle: 2026,
+      election_key: 'us-house-zz-01|2026-11-03|general|',
+      coverage: 'covered',
+    });
+
+    // Ambiguous cn rows (two distinct matching statutory candidates) never auto-link.
+    const ambiguous = buildLinks(
+      {
+        legislators: [legislator],
+        filedCandidates: [],
+        cn: [
+          specialCn,
+          { ...specialCn, candidateId: 'H6ZZ01608', principalCommitteeId: 'C99607002' },
+        ],
+        ccl: specialCcl,
+        cm: specialCm,
+        links: [],
+        loadedCycles: [2026],
+        previous: [],
+      },
+      FIXTURE_NOW,
+    );
+    expect(ambiguous.rows).toEqual([]);
+    expect(ambiguous.queue.some((q) => q.kind === 'missing_candidate_id')).toBe(true);
+  });
+});

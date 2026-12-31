@@ -129,6 +129,10 @@ async function earlierRequests(
 
 describe('the /support money kind', () => {
   it('the money kind shows while funding is on', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, {
+      funding: false,
+      records: false,
+    });
     const now = testApp.deps.clock.now();
     expect(await supportKindsShown(testApp.deps, now)).toEqual({ money: false, record: false });
     await turnFundingOn(testApp);
@@ -266,6 +270,7 @@ describe('the /support money kind', () => {
   });
 
   it('the money kind is refused while funding is off', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, { funding: false });
     expect(await submit(input())).toEqual({
       ok: false,
       field: 'itemUrl',
@@ -427,6 +432,10 @@ describe('the /support record kind', () => {
   };
 
   it('the record kind shows while records is on and is absent while it is off', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, {
+      funding: false,
+      records: false,
+    });
     expect((await supportKindsShown(testApp.deps, testApp.deps.clock.now())).record).toBe(false);
     expect(await submit(recordInput())).toEqual(itemError);
     await recordsOn();

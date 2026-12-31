@@ -128,7 +128,9 @@ describe('recordSitemapPaths', () => {
       `/committees/${fixture.fecId}`,
       ...METHOD_PAGES,
     ]);
-    await db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
+    await db.execute(
+      sql`update app_flags set enabled = false where key in ('funding_on', 'records_on')`,
+    );
     expect(await listed()).toEqual([]);
   });
 
@@ -144,13 +146,16 @@ describe('recordSitemapPaths', () => {
   });
 
   it('nothing is listed while the federal money scope holds no period', async () => {
+    await getTestDb().execute(sql`update app_flags set enabled = false where key = 'records_on'`);
     await getTestDb().execute(sql`delete from money_scopes`);
     expect(await listed()).toEqual([]);
   });
 
   it('the records parts list each shown record and measure page', async () => {
     const db = getTestDb();
-    await db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
+    await db.execute(
+      sql`update app_flags set enabled = false where key in ('funding_on', 'records_on')`,
+    );
     const rows = await insertRecordRows(db);
     // records_on off: no record part, and no method page with both switches off.
     expect(await listed()).toEqual([]);

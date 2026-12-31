@@ -248,6 +248,11 @@ function carriesItem(body: unknown): boolean {
 }
 
 describe('the API ranking paths read money only through the win line', () => {
+  beforeEach(async () => {
+    await setFlag('records_on', false);
+    settle();
+  });
+
   it('with funding_on off, no path reads a table of the feature or carries a money item', async () => {
     await setFlag('funding_on', false);
     settle();
