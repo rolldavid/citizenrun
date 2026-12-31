@@ -179,6 +179,7 @@ export const notifications = {
     bodyPasskey: 'A passkey was added to your account on {{date}}.',
     removedSubject: 'A sign-in method was removed from your {{appName}} account',
     removedGoogle: 'Sign in with Google was removed from your account on {{date}}.',
+    removedEmail: 'The email was removed from your {{appName}} account on {{date}}.',
     removedPasskey: 'A passkey was removed from your account on {{date}}.',
     notYou: "If this wasn't you, email {{supportEmail}} right away.",
   },

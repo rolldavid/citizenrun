@@ -1,6 +1,6 @@
 import { authChallenges, authIdentities, passkeys, sessions, users } from '@citizenrun/db';
 import { insertUser } from '@citizenrun/db/testing';
-import { ERROR_CODES, PASSKEYS_MAX, PASSKEY_PROOF_MS } from '@citizenrun/shared';
+import { BRAND, ERROR_CODES, PASSKEYS_MAX, PASSKEY_PROOF_MS } from '@citizenrun/shared';
 import type { ErrorCode, PasskeyList, SessionInfo } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -471,15 +471,51 @@ describe('DELETE /v1/me/sign-in-methods/{method}', () => {
   it('takes the address off once there is a passkey', async () => {
     const { userId, auth, email } = await emailAccount();
     await expectError(await removeMethod(auth, 'email'), 'last_sign_in_method');
+    expect(testApp.fakes.mailer.sent).toEqual([]);
     const key = newKey();
     await expectStatus(await touchToAdd(testApp, auth, key), 204);
+    const linesBefore = testApp.logs.length;
     await expectStatus(await removeMethod(auth, 'email'), 204);
     const { db } = testApp.deps;
+    // One last email to the address, which no table, job or log line holds afterwards.
+    expect(testApp.fakes.mailer.sent.map(({ to, subject }) => ({ to, subject }))).toEqual([
+      {
+        to: [email],
+        subject: `A sign-in method was removed from your ${BRAND.displayName} account`,
+      },
+    ]);
+    expect(testApp.fakes.mailer.last(email)?.text).toContain(
+      `The email was removed from your ${BRAND.displayName} account on `,
+    );
+    expect(testApp.logs.length).toBeGreaterThan(linesBefore);
+    expect(JSON.stringify(testApp.logs)).not.toContain(email);
+    expect(await queuedJobs(db, 'notify.email')).toHaveLength(1); // the added passkey's
     const [user] = await db.select().from(users).where(eq(users.id, userId));
     expect(user?.email).toBeNull();
     expect(await db.select().from(authIdentities)).toEqual([]);
     expect(await findTextInTables(db, email)).toEqual([]);
     await expectStatus(await touchToSignIn(testApp, key), 200);
+  });
+
+  it('keeps the address when it cannot be told', async () => {
+    const { userId, auth, email } = await emailAccount();
+    await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
+    testApp.fakes.mailer.failNext('5xx');
+    await expectError(await removeMethod(auth, 'email'), 'unavailable');
+    const mine = eq(users.id, userId);
+    const [kept] = await testApp.deps.db.select().from(users).where(mine);
+    expect(kept?.email).toBe(email);
+    await expectStatus(await removeMethod(auth, 'email'), 204);
+    expect(testApp.fakes.mailer.sent).toHaveLength(1);
+  });
+
+  it('sends nothing to an address that takes no mail', async () => {
+    const { userId, auth } = await emailAccount();
+    await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
+    const { db } = testApp.deps;
+    await db.update(users).set({ emailStatus: 'bounced' }).where(eq(users.id, userId));
+    await expectStatus(await removeMethod(auth, 'email'), 204);
+    expect(testApp.fakes.mailer.sent).toEqual([]);
   });
 
   it('takes Google off, and the address only after it', async () => {

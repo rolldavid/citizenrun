@@ -22,6 +22,7 @@ import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { onPasskeyRemoved } from '../protected/on-passkey-removed.ts';
 import { finishSignIn } from './complete-sign-in.ts';
+import { sendEmailRemoved } from './email-removed-mail.ts';
 import {
   consumePasskeyChallenge,
   issuePasskeyChallenge,
@@ -400,7 +401,7 @@ export async function listPasskeys(db: Db, userId: string): Promise<PasskeyList>
   };
 }
 
-async function identitiesOf(tx: Tx, userId: string): Promise<Set<string>> {
+async function identitiesOf(tx: Db | Tx, userId: string): Promise<Set<string>> {
   // index: auth_identities_user
   const rows = await tx
     .select({ provider: authIdentities.provider })
@@ -444,6 +445,55 @@ export async function removePasskey(
   });
 }
 
+// Refuses to take `method` off when it is not there to take, or when no way in would be left.
+async function requireRemovable(
+  db: Db | Tx,
+  input: { userId: string; method: RemovableSignInMethod; email: string | null },
+): Promise<void> {
+  const { userId, method, email } = input;
+  const identities = await identitiesOf(db, userId);
+  const hasPasskey = (await db.$count(passkeys, ofUser(userId))) > 0;
+  if (method === 'email') {
+    if (identities.has('google') || identities.has('apple')) {
+      throw new ApiError('invalid_request', { fields: { method: 'not_allowed' } });
+    }
+    if (!hasPasskey) {
+      throw new ApiError('last_sign_in_method');
+    }
+    return;
+  }
+  if (!identities.has('google')) {
+    throw new ApiError('not_found');
+  }
+  if (!hasPasskey && email === null && !identities.has('apple')) {
+    throw new ApiError('last_sign_in_method');
+  }
+}
+
+/**
+ * The last email to an address that is about to leave the account. It goes first, and the address
+ * stays when it cannot be sent: nobody loses the address without hearing of it. It is sent from here
+ * and not by a job, so the address is written nowhere for it.
+ */
+async function tellRemovedAddress(deps: Deps, userId: string): Promise<void> {
+  // index: users_pkey
+  const [own] = await deps.db
+    .select({ email: users.email, emailStatus: users.emailStatus, locale: users.locale })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (own === undefined) {
+    throw new ApiError('unauthenticated');
+  }
+  await requireRemovable(deps.db, { userId, method: 'email', email: own.email });
+  if (own.email !== null && own.emailStatus === 'ok') {
+    await sendEmailRemoved(deps.mailer, {
+      to: own.email,
+      locale: own.locale,
+      now: deps.clock.now(),
+    });
+  }
+}
+
 /**
  * Takes the address or Google off the account while another way in is left. The address stays while
  * Google or Apple is connected: their next sign-in would bring it back.
@@ -453,26 +503,15 @@ export async function removeSignInMethod(
   input: { userId: string; method: RemovableSignInMethod },
 ): Promise<void> {
   const { userId, method } = input;
+  if (method === 'email') {
+    await tellRemovedAddress(deps, userId);
+  }
   await deps.db.transaction(async (tx) => {
     const { email } = await lockAccount(tx, userId);
-    const identities = await identitiesOf(tx, userId);
-    const hasPasskey = (await tx.$count(passkeys, ofUser(userId))) > 0;
+    await requireRemovable(tx, { userId, method, email });
     if (method === 'email') {
-      if (identities.has('google') || identities.has('apple')) {
-        throw new ApiError('invalid_request', { fields: { method: 'not_allowed' } });
-      }
-      if (!hasPasskey) {
-        throw new ApiError('last_sign_in_method');
-      }
       // index: users_pkey
       await tx.update(users).set({ email: null, emailStatus: 'ok' }).where(eq(users.id, userId));
-    } else {
-      if (!identities.has('google')) {
-        throw new ApiError('not_found');
-      }
-      if (!hasPasskey && email === null && !identities.has('apple')) {
-        throw new ApiError('last_sign_in_method');
-      }
     }
     // index: auth_identities_user
     await tx

@@ -44763,7 +44763,8 @@
           "account_suspended",
           "not_found",
           "last_sign_in_method",
-          "rate_limited"
+          "rate_limited",
+          "unavailable"
         ],
         "security": [
           {
@@ -44843,6 +44844,16 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The address could not be told, and stays.",
             "content": {
               "application/json": {
                 "schema": {
