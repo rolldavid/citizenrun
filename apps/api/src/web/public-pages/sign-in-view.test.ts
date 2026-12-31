@@ -27,6 +27,9 @@ const CHATS = signInView({ place: 'chats', otherWays: 0 }, CTX);
 const linksOf = (html: string): string[] =>
   [...html.matchAll(/<a (?![^>]* hidden)[^>]*href="([^"]+)"/g)].map((match) => match[1] ?? '');
 
+/** The sentence under the ways in, as the app draws it. */
+const AGREE = 'By continuing, you agree to the Terms and the Privacy Policy.';
+
 describe('sign-in as the server writes it', () => {
   it('has the field and the button of the app, and no form that would send the address by itself', () => {
     const controls = [...PLAIN.matchAll(/<(\w+) [^>]*data-os-control="([^"]+)"/g)].map((match) =>
@@ -87,6 +90,21 @@ describe('sign-in as the server writes it', () => {
     expect([rooms(0), rooms(1), rooms(2)]).toEqual([0, 1, 2]);
   });
 
+  it('says in every form, under the ways in, what going on agrees to', () => {
+    for (const place of [null, 'chats', 'discussion', 'campaigns'] as const) {
+      for (const otherWays of [0, 1, 2] as const) {
+        const view = signInView({ place, otherWays }, CTX);
+        const [, legal = ''] =
+          /<p class="os-sign-in__legal">(.*?)<\/p><\/div><\/div><script/.exec(view) ?? [];
+        expect(legal.replaceAll(/<[^>]+>/g, '')).toBe(AGREE);
+        expect(legal.match(/<a /g)).toHaveLength(2);
+        expect(view.indexOf('os-sign-in__legal')).toBeGreaterThan(
+          Math.max(view.lastIndexOf('os-sign-in__go'), view.lastIndexOf('os-sign-in__room')),
+        );
+      }
+    }
+  });
+
   it('escapes the name, and links the terms only under a safe address', () => {
     expect(PLAIN).toContain('aria-label="Fixture &amp; &lt;App&gt;"');
     expect(signInHead(APP)).toContain('<title>Fixture &amp; &lt;App&gt;</title>');
@@ -99,7 +117,7 @@ describe('sign-in as the server writes it', () => {
       { ...CTX, origin: 'http://localhost:8080' },
     );
     expect(linksOf(local)).toEqual([]);
-    expect(local).toContain('Terms · Privacy policy');
+    expect(local).toContain(`>${AGREE}</p>`);
   });
 
   it('has a rule for each of its classes, and declares each color it names', () => {

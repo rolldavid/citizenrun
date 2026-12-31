@@ -751,6 +751,27 @@ describe('useRootViewModel', () => {
     expect(result.current.system).toBeNull();
   });
 
+  it('lets a person in who agreed to an older version that is still enough', async () => {
+    const me = fixtureMe();
+    const older = { agreedVersion: '2026-11-25', currentVersion: '2026-12-31' };
+    sessionFake.scriptPresence('present');
+    stub.use([
+      meRoute(
+        fixtureMe({
+          consents: { terms: older, contentPolicy: older, privacyPolicy: older, needed: [] },
+        }),
+      ),
+    ]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.signedIn).toBe(true);
+    });
+    await settle();
+    expect(me.onboardingStep).toBe('done');
+    expect(result.current.system).toBeNull();
+    expect(result.current.shell.mode).toBe('app');
+  });
+
   it('reports a minor signal at a cold start', async () => {
     sessionFake.scriptPresence('present');
     ageAssuranceFake.scriptSignal({ kind: 'minor', tier: 'declared', under13: false });

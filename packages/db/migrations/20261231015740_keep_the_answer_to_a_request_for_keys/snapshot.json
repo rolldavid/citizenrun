@@ -1,0 +1,146 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "62b5e629-5256-4b58-a304-75780246e62a",
+  "prevIds": [
+    "04abfb63-febd-40ea-8b10-c05e1cb46df2"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "chat_key_claims"
+      ],
+      "writes": [
+        "s|tbl|public.chat_key_claims",
+        "n|tbl|public.chat_key_claims",
+        "e|tbl|public.chat_key_claims",
+        "n|rel|public.chat_key_claims",
+        "n|type|public.chat_key_claims",
+        "n|rel|public.chat_key_claims_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "chat_key_claims",
+        "chat_key_claims_age"
+      ],
+      "writes": [
+        "s|idx|public.chat_key_claims_age",
+        "n|idx|public.chat_key_claims_age",
+        "e|idx|public.chat_key_claims_age",
+        "n|rel|public.chat_key_claims_age"
+      ],
+      "reads": [
+        "n|tbl|public.chat_key_claims",
+        "n|sch|public",
+        "n|col|public.chat_key_claims.created_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "chat_key_claims",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_key_claims",
+        "name": "mark",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_key_claims",
+        "name": "answer",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_key_claims",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_key_claims",
+        "name": "chat_key_claims_age",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_key_claims",
+        "name": "chat_key_claims_pkey",
+        "columns": [
+          "mark"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

@@ -180,7 +180,9 @@ describe('Alaska counties fragment', () => {
     // AS 29.20.620: each governing body sets the salaries of its elected officials.
     expect(template.county_pay).toBe('local');
     expect(akCountiesPart.countyPay).toBeUndefined();
-    expect(offices.map((o) => o.pay)).toEqual(offices.map(() => ({ local: true })));
+    for (const office of offices) {
+      expect(office.pay, office.key).toMatchObject({ local: true });
+    }
     expect(template.county_sets).toEqual([]);
   });
 

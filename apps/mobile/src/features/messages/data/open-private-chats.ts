@@ -23,13 +23,15 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import {
+  heldPrivately,
   isPrivateOnly,
   isStranger,
   privateStandingOf,
+  showFailed,
   showPrivateChats,
 } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
-import { noteOpen } from '@/lib/private-chats-note';
+import { noteOpen, noteSettled } from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
@@ -39,7 +41,7 @@ import { readAgain } from '@/lib/realtime/read-again';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
-import type { Keep, PrivateParts } from '@/platform/private-core';
+import type { PrivateParts } from '@/platform/private-core';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -301,13 +303,13 @@ const NOTHING_HERE = {
 } as const;
 
 /** Opens them on this device, as a new one of the account where it is none yet. */
-function run(account: string, keep: Keep, isFresh: boolean): void {
-  // An answer to a question from an earlier session: nothing begins, and nothing is noted.
+function run(account: string, isFresh: boolean): void {
+  // A press from an earlier session: nothing begins, and nothing is noted.
   if (sessionOwner() !== account) return;
   stop();
   showPrivateChats({ status: 'opening' });
   noteOpen(account);
-  const parts = privateCore.parts(account, keep);
+  const parts = privateCore.parts(account);
   const listeners = new Set<() => void>();
   let isOver = false;
   let isShown = false;
@@ -349,11 +351,8 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
       } catch (error) {
         if (!isOver) {
           stop();
-          showPrivateChats({
-            status: 'failed',
-            onRetry: () => {
-              openPrivateChats(account);
-            },
+          showFailed(() => {
+            openPrivateChats(account);
           });
         }
         throw error;
@@ -418,36 +417,23 @@ function run(account: string, keep: Keep, isFresh: boolean): void {
     liveRooms.readBeside(null);
     void pages.close();
   };
+  heldPrivately().stop = stop;
 
   void (async () => {
     await chats.sync(null).catch(nothing);
     if (isFresh) await chats.startFresh(null).catch(nothing);
+    const device = await chats.device(null).catch(nothing);
+    // The server knows this browser as a device of the account, in this session.
+    if (isStillHere() && device?.round === 'ready' && device.state !== 'new') noteSettled(account);
     show();
     sync();
   })();
 }
 
-/** Asks what this browser is to keep for a fresh start; closing the question opens nothing. */
-function askForFresh(account: string, onClose: () => void): void {
-  if (sessionOwner() !== account) return;
-  showPrivateChats({
-    status: 'asking',
-    isWanted: true,
-    onKeep: (keep) => {
-      run(account, keep, true);
-    },
-    onClose,
-  });
-}
-
 /** The account has them on other devices: from here one can only start fresh. */
 function showElsewhere(account: string): void {
-  // The question of an earlier session may close, or be pressed, in the next one.
-  if (sessionOwner() !== account) return;
   const startFresh = (): Promise<null> => {
-    askForFresh(account, () => {
-      showElsewhere(account);
-    });
+    run(account, true);
     return Promise.resolve(null);
   };
   showPrivateChats({
@@ -467,17 +453,6 @@ function showNowhere(account: string): void {
   showPrivateChats({ status: 'open', open: { chats, ...NOTHING_HERE, place: 'nowhere' } });
 }
 
-function askFirst(account: string): void {
-  showPrivateChats({
-    status: 'asking',
-    isWanted: false,
-    onKeep: (keep) => {
-      run(account, keep, false);
-    },
-    onClose: () => undefined,
-  });
-}
-
 /** Opens the private chats of who is signed in, or shows what stands in the way. */
 export function openPrivateChats(account: string, isPaused = false): void {
   stop();
@@ -495,9 +470,9 @@ export function openPrivateChats(account: string, isPaused = false): void {
   showPrivateChats({ status: 'opening' });
   const look = async (): Promise<void> => {
     // What this browser keeps for somebody opens for nobody else, whoever the server names.
-    const kept = isStranger(account) ? null : await privateCore.kept(account);
-    if (kept !== null) {
-      if (isHere()) run(account, kept, false);
+    const isKept = !isStranger(account) && (await privateCore.kept(account));
+    if (isKept) {
+      if (isHere()) run(account, false);
       return;
     }
     if (isPaused || isStranger(account)) {
@@ -506,18 +481,20 @@ export function openPrivateChats(account: string, isPaused = false): void {
       return;
     }
     const onlyHere = onlyWhile(() => isHere() && !storage.isSessionElsewhere());
-    const hasDevices = await onlyHere(hasOwnDevices)();
+    // Another tab may have made this browser a device in between.
+    const isElsewhere = (await onlyHere(hasOwnDevices)()) && !(await privateCore.kept(account));
     if (!isHere()) return;
-    if (hasDevices) showElsewhere(account);
-    else askFirst(account);
+    if (!isElsewhere) {
+      run(account, false);
+      return;
+    }
+    noteSettled(account);
+    showElsewhere(account);
   };
   look().catch(() => {
     if (!isHere()) return;
-    showPrivateChats({
-      status: 'failed',
-      onRetry: () => {
-        openPrivateChats(account, isPaused);
-      },
+    showFailed(() => {
+      openPrivateChats(account, isPaused);
     });
   });
 }

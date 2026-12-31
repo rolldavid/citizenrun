@@ -14,8 +14,8 @@ export type LocationSubmitError =
   | 'rate_limited'
   | 'generic';
 
-// SCR-onboarding-location
-export type OnboardingLocationViewModel = {
+/** The controls of a typed address or the device's position, as SCR-settings-location draws them. */
+export type LocationFlowViewModel = {
   device: {
     supported: boolean; // location.supported
     settingsSupported: boolean; // links.appSettingsSupported (PM-links): true on phones, false on the web
@@ -32,6 +32,16 @@ export type OnboardingLocationViewModel = {
     errorCode: LocationSubmitError | null;
     retryAfterSeconds: number | null; // SCR-onboarding-location: the wait of a 429 (Retry-After)
   };
+  onUseDevice: () => void; // permission sequence, getCurrentPosition, E-ME-13
+  onQueryChange: (text: string) => void; // from C-AddressField's onQuery, its null passed as '': E-GEO-01 at once
+  onSelectSuggestion: (id: string) => void; // E-ME-13 with that suggestion's point
+  onSubmitAddress: (text: string) => void; // E-ME-13 { address }
+  onOpenSettings: () => void; // links.openAppSettings(); drawn only when device.settingsSupported
+};
+
+// SCR-onboarding-location: the step asks for a ZIP code and nothing else (D-1220)
+export type OnboardingLocationViewModel = {
+  submit: LocationFlowViewModel['submit'];
   result:
     | null
     | { kind: 'notCoveredYet'; territory: 'PR' | 'GU' | 'VI' | 'AS' | 'MP' }
@@ -40,11 +50,8 @@ export type OnboardingLocationViewModel = {
   skipStatus: 'idle' | 'sending';
   skipErrorCode: ErrorCode | null; // a refused skip, drawn as errors:<code> above the footer
   offline: boolean; // SCR-onboarding-location: no submitting callback runs while true
-  onUseDevice: () => void; // permission sequence, getCurrentPosition, E-ME-13
-  onQueryChange: (text: string) => void; // from C-AddressField's onQuery, its null passed as '': E-GEO-01 at once
-  onSelectSuggestion: (id: string) => void; // E-ME-13 with that suggestion's point
-  onSubmitAddress: (text: string) => void; // E-ME-13 { address }
-  onOpenSettings: () => void; // links.openAppSettings(); drawn only when device.settingsSupported
+  onZipChange: () => void; // another text: what was said about the one before goes
+  onSubmitZip: (text: string) => boolean; // E-ME-13 { address: the five digits }; false: not a ZIP code, and nothing is sent
   onSkip: () => void; // E-ME-10 { step: 'location' }
   onContinueWithoutDistricts: () => void; // after 'notCoveredYet': go to '/'
   onBack: () => void;

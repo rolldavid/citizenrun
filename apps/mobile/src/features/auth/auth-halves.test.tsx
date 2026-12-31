@@ -246,7 +246,7 @@ describe('AuthHalves', () => {
       setRoute('/onboarding/location');
     });
     expect(screen.getByTestId('auth.hero-half')).toBe(half);
-    expect(half.textContent).toContain('Your address sits in many districts.');
+    expect(half.textContent).toContain('One ZIP code, many elected offices.');
   });
 
   it('no drawing shows a kind of office that a real tile shows', async () => {

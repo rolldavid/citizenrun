@@ -96,7 +96,6 @@ const SYNC: SyncViewModel = {
   onPasskey: null,
   onNoOther: noop,
   onFresh: noop,
-  onKeep: noop,
   onBack: noop,
   onClose: noop,
 };
@@ -107,8 +106,7 @@ export const sync = {
   codeMaking: { ...SYNC, step: { kind: 'code', code: null } },
   refused: { ...SYNC, problem: 'refused' },
   broken: { ...SYNC, problem: 'broken' },
-  connected: { ...SYNC, step: { kind: 'connected', keep: null } },
-  connectedBrowser: { ...SYNC, step: { kind: 'connected', keep: 'session' } },
+  connected: { ...SYNC, step: { kind: 'connected' } },
   fresh: { ...SYNC, step: { kind: 'fresh', busy: false, isHere: false } },
   freshBusy: { ...SYNC, step: { kind: 'fresh', busy: true, isHere: false } },
 } satisfies Record<string, SyncViewModel>;
@@ -129,12 +127,6 @@ export const over = {
   },
   replaced: { arriving: false, card: { kind: 'replaced', ...ON_CARD }, sync: null, toast: null },
   recovery: { arriving: false, card: { kind: 'recovery', ...ON_CARD }, sync: null, toast: null },
-  keep: {
-    arriving: false,
-    card: { kind: 'keep', onKeep: noop, onClose: noop },
-    sync: null,
-    toast: null,
-  },
   arriving: { arriving: true, card: null, sync: null, toast: null },
 } satisfies Record<string, ChatsSeal>;
 
@@ -189,13 +181,11 @@ const DEVICES: DevicesReady = {
   isUnsure: false,
   recovery: 'off',
   removesFrom: null,
-  keep: null,
   removing: null,
   add: null,
   toast: null,
   onAdd: noop,
   onProtect: noop,
-  onKeep: noop,
   onAskRemove: noop,
   onRemove: noop,
   onKeepDevice: noop,
@@ -223,7 +213,6 @@ export const pages = {
       { ...PHONE, isThis: false, seenAt: '2026-11-16T09:00:00.000Z' },
     ],
     recovery: 'unavailable',
-    keep: 'session',
   }),
   devicesFull: page({
     devices: [

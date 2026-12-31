@@ -47,17 +47,11 @@ onFlowComplete:
     id: 'auth.code-field'
 # The field sends the code at the sixth digit.
 - inputText: ${output.code}
-# Sign-up asks no age: the one box to agree follows the code. Continue takes no press before the tick.
+# Sign-up asks no age and shows no stage for the agreement: the photo step follows the code.
 - extendedWaitUntil:
     visible:
-      id: 'onboarding.terms-agree'
+      id: 'onboarding.photo-skip'
     timeout: 15000
-# The sentence's words keep their links for themselves: the tap lands on the box at the row's start.
-- tapOn:
-    id: 'onboarding.terms-agree'
-    point: '6%,50%'
-- tapOn:
-    id: 'onboarding.terms-continue'
 - tapOn:
     id: 'onboarding.photo-skip'
 - tapOn:
@@ -92,20 +86,18 @@ onFlowComplete:
     direction: DOWN
 - tapOn:
     id: 'onboarding.issues-continue'
-# The device is put on the seeded Durham point; the position finds its districts.
-- setLocation:
-    latitude: ${DURHAM_LAT}
-    longitude: ${DURHAM_LNG}
+# A ZIP code of the seeded county finds the districts.
 - tapOn:
-    id: 'onboarding.location-device'
-# The system's own dialog, on Android 14 and on iOS; Android's default stays precise.
+    id: 'onboarding.location-zip'
+- inputText: '27701'
+# As at the handle: Find stands above the keyboard, and only Android hides it without a swipe.
 - runFlow:
     when:
-      visible:
-        text: 'While using the app|Allow While Using App'
+      platform: Android
     commands:
-      - tapOn:
-          text: 'While using the app|Allow While Using App'
+      - hideKeyboard
+- tapOn:
+    id: 'onboarding.location-find'
 # The district reveal shows the districts found and their offices.
 - extendedWaitUntil:
     visible:

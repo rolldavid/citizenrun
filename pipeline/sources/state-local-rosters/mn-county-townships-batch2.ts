@@ -189,7 +189,7 @@ function normalizeMnOffice(raw: string): {
   readonly bodyName: string | null;
   readonly role: string | null;
 } | null {
-  const cleaned = words(raw).replace(/:$/u, '').trim();
+  const cleaned = words(raw.replace(/:/gu, ' ').replace(/\bCHAIRPERS\s+ON\b/u, 'CHAIRPERSON'));
   if (/^(?:Chair(?:man|person)?|CHM)$/iu.test(cleaned)) {
     return { officeTitle: 'Supervisor', bodyName: 'Board of Supervisors', role: 'Chair' };
   }
@@ -479,14 +479,20 @@ export function parseMnBentonTownshipsPdf(
   let currentTown = '';
 
   for (const page of pages) {
-    for (const line of groupPdfLines(page, 2)) {
+    const lines = groupPdfLines(page, 2);
+    for (const [index, line] of lines.entries()) {
       const col0 = lineSlice(line, 50, 194);
       const colPos = lineSlice(line, 195, 284);
-      const colName = lineSlice(line, 285, 465);
+      const colName = lineSlice(line, 285, 455);
 
       const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP\b/u.exec(col0);
       if (twpMatch !== null) {
         currentTown = titleCasePlace(twpMatch[1] ?? '');
+      }
+      // `SAUK RAPIDS` stands above `TOWNSHIP:` in the first column.
+      const below = lineSlice(lines[index + 1] ?? [], 50, 194);
+      if (/^[A-Z][A-Z .'-]+$/u.test(col0) && /^TOWNSHIP\b/u.test(below)) {
+        currentTown = titleCasePlace(col0);
       }
       if (currentTown === '' || colPos === '' || colName === '' || /^POSITION$/iu.test(colPos)) {
         continue;

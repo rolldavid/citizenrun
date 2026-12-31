@@ -34,7 +34,6 @@ export type SignInEvent =
   | { type: 'signupRequired'; pending: PendingCredential }
   | { type: 'storeSignal'; outcome: AgeOutcome }
   | { type: 'storeSignalUnsupported' }
-  | { type: 'agreed' }
   | { type: 'stateRequired' }
   | { type: 'statePicked'; code: string }
   | { type: 'finishRefused'; code: ErrorCode | 'generic'; retryAfterSeconds: number | null }
@@ -60,12 +59,7 @@ export const INITIAL_SIGN_IN_STATE: SignInMachineState = {
   blocked: null,
 };
 
-const SIGNING_UP: ReadonlySet<SignInStage> = new Set([
-  'checkingAge',
-  'state',
-  'agreements',
-  'finishing',
-]);
+const SIGNING_UP: ReadonlySet<SignInStage> = new Set(['checkingAge', 'state', 'finishing']);
 
 export function isSigningUp(state: SignInMachineState): boolean {
   return SIGNING_UP.has(state.stage);
@@ -111,22 +105,33 @@ function finishRefused(
   };
 }
 
-// Sign-up asks no age (D-897): with no store signal it goes on and says that none came.
+// Sign-up asks no age (D-897): with no store signal it goes on and says that none came. Nothing else
+// is asked either: the account is made next, under the sentence of the first screen (D-1220).
 const NO_SIGNAL: SignupDetails['age'] = { method: 'none', sourceTier: null };
 
-function storeSignal(state: SignInMachineState, outcome: AgeOutcome): SignInMachineState {
-  switch (outcome.kind) {
+/** What the age check answers with. */
+export type AgeCheckedEvent = Extract<
+  SignInEvent,
+  { type: 'storeSignal' | 'storeSignalUnsupported' }
+>;
+
+/** The age a new account is made with; null where the store says that the person is a minor. */
+export function ageAnswerOf(event: AgeCheckedEvent): SignupDetails['age'] | null {
+  if (event.type === 'storeSignalUnsupported') return NO_SIGNAL;
+  switch (event.outcome.kind) {
     case 'adult':
-      return {
-        ...state,
-        stage: 'agreements',
-        age: { method: 'store_signal', sourceTier: outcome.tier },
-      };
+      return { method: 'store_signal', sourceTier: event.outcome.tier };
     case 'minor':
-      return block(state, 'adultsOnly');
+      return null;
     case 'unavailable':
-      return { ...state, stage: 'agreements', age: NO_SIGNAL };
+      return NO_SIGNAL;
   }
+}
+
+function ageChecked(state: SignInMachineState, event: AgeCheckedEvent): SignInMachineState {
+  if (state.stage !== 'checkingAge') return state;
+  const age = ageAnswerOf(event);
+  return age === null ? block(state, 'adultsOnly') : { ...state, stage: 'finishing', age };
 }
 
 function back(state: SignInMachineState): SignInMachineState {
@@ -134,10 +139,8 @@ function back(state: SignInMachineState): SignInMachineState {
   switch (state.stage) {
     case 'code':
       return { ...state, stage: 'methods', emailCode: INITIAL_EMAIL_CODE_STATE };
-    case 'agreements':
-      return { ...dropAnswers(state), stage: 'methods' };
     case 'state':
-      return { ...state, stage: 'agreements' };
+      return { ...dropAnswers(state), stage: 'methods' };
     case 'methods':
     case 'checkingAge':
     case 'finishing':
@@ -171,15 +174,8 @@ export function signInReducer(state: SignInMachineState, event: SignInEvent): Si
         providersBusy: false,
       };
     case 'storeSignal':
-      if (state.stage !== 'checkingAge') return state;
-      return storeSignal(state, event.outcome);
     case 'storeSignalUnsupported':
-      if (state.stage !== 'checkingAge') return state;
-      return { ...state, stage: 'agreements', age: NO_SIGNAL };
-    // The one box of sign-up was ticked and Continue pressed (D-900): the account is made.
-    case 'agreed':
-      if (state.stage !== 'agreements') return state;
-      return { ...state, stage: 'finishing' };
+      return ageChecked(state, event);
     case 'stateRequired':
       if (state.stage !== 'finishing') return state;
       return { ...state, stage: 'state' };

@@ -828,6 +828,36 @@ describe('Louisiana register-verified municipal and parish schedules', () => {
     expect(laRules.contests({ office: unregisteredChief, year: 2030 })).toEqual([]);
   });
 
+  it('inherits mayor register cycle for elected police chiefs under R.S. 33:381(B) and excludes R.S. 33:381(C) appointive chiefs', () => {
+    // Jeanerette (census:105752) votes in spring 2027 (primary April 17, general May 29).
+    const jeaneretteChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:105752',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: jeaneretteChief, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-17',
+      '2027-05-29',
+    ]);
+
+    // Jean Lafitte (census:127833) appoints its police chief under La. R.S. 33:381(C)(30) even
+    // though its mayor votes in spring 2027.
+    const jeanLafitteChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:127833',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: jeanLafitteChief, year: 2027 })).toEqual([]);
+
+    // St. Francisville (census:193431) appoints its police chief under La. R.S. 33:381(C)(7).
+    const stFrancisvilleChief = office('city-officer', 'la_municipal_register', 'la_qualifying', {
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:193431',
+      templateKey: 'municipal-chief-of-police',
+    });
+    expect(laRules.contests({ office: stFrancisvilleChief, year: 2028 })).toEqual([]);
+  });
+
   it('passes new-regime fixture coverage on and after the 2027 BESE qualifying close', () => {
     const suiteInput = {
       state: 'LA',

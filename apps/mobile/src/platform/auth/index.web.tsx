@@ -317,6 +317,7 @@ export const auth: Auth = {
   },
   AppleSignInButton,
   GoogleSignInButton,
+  hasScripts: () => scripts.size > 0,
   leaveScripts: () => {
     if (scripts.size === 0) return false;
     // Once the address of the page the person came to stands in the browser.

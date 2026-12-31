@@ -35,7 +35,6 @@ describe('the auth fixtures', () => {
         'signInCheckingAge',
         'signInFinishing',
         'signInState',
-        'signInAgreements',
         'signInAdultsOnly',
         'signInStateUnavailable',
         'signInOffline',
@@ -86,13 +85,8 @@ describe('the auth fixtures', () => {
     expect(f.signInStateUnavailable.blocked).toEqual({ stateUnavailable: 'VT' });
     expect(f.signInOffline).toMatchObject({ stage: 'methods', offline: true });
     for (const fixture of Object.values(signInFixtures)) {
-      expect(fixture.signingUp).toBe(
-        ['checkingAge', 'state', 'agreements', 'finishing'].includes(fixture.stage),
-      );
+      expect(fixture.signingUp).toBe(['checkingAge', 'state', 'finishing'].includes(fixture.stage));
       expect(fixture.code !== null).toBe(fixture.stage === 'code');
-    }
-    for (const link of Object.values(f.signInAgreements.agreements.links)) {
-      expect(link.startsWith('https://example.test/')).toBe(true);
     }
     // Every stage carries the two documents the methods stage names, so every capture shows them.
     for (const fixture of Object.values(signInFixtures)) {

@@ -1,0 +1,1648 @@
+# Statutory local campaign finance reporting thresholds and class exemptions by state, office kind,
+# and jurisdiction size. Rules with verified_quote: false are never emitted in live no_report rows.
+# No-report explanations are emitted ONLY for persons actually searched in the governing register.
+schema_version: 1
+rules:
+  - key: ak-city-offices-in-places-of-1-000-people-or-fewer-o
+    state: AK
+    office_kinds:
+      - city
+    scope_description: city offices in places of 1,000 people or fewer, or that opted out
+    population_min: null
+    population_max: 1000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: AS 15.13.010(a)(2)
+    exact_sentence:
+      municipal office in a municipality with a population of more than 1,000 inhabitants
+      according to the latest United States census figures or estimates of population certified as correct
+      for administrative purposes by the Department of Commerce, Community, and Economic Development unless
+      the municipality has exempted itself from the provisions of this chapter; a municipality may exempt
+      its elected municipal officers from the requirements of this chapter if a majority of the voters voting
+      on the question at a regular election, as defined by AS 29.
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.13.010&secEnd=15.13.110
+    verified_quote: true
+    offices_covered: 133
+    seats_covered: 691
+    note: the list of places that opted out is not read
+  - key: ak-other-local-offices
+    state: AK
+    office_kinds:
+      - all_local
+    scope_description: other local offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 500000
+    statute_citation: AS 15.13.040(g)
+    exact_sentence:
+      (g) The provisions of (a) and (l) of this section do not apply to a delegate to a constitutional
+      convention, a judge seeking judicial retention, or a candidate for election to a municipal office
+      under AS 15.13.010 , if that delegate, judge, or candidate (1) indicates, on a form prescribed by
+      the commission, an intent not to raise and not to expend more than $5,000 in seeking election to office,
+      including both the primary and general elections;
+    source_url: https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.13.010&secEnd=15.13.110
+    verified_quote: true
+    offices_covered: 144
+    seats_covered: 567
+    note: form of the commission
+  - key: al-all-but-city-offices
+    state: AL
+    office_kinds:
+      - all_local
+    scope_description: all but city offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: Code of Ala. 17-5-4 (guide of the Secretary of State)
+    exact_sentence:
+      The candidate is not required to file disclosure reports if the filing threshold has
+      not been exceeded.
+    source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/CandidateFilingGuidelines2026.pdf
+    verified_quote: true
+    offices_covered: 547
+    seats_covered: 1044
+    note: the amount for each office stands in the guide
+  - key: al-city-offices
+    state: AL
+    office_kinds:
+      - city
+    scope_description: city offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: 17-5-4.1
+    exact_sentence:
+      A candidate running for a municipal office is exempt from the filing requirements of
+      Sections 17-5-4 and 17-5-8, unless and until the candidate receives contributions or makes expenditures
+      in excess of one thousand dollars ($1,000)
+    source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/CandidateFilingGuidelines2026.pdf
+    verified_quote: true
+    offices_covered: 932
+    seats_covered: 2611
+    note: null
+  - key: ar-county-city-township-school-court
+    state: AR
+    office_kinds:
+      - city
+      - county
+      - courts
+      - school_district
+      - township
+    scope_description: county, city, township, school, court
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: 50000
+    statute_citation: Act 994 of 2025, 7-6-208
+    exact_sentence:
+      A final report is required regardless of whether a candidate has received contributions
+      or made expenditures in excess of five hundred dollars ($500);
+    source_url: https://www.arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=994.pdf&ddBienniumSession=2025%2F2025R
+    verified_quote: true
+    offices_covered: 4012
+    seats_covered: 6626
+    note: no preelection report at 500 or less
+  - key: az-county-school-special-district
+    state: AZ
+    office_kinds:
+      - county
+      - school_district
+      - special_district
+    scope_description: county, school, special district
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: A.R.S. 16-905(A)
+    exact_sentence:
+      A. A candidate for election or retention shall register as a candidate committee if
+      the candidate receives contributions or makes expenditures, in any combination, of at least one thousand
+      dollars in connection with that candidacy.
+    source_url: https://www.azleg.gov/ars/16/00905.htm
+    verified_quote: true
+    offices_covered: 717
+    seats_covered: 1262
+    note: the raised amount was not opened; main says 1,400
+  - key: az-city-and-town
+    state: AZ
+    office_kinds:
+      - city
+      - township
+    scope_description: city and town
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 50000
+    statute_citation: A.R.S. 16-905(B)
+    exact_sentence:
+      B. For city and town elections, a candidate for election or retention shall register
+      as a candidate committee if the candidate receives contributions or makes expenditures, in any combination,
+      of at least five hundred dollars in connection with that candidacy.
+    source_url: https://www.azleg.gov/ars/16/00905.htm
+    verified_quote: true
+    offices_covered: 123
+    seats_covered: 634
+    note: null
+  - key: ca-all-local
+    state: CA
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 200000
+    statute_citation: Gov. Code 84206, form 470
+    exact_sentence: do not anticipate spending $2,000 or more
+    source_url: https://www.fppc.ca.gov/siteassets/documents/tad/forms/campaign/470.pdf
+    verified_quote: true
+    offices_covered: 4698
+    seats_covered: 12798
+    note: short form, filed once a year; the form is printed in columns, so only this line is exact
+  - key: co-special-district
+    state: CO
+    office_kinds:
+      - special_district
+    scope_description: special district
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 20000
+    statute_citation: 1-45-108 (handout of the Secretary of State, 2025)
+    exact_sentence:
+      'Candidates expending their own money to support their candidacy : • Are NOT required
+      to register a candidate committee, but • ARE REQUIRED to file disclosure reports once they have expended
+      more than $200 in the aggregate'
+    source_url: https://coloradosos.gov/pubs/elections/CampaignFinance/files/2025/2025SpecialDistHandout.pdf
+    verified_quote: true
+    offices_covered: 3006
+    seats_covered: 14902
+    note: 'law text not opened: host closed'
+  - key: co-county-city-school
+    state: CO
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, city, school
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: short
+    threshold_cents: null
+    statute_citation: C.R.S. 1-45-108, 109 (2024 edition)
+    exact_sentence: null
+    source_url: https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf
+    verified_quote: false
+    offices_covered: 1154
+    seats_covered: 2127
+    note: 'earlier words: no report for a period with no activity'
+  - key: ct-town-offices
+    state: CT
+    office_kinds:
+      - township
+    scope_description: town offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: C.G.S. 9-604(b)(3)
+    exact_sentence: (3) the candidate does not receive or expend funds in excess of one thousand dollars;
+    source_url: https://www.cga.ct.gov/current/pub/chap_155.htm
+    verified_quote: true
+    offices_covered: 1632
+    seats_covered: 3227
+    note: certification with the town clerk
+  - key: dc-ward-and-at-large-offices-neighborhood-commission
+    state: DC
+    office_kinds:
+      - special_district
+    scope_description: ward and at-large offices, neighborhood commissions
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: open
+    threshold_cents: null
+    statute_citation: D.C. Code 1-1163.07 to 1-1163.27
+    exact_sentence: null
+    source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-1163.11
+    verified_quote: false
+    offices_covered: 353
+    seats_covered: 353
+    note: section not found
+  - key: de-school-boards
+    state: DE
+    office_kinds:
+      - school_district
+    scope_description: school boards
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 500000
+    statute_citation: 15 Del. C. 8004
+    exact_sentence:
+      Notwithstanding § 8003 of this title, or any other provision of this chapter, a candidate
+      for election to a school board or to any other public office that pays less than $1,000 per year is
+      not required to form a candidate committee if the candidate signs under penalty of perjury a statement,
+      in a form prepared by the Commissioner, certifying that the candidate does not intend or expect that
+      the candidate’s campaign will receive or spend, from the date of the first contribution or expenditure
+      on behalf of the candidate’s election until the end of the year in which the election for the office
+      is held, more than $5,000.
+    source_url: https://delcode.delaware.gov/title15/c080/sc01/index.html
+    verified_quote: true
+    offices_covered: 20
+    seats_covered: 97
+    note: pay of other offices not in the base
+  - key: de-local-offices-paid-under-1000
+    state: DE
+    office_kinds:
+      - all_local
+    scope_description: local offices paid under $1,000 a year
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: 100000
+    answer: paper
+    threshold_cents: 500000
+    statute_citation: 15 Del. C. 8004
+    exact_sentence:
+      Notwithstanding § 8003 of this title, or any other provision of this chapter, a candidate
+      for election to a school board or to any other public office that pays less than $1,000 per year is
+      not required to form a candidate committee if the candidate signs under penalty of perjury a statement,
+      in a form prepared by the Commissioner, certifying that the candidate does not intend or expect that
+      the candidate’s campaign will receive or spend, from the date of the first contribution or expenditure
+      on behalf of the candidate’s election until the end of the year in which the election for the office
+      is held, more than $5,000.
+    source_url: https://delcode.delaware.gov/title15/c080/sc01/index.html
+    verified_quote: true
+    offices_covered: 0
+    seats_covered: 0
+    note: pay of other offices not in the base
+  - key: fl-all-local
+    state: FL
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: short
+    threshold_cents: null
+    statute_citation: s. 106.07(7), F.S.
+    exact_sentence:
+      in any reporting period during which a candidate or political committee has not received
+      funds, made any contributions, or expended any reportable funds, the filing of the required report
+      for that period is waived.
+    source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html
+    verified_quote: true
+    offices_covered: 2804
+    seats_covered: 4121
+    note: waiver, notice in writing
+  - key: ga-all-local
+    state: GA
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 250000
+    statute_citation: O.C.G.A. 21-5-34 as passed in 2026
+    exact_sentence:
+      a written notice that such candidate or campaign committee does not intend to accept
+      during such election cycle a combined total of contributions exceeding $2,500.00 for the campaign
+      nor make a combined total of expenditures exceeding $2,500.00 for the campaign in such election cycle,
+      then such candidate or campaign committee shall not be required to file a report under this Code section.
+    source_url: https://ethics.ga.gov/wp-content/uploads/2026/05/2026-Campaign-Finance-Act-SEC-Website-Final-2.pdf
+    verified_quote: true
+    offices_covered: 1844
+    seats_covered: 5295
+    note: 'to 5,000: only the July and October reports'
+  - key: hi-all
+    state: HI
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: short
+    threshold_cents: 100000
+    statute_citation: HRS 11-339(a)
+    exact_sentence:
+      a candidate committee or noncandidate committee whose aggregate contributions and aggregate
+      expenditures for the election period total $1,000 or less, shall electronically file only a final
+      election period report, and need not file a preliminary and final primary report, a preliminary and
+      final general report, or a special election report.
+    source_url: https://ags.hawaii.gov/campaign/files/2026/07/HRS-JUL2026.pdf
+    verified_quote: true
+    offices_covered: 36
+    seats_covered: 42
+    note: one report still due
+  - key: ia-county-city-school
+    state: IA
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, city, school
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: Iowa Code 68A.102(5)
+    exact_sentence:
+      “Candidate’s committee” means the committee designated by the candidate for a state,
+      county , city , or school office to receive contributions in excess of one thousand dollars in the
+      aggregate, expend funds in excess of one thousand dollars in the aggregate, or incur indebtedness
+      on behalf of the candidate in excess of one thousand dollars in the aggregate in any calendar year
+      .
+    source_url: https://www.legis.iowa.gov/docs/code/68A.102.pdf
+    verified_quote: true
+    offices_covered: 2950
+    seats_covered: 9063
+    note: special districts are outside, except drainage trustees
+  - key: ia-special-districts
+    state: IA
+    office_kinds:
+      - special_district
+    scope_description: special districts
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: 'Iowa Code 68A.102(5): the office is not named'
+    exact_sentence:
+      “Candidate’s committee” means the committee designated by the candidate for a state,
+      county , city , or school office to receive contributions in excess of one thousand dollars in the
+      aggregate, expend funds in excess of one thousand dollars in the aggregate, or incur indebtedness
+      on behalf of the candidate in excess of one thousand dollars in the aggregate in any calendar year
+      .
+    source_url: https://www.legis.iowa.gov/docs/code/68A.102.pdf
+    verified_quote: true
+    offices_covered: 144
+    seats_covered: 582
+    note: read from the definition; earlier note of 24 December
+  - key: id-all-local
+    state: ID
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 50000
+    statute_citation: Idaho Code 67-6608(1)
+    exact_sentence:
+      is exempt from filing reports under section 67-6607 , Idaho Code, unless and until such
+      time as the candidate receives contributions or expends funds in the amount of five hundred dollars
+      ($500) or more.
+    source_url: https://legislature.idaho.gov/statutesrules/idstat/title67/t67ch66/sect67-6608/
+    verified_quote: true
+    offices_covered: 1931
+    seats_covered: 4107
+    note: null
+  - key: il-all
+    state: IL
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 500000
+    statute_citation: 10 ILCS 5/9-1.8(b)
+    exact_sentence:
+      accepts contributions or makes expenditures during any 12-month period in an aggregate
+      amount exceeding $5,000 on behalf of the candidate.
+    source_url: https://www.ilga.gov/Documents/legislation/ilcs/documents/001000050K9-1.8.htm
+    verified_quote: true
+    offices_covered: 17265
+    seats_covered: 36437
+    note: null
+  - key: in-school-boards
+    state: IN
+    office_kinds:
+      - school_district
+    scope_description: school boards
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 50000
+    statute_citation: IC 3-9-1-5.5
+    exact_sentence:
+      (1) the candidate receives more than five hundred dollars ($500) in contributions; or
+      (2) the candidate makes more than five hundred dollars ($500) in expenditures;
+    source_url: https://iga.in.gov/ic/2026/Title_3/Article_9/Chapter_1.pdf
+    verified_quote: true
+    offices_covered: 290
+    seats_covered: 658
+    note: null
+  - key: in-other-local-offices-paid-under-5-000-a-year
+    state: IN
+    office_kinds:
+      - all_local
+    scope_description: other local offices paid under 5,000 a year
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: 500000
+    answer: by_pay
+    threshold_cents: 50000
+    statute_citation: IC 3-9-1-5.5
+    exact_sentence:
+      A candidate for a local office for which the compensation is less than five thousand
+      dollars ($5,000) per year unless the candidate is required to file a written instrument designating
+      a principal committee under section 5.5 of this chapter.
+    source_url: https://iga.in.gov/ic/2026/Title_3/Article_9/Chapter_1.pdf
+    verified_quote: true
+    offices_covered: 4294
+    seats_covered: 8736
+    note: pay is not in the base; above it every candidate files with the county
+  - key: ks-county-and-other-local-under-25-4173
+    state: KS
+    office_kinds:
+      - all_local
+    scope_description: county and other local under 25-4173
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: K.S.A. 25-4173
+    exact_sentence:
+      Every candidate for state or local office who intends to expend or have expended on
+      such person's behalf an aggregate amount or value of less than $1,000, exclusive of such candidate's
+      filing fee, and who intends to receive or have received on such person's behalf contributions in an
+      aggregate amount or value of less than $1,000 in each of the primary and general elections
+    source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_041_0073.html
+    verified_quote: true
+    offices_covered: 828
+    seats_covered: 828
+    note: affidavit
+  - key: ks-city-of-the-second-and-third-class-unified-school
+    state: KS
+    office_kinds:
+      - city
+      - school_district
+      - township
+    scope_description: city of the second and third class, unified school district, community college, township
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: K.S.A. 25-904(a)
+    exact_sentence:
+      (a) Every candidate for election to any city of the second and third class, unified
+      school district, community college or township office subject to this act who intends to expend or
+      have expended on such person's behalf an aggregate amount or value of less than $1,000, exclusive
+      of such candidate's filing fee, and who intends to receive or have received on such person's behalf
+      contributions in an aggregate amount or value of less than $1,000 in each of the primary and general
+      elections shall file, not later than the ninth day preceding the primary election, an affidavit of
+      such intent with the county election officer of the county of residence of the candidate.
+    source_url: https://ksrevisor.gov/statutes/chapters/ch25/025_009_0004.html
+    verified_quote: true
+    offices_covered: 5272
+    seats_covered: 9145
+    note: affidavit; special districts are not named
+  - key: ky-all
+    state: KY
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 500000
+    statute_citation: KRS 121.180
+    exact_sentence: null
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58071
+    verified_quote: false
+    offices_covered: 2832
+    seats_covered: 5687
+    note: 'earlier words: Everyone declares; no reports to $5,000'
+  - key: la-any-other-office
+    state: LA
+    office_kinds:
+      - all_local
+    scope_description: '"any other office"'
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 500000
+    statute_citation: R.S. 18:1484 (summary of the Board of Ethics)
+    exact_sentence:
+      Any Other " office (i.e., any office not considered a Major or District office) who
+      makes expenditures in excess of $5,000
+    source_url: https://ethics.la.gov/Pub/Laws/cfdasum.pdf
+    verified_quote: true
+    offices_covered: 1375
+    seats_covered: 3434
+    note: major and district offices file always
+  - key: ma-all-but-town-meeting-members
+    state: MA
+    office_kinds:
+      - all_local
+    scope_description: all but town meeting members
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: null
+    statute_citation: M.G.L. c. 55 s. 18
+    exact_sentence:
+      Whether or not a contribution has been received or an expenditure has been made during
+      any reporting period as described in this section, a candidate or political committee shall file the
+      required report for said reporting period.
+    source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section18
+    verified_quote: true
+    offices_covered: 2260
+    seats_covered: 2688
+    note: null
+  - key: md-city-and-town-offices-outside-baltimore
+    state: MD
+    office_kinds:
+      - city
+      - township
+    scope_description: city and town offices outside Baltimore
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: Election Law 1-101(v)(3)
+    exact_sentence:
+      “Election” does not include, unless otherwise specifically provided in this article,
+      a municipal election other than in Baltimore City.
+    source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=1-101&enactments=false
+    verified_quote: true
+    offices_covered: 316
+    seats_covered: 730
+    note: null
+  - key: md-county-school-court
+    state: MD
+    office_kinds:
+      - county
+      - courts
+      - school_district
+    scope_description: county, school, court
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: Election Law 13-305(a)
+    exact_sentence:
+      '(a) Instead of filing a report required under § 13–309 of this subtitle, a treasurer
+      may file an affidavit stating that the campaign finance entity has not raised or spent a cumulative
+      amount of $1,000 or more, exclusive of the filing fee, and regardless of the balance of the campaign
+      account, since: (1) establishing the campaign finance entity; or (2) filing the campaign finance entity’s
+      last campaign finance report.'
+    source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=13-305&enactments=false
+    verified_quote: true
+    offices_covered: 305
+    seats_covered: 405
+    note: affidavit
+  - key: me-town-and-city-offices-in-places-under-15-000-peop
+    state: ME
+    office_kinds:
+      - city
+      - township
+    scope_description: town and city offices in places under 15,000 people
+    population_min: null
+    population_max: 15000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: 30-A M.R.S. 2502(1)
+    exact_sentence:
+      Financial activities by candidates and others to influence elections for municipal office
+      in a town or city with a population of 15,000 or more are governed by Title 21‑A, sections 1001 to
+      1020‑A , except that registrations and campaign finance reports must be filed with the municipal clerk
+      instead of the Commission on Governmental Ethics and Election Practices.
+    source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2502.html
+    verified_quote: true
+    offices_covered: 1009
+    seats_covered: 1919
+    note: a smaller place may choose to come in
+  - key: mi-school-boards-of-2-400-pupils-or-fewer
+    state: MI
+    office_kinds:
+      - school_district
+    scope_description: school boards of 2,400 pupils or fewer
+    population_min: null
+    population_max: null
+    enrollment_max: 2400
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: MCL 169.205
+    exact_sentence: null
+    source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-169-205
+    verified_quote: false
+    offices_covered: 574
+    seats_covered: 3688
+    note: 'earlier words: School boards of 2,400 pupils or fewer none (2,495) unless over $1,000'
+  - key: mi-other-local
+    state: MI
+    office_kinds:
+      - all_local
+    scope_description: other local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: MCL 169.224
+    exact_sentence: null
+    source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-169-224
+    verified_quote: false
+    offices_covered: 6916
+    seats_covered: 10507
+    note: 'earlier words: others waiver at $1,000'
+  - key: mn-county-city-town-school
+    state: MN
+    office_kinds:
+      - city
+      - county
+      - school_district
+      - township
+    scope_description: county, city, town, school
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 75000
+    statute_citation: Minn. Stat. 211A.02 subd. 1(a)
+    exact_sentence:
+      (a) A committee or a candidate who receives contributions or makes disbursements of
+      more than $750 in a calendar year shall submit an initial report to the filing officer within 14 days
+      after the candidate or committee receives or makes disbursements of more than $750 and must continue
+      to make the reports required by this subdivision until a final report is filed.
+    source_url: https://www.revisor.mn.gov/statutes/cite/211A.02
+    verified_quote: true
+    offices_covered: 8383
+    seats_covered: 16449
+    note: null
+  - key: mo-county-city-to-100-000-special-district-court
+    state: MO
+    office_kinds:
+      - city
+      - county
+      - courts
+      - special_district
+    scope_description: county, city to 100,000, special district, court
+    population_min: null
+    population_max: 100000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: RSMo 130.016.6
+    exact_sentence:
+      6. No candidate for supreme court, circuit court, or associate circuit court, or candidate
+      for political party office, or for county office or municipal office in a city of one hundred thousand
+      or less, or for any special purpose district office shall be required to file an exemption statement
+      pursuant to this section in order to be exempted from forming a committee and filing disclosure reports
+      required of committees pursuant to this chapter if the aggregate of contributions received or expenditures
+      made by the candidate and any other person with the candidate's knowledge and consent in support of
+      the person's candidacy does not exceed one thousand dollars and the aggregate of contributions from
+      any single contributor does not exceed three hundred twenty-five dollars.
+    source_url: https://revisor.mo.gov/main/OneSection.aspx?section=130.016
+    verified_quote: true
+    offices_covered: 6585
+    seats_covered: 14553
+    note: 'cities over 100,000: 500 with a sworn statement'
+  - key: ms-all
+    state: MS
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: null
+    statute_citation: Miss. Code 23-15-805
+    exact_sentence: null
+    source_url: https://www.sos.ms.gov/content/documents/elections/Campaign%20Finance/2026%20Campaign%20Finance%20Guide-%20Final.pdf
+    verified_quote: false
+    offices_covered: 2627
+    seats_covered: 2966
+    note: 'earlier words: Everyone who files papers'
+  - key: mt-small-school-districts-and-all-special-districts
+    state: MT
+    office_kinds:
+      - school_district
+      - special_district
+    scope_description: small school districts and all special districts
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: MCA 13-37-206(1), (2)
+    exact_sentence:
+      "(1) The provisions of this part, except 13-37-216 and 13-37-217 , do not apply to a
+      candidate for the office of trustee of a school district, the candidate's political campaign, or
+      a political committee organized to support or oppose a school district issue or a candidate when the
+      school district is: (a) a first-class district located in a county having a population of less than
+      15,000; (b) a second- or third-class district; or (c) a county high school district having a student
+      enrollment of less than 2,000"
+    source_url: https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0060/0130-0370-0020-0060.html
+    verified_quote: true
+    offices_covered: 919
+    seats_covered: 3225
+    note: second and third class districts are out; the class is taken as under 1,000 pupils
+  - key: mt-county-city-and-larger-school-offices
+    state: MT
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, city and larger school offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 50000
+    statute_citation:
+      'register of the state commissioner: the candidate row prints "Will spend less than
+      $500"'
+    exact_sentence: null
+    source_url: https://cers-ext.mt.gov/CampaignTracker/public/search
+    verified_quote: false
+    offices_covered: 889
+    seats_covered: 1500
+    note: 'earlier words: the state list of 2026 shows this word for 413 of 718 rows that carry one'
+  - key: nc-county-city-school
+    state: NC
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, city, school
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: G.S. 163-278.10A
+    exact_sentence: null
+    source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-278.10A.html
+    verified_quote: false
+    offices_covered: 1080
+    seats_covered: 4588
+    note: 'earlier words: Certification at $1,000'
+  - key: nd-city-offices-under-5-000-people
+    state: ND
+    office_kinds:
+      - city
+    scope_description: city offices under 5,000 people
+    population_min: null
+    population_max: 5000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: N.D.C.C. 16.1-08.1-02.3(5)
+    exact_sentence:
+      5. A candidate for city office in a city with a population under five thousand and a
+      candidate committee for the candidate are exempt from this section.
+    source_url: https://ndlegis.gov/cencode/t16-1c08-1.pdf
+    verified_quote: true
+    offices_covered: 682
+    seats_covered: 1117
+    note: null
+  - key: nd-school-offices-under-1-000-pupils
+    state: ND
+    office_kinds:
+      - school_district
+    scope_description: school offices under 1,000 pupils
+    population_min: null
+    population_max: null
+    enrollment_max: 1000
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: N.D.C.C. 16.1-08.1-02.3(5)
+    exact_sentence:
+      A candidate for school district office in a school district with a fall enrollment of
+      fewer than one thousand students and a candidate committee for the candidate are exempt from this
+      section.
+    source_url: https://ndlegis.gov/cencode/t16-1c08-1.pdf
+    verified_quote: true
+    offices_covered: 158
+    seats_covered: 162
+    note: null
+  - key: nd-county-township-and-other-local-offices
+    state: ND
+    office_kinds:
+      - all_local
+    scope_description: county, township and other local offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: null
+    statute_citation: N.D.C.C. 16.1-08.1-02.3(1)
+    exact_sentence:
+      Prior to the thirty-first day before a primary, general, or special election, a candidate
+      or candidate committee formed on behalf of the candidate, a multicandidate political committee, or
+      a political party other than a statewide political party soliciting or accepting contributions shall
+      file a campaign disclosure statement that includes all contributions received from January first through
+      the fortieth day before the election.
+    source_url: https://ndlegis.gov/cencode/t16-1c08-1.pdf
+    verified_quote: true
+    offices_covered: 5906
+    seats_covered: 8858
+    note: no amount; no gifts, no statement
+  - key: ne-all-state-and-local
+    state: NE
+    office_kinds:
+      - all_local
+    scope_description: all, state and local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 500000
+    statute_citation: page of the commission (Neb. Rev. Stat. 49-1445)
+    exact_sentence:
+      Candidates who raise, receive, or expend more than $5,000 in a calendar year for the
+      purpose of seeking nomination and election to a state, county, district, or local office must register
+      a candidate committee with the NADC and file periodic campaign statements disclosing receipts and
+      expenditures.
+    source_url: null
+    verified_quote: false
+    offices_covered: 2906
+    seats_covered: 8661
+    note: 'section not opened: law site gave no connection'
+  - key: nh-town-city-school-and-village
+    state: NH
+    office_kinds:
+      - city
+      - school_district
+      - township
+    scope_description: town, city, school and village
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: RSA 664:1
+    exact_sentence: null
+    source_url: https://gc.nh.gov/rsa/html/LXIII/664/664-mrg.htm
+    verified_quote: false
+    offices_covered: 1856
+    seats_covered: 3632
+    note:
+      'earlier words: Reporting applies to state elections only; town, city, school and village none
+      (3,805)'
+  - key: nj-county-city-schools-nothing
+    state: NJ
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, city; schools nothing
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 200000
+    statute_citation: N.J.S.A. 19:44A-16
+    exact_sentence: null
+    source_url: https://pub.njleg.state.nj.us/Statutes/STATUTES-TEXT.zip
+    verified_quote: false
+    offices_covered: 1676
+    seats_covered: 8245
+    note: 'earlier words: Sworn statement at $2,000 base; schools nothing; fire districts not named (877)'
+  - key: nm-county-school-college-court
+    state: NM
+    office_kinds:
+      - county
+      - courts
+      - school_district
+    scope_description: county, school, college, court
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: NMSA 1-19-26 and following (2019 copy)
+    exact_sentence: null
+    source_url: https://api.realfile.rtsclients.com/PublicFiles/ee3072ab0d43456cb15a51f7d82c77a2/99ce4620-7837-4092-87b3-cbe5c626ba60/CRA.pdf
+    verified_quote: false
+    offices_covered: 675
+    seats_covered: 988
+    note: 'earlier words: Nothing below $1,000; 1,221 outside in the 2019 text, check the current one'
+  - key: nv-all
+    state: NV
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: null
+    statute_citation: NRS 294A
+    exact_sentence: null
+    source_url: https://www.leg.state.nv.us/nrs/nrs-294a.html
+    verified_quote: false
+    offices_covered: 341
+    seats_covered: 812
+    note: 'earlier words: Every candidate; full reach to small districts not confirmed'
+  - key: ny-places-under-10-000-people
+    state: NY
+    office_kinds:
+      - city
+    scope_description: places under 10,000 people
+    population_min: null
+    population_max: 10000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: Election Law 14-124(6)
+    exact_sentence:
+      6. The provisions of sections 14-102, 14-104 and 14-118 respectively, of this article
+      shall not apply to a candidate or a committee taking part solely in his campaign and authorized to
+      do so by him in accordance with the provisions of this article in a campaign for election to public
+      office or to a committee involved solely in promoting the success or defeat of a ballot proposal in
+      a city, town or village having a population of less than ten thousand, as shown by the latest federal
+      or state census or enumeration, unless the aggregate receipts of said candidate and his authorized
+      committees or the committees promoting the success or defeat of a proposal or the aggregate expenditures
+      made by such candidate and his authorized committees or the committees promoting the success or defeat
+      of a proposal exceed one thousand dollars.
+    source_url: https://legislation.nysenate.gov/pdf/laws/ELN14-124
+    verified_quote: true
+    offices_covered: 4108
+    seats_covered: 7912
+    note: no paper needed below the amount
+  - key: ny-other-county-city-and-town-offices
+    state: NY
+    office_kinds:
+      - city
+      - county
+      - township
+    scope_description: other county, city and town offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: Election Law 14-124(4)
+    exact_sentence:
+      4. No candidate and no political committee taking part solely in his campaign and authorized
+      to do so by him in accordance with this article and no committee involved solely in promoting the
+      success or defeat of a ballot proposal shall be required to file a statement required by sections
+      14-102 and 14-104 of this article if at the close of the reporting period for which such statement
+      would be required neither the aggregate receipts nor the aggregate expenditures by and on behalf of
+      such candidate or to promote the success or defeat of such proposal, by such candidate or such political
+      committee or committees exceed one thousand dollars and such candidate or such committee files, on
+      the filing date otherwise provided, a statement, sworn or subscribed and bearing a form notice that
+      false statements made therein are punishable as a class A misdemeanor pursuant to section 210.45 of
+      the penal law, stating that each of such aggregate receipts and aggregate expenditures does not exceed
+      one thousand dollars.
+    source_url: https://legislation.nysenate.gov/pdf/laws/ELN14-124
+    verified_quote: true
+    offices_covered: 1149
+    seats_covered: 2481
+    note: sworn statement
+  - key: ny-school-districts
+    state: NY
+    office_kinds:
+      - school_district
+      - special_district
+    scope_description: school districts
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 50000
+    statute_citation: Education Law 1528(a)
+    exact_sentence:
+      Any candidate for election, if he or she expended nothing or his or her only expenditures
+      were for personal expenses which when taken together with the total expenditures incurred by others
+      on his or her behalf and with his or her approval do not exceed five hundred dollars, and if the aggregate
+      amount of all contributions made to such candidate do not exceed five hundred dollars, shall not be
+      required to file any statements with the commissioner;
+    source_url: https://legislation.nysenate.gov/pdf/laws/EDN1528
+    verified_quote: true
+    offices_covered: 685
+    seats_covered: 839
+    note: sworn statement to the district clerk
+  - key: oh-school-township-and-city-offices-paid-5-000-or-le
+    state: OH
+    office_kinds:
+      - city
+      - school_district
+      - township
+    scope_description: school, township and city offices paid 5,000 or less
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: 500000
+    answer: paper
+    threshold_cents: 200000
+    statute_citation: R.C. 3517.10
+    exact_sentence: null
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-3517.10
+    verified_quote: false
+    offices_covered: 8592
+    seats_covered: 17378
+    note:
+      'earlier words: Certificate at $2,000 for school, township and city offices paid $5,000 or less;
+      others all file'
+  - key: oh-county-offices
+    state: OH
+    office_kinds:
+      - county
+    scope_description: county offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: null
+    statute_citation: R.C. 3517.10
+    exact_sentence: null
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-3517.10
+    verified_quote: false
+    offices_covered: 802
+    seats_covered: 976
+    note: 'earlier words: others all file'
+  - key: ok-city-offices-to-10-000-people
+    state: OK
+    office_kinds:
+      - city
+    scope_description: city offices to 10,000 people
+    population_min: null
+    population_max: 10000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: Municipal Campaign Finance Act 56-103(A)
+    exact_sentence:
+      (A) The Municipal Campaign Finance and Financial Disclosure Act shall apply only to
+      municipalities with a population of more than ten thousand (10,000) according to the most recent Federal
+      Decennial Census and a general fund expenditure budget in excess of Ten Million Dollars ($10,000,000.00)
+      in the fiscal year in which the municipal elections are held.
+    source_url: https://oklahoma.gov/content/dam/ok/en/ethics/documents/resources/laws/Municipal%20Campaign%20Finance%20and%20Financial%20Disclosure%20Act.pdf
+    verified_quote: true
+    offices_covered: 1398
+    seats_covered: 1872
+    note: cities above 10,000 with a budget to 10 million are out too, not counted
+  - key: ok-county-school-and-other-city-offices
+    state: OK
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, school and other city offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 100000
+    statute_citation: ethics commission, local campaigns page
+    exact_sentence:
+      County, Municipal, and Independent School District or Career Technology District Campaign
+      Committees receiving in excess of $1,000 or with expenditures in excess of $1,000 are responsible
+      for registering and filing reports with the Ethics Commission.
+    source_url: https://oklahoma.gov/ethics/campaigns/local-campaigns.html
+    verified_quote: true
+    offices_covered: 1231
+    seats_covered: 3244
+    note: null
+  - key: or-all
+    state: OR
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 150000
+    statute_citation: ORS 260.112
+    exact_sentence: null
+    source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors260.html
+    verified_quote: false
+    offices_covered: 1501
+    seats_covered: 4565
+    note: 'earlier words: Nothing at $1,500; certificate at $5,000'
+  - key: pa-county-city-borough-town-township-school-magister
+    state: PA
+    office_kinds:
+      - city
+      - county
+      - courts
+      - school_district
+      - township
+    scope_description: county, city, borough, town, township, school, magisterial district
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 25000
+    statute_citation: Election Code 1626.1(a)
+    exact_sentence:
+      '(a) In lieu of filing the reports or statements required by sections 1626 and 1627,
+      a candidate for local office (which shall include county, township, city, school district, magisterial
+      district, town and borough offices), who does not form a political committee, shall file an additional
+      affidavit on the form required in section 910 or 951 attesting to the following: (1) that the candidate
+      for local office does not intend to receive contributions or make expenditures in excess of two hundred
+      fifty dollars ($250) during any reporting period;'
+    source_url: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1937&SessInd=0&ActNum=0320.&chpt=016.&subchpt=000.
+    verified_quote: true
+    offices_covered: 12260
+    seats_covered: 30474
+    note: affidavit
+  - key: ri-all
+    state: RI
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: short
+    threshold_cents: 100000
+    statute_citation: R.I.G.L. 17-25-11
+    exact_sentence: null
+    source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-25/17-25-11.htm
+    verified_quote: false
+    offices_covered: 247
+    seats_covered: 381
+    note: 'earlier words: Sworn statement, then one final report'
+  - key: sc-all
+    state: SC
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: 50000
+    statute_citation: S.C. Code 8-13-1308(A)
+    exact_sentence:
+      However, a candidate who does not receive or expend campaign contributions totaling
+      an accumulated aggregate of five hundred dollars or more must file an initial certified campaign report
+      fifteen days before an election.
+    source_url: https://www.scstatehouse.gov/code/t08c013.php
+    verified_quote: true
+    offices_covered: 1113
+    seats_covered: 2477
+    note: null
+  - key: sd-county-offices-in-counties-to-10-000-people
+    state: SD
+    office_kinds:
+      - county
+    scope_description: county offices in counties to 10,000 people
+    population_min: null
+    population_max: 10000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: SDCL 12-27-39
+    exact_sentence:
+      The provisions of this chapter apply to each statewide office, legislative office, statewide
+      ballot question, county offices and ballot questions in counties with population greater than ten
+      thousand according to the most recent Federal census, ballot questions in first class municipalities,
+      and school district offices and ballot questions in school districts with more than two thousand average
+      daily membership.
+    source_url: https://sdlegislature.gov/api/Statutes/12-27-39.html?all=true
+    verified_quote: true
+    offices_covered: 330
+    seats_covered: 494
+    note: a body may opt in
+  - key: sd-school-offices-to-2-000-pupils
+    state: SD
+    office_kinds:
+      - school_district
+    scope_description: school offices to 2,000 pupils
+    population_min: null
+    population_max: null
+    enrollment_max: 2000
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: SDCL 12-27-39
+    exact_sentence:
+      The provisions of this chapter apply to each statewide office, legislative office, statewide
+      ballot question, county offices and ballot questions in counties with population greater than ten
+      thousand according to the most recent Federal census, ballot questions in first class municipalities,
+      and school district offices and ballot questions in school districts with more than two thousand average
+      daily membership.
+    source_url: https://sdlegislature.gov/api/Statutes/12-27-39.html?all=true
+    verified_quote: true
+    offices_covered: 132
+    seats_covered: 146
+    note: a body may opt in
+  - key: sd-city-township-and-special-district-offices
+    state: SD
+    office_kinds:
+      - city
+      - special_district
+      - township
+    scope_description: city, township and special district offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: SDCL 12-27-39
+    exact_sentence:
+      This chapter does not apply to the unified judicial system, nor does this chapter apply
+      to any township or special purpose district offices or ballot questions or elections for municipal
+      offices.
+    source_url: https://sdlegislature.gov/api/Statutes/12-27-39.html?all=true
+    verified_quote: true
+    offices_covered: 3225
+    seats_covered: 5376
+    note: a body may opt in
+  - key: tn-part-time-offices-paid-under-1-000-a-month
+    state: TN
+    office_kinds:
+      - all_local
+    scope_description: part-time offices paid under 1,000 a month
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: 1200000
+    answer: by_pay
+    threshold_cents: 100000
+    statute_citation: T.C.A. 2-10-101(b) (agency page)
+    exact_sentence:
+      A local candidate may be exempt from the Campaign Financial Disclosure Act’s requirements
+      if he or she is seeking a public office for which the service is part-time and for which the compensation
+      is less than one thousand dollars ($1,000) per month. This exemption does not apply if the public
+      office being sought is that of a chief administrative officer or if the candidate spends more than
+      one thousand dollars ($1,000) seeking election to the public office.
+    source_url: https://www.tn.gov/tref/tref-candidates/tref-candidate-faqs.html
+    verified_quote: true
+    offices_covered: 1695
+    seats_covered: 4269
+    note: not for chief administrative officers; pay is not in the base
+  - key: tx-all-local
+    state: TX
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: 114000
+    statute_citation: Election Code 254.181 to 254.183 (city guide, November 2026)
+    exact_sentence: All candidates must file semiannual campaign finance reports ( Form C/OH ).
+    source_url: https://www.ethics.texas.gov/wp-content/uploads/2026/11/CityCandidateGuide.pdf
+    verified_quote: true
+    offices_covered: 9058
+    seats_covered: 25704
+    note: below 1,140 no preelection reports
+  - key: ut-city-offices
+    state: UT
+    office_kinds:
+      - city
+    scope_description: city offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: short
+    threshold_cents: 50000
+    statute_citation: Utah Code 10-3-208
+    exact_sentence:
+      report the total amount of all contributions and expenditures if the candidate receives
+      $500 or less in contributions and spends $500 or less on the candidate's campaign.
+    source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S208_2026050620260506.html
+    verified_quote: true
+    offices_covered: 516
+    seats_covered: 1347
+    note: null
+  - key: va-town-offices-under-25-000-people
+    state: VA
+    office_kinds:
+      - township
+    scope_description: town offices under 25,000 people
+    population_min: null
+    population_max: 25000
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: 2500000
+    statute_citation: Va. Code 24.2-945
+    exact_sentence:
+      (iii) town office in a town with a population of less than 25,000, or (iv) political
+      party committees.
+    source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-945/
+    verified_quote: true
+    offices_covered: 212
+    seats_covered: 946
+    note: null
+  - key: va-other-local-offices
+    state: VA
+    office_kinds:
+      - all_local
+    scope_description: other local offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 100000
+    statute_citation: Va. Code 24.2-948.1(B)
+    exact_sentence:
+      B. To qualify for an exemption, the candidate shall certify on the form that (i) he
+      has not and will not solicit or accept any contribution from any other person or political committee
+      during the course of his campaign, (ii) he has not and will not contribute to his own campaign more
+      than $1,000, (iii) he has not and will not expend more than $1,000 in the course of his campaign,
+      and (iv) that he has complied and will comply with the requirements of this chapter.
+    source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-948.1/
+    verified_quote: true
+    offices_covered: 1073
+    seats_covered: 2196
+    note: request on a form; towns and cities apart
+  - key: vt-all-local
+    state: VT
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: nothing
+    threshold_cents: 50000
+    statute_citation: 17 V.S.A. 2968
+    exact_sentence:
+      (c) The failure of a local candidate to file a campaign finance report under this section
+      shall be deemed an affirmative statement that the candidate either did not roll over any amount of
+      surplus into his or her new campaign or has not accepted contributions or made expenditures of $500.00
+      or more
+    source_url: https://legislature.vermont.gov/statutes/fullchapter/17/061
+    verified_quote: true
+    offices_covered: 2303
+    seats_covered: 4103
+    note: silence is the statement
+  - key: wa-city-and-town-offices-under-5-000-voters-special
+    state: WA
+    office_kinds:
+      - city
+      - school_district
+      - special_district
+      - township
+    scope_description: city and town offices under 5,000 voters, special districts and schools too
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: 5000
+    annual_pay_max_cents: null
+    answer: out
+    threshold_cents: null
+    statute_citation: RCW 29B.25.010(3)
+    exact_sentence:
+      (3) for an office of a political subdivision of the state that does not encompass a
+      whole county and that contains fewer than 5,000 registered voters as of the date of the most recent
+      general election in the subdivision,
+    source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29B.25.010
+    verified_quote: true
+    offices_covered: 377
+    seats_covered: 913
+    note: counted by people, so the count is low; voters of districts and schools are not in the base
+  - key: wa-other-city-offices-county-offices
+    state: WA
+    office_kinds:
+      - city
+      - county
+    scope_description: other city offices, county offices
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: short
+    threshold_cents: 700000
+    statute_citation: WAC 390-16-105 (not opened)
+    exact_sentence: null
+    source_url: https://data.wa.gov/resource/3h9x-7bvm.json
+    verified_quote: false
+    offices_covered: 574
+    seats_covered: 1282
+    note:
+      'earlier words: others mini reporting at $7,000; in the state table of 2026, 336 of 420 mini filers
+      have no report'
+  - key: wi-all-local
+    state: WI
+    office_kinds:
+      - all_local
+    scope_description: all local
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: paper
+    threshold_cents: 250000
+    statute_citation: Wis. Stat. 11.0104(1)(a)
+    exact_sentence:
+      any committee which does not anticipate accepting or making contributions, making disbursements,
+      or incurring obligations, and any conduit which does not anticipate accepting or releasing contributions,
+      in an aggregate amount exceeding $2,500 in a calendar year may claim an exemption from filing campaign
+      finance reports by filing a registration statement or an amended registration statement with the commission
+      indicating the necessary facts, as described in this paragraph, to claim the exemption.
+    source_url: https://docs.legis.wisconsin.gov/statutes/statutes/11/i/0104
+    verified_quote: true
+    offices_covered: 6766
+    seats_covered: 13631
+    note: claimed on the registration form
+  - key: wv-all
+    state: WV
+    office_kinds:
+      - all_local
+    scope_description: all
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: null
+    statute_citation: W. Va. Code 3-8-5a
+    exact_sentence: null
+    source_url: https://code.wvlegislature.gov/3-8-5a/
+    verified_quote: false
+    offices_covered: 1191
+    seats_covered: 1611
+    note: 'earlier words: Every candidate; small amounts not confirmed'
+  - key: wy-county-city-school
+    state: WY
+    office_kinds:
+      - city
+      - county
+      - school_district
+    scope_description: county, city, school
+    population_min: null
+    population_max: null
+    enrollment_max: null
+    voters_max: null
+    annual_pay_max_cents: null
+    answer: all
+    threshold_cents: null
+    statute_citation: W.S. 22-25-106(a)(i)
+    exact_sentence:
+      (i) Every candidate, whether successful or not, shall file an itemized statement of
+      contributions and expenditures at least seven (7) days but not more than fourteen (14) days before
+      any primary, general or special election.
+    source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+    verified_quote: true
+    offices_covered: 442
+    seats_covered: 824
+    note: 'special districts: no filing office named'

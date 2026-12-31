@@ -40,8 +40,13 @@ export type SessionEpoch = {
 /** Who signed in, and when. */
 export type SignIn = { id: string; signedInAt: string };
 
-/** Until when the private chats of a person stay on this device; null while their session lasts. */
-export type PrivateChatsNote = { until: string | null };
+/** How the private chats of a person stand on this device: null while their session lasts, else an instant
+ *  that says whether they stay or go (lib/private-chats-note.ts). */
+export type PrivateChatsNote = {
+  until: string | null;
+  /** In this session it is settled where they are: on this device, or on others alone. */
+  isSettled?: true;
+};
 
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {
@@ -59,7 +64,6 @@ export type StorageEntries = {
   'action.pending': PendingActionRecord; // visit scope; user data (D-1088)
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
-  'privateChats.askedAt': string; // web; when the line that asks what this browser keeps was closed, an ISO instant
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant

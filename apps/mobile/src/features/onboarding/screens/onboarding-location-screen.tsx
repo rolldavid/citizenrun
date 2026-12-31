@@ -1,33 +1,26 @@
-import { assertNever } from '@citizenrun/shared';
+import { ZIP_TEXT_MAX, assertNever } from '@citizenrun/shared';
+import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TextInputInstance } from 'react-native';
 
 import { AuthScreen, WholeWindow } from '@/features/auth';
 import type { AuthAction, AuthNotice } from '@/features/auth';
 import { errorText } from '@/features/onboarding/components/error-text';
-import { territoryNameKey } from '@/features/onboarding/components/location-messages';
+import { territoryNameKey, zipMessageOf } from '@/features/onboarding/components/location-messages';
 import { STEP_NAMESPACES } from '@/features/onboarding/components/step-translation';
 import type { OnboardingLocationViewModel } from '@/features/onboarding/view-models/location.types';
 import { useOnboardingLocationViewModel } from '@/features/onboarding/view-models/use-onboarding-location-view-model';
 import { UnavailableInStateScreenView } from '@/features/system';
 import { head } from '@/platform/head';
-import { Button } from '@/ui/components/button';
+import { TextField } from '@/ui/components/text-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
-import { LocationOr, useLocationControls } from './location-controls-view';
 import { OnboardingRevealScreenView } from './onboarding-reveal-screen';
 
-const CONTROL_IDS = {
-  device: 'onboarding.location-device',
-  address: 'onboarding.location-address',
-  find: 'onboarding.location-find',
-  settings: 'onboarding.location-settings',
-  retry: 'onboarding.location-retry',
-} as const;
-
 /**
- * SCR-onboarding-location: step 5 of sign-up. Find the person's districts from a typed address or
- * the device, or skip. Where the app is not offered, that screen stands in place of the step, and
+ * SCR-onboarding-location: step 5 of sign-up. Find the person's districts from a ZIP code, or
+ * skip. Where the app is not offered, that screen stands in place of the step, and
  * once the districts are found the reveal does.
  */
 export function OnboardingLocationScreenView({
@@ -52,15 +45,23 @@ export function OnboardingLocationScreenView({
 function LocationStep({ vm }: { vm: OnboardingLocationViewModel }): JSX.Element {
   const { t } = useTranslation(STEP_NAMESPACES);
   const { breakpoint } = useBreakpoint();
+  const field = useRef<TextInputInstance>(null);
+  // What is typed lives here and in the request, and nowhere else (INV-04).
+  const [text, setText] = useState('');
+  // Sent on as it stands, and no ZIP code.
+  const [isInvalid, setInvalid] = useState(false);
   const notCovered = vm.result?.kind === 'notCoveredYet' ? vm.result : null;
   const skipping = vm.skipStatus === 'sending';
-  const running = vm.device.status !== 'idle' || vm.submit.status === 'sending';
-  // On a phone a keyboard would cover the other ways on, so it waits to be asked for there.
+  const sending = vm.submit.status === 'sending';
+  // On a phone a keyboard would cover the way past, so it waits to be asked for there.
   const typesFirst = breakpoint !== 'compact';
-  const { field, device, find } = useLocationControls(
-    { flow: vm, disabled: vm.offline || skipping, testIDs: CONTROL_IDS },
-    typesFirst,
-  );
+
+  const submit = (): void => {
+    if (sending || skipping || vm.offline) return;
+    const isZip = vm.onSubmitZip(text);
+    setInvalid(!isZip);
+    if (!isZip) field.current?.focus();
+  };
 
   /** What is said above the action: one sentence at a time. */
   const noticeOf = (): AuthNotice | null => {
@@ -79,13 +80,13 @@ function LocationStep({ vm }: { vm: OnboardingLocationViewModel }): JSX.Element 
       // The sentence of a limit names no number, so the wait is not worded.
       case 'rate_limited':
         return { text: t('errors:rate_limited') };
+      case 'need_street_address':
+      case 'geocoder_unavailable':
       case 'generic':
         return { text: t('errors:generic') };
       // Said on the field.
-      case 'need_street_address':
       case 'address_not_found':
       case 'outside_us':
-      case 'geocoder_unavailable':
       case null:
         return vm.skipErrorCode === null ? null : { text: errorText(vm.skipErrorCode, t) };
       default:
@@ -93,16 +94,19 @@ function LocationStep({ vm }: { vm: OnboardingLocationViewModel }): JSX.Element 
     }
   };
 
-  const findAction: AuthAction = {
+  const refusal = isInvalid ? 'common:ui.zip.invalid' : zipMessageOf(vm.submit.errorCode);
+  const find: AuthAction = {
     label: t('onboarding:location.find'),
-    ...find,
-    testID: CONTROL_IDS.find,
+    onPress: submit,
+    busy: sending,
+    disabled: skipping,
+    testID: 'onboarding.location-find',
   };
   const skip: AuthAction = {
     label: t('onboarding:location.skip'),
     onPress: vm.onSkip,
     busy: skipping,
-    disabled: running && !skipping,
+    disabled: sending,
     testID: 'onboarding.location-skip',
   };
 
@@ -117,37 +121,36 @@ function LocationStep({ vm }: { vm: OnboardingLocationViewModel }): JSX.Element 
       controlTakesFocus={typesFirst}
       action={
         notCovered === null
-          ? findAction
+          ? find
           : {
               label: t('onboarding:location.continue'),
               onPress: vm.onContinueWithoutDistricts,
               testID: 'onboarding.location-continue',
             }
       }
-      otherWay={
-        device === null || notCovered !== null ? null : (
-          <>
-            <LocationOr />
-            <Button
-              variant="secondary"
-              size="lg"
-              icon="near"
-              label={t('onboarding:location.useDevice')}
-              onPress={device.onPress}
-              busy={device.busy}
-              disabled={device.disabled}
-              fullWidth={true}
-              testID={CONTROL_IDS.device}
-            />
-            {device.notice}
-          </>
-        )
-      }
       // A place we do not cover yet can be typed again; going on is the action there.
-      quiet={notCovered === null ? [skip] : [findAction]}
+      quiet={notCovered === null ? [skip] : [find]}
       testID="onboarding.location"
     >
-      {field}
+      <TextField
+        kind="zip"
+        label={t('common:ui.zip.label')}
+        value={text}
+        onChangeText={(typed) => {
+          setText(typed);
+          setInvalid(false);
+          vm.onZipChange();
+        }}
+        maxLength={ZIP_TEXT_MAX}
+        submitLabel="next"
+        onSubmit={submit}
+        staysOnSubmit={true}
+        autoFocus={typesFirst}
+        disabled={vm.offline || skipping}
+        {...(refusal === null ? {} : { status: 'error' as const, statusText: t(refusal) })}
+        ref={field}
+        testID="onboarding.location-zip"
+      />
     </AuthScreen>
   );
 }

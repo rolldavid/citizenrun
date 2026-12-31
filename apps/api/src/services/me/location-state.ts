@@ -19,6 +19,28 @@ function sixDecimals(value: number): number {
   return roundHalfAwayFromZero(value, COORDINATE_DECIMALS);
 }
 
+/** How closely a place is known: the point of an address or of a device, or only its surroundings. */
+export type Precision = 'exact' | 'approx' | null;
+
+// The districts that hold every place in their state: the state's own, and the only seat in Congress
+// of a state that has one (a GEOID ending in 00, or in 98 for a delegate).
+const WHOLE_STATE = /^tiger:(state:[0-9]{2}|cd:[0-9]{2}(00|98))$/;
+
+/**
+ * Whether a district found at a point is certainly the person's own. An approximate point (the centre
+ * of a ZIP code, a device's rough position) says only which districts are there: the person can live
+ * across any line inside the state, and we hold no area of a ZIP code to tell (D-1220).
+ */
+export function isCertain(
+  district: { sourceKey: string; geometryQuality: string },
+  precision: Precision,
+): boolean {
+  return (
+    district.geometryQuality === 'exact' &&
+    (precision !== 'approx' || WHOLE_STATE.test(district.sourceKey))
+  );
+}
+
 /** Live, non-placeholder offices of the given exact districts (E-ME-13 step 7). */
 export async function countOfficesInDistricts(
   db: Db | Tx,
@@ -39,6 +61,7 @@ export async function countOfficesInDistricts(
 
 type ViewerDistrictRow = {
   id: string;
+  source_key: string;
   tile_id: number | string;
   name: string;
   level: Level;
@@ -68,24 +91,28 @@ function compareNames(a: string, b: string): number {
   return a < b ? -1 : 1;
 }
 
-/** ViewerDistrict of each id: exact districts first, then by level local, county, special, state, federal, then name, then id. */
+/** ViewerDistrict of each id, `approximate` where it is not certainly the person's: exact districts first, then by level local, county, special, state, federal, then name, then id. */
 export async function viewerDistricts(
   db: Db | Tx,
   ids: readonly string[],
+  precision: Precision,
 ): Promise<ViewerDistrict[]> {
   if (ids.length === 0) {
     return [];
   }
   // Geometry never leaves SQL beyond the label point's two numbers (D-235). index: districts_pkey
   const rows = await db.execute<ViewerDistrictRow>(
-    sql`select d.id, d.tile_id, d.name, d.level, d.geometry_quality, d.outline_svg, d.outline_bbox,
+    sql`select d.id, d.source_key, d.tile_id, d.name, d.level, d.geometry_quality, d.outline_svg, d.outline_bbox,
                st_x(d.label_point) as label_x, st_y(d.label_point) as label_y
         from districts d
         where d.id = any(${sql.param([...ids])}::uuid[])`,
     'objects',
   );
   const districts = rows.map((row): ViewerDistrict => {
-    const approximate = row.geometry_quality !== 'exact';
+    const approximate = !isCertain(
+      { sourceKey: row.source_key, geometryQuality: row.geometry_quality },
+      precision,
+    );
     return {
       district: {
         id: row.id,
@@ -181,11 +208,11 @@ export async function loadLocationState(
     'objects',
   );
   // index: user_districts_pkey
-  const exactRows = await db.execute<{ id: string }>(
-    sql`select d.id
+  const rows = await db.execute<{ id: string; sourceKey: string; geometryQuality: string }>(
+    sql`select d.id, d.source_key as "sourceKey", d.geometry_quality as "geometryQuality"
         from user_districts ud
         join districts d on d.id = ud.district_id
-        where ud.user_id = ${userId} and d.geometry_quality = 'exact'`,
+        where ud.user_id = ${userId}`,
     'objects',
   );
   return {
@@ -196,7 +223,7 @@ export async function loadLocationState(
     placeName: place[0]?.name ?? null,
     officeCount: await countOfficesInDistricts(
       db,
-      exactRows.map((row) => row.id),
+      rows.filter((row) => isCertain(row, input.locationPrecision)).map((row) => row.id),
     ),
     needsConfirmation: input.districtsStaleAt !== null,
   };

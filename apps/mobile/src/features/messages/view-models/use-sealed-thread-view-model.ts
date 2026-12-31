@@ -37,6 +37,7 @@ import {
 } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
 import {
+  useAskedAgain,
   useNamesHere,
   refreshSealed,
   rereadSealedList,
@@ -289,6 +290,7 @@ export function useSealedThreadViewModel(
   );
   const isUnsure = found.isUnsure || isOther;
   const chat = isUnsure ? null : found.chat;
+  useAskedAgain(open, chat, appFocused);
   const mayLearn = mayLearnOfMe({ chat, isUnsure, state: conversation?.state ?? null });
   // One without a word in it stands in no list. What the device knows of the person comes with it.
   const begun = !isUnsure && local.begun?.person === otherId ? local.begun : null;

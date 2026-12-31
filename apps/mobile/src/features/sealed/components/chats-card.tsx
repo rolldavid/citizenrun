@@ -5,15 +5,12 @@ import { Nudge } from '@/ui/components/nudge';
 
 import type { ChatsCard, ChatsSeal } from '../view-models/sealed.types';
 
-import { KeepCard } from './keep-card';
 import { SyncLayer } from './layers';
 import { deviceText } from './present-sealed';
 import { useSealedT } from './use-sealed-t';
 import { useSealedToast } from './use-sealed-toast';
 
-type LineCard = Exclude<ChatsCard, { kind: 'keep' }>;
-
-function wordsOf(card: LineCard, t: ReturnType<typeof useSealedT>['t']): [string, string] {
+function wordsOf(card: ChatsCard, t: ReturnType<typeof useSealedT>['t']): [string, string] {
   switch (card.kind) {
     case 'sync':
       return SEALED_OPEN
@@ -34,10 +31,6 @@ function wordsOf(card: LineCard, t: ReturnType<typeof useSealedT>['t']): [string
 
 /** The one line over the chats that private chats may add: what it says and one thing to do. */
 export function ChatsCardRow({ card }: { card: ChatsCard }): JSX.Element {
-  return card.kind === 'keep' ? <KeepCard card={card} /> : <CardLine card={card} />;
-}
-
-function CardLine({ card }: { card: LineCard }): JSX.Element {
   const { t } = useSealedT();
   const [text, label] = wordsOf(card, t);
   return (

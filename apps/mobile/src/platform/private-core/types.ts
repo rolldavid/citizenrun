@@ -1,9 +1,6 @@
 import type { DeviceStore, PagesHost, TabSession } from '@citizenrun/messaging/protected/client';
 import type { OpenCore } from '@citizenrun/messaging/protected';
 
-/** 'trusted' stays until the person signs out, 'session' only for now. A phone always keeps. */
-export type Keep = 'trusted' | 'session';
-
 /** A browser by the names a person knows: "Chrome" and "Mac". */
 export type RunsIn = { browser: string; system: string };
 
@@ -18,15 +15,15 @@ export type PrivateParts = {
   openStore: () => Promise<DeviceStore>;
   locks: PagesHost['locks'];
   openChannel: PagesHost['openChannel'];
-  /** What every tab has to have to go on with chats that are kept for now alone. */
+  /** What a tab of an earlier version hands on: the key to chats that were kept for now alone. */
   shared?: Pick<TabSession, 'give' | 'take'>;
 };
 
 export interface PrivateCoreModule {
   /** False where this version of the app cannot encrypt: it has no private chats then, never open ones. */
   readonly supported: boolean;
-  /** How this device keeps the private chats of that account already; null where it has none. */
-  kept(account: string): Promise<Keep | null>;
+  /** Whether this device has private chats of that account. */
+  kept(account: string): Promise<boolean>;
   /** Nothing is fetched or stored before the engine asks for it. */
-  parts(account: string, keep: Keep): PrivateParts;
+  parts(account: string): PrivateParts;
 }

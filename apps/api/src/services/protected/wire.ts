@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 export type ProtectedChangeBody = z.infer<typeof wire.ProtectedChangeBodySchema>;
 export type ProtectedChatBody = z.infer<typeof wire.ProtectedChatBodySchema>;
-export type ProtectedClaimBody = z.infer<typeof wire.ProtectedClaimBodySchema>;
+export type ProtectedClaimBody = z.infer<typeof ClaimBodySchema>;
 export type ProtectedClaimed = z.infer<typeof wire.ProtectedClaimedSchema>;
 export type ProtectedDeviceList = z.infer<typeof DeviceListSchema>;
 export type ProtectedDevices = z.infer<typeof wire.ProtectedDevicesSchema>;
@@ -26,6 +26,11 @@ export type ProtectedQueue = z.infer<typeof wire.ProtectedQueueSchema>;
 export type ProtectedQueuePage = z.infer<typeof wire.ProtectedQueuePageSchema>;
 export type ProtectedStartBody = z.infer<typeof wire.ProtectedStartBodySchema>;
 export type ProtectedTextBody = z.infer<typeof wire.ProtectedTextBodySchema>;
+
+/** With `request`, a random id, the same request sent again gets the same answer for some minutes. */
+export const ClaimBodySchema = wire.ProtectedClaimBodySchema.extend({
+  request: z.uuid().optional(),
+}).meta({ id: 'ProtectedClaimBody' });
 
 /**
  * With `proofs` the lists come with what the key log says of them. An app without the keys of the log

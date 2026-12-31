@@ -67,7 +67,6 @@ describe('the inbox fixtures', () => {
         'inboxSyncRefused',
         'inboxSyncBroken',
         'inboxSyncConnected',
-        'inboxSyncConnectedBrowser',
         'inboxSyncFresh',
         'inboxSyncFreshBusy',
         'inboxExpanded',

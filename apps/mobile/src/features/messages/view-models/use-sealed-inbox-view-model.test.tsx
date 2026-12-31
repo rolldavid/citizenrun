@@ -117,7 +117,7 @@ afterEach(() => {
 /** Presses what the line over the list offers. */
 function press(data: Awaited<ReturnType<typeof render>>): void {
   const card = data().seal?.card;
-  if (card === null || card === undefined || card.kind === 'keep') throw new Error('no line');
+  if (card === null || card === undefined) throw new Error('no line');
   act(card.onGo);
 }
 

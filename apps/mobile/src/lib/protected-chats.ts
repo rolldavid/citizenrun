@@ -51,14 +51,6 @@ export type PrivateChats =
   | { status: 'closed' }
   | { status: 'opening' }
   | { status: 'failed'; onRetry: () => void }
-  /** A browser keeps nothing before the person has said so. */
-  | {
-      status: 'asking';
-      /** The person began something that needs the answer. Until then it is one quiet line. */
-      isWanted: boolean;
-      onKeep: (keep: 'trusted' | 'session') => void;
-      onClose: () => void;
-    }
   | { status: 'open'; open: OpenChats };
 
 /** Whether the page of the connected devices is offered. */
@@ -120,6 +112,10 @@ export function isPrivateOnly(error: unknown): boolean {
 /** All that this app holds in memory of the private chats of one session, beside what runs them. */
 type Held = {
   chats: PrivateChats;
+  /** Ends what runs them; null while nothing does. */
+  stop: (() => void) | null;
+  /** Whether they were opened before anybody went to Chats: nobody waits for them then. */
+  isAhead: boolean;
   /** Whether they were paused when they were opened. */
   wasPaused: boolean;
   /** What is typed and not sent, by its chat. It is written nowhere: there it would not be encrypted. */
@@ -131,6 +127,8 @@ type Held = {
 const CLOSED: PrivateChats = { status: 'closed' };
 const nothingHeld = (): Held => ({
   chats: CLOSED,
+  stop: null,
+  isAhead: false,
   wasPaused: false,
   drafts: new Map(),
   meant: new Map(),
@@ -150,12 +148,20 @@ export function showPrivateChats(next: PrivateChats): void {
   held.chats = next;
   tell();
 }
-// The one place where a session's end takes it all: what is added to it goes with the rest.
-onSessionEnd(() => {
+/** They did not open. Whoever goes to Chats later finds them closed, and they are opened once more. */
+export function showFailed(onRetry: () => void): void {
+  showPrivateChats(held.isAhead ? CLOSED : { status: 'failed', onRetry });
+}
+
+/** The one place that takes it all: what is added to it goes with the rest. */
+export function closePrivateChats(): void {
+  const { stop } = held;
   held = nothingHeld();
+  stop?.();
   chatsMark.forget();
   tell();
-});
+}
+onSessionEnd(closePrivateChats);
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);

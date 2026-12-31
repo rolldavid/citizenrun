@@ -146,9 +146,12 @@ export interface Links {
   readonly newestLink: () => string | null;
 
   /** Runs `work` once, when the page has loaded and has nothing to do; the returned function calls it off. For
-   *  code that is fetched before it is asked for. Web: never where the browser is told to save data, and with
-   *  `onlyFast`, for much of it, only where the browser says that the connection is fast. */
-  readonly whenQuiet: (work: () => void, options?: { onlyFast?: boolean }) => Unsubscribe;
+   *  code that is fetched before it is asked for. Web: never where the browser is told to save data, unless it
+   *  is `needed`, and with `onlyFast`, for much of it, only where the browser says that the connection is fast. */
+  readonly whenQuiet: (
+    work: () => void,
+    options?: { onlyFast?: boolean; needed?: boolean },
+  ) => Unsubscribe;
 
   // ---- PM-links: the sheet of a route (D-972) ----
   /** Phones: 'formSheet', the system's own sheet. Web: 'transparentModal', which leaves the page under the route

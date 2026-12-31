@@ -622,6 +622,104 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
   return null;
 }
 
+/**
+ * Resolves Michigan judicial contests from 2022, 2024, and 2026 SOS election exports (handling
+ * both 2024/2026 phrasing and 2022 title variations: Court of Appeals, Circuit Court, District
+ * Court including 95th-A/95th-B, and Probate Court).
+ */
+export function resolveMiJudicialContestTitle(
+  officeText: string,
+  jurisdictionText: string | null = null,
+): { readonly officeTypeId: string; readonly title: string } | null {
+  const norm = normaliseOfficeText(officeText);
+  if (norm === '' || !/\b(?:judge|justice|court|probate)\b/u.test(norm)) return null;
+
+  if (/\b(?:justice of (?:the )?supreme court|supreme court justice)\b/u.test(norm)) {
+    return { officeTypeId: 'state-appellate-judge', title: 'Justice of the Supreme Court' };
+  }
+
+  const coa =
+    /\b(?:judge of (?:the )?)?court of appeals\b.*\b(?:(?<ord>[1-4])(?:st|nd|rd|th) district|district (?<num>[1-4]))\b|\b(?<ord2>[1-4])(?:st|nd|rd|th) district court of appeals\b/u.exec(
+      norm,
+    );
+  if (coa !== null) {
+    const d = coa.groups?.['ord'] ?? coa.groups?.['num'] ?? coa.groups?.['ord2'];
+    if (d !== undefined) {
+      return {
+        officeTypeId: 'state-appellate-judge',
+        title: `Judge of the Court of Appeals, District ${d}`,
+      };
+    }
+  }
+
+  const circuit =
+    /\b(?:judge of (?:the )?)?(?:(?<ord>[1-9]\d?)(?:st|nd|rd|th)(?: judicial)? circuit(?: court)?|circuit court (?<ord2>[1-9]\d?)(?:st|nd|rd|th)(?: judicial)? circuit|circuit judge (?<ord3>[1-9]\d?)(?:st|nd|rd|th)(?: judicial)? circuit)\b/u.exec(
+      norm,
+    );
+  if (circuit !== null) {
+    const n = Number(
+      circuit.groups?.['ord'] ?? circuit.groups?.['ord2'] ?? circuit.groups?.['ord3'],
+    );
+    if (Number.isInteger(n) && n >= 1 && n <= 57) {
+      return {
+        officeTypeId: 'trial-judge',
+        title: `Circuit Judge, ${ordinal(n)} Judicial Circuit`,
+      };
+    }
+  }
+
+  const district =
+    /\b(?:judge of (?:the )?)?(?:(?<ord>[1-9]\d?)(?:st|nd|rd|th)(?<sub1>[- ]?[ab])?(?: judicial)? district(?: court)?|district court (?<ord2>[1-9]\d?)(?:st|nd|rd|th)(?<sub2>[- ]?[ab])?(?: judicial)? district|district judge (?<ord3>[1-9]\d?)(?:st|nd|rd|th)(?<sub3>[- ]?[ab])?(?: judicial)? district)\b/u.exec(
+      norm,
+    );
+  if (district !== null && !/\bcourt of appeals\b/u.test(norm)) {
+    const n = Number(
+      district.groups?.['ord'] ?? district.groups?.['ord2'] ?? district.groups?.['ord3'],
+    );
+    const rawSub = (
+      district.groups?.['sub1'] ??
+      district.groups?.['sub2'] ??
+      district.groups?.['sub3'] ??
+      ''
+    )
+      .replace(/[-\s]+/gu, '')
+      .toUpperCase();
+    if (Number.isInteger(n) && n >= 1 && n <= 98) {
+      const suffix = rawSub !== '' ? `-${rawSub}` : '';
+      return {
+        officeTypeId: 'trial-judge',
+        title: `District Judge, ${ordinal(n)}${suffix} District`,
+      };
+    }
+  }
+
+  if (/\bprobate\b/u.test(norm)) {
+    const probateCounty =
+      /\bprobate(?: court)?(?: judge)?(?: of| for)? (?<county>[a-z .'-]+?) county\b|\b(?<county2>[a-z .'-]+?) county probate(?: court)? judge\b/u.exec(
+        norm,
+      );
+    const rawCounty =
+      probateCounty?.groups?.['county'] ??
+      probateCounty?.groups?.['county2'] ??
+      (jurisdictionText !== null
+        ? normaliseOfficeText(jurisdictionText).replace(/\s+county$/u, '')
+        : '');
+    if (rawCounty !== '') {
+      const formatted = rawCounty
+        .replace(/\b(?:st)\b/gu, 'St.')
+        .split(/\s+/u)
+        .map((w) => (w === 'St.' ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+        .join(' ');
+      return {
+        officeTypeId: 'trial-judge',
+        title: `Judge of Probate, ${formatted} County`,
+      };
+    }
+  }
+
+  return null;
+}
+
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.state !== 'MI') return null;
   const year = Number(row.election_date.slice(0, 4));

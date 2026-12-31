@@ -8,6 +8,8 @@ import { connect, openBy, startWorker } from '@citizenrun/messaging/protected/co
 import { PROTECTED_CORE_WORKER_URL } from '@citizenrun/shared';
 
 import { openOrBeginAnew, privateStoreName, SESSION_STORE_NAME, tabKeyName } from './kept-here';
+import { moveRows } from './move-rows';
+import { PRIVATE_CORE_RUNS_HERE } from './runs-here';
 import { runsInOf } from './runs-in';
 import type { PrivateCoreModule } from './types';
 
@@ -30,6 +32,15 @@ const database = () => ({
   crypto: window.crypto,
 });
 
+/** Whether this tab holds the key to chats that were kept for now alone, as an earlier version did. */
+function hasTabKey(account: string): boolean {
+  try {
+    return tabStorage(account).getItem('') !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Whether another tab has chats of that account open. */
 async function isOpenBeside(account: string): Promise<boolean> {
   const { held = [] } = await navigator.locks.query();
@@ -37,38 +48,44 @@ async function isOpenBeside(account: string): Promise<boolean> {
 }
 
 export const privateCore: PrivateCoreModule = {
-  supported: true,
+  supported: PRIVATE_CORE_RUNS_HERE,
   kept: async (account) => {
     try {
       const names = (await window.indexedDB.databases()).map(({ name }) => name);
-      if (names.includes(privateStoreName(account))) return 'trusted';
-      if (!names.includes(SESSION_STORE_NAME)) return null;
-      const storage = tabStorage(account);
-      if (storage.getItem('') !== null || (await isOpenBeside(account))) return 'session';
-      const host = { factory: window.indexedDB, storage, locks: navigator.locks };
+      const isHere = names.includes(privateStoreName(account));
+      if (!names.includes(SESSION_STORE_NAME)) return isHere;
+      if (hasTabKey(account) || (await isOpenBeside(account))) return true;
+      // The key went with its tab: nobody can read these any more.
+      const host = {
+        factory: window.indexedDB,
+        storage: tabStorage(account),
+        locks: navigator.locks,
+      };
       await removeEndedSession(host, privateStoreName(account));
-      return null;
+      return isHere;
     } catch {
-      return null; // a browser that stores nothing keeps nothing
+      return false; // a browser that stores nothing keeps nothing
     }
   },
-  parts: (account, keep) => {
+  parts: (account) => {
     const name = privateStoreName(account);
-    const session =
-      keep === 'session' ? tabSession({ ...database(), storage: tabStorage(account) }) : null;
+    const session = tabSession({ ...database(), storage: tabStorage(account) });
+    const openLasting = () => indexedDbStore(database(), name);
     return {
       name,
       deviceClass: 'web',
       runsIn: runsInOf(navigator.userAgent, navigator.maxTouchPoints),
       openCore: openBy(() => connect(startWorker(PROTECTED_CORE_WORKER_URL))),
       openStore: () =>
-        openOrBeginAnew(account, session !== null, () =>
-          session === null ? indexedDbStore(database(), name) : session.open(),
+        openOrBeginAnew(account, false, async () =>
+          hasTabKey(account)
+            ? moveRows(window.indexedDB, SESSION_STORE_NAME, await session.open(), openLasting)
+            : openLasting(),
         ),
       // All tabs share one store, and so one engine.
       locks: navigator.locks,
       openChannel: (channel) => new BroadcastChannel(channel),
-      ...(session === null ? {} : { shared: session }),
+      shared: session,
     };
   },
 };

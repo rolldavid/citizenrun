@@ -629,6 +629,22 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-results/ga.ts",
+      "state": "GA",
+      "status": "law",
+      "notes": "Georgia statutory judicial term start date January 1, 2027 for November 2026 superior court winners."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/mi-courts-directory.ts",
+      "state": "MI",
+      "status": "law",
+      "notes": "Michigan statutory judicial term start date January 1, 2027 (Mich. Const. art. VI, sec. 12) when certified November 2026 winners supersede stale directory entries."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "pipeline/sources/state-local-rosters/az-maricopa-newly-elected-boards.ts",
       "state": "AZ",
       "status": "law",

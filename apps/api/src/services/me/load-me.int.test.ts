@@ -12,6 +12,7 @@ import { sessions, users } from '@citizenrun/db';
 import {
   ApiError,
   LEGAL_VERSIONS,
+  LEGAL_VERSIONS_ENOUGH,
   MeSchema,
   SessionInfoSchema,
   resolveNotificationSettings,
@@ -166,6 +167,20 @@ describe('loadMe', () => {
     const me = await load(user.id, session.id);
     expect(me.consents.needed).toEqual(['terms']);
     expect(me.consents.terms.agreedVersion).toBe('2000-01-01');
+  });
+
+  it('an older version that is still enough asks nobody again', async () => {
+    const user = await insertUser(testApp.deps.db, {});
+    await insertConsents(testApp.deps.db, user.id, { ...LEGAL_VERSIONS_ENOUGH });
+    const { row: session } = await insertSession(testApp.deps.db, { userId: user.id });
+    const { consents } = await load(user.id, session.id);
+    expect(consents.needed).toEqual([]);
+    // What is recorded and what is current are told as they are.
+    expect(consents.terms).toEqual({
+      agreedVersion: LEGAL_VERSIONS_ENOUGH.terms,
+      currentVersion: LEGAL_VERSIONS.terms,
+    });
+    expect(consents.terms.agreedVersion).not.toBe(consents.terms.currentVersion);
   });
 
   it('an earlier AI-screening row changes nothing, and no answer is reported', async () => {

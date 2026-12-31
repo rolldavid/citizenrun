@@ -15,6 +15,7 @@ import { ogRoutes } from '../web/og.ts';
 import { robotsHandler } from '../web/robots.ts';
 import { sitemapRoutes } from '../web/sitemap.ts';
 import { staticFiles } from '../web/static.ts';
+import { registerPasskeyCheckRoute } from '../web/passkey-check.ts';
 import { registerUnsubscribeRoutes } from '../web/unsubscribe.ts';
 import { wellKnownFilesFor, wellKnownRoutes } from '../web/well-known.ts';
 import { registerAuthRoutes } from './auth/index.ts';
@@ -153,6 +154,7 @@ export function registerRoutes(
   registerHealthRoutes(app, deps);
   registerDocumentRoutes(app, deps);
   registerUnsubscribeRoutes(app, deps);
+  registerPasskeyCheckRoute(app, deps);
   app.route('/', beaconRoutes(deps));
 
   // D-163

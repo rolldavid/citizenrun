@@ -165,6 +165,20 @@ export const chatKeyPackages = pgTable(
 );
 
 /**
+ * Answers to requests for packages, for some minutes, in case one is lost and asked for again
+ * (T-chat_key_claims). `mark` names nobody, and `answer` is locked with an id that is not kept.
+ */
+export const chatKeyClaims = pgTable(
+  'chat_key_claims',
+  {
+    mark: text('mark').primaryKey(),
+    answer: bytea('answer').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull(),
+  },
+  (table) => [index('chat_key_claims_age').on(table.createdAt)],
+);
+
+/**
  * A device that asks to be let in, for some minutes (T-chat_pairings). `session_id` is its own session.
  */
 export const chatPairings = pgTable(

@@ -131,12 +131,12 @@ describe('signInReducer', () => {
     expect(fromMethods.pending).toEqual(GOOGLE_PENDING);
   });
 
-  it('a store adult goes to the agreements with its tier', () => {
+  it('a store adult goes straight on to the account, with its tier', () => {
     const state = run(at('checkingAge', { pending: EMAIL_PENDING }), {
       type: 'storeSignal',
       outcome: { kind: 'adult', tier: 'confirmed' },
     });
-    expect(state.stage).toBe('agreements');
+    expect(state.stage).toBe('finishing');
     expect(state.age).toEqual({ method: 'store_signal', sourceTier: 'confirmed' });
   });
 
@@ -156,7 +156,7 @@ describe('signInReducer', () => {
     expect(state).toMatchObject({ blocked: 'adultsOnly', stage: 'methods', ...DROPPED });
   });
 
-  it('with no store signal sign-up goes on to the agreements and asks no age', () => {
+  it('with no store signal sign-up goes straight on to the account and asks no age', () => {
     const unavailable = run(at('checkingAge', { pending: EMAIL_PENDING }), {
       type: 'storeSignal',
       outcome: { kind: 'unavailable' },
@@ -165,22 +165,14 @@ describe('signInReducer', () => {
       type: 'storeSignalUnsupported',
     });
     for (const state of [unavailable, unsupported]) {
-      expect(state.stage).toBe('agreements');
+      expect(state.stage).toBe('finishing');
       expect(state.age).toEqual(NONE);
       expect(state.pending).toEqual(EMAIL_PENDING);
       expect(state.blocked).toBeNull();
     }
   });
 
-  it('agreeing makes the account: no step follows it', () => {
-    for (const age of [NONE, STORE]) {
-      const before = at('agreements', { pending: EMAIL_PENDING, age });
-      const state = run(before, { type: 'agreed' });
-      expect(state).toEqual({ ...before, stage: 'finishing' });
-    }
-  });
-
-  it('holds no AI-screening answer and has no stage that asks one', () => {
+  it('holds no AI-screening answer, and has no stage that asks one or an agreement', () => {
     expect(Object.keys(INITIAL_SIGN_IN_STATE).sort()).toEqual([
       'age',
       'blocked',
@@ -196,10 +188,9 @@ describe('signInReducer', () => {
       code: true,
       checkingAge: true,
       state: true,
-      agreements: true,
       finishing: true,
     };
-    expect(Object.keys(stages)).toHaveLength(6);
+    expect(Object.keys(stages)).toHaveLength(5);
   });
 
   it('the state picker shows only after the server asks', () => {
@@ -208,7 +199,7 @@ describe('signInReducer', () => {
     const picked = run(asked, { type: 'statePicked', code: 'VT' });
     expect(picked.stage).toBe('finishing');
     expect(picked.state).toBe('VT');
-    expect(run(at('agreements'), { type: 'stateRequired' }).stage).toBe('agreements');
+    expect(run(at('checkingAge'), { type: 'stateRequired' }).stage).toBe('checkingAge');
     expect(run(at('finishing'), { type: 'statePicked', code: 'VT' }).state).toBeNull();
   });
 
@@ -320,18 +311,11 @@ describe('signInReducer', () => {
     expect(state.emailCode).toEqual(INITIAL_EMAIL_CODE_STATE);
   });
 
-  it('back from the agreements drops the pending sign-in', () => {
+  it('back from the state picker returns to the methods and drops the pending sign-in', () => {
     for (const age of [NONE, STORE]) {
-      const state = run(at('agreements', { pending: EMAIL_PENDING, age }), { type: 'back' });
+      const state = run(at('state', { pending: EMAIL_PENDING, age }), { type: 'back' });
       expect(state).toMatchObject({ stage: 'methods', ...DROPPED });
     }
-  });
-
-  it('back from the state picker returns to the agreements and keeps the pending sign-in', () => {
-    const state = run(at('state', { pending: EMAIL_PENDING, age: NONE }), { type: 'back' });
-    expect(state.stage).toBe('agreements');
-    expect(state.pending).toEqual(EMAIL_PENDING);
-    expect(state.age).toEqual(NONE);
   });
 
   it('back does nothing on the methods, while waiting or while blocked', () => {
@@ -355,17 +339,14 @@ describe('signInReducer', () => {
 
   it('ignores events that do not belong to the stage', () => {
     const cases: [SignInMachineState, SignInEvent][] = [
-      [at('agreements'), { type: 'emailCode', event: { type: 'emailSubmitted' } }],
-      [at('agreements'), { type: 'signupRequired', pending: EMAIL_PENDING }],
+      [at('finishing'), { type: 'emailCode', event: { type: 'emailSubmitted' } }],
+      [at('finishing'), { type: 'signupRequired', pending: EMAIL_PENDING }],
       [
-        at('agreements'),
+        at('finishing'),
         { type: 'storeSignal', outcome: { kind: 'minor', tier: 'declared', under13: false } },
       ],
       [at('methods'), { type: 'storeSignalUnsupported' }],
-      [at('agreements'), { type: 'storeSignalUnsupported' }],
-      [at('methods'), { type: 'agreed' }],
-      [at('checkingAge'), { type: 'agreed' }],
-      [at('finishing'), { type: 'agreed' }],
+      [at('finishing'), { type: 'storeSignalUnsupported' }],
       [at('methods'), { type: 'finishRefused', code: 'unavailable', retryAfterSeconds: null }],
       [at('code'), { type: 'providerStarted' }],
     ];

@@ -23,3 +23,16 @@ export function toMapViewerDistrict(item: ViewerDistrict): MapViewerDistrict {
 export function toMapViewerDistricts(items: readonly ViewerDistrict[]): MapViewerDistrict[] {
   return items.map(toMapViewerDistrict);
 }
+
+/**
+ * The districts the map opens on. Of an approximate place (a ZIP code) hardly one is certain, so the
+ * ones at its centre say where to look: the map opens there, and not on the whole state.
+ */
+export function toHomeDistricts(
+  items: readonly ViewerDistrict[],
+  precision: 'exact' | 'approx' | null,
+): MapViewerDistrict[] {
+  return toMapViewerDistricts(
+    precision === 'approx' ? items.map((item) => ({ ...item, approximate: false })) : items,
+  );
+}

@@ -79,6 +79,10 @@ import {
   readAzMohaveSchoolBoards,
 } from '../../../sources/state-local-rosters/az-mohave-school-boards.ts';
 import {
+  AZ_YUMA_SCHOOL_BOARDS,
+  readAzYumaSchoolBoards,
+} from '../../../sources/state-local-rosters/az-yuma-school-boards.ts';
+import {
   AZ_LAPAZ_DISTRICT_BOARDS,
   readAzLapazDistrictBoards,
 } from '../../../sources/state-local-rosters/az-lapaz-district-boards.ts';
@@ -123,6 +127,7 @@ export const READERS: readonly DirectoryReader[] = [
   [AZ_LA_PAZ_PRECINCT_COMMITTEEMEN.key, readAzLaPazPrecinctCommitteemen],
   [AZ_GREENLEE_PRECINCT_COMMITTEEMEN.key, readAzGreenleePrecinctCommitteemen],
   [NAVAJO_CHAPTERS_KEY, (ctx) => readNavajoChapters(ctx)],
+  [AZ_YUMA_SCHOOL_BOARDS.key, (ctx) => readAzYumaSchoolBoards(ctx)],
   ...countyLocalDirectoryReaders('AZ'),
 ];
 

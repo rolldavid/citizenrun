@@ -14,7 +14,7 @@ export const auth = {
       title: 'Start with what matters to you.',
     },
     location: {
-      title: 'Your address sits in many districts.',
+      title: 'One ZIP code, many elected offices.',
     },
     offices: {
       schoolBoard: 'School board',
@@ -41,7 +41,8 @@ export const auth = {
     email: 'Continue with email',
     apple: 'Continue with Apple',
     google: 'Continue with Google',
-    legal: '<terms>Terms</terms> · <privacy>Privacy policy</privacy>',
+    legal:
+      'By continuing, you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.',
   },
   email: {
     label: 'Email',
@@ -94,13 +95,6 @@ export const auth = {
     placeholder: 'Pick one',
     continue: 'Continue',
     needState: 'Pick a state or territory',
-  },
-  agree: {
-    title: 'Create your account',
-    label: 'I agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>',
-    labelText: 'I agree to the Terms and the Privacy Policy',
-    continue: 'Continue',
-    needTick: 'Check the box to continue',
   },
   reauth: {
     title: 'Sign in again to continue',

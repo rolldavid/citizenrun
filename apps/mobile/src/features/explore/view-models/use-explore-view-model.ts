@@ -116,7 +116,7 @@ import type {
   ExploreVisitor,
 } from './explore.types';
 import { markFirstOpenPlayed, useFirstOpenOwed } from './first-open-session';
-import { toMapViewerDistricts } from './map-viewer-districts';
+import { toHomeDistricts } from './map-viewer-districts';
 import { placeFilterParams } from './place-offices.build';
 import { groupedPlaceOf, usePlaceGroups } from './use-place-groups';
 import { nearMeDecision } from './near-me';
@@ -696,9 +696,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const resources = useMapResources();
   const districts = useMyDistricts(hasLocation);
   const zipPlace = zipHome.place;
+  const precision = zipPlace?.precision ?? me?.location.precision ?? null;
   const viewerDistricts = useMemo(
-    () => toMapViewerDistricts(zipPlace?.districts ?? districts.data ?? []),
-    [districts.data, zipPlace],
+    () => toHomeDistricts(zipPlace?.districts ?? districts.data ?? [], precision),
+    [districts.data, precision, zipPlace],
   );
   const meBbox = zipPlace?.bbox ?? me?.location.bbox ?? null;
   const home = useMemo(() => homeBounds(viewerDistricts, meBbox), [viewerDistricts, meBbox]);
