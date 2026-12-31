@@ -10,6 +10,7 @@ export type { ReauthViewModel } from './view-models/reauth.types';
 export type { SignInViewModel, SignInStage } from './view-models/sign-in.types';
 export { WelcomeScreen, WelcomeScreenView } from './screens/welcome-screen';
 export { SignInScreen, SignInScreenView } from './screens/sign-in-screen';
+export { GoogleReturnScreen } from './screens/google-return-screen';
 export { ReauthSheet } from './screens/reauth-sheet';
 export { AddEmailLayer, loadAuthSheets, ReauthLayer } from './components/late-sheets';
 export { AuthHalves } from './screens/auth-halves';

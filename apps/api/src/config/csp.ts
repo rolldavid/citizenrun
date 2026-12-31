@@ -13,6 +13,7 @@ import type { ApiEnv } from '../env.ts';
 import { APP_BAR_JS } from '../web/app-bar.ts';
 import { EARLY_PRESS_JS } from '../web/early-press.ts';
 import { KEPT_PRESS_JS } from '../web/kept-press.ts';
+import { GOOGLE_RETURN_JS } from '../web/google-return.ts';
 import { HERO_FIRST_JS } from '../web/hero-first.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 
@@ -38,8 +39,8 @@ export function sha256Source(text: string): string {
  * Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp): the
  * public pages', Explore's, the landing's and sign-in's hero stylesheets, the document stylesheet, the
  * unsubscribe page's script, the script that starts the app after a hero's image, the one that notes
- * what is pressed before the app is there, the one that holds sign-in's room for a kept press and the
- * one that takes a closed announcement bar away.
+ * what is pressed before the app is there, the one that holds sign-in's room for a kept press, the
+ * one that takes a closed announcement bar away and the one that takes Google's answer out of the address.
  */
 export const pageHashes: {
   readonly styles: readonly string[];
@@ -61,6 +62,7 @@ export const pageHashes: {
     sha256Source(EARLY_PRESS_JS),
     sha256Source(KEPT_PRESS_JS),
     sha256Source(APP_BAR_JS),
+    sha256Source(GOOGLE_RETURN_JS),
   ]),
 });
 
@@ -75,17 +77,12 @@ export type CspInputs = {
   upgradeInsecureRequests: boolean;
 };
 
-const GOOGLE_GSI = 'https://accounts.google.com/gsi/';
-const GOOGLE_GSI_CLIENT = 'https://accounts.google.com/gsi/client';
-const GOOGLE_GSI_STYLE = 'https://accounts.google.com/gsi/style';
-const APPLE_JS = 'https://appleid.cdn-apple.com';
-
 /**
  * The style sources. React Native Web adds a style element at run time and fills it through the
  * object model, which no hash can name, so style-src allows inline styles and lists no hash: a
  * browser ignores 'unsafe-inline' beside a hash. script-src keeps every hash (D-232).
  */
-const STYLE_SOURCES: readonly string[] = ["'self'", "'unsafe-inline'", GOOGLE_GSI_STYLE]; // D-232
+const STYLE_SOURCES: readonly string[] = ["'self'", "'unsafe-inline'"]; // D-232
 
 /** The media bucket's origin: virtual-hosted unless path style is forced (D-248). */
 export function mediaOrigin(env: ApiEnv): string {
@@ -141,23 +138,16 @@ export function buildShellCsp(inputs: CspInputs): string {
   if (inputs.glyphsOrigin !== null && inputs.glyphsOrigin !== inputs.tilesOrigin) {
     connect.push(inputs.glyphsOrigin);
   }
-  connect.push(GOOGLE_GSI);
   const directives: (readonly string[])[] = [
     ['default-src', "'self'"],
-    [
-      'script-src',
-      "'self'",
-      APPLE_JS,
-      GOOGLE_GSI_CLIENT,
-      ...inputs.scriptHashes,
-      ...pageHashes.scripts,
-    ],
+    // No address but the site's own: the page where a passkey is touched runs no script of others (D-1232).
+    ['script-src', "'self'", ...inputs.scriptHashes, ...pageHashes.scripts],
     ['style-src', ...STYLE_SOURCES],
     ['img-src', "'self'", 'data:', 'blob:', inputs.mediaOrigin],
     ['media-src', "'self'", 'blob:', inputs.mediaOrigin],
     ['font-src', "'self'", 'data:'],
     ['connect-src', ...connect],
-    ['frame-src', GOOGLE_GSI],
+    ['frame-src', "'none'"],
     ['worker-src', "'self'", 'blob:'],
     ['child-src', "'self'", 'blob:'],
     ['manifest-src', "'self'"],

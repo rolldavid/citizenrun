@@ -14,6 +14,10 @@ export const SELECTORS = {
     methodsPrivacy: 'auth.methods-privacy',
     appleButton: 'auth.apple-button',
     googleButton: 'auth.google-button',
+    passkeyButton: 'auth.passkey-button',
+    passkeyCreate: 'auth.passkey-create',
+    passkeySignIn: 'auth.passkey-sign-in',
+    emailOpen: 'auth.email-open',
     emailField: 'auth.email-field',
     // What a visitor pressed before signing up, and the line that says it was done.
     waiting: 'auth.waiting',

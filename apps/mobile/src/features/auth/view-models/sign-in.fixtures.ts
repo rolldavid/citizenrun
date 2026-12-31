@@ -24,23 +24,45 @@ export const signInMethods = {
   signingUp: false,
   chosenMethod: null,
   providersBusy: false,
-  appleButton: FIXTURE_APPLE_BUTTON,
+  passkey: { onPress: noop, onCreate: noop, onSignIn: noop },
+  appleButton: null,
   googleButton: FIXTURE_GOOGLE_BUTTON,
   providersDrawn: true,
-  providersRoom: { apple: size.target, google: size.target },
-  onlyEmail: false,
+  providersRoom: { apple: 0, google: size.buttonLarge },
   notice: null,
   legalLinks: {
     terms: 'https://example.test/terms',
     privacyPolicy: 'https://example.test/privacy',
   },
+  onOpenEmail: noop,
   email: { status: 'idle', errorCode: null, retryAfterSeconds: null, onSubmit: noop },
   code: null,
   statePicker: null,
   blocked: null,
   offline: false,
   canLeave: false,
+  canLeaveEmail: true,
   onBack: noop,
+} satisfies SignInViewModel;
+
+/** The app on an iPhone, which has Apple's button and no passkeys yet. */
+export const signInMethodsPhone = {
+  ...signInMethods,
+  passkey: null,
+  appleButton: FIXTURE_APPLE_BUTTON,
+  providersRoom: { apple: size.buttonLarge, google: size.buttonLarge },
+} satisfies SignInViewModel;
+
+/** No passkey was found at once: a new one, or the one the person has. */
+export const signInPasskey = {
+  ...signInMethods,
+  stage: 'passkey',
+} satisfies SignInViewModel;
+
+/** The passkey that was touched belongs to no account. */
+export const signInPasskeyUnknown = {
+  ...signInPasskey,
+  notice: { code: 'passkey_unknown', retryAfterSeconds: null },
 } satisfies SignInViewModel;
 
 /** A visitor asked for their campaigns by an address. */
@@ -68,10 +90,11 @@ export const signInForDiscuss = {
 
 export const signInMethodsEmailOnly = {
   ...signInMethods,
-  appleButton: null,
+  stage: 'email',
+  passkey: null,
   googleButton: null,
   providersRoom: { apple: 0, google: 0 },
-  onlyEmail: true,
+  canLeaveEmail: false,
 } satisfies SignInViewModel;
 
 export const signInMethodsBusy = {
@@ -96,28 +119,29 @@ export const signInMethodsSignupsClosed = {
 
 // D-455: a build that calls another variant's API
 export const signInMethodsNoApple = {
-  ...signInMethods,
+  ...signInMethodsPhone,
   appleButton: null,
-  providersRoom: { apple: 0, google: size.target },
+  providersRoom: { apple: 0, google: size.buttonLarge },
 } satisfies SignInViewModel;
 
 /** Email was chosen in the sign-up prompt: its field has the focus, and the page it came from is behind. */
 export const signInEmail = {
   ...signInMethods,
+  stage: 'email',
   chosenMethod: 'email',
   canLeave: true,
 } satisfies SignInViewModel;
 
-/** Apple was chosen in the prompt: its button comes first. */
+/** Apple was chosen in the prompt: its button has the focus. */
 export const signInAppleFirst = {
-  ...signInMethods,
+  ...signInMethodsPhone,
   chosenMethod: 'apple',
   canLeave: true,
 } satisfies SignInViewModel;
 
-/** Google was chosen in the prompt: its button comes first. */
+/** Google was chosen in the prompt: its button has the focus. */
 export const signInGoogleFirst = {
-  ...signInMethods,
+  ...signInMethodsPhone,
   chosenMethod: 'google',
   canLeave: true,
 } satisfies SignInViewModel;

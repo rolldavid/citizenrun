@@ -47,6 +47,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import { GOOGLE_RETURN_JS } from './google-return.ts';
 import { HERO_FIRST_JS } from './hero-first.ts';
 import { pageContextOf } from './public-pages/context.ts';
 import { listViewAt } from './public-pages/list-view.ts';
@@ -67,7 +68,7 @@ const HOUR = 'public, max-age=3600';
 const PERMISSIONS_POLICY =
   'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()';
 // The style sources of the enforced policy: inline styles allowed, no hash (D-232).
-const STYLE_SOURCES = ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'];
+const STYLE_SOURCES = ["'self'", "'unsafe-inline'"];
 // web_page allows 240 a minute and web_static 1,200, each held at half per replica (D-240).
 const SHELL_PER_REPLICA = 120;
 const STATIC_PER_REPLICA = 600;
@@ -872,7 +873,25 @@ describe('logged-out redirects and route classes', () => {
     expectRedirect(await send(testApp, 'GET', '/onboarding/photo?x=1'), '/welcome');
   });
 
-  it('/welcome and /sign-in have their form for a visitor, and the plain shell for an account', async () => {
+  it('/sign-in/google takes the answer out of the address before anything else in the page', async () => {
+    const testApp = await createTestApp();
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    for (const headers of [{}, cookieHeader(auth.token)]) {
+      const response = await send(testApp, 'GET', '/sign-in/google', headers);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+      expect(response.headers.get('content-security-policy')).toContain(
+        sha256Source(GOOGLE_RETURN_JS),
+      );
+      const html = await response.text();
+      expect(html).toMatch(/<head[^>]*><script>/);
+      const first = /<script[^>]*>([^<]*)<\/script>/.exec(html);
+      expect(first?.[1]).toBe(GOOGLE_RETURN_JS);
+    }
+  });
+
+  it('/welcome and /sign-in have their ways in for a visitor, and the plain shell for an account', async () => {
     const testApp = await createTestApp();
     const page = async (path: string): Promise<string> => {
       const response = await send(testApp, 'GET', path);
@@ -887,7 +906,8 @@ describe('logged-out redirects and route classes', () => {
     };
     for (const path of ['/welcome', '/welcome?x=1', '/sign-in']) {
       const body = await page(path);
-      expect(body).toContain('data-os-control="auth.email-field"');
+      expect(body).toContain('data-os-control="auth.passkey-button"');
+      expect(body).toContain('data-os-control="auth.email-open"');
       expect(body).toContain('class="os-sign-in__back" hidden');
     }
     const sent = await page('/sign-in?next=%2Fchats%2Fdiscussion%2Fprivate-room');

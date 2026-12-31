@@ -26,8 +26,8 @@ export type SignUpPromptProps = {
   action: AccountActionKind;
   /** What it is about; null where the caller has nothing to show, and the prompt starts at its heading. */
   subject: SignUpSubject | null;
-  /** The providers this build offers. One with no key set is left out. */
-  providers: { apple: boolean; google: boolean };
+  /** What this browser and this build offer beside email. A provider with no key set is left out. */
+  providers: { passkey: boolean; apple: boolean; google: boolean };
   /** True while discussions can be joined: a follow then brings the subject's own. */
   joinsOpen: boolean;
   /** A way to sign up was chosen: the caller keeps the action and opens sign-in with that way. */
@@ -99,6 +99,19 @@ export function SignUpPrompt({
           </View>
         )}
         <View style={METHODS}>
+          {providers.passkey ? (
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth={true}
+              icon="key"
+              label={t('auth:methods.passkey')}
+              testID={`${testID}-passkey`}
+              onPress={() => {
+                onMethod('passkey');
+              }}
+            />
+          ) : null}
           {providers.apple ? (
             <Button
               variant="secondary"
@@ -116,6 +129,7 @@ export function SignUpPrompt({
               variant="secondary"
               size="lg"
               fullWidth={true}
+              mark="google"
               label={t('auth:methods.google')}
               testID={`${testID}-google`}
               onPress={() => {
@@ -124,7 +138,7 @@ export function SignUpPrompt({
             />
           ) : null}
           <Button
-            variant="primary"
+            variant={providers.passkey ? 'secondary' : 'primary'}
             size="lg"
             fullWidth={true}
             label={t('auth:methods.email')}

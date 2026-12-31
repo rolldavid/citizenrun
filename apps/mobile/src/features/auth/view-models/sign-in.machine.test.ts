@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { MADE } from '@/test/platform/passkey';
+
 import { emailCodeReducer, INITIAL_EMAIL_CODE_STATE } from './email-code.machine';
 import type { EmailCodeState } from './email-code.machine';
 import { INITIAL_SIGN_IN_STATE, isSigningUp, signInReducer } from './sign-in.machine';
@@ -15,6 +17,13 @@ const GOOGLE_PENDING: PendingCredential = {
   kind: 'google',
   idToken: 'fixture-id-token',
   nonce: 'n'.repeat(43),
+};
+const PASSKEY_PENDING: PendingCredential = {
+  kind: 'passkey',
+  challenge: 'c'.repeat(43),
+  credential: MADE.credential,
+  givesSecret: true,
+  owner: { rpId: 'app.example.test', userHandle: 'aGFuZGxl' },
 };
 const NONE = { method: 'none', sourceTier: null } as const;
 const STORE = { method: 'store_signal', sourceTier: 'declared' } as const;
@@ -59,32 +68,32 @@ describe('signInReducer', () => {
     });
   });
 
-  it('asking for a code stays on the methods and clears the notice', () => {
-    const state = run(at('methods', { notice: { code: 'unavailable', retryAfterSeconds: null } }), {
+  it('asking for a code stays on the address and clears the notice', () => {
+    const state = run(at('email', { notice: { code: 'unavailable', retryAfterSeconds: null } }), {
       type: 'emailCode',
       event: { type: 'emailSubmitted' },
     });
-    expect(state.stage).toBe('methods');
+    expect(state.stage).toBe('email');
     expect(state.notice).toBeNull();
     expect(state.emailCode.email.status).toBe('sending');
   });
 
-  it('a refused address stays on the methods, with its error on the field', () => {
+  it('a refused address stays where it is typed, with its error on the field', () => {
     const state = run(
-      at('methods'),
+      at('email'),
       { type: 'emailCode', event: { type: 'emailSubmitted' } },
       {
         type: 'emailCode',
         event: { type: 'emailFailed', code: 'email_undeliverable', retryAfterSeconds: null },
       },
     );
-    expect(state.stage).toBe('methods');
+    expect(state.stage).toBe('email');
     expect(state.emailCode.email.errorCode).toBe('email_undeliverable');
   });
 
   it("a returning person's first answer never asks for the age", () => {
     const sent = run(
-      at('methods'),
+      at('email'),
       { type: 'emailCode', event: { type: 'emailSubmitted' } },
       {
         type: 'emailCode',
@@ -103,12 +112,12 @@ describe('signInReducer', () => {
     expect(signedIn.pending).toBeNull();
   });
 
-  it('a failed resend leads back to the methods, where the address is typed', () => {
+  it('a failed resend leads back to where the address is typed', () => {
     const state = run(at('code', { emailCode: CODE_STAGE }), {
       type: 'emailCode',
       event: { type: 'resendFailed', code: 'email_undeliverable', retryAfterSeconds: null },
     });
-    expect(state.stage).toBe('methods');
+    expect(state.stage).toBe('email');
     expect(state.emailCode.email.errorCode).toBe('email_undeliverable');
   });
 
@@ -185,12 +194,14 @@ describe('signInReducer', () => {
     ]);
     const stages: Record<SignInStage, true> = {
       methods: true,
+      passkey: true,
+      email: true,
       code: true,
       checkingAge: true,
       state: true,
       finishing: true,
     };
-    expect(Object.keys(stages)).toHaveLength(5);
+    expect(Object.keys(stages)).toHaveLength(7);
   });
 
   it('the state picker shows only after the server asks', () => {
@@ -249,24 +260,35 @@ describe('signInReducer', () => {
     });
   });
 
-  it('any other refusal returns to the methods with its code and wait', () => {
+  it('any other refusal returns to its own way in, with its code and wait', () => {
     const fromFinishing = run(finishing(), {
       type: 'finishRefused',
       code: 'rate_limited',
       retryAfterSeconds: 60,
     });
     expect(fromFinishing).toMatchObject({
-      stage: 'methods',
+      stage: 'email',
       notice: { code: 'rate_limited', retryAfterSeconds: 60 },
       ...DROPPED,
     });
     expect(fromFinishing.emailCode).toEqual(INITIAL_EMAIL_CODE_STATE);
+    const refusal = {
+      type: 'finishRefused',
+      code: 'signups_closed',
+      retryAfterSeconds: null,
+    } as const;
+    expect(run(finishing(PASSKEY_PENDING), refusal)).toMatchObject({
+      stage: 'passkey',
+      notice: { code: 'signups_closed', retryAfterSeconds: null },
+      ...DROPPED,
+    });
+    expect(run(finishing(GOOGLE_PENDING), refusal).stage).toBe('methods');
     const fromCode = run(at('code', { emailCode: CODE_STAGE }), {
       type: 'finishRefused',
       code: 'account_deleting',
       retryAfterSeconds: null,
     });
-    expect(fromCode.stage).toBe('methods');
+    expect(fromCode.stage).toBe('email');
     expect(fromCode.notice).toEqual({ code: 'account_deleting', retryAfterSeconds: null });
     expect(fromCode.emailCode).toEqual(INITIAL_EMAIL_CODE_STATE);
   });
@@ -305,9 +327,57 @@ describe('signInReducer', () => {
     });
   });
 
-  it('back from the code returns to the methods and forgets the challenge', () => {
+  it('the address and the question about a passkey each open from the methods alone', () => {
+    const asked = run(at('methods', { providersBusy: true }), {
+      type: 'passkeyOpened',
+      notice: null,
+    });
+    expect(asked).toMatchObject({ stage: 'passkey', notice: null, providersBusy: false });
+    const notice = { code: 'passkey_unknown', retryAfterSeconds: null } as const;
+    // The passkey that was touched there has no account: it is asked again, with the reason.
+    expect(run(asked, { type: 'passkeyOpened', notice })).toMatchObject({
+      stage: 'passkey',
+      notice,
+    });
+    expect(run(at('methods'), { type: 'emailOpened' }).stage).toBe('email');
+    // Not while another way in is under way, and not over a step further on.
+    const busy = at('methods', { providersBusy: true });
+    expect(run(busy, { type: 'emailOpened' })).toBe(busy);
+    for (const stage of ['email', 'code', 'checkingAge', 'state', 'finishing'] as const) {
+      const later = at(stage);
+      expect(run(later, { type: 'passkeyOpened', notice: null }), stage).toBe(later);
+      expect(run(later, { type: 'emailOpened' }), stage).toBe(later);
+    }
+  });
+
+  it('a passkey shows its own work and its own refusal where it is asked for', () => {
+    const busy = run(at('passkey'), { type: 'providerStarted' });
+    expect(busy).toMatchObject({ stage: 'passkey', providersBusy: true });
+    expect(
+      run(busy, { type: 'providerNotice', code: 'rate_limited', retryAfterSeconds: 60 }),
+    ).toMatchObject({
+      stage: 'passkey',
+      providersBusy: false,
+      notice: { code: 'rate_limited', retryAfterSeconds: 60 },
+    });
+    expect(run(busy, { type: 'signupRequired', pending: PASSKEY_PENDING })).toMatchObject({
+      stage: 'checkingAge',
+      pending: PASSKEY_PENDING,
+      providersBusy: false,
+    });
+  });
+
+  it('back from the address or the passkey returns to the methods, with nothing left of them', () => {
+    const notice = { code: 'generic', retryAfterSeconds: null } as const;
+    for (const stage of ['email', 'passkey'] as const) {
+      const state = run(at(stage, { notice, providersBusy: true }), { type: 'back' });
+      expect(state).toEqual(INITIAL_SIGN_IN_STATE);
+    }
+  });
+
+  it('back from the code returns to the address and forgets the challenge', () => {
     const state = run(at('code', { emailCode: CODE_STAGE }), { type: 'back' });
-    expect(state.stage).toBe('methods');
+    expect(state.stage).toBe('email');
     expect(state.emailCode).toEqual(INITIAL_EMAIL_CODE_STATE);
   });
 

@@ -52,8 +52,14 @@ export const ONBOARDING_STEPS = ['photo', 'handle', 'issues', 'location'] as con
 type OnboardingStepName = (typeof ONBOARDING_STEPS)[number];
 
 // SCR-root-layout, SCR-not-found
-const BARE_CLASSES: ReadonlySet<RouteClass> = new Set(['auth', 'onboarding', 'dev', 'unknown']);
-const NOT_FOLLOWED_BY_NEXT: ReadonlySet<RouteClass> = new Set(['auth', 'onboarding']);
+const BARE_CLASSES: ReadonlySet<RouteClass> = new Set([
+  'auth',
+  'return',
+  'onboarding',
+  'dev',
+  'unknown',
+]);
+const NOT_FOLLOWED_BY_NEXT: ReadonlySet<RouteClass> = new Set(['auth', 'return', 'onboarding']);
 const ONBOARDING_PREFIX = '/onboarding/';
 
 // 06a 4.6, rule N1
@@ -108,6 +114,7 @@ export function visitorMayStay(cls: RouteClass): boolean {
   switch (cls) {
     case 'public':
     case 'auth':
+    case 'return':
     case 'record_page':
     case 'unknown': // the not-found page, never sign-in (D-1088)
       return true;
@@ -149,6 +156,11 @@ export function resolveGuard(input: GuardInput): GuardResult {
   }
   if (input.upgradeBlocked) {
     return { kind: 'system', screen: 'update' };
+  }
+
+  // It takes Google's answer for whoever is here, and leads on by itself.
+  if (cls === 'return') {
+    return STAY;
   }
 
   // A page that has moved: straight to where the guard lets the person in its new place (D-1175).

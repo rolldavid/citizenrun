@@ -13,8 +13,16 @@ appId: ${APP_ID}
     id: 'landing.sign-in'
 - extendedWaitUntil:
     visible:
-      id: 'auth.email-field'
+      id: 'auth.sign-in'
     timeout: 30000
+# A phone that offers Apple or Google asks for the address on a screen of its own.
+- tapOn:
+    id: 'auth.email-open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'auth.email-field'
+    timeout: 15000
 - tapOn:
     id: 'auth.email-field'
 - inputText: ${EMAIL}

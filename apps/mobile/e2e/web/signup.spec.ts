@@ -97,6 +97,7 @@ test('a new person signs up and reaches Explore', async ({ page, baseURL }, test
       toolingMs += Date.now() - at;
     }
   };
+  await page.getByTestId(auth.emailOpen).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

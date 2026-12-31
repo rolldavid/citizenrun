@@ -2847,7 +2847,7 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'onboarding-reveal-reveal-zip-x130',
+    id: 'onboarding-reveal-reveal-zip-text-scale',
     path: '/dev/screens/onboarding-reveal/revealZip?textScale=1.3',
     auth: 'none',
   },
@@ -3014,6 +3014,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-reauth-reauth-busy',
     path: '/dev/screens/sign-in-reauth/reauthBusy',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-passkey-only',
+    path: '/dev/screens/sign-in-reauth/reauthPasskeyOnly',
     auth: 'none',
     prepare: reauthSheetAtRest,
   },
@@ -7162,6 +7168,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-sign-in-methods-no-apple',
     path: '/dev/screens/sign-in/signInMethodsNoApple',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-methods-phone',
+    path: '/dev/screens/sign-in/signInMethodsPhone',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-passkey',
+    path: '/dev/screens/sign-in/signInPasskey',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-passkey-unknown',
+    path: '/dev/screens/sign-in/signInPasskeyUnknown',
     auth: 'none',
   },
   {

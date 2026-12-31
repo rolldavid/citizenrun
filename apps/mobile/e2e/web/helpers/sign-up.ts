@@ -17,15 +17,14 @@ export async function signUpAfterPress(
   { email, handle }: { email: string; handle: string },
   onStep: (step: 'email' | 'code' | 'photo' | 'handle' | 'issues' | 'location') => Promise<void>,
 ): Promise<void> {
-  // In place where the page opens the prompt, whose email choice leads straight to the email field,
-  // and at sign-in elsewhere.
+  // In place where the page opens the prompt, and at sign-in elsewhere: either way the email choice leads
+  // straight to the email field.
   const inPlace = page.getByRole('dialog').getByRole('button', { name: t('auth:methods.email') });
+  const choice = inPlace.or(page.getByTestId(auth.emailOpen));
+  await expect(choice).toBeVisible();
+  await choice.click();
   const field = page.getByTestId(auth.emailField);
-  await expect(inPlace.or(field)).toBeVisible();
-  if (await inPlace.isVisible()) {
-    await inPlace.click();
-    await expect(field).toBeFocused();
-  }
+  await expect(field).toBeFocused();
   await onStep('email');
   await field.fill(email);
   await page.keyboard.press('Enter');

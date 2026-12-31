@@ -13,6 +13,7 @@ import {
 import type { SignUpRequest } from '@/lib/sign-up-request';
 import { auth } from '@/platform/auth';
 import type { ProviderAvailability } from '@/platform/auth';
+import { passkey } from '@/platform/passkey';
 import { queryClient } from '@/platform/query-client';
 import type { SignUpMethod, SignUpSubject } from '@/lib/view-models/sign-up.types';
 
@@ -32,7 +33,7 @@ export type SignUpPromptModel = {
   open: boolean;
   action: SignUpRequest['action']['kind'];
   subject: SignUpSubject | null;
-  providers: ProviderAvailability;
+  providers: ProviderAvailability & { passkey: boolean };
   /** Whether a follow brings the discussion too. */
   joinsOpen: boolean;
   onClose: () => void;
@@ -136,7 +137,7 @@ export function useSignUpPrompt(): SignUpPromptModel | null {
     open: request === asked && presence === 'absent',
     action: asked.action.kind,
     subject: subjectOf(asked),
-    providers,
+    providers: { ...providers, passkey: passkey.isSupported() },
     joinsOpen,
     onClose: stopAsking,
     onMethod: (method) => {

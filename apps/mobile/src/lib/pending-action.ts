@@ -111,7 +111,7 @@ let atSignIn = false;
  * never run after a later sign-in that was made for something else.
  */
 export function followVisitorPath(path: string, routeClass: RouteClass): void {
-  if (routeClass === 'auth' || routeClass === 'onboarding') {
+  if (routeClass === 'auth' || routeClass === 'return' || routeClass === 'onboarding') {
     atSignIn = true;
     return;
   }

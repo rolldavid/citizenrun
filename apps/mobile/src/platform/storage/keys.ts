@@ -1,8 +1,15 @@
-import { LIMITS, MESSAGE_BODY_MAX_CODE_POINTS, NUDGE_IDS } from '@citizenrun/shared';
+import {
+  LIMITS,
+  MESSAGE_BODY_MAX_CODE_POINTS,
+  NONCE_TTL_MS,
+  NUDGE_IDS,
+  safeInternalPath,
+} from '@citizenrun/shared';
 
 import type {
   DraftText,
   EndingSession,
+  GoogleRedirectRecord,
   PendingAction,
   PendingActionRecord,
   PrivateChatsNote,
@@ -258,6 +265,22 @@ function isEndingSession(value: unknown): value is EndingSession {
   );
 }
 
+function isGoogleRedirect(value: unknown): value is GoogleRedirectRecord {
+  if (typeof value !== 'object' || value === null) return false;
+  const { nonce, nonceHash, state, intent, back, startedAt } = value as Record<string, unknown>; // an object
+  return (
+    [nonce, nonceHash, state].every((one) => typeof one === 'string' && one !== '') &&
+    (intent === 'sign_in' || intent === 'reauth') &&
+    (back === null || (typeof back === 'string' && safeInternalPath(back) === back)) &&
+    isIsoInstant(startedAt)
+  );
+}
+
+/** The server takes the nonce no longer than this. */
+function redirectExpired(value: unknown, now: Date): boolean {
+  return isGoogleRedirect(value) && now.getTime() - Date.parse(value.startedAt) > NONCE_TTL_MS;
+}
+
 /** The key of a message draft; the suffix is a conversation id. */
 type MessageDraftKey = `draft:message:${string}`;
 
@@ -342,6 +365,20 @@ export const STORAGE_KEY_RULES = {
     userData: false,
     isValid: isIsoInstant,
     isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
+    normalize: asIs,
+  },
+  'passkey.used': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isTrue,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
+  'google.redirect': {
+    scope: 'visit',
+    userData: false,
+    isValid: isGoogleRedirect,
+    isExpired: redirectExpired,
     normalize: asIs,
   },
   'session.epoch': {

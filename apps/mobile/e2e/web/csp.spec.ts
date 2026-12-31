@@ -40,7 +40,7 @@ const DOCUMENT_PAGES = [
   '/report-intimate-image',
   '/credits',
 ] as const;
-/** The provider scripts the policy allows, absent while their identifiers are unset. */
+/** The providers' own scripts: no page has one, and the policy would run none (D-1232). */
 const PROVIDER_SCRIPTS = ['appleid.cdn-apple.com', 'accounts.google.com/gsi/client'] as const;
 const FIRST_CHUNK = /<script[^>]*\ssrc="(\/_expo\/static\/js\/web\/[^"]+)"/;
 
@@ -221,11 +221,14 @@ test.describe('logged out', () => {
     await watchCsp(page);
     const response = answerOf(await page.goto('/sign-in'), '/sign-in');
     expectEnforced(response, '/sign-in');
-    await expect(page.getByTestId(auth.emailField)).toBeVisible();
+    await expect(page.getByTestId(auth.passkeyButton)).toBeVisible();
+    await expect(page.getByTestId(auth.emailOpen)).toBeVisible();
     await expect(page.getByTestId(auth.appleButton)).toHaveCount(0);
     await expect(page.getByTestId(auth.googleButton)).toHaveCount(0);
     await page.waitForLoadState('networkidle');
+    const policy = response.headers()['content-security-policy'] ?? '';
     for (const host of PROVIDER_SCRIPTS) {
+      expect(policy, host).not.toContain(host.split('/')[0]);
       await expect(page.locator(`script[src*="${host}"]`), host).toHaveCount(0);
     }
     await expectNoCspViolations(page, '/sign-in');

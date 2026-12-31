@@ -6,6 +6,7 @@ import type { PlatformModuleName } from '@/platform/shared';
 const MODULE_NAMES: readonly PlatformModuleName[] = [
   'session',
   'map',
+  'passkey',
   'upload',
   'push',
   'share',

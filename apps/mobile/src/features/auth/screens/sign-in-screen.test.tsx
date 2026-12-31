@@ -40,7 +40,9 @@ vi.mock('@/lib/navigation', async (importOriginal) => ({
 const FIXTURES: Readonly<Record<string, SignInViewModel>> = fixtures;
 const ROOT = 'auth.sign-in';
 const BACK = 'auth.back';
-const EMAIL = 'auth.email-continue';
+const PASSKEY = 'auth.passkey-button';
+const EMAIL = 'auth.email-open';
+const SEND = 'auth.email-continue';
 /** The time the fixtures are written at: a code fixture may be sent again 30 seconds later. */
 const FIXTURE_TIME = Date.parse('2027-01-15T12:00:00.000Z');
 const STEP = 'Step 1 of 5';
@@ -163,7 +165,7 @@ describe('SignInScreenView', () => {
       [1440, 900],
       [1920, 1080],
     ] as const)('at %i by %i', (width, height) => {
-      expect(Object.keys(FIXTURES)).toHaveLength(28);
+      expect(Object.keys(FIXTURES)).toHaveLength(31);
       setViewport(width, height);
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {
@@ -182,7 +184,7 @@ describe('SignInScreenView', () => {
 
   /** The ways in as they stand on the page, from the top. */
   function waysIn(root: HTMLElement): string[] {
-    const offered = ['auth.email-field', EMAIL, 'auth.apple-button', 'auth.google-button'];
+    const offered = [PASSKEY, 'auth.apple-button', 'auth.google-button', EMAIL];
     return [...root.querySelectorAll('[data-testid]')]
       .map((element) => element.getAttribute('data-testid') ?? '')
       .filter((id) => offered.includes(id));
@@ -223,23 +225,17 @@ describe('SignInScreenView', () => {
     ).toBeTruthy();
   });
 
-  it('email first, then the providers, under one heading', () => {
+  it('a passkey first, then the provider, then email, one button each under one heading', () => {
     const root = draw(fixtures.signInMethods);
     expect(title()).toBe('Sign up or sign in');
-    expect(root.textContent).not.toContain('start here');
-    expect(waysIn(root)).toEqual([
-      'auth.email-field',
-      EMAIL,
-      'auth.apple-button',
-      'auth.google-button',
-    ]);
-    expect(within(root).getByText('or')).toBeTruthy();
-    expect(button('auth.apple-button').getAttribute('aria-label')).toBe('Continue with Apple');
+    expect(waysIn(root)).toEqual([PASSKEY, 'auth.google-button', EMAIL]);
+    expect(screen.getByRole('button', { name: 'Continue with passkey' })).toBe(button(PASSKEY));
     expect(button('auth.google-button').getAttribute('aria-label')).toBe('Continue with Google');
     expect(screen.getByRole('button', { name: 'Continue with email' })).toBe(button(EMAIL));
     expect(isDisabled(button(EMAIL))).toBe(false);
     expect(screen.queryByRole('alert')).toBeNull();
-    // Nobody is led back to a page that is not there.
+    // Nothing is typed here, and nobody is led back to a page that is not there.
+    expect(within(root).queryAllByRole('textbox')).toEqual([]);
     expect(screen.queryByTestId(BACK)).toBeNull();
 
     const onBack = vi.fn<() => void>();
@@ -247,16 +243,76 @@ describe('SignInScreenView', () => {
     fireEvent.click(button(BACK));
     expect(onBack).toHaveBeenCalledTimes(1);
 
-    // Where neither provider is offered, email is the one way in, and there is no "or".
-    const emailOnly = draw(fixtures.signInMethodsEmailOnly);
-    expect(waysIn(emailOnly)).toEqual(['auth.email-field', EMAIL]);
-    expect(within(emailOnly).queryByText('or')).toBeNull();
-    // One provider alone keeps its place under email.
-    expect(waysIn(draw({ ...fixtures.signInMethods, appleButton: null }))).toEqual([
-      'auth.email-field',
-      EMAIL,
+    // The app on an iPhone has Apple's button, and no passkeys yet.
+    expect(waysIn(draw(fixtures.signInMethodsPhone))).toEqual([
+      'auth.apple-button',
       'auth.google-button',
+      EMAIL,
     ]);
+    expect(button('auth.apple-button').getAttribute('aria-label')).toBe('Continue with Apple');
+  });
+
+  it('says only the buttons and the line on the terms', () => {
+    const { container } = renderWithProviders(<SignInScreenView vm={fixtures.signInMethods} />);
+    const heading = screen.getByRole('heading', { level: 1 });
+    const text = container.textContent;
+    expect(text.slice(text.indexOf(heading.textContent))).toBe(
+      `Sign up or sign inContinue with passkeyContinue with email${AGREE_SENTENCE}`,
+    );
+  });
+
+  it('each way in calls back for itself', () => {
+    const onPress = vi.fn<() => void>();
+    const onOpenEmail = vi.fn<() => void>();
+    draw({
+      ...fixtures.signInMethods,
+      passkey: { ...fixtures.signInMethods.passkey, onPress },
+      onOpenEmail,
+    });
+    fireEvent.click(button(PASSKEY));
+    expect([onPress.mock.calls.length, onOpenEmail.mock.calls.length]).toEqual([1, 0]);
+    fireEvent.click(button(EMAIL));
+    expect([onPress.mock.calls.length, onOpenEmail.mock.calls.length]).toEqual([1, 1]);
+  });
+
+  describe('a passkey that was not found at once', () => {
+    const CREATE = 'auth.passkey-create';
+    const SIGN_IN = 'auth.passkey-sign-in';
+
+    it('is asked for with two buttons, and no sentence beside them', () => {
+      const onCreate = vi.fn<() => void>();
+      const onSignIn = vi.fn<() => void>();
+      const onBack = vi.fn<() => void>();
+      const passkey = { ...fixtures.signInPasskey.passkey, onCreate, onSignIn };
+      const root = draw({ ...fixtures.signInPasskey, passkey, onBack });
+      expect(waysIn(root)).toEqual([]);
+      expect(screen.getByRole('button', { name: 'Create account' })).toBe(button(CREATE));
+      expect(screen.getByRole('button', { name: 'Sign in' })).toBe(button(SIGN_IN));
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(root.textContent).toContain(`Create accountSign in${AGREE_SENTENCE}`);
+      fireEvent.click(button(CREATE));
+      expect([onCreate.mock.calls.length, onSignIn.mock.calls.length]).toEqual([1, 0]);
+      fireEvent.click(button(SIGN_IN));
+      expect([onCreate.mock.calls.length, onSignIn.mock.calls.length]).toEqual([1, 1]);
+      fireEvent.click(button(BACK));
+      expect(onBack).toHaveBeenCalledTimes(1);
+    });
+
+    it('says in one line that the passkey has no account here', () => {
+      draw(fixtures.signInPasskeyUnknown);
+      expect(screen.getByRole('alert').textContent).toBe('That passkey has no account here.');
+      expect(isDisabled(button(CREATE))).toBe(false);
+      expect(isDisabled(button(SIGN_IN))).toBe(false);
+    });
+
+    it('shows which of the two is under way', () => {
+      hold(fixtures.signInPasskey);
+      fireEvent.click(button(SIGN_IN));
+      redraw({ ...fixtures.signInPasskey, providersBusy: true });
+      expect(isBusy(button(SIGN_IN))).toBe(true);
+      expect(isBusy(button(CREATE))).toBe(false);
+      expect(isDisabled(button(CREATE))).toBe(true);
+    });
   });
 
   describe('the way in chosen in the sign-up prompt', () => {
@@ -265,21 +321,16 @@ describe('SignInScreenView', () => {
       setViewport(390, 844);
       const root = draw(fixtures.signInEmail);
       expect(document.activeElement).toBe(field('auth.email-field'));
-      expect(waysIn(root)[0]).toBe('auth.email-field');
+      expect(waysIn(root)).toEqual([]);
     });
 
     it.each([
       ['apple', fixtures.signInAppleFirst, 'google'],
       ['google', fixtures.signInGoogleFirst, 'apple'],
-    ] as const)('%s comes first and has the focus', (chosen, vm, other) => {
+    ] as const)('%s has the focus', (chosen, vm, other) => {
       setViewport(390, 844);
       const root = draw(vm);
-      expect(waysIn(root)).toEqual([
-        `auth.${chosen}-button`,
-        'auth.email-field',
-        EMAIL,
-        `auth.${other}-button`,
-      ]);
+      expect(waysIn(root)).toEqual(['auth.apple-button', 'auth.google-button', EMAIL]);
       // Its own button is the only thing that may start it, so the focus stands right before it.
       const place = button('auth.chosen-method');
       expect(document.activeElement).toBe(place);
@@ -287,45 +338,41 @@ describe('SignInScreenView', () => {
       expect(place.contains(button(`auth.${other}-button`))).toBe(false);
       expect(place.getAttribute('tabindex')).toBe('-1');
       // Email still works from here.
-      const onSubmit = vi.fn<(email: string) => void>();
-      draw({ ...vm, email: { ...vm.email, onSubmit } });
-      type('auth.email-field', 'a@example.test');
+      const onOpenEmail = vi.fn<() => void>();
+      draw({ ...vm, onOpenEmail });
       fireEvent.click(button(EMAIL));
-      expect(onSubmit.mock.calls).toEqual([['a@example.test']]);
+      expect(onOpenEmail).toHaveBeenCalledTimes(1);
     });
 
     it.each(['apple', 'google'] as const)(
       '%s with no button here is the ordinary page',
       (chosen) => {
-        const root = draw({ ...fixtures.signInMethodsEmailOnly, chosenMethod: chosen });
-        expect(waysIn(root)).toEqual(['auth.email-field', EMAIL]);
+        draw({ ...fixtures.signInMethodsEmailOnly, canLeaveEmail: true, chosenMethod: chosen });
         expect(screen.queryByTestId('auth.chosen-method')).toBeNull();
         expect(document.activeElement).toBe(field('auth.email-field'));
       },
     );
 
-    it('none: a phone keeps every way in clear of the keyboard, a wider window starts in the field', () => {
-      setViewport(390, 844);
-      draw(fixtures.signInMethods);
-      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+    it('none: the page starts at its heading', () => {
       for (const [width, height] of [
+        [390, 844],
         [820, 1180],
         [1440, 900],
       ] as const) {
         setViewport(width, height);
         draw(fixtures.signInMethods);
-        expect(document.activeElement).toBe(field('auth.email-field'));
+        expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
       }
     });
   });
 
   it('an address that is all a phone is asked for has the focus, once a page led here', () => {
     setViewport(390, 844);
-    draw({ ...fixtures.signInMethodsEmailOnly, canLeave: true });
+    draw({ ...fixtures.signInMethodsEmailOnly, canLeaveEmail: true });
     expect(document.activeElement).toBe(field('auth.email-field'));
     // Who came from a page of the app has seen what it is.
     expect(screen.queryByTestId('auth.hero-band')).toBeNull();
-    draw({ ...fixtures.signInMethodsEmailOnly, canLeave: false });
+    draw(fixtures.signInMethodsEmailOnly);
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
     expect(screen.getByTestId('auth.hero-band')).toBeTruthy();
   });
@@ -370,6 +417,9 @@ describe('SignInScreenView', () => {
       ['signInEmailError', fixtures.signInEmailError],
       ['signInOffline', fixtures.signInOffline],
       ['signInMethodsEmailOnly', fixtures.signInMethodsEmailOnly],
+      ['signInMethodsPhone', fixtures.signInMethodsPhone],
+      ['signInPasskey', fixtures.signInPasskey],
+      ['signInPasskeyUnknown', fixtures.signInPasskeyUnknown],
       ['signInMethodsBusy', fixtures.signInMethodsBusy],
       ['signInMethodsNotice', fixtures.signInMethodsNotice],
     ] as const) {
@@ -393,11 +443,13 @@ describe('SignInScreenView', () => {
         name,
       ).toBe(privacy);
       // The line stands under the last option, the terms before the privacy policy.
-      const email = button(EMAIL);
-      expect(
-        email.compareDocumentPosition(terms) & Node.DOCUMENT_POSITION_FOLLOWING,
-        name,
-      ).not.toBe(0);
+      const last = [EMAIL, SEND, 'auth.passkey-sign-in', 'auth.offline']
+        .map((id) => screen.queryByTestId(id))
+        .find((element) => element !== null);
+      if (last === undefined) throw new Error(`${name} has no way in`);
+      expect(last.compareDocumentPosition(terms) & Node.DOCUMENT_POSITION_FOLLOWING, name).not.toBe(
+        0,
+      );
       expect(
         terms.compareDocumentPosition(privacy) & Node.DOCUMENT_POSITION_FOLLOWING,
         name,
@@ -409,20 +461,21 @@ describe('SignInScreenView', () => {
     expect(screen.queryByTestId('auth.methods-privacy')).toBeNull();
   });
 
-  it('busy', () => {
-    const onSubmit = vi.fn<(email: string) => void>();
-    draw({
-      ...fixtures.signInMethodsBusy,
-      email: { ...fixtures.signInMethodsBusy.email, onSubmit },
-    });
-    type('auth.email-field', 'a@example.test');
+  it('busy: only the way that was pressed shows it, and no other takes a press', () => {
+    const onOpenEmail = vi.fn<() => void>();
+    hold({ ...fixtures.signInMethods, onOpenEmail });
+    fireEvent.click(button(PASSKEY));
+    redraw({ ...fixtures.signInMethodsBusy, onOpenEmail });
+    expect(isBusy(button(PASSKEY))).toBe(true);
     expect(isDisabled(button(EMAIL))).toBe(true);
     // The words stay: only the press is withheld while a sign-in is under way.
     expect(button(EMAIL).textContent).toBe('Continue with email');
     fireEvent.click(button(EMAIL));
-    fireEvent.keyDown(field('auth.email-field'), { key: 'Enter' });
-    expect(onSubmit).not.toHaveBeenCalled();
-    expect(button('auth.apple-button')).toBeTruthy();
+    expect(onOpenEmail).not.toHaveBeenCalled();
+    // Where another way is under way the passkey's button is only withheld.
+    draw(fixtures.signInMethodsBusy);
+    expect(isBusy(button(PASSKEY))).toBe(false);
+    expect(isDisabled(button(PASSKEY))).toBe(true);
     expect(button('auth.google-button')).toBeTruthy();
   });
 
@@ -491,48 +544,16 @@ describe('SignInScreenView', () => {
     expect(isDisabled(button(EMAIL))).toBe(false);
   });
 
-  it('"or" stands only beside a button that is drawn', () => {
-    setViewport(390, 844);
-    const divided = (): boolean => screen.queryByText('or') !== null;
-    // The server has not answered: both buttons are offered, and neither can be drawn yet.
-    for (const vm of [
-      fixtures.signInMethods,
-      fixtures.signInMethodsNoApple,
-      fixtures.signInAppleFirst,
-      fixtures.signInGoogleFirst,
-    ]) {
-      draw({ ...vm, providersDrawn: false });
-      expect(divided()).toBe(false);
-      expect(field('auth.email-field')).toBeTruthy();
-      draw(vm);
-      expect(divided()).toBe(true);
-    }
-    draw(fixtures.signInMethodsEmailOnly);
-    expect(divided()).toBe(false);
-  });
-
-  it('an address half typed stays as the buttons come', () => {
-    hold({ ...fixtures.signInMethods, providersDrawn: false });
-    const input = field('auth.email-field');
-    input.focus();
-    type('auth.email-field', 'a@exam');
-    redraw(fixtures.signInMethods);
-    expect(screen.getByText('or')).toBeTruthy();
-    expect(field('auth.email-field')).toBe(input);
-    expect(input.value).toBe('a@exam');
-    expect(document.activeElement).toBe(input);
-  });
-
   it('without Apple only Google and email are drawn', () => {
     const root = draw(fixtures.signInMethodsNoApple);
-    expect(waysIn(root)).toEqual(['auth.email-field', EMAIL, 'auth.google-button']);
+    expect(waysIn(root)).toEqual(['auth.google-button', EMAIL]);
     // Nothing stands in Apple's place: no button, no disabled control, no word of it.
     expect(screen.queryByTestId('auth.apple-button')).toBeNull();
     expect(root.textContent).not.toMatch(/Apple/);
     expect(root.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
     expect(screen.queryByRole('alert')).toBeNull();
     // The same page with Apple offers it.
-    draw(fixtures.signInMethods);
+    draw(fixtures.signInMethodsPhone);
     expect(screen.getByTestId('auth.apple-button')).toBeTruthy();
   });
 
@@ -548,7 +569,7 @@ describe('SignInScreenView', () => {
       type('auth.email-field', partial);
       // Nothing is said while a person types.
       expect(screen.queryByRole('alert'), partial).toBeNull();
-      fireEvent.click(button(EMAIL));
+      fireEvent.click(button(SEND));
       expect(screen.getByRole('alert').textContent, partial).toBe(
         'Enter an email address, like name@example.com.',
       );
@@ -561,7 +582,7 @@ describe('SignInScreenView', () => {
     expect(onSubmit).not.toHaveBeenCalled();
 
     type('auth.email-field', 'a@example.test');
-    fireEvent.click(button(EMAIL));
+    fireEvent.click(button(SEND));
     expect(onSubmit.mock.calls).toEqual([['a@example.test']]);
 
     // The keyboard's own key sends it too, and spaces around an address are not part of it.
@@ -588,19 +609,23 @@ describe('SignInScreenView', () => {
   });
 
   it('the way back from the code finds the address in its field, and a new visit does not', () => {
-    hold(fixtures.signInMethods);
+    hold(fixtures.signInEmail);
     type('auth.email-field', 'a@example.test');
     redraw(fixtures.signInCode);
     expect(screen.queryByTestId('auth.email-field')).toBeNull();
     // Back, or an answer that ends the code's step.
+    redraw(fixtures.signInEmailError);
+    expect(field('auth.email-field').value).toBe('a@example.test');
+    // So does the way over the other ways in.
     redraw(fixtures.signInMethodsNotice);
+    redraw(fixtures.signInEmail);
     expect(field('auth.email-field').value).toBe('a@example.test');
     // A person who may not go on leaves nothing behind.
     redraw(fixtures.signInAdultsOnly);
-    redraw(fixtures.signInMethods);
+    redraw(fixtures.signInEmail);
     expect(field('auth.email-field').value).toBe('');
     type('auth.email-field', 'a@example.test');
-    draw(fixtures.signInMethods);
+    draw(fixtures.signInEmail);
     expect(field('auth.email-field').value).toBe('');
   });
 
@@ -680,7 +705,7 @@ describe('SignInScreenView', () => {
     ]) {
       draw({
         ...vm,
-        appleButton: fixtures.signInMethods.appleButton,
+        appleButton: fixtures.signInMethodsPhone.appleButton,
         googleButton: fixtures.signInMethods.googleButton,
       });
       expect(line()).toBe(both);
@@ -696,7 +721,7 @@ describe('SignInScreenView', () => {
     );
     draw({
       ...fixtures.signInCode,
-      appleButton: fixtures.signInMethods.appleButton,
+      appleButton: fixtures.signInMethodsPhone.appleButton,
       googleButton: null,
     });
     expect(line()).toBe(
@@ -709,7 +734,7 @@ describe('SignInScreenView', () => {
     // Nor one whose button is not there to go back to.
     draw({
       ...fixtures.signInCode,
-      appleButton: fixtures.signInMethods.appleButton,
+      appleButton: fixtures.signInMethodsPhone.appleButton,
       googleButton: fixtures.signInMethods.googleButton,
       providersDrawn: false,
     });
@@ -963,9 +988,20 @@ describe('SignInScreenView', () => {
 
   it('offline', () => {
     const onSubmit = vi.fn<(email: string) => void>();
+    // One button says so in place of every way in.
+    for (const vm of [fixtures.signInOffline, { ...fixtures.signInPasskey, offline: true }]) {
+      const methods = draw(vm);
+      expect(within(methods).getByText('No connection.')).toBeTruthy();
+      expect(isDisabled(button('auth.offline'))).toBe(true);
+      expect(button('auth.offline').textContent).toBe('Needs a connection');
+      expect(waysIn(methods)).toEqual([]);
+      expect(screen.queryByTestId('auth.passkey-create')).toBeNull();
+    }
+
     const root = draw({
-      ...fixtures.signInOffline,
-      email: { ...fixtures.signInOffline.email, onSubmit },
+      ...fixtures.signInEmail,
+      offline: true,
+      email: { ...fixtures.signInEmail.email, onSubmit },
     });
     expect(within(root).getByText('No connection.')).toBeTruthy();
     const proceed = (): HTMLElement => button('auth.email-continue');
@@ -1047,7 +1083,7 @@ describe('a window that changes its width', () => {
       ],
     ] as const) {
       setViewport(sizes[0][0], sizes[0][1]);
-      draw(fixtures.signInMethods);
+      draw(fixtures.signInEmail);
       const field = screen.getByTestId<HTMLInputElement>('auth.email-field');
       fireEvent.change(field, { target: { value: 'person@example.test' } });
       field.focus();

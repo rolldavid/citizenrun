@@ -24,6 +24,7 @@ const REAUTH_CLOSED = {
   open: false,
   methods: ['apple'],
   emailStatus: 'idle',
+  onPasskey: null,
   onSendCode: noop,
   onClose: noop,
   providersBusy: false,

@@ -772,15 +772,13 @@ function signInHeroRules(): string[] {
     `.os-sign-in__form h1{${cssRole('title')}}`,
     '.os-sign-in__body[hidden]{display:none}',
     `.os-sign-in__body{margin-top:${px(space.x2)};color:var(--text-secondary)}`,
-    `.os-sign-in__label{margin:${px(space.x4)} 0 ${px(space.x2)};${cssRole('label')}}`,
-    `.os-sign-in__field{display:flex;min-height:${px(size.input)};padding:${px(space.x1)} ${px(space.x4)};border:${px(rule.control)} solid var(--rule);border-radius:${px(radius.control)};background:var(--surface);cursor:text}`,
-    '.os-sign-in__field input{flex:1;outline:0}',
-    `.os-sign-in__field:has(input:focus){outline:${px(rule.fieldState)} solid var(--brand-text);outline-offset:${px(-rule.fieldState)}}`,
-    `.os-sign-in__go{display:flex;align-items:center;justify-content:center;width:100%;min-height:${px(size.buttonLarge)};margin-top:${px(space.x4)};padding:${px(space.x2 + rule.hairline)} ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)};background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:${cssFont('bodyStrong')}}`,
-    '#os-hero .os-sign-in__go:is(:active,[data-os-pressed]){background:var(--brand-hover)}',
-    '@media (hover:hover){#os-hero .os-sign-in__go:hover{background:var(--brand-hover)}}',
-    // The place the app keeps for the buttons of Apple and Google, whose own code draws them.
-    `.os-sign-in__room{height:${px(2 * space.x3 + typeRoles.caption.lineHeight + size.target)}}.os-sign-in__room+.os-sign-in__room{height:${px(space.x3 + size.target)}}`,
+    // The ways in, one above the other; the first of them is the one the page leads with.
+    `.os-sign-in__way{display:flex;align-items:center;justify-content:center;gap:${px(space.x2)};width:100%;min-height:${px(size.buttonLarge)};margin-top:${px(space.x3)};padding:${px(space.x2)} ${px(space.x4)};border:${px(rule.hairline)} solid var(--rule-soft);border-radius:${px(radius.control)};background:var(--surface);box-shadow:var(--elevation-raised);font:${cssFont('bodyStrong')}}`,
+    `.os-sign-in__way--passkey{margin-top:${px(space.x4)};border-color:transparent;background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)}`,
+    '.os-sign-in__way[hidden]{display:none}',
+    '#os-hero .os-sign-in__way:is(:active,[data-os-pressed]){background:var(--pressed-bg)}',
+    '@media (hover:hover){#os-hero .os-sign-in__way:hover{background:var(--hover-bg)}}',
+    '#os-hero .os-sign-in__way--passkey:is(:hover,:active,[data-os-pressed]){background:var(--brand-hover)}',
     `.os-sign-in__legal{margin-top:${px(space.x4)};color:var(--text-secondary);text-align:center;${cssRole('caption')}}`,
     `.os-sign-in__legal a{color:var(--text);text-decoration:underline;text-decoration-color:var(--brand-text);text-decoration-thickness:${px(rule.underline)};text-underline-offset:${LINK_UNDERLINE_OFFSET}}`,
     from(gutter.narrowBelow, `#os-hero{--side:${px(gutter.regular)}}`),
@@ -807,8 +805,8 @@ function signInHeroRules(): string[] {
     ),
     ...TAKE_OVER_RULES,
     '#os-hero~#root{visibility:hidden}',
-    // Without a script nothing sends a code, so there is nothing to type or to press.
-    '@media (scripting:none){.os-sign-in__label,.os-sign-in__field,.os-sign-in__go{display:none}}',
+    // Without a script no way in works, so there is nothing to press.
+    '@media (scripting:none){.os-sign-in__way{display:none}}',
   ];
 }
 

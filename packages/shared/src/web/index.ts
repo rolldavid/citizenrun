@@ -65,6 +65,7 @@ export {
   PERSON_CONTROLS,
   SIGN_IN_CONTROLS,
 } from './first-view.ts';
+export { GOOGLE_RETURN } from './google-return.ts';
 export { landingSteps } from './landing-steps.ts';
 export type { LandingStepId } from './landing-steps.ts';
 export {

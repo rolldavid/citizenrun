@@ -14,6 +14,7 @@ import { testApiEnv } from '../testing/env.ts';
 import { APP_BAR_JS } from '../web/app-bar.ts';
 import { EARLY_PRESS_JS } from '../web/early-press.ts';
 import { KEPT_PRESS_JS } from '../web/kept-press.ts';
+import { GOOGLE_RETURN_JS } from '../web/google-return.ts';
 import { HERO_FIRST_JS } from '../web/hero-first.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 import {
@@ -47,6 +48,7 @@ const UNSUBSCRIBE_SCRIPT_HASH = `'sha256-${createHash('sha256').update(UNSUBSCRI
 const HERO_FIRST_HASH = `'sha256-${createHash('sha256').update(HERO_FIRST_JS, 'utf8').digest('base64')}'`;
 const EARLY_PRESS_HASH = `'sha256-${createHash('sha256').update(EARLY_PRESS_JS, 'utf8').digest('base64')}'`;
 const APP_BAR_HASH = `'sha256-${createHash('sha256').update(APP_BAR_JS, 'utf8').digest('base64')}'`;
+const GOOGLE_RETURN_HASH = `'sha256-${createHash('sha256').update(GOOGLE_RETURN_JS, 'utf8').digest('base64')}'`;
 const KEPT_PRESS_HASH = `'sha256-${createHash('sha256').update(KEPT_PRESS_JS, 'utf8').digest('base64')}'`;
 
 function directive(policy: string, name: string): string | undefined {
@@ -57,13 +59,13 @@ describe('content security policy', () => {
   it('the shell policy for a fixture input is exactly this string', () => {
     expect(buildShellCsp(FIXTURE_INPUTS)).toBe(
       "default-src 'self'; " +
-        `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH} ${APP_BAR_HASH}; ` +
-        "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; " +
+        `script-src 'self' 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH} ${APP_BAR_HASH} ${GOOGLE_RETURN_HASH}; ` +
+        "style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data: blob: https://media-x.t3.example.test; " +
         "media-src 'self' blob: https://media-x.t3.example.test; " +
         "font-src 'self' data:; " +
-        "connect-src 'self' blob: wss://app.example.test https://media-x.t3.example.test https://accounts.google.com/gsi/; " +
-        'frame-src https://accounts.google.com/gsi/; ' +
+        "connect-src 'self' blob: wss://app.example.test https://media-x.t3.example.test; " +
+        "frame-src 'none'; " +
         "worker-src 'self' blob:; " +
         "child-src 'self' blob:; " +
         "manifest-src 'self'; " +
@@ -90,6 +92,7 @@ describe('content security policy', () => {
         EARLY_PRESS_HASH,
         KEPT_PRESS_HASH,
         APP_BAR_HASH,
+        GOOGLE_RETURN_HASH,
       ],
     });
   });
@@ -130,6 +133,7 @@ describe('content security policy', () => {
       EARLY_PRESS_HASH,
       KEPT_PRESS_HASH,
       APP_BAR_HASH,
+      GOOGLE_RETURN_HASH,
     ]);
     for (const inputs of [
       FIXTURE_INPUTS,
@@ -180,7 +184,7 @@ describe('content security policy', () => {
       glyphsOrigin: 'https://glyphs.example.test',
     });
     expect(directive(withMap, 'connect-src')).toBe(
-      "connect-src 'self' blob: wss://app.example.test https://media-x.t3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test https://media-x.t3.example.test https://tiles.example.test https://glyphs.example.test",
     );
   });
 
@@ -191,7 +195,7 @@ describe('content security policy', () => {
     expect(inputs.scriptHashes).toEqual(["'sha256-x'"]);
     const policy = buildShellCsp(inputs);
     expect(directive(policy, 'connect-src')).toBe(
-      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 https://tiles.openfreemap.org https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 https://tiles.openfreemap.org",
     );
     expect(policy.split('https://tiles.openfreemap.org')).toHaveLength(2);
   });
@@ -209,7 +213,7 @@ describe('content security policy', () => {
       ),
     );
     expect(directive(local, 'connect-src')).toBe(
-      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 http://localhost:8090 https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 http://localhost:8090",
     );
     const others = (policy: string): string[] =>
       policy.split('; ').filter((part) => !part.startsWith('connect-src '));
@@ -225,7 +229,7 @@ describe('content security policy', () => {
       { scriptHashes: [], styleHashes: [] },
     );
     expect(directive(buildShellCsp(inputs), 'connect-src')).toBe(
-      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
+      "connect-src 'self' blob: wss://app.example.test http://localhost:8333 https://tiles.example.test https://glyphs.example.test",
     );
   });
 
@@ -287,13 +291,13 @@ describe('the enforced policy for a deployed configuration', () => {
     const scripts = FIXTURE_SCRIPT_HASHES.join(' ');
     expect(fixturePolicy().split('; ')).toEqual([
       "default-src 'self'",
-      `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client ${scripts} ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH} ${APP_BAR_HASH}`,
-      "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+      `script-src 'self' ${scripts} ${UNSUBSCRIBE_SCRIPT_HASH} ${HERO_FIRST_HASH} ${EARLY_PRESS_HASH} ${KEPT_PRESS_HASH} ${APP_BAR_HASH} ${GOOGLE_RETURN_HASH}`,
+      "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https://media.s3.example.test",
       "media-src 'self' blob: https://media.s3.example.test",
       "font-src 'self' data:",
-      "connect-src 'self' blob: wss://example.test https://media.s3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
-      'frame-src https://accounts.google.com/gsi/',
+      "connect-src 'self' blob: wss://example.test https://media.s3.example.test https://tiles.example.test https://glyphs.example.test",
+      "frame-src 'none'",
       "worker-src 'self' blob:",
       "child-src 'self' blob:",
       "manifest-src 'self'",
@@ -324,9 +328,7 @@ describe('the enforced policy for a deployed configuration', () => {
 
   it('style-src falls back to unsafe-inline without hashes', () => {
     const policy = fixturePolicy();
-    expect(directive(policy, 'style-src')).toBe(
-      "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
-    );
+    expect(directive(policy, 'style-src')).toBe("style-src 'self' 'unsafe-inline'");
     expect(policy).not.toContain(FIXTURE_STYLE_HASHES[0]);
     expect(policy).not.toContain(HERO_STYLE_HASH);
     expect(policy).not.toContain(DOCUMENT_STYLE_HASH);

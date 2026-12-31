@@ -400,6 +400,8 @@ export const auth: Auth = {
   GoogleSignInButton,
   leaveScripts: () => false,
   hasScripts: () => false,
+  openGoogle: null,
+  takeGoogleReturn: () => null,
   clearProviderState: async () => {
     if (!googleReady) {
       return;

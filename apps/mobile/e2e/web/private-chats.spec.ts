@@ -117,6 +117,7 @@ async function somebody(browser: Browser, sent: string[]): Promise<Person> {
 /** Signs in as a person does, on the way to the chats. */
 async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/sign-in?next=/chats');
+  await page.getByTestId(auth.emailOpen).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
@@ -632,6 +633,7 @@ async function firstTextWaits(browser: Browser): Promise<void> {
     const there = b.page;
     await signOut(there);
     await there.goto('/sign-in?next=/explore');
+    await there.getByTestId(auth.emailOpen).click();
     await there.getByTestId(auth.emailField).fill(b.email);
     await there.getByTestId(auth.emailContinue).click();
     await there.getByTestId(auth.codeField).fill(await readCode(there.request, b.email));
