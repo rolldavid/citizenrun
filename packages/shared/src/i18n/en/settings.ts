@@ -22,7 +22,7 @@ export const settings = {
     contentPolicy: 'Content policy',
     calendar: 'Calendar feeds',
     blocked: 'Blocked accounts',
-    devices: 'Connected devices',
+    privateChats: 'Private chats',
   },
   logout: 'Log out',
   version: 'Version {{version}}',
@@ -84,6 +84,8 @@ export const settings = {
     logoutAll: 'Log out of every device',
     logoutAllTitle: 'Log out everywhere?',
     logoutAllBody: 'Every phone and browser signed in to this account is logged out, this one too.',
+    logoutAllBodyChats:
+      'Every phone and browser signed in to this account is logged out, this one too. Private chats on your other devices are removed.',
     logoutAllConfirm: 'Log out everywhere',
   },
   notifications: {

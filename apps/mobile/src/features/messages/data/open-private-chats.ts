@@ -8,7 +8,7 @@ import {
   oneOfMany,
 } from '@citizenrun/messaging/protected/client';
 import type { HttpPostHost, PostRequest } from '@citizenrun/messaging/protected/client';
-import { ApiError, apiFetch, newId, readingBodyWith } from '@citizenrun/shared';
+import { ApiError, CHAT_DEVICE_HEADER, apiFetch, newId, readingBodyWith } from '@citizenrun/shared';
 import type { ConversationView, Me } from '@citizenrun/shared';
 import {
   acceptConversation,
@@ -20,6 +20,7 @@ import {
 } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 
+import { sayBlocked } from '@/lib/block-words';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import {
@@ -68,13 +69,19 @@ function heardPaused(): void {
   if (me !== undefined && privateStandingOf(me) === 'open') readAgain(client, liveKeys.me());
 }
 
-async function request({ method, path, query, body, mostBytes }: PostRequest): Promise<unknown> {
+/** `device`: from which it comes. The server refuses it in the session of another one. */
+async function request(
+  { method, path, query, body, mostBytes }: PostRequest,
+  device: string,
+): Promise<unknown> {
   const asked = new URLSearchParams(query).toString();
   const init: RequestInit = {
     method,
-    ...(method === 'GET'
-      ? {}
-      : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    headers: {
+      [CHAT_DEVICE_HEADER]: device,
+      ...(method === 'GET' ? {} : { 'Content-Type': 'application/json' }),
+    },
+    ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),
   };
   try {
     return await apiFetch<unknown>(
@@ -97,8 +104,7 @@ function later(after: number, work: () => void): () => void {
   };
 }
 
-const connection: HttpPostHost = {
-  request,
+const connection: Omit<HttpPostHost, 'request'> = {
   now: seconds,
   later,
   download: async (url, mostBytes) => {
@@ -137,10 +143,10 @@ function onlyWhile(isStillHere: () => boolean): OnlyHere {
     };
 }
 
-function connectionOf(onlyHere: OnlyHere): HttpPostHost {
+function connectionOf(onlyHere: OnlyHere, device: () => string): HttpPostHost {
   return {
     ...connection,
-    request: onlyHere(connection.request),
+    request: onlyHere((asked: PostRequest) => request(asked, device())),
     download: onlyHere(connection.download),
     accept: onlyHere(connection.accept),
     block: onlyHere(connection.block),
@@ -294,9 +300,19 @@ function chatsElsewhere(
 }
 
 /** What the person's other devices call this one. The words go to them alone, encrypted. */
-function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
+export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
   const { t } = getI18n();
-  return runsIn === null ? t('sealed:device.web') : t('sealed:device.browserOn', runsIn);
+  if (runsIn === null) return t('sealed:device.web');
+  switch (runsIn.system) {
+    case 'Mac':
+    case 'Chromebook':
+      return t('sealed:device.browserOnA', runsIn);
+    case 'iPhone':
+    case 'iPad':
+      return t('sealed:device.browserOnAn', runsIn);
+    default:
+      return t('sealed:device.browserOn', runsIn);
+  }
 }
 
 /** What such chats have beside their answers: no news, and nobody to hide. */
@@ -319,7 +335,6 @@ function run(account: string, isFresh: boolean): void {
   // This page may be the next to run them just as another one signs out: nothing is begun again then.
   const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
   const onlyHere = onlyWhile(isStillHere);
-  const post = connectionOf(onlyHere);
 
   const pages = oneOfMany({
     host: { locks: parts.locks, openChannel: parts.openChannel, newId },
@@ -337,7 +352,11 @@ function run(account: string, isFresh: boolean): void {
           {
             openCore: parts.openCore,
             store,
-            openPost: (device) => httpPost(post, device),
+            openPost: (thisDevice) =>
+              httpPost(
+                connectionOf(onlyHere, () => thisDevice().device),
+                thisDevice,
+              ),
             now: seconds,
             later,
             newId,
@@ -367,7 +386,19 @@ function run(account: string, isFresh: boolean): void {
       for (const listener of [...listeners]) listener();
     },
   });
-  const chats = chatsThrough(pages);
+  const asked = chatsThrough(pages);
+  const chats: ProtectedChats = {
+    ...asked,
+    // Both are words about somebody: an older one from outside of the chats takes neither back.
+    block: (word) => {
+      sayBlocked(word.person);
+      return asked.block(word);
+    },
+    report: (word) => {
+      sayBlocked(word.person);
+      return asked.report(word);
+    },
+  };
   const waiting = tryWaiting(account, chats, () => {
     refreshConversationLists(queryClient.get(), null);
   });

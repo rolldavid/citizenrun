@@ -48,7 +48,7 @@ describe('withNotes', () => {
     ] as const;
     const rows = withNotes(ROWS, notes, idOf, false, CTX);
     expect(keys(rows)).toEqual(['s', 'a', 'note:1', 'b', 'seen', 'note:2']);
-    expect(rows[2]).toMatchObject({ text: "Ben's numbers have changed." });
+    expect(rows[2]).toMatchObject({ text: "Ben's encryption has changed." });
   });
 
   it('keeps a note whose message is not held yet back, and the first one until all is read', () => {

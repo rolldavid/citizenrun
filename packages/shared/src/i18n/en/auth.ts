@@ -33,10 +33,6 @@ export const auth = {
     legal:
       'By continuing, you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.',
   },
-  emailReminder: {
-    text: 'Add an email in case you lose your passkey.',
-    go: 'Add email',
-  },
   passkey: {
     create: 'Create account',
     signIn: 'Sign in',

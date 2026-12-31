@@ -96,10 +96,12 @@ export function withSealedRows(
     if (!isTheirs) return row;
     // The words of before, where there are any, say more than that the rest cannot be read.
     const isNotOpened = chat.isNotOpened && chat.last === null;
+    const isTooOld = chat.isTooOld && chat.last === null;
     return {
       ...row,
       thread: withLast(row.thread, chat),
       ...(isNotOpened ? { isNotOpened } : {}),
+      ...(isTooOld ? { isTooOld } : {}),
       ...unsentOf(chat),
     };
   });

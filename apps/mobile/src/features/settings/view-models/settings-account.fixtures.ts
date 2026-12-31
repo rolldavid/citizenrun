@@ -75,6 +75,7 @@ function readyWith(
       addEmail,
       reauth: REAUTH_CLOSED,
       logoutAll,
+      chatsElsewhere: null,
       onOpenAddEmail: noop,
       onCloseAddEmail: noop,
       onLogoutAll: noop,
@@ -85,6 +86,13 @@ function readyWith(
 }
 
 export const accountWithEmail = readyWith(fixtureMe()) satisfies SettingsAccountViewModel;
+
+const withEmail = readyWith(fixtureMe());
+
+export const accountWithChats = {
+  ...withEmail,
+  data: { ...withEmail.data, chatsElsewhere: 'removed' },
+} satisfies SettingsAccountViewModel;
 
 export const accountLongText = readyWith(
   fixtureMe({ email: LONG_TEXT.email }),

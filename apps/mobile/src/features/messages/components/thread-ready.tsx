@@ -86,7 +86,7 @@ export function ReadyThread({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [removeId, setRemoveId] = useState<string | null>(null);
   const [removeOpen, setRemoveOpen] = useState(false);
-  // Counts the sends of this visit: each one brings the newest message into view.
+  // Counts the sends of this visit, and the deletions: each one brings the newest message into view.
   const [sent, setSent] = useState(0);
 
   useThreadToast(toast);
@@ -338,6 +338,8 @@ export function ReadyThread({
         }}
         onConfirm={() => {
           setDeleteOpen(false);
+          // A text that came in at this moment keeps the chat here, and is to be seen.
+          setSent((count) => count + 1);
           data.onDeleteConversation();
         }}
       />

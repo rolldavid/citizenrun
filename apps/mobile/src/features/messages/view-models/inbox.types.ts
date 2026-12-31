@@ -14,10 +14,14 @@ export type { ChatKind, ChatThread, ChatsFilter };
 export type ChatEntry = {
   thread: ChatThread;
   href: Href;
+  /** Somebody who writes for the first time, and waits for an answer. */
+  asks?: boolean;
   /** Its first words are kept from sight until the person answers. */
   isHidden?: boolean;
   /** This device cannot open the chat, and holds no text of it. */
   isNotOpened?: boolean;
+  /** Something came to it that this version of the app cannot read, and there is no other text. */
+  isTooOld?: boolean;
   /** A private chat this device has no word of, or not yet: nothing is said about its texts. */
   isSilent?: boolean;
   /** The newest text is an own one that has not left: it waits, or it goes no more until it is asked for. */

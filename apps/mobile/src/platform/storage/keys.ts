@@ -13,6 +13,7 @@ import type {
   PendingAction,
   PendingActionRecord,
   PrivateChatsNote,
+  RemindersSeen,
   SessionEpoch,
   StorageKey,
   ThemeChoice,
@@ -237,8 +238,9 @@ export function isSessionEpoch(value: unknown): value is SessionEpoch {
 
 function isSaidYes(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false;
-  const { chat, message } = value as { chat?: unknown; message?: unknown };
-  return typeof chat === 'string' && typeof message === 'string';
+  const { chat, message, keysSince } = value as Record<string, unknown>;
+  const isWhole = typeof chat === 'string' && typeof message === 'string';
+  return isWhole && (keysSince === undefined || typeof keysSince === 'number');
 }
 
 function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
@@ -262,6 +264,29 @@ export function privateChatsNotesIn(
     isStorageKey(key) && key.startsWith(PRIVATE_CHATS_OF) && isPrivateChatsNote(value)
       ? [{ person: key.slice(PRIVATE_CHATS_OF.length), ...value }]
       : [],
+  );
+}
+
+function isReminderSeen(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('count' in value) || !('lastAt' in value)) return false;
+  return Number.isSafeInteger(value.count) && Number(value.count) > 0 && isIsoInstant(value.lastAt);
+}
+
+function isRemindersSeen(value: unknown): value is RemindersSeen {
+  if (typeof value !== 'object' || value === null || !('person' in value)) return false;
+  if (!isMatch(value.person, UUID)) return false;
+  if ('chats' in value && !isReminderSeen(value.chats)) return false;
+  if ('email' in value && !isReminderSeen(value.email)) return false;
+  if (!('shown' in value)) return true;
+  const { shown } = value;
+  return (
+    typeof shown === 'object' &&
+    shown !== null &&
+    'kind' in shown &&
+    (shown.kind === 'chats' || shown.kind === 'email') &&
+    'at' in shown &&
+    isIsoInstant(shown.at)
   );
 }
 
@@ -367,6 +392,13 @@ export const STORAGE_KEY_RULES = {
     userData: false,
     isValid: isIsoInstant,
     isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
+    normalize: asIs,
+  },
+  'reminders.seen': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isRemindersSeen,
+    isExpired: neverExpires,
     normalize: asIs,
   },
   'passkey.used': {
