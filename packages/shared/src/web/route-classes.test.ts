@@ -142,6 +142,7 @@ describe('routeClassOf', () => {
       ],
       public: ['/', '/explore', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
       auth: ['/welcome', '/sign-in'],
+      return: ['/sign-in/google'],
       onboarding: [
         '/onboarding/photo',
         '/onboarding/handle',

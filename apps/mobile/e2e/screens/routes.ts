@@ -4169,6 +4169,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-account-account-passkeys',
+    path: '/dev/screens/settings-account/accountPasskeys',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-passkey-only',
+    path: '/dev/screens/settings-account/accountPasskeyOnly',
+    auth: 'none',
+  },
+  {
     id: 'settings-account-account-no-email',
     path: '/dev/screens/settings-account/accountNoEmail',
     auth: 'none',

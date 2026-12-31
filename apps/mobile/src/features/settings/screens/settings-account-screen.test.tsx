@@ -120,7 +120,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(12);
+    expect(Object.keys(FIXTURES)).toHaveLength(14);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -163,13 +163,89 @@ describe('SettingsAccountScreenView', () => {
     ).toEqual(['Google', 'Apple', 'Email code']);
   });
 
+  it('passkeys, each with the day it was added and a way off', () => {
+    const onRemove = vi.fn();
+    const onAskRemovePasskey = vi.fn();
+    const { ways } = fixtures.accountPasskeys.data;
+    draw(
+      withData(fixtures.accountPasskeys, {
+        ways: {
+          ...ways,
+          onAskRemovePasskey,
+          passkeys: ways.passkeys.map((row, index) => (index === 0 ? { ...row, onRemove } : row)),
+        },
+      }),
+    );
+    expect(screen.getAllByTestId('settings.account-passkey').map((row) => row.textContent)).toEqual(
+      [
+        expect.stringMatching(/^Fixture Passwords Added January 4, 2027/),
+        expect.stringMatching(/^Passkey Added January 12, 2027/),
+      ],
+    );
+    expect(screen.getByTestId('settings.account-add-passkey').textContent).toBe(
+      'Add another passkey',
+    );
+    // The browser has a challenge by the time of the yes, and nothing is taken off before it.
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Fixture Passwords' }));
+    expect(onAskRemovePasskey).toHaveBeenCalledTimes(1);
+    const dialog = screen.getByRole('alertdialog', { name: 'Remove Fixture Passwords?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(onRemove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Fixture Passwords' }));
+    fireEvent.click(screen.getByTestId('settings.account-remove-confirm'));
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the address or Google off, each after a question', () => {
+    const onRemoveEmail = vi.fn();
+    const onRemoveGoogle = vi.fn();
+    const base = withMe(fixtures.accountPasskeys, { signInMethods: ['google'] });
+    draw(withData(base, { ways: { ...base.data.ways, onRemoveEmail, onRemoveGoogle } }));
+    fireEvent.click(screen.getByTestId('settings.account-remove-email'));
+    fireEvent.click(screen.getByTestId('settings.account-remove-confirm'));
+    expect(onRemoveEmail).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('settings.account-remove-google'));
+    fireEvent.click(screen.getByTestId('settings.account-remove-confirm'));
+    expect(onRemoveGoogle).toHaveBeenCalledTimes(1);
+  });
+
+  it('the last way in has no way off', () => {
+    draw(fixtures.accountPasskeyOnly);
+    expect(screen.getAllByTestId('settings.account-passkey')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
+    expect(screen.getByTestId('settings.account-add-email').textContent).toBe('Add email');
+  });
+
+  it('offers no passkey where there can be none, and nothing without a connection', () => {
+    const { ways } = fixtures.accountWithEmail.data;
+    draw(withData(fixtures.accountWithEmail, { ways: { ...ways, onAddPasskey: null } }));
+    expect(screen.queryByTestId('settings.account-add-passkey')).toBeNull();
+    const onAddPasskey = vi.fn();
+    const base = withData(fixtures.accountPasskeys, { ways: { ...ways, onAddPasskey } });
+    draw(base);
+    fireEvent.click(screen.getByTestId('settings.account-add-passkey'));
+    expect(onAddPasskey).toHaveBeenCalledTimes(1);
+    draw({ ...base, stale: true });
+    fireEvent.click(screen.getByTestId('settings.account-add-passkey'));
+    expect(onAddPasskey).toHaveBeenCalledTimes(1);
+  });
+
+  it('says why a way in was not changed', () => {
+    const { ways } = fixtures.accountPasskeys.data;
+    draw(withData(fixtures.accountPasskeys, { ways: { ...ways, errorCode: 'passkey_here' } }));
+    expect(toasts.show).toHaveBeenCalledWith({
+      kind: 'error',
+      text: 'This device already has your passkey.',
+    });
+  });
+
   it('no email', () => {
     const onOpenAddEmail = vi.fn();
     const root = draw(withData(fixtures.accountNoEmail, { onOpenAddEmail }));
     expect(screen.queryByTestId('settings.account-email')).toBeNull();
     const row = screen.getByTestId('settings.account-add-email');
-    expect(row.textContent).toBe('Add an email');
-    expect(screen.getByRole('button', { name: 'Add an email' })).toBe(row);
+    expect(row.textContent).toBe('Add email');
+    expect(screen.getByRole('button', { name: 'Add email' })).toBe(row);
     fireEvent.click(row);
     expect(onOpenAddEmail).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('settings.account-method-apple').textContent).toBe('Apple');
@@ -179,7 +255,7 @@ describe('SettingsAccountScreenView', () => {
     const waiting = vi.fn();
     draw({ ...withData(fixtures.accountNoEmail, { onOpenAddEmail: waiting }), stale: true });
     const offline = screen.getByTestId('settings.account-add-email');
-    expect(offline.textContent).toBe('Add an email Needs a connection');
+    expect(offline.textContent).toBe('Add email Needs a connection');
     expect(offline.getAttribute('role')).toBeNull();
     fireEvent.click(offline);
     expect(waiting).not.toHaveBeenCalled();
@@ -205,7 +281,7 @@ describe('SettingsAccountScreenView', () => {
   it('the add-email sheet', () => {
     draw(fixtures.accountAddEmailCode);
     const sheet = screen.getByTestId('auth.add-email-sheet');
-    expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe('Add an email');
+    expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe('Add email');
 
     // Closing the sheet is the view-model's to do.
     const onCloseAddEmail = vi.fn();
@@ -220,7 +296,7 @@ describe('SettingsAccountScreenView', () => {
       [1440, 900],
     ] as const) {
       showAt(fixtures.accountAddEmailCode, width, height);
-      const sheet = screen.getByRole('dialog', { name: 'Add an email' });
+      const sheet = screen.getByRole('dialog', { name: 'Add email' });
       expect(sheet, String(width)).toBe(screen.getByTestId('auth.add-email-sheet'));
       // The grabber, and the name it closes by, belong to the phone's sheet alone. The scrim
       // behind the frame carries the same word, so the frame is where the name is looked for.

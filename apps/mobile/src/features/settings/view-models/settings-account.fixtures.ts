@@ -9,6 +9,7 @@ import type { SettingsAccountViewModel } from './settings-account.types';
 type Ready = Extract<SettingsAccountViewModel, { status: 'ready' }>;
 type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'];
 type AddEmail = AccountData['addEmail'];
+type Ways = AccountData['ways'];
 type LogoutAll = AccountData['logoutAll'];
 
 const EMAIL_IDLE: AddEmail['email'] = {
@@ -34,6 +35,26 @@ const REAUTH_CLOSED = {
   code: null,
 } satisfies ReauthViewModel;
 
+const WAYS: Ways = {
+  passkeys: [],
+  onAddPasskey: noop,
+  onAskRemovePasskey: noop,
+  onRemoveEmail: null,
+  onRemoveGoogle: null,
+  change: null,
+  errorCode: null,
+};
+
+const PASSKEYS: Ways['passkeys'] = [
+  {
+    id: 'Zmlyc3Q',
+    manager: 'Fixture Passwords',
+    createdAt: '2027-01-04T18:00:00.000Z',
+    onRemove: noop,
+  },
+  { id: 'c2Vjb25k', manager: null, createdAt: '2027-01-12T18:00:00.000Z', onRemove: noop },
+];
+
 const LOGOUT_ALL_IDLE: LogoutAll = { status: 'idle', errorCode: null };
 
 function noEmail(): Me {
@@ -44,11 +65,13 @@ function readyWith(
   me: Me,
   addEmail: AddEmail = CLOSED,
   logoutAll: LogoutAll = LOGOUT_ALL_IDLE,
+  ways: Ways = WAYS,
 ): Ready {
   return {
     status: 'ready',
     data: {
       me,
+      ways,
       addEmail,
       reauth: REAUTH_CLOSED,
       logoutAll,
@@ -65,6 +88,22 @@ export const accountWithEmail = readyWith(fixtureMe()) satisfies SettingsAccount
 
 export const accountLongText = readyWith(
   fixtureMe({ email: LONG_TEXT.email }),
+) satisfies SettingsAccountViewModel;
+
+/** Two passkeys and an address: each can be taken off. */
+export const accountPasskeys = readyWith(
+  fixtureMe({ signInMethods: ['email'], passkeyCount: 2 }),
+  CLOSED,
+  LOGOUT_ALL_IDLE,
+  { ...WAYS, passkeys: PASSKEYS, onRemoveEmail: noop },
+) satisfies SettingsAccountViewModel;
+
+/** One passkey and nothing else: it stays. */
+export const accountPasskeyOnly = readyWith(
+  fixtureMe({ email: null, signInMethods: [], passkeyCount: 1 }),
+  CLOSED,
+  LOGOUT_ALL_IDLE,
+  { ...WAYS, passkeys: PASSKEYS.slice(0, 1).map((row) => ({ ...row, onRemove: null })) },
 ) satisfies SettingsAccountViewModel;
 
 export const accountNoEmail = readyWith(noEmail()) satisfies SettingsAccountViewModel;

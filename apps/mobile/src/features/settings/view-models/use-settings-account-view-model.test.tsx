@@ -10,6 +10,7 @@ import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
+import { MADE, passkeyFake } from '@/test/platform/passkey';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -216,5 +217,193 @@ describe('useSettingsAccountViewModel', () => {
     });
 
     expect(dataOf(hook.result.current).addEmail).toMatchObject({ stage: 'closed', code: null });
+  });
+});
+
+// D-1231
+describe('the ways in', () => {
+  const PASSKEY = {
+    id: 'Zmlyc3Q',
+    manager: 'Fixture Passwords',
+    syncs: true,
+    createdAt: '2027-01-04T18:00:00.000Z',
+    lastUsedAt: null,
+  };
+  const CHALLENGE = {
+    challenge: 'c'.repeat(43),
+    rpId: 'app.example.test',
+    userHandle: 'aGFuZGxl',
+    // The second was taken off a while ago: it is never asked for here.
+    passkeys: [
+      { id: PASSKEY.id, transports: [] },
+      { id: 'cmVtb3ZlZA', transports: [] },
+    ],
+    expiresAt: '2099-01-15T12:05:00.000Z',
+  };
+  const LATE = '2099-01-01T00:00:00.000Z';
+  const done = { kind: 'empty', status: 204 } as const;
+
+  function person(over: Partial<Me>): Me {
+    const me = fixtureMe(over);
+    return { ...me, session: { ...me.session, sensitiveActionsUntil: LATE } };
+  }
+
+  function open(me: Me, after: Me, routes: Parameters<ApiStub['use']>[0]) {
+    passkeyFake.support();
+    stub.use([
+      { method: 'POST', path: '/v1/auth/passkey/challenge', reply: json(200, CHALLENGE) },
+      {
+        method: 'GET',
+        path: '/v1/me/passkeys',
+        reply: json(200, { passkeys: [PASSKEY] }),
+      },
+      { method: 'GET', path: '/v1/me', reply: json(200, after) },
+      ...routes,
+    ]);
+    writeMeToCache(queryClient.get(), me);
+    return renderHookWithClient(() => useSettingsAccountViewModel());
+  }
+
+  const asked = (): string[] =>
+    stub.requests
+      .filter(({ path }) => path !== '/v1/me')
+      .map(({ method, path }) => `${method} ${path}`);
+
+  it('adds a passkey under the username, and shows it', async () => {
+    const before = person({ handle: 'fixture_person', signInMethods: ['email'] });
+    const hook = open(before, { ...before, passkeyCount: 1 }, [
+      { method: 'POST', path: '/v1/me/passkeys', reply: done },
+    ]);
+    act(() => {
+      dataOf(hook.result.current).ways.onAddPasskey?.();
+    });
+    expect(dataOf(hook.result.current).ways.change).toEqual({ kind: 'adding' });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.passkeys).toMatchObject([
+        { id: PASSKEY.id, manager: 'Fixture Passwords' },
+      ]);
+    });
+    expect(passkeyFake.calls[0]).toMatchObject({ op: 'make', username: 'fixture_person' });
+    expect(requestsTo('POST', '/v1/me/passkeys').map((request) => request.body)).toEqual([
+      { challenge: CHALLENGE.challenge, credential: MADE.credential, givesSecret: true },
+    ]);
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.change).toBeNull();
+    });
+    expect(dataOf(hook.result.current).ways.errorCode).toBeNull();
+  });
+
+  it.each([
+    ['closed', null],
+    ['here', 'passkey_here'],
+    ['failed', 'generic'],
+  ] as const)('adds nothing where the browser says %s', async (kind, errorCode) => {
+    const me = person({ signInMethods: ['email'] });
+    const hook = open(me, me, []);
+    passkeyFake.scriptMade({ kind });
+    act(() => {
+      dataOf(hook.result.current).ways.onAddPasskey?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.change).toBeNull();
+    });
+    expect(dataOf(hook.result.current).ways.errorCode).toBe(errorCode);
+    expect(asked()).toEqual(['POST /v1/auth/passkey/challenge']);
+  });
+
+  it('asks for a sign-in first where the last one is too long ago', () => {
+    const me = fixtureMe({ signInMethods: ['email'] });
+    const old = {
+      ...me,
+      session: { ...me.session, sensitiveActionsUntil: '2020-01-01T00:00:00Z' },
+    };
+    const hook = open(old, old, []);
+    act(() => {
+      dataOf(hook.result.current).ways.onAddPasskey?.();
+    });
+    expect(dataOf(hook.result.current).reauth.open).toBe(true);
+    expect(passkeyFake.calls).toEqual([]);
+    expect(requestsTo('POST', '/v1/auth/passkey/challenge')).toEqual([]);
+  });
+
+  it('takes a passkey off after the touch of one', async () => {
+    const before = person({ signInMethods: ['email'], passkeyCount: 1 });
+    const hook = open(before, { ...before, passkeyCount: 0 }, [
+      { method: 'POST', path: '/v1/auth/passkey/prove', reply: done },
+      { method: 'DELETE', path: `/v1/me/passkeys/${PASSKEY.id}`, reply: done },
+    ]);
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+    });
+    act(() => {
+      dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.passkeys).toEqual([]);
+    });
+    expect(asked().slice(1, 4)).toEqual([
+      'POST /v1/auth/passkey/challenge',
+      'POST /v1/auth/passkey/prove',
+      `DELETE /v1/me/passkeys/${PASSKEY.id}`,
+    ]);
+    expect(passkeyFake.calls).toMatchObject([{ op: 'touch', passkeys: [PASSKEY.id] }]);
+  });
+
+  it('takes nothing off where the window is closed', async () => {
+    const me = person({ signInMethods: ['email'], passkeyCount: 1 });
+    const hook = open(me, me, []);
+    passkeyFake.scriptTouches({ kind: 'closed' });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+    });
+    act(() => {
+      dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.change).toBeNull();
+    });
+    expect(dataOf(hook.result.current).ways.errorCode).toBeNull();
+    expect(asked().filter((request) => !request.endsWith('/challenge'))).toEqual([
+      'GET /v1/me/passkeys',
+    ]);
+  });
+
+  it('takes the address off, and says why where the server does not', async () => {
+    const before = person({ signInMethods: ['email'], passkeyCount: 1 });
+    const hook = open(before, { ...before, email: null, signInMethods: [] }, [
+      { method: 'DELETE', path: '/v1/me/sign-in-methods/email', reply: done },
+    ]);
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    act(() => {
+      dataOf(hook.result.current).ways.onRemoveEmail?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).me.email).toBeNull();
+    });
+    // What is left cannot be taken off.
+    expect(dataOf(hook.result.current).ways.onRemoveEmail).toBeNull();
+    expect(dataOf(hook.result.current).ways.passkeys[0]?.onRemove).toBeNull();
+  });
+
+  it('says why the server refused', async () => {
+    const me = person({ signInMethods: ['email'], passkeyCount: 1 });
+    const hook = open(me, me, [
+      {
+        method: 'DELETE',
+        path: '/v1/me/sign-in-methods/email',
+        reply: apiError(409, 'last_sign_in_method'),
+      },
+    ]);
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('ready');
+    });
+    act(() => {
+      dataOf(hook.result.current).ways.onRemoveEmail?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ways.errorCode).toBe('last_sign_in_method');
+    });
   });
 });

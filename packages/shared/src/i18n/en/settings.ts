@@ -59,13 +59,21 @@ export const settings = {
   },
   account: {
     email: 'Email',
-    addEmail: 'Add an email',
+    addEmail: 'Add email',
     methods: 'How you sign in',
     method: {
       email: 'Email code',
       apple: 'Apple',
       google: 'Google',
+      passkey: 'Passkey',
     },
+    passkeyAdded: 'Added {{date}}',
+    addPasskey: 'Add a passkey',
+    addAnotherPasskey: 'Add another passkey',
+    passkeyHere: 'This device already has your passkey.',
+    remove: 'Remove',
+    removeNamed: 'Remove {{name}}',
+    removeTitle: 'Remove {{name}}?',
     emailStatus: {
       bounced: 'Email to this address is bouncing. Add another address or contact support.',
       complained:

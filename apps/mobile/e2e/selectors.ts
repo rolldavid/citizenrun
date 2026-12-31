@@ -18,6 +18,7 @@ export const SELECTORS = {
     passkeyCreate: 'auth.passkey-create',
     passkeySignIn: 'auth.passkey-sign-in',
     emailOpen: 'auth.email-open',
+    emailReminder: 'auth.email-reminder',
     emailField: 'auth.email-field',
     // What a visitor pressed before signing up, and the line that says it was done.
     waiting: 'auth.waiting',
@@ -525,6 +526,14 @@ export const SELECTORS = {
     accountMethodEmail: 'settings.account-method-email',
     accountMethodApple: 'settings.account-method-apple',
     accountMethodGoogle: 'settings.account-method-google',
+    accountPasskey: 'settings.account-passkey',
+    accountAddPasskey: 'settings.account-add-passkey',
+    accountRemovePasskey: 'settings.account-remove-passkey',
+    accountRemoveEmail: 'settings.account-remove-email',
+    accountRemoveGoogle: 'settings.account-remove-google',
+    accountRemoveDialog: 'settings.account-remove-dialog',
+    accountRemoveCancel: 'settings.account-remove-cancel',
+    accountRemoveConfirm: 'settings.account-remove-confirm',
     appearanceScreen: 'settings.appearance-screen',
     appearance: 'settings.appearance',
     appearanceOption: derived(
