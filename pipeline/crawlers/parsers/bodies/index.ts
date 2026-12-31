@@ -21,12 +21,34 @@ import type {
 import { schoolList } from './school.ts';
 import { AT_LARGE_LABEL, memberName, readMembers, roleOfTitle, seatLabelOf } from './members.ts';
 import type { BodyMember, MemberFamily } from './members.ts';
+import { refusesPartialOverVerifiedSize } from './district-cms.ts';
 import { readSentences } from './sentences.ts';
 import type { FindingTarget, SentenceField } from './sentences.ts';
 import { buildBoardPage, readBoardByWinnerKey } from './winner-key.ts';
 import type { BoardGovernmentKind } from './winner-key.ts';
 import { readAndSecondCheckBoard } from './winner-key-scorer.ts';
+import {
+  evaluateBoardFreshness,
+  extractPlainLineBoardBlock,
+  isDiligentCommunityMembersUrl,
+  parseDiligentCommunityMembers,
+} from './held-block.ts';
+import type { HeldBlockMember } from './held-block.ts';
 
+export {
+  extractWebsiteBuilderRoster,
+  extractWebsiteBuilderScriptUrls,
+  parseWebsiteBuilderJsonPayload,
+  stripWebsiteBuilderAddressSuffix,
+} from './websitebuilder.ts';
+export type {
+  WebsiteBuilderFoundMember,
+  WebsiteBuilderQuarantineReason,
+  WebsiteBuilderRole,
+  WebsiteBuilderRosterMember,
+  WebsiteBuilderRosterResult,
+} from './websitebuilder.ts';
+export { refusesPartialOverVerifiedSize } from './district-cms.ts';
 export type { CmsFamily } from './cms.ts';
 export { CMS_FAMILIES, cmsFamilyFromToken, cmsFamilyToken, detectCmsFamily } from './cms.ts';
 export {
@@ -58,7 +80,75 @@ export {
   seatLabelOf,
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
-export { termFromText, writtenDate } from './terms.ts';
+export {
+  extractServiceSince,
+  normalizeTermLabelText,
+  termDatePrecision,
+  termFromText,
+  writtenDate,
+} from './terms.ts';
+export type { TermDatePrecision, WrittenTerm } from './terms.ts';
+export {
+  compareNuxtWithRenderedRoster,
+  computeNuxtRosterDigest,
+  parseKyEmeetingBoardRecords,
+  parseNuxtSchoolBoardRoster,
+  reconcileKyBoardEvidence,
+} from './district-cms.ts';
+export type {
+  KyEmeetingParseResult,
+  KyMemberVoteRecord,
+  KyMotionLeadRecord,
+  KyPassedActionRecord,
+  KyProvisionalOathRecord,
+  KyRollCallMember,
+  KyVoteStatus,
+  NuxtBoardRosterMember,
+  NuxtBoardRosterResult,
+  NuxtRenderedComparison,
+  ReconciledKyBoardMember,
+  ReconciledKyBoardResult,
+} from './district-cms.ts';
+export {
+  checkCompleteMemberCardCoverage,
+  computeSchoolBoardChangeHash,
+  matchDistrictCandidateReferences,
+  parseBoundedSchoolMemberCards,
+} from './school-card-guard.ts';
+export type {
+  BoundedSchoolCardsResult,
+  CompleteCoverageCheckInput,
+  CompleteCoverageVerdict,
+  DistrictCandidateRefInput,
+  HeldSchoolCard,
+  MatchedDistrictCandidateRef,
+  ParsedSchoolMemberCard,
+  SchoolCardInput,
+} from './school-card-guard.ts';
+export {
+  QUARANTINED_SCHOOL_PORTALS,
+  SCHOOL_SUCCESSION_RULES,
+  joinLaSalleFilingToRoster,
+  reconcileDistrictBoardCount,
+  resolveSchoolSuccession,
+  triageSchoolObservations,
+  validateSchoolPortalJoin,
+} from './school-succession.ts';
+export type {
+  DistrictBoardCountInput,
+  DistrictBoardCountVerdict,
+  LaSalleFilingJoinInput,
+  LaSalleFilingJoinResult,
+  LaSalleRosterEntry,
+  QuarantinedPortalRule,
+  SchoolObservationClass,
+  SchoolObservationTriageItem,
+  SchoolObservationTriageSummary,
+  SchoolPortalJoinInput,
+  SchoolPortalJoinVerdict,
+  SchoolSuccessionResolution,
+  SchoolSuccessionRule,
+} from './school-succession.ts';
 export {
   boardSelectionBasis,
   extractBoardSizeHits,
@@ -83,7 +173,9 @@ export {
   extractPlainLineBoardBlock,
   hasHeldAddressCountyProof,
   inferBoardSizeFromProvedBlock,
+  isDiligentCommunityMembersUrl,
   isRefusalRedirectUrl,
+  parseDiligentCommunityMembers,
 } from './held-block.ts';
 export type {
   BoardFreshnessInput,
@@ -231,6 +323,53 @@ export type BodyPageRead = {
   readonly counts: Readonly<Record<string, number>>;
 };
 
+const NOT_SCHOOL_BOARD_CONTEXT_RE =
+  /\b(?:foundation|booster(?:s|\s+club)?|non[- ]?profit|advisory(?:\s+(?:board|committee|council))?|pta\b|pto\b|parent[- ]teacher\s+(?:association|organization))\b/iu;
+
+/**
+ * Classifies a page in a school-board context as `not_school_board` when URL path, `<title>`,
+ * `<h1>`, breadcrumb, or active nav identifies a foundation, booster, nonprofit, advisory, PTA,
+ * or PTO page — evaluated BEFORE stripping nav/header/breadcrumb elements.
+ */
+export function classifySchoolBoardNegativeContext(
+  html: string,
+  url: string,
+): 'not_school_board' | null {
+  try {
+    const path = new URL(url).pathname;
+    if (
+      /\/(?:[a-z0-9_-]*foundation[a-z0-9_-]*|booster[a-z0-9_-]*|pta|pto|nonprofit)\b/iu.test(path)
+    ) {
+      return 'not_school_board';
+    }
+  } catch {
+    // Ignore malformed URL.
+  }
+  const $ = load(html);
+  const titleText = $('title').first().text().replace(/\s+/gu, ' ').trim();
+  if (NOT_SCHOOL_BOARD_CONTEXT_RE.test(titleText)) return 'not_school_board';
+  const spacedText = (el: Parameters<typeof $>[0]): string => {
+    const clone = $(el).clone();
+    clone.find('li, a, span, div, p, h1, h2, h3, h4, h5, h6').each((_, child) => {
+      $(child).prepend(' ').append(' ');
+    });
+    return clone.text().replace(/\s+/gu, ' ').trim();
+  };
+  for (const el of $(
+    'h1, .breadcrumb, .breadcrumbs, [itemtype*="BreadcrumbList"], nav [aria-current="page"], nav .active > a, nav .current-menu-item > a, header .page-title',
+  ).toArray()) {
+    const txt = spacedText(el);
+    if (txt !== '' && NOT_SCHOOL_BOARD_CONTEXT_RE.test(txt)) return 'not_school_board';
+  }
+  for (const el of $('[aria-label]').toArray()) {
+    const aria = $(el).attr('aria-label') ?? '';
+    if (!/breadcrumb/i.test(aria)) continue;
+    const txt = spacedText(el);
+    if (txt !== '' && NOT_SCHOOL_BOARD_CONTEXT_RE.test(txt)) return 'not_school_board';
+  }
+  return null;
+}
+
 /**
  * Reads one HTML page registered for a body in `role`. A finding whose quote is not in the page's
  * main text, or whose value its quote does not state, is dropped (PIPE-grounding), and with it the
@@ -242,12 +381,19 @@ export function readBodyPage(page: {
   readonly role: GoverningBodyRole;
   readonly today: string;
   readonly schoolBoard?: { readonly seats: number; readonly districtNumber: boolean };
+  readonly schoolBoardClassification?: 'school_board' | 'not_school_board';
   readonly districtBoard?: { readonly district: string; readonly recent: boolean };
   readonly winnerKey?: {
     readonly kind: BoardGovernmentKind;
     readonly winners: readonly string[];
     readonly losers?: readonly string[];
     readonly left?: readonly string[];
+  };
+  readonly heldBlock?: {
+    readonly expectedSeats?: number | null;
+    readonly allowMayorPlusCouncil?: boolean;
+    readonly lastChangeDate?: string | null;
+    readonly newestMinutes?: { readonly date: string; readonly text: string } | null;
   };
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
@@ -261,14 +407,36 @@ export function readBodyPage(page: {
   const bumpCms = (reason: string, by = 1) => {
     if (by > 0) bump(`cms_${cmsToken}_${reason}`, by);
   };
-  const list = readMembers(
-    page.html,
-    page.url,
-    keys,
-    page.role === 'members' && page.districtBoard
-      ? { ...page.districtBoard, today: page.today }
-      : undefined,
-  );
+  // Respect negative school-board classifications (`not_school_board` / foundation page/nav/breadcrumb)
+  // through EVERY fallback so neither `council_roster` nor generic `readMembers` emits foundation trustees.
+  const negativeSchoolBoard =
+    page.schoolBoardClassification === 'not_school_board' ||
+    (page.schoolBoard !== undefined &&
+      classifySchoolBoardNegativeContext(page.html, page.url) === 'not_school_board');
+  const list = negativeSchoolBoard
+    ? {
+        family: null as MemberFamily | null,
+        members: [] as readonly BodyMember[],
+        skipped: {
+          unreadable_name: 0,
+          not_a_member: 0,
+          ungrounded: 0,
+          contact_in_quote: 0,
+          duplicate: 0,
+        },
+        tooMany: false,
+      }
+    : readMembers(
+        page.html,
+        page.url,
+        keys,
+        page.role === 'members' && page.districtBoard
+          ? { ...page.districtBoard, today: page.today }
+          : undefined,
+      );
+  if (negativeSchoolBoard) {
+    bump('not_school_board');
+  }
   // A generic table or council roster may already have the same members but fail placement:
   // a number in the school district name looked like an individual seat.
   // Preserve every successful generic reading and all named seat evidence.
@@ -279,13 +447,14 @@ export function readBodyPage(page: {
     page.schoolBoard !== undefined &&
     list.members.length > 0 &&
     list.members.length < page.schoolBoard.seats &&
-    (list.family === 'table' || list.family === 'council_roster');
+    (list.family === 'table' || list.family === 'council_roster' || list.family === 'district_cms');
   const atLargeDistrictCms =
     page.schoolBoard !== undefined &&
     list.family === 'district_cms' &&
     list.members.length > 0 &&
     list.members.every((m) => m.seat === null);
   const candidates =
+    !negativeSchoolBoard &&
     page.schoolBoard &&
     !list.tooMany &&
     (!list.members.length || numberedGeneric || incompleteGeneric || atLargeDistrictCms) &&
@@ -322,9 +491,20 @@ export function readBodyPage(page: {
     }
   }
   if (list.tooMany) bump('member_list_too_long');
-  const primaryMembers = school.length ? school : list.members;
+  // Refuse overwriting an explicitly verified school-board size with a partial district_cms /
+  // parentsquare count when no full-size reading was obtained.
+  const partialDistrictCmsRefused =
+    page.schoolBoard !== undefined &&
+    school.length === 0 &&
+    (list.family === 'district_cms' || list.family === 'parentsquare') &&
+    refusesPartialOverVerifiedSize(list.members.length, page.schoolBoard.seats);
+  const primaryMembers = school.length > 0 ? school : partialDistrictCmsRefused ? [] : list.members;
+  if (partialDistrictCmsRefused) {
+    bump('partial_count_refused');
+  }
   const winnerKeyMembers: BodyMember[] = [];
   if (
+    !negativeSchoolBoard &&
     primaryMembers.length === 0 &&
     !list.tooMany &&
     (page.role === 'members' || page.role === 'home') &&
@@ -367,7 +547,9 @@ export function readBodyPage(page: {
   }
   const schoolBlockMembers: BodyMember[] = [];
   let verifiedBoardSize: VerifiedPageBoardSize | null = null;
+  let schoolBlockRefused = false;
   if (
+    !negativeSchoolBoard &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
     !list.tooMany &&
@@ -388,7 +570,13 @@ export function readBodyPage(page: {
     const sizeMatchesExpected =
       block.verifiedBoardSize !== null &&
       (page.schoolBoard === undefined || block.members.length === page.schoolBoard.seats);
-    if (block.status === 'ok' && sizeMatchesExpected) {
+    if (
+      block.status === 'ok' &&
+      block.statedSize !== null &&
+      block.members.length !== block.statedSize
+    ) {
+      schoolBlockRefused = true;
+    } else if (block.status === 'ok' && sizeMatchesExpected) {
       for (const found of block.members) {
         const parsedName = memberName(found.nameText);
         if (parsedName === null) continue;
@@ -415,6 +603,8 @@ export function readBodyPage(page: {
   }
   const schoolLineMembers: BodyMember[] = [];
   if (
+    !negativeSchoolBoard &&
+    !schoolBlockRefused &&
     primaryMembers.length === 0 &&
     winnerKeyMembers.length === 0 &&
     schoolBlockMembers.length === 0 &&
@@ -472,6 +662,92 @@ export function readBodyPage(page: {
       }
     }
   }
+  const heldFallbackMembers: BodyMember[] = [];
+  let heldFallbackFamily: MemberFamily | null = null;
+  if (
+    !negativeSchoolBoard &&
+    !schoolBlockRefused &&
+    primaryMembers.length === 0 &&
+    winnerKeyMembers.length === 0 &&
+    schoolBlockMembers.length === 0 &&
+    schoolLineMembers.length === 0 &&
+    !list.tooMany &&
+    (page.role === 'members' || page.role === 'home')
+  ) {
+    const expectedSeats = page.heldBlock?.expectedSeats ?? page.schoolBoard?.seats ?? null;
+    const blockOptions = {
+      expectedSeats,
+      ...(page.heldBlock?.allowMayorPlusCouncil === undefined
+        ? {}
+        : { allowMayorPlusCouncil: page.heldBlock.allowMayorPlusCouncil }),
+    };
+    const isDiligent = isDiligentCommunityMembersUrl(page.url);
+    const block = isDiligent
+      ? parseDiligentCommunityMembers(page.html, page.url, blockOptions)
+      : extractPlainLineBoardBlock(page.html, blockOptions);
+
+    if (block.status === 'size_mismatch') {
+      bump('held_block_size_mismatch');
+    } else if (block.status === 'ok') {
+      const freshness = evaluateBoardFreshness({
+        today: page.today,
+        lastChangeDate: page.heldBlock?.lastChangeDate ?? null,
+        members: block.members,
+        pageHtmlOrText: page.html,
+        newestMinutes: page.heldBlock?.newestMinutes ?? null,
+      });
+      if (freshness.status === 'hold_expired') {
+        bump('held_block_expired');
+      } else if (!isDiligent && freshness.status !== 'proved_current') {
+        bump('held_block_unproved');
+      } else {
+        const fallbackFamily: MemberFamily =
+          page.schoolBoard !== undefined ? 'school_board' : 'council_roster';
+        const pickGroundedQuote = (member: HeldBlockMember): string | null => {
+          const splitPipe =
+            member.name.first !== null && member.name.last !== null
+              ? `${member.name.first} | ${member.name.last}`
+              : null;
+          const candidates = [member.quote, member.name.full, splitPipe].filter(
+            (v): v is string => v !== null && v.trim() !== '',
+          );
+          for (const cand of candidates) {
+            if (!looksPersonal(cand) && isQuoteGrounded(cand, keys)) return cand;
+          }
+          return null;
+        };
+        const grounded: BodyMember[] = [];
+        for (const member of block.members) {
+          const quote = pickGroundedQuote(member);
+          if (quote === null) continue;
+          const title = member.role ?? member.duty ?? null;
+          const termQuote =
+            member.termEnd !== null &&
+            !looksPersonal(member.quote) &&
+            isQuoteGrounded(member.quote, keys)
+              ? member.quote
+              : null;
+          grounded.push({
+            family: fallbackFamily,
+            name: member.name,
+            role: roleOfTitle(title, member.seat) ?? 'member',
+            title,
+            seat: member.seat,
+            termStart: member.termStart,
+            termEnd: member.termEnd,
+            memberPage: null,
+            quote,
+            termQuote,
+          });
+        }
+        // Only seat when every member in the size-verified block grounded cleanly.
+        if (grounded.length === block.members.length && grounded.length > 0) {
+          heldFallbackMembers.push(...grounded);
+          heldFallbackFamily = fallbackFamily;
+        }
+      }
+    }
+  }
   const resolvedMembers =
     winnerKeyMembers.length > 0
       ? winnerKeyMembers
@@ -479,7 +755,9 @@ export function readBodyPage(page: {
         ? schoolBlockMembers
         : schoolLineMembers.length > 0
           ? schoolLineMembers
-          : primaryMembers;
+          : heldFallbackMembers.length > 0
+            ? heldFallbackMembers
+            : primaryMembers;
   if (
     verifiedBoardSize === null &&
     resolvedMembers.length >= 3 &&
@@ -552,7 +830,9 @@ export function readBodyPage(page: {
           ? 'district_cms'
           : school.length > 0 || schoolLineMembers.length > 0
             ? 'school_board'
-            : list.family,
+            : heldFallbackFamily !== null
+              ? heldFallbackFamily
+              : list.family,
     members: resolvedMembers,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
     verifiedBoardSize,

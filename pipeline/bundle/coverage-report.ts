@@ -38,7 +38,7 @@ import { dataDir } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { readYamlFile } from '../lib/yaml.ts';
 import { readTemplateOutput } from '../templates/output.ts';
-import { CoverageStatsSchema } from './coverage.ts';
+import { CoverageStatsSchema, summarizeStateSeatCoverage } from './coverage.ts';
 import type { CoverageStats } from './coverage.ts';
 
 type StateStats = CoverageStats['states'][string];
@@ -366,6 +366,8 @@ const TYPE_HEADER =
   '| Office type | Offices | Pay known | Deadline known | Fee known | Signatures known | Where to file known | Results | High | Medium | Low | Complete | Partial | Minimal | |';
 const TYPE_RULE =
   '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+const SEAT_HEADER = '| Office kind | with_person | with_address | with_neither | on_hold |';
+const SEAT_RULE = '| --- | --- | --- | --- | --- |';
 const SUMMARY_HEADER =
   '| Jurisdiction | Offices | Placeholders | Complete | Partial | Minimal | Template | Rules | Filing adapter | Status |';
 const SUMMARY_RULE = '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |';
@@ -601,13 +603,32 @@ function stateSection(
   );
   body.push(cashLine(code, input.tallies));
 
+  const seatSummary = summarizeStateSeatCoverage(state.by_office_type);
+  if (seatSummary.hasSeatCounts) {
+    const pub = seatSummary.public;
+    const party = seatSummary.party;
+    const partyTotal =
+      party.seats_with_person +
+      party.seats_with_address +
+      party.seats_with_neither +
+      party.seats_on_hold;
+    const partySuffix =
+      partyTotal > 0
+        ? `; party committees apart: ${String(party.seats_with_person)} with_person, ${String(party.seats_with_address)} with_address, ${String(party.seats_with_neither)} with_neither`
+        : '';
+    body.push(
+      `- Seats: ${String(pub.seats_with_person)} with_person, ${String(pub.seats_with_address)} with_address, ${String(pub.seats_with_neither)} with_neither; ${String(pub.seats_on_hold)} on_hold${partySuffix}`,
+    );
+  }
+
   body.push('');
   if (state.offices.total === 0) {
     flags.push(true);
     body.push('No offices in this bundle: left out.');
   } else {
     body.push(TYPE_HEADER, TYPE_RULE);
-    for (const id of typeOrder(state, fileOrder)) {
+    const orderedTypes = typeOrder(state, fileOrder);
+    for (const id of orderedTypes) {
       const entry = state.by_office_type[id];
       if (entry === undefined) {
         continue;
@@ -615,6 +636,22 @@ function stateSection(
       const row = typeRow(id, entry, typeCounts(entry, input.tallies, code, id));
       flags.push(row.partial);
       body.push(row.line);
+    }
+    if (seatSummary.hasSeatCounts) {
+      body.push('', SEAT_HEADER, SEAT_RULE);
+      for (const id of orderedTypes) {
+        const entry = state.by_office_type[id];
+        if (entry === undefined) continue;
+        body.push(
+          cells([
+            id,
+            entry.seats_with_person === undefined ? NOT_KNOWN : String(entry.seats_with_person),
+            entry.seats_with_address === undefined ? NOT_KNOWN : String(entry.seats_with_address),
+            entry.seats_with_neither === undefined ? NOT_KNOWN : String(entry.seats_with_neither),
+            entry.seats_on_hold === undefined ? NOT_KNOWN : String(entry.seats_on_hold),
+          ]),
+        );
+      }
     }
   }
   return { body, partial: flags.some(Boolean), counts };

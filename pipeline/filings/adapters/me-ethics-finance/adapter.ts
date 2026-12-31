@@ -1,9 +1,13 @@
 // Maine Commission on Governmental Ethics and Election Practices candidate registrations adapter
 // (`me-ethics-finance`): reads the Commission's public campaign-finance candidate registration
-// CSV exports (reusing the public Confluence attachment discovery from `me-summary.ts` as well as
-// direct candidate registration CSVs from `mainecampaignfinance.com`) strictly in memory
-// (`transientStream: true`), strips all address, phone, email, and treasurer columns before
-// persisting a contact-free v1 JSON snapshot, and emits `committee_registered`.
+// CSV exports (reusing the public Confluence attachment discovery from `me-summary.ts` strictly
+// filtered to candidate registration reports — excluding `Transactions` dumps and `Primary
+// Cash-on-Hand` summaries) strictly in memory (`transientStream: true`), strips all address,
+// phone, email, and treasurer columns before persisting a contact-free v1 JSON snapshot, and emits
+// `committee_registered`.
+//
+// Fails visibly on blocked cross-host redirects or zero usable registration files so the runner
+// preserves the last good snapshot instead of writing an empty `records: []` snapshot.
 import { createHash } from 'node:crypto';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { novemberElectionDay } from '@citizenrun/rules';
@@ -14,6 +18,8 @@ import {
   ME_ATTACHMENTS_URL,
   ME_BASE_URL,
   ME_MIN_ATTACHMENT_BYTES,
+  parseMeEditionTimestamp,
+  parseMeVersionWhen,
   resolveMeFinanceOffice,
 } from '../../../sources/finance/me-summary.ts';
 import type { MeAttachment } from '../../../sources/finance/me-summary.ts';
@@ -35,6 +41,12 @@ export const ME_ETHICS_FINANCE_STATE = 'ME';
 
 export const ME_ETHICS_DATA_DOWNLOAD_URL =
   'https://mainecampaignfinance.com/index.html#/dataDownload';
+
+/** Hosts allowed for Maine Ethics candidate-registration attachment downloads (no cross-host redirects). */
+export const ME_ETHICS_ALLOWED_HOSTS: ReadonlySet<string> = new Set([
+  'maplight.atlassian.net',
+  'mainecampaignfinance.com',
+]);
 
 /** Private contact / treasurer columns stripped in memory and never stored. */
 export const ME_ETHICS_FORBIDDEN_COLUMNS: readonly string[] = [
@@ -214,11 +226,27 @@ export function selectMeCandidateAttachments(text: string, today: string): MeAtt
         ? (obj['version'] as Record<string, unknown>)
         : {};
     const whenRaw = typeof version['when'] === 'string' ? version['when'] : '';
+    const editionTimestamp = parseMeEditionTimestamp(title, today);
+    const versionWhen = parseMeVersionWhen(whenRaw, today);
     const parsedDate = parseMeDate(whenRaw);
-    const versionDate = parsedDate !== null && parsedDate <= today ? parsedDate : null;
+    const versionDate =
+      versionWhen !== null
+        ? versionWhen.slice(0, 10)
+        : parsedDate !== null && parsedDate <= today
+          ? parsedDate
+          : null;
     ranked.push({
       priority,
-      attachment: { id, title, downloadUrl, fileSize, versionDate },
+      attachment: {
+        id,
+        title,
+        family: 'candidate_registrations',
+        downloadUrl,
+        fileSize,
+        editionTimestamp,
+        versionWhen,
+        versionDate,
+      },
     });
   }
   return ranked
@@ -235,6 +263,18 @@ function mapMeParty(raw: string | null): string | null {
   if (raw === null) return null;
   const key = raw.trim().toLowerCase();
   return Object.hasOwn(PARTY_MAP, key) ? (PARTY_MAP[key] ?? null) : null;
+}
+
+/** True only when `rawUrl` stays on HTTPS within `ME_ETHICS_ALLOWED_HOSTS`. */
+export function isAllowedMeDownloadUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === 'https:' && ME_ETHICS_ALLOWED_HOSTS.has(parsed.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** Resolves a Maine Ethics candidate record against `ParseContext` offices (statewide, legislative, county). */
@@ -312,16 +352,40 @@ export function extractMeEthicsCandidatesFromCsv(
   if (csvText.trimStart().startsWith('<')) {
     throw new FilingFormatError('expected ME Ethics CSV, received HTML');
   }
+  let headers: string[] = [];
   let records: Record<string, string>[];
   try {
     records = parseCsv<Record<string, string>>(csvText, {
-      columns: (header: string[]) => header.map(normaliseHeader),
+      columns: (header: string[]) => {
+        headers = header.map(normaliseHeader);
+        return headers;
+      },
       skip_empty_lines: true,
       relax_column_count: true,
       bom: true,
     });
   } catch {
     throw new FilingFormatError('ME Ethics response is not valid CSV');
+  }
+
+  const headerSet = new Set(headers);
+  const looksLikeTransactionDump =
+    (headerSet.has('transaction_amount') ||
+      headerSet.has('contributor_name') ||
+      headerSet.has('payee_name')) &&
+    !headerSet.has('registration_date') &&
+    !headerSet.has('registered_date');
+  if (looksLikeTransactionDump) {
+    throw new FilingFormatError(
+      'ME Ethics CSV appears to be a transactions dump, not registrations',
+    );
+  }
+  if (
+    !headerSet.has('office') &&
+    !headerSet.has('office_sought') &&
+    !headerSet.has('office_name')
+  ) {
+    throw new FilingFormatError('ME Ethics CSV is missing required office column');
   }
 
   const byKey = new Map<string, MeEthicsCandidateRecord>();
@@ -521,12 +585,19 @@ function streamError(result: Exclude<StreamResult, { kind: 'streamed' }>): Filin
     case 'challenge':
       return new FilingFetchError('challenge');
     case 'error':
+      if (result.reason === 'redirect_refused') {
+        return new FilingFetchError('disallowed', 'ME Ethics blocked cross-host redirect');
+      }
+      return new FilingFetchError('fetch_failed');
     case 'not_modified':
       return new FilingFetchError('fetch_failed');
   }
 }
 
 async function readTransientText(fetcher: Fetcher, url: string): Promise<string> {
+  if (!isAllowedMeDownloadUrl(url)) {
+    throw new FilingFetchError('disallowed', 'ME Ethics attachment URL is on a disallowed host');
+  }
   const chunks: Uint8Array[] = [];
   let responseMeta: StreamMeta | null = null;
   const result = await fetcher.stream(
@@ -537,6 +608,7 @@ async function readTransientText(fetcher: Fetcher, url: string): Promise<string>
       purpose: `stream:${ME_ETHICS_FINANCE_SOURCE_ID}`,
       maxBytes: MAX_BYTES,
       transientStream: true,
+      followRedirect: isAllowedMeDownloadUrl,
     },
     async (body, meta) => {
       responseMeta = meta;
@@ -551,6 +623,9 @@ async function readTransientText(fetcher: Fetcher, url: string): Promise<string>
   if (result.kind !== 'streamed') {
     throw streamError(result);
   }
+  if (!isAllowedMeDownloadUrl(result.finalUrl)) {
+    throw new FilingFetchError('disallowed', 'ME Ethics blocked cross-host redirect');
+  }
   if (result.aborted || (responseMeta as StreamMeta | null)?.status !== 200) {
     throw new FilingFetchError('fetch_failed');
   }
@@ -559,7 +634,11 @@ async function readTransientText(fetcher: Fetcher, url: string): Promise<string>
 
 /**
  * Fetches Maine Ethics Commission weekly candidate-registration attachments strictly in memory,
- * strips all personal contact columns, and writes only the sanitized v1 JSON snapshot.
+ * excluding `Transactions` dumps and `Primary Cash-on-Hand` summaries, strips all personal contact
+ * columns, and writes only the sanitized v1 JSON snapshot.
+ *
+ * Fails visibly on blocked cross-host redirects or zero usable registration files rather than
+ * persisting an empty `records: []` snapshot.
  */
 export async function fetchMeEthicsFinance(
   ctx: AdapterContext,
@@ -569,11 +648,13 @@ export async function fetchMeEthicsFinance(
   const listText = await readTransientText(fetcher, ME_ATTACHMENTS_URL);
   const attachments = selectMeCandidateAttachments(listText, ctx.parse.today);
   if (attachments.length === 0) {
-    throw new FilingFormatError('ME Ethics attachment list contains no valid CSV attachments');
+    throw new FilingFormatError(
+      'ME Ethics attachment list contains no usable candidate registration CSV attachments',
+    );
   }
 
   let records: MeEthicsCandidateRecord[] = [];
-  let chosenUrl = ME_ATTACHMENTS_URL;
+  let chosenUrl: string | null = null;
   for (const attachment of attachments) {
     const csvText = await readTransientText(fetcher, attachment.downloadUrl);
     if (Buffer.byteLength(csvText, 'utf8') < ME_MIN_ATTACHMENT_BYTES) continue;
@@ -583,6 +664,12 @@ export async function fetchMeEthicsFinance(
       chosenUrl = attachment.downloadUrl;
       break;
     }
+  }
+
+  if (chosenUrl === null || records.length === 0) {
+    throw new FilingFormatError(
+      'ME Ethics fetch found zero usable candidate registration records; refusing to persist empty snapshot',
+    );
   }
 
   const payload: SanitizedSnapshot = { version: 1, records };

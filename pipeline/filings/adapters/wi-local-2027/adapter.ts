@@ -1,513 +1,936 @@
-// Wisconsin 2027 municipal spring election candidate filing adapter (`wi-local-2027`).
-// Streams both official clerk candidate filing PDFs in memory (Neenah Common Council candidate
-// listing and Eau Claire City Council candidate tracker), extracts text-layer rows into a UTF-8
-// JSON snapshot in `raw/filings/WI/` (leaving no raw PDFs in cache), and parses candidate filings
-// and noncandidacy notices through `parse.ts`. Never reports `listedEmpty` without a verified
-// clerk filing list.
-import { getDocumentProxy } from 'unpdf';
-import type { Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
+// Wisconsin 2027 local municipal filing adapter (April 6, 2027 Spring Election): reads direct
+// municipal clerk candidate lists (City of Neenah, City of Eau Claire) and structured per-clerk
+// collector payloads with strict per-clerk isolation so one healthy clerk NEVER masks a
+// broken/empty companion clerk and prior supported facts are preserved when a companion clerk
+// fails or refuses. Preserves both candidate filings and EL-163 noncandidacy receipts while
+// keeping judicial ethics (SEI) strictly separate.
+import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
+import { looksPersonal } from '@citizenrun/shared';
+import type { AllowedFilingRow, CandidacyStatusFromFiling } from '@citizenrun/shared';
+import { PAGE_MAX_BYTES } from '../../../lib/fetch/fetcher.ts';
+import { readInMemory } from '../../../lib/fetch/recipes/json-export.ts';
+import { filingKey } from '../../filing-key.ts';
+import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import type { AdapterContext, FilingAdapter, ParseResult, RawSnapshot } from '../../types.ts';
+import type {
+  AdapterContext,
+  FilingAdapter,
+  ParseResult,
+  ParsedFiling,
+  RawSnapshot,
+} from '../../types.ts';
 import {
-  EAU_CLAIRE_TRACKER_URL,
-  NEENAH_ELECTION_INFO_URL,
-  NEENAH_FILINGS_URL,
-  applyNoncandidacyGuard,
-  checkNeenahFilingUrlStaleness,
-  discoverNeenahFilingsPdfUrl,
-  parseEauClaireCandidateTracker,
-  parseNeenahCandidateFilings,
+  WI_LOCAL_2027_ELECTION_DATE,
+  WI_SPRING_2027_ELECTION_DATE,
+  extractPdfTextItems,
+  parseNeenahCandidateLogItems,
+  parseWiLocalClerkHtml,
 } from './parse.ts';
 import type {
-  EauClaireTrackerRowInput,
-  NeenahCandidateRowInput,
-  NeenahRosterSeat,
+  WiLocalActionEvent,
+  WiLocalCandidateRecord,
+  WiLocalDeclarationRecord,
+  WiLocalNoncandidacyNoticeEvent,
+  WiNoncandidacyReceipt,
 } from './parse.ts';
 
 export const WI_LOCAL_2027_SOURCE_ID = 'wi-local-2027';
-export const WI_LOCAL_2027_STATE = 'WI';
+export const WI_STATE = 'WI';
+export const WI_LOCAL_2027_SCHEMA = 'wi-local-2027/v1';
 
-const MAX_CLERK_PDF_BYTES = 10_000_000;
+const PDF_MAX_BYTES = 20_000_000;
+const DAILY_RECHECK_MS = 24 * 60 * 60 * 1000;
 
-export type WiLocal2027Envelope =
-  | {
-      readonly kind: 'neenah';
-      readonly sourceUrl?: string;
-      readonly versionDate?: string | null;
-      readonly staleWarning?: string | null;
-      readonly rosterSeats?: readonly NeenahRosterSeat[];
-      readonly entries: readonly NeenahCandidateRowInput[];
-    }
-  | {
-      readonly kind: 'eau_claire';
-      readonly sourceUrl?: string;
-      readonly entries: readonly EauClaireTrackerRowInput[];
-    }
-  | {
-      readonly kind: 'combined';
-      readonly neenah?: {
-        readonly sourceUrl?: string;
-        readonly versionDate?: string | null;
-        readonly staleWarning?: string | null;
-        readonly rosterSeats?: readonly NeenahRosterSeat[];
-        readonly entries: readonly NeenahCandidateRowInput[];
-      } | null;
-      readonly eauClaire?: {
-        readonly sourceUrl?: string;
-        readonly entries: readonly EauClaireTrackerRowInput[];
-      } | null;
-    };
+export type WiLocalClerkKey = 'neenah' | 'eau_claire';
 
-const NEENAH_DISTRICT_HEADING_RE =
-  /(?:^|\b)(?:District|Aldermanic\s+District)\s*(?:#|No\.?\s*)?([123])\b/iu;
-const NEENAH_NONCANDIDACY_RE = /\bnon[-\s]?candidacy\b/iu;
-const DATE_TOKEN_RE = /\b(\d{1,2}\/\d{1,2}\/\d{2,4})\b/gu;
+export type WiLocalClerkSourceSpec = {
+  readonly key: WiLocalClerkKey;
+  readonly jurisdictionName: string;
+  readonly indexUrl: string;
+  readonly fallbackAttachmentUrl: string;
+  readonly format: 'pdf' | 'html';
+  readonly allowedHosts: readonly string[];
+};
+
+/** Official Wisconsin municipal clerk sources for the April 6, 2027 Spring Election. */
+export const WI_LOCAL_2027_CLERKS: readonly WiLocalClerkSourceSpec[] = Object.freeze([
+  {
+    key: 'neenah',
+    jurisdictionName: 'City of Neenah',
+    indexUrl:
+      'https://www.ci.neenah.wi.us/departments/clerk/elections-voting/candidate-information/',
+    fallbackAttachmentUrl:
+      'https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-27-2026-1.pdf',
+    format: 'pdf',
+    allowedHosts: ['www.ci.neenah.wi.us', 'ci.neenah.wi.us'],
+  },
+  {
+    key: 'eau_claire',
+    jurisdictionName: 'City of Eau Claire',
+    indexUrl:
+      'https://www.eauclairewi.gov/government/our-divisions/city-clerk/elections/candidates',
+    fallbackAttachmentUrl:
+      'https://www.eauclairewi.gov/government/our-divisions/city-clerk/elections/candidates',
+    format: 'html',
+    allowedHosts: ['www.eauclairewi.gov', 'eauclairewi.gov'],
+  },
+]);
+
+export type WiLocalClerkOutcome =
+  | 'ok'
+  | 'listed_empty'
+  | 'disallowed'
+  | 'challenge'
+  | 'fetch_failed'
+  | 'format_error'
+  | 'parse_failed';
+
+export type WiLocalClerkLedger = {
+  readonly clerk: string;
+  readonly jurisdictionName: string;
+  readonly indexUrl: string;
+  readonly attachmentUrl: string | null;
+  readonly outcome: WiLocalClerkOutcome;
+  readonly fetchedAt: string;
+  readonly digest: string | null;
+  readonly lastSuccessfulDigest: string | null;
+  readonly lastSuccessfulFetchedAt: string | null;
+  readonly nextDueAt: string | null;
+  readonly declarationCount: number;
+  readonly nominationPapersCount: number;
+  readonly noncandidacyCount: number;
+  readonly error: string | null;
+  /** True when this clerk failed on the latest poll and prior supported facts were retained. */
+  readonly preservedPrior: boolean;
+  readonly declarations: readonly WiLocalDeclarationRecord[];
+  readonly noncandidacyNotices: readonly WiLocalNoncandidacyNoticeEvent[];
+};
+
+export type WiLocal2027LedgerSnapshotPayload = {
+  readonly schema: typeof WI_LOCAL_2027_SCHEMA;
+  readonly electionDate: string;
+  readonly fetchedAt: string;
+  readonly clerks: readonly WiLocalClerkLedger[];
+};
+
+export type WiLocal2027CollectorSnapshotPayload = {
+  readonly version: 1;
+  readonly candidates: readonly WiLocalCandidateRecord[];
+  readonly noncandidacies: readonly WiNoncandidacyReceipt[];
+  readonly clerkFailures: readonly { readonly clerkKey: string; readonly reason: string }[];
+};
+
+export type WiLocal2027SnapshotPayload =
+  WiLocal2027LedgerSnapshotPayload | WiLocal2027CollectorSnapshotPayload;
+
+export type WiLocalClerkOutcomeSummary = {
+  readonly clerk: string;
+  readonly jurisdictionName: string;
+  readonly outcome: WiLocalClerkOutcome;
+  readonly digest: string | null;
+  readonly lastSuccessfulDigest: string | null;
+  readonly lastSuccessfulFetchedAt: string | null;
+  readonly nextDueAt: string | null;
+  readonly declarationCount: number;
+  readonly nominationPapersCount: number;
+  readonly noncandidacyCount: number;
+  readonly preservedPrior: boolean;
+  readonly error: string | null;
+};
+
+export type WiLocal2027ParseResult = ParseResult & {
+  /** Per-clerk fetch/parse outcomes, digests, counts, and errors — never masked by companion clerks. */
+  readonly clerkOutcomes: readonly WiLocalClerkOutcomeSummary[];
+  /** Clerk keys that failed on this poll (disallowed/challenge/fetch_failed/format_error/parse_failed). */
+  readonly failedClerks: readonly string[];
+  /** True when at least one clerk failed while another succeeded or preserved prior facts. */
+  readonly partialFailure: boolean;
+  /** Typed Notification of Noncandidacy (EL-163) events, separate from candidate rows. */
+  readonly noncandidacyNotices: readonly WiLocalNoncandidacyNoticeEvent[];
+  /** All dated filing actions (declaration_of_candidacy, nomination_papers, campaign_registration). */
+  readonly actions: readonly WiLocalActionEvent[];
+  /** Full per-declaration records with separate nomination papers & declaration dates. */
+  readonly declarations: readonly WiLocalDeclarationRecord[];
+  /** Preserved Form EL-163 noncandidacy receipts (never dropped on structured path). */
+  readonly noncandidacies: readonly WiNoncandidacyReceipt[];
+  /** Candidate declarations held because the source omitted the specific office (e.g., Cleveland). */
+  readonly heldOfficeUnresolved: readonly WiLocalCandidateRecord[];
+  /** Incumbent-only marks that must NEVER be promoted into candidacies. */
+  readonly incumbentOnlyMarks: readonly WiLocalCandidateRecord[];
+  /** Rows with malformed clerk dates (e.g., `1216/2026` in Eau Claire) flagged for review. */
+  readonly malformedDateRecords: readonly WiLocalCandidateRecord[];
+  readonly clerkFailures: readonly { readonly clerkKey: string; readonly reason: string }[];
+};
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
+
+function sha256Hex(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+function nextDailyDueAt(now: Date): string {
+  return new Date(now.getTime() + DAILY_RECHECK_MS).toISOString();
+}
+
+function isFailedOutcome(outcome: WiLocalClerkOutcome): boolean {
+  return outcome !== 'ok' && outcome !== 'listed_empty';
+}
+
+function statusFromStage(stage: WiLocalCandidateRecord['stage']): CandidacyStatusFromFiling | null {
+  switch (stage) {
+    case 'ballot_access_approved':
+    case 'met_requirements':
+      return 'qualified';
+    case 'declared':
+    case 'declared_with_papers':
+    case 'pending':
+      return 'filed';
+    case 'incumbent_only':
+    case 'office_unresolved_hold':
+      return null;
+  }
+}
+
+function mapFetchRefusal(
+  answer: Exclude<Awaited<ReturnType<typeof readInMemory>>, { readonly kind: 'read' }>,
+): { readonly outcome: 'disallowed' | 'challenge' | 'fetch_failed'; readonly message: string } {
+  if (answer.kind === 'challenge') {
+    return { outcome: 'challenge', message: 'host challenged automated request' };
+  }
+  if (answer.kind === 'disallowed') {
+    return { outcome: 'disallowed', message: `request disallowed (${answer.reason})` };
+  }
+  if (answer.kind === 'error' && answer.status === 403) {
+    return { outcome: 'disallowed', message: 'HTTP 403 forbidden' };
+  }
+  return { outcome: 'fetch_failed', message: 'fetch failed' };
+}
 
 /**
- * Extracts structured Neenah candidate declaration and noncandidacy rows from PDF text lines
- * published by the City of Neenah Clerk.
+ * Discovers the newest 2027 candidate-listing PDF URL from a Neenah-style clerk index page,
+ * watching the index for amended attachments even when a prior attachment URL would answer 304.
  */
-export function extractNeenahPdfEntries(
-  lines: readonly string[],
-): readonly NeenahCandidateRowInput[] {
-  const entries: NeenahCandidateRowInput[] = [];
-  let currentDistrict: string | null = null;
-  let inNoncandidacySection = false;
-  for (const rawLine of lines) {
-    const line = rawLine.replace(/\s+/gu, ' ').trim();
-    if (line === '') continue;
-    if (/^notifications?\s+of\s+non[-\s]?candidacy\b/iu.test(line)) {
-      inNoncandidacySection = true;
+export function discoverNeenahAttachmentUrl(html: string, spec: WiLocalClerkSourceSpec): string {
+  const $ = load(html);
+  const allowed = new Set(spec.allowedHosts.map((h) => h.toLowerCase()));
+  const candidates: string[] = [];
+  for (const el of $('a[href]').toArray()) {
+    const href = $(el).attr('href')?.trim() ?? '';
+    if (href === '') continue;
+    let resolved: URL;
+    try {
+      resolved = new URL(href, spec.indexUrl);
+    } catch {
       continue;
     }
-    const distMatch = NEENAH_DISTRICT_HEADING_RE.exec(line);
-    if (distMatch?.[1] !== undefined) {
-      currentDistrict = distMatch[1];
-      if (!DATE_TOKEN_RE.test(line)) {
-        DATE_TOKEN_RE.lastIndex = 0;
+    if (!allowed.has(resolved.hostname.toLowerCase())) continue;
+    const text = $(el).text().replace(/\s+/gu, ' ').trim();
+    const combined = `${text} ${resolved.pathname}`;
+    if (
+      /\.pdf$/iu.test(resolved.pathname) &&
+      /2027/u.test(combined) &&
+      /candidate|spring/iu.test(combined)
+    ) {
+      candidates.push(resolved.href);
+    }
+  }
+  if (candidates.length === 0) return spec.fallbackAttachmentUrl;
+  // Prefer the lexicographically highest amended/dated PDF URL when multiple are linked.
+  return [...new Set(candidates)].sort(byteOrder).at(-1) ?? spec.fallbackAttachmentUrl;
+}
+
+/** Serializes per-clerk ledgers into a deterministic, PII-free UTF-8 JSON snapshot body. */
+export function encodeWiLocal2027Snapshot(payload: WiLocal2027LedgerSnapshotPayload): Uint8Array {
+  const sortedClerks = [...payload.clerks].sort((a, b) => byteOrder(a.clerk, b.clerk));
+  const canonical: WiLocal2027LedgerSnapshotPayload = {
+    schema: WI_LOCAL_2027_SCHEMA,
+    electionDate: payload.electionDate,
+    fetchedAt: payload.fetchedAt,
+    clerks: sortedClerks,
+  };
+  return new Uint8Array(Buffer.from(`${JSON.stringify(canonical, null, 2)}\n`, 'utf8'));
+}
+
+function tryDecodePreviousPayload(
+  bytes: Uint8Array | null,
+): WiLocal2027LedgerSnapshotPayload | null {
+  if (bytes === null) return null;
+  try {
+    const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes)) as unknown;
+    if (
+      parsed !== null &&
+      typeof parsed === 'object' &&
+      (parsed as { schema?: unknown }).schema === WI_LOCAL_2027_SCHEMA &&
+      Array.isArray((parsed as { clerks?: unknown }).clerks)
+    ) {
+      return parsed as WiLocal2027LedgerSnapshotPayload;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function buildPreservedOrFailedLedger(
+  spec: WiLocalClerkSourceSpec,
+  prior: WiLocalClerkLedger | null,
+  outcome: Exclude<WiLocalClerkOutcome, 'ok' | 'listed_empty'>,
+  error: string,
+  now: Date,
+): WiLocalClerkLedger {
+  // Never advance the failed clerk's proof clock (`lastSuccessfulFetchedAt`) and never erase
+  // prior supported facts on a failed subset!
+  const declarations = prior?.declarations ?? [];
+  const noncandidacyNotices = prior?.noncandidacyNotices ?? [];
+  const nominationPapersCount = declarations.filter((d) => d.nominationPapersDate !== null).length;
+  return {
+    clerk: spec.key,
+    jurisdictionName: spec.jurisdictionName,
+    indexUrl: spec.indexUrl,
+    attachmentUrl: prior?.attachmentUrl ?? null,
+    outcome,
+    fetchedAt: now.toISOString(),
+    digest: null,
+    lastSuccessfulDigest: prior?.lastSuccessfulDigest ?? null,
+    lastSuccessfulFetchedAt: prior?.lastSuccessfulFetchedAt ?? null,
+    nextDueAt: nextDailyDueAt(now),
+    declarationCount: declarations.length,
+    nominationPapersCount,
+    noncandidacyCount: noncandidacyNotices.length,
+    error,
+    preservedPrior: prior !== null && (declarations.length > 0 || noncandidacyNotices.length > 0),
+    declarations,
+    noncandidacyNotices,
+  };
+}
+
+async function fetchOneWiClerk(
+  ctx: AdapterContext,
+  spec: WiLocalClerkSourceSpec,
+  prior: WiLocalClerkLedger | null,
+): Promise<WiLocalClerkLedger> {
+  const now = ctx.run.now;
+  let attachmentUrl = spec.fallbackAttachmentUrl;
+
+  if (spec.format === 'pdf') {
+    // Watch the clerk's index page for newly uploaded/amended PDFs even on a 304 from the old URL.
+    const indexRes = await readInMemory(
+      ctx.run.fetcher,
+      {
+        url: spec.indexUrl,
+        class: 'adapter',
+        method: 'GET',
+        state: WI_STATE,
+        purpose: `snapshot:${WI_LOCAL_2027_SOURCE_ID}:${spec.key}:index`,
+      },
+      PAGE_MAX_BYTES,
+    );
+    if (indexRes.kind === 'read') {
+      attachmentUrl = discoverNeenahAttachmentUrl(
+        Buffer.from(indexRes.bytes).toString('utf8'),
+        spec,
+      );
+    }
+
+    const pdfRes = await readInMemory(
+      ctx.run.fetcher,
+      {
+        url: attachmentUrl,
+        class: 'adapter',
+        method: 'GET',
+        state: WI_STATE,
+        purpose: `snapshot:${WI_LOCAL_2027_SOURCE_ID}:${spec.key}`,
+      },
+      PDF_MAX_BYTES,
+    );
+    if (pdfRes.kind !== 'read') {
+      const failure = mapFetchRefusal(pdfRes);
+      return buildPreservedOrFailedLedger(spec, prior, failure.outcome, failure.message, now);
+    }
+
+    const digest = sha256Hex(pdfRes.bytes);
+    let parsed;
+    try {
+      const items = await extractPdfTextItems(pdfRes.bytes);
+      parsed = parseNeenahCandidateLogItems(items, {
+        clerk: spec.key,
+        jurisdictionName: spec.jurisdictionName,
+        sourceUrl: attachmentUrl,
+      });
+    } catch {
+      return buildPreservedOrFailedLedger(
+        spec,
+        prior,
+        'parse_failed',
+        `failed to parse PDF for ${spec.jurisdictionName}`,
+        now,
+      );
+    }
+
+    if (!parsed.recognizedLayout) {
+      return buildPreservedOrFailedLedger(
+        spec,
+        prior,
+        'format_error',
+        `unrecognized candidate listing layout for ${spec.jurisdictionName}`,
+        now,
+      );
+    }
+
+    const totalObserved = parsed.declarations.length + parsed.noncandidacyNotices.length;
+    const outcome: WiLocalClerkOutcome = totalObserved === 0 ? 'listed_empty' : 'ok';
+    const nominationPapersCount = parsed.declarations.filter(
+      (d) => d.nominationPapersDate !== null,
+    ).length;
+
+    return {
+      clerk: spec.key,
+      jurisdictionName: spec.jurisdictionName,
+      indexUrl: spec.indexUrl,
+      attachmentUrl,
+      outcome,
+      fetchedAt: now.toISOString(),
+      digest,
+      lastSuccessfulDigest: digest,
+      lastSuccessfulFetchedAt: now.toISOString(),
+      nextDueAt: nextDailyDueAt(now),
+      declarationCount: parsed.declarations.length,
+      nominationPapersCount,
+      noncandidacyCount: parsed.noncandidacyNotices.length,
+      error: null,
+      preservedPrior: false,
+      declarations: parsed.declarations,
+      noncandidacyNotices: parsed.noncandidacyNotices,
+    };
+  }
+
+  // HTML clerk page (e.g., City of Eau Claire)
+  const htmlRes = await readInMemory(
+    ctx.run.fetcher,
+    {
+      url: spec.indexUrl,
+      class: 'adapter',
+      method: 'GET',
+      state: WI_STATE,
+      purpose: `snapshot:${WI_LOCAL_2027_SOURCE_ID}:${spec.key}`,
+    },
+    PAGE_MAX_BYTES,
+  );
+  if (htmlRes.kind !== 'read') {
+    const failure = mapFetchRefusal(htmlRes);
+    return buildPreservedOrFailedLedger(spec, prior, failure.outcome, failure.message, now);
+  }
+
+  const digest = sha256Hex(htmlRes.bytes);
+  const parsed = parseWiLocalClerkHtml(Buffer.from(htmlRes.bytes).toString('utf8'), {
+    clerk: spec.key,
+    jurisdictionName: spec.jurisdictionName,
+    sourceUrl: spec.indexUrl,
+  });
+  if (!parsed.recognizedLayout) {
+    return buildPreservedOrFailedLedger(
+      spec,
+      prior,
+      'format_error',
+      `unrecognized HTML layout for ${spec.jurisdictionName}`,
+      now,
+    );
+  }
+
+  const totalObserved = parsed.declarations.length + parsed.noncandidacyNotices.length;
+  const outcome: WiLocalClerkOutcome = totalObserved === 0 ? 'listed_empty' : 'ok';
+  const nominationPapersCount = parsed.declarations.filter(
+    (d) => d.nominationPapersDate !== null,
+  ).length;
+
+  return {
+    clerk: spec.key,
+    jurisdictionName: spec.jurisdictionName,
+    indexUrl: spec.indexUrl,
+    attachmentUrl: spec.indexUrl,
+    outcome,
+    fetchedAt: now.toISOString(),
+    digest,
+    lastSuccessfulDigest: digest,
+    lastSuccessfulFetchedAt: now.toISOString(),
+    nextDueAt: nextDailyDueAt(now),
+    declarationCount: parsed.declarations.length,
+    nominationPapersCount,
+    noncandidacyCount: parsed.noncandidacyNotices.length,
+    error: null,
+    preservedPrior: false,
+    declarations: parsed.declarations,
+    noncandidacyNotices: parsed.noncandidacyNotices,
+  };
+}
+
+function parseLedgerPayload(payload: WiLocal2027LedgerSnapshotPayload): WiLocal2027ParseResult {
+  const electionDate = payload.electionDate || WI_LOCAL_2027_ELECTION_DATE;
+
+  const rows: ParsedFiling[] = [];
+  const declarations: WiLocalDeclarationRecord[] = [];
+  const actions: WiLocalActionEvent[] = [];
+  const noncandidacyNotices: WiLocalNoncandidacyNoticeEvent[] = [];
+  const clerkOutcomes: WiLocalClerkOutcomeSummary[] = [];
+  const failedClerks: string[] = [];
+  const seenRowKeys = new Set<string>();
+  const statusLabels = new Set<string>();
+  let errors = 0;
+
+  for (const ledger of payload.clerks) {
+    clerkOutcomes.push({
+      clerk: ledger.clerk,
+      jurisdictionName: ledger.jurisdictionName,
+      outcome: ledger.outcome,
+      digest: ledger.digest,
+      lastSuccessfulDigest: ledger.lastSuccessfulDigest,
+      lastSuccessfulFetchedAt: ledger.lastSuccessfulFetchedAt,
+      nextDueAt: ledger.nextDueAt,
+      declarationCount: ledger.declarationCount,
+      nominationPapersCount: ledger.nominationPapersCount,
+      noncandidacyCount: ledger.noncandidacyCount,
+      preservedPrior: ledger.preservedPrior,
+      error: ledger.error,
+    });
+    if (isFailedOutcome(ledger.outcome)) {
+      failedClerks.push(ledger.clerk);
+    }
+
+    for (const decl of ledger.declarations) {
+      if (
+        decl.candidateName.trim() === '' ||
+        looksPersonal(decl.candidateName) ||
+        looksPersonal(decl.officeText) ||
+        (decl.districtText !== null && looksPersonal(decl.districtText))
+      ) {
+        errors += 1;
         continue;
       }
-      DATE_TOKEN_RE.lastIndex = 0;
-    }
-    const dates = [...line.matchAll(DATE_TOKEN_RE)].map((m) => m[1] ?? '');
-    if (dates.length === 0) continue;
-    const isNoncandidacy = inNoncandidacySection || NEENAH_NONCANDIDACY_RE.test(line);
-    const cleanedLine = line
-      .replace(NEENAH_DISTRICT_HEADING_RE, ' ')
-      .replace(/\b(?:Notification\s+of\s+)?Non[-\s]?candidacy\b/giu, ' ')
-      .replace(DATE_TOKEN_RE, ' ')
-      .replace(
-        /\b(?:Declared|Filed|Papers|Nomination|Incumbent|Alderperson|Common\s+Council)\b/giu,
-        ' ',
-      )
-      .replace(/[|–—:-]+/gu, ' ')
-      .replace(/\s+/gu, ' ')
-      .trim();
-    const nameMatch = /^([A-Z][A-Za-z'’.-]+(?:\s+[A-Z][A-Za-z'’.-]+){1,3})(?:\s*\(I\))?$/u.exec(
-      cleanedLine,
-    );
-    if (nameMatch?.[1] === undefined) continue;
-    entries.push({
-      district: isNoncandidacy && inNoncandidacySection ? null : currentDistrict,
-      candidateName: nameMatch[1],
-      kind: isNoncandidacy ? 'noncandidacy' : 'declared',
-      filedOn: dates[0] ?? '',
-      ...(dates[1] !== undefined ? { papersSubmittedOn: dates[1] } : {}),
-    });
-  }
-  return entries;
-}
 
-const EAU_CLAIRE_DISTRICT_RE = /\bDistrict\s*([1-5]|At[- ]Large)\b/iu;
-const EAU_CLAIRE_STATUS_RE = /\b(Approved|Pending)\b/iu;
-
-/**
- * Extracts structured Eau Claire City Council tracker rows (incumbents, noncandidacy notices, and
- * approved/pending candidates) from PDF text lines published by the City of Eau Claire Clerk.
- */
-export function extractEauClairePdfEntries(
-  lines: readonly string[],
-): readonly EauClaireTrackerRowInput[] {
-  const entries: EauClaireTrackerRowInput[] = [];
-  let currentDistrict: string | null = null;
-  for (const rawLine of lines) {
-    const line = rawLine.replace(/\s+/gu, ' ').trim();
-    if (line === '') continue;
-    const distMatch = EAU_CLAIRE_DISTRICT_RE.exec(line);
-    if (distMatch?.[1] !== undefined) {
-      currentDistrict = distMatch[1];
-    }
-    if (currentDistrict === null) continue;
-    const dates = [...line.matchAll(DATE_TOKEN_RE)].map((m) => m[1] ?? '');
-    if (/^Incumbent\s*:/iu.test(line)) {
-      const namePart = line
-        .replace(/^Incumbent\s*:\s*/iu, '')
-        .replace(/\b(?:Notification\s+of\s+)?Non[-\s]?candidacy.*$/iu, '')
-        .replace(DATE_TOKEN_RE, '')
-        .replace(/[|–—-]+$/gu, '')
-        .trim();
-      if (namePart.split(/\s+/u).length >= 2) {
-        entries.push({
-          kind: 'incumbent',
-          district: currentDistrict,
-          incumbentName: namePart,
-          noncandidacyDate: NEENAH_NONCANDIDACY_RE.test(line) ? (dates[0] ?? null) : null,
-        });
+      let sourceUrl: string;
+      try {
+        sourceUrl = new URL(decl.sourceUrl).href;
+      } catch {
+        errors += 1;
+        continue;
       }
-      continue;
-    }
-    const statusMatch = EAU_CLAIRE_STATUS_RE.exec(line);
-    if (statusMatch?.[1] === undefined || dates.length === 0) continue;
-    const status: 'Approved' | 'Pending' =
-      statusMatch[1].toLowerCase() === 'approved' ? 'Approved' : 'Pending';
-    const cleanedName = line
-      .replace(EAU_CLAIRE_DISTRICT_RE, ' ')
-      .replace(EAU_CLAIRE_STATUS_RE, ' ')
-      .replace(DATE_TOKEN_RE, ' ')
-      .replace(/[|–—:-]+/gu, ' ')
-      .replace(/\s+/gu, ' ')
-      .trim();
-    const nameMatch = /^([A-Z][A-Za-z'’.-]+(?:\s+[A-Z][A-Za-z'’.-]+){1,3})$/u.exec(cleanedName);
-    if (nameMatch?.[1] === undefined) continue;
-    entries.push({
-      kind: 'candidate',
-      district: currentDistrict,
-      candidateName: nameMatch[1],
-      status,
-      filedOn: dates[0] ?? '',
-      ...(dates[1] !== undefined ? { papersSubmittedOn: dates[1] } : {}),
-    });
-  }
-  return entries;
-}
 
-async function pdfBytesToLines(bytes: Uint8Array): Promise<readonly string[]> {
-  const doc = await getDocumentProxy(new Uint8Array(bytes));
-  const lines: string[] = [];
-  for (let p = 1; p <= doc.numPages; p += 1) {
-    const page = await doc.getPage(p);
-    const content = await page.getTextContent();
-    let currentY: number | null = null;
-    let buf: string[] = [];
-    for (const item of content.items) {
-      if (!('str' in item)) continue;
-      const y = Math.round(Number(item.transform[5] ?? 0));
-      if (currentY !== null && Math.abs(y - currentY) > 3) {
-        if (buf.length > 0) lines.push(buf.join(' '));
-        buf = [];
+      const filedOn =
+        decl.declarationDate ?? decl.nominationPapersDate ?? decl.registrationDate ?? decl.filedOn;
+      const officeText =
+        decl.districtText !== null ? `${decl.officeText} - ${decl.districtText}` : decl.officeText;
+      const row: AllowedFilingRow = {
+        name: decl.candidateName,
+        ...nameParts(decl.candidateName, 'first_last'),
+        office_text: decl.officeText,
+        district_text: decl.districtText,
+        jurisdiction_text: decl.jurisdictionName,
+        party: null,
+        filed_on: filedOn,
+        status: 'filed',
+        election_date: electionDate,
+        source_url: sourceUrl,
+      };
+
+      const key = filingKey({
+        state: WI_STATE,
+        source: WI_LOCAL_2027_SOURCE_ID,
+        electionDate,
+        officeText: `${decl.jurisdictionName} | ${officeText}`,
+        rawName: decl.candidateName,
+      });
+      if (seenRowKeys.has(key)) continue;
+      seenRowKeys.add(key);
+
+      statusLabels.add('filed');
+      if (decl.nominationPapersDate !== null) {
+        statusLabels.add('nomination_papers');
       }
-      currentY = y;
-      if (item.str.trim() !== '') buf.push(item.str);
+      declarations.push(decl);
+      actions.push(...decl.actions);
+      rows.push({
+        row,
+        electionKind: 'general',
+        officeHint: null,
+        facts: [],
+      });
     }
-    if (buf.length > 0) lines.push(buf.join(' '));
-  }
-  return lines;
-}
 
-function isEnvelope(value: unknown): value is WiLocal2027Envelope {
-  if (typeof value !== 'object' || value === null || !('kind' in value)) return false;
-  const kind = (value as { kind?: unknown }).kind;
-  return kind === 'neenah' || kind === 'eau_claire' || kind === 'combined';
-}
-
-function streamError(
-  result: Exclude<StreamResult, { kind: 'streamed' | 'not_modified' }>,
-): FilingFetchError {
-  switch (result.kind) {
-    case 'disallowed':
-      return new FilingFetchError('disallowed');
-    case 'challenge':
-      return new FilingFetchError('challenge');
-    case 'error':
-      return new FilingFetchError('fetch_failed');
-  }
-}
-
-async function streamPdfBytes(
-  fetcher: Fetcher,
-  url: string,
-): Promise<
-  | { readonly ok: true; readonly bytes: Uint8Array; readonly status: number }
-  | { readonly ok: false; readonly error: FilingFetchError }
-> {
-  const chunks: Uint8Array[] = [];
-  const res = await fetcher.stream(
-    {
-      url,
-      class: 'adapter',
-      state: WI_LOCAL_2027_STATE,
-      purpose: `snapshot:${WI_LOCAL_2027_SOURCE_ID}`,
-      maxBytes: MAX_CLERK_PDF_BYTES,
-      transientStream: true,
-    },
-    async (body) => {
-      for await (const chunk of body) {
-        if (!(chunk instanceof Uint8Array)) return 'abort';
-        chunks.push(chunk);
+    for (const nc of ledger.noncandidacyNotices) {
+      if (
+        nc.incumbentName.trim() === '' ||
+        looksPersonal(nc.incumbentName) ||
+        looksPersonal(nc.officeText) ||
+        (nc.districtText !== null && looksPersonal(nc.districtText))
+      ) {
+        errors += 1;
+        continue;
       }
-      return 'done';
-    },
-  );
-  if (res.kind === 'not_modified') {
-    return { ok: false, error: new FilingFetchError('fetch_failed') };
-  }
-  if (res.kind !== 'streamed') {
-    return { ok: false, error: streamError(res) };
-  }
-  if (res.aborted || res.status !== 200) {
-    return { ok: false, error: new FilingFetchError('fetch_failed') };
-  }
-  return { ok: true, bytes: new Uint8Array(Buffer.concat(chunks)), status: res.status };
-}
-
-/**
- * Pure parser for `wi-local-2027` clerk filing JSON envelopes (Neenah, Eau Claire, or combined).
- * Rejects non-JSON / sitting-roster HTML with `FilingFormatError` so an unread clerk list is never
- * misreported as `listedEmpty`.
- */
-export function parseWiLocal2027(raw: Uint8Array): ParseResult {
-  if (Buffer.from(raw.subarray(0, 4)).toString('latin1') === '%PDF') {
-    throw new FilingFormatError('pdf_needs_text_layer');
-  }
-  const text = new TextDecoder('utf-8').decode(raw);
-  const trimmed = text.trimStart();
-  if (!trimmed.startsWith('{')) {
-    throw new FilingFormatError(
-      'wi-local-2027 snapshot is not a clerk candidate filing list (refusing to mark empty)',
-    );
-  }
-  let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(text);
-  } catch {
-    throw new FilingFormatError('wi-local-2027 snapshot is invalid JSON');
-  }
-  if (!isEnvelope(parsedJson)) {
-    throw new FilingFormatError('wi-local-2027 JSON snapshot has an unrecognized kind');
-  }
-  if (parsedJson.kind === 'neenah') {
-    const out = parseNeenahCandidateFilings(parsedJson.entries, {
-      ...(parsedJson.rosterSeats !== undefined ? { rosterSeats: parsedJson.rosterSeats } : {}),
-      ...(parsedJson.sourceUrl !== undefined ? { sourceUrl: parsedJson.sourceUrl } : {}),
-    });
-    return {
-      rows: out.rows,
-      errors: out.errors,
-      partyLabels: out.partyLabels,
-      statusLabels: out.statusLabels,
-      ...(out.rows.length === 0 && out.noncandidacyNotices.length > 0
-        ? { withheld: out.noncandidacyNotices.length }
-        : {}),
-    };
-  }
-  if (parsedJson.kind === 'eau_claire') {
-    const out = parseEauClaireCandidateTracker(parsedJson.entries, parsedJson.sourceUrl);
-    return {
-      rows: out.rows,
-      errors: out.errors,
-      partyLabels: out.partyLabels,
-      statusLabels: out.statusLabels,
-      ...(out.rows.length === 0 && out.incumbents.length > 0
-        ? { withheld: out.incumbents.length }
-        : {}),
-    };
+      statusLabels.add('notification_of_noncandidacy');
+      noncandidacyNotices.push({
+        ...nc,
+        removesIncumbent: false,
+        infersOpenSeat: false,
+        infersWithdrawal: false,
+      });
+    }
   }
 
-  const neenah =
-    parsedJson.neenah !== undefined && parsedJson.neenah !== null
-      ? parseNeenahCandidateFilings(parsedJson.neenah.entries, {
-          ...(parsedJson.neenah.rosterSeats !== undefined
-            ? { rosterSeats: parsedJson.neenah.rosterSeats }
-            : {}),
-          ...(parsedJson.neenah.sourceUrl !== undefined
-            ? { sourceUrl: parsedJson.neenah.sourceUrl }
-            : {}),
-        })
-      : null;
-  const eauClaire =
-    parsedJson.eauClaire !== undefined && parsedJson.eauClaire !== null
-      ? parseEauClaireCandidateTracker(parsedJson.eauClaire.entries, parsedJson.eauClaire.sourceUrl)
-      : null;
+  const allListedEmpty =
+    payload.clerks.length > 0 &&
+    failedClerks.length === 0 &&
+    rows.length === 0 &&
+    noncandidacyNotices.length === 0 &&
+    payload.clerks.every((c) => c.outcome === 'listed_empty');
 
-  if (neenah === null && eauClaire === null) {
-    throw new FilingFormatError('wi-local-2027 combined snapshot contains no clerk filing lists');
-  }
+  const partialFailure = failedClerks.length > 0 && failedClerks.length < payload.clerks.length;
 
-  const rows = [...(neenah?.rows ?? []), ...(eauClaire?.rows ?? [])];
-  const errors = (neenah?.errors ?? 0) + (eauClaire?.errors ?? 0);
-  const partyLabels = [
-    ...new Set([...(neenah?.partyLabels ?? []), ...(eauClaire?.partyLabels ?? [])]),
-  ].sort();
-  const statusLabels = [
-    ...new Set([...(neenah?.statusLabels ?? []), ...(eauClaire?.statusLabels ?? [])]),
-  ].sort();
-  const withheldCount =
-    (neenah?.noncandidacyNotices.length ?? 0) + (eauClaire?.incumbents.length ?? 0);
   return {
     rows,
     errors,
-    partyLabels,
-    statusLabels,
-    ...(rows.length === 0 && withheldCount > 0 ? { withheld: withheldCount } : {}),
+    partyLabels: [],
+    statusLabels: [...statusLabels].sort(byteOrder),
+    withheld: noncandidacyNotices.length,
+    ...(allListedEmpty ? { listedEmpty: true } : {}),
+    clerkOutcomes,
+    failedClerks,
+    partialFailure,
+    noncandidacyNotices,
+    actions,
+    declarations,
+    noncandidacies: [],
+    heldOfficeUnresolved: [],
+    incumbentOnlyMarks: [],
+    malformedDateRecords: [],
+    clerkFailures: [],
   };
 }
 
-export type ResolvedNeenahFilingsUrl = {
-  readonly url: string;
-  readonly discoveredFromIndex: boolean;
-  readonly versionDate: string | null;
-  readonly staleWarning: string | null;
-};
+function parseCollectorPayload(snap: WiLocal2027CollectorSnapshotPayload): WiLocal2027ParseResult {
+  const rows: ParsedFiling[] = [];
+  const heldOfficeUnresolved: WiLocalCandidateRecord[] = [];
+  const incumbentOnlyMarks: WiLocalCandidateRecord[] = [];
+  const malformedDateRecords: WiLocalCandidateRecord[] = [];
+  const seen = new Set<string>();
+  const statusLabels = new Set<string>();
+  let errors = 0;
 
-async function fetchIndexHtml(
-  fetcher: Fetcher,
-  bucket: AdapterContext['run']['bucket'],
-  url: string,
-): Promise<{ readonly html: string; readonly finalUrl: string } | null> {
-  const res = await fetcher.fetch({
-    url,
-    class: 'adapter',
-    state: WI_LOCAL_2027_STATE,
-    purpose: `index:${WI_LOCAL_2027_SOURCE_ID}`,
-  });
-  if (res.kind !== 'ok') return null;
-  const cached = await bucket.getBytes(res.cacheKey);
-  if (cached === null) return null;
-  return {
-    html: new TextDecoder('utf-8').decode(cached),
-    finalUrl: res.finalUrl,
-  };
-}
+  for (const cand of snap.candidates) {
+    if (looksPersonal(cand.candidateName)) {
+      errors += 1;
+      continue;
+    }
+    if (cand.malformedDates.length > 0) {
+      malformedDateRecords.push(cand);
+    }
+    if (cand.stage === 'incumbent_only') {
+      // An incumbent flag is NEVER a candidacy.
+      incumbentOnlyMarks.push(cand);
+      continue;
+    }
+    if (cand.stage === 'office_unresolved_hold' || cand.officeTitle === null) {
+      // Never allocate office-unresolved declarations from incumbency or order.
+      heldOfficeUnresolved.push(cand);
+      continue;
+    }
+    const status = statusFromStage(cand.stage);
+    if (status === null) continue;
 
-/**
- * Resolves the newest Neenah 2027 candidate-listing PDF link from the clerk's election-information
- * page first, falling back to `NEENAH_FILINGS_URL` only if the index page is unavailable or has
- * no matching link. Emits a warning if the filename date is older than the filing close date.
- */
-export async function resolveNeenahFilingsUrl(
-  ctx: AdapterContext,
-  fetcher: Fetcher,
-): Promise<ResolvedNeenahFilingsUrl> {
-  const page = await fetchIndexHtml(fetcher, ctx.run.bucket, NEENAH_ELECTION_INFO_URL);
-  const discovered = page !== null ? discoverNeenahFilingsPdfUrl(page.html, page.finalUrl) : null;
-  const url = discovered?.url ?? NEENAH_FILINGS_URL;
-  const discoveredFromIndex = discovered !== null;
-  const staleness = checkNeenahFilingUrlStaleness(url);
-  if (staleness.stale) {
-    ctx.run.log.warn('wi_local_2027.stale_candidate_list', {
-      sourceId: WI_LOCAL_2027_SOURCE_ID,
-      city: 'neenah',
-      versionDate: staleness.versionDate,
-      filingCloseDate: staleness.filingCloseDate,
-      discoveredFromIndex,
+    const officeText =
+      cand.position !== null ? `${cand.officeTitle} (${cand.position})` : cand.officeTitle;
+    const filedOn = cand.nominationDate ?? cand.declarationDate ?? cand.registrationDate ?? null;
+    const row: AllowedFilingRow = {
+      name: cand.candidateName,
+      ...nameParts(cand.candidateName, 'first_last'),
+      office_text: officeText,
+      district_text: cand.position,
+      jurisdiction_text: cand.clerkKey,
+      party: null,
+      filed_on: filedOn,
+      status,
+      election_date: cand.electionDate || WI_SPRING_2027_ELECTION_DATE,
+      source_url: cand.sourceUrl,
+    };
+
+    if (Object.values(row).some((v) => typeof v === 'string' && looksPersonal(v))) {
+      errors += 1;
+      continue;
+    }
+
+    const key = filingKey({
+      state: WI_STATE,
+      source: WI_LOCAL_2027_SOURCE_ID,
+      electionDate: row.election_date,
+      officeText: `${cand.clerkKey}|${row.office_text}`,
+      rawName: row.name,
+    });
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    statusLabels.add(status);
+    rows.push({
+      row,
+      electionKind: 'general',
+      officeHint: cand.officeSlug,
+      facts: [],
     });
   }
-  return {
-    url,
-    discoveredFromIndex,
-    versionDate: staleness.versionDate,
-    staleWarning: staleness.warning,
-  };
-}
 
-/**
- * Streams both Neenah and Eau Claire 2027 clerk candidate filing PDFs in memory (leaving zero raw
- * PDFs in cache), resolving Neenah's newest PDF link from the clerk election-information page
- * before falling back to the pinned URL, extracts text-layer rows, and stores a combined UTF-8
- * JSON snapshot. Fails closed (`FilingFetchError`) if neither clerk filing list could be read.
- */
-export async function fetchWiLocal2027(
-  ctx: AdapterContext,
-  fetcher: Fetcher,
-): Promise<RawSnapshot | null> {
-  const neenahResolved = await resolveNeenahFilingsUrl(ctx, fetcher);
-
-  let neenahUrl = neenahResolved.url;
-  let neenahVersionDate = neenahResolved.versionDate;
-  let neenahStaleWarning = neenahResolved.staleWarning;
-
-  const [initialNeenahRes, eauClaireRes] = await Promise.all([
-    streamPdfBytes(fetcher, neenahUrl),
-    streamPdfBytes(fetcher, EAU_CLAIRE_TRACKER_URL),
-  ]);
-  let neenahRes = initialNeenahRes;
-
-  if (!neenahRes.ok && neenahResolved.discoveredFromIndex && neenahUrl !== NEENAH_FILINGS_URL) {
-    const fallbackRes = await streamPdfBytes(fetcher, NEENAH_FILINGS_URL);
-    if (fallbackRes.ok) {
-      neenahRes = fallbackRes;
-      neenahUrl = NEENAH_FILINGS_URL;
-      const fallbackStaleness = checkNeenahFilingUrlStaleness(neenahUrl);
-      neenahVersionDate = fallbackStaleness.versionDate;
-      neenahStaleWarning = fallbackStaleness.warning;
-      if (fallbackStaleness.stale) {
-        ctx.run.log.warn('wi_local_2027.stale_candidate_list', {
-          sourceId: WI_LOCAL_2027_SOURCE_ID,
-          city: 'neenah',
-          versionDate: fallbackStaleness.versionDate,
-          filingCloseDate: fallbackStaleness.filingCloseDate,
-          discoveredFromIndex: false,
-        });
-      }
+  // Dedupe noncandidacies by authority, office, election, position, and person.
+  const ncMap = new Map<string, WiNoncandidacyReceipt>();
+  for (const nc of snap.noncandidacies) {
+    if (looksPersonal(nc.incumbentName)) continue;
+    const key = [
+      nc.authorityKey,
+      nc.officeSlug,
+      nc.electionDate,
+      nc.position ?? '',
+      nc.incumbentName.toLowerCase(),
+    ].join('|');
+    if (!ncMap.has(key)) {
+      ncMap.set(key, nc);
     }
   }
 
-  if (!neenahRes.ok && !eauClaireRes.ok) {
-    throw neenahRes.error;
+  return {
+    rows,
+    errors,
+    partyLabels: [],
+    statusLabels: [...statusLabels].sort(),
+    clerkOutcomes: [],
+    failedClerks: snap.clerkFailures.map((f) => f.clerkKey),
+    partialFailure: snap.clerkFailures.length > 0 && rows.length > 0,
+    noncandidacyNotices: [],
+    actions: [],
+    declarations: [],
+    noncandidacies: [...ncMap.values()],
+    heldOfficeUnresolved,
+    incumbentOnlyMarks,
+    malformedDateRecords,
+    clerkFailures: snap.clerkFailures,
+  };
+}
+
+/**
+ * Pure parser for the combined `wi-local-2027` snapshot envelope (supports both per-clerk
+ * ledger snapshots `wi-local-2027/v1` and structured collector `version: 1` snapshots).
+ */
+export function parseWiLocal2027(raw: Uint8Array): WiLocal2027ParseResult {
+  const text = new TextDecoder('utf-8').decode(raw).trim();
+  if (text === '' || text.startsWith('<')) {
+    throw new FilingFormatError(
+      'wi-local-2027 snapshot must be a valid JSON ledger, not HTML/empty',
+    );
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text) as unknown;
+  } catch {
+    throw new FilingFormatError('wi-local-2027 snapshot body is not valid JSON');
+  }
+  if (parsed === null || typeof parsed !== 'object') {
+    throw new FilingFormatError('wi-local-2027 snapshot body must be a JSON object');
+  }
+  if (
+    (parsed as { schema?: unknown }).schema === WI_LOCAL_2027_SCHEMA &&
+    Array.isArray((parsed as { clerks?: unknown }).clerks)
+  ) {
+    return parseLedgerPayload(parsed as WiLocal2027LedgerSnapshotPayload);
+  }
+  if (
+    (parsed as { version?: unknown }).version === 1 &&
+    Array.isArray((parsed as { candidates?: unknown }).candidates) &&
+    Array.isArray((parsed as { noncandidacies?: unknown }).noncandidacies)
+  ) {
+    return parseCollectorPayload(parsed as WiLocal2027CollectorSnapshotPayload);
+  }
+  throw new FilingFormatError(
+    'wi-local-2027 snapshot header/schema does not match wi-local-2027/v1 or version 1 schema',
+  );
+}
+
+/**
+ * Fetches every configured Wisconsin 2027 municipal clerk independently with per-clerk isolation.
+ * Preserves prior supported facts for any clerk that fails/refuses without advancing its proof
+ * clock, and throws `FilingFetchError` only when EVERY clerk failed with no prior facts to keep.
+ */
+export async function fetchWiLocal2027(
+  ctx: AdapterContext,
+  clerks: readonly WiLocalClerkSourceSpec[] = WI_LOCAL_2027_CLERKS,
+): Promise<RawSnapshot> {
+  const prevBytes =
+    ctx.previous !== null ? await ctx.run.bucket.getBytes(ctx.previous.rawKey) : null;
+  const previousPayload = tryDecodePreviousPayload(prevBytes);
+  const priorByClerk = new Map<string, WiLocalClerkLedger>(
+    (previousPayload?.clerks ?? []).map((c) => [c.clerk, c]),
+  );
+
+  const ledgers: WiLocalClerkLedger[] = [];
+  const fetchedUrls: string[] = [];
+
+  for (const spec of clerks) {
+    const ledger = await fetchOneWiClerk(ctx, spec, priorByClerk.get(spec.key) ?? null);
+    ledgers.push(ledger);
+    if (!isFailedOutcome(ledger.outcome) && ledger.attachmentUrl !== null) {
+      fetchedUrls.push(ledger.attachmentUrl);
+    }
   }
 
-  const neenahEntries = neenahRes.ok
-    ? extractNeenahPdfEntries(await pdfBytesToLines(neenahRes.bytes))
-    : null;
-  const eauClaireEntries = eauClaireRes.ok
-    ? extractEauClairePdfEntries(await pdfBytesToLines(eauClaireRes.bytes))
-    : null;
+  const healthyCount = ledgers.filter((l) => !isFailedOutcome(l.outcome)).length;
+  const preservedCount = ledgers.filter((l) => l.preservedPrior).length;
 
-  const envelope: WiLocal2027Envelope = {
-    kind: 'combined',
-    ...(neenahEntries !== null
-      ? {
-          neenah: {
-            sourceUrl: neenahUrl,
-            versionDate: neenahVersionDate,
-            ...(neenahStaleWarning !== null ? { staleWarning: neenahStaleWarning } : {}),
-            entries: neenahEntries,
-          },
-        }
-      : { neenah: null }),
-    ...(eauClaireEntries !== null
-      ? { eauClaire: { sourceUrl: EAU_CLAIRE_TRACKER_URL, entries: eauClaireEntries } }
-      : { eauClaire: null }),
-  };
+  if (healthyCount === 0 && preservedCount === 0) {
+    const firstFailure = ledgers[0]?.outcome;
+    const reason =
+      firstFailure === 'challenge'
+        ? 'challenge'
+        : firstFailure === 'disallowed'
+          ? 'disallowed'
+          : 'fetch_failed';
+    throw new FilingFetchError(
+      reason,
+      ledgers.map((l) => `${l.clerk}:${l.outcome}`).join(', ') || 'no Wisconsin clerk readable',
+    );
+  }
 
-  const body = new Uint8Array(Buffer.from(JSON.stringify(envelope), 'utf8'));
-  const primaryUrl = neenahRes.ok ? neenahUrl : EAU_CLAIRE_TRACKER_URL;
-  const status = neenahRes.ok ? neenahRes.status : eauClaireRes.ok ? eauClaireRes.status : 200;
+  const body = encodeWiLocal2027Snapshot({
+    schema: WI_LOCAL_2027_SCHEMA,
+    electionDate: WI_LOCAL_2027_ELECTION_DATE,
+    fetchedAt: ctx.run.now.toISOString(),
+    clerks: ledgers,
+  });
+
+  const uniqueParts = [...new Set(fetchedUrls)].sort(byteOrder);
   return putRawSnapshot(ctx.run.bucket, {
-    state: WI_LOCAL_2027_STATE,
+    state: WI_STATE,
     source: WI_LOCAL_2027_SOURCE_ID,
     now: ctx.run.now,
     ext: 'txt',
     body,
-    url: primaryUrl,
-    status,
+    url:
+      clerks[0]?.indexUrl ??
+      WI_LOCAL_2027_CLERKS[0]?.indexUrl ??
+      'https://www.ci.neenah.wi.us/departments/clerk/elections-voting/candidate-information/',
+    status: 200,
+    ...(uniqueParts.length > 0 ? { parts: uniqueParts } : {}),
   });
 }
 
-export function createWiLocal2027(deps: { fetcher: Fetcher | null }): FilingAdapter {
+export type WiClerkCollector = {
+  readonly clerkKey: string;
+  readonly sourceUrl: string;
+  readonly collect: (ctx: AdapterContext) => Promise<{
+    readonly candidates: readonly WiLocalCandidateRecord[];
+    readonly noncandidacies: readonly WiNoncandidacyReceipt[];
+  }>;
+};
+
+/**
+ * Runs per-clerk collectors with full error isolation so a failure on one clerk NEVER erases
+ * other clerks' candidate or noncandidacy records, and stores a contact-free v1 JSON snapshot.
+ */
+export function createWiLocal2027(collectors: readonly WiClerkCollector[] = []): FilingAdapter {
   return {
     id: WI_LOCAL_2027_SOURCE_ID,
-    state: WI_LOCAL_2027_STATE,
-    class: 'single_file',
+    state: WI_STATE,
+    class: 'fragmented',
     conditional: false,
     coversLocalOffices: true,
-    fetch: (ctx) => fetchWiLocal2027(ctx, deps.fetcher ?? ctx.run.fetcher),
-    parse: (raw) => parseWiLocal2027(raw),
+    async fetch(ctx: AdapterContext): Promise<RawSnapshot | null> {
+      if (collectors.length === 0) {
+        throw new FilingFetchError(
+          'fetch_failed',
+          'wi-local-2027 requires configured clerk collectors',
+        );
+      }
+
+      const candidates: WiLocalCandidateRecord[] = [];
+      const noncandidacies: WiNoncandidacyReceipt[] = [];
+      const clerkFailures: { readonly clerkKey: string; readonly reason: string }[] = [];
+      const parts: string[] = [];
+      let succeeded = 0;
+
+      for (const collector of collectors) {
+        try {
+          const out = await collector.collect(ctx);
+          succeeded += 1;
+          candidates.push(...out.candidates);
+          noncandidacies.push(...out.noncandidacies);
+          parts.push(collector.sourceUrl);
+        } catch (err) {
+          clerkFailures.push({
+            clerkKey: collector.clerkKey,
+            reason: err instanceof Error ? err.message : 'fetch_failed',
+          });
+        }
+      }
+
+      if (succeeded === 0) {
+        throw new FilingFetchError('fetch_failed', 'all Wisconsin local clerk collectors failed');
+      }
+
+      const payload: WiLocal2027CollectorSnapshotPayload = {
+        version: 1,
+        candidates,
+        noncandidacies,
+        clerkFailures,
+      };
+      const body = Buffer.from(JSON.stringify(payload), 'utf8');
+      const sha256 = createHash('sha256').update(body).digest('hex');
+      if (ctx.previous !== null && ctx.previous.sha256 === sha256) {
+        return null;
+      }
+
+      return putRawSnapshot(ctx.run.bucket, {
+        state: WI_STATE,
+        source: WI_LOCAL_2027_SOURCE_ID,
+        now: ctx.run.now,
+        ext: 'txt',
+        body,
+        url: collectors[0]?.sourceUrl ?? 'https://elections.wi.gov/',
+        status: 200,
+        parts,
+      });
+    },
+    parse: parseWiLocal2027,
   };
 }
 
-/** Registered Wisconsin 2027 municipal spring election candidate filing adapter. */
-export const wiLocal2027: FilingAdapter = createWiLocal2027({ fetcher: null });
+/** Wisconsin 2027 local municipal candidate filings adapter (Neenah, Eau Claire, companion clerks). */
+export const wiLocal2027: FilingAdapter = {
+  id: WI_LOCAL_2027_SOURCE_ID,
+  state: WI_STATE,
+  class: 'fragmented',
+  conditional: false,
+  coversLocalOffices: true,
+  fetch: (ctx) => fetchWiLocal2027(ctx),
+  parse: (raw) => parseWiLocal2027(raw),
+};
 
-export { applyNoncandidacyGuard };
+export {
+  WI_JOINT_COURT_CONSTITUENTS,
+  WI_SPRING_2027_CLOCKS,
+  WI_SPRING_2027_ELECTION_DATE,
+  classifyWiNoncandidacyReceipt,
+  evaluateWiConditionalExtension,
+  evaluateWiJudicialEthicsRows,
+  matchWiExactPosition,
+  parseWiClerkDateStrict,
+  parseWiCoordinateCandidateTable,
+  type WiClockId,
+  type WiConditionalExtensionDecision,
+  type WiEthicsSeiEvaluation,
+  type WiEthicsSeiRowInput,
+  type WiJointCourtConstituent,
+  type WiLocalCandidateRecord,
+  type WiLocalCandidateStage,
+  type WiNeenahRowToken,
+  type WiNoncandidacyDateType,
+  type WiNoncandidacyReceipt,
+  type WiNoncandidacyTiming,
+  type WiSpringClockEntry,
+} from './parse.ts';

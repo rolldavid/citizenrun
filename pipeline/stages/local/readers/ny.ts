@@ -82,6 +82,10 @@ import {
 } from '../../../sources/state-local-rosters/nyc-education-councils.ts';
 import { NY_TOWN_HIGHWAYS, readNyTownHighways } from '../../../sources/ny-town-highways.ts';
 import {
+  NY_LWV_EAST_NASSAU,
+  readNyLwvEastNassau,
+} from '../../../sources/state-local-rosters/small-public-rosters.ts';
+import {
   NY_OSC_LOCAL_OFFICIALS,
   readNyOscLocalOfficials,
 } from '../../../sources/audit-rosters/ny-osc-local-officials.ts';
@@ -171,6 +175,7 @@ export const READERS: readonly DirectoryReader[] = [
   [LIBRARY_DISTRICT_BOARDS.key, (ctx) => readLibraryDistrictBoards(ctx, 'NY')],
   [NY_SCHOOL_DISTRICT_GUIDES.key, (ctx) => readNySchoolDistrictGuides(ctx)],
   [NY_NJ_PARTY_DISTRICTS.key, (ctx) => readNyNjPartyDistricts(ctx, 'NY')],
+  [NY_LWV_EAST_NASSAU.key, (ctx) => readNyLwvEastNassau(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

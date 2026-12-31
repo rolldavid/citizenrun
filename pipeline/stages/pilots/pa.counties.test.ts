@@ -927,9 +927,10 @@ describe('Pennsylvania statute pass, county', () => {
       expect(start?.citation, key).toBe('Pa. Const. art. IX, sec. 4');
       expect(start?.source_url, key).toBe(constitution);
     }
-    // No section read fixes when a home-rule county's governing body or a constable takes office.
+    // No section read fixes when a home-rule county's governing body takes office;
+    // municipal constables begin their 6-year terms on the first Monday in January following election.
     expect(entry('county', 'home-rule-county-governing-body').term_start).toBeNull();
-    expect(entry('city', 'city-constable').term_start).toBeNull();
-    expect(entry('township', 'township-constable').term_start).toBeNull();
+    expect(entry('city', 'city-constable').term_start?.value).toEqual(rule);
+    expect(entry('township', 'township-constable').term_start?.value).toEqual(rule);
   });
 });

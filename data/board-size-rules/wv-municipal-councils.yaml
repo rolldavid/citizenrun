@@ -7,6 +7,10 @@ schema_version: 1
 sources:
   - url: https://www.wvlegislature.gov/legisdocs/publications/bluebook/2017-2018/0943_WVS_BlueBook.pdf
     quote: null
+  - url: https://ransonwv.gov/your-government/city-charter/
+    quote: null
+  - url: https://ransonwv.gov/your-government/city-council/members/
+    quote: null
 sizes:
   - state: WV
     unit_key: census:114897
@@ -1517,6 +1521,17 @@ sizes:
     derived_from:
       West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Kimball town (5 council
       seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:225857
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: >-
+      City of Ranson charter summary and council members roster (6 elected council members across
+      Wards 1-3 and three at-large seats, plus separately elected mayor; appointed city manager
+      excluded)
     grade: A
   - state: WV
     unit_key: census:225860

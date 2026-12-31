@@ -3282,6 +3282,42 @@ describe('live fetch soft-block and magic-byte guard', () => {
     });
     expect((await job2.fetcher.fetch({ url: wikidataUrl, class: 'api' })).kind).toBe('ok');
   });
+
+  it('refuses disguised HTTP 200 bot-check HTML on both fetch() and chunked download() even without expectedKind', async () => {
+    const verifyHtml =
+      '<!DOCTYPE html><html><head><title>Security Check</title></head><body><h1>Verify you are human</h1><p>Please complete the security check to continue.</p></body></html>';
+    const fetchCase = await makeFetcher({
+      isCi: true,
+      handler: site(() => ok(verifyHtml, { 'content-type': 'text/html; charset=utf-8' })),
+    });
+    const fetchResult = await fetchCase.fetcher.fetch({ url: PAGE, class: 'crawl' });
+    expect(fetchResult).toEqual({
+      kind: 'challenge',
+      status: 200,
+      marker: 'client_challenge',
+    });
+
+    // Chunked HTTP 200 download with NO Content-Length header and NO expectedKind must also refuse and store nothing.
+    const downloadKey = 'downloads/test-chunked-challenge.html';
+    const downloadCase = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+        body: verifyHtml,
+      })),
+    });
+    const downloadResult = await downloadCase.fetcher.download(
+      { url: PAGE, class: 'crawl' },
+      downloadKey,
+    );
+    expect(downloadResult).toEqual({
+      kind: 'challenge',
+      status: 200,
+      marker: 'client_challenge',
+    });
+    expect(await downloadCase.bucket.head(downloadKey)).toBeNull();
+  });
 });
 
 describe('redirect hops check closed hosts at every step', () => {

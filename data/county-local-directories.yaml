@@ -9911,6 +9911,38 @@
   name_order: first_last
   notes: Stearns County sitemap-discovered township pages (reads only pages modified since 2025 for March-election towns, explicitly skipping the 21 stale 2023 pages; strips contact details and holds on 2027-03-09).
 
+- directory: mn-wadena-townships-directory
+  state: MN
+  county: Wadena
+  county_geoid: '27159'
+  publisher: Wadena County Auditor-Treasurer
+  landing_url: https://www.wadenacounty.gov/273/Wadena-County-Townships
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.wadenacounty.gov/273/Wadena-County-Townships
+    pick: direct
+  format: html
+  shape: town_pages
+  term_date_order: none
+  skip_words:
+    - assessor
+    - appointed
+    - deputy
+    - planning commission
+    - zoning
+    - advisory
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: '2027-03-09'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  notes: 'Wadena County per-township pages (15 townships: Aldrich, Blueberry, Bullard, Huntersville, Leaf River, Lyons, Meadow, North Germany, Orton, Red Eye, Rockwood, Shell River, Thomastown, Wadena, Wing River; township context enforced to prevent city collisions, strips contact details, holds on 2027-03-09).'
+
 - directory: wi-price-local-directory
   state: WI
   county: Price

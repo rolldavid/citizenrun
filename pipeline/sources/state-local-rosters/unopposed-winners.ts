@@ -440,6 +440,16 @@ export type UnopposedRuleLookupInput = {
   readonly officeTypeId?: string | null;
   readonly officeTitle?: string | null;
   readonly partisan?: boolean | null;
+  /**
+   * Contest notice metadata: true ONLY when an official municipal election notice explicitly
+   * designates a municipal vacancy election (e.g. Connecticut C.G.S. § 9-224a).
+   */
+  readonly isMunicipalVacancyElection?: boolean | null;
+  /**
+   * Contest notice metadata: true when the administering authority is confirmed to be a
+   * municipality (required alongside `isMunicipalVacancyElection` for CT C.G.S. § 9-224a).
+   */
+  readonly isMunicipalAuthority?: boolean | null;
 };
 
 export type ResolvedUnopposedRule = {
@@ -449,12 +459,58 @@ export type ResolvedUnopposedRule = {
   readonly matchedRule: UnopposedRuleRow | null;
 };
 
-/** Maps a canonical `office_type_id` into the rule-table's office-level taxonomy. */
+const COUNTY_FUNCTION_TYPE_RE =
+  /(?:^|-)(?:sheriff|prosecut(?:or|ing-attorney)|district-attorney|states-attorney|commonwealth-attorney|county-attorney|coroner|medical-examiner|assessor|property-appraiser|constable|circuit-clerk|court-clerk|clerk-of-court|register-of-deeds|public-administrator)(?:$|-)/u;
+
+const CONSOLIDATED_CITY_COUNTY_RE =
+  /\b(?:city\s+and\s+county|consolidated\s+(?:city|government)|metropolitan\s+government|city-county)\b/iu;
+
+const COUNTY_FUNCTION_TITLE_RE =
+  /\b(?:sheriff|district\s+attorney|prosecuting\s+attorney|prosecutor|state(?:'s)?\s+attorney|commonwealth(?:'s)?\s+attorney|coroner|medical\s+examiner|assessor|property\s+appraiser|constable|circuit\s+clerk|clerk\s+of\s+(?:the\s+)?(?:circuit\s+)?court|register\s+of\s+deeds|public\s+defender|public\s+administrator)\b/iu;
+
+const CONSOLIDATED_COUNTY_OFFICE_TITLE_RE =
+  /\b(?:sheriff|clerk(?:\s+and\s+recorder)?|recorder|treasurer|assessor|auditor|prosecutor|district\s+attorney|prosecuting\s+attorney|coroner|constable|register\s+of\s+deeds|public\s+defender)\b/iu;
+
+const SPECIAL_DISTRICT_TYPE_RE =
+  /(?:public-power|public-utility|(?:^|-)pud(?:$|-)|power-district|district-board|special-district|fire-|water-|sanitary-|sanitation-|sewer-|hospital-|healthcare-|library-|park-|conservation-|cemetery-|utility-|transit-|port-|irrigation-|reclamation-|drainage-|mosquito-|levee-|community-services|airport-)/u;
+
+const SPECIAL_DISTRICT_TITLE_RE =
+  /\b(?:public\s+utility\s+district|public\s+power\s+(?:district|board)|utility\s+district|p\.?u\.?d\.?|community\s+services\s+district|special\s+district|(?:fire(?:\s+protection)?|water|sanitary|sanitation|sewer|hospital|healthcare|library|park(?:\s+and\s+recreation)?|cemetery|conservation|improvement|irrigation|reclamation|drainage|levee|mosquito|transit|port|power|utility|public\s+utility|metro(?:politan)?)\s+dist(?:rict|\.?))\b/iu;
+
+const NON_SPECIAL_DISTRICT_TITLE_RE =
+  /\b(?:school|unified|elementary|high\s+school|college|city\s+council|town\s+council|county\s+commission|commissioner|supervisor|mayor|alderman|senate|senator|house|representative|assembly|congress|legislative|judicial|court|judge|precinct|election\s+district|assembly\s+district)\b/iu;
+
+/** True when an office represents a township board/officer (never blindly folded into county). */
+export function isTownshipOffice(
+  officeTypeId: string | null | undefined,
+  officeTitle?: string | null,
+): boolean {
+  const id = (officeTypeId ?? '').trim().toLowerCase();
+  if (id === 'township-trustee' || id.startsWith('township-')) {
+    return true;
+  }
+  const title = (officeTitle ?? '').toLowerCase();
+  if (id !== '' && (id.startsWith('county-') || COUNTY_FUNCTION_TYPE_RE.test(id))) {
+    return false;
+  }
+  return /\btownship\b/iu.test(title) && !/\bcounty\b/iu.test(title);
+}
+
+/**
+ * Maps a canonical `office_type_id` (and optional title/state) into the rule-table's office-level
+ * taxonomy. Preserves county-level capacity for county-function offices inside consolidated
+ * city-counties, maps special/utility/power districts (including PUDs and `Dist.`) ahead of
+ * municipal fallback, and routes townships by state instead of unconditionally mapping to county.
+ */
 export function officeLevelFromTypeId(
   officeTypeId: string | null | undefined,
   officeTitle?: string | null,
+  state?: string | null,
 ): UnopposedRuleOfficeLevel {
   const id = (officeTypeId ?? '').trim().toLowerCase();
+  const title = (officeTitle ?? '').toLowerCase();
+  const st = (state ?? '').trim().toUpperCase();
+
   if (id !== '') {
     if (
       id === 'party-committee' ||
@@ -463,6 +519,35 @@ export function officeLevelFromTypeId(
       id.includes('precinct-committee')
     ) {
       return 'party_committee';
+    }
+    if (SPECIAL_DISTRICT_TYPE_RE.test(id)) {
+      return 'special_district';
+    }
+    if (id === 'school-board' || id.includes('school') || id.includes('college')) {
+      return 'school';
+    }
+    // Preserve county-level capacity for county-function offices (sheriff, clerk, prosecutor,
+    // assessor, coroner, etc.), including when nested inside a consolidated city-county.
+    if (
+      id.startsWith('county-') ||
+      id === 'treasurer' ||
+      COUNTY_FUNCTION_TYPE_RE.test(id) ||
+      (CONSOLIDATED_CITY_COUNTY_RE.test(title) && CONSOLIDATED_COUNTY_OFFICE_TITLE_RE.test(title))
+    ) {
+      return 'county';
+    }
+    if (id === 'township-trustee' || id.startsWith('township-')) {
+      // Indiana places townships with county offices on Row 29 (Class B on_ballot); other states
+      // do not unconditionally inherit county rules for townships.
+      return st === 'IN' ? 'county' : 'municipal';
+    }
+    if (
+      id.includes('judge') ||
+      id.includes('court') ||
+      id.includes('magistrate') ||
+      id.includes('justice-of-the-peace')
+    ) {
+      return id === 'justice-of-the-peace' ? 'county' : 'judicial';
     }
     if (
       id === 'mayor' ||
@@ -474,49 +559,10 @@ export function officeLevelFromTypeId(
       id.startsWith('borough-') ||
       id.includes('municipal')
     ) {
+      if (SPECIAL_DISTRICT_TITLE_RE.test(title)) {
+        return 'special_district';
+      }
       return 'municipal';
-    }
-    if (id === 'school-board' || id.includes('school') || id.includes('college')) {
-      return 'school';
-    }
-    if (
-      id.includes('district-board') ||
-      id.includes('special-district') ||
-      id.includes('fire-') ||
-      id.includes('water-') ||
-      id.includes('sanitary-') ||
-      id.includes('hospital-') ||
-      id.includes('library-') ||
-      id.includes('park-') ||
-      id.includes('conservation-') ||
-      id.includes('cemetery-') ||
-      id.includes('utility-') ||
-      id.includes('transit-') ||
-      id.includes('port-')
-    ) {
-      return 'special_district';
-    }
-    if (
-      id.includes('judge') ||
-      id.includes('court') ||
-      id.includes('magistrate') ||
-      id.includes('justice-of-the-peace')
-    ) {
-      return id === 'justice-of-the-peace' ? 'county' : 'judicial';
-    }
-    if (
-      id.startsWith('county-') ||
-      id === 'sheriff' ||
-      id === 'constable' ||
-      id === 'coroner' ||
-      id === 'assessor' ||
-      id === 'treasurer' ||
-      id === 'prosecuting-attorney' ||
-      id === 'district-attorney' ||
-      id === 'township-trustee' ||
-      id.startsWith('township-')
-    ) {
-      return 'county';
     }
     if (
       id === 'governor' ||
@@ -529,7 +575,6 @@ export function officeLevelFromTypeId(
     }
   }
 
-  const title = (officeTitle ?? '').toLowerCase();
   if (/\b(?:party|committee\s*m[ae]n|central\s+committee|precinct\s+committee)\b/u.test(title)) {
     return 'party_committee';
   }
@@ -540,12 +585,27 @@ export function officeLevelFromTypeId(
   ) {
     return 'school';
   }
+  // Map public-power / PUD / utility district / abbreviated `Dist.` to special_district BEFORE
+  // municipal fallback (so e.g. Tahoe City PUD / Truckee Donner PUD routes to CA special districts).
   if (
+    SPECIAL_DISTRICT_TITLE_RE.test(title) ||
     /\b(?:fire(?:\s+protection)?|water|sanitary|hospital|library|park|cemetery|conservation|improvement|metro(?:politan)?|community\s+services|irrigation|recreation|utility)\s+district\b/u.test(
       title,
-    )
+    ) ||
+    (/\bdist\.?\b/iu.test(title) &&
+      !NON_SPECIAL_DISTRICT_TITLE_RE.test(title) &&
+      !/\bdist\.?\s*#?\s*\d+\b/iu.test(title))
   ) {
     return 'special_district';
+  }
+  if (
+    (CONSOLIDATED_CITY_COUNTY_RE.test(title) && CONSOLIDATED_COUNTY_OFFICE_TITLE_RE.test(title)) ||
+    COUNTY_FUNCTION_TITLE_RE.test(title)
+  ) {
+    return 'county';
+  }
+  if (/\btownship\b/iu.test(title) && !/\bcounty\b/iu.test(title)) {
+    return st === 'IN' ? 'county' : 'municipal';
   }
   if (
     /\b(?:mayor|city\s+council|town\s+council|alderman|village|selectboard|town\s+clerk|city\s+clerk|recorder)\b/u.test(
@@ -554,11 +614,7 @@ export function officeLevelFromTypeId(
   ) {
     return 'municipal';
   }
-  if (
-    /\b(?:county|sheriff|assessor|coroner|justice\s+of\s+the\s+peace|constable|supervisor)\b/u.test(
-      title,
-    )
-  ) {
+  if (/\b(?:county|justice\s+of\s+the\s+peace|supervisor)\b/u.test(title)) {
     return 'county';
   }
   return 'municipal';
@@ -568,25 +624,54 @@ export function officeLevelFromTypeId(
  * Resolves the governing statutory unopposed/write-in policy from `data/unopposed-rules.csv`
  * for a `(state, officeLevel)` query.
  *
- * Safety invariant: a municipal/town office NEVER inherits a state's `party_committee`,
- * `county`, or partisan-only rule. When a state allows any write-in to win in municipal races
- * (Class C), sole town candidates are always held with `writein_can_beat` until the canvass.
- * Unknown states or uncovered scopes fail closed to Class D (`writein_can_beat`).
+ * Safety invariant: a municipal/town/township office NEVER inherits a state's `party_committee`,
+ * `county` (except where statute explicitly groups them, such as IN townships), or partisan-only
+ * rule. When a state allows any write-in to win in municipal/township races (Class C) or requires
+ * statutory gating (e.g. MO townships under RSMo §§115.013/115.124), sole candidates are held
+ * with `writein_can_beat` until the canvass/verification. Unknown states or uncovered scopes fail
+ * closed to Class D (`writein_can_beat`).
  */
 export function resolveUnopposedRule(
   rules: readonly UnopposedRuleRow[],
   input: UnopposedRuleLookupInput,
 ): ResolvedUnopposedRule {
   const state = input.state.trim().toUpperCase();
-  const level: UnopposedRuleOfficeLevel =
-    input.officeLevel ?? officeLevelFromTypeId(input.officeTypeId, input.officeTitle);
+  const township = isTownshipOffice(input.officeTypeId, input.officeTitle);
+  let level: UnopposedRuleOfficeLevel =
+    input.officeLevel ?? officeLevelFromTypeId(input.officeTypeId, input.officeTitle, state);
+
+  // State-specific township level scoping (even if caller omitted state when computing officeLevel).
+  if (township) {
+    if (state === 'IN') {
+      level = 'county';
+    } else if (state === 'MN' || state === 'KS' || state === 'ME' || state === 'MO') {
+      level = 'municipal';
+    }
+  }
+
   const stateRules = rules.filter((row) => row.state === state);
 
   const exactLevelMatches = stateRules.filter((row) => row.office_levels.includes(level));
-  const candidates =
+  const rawCandidates =
     exactLevelMatches.length > 0
       ? exactLevelMatches
       : stateRules.filter((row) => row.office_levels.includes('all'));
+
+  // Exclude township-only rows (e.g. KS townships, MO townships) for non-township offices,
+  // and restrict township queries to township-specific rows when the state defines one.
+  const hasTownshipSpecificRow = rawCandidates.some(
+    (row) => row.scope.trim().toLowerCase() === 'townships',
+  );
+  const candidates = rawCandidates.filter((row) => {
+    const scopeLower = row.scope.trim().toLowerCase();
+    if (scopeLower === 'townships') {
+      return township;
+    }
+    if (township && hasTownshipSpecificRow) {
+      return false;
+    }
+    return true;
+  });
 
   if (candidates.length === 0) {
     return {
@@ -598,7 +683,8 @@ export function resolveUnopposedRule(
   }
 
   // Prefer office-specific exceptions (e.g. AR mayor/circuit clerk stays on ballot while other
-  // AR county/council/JP/constable seats are off-ballot; CT regular municipal vs vacancy).
+  // AR county/council/JP/constable seats are off-ballot; CT regular municipal vs § 9-224a vacancy
+  // detected strictly from contest notice metadata under municipal authority).
   const titleLower = (input.officeTitle ?? '').toLowerCase();
   const typeLower = (input.officeTypeId ?? '').toLowerCase();
   const picked =
@@ -613,8 +699,13 @@ export function resolveUnopposedRule(
         return isMayorOrCircuitClerk ? isExceptionRow : !isExceptionRow;
       }
       if (state === 'CT' && level === 'municipal') {
-        const isVacancy = /\bvacancy\b/u.test(titleLower);
-        return isVacancy ? scopeLower.includes('vacancy') : scopeLower.includes('regular');
+        // Require confirmed municipal authority AND explicit contest notice metadata for C.G.S.
+        // § 9-224a vacancy elections — never infer from `/\bvacancy\b/` in the office title.
+        const isConfirmedMunicipalVacancy =
+          input.isMunicipalVacancyElection === true && input.isMunicipalAuthority === true;
+        return isConfirmedMunicipalVacancy
+          ? scopeLower.includes('vacancy')
+          : scopeLower.includes('regular');
       }
       if (
         input.partisan === true &&

@@ -13,6 +13,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../types.ts';
+import { resolveKySchoolDistrictAlias } from './school-aliases.ts';
 
 /** Kentucky's state FIPS code, the prefix of its TIGER district keys. */
 export const KY_FIPS = '21';
@@ -274,15 +275,11 @@ function schoolDistrictOf(
   county: string,
 ): ContestJurisdiction | null {
   const districts = parse.jurisdictions.filter((j) => j.kind === 'school_district');
-  const independent = districts.filter((j) => {
-    const name = j.name.toLowerCase();
-    const base = name.replace(/\s+independent school district$/u, '');
-    return base !== name && hasPhrase(description, base);
-  });
-  if (independent.length === 1) {
-    return independent[0] ?? null;
+  const aliasResult = resolveKySchoolDistrictAlias(description, county, districts);
+  if (aliasResult.kind === 'matched') {
+    return aliasResult.district;
   }
-  if (independent.length > 1 || county === '') {
+  if (aliasResult.kind === 'reject_independent' || county === '') {
     return null;
   }
   const own = districts.filter((j) => j.name.toLowerCase() === `${county} county school district`);

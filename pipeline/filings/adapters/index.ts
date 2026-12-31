@@ -33,6 +33,7 @@ import { idSos } from './id-sos/adapter.ts';
 import { idSunshineCandidates } from './id-sunshine-candidates/adapter.ts';
 import { ilCounty2027 } from './il-county-2027/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
+import { inCan17 } from './in-can17/adapter.ts';
 import { inSos } from './in-sos/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
@@ -123,6 +124,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   ilCounty2027,
   notices('IL'),
   ilSbeFinance,
+  inCan17,
   inSos,
   ksSos,
   kySos,

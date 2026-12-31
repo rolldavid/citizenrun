@@ -145,8 +145,67 @@ export const MA_OCPF_STATEWIDE: Readonly<Record<string, string>> = Object.freeze
   Auditor: 'State Auditor of Massachusetts',
 });
 
-/** The file's offices whose balances are read: the statewide executive and the two chambers. */
-const STATE_OFFICES: ReadonlySet<string> = new Set(['Statewide', 'Senate', 'House']);
+/** The file's offices whose balances are read: the statewide executive, Governor's Council, and the two chambers. */
+const STATE_OFFICES: ReadonlySet<string> = new Set([
+  'Statewide',
+  'Senate',
+  'House',
+  "Governor's Council",
+]);
+
+/** OCPF district codes for Massachusetts's eight Governor's Council districts (`1101`–`1108`). */
+export const MA_OCPF_GOVERNORS_COUNCIL_CODES: Readonly<Record<string, string>> = Object.freeze({
+  '1101': 'District 1',
+  '1102': 'District 2',
+  '1103': 'District 3',
+  '1104': 'District 4',
+  '1105': 'District 5',
+  '1106': 'District 6',
+  '1107': 'District 7',
+  '1108': 'District 8',
+});
+
+const GOVERNORS_COUNCIL_WORDS: Readonly<Record<string, number>> = Object.freeze({
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+});
+
+const GOVERNORS_COUNCIL_OFFICE_RE = /^governor'?s\s+councill?o?r?$/iu;
+
+/**
+ * Normalizes a Massachusetts Governor's Council district label or OCPF district code
+ * (`1st District`–`8th District`, `First District`–`Eighth District`, `District 1`–`District 8`,
+ * `1`–`8`, or `1101`–`1108`) into canonical `District 1`..`District 8`. Returns null otherwise.
+ */
+export function maOcpfGovernorsCouncilDistrict(raw: string): string | null {
+  const trimmed = raw.replace(/\s+/gu, ' ').trim();
+  if (trimmed === '') return null;
+  if (Object.hasOwn(MA_OCPF_GOVERNORS_COUNCIL_CODES, trimmed)) {
+    return MA_OCPF_GOVERNORS_COUNCIL_CODES[trimmed] ?? null;
+  }
+  const ordMatch = /^([1-8])(?:st|nd|rd|th)(?:\s+district)?$/iu.exec(trimmed);
+  if (ordMatch !== null) {
+    return `District ${ordMatch[1] ?? ''}`;
+  }
+  const distMatch = /^(?:district\s+)?([1-8])$/iu.exec(trimmed);
+  if (distMatch !== null) {
+    return `District ${distMatch[1] ?? ''}`;
+  }
+  const wordMatch = /^([a-z]+)(?:\s+district)?$/iu.exec(trimmed);
+  if (wordMatch !== null) {
+    const num = GOVERNORS_COUNCIL_WORDS[(wordMatch[1] ?? '').toLowerCase()];
+    if (num !== undefined) {
+      return `District ${String(num)}`;
+    }
+  }
+  return null;
+}
 
 const STATE_KEY = 'state:MA';
 
@@ -178,15 +237,19 @@ export function maOcpfDistrictLabel(chamber: 'upper' | 'lower', district: string
 }
 
 /**
- * Office text of a balance, `<office>|<district>` as the file names them (`House|8th Suffolk`,
- * `Statewide|Governor`), to the slug of the one office of the state it names; null for any other
- * text, for no such office, or for several.
+ * Office text of a balance, `<office>|<district>` (and optional `|<districtCode>`) as the file
+ * names them (`House|8th Suffolk`, `Statewide|Governor`, `Governor's Council|5th District`,
+ * `Governor's Council||1105`), to the slug of the one office of the state it names; null for any
+ * other text, for no such office, or for several.
  */
 export function resolveMaOcpfOffice(
   officeText: string,
   offices: readonly ContestOffice[],
 ): string | null {
-  const [office = '', district = ''] = officeText.split('|');
+  const [rawOffice = '', rawDistrict = '', rawDistrictCode = ''] = officeText.split('|');
+  const office = rawOffice.trim();
+  const district = rawDistrict.trim();
+  const districtCode = rawDistrictCode.trim();
   let matches: readonly ContestOffice[];
   if (office === 'Statewide') {
     const title = Object.hasOwn(MA_OCPF_STATEWIDE, district)
@@ -200,6 +263,20 @@ export function resolveMaOcpfOffice(
       (candidate) =>
         !candidate.placeholder &&
         candidate.jurisdictionKey === STATE_KEY &&
+        normaliseOfficeText(candidate.title) === wanted,
+    );
+  } else if (GOVERNORS_COUNCIL_OFFICE_RE.test(office)) {
+    const canonicalDistrict =
+      maOcpfGovernorsCouncilDistrict(district) ?? maOcpfGovernorsCouncilDistrict(districtCode);
+    if (canonicalDistrict === null) {
+      return null;
+    }
+    const wanted = normaliseOfficeText(`Governor's Councillor, ${canonicalDistrict}`);
+    matches = offices.filter(
+      (candidate) =>
+        !candidate.placeholder &&
+        candidate.jurisdictionKey === STATE_KEY &&
+        candidate.officeTypeId === 'statewide-executive-other' &&
         normaliseOfficeText(candidate.title) === wanted,
     );
   } else if (office === 'Senate' || office === 'House') {

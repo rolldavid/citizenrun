@@ -326,10 +326,17 @@ export function isNdSupervisorLastKnown(input: {
 /**
  * True when a North Dakota or South Dakota township row must be held because the edition predates
  * the relevant March annual township meeting:
+ * - Supports per-township `localMeetingDate` / `lastAnnualMeetingDate` (e.g., Burleigh County
+ *   neighbors holding annual meetings on March 10, March 17, and March 18) instead of assuming a
+ *   single statewide date when local notice dates are known.
+ * - Preserves continuing officers whose explicit per-role `termEnd` extends past the meeting date
+ *   (e.g., odd-year 2025–2027 Clerk vs even-year 2026–2028 Treasurer, or 3-year staggered
+ *   Supervisors) so turnover only affects the seat actually due.
  * - South Dakota keeps its yearly hold at the first Tuesday in March (`2027-03-02`, SDCL Title 8).
  * - North Dakota clerks, treasurers, and elected assessors serve two-year terms from even year to
  *   even year (N.D.C.C. §§ 58-05-02, 58-05-04): post-March-2026 editions are NOT emptied on
- *   `2027-03-16` and are held only starting at the March 2028 annual meeting (`2028-03-21`).
+ *   `2027-03-16` unless an explicit odd-year `termEnd` expires by the meeting, and are held only
+ *   starting at the March 2028 annual meeting (`2028-03-21`).
  * - North Dakota supervisors serve staggered three-year terms (one of three up each year):
  *   undated rows from post-March-2026 editions are preserved and marked as last known on/after
  *   `2027-03-16` (until `2028-03-21`), while pre-March-2026 editions without explicit future term
@@ -342,6 +349,8 @@ export function isHeldByDakotaMeetingTurnover(input: {
   readonly readOn: string;
   readonly editionDate: string | null;
   readonly termEnd?: string | null;
+  readonly localMeetingDate?: string | null;
+  readonly lastAnnualMeetingDate?: string | null;
 }): boolean {
   if ((input.state !== 'ND' && input.state !== 'SD') || input.unitKind !== 'township') {
     return false;
@@ -351,16 +360,32 @@ export function isHeldByDakotaMeetingTurnover(input: {
     ? normalizeTermEndIso(input.termEnd, { state: input.state, unitKind: 'township' })
     : null;
 
+  const meeting2027 =
+    input.localMeetingDate ??
+    (input.state === 'ND' ? ND_MARCH_2027_MEETING : SD_MARCH_2027_MEETING);
+  const meeting2026 =
+    input.lastAnnualMeetingDate ??
+    (input.state === 'ND' ? ND_MARCH_2026_MEETING : SD_MARCH_2026_MEETING);
+  const termYm =
+    input.termEnd && /^\d{4}-\d{2}$/u.test(words(input.termEnd)) ? words(input.termEnd) : null;
+  const termExtendsPast2026 = termIso !== null && termIso > meeting2026;
+  const termExtendsPast = (meetingDate: string): boolean =>
+    termYm !== null ? termYm > meetingDate.slice(0, 7) : termIso !== null && termIso > meetingDate;
+  const termExpiresBy = (meetingDate: string): boolean =>
+    termYm !== null
+      ? termYm <= meetingDate.slice(0, 7)
+      : termIso !== null && termIso <= meetingDate;
+
   if (input.state === 'SD') {
-    if (input.readOn >= SD_MARCH_2027_MEETING) {
-      if (termIso !== null && termIso > SD_MARCH_2027_MEETING) return false;
-      if (ed !== null && ed >= SD_MARCH_2027_MEETING) return false;
+    if (input.readOn >= meeting2027) {
+      if (termExtendsPast(meeting2027)) return false;
+      if (ed !== null && ed >= meeting2027) return false;
       return true;
     }
     const lowerOffice = input.officeTitle.toLowerCase();
     if (
       ed !== null &&
-      ed < SD_MARCH_2026_MEETING &&
+      ed < meeting2026 &&
       (lowerOffice === 'clerk' ||
         lowerOffice === 'treasurer' ||
         lowerOffice === 'clerk-treasurer' ||
@@ -369,7 +394,7 @@ export function isHeldByDakotaMeetingTurnover(input: {
         lowerOffice === 'chairman' ||
         lowerOffice === 'chair')
     ) {
-      if (termIso !== null && termIso > SD_MARCH_2026_MEETING) return false;
+      if (termExtendsPast2026) return false;
       return true;
     }
     return false;
@@ -377,39 +402,43 @@ export function isHeldByDakotaMeetingTurnover(input: {
 
   // North Dakota townships (N.D.C.C. ch. 58-04 & 58-05).
   if (input.readOn >= ND_MARCH_2028_MEETING) {
-    if (termIso !== null && termIso > ND_MARCH_2028_MEETING) return false;
+    if (termExtendsPast(ND_MARCH_2028_MEETING)) return false;
     if (ed !== null && ed >= ND_MARCH_2028_MEETING) return false;
     return true;
   }
 
   if (isNdBiennialTownshipOffice(input.officeTitle)) {
+    // Honor an explicit odd-year termEnd (e.g., 2025-2027 Clerk) expiring by the local meeting.
+    if (
+      input.readOn >= meeting2027 &&
+      termExpiresBy(meeting2027) &&
+      (ed === null || ed < meeting2027)
+    ) {
+      return true;
+    }
     // Biennial even-year officers (March 2026 -> March 2028): only pre-March-2026 editions are held.
-    if (ed !== null && ed < ND_MARCH_2026_MEETING) {
-      if (termIso !== null && termIso > ND_MARCH_2026_MEETING) return false;
+    if (ed !== null && ed < meeting2026) {
+      if (termExtendsPast2026) return false;
       return true;
     }
     if (ed === null) {
-      if (termIso !== null && termIso > ND_MARCH_2026_MEETING) return false;
-      return input.readOn >= ND_MARCH_2027_MEETING;
+      if (termExtendsPast2026) return false;
+      return input.readOn >= meeting2027;
     }
     return false;
   }
 
-  if (input.readOn >= ND_MARCH_2027_MEETING) {
-    if (termIso !== null && termIso > ND_MARCH_2027_MEETING) return false;
-    if (ed !== null && ed >= ND_MARCH_2027_MEETING) return false;
+  if (input.readOn >= meeting2027) {
+    if (termExtendsPast(meeting2027)) return false;
+    if (ed !== null && ed >= meeting2027) return false;
     // Undated ND supervisors from post-March-2026 editions are kept and marked as last known
     // rather than dropped on 2027-03-16.
     if (isNdSupervisorLastKnown(input)) return false;
     return true;
   }
 
-  if (
-    ed !== null &&
-    ed < ND_MARCH_2026_MEETING &&
-    isNdSupervisorTownshipOffice(input.officeTitle)
-  ) {
-    if (termIso !== null && termIso > ND_MARCH_2026_MEETING) return false;
+  if (ed !== null && ed < meeting2026 && isNdSupervisorTownshipOffice(input.officeTitle)) {
+    if (termExtendsPast2026) return false;
     return true;
   }
   return false;
@@ -561,6 +590,7 @@ export function classifyPlainsOffice(
   rawTitle: string,
   kind: DirectoryUnitKind,
   state: string,
+  opts: { readonly allowRansomShortAbbrev?: boolean } = {},
 ): CanonicalPlainsOffice | null {
   if (/\(\s*dpt\.?\s*\)|\bdeputy\b/iu.test(rawTitle)) return null;
   const cleaned = words(
@@ -610,10 +640,16 @@ export function classifyPlainsOffice(
         combinedClerkTreasurer: true,
       };
     }
-    if (/^(?:clk|clerk)$/iu.test(cleaned)) {
+    if (
+      /^(?:clk|clerk)$/iu.test(cleaned) ||
+      (opts.allowRansomShortAbbrev === true && /^cl$/iu.test(cleaned))
+    ) {
       return { officeTitle: 'Clerk', bodyName: null, role: null };
     }
-    if (/^(?:trs|treas|treasurer)$/iu.test(cleaned)) {
+    if (
+      /^(?:trs|treas|treasurer)$/iu.test(cleaned) ||
+      (opts.allowRansomShortAbbrev === true && /^tr$/iu.test(cleaned))
+    ) {
       return { officeTitle: 'Treasurer', bodyName: null, role: null };
     }
     if (
@@ -1051,6 +1087,7 @@ export function parsePlainsTabularGrid(
     readonly fillDownTitle?: boolean;
     readonly lastFirst?: boolean;
     readonly skipHeaderRe?: RegExp;
+    readonly allowRansomShortAbbrev?: boolean;
   },
 ): CandidatePlainsRow[] {
   const out: CandidatePlainsRow[] = [];
@@ -1089,7 +1126,14 @@ export function parsePlainsTabularGrid(
     const effTitle = titleRaw !== '' ? titleRaw : opts.fillDownTitle ? lastTitle : '';
     if (effTitle === '' || nameRaw === '') continue;
 
-    const classified = classifyPlainsOffice(effTitle, opts.unitKind, opts.state);
+    const classified = classifyPlainsOffice(
+      effTitle,
+      opts.unitKind,
+      opts.state,
+      opts.allowRansomShortAbbrev !== undefined
+        ? { allowRansomShortAbbrev: opts.allowRansomShortAbbrev }
+        : undefined,
+    );
     if (classified === null) continue;
     const holder = parsePlainsPersonName(nameRaw, { lastFirst: Boolean(opts.lastFirst) });
     if (holder === null) continue;
@@ -3317,6 +3361,7 @@ export async function parsePlainsCountyDirectoryBytes(input: {
           nameCols: [1, 2],
           titleCol: 7,
           fillDownUnit: true,
+          allowRansomShortAbbrev: true,
         });
         break;
       case 'nd-steele-townships-directory':
@@ -3522,4 +3567,331 @@ export async function readPlainsCountyDirectory(
       },
     },
   );
+}
+
+// ============================================================================
+// CR-72: DAKOTA TOWNSHIP LOCAL NOMINATIONS, WITHDRAWALS, RESULTS, MISSED-MEETING
+// & RESIDENT-ELECTION GUARDS, AND AUTHORITATIVE EDITION SELECTION
+// ============================================================================
+
+export type DakotaTownshipEventKind =
+  | 'published_schedule'
+  | 'pre_meeting_submission'
+  | 'withdrawal'
+  | 'floor_nominations'
+  | 'ballot_result'
+  | 'no_nominations'
+  | 'audit_meeting'
+  | 'dated_service_signature'
+  | 'auditor_packet_submission';
+
+export type DakotaTownshipEventObservation = {
+  readonly township: string;
+  readonly eventKind: DakotaTownshipEventKind;
+  readonly eventDate: string | null;
+  readonly firstObservedDate: string | null;
+  readonly role: string | null;
+  readonly termYears: number | null;
+  readonly personName: string | null;
+  readonly voteCount: number | null;
+  readonly isDraft: boolean;
+  readonly status:
+    | 'scheduled_only'
+    | 'observed_submission'
+    | 'resolved_withdrawal'
+    | 'unresolved_withdrawal'
+    | 'nominated'
+    | 'reported_result'
+    | 'unresolved_outcome'
+    | 'non_election'
+    | 'dated_service'
+    | 'packet_locator_only';
+  readonly infersUnopposed: false;
+  readonly promotesMeetingClerk: false;
+  readonly infersVacancyFromSilence: false;
+};
+
+export type DakotaRoleEligibilityDecision = {
+  readonly role: string;
+  readonly disposition: 'eligible_elected' | 'hold';
+  readonly reason:
+    | 'resident_elected_statutory'
+    | 'landowner_only_hold'
+    | 'statutory_authority_conflict'
+    | 'assessor_method_unknown'
+    | 'ex_officio_overlap_excluded';
+  readonly requiresResidentElectionProof: boolean;
+};
+
+/**
+ * Selects the single authoritative Ransom County officer source (dated XLSX workbook over
+ * undated HTML table). Never unions dated and undated lists together.
+ */
+export function selectAuthoritativeRansomEdition<
+  T extends { readonly format: 'xlsx' | 'html'; readonly editionDate: string | null },
+>(sources: readonly T[]): T | null {
+  const datedXlsx = sources
+    .filter((s) => s.format === 'xlsx' && s.editionDate !== null)
+    .sort((a, b) => (b.editionDate ?? '').localeCompare(a.editionDate ?? ''));
+  if (datedXlsx[0]) return datedXlsx[0];
+  const anyDated = sources
+    .filter((s) => s.editionDate !== null)
+    .sort((a, b) => (b.editionDate ?? '').localeCompare(a.editionDate ?? ''));
+  return anyDated[0] ?? null;
+}
+
+/**
+ * True when a Dakota township officer return PDF/form is a blank template (e.g., Dickey County
+ * blank `Certification_of_Officers.pdf`) that must be rejected as evidence.
+ */
+export function isBlankDakotaOfficerReturnForm(text: string): boolean {
+  const cleaned = words(text);
+  if (cleaned === '') return true;
+  const hasFormTitle =
+    /\b(?:certification\s+of\s+(?:township\s+)?officers|township\s+officers?\s+return|f-?66\s*\(nd-?3\))\b/iu.test(
+      cleaned,
+    );
+  const blankLineCount = (text.match(/_{4,}|\.{6,}/gu) ?? []).length;
+  const hasDatedPersonEntry =
+    /\b(?:supervisor|clerk|treasurer)\s*[:|-]\s*[A-Z][a-z]{2,}\s+[A-Z][a-z]{2,}\b/u.test(cleaned);
+  return hasFormTitle && blankLineCount >= 2 && !hasDatedPersonEntry;
+}
+
+function normalizeDakotaNameExact(raw: string): string {
+  return words(raw)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .replace(/[.,'"’`]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Reconciles Dakota township local meeting events (nominations, pre-meeting submissions,
+ * withdrawals, multi-ballot results, no-nomination outcomes, audit meetings, mill levies, and
+ * dated service signatures).
+ *
+ * Enforces:
+ * - Same candidate nominated on both 3-year and 2-year remainder ballots stays distinct (preserves
+ *   every candidacy observation and each separate term result).
+ * - A withdrawal whose spelling does not EXACTLY match a listed nominee stays `unresolved_withdrawal`
+ *   (no fuzzy merge!).
+ * - Zero clerk nominations (e.g., Gibbs) stays `unresolved_outcome` (never promotes the meeting
+ *   clerk or infers a vacancy from silence).
+ * - Mill levy votes and audit meetings never create person/election rows.
+ */
+export function reconcileDakotaTownshipEvents(input: {
+  readonly township: string;
+  readonly firstObservedDate: string | null;
+  readonly records: readonly {
+    readonly eventKind: DakotaTownshipEventKind | 'mill_levy';
+    readonly eventDate: string | null;
+    readonly role?: string | null;
+    readonly termYears?: number | null;
+    readonly personName?: string | null;
+    readonly voteCount?: number | null;
+    readonly isDraft?: boolean;
+  }[];
+}): readonly DakotaTownshipEventObservation[] {
+  const out: DakotaTownshipEventObservation[] = [];
+  const nominatedExact = new Set<string>();
+
+  for (const r of input.records) {
+    if (r.eventKind === 'pre_meeting_submission' || r.eventKind === 'floor_nominations') {
+      if (r.personName) {
+        nominatedExact.add(
+          `${(r.role ?? '').toLowerCase()}|${normalizeDakotaNameExact(r.personName)}`,
+        );
+      }
+    }
+  }
+
+  for (const r of input.records) {
+    // Mill levy votes NEVER become a candidate or officeholder!
+    if (r.eventKind === 'mill_levy') continue;
+
+    const cleanName = r.personName ? words(r.personName) : null;
+    let status: DakotaTownshipEventObservation['status'];
+
+    switch (r.eventKind) {
+      case 'published_schedule':
+        status = 'scheduled_only';
+        break;
+      case 'pre_meeting_submission':
+        status = 'observed_submission';
+        break;
+      case 'floor_nominations':
+        status = 'nominated';
+        break;
+      case 'withdrawal': {
+        const key = `${(r.role ?? '').toLowerCase()}|${cleanName ? normalizeDakotaNameExact(cleanName) : ''}`;
+        status =
+          cleanName && nominatedExact.has(key) ? 'resolved_withdrawal' : 'unresolved_withdrawal';
+        break;
+      }
+      case 'ballot_result':
+        status = 'reported_result';
+        break;
+      case 'no_nominations':
+        status = 'unresolved_outcome';
+        break;
+      case 'audit_meeting':
+        status = 'non_election';
+        break;
+      case 'dated_service_signature':
+        status = 'dated_service';
+        break;
+      case 'auditor_packet_submission':
+        status = 'packet_locator_only';
+        break;
+    }
+
+    out.push({
+      township: input.township,
+      eventKind: r.eventKind,
+      eventDate: r.eventDate,
+      firstObservedDate: input.firstObservedDate,
+      role: r.role ?? null,
+      termYears: r.termYears ?? null,
+      personName: cleanName,
+      voteCount: r.voteCount ?? null,
+      isDraft: Boolean(r.isDraft),
+      status,
+      infersUnopposed: false,
+      promotesMeetingClerk: false,
+      infersVacancyFromSilence: false,
+    });
+  }
+
+  return out;
+}
+
+/**
+ * Guards Dakota township role eligibility:
+ * - Keeps landowner-only / property-ownership-restricted offices ON HOLD.
+ * - Keeps mixed-authority zoning boards (e.g., Apple Creek resident zoning members under local
+ *   ordinance vs NDCC 58-03-13 appointed commission) ON HOLD and excludes ex-officio supervisors.
+ * - Keeps township assessor ON HOLD unless explicit local elective-method proof is present.
+ */
+export function evaluateDakotaLocalRoleEligibility(input: {
+  readonly role: string;
+  readonly voterEligibility: 'resident_elector' | 'landowner_only' | 'unknown';
+  readonly isExOfficioOverlap?: boolean;
+  readonly statutorySelectionMethod?: 'elected' | 'appointed_or_conflict' | 'unknown';
+}): DakotaRoleEligibilityDecision {
+  if (input.isExOfficioOverlap === true) {
+    return {
+      role: input.role,
+      disposition: 'hold',
+      reason: 'ex_officio_overlap_excluded',
+      requiresResidentElectionProof: false,
+    };
+  }
+  if (input.voterEligibility === 'landowner_only') {
+    return {
+      role: input.role,
+      disposition: 'hold',
+      reason: 'landowner_only_hold',
+      requiresResidentElectionProof: true,
+    };
+  }
+  if (
+    /\bzoning\b/iu.test(input.role) ||
+    input.statutorySelectionMethod === 'appointed_or_conflict'
+  ) {
+    return {
+      role: input.role,
+      disposition: 'hold',
+      reason: 'statutory_authority_conflict',
+      requiresResidentElectionProof: true,
+    };
+  }
+  if (/\bassessor\b/iu.test(input.role) && input.statutorySelectionMethod !== 'elected') {
+    return {
+      role: input.role,
+      disposition: 'hold',
+      reason: 'assessor_method_unknown',
+      requiresResidentElectionProof: true,
+    };
+  }
+  if (input.voterEligibility !== 'resident_elector') {
+    return {
+      role: input.role,
+      disposition: 'hold',
+      reason: 'statutory_authority_conflict',
+      requiresResidentElectionProof: true,
+    };
+  }
+  return {
+    role: input.role,
+    disposition: 'eligible_elected',
+    reason: 'resident_elected_statutory',
+    requiresResidentElectionProof: false,
+  };
+}
+
+export type DakotaMissedMeetingDecision = {
+  readonly state: 'ND' | 'SD';
+  readonly missedMeetingProven: boolean;
+  readonly specialCallEligibleAfterDays: 10;
+  readonly specialNoticeMinDays: 5;
+  readonly countyAppointmentAfterDays: 30;
+  readonly oathClockBasis: 'ten_days_after_official_notice';
+  readonly requiresAffidavitForCountyAppointment: boolean;
+  readonly sdPetitionWindow: {
+    readonly vacancyNoticesEndBy: '2027-01-16';
+    readonly petitionFilingCutoff: '2027-02-05T17:00';
+    readonly keepBothBranchesAlive: boolean;
+  } | null;
+};
+
+/**
+ * Evaluates NDCC 58-04 / 58-05 and SDCL 8-3 / 8-4 missed-meeting, special-call, county-appointment,
+ * and SD petition-ordinance paths. Absence of a posted document is NEVER proof of a missed meeting.
+ */
+export function evaluateDakotaMissedMeetingPath(input: {
+  readonly state: 'ND' | 'SD';
+  readonly explicitMissedMeetingRecord: boolean;
+  readonly sdPetitionOrdinanceVerified?: boolean;
+}): DakotaMissedMeetingDecision {
+  return {
+    state: input.state,
+    missedMeetingProven: input.explicitMissedMeetingRecord,
+    specialCallEligibleAfterDays: 10,
+    specialNoticeMinDays: 5,
+    countyAppointmentAfterDays: 30,
+    oathClockBasis: 'ten_days_after_official_notice',
+    requiresAffidavitForCountyAppointment: true,
+    sdPetitionWindow:
+      input.state === 'SD'
+        ? {
+            vacancyNoticesEndBy: '2027-01-16',
+            petitionFilingCutoff: '2027-02-05T17:00',
+            keepBothBranchesAlive: input.sdPetitionOrdinanceVerified !== true,
+          }
+        : null,
+  };
+}
+
+/**
+ * Road-miles dissolution safeguard: zero reported road miles across consecutive quarters NEVER
+ * triggers township dissolution without independent official dissolution/merger documentation.
+ */
+export function evaluateNdRoadMilesDissolutionGuard(input: {
+  readonly priorQuarterMiles: number;
+  readonly currentQuarterMiles: number;
+  readonly hasOfficialDissolutionProof: boolean;
+}): { readonly canMarkDissolved: boolean; readonly reason: string } {
+  if (!input.hasOfficialDissolutionProof) {
+    return {
+      canMarkDissolved: false,
+      reason:
+        'Zero road miles alone cannot trigger dissolution; separate official dissolution proof required.',
+    };
+  }
+  return {
+    canMarkDissolved: true,
+    reason: 'Independent official dissolution proof verified.',
+  };
 }

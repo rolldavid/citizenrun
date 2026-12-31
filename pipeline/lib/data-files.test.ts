@@ -4326,13 +4326,13 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(587);
+    expect(entries).toHaveLength(588);
     expect(ca).toHaveLength(18);
     expect(wi).toHaveLength(61);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(31);
     expect(il).toHaveLength(64);
-    expect(mn).toHaveLength(54);
+    expect(mn).toHaveLength(55);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(18);
     expect(ks).toHaveLength(41);
@@ -4362,7 +4362,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('TN')).toHaveLength(23);
     expect(byState('PA')).toHaveLength(25);
     expect(byState('NJ')).toHaveLength(9);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(587);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(588);
     expect(entries.filter((entry) => entry.shape === 'county_town_pages')).toHaveLength(9);
     expect(entries.filter((entry) => entry.shape === 'wi_green_directory_pdf')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(84);
@@ -4492,6 +4492,7 @@ describe('data/county-local-directories.yaml', () => {
       'Grant',
       'Todd',
       'Stearns',
+      'Wadena',
     ]);
     expect(mi.filter((entry) => entry.column_split).map((e) => e.county)).toEqual([
       'Alcona',

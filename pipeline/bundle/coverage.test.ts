@@ -207,6 +207,10 @@ describe('coverageStats', () => {
       party_two_sources: 0,
       party_conflict: 0,
       partisan_law_missing: 2,
+      seats_with_person: 0,
+      seats_with_address: 0,
+      seats_with_neither: 2,
+      seats_on_hold: 0,
     });
     expect(zzStats?.by_office_type['school-board']?.offices).toBe(1);
     expect(stats).toMatchObject({
@@ -1527,5 +1531,132 @@ describe('the precinct counters', () => {
     for (const name of [...VTD_COUNTERS, PRECINCT_OFFICES]) {
       expect(reported).not.toHaveProperty([name]);
     }
+  });
+});
+
+describe('named-seat counting rule (URL is never a named seat)', () => {
+  it('separates seats_with_person, seats_with_address, seats_with_neither, and keeps limited-electorate holds strictly apart', () => {
+    const state = zz();
+    const offices = [
+      // 3-seat council on county with website + body_page_url, 2 current holders (1 former holder ignored) -> 2 person, 1 address, 0 neither
+      office('zz-council-with-url', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:990001',
+        seats: 3,
+        body_page_url: 'https://example.test/council',
+      }),
+      // 2-seat council on city with NO website and NO lead URL -> 0 person, 0 address, 2 neither
+      office('zz-council-no-url', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:990002',
+        seats: 2,
+      }),
+      // 2-seat school board on city with NO website, but has a body_lead URL -> NEVER a named seat; goes to seats_with_address!
+      office('zz-school-lead-only', {
+        office_type_id: 'school-board',
+        jurisdiction_key: 'census:990002',
+        seats: 2,
+      }),
+      // 5-seat landowner water district -> counted strictly apart in seats_on_hold, excluded from 3-way public totals!
+      office('zz-water-landowner', {
+        office_type_id: 'water-district-board',
+        jurisdiction_key: 'census:990003',
+        seats: 5,
+        unnamed_seats: [
+          {
+            seat_label: null,
+            reason: 'chosen_by_landowners',
+            seats: 5,
+            as_of: null,
+            since: null,
+            other_office_key: null,
+            source_url: 'https://example.test/statute',
+            quote: 'Landowners elect directors.',
+            confidence: 'high',
+            checked_at: '2026-12-30',
+          },
+        ],
+      }),
+      // 3-seat electric co-op board (member-elected via isLimitedElectorate) -> strictly seats_on_hold
+      office('zz-coop', {
+        office_type_id: 'coop-board',
+        jurisdiction_key: 'census:990004',
+        seats: 3,
+      }),
+    ];
+    const people = [person('p1'), person('p2'), person('p3')];
+    const officeholders = [
+      holder('zz-council-with-url', 'p1', { until: null }),
+      holder('zz-council-with-url', 'p2', { until: null }),
+      holder('zz-council-with-url', 'p3', { until: '2025-12-31' }),
+    ];
+
+    const stats = coverageStats(
+      input(
+        bundleInputs([
+          {
+            ...state,
+            expand: { ...state.expand, offices },
+            people: { ...state.people, people, officeholders },
+          },
+        ]),
+        {
+          unreadLeads: [
+            {
+              kind: 'body_lead',
+              office_key: 'zz-school-lead-only',
+              url: 'https://example.test/school-board',
+            },
+          ],
+        },
+      ),
+    );
+
+    const byType = stats.states['ZZ']?.by_office_type;
+    expect(byType?.['city-council']).toMatchObject({
+      seats_with_person: 2,
+      seats_with_address: 1,
+      seats_with_neither: 2,
+      seats_on_hold: 0,
+    });
+    expect(byType?.['school-board']).toMatchObject({
+      seats_with_person: 0,
+      seats_with_address: 2,
+      seats_with_neither: 0,
+      seats_on_hold: 0,
+    });
+    expect(byType?.['water-district-board']).toMatchObject({
+      seats_with_person: 0,
+      seats_with_address: 0,
+      seats_with_neither: 0,
+      seats_on_hold: 5,
+    });
+    expect(byType?.['coop-board']).toMatchObject({
+      seats_with_person: 0,
+      seats_with_address: 0,
+      seats_with_neither: 0,
+      seats_on_hold: 3,
+    });
+  });
+
+  it('parses older coverage reports that omit the four seat counters', () => {
+    const stats = coverageStats(input(bundleInputs([zz()])));
+    const entry = stats.states['ZZ']?.by_office_type['county-commission'];
+    if (entry === undefined) throw new Error('missing fixture type');
+    const strip = new Set([
+      'seats_with_person',
+      'seats_with_address',
+      'seats_with_neither',
+      'seats_on_hold',
+    ]);
+    const legacy = Object.fromEntries(Object.entries(entry).filter(([k]) => !strip.has(k)));
+    const zzState = stats.states['ZZ'];
+    if (zzState === undefined) throw new Error('missing ZZ');
+    expect(
+      CoverageStatsSchema.safeParse({
+        ...stats,
+        states: { ZZ: { ...zzState, by_office_type: { 'county-commission': legacy } } },
+      }).success,
+    ).toBe(true);
   });
 });

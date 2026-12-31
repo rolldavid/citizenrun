@@ -30,7 +30,7 @@ export type UnifiedWinnerInput = {
   readonly officeSlug?: string | null;
   readonly winner: UnopposedWinnerRecord;
   readonly kind?: ElectionKind;
-  /** Whether the off-ballot source is an official certified record (default `true`). */
+  /** Whether the off-ballot source is an official certified record (defaults to `false`; must be explicitly `true`). */
   readonly certified?: boolean;
   readonly dataset?: string;
   /** Statutory basis for declaring the winner without a vote. */
@@ -377,11 +377,11 @@ export function mergeUnifiedWinnersIntoResults(input: {
       continue;
     }
 
-    const certified = deduped.every((entry) => entry.item.certified !== false);
-    const noVoteSeats = Math.max(
-      first.item.noVote?.seats ?? first.item.winner.magnitude,
-      deduped.length,
-    );
+    const certified = deduped.every((entry) => entry.item.certified === true);
+    const contestSeats = first.item.noVote?.seats ?? first.item.winner.magnitude;
+    const cappedContestSeats =
+      first.office.seats >= 1 ? Math.min(contestSeats, first.office.seats) : contestSeats;
+    const noVoteSeats = Math.max(cappedContestSeats, deduped.length);
     const noVote = buildNoVoteProof({
       seats: noVoteSeats,
       law: first.item.noVote?.law ?? first.item.winner.statutoryBasis,

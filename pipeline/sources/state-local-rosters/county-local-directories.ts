@@ -362,6 +362,7 @@ export const SOURCE_IDS = [
   'mn-grant-townships-directory',
   'mn-todd-townships-directory',
   'mn-stearns-townships-directory',
+  'mn-wadena-townships-directory',
   'wi-price-local-directory',
   'wi-trempealeau-local-directory',
   'wi-eau-claire-local-directory',

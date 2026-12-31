@@ -247,6 +247,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ca-coe-school-boards',
     ...countyLocalDirectoryReaders('CA').map(([key]) => key),
     'civicpatch-verified-ca',
+    'ca-cdiac-bond-statements',
   ],
   CO: [
     'co-courts',
@@ -360,6 +361,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'fl-dos-elected',
     'fl-enr-party-rosters',
     'fl-zephyrhills-council',
+    'fl-auditor-municipal',
     'fl-cdd-sites',
   ],
   GA: [
@@ -914,6 +916,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mn-osa-local-roster',
     'mn-town-results',
     'mn-rice-town-candidates',
+    'mn-dotgov-town-pages',
     'mn-lbae-training',
   ],
   MO: [
@@ -943,6 +946,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-nwmorcog-municipal-directory',
     'mo-marktwaincog-municipal-directory',
     'mo-ofrpc-municipal-directory',
+    'mo-oath-news',
     'mo-special-districts',
   ],
   MS: [
@@ -1012,6 +1016,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nd-mountrail-townships',
     ...countyLocalDirectoryReaders('ND').map(([key]) => key),
     'civicpatch-verified-nd',
+    'nd-newspaper-notices',
   ],
   NE: [
     'ne-dor-county-assessors',
@@ -1077,6 +1082,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('NJ').map(([key]) => key),
     'civicpatch-verified-nj',
     'ny-nj-party-districts',
+    'nj-munihub-bonds',
   ],
   NM: [
     'nm-sos-county-clerks',
@@ -1107,6 +1113,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nv-douglas-unopposed-2026',
     'nv-douglas-oath-and-canvass',
     'nv-douglas-oath-2027',
+    'nv-mcgill-ruth-water',
   ],
   NY: [
     'ny-dos-local-government-handbook',
@@ -1146,6 +1153,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'library-district-boards',
     'ny-school-district-guides',
     'ny-nj-party-districts',
+    'ny-lwv-east-nassau',
   ],
   OH: [
     'oh-judicial-conference',
@@ -1305,6 +1313,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ok-water-register',
     'ok-sai-town-budgets',
     'ok-opa-budget-notices',
+    'ok-swoda-directory',
     'ok-school-audits',
   ],
   OR: [
@@ -1447,6 +1456,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sc-sic-school-councils',
     ...countyLocalDirectoryReaders('SC').map(([key]) => key),
     'civicpatch-verified-sc',
+    'sc-scsba-board-facts',
   ],
   SD: [
     'sd-sos-county-officials',
@@ -1465,6 +1475,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-vacancy-notices',
     'sd-grant-county-review-minutes',
     'sd-clark-county-courier-minutes',
+    'sd-public-notice-minutes',
     'sd-charles-mix-townships',
   ],
   TN: [
@@ -1707,6 +1718,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-type-a-spring-notices',
     'wi-cesa-school-boards',
     'wi-lake-districts',
+    'wi-psc-utility-reports',
   ],
   WV: [
     'wv-county-courts',
@@ -1721,6 +1733,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wv-republican-state-executive-committee',
     'wv-democratic-district-executive-committees',
     'wv-republican-district-executive-committees',
+    'wv-municipal-vote-articles',
     'wv-sao-chief-inspector-audits',
   ],
   WY: [
@@ -2604,7 +2617,7 @@ describe('local directory reader registry', () => {
   it('has no circular imports back to s09-local.ts', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-    expect(files.length).toBe(54);
+    expect(files.length).toBe(56);
     for (const file of files) {
       const content = readFileSync(join(dir, file), 'utf8');
       expect(content, file).not.toMatch(/froms+['"][^'"]*s09-local/);

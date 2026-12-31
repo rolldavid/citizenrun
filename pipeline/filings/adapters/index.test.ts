@@ -132,6 +132,7 @@ describe('the filing adapter registry', () => {
       'id-sunshine-candidates',
       'il-county-2027',
       'il-sbe-finance',
+      'in-can17',
       'in-sos',
       'ks-sos',
       'ky-sos',
@@ -359,7 +360,6 @@ describe('the filing adapter registry', () => {
       'fec-f2': 'single_file',
       'tx-finance': 'single_file',
       'wa-finance': 'single_file',
-      'wi-local-2027': 'single_file',
       'il-county-2027': 'fragmented',
       'il-sbe-finance': 'single_file',
       'al-fcpa-finance': 'single_file',
@@ -422,6 +422,7 @@ describe('the filing adapter registry', () => {
       'de-elections-general': 'fragmented',
       'de-elections-primary': 'fragmented',
       'de-elections-school-board': 'fragmented',
+      'wi-local-2027': 'fragmented',
       ...Object.fromEntries(NOTICE_IDS.map((id) => [id, 'fragmented'])),
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
@@ -471,6 +472,7 @@ describe('the filing adapter registry', () => {
     expect(adapterById('vt-sos')?.coversLocalOffices).toBe(true);
     expect(adapterById('il-sbe-finance')?.coversLocalOffices).toBe(true);
     expect(adapterById('ga-fulton-qualifying')?.coversLocalOffices).toBe(true);
+    expect(adapterById('wi-local-2027')?.coversLocalOffices).toBe(true);
     for (const id of [
       'de-elections-general',
       'de-elections-primary',

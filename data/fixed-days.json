@@ -3653,6 +3653,22 @@
     {
       "finder": "line",
       "day": "2027-01-01",
+      "target": "pipeline/sources/state-local-rosters/sd-vacancy-notices.ts",
+      "state": "SD",
+      "status": "law",
+      "notes": "South Dakota June 8, 2027 school district petition circulation opening date (SDCL 13-7-6)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-02",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Penobscot, ME published Saturday 2027-01-02 nomination paper return deadline."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
       "target": "packages/rules/src/states/ak/counties.ts",
       "state": "AK",
       "status": "law",
@@ -3673,6 +3689,86 @@
       "state": "AR",
       "status": "law",
       "notes": "Outgoing 2025-2026 Arkansas county Quorum Court and municipal council term end date before January 2027 turnover."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/filings/clerk-calendar.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Bedford, MA published 2027-01-04 nomination papers availability date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Limington, ME published 2027-01-04 nomination paper return deadline."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/crawl/body-freshness-clock.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Forced post-handover board-page re-read cutoff date for early-January turnover states (MN, MI, OK, NJ, CO)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-05",
+      "target": "pipeline/sources/state-local-rosters/mo-pwsd-filings.ts",
+      "state": "MO",
+      "status": "law",
+      "notes": "Missouri Public Water Supply District statutory candidate filing closing date for April 6, 2027 election (RSMo 115.127.5; RSMo 247.180.2)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-08",
+      "target": "pipeline/filings/clerk-calendar.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of South Bristol, ME strictly-before 2027-01-08 nomination paper submission cutoff."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "packages/rules/src/states/wv/municipal.ts",
+      "state": "WV",
+      "status": "law",
+      "notes": "Town of Capon Bridge, WV statutory municipal candidate filing period start date for June 8, 2027 election (W. Va. Code 3-5-7)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
+      "target": "pipeline/filings/clerk-calendar.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Orange, MA statutory Part 9 estimate comparison date for March annual town election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/filings/clerk-calendar.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Bedford, MA published 2027-01-12 independent caucus date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-12",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Palermo, ME published 2027-01-12 nomination paper return deadline."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-28",
+      "target": "pipeline/filings/adapters/wi-local-2027/rules.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Wisconsin statutory deadline for incumbents not seeking reelection in the April 6, 2027 spring election to file Form EL-163 Notification of Noncandidacy (Wis. Stat. 8.10(2)(am) and 120.06(6)(b)3)."
     },
     {
       "finder": "line",

@@ -21,11 +21,14 @@ import {
   WI_SPRING_2027_FILING_DEADLINE,
   WI_SPRING_2027_JUDGE_TERM_END,
   WI_SPRING_2027_MUNICIPAL_TERM_END,
+  WI_SPRING_2027_PRIMARY_DATE,
   WI_SPRING_2027_SCHOOL_TERM_END,
+  WI_SPRING_2027_WRITE_IN_DEADLINE,
   buildAspxNextPageForm,
   buildAspxVacancySearchForm,
   buildCaVacancySearchUrl,
   buildNewzVacancySearchForm,
+  classifyMnTownshipBoardRole,
   classifyStatutoryNotice,
   deduplicateVacancyNotices,
   extractCountyElectionNoticeHolders,
@@ -38,7 +41,9 @@ import {
   extractStatutoryNoticeOfficials,
   extractVacancyNotice,
   extractVacancyOrSpecialElectionNotice,
+  extractWisconsinLocalFilingCalendar,
   extractWisconsinNoncandidacyNotices,
+  extractWisconsinSchoolFilingEvents,
   extractWisconsinSpringNotice,
   extractWisconsinTypeANotices,
   fetchCaVacancyNotices,
@@ -46,6 +51,7 @@ import {
   inferMnCountyFromNewspaper,
   isSchoolBoardNotice,
   isStaffRollCallPrefix,
+  isolateMnTownshipNoticeBlock,
   matchMnTownshipFilingNotice,
   matchNyFireDistrictUnit,
   mergeMnTownshipFilingNotices,
@@ -1892,5 +1898,365 @@ describe('multi-state statutory vacancy notice extraction and portal builders', 
     ]);
     expect(notice.records.some((r) => r.name.includes('Signer'))).toBe(false);
     expect(notice.records.some((r) => r.name.includes('Clerk'))).toBe(false);
+  });
+
+  it('parses Wisconsin direct school formats (Chippewa Falls, Pulaski, Belleville, Spring Valley, Elkhart Lake-Glenbeulah) and local filing calendars (CR-69)', () => {
+    // 1. Chippewa Falls-style HTML tables: require actual <th> headers, M.D.YYYY noncandidacy,
+    //    M-D-YYYY candidate-filed (filed date first), and ignore candidate PDF links carrying PII.
+    const chippewaHtml = `
+      <main>
+        <h1>Chippewa Falls Area Unified School District — Spring Election April 6, 2027</h1>
+        <h2>Notification of Noncandidacy</h2>
+        <table>
+          <tr><th>Incumbent</th><th>Office</th><th>Date Filed</th></tr>
+          <tr><td>Alex Mercer</td><td>School Board Member</td><td>12.14.2026</td></tr>
+        </table>
+        <h2>Candidates Filed</h2>
+        <table>
+          <tr><th>Date Filed</th><th>Candidate</th><th>Office</th><th>Form</th></tr>
+          <tr>
+            <td>12-18-2026</td>
+            <td><a href="/private/jordan-vance-el162.pdf">Jordan Vance</a></td>
+            <td>School Board Member</td>
+            <td><a href="/private/jordan-vance-el162.pdf">Download PDF</a></td>
+          </tr>
+        </table>
+        <!-- Headerless table MUST be ignored -->
+        <table>
+          <tr><td>Headerless Row</td><td>Not Parsed</td><td>12-19-2026</td></tr>
+        </table>
+      </main>
+    `;
+    const cf = extractWisconsinSpringNotice(chippewaHtml);
+    expect(cf.noncandidacyNotices[0]?.filings).toEqual([
+      {
+        incumbent: 'Alex Mercer',
+        office: 'School Board Member',
+        seatLabel: null,
+        filedDate: '2026-12-14',
+        electionDate: '2027-04-06',
+        incumbentSeatedUntil: '2027-04-26',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      },
+    ]);
+    expect(cf.candidateFilings).toEqual([
+      {
+        kind: 'candidate_declaration',
+        unit: { kind: 'school', name: 'Chippewa Falls Area Unified' },
+        isSchoolNotice: true,
+        office: 'School Board Member',
+        seatLabel: null,
+        candidateName: 'Jordan Vance',
+        ordinal: null,
+        filedDate: '2026-12-18',
+        electionDate: '2027-04-06',
+        matchedToIncumbent: false,
+        party: null,
+        filingStage: 'declared_or_filed',
+      },
+    ]);
+
+    // 2. Pulaski-style repeated-date noncandidacy blocks: retain December 2 across At Large & Zone 5,
+    //    leaving unmentioned Zone 2 without any noncandidacy signal!
+    const pulaskiText = `
+      Pulaski Community School District
+      2027 School Board Election — Tuesday, April 6, 2027
+      Seats up for election: At Large, Zone 2, Zone 5.
+      Notification of Noncandidacy (Form EL-163)
+      At Large - Morgan Reed - December 2, 2026
+      Zone 5 - Casey Quinn - December 2, 2026
+    `;
+    const pulaski = extractWisconsinNoncandidacyNotices(pulaskiText);
+    expect(pulaski).toHaveLength(1);
+    expect(pulaski[0]?.filings.map((f) => [f.incumbent, f.seatLabel, f.filedDate])).toEqual([
+      ['Morgan Reed', 'At Large', '2026-12-02'],
+      ['Casey Quinn', 'Zone 5', '2026-12-02'],
+    ]);
+    expect(pulaski[0]?.filings.some((f) => f.seatLabel?.includes('Zone 2'))).toBe(false);
+
+    // 3. Belleville-style combined noncandidacy + declaration notice + Jan 4 reopening cue:
+    //    NEVER join a new declaration ("Jordan Mercer") to an older surname-only or different-given-name incumbent ("Alex Mercer")!
+    const bellevilleText = `
+      School District of Belleville
+      Notice of 2027 School Board Election — Tuesday, April 6, 2027
+      Alex Mercer, School Board Member, filed a Notification of Noncandidacy on December 4, 2026.
+      Jordan Mercer filed a Declaration of Candidacy on December 22, 2026.
+      The District Office reopens Monday, January 4, 2027 at 8:00 a.m.
+      Candidate filing deadline is Tuesday, January 5, 2027 at 5:00 p.m.
+    `;
+    const belleville = extractWisconsinSpringNotice(bellevilleText);
+    expect(belleville.noncandidacyNotices[0]?.filings).toEqual([
+      expect.objectContaining({
+        incumbent: 'Alex Mercer',
+        filedDate: '2026-12-04',
+        seekingReelection: false,
+        raceStatus: 'open_next_election',
+      }),
+    ]);
+    expect(belleville.candidateFilings).toEqual([
+      expect.objectContaining({
+        kind: 'candidate_declaration',
+        candidateName: 'Jordan Mercer',
+        filedDate: '2026-12-22',
+        matchedToIncumbent: false,
+        party: null,
+      }),
+    ]);
+    expect(belleville.filingCalendar?.reopeningCue).toBe('2027-01-04T08:00');
+
+    // 4. Spring Valley-style filename vs body election date discrepancy:
+    //    Filename says April-7-2027, body says April 6, 2027 -> MUST trust body date 2027-04-06!
+    const springValleyText = `
+      School District of Spring Valley
+      Notice of School Board Election — Tuesday, April 6, 2027
+      Taylor Brooks, School Board Member, filed a Notification of Noncandidacy on December 28, 2026.
+      Published December 29, 2026.
+    `;
+    const springValley = extractWisconsinSpringNotice(springValleyText, {
+      filename: 'Type-A-Notice-April-7-2027.pdf',
+      sourceUrl: 'https://springvalley.example.k12.wi.us/Type-A-Notice-April-7-2027.pdf',
+    });
+    expect(springValley.filingCalendar?.electionDate).toBe(WI_SPRING_2027_ELECTION_DATE);
+    expect(springValley.filingCalendar?.reviewFlags).toContain(
+      'filename_body_election_date_mismatch',
+    );
+    expect(springValley.noncandidacyNotices[0]?.filings[0]).toMatchObject({
+      incumbent: 'Taylor Brooks',
+      filedDate: '2026-12-28',
+      electionDate: '2027-04-06',
+    });
+
+    // 5. Elkhart Lake-Glenbeulah-style anonymous/unsigned ordinal-only filings:
+    //    Keep ordinal entries separate and NEVER guess which of the 3 named incumbents filed!
+    const elkhartText = `
+      Elkhart Lake-Glenbeulah School District
+      Notice of School Board Election — Tuesday, April 6, 2027
+      The following offices are to be elected to succeed the present incumbents listed.
+      Office Incumbent
+      School Board Member Riley Park
+      School Board Member Devon Hollis
+      School Board Member Avery Grant
+      Candidate Filing Log:
+      Incumbent #1 filed on December 21, 2026
+      Incumbent #2 filed on December 21, 2026
+    `;
+    const elkhart = extractWisconsinSpringNotice(elkhartText);
+    expect(elkhart.typeANotices[0]?.incumbents).toEqual([
+      'Riley Park',
+      'Devon Hollis',
+      'Avery Grant',
+    ]);
+    const elkhartEvents = extractWisconsinSchoolFilingEvents(elkhartText);
+    expect(elkhartEvents).toHaveLength(2);
+    expect(elkhartEvents).toEqual([
+      expect.objectContaining({
+        kind: 'anonymous_ordinal_filing',
+        ordinal: 1,
+        candidateName: null,
+        filedDate: '2026-12-21',
+        matchedToIncumbent: false,
+        party: null,
+      }),
+      expect.objectContaining({
+        kind: 'anonymous_ordinal_filing',
+        ordinal: 2,
+        candidateName: null,
+        filedDate: '2026-12-21',
+        matchedToIncumbent: false,
+        party: null,
+      }),
+    ]);
+
+    // 6. Local filing calendar: conditional Jan 8 extension (including 4:30 p.m. local cutoff),
+    //    Feb 16 primary, and April 2 noon write-in registration cutoff.
+    const calendarText = `
+      City of Greenwood — 2027 Spring Election Calendar (April 6, 2027)
+      Nomination papers due Tuesday, January 5, 2027 at 5:00 p.m.
+      If an incumbent fails to file Notification of Noncandidacy by December 28, 2026 and does not seek reelection,
+      the filing deadline is extended 72 hours to Friday, January 8, 2027 at 4:30 p.m.
+      Spring Primary (if required): February 16, 2027.
+      Write-in candidate registration deadline: April 2, 2027 at noon.
+    `;
+    const cal = extractWisconsinLocalFilingCalendar(calendarText);
+    expect(cal).toMatchObject({
+      electionDate: WI_SPRING_2027_ELECTION_DATE,
+      noncandidacyDeadline: '2026-12-28',
+      filingDeadline: WI_SPRING_2027_FILING_DEADLINE,
+      conditionalExtensionDeadline: WI_SPRING_2027_EXTENDED_FILING_DEADLINE,
+      conditionalExtensionCutoffTime: '16:30',
+      conditionalExtensionApplicable: true,
+      springPrimaryDate: WI_SPRING_2027_PRIMARY_DATE,
+      writeInDeadlineDate: WI_SPRING_2027_WRITE_IN_DEADLINE,
+      writeInDeadlineTime: '12:00',
+    });
+
+    // Zero PII across all outputs
+    for (const ev of [
+      ...(cf.candidateFilings ?? []),
+      ...(belleville.candidateFilings ?? []),
+      ...elkhartEvents,
+    ]) {
+      if (ev.candidateName !== null) expect(looksPersonal(ev.candidateName)).toBe(false);
+    }
+  });
+});
+
+describe('CR-78: Direct Minnesota township filing notices, withdrawals, block isolation, combined roles, and board-method guards', () => {
+  it('keeps role numbers, counts, and terms distinct (Glenwood / Moose Lake / Forest / Palmer) and recognizes Expiration of Office + Clerk/Treasurer (Isle Harbor)', () => {
+    // Glenwood & Moose Lake: Supervisor 3-year + Treasurer 2-year MUST NOT become Supervisor:1:2:3!
+    const glenwood = extractMnTownshipFilingNotice({
+      countyHint: 'Pope',
+      text: 'NOTICE OF FILING FOR GLENWOOD TOWNSHIP ELECTION. Affidavits of candidacy open December 29, 2026 through January 12, 2027 at 5:00 p.m. Filing fee $2. Election March 9, 2027. Offices open: one (1) Supervisor for a 3-year term and one (1) Treasurer for a 2-year term.',
+    });
+    expect(glenwood).not.toBeNull();
+    expect(glenwood?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+      { office: 'Treasurer', seatCount: 1, seatLabel: null, termYears: 2, isShortTerm: false },
+    ]);
+    expect(glenwood?.filingCloseTime24).toBe('17:00');
+    expect(glenwood?.filingFeeUsd).toBe(2);
+    expect(glenwood?.hasPrintedDates).toBe(true);
+    expect(glenwood?.printedDatesMatchStatute).toBe(true);
+
+    // Forest Township: regular 3-year supervisor + 1-year partial-term supervisor ("term of three years")
+    const forest = extractMnTownshipFilingNotice({
+      countyHint: 'Rice',
+      text: 'Notice of Filing for Town Offices to be Elected - Forest Township. Filing opens December 29, 2026 through January 12, 2027 at 5:00 p.m. for the March 9, 2027 election: one (1) Supervisor for a term of three (3) years and one (1) Supervisor for a term of one (1) year (partial term ending March 2028).',
+    });
+    expect(forest?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 1, isShortTerm: true },
+    ]);
+
+    // Isle Harbor: Notice of Expiration of Office + slash-separated Clerk/Treasurer -> ONE combined contest!
+    const isleHarbor = extractMnTownshipFilingNotice({
+      countyHint: 'Mille Lacs',
+      townshipHint: 'Isle Harbor',
+      text: 'NOTICE OF EXPIRATION OF OFFICE. Isle Harbor Township annual election March 9, 2027. Filing December 29, 2026 through January 12, 2027 at 5:00 p.m. Filing fee is $2.00. Offices: one Supervisor for a 3-year term; one Clerk/Treasurer for a 2-year term.',
+    });
+    expect(isleHarbor?.townshipName).toBe('Isle Harbor Township');
+    expect(isleHarbor?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+      {
+        office: 'Clerk-Treasurer',
+        seatCount: 1,
+        seatLabel: null,
+        termYears: 2,
+        isShortTerm: false,
+      },
+    ]);
+
+    // Palmer: narrative board-composition prose ("board consists of three supervisors") MUST NOT inflate 1 advertised opening to 4!
+    const palmer = extractMnTownshipFilingNotice({
+      countyHint: 'Sherburne',
+      text: 'Palmer Township Election Notice. The town board consists of three supervisors. Affidavits of candidacy open December 29, 2026 through January 12, 2027 at 5:00 p.m. for the March 9, 2027 election. Position open: one Supervisor for a 3-year term.',
+    });
+    expect(palmer?.seats).toEqual([
+      { office: 'Supervisor', seatCount: 1, seatLabel: null, termYears: 3, isShortTerm: false },
+    ]);
+  });
+
+  it('isolates township filing blocks from unrelated board meetings/federal specials, captures Jan 14 withdrawals, and holds weekday/mixed-cycle date conflicts', () => {
+    // Cokato: unrelated Jan 4 board meeting and federal special block stripped before parsing
+    const cokatoRaw = `
+      Regular Board Meeting Calendar: The town board meets Monday, January 4, 2027 at 7:00 p.m.
+
+      Federal Special Congressional Election will be held February 2, 2027.
+
+      Cokato Township Election Notice: Annual township election will be held March 9, 2027. Filing opens December 29, 2026 through January 12, 2027. Offices to be elected: one Supervisor for a 3-year term and one Treasurer for a 2-year term.
+    `;
+    expect(isolateMnTownshipNoticeBlock(cokatoRaw)).not.toContain('January 4, 2027');
+    const cokato = extractMnTownshipFilingNotice({ countyHint: 'Wright', text: cokatoRaw });
+    expect(cokato?.electionDate).toBe('2027-03-09');
+    expect(cokato?.seats).toHaveLength(2);
+
+    // Ten Lake / Hayland / Canosia: Jan 14 at 5 p.m. withdrawal deadline + Canosia weather contingency & canvass order
+    const canosia = extractMnTownshipFilingNotice({
+      countyHint: 'St. Louis',
+      text: 'Canosia Township Candidacy for Town Supervisor opens December 29, 2026 through January 12, 2027 at 5:00 p.m. Last day to withdraw is January 14, 2027 at 5:00 p.m. Filing fee $2. Annual township election March 9, 2027 (inclement weather contingency March 16, 2027). Board of Canvass meets before the annual meeting. One Supervisor for a 3-year term.',
+    });
+    expect(canosia?.withdrawalDeadlineDate).toBe('2027-01-14');
+    expect(canosia?.withdrawalDeadlineTime24).toBe('17:00');
+    expect(canosia?.weatherContingencyDate).toBe('2027-03-16');
+    expect(canosia?.canvassOrder).toBe('before_annual_meeting');
+
+    // Bradford: Jan 14 withdrawal WITHOUT an hour -> withdrawalDeadlineTime24 stays undefined/null (never fabricated!)
+    const bradford = extractMnTownshipFilingNotice({
+      countyHint: 'Isanti',
+      text: 'Bradford Township Filing for Office Notice. Filing period December 29, 2026 through January 12, 2027 at 5:00 p.m. Withdrawal deadline is January 14, 2027. Offices: one Supervisor for a 3-year term and one Treasurer for a 2-year term.',
+    });
+    expect(bradford?.withdrawalDeadlineDate).toBe('2027-01-14');
+    expect(bradford?.withdrawalDeadlineTime24).toBeUndefined();
+
+    // Rock Dell: printed "Tuesday, January 13, 2027" conflicts with calendar (Jan 13, 2027 is Wednesday) -> held!
+    const rockDell = extractMnTownshipFilingNotice({
+      countyHint: 'Olmsted',
+      text: 'Rock Dell Township Notice of Filing. Filing opens December 29, 2026 through Tuesday, January 13, 2027 for the March 9, 2027 election. One Supervisor for a 3-year term and one Treasurer for a 2-year term.',
+    });
+    expect(rockDell?.filingCloseDate).toBeNull();
+    expect(rockDell?.printedDatesMatchStatute).toBe(false);
+    expect(
+      rockDell?.dateHoldReasons?.some((r) => r.startsWith('filing_close_weekday_mismatch')),
+    ).toBe(true);
+
+    // Money Creek: 2027 filing header beside stale March 10, 2026 body date -> preserve roles, hold election date!
+    const moneyCreek = extractMnTownshipFilingNotice({
+      countyHint: 'Houston',
+      text: 'Money Creek Township 2027 Notice of Filing. Filing opens December 29, 2026 through January 12, 2027 at 5:00 p.m. Annual town election will be held March 10, 2026. Offices: one Supervisor for a 3-year term and one Treasurer for a 2-year term.',
+    });
+    expect(moneyCreek).not.toBeNull();
+    expect(moneyCreek?.seats).toHaveLength(2);
+    expect(moneyCreek?.electionDate).toBeNull();
+    expect(moneyCreek?.printedDatesMatchStatute).toBe(false);
+    expect(
+      moneyCreek?.dateHoldReasons?.some((r) => r.startsWith('mixed_cycle_body_election_date_hold')),
+    ).toBe(true);
+
+    // Zero printed dates MUST NOT return printedDatesMatchStatute === true!
+    const undated = extractMnTownshipFilingNotice({
+      countyHint: 'Todd',
+      text: 'Kandota Township Notice of Filing for Town Offices: Supervisor Seat A for a 3-year term.',
+    });
+    expect(undated?.hasPrintedDates).toBe(false);
+    expect(undated?.printedDatesMatchStatute).toBe(false);
+  });
+
+  it('tracks elected, appointed, and interim-facing-election board roles without converting board rosters into candidacies or guessing unlabeled seats', () => {
+    // Hayland: Treasurer appointed 2026 facing 2027 election; Supervisor 2 interim through March 2027; Clerk appointed
+    expect(
+      classifyMnTownshipBoardRole({
+        role: 'Treasurer',
+        isAppointedPosition: false,
+        isInterimOrFacingUpcomingElection: true,
+      }),
+    ).toMatchObject({
+      currentServiceMethod: 'interim_appointed_facing_election',
+      seatRemainsElective: true,
+      generatesCandidacyFromRoster: false,
+    });
+    expect(
+      classifyMnTownshipBoardRole({
+        role: 'Clerk',
+        isAppointedPosition: true,
+      }),
+    ).toMatchObject({
+      currentServiceMethod: 'appointed',
+      seatRemainsElective: false,
+      generatesCandidacyFromRoster: false,
+    });
+    // Ten Lake unlabeled 5-member roster -> cannot assign a person to Seat E without explicit label
+    expect(
+      classifyMnTownshipBoardRole({
+        role: 'Supervisor',
+        isAppointedPosition: false,
+        hasPrintedSeatLabel: false,
+        targetSeatLetter: 'E',
+      }),
+    ).toMatchObject({
+      seatRemainsElective: true,
+      generatesCandidacyFromRoster: false,
+      seatAssignmentAllowed: false,
+    });
   });
 });

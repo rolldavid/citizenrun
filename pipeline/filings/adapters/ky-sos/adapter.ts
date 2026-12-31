@@ -109,3 +109,30 @@ export function createKySos(deps: KySosDeps): FilingAdapter & MultiPartSource {
 
 /** The Kentucky county clerk filings adapter; its fetch uses the run's fetcher and the fetch layer's browser. */
 export const kySos: FilingAdapter & MultiPartSource = createKySos(KY_SOS_LIVE_DEPS);
+
+export {
+  KY_EMEETING_BASE_URL,
+  KY_EMEETING_FORBIDDEN_PATHS,
+  KY_EMEETING_GRID_PATH,
+  KY_HELD_CROSSWALK_UNIT_KEYS,
+  aggregateKyWatchCoverage,
+  buildKyAgencyGridUrl,
+  classifyKyAgencyFirstPage,
+  classifyKySampleBallotStatus,
+  evaluateKyTurnoverCheck,
+  isAllowedKyEmeetingUrl,
+  validateKyAgencyCrosswalk,
+} from './school-fallback.ts';
+export type {
+  KyAgencyFirstPageClassification,
+  KyAgencyFirstPageSignal,
+  KyAgencyGridRow,
+  KyCrosswalkRow,
+  KyCrosswalkValidation,
+  KyFallbackRoute,
+  KyTurnoverInput,
+  KyTurnoverStatus,
+  KyTurnoverVerdict,
+  KyWatchCoverageSummary,
+  KyWatchOfficeEntry,
+} from './school-fallback.ts';

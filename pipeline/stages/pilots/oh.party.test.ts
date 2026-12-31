@@ -161,11 +161,12 @@ describe('Ohio party family', () => {
     expect(moved.seats_rule).toEqual(before.seats_rule);
     expect(moved.term_years).toEqual(before.term_years);
     expect(moved.parties).toEqual(before.parties);
-    // The single file's one office, then the family's Franklin County Democratic entry.
+    // The single file's one office, then Franklin County Democratic, county chair, and state central committee.
     expect(moved.offices.map((o) => o.key)).toEqual([
       ...before.offices.map((o) => o.key),
       'franklin-democratic-county-central-committee-member',
       'county-chair',
+      'state-central-committee-member',
     ]);
     const [entry] = moved.offices;
     const [was] = before.offices;
@@ -318,6 +319,7 @@ describe('Ohio statute pass, party', () => {
       'county-central-committee-member',
       'franklin-democratic-county-central-committee-member',
       'county-chair',
+      'state-central-committee-member',
     ]);
     for (const office of offices.filter((o) => o.key !== 'county-chair')) {
       // R.C. 3517.03's party membership (the wave's), then R.C. 3517.02's residence and elector rows.
