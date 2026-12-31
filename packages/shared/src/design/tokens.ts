@@ -713,6 +713,7 @@ export const windowFrom = {
 export const wordsFrom = {
   visitorName: 325, // the name beside the mark, with Sign in and Sign up
   exploreHeading: 271, // Issues, All topics, and the icons of Grid and Map
+  wholeLabels: 320, // the least phone: under it a button takes the lines its label needs
   exploreModes: 337, // Issues, All topics, and Grid and Map with their words
 } as const;
 

@@ -9,11 +9,12 @@ import type { HapticName } from '@/ui/haptic';
 import { widthOfHost } from '@/ui/host-height';
 import type { IconName } from '@/ui/icons';
 import { usePulse } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTight } from '@/ui/shells/use-tight';
 import { elevationStyle } from '@/ui/elevation';
 import type { ElevationStep, NamedShadow } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, rule, size, space, wordsFrom } from '@/ui/tokens';
 import type { ThemeColors } from '@/ui/tokens';
 import type { ResolvedTone } from '@/ui/tone';
 
@@ -283,7 +284,9 @@ export function Button({
 }: ButtonProps): JSX.Element {
   const theme = useTheme();
   const tight = useTight();
-  const larger = useLargerText();
+  const { width } = useBreakpoint();
+  // No phone is so narrow: a browser that enlarges its page says so by its window alone.
+  const larger = useLargerText() || width < wordsFrom.wholeLabels;
   const look = lookOf(variant, theme.color);
   const small = sizeName === 'sm';
   const corner = small ? radius.full : radius.control;
