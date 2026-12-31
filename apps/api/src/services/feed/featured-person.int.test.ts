@@ -151,6 +151,7 @@ describe('featuredPersonIds', () => {
       const featured = await featuredPersonIds(db, ids, testApp.deps.clock.now());
       return { featured, statements: testApp.statementCount() };
     };
+    await db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
     const off = await read([...live, other.id]);
     expect([...off.featured.values()].every((id) => id !== null)).toBe(true);
     await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
@@ -176,7 +177,7 @@ describe('featuredPersonIds', () => {
     expect((await featuredPersonIds(db, [], testApp.deps.clock.now())).size).toBe(0);
   });
 
-  it('the same two statements for 1 and for 50 offices: the holders, and the records switch', async () => {
+  it('the same three statements for 1 and for 50 offices: the holders, the records switch and the live-body check', async () => {
     const ids: string[] = [];
     for (let i = 0; i < 50; i += 1) {
       const office = await insertOffice(db, { seats: 1 });
@@ -196,6 +197,6 @@ describe('featuredPersonIds', () => {
     expect(many.size).toBe(50);
     expect([...many.values()].every((id) => id !== null)).toBe(true);
     expect(forMany).toBe(forOne);
-    expect(forOne).toBe(2);
+    expect(forOne).toBe(3);
   });
 });

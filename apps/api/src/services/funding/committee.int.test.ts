@@ -12,7 +12,12 @@ import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { buildCommitteeDetail } from './committee.ts';
 import { earlyInMinute, expectEnvelope, okBody } from './testing/routes.ts';
-import { insertFederalScope, insertGiver, turnFundingOn } from './testing/worked-examples.ts';
+import {
+  insertFederalScope,
+  insertGiver,
+  turnFundingOff,
+  turnFundingOn,
+} from './testing/worked-examples.ts';
 import type { FixtureCommittee } from './testing/worked-examples.ts';
 
 // E-FND-03's `stateLobbying` (D-942): the employer years a review linked to the committee's entity.
@@ -163,6 +168,7 @@ describe("a committee's state lobbying", () => {
 
   it('funding off: 404, and nothing is sent', async () => {
     const db = testApp.deps.db;
+    await turnFundingOff(testApp);
     const entity = await insertGiver(db, COMMITTEE);
     await insertStateLobbyingRow(db, { entityId: entity.id });
     await expectEnvelope(

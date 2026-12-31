@@ -31,6 +31,7 @@ import {
   insertGiver,
   insertSpending,
   insertWorkedExamples,
+  turnFundingOff,
   turnFundingOn,
 } from './testing/worked-examples.ts';
 import type { WorkedExamples } from './testing/worked-examples.ts';
@@ -256,6 +257,7 @@ describe('raceMoney', () => {
   });
 
   it('is off with no statement while the switch is off', async () => {
+    await turnFundingOff(testApp);
     const ctx = await context();
     testApp.resetStatementCount();
     const { outside: found, campaigns } = await raceMoney(db, ctx, {
@@ -425,6 +427,7 @@ describe('trackRecordFunding', () => {
   });
 
   it('is off for everyone while the switch is off, with no statement', async () => {
+    await turnFundingOff(testApp);
     const ctx = await context();
     const ids = [w.people.gottheimer.person.id, w.people.massie.person.id];
     testApp.resetStatementCount();

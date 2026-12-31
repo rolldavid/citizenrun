@@ -173,6 +173,7 @@ describe('recordSectionsOf', () => {
   });
 
   it("records off, or the scope's lists off, leaves the person out", async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const off = await context();
     testApp.resetStatementCount();
     expect(await recordSectionsOf(db, off, [f.member.id])).toEqual(new Map());

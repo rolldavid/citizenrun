@@ -253,7 +253,9 @@ describe('TEST-record-disputes', () => {
       expect(response.status, path).toBe(200);
       await response.text();
     }
-    await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
+    await app.deps.db.execute(
+      sql`update app_flags set enabled = false where key in ('funding_on', 'records_on')`,
+    );
     resetRecordContextCache();
     app.deps.clock.advance(FLAG_CACHE_MS);
     for (const path of reads) {

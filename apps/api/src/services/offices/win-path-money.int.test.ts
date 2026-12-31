@@ -162,6 +162,7 @@ async function link(p: Person): Promise<string> {
 
 describe('buildWinPathMoney', () => {
   it('funding_on off gives not_shown', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { funding: false });
     await insertMoneyScope(db);
     const o = await office('us-house');
     const p = await person('Fixture Holder');
@@ -818,6 +819,7 @@ describe('buildWinLineMoney', () => {
   });
 
   it('funding_on off leaves every office out, and an uncovered holder is null', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { funding: false });
     await insertMoneyScope(db);
     const offices = await page(1);
     const off = await buildWinLineMoney(testApp.deps, { offices, publicPage: false, now: now() });

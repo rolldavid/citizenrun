@@ -1,6 +1,7 @@
 import { ISSUE_IDS, newId } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetRecordContextCache } from '../../services/records/context.ts';
+import { turnRecordSwitches } from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { RouteContext } from '../../router.ts';
@@ -73,6 +74,7 @@ describe('the person-record sub-router', () => {
   });
 
   it('every read answers with no-store while records is off', async () => {
+    await turnRecordSwitches(app.deps.db, app.deps.clock, { records: false });
     const id = newId();
     for (const path of [
       `/v1/people/${id}/record`,
