@@ -107,6 +107,17 @@ describe('Tag', () => {
     }
   });
 
+  it('is read out with its meaning where the caller gives one', () => {
+    const { words, box } = draw({
+      variant: 'outline',
+      label: 'Fixture kind',
+      spoken: 'A fixture of one kind, not of the other.',
+    });
+    // The words shown stay the short ones; the name is the whole of it, once.
+    expect(words.textContent).toBe('Fixture kind');
+    expect(screen.getByRole('img', { name: 'A fixture of one kind, not of the other.' })).toBe(box);
+  });
+
   it('has a testID', () => {
     // A tag is display only: it takes no testID, because nothing in it can be pressed.
     for (const state of STATE_NAMES) {

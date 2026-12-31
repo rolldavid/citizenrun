@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -30,6 +30,7 @@ const STATE_NAMES = [
   'directed',
   'procedural',
   'lopsided',
+  'kinds',
   'notVoting',
   'larger',
   'noResult',
@@ -98,12 +99,13 @@ function follows(before: Element, after: Element): boolean {
   return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
-/** What a row says, in the order it is read, the receipt row's label left out. */
-function said(props: VoteRowProps): string[] {
+/** What a row says or shows, in the order it is read, the receipt row's label left out. */
+function said(props: VoteRowProps, as: 'spoken' | 'label' = 'spoken'): string[] {
   return [
     props.measure,
     props.meta,
     props.motion,
+    ...props.tags.map((tag) => tag[as]),
     ...(props.plainWords === null ? [] : [props.plainWords]),
     props.vote,
     ...(props.tally === null ? [] : [props.tally]),
@@ -136,7 +138,7 @@ describe('VoteRow', () => {
           expect(
             words(row).map((node) => node.textContent),
             name,
-          ).toEqual([...said(fixture), fixture.receipt?.label]);
+          ).toEqual([...said(fixture, 'label'), fixture.receipt?.label]);
           // The measure in the label style, the date and body in the secondary caption, the
           // motion in the caption.
           const measure = screen.getByText(fixture.measure);
@@ -179,7 +181,8 @@ describe('VoteRow', () => {
     expect(STATES.directed.outsideCount).toBeNull();
     expect(STATES.lopsided.outsideCount).not.toBeNull();
     expect(STATES.procedural.plainWords).not.toBeNull();
-    expect(STATES.lopsided.markers).toEqual(['Lopsided vote']);
+    expect(STATES.lopsided.tags.map((tag) => tag.label)).toEqual(['Lopsided vote']);
+    expect(STATES.kinds.tags).toHaveLength(2);
     expect(STATES.larger.provisionQuote).not.toBeNull();
     expect(STATES.noResult.tally).toBeNull();
     expect(STATES.focused.focused).toBe(true);
@@ -213,6 +216,22 @@ describe('VoteRow', () => {
     // A row with no receipt has nothing to press.
     draw({ ...STATES.directed, receipt: null });
     expect(document.querySelectorAll(PRESSABLE)).toHaveLength(0);
+  });
+
+  it('what kind of vote it was is a tag under the motion, read out with its meaning', () => {
+    const row = draw(STATES.kinds);
+    for (const tag of STATES.kinds.tags) {
+      const read = within(row).getByRole('img', { name: tag.spoken });
+      expect(read.textContent).toBe(tag.label);
+      expect(follows(screen.getByText(STATES.kinds.motion), read)).toBe(true);
+      expect(follows(read, screen.getByText(STATES.kinds.vote))).toBe(true);
+    }
+    // Side by side, and on a line of their own where the room is too narrow for both.
+    const box = within(row).getAllByRole('img')[0]?.parentElement;
+    expect(box?.style.flexDirection).toBe('row');
+    expect(box?.style.flexWrap).toBe('wrap');
+    // A row of no special kind keeps no room for one.
+    expect(within(draw(STATES.listed)).queryAllByRole('img')).toHaveLength(0);
   });
 
   it('has a testID', () => {

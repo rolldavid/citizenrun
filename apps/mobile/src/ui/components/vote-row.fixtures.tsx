@@ -27,6 +27,7 @@ const LISTED = {
   vote: 'Voted yes',
   tally: '31 yes, 18 no. Result: Passed.',
   partyTallies: PARTIES,
+  tags: [],
   markers: [],
   effect: null,
   outsideCount: null,
@@ -59,9 +60,30 @@ export const STATES = {
     measure: 'ZZ 103 "Fixture Parks Act"',
     tally: '412 yes, 10 no. Result: Passed.',
     partyTallies: { text: 'Fixture Party A 205 yes, 6 no; Fixture Party B 207 yes, 4 no' },
-    markers: ['Lopsided vote'],
+    tags: [
+      {
+        label: 'Lopsided vote',
+        spoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
+      },
+    ],
     outsideCount: 'Listed, not counted: fewer than 10% voted on the losing side.',
     testID: 'gallery.vote-row-lopsided',
+  },
+  // Two kinds at once: a tag for each, and a sentence for neither.
+  kinds: {
+    ...LISTED,
+    measure: 'ZZ 106 "Fixture Bridges Act"',
+    motion: 'Motion: On the motion to proceed',
+    tags: [
+      { label: 'Procedural vote', spoken: 'A vote on procedure, not on the measure itself.' },
+      {
+        label: 'Lopsided vote',
+        spoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
+      },
+    ],
+    tally: '46 yes, 3 no. Result: Agreed to.',
+    partyTallies: null,
+    testID: 'gallery.vote-row-kinds',
   },
   // Not voting is shown as recorded, in the same words and weight as any vote.
   notVoting: {

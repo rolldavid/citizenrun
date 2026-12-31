@@ -227,6 +227,7 @@ describe('presentMeasure', () => {
         plainWords: null,
         tally: '31 yes, 18 no. Result: Passed.',
         partyTallies: { text: 'Fixture Party A 12 yes, 14 no; Fixture Party B 19 yes, 4 no' },
+        tags: [],
         markers: [],
         onVersion: 'On version enrolled',
         link: {
@@ -241,7 +242,13 @@ describe('presentMeasure', () => {
         plainWords: 'A yes vote stopped this measure.',
         tally: null,
         partyTallies: null,
-        markers: ['Lopsided vote', 'The text changed after this vote.'],
+        tags: [
+          {
+            label: 'Lopsided vote',
+            spoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
+          },
+        ],
+        markers: ['The text changed after this vote.'],
         onVersion: null,
         link: null,
       },
