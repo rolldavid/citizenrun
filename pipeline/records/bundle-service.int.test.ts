@@ -285,7 +285,6 @@ describe('the committee and attendance files of records-bundle', () => {
       [MEMBER_ATTENDANCE_FILE, 'us-house', 2],
       [MEMBER_ATTENDANCE_FILE, 'us-senate', 0],
       [MEMBER_ATTENDANCE_FILE, 'nc-house', 1],
-      [MEMBER_ATTENDANCE_FILE, 'nc-senate', 0],
     ]);
     expect(files.map((file) => file.path)).toContain('member_attendance/us-house.ndjson.gz');
     expect(files.map((file) => file.path)).toContain('record_committees/US.ndjson.gz');

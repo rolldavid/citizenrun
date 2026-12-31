@@ -144,6 +144,7 @@ describe('GET /v1/records/coverage', () => {
         legistarClient: `fixture-city-${String(n)}`,
         jurisdictionId: (await insertJurisdiction(testApp.deps.db, { kind: 'city' })).id,
         stage,
+        listedOn: stage === 'listed' ? '2026-10-01' : null,
       });
     }
     const body = await coverage('?scope=NC');

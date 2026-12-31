@@ -411,11 +411,13 @@ export function recordsBundleCases(make: MakeBucket): void {
     const live = await publishedVersion(runBundle(bucket));
     const before = await recordsBundleKeys(bucket);
     const pointer = await bucket.getBytes('bundles/index/records.json');
-    // One dataset whose name alone is longer than the limit.
+    // Changed votes, so the run has something new to publish, and one dataset whose name alone is
+    // longer than the limit.
+    const nc = NC();
     await writeScopeOutput(
       bundleContext(bucket),
       'NC',
-      NC(),
+      { ...nc, member_votes: nc.member_votes.map((v) => ({ ...v, option: 'yes' as const })) },
       fixtureReports('NC'),
       fixtureChecks('NC'),
       {
