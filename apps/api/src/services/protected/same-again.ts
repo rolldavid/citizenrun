@@ -39,13 +39,14 @@ function unlock(request: string, kept: Uint8Array): Packages {
 /**
  * Answers a request, or gives the answer it had. The same one is the same device with the same id, for the
  * same chat and the same devices in any order; anything else is a new one. Two that come at once wait for
- * each other. `answer` throws to refuse, and then nothing is kept.
+ * each other. `answer` throws to refuse, and then nothing is kept. Nor is one that is not `isKept`: the same
+ * request looks anew then.
  */
 export async function onceFor(
   tx: Tx,
   keyRing: KeyRing,
   asked: { deviceId: string; body: ProtectedClaimBody; now: Date },
-  answer: () => Promise<Packages>,
+  { answer, isKept }: { answer: () => Promise<Packages>; isKept: (given: Packages) => boolean },
 ): Promise<Packages> {
   const { deviceId, body, now } = asked;
   const { request, chat } = body;
@@ -84,6 +85,11 @@ export async function onceFor(
     return answer();
   }
   const given = await answer();
+  if (!isKept(given)) {
+    // index: chat_key_claims_pkey
+    await tx.execute<never>(sql`delete from chat_key_claims where mark = ${mark}`);
+    return given;
+  }
   // index: chat_key_claims_pkey
   await tx.execute<never>(
     sql`update chat_key_claims set answer = ${lock(request, given)} where mark = ${mark}`,
