@@ -331,6 +331,26 @@ describe('GET /v1/people/:id/record/votes', () => {
     expect(all.length).toBeGreaterThan(14);
   });
 
+  it('says on its last page, and only there, whether older votes are not listed', async () => {
+    const person = await councilMemberWithoutTopics();
+    await plainVote(COUNCIL(), person);
+    await plainVote(COUNCIL(), person, { rollCall: { voteDate: '2025-06-01' } });
+    await on();
+    // Two votes on file, two listed.
+    expect((await page(person.id)).olderUnlisted).toBe(false);
+
+    await db.execute(
+      sql`update record_body_members set roll_calls_in_service = 40, roll_calls_linked = 40
+          where person_id = ${person.id}`,
+    );
+    const first = await page(person.id, '?limit=1');
+    expect(first.nextCursor).not.toBeNull();
+    expect(first).not.toHaveProperty('olderUnlisted');
+    const last = await page(person.id, `?limit=1&cursor=${first.nextCursor ?? ''}`);
+    expect(last.nextCursor).toBeNull();
+    expect(last.olderUnlisted).toBe(true);
+  });
+
   it('starts at a vote it holds, and at the newest for one it does not', async () => {
     const older = await plainVote(HOUSE(), m.member, { rollCall: { voteDate: '2024-02-01' } });
     await plainVote(HOUSE(), m.member);

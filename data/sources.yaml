@@ -8627,11 +8627,13 @@
       }
   notes: 'Adapter class fragmented: state, district and county offices and the parties'' county and precinct chairs of every current election (party primaries, primary runoffs, the general and special elections). The application''s page reads a public JSON interface that needs no key and no sign-in: GET /api-ivis-cbp/api/cbp/getElectionsByYear/<year> (each election''s id, name, date and type) and POST /api-ivis-cbp/api/cbp/findQualifiedCandidates with the election id (the whole list of that election); the adapter reads those two answers (pipeline/filings/adapters/tx-sos/civix.ts). Each candidate record carries the ballot name, office, county, party code, filing date, filing and declaration status codes and occupation, and personal-data fields mailingAddress and txEmail (never parsed); txWebsiteUrl is set for a few. Status and party codes are the application''s own lookups (getCandidateStatus, getDeclarationStatus, getPoliticalParties). 2026 lists, as saved on 2026-12-06: Republican primary 8,436 records, Democratic primary 4,774, Democratic runoff 160, Republican runoff 325, November general 3,967, five special elections 2 to 4 each. Robots, goelect.txelections.civixapps.com (200, read 2026-12-06 through the fetcher): the User-agent * group reads "Content-Signal: search=yes,ai-train=no,use=reference" and "Allow: /". Terms: the Secretary of State''s disclaimer (read again 2026-12-06, 200) governs use of the site, disclaims warranties and states no reuse restriction. On 2026-12-06, as on 2026-11-26 and 2026-12-04, the interface answered the pipeline''s fetcher with a Cloudflare challenge (status 403) to its first request, so the host stays blocked and the lists arrive as copies the owner saved (filings seed). The old candidates page, https://www.sos.texas.gov/elections/candidates/index.shtml, answers 404 since the Secretary of State''s site was redesigned.'
   cadence: hourly_in_filing_window
+  hosts: [goelect.txelections.civixapps.com]
   schedule:
     by_hand: "The host answers the pipeline with a challenge, so the lists are saved by the owner and stored with pnpm pipeline filings seed --source tx-sos, then read by filings --from-archive (OI-local-fetches); the adapter's own fetch reads the interface whenever the host stops challenging."
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: browser-local
+  mode_reason: challenge_honest_browser
+  mode_checked_on: '2026-12-31'
+  owner_item: tx-sos-candidate-lists
 
 - id: tx-2027-05-01
   kind: adapter
@@ -8646,13 +8648,15 @@
   robots_checked_on: 2026-12-04
   ci_status: unknown
   state: TX
+  hosts: [goelect.txelections.civixapps.com]
   notes: 'The same application as tx-sos, archived during the filing window only. Its export text is not recorded for the same reason as tx-sos: on 2026-11-26 and again on 2026-12-04 the application answered with a Cloudflare challenge (status 403).'
   cadence: hourly_in_filing_window
   schedule:
     by_hand: 'The host refuses automated requests, so the list is copied only by pnpm pipeline fetch --hosts blocked on the owner machine (OI-local-fetches).'
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: browser-local
+  mode_reason: challenge_honest_browser
+  mode_checked_on: '2026-12-31'
+  owner_item: tx-sos-candidate-lists
 
 - id: tx-harris
   kind: adapter
@@ -83822,7 +83826,7 @@
   robots_checked_on: '2026-12-30'
   ci_status: unknown
   state: ME
-  hosts: [mainecampaignfinance.com, maplight.atlassian.net]
+  hosts: [mainecampaignfinance.com, maplight.atlassian.net, api.media.atlassian.com]
   fetch_class: adapter
   fields:
     - FilerID
@@ -87921,9 +87925,9 @@
   kind: adapter
   name: 'Philadelphia Board of Ethics Candidate Information Registrations'
   publisher: 'Philadelphia Board of Ethics'
-  url: https://www.phila.gov/departments/board-of-ethics/elections-and-campaign-finance/candidate-information/
-  terms_url: https://www.phila.gov/departments/board-of-ethics/elections-and-campaign-finance/candidate-information/
-  terms_read_on: '2026-12-30'
+  url: https://www.phila.gov/documents/reported-candidate-committee-campaign-finance-information/
+  terms_url: https://www.phila.gov/departments/board-of-ethics/campaign-finance/
+  terms_read_on: '2026-12-31'
   basis: 'Public periodic candidate registration PDFs published by the Philadelphia Board of Ethics naming municipal candidates, offices, parties, and election years; strips committee mailing addresses, emails, and phones in memory.'
   licence_spdx: null
   attribution: 'Philadelphia Board of Ethics'

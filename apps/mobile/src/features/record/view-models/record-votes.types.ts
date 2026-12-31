@@ -6,6 +6,7 @@ import type { ViewState } from '@/lib/view-state';
 export type RecordVotesReadyData = {
   person: { name: string; slug: string; href: Href; recordHref: Href };
   votes: Paged<PersonVoteRow>; // E-REC-16's pages, newest first, in the order sent
+  olderUnlisted: boolean; // the record holds older votes than the list, as its last page says
   fromVote: string | null; // the vote the address names, when the list starts at it
   newestHref: Href; // the same list from its newest vote
   onRefresh: () => void;
