@@ -9,7 +9,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import type { ImageRef } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
-import { Video, getVideoMetaData } from 'react-native-compressor';
+import { Video, createVideoThumbnail, getVideoMetaData } from 'react-native-compressor';
 
 import { fromExpoPermission } from '@/platform/shared';
 import type { PermissionState } from '@/platform/shared';
@@ -20,6 +20,7 @@ import {
   PHOTO_MAX_WIDTH,
   VIDEO_COMPRESS_OPTIONS,
 } from './constants';
+import { plainVideo } from './plain-video';
 import { assetToPicked, classifyPicked } from './selection';
 import { sendWithXhr } from './send';
 import type {
@@ -41,11 +42,22 @@ const ENCODE_FAILED: PrepareOutcome = { kind: 'failed', code: 'upload.encode_fai
 /** The cache files preparePhoto and prepareVideo wrote and release has not deleted yet. */
 const written = new Set<string>();
 
+type FileHandle = {
+  offset: number | null;
+  readBytes(length: number): Promise<Uint8Array>;
+  writeBytes(bytes: Uint8Array): Promise<void>;
+  close(): void;
+};
+/** Where the image picker puts its copies, in the app's cache. */
+const PICKER_FOLDER = '/ImagePicker/';
+
 /** The members of expo-file-system's File this module uses. */
 type CacheFile = {
   readonly exists: boolean;
   readonly size: number | null;
   delete(): void;
+  /** To read and to write. */
+  open(): FileHandle;
 };
 
 function cacheFile(uri: string): CacheFile {
@@ -287,9 +299,30 @@ function aborted(signal: AbortSignal): boolean {
   return signal.aborted;
 }
 
+/** Of a file this module wrote; false where it cannot be made sure that nothing else is in it. */
+async function makePlain(uri: string, size: number): Promise<boolean> {
+  const handle = cacheFile(uri).open();
+  try {
+    const patches = await plainVideo({
+      size,
+      read: (at, length) => {
+        handle.offset = at;
+        return handle.readBytes(length);
+      },
+    });
+    for (const { at, bytes } of patches ?? []) {
+      handle.offset = at;
+      await handle.writeBytes(bytes);
+    }
+    return patches !== null;
+  } finally {
+    handle.close();
+  }
+}
+
 async function prepareVideo(
   item: PickedVideo,
-  opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
+  opts: { onProgress: (fraction: number) => void; signal: AbortSignal; plain?: boolean },
 ): Promise<PrepareOutcome> {
   const { onProgress, signal } = opts;
   if (signal.aborted) {
@@ -352,6 +385,10 @@ async function prepareVideo(
       dropFile(outputUri);
       return { kind: 'rejected', reason: 'video_too_large' };
     }
+    if (opts.plain === true && !(await makePlain(outputUri, size))) {
+      dropFile(outputUri);
+      return { kind: 'rejected', reason: 'not_plain' };
+    }
     const meta = await videoMeta(outputUri);
     written.add(outputUri);
     return {
@@ -395,11 +432,35 @@ const send: UploadModule['send'] = (file, ticket, opts) => {
 };
 
 const release: UploadModule['release'] = (items) => {
-  for (const item of items) {
-    // picked originals belong to the picker; only the files this module wrote are deleted
-    if (written.delete(item.previewUri)) {
-      dropFile(item.previewUri);
+  for (const { previewUri, withPicked } of items) {
+    // What the picker leaves is deleted where the caller asks for it: never a file of the person's own.
+    const isPicked = withPicked === true && previewUri.includes(PICKER_FOLDER);
+    if (written.delete(previewUri) || isPicked) {
+      dropFile(previewUri);
     }
+  }
+};
+
+const stillOf: UploadModule['stillOf'] = async ({ previewUri }) => {
+  let frame: string | null = null;
+  try {
+    const { path, width, height } = await createVideoThumbnail(previewUri);
+    frame = path;
+    const still: PickedPhoto = {
+      kind: 'photo',
+      previewUri: path,
+      width,
+      height,
+      mimeType: null,
+      fileSize: null,
+    };
+    // Drawn once more, as a photo is: so it has the same size and tells nothing.
+    const outcome = await preparePhoto(still, { crop: null });
+    return outcome.kind === 'ready' ? outcome.file : null;
+  } catch {
+    return null;
+  } finally {
+    if (frame !== null) dropFile(frame);
   }
 };
 
@@ -413,6 +474,7 @@ export const upload: UploadModule = {
   getCameraPermission,
   requestCameraPermission,
   prepareVideo,
+  stillOf,
   pickVideo,
   pickFile,
   // Phones have no drop; no hook state is held, so the rules of hooks are kept.

@@ -62,7 +62,12 @@ export type PrepareOutcome =
   | { kind: 'ready'; file: PreparedFile }
   | {
       kind: 'rejected';
-      reason: 'video_too_long' | 'video_too_large' | 'photo_too_large' | 'unsupported_format';
+      reason:
+        | 'video_too_long'
+        | 'video_too_large'
+        | 'photo_too_large'
+        | 'unsupported_format'
+        | 'not_plain';
     }
   | { kind: 'cancelled' }
   | { kind: 'failed'; code: UploadErrorCode };
@@ -109,8 +114,11 @@ export interface UploadModule {
     ticket: UploadTicket,
     opts: { onProgress: (p: SendProgress) => void; signal: AbortSignal },
   ): Promise<SendOutcome>;
-  /** Frees what picking and preparing made (cache files, blob URLs). Safe to call twice. */
-  release(items: readonly { previewUri: string }[]): void;
+  /** Frees what preparing made (cache files), and blob URLs. A phone's picker leaves a copy of what was
+   *  chosen in the app's cache, which goes only with `withPicked`. Safe to call twice. */
+  release(items: readonly { previewUri: string; withPicked?: boolean }[]): void;
+  /** A picture of a video's beginning, drawn anew; null where none can be made. The caller releases it. */
+  stillOf(video: { previewUri: string }): Promise<PreparedFile | null>;
 
   // PM-upload-chat
   /** One video from the library. Inside the press on the web. */
@@ -123,10 +131,12 @@ export interface UploadModule {
   readonly videoCompressionSupported: boolean; // phones true; the web sends video as it is
   getCameraPermission(): Promise<PermissionState>;
   requestCameraPermission(): Promise<PermissionState>;
-  /** Checks the 60-second limit and, on phones, compresses to 720p (D-176). */
+  /** Checks the 60-second limit and, on phones, compresses to 720p (D-176). With `plain` it takes out
+   *  where, when and with what it was taken, for a video that no server will see; one that cannot be
+   *  read well enough for that is `not_plain`. */
   prepareVideo(
     item: PickedVideo,
-    opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
+    opts: { onProgress: (fraction: number) => void; signal: AbortSignal; plain?: boolean },
   ): Promise<PrepareOutcome>;
   /**
    * Web: files dropped anywhere on the page while `enabled`, up to 10 photos or one video. With

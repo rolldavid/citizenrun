@@ -16,6 +16,7 @@ import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { expectKeptPress, signUpAfterPress } from './helpers/sign-up.ts';
+import { nextFileOf, toldIn, toldPhoto } from './helpers/told-photo.ts';
 
 // Discussions and groups with the real app on the real server: two people, one of them in two browsers,
 // and a third who takes over a browser. The chats are opened with the tool that opens them on staging,
@@ -24,7 +25,11 @@ import { expectKeptPress, signUpAfterPress } from './helpers/sign-up.ts';
 const { auth, campaigns, messages, office, settings } = SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
-const PHOTO = resolve(import.meta.dirname, '../fixtures/photo-1600x2000.jpg');
+const PHOTO = {
+  name: 'photo.jpg',
+  mimeType: 'image/jpeg',
+  buffer: toldPhoto(readFileSync(resolve(import.meta.dirname, '../fixtures/photo-1600x2000.jpg'))),
+};
 const VIDEO = resolve(ROOT, 'packages/db/src/seed/media/seed-video-720p-6s.mp4');
 const DOCUMENT = {
   name: 'Agenda.pdf',
@@ -114,7 +119,7 @@ async function say(page: Page, text: string): Promise<void> {
 async function attach(
   page: Page,
   kind: 'photo' | 'video' | 'file',
-  file: string | typeof DOCUMENT,
+  file: string | { name: string; mimeType: string; buffer: Buffer },
 ): Promise<void> {
   const chooser = page.waitForEvent('filechooser');
   await seen(page, messages.attach).click();
@@ -254,7 +259,13 @@ async function journey(browser: Browser): Promise<void> {
   });
 
   await test.step('a photo reaches the other member once it is checked', async () => {
+    // It is drawn anew before it leaves the device: without its place and its camera.
+    expect(toldIn(PHOTO.buffer)).toHaveLength(3);
+    const sent = await nextFileOf(a.page);
     await attach(a.page, 'photo', PHOTO);
+    const photo = await sent();
+    expect(photo.subarray(0, 2).toString('hex')).toBe('ffd8');
+    expect(toldIn(photo)).toEqual([]);
     await say(a.page, HELLO);
     const arrived = bubble(b.page, HELLO);
     await expect(arrived).toBeVisible({ timeout: CHECKED_MS });

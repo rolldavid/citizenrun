@@ -157,6 +157,7 @@ export const messages = {
     fileType:
       'This kind of file cannot be sent. Choose a PDF, text, CSV, Word, Excel or PowerPoint file.',
     unreadable: 'This could not be opened. Choose another one.',
+    asFile: 'Send this video as a file instead.',
     onlyOne: 'A message holds one photo, video or file.',
     again: 'Not sent. Choose it once more to send it.',
     photoBlocked: 'This photo did not pass our check, so your message was not sent.',

@@ -10,10 +10,13 @@ import type { LocalAttachment } from './chat-types';
 /** So many sent ones are kept at most; the oldest goes first. */
 const SENT_MOST = 6;
 
+/** `withPicked`: a copy that a phone's picker left goes as well. */
+export type LocalFile = { previewUri: string; withPicked?: boolean };
+
 type Kept = {
   local: LocalAttachment;
   /** Everything that choosing and preparing made. */
-  files: readonly { previewUri: string }[];
+  files: readonly LocalFile[];
   isSent: boolean;
 };
 

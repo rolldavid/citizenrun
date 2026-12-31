@@ -680,7 +680,7 @@ export function useSealedThreadViewModel(
         const local = handOver(message);
         if (local === null) return;
         setLocal((now) => ({ ...now, sentHere: new Set([...now.sentHere, message]) }));
-        const { size: bytes, ...file } = local;
+        const { size: bytes, still, ...file } = local;
         const send = async (): Promise<void> => {
           await files.send({
             chat: opened ?? (await chats.chatWith({ person: otherId })),
@@ -689,6 +689,7 @@ export function useSealedThreadViewModel(
             file: {
               ...file,
               bytes,
+              small: still === undefined ? null : { uri: still.uri, bytes: still.size },
               release: () => {
                 noteRead(message);
               },

@@ -204,6 +204,7 @@ describe('both files', () => {
       'release',
       'requestCameraPermission',
       'send',
+      'stillOf',
       'useFileDrop',
       'videoCompressionSupported',
     ]);

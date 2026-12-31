@@ -45,6 +45,8 @@ export function fileOfLine(line: {
 export type FileToSend = Omit<FileView, 'way' | 'hasSmall'> & {
   /** This device's own address of it. */
   uri: string;
+  /** The still of a video: a JPEG, stored as a file of its own. */
+  small: { uri: string; bytes: number } | null;
   /** Called once, when nothing reads the address any more. */
   release: () => void;
 };

@@ -368,4 +368,66 @@ describe('what is chosen for a private chat', () => {
     await settle();
     expect(attachment.get()).toMatchObject({ status: 'ready' });
   });
+
+  it('has a name only where it is a file: that of a photo or a video tells its day', async () => {
+    const attachment = bar('private');
+    attachment.take(photos(PHOTO));
+    await settle();
+    expect(attachment.handOver('m4')).toMatchObject({ kind: 'photo', name: null });
+    attachment.take(photos(VIDEO));
+    await settle();
+    expect(attachment.handOver('m5')).toMatchObject({ kind: 'video', name: null });
+    attachment.take(file());
+    await settle();
+    expect(attachment.handOver('m6')).toMatchObject({ name: 'Meeting agenda.pdf' });
+  });
+
+  it('a video is emptied of what it tells, and has a still made here', async () => {
+    uploadFake.scriptStill({
+      kind: 'photo',
+      contentType: 'image/jpeg',
+      size: 900,
+      width: 320,
+      height: 180,
+      durationMs: null,
+      previewUri: 'fixture://still',
+    });
+    const attachment = bar('private');
+    attachment.take(photos(VIDEO));
+    await settle();
+    expect(uploadFake.calls).toContainEqual({ op: 'plainVideo', kind: 'video', size: null });
+    expect(attachment.handOver('m7')?.still).toEqual({ uri: 'fixture://still', size: 900 });
+    // An ordinary one is the server's to look at.
+    const other = bar('room');
+    const before = uploadFake.calls.length;
+    other.take(photos(VIDEO));
+    await settle();
+    const ops = uploadFake.calls.slice(before).map((call) => ('op' in call ? call.op : null));
+    expect(ops).not.toContain('plainVideo');
+    expect(ops).not.toContain('stillOf');
+  });
+
+  it('one that cannot be emptied is not sent as a video', async () => {
+    uploadFake.scriptVideoRejection('not_plain');
+    const attachment = bar('private');
+    attachment.take(photos(VIDEO));
+    await settle();
+    expect(attachment.get()).toMatchObject({ status: 'refused', problem: 'notPlain' });
+    expect(attachment.handOver('m8')).toBeNull();
+  });
+
+  it('leaves no copy of the picker behind, which an ordinary one does not touch', async () => {
+    const attachment = bar('private');
+    attachment.take(photos(PHOTO));
+    await settle();
+    attachment.takeOff();
+    const source = { previewUri: PHOTO.previewUri, withPicked: true };
+    expect(uploadFake.released()).toContainEqual(source);
+    const before = uploadFake.released().length;
+    const other = bar('room');
+    other.take(photos(PHOTO));
+    await settle();
+    other.takeOff();
+    expect(uploadFake.released().slice(before)).toContainEqual({ ...source, withPicked: false });
+  });
 });

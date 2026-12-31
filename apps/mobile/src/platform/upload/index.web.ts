@@ -23,7 +23,8 @@ import type {
   UploadModule,
 } from './types';
 import { fileOf, useWindowFileDrop } from './use-file-drop';
-import { readVideoMetadata } from './web-media';
+import { drawFrame, readVideoMetadata } from './web-media';
+import { plainVideo } from './plain-video';
 import { drawPhoto, encodeJpeg, freeCanvas } from './web-photo';
 
 // PM-upload and PM-upload-post-media on the web. The picker opens the browser's file input, which
@@ -223,9 +224,26 @@ function aborted(signal: AbortSignal): boolean {
   return signal.aborted;
 }
 
+/** The same video, telling nothing but its picture and its sound; null where that cannot be made sure. */
+async function plainCopy(file: Blob): Promise<Blob | null> {
+  const patches = await plainVideo({
+    size: file.size,
+    read: async (at, length) => new Uint8Array(await file.slice(at, at + length).arrayBuffer()),
+  });
+  if (patches === null) return null;
+  const parts: BlobPart[] = [];
+  let at = 0;
+  for (const patch of patches) {
+    parts.push(file.slice(at, patch.at), patch.bytes);
+    at = patch.at + patch.bytes.length;
+  }
+  parts.push(file.slice(at));
+  return new Blob(parts, { type: file.type });
+}
+
 async function prepareVideo(
   item: PickedVideo,
-  opts: { onProgress: (fraction: number) => void; signal: AbortSignal },
+  opts: { onProgress: (fraction: number) => void; signal: AbortSignal; plain?: boolean },
 ): Promise<PrepareOutcome> {
   const { onProgress, signal } = opts;
   if (signal.aborted) {
@@ -252,6 +270,18 @@ async function prepareVideo(
   if (aborted(signal)) {
     return { kind: 'cancelled' };
   }
+  const plain = opts.plain === true ? await plainCopy(file) : file;
+  if (aborted(signal)) {
+    return { kind: 'cancelled' };
+  }
+  if (plain === null) {
+    return { kind: 'rejected', reason: 'not_plain' };
+  }
+  let { previewUri } = item;
+  if (plain !== file) {
+    previewUri = URL.createObjectURL(plain);
+    files.set(previewUri, plain);
+  }
   // An unknown length is sent: the worker's probe decides (D-248, D-251).
   onProgress(1);
   return {
@@ -263,10 +293,36 @@ async function prepareVideo(
       width: item.width,
       height: item.height,
       durationMs,
-      previewUri: item.previewUri,
+      previewUri,
     },
   };
 }
+
+const stillOf: UploadModule['stillOf'] = async ({ previewUri }) => {
+  const file = files.get(previewUri);
+  if (file === undefined) return null;
+  let canvas: HTMLCanvasElement | null = null;
+  try {
+    canvas = await drawFrame(file, PHOTO_MAX_WIDTH, VIDEO_METADATA_TIMEOUT_MS);
+    const blob = canvas === null ? null : await encodeJpeg(canvas, PHOTO_JPEG_QUALITY_RETRY);
+    if (canvas === null || blob === null) return null;
+    const uri = URL.createObjectURL(blob);
+    files.set(uri, blob);
+    return {
+      kind: 'photo',
+      contentType: 'image/jpeg',
+      size: blob.size,
+      width: canvas.width,
+      height: canvas.height,
+      durationMs: null,
+      previewUri: uri,
+    };
+  } catch {
+    return null;
+  } finally {
+    if (canvas !== null) freeCanvas(canvas);
+  }
+};
 
 function remember(uri: string, file: File): void {
   files.set(uri, file);
@@ -298,6 +354,7 @@ export const upload: UploadModule = {
   getCameraPermission: () => Promise.resolve('unsupported'),
   requestCameraPermission: () => Promise.resolve('unsupported'),
   prepareVideo,
+  stillOf,
   useFileDrop,
   pickVideo,
   pickFile,

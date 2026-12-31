@@ -139,7 +139,7 @@ export function MessageAttachment({
       clipKey={messageKey}
       attachment={attachment}
       local={local}
-      posterUrl={access.links[`${attachment.id}:poster`] ?? null}
+      posterUrl={local?.still?.uri ?? access.links[`${attachment.id}:poster`] ?? null}
       name={name}
       onAskVideo={access.onAskVideo}
       onBrokenPoster={() => {

@@ -41,9 +41,9 @@ export function failureOfPrepare(
   switch (outcome.kind) {
     case 'rejected':
       // A photo is never refused as a video is.
-      return outcome.reason === 'video_too_long' || outcome.reason === 'video_too_large'
-        ? 'prepare_failed'
-        : outcome.reason;
+      return outcome.reason === 'photo_too_large' || outcome.reason === 'unsupported_format'
+        ? outcome.reason
+        : 'prepare_failed';
     case 'cancelled':
       return null;
     case 'failed':

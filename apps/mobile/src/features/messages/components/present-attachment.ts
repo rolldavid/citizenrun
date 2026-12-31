@@ -124,6 +124,7 @@ export function problemText(
   if (problem === 'tooLarge' || problem === 'upload_too_large') return tooLarge(kind, t);
   if (problem === 'tooLong') return t('messages:attachment.tooLong');
   if (problem === 'fileType') return t('messages:attachment.fileType');
+  if (problem === 'notPlain') return t('messages:attachment.asFile');
   // The server's own sentence for the second one speaks of a photo.
   if (problem === 'unreadable' || problem === 'upload_invalid') {
     return t('messages:attachment.unreadable');

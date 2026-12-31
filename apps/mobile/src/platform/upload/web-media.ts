@@ -52,6 +52,57 @@ export function readVideoMetadata(
   });
 }
 
+/** A picture of the beginning is often black: the first frame is taken a little later. */
+const FRAME_AT_SECONDS = 0.1;
+
+/** A frame of a video, at most `maxWidth` wide, on a canvas the caller frees; null where none can be drawn. */
+export function drawFrame(
+  file: Blob,
+  maxWidth: number,
+  timeoutMs: number,
+): Promise<HTMLCanvasElement | null> {
+  return new Promise((resolve) => {
+    const element = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const finish = (canvas: HTMLCanvasElement | null): void => {
+      clearTimeout(timer);
+      element.onloadeddata = null;
+      element.onseeked = null;
+      element.onerror = null;
+      element.removeAttribute('src');
+      element.load();
+      URL.revokeObjectURL(url);
+      resolve(canvas);
+    };
+    const timer = setTimeout(() => {
+      finish(null);
+    }, timeoutMs);
+    element.onloadeddata = () => {
+      const { duration } = element;
+      element.currentTime = Number.isFinite(duration)
+        ? Math.min(FRAME_AT_SECONDS, duration / 2)
+        : FRAME_AT_SECONDS;
+    };
+    element.onseeked = () => {
+      const { videoWidth, videoHeight } = element;
+      const width = Math.min(maxWidth, videoWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = Math.round((videoHeight * width) / videoWidth);
+      const ctx = videoWidth > 0 && videoHeight > 0 ? canvas.getContext('2d') : null;
+      ctx?.drawImage(element, 0, 0, canvas.width, canvas.height);
+      finish(ctx === null ? null : canvas);
+    };
+    element.onerror = () => {
+      finish(null);
+    };
+    element.preload = 'auto';
+    element.muted = true;
+    element.playsInline = true;
+    element.src = url;
+  });
+}
+
 /** Pixel size of an image file through createImageBitmap; rejects when the browser cannot decode it. */
 export async function measureImage(file: Blob): Promise<{ width: number; height: number }> {
   const bitmap = await createImageBitmap(file);

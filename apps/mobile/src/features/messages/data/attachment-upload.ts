@@ -18,6 +18,7 @@ import type {
 } from '@/platform/upload';
 
 import type { ChatAttachmentKind, LocalAttachment } from './chat-types';
+import type { LocalFile } from './local-files';
 import { keepLocalFile, localFileOf, releaseLocalFile, takeBackLocalFile } from './local-files';
 
 // The one photo, video or file of a message, from the moment it is chosen until the message takes it. It
@@ -26,7 +27,8 @@ import { keepLocalFile, localFileOf, releaseLocalFile, takeBackLocalFile } from 
 // Nothing about it (its name, its address on the device, its size) reaches a log or an error report.
 
 /** Why something cannot be sent, or did not go up: a rule of the app, or the server's answer. */
-export type AttachmentProblem = ErrorCode | 'tooLarge' | 'tooLong' | 'fileType' | 'unreadable';
+export type AttachmentProblem =
+  ErrorCode | 'tooLarge' | 'tooLong' | 'fileType' | 'unreadable' | 'notPlain';
 
 export type ChosenAttachment = {
   kind: ChatAttachmentKind;
@@ -102,6 +104,8 @@ type Held = ChosenAttachment & {
   /** The same, as it goes up from here; null for a private one. */
   goesUp: SendableFile | null;
   prepared: PreparedFile | null;
+  /** Of a private video, whose still no server makes. */
+  still: PreparedFile | null;
   ticket: { uploadId: string; key: string } | null;
 };
 type Run = { controller: AbortController; isSameSession: () => boolean };
@@ -141,6 +145,7 @@ function chosen(way: AttachmentWay, source: Source): Held {
     file: null,
     goesUp: null,
     prepared: null,
+    still: null,
     ticket: null,
   };
 }
@@ -169,6 +174,8 @@ function problemOf(outcome: Extract<PrepareOutcome, { kind: 'rejected' }>): Atta
       return 'tooLarge';
     case 'unsupported_format':
       return 'unreadable';
+    case 'not_plain':
+      return 'notPlain';
   }
 }
 
@@ -208,8 +215,15 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
   const change = (next: Partial<Held>): void => {
     if (held !== null) show({ ...held, ...next });
   };
-  const filesOf = ({ source, prepared }: Held): { previewUri: string }[] =>
-    prepared === null ? [source] : [source, prepared];
+  /** On a phone the picker's copy of something private goes as well. */
+  const sourceOf = ({ previewUri }: Source): LocalFile => ({
+    previewUri,
+    withPicked: way === 'private',
+  });
+  const filesOf = ({ source, prepared, still }: Held): LocalFile[] => [
+    sourceOf(source),
+    ...[prepared, still].flatMap((one) => (one === null ? [] : [{ previewUri: one.previewUri }])),
+  ];
   const isCurrent = (own: Run): boolean =>
     run === own && !own.controller.signal.aborted && own.isSameSession();
 
@@ -255,6 +269,7 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
               said(own, share);
             },
             signal,
+            plain: way === 'private',
           });
     if (!isCurrent(own)) {
       if (outcome.kind === 'ready') upload.release([outcome.file]);
@@ -264,7 +279,20 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
       case 'ready': {
         const { file } = outcome;
         const goesUp = way === 'private' ? null : file;
-        change({ file, goesUp, prepared: file, size: file.size, durationMs: file.durationMs });
+        const still =
+          way === 'private' && file.kind === 'video' ? await upload.stillOf(file) : null;
+        if (!isCurrent(own)) {
+          upload.release([file, ...(still === null ? [] : [still])]);
+          return null;
+        }
+        change({
+          file,
+          goesUp,
+          still,
+          prepared: file,
+          size: file.size,
+          durationMs: file.durationMs,
+        });
         return held;
       }
       case 'rejected':
@@ -391,7 +419,7 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
     }
     const [first, ...others] = 'item' in outcome ? [outcome.item] : outcome.items;
     if (others.length > 0) {
-      upload.release(others);
+      upload.release(others.map(sourceOf));
       onNotice('onlyOne');
     }
     remove();
@@ -400,7 +428,7 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
 
   const handOver = (messageKey: string): LocalAttachment | null => {
     if (held?.status !== 'ready' || held.file === null) return null;
-    const { kind, name, file, prepared, durationMs } = held;
+    const { kind, name, file, prepared, still, durationMs } = held;
     const local: LocalAttachment = {
       kind,
       name,
@@ -411,6 +439,7 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
       width: prepared === null || prepared.width === 0 ? null : prepared.width,
       height: prepared === null || prepared.height === 0 ? null : prepared.height,
       durationMs,
+      ...(still === null ? {} : { still: { uri: still.previewUri, size: still.size } }),
     };
     keepLocalFile(messageKey, local, filesOf(held));
     handed = { messageKey, held };
@@ -438,7 +467,7 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
         (outcome) => {
           if (isOpen && isSameSession()) take(outcome);
           else if (outcome.kind === 'picked') {
-            upload.release('item' in outcome ? [outcome.item] : outcome.items);
+            upload.release(('item' in outcome ? [outcome.item] : outcome.items).map(sourceOf));
           }
         },
         () => {
