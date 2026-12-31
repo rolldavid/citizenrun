@@ -3033,7 +3033,9 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
     ).toEqual(
       expected
         .filter(
-          (entry) => !entry.startsWith('postgres/') && !/\/(?:APP_SECRET$|KEY_LOG_)/.test(entry),
+          (entry) =>
+            !entry.startsWith('postgres/') &&
+            !/\/(?:APP_SECRET$|KEY_LOG_|CHAT_STORE_KEYS$)/.test(entry),
         )
         .map((entry) => `owner-values owner-check seal ${entry}`)
         .sort(),
@@ -3074,6 +3076,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         GEO_API_KEY: null,
         RESEND_WEBHOOK_SECRET: null,
         KEY_LOG_NAME_SECRET: null,
+        CHAT_STORE_KEYS: null,
       },
       worker: {
         KEY_LOG_NAME_SECRET: null,
