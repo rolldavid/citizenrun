@@ -199,7 +199,7 @@ test('a new way in is asked for without the passkey, and ended from another devi
     await expectNoA11yViolations(page);
 
     await other.goto('/settings/account');
-    await expect(other.getByRole('alertdialog', { name: t('auth:requested.title') })).toBeVisible();
+    await expect(other.getByRole('dialog', { name: t('auth:requested.title') })).toBeVisible();
     await expectNoA11yViolations(other);
     await other.getByTestId(auth.wayInRequestedSignIn).click();
     await other.getByTestId(auth.reauthSheet).getByTestId(auth.passkeyButton).click();

@@ -21,6 +21,7 @@ import {
   verifyEmailSignIn,
 } from '@citizenrun/shared/api';
 
+import { duringSignIn } from '@/lib/session-generation';
 import { attempt } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 
@@ -49,6 +50,11 @@ function signupBody(signup: SignupDetails | undefined): { signup?: SignupDetails
   return signup === undefined ? {} : { signup: signupDetails(signup) };
 }
 
+function signIn(request: () => Promise<SessionInfo>): Promise<Outcome<SessionInfo>> {
+  giveWayToSignIn();
+  return duringSignIn(attempt(request));
+}
+
 // E-AUTH-01
 export function requestEmailCode(body: {
   email: string;
@@ -66,8 +72,7 @@ export function verifyEmailCode(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, confirms, ...rest } = body;
-  giveWayToSignIn();
-  return attempt(() =>
+  return signIn(() =>
     verifyEmailSignIn({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
   );
 }
@@ -88,8 +93,7 @@ export function postAppleToken(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, confirms, ...rest } = body;
-  giveWayToSignIn();
-  return attempt(() =>
+  return signIn(() =>
     signInWithApple({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
   );
 }
@@ -103,8 +107,7 @@ export function postAppleHandoff(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, confirms, ...rest } = body;
-  giveWayToSignIn();
-  return attempt(() =>
+  return signIn(() =>
     appleSignInHandoff({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
   );
 }
@@ -118,8 +121,7 @@ export function postGoogleToken(body: {
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, confirms, ...rest } = body;
-  giveWayToSignIn();
-  return attempt(() =>
+  return signIn(() =>
     signInWithGoogle({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
   );
 }
@@ -139,8 +141,7 @@ export function postPasskey(body: {
   confirms?: Confirms;
 }): Promise<Outcome<SessionInfo>> {
   const { confirms, ...rest } = body;
-  giveWayToSignIn();
-  return attempt(() => signInWithPasskey({ ...rest, ...confirmsBody(confirms) }));
+  return signIn(() => signInWithPasskey({ ...rest, ...confirmsBody(confirms) }));
 }
 
 // D-1231
@@ -151,6 +152,5 @@ export function postNewPasskey(body: {
   signup: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
   const { signup, ...rest } = body;
-  giveWayToSignIn();
-  return attempt(() => signUpWithPasskey({ ...rest, signup: signupDetails(signup) }));
+  return signIn(() => signUpWithPasskey({ ...rest, signup: signupDetails(signup) }));
 }

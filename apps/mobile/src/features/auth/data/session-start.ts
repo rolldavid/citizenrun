@@ -2,12 +2,20 @@ import type { SessionInfo } from '@citizenrun/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { adoptMe, readMeFromCache, renewRestoreKey } from '@/features/system';
+import { duringSignIn } from '@/lib/session-generation';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { VIEWER_LISTS } from '@/lib/viewer-lists';
 import { session } from '@/platform/session';
 
 /** What every successful sign-in does (SCR-sign-in rule 7; PM-session-tokens). Nothing navigates. */
-export async function startSession(
+export function startSession(
+  info: SessionInfo,
+  client: QueryClient,
+): Promise<'started' | 'store_failed'> {
+  return duringSignIn(takeOver(info, client));
+}
+
+async function takeOver(
   info: SessionInfo,
   client: QueryClient,
 ): Promise<'started' | 'store_failed'> {

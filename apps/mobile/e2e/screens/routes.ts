@@ -6470,6 +6470,11 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthCodeAtRest,
   },
   {
+    id: 'way-in-requested-way-in-requested-x130',
+    path: '/dev/screens/way-in-requested/wayInRequested?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'settings-settings-default-x130',
     path: '/dev/screens/settings/settingsDefault?textScale=1.3',
     auth: 'none',

@@ -10,6 +10,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { duringSignIn } from '@/lib/session-generation';
 import { resetSessionPresence, setSessionEnding } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -387,6 +388,23 @@ describe('useLiveUpdates', () => {
     await advance(TEN_MINUTES);
     expect(callsOf('me')).toBe(0);
     expect(sessionFake.sockets).toHaveLength(1);
+  });
+
+  it('4401 asks for Me only once a sign-in under way has its answer', async () => {
+    await renderConnected();
+    let answer: () => void = () => undefined;
+    void duringSignIn(
+      new Promise<void>((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await serverClose(socketAt(0), 4401);
+    await advance(1000);
+    expect(callsOf('me')).toBe(0);
+    answer();
+    await advance(1);
+    expect(callsOf('me')).toBe(1);
+    expect(sessionFake.sockets).toHaveLength(2);
   });
 
   it('4401 opens no socket when Me fails', async () => {
