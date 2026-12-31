@@ -25815,6 +25815,28 @@
           "invitations"
         ]
       },
+      "SentInvitationsPage": {
+        "type": "object",
+        "properties": {
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentInvitation"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "invitations",
+          "nextCursor"
+        ]
+      },
       "SessionInfo": {
         "type": "object",
         "properties": {
@@ -51371,6 +51393,7 @@
           "client_header_required",
           "unauthenticated",
           "onboarding_incomplete",
+          "invalid_cursor",
           "not_found",
           "upgrade_required",
           "rate_limited",
@@ -51392,6 +51415,15 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
           }
         ],
         "responses": {
@@ -51400,7 +51432,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentInvitations"
+                  "$ref": "#/components/schemas/SentInvitationsPage"
                 }
               }
             }
@@ -51775,6 +51807,7 @@
           "client_header_required",
           "unauthenticated",
           "onboarding_incomplete",
+          "invalid_cursor",
           "not_found",
           "upgrade_required",
           "rate_limited",
@@ -51796,6 +51829,15 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
           }
         ],
         "responses": {

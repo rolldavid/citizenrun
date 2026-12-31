@@ -8,6 +8,7 @@ import {
   readGroupMembers,
   readRoomNames,
   readSentInvitations,
+  readSentTo,
   removeGroupMember,
   renameGroup,
   revokeInvitation,
@@ -24,6 +25,7 @@ import {
   GROUPS_PER_DAY,
   GROUP_LIST_PAGE,
   GROUP_RENAMES_PER_DAY,
+  INVITEES_PER_REQUEST,
   groupIdOf,
   isNewAccount,
 } from '@citizenrun/shared';
@@ -34,6 +36,7 @@ import type {
   InvitationsPage,
   RoomView,
   SentInvitation,
+  SentInvitationsPage,
   UserSummary,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -150,7 +153,12 @@ async function sentViews(
     rows.map((row) => row.inviteeId),
     now,
   );
-  return rows.map(({ inviteeId, ...row }) => ({ ...row, invitee: people.get(inviteeId) ?? null }));
+  return rows.map(({ id, inviteeId, createdAt, expiresAt }) => ({
+    id,
+    invitee: people.get(inviteeId) ?? null,
+    createdAt: new Date(createdAt).toISOString(),
+    expiresAt,
+  }));
 }
 
 /** Stores the invitations of one request into a group the person runs. It is the person's turn. */
@@ -160,9 +168,12 @@ async function storeInvitations(
   input: { actor: Actor; roomId: string; invitees: readonly Invitee[]; now: Date },
 ): Promise<SentInvitationRow[]> {
   const { actor, roomId, invitees, now } = input;
-  const open = new Set((await readSentInvitations(tx, roomId, now)).map((row) => row.inviteeId));
+  const asked = invitees.map(({ userId }) => userId);
+  const open = new Set(
+    (await readSentTo(tx, { roomId, userIds: asked, now })).map((row) => row.inviteeId),
+  );
   // One that is still open is not sent a second time and counts nothing.
-  const added = invitees.filter(({ userId }) => !open.has(userId)).map(({ userId }) => userId);
+  const added = asked.filter((userId) => !open.has(userId));
   const strangers = await strangersAmong(tx, { inviterId: actor.userId, userIds: added });
   if (strangers.length > 0) {
     await requireFirstContacts(tx, actor, strangers.length, now);
@@ -236,7 +247,7 @@ export async function makeGroup(
   const repeated = (await readRoomNames(deps.db, [roomId])).has(roomId);
   if (repeated) {
     await openAsMember(deps, { viewerId: actor.userId, id: roomId, now });
-    const known = await readSentInvitations(deps.db, roomId, now);
+    const known = await readSentInvitations(deps.db, { roomId, now, limit: INVITEES_PER_REQUEST });
     if (known.length > 0) {
       return answer(200, await sentViews(deps, actor.userId, known, now));
     }
@@ -314,15 +325,26 @@ export async function nameGroup(deps: Deps, asked: Asked, name: string): Promise
   return roomViewOf(deps, await openGroup(deps, asked), actor, now);
 }
 
+/** By its `ref` alone: nobody learns from a cursor who somebody hidden is. */
+const MemberCursorSchema = z.object({ m: z.uuid() });
+
 /** Who is in the group, as far as the viewer sees them. */
-export async function listGroupMembers(deps: Deps, asked: Asked): Promise<GroupMembersPage> {
-  const { actor, now } = asked;
+export async function listGroupMembers(
+  deps: Deps,
+  asked: Asked & { cursor: string | undefined },
+): Promise<GroupMembersPage> {
+  const { actor, now, cursor } = asked;
+  const after = cursor === undefined ? null : decodeCursor(MemberCursorSchema, cursor).m;
   const opened = await openGroup(deps, asked);
-  const rows = await readGroupMembers(deps.db, {
+  const found = await readGroupMembers(deps.db, {
     roomId: opened.id,
     viewerId: actor.userId,
     runsGroup: opened.facts.role !== 'member',
+    after,
+    limit: GROUP_LIST_PAGE + 1,
   });
+  const rows = found.slice(0, GROUP_LIST_PAGE);
+  const last = found.length > rows.length ? rows.at(-1) : undefined;
   const people = await peopleOf(
     deps,
     actor.userId,
@@ -335,7 +357,7 @@ export async function listGroupMembers(deps: Deps, asked: Asked): Promise<GroupM
       user: userId === null ? null : (people.get(userId) ?? null),
       role,
     })),
-    nextCursor: null,
+    nextCursor: last === undefined ? null : encodeCursor(MemberCursorSchema, { m: last.ref }),
   };
 }
 
@@ -382,11 +404,32 @@ export async function invite(
   return sendInvitations(deps, { actor, roomId: opened.id, invitees, now });
 }
 
+const InvitationCursorSchema = z.object({ t: z.iso.datetime({ precision: 6 }), i: z.uuid() });
+
 /** The open invitations of a group, for those who run it. */
-export async function listSentInvitations(deps: Deps, asked: Asked): Promise<SentInvitation[]> {
-  const opened = await openAsRunner(deps, asked);
-  const rows = await readSentInvitations(deps.db, opened.id, asked.now);
-  return sentViews(deps, asked.actor.userId, rows, asked.now);
+export async function listSentInvitations(
+  deps: Deps,
+  asked: Asked & { cursor: string | undefined },
+): Promise<SentInvitationsPage> {
+  const { actor, now } = asked;
+  const cursor =
+    asked.cursor === undefined ? null : decodeCursor(InvitationCursorSchema, asked.cursor);
+  const { id: roomId } = await openAsRunner(deps, asked);
+  const found = await readSentInvitations(deps.db, {
+    roomId,
+    now,
+    before: cursor === null ? null : { at: cursor.t, id: cursor.i },
+    limit: GROUP_LIST_PAGE + 1,
+  });
+  const rows = found.slice(0, GROUP_LIST_PAGE);
+  const last = found.length > rows.length ? rows.at(-1) : undefined;
+  return {
+    invitations: await sentViews(deps, actor.userId, rows, now),
+    nextCursor:
+      last === undefined
+        ? null
+        : encodeCursor(InvitationCursorSchema, { t: last.createdAt, i: last.id }),
+  };
 }
 
 /** The group of an invitation; null without one. */
@@ -411,8 +454,6 @@ export async function takeBackInvitation(
     throw new ApiError('not_found');
   }
 }
-
-const InvitationCursorSchema = z.object({ t: z.iso.datetime({ precision: 6 }), i: z.uuid() });
 
 /** What the viewer was invited to and has not answered. */
 export async function listInvitations(
