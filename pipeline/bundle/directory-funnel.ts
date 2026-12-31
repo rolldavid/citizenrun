@@ -515,6 +515,7 @@ export function detectStateHolderDrops(input: {
   readonly termEndedDroppedByState?:
     ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly excludedStates?: ReadonlySet<string>;
   readonly minDropPercent?: number;
   readonly minDropCount?: number;
   readonly strictMinCount?: boolean;
@@ -532,6 +533,7 @@ export function detectStateHolderDrops(input: {
   for (const [state, previous] of previousEntries) {
     if (previous <= 0) continue;
     if (input.expectedTurnoverStates?.has(state) === true) continue;
+    if (input.excludedStates?.has(state) === true) continue;
     const current = currentEntries.get(state) ?? 0;
     const dropped = previous - current;
     if (dropped <= 0) continue;
@@ -577,6 +579,7 @@ export function detectStateHolderDropAlarms(input: {
   readonly termEndedDroppedByState?:
     ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly excludedStates?: ReadonlySet<string>;
   readonly minDropPercent?: number;
   readonly minDropCount?: number;
   readonly strictMinCount?: boolean;
@@ -846,6 +849,7 @@ export function summarizeBundleDirectoryFunnel(input: {
   readonly termEndedDroppedByState?:
     ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly excludedStates?: ReadonlySet<string>;
   readonly dormantDirectories?: ReadonlySet<string>;
   readonly outOfScopeAlarmCount?: number;
   readonly minDropPercent?: number;
@@ -950,6 +954,7 @@ export function summarizeBundleDirectoryFunnel(input: {
     ...(input.expectedTurnoverStates !== undefined
       ? { expectedTurnoverStates: input.expectedTurnoverStates }
       : {}),
+    ...(input.excludedStates !== undefined ? { excludedStates: input.excludedStates } : {}),
     ...(input.minDropPercent !== undefined ? { minDropPercent: input.minDropPercent } : {}),
     ...(input.minDropCount !== undefined ? { minDropCount: input.minDropCount } : {}),
   });
@@ -962,6 +967,7 @@ export function summarizeBundleDirectoryFunnel(input: {
     ...(input.expectedTurnoverStates !== undefined
       ? { expectedTurnoverStates: input.expectedTurnoverStates }
       : {}),
+    ...(input.excludedStates !== undefined ? { excludedStates: input.excludedStates } : {}),
     ...(input.alarmDropPercent !== undefined ? { minDropPercent: input.alarmDropPercent } : {}),
     ...(input.alarmDropMinCount !== undefined
       ? { minDropCount: input.alarmDropMinCount }

@@ -2125,6 +2125,7 @@ async function runBundleWithSpill(
       rampDroppedOffices,
       previousHolders,
       termEndedDroppedByState,
+      ...(fallenBackStates.size > 0 ? { excludedStates: fallenBackStates } : {}),
       ...(opts.expectedTurnoverStates !== undefined
         ? { expectedTurnoverStates: opts.expectedTurnoverStates }
         : {}),

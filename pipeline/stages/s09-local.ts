@@ -3606,6 +3606,7 @@ const FALLBACK_ONLY_DIRECTORIES: ReadonlySet<string> = new Set([
   CO_MANAGEMENT_NOTICES.key,
   'va-election-winners',
   'sc-ec-winners',
+  'sc-ethics-local',
   AR_COUNTY_UNOPPOSED_NOTICES.key,
   WI_TYPE_A_SPRING_NOTICES.key,
   MINUTES_ATTENDANCE_SOURCE_ID,
@@ -7578,7 +7579,10 @@ export function collectPartyPrecinctOffices(input: {
       office.officeTypeId === 'party-precinct-committee' ||
       (office.officeTypeId === 'party-committee' &&
         isUnsizedBody(row) &&
-        !/\bchair(?:man|woman|person)?\b/iu.test(row.title))
+        !/\bchair(?:man|woman|person)?\b/iu.test(row.title) &&
+        /\b(?:precinct|ward|township|election\s+district|committeeperson|committeeman|committeewoman)\b/iu.test(
+          row.title,
+        ))
     ) {
       out.add(office.slug);
     }
@@ -8915,15 +8919,32 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
       pageSourcesByOffice.set(holding.officeKey, bySource);
     }
     const keyJoins = keyJoinsFor(holding.officeKey, key);
-    const same = currentOn(holding.officeKey).filter(
+    let same = currentOn(holding.officeKey).filter(
       (row) =>
         keyOf(holding.officeKey, row.person_key) === key ||
         keyJoins.some((joined) => row.person_key === joined.oldPersonKey),
     );
+    if (
+      same.length === 0 &&
+      (input.seats.get(holding.officeKey) ?? 1) === 1 &&
+      input.placeholderBodies?.has(holding.officeKey) !== true &&
+      input.partyChairOffices?.has(holding.officeKey) !== true &&
+      input.partyPrecinctOffices?.has(holding.officeKey) !== true
+    ) {
+      const spellingMatches = currentOn(holding.officeKey).filter((row) => {
+        const existingPerson = people.get(row.person_key);
+        return existingPerson !== undefined && samePersonSpelling(existingPerson, holding);
+      });
+      if (spellingMatches.length === 1) {
+        same = spellingMatches;
+        bump('roster_spellings_joined');
+      }
+    }
     if (same.length > 0) {
       for (const row of same) {
+        const rowNameKey = keyOf(holding.officeKey, row.person_key);
         const matchedJoin =
-          keyOf(holding.officeKey, row.person_key) === key
+          rowNameKey === key
             ? undefined
             : keyJoins.find((joined) => row.person_key === joined.oldPersonKey);
         if (matchedJoin !== undefined) {
@@ -8941,7 +8962,7 @@ export function mergeRosterHolders(rawInput: RosterMergeInput): RosterMergeOutpu
           );
           recordListMember(holding.officeKey, listKey, listAuthority, {
             sourceKey: row.source_key,
-            nameKey: key,
+            nameKey: rowNameKey ?? key,
             since: holding.since,
             termEnd: holding.termEnd,
             termEndedOn: holding.termEndedOn ?? null,
@@ -14150,7 +14171,13 @@ async function runRosters(
         ...officeholders
           .filter((h) => h.until === null || h.until >= ctx.today)
           .map((h) => h.office_key),
-        ...holdings.map((h) => h.officeKey),
+        ...holdings
+          .filter(
+            (h) =>
+              h.kind !== 'directory' ||
+              (h.directory !== 'sc-ethics-local' && h.directory !== 'sc-ec-winners'),
+          )
+          .map((h) => h.officeKey),
       ]),
     });
     counts['sc_conservation_supplemental'] = found.length;
