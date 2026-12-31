@@ -20,10 +20,24 @@ export function SealedBar({
       <ClosedBar
         text={t('sealed:card.notHere')}
         action={{
-          label: t('sealed:link.freshConfirm'),
+          label: t('unlock:startOver'),
           onPress: shut.onSync,
           busy: false,
           testID: 'messages.sync',
+        }}
+        testID="messages.composer-closed"
+      />
+    );
+  }
+  if (shut.reason === 'locked') {
+    return (
+      <ClosedBar
+        text={shut.state === 'failed' ? t('errors:generic') : t('unlock:locked')}
+        action={{
+          label: t('unlock:open'),
+          onPress: shut.onOpen,
+          busy: shut.state === 'busy' || shut.state === 'opening',
+          testID: 'messages.unlock',
         }}
         testID="messages.composer-closed"
       />

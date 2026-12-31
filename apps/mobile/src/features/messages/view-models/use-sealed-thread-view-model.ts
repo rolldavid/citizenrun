@@ -6,10 +6,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useAccountReport, useChatDetails } from '@/features/sealed';
-import type { ChatNote, ChatSeal } from '@/features/sealed';
+import type { ChatNote, ChatSeal, FirstChat } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
+import { usePasskeyStanding } from '@/lib/chats-passkey';
+import type { ChatsPasskey } from '@/lib/chats-passkey';
+import { useOpening } from '@/lib/chats-unlock';
+import { wakeReminder } from '@/lib/reminder-rhythm';
 import { heldPrivately, isSomebodyElse, privateStandingOf } from '@/lib/protected-chats';
 import type {
   ChatOnScreen,
@@ -253,11 +257,21 @@ function useConfirmed(
   return visit !== null && confirmed === visit;
 }
 
+/** The passkey that keeps the chats, and what comes before the first one somebody starts or accepts. */
+type Keeping = { way: ChatsPasskey | null; onFirst: (first: FirstChat) => void };
+const WITHOUT_PASSKEY: Keeping = {
+  way: null,
+  onFirst: ({ go }) => {
+    go();
+  },
+};
+
 /** SCR-messages-id of a private chat: its texts come from this device, who it is with from the server. */
 export function useSealedThreadViewModel(
   routeId: string,
   open: OpenChats,
   onSync: (isHere: boolean) => void,
+  { way, onFirst }: Keeping = WITHOUT_PASSKEY,
 ): ThreadViewModel {
   const { chats, place } = open;
   const route = useMemo(() => parseThreadRoute(routeId), [routeId]);
@@ -539,6 +553,8 @@ export function useSealedThreadViewModel(
       ? 'unsure'
       : shutHere({ device: device.data, chat, lines, isOld: place === 'nextVersion' });
   const hasThemHere = place === 'here' && device.data?.state !== 'new';
+  const { hasPasskey } = usePasskeyStanding(way);
+  const opening = useOpening(way, account);
   const onFresh = useCallback(() => {
     onSync(hasThemHere);
   }, [hasThemHere, onSync]);
@@ -586,7 +602,9 @@ export function useSealedThreadViewModel(
       shut === null
         ? null
         : shut === 'notLinked'
-          ? { reason: shut, onSync: onFresh }
+          ? hasPasskey === true
+            ? { reason: 'locked', state: opening.state, onOpen: opening.onOpen }
+            : { reason: shut, onSync: onFresh }
           : { reason: shut },
     onDetails,
     report,
@@ -693,6 +711,23 @@ export function useSealedThreadViewModel(
   }, [asks]);
   // What is sent here goes one after the other, in the order of the presses.
   const line = useRef<Promise<void>>(Promise.resolve());
+  // Chats with a yes or a text of this person in them, but for this one.
+  const chatId = chat?.chat ?? null;
+  const begunBefore = (list.data ?? []).filter(
+    ({ isRequest, last, chat: one }) => !isRequest && last !== null && one !== chatId,
+  ).length;
+  const isBegun = chat?.isRequest === false && chat.last !== null;
+  /** The first chat somebody starts or accepts may ask for a passkey first, and the second reminds of it. */
+  const beforeChat = useCallback(
+    (go: () => void, onDropped?: () => void) => {
+      if (isBegun || begunBefore > 1) go();
+      else if (begunBefore === 1) {
+        if (way !== null && account !== null) wakeReminder(account, new Date());
+        go();
+      } else onFirst({ name: otherName, go, ...(onDropped === undefined ? {} : { onDropped }) });
+    },
+    [account, begunBefore, isBegun, onFirst, otherName, way],
+  );
   const unsent = useRef<Unsent | null>(null);
   const keysSince = person?.changedAt ?? null;
   const canSend = mode === 'open' && shut === null;
@@ -739,26 +774,33 @@ export function useSealedThreadViewModel(
         // It is said again by itself where it does not arrive now.
         if (asking !== null) sayYes(asking).catch(onFailed);
       };
-      const sent = line.current.then(send);
-      line.current = sent.catch(nothing);
-      sent.catch((error: unknown) => {
+      // Whatever it was: the words stand in the bar again, before what was typed since.
+      const bringBack = (): void => {
         // Of a session that is over nothing is kept.
         if (!isHere()) return;
-        const isUnsendable = (error as { code?: unknown }).code === 'content_invalid';
-        // Whatever it was: the words stand in the bar again, before what was typed since.
-        unsent.current = { person: otherId, body, sharing, parts };
-        if (account !== null) for (const message of ids) dropAnswer(account, message);
         const typed = privateDraft(otherId);
         keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
         setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
-        if (isUnsendable) showToast({ kind: 'unsendable' });
-        else onFailed(error);
-      });
+      };
+      beforeChat(() => {
+        const sent = line.current.then(send);
+        line.current = sent.catch(nothing);
+        sent.catch((error: unknown) => {
+          if (!isHere()) return;
+          const isUnsendable = (error as { code?: unknown }).code === 'content_invalid';
+          unsent.current = { person: otherId, body, sharing, parts };
+          if (account !== null) for (const message of ids) dropAnswer(account, message);
+          bringBack();
+          if (isUnsendable) showToast({ kind: 'unsendable' });
+          else onFailed(error);
+        });
+      }, bringBack);
     },
     [
       account,
       askerChat,
       asks,
+      beforeChat,
       canSend,
       chats,
       client,
@@ -773,14 +815,16 @@ export function useSealedThreadViewModel(
   );
 
   const onAccept = useCallback(() => {
-    setLocal((now) => ({ ...now, answering: 'accept' }));
-    askerChat()
-      .then(sayYes)
-      .catch(onFailed)
-      .finally(() => {
-        setLocal((now) => ({ ...now, answering: null }));
-      });
-  }, [askerChat, onFailed, sayYes]);
+    beforeChat(() => {
+      setLocal((now) => ({ ...now, answering: 'accept' }));
+      askerChat()
+        .then(sayYes)
+        .catch(onFailed)
+        .finally(() => {
+          setLocal((now) => ({ ...now, answering: null }));
+        });
+    });
+  }, [askerChat, beforeChat, onFailed, sayYes]);
 
   // Reading: the furthest message on screen, while the app and this chat are in front.
   const visible = useRef<ReadonlySet<string>>(new Set());

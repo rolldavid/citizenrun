@@ -1,8 +1,13 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import type { ChatsCard, ChatsSeal, Keeping } from '@/features/sealed';
+import { useOtherPlaces } from '@/features/sealed';
+import type { ChatsCard, ChatsSeal, LockedChats, StillYours } from '@/features/sealed';
 import { useMe } from '@/features/system';
+import { usePasskeyStanding } from '@/lib/chats-passkey';
+import type { ChatsPasskey } from '@/lib/chats-passkey';
+import { noteMissingKnown, placesNoteOf } from '@/lib/chats-places-note';
+import { lockedChats, useOpening } from '@/lib/chats-unlock';
 import type { OpenChats } from '@/lib/protected-chats';
 import type { ReminderKind } from '@/lib/reminder-rhythm';
 import { assertRouterPath } from '@/lib/router-path';
@@ -29,13 +34,100 @@ const NOTHING_DUE: readonly ReminderKind[] = [];
 const CHATS_DUE: readonly ReminderKind[] = ['chats'];
 const SECOND_MS = 1_000;
 
-/** The inbox with what this device holds of the private chats. */
+/** Whether some of the chats that came back are missing and the person has not read so. */
+function useMissing(
+  way: ChatsPasskey | null,
+  person: string | null,
+): NonNullable<ChatsSeal['missing']> | null {
+  const { copy } = usePasskeyStanding(way);
+  const [closedFor, setClosedFor] = useState<string | null>(null);
+  const isMissing = copy !== null && (copy.isBehind || copy.isDamaged);
+  const isKnown = useMemo(
+    () => person === null || closedFor === person || placesNoteOf(person).knowsMissing === true,
+    [closedFor, person],
+  );
+  return useMemo(
+    () =>
+      !isMissing || isKnown || person === null
+        ? null
+        : {
+            onClose: () => {
+              noteMissingKnown(person);
+              setClosedFor(person);
+            },
+          },
+    [isKnown, isMissing, person],
+  );
+}
+
+/** Making the passkey from the reminder: how often it failed. */
+function useKeep(way: ChatsPasskey | null): { failures: number; onKeep: () => void } {
+  const [failures, setFailures] = useState(0);
+  const onKeep = useCallback(() => {
+    way?.make().catch(() => {
+      setFailures((count) => count + 1);
+    });
+  }, [way]);
+  return { failures, onKeep };
+}
+
+/** The private chats that a passkey opens here, while they are locked. */
+function useLocked({
+  way,
+  person,
+  isElsewhere,
+  fresh: { sync, onSync },
+}: {
+  way: ChatsPasskey | null;
+  person: string | null;
+  isElsewhere: boolean;
+  fresh: { sync: ChatsSeal['sync']; onSync: (isHere: boolean) => void };
+}): { locked: LockedChats | null; onLed: () => void } {
+  const { hasPasskey } = usePasskeyStanding(way);
+  const { state, onOpen, onArrived } = useOpening(way, person);
+  const [led, setLed] = useState(0);
+  // While the chats are on their way the server may know this place before its own list does.
+  const isLocked = isElsewhere && hasPasskey === true;
+  useEffect(() => {
+    if (!isElsewhere && state === 'opening') onArrived();
+  }, [isElsewhere, onArrived, state]);
+  const onLed = useCallback(() => {
+    setLed((count) => count + 1);
+  }, []);
+  const locked = useMemo<LockedChats | null>(
+    () =>
+      !isLocked
+        ? null
+        : {
+            state,
+            onOpen,
+            // The code for another device comes with connecting two of them.
+            scan: null,
+            startOver: {
+              isAsking: sync?.open === true,
+              isBusy: sync?.isBusy === true,
+              isFailed: sync?.isBroken === true,
+              onAsk: () => {
+                onSync(false);
+              },
+              onCancel: () => sync?.onClose(),
+              onConfirm: () => sync?.onFresh(),
+            },
+            led,
+          },
+    [isLocked, led, onOpen, onSync, state, sync],
+  );
+  return { locked, onLed };
+}
+
+/** The inbox with what this device holds of the private chats. `way`: the passkey that keeps them. */
 export function useSealedInboxViewModel(
   input: InboxRouteInput,
   open: OpenChats,
-  { sync, onSync }: { sync: ChatsSeal['sync']; onSync: (isHere: boolean) => void },
-  keeping: Keeping | null = null,
-): InboxViewModel {
+  fresh: { sync: ChatsSeal['sync']; onSync: (isHere: boolean) => void },
+  way: ChatsPasskey | null = null,
+): { vm: InboxViewModel; stillYours: StillYours | null } {
+  const { sync, onSync } = fresh;
   const vm = useInboxViewModel(input);
   useSealedNews(open);
   const list = useSealedList(open).data ?? NO_CHATS;
@@ -44,6 +136,12 @@ export function useSealedInboxViewModel(
   const isElsewhere = state === 'new' && device?.hasOthers === true;
   const router = useRouter();
   const { me } = useMe();
+  const person = me?.id ?? null;
+  const { hasPasskey, canMake } = usePasskeyStanding(way);
+  const { locked, onLed } = useLocked({ way, person, isElsewhere, fresh });
+  const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
+  const missing = useMissing(way, person);
+  const { failures, onKeep } = useKeep(way);
   const [isClosed, setIsClosed] = useState(false);
   const [toldOf, setToldOf] = useState(() => storage.get('privateChats.listSeen'));
   const hasTwoLists = device?.isListForged === true;
@@ -67,12 +165,12 @@ export function useSealedInboxViewModel(
   }, [listChangedAt]);
   // Whoever has private messages and no passkey is reminded of it here, and not beside an open chat.
   const isUnkept =
-    keeping?.hasPasskey === false &&
+    hasPasskey === false &&
+    canMake &&
     state === 'active' &&
     input.selectedKind === null &&
     list.some(({ last }) => last !== null);
-  const reminder = useReminder(me?.id ?? null, isUnkept ? CHATS_DUE : NOTHING_DUE);
-  const onKeep = keeping?.onKeep;
+  const reminder = useReminder(person, isUnkept ? CHATS_DUE : NOTHING_DUE);
   const seal = useMemo<ChatsSeal>(() => {
     const goFresh = (isHere: boolean) => ({
       onGo: () => {
@@ -85,23 +183,31 @@ export function useSealedInboxViewModel(
         ? { kind: 'replaced', ...goFresh(true) }
         : hasTwoLists
           ? { kind: 'twoLists', ...goFresh(true) }
-          : isElsewhere
+          : isElsewhere && locked === null
             ? { kind: 'sync', ...goFresh(false) }
             : null;
     const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
-    const recovery: ChatsCard | null =
-      reminder === null || onKeep === undefined
+    const reminding: ChatsCard | null =
+      reminder === null
         ? null
         : {
-            kind: 'recovery',
+            kind: 'chats',
             onGo: () => {
               reminder.onDone();
               onKeep();
             },
             onClose: reminder.onDone,
           };
-    const card = (isClosed ? null : lasting) ?? news ?? recovery;
-    return { arriving: state === 'waiting', card, sync };
+    const other: ChatsCard | null = added === null ? null : { kind: 'added', ...added };
+    const card = (isClosed ? null : lasting) ?? other ?? news ?? reminding;
+    // The locked part holds the question before starting over itself.
+    return {
+      arriving: state === 'waiting',
+      locked,
+      missing,
+      card,
+      sync: locked === null ? sync : null,
+    };
   }, [
     state,
     hasTwoLists,
@@ -115,6 +221,9 @@ export function useSealedInboxViewModel(
     onSync,
     onClose,
     sync,
+    locked,
+    missing,
+    added,
   ]);
 
   const rows = vm.status === 'ready' ? vm.data.chats.list.items : NO_CHATS;
@@ -123,21 +232,36 @@ export function useSealedInboxViewModel(
   const isHere = open.place === 'here';
   // A reload forgets whom the person pressed on. The device has their name.
   const named = useNamesHere(open, unnamedIn(list, recipientFor)).data;
+  const isLocked = locked !== null;
   const items = useMemo(() => {
+    // Their place is taken by the way to open them; the discussions stand under it.
+    if (isLocked) return rows.filter(({ thread }) => thread.kind !== 'dm');
     if (!isHere) return asSilent(rows);
     const personOf = (id: string) => recipientFor(id) ?? named?.[id] ?? null;
     const takesDms = filter === 'all' || filter === 'dm';
     return asSilent(withAskingNear(withSealedRows(rows, list, { takesDms, personOf })));
-  }, [rows, list, filter, isHere, named]);
+  }, [rows, list, filter, isHere, isLocked, named]);
   useSeenNames(open, askers, null);
-  if (vm.status !== 'ready') return vm;
+  const onFilter = vm.status === 'ready' ? vm.data.chats.onFilter : null;
+  useEffect(() => {
+    if (!isLocked) return undefined;
+    return lockedChats.set(() => {
+      onFilter?.('all');
+      onLed();
+    });
+  }, [isLocked, onFilter, onLed]);
+  if (vm.status !== 'ready') return { vm, stillYours };
   const { data } = vm;
   return {
-    ...vm,
-    data: {
-      ...data,
-      chats: { ...data.chats, list: { ...data.chats.list, items } },
-      seal,
+    stillYours,
+    vm: {
+      ...vm,
+      data: {
+        ...data,
+        chats: { ...data.chats, list: { ...data.chats.list, items } },
+        seal,
+        toast: failures === 0 ? data.toast : { seq: -failures, code: 'internal' },
+      },
     },
   };
 }

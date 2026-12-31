@@ -1,7 +1,9 @@
 import type { JSX } from 'react';
 
 import { ReauthLayer } from '@/features/auth';
-import { FreshLayer } from '@/features/sealed';
+import { EncryptedLayer, FreshLayer, StillYoursLayer, useEncryptedAsk } from '@/features/sealed';
+import { useMe } from '@/features/system';
+import { passkeyOf } from '@/lib/chats-passkey';
 import type { OpenChats } from '@/lib/protected-chats';
 
 import { InboxListPane } from '../components/inbox-list-pane';
@@ -17,10 +19,14 @@ import { ThreadScreenView } from './thread-screen';
 
 export function SealedThread({ routeId, open }: { routeId: string; open: OpenChats }): JSX.Element {
   const fresh = useFreshStart(open);
-  const vm = useSealedThreadViewModel(routeId, open, fresh.onSync);
+  const { me } = useMe();
+  const way = passkeyOf(open);
+  const ask = useEncryptedAsk(way, me?.id ?? null);
+  const vm = useSealedThreadViewModel(routeId, open, fresh.onSync, { way, onFirst: ask.onFirst });
   return (
     <>
       <ThreadScreenView vm={vm} />
+      {ask.vm === null ? null : <EncryptedLayer vm={ask.vm} />}
       {fresh.sync === null ? null : <FreshLayer vm={fresh.sync} />}
       <ReauthLayer vm={fresh.reauth} />
     </>
@@ -37,10 +43,11 @@ export function SealedInbox({
   variant: InboxListPaneProps['variant'];
 }): JSX.Element {
   const fresh = useFreshStart(open);
-  const vm = useSealedInboxViewModel(input, open, fresh);
+  const { vm, stillYours } = useSealedInboxViewModel(input, open, fresh, passkeyOf(open));
   return (
     <>
       <InboxListPane vm={vm} variant={variant} />
+      {stillYours === null ? null : <StillYoursLayer vm={stillYours} />}
       <ReauthLayer vm={fresh.reauth} />
     </>
   );
