@@ -60,6 +60,8 @@ describe('the passkey test page', () => {
       '-7',
       '-257',
     ]);
+    // The secret belongs to a checked touch, so both requests ask for one.
+    expect(PASSKEY_CHECK_JS.match(/userVerification: 'required'/g)).toHaveLength(2);
     for (const word of ['authenticatorAttachment', 'attestation:', 'hints', 'excludeCredentials']) {
       expect(PASSKEY_CHECK_JS, word).not.toContain(word);
     }

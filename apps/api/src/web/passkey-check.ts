@@ -104,7 +104,7 @@ export const PASSKEY_CHECK_JS = String.raw`(function () {
           user: { id: handle, name: name, displayName: name },
           challenge: crypto.getRandomValues(new Uint8Array(32)),
           pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-          authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' },
+          authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
           extensions: { credProps: true, prf: { eval: { first: SALT } } }
         }
       });
@@ -141,7 +141,7 @@ export const PASSKEY_CHECK_JS = String.raw`(function () {
         publicKey: {
           rpId: location.hostname,
           challenge: crypto.getRandomValues(new Uint8Array(32)),
-          userVerification: 'preferred',
+          userVerification: 'required',
           extensions: { prf: { eval: { first: SALT } } }
         }
       });
