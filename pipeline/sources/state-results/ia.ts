@@ -139,3 +139,34 @@ export const SOURCE: StateResultsSource = {
 export const CLARITY_SOURCE: StateResultsSource = claritySource('IA', 'statewide', () =>
   iaClarityElections(),
 );
+
+export {
+  IA_JASPER_COUNTY_FIPS,
+  IA_JASPER_EVENT_BASE_URL,
+  IA_JASPER_RESOLUTIONS_URL,
+  canonicalizeIaJasperOfficeKey,
+  iaJasperCertificatesToTallies,
+  normalizeIaPersonLabel,
+  parseIaCountyEventLinks,
+  parseIaJasperCandidateListing,
+  parseIaJasperResolutionCertificate,
+  parseIaResolutionRegisterLinks,
+  reconcileIaJasperContests,
+  stripIaLeadingCandidateOrdinal,
+} from './ia-jasper.ts';
+export type {
+  IaCertifiedDisposition,
+  IaCertifiedWinnerLine,
+  IaContestWorkOrderStatus,
+  IaCountyFilingRouting,
+  IaEventLinkDiscovery,
+  IaFilingOfficeTarget,
+  IaJasperListingContest,
+  IaJasperReconciliationReport,
+  IaListingStatus,
+  IaParsedResolutionCertificate,
+  IaReconciledContest,
+  IaReconciledWinner,
+  IaResolutionLink,
+  IaResolutionScope,
+} from './ia-jasper.ts';

@@ -651,3 +651,41 @@ export const SOURCE: StateResultsSource = {
 };
 
 export const alResults: StateResultsSource = SOURCE;
+
+export {
+  AL_COUNTY_FIPS,
+  applyAlCertificationTimeline,
+  canonicalizeAlControlledTitle,
+  classifyAlContestFamily,
+  extractAlSampleBallotContests,
+  isAlInternalPartyContest,
+  normalizeAlCandidateLabel,
+  normalizeAlContestTitle,
+  normalizeAlCountyKey,
+  normalizeAlParty,
+  parseAlCountyPartySlateHtml,
+  partitionAlCertificationAttachments,
+  reconcileAlLocalCandidateChain,
+  reconcileAlReturnsWithSampleBallots,
+  resolveAlCountyFromFilename,
+} from './al-qualifications.ts';
+export type {
+  AlCandidateTimelineState,
+  AlCertificationAttachmentPage,
+  AlContestFamily,
+  AlCountyPartySlateObservation,
+  AlCountyPartySlateStage,
+  AlLocalChainComparison,
+  AlLocalChainRow,
+  AlLocalChainSummary,
+  AlParsedCertificationAttachments,
+  AlPartyCode,
+  AlPdfTextItem,
+  AlReturnRow,
+  AlRevisionEvent,
+  AlSampleBallotObservation,
+  AlSampleMatchResult,
+  AlSampleMatchStatus,
+  AlSampleReconciliationSummary,
+  AlScopeWorkOrder,
+} from './al-qualifications.ts';

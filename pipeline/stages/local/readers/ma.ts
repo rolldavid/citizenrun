@@ -71,6 +71,19 @@ import {
   MA_CAMBRIDGE_DEMOCRATIC_WARD_COMMITTEES,
   readMaCambridgeDemocraticWardCommittees,
 } from '../../../sources/state-local-rosters/ma-ward-committees.ts';
+export {
+  MA_COUNCIL_CHOSEN_MAYOR_EXCLUSIONS,
+  MA_CR94_CITY_SPLIT_SPECS,
+  MA_DIRECT_MAYOR_ROUTES,
+  MA_EXISTING_MAYOR_TEMPLATES,
+  auditWalthamContestTotals,
+  diffMaCandidateEditions,
+  evaluateMaMayorRoute,
+  normalizeMaClerkPaperRow,
+  partitionMaMunicipalOfficials,
+  planMaCouncilSplitMigration,
+  reconcileMaOcpfCouncilRoles,
+} from '../../../sources/state-local-rosters/ma-city-office-routing.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [MA_BOSTON_COUNCIL.key, readBostonCouncil],

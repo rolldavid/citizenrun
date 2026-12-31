@@ -46,6 +46,10 @@ import {
   readSdClarkCountyCourierMinutes,
   readSdGrantCountyReviewMinutes,
 } from '../../../sources/state-local-rosters/sd-weekly-minutes.ts';
+import {
+  SD_CHARLES_MIX_TOWNSHIPS,
+  readSdCharlesMixTownships,
+} from '../../../sources/state-local-rosters/dakota-township-routing.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
@@ -63,6 +67,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
   [SD_GRANT_COUNTY_REVIEW_MINUTES.key, (ctx) => readSdGrantCountyReviewMinutes(ctx)],
   [SD_CLARK_COUNTY_COURIER_MINUTES.key, (ctx) => readSdClarkCountyCourierMinutes(ctx)],
+  [SD_CHARLES_MIX_TOWNSHIPS.key, (ctx) => readSdCharlesMixTownships(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

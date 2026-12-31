@@ -85,6 +85,14 @@ import {
   RURAL_WATER_IMPACT_SOURCE,
   readRuralWaterImpactBoards,
 } from '../../../sources/state-local-rosters/rural-water-impact.ts';
+export {
+  MO_HELD_ELECTION_HOSTS,
+  deduplicateMoCallawayHistoricalOcr,
+  getMoHeldElectionHost,
+  isMoElectionHostHeld,
+  normalizeMoElectionHost,
+  parseMoStCharlesNonElectionSection,
+} from '../../../sources/state-local-rosters/unopposed-winners.ts';
 
 /**
  * Omits county-section rows from the Missouri SOS Roster reader while its

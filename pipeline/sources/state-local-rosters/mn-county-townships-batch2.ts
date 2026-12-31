@@ -19,6 +19,29 @@ import { cleanRows, countsOf, directoryRow, readFailure, withoutContact, words }
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 import type { PdfItem } from './va.ts';
 
+export {
+  IN_WAYNE_CUMULATIVE_URL,
+  IN_WAYNE_TOWNSHIP_ASSESSOR_UNIT,
+  KS_RILEY_RESULTS_URL,
+  KS_RILEY_TOWNSHIP_RESULTS,
+  MN_BENTON_RESULTS_URL,
+  MN_BENTON_YELLOW_PIXEL_MIN,
+  evaluateMnBentonElectionResults,
+  ksTownshipWriteInAffidavitRequired,
+  parseInWayneCumulativeTownships,
+  parseKsRileyTownshipResults,
+  readKsRileyTownshipResults,
+  reconcileBentonResultsWithDirectory,
+  type BentonDirectoryPosition,
+  type BentonEvaluatedContest,
+  type BentonReconciliationResult,
+  type BentonResultCandidateRow,
+  type InWayneCandidateRow,
+  type InWayneContestCase,
+  type InWayneTownshipContest,
+  type KsRileyContestOutcome,
+} from './midwest-township-reconcile.ts';
+
 export const SOURCE_IDS = [
   'mn-freeborn-townships',
   'mn-clay-townships',
@@ -463,7 +486,16 @@ export function parseMnCrowWingTownshipsPdf(
   return finalizeMnRead(directory, source.sourceUrl, rows, unread);
 }
 
-/** Parses Benton County 2026 Township Officers PDF pages. */
+/**
+ * Parses Benton County 2026 Township Officers PDF pages:
+ * - Reconstructs split two-line township headings (e.g. `SAUK RAPIDS` / `TOWNSHIP` on pp. 6-7)
+ *   before the role loop so the preceding township never absorbs another township's rows.
+ * - Consumes trailing parenthesized chair titles `(Chair)` / `(Chairman)` without corrupting names.
+ * - Reads the term/appointment column (preserving `termEnd` years and marking `Appointed` / `Appt`
+ *   clerk/treasurer rows as `selection: 'appointed'` instead of defaulting to elected).
+ * - Excludes Deputy roles and strictly rejects contact columns (phones, emails, addresses).
+ * - Preserves separate supervisor rows sharing the same end year (e.g. Maywood 2029).
+ */
 export function parseMnBentonTownshipsPdf(
   pages: readonly (readonly PdfItem[])[],
   source: { readonly sourceUrl: string; readonly readOn: string },
@@ -478,28 +510,74 @@ export function parseMnBentonTownshipsPdf(
   const seen = new Set<string>();
   let currentTown = '';
 
+  const splitChairFromName = (
+    raw: string,
+  ): { readonly cleaned: string; readonly isChair: boolean } => {
+    const chairMatch = /\(\s*chair(?:man|person)?\s*\)\s*$/iu.exec(raw);
+    if (chairMatch) {
+      return { cleaned: words(raw.slice(0, chairMatch.index)), isChair: true };
+    }
+    return { cleaned: words(raw), isChair: false };
+  };
+
   for (const page of pages) {
-    for (const line of groupPdfLines(page, 2)) {
+    const lines = groupPdfLines(page, 2);
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (line === undefined) continue;
+
       const col0 = lineSlice(line, 50, 194);
       const colPos = lineSlice(line, 195, 284);
-      const colName = lineSlice(line, 285, 465);
+      const colNameRaw = lineSlice(line, 285, 465);
+      // Term / Appointment column sits to the right of contact fields or after name; inspect only
+      // clean term years or explicit Appointed tokens, discarding all phone/email/address strings.
+      const rightOfName = lineSlice(line, 466, 900);
 
-      const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP\b/u.exec(col0);
-      if (twpMatch !== null) {
-        currentTown = titleCasePlace(twpMatch[1] ?? '');
+      const singleLineTwp = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP\b/u.exec(col0);
+      if (singleLineTwp !== null) {
+        currentTown = titleCasePlace(singleLineTwp[1] ?? '');
+      } else if (
+        col0 !== '' &&
+        !/^TOWNSHIP\b/iu.test(col0) &&
+        /^[A-Z][A-Z .'-]+$/u.test(col0) &&
+        !/\d|@/u.test(col0)
+      ) {
+        // Reconstruct split two-line heading (`SAUK RAPIDS` followed by `TOWNSHIP:` on next line).
+        const nextLine = lines[i + 1];
+        const nextCol0 = nextLine !== undefined ? lineSlice(nextLine, 50, 194) : '';
+        if (/^TOWNSHIP\b:?$/iu.test(nextCol0)) {
+          currentTown = titleCasePlace(col0);
+        }
       }
-      if (currentTown === '' || colPos === '' || colName === '' || /^POSITION$/iu.test(colPos)) {
+
+      if (currentTown === '' || colPos === '' || colNameRaw === '' || /^POSITION$/iu.test(colPos)) {
         continue;
       }
+      if (/^Deputy\b/iu.test(colPos)) continue;
+
       const office = normalizeMnOffice(colPos);
       if (office === null) continue;
 
+      const { cleaned: colName, isChair } = splitChairFromName(colNameRaw);
       const holder = parseRosterPerson(colName);
       if (holder === null) {
         unread.push(`${currentTown} | ${colPos} | ${colName}`);
         continue;
       }
-      const key = `${currentTown.toLowerCase()}|${office.officeTitle}|${holder.full.toLowerCase()}`;
+
+      // Extract clean term end year (2024-2035) or Appointed marker from right column without
+      // ever matching phone area codes or zip codes.
+      const isAppointed = /\b(?:appointed|appt\.?)\b/iu.test(rightOfName);
+      const termTokens = rightOfName
+        .replace(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}/gu, ' ')
+        .replace(/\b56\d{3}\b/gu, ' ')
+        .replace(/\S+@\S+/gu, ' ');
+      const termYearMatch = /\b(202[4-9]|203[0-5])\b/u.exec(termTokens);
+      const termEnd = isAppointed ? null : (termYearMatch?.[1] ?? null);
+      const selection = isAppointed ? 'appointed' : 'elected';
+      const role = isChair && office.officeTitle === 'Supervisor' ? 'Chair' : office.role;
+
+      const key = `${currentTown.toLowerCase()}|${office.officeTitle}|${holder.full.toLowerCase()}|${termEnd ?? ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
 
@@ -510,11 +588,12 @@ export function parseMnBentonTownshipsPdf(
           officeTitle: office.officeTitle,
           bodyName: office.bodyName,
           holder,
-          role: office.role,
-          selection: 'elected',
+          role,
+          termEnd,
+          selection,
           sourceUrl: source.sourceUrl,
           quote: words(
-            `${currentTown} Township | ${office.role ?? office.officeTitle} | ${holder.full}`,
+            `${currentTown} Township | ${role ?? office.officeTitle} | ${holder.full}${isAppointed ? ' | Appointed' : termEnd ? ` | ${termEnd}` : ''}`,
           ),
           readOn: source.readOn,
         }),

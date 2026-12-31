@@ -664,6 +664,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'us-county-office-pages',
     'ks-ike-lab-county-officers',
     'ks-kcdaa-attorneys',
+    'ks-riley-township-results',
     ...countyLocalDirectoryReaders('KS').map(([key]) => key),
   ],
   KY: [
@@ -1179,6 +1180,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'oh-seneca-officials',
     'oh-columbiana-officials',
     'oh-auditor-hinkle',
+    'oh-ashtabula-townships',
+    'oh-franklin-townships',
   ],
   OK: [
     'ok-okc-council',
@@ -1372,6 +1375,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-vacancy-notices',
     'sd-grant-county-review-minutes',
     'sd-clark-county-courier-minutes',
+    'sd-charles-mix-townships',
   ],
   TN: [
     'tn-comptroller-assessors-trustees',

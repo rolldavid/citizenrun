@@ -24,6 +24,22 @@ import {
   NH_NHACD_CONSERVATION_WEBSITES,
   readNhNhacdConservationWebsites,
 } from '../../../sources/state-local-rosters/nh-nhacd-conservation-websites.ts';
+export {
+  NH_PAUSED_TOWNS,
+  NH_PAUSED_TOWN_REASONS,
+  buildNhSplitClerkCalendars,
+  classifyNhTownRole,
+  compareNhPersonNames,
+  evaluateNhTownRosterRows,
+  extractDocxParagraphsFromXml,
+  isNhTownPaused,
+  normalizeNhPersonOrder,
+  normalizeNhTownName,
+  parseNhExpiryYear,
+  parseNhFloorElectionParagraphs,
+  parseNhTownFilingNotice,
+  parseNhWarrantDocxXml,
+} from '../../../sources/state-local-rosters/nh-town-floor.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NH_NHACD_CONSERVATION_WEBSITES.key, readNhNhacdConservationWebsites],
