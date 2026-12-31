@@ -6651,11 +6651,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'messages-inbox-invited-long-text-x130',
-    path: '/dev/screens/messages/inboxInvitedLongText?textScale=1.3',
-    auth: 'none',
-  },
-  {
     id: 'messages-room-long-text-x130',
     path: '/dev/screens/messages-room/roomLongText?textScale=1.3',
     auth: 'none',
