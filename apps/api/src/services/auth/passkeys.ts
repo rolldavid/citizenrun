@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { authIdentities, passkeys, users } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
-import { ApiError, PASSKEYS_MAX, PASSKEY_MANAGERS } from '@citizenrun/shared';
+import { ApiError, PASSKEYS_MAX } from '@citizenrun/shared';
 import type {
   AddPasskeyBody,
   ErrorCode,
@@ -29,6 +29,7 @@ import {
 } from './passkey-challenges.ts';
 import { checkAssertion, checkRegistration, passkeySite } from './passkey-check.ts';
 import type { NewPasskey } from './passkey-check.ts';
+import { PASSKEY_MANAGERS } from './passkey-managers.ts';
 import { notePasskeyProof, passkeyProof } from './passkey-proof.ts';
 import type { ProviderSignInResult } from './provider-sign-in.ts';
 import {
