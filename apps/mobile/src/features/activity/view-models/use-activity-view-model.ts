@@ -1,5 +1,5 @@
 import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useUserFollowToggle } from '@/features/profile';
 import { useMe } from '@/features/system';
@@ -17,11 +17,10 @@ import {
   buildActivity,
   claimActionOf,
   claimPromptPeople,
-  loadedRows,
-  newestId,
 } from './activity.build';
 import type { ClaimLookup, ClaimPrompt } from './activity.build';
 import type { ActivityViewModel } from './activity.types';
+import { useReadOnOpen } from './use-read-on-open';
 
 const NO_PAGES: readonly NotificationsPage[] = [];
 
@@ -49,50 +48,23 @@ export function useActivityViewModel(): ActivityViewModel {
   const loadedPages = data?.pages ?? NO_PAGES;
   const loaded = data !== undefined;
 
-  // The latest values for the effect of the focus, which outlives a render.
-  const latest = useRef({ loaded, refetch });
-  useEffect(() => {
-    latest.current = { loaded, refetch };
+  const { isFresh, onOpened } = useReadOnOpen({
+    pages: loadedPages,
+    isFetching,
+    refetch,
+    isShown: device.known,
+    isFocused: focused,
+    isOnline: online,
+    unreadCount: me?.unreadNotifications ?? 0,
   });
-
-  // Refresh on focus: a tab is never unmounted, so a return to Activity sees new rows this way. Only
-  // a change of focus after the first one refetches, and only once a page has loaded.
-  const hadFocus = useRef(false);
-  useEffect(() => {
-    if (!focused) return;
-    if (hadFocus.current && latest.current.loaded) {
-      void latest.current.refetch();
-    }
-    hadFocus.current = true;
-  }, [focused]);
-
   const onOpen = useCallback(
     (n: NotificationView) => {
-      // A writing callback does nothing while offline.
-      if (!online) return;
-      // Once read, a pinned row leaves `pinned` and joins `items`.
-      void markRead({ id: n.id }).then(() => {
-        if (n.pinned) void refetch();
-      });
+      // Read already, unless the opening of the page could not tell the server.
+      if (online && !n.read) void markRead({ id: n.id });
+      onOpened(n);
     },
-    [online, markRead, refetch],
+    [online, markRead, onOpened],
   );
-
-  // Up to the newest row on the screen: one that comes while the list is read stays unread.
-  const [marking, setMarking] = useState(false);
-  const rows = useMemo(() => loadedRows(loadedPages), [loadedPages]);
-  const newest = newestId(rows);
-  const unread = (me?.unreadNotifications ?? 0) > 0 || rows.some((row) => !row.read);
-  const onMarkAllRead = useMemo(() => {
-    if (!online || !unread || marking || newest === null) return null;
-    return () => {
-      setMarking(true);
-      void markRead({ upTo: newest }).then(() => {
-        setMarking(false);
-        void refetch();
-      });
-    };
-  }, [online, unread, marking, newest, markRead, refetch]);
 
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetching) void fetchNextPage();
@@ -129,23 +101,21 @@ export function useActivityViewModel(): ActivityViewModel {
     [claimPersonIds, claimStates],
   );
 
-  const grouped = useMemo(
-    () => buildActivity({ pages: loadedPages, zone, onOpen, onToggleFollow, claimAction }),
-    [loadedPages, zone, onOpen, onToggleFollow, claimAction],
+  const rows = useMemo(
+    () => buildActivity({ pages: loadedPages, isFresh, onOpen, onToggleFollow, claimAction }),
+    [loadedPages, isFresh, onOpen, onToggleFollow, claimAction],
   );
 
   const { supported, permission, onEnable, onOpenSettings } = device;
   const state = viewStateOf(
     [querySource(pages)],
     () => ({
-      pinned: grouped.pinned,
-      days: grouped.days,
+      rows,
       list: { status: listStatus, onEndReached, onRetryMore },
       push: { supported, permission, onEnable, onOpenSettings },
       exploreHref: '/explore',
       zone,
       onRefresh,
-      onMarkAllRead,
     }),
     online,
   );

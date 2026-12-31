@@ -3,12 +3,14 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
-import { resetSessionPresence } from '@/lib/session-state';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { setSharesOpen } from '@/lib/shares-open';
+import { setSignUpRequest, signUpRequest } from '@/lib/sign-up-request';
 import { writeMeToCache } from '@/features/system';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { linksFake } from '@/test/platform/links';
 import { renderHookWithClient } from '@/test/render-hook';
 import { openSharing, takeShared } from '@/test/shares';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -98,6 +100,8 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  setSignUpRequest(null);
+  linksFake.reset();
 });
 
 describe('the person page', () => {
@@ -171,6 +175,45 @@ describe('the presses of a candidate page', () => {
       readyOf(hook.result.current).onToggleFollow?.();
     });
     expect(spy.order).toEqual(['follow']);
+  });
+
+  describe('Follow from before it is known who is here', () => {
+    const early = async () => {
+      linksFake.scriptPageViewer('account');
+      const hook = await candidate(
+        { ...DANA, viewer: { ...DANA.viewer, following: false } },
+        false,
+      );
+      act(() => {
+        readyOf(hook.result.current).onToggleFollow?.();
+      });
+      expect(readyOf(hook.result.current).person.viewer.following).toBe(true);
+      expect(spy.order).toEqual([]);
+      return hook;
+    };
+
+    it('shows at once, and is sent once an account is here', async () => {
+      await early();
+      act(() => {
+        writeMeToCache(queryClient.get(), fixtureMe());
+      });
+      await waitFor(() => {
+        expect(spy.order).toEqual(['follow']);
+      });
+      expect(signUpRequest()).toBeNull();
+    });
+
+    it('goes back where nobody is here, and asks for an account', async () => {
+      const hook = await early();
+      act(() => {
+        setSessionPresence('absent');
+      });
+      await waitFor(() => {
+        expect(signUpRequest()?.action.kind).toBe('follow_person');
+      });
+      expect(readyOf(hook.result.current).person.viewer.following).toBe(false);
+      expect(spy.order).toEqual([]);
+    });
   });
 
   it.each([true, false])('an offer of help asks once, signed in or not (%s)', async (signedIn) => {

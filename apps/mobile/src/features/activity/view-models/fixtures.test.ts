@@ -83,8 +83,7 @@ describe('the activity fixtures', () => {
   it('holds only the kinds Activity draws', () => {
     for (const fixture of READY) {
       const data = dataOf(fixture);
-      const rows = [...data.pinned, ...data.days.flatMap((day) => day.rows)];
-      for (const row of rows) {
+      for (const row of data.rows) {
         const n = row.notification;
         expect(isShownInActivity(n), n.type).toBe(true);
         // Only a single new follower and an unclaimed person's claim prompt carry an action.
@@ -100,56 +99,48 @@ describe('the activity fixtures', () => {
     }
   });
 
-  it('today and yesterday are relative', () => {
-    const today = localDateTimeIn('America/New_York', new Date()).date;
+  it('its rows are of today and of the day before', () => {
+    const now = Date.now();
     const mixed = dataOf(activityFixtures.activityMixed);
     expect(mixed.zone).toBe('America/New_York');
-    expect(mixed.days[0]?.date).toBe(today);
-    expect(mixed.days).toHaveLength(2);
-    expect((mixed.days[1]?.date ?? today) < today).toBe(true);
+    const days = mixed.rows.map(
+      (row) => localDateTimeIn(mixed.zone, new Date(row.notification.createdAt)).date,
+    );
+    expect(new Set(days).size).toBe(2);
+    expect(days[0]).toBe(localDateTimeIn(mixed.zone, new Date(now)).date);
+    expect([...days].sort().reverse()).toEqual(days);
   });
 
   it('draws each state the screen needs', () => {
     const mixed = dataOf(activityFixtures.activityMixed);
-    const mixedRows = mixed.days.flatMap((day) => day.rows);
-    expect(mixedRows.filter((row) => !row.notification.read)).toHaveLength(1);
-    expect(mixed.days[0]?.rows.map((row) => row.notification.type)).toEqual([
+    expect(mixed.rows.filter((row) => row.fresh)).toHaveLength(1);
+    expect(mixed.rows.map((row) => row.notification.type)).toEqual([
       'public_declaration',
       'public_declaration',
       'account_notice',
       'room_reply',
-    ]);
-    const grouped = mixed.days[0]?.rows[3]?.notification;
-    expect(grouped?.actors).toHaveLength(2);
-    expect(grouped?.actorCount).toBe(3);
-    expect(mixed.days[1]?.rows.map((row) => row.notification.type)).toEqual([
       'deadline_reminder',
       'public_declaration',
     ]);
-    expect(mixed.pinned).toEqual([]);
+    const grouped = mixed.rows[3]?.notification;
+    expect(grouped?.actors).toHaveLength(2);
+    expect(grouped?.actorCount).toBe(3);
 
-    const pinned = dataOf(activityFixtures.activityPinned);
-    expect(pinned.pinned.map((row) => row.notification.type)).toEqual([
+    const { rows } = dataOf(activityFixtures.activityPinned);
+    const first = rows.slice(0, 3);
+    expect(first.map((row) => row.notification.type)).toEqual([
       'deadline_changed',
       'deadline_changed',
       'claim_prompt',
     ]);
-    expect(pinned.pinned.every((row) => row.notification.pinned && !row.notification.read)).toBe(
-      true,
-    );
-    // The day groups are activityMixed's: no claim prompt stands in a day.
-    expect(pinned.days.map((day) => day.date)).toEqual(mixed.days.map((day) => day.date));
-    expect(pinned.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual(
-      mixedRows.map((row) => row.notification.id),
+    expect(first.every((row) => row.notification.pinned && row.fresh)).toBe(true);
+    // The others are activityMixed's.
+    expect(rows.slice(3).map((row) => row.notification.id)).toEqual(
+      mixed.rows.map((row) => row.notification.id),
     );
 
-    const reminders = dataOf(activityFixtures.activityReminders);
-    expect(reminders.days).toHaveLength(1);
-    expect(reminders.days[0]?.rows).toHaveLength(3);
-
-    expect(dataOf(activityFixtures.activityEmpty).days).toEqual([]);
-    expect(dataOf(activityFixtures.activityEmpty).onMarkAllRead).toBeNull();
-    expect(mixed.onMarkAllRead).not.toBeNull();
+    expect(dataOf(activityFixtures.activityReminders).rows).toHaveLength(3);
+    expect(dataOf(activityFixtures.activityEmpty).rows).toEqual([]);
     expect(dataOf(activityFixtures.activityPushOff).push.permission).toBe('denied');
     expect(dataOf(activityFixtures.activityPushBlocked).push.permission).toBe('blocked');
     expect(dataOf(activityFixtures.activityLoadingMore).list.status).toBe('loadingMore');
@@ -157,8 +148,7 @@ describe('the activity fixtures', () => {
   });
 
   it('carries the long text', () => {
-    const { pinned, days } = dataOf(activityFixtures.activityLongText);
-    const rows = [...pinned, ...days.flatMap((day) => day.rows)].map((row) => row.notification);
+    const rows = dataOf(activityFixtures.activityLongText).rows.map((row) => row.notification);
     const titles = rows.flatMap((n) => ('office' in n ? [n.office.title] : []));
     expect(titles).toHaveLength(7);
     expect(new Set(titles)).toEqual(new Set([LONG_TEXT.officeTitle]));
@@ -172,7 +162,7 @@ describe('the activity fixtures', () => {
   });
 
   it('draws the registrations, votes and money reports', () => {
-    const rows = dataOf(activityFixtures.activityAlerts).days.flatMap((day) => day.rows);
+    const rows = dataOf(activityFixtures.activityAlerts).rows;
     expect(rows.map((row) => row.notification.type)).toEqual([
       'new_vote',
       'new_money',
@@ -182,7 +172,7 @@ describe('the activity fixtures', () => {
       'new_money',
       'new_registration',
     ]);
-    expect(rows.filter((row) => !row.notification.read)).toHaveLength(3);
+    expect(rows.filter((row) => row.fresh)).toHaveLength(3);
     expect(rows.every((row) => row.href?.startsWith('/c/'))).toBe(true);
     // The last of each kind holds the longest names.
     const long = rows.slice(-3).map((row) => row.notification);
@@ -192,7 +182,7 @@ describe('the activity fixtures', () => {
   });
 
   it('draws certified results and new holders, which open the office page', () => {
-    const rows = dataOf(activityFixtures.activityOfficeNews).days.flatMap((day) => day.rows);
+    const rows = dataOf(activityFixtures.activityOfficeNews).rows;
     expect(rows.map((row) => row.notification.type)).toEqual([
       'result_certified',
       'holder_changed',
@@ -210,7 +200,7 @@ describe('the activity fixtures', () => {
 
   it('draws the followers, the reports and the notices about the account', () => {
     const social = dataOf(activityFixtures.activitySocial);
-    const rows = social.days.flatMap((day) => day.rows);
+    const rows = social.rows;
     expect(rows.map((row) => row.notification.type)).toEqual([
       'follow',
       'follow',
@@ -223,11 +213,11 @@ describe('the activity fixtures', () => {
     );
     expect(outcomes.sort()).toEqual(['actioned', 'dismissed']);
 
-    const back = dataOf(activityFixtures.activityFollowBack).days.flatMap((day) => day.rows);
+    const back = dataOf(activityFixtures.activityFollowBack).rows;
     expect(back).toHaveLength(1);
     expect(back[0]?.action).toMatchObject({ kind: 'follow', following: true });
 
-    const notices = dataOf(activityFixtures.activityAccountNotices).days.flatMap((day) => day.rows);
+    const notices = dataOf(activityFixtures.activityAccountNotices).rows;
     expect(
       notices.map((row) =>
         row.notification.type === 'account_notice' ? row.notification.notice : null,
@@ -242,15 +232,15 @@ describe('the activity fixtures', () => {
   });
 
   it('draws what the chats tell, each to its chat', () => {
-    const rows = dataOf(activityFixtures.activityChats).days.flatMap((day) => day.rows);
+    const rows = dataOf(activityFixtures.activityChats).rows;
     const kinds = ['group_invited', 'new_chat', 'room_reply', 'discussion_added'];
     expect(new Set(rows.map((row) => row.notification.type))).toEqual(new Set(kinds));
-    expect(rows.filter((row) => !row.notification.read)).toHaveLength(3);
+    expect(rows.filter((row) => row.fresh)).toHaveLength(3);
     expect(rows.every((row) => /^\/(chats|messages)(\/|$)/.test(row.href ?? ''))).toBe(true);
   });
 
   it('draws every news of a candidate, and a result of somebody the reader follows', () => {
-    const rows = dataOf(activityFixtures.activityRaces).days.flatMap((day) => day.rows);
+    const rows = dataOf(activityFixtures.activityRaces).rows;
     const news = rows.flatMap(({ notification: n }) =>
       n.type === 'candidacy_changed' ? [n.news] : [],
     );
@@ -262,10 +252,10 @@ describe('the activity fixtures', () => {
     ).toMatchObject({ person: { name: 'Fixture Candidate Lee' } });
   });
 
-  it("pins the unclaimed person's claim prompt after the changed deadlines", () => {
-    const pinned = dataOf(activityFixtures.activityPinned).pinned;
-    const prompt = pinned[2];
-    if (prompt?.notification.type !== 'claim_prompt') throw new Error('a pinned claim prompt');
+  it("puts the unclaimed person's claim prompt after the changed deadlines", () => {
+    const { rows } = dataOf(activityFixtures.activityPinned);
+    const prompt = rows[2];
+    if (prompt?.notification.type !== 'claim_prompt') throw new Error('a claim prompt');
     expect(prompt.notification.person.name).toBe('Fixture Candidate Ortiz');
     expect(prompt.notification.person.claimed).toBe(false);
     expect(prompt.notification.office.officeTypeId).toBe('county-treasurer');
@@ -273,22 +263,22 @@ describe('the activity fixtures', () => {
     expect(prompt.action).toMatchObject({ kind: 'claim', status: 'idle' });
 
     const sent = dataOf(activityFixtures.activityClaimSent);
-    expect(sent.pinned.map((row) => row.notification.id)).toEqual(
-      pinned.map((row) => row.notification.id),
+    expect(sent.rows.map((row) => row.notification.id)).toEqual(
+      rows.map((row) => row.notification.id),
     );
-    expect(sent.pinned[2]?.action).toMatchObject({ kind: 'claim', status: 'sent' });
-    expect(sent.pinned.slice(0, 2).every((row) => row.action === null)).toBe(true);
+    expect(sent.rows[2]?.action).toMatchObject({ kind: 'claim', status: 'sent' });
+    expect(sent.rows.slice(0, 2).every((row) => row.action === null)).toBe(true);
   });
 
   it('draws the candidate rows over two days', () => {
-    const today = localDateTimeIn('America/New_York', new Date()).date;
     const candidates = dataOf(activityFixtures.activityCandidates);
-    expect(candidates.pinned).toEqual([]);
-    expect(candidates.days).toHaveLength(2);
-    expect(candidates.days[0]?.date).toBe(today);
-    const rows = candidates.days.flatMap((day) => day.rows);
+    const rows = candidates.rows;
+    const days = rows.map(
+      (row) => localDateTimeIn(candidates.zone, new Date(row.notification.createdAt)).date,
+    );
+    expect(new Set(days).size).toBe(2);
     expect(rows).toHaveLength(9);
-    expect(rows.filter((row) => !row.notification.read)).toHaveLength(2);
+    expect(rows.filter((row) => row.fresh)).toHaveLength(2);
     const kinds = rows.map((row) => {
       const n = row.notification;
       if (n.type === 'claim_decision') return `claim_decision:${n.decision}`;
@@ -316,7 +306,7 @@ describe('the activity fixtures', () => {
     expect(grouped?.notification.actors).toHaveLength(3);
 
     // The opened claim prompt stands in yesterday's group, its stored flag kept, with its action.
-    const yesterday = candidates.days[1]?.rows ?? [];
+    const yesterday = rows.filter((_, index) => days[index] !== days[0]);
     const opened = yesterday.find((row) => row.notification.type === 'claim_prompt');
     expect(opened?.notification).toMatchObject({ pinned: true, read: true });
     expect(opened?.action).toMatchObject({ kind: 'claim', status: 'idle' });

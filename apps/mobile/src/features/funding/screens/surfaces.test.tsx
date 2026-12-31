@@ -115,7 +115,6 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'note',
     'ageLabel',
     'unread',
-    'pinned',
     'action',
     'href',
     'onPress',

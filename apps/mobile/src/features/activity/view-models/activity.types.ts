@@ -11,13 +11,13 @@ export type ActivityRow = {
     | null
     | { kind: 'claim'; status: 'idle' | 'sent'; onPress: () => void } // claim_prompt: opens the claim dialog on the person page (D-798)
     | { kind: 'follow'; following: boolean; onToggle: () => void }; // follow, when count is 1
-  onOpen: () => void; // marks the group read (E-NOTIF-02 { ids }); the row's href navigates
+  fresh: boolean; // new on this visit: drawn on the tint until it is opened or the page is left
+  onOpen: () => void; // takes the tint off; the row's href navigates
 };
 
 // SCR-activity
 export type ActivityViewModel = ViewState<{
-  pinned: readonly ActivityRow[]; // NotificationsPage.pinned
-  days: readonly { date: string; rows: readonly ActivityRow[] }[]; // grouped by the local calendar day of createdAt, newest first
+  rows: readonly ActivityRow[]; // newest first, after a changed deadline that is new on this visit
   list: Pick<Paged<never>, 'status' | 'onEndReached' | 'onRetryMore'>;
   push: {
     supported: boolean;
@@ -26,7 +26,6 @@ export type ActivityViewModel = ViewState<{
     onOpenSettings: () => void;
   };
   exploreHref: Href;
-  zone: string; // added: the device's IANA zone, for day headings and times
+  zone: string; // added: the device's IANA zone, for the day a row came
   onRefresh: () => void;
-  onMarkAllRead: (() => void) | null; // null with nothing unread, and offline
 }>;

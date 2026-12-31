@@ -18,6 +18,8 @@ export type OfficeTileProps = {
   icon?: IconName;
   /** sm: tagged rows. md: headers and rows. lg: share cards and the map sheet. */
   size: 'sm' | 'md' | 'lg';
+  /** It stands on a row that is tinted itself: the tile takes the plain ground. */
+  onTint?: boolean;
   /** Default true without a label: hidden from screen readers. */
   decorative?: boolean;
   /** The accessible name of a tile that stands for its office by itself. */
@@ -50,6 +52,7 @@ export function OfficeTile({
   illustration,
   icon,
   size: sizeName,
+  onTint = false,
   decorative,
   label,
 }: OfficeTileProps): JSX.Element {
@@ -66,7 +69,7 @@ export function OfficeTile({
     width: side,
     height: side,
     borderRadius: sizeName === 'lg' ? radius.tile : radius.small,
-    backgroundColor: palette[tint],
+    backgroundColor: onTint ? palette.surface : palette[tint],
   };
   const mark =
     icon !== undefined ? (

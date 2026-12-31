@@ -91,9 +91,8 @@ const STATE_NAMES = [
   'grouped',
   'deadline',
   'accountNotice',
-  'pinned',
-  'pinnedUnread',
-  'pinnedWithAction',
+  'claim',
+  'unreadGrouped',
   'withAction',
   'noLink',
   'withPress',
@@ -108,7 +107,6 @@ const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 const DECLARED = "@danaokafor says they're running for County Treasurer. Not verified.";
-const CHANGED = 'The filing details for County Treasurer changed. Check your run plan.';
 const DOT = `${String(size.unreadDot)}px`;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
@@ -288,17 +286,12 @@ describe('NotificationRow', () => {
     expect(STATES.accountNotice.accessibleText).toBe(
       'Your data export is ready. Download it from Settings within 24 hours.',
     );
-    expect(STATES.pinned).toMatchObject({
-      accessibleText: CHANGED,
-      pinned: true,
-      unread: false,
-      href: '/office/county-treasurer/run',
+    expect(STATES.claim).toMatchObject({
+      accessibleText: 'Someone filed for County Treasurer. Is this you?',
+      unread: true,
     });
-    expect(STATES.pinnedUnread).toMatchObject({ pinned: true, unread: true });
-    expect(STATES.pinnedWithAction.accessibleText).toBe(
-      'Someone filed for County Treasurer. Is this you?',
-    );
-    expect(STATES.pinnedWithAction.action).not.toBeNull();
+    expect(STATES.claim.action).not.toBeNull();
+    expect(STATES.unreadGrouped).toMatchObject({ unread: true });
     expect(STATES.withAction.action).not.toBeNull();
     expect(STATES.noLink.href).toBeNull();
     expect(STATES.longText.accessibleText.length).toBeGreaterThan(200);
@@ -318,10 +311,7 @@ describe('NotificationRow', () => {
       // One link, named by the whole sentence and what the row says of it.
       expect(screen.getAllByRole('link'), state).toEqual([row]);
       expect(row.getAttribute('href'), state).toBe(fixture.href);
-      const said =
-        fixture.pinned === true
-          ? `Pinned. ${fixture.accessibleText}`
-          : `${fixture.accessibleText} ${fixture.ageLabel}`;
+      const said = `${fixture.accessibleText} ${fixture.ageLabel}`;
       expect(row.getAttribute('aria-label'), state).toBe(fixture.unread ? `Unread. ${said}` : said);
     }
   });
@@ -337,9 +327,6 @@ describe('NotificationRow', () => {
         expect(element.getAttribute('data-testid') ?? '', state).toMatch(TEST_ID);
       }
     }
-    // A pinned row's notice takes the row's id and its own part.
-    drawState('pinned');
-    expect(screen.getByTestId('gallery.notification-row-pinned-notice')).toBeDefined();
   });
 
   it('respects reduced motion', () => {
@@ -401,14 +388,42 @@ describe('NotificationRow', () => {
     );
   });
 
+  it('a new row lies on the tint, under a pointer and a press too', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const preview of [undefined, { hovered: true }, { pressed: true }]) {
+        for (const state of ['unread', 'deadline', 'claim', 'unreadGrouped'] as const) {
+          const row = draw(ALL[state], { theme }, preview);
+          const card = cardOf(within(row).getByText(ALL[state].ageLabel));
+          expect(card.style.backgroundColor, `${state} ${theme}`).toBe(
+            written(color[theme].tintBlue),
+          );
+        }
+      }
+    }
+  });
+
+  it('what leads a new row stands out from the tint', () => {
+    const grounds = (side: number): string[] =>
+      sized(document.body, side).map((part) => part.style.backgroundColor);
+    const [surface, tint] = [written(color.light.surface), written(color.light.tintViolet)];
+    draw(ALL.deadline);
+    expect(grounds(size.officeTile.md)).toContain(surface);
+    draw({ ...ALL.deadline, unread: false });
+    expect(grounds(size.officeTile.md)).toContain(tint);
+    draw({ ...ALL.noPhoto, unread: true });
+    expect(grounds(size.avatar.sm)).toContain(surface);
+    draw(ALL.unreadGrouped);
+    expect(grounds(size.avatar.xs)).toContain(surface);
+  });
+
   it('an unread row', () => {
     for (const theme of ['light', 'dark'] as const) {
       const row = drawState('unread', { theme });
       expect(row.getAttribute('aria-label'), theme).toBe(`Unread. ${DECLARED} 2:14 pm`);
-      // One round dot in the brand color at the row's end, hidden: the name already says it.
+      // One round dot at the row's end, hidden: the name already says it.
       const [dot, ...others] = dots();
       expect(others, theme).toHaveLength(0);
-      expect(dot?.style.backgroundColor, theme).toBe(written(color[theme].brand));
+      expect(dot?.style.backgroundColor, theme).toBe(written(color[theme].onTintBlue));
       expect(dot?.style.borderRadius, theme).toBe('9999px');
       expect(dot?.getAttribute('aria-hidden'), theme).toBe('true');
       expect(row.contains(dot ?? null), theme).toBe(true);
@@ -457,40 +472,8 @@ describe('NotificationRow', () => {
     }
   });
 
-  it('a pinned row', () => {
-    const pin = pathOf('pin');
-    const row = drawState('pinned');
-    const notice = screen.getByTestId('gallery.notification-row-pinned-notice');
-    expect(notice.getAttribute('role')).toBe('status');
-    expect(notice.textContent).toBe(CHANGED);
-    expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
-    expect(notice.style.backgroundColor).toBe(written(color.light.noticeBg));
-    // The notice is the link.
-    expect(
-      screen.getByRole('link', {
-        name: 'Pinned. The filing details for County Treasurer changed. Check your run plan.',
-      }),
-    ).toBe(row);
-    expect(row.contains(notice)).toBe(true);
-    expect(row.getAttribute('href')).toBe('/office/county-treasurer/run');
-    // No age and no dot, and no row card: the notice holds the sentence alone.
-    expect(screen.queryByText(STATES.pinned.ageLabel)).toBeNull();
-    expect(dots()).toHaveLength(0);
-    expect(document.querySelector(`[style*="border-radius: ${String(radius.row)}px"]`)).toBeNull();
-    expect(row.parentElement?.style.paddingBottom).toBe(`${String(space.x2)}px`);
-
-    const unread = drawState('pinnedUnread');
-    expect(unread.getAttribute('aria-label')).toBe(`Unread. Pinned. ${CHANGED}`);
-    expect(dots()).toHaveLength(0);
-
-    // With no address the notice stands alone.
-    const plain = draw({ ...STATES.pinned, href: null });
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(within(plain).getByRole('status').textContent).toBe(CHANGED);
-  });
-
   it('the action is its own target', () => {
-    for (const state of ['withAction', 'pinnedWithAction'] as const) {
+    for (const state of ['withAction', 'claim'] as const) {
       const onPress = vi.fn();
       const followed = vi.fn();
       const row = draw({ ...ALL[state], action: action(onPress) });
@@ -513,20 +496,13 @@ describe('NotificationRow', () => {
       expect(followed, state).toHaveBeenCalledTimes(1);
       expect(onPress, state).toHaveBeenCalledTimes(1);
     }
-    // Beside an ordinary row the action stands in the row's card; under a notice it stands at the end.
-    const beside = drawState('withAction');
-    const follow = screen.getByTestId('gallery.notification-row-with-action-action');
-    expect(cardOf(beside).contains(follow)).toBe(true);
-    const under = drawState('pinnedWithAction');
-    const claim = screen.getByTestId('gallery.notification-row-pinned-with-action-action');
-    expect(claim.getAttribute('aria-label') ?? claim.textContent).toContain('This is me');
-    expect(under.parentElement?.contains(claim)).toBe(true);
-    const holder = under.nextElementSibling;
-    expect(holder?.contains(claim)).toBe(true);
-    expect(holder instanceof HTMLElement ? holder.style.alignItems : '').toBe('flex-end');
-    expect(holder instanceof HTMLElement ? holder.style.marginTop : '').toBe(
-      `${String(space.x2)}px`,
-    );
+    // The action stands in the row's card.
+    for (const [state, id] of [
+      ['withAction', 'gallery.notification-row-with-action-action'],
+      ['claim', 'gallery.notification-row-claim-action'],
+    ] as const) {
+      expect(cardOf(drawState(state)).contains(screen.getByTestId(id)), state).toBe(true);
+    }
   });
 
   it('with larger text on a phone the action goes under the sentence, at the end', () => {
@@ -754,15 +730,6 @@ describe('NotificationRow', () => {
     expect(routerCalls).toEqual([{ op: 'push', path: STATES.read.href }]);
   });
 
-  it('a pinned press', () => {
-    const onPress = vi.fn();
-    const row = draw({ ...STATES.pinned, onPress });
-    expect(row.getAttribute('role')).toBe('link');
-    fireEvent.click(screen.getByTestId('gallery.notification-row-pinned-notice'));
-    expect(onPress).toHaveBeenCalledTimes(1);
-    expect(routerCalls).toEqual([{ op: 'push', path: STATES.pinned.href }]);
-  });
-
   it('a press with no link is a button', () => {
     const onPress = vi.fn();
     const row = draw({ ...STATES.read, href: null, onPress });
@@ -774,15 +741,6 @@ describe('NotificationRow', () => {
     expect(cardOf(within(row).getByText('2:14 pm')).textContent).toBe(`${DECLARED}2:14 pm`);
     fireEvent.click(row);
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(routerCalls).toEqual([]);
-
-    // A pinned notice with a press and no address is a button too.
-    const pinnedPress = vi.fn();
-    const pinned = draw({ ...STATES.pinned, href: null, onPress: pinnedPress });
-    expect(pinned.getAttribute('role')).toBe('button');
-    expect(pinned.getAttribute('aria-label')).toBe(`Pinned. ${CHANGED}`);
-    fireEvent.click(pinned);
-    expect(pinnedPress).toHaveBeenCalledTimes(1);
     expect(routerCalls).toEqual([]);
   });
 
