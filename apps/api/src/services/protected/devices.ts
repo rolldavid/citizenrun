@@ -1,4 +1,5 @@
-import type { Tx } from '@citizenrun/db';
+import { passkeys } from '@citizenrun/db';
+import type { Db, Tx } from '@citizenrun/db';
 import {
   countPackages,
   holdDeviceOfSession,
@@ -10,7 +11,7 @@ import {
 } from '@citizenrun/messaging/server/protected';
 import type { ActiveDevice, StoredList } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -150,11 +151,24 @@ async function writeEntry<T>(
   }
 }
 
+/** Whether this is a passkey of the account, for another one could never be proved here. */
+async function hasPasskey(db: Db, userId: string, credentialId: string): Promise<boolean> {
+  // index: passkeys_pkey
+  const [row] = await db
+    .select({ removedAt: passkeys.removedAt })
+    .from(passkeys)
+    .where(and(eq(passkeys.credentialId, credentialId), eq(passkeys.userId, userId)));
+  return row?.removedAt === null;
+}
+
 export async function addEntry(
   deps: Deps,
   viewer: Viewer,
   { entry, expected, copy, passkey }: ProtectedEntryBody,
 ): Promise<number> {
+  if (passkey !== undefined && !(await hasPasskey(deps.db, viewer.userId, passkey.credential))) {
+    throw new ApiError('invalid_request');
+  }
   const input = {
     ...personOf(viewer),
     entry: bytesOf(entry),

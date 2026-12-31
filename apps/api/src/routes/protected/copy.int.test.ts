@@ -37,14 +37,14 @@ const turnRecovery = (enabled: boolean) =>
   getTestDb().execute(
     sql`update app_flags set enabled = ${enabled} where key = 'protected_recovery'`,
   );
+/** A passkey of this person's account, not yet on the list of their chats. */
+const ownPasskey = async ({ account: userId }: TestPhone): Promise<string> =>
+  (await insertPasskey(getTestDb(), { userId })).credentialId;
+
 /** Somebody touches this passkey of theirs in the session of the phone. `isRemoved`: it is off the account. */
 async function touches(phone: TestPhone, credentialId: string, isRemoved = false): Promise<void> {
   const db = getTestDb();
   const now = testApp.deps.clock.now();
-  const known = await db.$count(passkeys, eq(passkeys.credentialId, credentialId));
-  if (known === 0) {
-    await insertPasskey(db, { userId: phone.account, credentialId });
-  }
   await db
     .update(passkeys)
     .set({ removedAt: isRemoved ? now : null })
@@ -102,7 +102,7 @@ const toldOf = async () =>
 async function withCopy() {
   const ann = await TestPhone.ready(testApp);
   const list = new Signer(ann);
-  const [passkey, credential, signingKey] = [randomUUID(), some(32), some()];
+  const [passkey, credential, signingKey] = [randomUUID(), await ownPasskey(ann), some()];
   const copy = newKey(1, ann.device, passkey);
   const add = { action: 'recovery_add', device: passkey, deviceClass: 'recovery' } as const;
   const beside = { copy, passkey: { credential, sealed: signingKey } };
@@ -224,6 +224,27 @@ describe('the sealed copy', () => {
   });
 });
 
+describe('a passkey that comes onto the list of the chats', () => {
+  it('is one of the account, and not of somebody else or one that was taken off', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const list = new Signer(ann);
+    const device = randomUUID();
+    const add = { action: 'recovery_add', device, deviceClass: 'recovery' } as const;
+    const others = await ownPasskey(await TestPhone.ready(testApp));
+    const removed = await ownPasskey(ann);
+    await getTestDb()
+      .update(passkeys)
+      .set({ removedAt: testApp.deps.clock.now() })
+      .where(eq(passkeys.credentialId, removed));
+    for (const credential of [some(32), others, removed]) {
+      const answer = await list.sign(add, { passkey: { credential, sealed: some() } });
+      await refused(answer, 'invalid_request');
+    }
+    const passkey = { credential: await ownPasskey(ann), sealed: some() };
+    expect((await list.sign(add, { passkey })).status).toBe(200);
+  });
+});
+
 describe('the secret of a passkey', () => {
   it('is taken by no route, and stands in no log and no answer', async () => {
     const { ann, list, passkey, credential } = await withCopy();
@@ -252,7 +273,7 @@ describe('the secret of a passkey', () => {
 describe('a passkey that goes', () => {
   it('opens what there was for thirty days, and nothing that comes after', async () => {
     const { ann, list, passkey, credential, signingKey } = await withCopy();
-    const [second, other] = [randomUUID(), some(32)];
+    const [second, other] = [randomUUID(), await ownPasskey(ann)];
     const add = { action: 'recovery_add', device: second, deviceClass: 'recovery' } as const;
     const same = { version: 1, from: 1, keys: keysFor(second) };
     const beside = { copy: same, passkey: { credential: other, sealed: some() } };
