@@ -1,8 +1,9 @@
 import type { JSX } from 'react';
 
-import { CHATS_PATH } from '@/lib/chat-paths';
+import { CHATS_PATH, dmPath, newDmUserOf } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
+import { heldPrivately } from '@/lib/protected-chats';
 import type { OpenChats } from '@/lib/protected-chats';
 import { head } from '@/platform/head';
 
@@ -62,6 +63,11 @@ function OpenThread({ routeId, open }: { routeId: string; open: OpenChats }): JS
   );
 }
 
+/** One page for a person, also when their conversation gets its own address while somebody writes in it. */
+function pageOf(routeId: string): string {
+  return newDmUserOf(dmPath(routeId)) ?? heldPrivately().meant.get(routeId) ?? routeId;
+}
+
 /** SCR-messages-id: the route's screen. Another thread is another screen, with nothing kept. */
 export function ThreadScreen({ routeId }: { routeId: string }): JSX.Element {
   const state = usePrivateChatsHere();
@@ -75,6 +81,6 @@ export function ThreadScreen({ routeId }: { routeId: string }): JSX.Element {
         <ThreadScreenView vm={{ status: 'error', code: 'unavailable', onRetry: state.onRetry }} />
       );
     case 'open':
-      return <OpenThread key={routeId} routeId={routeId} open={state.open} />;
+      return <OpenThread key={pageOf(routeId)} routeId={routeId} open={state.open} />;
   }
 }

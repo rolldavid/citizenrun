@@ -59,6 +59,8 @@ const TO_END = 0.52;
 /** The way into a step begins this much before it, and has ended this much after. */
 const LEAD = 0.6;
 const PAST = 0.1;
+/** The share of a way after which the reader has set out on it. */
+export const BEGUN = 0.12;
 
 const FAR: Camera = {
   x: 985,
@@ -227,6 +229,16 @@ export function widePlanOf(open: LandingOpen): WidePlan {
   return { places, last, starts, end, marks, cameras };
 }
 
+/** Where the story takes each place after the first as reached, from above and from below (story.test.ts). */
+function reachedAt({ starts, last, end }: WidePlan): Pick<Route, 'down' | 'up'> {
+  const into = starts.slice(2, last + 1).map((start) => start - LEAD);
+  const way = LEAD + PAST;
+  return {
+    down: [0.974, ...into.map((from) => from + way * BEGUN), end - 1.06],
+    up: [1.326, ...into.map((from) => from + way * (1 - BEGUN)), end - 1],
+  };
+}
+
 /** The same places as the upright scene names them, so a window that changes its form keeps the step. */
 export function wideRouteOf(plan: WidePlan): Route {
   const names = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 5, 5: 6, 6: 7 } as const;
@@ -236,6 +248,7 @@ export function wideRouteOf(plan: WidePlan): Route {
       index === 0 ? 0 : index === 1 ? 1.35 : index > plan.last ? plan.end : start + 0.05,
     ),
     edges: plan.starts.slice(1).map((start) => start - 0.3),
+    ...reachedAt(plan),
     length: plan.end,
   };
 }

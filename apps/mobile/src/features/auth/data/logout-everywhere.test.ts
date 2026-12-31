@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { isEndAsked, noteSignedIn } from '@/lib/private-chats-note';
 import { endSession, isEndedHere, nameSession } from '@/lib/session-generation';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { storage } from '@/platform/storage';
@@ -51,21 +52,28 @@ describe('logoutEverywhere', () => {
       storage.privateChatsNotes().find((note) => note.person === person)?.until;
     nameSession(person);
     storage.set(`privateChats:of:${person}`, { until: null });
-    const asked: [unknown, boolean][] = [];
+    const isAsked = (): [unknown, boolean, boolean] => [
+      until(),
+      isEndAsked(person),
+      isEndedHere(person),
+    ];
+    const asked: unknown[] = [];
     answer(() => {
-      asked.push([until(), isEndedHere(person)]);
+      asked.push(isAsked());
       return apiError(429, 'rate_limited');
     });
     await logoutEverywhere();
-    expect(asked).toEqual([[expect.any(String), true]]);
-    expect([until(), isEndedHere(person)]).toEqual([null, false]);
+    expect(asked).toEqual([[expect.any(String), true, true]]);
+    expect(isAsked()).toEqual([null, false, false]);
 
     // Without an answer the server may have done it: the next one that says so takes nothing away.
     answer({ kind: 'network_error' });
     await logoutEverywhere();
-    expect([until(), isEndedHere(person)]).toEqual([null, true]);
+    expect(isAsked()).toEqual([null, true, true]);
+    // The next session is another one.
     endSession();
-    expect(isEndedHere(person)).toBe(false);
+    noteSignedIn(person);
+    expect(isAsked()).toEqual([null, false, false]);
   });
 
   it("ends this device's session after the server ends every session", async () => {

@@ -20,7 +20,8 @@ export type PlatformModuleName =
   | 'scan'
   | 'lights'
   | 'first_view'
-  | 'private_core';
+  | 'private_core'
+  | 'stops';
 
 /**
  * A permission as the caller must treat it.

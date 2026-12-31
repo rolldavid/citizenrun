@@ -5,6 +5,7 @@ import Constants from 'expo-constants';
 import { wsOrigin } from '@/lib/env';
 import {
   hasRunOut,
+  isEndAsked,
   noteLeaving,
   noteRunOut,
   noteSignedIn,
@@ -183,7 +184,8 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
  * The server refuses a session and says why. One that somebody closed from another device takes the
  * private chats of its person out of this browser: that is what is done for a computer that was lost.
  * Any other leaves them, closed, for the same person. So does the end that this browser itself asked
- * for: it notes that before it asks, for the answer to another request may be here first.
+ * for: it notes that before it asks, for the answer to another request may be here first, and its own
+ * may never come.
  */
 function refused(code: ErrorCode): void {
   if (storage.isSessionElsewhere()) {
@@ -192,7 +194,7 @@ function refused(code: ErrorCode): void {
   }
   // Of a page that has just started nobody knows yet who was here, but the browser.
   const person = whoIsHere();
-  const isOwn = person !== null && (hasRunOut(person) || isEndedHere(person));
+  const isOwn = person !== null && (hasRunOut(person) || isEndAsked(person) || isEndedHere(person));
   const isClosed = code === 'session_closed' && !isOwn;
   callbacks?.onUnauthorized();
   try {
