@@ -20,6 +20,8 @@ export type ChatEntry = {
   isHidden?: boolean;
   /** This device cannot open the chat, and holds no text of it. */
   isNotOpened?: boolean;
+  /** Something came to it that this version of the app cannot read, and there is no other text. */
+  isTooOld?: boolean;
   /** A private chat this device has no word of, or not yet: nothing is said about its texts. */
   isSilent?: boolean;
   /** The newest text is an own one that has not left: it waits, or it goes no more until it is asked for. */

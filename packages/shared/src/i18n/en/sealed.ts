@@ -16,6 +16,7 @@ export const sealed = {
     alsoNamed: 'More than one account has gone by @{{handle}} here.',
     formerDevice: 'This may be from somebody else.',
     notOpened: 'This chat could not be opened.',
+    outdated: 'Update {{appName}} to read this.',
     notOpenedNow: "New messages can't be opened right now.",
     ended: 'This request has ended.',
     setAside: 'A message that may be from somebody else is not shown.',
