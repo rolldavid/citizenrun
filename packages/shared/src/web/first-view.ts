@@ -1,6 +1,7 @@
 // The controls of a first view the server writes (E-WEB-05) answer before the app is there: a small
 // script in the page notes what is pressed, and the app does it on the same control of its own. What
 // is typed stays in its field until the app has it. Nothing of it is kept, sent or logged.
+import { fnv1a32 } from '../num/fnv1a32.ts';
 
 /** The attributes of a first view that both sides read. */
 export const FIRST_VIEW = {
@@ -14,7 +15,20 @@ export const FIRST_VIEW = {
   entered: 'data-os-entered',
   /** On a field that has the focus as the page opens: the window it has it in, as a media query. */
   focus: 'data-os-focus',
+  /** On a view with a person's own list, in a browser that logged out of the session it was written for. */
+  signedOut: 'data-os-signed-out',
 } as const;
+
+/** Where the browser's store says that it logged out and the server has not heard of it yet. */
+export const SIGNED_OUT_KEY = 's1:session.ending';
+
+/**
+ * A mark by which the app sees whether the list in its page is that of the person who is here. Too short to
+ * find the account by, and of no use to any request.
+ */
+export function listOwnerMark(userId: string): string {
+  return fnv1a32(`explore-list:${userId}`).toString(36);
+}
 
 /** The controls of Explore's first view: the test id each has in the app. */
 export const EXPLORE_CONTROLS = {

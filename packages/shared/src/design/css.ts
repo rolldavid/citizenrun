@@ -502,7 +502,7 @@ function exploreHeroRules(): string[] {
     '.os-explore__map{display:none;flex:none;background:var(--well)}',
     '.os-explore__results{flex:1;min-height:0}',
     // An account's line, which only the app can write, and the heading only a screen reader reads.
-    `.os-explore__line{min-height:${px(size.target + space.x2)}}`,
+    `.os-explore__line{min-height:${px(size.target + space.x2)}}h1.os-explore__line{display:flex;align-items:center;min-height:${px(size.target)};padding:0 var(--side);${cssRole('label')}}`,
     `.os-explore__title{position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden}`,
     `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
@@ -525,6 +525,9 @@ function exploreHeroRules(): string[] {
     '.os-explore__cell a{position:absolute;inset:0}',
     `#os-hero .os-explore__cell:has(a:focus-visible){outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(-rule.focus)}}`,
     '.os-explore__cell svg{width:100%;height:auto}',
+    // Over the first tile of a later part of a person's own list.
+    `.os-explore__part{grid-column:1/-1;padding:${px(space.x4)} 0 ${px(space.x1)}}.os-explore__part h2{${cssRole('label')}}`,
+    '#os-hero[data-os-signed-out] :is(.os-explore__line,.os-explore__grid){visibility:hidden}',
     '.os-explore__cell text{font-family:var(--font-sans)}',
     from(gutter.narrowBelow, `#os-hero{--side:${px(gutter.regular)}}`),
     from(

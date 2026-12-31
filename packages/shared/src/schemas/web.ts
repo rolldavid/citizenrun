@@ -147,6 +147,8 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
     data: ExploreItemPageSchema,
     /** The topics as E-REF-01 answers them. */
     issues: z.array(IssueSchema),
+    /** On the list of a person with a session: `listOwnerMark` of the account it was written for. */
+    owner: z.string().optional(),
   }),
 ]);
 
