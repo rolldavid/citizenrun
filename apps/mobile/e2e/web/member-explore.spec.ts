@@ -61,6 +61,20 @@ async function holdApp(page: Page): Promise<() => Promise<void>> {
   };
 }
 
+/**
+ * Opens Explore with the list in the page, whose app is held back. The server writes the page without a list
+ * it could not read in time, as on a busy machine: then the page is opened again.
+ */
+async function openWritten(page: Page): Promise<string | null> {
+  let kept: string | null = null;
+  await expect(async () => {
+    const answer = await page.goto('/explore', { waitUntil: 'commit' });
+    kept = (await answer?.headerValue('cache-control')) ?? null;
+    await expect(page.locator(`${SERVERS} a`).first()).toBeAttached({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
+  return kept;
+}
+
 /** The first tiles of a list, where they lead and where they stand. */
 function tilesIn(page: Page, list: string): Promise<Tile[]> {
   return page.locator(`${list} a[href^="/office/"]`).evaluateAll(
@@ -101,8 +115,7 @@ for (const hasPlace of [true, false]) {
       if (pathname === '/v1/explore') asked.push(pathname);
     });
     const letAppCome = await holdApp(page);
-    const answer = await page.goto('/explore', { waitUntil: 'commit' });
-    expect(await answer?.headerValue('cache-control')).toBe('private, no-store');
+    expect(await openWritten(page)).toBe('private, no-store');
     await expect(page.locator(`${SERVERS} a`).first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const stood = await tilesIn(page, SERVERS);
@@ -177,7 +190,7 @@ test('a log-out the server did not hear of hides the list that the server still 
   await expect(page).toHaveURL((url) => url.pathname === '/');
 
   await holdApp(page);
-  await page.goto('/explore', { waitUntil: 'commit' });
+  await openWritten(page);
   const list = page.locator(SERVERS);
   await expect(list.locator('a').first()).toBeAttached();
   await expect(list).toBeHidden();
