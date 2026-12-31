@@ -8,6 +8,7 @@ import { devicesRoutes } from './devices.ts';
 import { filesRoutes } from './files.ts';
 import { keyLogRoutes } from './key-log.ts';
 import { reportsRoutes } from './reports.ts';
+import { storesRoutes } from './stores.ts';
 
 /** Attaches the routes of protected chats to the `/v1` router. */
 export function registerProtectedRoutes(
@@ -19,6 +20,7 @@ export function registerProtectedRoutes(
     ...devicesRoutes,
     ...chatsRoutes,
     ...copyRoutes,
+    ...storesRoutes,
     ...filesRoutes,
     ...reportsRoutes,
     ...keyLogRoutes,

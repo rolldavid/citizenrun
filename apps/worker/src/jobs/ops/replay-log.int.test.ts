@@ -25,6 +25,8 @@ import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DEVICE_LIST_SEAL,
+  STORES_ASIDE_SEAL,
+  StoresAsideReplayEntrySchema,
   DeviceListReplayEntrySchema,
   DeviceListSealedSchema,
   ModerationReplayEntrySchema,
@@ -287,6 +289,32 @@ describe('J-replay.log', () => {
     });
     expect(openBytes(result.ctx.keys, 'replay-seal', blob, 'something else')).toBeNull();
     expect(result.logs.some((line) => line.raw.includes(user.id))).toBe(false);
+  });
+
+  it('the stores of browsers that were set aside are written sealed', async () => {
+    const payload: Extract<JobPayload<'replay.log'>, { kind: 'stores_aside' }> = {
+      kind: 'stores_aside',
+      accountId: newId(),
+      stores: [newId(), newId()],
+      identity: 'c'.repeat(96),
+    };
+    const jobId = newId();
+    const job = { id: jobId, createdOn: NOW };
+    const result = await runJob(replayLogJob, payload, { clock: new FakeClock(NOW), job });
+    expect(result.outcome).toBe('completed');
+    const { text, entry } = await readEntry(`replay/stores/2027-03-05/${jobId}.json`);
+    const { sealed, at } = StoresAsideReplayEntrySchema.parse(entry);
+    expect(at).toBe(NOW.toISOString());
+    const blob = Buffer.from(sealed, 'base64');
+    const { kind, ...rest } = payload;
+    expect(entry).toMatchObject({ v: 1, kind });
+    const written = [text, blob.toString('latin1'), ...result.logs.map(({ raw }) => raw)].join();
+    for (const secret of [rest.accountId, ...rest.stores, rest.identity]) {
+      expect(written).not.toContain(secret);
+    }
+    const opened = openBytes(result.ctx.keys, 'replay-seal', blob, STORES_ASIDE_SEAL);
+    expect(JSON.parse(new TextDecoder().decode(opened ?? new Uint8Array()))).toEqual(rest);
+    expect(openBytes(result.ctx.keys, 'replay-seal', blob, DEVICE_LIST_SEAL)).toBeNull();
   });
 
   it('an entry of a list that is gone with its account writes nothing', async () => {

@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { createLogger } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing, sealBytes } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
-import { DEVICE_LIST_SEAL } from '../lib/replay.ts';
+import { DEVICE_LIST_SEAL, STORES_ASIDE_SEAL } from '../lib/replay.ts';
 import type {
   DeletionReplayEntry,
   ModerationReplayEntry,
@@ -142,6 +143,10 @@ function harness(world: World, ring: KeyRing = RING) {
     endSession(entry, apply) {
       record('endSession', entry, apply);
       return Promise.resolve('applied');
+    },
+    setStoresAside(entry, apply) {
+      record('setStoresAside', entry, apply);
+      return Promise.resolve(entry.stores.length);
     },
     replayDeviceLists(entries, apply) {
       record('replayDeviceLists', entries, apply);
@@ -309,7 +314,13 @@ describe('runReconcile', () => {
     expect(first('scanLiveMedia')).toBeGreaterThan(first('listTrashDates'));
     expect(
       calls.filter((call) => call.fn === 'listReplayKeys').map((call) => call.args[0]),
-    ).toEqual(['replay/deletions/', 'replay/moderation/', 'replay/sessions/', 'replay/devices/']);
+    ).toEqual([
+      'replay/deletions/',
+      'replay/moderation/',
+      'replay/sessions/',
+      'replay/stores/',
+      'replay/devices/',
+    ]);
   });
 
   it('ends sessions again, and reads no day from before the restore point', async () => {
@@ -391,6 +402,40 @@ describe('runReconcile', () => {
     ]);
     expect(report.chats).toEqual({ packages: 1, pairings: 2, proofs: 3, marked: 4, copies: 5 });
     expect([...lines, JSON.stringify(report)].some((line) => line.includes(identity))).toBe(false);
+  });
+
+  it('sets the stores of browsers aside again that were since, the last entry first', async () => {
+    const world = emptyWorld();
+    const [one, two] = [randomUUID(), randomUUID()];
+    const entry = (
+      accountId: string,
+      stores: string[],
+      when: string,
+      label = STORES_ASIDE_SEAL,
+    ) => {
+      const said = Buffer.from(JSON.stringify({ accountId, stores, identity: null }));
+      const sealed = Buffer.from(sealBytes(RING, 'replay-seal', said, label)).toString('base64');
+      return { v: 1, kind: 'stores_aside', sealed, at: when };
+    };
+    const put = (name: string, value: unknown) => world.replay.set(`replay/stores/${name}`, value);
+    put('2027-03-09/1.json', entry(USER_A, [one], at(0)));
+    put('2027-03-09/2.json', entry(USER_A, [one, two], at(MINUTE_MS)));
+    put('2027-03-09/3.json', entry(USER_B, [two], at(-MINUTE_MS)));
+    put('2027-03-09/4.json', entry(USER_B, [two], at(MINUTE_MS), DEVICE_LIST_SEAL));
+    const { lines, named, run } = harness(world);
+
+    const report = await run();
+
+    expect(named('setStoresAside').map(({ args }) => args)).toMatchObject([
+      [{ accountId: USER_A, stores: [one, two], identity: null }, true],
+      [{ accountId: USER_A, stores: [one] }, true],
+    ]);
+    expect(report.stores).toEqual({ entries: 2, aside: 3 });
+    expect(report.invalidEntries).toBe(1);
+    const said = [...lines, JSON.stringify(report)].join('\n');
+    for (const secret of [USER_A, one]) {
+      expect(said).not.toContain(secret);
+    }
   });
 
   it('says when the restore point is older than what is kept of sessions and lists', async () => {

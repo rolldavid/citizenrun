@@ -10,7 +10,10 @@ import {
   DeviceListReplayEntrySchema,
   DeviceListSealedSchema,
   ModerationReplayEntrySchema,
+  STORES_ASIDE_SEAL,
   SessionReplayEntrySchema,
+  StoresAsideReplayEntrySchema,
+  StoresAsideSealedSchema,
 } from '../lib/replay.ts';
 import type {
   DeletionReplayEntry,
@@ -131,6 +134,8 @@ export type NotifyJob = { name: 'notify.push' | 'notify.email'; id: string };
 export type DeletionOutcome = 'applied' | 'already_deleting' | 'user_missing';
 export type ModerationOutcome = 'applied' | 'unchanged' | 'target_missing';
 export type SessionOutcome = 'applied' | 'unchanged';
+/** Stores of one account that were set aside together, with the list of devices of then as hex. */
+export type StoresAside = { accountId: string; stores: readonly string[]; identity: string | null };
 /** What the entries of the lists of devices came to, each counted once. */
 export type ReplayedLists = Record<Replayed, number>;
 /** What was emptied, how many chats were marked, and how many sealed copies of them were set aside. */
@@ -159,6 +164,11 @@ export interface ReconcileStore {
    */
   endSession(entry: SessionReplayEntry, apply: boolean): Promise<SessionOutcome>;
   /**
+   * Sets stores of browsers aside as they were, for thirty days from now: how many of them. None for an
+   * account that is gone.
+   */
+  setStoresAside(entry: StoresAside, apply: boolean): Promise<number>;
+  /**
    * Puts back what one account's lists of devices lost, oldest first, all or nothing. Each entry's
    * signature is checked again. It ends no session.
    */
@@ -182,7 +192,11 @@ export interface ReconcileStore {
 }
 
 export type ReplayListPrefix =
-  'replay/deletions/' | 'replay/moderation/' | 'replay/sessions/' | 'replay/devices/';
+  | 'replay/deletions/'
+  | 'replay/moderation/'
+  | 'replay/sessions/'
+  | 'replay/devices/'
+  | 'replay/stores/';
 
 export interface ReconcileObjects {
   listReplayKeys(prefix: ReplayListPrefix): AsyncIterable<string>; // backups bucket
@@ -218,6 +232,8 @@ export type ReconcileReport = {
     postsRemoved: number;
   };
   sessions: { entries: number; applied: number; unchanged: number };
+  /** `aside`: how many stores the entries set aside. */
+  stores: { entries: number; aside: number };
   deviceLists: { entries: number } & ReplayedLists;
   /** False: the restore point is older than what is kept of ended sessions and of lists of devices. */
   shortLogComplete: boolean;
@@ -437,6 +453,7 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       postsRemoved: 0,
     },
     sessions: { entries: 0, applied: 0, unchanged: 0 },
+    stores: { entries: 0, aside: 0 },
     deviceLists: { entries: 0, ...noLists() },
     shortLogComplete: true,
     chats: null,
@@ -627,6 +644,40 @@ async function endSessionsAgain(
   }
   const { shortLogComplete } = report;
   deps.log.info('reconcile.step', { step: 5, ...counts, invalid, shortLogComplete });
+  await setStoresAsideAgain(deps, options, report);
+}
+
+// With step 5 (D-1232): the browsers that were signed out from elsewhere get no part of their key again.
+async function setStoresAsideAgain(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const parse = (value: unknown): (StoresAside & { at: string }) | null => {
+    const parsed = StoresAsideReplayEntrySchema.safeParse(value);
+    const said = parsed.success
+      ? openSealed(deps.keys, parsed.data.sealed, STORES_ASIDE_SEAL)
+      : null;
+    return said === null || !parsed.success
+      ? null
+      : { ...StoresAsideSealedSchema.parse(said), at: parsed.data.at };
+  };
+  const { kept, invalid } = await readRecent(deps, options, 'replay/stores/', parse);
+  const counts = report.stores;
+  counts.entries = kept.length;
+  report.invalidEntries += invalid;
+  // The last one says under which list a store was set aside, if there is more than one of it.
+  kept.sort((a, b) => b.at - a.at);
+  for (const { entry } of kept) {
+    counts.aside += await deps.store.setStoresAside(entry, options.apply);
+  }
+  deps.log.info('reconcile.step', { step: 5, part: 'stores', ...counts, invalid });
+}
+
+/** What this application sealed beside its backups, or null when none of its keys opens it. */
+function openSealed(keys: KeyRing, sealed: string, boundTo: string): unknown {
+  const bytes = openBytes(keys, 'replay-seal', Buffer.from(sealed, 'base64'), boundTo);
+  return bytes === null ? null : JSON.parse(new TextDecoder().decode(bytes));
 }
 
 /** An opened entry: what is sealed names the account, so nothing of it is reported. */
@@ -639,12 +690,11 @@ function openedWith(keys: KeyRing): (value: unknown) => OpenedEntry | null {
       return null;
     }
     const { sealed, at } = parsed.data;
-    const bytes = openBytes(keys, 'replay-seal', Buffer.from(sealed, 'base64'), DEVICE_LIST_SEAL);
-    if (bytes === null) {
+    const opened = openSealed(keys, sealed, DEVICE_LIST_SEAL);
+    if (opened === null) {
       return null;
     }
-    // Sealed by this application alone: what opens is what the job wrote.
-    const said = DeviceListSealedSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+    const said = DeviceListSealedSchema.parse(opened);
     return { ...said, entry: Buffer.from(said.entry, 'base64'), at };
   };
 }

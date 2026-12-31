@@ -81,14 +81,40 @@ export const DeviceListSealedSchema = z
   })
   .strict();
 
+/** Stores of browsers that were set aside, all at once (D-1232), sealed: it names the account. */
+export const StoresAsideReplayEntrySchema = z
+  .object({
+    v: z.literal(1),
+    kind: z.literal('stores_aside'),
+    sealed: z.base64().min(1),
+    at: z.iso.datetime(),
+  })
+  .strict();
+
+/** What a sealed entry of stores is bound to. */
+export const STORES_ASIDE_SEAL = 'stores_aside';
+
+/** What is sealed of it. */
+export const StoresAsideSealedSchema = z
+  .object({
+    accountId: z.uuid(),
+    stores: z.array(z.uuid()).min(1),
+    identity: z
+      .string()
+      .regex(/^[0-9a-f]{96}$/)
+      .nullable(),
+  })
+  .strict();
+
 export type DeletionReplayEntry = z.infer<typeof DeletionReplayEntrySchema>;
 export type ModerationReplayEntry = z.infer<typeof ModerationReplayEntrySchema>;
 export type SessionReplayEntry = z.infer<typeof SessionReplayEntrySchema>;
 export type DeviceListReplayEntry = z.infer<typeof DeviceListReplayEntrySchema>;
+export type StoresAsideReplayEntry = z.infer<typeof StoresAsideReplayEntrySchema>;
 
 /** The replay prefixes; nothing else writes under `replay/`. */
 export type ReplayPrefix =
-  'replay/deletions' | 'replay/moderation' | 'replay/sessions' | 'replay/devices';
+  'replay/deletions' | 'replay/moderation' | 'replay/sessions' | 'replay/devices' | 'replay/stores';
 
 /** An entry or job id that does not fit its prefix's shape; no value of it is in the message. */
 export class InvalidReplayEntryError extends Error {
@@ -119,8 +145,10 @@ function bodyOf(prefix: ReplayPrefix, entry: unknown): { at: string; json: strin
     const { v, kind, tokenHash, isClosed, at } = parsed.data;
     return { at, json: JSON.stringify({ v, kind, tokenHash, isClosed, at }) };
   }
-  if (prefix === 'replay/devices') {
-    const parsed = DeviceListReplayEntrySchema.safeParse(entry);
+  if (prefix === 'replay/devices' || prefix === 'replay/stores') {
+    const shape =
+      prefix === 'replay/devices' ? DeviceListReplayEntrySchema : StoresAsideReplayEntrySchema;
+    const parsed = shape.safeParse(entry);
     if (!parsed.success) {
       return null;
     }
@@ -171,7 +199,12 @@ export async function writeReplayEntry(
   backups: Bucket,
   prefix: ReplayPrefix,
   jobId: string,
-  entry: DeletionReplayEntry | ModerationReplayEntry | SessionReplayEntry | DeviceListReplayEntry,
+  entry:
+    | DeletionReplayEntry
+    | ModerationReplayEntry
+    | SessionReplayEntry
+    | DeviceListReplayEntry
+    | StoresAsideReplayEntry,
   log?: Logger,
 ): Promise<void> {
   const id = JobIdSchema.safeParse(jobId);

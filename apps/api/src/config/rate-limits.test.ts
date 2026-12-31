@@ -340,6 +340,9 @@ describe('rate-limit policies', () => {
       'protected.copy': [
         { subject: 'session', action: 'pcy', limit: 120, window: '1m', store: 'db' },
       ],
+      'protected.stores': [
+        { subject: 'session', action: 'pcb', limit: 60, window: '1m', store: 'db' },
+      ],
       'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
       'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
       'chats.unread': [{ subject: 'user', action: 'chatu', limit: 120, window: '1m', store: 'db' }],

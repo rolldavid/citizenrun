@@ -7,11 +7,12 @@ export const DUMP_KEY_PATTERN =
   /^(?:pg|pg-keylog)\/\d{4}\/\d{2}\/(\d{8}T\d{6}Z)\.(dump\.enc|json)$/;
 export const REPLAY_KEY_PATTERN = /^replay\/([a-z]+)\/(\d{4}-\d{2}-\d{2})\/[^/]+\.json$/;
 
-/** Of ended sessions and of lists of devices: as long as the oldest backup, and no longer (D-1200). */
+/** Of ended sessions, of lists of devices and of stores set aside: as long as the oldest backup, and no longer (D-1200). */
 export const REPLAY_SHORT_KEEP_DAYS = 28;
 const SHORTER: Readonly<Record<string, number>> = {
   sessions: REPLAY_SHORT_KEEP_DAYS,
   devices: REPLAY_SHORT_KEEP_DAYS,
+  stores: REPLAY_SHORT_KEEP_DAYS,
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;

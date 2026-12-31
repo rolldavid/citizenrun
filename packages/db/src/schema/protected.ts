@@ -801,3 +801,55 @@ export const chatCopyPieces = pgTable(
       .where(sql`${table.copyId} is null`),
   ],
 );
+
+/**
+ * One random value of each account, from which its part of the keys of its browsers' stores is worked out
+ * (T-chat_store_values). It is no such part, and opens nothing without the key of the server.
+ */
+export const chatStoreValues = pgTable(
+  'chat_store_values',
+  {
+    accountId: uuid('account_id').primaryKey(),
+    value: bytea('value').notNull(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_store_values_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    check('chat_store_values_value_check', sql`octet_length(${table.value}) = 32`),
+  ],
+);
+
+/**
+ * The browsers of an account that keep chats, each by the random id of its store (T-chat_stores).
+ * `session_id` is the session that asked last; it may be over, so it is no reference. A row goes only with
+ * the account: a store the server does not know gets its part again.
+ */
+export const chatStores = pgTable(
+  'chat_stores',
+  {
+    accountId: uuid('account_id').notNull(),
+    id: uuid('id').notNull(),
+    sessionId: uuid('session_id'),
+    /** Since when it is set aside. */
+    asideAt: timestamp('aside_at', { withTimezone: true, mode: 'date' }),
+    /** The list of devices of then: a device of that list may give it back. */
+    asideIdentity: bytea('aside_identity'),
+    /** When it asked last while it was set aside. */
+    askedAt: timestamp('asked_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'chat_stores_account_id_fkey',
+      columns: [table.accountId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    primaryKey({ name: 'chat_stores_pkey', columns: [table.accountId, table.id] }),
+    check(
+      'chat_stores_aside_check',
+      sql`${table.asideAt} is not null or (${table.asideIdentity} is null and ${table.askedAt} is null)`,
+    ),
+  ],
+);

@@ -7,9 +7,11 @@ import {
   chatIdentities,
   chatKeyPackages,
   chatQueues,
+  chatStores,
   closedSessions,
   createEnqueue,
   sessions,
+  users,
 } from '@citizenrun/db';
 import {
   captureLogs,
@@ -414,6 +416,46 @@ describe('the chats after a restore', () => {
     since = ago(9);
     expect((await reconcile()).chats?.marked).toBe(1);
     expect((await placesOf(id)).filter(({ place }) => place > 4)).toHaveLength(2);
+  });
+});
+
+describe('the browsers that were set aside', () => {
+  it('stay aside after a restore, and nothing else is touched', async () => {
+    const db = getTestDb();
+    const ann = await person();
+    const { id: gone } = await insertUser(db);
+    const [here, there, lost] = [randomUUID(), randomUUID(), randomUUID()];
+    const storesOf = async () =>
+      new Map(
+        (await db.select().from(chatStores)).map(({ id, asideAt, asideIdentity }) => [
+          id,
+          asideAt === null ? null : Buffer.from(asideIdentity ?? []).toString('hex'),
+        ]),
+      );
+    // The backup knows one of the two that were set aside since, and one that was not.
+    const known = [here, there].map((id) => ({ accountId: ann.account, id }));
+    await db.insert(chatStores).values(known);
+    for (const accountId of [ann.account, gone]) {
+      const { outcome } = await runJob(
+        replayLogJob,
+        { kind: 'stores_aside', accountId, stores: [there, lost], identity: ann.identity() },
+        { clock: new FakeClock(new Date()), keys: RING },
+      );
+      expect(outcome).toBe('completed');
+    }
+    await db.delete(users).where(eq(users.id, gone));
+
+    expect((await reconcile(false)).stores).toEqual({ entries: 2, aside: 2 });
+    expect(await storesOf()).toEqual(new Map([here, there].map((id) => [id, null])));
+    expect((await reconcile()).stores).toEqual({ entries: 2, aside: 2 });
+    const after = new Map([
+      [here, null],
+      [there, ann.identity()],
+      [lost, ann.identity()],
+    ]);
+    expect(await storesOf()).toEqual(after);
+    expect((await reconcile()).stores).toEqual({ entries: 2, aside: 0 });
+    expect(await storesOf()).toEqual(after);
   });
 });
 

@@ -14,6 +14,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import { replayStoresAside } from '@citizenrun/messaging/server/protected';
 import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
@@ -596,6 +597,21 @@ export function createReconcileStore(deps: {
         return (done?.n ?? 0) > 0 ? 'applied' : 'unchanged';
       });
     },
+
+    setStoresAside: ({ accountId, stores, identity }, apply) =>
+      inTransaction(apply, async (tx) => {
+        // index: users_pkey
+        const there = await tx.execute<{ one: number }>(
+          sql`select 1 as one from users where id = ${accountId}::uuid for key share`,
+          'objects',
+        );
+        return there.length === 0
+          ? 0
+          : replayStoresAside(tx, {
+              ...{ accountId, stores, now: now() },
+              identity: identity === null ? null : Buffer.from(identity, 'hex'),
+            });
+      }),
 
     replayDeviceLists: (entries, apply) =>
       inTransaction(apply, (tx) => replayLists(tx, checks, entries, now())),

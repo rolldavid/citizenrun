@@ -674,6 +674,19 @@ export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
       number: z.int32().min(1),
     })
     .strict(),
+  // The stores of browsers that "Log out everywhere" or the end of a session set aside (D-1232). `identity`:
+  // the list of devices of then, if there was one.
+  z
+    .object({
+      kind: z.literal('stores_aside'),
+      accountId: Id,
+      stores: z.array(Id).min(1).max(1_000),
+      identity: z
+        .string()
+        .regex(/^[0-9a-f]{96}$/)
+        .nullable(),
+    })
+    .strict(),
 ]);
 
 // The item a `media.process.image` job re-encodes.

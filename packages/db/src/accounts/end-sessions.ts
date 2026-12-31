@@ -1,3 +1,4 @@
+import { setStoresAside } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
@@ -11,10 +12,14 @@ export type EndedSession = { id: string; userId: string };
  *
  * A backup still has the session, so its end is written beside the backups too, in the same transaction
  * (D-1200): a restore ends it again, and tells nobody it was closed who was not told it here.
+ *
+ * The browser of a session that was closed keeps its private chats, and the part of the server for their key is
+ * set aside (D-1232): for one session that of the browser it was in, and for all of them that of every
+ * browser but `keptStore`.
  */
 export async function endSessions(
   tx: Tx,
-  which: { sessionId: string } | { userId: string },
+  which: { sessionId: string } | { userId: string; keptStore?: string | null },
   { isClosed, enqueue }: { isClosed: boolean; enqueue: Enqueue },
 ): Promise<EndedSession[]> {
   const mine =
@@ -22,7 +27,7 @@ export async function endSessions(
       ? sql`id = ${which.sessionId}::uuid`
       : sql`user_id = ${which.userId}::uuid`;
   // index: sessions_pkey, sessions_user, closed_sessions_pkey
-  const ended = await tx.execute<EndedSession & { tokenHash: string }>(
+  const ended = await tx.execute<EndedSession & { tokenHash: string; at: Date | string }>(
     sql`with ended as (
           delete from sessions where ${mine} returning id, user_id, token_hash, expires_at
         ), closed as (
@@ -30,11 +35,29 @@ export async function endSessions(
           select token_hash, expires_at from ended where ${isClosed}::boolean
           on conflict (token_hash) do nothing
         )
-        select id, user_id as "userId", token_hash as "tokenHash" from ended order by id`,
+        select id, user_id as "userId", token_hash as "tokenHash", now() as at from ended order by id`,
     'objects',
   );
   for (const { tokenHash } of ended) {
     await enqueue('replay.log', { kind: 'session_ended', tokenHash, isClosed }, { tx });
+  }
+  const [first] = ended;
+  if (isClosed && first !== undefined) {
+    const { stores, identity } = await setStoresAside(tx, {
+      accountId: first.userId,
+      which: 'sessionId' in which ? which : { keep: which.keptStore ?? null },
+      now: new Date(first.at),
+    });
+    if (stores.length > 0) {
+      const list = identity === null ? null : Buffer.from(identity).toString('hex');
+      const entry = {
+        kind: 'stores_aside',
+        accountId: first.userId,
+        stores,
+        identity: list,
+      } as const;
+      await enqueue('replay.log', entry, { tx });
+    }
   }
   return ended.map(({ id, userId }) => ({ id, userId }));
 }

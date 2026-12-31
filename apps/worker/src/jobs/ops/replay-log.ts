@@ -4,7 +4,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { keyedHash, sealBytes } from '@citizenrun/shared/crypto';
 import { and, eq } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { DEVICE_LIST_SEAL, writeReplayEntry } from '../../lib/replay.ts';
+import { DEVICE_LIST_SEAL, STORES_ASIDE_SEAL, writeReplayEntry } from '../../lib/replay.ts';
 import type { ModerationReplayEntry } from '../../lib/replay.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
@@ -17,7 +17,10 @@ import type { JobDefinition } from '../types.ts';
 
 type Payload = JobPayload<'replay.log'>;
 type ListPayload = Extract<Payload, { kind: 'device_list' }>;
-type ModerationPayload = Exclude<Payload, { kind: 'device_list' | 'session_ended' }>;
+type ModerationPayload = Exclude<
+  Payload,
+  { kind: 'device_list' | 'session_ended' | 'stores_aside' }
+>;
 type ReplayKind = ModerationPayload['kind'];
 
 function targetTypeOf(kind: ReplayKind): ModerationReplayEntry['targetType'] {
@@ -105,8 +108,8 @@ async function writeListEntry(payload: ListPayload, ctx: JobContext): Promise<bo
  * `replay/moderation/<UTC date of at>/<job id>.json`, so a retry writes the same key and bytes.
  * A suspension for an under-13 finding says so, from the admin action or the payload, so a restore
  * deletes the account by the same rule (D-492); a late ban says so too, so a restore only suspends
- * the account. The end of a session and an entry of a list of devices have prefixes of their own
- * (D-1200). Logs the kind only; the entry is never logged or presigned.
+ * the account. The end of a session, an entry of a list of devices and the stores that were set aside have
+ * prefixes of their own (D-1200, D-1232). Logs the kind only; the entry is never logged or presigned.
  */
 export const replayLogJob: JobDefinition<'replay.log'> = {
   name: 'replay.log',
@@ -124,6 +127,17 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       const at = ctx.job.createdOn.toISOString();
       const entry = { v: 1, kind, tokenHash, isClosed, at } as const;
       await writeReplayEntry(ctx.storage.backups, 'replay/sessions', ctx.job.id, entry);
+      ctx.log.info('replay.logged', { kind });
+      return;
+    }
+    if (payload.kind === 'stores_aside') {
+      const { kind, accountId, stores, identity } = payload;
+      const said = new TextEncoder().encode(JSON.stringify({ accountId, stores, identity }));
+      const sealed = sealBytes(ctx.keys, 'replay-seal', said, STORES_ASIDE_SEAL);
+      await writeReplayEntry(ctx.storage.backups, 'replay/stores', ctx.job.id, {
+        ...{ v: 1, kind, sealed: Buffer.from(sealed).toString('base64') },
+        at: ctx.job.createdOn.toISOString(),
+      });
       ctx.log.info('replay.logged', { kind });
       return;
     }

@@ -3,5 +3,5 @@
  */
 
 export interface LogoutAllBody {
-  [key: string]: unknown;
+  store?: string;
 }

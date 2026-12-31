@@ -32,8 +32,15 @@ export async function logout(
 /**
  * E-AUTH-10, L-session End all: deletes every session of the user in one transaction; their push
  * tokens and those tokens' tickets cascade (CTL-18). Each device learns with its next request that its
- * session was closed. Returns how many sessions ended.
+ * session was closed. `keptStore`: the store of private chats of the browser that asks, which stays as it is.
+ * Returns how many sessions ended.
  */
-export function logoutAll(db: Db, userId: string, enqueue: Enqueue): Promise<number> {
-  return db.transaction((tx) => deleteAllSessions(tx, userId, { isClosed: true, enqueue }));
+export function logoutAll(
+  db: Db,
+  { userId, keptStore }: { userId: string; keptStore: string | null },
+  enqueue: Enqueue,
+): Promise<number> {
+  return db.transaction((tx) =>
+    deleteAllSessions(tx, userId, { isClosed: true, keptStore, enqueue }),
+  );
 }

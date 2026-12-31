@@ -1,0 +1,214 @@
+import { randomUUID } from 'node:crypto';
+import { chatStores, endSessions, sessions } from '@citizenrun/db';
+import { captureLogs, getTestDb } from '@citizenrun/db/testing';
+import { sha256Hex } from '@citizenrun/shared/crypto';
+import { eq } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { enqueueOf } from '../../deps.ts';
+import type { ProtectedStorePart, ProtectedStoresAside } from '../../services/protected/wire.ts';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { queuedJobs } from '../../testing/jobs.ts';
+import { openProtected, refused } from '../../testing/protected-chats.ts';
+import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';
+
+// The server's part of the key of a browser's private chats: who gets it, and what "Log out everywhere" and
+// the end of one session from another device do to it.
+
+const DAY = 86_400_000;
+const CHAT_STORE_KEYS = [1, 2]
+  .map((version) => `${String(version)}:${Buffer.alloc(32, version).toString('base64')}`)
+  .join();
+let testApp: TestApp;
+
+beforeEach(async () => {
+  await openProtected(true);
+  testApp = await createTestApp({ env: { CHAT_STORE_KEYS } });
+});
+
+const asks = async (
+  phone: TestPhone,
+  store: string,
+  of: { version?: number | null; isFirst?: boolean } = {},
+): Promise<ProtectedStorePart> =>
+  phone.took(
+    await phone.post('/protected-stores/part', { store, version: null, isFirst: false, ...of }),
+  );
+const waiting = async (phone: TestPhone): Promise<string[]> => {
+  const { stores } = await phone.took<ProtectedStoresAside>(
+    await phone.get('/protected-stores/aside'),
+  );
+  return stores.map(({ store }) => store);
+};
+const rowOf = async (store: string) => {
+  const [row] = await getTestDb().select().from(chatStores).where(eq(chatStores.id, store));
+  return row;
+};
+const setAside = async () =>
+  (await queuedJobs(testApp.deps.db, 'replay.log'))
+    .map(({ data }) => data as { kind: string })
+    .filter(({ kind }) => kind === 'stores_aside');
+const signsOutEverywhere = async (phone: TestPhone, store?: string): Promise<void> => {
+  expect((await phone.post('/auth/logout-all', { store })).status).toBe(204);
+};
+
+describe('the part of the server', () => {
+  it('is the same for a browser each time, and another one for every other', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    const first = await asks(ann, store, { isFirst: true });
+    expect(first).toEqual({
+      ...{ state: 'open', version: 2 },
+      part: expect.stringMatching(/^[\w-]{43}$/) as string,
+    });
+    // Signed in anew in the same browser, which had sealed its chats with it.
+    expect(await asks(await ann.another(), store, { version: 2 })).toEqual(first);
+    const ben = await TestPhone.signedIn(testApp);
+    const parts = [
+      first,
+      await asks(ann, store, { version: 1 }),
+      await asks(ann, randomUUID()),
+      await asks(ben, store),
+    ].map((given) => (given.state === 'open' ? given.part : given.state));
+    expect(new Set(parts).size).toBe(4);
+    expect(await asks(ann, store, { version: 3 })).toEqual({ state: 'none' });
+  });
+
+  it('is kept by nobody, and stands in no log and in no row', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    const response = await ann.post('/protected-stores/part', {
+      ...{ store, version: null, isFirst: true },
+    });
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    const given = await ann.took<ProtectedStorePart>(response);
+    const part = given.state === 'open' ? given.part : '';
+    expect(part).not.toBe('');
+    const lines = captureLogs()
+      .lines.map(({ raw }) => raw)
+      .join('\n');
+    expect(lines).not.toContain(part);
+    expect(lines).not.toContain(store);
+    expect(JSON.stringify(await rowOf(store))).not.toContain(
+      Buffer.from(part, 'base64url').toString('hex'),
+    );
+  });
+
+  it('is given by no server without a key of its own, which notes nothing either', async () => {
+    testApp = await createTestApp();
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    expect(await asks(ann, store, { isFirst: true })).toEqual({ state: 'none' });
+    expect(await rowOf(store)).toBeUndefined();
+  });
+
+  it('is closed with the switch of private chats, and given to nobody who is not signed in', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const body = { store: randomUUID(), version: null, isFirst: true };
+    const stranger = await testApp.request.post('/v1/protected-stores/part', { body });
+    await refused(stranger, 'unauthenticated');
+    await openProtected(false);
+    await refused(await ann.post('/protected-stores/part', body), 'protected_paused');
+  });
+});
+
+describe('"Log out everywhere"', () => {
+  it('sets the other browsers aside until a device of the list lets them in again', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const [here, there] = [randomUUID(), randomUUID()];
+    const before = await asks(await ann.another(), there);
+    await asks(ann, here);
+    await signsOutEverywhere(ann, here);
+    expect(await setAside()).toEqual([
+      {
+        ...{ kind: 'stores_aside', accountId: ann.account, stores: [there] },
+        identity: expect.stringMatching(/^[0-9a-f]{96}$/) as string,
+      },
+    ]);
+    expect((await rowOf(here))?.asideAt).toBeNull();
+
+    // Somebody with the mailbox signs in there, and gets nothing by that.
+    const thief = await ann.another();
+    expect(await asks(thief, there)).toEqual({ state: 'aside' });
+    expect(await waiting(thief)).toEqual([]);
+    await refused(await thief.post(`/protected-stores/${there}/open`), 'device_not_active');
+
+    // The device signs in again and is the one it was.
+    const back = await ann.another();
+    await getTestDb().execute(
+      `update chat_devices set session_id = (select id from sessions where token_hash =
+         '${sha256Hex(back.auth.token)}') where id = '${ann.device}'`,
+    );
+    expect(await waiting(back)).toEqual([there]);
+    await back.took(await back.post(`/protected-stores/${there}/open`));
+    expect(await asks(thief, there)).toEqual(before);
+    expect(await waiting(back)).toEqual([]);
+    await refused(await back.post(`/protected-stores/${there}/open`), 'not_found');
+  });
+
+  it('is not undone by whoever begins anew with a sign-in alone, and is over after thirty days', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    await asks(ann, store);
+    await signsOutEverywhere(ann);
+    const thief = await ann.another();
+    const entry = thief.entry({ identity: hashOfText(some()) });
+    await thief.took(await thief.post('/chat-devices/reset', { entry }));
+    expect(await asks(thief, store)).toEqual({ state: 'aside' });
+    expect(await waiting(thief)).toEqual([]);
+    await refused(await thief.post(`/protected-stores/${store}/open`), 'not_found');
+    testApp.deps.clock.advance(30 * DAY + 60_000);
+    expect(await asks(thief, store)).toEqual({ state: 'over' });
+  });
+
+  it('reaches a browser that asks at the same moment', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    let answer: ReturnType<TestPhone['post']> | undefined;
+    await testApp.deps.db.transaction(async (tx) => {
+      await endSessions(
+        tx,
+        { userId: ann.account },
+        { isClosed: true, enqueue: enqueueOf(testApp.deps) },
+      );
+      answer = ann.post('/protected-stores/part', { store, version: null, isFirst: true });
+      // It has read its session, and waits for it.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+    expect((await answer)?.status).toBe(401);
+    expect(await rowOf(store)).toBeUndefined();
+  });
+});
+
+describe('the end of one session', () => {
+  it('sets its browser aside where another device ended it', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const tablet = await ann.another();
+    const [mine, theirs] = [randomUUID(), randomUUID()];
+    await asks(ann, mine);
+    await asks(tablet, theirs);
+    const [session] = await getTestDb()
+      .select({ id: sessions.id })
+      .from(sessions)
+      .where(eq(sessions.tokenHash, sha256Hex(tablet.auth.token)));
+    await testApp.deps.db.transaction((tx) =>
+      endSessions(
+        tx,
+        { sessionId: session?.id ?? '' },
+        { isClosed: true, enqueue: enqueueOf(testApp.deps) },
+      ),
+    );
+    expect(await setAside()).toMatchObject([{ stores: [theirs] }]);
+    expect(await asks(await ann.another(), theirs)).toEqual({ state: 'aside' });
+    expect(await asks(ann, mine)).toMatchObject({ state: 'open' });
+  });
+
+  it('changes nothing where the browser itself signed out', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    const part = await asks(ann, store);
+    expect((await ann.post('/auth/logout', {})).status).toBe(204);
+    expect(await setAside()).toEqual([]);
+    expect(await asks(await ann.another(), store)).toEqual(part);
+  });
+});

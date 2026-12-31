@@ -107,15 +107,19 @@ export async function deleteSession(
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
  * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
  * of a session does, so a session restored at the same moment is either seen here or refused there.
- * `isClosed`: as with one session.
+ * `isClosed`: as with one session, and `keptStore` is the browser that asked for it.
  */
 export async function deleteAllSessions(
   tx: Tx,
   userId: string,
-  { isClosed = false, enqueue }: { isClosed?: boolean; enqueue: Enqueue },
+  {
+    isClosed = false,
+    keptStore = null,
+    enqueue,
+  }: { isClosed?: boolean; keptStore?: string | null; enqueue: Enqueue },
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
-  const deleted = await endSessions(tx, { userId }, { isClosed, enqueue });
+  const deleted = await endSessions(tx, { userId, keptStore }, { isClosed, enqueue });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
 }

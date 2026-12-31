@@ -246,8 +246,13 @@ export const LogoutResultSchema = z
 
 export type LogoutResult = z.infer<typeof LogoutResultSchema>;
 
-/** The body of `POST /v1/auth/logout-all` (E-AUTH-10): empty. */
-export const LogoutAllBodySchema = z.object({}).meta({ id: 'LogoutAllBody' });
+/**
+ * The body of `POST /v1/auth/logout-all` (E-AUTH-10). `store`: the store of private chats of the browser that
+ * asks, which is the only one that is not set aside.
+ */
+export const LogoutAllBodySchema = z
+  .object({ store: z.uuid().optional() })
+  .meta({ id: 'LogoutAllBody' });
 
 export type LogoutAllBody = z.infer<typeof LogoutAllBodySchema>;
 

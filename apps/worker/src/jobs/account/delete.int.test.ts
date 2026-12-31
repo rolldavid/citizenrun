@@ -201,6 +201,8 @@ const COVERED: readonly string[] = [
   'chat_copy_keys',
   'chat_copy_pieces',
   'chat_passkey_keys',
+  'chat_store_values',
+  'chat_stores',
 ];
 
 // The tables that hold no user's data, each with the reason.
