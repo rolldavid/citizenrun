@@ -45,6 +45,7 @@ import {
   size,
   space,
   windowFrom,
+  wordsFrom,
 } from './tokens.ts';
 import type {
   ColorToken,
@@ -387,6 +388,7 @@ const TILE_COLOR_TOKENS = [
   'pressedBg',
   'selectedBg',
   'tintViolet',
+  'onTintViolet',
   'artStart',
   'artEnd',
   'artTint',
@@ -435,6 +437,42 @@ function tileProperties(theme: ThemeName): string {
   ].join(';');
 }
 
+/** What a screen reader reads and the eye does not. */
+const UNSEEN = `position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden`;
+
+/**
+ * An office or a candidate of Explore as a row, one per line: what stands in a tile's place in a window
+ * under `tilesFrom`, where a tile would be too narrow to read, as in the app.
+ */
+function exploreRowRules(tilesFrom: number): string[] {
+  const cut =
+    'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden';
+  const lead = size.officeTile.lg;
+  return [
+    '.os-explore__row{display:none}',
+    `@media not all and (min-width:${px(tilesFrom)}){${[
+      '.os-explore__grid{grid-template-columns:minmax(0,1fr)}',
+      '.os-explore__cell{aspect-ratio:auto;overflow:visible;background:none}',
+      '.os-explore__cell>:not(.os-explore__row){display:none}',
+      `.os-explore__cell .os-explore__row{position:static;display:flex;align-items:center;padding:${px(space.x3)};border-radius:${px(radius.row)};background:var(--surface);box-shadow:var(--elevation-raised)}`,
+      '#os-hero .os-explore__row:active{background:var(--pressed-bg)}',
+      '#os-hero .os-explore__cell:has(.os-explore__row:focus-visible){outline:0}',
+      `#os-hero .os-explore__row:focus-visible{outline-offset:${px(-rule.focus)}}`,
+      // Empty places, as many as the app waits with.
+      `.os-explore__cell:empty{min-height:${px(size.listRowMin)};border-radius:${px(radius.row)};background:var(--well)}`,
+      '.os-explore__cell:empty:nth-child(n+4){display:none}',
+    ].join('')}}`,
+    // The office's sign, or the person's picture or initials.
+    `.os-explore__lead{display:flex;flex:none;align-items:center;justify-content:center;width:${px(lead)};height:${px(lead)};border-radius:${px(radius.tile)};background:var(--tint-blue);color:var(--on-tint-blue)}`,
+    '.os-explore__lead--violet{background:var(--tint-violet);color:var(--on-tint-violet)}',
+    `.os-explore__lead--person{width:${px(size.avatar.md)};height:${px(size.avatar.md)};border-radius:${px(radius.full)};overflow:hidden;background:var(--gradient-avatar);color:var(--on-hero);${cssRole('initialsMd')};text-transform:uppercase}`,
+    '.os-explore__lead img{display:block;width:100%;height:100%;object-fit:cover;background:var(--well)}',
+    `.os-explore__said{flex:1;min-width:0;margin-left:${px(space.x3)}}.os-explore__said b{${cut};${cssRole('label')}}`,
+    `.os-explore__said span{display:block;color:var(--text-secondary);${cssRole('caption')}}`,
+    `.os-explore__row>svg{margin-left:${px(space.x2)};color:var(--text-secondary)}`,
+  ];
+}
+
 /**
  * The rules of Explore's first view as the server writes it, one per line: the bar or the rail, the
  * row of controls, the topics' room, the line over the list and its first tiles, with the map's
@@ -455,6 +493,13 @@ function exploreHeroRules(): string[] {
   // Two tiles stand in the gutters from the window that leaves each as wide as a canvas needs.
   const roomyFrom = 2 * size.canvasMinCell + gap + 2 * gutter.regular;
   const { two, three, four } = size.exploreResults;
+  // The app sets each row of tiles on a whole pixel, and a tile's height is rarely one: the gap under a
+  // row takes what is left, or each row would stand a little further off than the one before it.
+  const wholeRows = (beside: number, between: number): string => {
+    // A tile is a quarter higher than half of what the sides and the gap leave of the window.
+    const [height, taken] = ['62.5vw', px((5 / 8) * (2 * beside + between))];
+    return `row-gap:calc(round(${height} - ${taken} + ${px(between)},1px) - ${height} + ${taken})`;
+  };
   return [
     `:root{${tileProperties('light')};${issueTints('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${tileProperties('dark')};${issueTints('dark')}}}`,
@@ -487,8 +532,8 @@ function exploreHeroRules(): string[] {
     `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};${edged};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}}`,
     // The topics under their heading, in a line that runs out at the edge of a phone.
     `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:${px(space.x4)};padding:0 var(--side)}`,
-    `.os-explore__issues-name{${cssRole('label')}}`,
-    `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
+    `.os-explore__issues-name{white-space:nowrap;${cssRole('label')}}`,
+    `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};white-space:nowrap;color:var(--brand-text);font:${cssFont('bodyStrong')}}`,
     // Its chips' shadow and focus ring have their room inside what is cut.
     `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip + space.x2 + space.x4)};margin:0 calc(-1*var(--side)) ${px(-space.x4)};padding:${px(space.x2)} 0 ${px(space.x4)} var(--side);overflow:hidden}`,
     `.os-explore__topic{display:flex;flex:none;height:${px(size.chip)};border-radius:${px(radius.control)};${raised}}`,
@@ -506,8 +551,10 @@ function exploreHeroRules(): string[] {
     // What asks a person for their place: its button stands under the words on a narrow phone.
     `.os-explore__notice{display:flex;flex-wrap:wrap;align-items:center;gap:${px(space.x3)};margin:${px(space.x2)} calc(var(--side) - ${px(space.pip / 2)}) ${px(space.x3)};padding:${px(space.x3)};border-radius:${px(radius.control)};background:var(--well)}.os-explore__notice p{display:flex;flex:1 1 100%;min-width:0;gap:${px(space.x3)}}.os-explore__notice p svg{flex:none;height:${px(typeRoles.body.lineHeight)}}`,
     `.os-explore__notice a{display:flex;flex:none;align-items:center;min-height:${px(size.buttonSmall)};margin-left:${px(size.icon.medium + space.x3)};padding:0 ${px(space.x3)};border-radius:${px(radius.full)};${edged};${cssRole('label')}}`,
-    `.os-explore__title{position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden}`,
+    `.os-explore__title{${UNSEEN}}`,
     `.os-explore__views{display:flex;grid-area:1/3;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
+    `@media not all and (min-width:${px(wordsFrom.exploreModes)}){.os-explore__view span{display:none}.os-explore__view svg{width:${px(size.icon.medium)};height:${px(size.icon.medium)}}}`,
+    `@media not all and (min-width:${px(wordsFrom.exploreHeading)}){.os-explore__issues-name{${UNSEEN}}}`,
     `.os-explore__view{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
     '#os-hero .os-explore__view[aria-pressed=true]{background:var(--selected-bg);color:var(--on-brand);box-shadow:var(--shadow-brand)}',
     // The field for a ZIP code, which only the app reads, and the button that asks the device.
@@ -523,11 +570,13 @@ function exploreHeroRules(): string[] {
     `@media (hover:hover){#os-hero :is(.os-explore__button,.os-explore__near,.os-explore__chip[aria-checked=false],.os-explore__heart):hover:not(:active,[data-os-pressed]){background:var(--hover-bg)}}`,
     // The tiles, edge to edge on a narrow phone.
     `.os-explore__grid{display:grid;grid-template-columns:1fr 1fr;gap:${px(space.pip)};padding:0;list-style:none}`,
+    from(2 * size.canvasMinCell + space.pip, `.os-explore__grid{${wholeRows(0, space.pip)}}`),
     '.os-explore__cell{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--well)}',
     // The link lies over the drawing. Its ring is the cell's, inside where the cells touch the edges.
     '.os-explore__cell a{position:absolute;inset:0}',
     `#os-hero .os-explore__cell:has(a:focus-visible){outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(-rule.focus)}}`,
-    '.os-explore__cell svg{width:100%;height:auto}',
+    '.os-explore__cell>svg{width:100%;height:auto}',
+    ...exploreRowRules(2 * size.canvasMinCell + space.pip),
     // Over the first tile of a later part of a person's own list.
     `.os-explore__part{grid-column:1/-1;padding:${px(space.x4)} 0 ${px(space.x1)}}.os-explore__part h2{${cssRole('label')}}`,
     '#os-hero[data-os-signed-out] :is(.os-explore__line,.os-explore__notice,.os-explore__grid){visibility:hidden}',
@@ -538,7 +587,7 @@ function exploreHeroRules(): string[] {
     ),
     from(
       roomyFrom,
-      `.os-explore__notice{margin-left:var(--side);margin-right:var(--side)}h1.os-explore__line{padding-left:var(--side);padding-right:var(--side)}.os-explore__grid{gap:${px(gap)};padding:0 var(--side)}.os-explore__cell{border-radius:var(--radius-row)}#os-hero .os-explore__cell:has(a:focus-visible){outline-offset:${px(rule.focusGap)}}.os-explore__ask{padding-left:var(--side);padding-right:var(--side)}`,
+      `.os-explore__notice{margin-left:var(--side);margin-right:var(--side)}h1.os-explore__line{padding-left:var(--side);padding-right:var(--side)}.os-explore__grid{gap:${px(gap)};${wholeRows(gutter.regular, gap)};padding:0 var(--side)}.os-explore__cell{border-radius:var(--radius-row)}#os-hero .os-explore__cell:has(a:focus-visible){outline-offset:${px(rule.focusGap)}}.os-explore__ask{padding-left:var(--side);padding-right:var(--side)}`,
     ),
     from(
       breakpoints.medium,
@@ -548,7 +597,7 @@ function exploreHeroRules(): string[] {
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
         `.os-explore__results{padding-top:${px(space.x2)}}#os-hero .os-explore__line{min-height:${px(size.target)};padding-top:0}.os-explore__notice{margin-top:0}` +
         `.os-explore__ask{padding-top:${px(ring)}}.os-explore__go{width:auto;padding:0 ${px(space.x4 + rule.hairline)};border-radius:${px(radius.control)}}` +
-        `.os-explore__grid{grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
+        `.os-explore__grid{row-gap:${px(gap)};grid-template-columns:repeat(auto-fill,minmax(${px(size.canvasMinCell)},1fr))}`,
     ),
     from(
       breakpoints.expanded,
@@ -658,7 +707,7 @@ function landingHeroRules(): string[] {
     // Three ranks: words alone, words with an edge, the one filled button.
     `.os-landing__nav a:first-child{margin-right:${px(-space.x1)};padding:${px(space.x2)};border:0}.os-landing__nav .os-landing__up{border-color:currentColor}.os-landing__nav .os-landing__in{${white}}`,
     `.os-landing__words{width:100%;max-width:${px(landingWords.compact + 2 * side.compact)};padding:${px(space.x6)} var(--side) 0}`,
-    `.os-landing__words h1{${cssRole('displayHeroMedium')}}`,
+    `.os-landing__words h1{overflow-wrap:break-word;${cssRole('displayHeroMedium')}}`,
     `.os-landing__claim{margin-top:${px(space.x3)};${cssRole('leadStrong')}}`,
     `.os-landing__go{${go}}.os-landing__words .os-landing__go{margin-top:${px(space.x6)};max-width:${px(field)}}`,
     `.os-landing__or{margin:${px(space.x3)} 0;font:${cssFont('label')}}`,

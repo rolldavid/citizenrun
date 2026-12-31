@@ -3,10 +3,19 @@ import {
   EXPLORE_CONTROLS,
   EXPLORE_HERO_CSS,
   ISSUE_IDS,
+  OFFICE_FAMILY_TINT,
+  OFFICE_ILLUSTRATION_FAMILY,
+  size,
+  space,
+  wordsFrom,
 } from '@citizenrun/shared';
 import type { CandidacyView, ExplorePhase, Issue, OfficeSummary } from '@citizenrun/shared';
+import { candidateCardLines } from '@citizenrun/shared/pages/candidacy-line';
+import { keepTogether } from '@citizenrun/shared/pages/keep-dates';
+import { officeCardLines } from '@citizenrun/shared/pages/office-row';
 import { describe, expect, it } from 'vitest';
 import { EARLY_PRESS } from '../early-press.ts';
+import { escapeHtml } from '../escape.ts';
 import { SIGNED_OUT } from '../signed-out.ts';
 import {
   candidateFixture,
@@ -49,6 +58,11 @@ function linksOf(html: string): string[] {
   return [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((match) => match[1] ?? '');
 }
 
+/** The rows a narrow window shows, and the page without them: the tiles of every other window. */
+const ROW = /<a class="os-explore__row"[\s\S]*?<\/a>/g;
+const rowsOf = (html: string): string[] => html.match(ROW) ?? [];
+const asTiles = (html: string): string => html.replace(ROW, '');
+
 /** What each link holds. */
 function heldByLinks(html: string): string[] {
   return [...html.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) => match[1] ?? '');
@@ -62,7 +76,7 @@ function wordsOf(html: string): string {
 describe('exploreCells', () => {
   it('draws the first cells as links that name their office, escaped', () => {
     const html = exploreCells([office('first-office'), office('second-office')], CTX, NOW);
-    expect(linksOf(html)).toEqual(['/office/first-office', '/office/second-office']);
+    expect(linksOf(asTiles(html))).toEqual(['/office/first-office', '/office/second-office']);
     expect(html.match(/<li /g)).toHaveLength(2);
     expect(html).toContain('&lt;Treasurer&gt; &quot;A&quot;');
     expect(html).not.toMatch(/<Treasurer|<script|javascript:|\son\w+=/);
@@ -72,7 +86,7 @@ describe('exploreCells', () => {
   });
 
   it('lays each link over its drawing, whose words are not in it and are told to no one', () => {
-    const html = exploreCells([office('first-office'), office('second-office')], CTX, NOW);
+    const html = asTiles(exploreCells([office('first-office'), office('second-office')], CTX, NOW));
     expect(heldByLinks(html)).toEqual(['', '']);
     expect(html.match(/<li class="os-explore__cell"><svg [^>]*aria-hidden="true"/g)).toHaveLength(
       2,
@@ -92,7 +106,7 @@ describe('exploreCells', () => {
   it('leads a candidate to their page', () => {
     const person = { ...personSummaryFixture, slug: 'fixture-person' };
     const html = exploreCells([candidate(candidateFixture(person, 'filed'))], CTX, NOW);
-    expect(linksOf(html)).toEqual(['/c/fixture-person']);
+    expect(linksOf(asTiles(html))).toEqual(['/c/fixture-person']);
   });
 
   it('names a candidate by a filing only where there is one, over every status', () => {
@@ -106,7 +120,9 @@ describe('exploreCells', () => {
 
   it('draws no more than one window shows, and blank cells for a list that is not there', () => {
     const many = Array.from({ length: 30 }, (_, index) => office(`office-${String(index)}`));
-    expect(linksOf(exploreCells(many, CTX, NOW))).toHaveLength(EXPLORE_VIEW_TILES);
+    const html = exploreCells(many, CTX, NOW);
+    expect(linksOf(asTiles(html))).toHaveLength(EXPLORE_VIEW_TILES);
+    expect(rowsOf(html)).toHaveLength(EXPLORE_VIEW_TILES);
     const blank = exploreCells(null, CTX, NOW);
     expect(blank.match(/<li /g)).toHaveLength(EXPLORE_VIEW_TILES);
     expect(linksOf(blank)).toEqual([]);
@@ -125,6 +141,74 @@ describe('exploreCells', () => {
   it('is light enough to come with the page', () => {
     const many = Array.from({ length: 30 }, (_, index) => office(`office-${String(index)}`));
     expect(exploreCells(many, CTX, NOW).length).toBeLessThan(120_000);
+  });
+});
+
+describe('a cell as a row, for a window too narrow for two tiles', () => {
+  const ctx = { locale: 'en', now: NOW };
+  const rowOf = (item: ExploreFirstItem): string =>
+    rowsOf(exploreCells([item], CTX, NOW))[0] ?? 'no row';
+  const linesOf = (row: string): string[] =>
+    [...row.matchAll(/<span>(.*?)<\/span>/g)].map((match) => match[1] ?? '');
+
+  it('leads where its tile leads, and says the words of the row in the app', () => {
+    const row = rowOf(office('first-office'));
+    expect(linksOf(row)).toEqual(['/office/first-office']);
+    expect(row).toContain('<b>County &lt;Treasurer&gt; &quot;A&quot;</b>');
+    const lines = officeCardLines(OFFICE, CTX.t, ctx);
+    expect(linesOf(row).slice(0, lines.length)).toEqual(
+      lines.map((line) => escapeHtml(keepTogether(line))),
+    );
+    // The whole name, as the app gives it, where the breaks of the drawn lines are not told.
+    expect(row).toContain(`aria-label="${escapeHtml([OFFICE.title, ...lines].join('. '))}"`);
+  });
+
+  it('keeps room for a second line where there is one alone', () => {
+    const row = rowOf({
+      kind: 'office',
+      office: { ...OFFICE, filingStatus: 'unknown', filingOpens: null, filingDeadline: null },
+    });
+    expect(linesOf(row)).toHaveLength(2);
+    expect(linesOf(row)[1]).toBe('&nbsp;');
+  });
+
+  it("begins with the office's sign on the tint of its family", () => {
+    for (const [id, family] of Object.entries(OFFICE_FAMILY_TINT)) {
+      const [type] = Object.entries(OFFICE_ILLUSTRATION_FAMILY).find(([, of]) => of === id) ?? [];
+      expect(type, id).toBeDefined();
+      expect(['tintBlue', 'tintViolet'], id).toContain(family);
+    }
+    expect(rowOf(office('first-office'))).toMatch(
+      /<i class="os-explore__lead(?: os-explore__lead--violet)?" aria-hidden="true"><svg width="29"[^>]*>.*?fill="currentColor"/,
+    );
+  });
+
+  it("begins with a candidate's picture, fetched only where the row is shown, or the initials", () => {
+    const person = { ...personSummaryFixture, slug: 'fixture-person', name: 'Ada <B> Fixture' };
+    const photo = { key: 'photos/one.jpg', url: 'https://elsewhere.example/one.jpg' };
+    const rowFor = (picture: typeof photo | null): string =>
+      rowOf(candidate(candidateFixture({ ...person, photo: picture } as typeof person, 'filed')));
+    expect(rowFor(photo)).toContain('<img src="/m/photos/one.jpg" alt="" loading="lazy"');
+    expect(rowFor(photo)).not.toContain('elsewhere');
+    expect(rowFor(null)).toContain('os-explore__lead--person" aria-hidden="true">AF</i>');
+    const { candidacy } = candidate(candidateFixture(person, 'filed')) as Extract<
+      ExploreFirstItem,
+      { kind: 'candidate' }
+    >;
+    expect(linesOf(rowFor(null))).toEqual(
+      candidateCardLines(candidacy, CTX.t, ctx).map((line) => escapeHtml(line)),
+    );
+    expect(linksOf(rowFor(null))).toEqual(['/c/fixture-person']);
+  });
+
+  it('is shown under the width of two tiles alone, and the tile from it on', () => {
+    // Two of the least tiles and the gap between them are the whole window.
+    const from = 2 * size.canvasMinCell + space.pip;
+    const narrow = EXPLORE_HERO_CSS.split('\n').find((line) =>
+      line.includes('.os-explore__cell>:not('),
+    );
+    expect(narrow).toContain(`@media not all and (min-width:${String(from)}px){`);
+    expect(EXPLORE_HERO_CSS).toContain('\n.os-explore__row{display:none}\n');
   });
 });
 
@@ -203,7 +287,7 @@ describe("a person's own list", () => {
   });
 
   it('has its line, its headings in their places and its offices in their order', () => {
-    const html = viewOf(list, 'TX');
+    const html = asTiles(viewOf(list, 'TX'));
     expect(html.match(/<h1 /g)).toHaveLength(1);
     expect(html).toContain('<h1 class="os-explore__line">Offices in your districts</h1>');
     const [, grid = ''] = /<ul class="os-explore__grid">([\s\S]*?)<\/ul>/.exec(html) ?? [];
@@ -362,6 +446,18 @@ describe('exploreView', () => {
     expect(drawn).toContain('role="group" aria-label="Issues"');
     expect(drawn).not.toContain('<i></i>');
     expect(exploreView({ viewer: 'account', cells, topics: null }, CTX)).toContain('<i></i>');
+  });
+
+  it('names the two views on their buttons too, whose words a narrow window has no room for', () => {
+    const html = exploreView({ viewer: 'visitor', cells: '', topics: null }, CTX);
+    for (const word of ['Grid', 'Map']) {
+      expect(html).toMatch(
+        new RegExp(`<button [^>]*aria-label="${word}"[^>]*>.*?<span>${word}</span>`),
+      );
+    }
+    expect(EXPLORE_HERO_CSS).toContain(
+      `@media not all and (min-width:${String(wordsFrom.exploreModes)}px){.os-explore__view span{display:none}`,
+    );
   });
 
   it('every class it writes stands in the stylesheet', () => {

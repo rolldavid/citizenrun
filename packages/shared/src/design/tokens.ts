@@ -705,6 +705,17 @@ export const windowFrom = {
   four: 1800,
 } as const;
 
+/**
+ * The least windows of a phone that hold a line of words whole, by the widths the words take in the
+ * app's font. A window under one shows the mark or the icons alone. Enlarging a page in a browser makes
+ * its window that narrow.
+ */
+export const wordsFrom = {
+  visitorName: 325, // the name beside the mark, with Sign in and Sign up
+  exploreHeading: 271, // Issues, All topics, and the icons of Grid and Map
+  exploreModes: 337, // Issues, All topics, and Grid and Map with their words
+} as const;
+
 /** Stacking order: paint order only. Shadows are the elevation steps above. */
 export const z = {
   base: 0,
