@@ -17,9 +17,10 @@ description: How {{appName}} collects, uses, shares and deletes your data.
 
 We collect only what the service needs to work:
 
-- **Email address.** The address that comes with your sign-in method: the one you type for an email code, or the one Apple or Google shares when you sign in with them. Apple may give us a private relay address instead of your real one.
+- **Email address.** The address that comes with your sign-in method: the one you type for an email code, or the one Apple or Google shares when you sign in with them. Apple may give us a private relay address instead of your real one. An account with a passkey alone has no address unless you add one.
 - **Profile.** Your handle, name, bio, link and profile photo.
 - **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
+- **Passkeys.** If you sign in with a passkey: its public half, where it is kept (for example Apple, Google or a password manager), whether it can open private chats, when it was made and when it was last used. The secret half never reaches us. A passkey you remove is kept for 30 days, so that we can tell a device that it no longer works.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **Agreements.** Which versions of these documents you agreed to and when.
 - **Issue picks.** The issues you choose in sign-up, in Explore or in settings. They help choose which offices and campaigns come first in Explore, and which votes you are told about.
