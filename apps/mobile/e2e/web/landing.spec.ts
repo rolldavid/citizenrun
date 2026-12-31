@@ -106,7 +106,7 @@ async function flickFinger(page: Page, way: 1 | -1): Promise<void> {
   };
   touch('touchStart', from, 0);
   for (let at = FRAME_MS; at <= 8 * FRAME_MS; at += FRAME_MS) {
-    touch('touchMove', from - way * height * 0.3 * (at / (8 * FRAME_MS)), at);
+    touch('touchMove', from - way * height * 0.5 * (at / (8 * FRAME_MS)), at);
   }
   touch('touchEnd', from, 8 * FRAME_MS + 4);
   await Promise.all(sent);
