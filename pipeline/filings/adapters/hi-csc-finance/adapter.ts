@@ -117,10 +117,7 @@ const MAX_VALID_ELECTION_YEAR = 2099;
 const OHA_ISLANDS = ['hawaii', 'kauai', 'maui', 'molokai', 'oahu'] as const;
 
 export type HiCscRecordKind =
-  | 'affidavit'
-  | 'expenditure_affidavit'
-  | 'statement_of_intent'
-  | 'org_report';
+  'affidavit' | 'expenditure_affidavit' | 'statement_of_intent' | 'org_report';
 
 /** One contact-free Hawaii CSC campaign-finance filing record stored in the sanitized snapshot. */
 export type HiCscCandidateRecord = {
@@ -413,9 +410,9 @@ export function sanitizeHiCscRows(input: {
           ? obj['affidavit_filing_date']
           : kind === 'affidavit'
             ? (obj['affidavit_filing_date'] ??
-                obj['filing_date'] ??
-                obj['date_filed'] ??
-                obj['affidavit_date'])
+              obj['filing_date'] ??
+              obj['date_filed'] ??
+              obj['affidavit_date'])
             : (obj['statement_of_intent_filing_date'] ?? obj['filing_date'] ?? obj['date_filed']),
       );
       const filedOn = dateOf(filedRaw === '' ? null : filedRaw);
@@ -708,11 +705,7 @@ export async function fetchHiCscFinance(
     body,
     url: HI_CSC_AFFIDAVIT_URL,
     status: 200,
-    parts: [
-      HI_CSC_AFFIDAVIT_URL,
-      HI_CSC_EXPENDITURE_AFFIDAVIT_URL,
-      HI_CSC_STATEMENT_OF_INTENT_URL,
-    ],
+    parts: [HI_CSC_AFFIDAVIT_URL, HI_CSC_EXPENDITURE_AFFIDAVIT_URL, HI_CSC_STATEMENT_OF_INTENT_URL],
   });
 }
 

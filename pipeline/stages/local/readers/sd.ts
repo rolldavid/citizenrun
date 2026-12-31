@@ -43,10 +43,6 @@ import {
   readSdVacancyNotices,
 } from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
 import {
-  SD_CHARLES_MIX_TOWNSHIPS,
-  readSdCharlesMixTownships,
-} from '../../../sources/state-local-rosters/small-public-rosters.ts';
-import {
   SD_TRIPP_TOWNSHIP_BOND_MINUTES,
   readSdTrippTownshipBondMinutes,
 } from '../../../sources/state-local-rosters/sd-tripp-bond-minutes.ts';
