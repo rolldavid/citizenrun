@@ -147,7 +147,8 @@ describe('opening the private chats', () => {
       const { chats } = await opened();
       const pass = async (minutes: number): Promise<void> => {
         vi.advanceTimersByTime(minutes * 60_000);
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        // Asked after whatever the clock has asked, and so answered after it.
+        await chats.list(null);
       };
       await pass(5);
       expect(lookFor).not.toHaveBeenCalled();
@@ -160,7 +161,9 @@ describe('opening the private chats', () => {
       });
       tryAll.mockClear();
       await pass(2);
-      expect(lookFor.mock.calls).toEqual(Array(4).fill([chat.chat]));
+      await vi.waitFor(() => {
+        expect(lookFor.mock.calls).toEqual(Array(4).fill([chat.chat]));
+      });
       // Each round of everything would use up one of the few tries a day for the keys of a new device.
       expect(tryAll).not.toHaveBeenCalled();
       await chats.discard({ message });
