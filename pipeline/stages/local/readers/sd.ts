@@ -37,15 +37,25 @@ import {
   readSdSosRegistersOfDeeds,
 } from '../../../sources/state-local-rosters/sd-sos-county-officers.ts';
 import {
+  SD_PUBLIC_NOTICE_MINUTES,
   SD_VACANCY_NOTICES,
+  readSdPublicNoticeMinutes,
   readSdVacancyNotices,
 } from '../../../sources/state-local-rosters/sd-vacancy-notices.ts';
+import {
+  SD_TRIPP_TOWNSHIP_BOND_MINUTES,
+  readSdTrippTownshipBondMinutes,
+} from '../../../sources/state-local-rosters/sd-tripp-bond-minutes.ts';
 import {
   SD_CLARK_COUNTY_COURIER_MINUTES,
   SD_GRANT_COUNTY_REVIEW_MINUTES,
   readSdClarkCountyCourierMinutes,
   readSdGrantCountyReviewMinutes,
 } from '../../../sources/state-local-rosters/sd-weekly-minutes.ts';
+import {
+  SD_CHARLES_MIX_TOWNSHIPS,
+  readSdCharlesMixTownships,
+} from '../../../sources/state-local-rosters/dakota-township-routing.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SD_MANUAL.key, (ctx) => readSouthDakotaManual(ctx)],
@@ -60,9 +70,12 @@ export const READERS: readonly DirectoryReader[] = [
   [SD_SOS_AUDITORS.key, (ctx) => readSdSosAuditors(ctx)],
   [SD_SOS_REGISTERS_OF_DEEDS.key, (ctx) => readSdSosRegistersOfDeeds(ctx)],
   ...countyLocalDirectoryReaders('SD'),
+  [SD_TRIPP_TOWNSHIP_BOND_MINUTES.key, readSdTrippTownshipBondMinutes],
   [SD_VACANCY_NOTICES.key, (ctx) => readSdVacancyNotices(ctx)],
   [SD_GRANT_COUNTY_REVIEW_MINUTES.key, (ctx) => readSdGrantCountyReviewMinutes(ctx)],
   [SD_CLARK_COUNTY_COURIER_MINUTES.key, (ctx) => readSdClarkCountyCourierMinutes(ctx)],
+  [SD_PUBLIC_NOTICE_MINUTES.key, (ctx) => readSdPublicNoticeMinutes(ctx)],
+  [SD_CHARLES_MIX_TOWNSHIPS.key, (ctx) => readSdCharlesMixTownships(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [SD_MANUAL.key];

@@ -600,9 +600,6 @@ describe('Kansas statute pass, county', () => {
       BOARD,
     ],
     [DOUGLAS, 'Douglas County Commissioner, District 5', 'douglas-county-commissioners', BOARD],
-    // 25-2504: the clerk is the county election officer where no election commissioner is.
-    [WALLACE, 'Wallace County Clerk', 'county-clerk', [['election-administration', 2]]],
-    [GREELEY, 'Greeley County Clerk', 'greeley-county-clerk', [['election-administration', 2]]],
     // 19-506: receives the county's money and pays it out only on the board's orders.
     [WALLACE, 'Wallace County Treasurer', 'county-treasurer', [['public-fund-investment', 2]]],
     // 19-811: the charge and custody of the jail.
@@ -682,11 +679,6 @@ describe('Kansas statute pass, county', () => {
     ).toBe(
       'The board of county commissioners of each county shall act as the county board of health for the county.',
     );
-    const clerk = mergedEntry('county-clerk').powers[0];
-    expect([clerk?.citation, clerk?.source_url]).toEqual([
-      'K.S.A. 25-2504',
-      KSA('ch25', '025_025_0004'),
-    ]);
     const prosecutor = mergedEntry('district-attorney-29th-district').powers[0];
     expect([prosecutor?.citation, prosecutor?.source_url]).toEqual([
       'K.S.A. 22a-104(a)',
@@ -714,14 +706,12 @@ describe('Kansas statute pass, county', () => {
     expect(boardDefaults?.has('public-fund-investment')).toBe(false);
     expect(relevance('public-fund-investment')).toBe(2);
     expect(board.every((r) => r.quote !== null)).toBe(true);
-    // The clerk: statewide election rules are not carried (25-2504 names the secretary of state
-    // the chief state election official), and election administration is the clerk's only where
-    // the county has no election commissioner.
+    // The clerk falls back to its national defaults once the definition-only quote is dropped.
     expect(defaults.get('county-clerk')?.get('election-administration')).toBe(3);
     expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
     expect(
       powersOf(WALLACE, 'Wallace County Clerk').map((r): PowerRow => [r.power_id, r.relevance]),
-    ).toEqual([['election-administration', 2]]);
+    ).toEqual([...(defaults.get('county-clerk') ?? new Map<string, number>())]);
     // The sheriff, the prosecutors and the treasurer keep their defaults' relevance, quoted.
     for (const [unit, title, type] of [
       [WALLACE, 'Wallace County Sheriff', 'sheriff'],

@@ -370,6 +370,7 @@ describe('GET /v1/people/:id/record/votes', () => {
   });
 
   it('rejects invalid input and is 404 while records is off', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     await expectEnvelope(await get(m.member.id), 'not_found');
     await on();
     expect(await invalidFields(await get('not-a-uuid'))).toContain('id');

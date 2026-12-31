@@ -195,6 +195,8 @@ describe('Arkansas ADE My School Info school boards reader', () => {
     expect(arCurrentFiscalYear('2027-03-15')).toBe(37);
     expect(arFiscalYearAsOf(36)).toBe('2026-06-30');
     expect(arFiscalYearAsOf(37)).toBe('2027-06-30');
+    expect(arFiscalYearAsOf(36, '2026-12-27')).toBe('2026-06-30');
+    expect(arFiscalYearAsOf(37, '2026-12-27')).toBeNull();
   });
 
   it('parses real official Bentonville FY=36 HTML, ignoring login h1 and COMPARING badge', () => {
@@ -372,7 +374,7 @@ describe('Arkansas ADE My School Info school boards reader', () => {
     expect(fetcher.streamRequests.some((r) => r.url === AR_ADE_DISTRICTS_URL)).toBe(false);
   });
 
-  it('uses FY=37 with asOf 2027-06-30 once FY=37 populates and falls back per-district if needed', async () => {
+  it('uses FY=37 with null asOf while FY=37 is active and falls back per-district if needed', async () => {
     const bucket = createMemoryBucket();
     const fetcher = streamFetcher(bucket, {
       [buildArDetailUrl('0401000', 37)]: { body: BENTONVILLE_FY36_HTML },
@@ -394,7 +396,7 @@ describe('Arkansas ADE My School Info school boards reader', () => {
     const bentonville = result.rows.filter((r) => r.unit.name === 'Bentonville School District');
     const hotSprings = result.rows.filter((r) => r.unit.name === 'Hot Springs School District');
     expect(bentonville).toHaveLength(7);
-    expect(bentonville.every((r) => r.asOf === '2027-06-30')).toBe(true);
+    expect(bentonville.every((r) => r.asOf === null)).toBe(true);
     expect(hotSprings).toHaveLength(6);
     expect(hotSprings.every((r) => r.asOf === '2026-06-30')).toBe(true);
     expect(fetcher.streamRequests.map((r) => r.url)).toEqual([

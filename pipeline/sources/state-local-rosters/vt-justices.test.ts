@@ -1,3 +1,4 @@
+import { VT_TOWN_CANDIDATES } from '../nh-vt-town-candidates.ts';
 import { NE_UNION_SCHOOL_BOARDS_VT } from './ne-union-school-boards.ts';
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
@@ -271,6 +272,8 @@ describe('Vermont justice register', () => {
         VT_SCHOOL_BOARDS_ID,
         NE_UNION_SCHOOL_BOARDS_VT.key,
         VT_TOWN_MEETINGS.key,
+        VT_TOWN_CANDIDATES.key,
+        'vt-town-reports',
         OPEN_DATA_WORKS_OFFICIALS.key,
         'civicpatch-verified-vt',
       ]),

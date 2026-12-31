@@ -1,7 +1,7 @@
 // S07 links and membership can come from different editions. Resolve every link before any
 // receipt, comparison or committee total is assigned. Never create or move a person link here.
 import { financeLinkKey } from '@citizenrun/shared/funding';
-import { cycleOfDate } from './period.ts';
+import { cycleOfDate, cycleOfYear } from './period.ts';
 import type { LinkInputs, LinkBuild, LinkCheckedRow } from './links.ts';
 import { windowPeople } from './windows.ts';
 import type { WindowInputs } from './windows.ts';
@@ -76,12 +76,14 @@ function registered(
 
   // https://www.fec.gov/campaign-finance-data/candidate-master-file-description/
   // C is statutory for this election. Never use F (future), P (prior), or N.
+  // Accept both even-year regular/special elections and odd-year special elections of this cycle.
   const entries = registry.candidates.filter((c) => c.cycle === cycle && c.candidateId === id);
   const cn = entries[0];
   if (
     entries.length !== 1 ||
     cn?.status !== 'C' ||
-    cn.electionYear !== cycle ||
+    cn.electionYear === null ||
+    cycleOfYear(cn.electionYear) !== cycle ||
     (cn.office !== 'H' && cn.office !== 'S') ||
     !id.startsWith(cn.office)
   )
@@ -117,13 +119,22 @@ function registered(
     )
       return false;
     const matches = input.ccl.filter((c) => c.cycle === cycle && c.committeeId === committee);
-    return (
-      matches.length === 1 &&
-      matches[0]?.candidateId === id &&
-      matches[0].candidateElectionYear === cycle &&
-      matches[0].fecElectionYear === cycle &&
-      matches[0].designation === designation
-    );
+    if (matches.length === 0) return false;
+    const electionYears = new Set<number>();
+    return matches.every((match) => {
+      if (
+        match.candidateId !== id ||
+        match.candidateElectionYear === null ||
+        cycleOfYear(match.candidateElectionYear) !== cycle ||
+        match.fecElectionYear !== cycle ||
+        match.designation !== designation ||
+        electionYears.has(match.candidateElectionYear)
+      ) {
+        return false;
+      }
+      electionYears.add(match.candidateElectionYear);
+      return true;
+    });
   });
 }
 

@@ -1,0 +1,10 @@
+{
+  "url": "https://www.westportdemocrats.org/officers-members-2026-2028/",
+  "fetchedAt": "2026-12-27T11:05:00.000Z",
+  "sha256": "1ebabe85cbd6e7fa53a923e1e60043a69f8bef687683aa4893032b35ff0a0ad3",
+  "contentType": "text/html",
+  "originalSha256": "5af1a03c88ccd34c9ec30238f99a1d5457c5777cad7b4853fa439393b7964bf2",
+  "transformations": [
+    "trimmed page to 2026-2028 officers, two districts, and trailing 2024-26 block with synthetic placeholder names"
+  ]
+}

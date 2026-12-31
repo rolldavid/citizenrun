@@ -12,11 +12,17 @@ import {
   ND_MARCH_2027_MEETING,
   ND_MARCH_2028_MEETING,
   classifyPlainsOffice,
+  evaluateDakotaLocalRoleEligibility,
+  evaluateDakotaMissedMeetingPath,
+  evaluateNdRoadMilesDissolutionGuard,
   finalizePlainsCandidates,
+  isBlankDakotaOfficerReturnForm,
   isHeldByDakotaMeetingTurnover,
   isHeldByKsClerkTurnover,
   isNdBiennialTownshipOffice,
   isNdSupervisorLastKnown,
+  reconcileDakotaTownshipEvents,
+  selectAuthoritativeRansomEdition,
   parseKsChaseXlsRows,
   parseKsDickinsonPdf,
   parseKsLeavenworthPdf,
@@ -84,23 +90,23 @@ function pdfRow(cells: readonly (readonly [number, string])[]): PdfLine {
 }
 
 describe('plains county directories register wiring', () => {
-  it('registers all 79 verified North Dakota, South Dakota, and Kansas county directories', () => {
+  it('registers all 84 verified North Dakota, South Dakota, and Kansas county directories', () => {
     const nd = countyLocalDirectories('ND');
     const sd = countyLocalDirectories('SD');
     const ks = countyLocalDirectories('KS');
     expect(nd).toHaveLength(25);
-    expect(sd).toHaveLength(17);
-    expect(ks).toHaveLength(37);
+    expect(sd).toHaveLength(18);
+    expect(ks).toHaveLength(41);
     expect(countyLocalDirectoryReaders('ND')).toHaveLength(25);
-    expect(countyLocalDirectoryReaders('SD')).toHaveLength(17);
-    expect(countyLocalDirectoryReaders('KS')).toHaveLength(37);
+    expect(countyLocalDirectoryReaders('SD')).toHaveLength(18);
+    expect(countyLocalDirectoryReaders('KS')).toHaveLength(41);
     expect([...nd, ...sd, ...ks].every((e) => e.shape === 'plains_county_book')).toBe(true);
     expect(ND_FIVE_SUPERVISOR_TOWNSHIPS.size).toBe(8);
   });
 });
 
 describe('proven freshness guard and stale CMS date trap', () => {
-  it('refuses to emit any names when a directory lacks a proven freshness day', async () => {
+  it('emits undated pages with asOf null and undated note before turnover, and holds them once turnover passes', async () => {
     const entry = makeEntry({
       directory: 'ks-marshall-townships-directory',
       state: 'KS',
@@ -108,20 +114,34 @@ describe('proven freshness guard and stale CMS date trap', () => {
       county_geoid: '20117',
       edition_date: null,
       last_election_date: '2024-11-05',
+      turnover_hold_on: '2027-01-11',
     });
     const html = `
       <table>
         <tr><th>Township</th><th>Trustee</th><th>Treasurer</th><th>Clerk</th></tr>
-        <tr><td>Balderson</td><td>Fred Gee</td><td>Lindsey Hornung</td><td>Kelly Fitzgerald</td></tr>
+        <tr><td>Balderson</td><td>Alice Mercer</td><td>Brian Foster</td><td>Clara Hayes</td></tr>
       </table>`;
-    const result = await parsePlainsCountyDirectoryBytes({
+    const beforeTurnover = await parsePlainsCountyDirectoryBytes({
       entry,
       bytes: Buffer.from(html, 'utf8'),
       sourceUrl: entry.landing_url,
       readOn: '2026-12-27',
     });
-    expect(result.freshnessBlocked).toBe('unproven_freshness');
-    expect(result.rows).toHaveLength(0);
+    expect(beforeTurnover.freshnessBlocked).toBeNull();
+    expect(beforeTurnover.rows).toHaveLength(3);
+    expect(beforeTurnover.rows.every((r) => r.asOf === null)).toBe(true);
+    expect(
+      beforeTurnover.rows.every((r) => r.quote.includes('[undated page; read 2026-12-27]')),
+    ).toBe(true);
+
+    const afterTurnover = await parsePlainsCountyDirectoryBytes({
+      entry,
+      bytes: Buffer.from(html, 'utf8'),
+      sourceUrl: entry.landing_url,
+      readOn: '2027-01-15',
+    });
+    expect(afterTurnover.freshnessBlocked).toBe('unproven_freshness');
+    expect(afterTurnover.rows).toHaveLength(0);
   });
 
   it('refuses stale editions predating the last election', () => {
@@ -865,5 +885,284 @@ describe('reusable plains layout parsers', () => {
     );
     expect(ndTownshipDirs.length).toBeGreaterThanOrEqual(20);
     expect(ndTownshipDirs.every((e) => e.turnover_hold_on === ND_MARCH_2028_MEETING)).toBe(true);
+  });
+});
+
+describe('CR-72: Ransom Cl/Tr abbreviations, flexible Dakota meeting turnover, local nominations/withdrawals, and resident-election holds', () => {
+  it('scopes standalone Cl and Tr abbreviations strictly to the Ransom County workbook signature and keeps blank title rows held', () => {
+    // Without Ransom scope, standalone Cl / Tr stay null
+    expect(classifyPlainsOffice('Cl', 'township', 'ND')).toBeNull();
+    expect(classifyPlainsOffice('Tr', 'township', 'ND')).toBeNull();
+    // With Ransom scope enabled, Cl -> Clerk and Tr -> Treasurer, while Deputy Cl stays excluded
+    expect(classifyPlainsOffice('Cl', 'township', 'ND', { allowRansomShortAbbrev: true })).toEqual({
+      officeTitle: 'Clerk',
+      bodyName: null,
+      role: null,
+    });
+    expect(classifyPlainsOffice('Tr', 'township', 'ND', { allowRansomShortAbbrev: true })).toEqual({
+      officeTitle: 'Treasurer',
+      bodyName: null,
+      role: null,
+    });
+    expect(
+      classifyPlainsOffice('Deputy Cl', 'township', 'ND', { allowRansomShortAbbrev: true }),
+    ).toBeNull();
+
+    // Ransom grid: 4 townships x (Tr + Cl) = 8 abbreviated roles, whitespace unit carries down, blank title row stays held!
+    const grid = [
+      ['Township', 'First', 'Last', '', '', '', '', 'Office'],
+      ['Isley', 'Alex', 'Rivera', '', '', '', '', 'Tr'],
+      ['', 'Jordan', 'Patel', '', '', '', '', 'Cl'],
+      ['Liberty', 'Morgan', 'Chen', '', '', '', '', 'Tr'],
+      ['', 'Taylor', 'Brooks', '', '', '', '', 'Cl'],
+      ['Moore', 'Casey', 'Nguyen', '', '', '', '', 'Tr'],
+      ['', 'Riley', 'Morales', '', '', '', '', 'Cl'],
+      ['Tuller', 'Quinn', 'Foster', '', '', '', '', 'Tr'],
+      ['', 'Avery', 'Collins', '', '', '', '', 'Cl'],
+      ['Elliott', 'Jamie', 'Delgado', '', '', '', '', ''], // Blank title must stay held!
+      ['   ', 'Skyler', 'Alvarez', '', '', '', '', 'Supervisor'], // Whitespace unit carries Elliott
+    ];
+    const parsed = parsePlainsTabularGrid(grid, {
+      state: 'ND',
+      unitKind: 'township',
+      unitCol: 0,
+      nameCols: [1, 2],
+      titleCol: 7,
+      fillDownUnit: true,
+      allowRansomShortAbbrev: true,
+    });
+    expect(parsed).toHaveLength(9); // 8 Cl/Tr rows + 1 Elliott Supervisor; blank-title row dropped!
+    expect(parsed.filter((r) => r.officeTitle === 'Clerk')).toHaveLength(4);
+    expect(parsed.filter((r) => r.officeTitle === 'Treasurer')).toHaveLength(4);
+    expect(parsed.find((r) => r.unitName === 'Elliott')?.holder.full).toBe('Skyler Alvarez');
+
+    // Authoritative edition selection: dated XLSX always wins over undated HTML (never unioned)
+    const chosen = selectAuthoritativeRansomEdition([
+      { format: 'html' as const, editionDate: null, id: 'undated-html' },
+      { format: 'xlsx' as const, editionDate: '2026-08-17', id: 'dated-xlsx' },
+    ]);
+    expect(chosen?.id).toBe('dated-xlsx');
+  });
+
+  it('respects per-township local meeting dates (March 10 / 17 / 18) and preserves longer per-role term ends', () => {
+    // Hay Creek held annual meeting March 10, 2026; a March 12 edition is post-meeting for Hay Creek
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2026-12-30',
+        editionDate: '2026-03-12',
+        lastAnnualMeetingDate: '2026-03-10',
+      }),
+    ).toBe(false);
+    // Apple Creek Treasurer (2026-2028) is preserved on March 16, 2027 while odd-year Clerk (2025-2027) turns over
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Treasurer',
+        readOn: '2027-03-16',
+        editionDate: '2026-12-30',
+        termEnd: '2028-03',
+        localMeetingDate: '2027-03-16',
+      }),
+    ).toBe(false);
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Clerk',
+        readOn: '2027-03-16',
+        editionDate: '2026-12-30',
+        termEnd: '2027-03',
+        localMeetingDate: '2027-03-16',
+      }),
+    ).toBe(true);
+  });
+
+  it('reconciles Hay Creek dual-ballot nominations, Apple Creek unresolved withdrawal, Gibbs no-nomination clerk, and enforces resident-election + missed-meeting guards', () => {
+    // Hay Creek: same nominee on 3-yr and 2-yr remainder ballots -> 5 nominations, 2 distinct results
+    const hayCreek = reconcileDakotaTownshipEvents({
+      township: 'Hay Creek',
+      firstObservedDate: '2026-12-30',
+      records: [
+        {
+          eventKind: 'floor_nominations',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 3,
+          personName: 'Alex Rivera',
+        },
+        {
+          eventKind: 'floor_nominations',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 3,
+          personName: 'Jordan Patel',
+        },
+        {
+          eventKind: 'floor_nominations',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 3,
+          personName: 'Morgan Chen',
+        },
+        {
+          eventKind: 'ballot_result',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 3,
+          personName: 'Alex Rivera',
+        },
+        {
+          eventKind: 'floor_nominations',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 2,
+          personName: 'Jordan Patel',
+        },
+        {
+          eventKind: 'floor_nominations',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 2,
+          personName: 'Taylor Brooks',
+        },
+        {
+          eventKind: 'ballot_result',
+          eventDate: '2026-03-10',
+          role: 'Supervisor',
+          termYears: 2,
+          personName: 'Jordan Patel',
+        },
+      ],
+    });
+    expect(hayCreek.filter((e) => e.eventKind === 'floor_nominations')).toHaveLength(5);
+    expect(
+      hayCreek
+        .filter((e) => e.eventKind === 'ballot_result')
+        .map((e) => [e.personName, e.termYears]),
+    ).toEqual([
+      ['Alex Rivera', 3],
+      ['Jordan Patel', 2],
+    ]);
+
+    // Apple Creek: withdrawn spelling not matching listed nominee stays unresolved_withdrawal (no fuzzy merge!)
+    const appleCreek = reconcileDakotaTownshipEvents({
+      township: 'Apple Creek',
+      firstObservedDate: '2026-12-30',
+      records: [
+        {
+          eventKind: 'pre_meeting_submission',
+          eventDate: '2026-03-17',
+          role: 'Supervisor',
+          termYears: 3,
+          personName: 'Casey Nguyen',
+          isDraft: true,
+        },
+        {
+          eventKind: 'withdrawal',
+          eventDate: '2026-03-17',
+          role: 'Supervisor',
+          termYears: 3,
+          personName: 'Kasey Ngyuen',
+          isDraft: true,
+        },
+        {
+          eventKind: 'pre_meeting_submission',
+          eventDate: '2026-03-17',
+          role: 'Treasurer',
+          termYears: 2,
+          personName: 'Riley Morales',
+          isDraft: true,
+        },
+      ],
+    });
+    expect(appleCreek.find((e) => e.eventKind === 'withdrawal')?.status).toBe(
+      'unresolved_withdrawal',
+    );
+    expect(appleCreek.find((e) => e.role === 'Treasurer')?.infersUnopposed).toBe(false);
+
+    // Gibbs: zero clerk nominations -> unresolved_outcome (never promotes meeting clerk or infers vacancy); mill levy excluded
+    const gibbs = reconcileDakotaTownshipEvents({
+      township: 'Gibbs',
+      firstObservedDate: '2026-12-30',
+      records: [
+        { eventKind: 'audit_meeting', eventDate: '2026-03-10' },
+        { eventKind: 'no_nominations', eventDate: '2026-03-18', role: 'Clerk', termYears: 2 },
+        { eventKind: 'mill_levy', eventDate: '2026-03-18', voteCount: 20 },
+      ],
+    });
+    expect(gibbs).toHaveLength(2);
+    expect(gibbs[1]).toMatchObject({
+      role: 'Clerk',
+      status: 'unresolved_outcome',
+      promotesMeetingClerk: false,
+      infersVacancyFromSilence: false,
+    });
+
+    // Blank officer return form rejected
+    expect(
+      isBlankDakotaOfficerReturnForm(
+        'CERTIFICATION OF TOWNSHIP OFFICERS\nSupervisor: ______________\nClerk: ______________',
+      ),
+    ).toBe(true);
+
+    // Landowner-only, mixed-authority zoning, ex-officio overlap, and unverified assessor stay ON HOLD
+    expect(
+      evaluateDakotaLocalRoleEligibility({
+        role: 'Drainage Trustee',
+        voterEligibility: 'landowner_only',
+      }),
+    ).toMatchObject({ disposition: 'hold', reason: 'landowner_only_hold' });
+    expect(
+      evaluateDakotaLocalRoleEligibility({
+        role: 'Zoning Commission Member',
+        voterEligibility: 'resident_elector',
+        statutorySelectionMethod: 'appointed_or_conflict',
+      }),
+    ).toMatchObject({ disposition: 'hold', reason: 'statutory_authority_conflict' });
+    expect(
+      evaluateDakotaLocalRoleEligibility({
+        role: 'Zoning Ex-Officio Supervisor',
+        voterEligibility: 'resident_elector',
+        isExOfficioOverlap: true,
+      }),
+    ).toMatchObject({ disposition: 'hold', reason: 'ex_officio_overlap_excluded' });
+    expect(
+      evaluateDakotaLocalRoleEligibility({
+        role: 'Township Assessor',
+        voterEligibility: 'resident_elector',
+        statutorySelectionMethod: 'unknown',
+      }),
+    ).toMatchObject({ disposition: 'hold', reason: 'assessor_method_unknown' });
+
+    // Missed-meeting & SD petition branch + road-miles dissolution safeguard
+    expect(
+      evaluateDakotaMissedMeetingPath({
+        state: 'SD',
+        explicitMissedMeetingRecord: false,
+        sdPetitionOrdinanceVerified: false,
+      }),
+    ).toMatchObject({
+      missedMeetingProven: false,
+      specialCallEligibleAfterDays: 10,
+      specialNoticeMinDays: 5,
+      countyAppointmentAfterDays: 30,
+      oathClockBasis: 'ten_days_after_official_notice',
+      sdPetitionWindow: {
+        vacancyNoticesEndBy: '2027-01-16',
+        petitionFilingCutoff: '2027-02-05T17:00',
+        keepBothBranchesAlive: true,
+      },
+    });
+    expect(
+      evaluateNdRoadMilesDissolutionGuard({
+        priorQuarterMiles: 0,
+        currentQuarterMiles: 0,
+        hasOfficialDissolutionProof: false,
+      }).canMarkDissolved,
+    ).toBe(false);
   });
 });

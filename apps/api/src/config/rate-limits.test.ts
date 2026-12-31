@@ -67,6 +67,9 @@ describe('rate-limit policies', () => {
         { subject: 'ip', action: 'auth_verify', limit: 60, window: '1h', store: 'db' },
       ],
       'auth.nonce': [{ subject: 'ip', action: 'auth_nonce', limit: 60, window: '1h', store: 'db' }],
+      'auth.passkeyChallenge': [
+        { subject: 'ip', action: 'auth_passkey_challenge', limit: 120, window: '1h', store: 'db' },
+      ],
       'auth.token': [{ subject: 'ip', action: 'auth_token', limit: 60, window: '1h', store: 'db' }],
       'auth.restoreKey': [
         { subject: 'user', action: 'restore_key', limit: 20, window: '1h', store: 'db' },

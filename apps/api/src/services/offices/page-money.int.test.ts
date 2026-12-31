@@ -22,6 +22,7 @@ import {
   insertCandidateLink,
   insertSpending,
   insertWorkedExamples,
+  turnFundingOff,
   turnFundingOn,
 } from '../funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../funding/testing/worked-examples.ts';
@@ -88,6 +89,7 @@ const moneyOf = (record: TrackRecord) => [
 
 describe('money on the office, candidate list and person answers', () => {
   it('is off for everyone while the switch is off, and a browser may keep the answer', async () => {
+    await turnFundingOff(testApp);
     const { detail, cache } = await office();
     expect(detail.candidates.map((c) => moneyOf(c.trackRecord))).toEqual([
       ['off', null],

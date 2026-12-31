@@ -240,6 +240,10 @@ describe('GET /v1/corrections', () => {
   });
 
   it('switch off is 404', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      funding: false,
+      records: false,
+    });
     await linkWithdrawn('2026-11-02');
     const off = await get();
     expect(off.status).toBe(404);
@@ -253,6 +257,10 @@ describe('GET /v1/corrections', () => {
   });
 
   it('no-store', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      funding: false,
+      records: false,
+    });
     await expectEnvelope(await get(), 'not_found');
     await turnFundingOn(testApp);
     await expectEnvelope(await get('?limit=0'), 'invalid_request');
@@ -462,6 +470,10 @@ describe('GET /v1/corrections with the record', () => {
   }
 
   it('both off is 404', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      funding: false,
+      records: false,
+    });
     await measureChange('2026-11-02');
     const off = await get();
     expect(off.status).toBe(404);
@@ -471,6 +483,10 @@ describe('GET /v1/corrections with the record', () => {
   });
 
   it('records on and funding off lists the record items only', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      funding: false,
+      records: true,
+    });
     await linkWithdrawn('2026-11-03');
     await platformChange('2026-11-01', true);
     await measureChange('2026-11-02');

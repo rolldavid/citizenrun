@@ -124,6 +124,7 @@ describe('GET /v1/records/coverage', () => {
   });
 
   it('envelope on every error', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     await expectEnvelope(await get(), 'not_found');
     await turnOn();
     await expectEnvelope(await get('?scope=nc'), 'invalid_request');
@@ -154,6 +155,7 @@ describe('GET /v1/records/coverage', () => {
   });
 
   it('switch off is 404', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     const off = await get();
     expect(off.status).toBe(404);
     const offText = await off.text();
@@ -164,6 +166,7 @@ describe('GET /v1/records/coverage', () => {
   });
 
   it('no-store', async () => {
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     await expectEnvelope(await get(), 'not_found');
     await turnOn();
     await okBody(await get());

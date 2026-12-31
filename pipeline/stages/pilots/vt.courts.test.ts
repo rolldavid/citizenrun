@@ -267,10 +267,10 @@ describe('Vermont courts fragment', () => {
     // `placeholder: true` entry's office, with one seat, no term (its act-on fields are null) and
     // the justices' elections.
     expect(view(BRUNSWICK)).toEqual([
-      [jp('Brunswick town'), 'trial-judge', 1, true, 'tiger:cousub:5000910075', null],
+      [jp('Brunswick town'), 'trial-judge', 1, true, 'tiger:cousub:5000910075', 2],
     ]);
     expect(view(CANAAN)).toEqual([
-      [jp('Canaan town'), 'trial-judge', 1, true, 'tiger:cousub:5000911800', null],
+      [jp('Canaan town'), 'trial-judge', 1, true, 'tiger:cousub:5000911800', 2],
     ]);
     expect(electionView(BRUNSWICK, jp('Brunswick town'))).toEqual([
       ['2026-11-03', 'general', null],

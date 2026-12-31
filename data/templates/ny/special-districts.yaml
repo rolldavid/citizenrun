@@ -1092,3 +1092,130 @@ special_districts:
         - census:251389
         - census:251390
     offices: []
+  - key: 'long-island-park-district'
+    enabling_statute:
+      value: 'N.Y. Town Law art. 13 and Nassau County Civil Divisions Act (elected Long Island park districts)'
+      source_url: 'https://www.mattituckparks.gov/about-mattituck-park-district'
+      quote: 'Board of Park Commissioners elected by voters of the park district.'
+      citation: 'N.Y. Town Law art. 13; Nassau County Civil Divisions Act'
+    elected:
+      value: true
+      source_url: 'https://www.gnparksny.gov/150/Board-of-Commissioners'
+      quote: 'Board of Commissioners elected by district voters for three-year terms.'
+      citation: 'N.Y. Town Law art. 13; Nassau County Civil Divisions Act'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns: []
+      unit_keys:
+        - 'ny_li:mattituck-park-district'
+        - 'ny_li:cutchogue-new-suffolk-park-district'
+        - 'ny_li:orient-east-marion-park-district'
+        - 'ny_li:great-neck-park-district'
+        - 'ny_li:manhasset-park-district'
+    offices:
+      - key: 'long-island-park-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Park Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.gnparksny.gov/150/Board-of-Commissioners'
+            quote: 'Three elected park commissioners serving staggered three-year terms.'
+            citation: 'N.Y. Town Law art. 13; Nassau County Civil Divisions Act'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.gnparksny.gov/150/Board-of-Commissioners'
+          quote: 'Three elected park commissioners.'
+          citation: 'N.Y. Town Law art. 13; Nassau County Civil Divisions Act'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.gnparksny.gov/150/Board-of-Commissioners'
+          quote: 'Three-year staggered terms.'
+          citation: 'N.Y. Town Law art. 13; Nassau County Civil Divisions Act'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
+        schedule: 'ny_district_fire'
+        track_set: 'ny_district_fire'
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: null
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6'
+          note: 'Long Island special park district commissioner elections are nonpartisan annual December elections.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'nassau-sanitary-district'
+    enabling_statute:
+      value: 'Nassau County Civil Divisions Act art. 1 (elected sanitary districts)'
+      source_url: 'https://sani2.com/document/78582'
+      quote: 'Board of Commissioners of Hempstead Sanitary District 2.'
+      citation: 'Nassau County Civil Divisions Act art. 1'
+    elected:
+      value: true
+      source_url: 'https://sani2.com/document/78582'
+      quote: 'Board of Commissioners elected by voters of the sanitary district.'
+      citation: 'Nassau County Civil Divisions Act art. 1'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns: []
+      unit_keys:
+        - 'ny_li:hempstead-sanitary-district-2'
+    offices:
+      - key: 'nassau-sanitary-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 5
+          source_url: 'https://sani2.com/document/78582'
+          quote: 'Commissioners elected for staggered terms under the Nassau County Civil Divisions Act.'
+          citation: 'Nassau County Civil Divisions Act art. 1'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO4/'
+          quote: 'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.'
+          citation: 'N.Y. Public Officers Law § 4(1)'
+        schedule: 'ny_district_fire'
+        track_set: 'ny_district_fire'
+        partisan:
+          value: false
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: null
+          citation: 'New York Department of State, Local Government Handbook (2024), § 10.1.6'
+          note: 'Nassau County sanitary district commissioner elections are nonpartisan.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://sani2.com/document/78582'
+        seat_count_known: false

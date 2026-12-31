@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { passkeys, sessions } from '@citizenrun/db';
+import { chatCopyPieces, passkeys, sessions } from '@citizenrun/db';
 import {
   fakeHash,
   fakeSealed,
@@ -9,6 +9,8 @@ import {
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
 import type { FakeEntry } from '@citizenrun/db/testing';
+import { PROTECTED_BYTES_MAX, PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
+import { COPY_WRITE_BYTES } from '@citizenrun/messaging/server/protected';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -265,6 +267,57 @@ describe('the sealed copy', () => {
     expect([pieces.length, pieces[0]?.number, pieces[0]?.data, more]).toEqual([1, 2, null, true]);
     const file = await fetchPresignedGet(pieces[0]?.url ?? '');
     expect(Buffer.from(file.body).equals(bytes)).toBe(true);
+  });
+});
+
+describe('a piece', () => {
+  const sized = (phone: TestPhone, number: number, revision: number, bytes: number) => ({
+    ...{ number, revision, key: 1 },
+    data: wire(sealedPiece(phone, { number, revision, key: 1, bytes })),
+  });
+  const storedOf = () =>
+    getTestDb()
+      .select({ number: chatCopyPieces.number, revision: chatCopyPieces.revision })
+      .from(chatCopyPieces)
+      .where(eq(chatCopyPieces.state, 'stored'))
+      .orderBy(chatCopyPieces.number);
+  const at = (...of: [number: number, revision: number][]) =>
+    of.map(([number, revision]) => ({ number, revision }));
+
+  it('goes only with the front that names it, which may come alone', async () => {
+    const { ann } = await withCopy();
+    const writes = (...pieces: object[]) => ann.post('/chat-copy/pieces', { pieces });
+    const before = await copiesOf(ann);
+    for (const alone of [
+      [piece(ann, 2, 1)],
+      [piece(ann, 1, 2)],
+      [piece(ann, 1, 2), piece(ann, 2, 1)],
+    ]) {
+      await refused(await writes(...alone), 'invalid_request');
+      expect(await storedOf()).toEqual(at([0, 1], [1, 1]));
+    }
+    expect(await copiesOf(ann)).toEqual(before);
+    expect((await writes(piece(ann, 0, 2))).status).toBe(204);
+    expect(await storedOf()).toEqual(at([0, 2], [1, 1]));
+    expect((await writes(piece(ann, 1, 2), piece(ann, 0, 3))).status).toBe(204);
+    expect(await storedOf()).toEqual(at([0, 3], [1, 2]));
+  });
+
+  it('fits with its front into one request, however large the two are', async () => {
+    const { ann } = await withCopy();
+    const writes = (...pieces: object[]) => ann.post('/chat-copy/pieces', { pieces });
+    const { copyPiece: largest } = PROTECTED_BYTES_MAX;
+    const { archiveFrontBytes: front } = PROTECTED_LIMITS;
+    expect((await writes(sized(ann, 1, 2, largest), sized(ann, 0, 2, front))).status).toBe(204);
+    expect((await writes(sized(ann, 1, 3, largest), sized(ann, 0, 3, largest))).status).toBe(204);
+    // Two pieces of a client that counts 128 KB before it seals them.
+    const two = [sized(ann, 1, 4, 46 * 1024), sized(ann, 2, 1, 46 * 1024)];
+    expect((await writes(...two, sized(ann, 0, 4, front))).status).toBe(204);
+    const rest = COPY_WRITE_BYTES - 2 * largest;
+    const over = [sized(ann, 1, 5, largest), sized(ann, 2, 2, rest + 1)];
+    await refused(await writes(...over, sized(ann, 0, 5, largest)), 'payload_too_large');
+    const most = [sized(ann, 1, 5, largest), sized(ann, 2, 2, rest)];
+    expect((await writes(...most, sized(ann, 0, 5, largest))).status).toBe(204);
   });
 });
 

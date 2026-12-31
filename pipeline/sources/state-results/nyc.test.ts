@@ -3,7 +3,14 @@ import type { ParseContext, ContestOffice } from '../../filings/types.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { resolveResultContest } from './contest.ts';
 import { runStateResults } from './index.ts';
-import { nycRecaps, nycSource, readNycRecap } from './nyc.ts';
+import {
+  nycRecaps,
+  nycSource,
+  parseNycCanvassersMinutesMotions,
+  readNycRecap,
+  reconcileNycFinanceBallotMember,
+  reconcileNycSpecialElectionProof,
+} from './nyc.ts';
 import { ResultsFormatError } from './types.ts';
 
 const day = '2025-11-04';
@@ -199,5 +206,79 @@ describe('NYC district-wide certified canvasses', () => {
     expect(fetcher.requests.at(-1)?.url).toBe(mayor.url);
     expect((await runStateResults(ctx, 'NY', input)).rows).toEqual(complete.rows);
     expect(fetcher.requests).toHaveLength(62);
+  });
+
+  it('CR-50: recovers District 44 special certificate and recertification motions independently of missing 404 recap and keeps terminated finance committees on ballot tracks', () => {
+    const minutes = [
+      'Motion to reopen the 44th Council District March 25, 2025 Special Election, confirm audit, and unanimously adopt the revised canvass.',
+      '',
+      'Motion to reopen the 51st Council District April 29, 2025 Special Election and adopt the revised canvass.',
+    ].join('\n');
+
+    const motions = parseNycCanvassersMinutesMotions(minutes, '2025-05-13');
+    expect(motions).toHaveLength(2);
+    expect(motions.map((m) => [m.district, m.meetingDate, m.action])).toEqual([
+      [44, '2025-05-13', 'revised_canvass_adopted'],
+      [51, '2025-05-13', 'revised_canvass_adopted'],
+    ]);
+
+    const d44Motion = motions.find((m) => m.district === 44) ?? null;
+    const proof = reconcileNycSpecialElectionProof({
+      district: 44,
+      specialElectionDate: '2025-03-25',
+      specialCycle: '2025A',
+      contestListEntries: [
+        { financeRef: '336', matchQuality: 'full_name' },
+        { financeRef: '338', matchQuality: 'surname_only' },
+      ],
+      councilCertificate: {
+        fileId: 'M 0120-2025',
+        receiptDate: '2025-04-24',
+        attachmentHttpStatus: 410,
+        publicTitleAvailable: true,
+      },
+      canvassersMotion: d44Motion,
+      resultsRecapHttpStatus: 404,
+      currentDirectoryMatchesCertificate: true,
+    });
+    expect(proof).toEqual({
+      district: 44,
+      specialElectionDate: '2025-03-25',
+      specialCycle: '2025A',
+      matchedFinanceRefs: ['336'],
+      heldSurnameOnlyRefs: ['338'],
+      certificateFileId: 'M 0120-2025',
+      certificateReceivedDate: '2025-04-24',
+      certificateAttachmentStatus: 410,
+      swearingInInferredFromReceipt: false,
+      recertificationDate: '2025-05-13',
+      resultsRecapStatus: 404,
+      voteTotalsKnown: false,
+      revisionDeltaKnown: false,
+      subsequentGeneralBackfillsSpecialVotes: false,
+      currentMemberVerified: true,
+    });
+
+    // District 3 May 21-22 terminated committee still appears on June 23 Democratic primary;
+    // general fusion party lines never overwrite personal member affiliation; surname-only diffs stay in review.
+    const d3Terminated = reconcileNycFinanceBallotMember({
+      candidateName: 'Alex Rivera',
+      officeSlug: 'ny-new-york-city-council-member-district-3',
+      cycle: '2026',
+      financeRegistration: { terminated: true },
+      onPrimaryRcvRecap: true,
+      generalBallotPartyLines: ['Democratic', 'Working Families'],
+      directoryMemberName: 'Alex M. Rivera',
+    });
+    expect(d3Terminated).toMatchObject({
+      financeRegistered: true,
+      financeTerminated: true,
+      financeTerminationRemovesFromBallot: false,
+      onPrimaryBallot: true,
+      winnerInferredFromRcvRoundOne: false,
+      generalBallotLines: ['Democratic', 'Working Families'],
+      memberAffiliationTransferredFromBallotLine: false,
+      directoryMatchStatus: 'review_candidate',
+    });
   });
 });

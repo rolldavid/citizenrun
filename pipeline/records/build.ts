@@ -59,8 +59,11 @@ import {
   earlierOfficeQueue,
   formerMemberships,
   serviceWindows,
+  verifiedCrossIdPriorOfficeLinks,
   verifiedPriorOfficeWindows,
 } from './build-prior-office.ts';
+import type { VerifiedCrossId } from './build-prior-office.ts';
+import { loadVerifiedCrossIds } from './cross-ids.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
 import { buildAttendance, copyCommittees, termFacts } from './build-service.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
@@ -166,6 +169,8 @@ export type RecordsBuildOptions = {
    * root (`fixtureRoot`) when absent.
    */
   readonly localFiles?: Pick<RecordsLocalFiles, 'legistarClients' | 'priorOffice'>;
+  /** Verified 1-to-1 `openstates` <-> `bioguide` cross-IDs; loaded from stored bucket datasets when absent. */
+  readonly crossIds?: readonly VerifiedCrossId[];
 };
 
 export { RECENT_VOTE_DAYS, recentFrom, withRecentRollCalls };
@@ -385,6 +390,7 @@ async function prepareBuild(ctx: RunContext, scopes: readonly string[], opts: Re
     priorOffice: localFiles.priorOffice,
   };
   const earlier = earlierOfficeInputs(files, people, inputs.bodies);
+  const crossIds = opts.crossIds ?? (await loadVerifiedCrossIds(ctx, rows.legislatureEdition));
   const membership = membershipInputs(rows, inputs.bodies);
   return {
     inputs,
@@ -392,6 +398,7 @@ async function prepareBuild(ctx: RunContext, scopes: readonly string[], opts: Re
     people,
     files,
     earlier,
+    crossIds,
     terms,
     membership,
     service: stateService(rows, ctx.today),
@@ -577,18 +584,32 @@ async function buildScope(
         personKey: vote.person_key,
         option: vote.option,
       }));
-    // 2.6a The reviewed earlier-office links of this body, before the known-people filter: the
-    // earlier key's votes and service inside the reviewed dates become the person's.
+    // 2.6a The reviewed earlier-office links of this body plus verified 1-to-1 cross-ID links
+    // (`openstates` <-> `bioguide`), before the known-people filter: the earlier key's votes and
+    // service inside the window become the person's.
     const rollCallDates = new Map(inWindow.map((row) => [row.source_key, row.vote_date]));
-    const applied = applyBodyLinks({
+    const current = currentOfficesOf(people, entry);
+    const bodyService =
+      entry.tier === 'congress'
+        ? serviceFromVotes(chamberRollCalls, asMembersVotes(bodyVotes))
+        : serviceWindows(ingest.members.filter((row) => row.body_key === entry.key));
+    const autoCrossLinks = verifiedCrossIdPriorOfficeLinks({
       bodyKey: entry.key,
-      links: earlier.links,
+      crossIds: prepared.crossIds,
       votes: bodyVotes,
       rollCallDates,
-      service:
-        entry.tier === 'congress'
-          ? serviceFromVotes(chamberRollCalls, asMembersVotes(bodyVotes))
-          : serviceWindows(ingest.members.filter((row) => row.body_key === entry.key)),
+      service: bodyService,
+      known: people.known,
+      currentInBody: current,
+      currentHolders: earlier.current,
+      reviewed: earlier.links,
+    });
+    const applied = applyBodyLinks({
+      bodyKey: entry.key,
+      links: [...earlier.links, ...autoCrossLinks],
+      votes: bodyVotes,
+      rollCallDates,
+      service: bodyService,
       known: people.known,
     });
     linkCounts.links_applied += applied.counts.links_applied;
@@ -597,7 +618,6 @@ async function buildScope(
     // 2.6 Only people the loader can resolve.
     const keptVotes = applied.votes.filter((vote) => knownPerson(people, vote.person_key));
     // 2.7 Members.
-    const current = currentOfficesOf(people, entry);
     const earliest = inWindow.reduce<string | null>(
       (n, row) => (n === null || row.vote_date < n ? row.vote_date : n),
       null,
@@ -616,12 +636,18 @@ async function buildScope(
       ...(pastTerms === undefined ? {} : { pastTerms }),
       reviewed: applied.windows,
     });
+    const currentSince = new Map<string, string>();
+    for (const [personKey, officeKey] of current) {
+      const since = people.currentSince(personKey, officeKey);
+      if (since !== null) currentSince.set(personKey, since);
+    }
     const members = buildBodyMembers({
       body: { key: entry.key, windowFrom: windowFrom ?? earliest ?? ctx.today },
       chamberRollCalls,
       votes: asMembersVotes(keptVotes),
       service: applied.service,
       current,
+      currentSince,
       priorOffice,
     });
     // State service rows in the ingest are linked-voters only. Count a missing current holder

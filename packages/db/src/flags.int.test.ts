@@ -165,8 +165,6 @@ describe('createFlagReader', () => {
   it('every switch reads its launch value', async () => {
     const flags = createFlagReader(getTestDb(), new FakeClock());
     const offAtLaunch: readonly string[] = [
-      'funding_on',
-      'records_on',
       'topic_lines_on',
       'disclosures_on',
       'lobbying_on',
@@ -185,7 +183,7 @@ describe('createFlagReader', () => {
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));
     }
-    expect(KILL_SWITCH_KEYS.filter((key) => !offAtLaunch.includes(key))).toHaveLength(8);
+    expect(KILL_SWITCH_KEYS.filter((key) => !offAtLaunch.includes(key))).toHaveLength(10);
     expect(await flags.outsideMediaSeen()).toBe(false);
   });
 
@@ -216,13 +214,13 @@ describe('createFlagReader', () => {
   it('invalidate reloads at once', async () => {
     const db = getTestDb();
     const flags = createFlagReader(db, new FakeClock());
-    expect(await flags.isOn('funding_on')).toBe(false);
-    expect((await flags.stateRule('TX'))?.signup).toBe('allow');
-    await db.execute(sql`update app_flags set enabled = true where key = 'funding_on'`);
-    await db.execute(sql`update state_rules set signup = 'withhold' where state = 'TX'`);
-    expect(await flags.isOn('funding_on')).toBe(false);
-    flags.invalidate();
     expect(await flags.isOn('funding_on')).toBe(true);
+    expect((await flags.stateRule('TX'))?.signup).toBe('allow');
+    await db.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
+    await db.execute(sql`update state_rules set signup = 'withhold' where state = 'TX'`);
+    expect(await flags.isOn('funding_on')).toBe(true);
+    flags.invalidate();
+    expect(await flags.isOn('funding_on')).toBe(false);
     expect((await flags.stateRule('TX'))?.signup).toBe('withhold');
   });
 
@@ -266,12 +264,12 @@ describe('createFlagReader', () => {
     });
     const clock = new FakeClock();
     const flags = createFlagReader(flaky, clock);
-    expect(await flags.isOn('funding_on')).toBe(false);
-    await real.execute(sql`update app_flags set enabled = true where key = 'funding_on'`);
+    expect(await flags.isOn('funding_on')).toBe(true);
+    await real.execute(sql`update app_flags set enabled = false where key = 'funding_on'`);
     clock.advance(FLAG_CACHE_MS);
     failNext = true;
     await expect(flags.isOn('funding_on')).rejects.toThrow('fixture load failure');
-    expect(await flags.isOn('funding_on')).toBe(true);
+    expect(await flags.isOn('funding_on')).toBe(false);
   });
 });
 

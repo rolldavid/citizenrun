@@ -772,7 +772,7 @@ describe('presentActivityRow', () => {
       ['way_in_removed', 'A way to sign in was removed from your account.'],
     ] as const) {
       const row = rowOf(notice(kind, 'user'));
-      expect(presentActivityRow(row, t, ctx, 'day')?.accessibleText).toBe(sentence);
+      expect(presentActivityRow(row, t, ctx)?.accessibleText).toBe(sentence);
     }
   });
 

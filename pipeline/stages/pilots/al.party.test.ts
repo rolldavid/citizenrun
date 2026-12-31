@@ -222,11 +222,13 @@ describe('Alabama party family', () => {
       [ELMORE_REPUBLICAN, 'Elmore County Republican Party'],
       [MADISON_DEMOCRATIC, 'Madison County Democratic Party'],
       [MADISON_REPUBLICAN, 'Madison County Republican Party'],
+      ['party:AL:state:democratic', 'Alabama Democratic Party'],
+      ['party:AL:state:republican', 'Alabama Republican Party'],
     ]);
     // Each county party gets one office of each committee entry, of one seat (the committee sets
     // its seats, § 17-13-44), chosen on the primary ballot (§ 17-13-45), with no term any source
     // states, on the county party's own district.
-    for (const [key, name] of parties) {
+    for (const [key, name] of parties.filter(([k]) => !(k ?? '').includes(':state:'))) {
       const view = officesOf(run, key ?? '')
         .map((o) => [
           o.title,
@@ -256,7 +258,9 @@ describe('Alabama party family', () => {
         ],
       ]);
     }
-    const partyRefs = run.expand.officeRefs.filter((r) => r.jurisdiction_kind === 'party');
+    const partyRefs = run.expand.officeRefs.filter(
+      (r) => r.jurisdiction_kind === 'party' && !r.jurisdiction_key.includes(':state:'),
+    );
     expect([...new Set(partyRefs.map((r) => r.template_key))].sort()).toEqual(PARTY_KEYS);
     for (const office of run.expand.offices.filter((o) =>
       o.jurisdiction_key.startsWith('party:'),

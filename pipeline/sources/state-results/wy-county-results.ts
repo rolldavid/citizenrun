@@ -51,7 +51,10 @@ export const SOURCE_IDS = ['wy-county-results'] as const;
 export const WY_COUNTY_SOURCE_ID = 'wy-county-results' as const;
 
 export type WyCountyTextFormat =
-  'rotated_precinct_table' | 'portrait_precinct_summary' | 'albany_recount_summary';
+  | 'rotated_precinct_table'
+  | 'portrait_precinct_summary'
+  | 'albany_recount_summary'
+  | 'primary_pbp_precinct_committees';
 
 export type WyCountyTextSource = {
   readonly key: string;
@@ -66,6 +69,75 @@ export type WyCountyTextSource = {
   /** True when the file is a verified official recount packet whose cover memo quotes an earlier unofficial tally. */
   readonly officialRecountCoverMemo?: boolean | undefined;
 };
+
+export const WY_PRIMARY_2026_DATE = '2026-08-18' as const;
+export const WY_PRIMARY_PBP_BASE_URL =
+  'https://sos.wyo.gov/Elections/Docs/2026/Results/Primary/' as const;
+export const WY_PRIMARY_PBP_TBC_COUNTIES: ReadonlySet<string> = new Set(['Lincoln', 'Platte']);
+
+const WY_ALL_COUNTIES: readonly { readonly name: string; readonly fips: string }[] = Object.freeze([
+  { name: 'Albany', fips: '56001' },
+  { name: 'Big Horn', fips: '56003' },
+  { name: 'Campbell', fips: '56005' },
+  { name: 'Carbon', fips: '56007' },
+  { name: 'Converse', fips: '56009' },
+  { name: 'Crook', fips: '56011' },
+  { name: 'Fremont', fips: '56013' },
+  { name: 'Goshen', fips: '56015' },
+  { name: 'Hot Springs', fips: '56017' },
+  { name: 'Johnson', fips: '56019' },
+  { name: 'Laramie', fips: '56021' },
+  { name: 'Lincoln', fips: '56023' },
+  { name: 'Natrona', fips: '56025' },
+  { name: 'Niobrara', fips: '56027' },
+  { name: 'Park', fips: '56029' },
+  { name: 'Platte', fips: '56031' },
+  { name: 'Sheridan', fips: '56033' },
+  { name: 'Sublette', fips: '56035' },
+  { name: 'Sweetwater', fips: '56037' },
+  { name: 'Teton', fips: '56039' },
+  { name: 'Uinta', fips: '56041' },
+  { name: 'Washakie', fips: '56043' },
+  { name: 'Weston', fips: '56045' },
+]);
+
+export type WyCountyPrimaryPbPSource = WyCountyTextSource & {
+  readonly countyName: string;
+  readonly format: 'primary_pbp_precinct_committees';
+  readonly tbcSuffix: boolean;
+};
+
+/**
+ * Builds the Wyoming Secretary of State 2026 County Primary Precinct-by-Precinct PDF URL
+ * (`2026_<County>_County_Primary_PbP.pdf`, with `_TBC` suffix for Lincoln and Platte).
+ */
+export function buildWy2026PrimaryPbPUrl(countyName: string): string {
+  const base = countyName
+    .trim()
+    .replace(/\s+County$/iu, '')
+    .replace(/\s+/gu, ' ');
+  const token = base.replace(/\s+/gu, '_');
+  const suffix = WY_PRIMARY_PBP_TBC_COUNTIES.has(base) ? '_TBC' : '';
+  return `${WY_PRIMARY_PBP_BASE_URL}2026_${token}_County_Primary_PbP${suffix}.pdf`;
+}
+
+/** Full 23-county catalog of 2026 Wyoming Secretary of State Primary PbP PDFs. */
+export const WY_2026_PRIMARY_PBP_SOURCES: readonly WyCountyPrimaryPbPSource[] = Object.freeze(
+  WY_ALL_COUNTIES.map(({ name, fips }) => {
+    const slug = name.toLowerCase().replace(/\s+/gu, '-');
+    return {
+      key: `${slug}-2026-primary-pbp`,
+      county: `${name} County`,
+      countyName: name,
+      countyFips: fips,
+      electionDate: WY_PRIMARY_2026_DATE,
+      url: buildWy2026PrimaryPbPUrl(name),
+      host: 'sos.wyo.gov',
+      format: 'primary_pbp_precinct_committees' as const,
+      tbcSuffix: WY_PRIMARY_PBP_TBC_COUNTIES.has(name),
+    };
+  }),
+);
 
 /** The four official Wyoming county text PDFs read directly instead of scans. */
 export const WY_COUNTY_TEXT_SOURCES: readonly WyCountyTextSource[] = Object.freeze([
@@ -113,12 +185,21 @@ export const WY_COUNTY_GENERAL_DATES: readonly string[] = Object.freeze(
   [...new Set(WY_COUNTY_TEXT_SOURCES.map((entry) => entry.electionDate))].sort(),
 );
 
+export const WY_ALL_COUNTY_SOURCES: readonly WyCountyTextSource[] = Object.freeze([
+  ...WY_COUNTY_TEXT_SOURCES,
+  ...WY_2026_PRIMARY_PBP_SOURCES,
+]);
+
+export const WY_COUNTY_ALL_DATES: readonly string[] = Object.freeze(
+  [...new Set(WY_ALL_COUNTY_SOURCES.map((entry) => entry.electionDate))].sort(),
+);
+
 const WY_SOURCE_BY_KEY: ReadonlyMap<string, WyCountyTextSource> = new Map(
-  WY_COUNTY_TEXT_SOURCES.map((entry) => [entry.key, entry]),
+  WY_ALL_COUNTY_SOURCES.map((entry) => [entry.key, entry]),
 );
 
 const WY_SOURCE_BY_URL: ReadonlyMap<string, WyCountyTextSource> = new Map(
-  WY_COUNTY_TEXT_SOURCES.map((entry) => [entry.url, entry]),
+  WY_ALL_COUNTY_SOURCES.map((entry) => [entry.url, entry]),
 );
 
 export type WyCountyParseResult = {
@@ -130,6 +211,7 @@ export type WyCountyParseResult = {
   readonly contests: readonly CanvassContestRecord[];
   readonly withheld: readonly WithheldCanvassContest[];
   readonly skippedBallotQuestions: number;
+  readonly pbpReceipt?: WyPrimaryPbPPrecinctCommitteeResult;
 };
 
 // --- Shared Helpers ------------------------------------------------------------------------------
@@ -933,10 +1015,326 @@ export async function parseWyAlbanyRecountPdf(
   };
 }
 
+// --- 2026 Wyoming Primary PbP Precinct Committee Parser ------------------------------------------
+
+export type WyPrecinctCommitteeRole = 'committeeman' | 'committeewoman' | 'committeeperson';
+
+export type WyPrecinctCommitteeCandidate = {
+  readonly name: string;
+  readonly votes: number;
+  readonly writeIn: boolean;
+};
+
+export type WyPrimaryPbPPrecinctContest = {
+  readonly county: string;
+  readonly electionDate: string;
+  readonly party: string;
+  readonly role: WyPrecinctCommitteeRole;
+  readonly precinct: string;
+  readonly voteFor: number;
+  readonly candidates: readonly WyPrecinctCommitteeCandidate[];
+  readonly writeInTotal: number;
+};
+
+export type WyPrimaryPbPPrecinctCommitteeResult =
+  | {
+      readonly county: string;
+      readonly electionDate: string;
+      readonly hasPrecinctCommittees: true;
+      readonly reason: null;
+      readonly contests: readonly WyPrimaryPbPPrecinctContest[];
+      readonly tallies: readonly ContestTally[];
+    }
+  | {
+      readonly county: string;
+      readonly electionDate: string;
+      readonly hasPrecinctCommittees: false;
+      readonly reason: 'empty_pbp_text' | 'no_precinct_committee_contests_in_pbp';
+      readonly contests: readonly [];
+      readonly tallies: readonly [];
+    };
+
+const WY_PBP_PARTY_HEADER_RE =
+  /^(?:(REPUBLICAN|DEMOCRATIC|LIBERTARIAN|CONSTITUTION|GREEN)\s+PARTY(?:\s+PRIMARY)?|(REP|DEM|LIB|CON|CST|GRN)\s+PRIMARY)\b/iu;
+
+const WY_PBP_PRECINCT_COMMITTEE_RE =
+  /\bprecinct\s+committee\s*(?:(wo)?man|person)s?\b|\bcommitteeman\b|\bcommitteewoman\b|\bcommitteeperson\b/iu;
+
+const WY_PBP_OTHER_CONTEST_RE =
+  /\b(?:united\s+states\s+(?:senator|representative)|u\.?s\.?\s+(?:senator|representative)|governor|secretary\s+of\s+state|state\s+(?:auditor|treasurer|senator|representative)|superintendent\s+of\s+public\s+instruction|county\s+(?:commissioner|clerk|treasurer|assessor|sheriff|coroner|attorney)|clerk\s+of\s+(?:the\s+)?district\s+court)\b/iu;
+
+const WY_PBP_PRECINCT_CODE_RE =
+  /\b(?:(?:ward\s+\d+\s*,?\s*)?precinct\s*#?\s*([A-Za-z0-9]*\d[A-Za-z0-9]*(?:[-/.][A-Za-z0-9]+)?)|dist(?:rict)?\s*(\d+)\s*[-,/\s]+prec(?:inct)?\s*(\d+)|(?<![\d.])(\d{1,2}-\d{1,2})(?![\d.]))\b/iu;
+
+const WY_PBP_TALLY_LINE_RE =
+  /^(.+?)\s{2,}([\d,]+)(?:\s+[\d.]+%?)?$|^([A-Za-z][A-Za-z0-9.,'’()/\s-]{1,}?)\s+([\d,]+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/u;
+
+const WY_PBP_IGNORE_LINE_RE =
+  /^(?:page\s+\d+|official\s+(?:results|canvass)|unofficial\s+results|summary\s+results|precinct\s+by\s+precinct|registered\s+voters|ballots?\s+cast|total\s+votes(?:\s+cast)?|contest\s+totals?|cast\s+votes?|overvotes?|undervotes?|turnout|statistics|precincts?\s+reporting)$/iu;
+
+function normalizeWyPartyWord(raw: string): string | null {
+  const upper = raw.trim().toUpperCase();
+  if (upper === 'REP' || upper === 'REPUBLICAN') return 'republican';
+  if (upper === 'DEM' || upper === 'DEMOCRATIC') return 'democratic';
+  if (upper === 'LIB' || upper === 'LIBERTARIAN') return 'libertarian';
+  if (upper === 'CON' || upper === 'CST' || upper === 'CONSTITUTION') return 'constitution';
+  if (upper === 'GRN' || upper === 'GREEN') return 'green';
+  return null;
+}
+
+function detectWyPartyInLine(line: string): string | null {
+  const match = /\b(REPUBLICAN|DEMOCRATIC|LIBERTARIAN|CONSTITUTION|GREEN|REP|DEM|LIB)\b/iu.exec(
+    line,
+  );
+  return match?.[1] !== undefined ? normalizeWyPartyWord(match[1]) : null;
+}
+
+function detectWyCommitteeRole(heading: string): WyPrecinctCommitteeRole {
+  if (/\bcommittee\s*wom[ae]n\b/iu.test(heading)) return 'committeewoman';
+  if (/\bcommittee\s*m[ae]n\b/iu.test(heading)) return 'committeeman';
+  return 'committeeperson';
+}
+
+function detectWyPrecinctLabel(text: string): string | null {
+  const withoutRole = text.replace(WY_PBP_PRECINCT_COMMITTEE_RE, ' ');
+  const m = WY_PBP_PRECINCT_CODE_RE.exec(withoutRole);
+  if (m === null) return null;
+  if (m[2] !== undefined && m[3] !== undefined) return `${m[2]}-${m[3]}`;
+  const raw = m[1] ?? m[4] ?? null;
+  return raw !== null ? raw.trim() : null;
+}
+
+function wyRoleTitle(role: WyPrecinctCommitteeRole): string {
+  switch (role) {
+    case 'committeeman':
+      return 'Precinct Committeeman';
+    case 'committeewoman':
+      return 'Precinct Committeewoman';
+    case 'committeeperson':
+      return 'Precinct Committeeperson';
+  }
+}
+
+/**
+ * Parses precinct committeeman and precinct committeewoman contests by party and precinct from
+ * a Wyoming county Primary Precinct-by-Precinct (PbP) PDF text extract.
+ *
+ * When a county PbP file omits precinct committee contests altogether, returns an explicit
+ * structured `{ hasPrecinctCommittees: false, reason }` receipt rather than an ambiguous empty list.
+ */
+export function parseWyPrimaryPbPPrecinctCommittees(
+  text: string,
+  county: string,
+  electionDate: string,
+): WyPrimaryPbPPrecinctCommitteeResult {
+  const normalizedCounty = county.trim().endsWith('County')
+    ? county.trim()
+    : `${county.trim()} County`;
+  if (text.trim() === '') {
+    return {
+      county: normalizedCounty,
+      electionDate,
+      hasPrecinctCommittees: false,
+      reason: 'empty_pbp_text',
+      contests: [],
+      tallies: [],
+    };
+  }
+
+  const lines = text.split(/\r?\n/u);
+  let activeParty: string | null = null;
+  let activePrecinct: string | null = null;
+
+  type OpenCommitteeContest = {
+    party: string;
+    role: WyPrecinctCommitteeRole;
+    precinct: string;
+    voteFor: number;
+    candidates: WyPrecinctCommitteeCandidate[];
+    writeInTotal: number;
+  };
+
+  let current: OpenCommitteeContest | null = null;
+  const contests: WyPrimaryPbPPrecinctContest[] = [];
+
+  const flush = (): void => {
+    if (current !== null) {
+      contests.push({
+        county: normalizedCounty,
+        electionDate,
+        party: current.party,
+        role: current.role,
+        precinct: current.precinct,
+        voteFor: current.voteFor,
+        candidates: current.candidates,
+        writeInTotal: current.writeInTotal,
+      });
+    }
+    current = null;
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (trimmed === '') continue;
+    const collapsed = cleanCell(trimmed).replace(/\s+/gu, ' ').trim();
+    if (collapsed === '' || WY_PBP_IGNORE_LINE_RE.test(collapsed)) continue;
+
+    // Standalone party section heading (`REPUBLICAN PARTY`, `DEMOCRATIC PARTY PRIMARY`, etc.).
+    const partyHdr = WY_PBP_PARTY_HEADER_RE.exec(collapsed);
+    if (partyHdr !== null && !WY_PBP_PRECINCT_COMMITTEE_RE.test(collapsed)) {
+      flush();
+      activeParty = normalizeWyPartyWord(partyHdr[1] ?? partyHdr[2] ?? '') ?? activeParty;
+      continue;
+    }
+
+    // Standalone precinct subheading (`Precinct 01-01`, `Ward 1, Precinct 2`).
+    if (
+      /^(?:ward\s+\d+\s*,?\s*)?precinct\s*#?\s*[A-Za-z0-9-]+$/iu.test(collapsed) &&
+      !WY_PBP_PRECINCT_COMMITTEE_RE.test(collapsed)
+    ) {
+      flush();
+      activePrecinct = detectWyPrecinctLabel(collapsed) ?? collapsed;
+      continue;
+    }
+
+    // Standalone `Vote For N` line immediately after a precinct committee contest heading.
+    const pureVoteFor = parseVoteFor(collapsed);
+    if (pureVoteFor !== null && stripVoteForClause(collapsed) === '' && current !== null) {
+      current.voteFor = pureVoteFor;
+      continue;
+    }
+
+    // New precinct committeeman / committeewoman contest heading.
+    if (WY_PBP_PRECINCT_COMMITTEE_RE.test(collapsed)) {
+      flush();
+      const inlineParty = detectWyPartyInLine(collapsed);
+      const party = inlineParty ?? activeParty ?? 'unknown';
+      if (inlineParty !== null) activeParty = inlineParty;
+      const precinct = detectWyPrecinctLabel(collapsed) ?? activePrecinct ?? 'countywide';
+      const voteFor = parseVoteFor(collapsed) ?? 1;
+      current = {
+        party,
+        role: detectWyCommitteeRole(collapsed),
+        precinct,
+        voteFor,
+        candidates: [],
+        writeInTotal: 0,
+      };
+      continue;
+    }
+
+    // Any non-committee primary contest heading closes the current precinct committee contest.
+    if (WY_PBP_OTHER_CONTEST_RE.test(collapsed)) {
+      flush();
+      const inlineParty = detectWyPartyInLine(collapsed);
+      if (inlineParty !== null) activeParty = inlineParty;
+      continue;
+    }
+
+    if (current === null) continue;
+
+    // Candidate or write-in vote tally line inside an open precinct committee contest.
+    const match = WY_PBP_TALLY_LINE_RE.exec(trimmed) ?? WY_PBP_TALLY_LINE_RE.exec(collapsed);
+    const rawLabel = (match?.[1] ?? match?.[3] ?? '').trim();
+    const rawVotes = (match?.[2] ?? match?.[4] ?? '').replaceAll(',', '');
+    if (rawLabel === '' || rawVotes === '') continue;
+    const votes = Number(rawVotes);
+    if (!Number.isFinite(votes)) continue;
+
+    if (
+      /^(?:total\s+votes?|contest\s+totals?|overvotes?|undervotes?|cast\s+votes?)$/iu.test(rawLabel)
+    ) {
+      continue;
+    }
+    if (/^write-?ins?(?:\s+totals?|\s+votes?|\s*:\s*not\s+assigned)?$/iu.test(rawLabel)) {
+      current.writeInTotal += votes;
+      continue;
+    }
+    const namedWriteIn = ROTATED_NAMED_WRITEIN_RE.exec(rawLabel)?.groups?.['name'];
+    if (namedWriteIn !== undefined) {
+      const { name } = splitWyCandidateParty(namedWriteIn);
+      if (name !== '') {
+        current.candidates.push({ name, votes, writeIn: true });
+      }
+      continue;
+    }
+    const { name } = splitWyCandidateParty(rawLabel);
+    if (name !== '') {
+      current.candidates.push({ name, votes, writeIn: false });
+    }
+  }
+
+  flush();
+
+  if (contests.length === 0) {
+    return {
+      county: normalizedCounty,
+      electionDate,
+      hasPrecinctCommittees: false,
+      reason: 'no_precinct_committee_contests_in_pbp',
+      contests: [],
+      tallies: [],
+    };
+  }
+
+  const electionLabel = `${electionDate.slice(0, 4)} Primary Election`;
+  const tallies: ContestTally[] = [];
+  for (const contest of contests) {
+    const partyPrefix =
+      contest.party === 'democratic'
+        ? 'DEM'
+        : contest.party === 'republican'
+          ? 'REP'
+          : contest.party.toUpperCase();
+    const contestName = `${partyPrefix} ${wyRoleTitle(contest.role)} Precinct ${contest.precinct}`;
+    const acc = new ContestAccumulator(contestName, {
+      districtText: `Precinct ${contest.precinct}`,
+      partyText: partyPrefix,
+      electionLabel,
+    });
+    if (contest.voteFor > 0) acc.magnitudes.add(contest.voteFor);
+    for (const candidate of contest.candidates) {
+      acc.add({
+        choice: candidate.name,
+        namedWriteIn: candidate.writeIn ? candidate.name : null,
+        partyText: partyPrefix,
+        votes: candidate.votes,
+        place: normalizedCounty,
+        magnitude: contest.voteFor,
+      });
+    }
+    acc.writeInTotal += contest.writeInTotal;
+    const baseTally = acc.tally(WY_COUNTY_SOURCE_ID, normalizedCounty);
+    tallies.push(
+      baseTally.candidates.length === 0 && baseTally.writeInTotal > 0
+        ? { ...baseTally, noBallotCandidate: true }
+        : baseTally,
+    );
+  }
+
+  return {
+    county: normalizedCounty,
+    electionDate,
+    hasPrecinctCommittees: true,
+    reason: null,
+    contests,
+    tallies: sortTallies(tallies),
+  };
+}
+
+/** Parses a 2026 Wyoming County Primary PbP PDF into precinct committee results or an explicit receipt. */
+export async function parseWyPrimaryPbPPdf(
+  raw: Uint8Array,
+  source: Pick<WyCountyTextSource, 'county' | 'electionDate'>,
+): Promise<WyPrimaryPbPPrecinctCommitteeResult> {
+  const lines = await extractCanvassPdfLines(raw, { sourceId: WY_COUNTY_SOURCE_ID });
+  return parseWyPrimaryPbPPrecinctCommittees(lines.join('\n'), source.county, source.electionDate);
+}
+
 /** Dispatches a Wyoming county text PDF to its format-specific parser. */
 export async function parseWyCountyTextPdf(
   raw: Uint8Array,
-  source: Pick<WyCountyTextSource, 'county' | 'format'>,
+  source: Pick<WyCountyTextSource, 'county' | 'format'> & { readonly electionDate?: string },
 ): Promise<WyCountyParseResult> {
   switch (source.format) {
     case 'rotated_precinct_table':
@@ -945,6 +1343,25 @@ export async function parseWyCountyTextPdf(
       return parseWyPortraitPrecinctSummary(raw, { county: source.county });
     case 'albany_recount_summary':
       return parseWyAlbanyRecountPdf(raw, { county: source.county });
+    case 'primary_pbp_precinct_committees': {
+      const electionDate = source.electionDate ?? WY_PRIMARY_2026_DATE;
+      const pbp = await parseWyPrimaryPbPPdf(raw, { county: source.county, electionDate });
+      return {
+        county: pbp.county,
+        format: 'primary_pbp_precinct_committees',
+        certification: {
+          accepted: true,
+          certified: true,
+          reason: 'certified_official',
+        },
+        electionLabel: `${electionDate.slice(0, 4)} Primary Election`,
+        tallies: pbp.tallies,
+        contests: [],
+        withheld: [],
+        skippedBallotQuestions: 0,
+        pbpReceipt: pbp,
+      };
+    }
   }
 }
 
@@ -1217,11 +1634,11 @@ export const wyCountyResults: StateResultsSource = {
   parserVersion: 1,
 
   listDates(): Promise<readonly string[] | null> {
-    return Promise.resolve(WY_COUNTY_GENERAL_DATES);
+    return Promise.resolve(WY_COUNTY_ALL_DATES);
   },
 
   expectedExportUrls(date: string): readonly string[] {
-    return WY_COUNTY_TEXT_SOURCES.filter((entry) => entry.electionDate === date).map(
+    return WY_ALL_COUNTY_SOURCES.filter((entry) => entry.electionDate === date).map(
       (entry) => entry.url,
     );
   },
@@ -1231,7 +1648,7 @@ export const wyCountyResults: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
-    const targets = WY_COUNTY_TEXT_SOURCES.filter((entry) => entry.electionDate === date);
+    const targets = WY_ALL_COUNTY_SOURCES.filter((entry) => entry.electionDate === date);
     if (targets.length === 0) return null;
 
     const existing = await listStoredExports(ctx, wyCountyResults);

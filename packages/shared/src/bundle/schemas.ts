@@ -25,6 +25,7 @@ import {
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
 import { BHolderRoleSchema, HOLDER_ROLES_MAX } from './holder-roles.ts';
+import { BSeatOutcomeSchema, SEAT_OUTCOMES_MAX } from './seat-outcome.ts';
 import { BUnnamedSeatSchema, UNNAMED_SEATS_MAX } from './unnamed-seats.ts';
 import { BNoDateSchema } from './no-date.ts';
 
@@ -328,6 +329,8 @@ export const BOfficeSchema = z
     // From UNNAMED_SEATS_REVISION: why seats have no name. Absent and null both mean that no answer is
     // held; an empty list says nothing and is refused.
     unnamed_seats: z.array(BUnnamedSeatSchema).min(1).max(UNNAMED_SEATS_MAX).nullable().optional(),
+    // DN-27: unified vote outcome and current holder status per seat; optional for backward compatibility.
+    seat_outcomes: z.array(BSeatOutcomeSchema).min(1).max(SEAT_OUTCOMES_MAX).nullable().optional(),
     // From NO_DATE_REVISION: why the next election has no date, with the law or the source that proves
     // it in field_meta. Absent and null both mean that nothing proves a reason.
     no_date: BNoDateSchema.nullable().optional(),
@@ -502,9 +505,9 @@ export type BElection = z.infer<typeof BElectionSchema>;
 export const TakesOfficeBasisSchema = z.enum(['cited_term_start', 'window_start', 'unknown_start']);
 export type TakesOfficeBasis = z.infer<typeof TakesOfficeBasisSchema>;
 
-/** Statutory basis for a race decided without a vote (unopposed/cancelled election). */
+/** Statutory proof that a contest was decided without a ballot vote (`results.no_vote`). */
 export const BResultNoVoteSchema = z.strictObject({
-  seats: z.int().min(1),
+  seats: z.int().min(1).max(200),
   law: text(300),
   law_url: SafeUrlSchema.nullable(),
 });
@@ -550,8 +553,8 @@ export const BResultSchema = z
     // nothing. Defaulted so a row of an earlier revision still parses.
     takes_office_on: IsoDateSchema.nullable().default(null),
     takes_office_basis: TakesOfficeBasisSchema.nullable().default(null),
-    // Law declaring the winners of an unopposed/cancelled race without a vote; optional so rows
-    // without it keep their existing shape.
+    // Statutory proof when a contest was cancelled or seated without a ballot vote. Optional so
+    // earlier revisions and ordinary ballot-voted rows remain backwards-compatible.
     no_vote: BResultNoVoteSchema.nullable().optional(),
   })
   .refine(
@@ -572,14 +575,15 @@ export const BResultSchema = z
     (r) =>
       r.no_vote === undefined ||
       r.no_vote === null ||
-      (r.contested === false &&
+      (r.kind !== 'retention' &&
+        r.contested === false &&
         (r.total_votes === null || r.total_votes === 0) &&
         r.source_url !== null &&
         r.candidates !== null &&
         r.candidates.length >= 1 &&
         r.candidates.length <= r.no_vote.seats &&
         r.candidates.every((c) => c.winner && c.votes === 0)),
-    'no_vote only on an unopposed zero-vote result with winners within seats and a source_url',
+    'no_vote requires an uncontested non-retention row with zero votes, a source_url, and 1..seats winning candidates',
   );
 export type BResult = z.infer<typeof BResultSchema>;
 

@@ -7,6 +7,17 @@ import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import { ContestAccumulator, cleanCell, decodeText, fetchPage, sortTallies } from './read.ts';
 import {
+  applyPaWriteInAwardsToTallies,
+  applyTieLotGuard,
+  mergePaContestSupplement,
+} from './pa-writein-supplements.ts';
+import type {
+  PaLotOutcome,
+  PaTieLotContest,
+  PaWriteInAwardRecord,
+} from './pa-writein-supplements.ts';
+import { PA_COUNTY_NAMES, parsePaPrecinctText, type PaPrecinct } from '../pa-precincts.ts';
+import {
   joinPaWriteInAcceptanceStatus,
   parsePaAcceptanceStatusCsv,
 } from './pa-writein-acceptance.ts';
@@ -155,6 +166,71 @@ export type PaElection = {
   readonly url: string;
 };
 
+export type PaPrecinctStatsFile = {
+  readonly date: string;
+  readonly kind: 'primary' | 'general' | 'municipal';
+  readonly url: string;
+};
+
+/**
+ * Extracts robots-allowed bulk precinct voter registration statistics links (`/bulk-data/.../vr/`)
+ * from the PA Election Data page. Paths under `/voting-and-election-statistics/` are disallowed
+ * by www.pa.gov/robots.txt and are never returned.
+ */
+export function paPrecinctStatsLinks(html: string): readonly PaPrecinctStatsFile[] {
+  const $ = load(html);
+  const byDate = new Map<string, PaPrecinctStatsFile>();
+  $('a[href]').each((_, el) => {
+    const rawHref = ($(el).attr('href') ?? '').trim();
+    const cleanHref = rawHref.split(/[?#]/u)[0] ?? '';
+    if (!cleanHref.includes(PA_BULK_DATA_PREFIX) || !/\.(?:txt|csv)$/iu.test(cleanHref)) return;
+    const fileName = cleanHref.slice(cleanHref.lastIndexOf('/') + 1);
+    if (/readme/iu.test(fileName)) return;
+
+    let yearStr: string | undefined;
+    let kind: PaPrecinctStatsFile['kind'] | null = null;
+    const vrNamed =
+      /^voterregistration_(?<year>\d{4})_(?<kind>primary|general|municipal)(?:_precinct)?\.(?:txt|csv)$/iu.exec(
+        fileName,
+      );
+    if (vrNamed?.groups !== undefined) {
+      yearStr = vrNamed.groups['year'];
+      const rawKind = (vrNamed.groups['kind'] ?? '').toLowerCase();
+      kind = rawKind === 'primary' ? 'primary' : rawKind === 'municipal' ? 'municipal' : 'general';
+    } else {
+      const vrStat = /^vrstat(?<year>\d{4})_(?<codeChar>[pgm])(?:[^/.]*)\.(?:txt|csv)$/iu.exec(
+        fileName,
+      );
+      if (vrStat?.groups !== undefined) {
+        yearStr = vrStat.groups['year'];
+        const codeChar = (vrStat.groups['codeChar'] ?? '').toLowerCase();
+        kind = codeChar === 'p' ? 'primary' : codeChar === 'm' ? 'municipal' : 'general';
+      }
+    }
+    if (yearStr === undefined || kind === null) return;
+    const year = Number(yearStr);
+    if (!Number.isInteger(year) || year < 2018) return;
+    const date = paElectionDate(year, kind);
+    if (date < HISTORY_FROM) return;
+    const url = rawHref.startsWith('http') ? rawHref : `${PA_HOST}${rawHref}`;
+    if (!byDate.has(date)) {
+      byDate.set(date, { date, kind, url });
+    }
+  });
+  return [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/**
+ * Extracts collapsed Pennsylvania precinct units (reading the voting district field, padding county
+ * FIPS and 6-character VTD codes, and collapsing district-suffix split rows) from a PA DOS bulk
+ * precinct returns or voter registration statistics export.
+ */
+export function parsePaReturnsPrecincts(text: string): readonly PaPrecinct[] {
+  return parsePaPrecinctText(text).precincts;
+}
+
+export { PA_COUNTY_NAMES };
+
 /** Pennsylvania election date for a given year and election kind. */
 export function paElectionDate(year: number, kind: 'primary' | 'general' | 'municipal'): string {
   if (kind === 'general' || kind === 'municipal') {
@@ -301,7 +377,19 @@ function isValidFirstRow(fields: readonly string[], expectedYear: string | null)
  * Parses a Pennsylvania Department of State headerless bulk precinct election returns CSV
  * into statewide contest tallies. Retention questions and ballot questions are excluded.
  */
-export function parsePaText(text: string, date: string): readonly ContestTally[] {
+export type ParsePaTextOptions = {
+  readonly supplementTallies?: readonly ContestTally[];
+  readonly declaredScope?: readonly string[];
+  readonly writeInAwards?: readonly PaWriteInAwardRecord[];
+  readonly tieNotices?: readonly PaTieLotContest[];
+  readonly lotOutcomes?: readonly PaLotOutcome[];
+};
+
+export function parsePaText(
+  text: string,
+  date: string,
+  options?: ParsePaTextOptions,
+): readonly ContestTally[] {
   const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
   const expectedYear = /^\d{4}-\d{2}-\d{2}$/u.test(date) ? date.slice(0, 4) : null;
   const contests = new Map<string, ContestAccumulator>();
@@ -403,7 +491,23 @@ export function parsePaText(text: string, date: string): readonly ContestTally[]
     if (contest.candidates.size === 0 && contest.writeInTotal === 0) continue;
     tallies.push(contest.tally(SOURCE_ID));
   }
-  return sortTallies(tallies);
+  let resolved: readonly ContestTally[] = tallies;
+  if (options?.supplementTallies !== undefined && options.supplementTallies.length > 0) {
+    resolved = mergePaContestSupplement(
+      resolved,
+      options.supplementTallies,
+      options.declaredScope !== undefined ? { declaredScope: options.declaredScope } : undefined,
+    ).tallies;
+  }
+  if (options?.writeInAwards !== undefined && options.writeInAwards.length > 0) {
+    resolved = applyPaWriteInAwardsToTallies(resolved, options.writeInAwards);
+  }
+  const tieGuarded = applyTieLotGuard(
+    resolved,
+    options?.tieNotices ?? [],
+    options?.lotOutcomes ?? [],
+  );
+  return sortTallies(tieGuarded.tallies);
 }
 
 const electionsByRun = new WeakMap<RunContext, Promise<readonly PaElection[] | null>>();
@@ -492,3 +596,32 @@ export function applyPaWriteInAcceptanceGate(input: {
 }
 
 export const paResults: StateResultsSource = SOURCE;
+
+export {
+  applyPaWriteInAwardsToTallies,
+  applyTieLotGuard,
+  diffBucksWriteInEditions,
+  hasUnresolvedVoteTie,
+  isZeroVoteTemplateShell,
+  mergePaContestSupplement,
+  normalizeBeaverPrecinct,
+  normalizeBucksPrecinct,
+  normalizeDauphinPrecinct,
+  normalizeNorthumberlandPrecinct,
+  normalizePaBoardRole,
+  parseBeaverTieLotNotice,
+  parseBucksWriteInAwards,
+  parseDauphinWriteInAwards,
+  parseNorthumberlandWriteInAwards,
+  reconcilePaWriteInAwards,
+} from './pa-writein-supplements.ts';
+export type {
+  PaBaseContestContender,
+  PaEditionDelta,
+  PaElectionBoardRole,
+  PaLotOutcome,
+  PaSupplementMergeResult,
+  PaTieLotContest,
+  PaWriteInAwardRecord,
+  PaWriteInAwardStatus,
+} from './pa-writein-supplements.ts';

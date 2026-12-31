@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { buffer } from 'node:stream/consumers';
 import { load } from 'cheerio';
 import {
+  IsoDateSchema,
   IsoInstantSchema,
   SafeUrlSchema,
   SlugSchema,
@@ -54,6 +55,11 @@ import { canonicalJson } from '../../lib/confidence.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { checkHours, checkPay, checkSeats } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
+import { isWithheldContactRole } from '../../contacts/schema.ts';
+import {
+  extractUnitHomePageContacts,
+  sortUnitsByPopulationDesc,
+} from '../../crawl/unit-contact.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -110,7 +116,7 @@ const GOVERNING_BODY_HEADING_BY_TYPE: Readonly<Record<string, RegExp>> = {
   'township-board':
     /\b(?:(?:township|town)\s+(?:board|committee|council|trustees|supervisors?)|board\s+of\s+(?:trustees|supervisors|select(?:m[ae]n|wom[ae]n|persons?))|select\s?board|elected\s+officials?)\b/iu,
   'school-board':
-    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors))\b/iu,
+    /\b(?:school\s+(?:board|committee|directors|trustees)|board\s+of\s+(?:education|school\s+(?:directors|trustees|commissioners)|trustees|directors)|(?:central|union\s+free|city|common|public|unified|independent)\s+school\s+district\b[^|]*\b(?:board(?:\s+members?)?|boe|trustees)\b)\b/iu,
 };
 
 /**
@@ -228,6 +234,19 @@ const WrittenDateSchema = z
   .string()
   .regex(/^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/);
 
+/** Currency status for a body member placed from a live board page. */
+export const MemberCurrencyStatusSchema = z.enum(['current', 'seen_on_day']);
+export type MemberCurrencyStatus = z.infer<typeof MemberCurrencyStatusSchema>;
+
+/** The four proofs establishing that a board-page member is currently serving. */
+export const MemberCurrencyProofSchema = z.enum([
+  'future_term_end',
+  'election_year_match',
+  'recent_minutes_60d',
+  'certified_or_state_list',
+]);
+export type MemberCurrencyProof = z.infer<typeof MemberCurrencyProofSchema>;
+
 /** One member a body page names, placed on one office of the body. */
 export const BodyMemberRowSchema = z.strictObject({
   office_key: SlugSchema,
@@ -252,6 +271,12 @@ export const BodyMemberRowSchema = z.strictObject({
   term_quote: text(2000).nullable(),
   family: z.enum(MEMBER_FAMILIES),
   checked_at: IsoInstantSchema,
+  /** `current` when backed by one of the 4 currency proofs; otherwise `seen_on_day`. */
+  currency_status: MemberCurrencyStatusSchema.optional(),
+  /** Which of the 4 currency proofs verified the member, or null for `seen_on_day`. */
+  currency_proof: MemberCurrencyProofSchema.nullable().optional(),
+  /** The ISO day (`YYYY-MM-DD`) the member was seen on the page when lacking a currency proof. */
+  seen_on: IsoDateSchema.nullable().optional(),
 });
 export type BodyMemberRow = z.infer<typeof BodyMemberRowSchema>;
 
@@ -326,7 +351,7 @@ export function metropolitanDistrict(
 }
 
 const JURISDICTION_DISTRICT_NUMBER =
-  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high|special|rural|regional|local)\s+){0,2}(?:school|fire(?:\s+protection)?|community\s+development|water\s+supply|watershed|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|sanitary|hospital|health(?:\s+care)?|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|management|road|street|levee|reclamation|mosquito(?:\s+control)?|flood(?:\s+control)?|emergency\s+services?|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
+  /\b(?:(?:public|unified|independent|consolidated|community|union|joint|elementary|high|special|rural|regional|local)\s+){0,2}(?:school|fire(?:\s+protection)?|community\s+development|water\s+supply|watershed|water(?:\s*(?:and|&|-)\s*(?:sewer|sanitation))?|sewer|sanitation|sanitary|hospital|health(?:\s+care)?|public\s+utility|utility|metropolitan|metro|soil\s+(?:and|&)\s+water\s+conservation|conservation|library|cemetery|port|transit|irrigation|drainage|park(?:\s*(?:and|&)\s*recreation)?|recreation|improvement|development|management|road|street|levee|reclamation|mosquito(?:\s+control)?|flood(?:\s+control)?|emergency\s+services?|services?|service|special|judicial)\s+district\s+(?:no\.?\s*|number\s*|#\s*)?(?:[0-9]{1,4}(?:-[0-9a-z]{1,4}|[a-z])?|[a-z]{1,2}-?\d{1,3}(?:-[0-9a-z]{1,4}|[a-z])?)\b/giu;
 
 const NAMED_SEAT_SUFFIX =
   /^([A-Za-z][A-Za-z.'-]*(?:[\s-]+[A-Za-z][A-Za-z.'-]*){0,4}?)\s+(?:(?:magisterial|election|supervisory|supervisor(?:ial)?|council(?:manic)?|school|board)\s+)?(?:district|residency\s+(?:seat|area)|sub-?district|ward|precinct|beat)$/iu;
@@ -578,6 +603,12 @@ export type BodyFactsInput = {
    * a proven county/municipal host before extracted members are accepted.
    */
   readonly sameNameCounty?: SameNameCountyGuardContext;
+  /** Optional last regular election year (`YYYY`) per office slug or unit key for currency proof #2. */
+  readonly lastRegularElectionYearByOffice?: ReadonlyMap<string, number>;
+  /** Optional latest meeting minutes ISO date (`YYYY-MM-DD`) per unit key for currency proof #3 (<= 60d). */
+  readonly latestMinutesDateByUnit?: ReadonlyMap<string, string>;
+  /** Optional verified names from certified results or state official lists per office slug or unit key for currency proof #4. */
+  readonly certifiedOrStateListNamesByOffice?: ReadonlyMap<string, readonly string[]>;
 };
 
 /** Maps governing-body office types to the board government kind expected by `readBodyPage`'s winner key. */
@@ -1207,6 +1238,151 @@ function before(written: string, today: string): boolean {
 /** True when a date written at any precision lies after `today` at that precision. */
 function after(written: string, today: string): boolean {
   return written > today.slice(0, written.length);
+}
+
+const FOOTER_COPYRIGHT_LINE_RE =
+  /(?:©|&copy;|\(c\)|\bcopyright\b|\ball\s+rights\s+reserved\b|\bpowered\s+by\b|\bsite\s+by\b|\blast\s+(?:updated|modified)\b)[^\n.;]{0,120}/giu;
+
+const EXPLICIT_TERM_WORD_RE =
+  /\b(?:term|expires?|exp\.?|ending|ends|through|thru|until|re-?elected|elected|appointed|sworn)\b/iu;
+
+/** Removes footer copyright / site-update segments so footer years never serve as currency proof. */
+function stripFooterCopyrightText(raw: string): string {
+  return raw.replace(FOOTER_COPYRIGHT_LINE_RE, ' ').replace(/\s+/gu, ' ').trim();
+}
+
+function isPureFooterCopyrightQuote(quote: string | null | undefined): boolean {
+  if (quote === null || quote === undefined || quote.trim() === '') return false;
+  if (EXPLICIT_TERM_WORD_RE.test(quote)) return false;
+  return FOOTER_COPYRIGHT_LINE_RE.test(quote);
+}
+
+function mentionsExplicitElectionYear(text: string, year: number): boolean {
+  const cleaned = stripFooterCopyrightText(text);
+  if (cleaned === '') return false;
+  const y = String(year);
+  const explicitPatterns = [
+    new RegExp(
+      `\\b(?:re-?elected|elected|election|general\\s+election|municipal\\s+election|primary\\s+election|sworn\\s+in|took\\s+office|assumed\\s+office|term\\s+(?:began|begins|start(?:s|ed)?|of))\\b[^.\\n]{0,40}\\b${y}\\b`,
+      'iu',
+    ),
+    new RegExp(
+      `\\b${y}\\b[^.\\n]{0,30}\\b(?:election|general\\s+election|municipal\\s+election|term|elected)\\b`,
+      'iu',
+    ),
+    new RegExp(`\\b${y}\\s*[-–—]\\s*20\\d{2}\\b`, 'u'),
+  ];
+  return explicitPatterns.some((re) => re.test(cleaned));
+}
+
+export type MemberCurrencyInput = {
+  readonly memberName: string;
+  readonly termEnd: string | null;
+  readonly termQuote?: string | null;
+  readonly memberQuote?: string | null;
+  readonly explicitElectionYear?: number | null;
+  readonly lastRegularElectionYear?: number | null;
+  readonly latestMinutesDate?: string | null;
+  readonly certifiedOrStateListNames?: readonly string[] | null;
+  readonly today: string;
+  readonly checkedAt: string;
+};
+
+export type MemberCurrencyResult = {
+  readonly currency_status: MemberCurrencyStatus;
+  readonly currency_proof: MemberCurrencyProof | null;
+  readonly seen_on: string | null;
+};
+
+const MINUTES_FRESHNESS_MAX_DAYS = 60;
+const MS_PER_DAY = 86_400_000;
+
+/**
+ * Classifies a board-page member under the 4-proof currency rule:
+ * 1. `future_term_end`: explicit term end date >= today (never a footer copyright year).
+ * 2. `election_year_match`: explicit election year matching the body's last regular vote year (ignoring footer years).
+ * 3. `recent_minutes_60d`: board appears in meeting minutes dated within the last 60 days (<= 60 days before today).
+ * 4. `certified_or_state_list`: same normalized person name verified in a certified result or state official list.
+ * Without any of the 4 proofs, marks the member `seen_on_day` with `currency_proof: null` and `seen_on: checkedAtDate`.
+ */
+export function classifyMemberCurrency(input: MemberCurrencyInput): MemberCurrencyResult {
+  const today = IsoDateSchema.parse(input.today);
+  const checkedAtDate = IsoDateSchema.safeParse(input.checkedAt.slice(0, 10)).success
+    ? input.checkedAt.slice(0, 10)
+    : today;
+
+  // Proof 1: explicit future (or same-day) term end date, excluding footer copyright years.
+  if (
+    input.termEnd !== null &&
+    WrittenDateSchema.safeParse(input.termEnd).success &&
+    !before(input.termEnd, today) &&
+    !isPureFooterCopyrightQuote(input.termQuote)
+  ) {
+    return {
+      currency_status: 'current',
+      currency_proof: 'future_term_end',
+      seen_on: null,
+    };
+  }
+
+  // Proof 2: explicit election year matching the body's last regular election year (ignoring footer years).
+  if (
+    input.lastRegularElectionYear !== undefined &&
+    input.lastRegularElectionYear !== null &&
+    Number.isInteger(input.lastRegularElectionYear)
+  ) {
+    const targetYear = input.lastRegularElectionYear;
+    const explicitMatch = input.explicitElectionYear === targetYear;
+    const quoteMatch =
+      (input.termQuote != null && mentionsExplicitElectionYear(input.termQuote, targetYear)) ||
+      (input.memberQuote != null && mentionsExplicitElectionYear(input.memberQuote, targetYear));
+    if (explicitMatch || quoteMatch) {
+      return {
+        currency_status: 'current',
+        currency_proof: 'election_year_match',
+        seen_on: null,
+      };
+    }
+  }
+
+  // Proof 3: board appears in meeting minutes dated within the last 60 days.
+  if (
+    input.latestMinutesDate !== undefined &&
+    input.latestMinutesDate !== null &&
+    IsoDateSchema.safeParse(input.latestMinutesDate.slice(0, 10)).success
+  ) {
+    const minutesDay = input.latestMinutesDate.slice(0, 10);
+    const diffDays = Math.floor(
+      (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${minutesDay}T00:00:00.000Z`)) /
+        MS_PER_DAY,
+    );
+    if (diffDays >= 0 && diffDays <= MINUTES_FRESHNESS_MAX_DAYS) {
+      return {
+        currency_status: 'current',
+        currency_proof: 'recent_minutes_60d',
+        seen_on: null,
+      };
+    }
+  }
+
+  // Proof 4: same normalized person name verified in a certified result or state official list.
+  const verifiedNames = input.certifiedOrStateListNames ?? [];
+  if (verifiedNames.length > 0) {
+    const parsedMember = memberName(input.memberName);
+    if (parsedMember !== null && memberMatchesCertifiedWinner(parsedMember, verifiedNames)) {
+      return {
+        currency_status: 'current',
+        currency_proof: 'certified_or_state_list',
+        seen_on: null,
+      };
+    }
+  }
+
+  return {
+    currency_status: 'seen_on_day',
+    currency_proof: null,
+    seen_on: checkedAtDate,
+  };
 }
 
 /** True when a printed term end runs strictly past `termStartsOn` at its stated precision. */
@@ -1978,6 +2154,40 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
           listed.push(listedRow(body.unit_key, member, stored, 'awaiting_page_update'));
           continue;
         }
+        const lastRegularElectionYear =
+          input.lastRegularElectionYearByOffice?.get(slug) ??
+          input.lastRegularElectionYearByOffice?.get(body.unit_key) ??
+          (recentTermStart !== undefined
+            ? Number.parseInt(recentTermStart.electionDate.slice(0, 4), 10)
+            : null);
+        const latestMinutesDate = input.latestMinutesDateByUnit?.get(body.unit_key) ?? null;
+        const verifiedListNames = [
+          ...(input.certifiedOrStateListNamesByOffice?.get(slug) ?? []),
+          ...(input.certifiedOrStateListNamesByOffice?.get(body.unit_key) ?? []),
+          ...(recentTermStart?.certifiedWinners ?? []),
+          ...(input.winnerKeys?.get(slug)?.winners ?? []),
+          ...(input.winnerKeys?.get(body.unit_key)?.winners ?? []),
+        ];
+        const currency = classifyMemberCurrency({
+          memberName: member.name.full,
+          termEnd: member.termEnd,
+          termQuote: member.termQuote,
+          memberQuote: member.quote,
+          explicitElectionYear:
+            member.termStart !== null ? Number.parseInt(member.termStart.slice(0, 4), 10) : null,
+          lastRegularElectionYear: Number.isFinite(lastRegularElectionYear)
+            ? lastRegularElectionYear
+            : null,
+          latestMinutesDate,
+          certifiedOrStateListNames: verifiedListNames,
+          today: input.today,
+          checkedAt: stored.checkedAt,
+        });
+        bump(
+          currency.currency_status === 'current'
+            ? 'members_currency_current'
+            : 'members_currency_seen_on_day',
+        );
         const row = BodyMemberRowSchema.parse({
           office_key: slug,
           unit_key: body.unit_key,
@@ -1998,6 +2208,9 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
           term_quote: member.termQuote,
           family: member.family,
           checked_at: stored.checkedAt,
+          currency_status: currency.currency_status,
+          currency_proof: currency.currency_proof,
+          seen_on: currency.seen_on,
         });
         const list = placed.get(row.office_key) ?? [];
         list.push(row);
@@ -2467,4 +2680,222 @@ export async function readBodyPages(
     }
   }
   return out;
+}
+
+/** Jurisdiction metadata needed to copy stored home-page contact links onto unit offices. */
+export type UnitHomePageJurisdiction = {
+  readonly source_key: string;
+  readonly name: string;
+  readonly state: string;
+  readonly kind: string;
+  readonly website: string | null;
+  readonly population: number | null;
+  readonly census_active?: boolean | null;
+};
+
+/**
+ * Loads stored home-page HTML for all units in `state` with an official website, reusing any pages
+ * already loaded in `existingPages` and fetching zero additional HTTP requests.
+ */
+export async function readUnitHomePages(
+  ctx: RunContext,
+  state: string,
+  jurisdictions: readonly UnitHomePageJurisdiction[],
+  existingPages: ReadonlyMap<string, StoredBodyPage> = new Map(),
+): Promise<ReadonlyMap<string, StoredBodyPage>> {
+  const out = new Map<string, StoredBodyPage>(existingPages);
+  const existingByIdentity = new Map<string, StoredBodyPage>();
+  for (const page of existingPages.values()) {
+    const id = linkIdentity(page.url);
+    if (id !== null && !existingByIdentity.has(id)) existingByIdentity.set(id, page);
+  }
+
+  const missingSites: string[] = [];
+  for (const unit of sortUnitsByPopulationDesc(jurisdictions)) {
+    if (unit.website === null || unit.website.trim() === '' || unit.census_active === false) {
+      continue;
+    }
+    if (out.has(unit.website)) continue;
+    const id = linkIdentity(unit.website);
+    if (id !== null && existingByIdentity.has(id)) continue;
+    missingSites.push(unit.website);
+  }
+  if (missingSites.length === 0) return out;
+
+  const index = await readPageIndex(ctx.bucket, state);
+  if (index.size === 0) return out;
+
+  const indexByIdentity = new Map<
+    string,
+    { readonly url: string; readonly sha: string; readonly checkedAt: string }
+  >();
+  for (const row of index.values()) {
+    if (row.kind !== 'html' || row.raw_sha256 === null || row.checked_at === null) continue;
+    const id = linkIdentity(row.url);
+    if (id === null) continue;
+    const prior = indexByIdentity.get(id);
+    if (prior === undefined || row.checked_at > prior.checkedAt) {
+      indexByIdentity.set(id, {
+        url: row.url,
+        sha: row.raw_sha256,
+        checkedAt: row.checked_at,
+      });
+    }
+  }
+
+  const toFetch: { readonly url: string; readonly sha: string; readonly checkedAt: string }[] = [];
+  for (const site of missingSites) {
+    const direct = index.get(site);
+    const hit =
+      direct !== undefined &&
+      direct.kind === 'html' &&
+      direct.raw_sha256 !== null &&
+      direct.checked_at !== null
+        ? { url: direct.url, sha: direct.raw_sha256, checkedAt: direct.checked_at }
+        : (() => {
+            const id = linkIdentity(site);
+            return id === null ? undefined : indexByIdentity.get(id);
+          })();
+    if (hit !== undefined) {
+      toFetch.push({ url: site, sha: hit.sha, checkedAt: hit.checkedAt });
+    }
+  }
+  if (toFetch.length === 0) return out;
+
+  const htmlBySha = new Map<string, string>();
+  const hashes = [...new Set(toFetch.map((item) => item.sha))];
+  const width = 8;
+  for (let i = 0; i < hashes.length; i += width) {
+    const batch = await Promise.allSettled(
+      hashes.slice(i, i + width).map(async (sha) => {
+        const found =
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'html'))) ??
+          (await ctx.bucket.getStream(bucketKeys.rawCache(sha, 'bin')));
+        if (found !== null) {
+          htmlBySha.set(sha, decodeHtml(await buffer(found.body), found.contentType));
+        }
+      }),
+    );
+    for (const result of batch) {
+      if (result.status === 'rejected') throw result.reason;
+    }
+  }
+
+  for (const item of toFetch) {
+    const html = htmlBySha.get(item.sha);
+    if (html !== undefined) {
+      out.set(item.url, { url: item.url, html, checkedAt: item.checkedAt });
+    }
+  }
+  return out;
+}
+
+/**
+ * Copies clean, official own-site contact page URLs from stored unit home pages onto each unit's
+ * offices that do not already have a `contact_url`, processing the largest places first.
+ *
+ * Guardrails:
+ * - Any `contact_url` already found by `bodyFacts` (listed in `existingContactSlugs`) stays first.
+ * - Judicial, prosecutorial, and other withheld contact roles never receive a `contact_url`.
+ * - Side-department links, vendor hosts, query-string URLs, and personal/campaign links are
+ *   refused by `extractUnitHomePageContacts`.
+ */
+export function unitHomePageContactFacts(input: {
+  readonly jurisdictions: readonly UnitHomePageJurisdiction[];
+  readonly offices: readonly BodyOffice[];
+  readonly pages: ReadonlyMap<string, StoredBodyPage>;
+  readonly existingContactSlugs: ReadonlySet<string>;
+  readonly peopleByUnit?: ReadonlyMap<string, readonly string[]>;
+}): {
+  readonly facts: readonly Fact[];
+  readonly counts: Readonly<Record<string, number>>;
+} {
+  const officesByUnit = new Map<string, BodyOffice[]>();
+  for (const office of input.offices) {
+    const list = officesByUnit.get(office.jurisdictionKey) ?? [];
+    list.push(office);
+    officesByUnit.set(office.jurisdictionKey, list);
+  }
+
+  const pagesByIdentity = new Map<string, StoredBodyPage>();
+  for (const page of input.pages.values()) {
+    const id = linkIdentity(page.url);
+    if (id !== null && !pagesByIdentity.has(id)) pagesByIdentity.set(id, page);
+  }
+
+  const facts: Fact[] = [];
+  const counts: Record<string, number> = {
+    homepage_units_scanned: 0,
+    homepage_contact_url_units: 0,
+    homepage_contact_url_offices: 0,
+  };
+
+  const orderedUnits = sortUnitsByPopulationDesc(
+    input.jurisdictions.filter(
+      (u) =>
+        u.website !== null &&
+        u.website.trim() !== '' &&
+        u.census_active !== false &&
+        u.kind !== 'nation' &&
+        u.kind !== 'party',
+    ),
+  );
+
+  for (const unit of orderedUnits) {
+    const unitOffices = officesByUnit.get(unit.source_key);
+    if (unitOffices === undefined || unitOffices.length === 0) continue;
+
+    const eligibleOffices = unitOffices
+      .filter(
+        (office) =>
+          !input.existingContactSlugs.has(office.slug) &&
+          !CONTACT_EXCLUDED_OFFICE_TYPES.has(office.officeTypeId) &&
+          !isWithheldContactRole(office.title, unit.name),
+      )
+      .sort((a, b) => byString(a.slug, b.slug));
+    if (eligibleOffices.length === 0) continue;
+
+    const website = unit.website;
+    if (website === null) continue;
+    const id = linkIdentity(website);
+    const stored = input.pages.get(website) ?? (id === null ? undefined : pagesByIdentity.get(id));
+    if (stored === undefined) continue;
+
+    counts['homepage_units_scanned'] = (counts['homepage_units_scanned'] ?? 0) + 1;
+    const extracted = extractUnitHomePageContacts({
+      html: stored.html,
+      pageUrl: website,
+      ownerKey: unit.source_key,
+      unitName: unit.name,
+      unitState: unit.state,
+      checkedAt: stored.checkedAt.slice(0, 10),
+      people: input.peopleByUnit?.get(unit.source_key) ?? [],
+    });
+    if (extracted.hijacked || extracted.contactPageUrl === null) continue;
+
+    const contactPoint = extracted.contactPoints.find((point) => point.kind === 'contact_page');
+    if (contactPoint === undefined) continue;
+
+    counts['homepage_contact_url_units'] = (counts['homepage_contact_url_units'] ?? 0) + 1;
+    for (const office of eligibleOffices) {
+      facts.push({
+        table: 'offices',
+        key: office.slug,
+        field: 'contact_url',
+        value: contactPoint.value,
+        evidence: {
+          kind: 'page',
+          value: contactPoint.value,
+          source_url: stored.url,
+          quote: contactPoint.quote,
+          rule_citation: null,
+          checked_at: stored.checkedAt,
+        },
+        origin: 's09-local',
+      });
+      counts['homepage_contact_url_offices'] = (counts['homepage_contact_url_offices'] ?? 0) + 1;
+    }
+  }
+
+  return { facts, counts };
 }

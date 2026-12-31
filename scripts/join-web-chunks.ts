@@ -191,11 +191,9 @@ function chunksSoon(
   return [...names];
 }
 
-/** How many ways to sign in the web build offers beside email, by the ids it is built with. */
+/** How many providers the web build offers to sign in with: Google, where it is built with its id. */
 export function otherWaysInOf(env: Readonly<Record<string, string | undefined>>): number {
-  return ['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID', 'EXPO_PUBLIC_APPLE_SERVICES_ID'].filter(
-    (name) => (env[name] ?? '').trim() !== '',
-  ).length;
+  return (env['EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID'] ?? '').trim() === '' ? 0 : 1;
 }
 
 /** Writes the joined files of the export at `distDir`, and the list that names them. */

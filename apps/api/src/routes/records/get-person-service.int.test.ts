@@ -266,6 +266,7 @@ describe('GET /v1/people/:id/service', () => {
   });
 
   it('no-store on a 200 and on a 404', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     await expectEnvelope(await get(f.member.id), 'not_found');
     await on();
     await okBody(await get(f.member.id));

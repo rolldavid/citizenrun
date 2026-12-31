@@ -1,0 +1,10 @@
+{
+  "url": "https://docs.google.com/spreadsheets/u/2/d/e/2PACX-1vQcIwj7LNF5stV-6Rc20fz5Duh70zJi9L81z7ULOUE9VCkIFgs1r-Sskx4KqV0SCQTwBd8xzh9LMTrh/pubhtml",
+  "fetchedAt": "2026-12-27T11:38:18.987Z",
+  "sha256": "ed015dbef3037392032b3873c59bb456cc42c0c60f449bf7ba58bf7dc7be6de4",
+  "contentType": "text/csv",
+  "originalSha256": "c1b130cf030f2e9cfc6f2ee35d7ba0cb8dd98918498eeb7cfda5b64d92349548",
+  "transformations": [
+    "trimmed to 55 representative Snohomish 38th LD rows (filled, vacant, duplicate, blank precincts) and replaced all member names with synthetic placeholders"
+  ]
+}

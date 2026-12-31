@@ -72,6 +72,17 @@ const ContestTallySchema = z.strictObject({
       votes: z.int().min(0),
       writeIn: z.boolean(),
       isWinner: z.boolean().optional(),
+      ballotLines: z
+        .array(
+          z.strictObject({
+            candidateId: z.string().min(1).max(100),
+            partyCode: z.string().min(1).max(40).nullable(),
+            partyName: z.string().min(1).max(120).nullable(),
+            votes: z.int().min(0),
+            writeIn: z.boolean(),
+          }),
+        )
+        .optional(),
     }),
   ),
   writeInTotal: z.int().min(0),
@@ -96,9 +107,18 @@ const ContestTallySchema = z.strictObject({
     .optional(),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
   unopposedNoVotes: z.boolean().optional(),
+  noVote: z
+    .strictObject({
+      seats: z.int().min(1).max(200),
+      law: z.string().min(1).max(300),
+      law_url: z.string().min(1).nullable(),
+    })
+    .nullable()
+    .optional(),
   jointContestKey: z.string().min(1).max(1000).nullable().optional(),
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
   holdWinner: z.boolean().optional(),
+  noBallotCandidate: z.boolean().optional(),
   unitCode: z.string().min(1).max(30).nullable().optional(),
   certificationNote: z.string().min(1).max(300).optional(),
   vacancyAnnotation: z
@@ -114,7 +134,7 @@ const ContestTallySchema = z.strictObject({
 
 /** One stored export's tallies with its hash, the parser version and what it states about certification. */
 const CachedExportSchema = z.strictObject({
-  source_id: z.string().regex(/^[a-z][a-z-]{0,59}$/u),
+  source_id: z.string().regex(/^[a-z][a-z0-9-]{0,59}$/u),
   object_key: z.string().min(1).max(1024),
   source_sha256: Hex64Schema,
   parser_version: z.int().min(1),
@@ -142,7 +162,7 @@ export type ListingFile = z.infer<typeof ListingFileSchema>;
 
 const STATE = /^[A-Z]{2}$/;
 /** `datasets/<store id>-<YYYYMMDD>/<YYYY-MM-DD>/<file>`: a stored export, or its `.json` sidecar. */
-const DATASET_KEY = /^datasets\/([a-z-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/;
+const DATASET_KEY = /^datasets\/([a-z0-9-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/;
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;

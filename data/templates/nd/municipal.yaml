@@ -730,11 +730,13 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
             quote: 'The mayor shall sign or veto each ordinance or resolution passed by the council. Any action vetoed by the mayor may be overridden by the city council as provided under section 40-11-05.'
             citation: 'N.D.C.C. § 40-08-24'
+            role: veto
           - power: 'property-tax-levy'
             relevance: 2
             source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
             quote: 'The mayor shall sign or veto each ordinance or resolution passed by the council. Any action vetoed by the mayor may be overridden by the city council as provided under section 40-11-05.'
             citation: 'N.D.C.C. § 40-08-24'
+            role: veto
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'

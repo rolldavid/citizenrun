@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { AllowedFilingRow } from '@citizenrun/shared';
 import type { PipelineEnv } from '../../env.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import { repoRoot } from '../../lib/paths.ts';
 import { createRunContext } from '../../lib/runner.ts';
+import { parseYaml } from '../../lib/yaml.ts';
+import { placeGroup } from '../../stages/contests/resolve.ts';
+import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
+import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { resolveOffice as resolveUtContestMapOffice } from './contest-maps/ut.ts';
 import {
   SOURCE,
   UT_CANVASS_PAGES,
@@ -849,6 +858,362 @@ describe('Utah official results reader', () => {
         ],
         writeInTotal: 0,
       },
+    ]);
+  });
+
+  it('parses and resolves all 27 seats for Aspen Peaks, Lake Mountain, Timpanogos, and Ogden Valley City without ever matching Ogden City or ending Alpine early (DN-60)', () => {
+    // 1. Verify data/post-census-founding-units.yaml registers all 4 units with 27 total seats and does NOT
+    // end Alpine School District early.
+    const rawUnits = parseYaml(
+      readFileSync(join(repoRoot(), 'data', 'post-census-founding-units.yaml'), 'utf8'),
+      'post-census-founding-units.yaml',
+    ) as readonly {
+      readonly key: string;
+      readonly state: string;
+      readonly name: string;
+      readonly kind: string;
+      readonly offices: readonly { readonly office_type_id: string; readonly seats: number }[];
+      readonly end_predecessor_early?: boolean;
+      readonly never_match_units?: readonly string[];
+    }[];
+    const utUnits = rawUnits.filter((u) => u.state === 'UT');
+    expect(utUnits.map((u) => u.key).sort()).toEqual([
+      'ut_new:aspen-peaks-school-district',
+      'ut_new:lake-mountain-school-district',
+      'ut_new:ogden-valley-city',
+      'ut_new:timpanogos-school-district',
+    ]);
+    const totalSeats = utUnits.reduce(
+      (sum, u) => sum + u.offices.reduce((s, o) => s + o.seats, 0),
+      0,
+    );
+    expect(totalSeats).toBe(27);
+    for (const sd of utUnits.filter((u) => u.kind === 'school_district')) {
+      expect(sd.end_predecessor_early).toBe(false);
+    }
+
+    // 2. Build a synthetic 2025-11-04 export payload containing all 27 contests (21 school board + 6 Ogden Valley City).
+    const schoolDistricts = [
+      ['Aspen Peaks', 'ut_new:aspen-peaks-school-district'],
+      ['Lake Mountain', 'ut_new:lake-mountain-school-district'],
+      ['Timpanogos', 'ut_new:timpanogos-school-district'],
+    ] as const;
+
+    const utahCountyItems = schoolDistricts.flatMap(([name]) =>
+      Array.from({ length: 7 }, (_, i) => ({
+        id: `${name.replace(/\s+/gu, '')}D${String(i + 1)}`,
+        name: `${name} School District Board of Education District ${String(i + 1)}`,
+        type: 'Local',
+        voteFor: 1,
+        contestType: 'Candidate',
+        ballotOptions: [
+          { name: `Alex ${name.split(' ')[0] ?? name}Winner${String(i + 1)}`, voteCount: 4200 + i },
+          { name: `Jordan RunnerUp${String(i + 1)}`, voteCount: 3100 + i },
+        ],
+      })),
+    );
+    const weberCountyItems = [
+      {
+        id: 'OgdenValleyMayor',
+        name: 'Ogden Valley City Mayor',
+        type: 'Local',
+        voteFor: 1,
+        contestType: 'Candidate',
+        ballotOptions: [
+          { name: 'Casey ValleyWinner', voteCount: 2800 },
+          { name: 'Morgan ValleyRunner', voteCount: 1900 },
+        ],
+      },
+      ...Array.from({ length: 5 }, (_, i) => ({
+        id: `OgdenValleyCouncil${String(i + 1)}`,
+        name: `Ogden Valley City Council District ${String(i + 1)}`,
+        type: 'Local',
+        voteFor: 1,
+        contestType: 'Candidate',
+        ballotOptions: [{ name: `Riley CouncilWinner${String(i + 1)}`, voteCount: 600 + i }],
+      })),
+    ];
+
+    const exportJson = JSON.stringify({
+      electionName: '2025 Municipal General Election',
+      localResults: [
+        { name: 'Utah', ballotItems: utahCountyItems },
+        { name: 'Weber', ballotItems: weberCountyItems },
+      ],
+    });
+    const tallies = parseUtData(Buffer.from(exportJson, 'utf8'));
+    expect(tallies).toHaveLength(27);
+
+    // 3. Resolve all 27 contests via contest-maps/ut.ts and verify exact unit placement + Ogden City guard.
+    const jurisdictions = [
+      { key: 'census:176542', kind: 'city' as const, name: 'Ogden city', parentKey: null },
+      {
+        key: 'ut_new:ogden-valley-city',
+        kind: 'city' as const,
+        name: 'Ogden Valley city',
+        parentKey: null,
+      },
+      {
+        key: 'census:211079',
+        kind: 'school_district' as const,
+        name: 'Alpine School District',
+        parentKey: null,
+      },
+      ...schoolDistricts.map(([name, key]) => ({
+        key,
+        kind: 'school_district' as const,
+        name: `${name} School District`,
+        parentKey: null,
+      })),
+    ];
+    const offices = [
+      {
+        slug: 'ut-ogden-city-mayor',
+        title: 'Ogden city Mayor',
+        jurisdictionKey: 'census:176542',
+        officeTypeId: 'mayor',
+        districtKey: 'tiger:place:4955980',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'ut-ogden-valley-city-mayor',
+        title: 'Ogden Valley city Mayor',
+        jurisdictionKey: 'ut_new:ogden-valley-city',
+        officeTypeId: 'mayor',
+        districtKey: 'county_approx:ut_new:ogden-valley-city',
+        seats: 1,
+        placeholder: false,
+      },
+      ...Array.from({ length: 5 }, (_, i) => ({
+        slug: `ut-ogden-valley-city-council-district-${String(i + 1)}`,
+        title: `Ogden Valley city Council, District ${String(i + 1)}`,
+        jurisdictionKey: 'ut_new:ogden-valley-city',
+        officeTypeId: 'city-council',
+        districtKey: `parent_fallback:ut_new:ogden-valley-city:district-${String(i + 1)}`,
+        seats: 1,
+        placeholder: false,
+      })),
+      ...schoolDistricts.flatMap(([name, key]) =>
+        Array.from({ length: 7 }, (_, i) => ({
+          slug: `ut-${name.toLowerCase().replace(/\s+/gu, '-')}-board-district-${String(i + 1)}`,
+          title: `${name} School District Board of Education, District ${String(i + 1)}`,
+          jurisdictionKey: key,
+          officeTypeId: 'school-board',
+          districtKey: `parent_fallback:${key}:district-${String(i + 1)}`,
+          seats: 1,
+          placeholder: false,
+        })),
+      ),
+    ];
+
+    const parseCtx = {
+      state: 'UT',
+      today: '2026-12-30',
+      checkedAt: '2026-12-30T00:00:00.000Z',
+      jurisdictions,
+      districts: [],
+      offices,
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const mkRow = (officeText: string, jurisdictionText: string): AllowedFilingRow => ({
+      name: 'Casey Sample',
+      first_name: 'Casey',
+      middle_name: null,
+      last_name: 'Sample',
+      suffix: null,
+      office_text: officeText,
+      district_text: null,
+      jurisdiction_text: jurisdictionText,
+      party: null,
+      filed_on: null,
+      status: 'filed',
+      election_date: '2025-11-04',
+      source_url: 'https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json',
+    });
+
+    const resolvedSlugs = tallies.map((t) =>
+      resolveUtContestMapOffice(mkRow(t.contestName, t.jurisdictionText ?? ''), parseCtx),
+    );
+    expect(resolvedSlugs.every((s) => s !== null)).toBe(true);
+    expect(new Set(resolvedSlugs).size).toBe(27);
+    expect(resolvedSlugs).toContain('ut-ogden-valley-city-mayor');
+    expect(resolvedSlugs).not.toContain('ut-ogden-city-mayor');
+
+    // CRITICAL TRAP: Even if Ogden Valley City is NOT in jurisdictions (only Ogden City exists),
+    // Ogden Valley City Mayor and Council contests MUST NEVER resolve to Ogden City!
+    const ogdenOnlyCtx = {
+      ...parseCtx,
+      jurisdictions: jurisdictions.filter((j) => j.key !== 'ut_new:ogden-valley-city'),
+      offices: offices.filter((o) => o.jurisdictionKey !== 'ut_new:ogden-valley-city'),
+    };
+    for (const ovTally of tallies.filter((t) => /ogden valley/iu.test(t.contestName))) {
+      expect(
+        resolveUtContestMapOffice(mkRow(ovTally.contestName, 'Weber County'), ogdenOnlyCtx),
+        ovTally.contestName,
+      ).toBeNull();
+    }
+
+    // Same guard inside inventory resolver (`resolveContest`): Ogden Valley Mayor/Council NEVER
+    // matches Ogden City even when a loose city rule extracts "Ogden" or "Ogden Valley".
+    const utCityMayorRule: LocalContestRule = {
+      state: 'UT',
+      source: 'ut-ltgov-results',
+      office_pattern: '^(?i:(?<unit>[a-z ]+?) (?:city )?mayor)$',
+      office_type_id: 'mayor',
+      unit_kind: 'city',
+      unit_from: 'unit',
+      strip_words: ['city', 'town'],
+      district_from: 'none',
+      title: 'Mayor',
+    };
+    const ogdenOnlyUnits: UnitIndexEntry[] = [
+      {
+        key: 'census:176542',
+        kind: 'city',
+        name: 'Ogden city',
+        folded: 'ogden city',
+        countyGeoids: ['49057'],
+        active: true,
+      },
+    ];
+    const refusedOv = placeGroup(
+      {
+        source: 'ut-ltgov-results',
+        officeText: 'Ogden Valley City Mayor',
+        districtText: null,
+        jurisdictionText: 'Weber County',
+        countyFips: '49057',
+      },
+      [utCityMayorRule],
+      ogdenOnlyUnits,
+      'UT',
+    );
+    expect('reason' in refusedOv).toBe(true);
+    if ('reason' in refusedOv) {
+      expect(refusedOv.reason).toBe('unit_not_found');
+    }
+
+    // When Ogden Valley City IS present in units, it resolves strictly to ut_new:ogden-valley-city.
+    const withOgdenValleyUnits: UnitIndexEntry[] = [
+      ...ogdenOnlyUnits,
+      {
+        key: 'ut_new:ogden-valley-city',
+        kind: 'city',
+        name: 'Ogden Valley city',
+        folded: 'ogden valley city',
+        countyGeoids: ['49057'],
+        active: true,
+      },
+    ];
+    const placedOv = placeGroup(
+      {
+        source: 'ut-ltgov-results',
+        officeText: 'Ogden Valley City Mayor',
+        districtText: null,
+        jurisdictionText: 'Weber County',
+        countyFips: '49057',
+      },
+      [utCityMayorRule],
+      withOgdenValleyUnits,
+      'UT',
+    );
+    expect('unitKey' in placedOv).toBe(true);
+    if ('unitKey' in placedOv) {
+      expect(placedOv.unitKey).toBe('ut_new:ogden-valley-city');
+    }
+  });
+
+  it('enables backfillListedDates and handles ranked-choice duplicate choices and final rounds', () => {
+    expect(SOURCE.backfillListedDates).toBe(true);
+    const rcvMunicipalExport = JSON.stringify({
+      electionName: '2025 Municipal General Election',
+      localResults: [
+        {
+          name: 'Utah',
+          ballotItems: [
+            {
+              id: 'RcvMayor1',
+              name: 'Vineyard City Mayor - 1st Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Alex Carter', voteCount: 420 },
+                { name: 'Jordan Ellis', voteCount: 380 },
+                { name: 'Morgan Reed', voteCount: 250 },
+              ],
+            },
+            {
+              id: 'RcvMayor2',
+              name: 'Vineyard City Mayor - 2nd Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Alex Carter', voteCount: 210 },
+                { name: 'Jordan Ellis', voteCount: 460 },
+              ],
+            },
+            {
+              id: 'RcvCouncil1',
+              name: 'Genola Town Mayor - 1st Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Taylor Brooks', voteCount: 620 },
+                { name: 'Casey Kim', voteCount: 300 },
+              ],
+            },
+            {
+              id: 'RcvCouncil2',
+              name: 'Genola Town Mayor - 2nd Choice',
+              type: 'Local',
+              voteFor: 1,
+              contestType: 'Candidate',
+              ballotOptions: [{ name: 'Casey Kim', voteCount: 200 }],
+            },
+            {
+              id: 'RcvPayson1',
+              name: 'Payson City Council - 1st Choice',
+              type: 'Local',
+              voteFor: 2,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Riley Fox', voteCount: 500 },
+                { name: 'Avery Quinn', voteCount: 480 },
+              ],
+            },
+            {
+              id: 'RcvPaysonFinal',
+              name: 'Payson City Council - Final Round',
+              type: 'Local',
+              voteFor: 2,
+              contestType: 'Candidate',
+              ballotOptions: [
+                { name: 'Riley Fox', voteCount: 720 },
+                { name: 'Avery Quinn', voteCount: 690 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const tallies = parseUtData(Buffer.from(rcvMunicipalExport, 'utf8'));
+    // Secondary choice items are dropped; Payson prefers Final Round over 1st Choice;
+    // Vineyard non-majority 1st Choice sets holdWinner; Genola outright majority does not.
+    expect(tallies.map((t) => [t.contestName, t.holdWinner ?? false])).toEqual([
+      ['Genola Town Mayor', false],
+      ['Payson City Council', false],
+      ['Vineyard City Mayor', true],
+    ]);
+    expect(tallies.find((t) => t.contestName === 'Payson City Council')?.candidates).toEqual([
+      { name: 'Avery Quinn', partyText: null, votes: 690, writeIn: false },
+      { name: 'Riley Fox', partyText: null, votes: 720, writeIn: false },
     ]);
   });
 });

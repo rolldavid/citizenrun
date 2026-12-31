@@ -35,7 +35,12 @@ export const startPasskeyRoute = defineRoute({
     403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'optional', rateLimit: 'auth.nonce', public: true, allowWhenSuspended: true },
+  meta: {
+    auth: 'optional',
+    rateLimit: 'auth.passkeyChallenge',
+    public: true,
+    allowWhenSuspended: true,
+  },
   errors: ['invalid_request', 'unauthenticated', 'origin_rejected', 'rate_limited'],
 });
 

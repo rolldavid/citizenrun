@@ -1,0 +1,10 @@
+{
+  "url": "https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/GE25%20Summary%20Results_2714.pdf",
+  "fetchedAt": "2026-12-27T10:53:00.000Z",
+  "contentType": "text/plain",
+  "transformations": [
+    "extracted three sample election board contests as plain text and replaced individual names with synthetic Sample names"
+  ],
+  "sha256": "a80b78cdce5fdcb8cb9572c5c58e888cd03571e9f9d3087a9ecd088a38807008",
+  "originalSha256": "29cf96160dc5cbd2e0c47a15a65b654c77aabb8c7c6ceddc22e7356a32dbad7a"
+}

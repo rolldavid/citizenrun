@@ -43,6 +43,10 @@ import {
   SC_CPC_SOLICITORS,
   readScCpcSolicitors,
 } from '../../../sources/state-local-rosters/sc-cpc-solicitors.ts';
+import {
+  SC_SCSBA_BOARD_FACTS,
+  readScScsbaBoardFacts,
+} from '../../../sources/state-local-rosters/sc-scsba-board-facts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
@@ -59,6 +63,7 @@ export const READERS: readonly DirectoryReader[] = [
   [SC_SIC_SCHOOL_COUNCILS.key, (ctx) => readScSchoolCouncils(ctx)],
   ...countyLocalDirectoryReaders('SC'),
   civicPatchVerifiedReader('SC'),
+  [SC_SCSBA_BOARD_FACTS.key, (ctx) => readScScsbaBoardFacts(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

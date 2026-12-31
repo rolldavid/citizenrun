@@ -456,7 +456,7 @@ export const DEFAULT_STATE_DAILY_SIGNALS: Readonly<Record<string, DailySignalDes
       state: 'NY',
       adapter_ids: ['ny-boe-finance', 'nyc-cfb-candidates'],
       signal: 'active filer list and NYC CFB candidate registrations',
-      lead_url: 'https://data.ny.gov/resource/epr8-9fny.json',
+      lead_url: 'https://data.ny.gov/resource/7x2g-h32p.json',
     },
     OH: {
       state: 'OH',

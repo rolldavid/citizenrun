@@ -332,10 +332,12 @@ describe('Kansas printed ballot notices (township clerks)', () => {
     const post = await readKsBallotNotices(makeCtx('2027-01-11'), { feeds: [feed] });
     expect(post.kind).toBe('ok');
     if (post.kind === 'ok') {
-      expect(post.rows.map((r) => [r.unit.county, r.unit.name, r.holder?.full, r.asOf])).toEqual([
-        ['Ellis', 'Big Creek', 'Riley Foster', '2026-10-03'],
-        ['Ellis', 'Buckeye', 'Morgan A Vance', '2026-10-03'],
-        ['Ellis', 'Freedom', 'Casey Reed', '2026-10-03'],
+      expect(
+        post.rows.map((r) => [r.unit.county, r.unit.name, r.holder?.full, r.party, r.asOf]),
+      ).toEqual([
+        ['Ellis', 'Big Creek', 'Riley Foster', 'Republican', '2026-10-03'],
+        ['Ellis', 'Buckeye', 'Morgan A Vance', 'Republican', '2026-10-03'],
+        ['Ellis', 'Freedom', 'Casey Reed', 'Republican', '2026-10-03'],
       ]);
     }
   });

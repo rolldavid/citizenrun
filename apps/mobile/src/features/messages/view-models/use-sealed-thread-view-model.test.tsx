@@ -9,7 +9,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
-import { noteOpen, yesesOf } from '@/lib/private-chats-note';
+import { noteOpen, noteYes, yesesOf } from '@/lib/private-chats-note';
 import { showPrivateChats } from '@/lib/protected-chats';
 import type { ChatOnScreen, ChatView, OpenChats } from '@/lib/protected-chats';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -606,6 +606,8 @@ describe('a private chat on this device', () => {
       chats: [known],
       lines: [own({ message: FIRST, body: 'old', place: null, state: 'ask_again' })],
     });
+    noteOpen(FIXTURE_USER_ID);
+    noteYes(FIXTURE_USER_ID, { chat: CHAT, message: FIRST });
     const { data } = await render(open);
     const [entry] = data().messages.items;
     expect(entry?.local).toBe('failed');
@@ -613,6 +615,8 @@ describe('a private chat on this device', () => {
     expect(open.chats.sendAgain).toHaveBeenCalledWith({ message: FIRST });
     await run(() => entry?.onDiscard?.());
     expect(open.chats.discard).toHaveBeenCalledWith({ message: FIRST });
+    // It was an answer to somebody who asks: taken back, it is no yes any more.
+    expect(yesesOf(FIXTURE_USER_ID)).toEqual([]);
   });
 
   it('says nothing of one that went once more by itself, and asks for nothing', async () => {
@@ -1154,8 +1158,9 @@ describe('a private chat on this device', () => {
 
   it('says one yes for all answers pressed while it is on its way, and keeps their order', async () => {
     answer(conversation({ state: 'request_incoming' }));
+    noteOpen(FIXTURE_USER_ID);
     const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }] });
-    const { data } = await render(open);
+    const { data } = await render(open, ID, meWith(true));
     let arrive = (): void => undefined;
     open.chats.accept.mockReturnValue(
       new Promise((resolve) => {
@@ -1178,6 +1183,8 @@ describe('a private chat on this device', () => {
       data().composer.onSend('one');
       data().composer.onSend('two');
     });
+    // The page may go now: the press is noted before the device has said that the text is stored.
+    expect(yesesOf(FIXTURE_USER_ID)).toHaveLength(1);
     // The second waits for the first, and nobody has said yes to anything that is not stored.
     expect(words()).toEqual(['one']);
     expect(open.chats.accept).not.toHaveBeenCalled();

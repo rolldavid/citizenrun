@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,10 +12,13 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   CoverageDiffReportSchema,
   CoverageReportMissing,
+  compareCoverageWithScorecard,
   coverageDiff,
   coverageDiffLines,
   loadOfficeTypeLevels,
+  parseScorecardArg,
   runCoverageDiff,
+  seatCoverageDiff,
 } from './coverage-diff.ts';
 import type { CoverageDiffRow } from './coverage-diff.ts';
 import { NOW } from './__fixtures__/zz-inputs.ts';
@@ -202,5 +205,165 @@ describe('runCoverageDiff', () => {
         after: AFTER.version,
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe('3-way seat diffs and scorecard comparison', () => {
+  it('computes per-state and per-office-kind seat deltas and compares against states.csv without requiring plans/', async () => {
+    const beforeTn = BEFORE.states.TN;
+    const afterTn = AFTER.states.TN;
+    const beforeCc = beforeTn?.by_office_type['county-commission'];
+    const afterCc = afterTn?.by_office_type['county-commission'];
+    if (
+      beforeTn === undefined ||
+      afterTn === undefined ||
+      beforeCc === undefined ||
+      afterCc === undefined
+    ) {
+      throw new Error('missing TN county-commission fixture');
+    }
+    const beforeWithSeats: CoverageStats = {
+      ...BEFORE,
+      states: {
+        ...BEFORE.states,
+        TN: {
+          ...beforeTn,
+          by_office_type: {
+            ...beforeTn.by_office_type,
+            'county-commission': {
+              ...beforeCc,
+              seats_with_person: 10,
+              seats_with_address: 5,
+              seats_with_neither: 2,
+              seats_on_hold: 0,
+            },
+            'water-district-board': {
+              ...beforeCc,
+              seats_with_person: 0,
+              seats_with_address: 0,
+              seats_with_neither: 0,
+              seats_on_hold: 4,
+            },
+          },
+        },
+      },
+    };
+    const afterWithSeats: CoverageStats = {
+      ...AFTER,
+      states: {
+        ...AFTER.states,
+        TN: {
+          ...afterTn,
+          by_office_type: {
+            ...afterTn.by_office_type,
+            'county-commission': {
+              ...afterCc,
+              seats_with_person: 14,
+              seats_with_address: 2,
+              seats_with_neither: 1,
+              seats_on_hold: 0,
+            },
+            'water-district-board': {
+              ...afterCc,
+              seats_with_person: 0,
+              seats_with_address: 0,
+              seats_with_neither: 0,
+              seats_on_hold: 4,
+            },
+            'party-precinct-committee': {
+              ...afterCc,
+              seats_with_person: 50,
+              seats_with_address: 0,
+              seats_with_neither: 0,
+              seats_on_hold: 0,
+            },
+          },
+        },
+      },
+    };
+
+    const seatDiff = seatCoverageDiff(beforeWithSeats, afterWithSeats);
+    expect(seatDiff.hasSeatCounts).toBe(true);
+    // Party committee (50) is excluded from public state totals; water-district-board (4) stays on hold.
+    expect(seatDiff.byState.find((row) => row.state === 'TN')).toEqual({
+      state: 'TN',
+      seats_with_person: { before: 10, after: 14, delta: 4 },
+      seats_with_address: { before: 5, after: 2, delta: -3 },
+      seats_with_neither: { before: 2, after: 1, delta: -1 },
+      seats_on_hold: { before: 4, after: 4, delta: 0 },
+    });
+
+    const csv = [
+      'state,seats_that_count,names_on_main_today_estimated,named_after_the_plan,notes',
+      'TN,20,12,18,sample',
+      'VT,5,1,4,sample',
+    ].join('\n');
+    const gaps = compareCoverageWithScorecard(afterWithSeats, csv);
+    expect(gaps).toEqual([
+      {
+        state: 'TN',
+        seats_that_count: 20,
+        names_on_main_today_estimated: 12,
+        named_after_the_plan: 18,
+        actual_seats_with_person: 14,
+        actual_seats_with_address: 2,
+        actual_seats_with_neither: 1,
+        actual_seats_on_hold: 4,
+        gap_vs_main_today: 2,
+        gap_vs_plan_target: -4,
+        remaining_to_plan_target: 4,
+        remaining_to_full_count: 6,
+      },
+      {
+        state: 'VT',
+        seats_that_count: 5,
+        names_on_main_today_estimated: 1,
+        named_after_the_plan: 4,
+        actual_seats_with_person: 0,
+        actual_seats_with_address: 0,
+        actual_seats_with_neither: 0,
+        actual_seats_on_hold: 0,
+        gap_vs_main_today: -1,
+        gap_vs_plan_target: -4,
+        remaining_to_plan_target: 4,
+        remaining_to_full_count: 5,
+      },
+    ]);
+
+    expect(parseScorecardArg(['--before', 'a', '--scorecard', '/tmp/states.csv'])).toBe(
+      '/tmp/states.csv',
+    );
+    expect(parseScorecardArg(['--scorecard=/tmp/other.csv'])).toBe('/tmp/other.csv');
+
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.coverage(beforeWithSeats.version),
+      beforeWithSeats,
+      CoverageStatsSchema,
+    );
+    await bucket.putJson(
+      bucketKeys.coverage(afterWithSeats.version),
+      afterWithSeats,
+      CoverageStatsSchema,
+    );
+    const scorecardPath = join(mkdtempSync(join(tmpdir(), 'scorecard-')), 'states.csv');
+    writeFileSync(scorecardPath, csv, 'utf8');
+    const result = await runCoverageDiff(fixtureContext(bucket, { now: NOW }), {
+      before: beforeWithSeats.version,
+      after: afterWithSeats.version,
+      scorecard: scorecardPath,
+    });
+    const printed = coverageDiffLines(result);
+    expect(printed.some((line) => line.startsWith('seats TN: with_person=14 (+4)'))).toBe(true);
+    expect(
+      printed.some((line) =>
+        line.startsWith('office-kind TN/county-commission: with_person=14 (+4)'),
+      ),
+    ).toBe(true);
+    expect(
+      printed.some((line) =>
+        line.startsWith('scorecard TN: actual=14 vs main_est=12 (+2) vs plan=18 (-4)'),
+      ),
+    ).toBe(true);
   });
 });

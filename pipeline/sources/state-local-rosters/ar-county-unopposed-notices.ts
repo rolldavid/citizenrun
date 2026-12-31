@@ -1575,3 +1575,875 @@ export async function readArCountyUnopposedNotices(ctx: RunContext): Promise<Dir
     unreadLines,
   };
 }
+
+// ============================================================================
+// CR-62: PULASKI COUNTY CLERK REGISTER, BALLOT DRAW, ELIGIBILITY, MULTI-COLUMN
+// UNOPPOSED NOTICE, DIVI ARCHIVE TARGETS, AND MULTI-STAGE EVENT LINKING
+// ============================================================================
+
+export {
+  classifyPulaskiHistoricalTermCheck,
+  evaluateArBodyCollision,
+  evaluateArDistrictSeparationVote,
+  LR_CITY_DIRECTOR_SLOT_COUNT,
+  LR_CITY_EXPLICIT_2028_ELECTION_DATE,
+  LRSD_CURRENT_ZONE_COUNT,
+  LRSD_HISTORICAL_ZONE_COUNT,
+  normalizeArBoardProfileName,
+  reconcileLittleRockCityDirectors,
+  reconcileLrsdBoardTransition,
+} from './ar-little-rock-versioning.ts';
+export type {
+  ArBodyCollisionEvaluation,
+  ArBodyCollisionKind,
+  ArSeparationVoteDecision,
+  ArSeparationVoteInput,
+  LittleRockCityDirectorReconciled,
+  LittleRockCityDirectorSlotInput,
+  LittleRockCityDirectorStatus,
+  LittleRockCityReconciliation,
+  LrsdCurrentZone,
+  LrsdHistoricalZoneRecord,
+  LrsdSupersededZone,
+  LrsdSwornDirectorRecord,
+  LrsdTransitionResult,
+  PulaskiHistoricalTermBucket,
+} from './ar-little-rock-versioning.ts';
+
+export const PULASKI_ELECTION_URLS = Object.freeze({
+  clerkCandidateFiling: 'https://pulaskiclerkar.gov/departments/elections/candidate-filing/',
+  clerkCampaignRegister2025:
+    'https://pulaskiclerkar.gov/departments/elections/campaign-filings/2025-campaign-filings-2/',
+  commissionMinutes2025: 'https://votepulaskiar.gov/about/meeting-minutes/commission-minutes-2025/',
+  commissionMinutes2026: 'https://votepulaskiar.gov/about/meeting-minutes/commission-minutes-2026/',
+  electionArchive2026: 'https://votepulaskiar.gov/election-results/election-archive-2026/',
+  marchNotice2026:
+    'https://votepulaskiar.gov/wp-content/uploads/03032026_Notice-of-Election_v1.pdf',
+});
+
+export type PulaskiSeatKind =
+  'zone' | 'at_large_position' | 'ward' | 'district' | 'position' | 'other';
+
+export type PulaskiClerkRegisterRow = {
+  readonly sourceDisplay: string;
+  readonly normalizedName: string;
+  readonly titleStrippedName: string;
+  readonly hadTitlePrefix: boolean;
+  readonly positionRaw: string;
+  readonly seatKind: PulaskiSeatKind;
+  readonly seatNumber: string | null;
+  readonly positionReviewFlag: 'jp_position_vs_district' | null;
+  readonly attachmentCount: number;
+  readonly firstSeen: string;
+  readonly sourceCycle: string;
+  readonly evidenceType: 'clerk_register';
+  readonly ballotQualified: false;
+};
+
+const PULASKI_TITLE_PREFIX_RE =
+  /^(?:The\s+Hon(?:orable)?\.?|Hon(?:orable)?\.?|Justice\s+of\s+the\s+Peace|Justice|Judge|J\.?\s*P\.?|Constable|Mayor|Alder(?:man|woman|person)|Council(?:man|woman|member)|Senator|Representative|Rep\.?|Sen\.?|Dr\.?|Rev\.?|Sheriff|Coroner|Assessor|Treasurer|Clerk)\s+/iu;
+
+/**
+ * Normalizes a Pulaski clerk register candidate display name (`Last, First` -> `First Last`)
+ * while preserving the raw source display separately and providing a title-stripped comparison
+ * label without reassigning the candidate's sought office.
+ */
+export function normalizePulaskiRegisterName(rawDisplay: string): {
+  readonly sourceDisplay: string;
+  readonly normalizedName: string;
+  readonly titleStrippedName: string;
+  readonly hadTitlePrefix: boolean;
+} {
+  const sourceDisplay = words(scrubPiiText(rawDisplay).text);
+  let reordered = sourceDisplay;
+  const commaParts = sourceDisplay.split(',').map((p) => words(p));
+  if (
+    commaParts.length === 2 &&
+    commaParts[0] &&
+    commaParts[1] &&
+    !/^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(commaParts[1])
+  ) {
+    reordered = words(`${commaParts[1]} ${commaParts[0]}`);
+  }
+
+  let stripped = reordered;
+  let hadTitlePrefix = false;
+  while (PULASKI_TITLE_PREFIX_RE.test(stripped)) {
+    stripped = words(stripped.replace(PULASKI_TITLE_PREFIX_RE, ''));
+    hadTitlePrefix = true;
+  }
+
+  const fold = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/gu, '')
+      .replace(/[.,'"’`]+/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim()
+      .toLowerCase();
+
+  return {
+    sourceDisplay,
+    normalizedName: fold(reordered),
+    titleStrippedName: fold(stripped),
+    hadTitlePrefix,
+  };
+}
+
+function classifyPulaskiSeat(positionRaw: string): {
+  readonly seatKind: PulaskiSeatKind;
+  readonly seatNumber: string | null;
+  readonly positionReviewFlag: 'jp_position_vs_district' | null;
+} {
+  const p = words(positionRaw);
+  const jpPos = /\b(?:jp|justice\s+of\s+the\s+peace)\b[^,;]*\bposition\s*#?\s*(\d+)\b/iu.exec(p);
+  if (jpPos?.[1]) {
+    return {
+      seatKind: 'position',
+      seatNumber: jpPos[1],
+      positionReviewFlag: 'jp_position_vs_district',
+    };
+  }
+  const zoneMatch = /\bzone\s*#?\s*(\d+[A-Z]?)\b/iu.exec(p);
+  if (zoneMatch?.[1]) {
+    return { seatKind: 'zone', seatNumber: zoneMatch[1], positionReviewFlag: null };
+  }
+  const atLargePos =
+    /\bat[\s-]*large\b[^,;]*\bposition\s*#?\s*(\d+)\b|\bposition\s*#?\s*(8|9|10)\b/iu.exec(p);
+  if (atLargePos) {
+    const num = atLargePos[1] ?? atLargePos[2] ?? null;
+    if (
+      /\b(?:little\s+rock|north\s+little\s+rock|jacksonville\s+north\s+pulaski|at[\s-]*large)\b/iu.test(
+        p,
+      )
+    ) {
+      return { seatKind: 'at_large_position', seatNumber: num, positionReviewFlag: null };
+    }
+  }
+  const wardMatch = /\bward\s*#?\s*(\d+)\b/iu.exec(p);
+  if (wardMatch?.[1]) {
+    return { seatKind: 'ward', seatNumber: wardMatch[1], positionReviewFlag: null };
+  }
+  const distMatch = /\bdistrict\s*#?\s*(\d+[A-Z]?)\b/iu.exec(p);
+  if (distMatch?.[1]) {
+    return { seatKind: 'district', seatNumber: distMatch[1], positionReviewFlag: null };
+  }
+  const posMatch = /\bposition\s*#?\s*(\d+)\b/iu.exec(p);
+  if (posMatch?.[1]) {
+    return { seatKind: 'position', seatNumber: posMatch[1], positionReviewFlag: null };
+  }
+  return { seatKind: 'other', seatNumber: null, positionReviewFlag: null };
+}
+
+/**
+ * Parses the Pulaski County Clerk campaign filings HTML table.
+ * - Retains rows with 0 Statement of Financial Interest (SFI) links (never drops unattached rows).
+ * - Drops all SFI attachment paths/URLs and never opens financial statements.
+ * - Preserves `sourceDisplay` separately from normalized `First Last` and title-stripped name.
+ * - Never moves a sought office based on a candidate's incumbent title prefix.
+ * - Keeps `JP Position N` under review vs `District N`, and keeps `Zone N` separate from at-large `Position N`.
+ */
+export function parsePulaskiClerkRegisterHtml(
+  html: string,
+  meta: { readonly firstSeen: string; readonly sourceCycle: string },
+): readonly PulaskiClerkRegisterRow[] {
+  const $ = load(html);
+  const rows: PulaskiClerkRegisterRow[] = [];
+
+  $('table tr').each((_idx, tr) => {
+    const cells = $(tr).find('td');
+    if (cells.length < 2) return;
+    const rawName = words($(cells[0]).text());
+    const rawPos = words($(cells[1]).text());
+    if (
+      rawName === '' ||
+      rawPos === '' ||
+      /^candidate\s+name$/iu.test(rawName) ||
+      /^position$/iu.test(rawPos)
+    ) {
+      return;
+    }
+    if (containsPii(rawName)) return;
+
+    // Count SFI attachment links ONLY — intentionally discard hrefs and never follow/open them.
+    let attachmentCount = 0;
+    if (cells.length >= 3) {
+      attachmentCount = $(cells[2]).find('a[href]').length;
+    }
+
+    const nameInfo = normalizePulaskiRegisterName(rawName);
+    const seatInfo = classifyPulaskiSeat(rawPos);
+
+    rows.push({
+      sourceDisplay: nameInfo.sourceDisplay,
+      normalizedName: nameInfo.normalizedName,
+      titleStrippedName: nameInfo.titleStrippedName,
+      hadTitlePrefix: nameInfo.hadTitlePrefix,
+      positionRaw: rawPos,
+      seatKind: seatInfo.seatKind,
+      seatNumber: seatInfo.seatNumber,
+      positionReviewFlag: seatInfo.positionReviewFlag,
+      attachmentCount,
+      firstSeen: meta.firstSeen,
+      sourceCycle: meta.sourceCycle,
+      evidenceType: 'clerk_register',
+      ballotQualified: false,
+    });
+  });
+
+  return rows;
+}
+
+export type PulaskiBallotDrawLink = {
+  readonly label: string;
+  readonly url: string;
+  readonly minutesYear: number;
+};
+
+/**
+ * Extracts public `Ballot Draw` document links from Pulaski County Election Commission minutes
+ * index pages (both prior-year and current-year indices), restricting to `votepulaskiar.gov`.
+ */
+export function extractPulaskiBallotDrawLinks(
+  html: string,
+  meta: { readonly baseUrl: string; readonly minutesYear: number },
+): readonly PulaskiBallotDrawLink[] {
+  const $ = load(html);
+  const out: PulaskiBallotDrawLink[] = [];
+  const seen = new Set<string>();
+
+  $('a[href]').each((_idx, el) => {
+    const label = words($(el).text());
+    const href = words($(el).attr('href') ?? '');
+    if (!/ballot\s*draw/iu.test(label) && !/ballot[-_]?draw/iu.test(href)) return;
+    try {
+      const resolved = new URL(href, meta.baseUrl);
+      if (resolved.hostname.toLowerCase() !== 'votepulaskiar.gov') return;
+      const url = resolved.toString();
+      if (seen.has(url)) return;
+      seen.add(url);
+      out.push({ label, url, minutesYear: meta.minutesYear });
+    } catch {
+      // Ignore malformed hrefs
+    }
+  });
+
+  return out;
+}
+
+export type PulaskiBallotDrawRow = {
+  readonly drawDate: string | null;
+  readonly electionDate: string | null;
+  readonly phase: string;
+  readonly officeRaw: string;
+  readonly ballotLane: string | null;
+  readonly personalParty: string | null;
+  readonly candidateName: string;
+  readonly normalizedName: string;
+  readonly drawSequence: number;
+  readonly ballotPosition: number;
+  readonly infersVictory: false;
+};
+
+const PULASKI_MONTH_MAP: Readonly<Record<string, string>> = {
+  january: '01',
+  jan: '01',
+  february: '02',
+  feb: '02',
+  march: '03',
+  mar: '03',
+  april: '04',
+  apr: '04',
+  may: '05',
+  june: '06',
+  jun: '06',
+  july: '07',
+  jul: '07',
+  august: '08',
+  aug: '08',
+  september: '09',
+  sep: '09',
+  sept: '09',
+  october: '10',
+  oct: '10',
+  november: '11',
+  nov: '11',
+  december: '12',
+  dec: '12',
+};
+
+function parsePulaskiDateToken(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = words(raw);
+  const mdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(cleaned);
+  if (mdy?.[1] && mdy[2] && mdy[3]) {
+    return `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+  }
+  const named =
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2}),?\s+(20\d{2})\b/iu.exec(
+      cleaned,
+    );
+  if (named?.[1] && named[2] && named[3]) {
+    const mm = PULASKI_MONTH_MAP[named[1].toLowerCase()];
+    if (mm) return `${named[3]}-${mm}-${named[2].padStart(2, '0')}`;
+  }
+  return null;
+}
+
+/**
+ * Parses Pulaski County Ballot Draw text. Uses the internal printed election date (overriding
+ * mismatched index link text such as `03/06/2026` vs internal `March 3, 2026`), keeps
+ * `drawSequence` separate from `ballotPosition`, never infers victory from draw order, and
+ * keeps `IND` / `Independent` ballot lane distinct from personal party affiliation.
+ */
+export function parsePulaskiBallotDrawText(text: string): {
+  readonly drawDate: string | null;
+  readonly electionDate: string | null;
+  readonly phase: string;
+  readonly rows: readonly PulaskiBallotDrawRow[];
+} {
+  const lines = text
+    .split(/\r?\n/u)
+    .map((l) => words(l))
+    .filter(Boolean);
+
+  let drawDate: string | null = null;
+  let electionDate: string | null = null;
+  let phase = 'general';
+
+  for (const line of lines.slice(0, 12)) {
+    if (drawDate === null && /\bdraw(?:ing)?\s+date\b/iu.test(line)) {
+      drawDate = parsePulaskiDateToken(line);
+    }
+    if (electionDate === null && /\belection\b/iu.test(line)) {
+      electionDate = parsePulaskiDateToken(line);
+      if (/special\s+primary/iu.test(line)) phase = 'special_primary';
+      else if (/special\s+general/iu.test(line)) phase = 'special_general';
+      else if (/runoff/iu.test(line)) phase = 'runoff';
+      else if (/primary/iu.test(line)) phase = 'primary';
+      else if (/general/iu.test(line)) phase = 'general';
+    }
+  }
+
+  const rows: PulaskiBallotDrawRow[] = [];
+  let currentOffice = '';
+  let currentLane: string | null = null;
+  let seq = 0;
+
+  for (const line of lines) {
+    if (/\b(?:draw(?:ing)?\s+date|ballot\s+draw\s+results|page\s+\d+)\b/iu.test(line)) continue;
+    const laneHeader = /^(Republican|Democratic|Nonpartisan|Independent|Municipal)\b/iu.exec(line);
+    if (laneHeader && !/^\d+[.)]\s+/u.test(line) && !/\t|\|/u.test(line)) {
+      if (
+        /\b(?:District|Ward|Zone|Position|Judge|House|Justice|Mayor|Council|Clerk|Sheriff|Assessor|Treasurer|Coroner|Constable|Director|School)\b/iu.test(
+          line,
+        )
+      ) {
+        currentLane = laneHeader[1] ?? null;
+        currentOffice = words(
+          line.replace(/^(?:Republican|Democratic|Nonpartisan|Independent)\s*[-–—:]?\s*/iu, ''),
+        );
+        seq = 0;
+        continue;
+      }
+      currentLane = laneHeader[1] ?? null;
+      continue;
+    }
+
+    const rowMatch =
+      /^(\d+)[.)]\s+(.+?)(?:\s*\((R|D|IND|NP|Republican|Democratic|Independent|Nonpartisan)\))?$/iu.exec(
+        line,
+      );
+    if (rowMatch?.[1] && rowMatch[2] && currentOffice !== '') {
+      seq += 1;
+      const ballotPosition = Number(rowMatch[1]);
+      const rawCand = words(rowMatch[2]);
+      const rawLane = rowMatch[3] ?? currentLane;
+      const normParty = normalizeParty(rawLane);
+      // IND / Independent in municipal or draw results NEVER becomes a personal party affiliation.
+      const personalParty =
+        normParty === 'Republican' || normParty === 'Democratic' ? normParty : null;
+      const ballotLane = rawLane ? words(rawLane) : null;
+      const normName = normalizePulaskiRegisterName(rawCand).normalizedName;
+      rows.push({
+        drawDate,
+        electionDate,
+        phase,
+        officeRaw: currentOffice,
+        ballotLane,
+        personalParty,
+        candidateName: rawCand,
+        normalizedName: normName,
+        drawSequence: seq,
+        ballotPosition,
+        infersVictory: false,
+      });
+      continue;
+    }
+
+    if (
+      /\b(?:House\s+District|Justice\s+of\s+the\s+Peace|JP\s+District|Ward|Zone|Position|Mayor|Council|Director|Circuit\s+Judge|District\s+Judge|Sheriff|Clerk|Assessor|Treasurer|Coroner|Constable)\b/iu.test(
+        line,
+      )
+    ) {
+      currentOffice = line;
+      seq = 0;
+    }
+  }
+
+  return { drawDate, electionDate, phase, rows };
+}
+
+export type PulaskiEligibilityAction = {
+  readonly officeRaw: string;
+  readonly candidateLabel: string;
+  readonly normalizedName: string;
+  readonly disposition: 'court_order_ineligible';
+  readonly suppressVoteTotals: boolean;
+  readonly promotesOpponentToWinner: false;
+  readonly requiresLegalReview: true;
+  readonly minuteDate: string | null;
+};
+
+/**
+ * Extracts court-ordered ineligibility / vote-suppression actions from Pulaski County Election
+ * Commission minutes (e.g., February 9, 2026 JP District 10 order). Keeps court-order
+ * ineligibility strictly distinct from withdrawal or vacancy and never promotes an opponent.
+ */
+export function parsePulaskiEligibilityMinute(
+  text: string,
+  minuteDate: string | null = null,
+): readonly PulaskiEligibilityAction[] {
+  const out: PulaskiEligibilityAction[] = [];
+  const sentences = text
+    .split(/(?:\r?\n){2,}|(?<=[.;])\s+/u)
+    .map((s) => words(s))
+    .filter(Boolean);
+
+  for (const s of sentences) {
+    if (
+      !/\b(?:ineligib(?:le|ility)|disqualif(?:ied|ication)|court\s+order|order\s+of\s+the\s+court)\b/iu.test(
+        s,
+      )
+    ) {
+      continue;
+    }
+    const officeMatch =
+      /\b((?:Justice\s+of\s+the\s+Peace|JP)\s+(?:District|Position)\s+\d+|Ward\s+\d+(?:\s+Position\s+\d+)?|Zone\s+\d+|House\s+District\s+\d+)\b/iu.exec(
+        s,
+      );
+    const candMatch =
+      /\b(?:candidate|regarding|for|naming|that)\s+([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3})\b(?=\s+(?:is|was|be|has\s+been|for\s+|ineligible|disqualified|,|\())/u.exec(
+        s,
+      ) ??
+      /\b([A-Z][A-Za-z'.-]+(?:\s+[A-Z][A-Za-z'.-]+){1,3})\s+(?:is|was|has\s+been)\s+(?:declared\s+|ruled\s+|found\s+)?(?:ineligible|disqualified)\b/u.exec(
+        s,
+      );
+    if (!candMatch?.[1]) continue;
+    const candidateLabel = words(candMatch[1]);
+    out.push({
+      officeRaw: officeMatch?.[1] ? words(officeMatch[1]) : 'Unknown Office',
+      candidateLabel,
+      normalizedName: normalizePulaskiRegisterName(candidateLabel).normalizedName,
+      disposition: 'court_order_ineligible',
+      suppressVoteTotals:
+        /\b(?:suppress|not\s+count|do\s+not\s+tabulate|not\s+be\s+counted)\b/iu.test(s),
+      promotesOpponentToWinner: false,
+      requiresLegalReview: true,
+      minuteDate,
+    });
+  }
+  return out;
+}
+
+export type PulaskiPdfTextItem = {
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly page: number;
+};
+
+export type PulaskiUnopposedNoticeRow = {
+  readonly section: 'republican_primary' | 'democratic_primary' | 'nonpartisan_judicial' | 'school';
+  readonly partyLane: 'Republican' | 'Democratic' | 'Nonpartisan';
+  readonly districtOrUnit: string | null;
+  readonly officeTitle: string;
+  readonly zone: string | null;
+  readonly position: string | null;
+  readonly candidateName: string;
+  readonly normalizedName: string;
+  readonly isPrimaryNomination: boolean;
+  readonly promotesToSittingOfficial: false;
+  readonly page: number;
+  readonly xLeft: number;
+  readonly yBaseline: number;
+};
+
+const PULASKI_MILLAGE_OR_AGG_RE =
+  /\b(?:millage|mills?\b|total\s+mills|unopposed\s+candidates?\s+vote|all\s+unopposed\s+candidates|referendum|ordinance|ballot\s+question)\b/iu;
+
+/**
+ * Parses Pulaski County's multi-column March Election Notice PDF using coordinate-sorted left,
+ * center, and right columns.
+ * - Carries Republican/Democratic party headings across continuations and stops at the next heading.
+ * - Joins wrapped judicial office titles before reading the candidate name.
+ * - Pairs school district headings with right-hand unopposed blocks, preserving both zone and position.
+ * - Marks primary unopposed nominees with `isPrimaryNomination: true` and `promotesToSittingOfficial: false`.
+ * - Excludes millage measures and aggregate unopposed headings (never turned into a person).
+ */
+export function parsePulaskiUnopposedNoticeColumns(
+  items: readonly PulaskiPdfTextItem[],
+  opts: { readonly col2MinX?: number; readonly col3MinX?: number } = {},
+): readonly PulaskiUnopposedNoticeRow[] {
+  const col2MinX = opts.col2MinX ?? 200;
+  const col3MinX = opts.col3MinX ?? 400;
+
+  const bucketOf = (x: number): 0 | 1 | 2 => (x < col2MinX ? 0 : x < col3MinX ? 1 : 2);
+
+  // Group items by page + column, sorted top-to-bottom (higher y first in PDF coords, or lower y if top-down).
+  // We accept top-down y (ascending) as standard coordinate fixtures.
+  const pages = [...new Set(items.map((i) => i.page))].sort((a, b) => a - b);
+  const rows: PulaskiUnopposedNoticeRow[] = [];
+
+  let activeSection: PulaskiUnopposedNoticeRow['section'] = 'republican_primary';
+  let activeParty: PulaskiUnopposedNoticeRow['partyLane'] = 'Republican';
+  let currentDistrict: string | null = null;
+  let pendingOffice = '';
+
+  const flushEntry = (
+    office: string,
+    cand: string,
+    item: PulaskiPdfTextItem,
+    section: PulaskiUnopposedNoticeRow['section'],
+    party: PulaskiUnopposedNoticeRow['partyLane'],
+    district: string | null,
+  ): void => {
+    const cleanOffice = words(office);
+    const cleanCand = words(cand);
+    if (cleanOffice === '' || cleanCand === '') return;
+    if (PULASKI_MILLAGE_OR_AGG_RE.test(cleanOffice) || PULASKI_MILLAGE_OR_AGG_RE.test(cleanCand)) {
+      return;
+    }
+    const zoneMatch = /\bZone\s*#?\s*(\d+[A-Z]?)\b/iu.exec(cleanOffice);
+    const posMatch = /\bPosition\s*#?\s*(\d+)\b/iu.exec(cleanOffice);
+    rows.push({
+      section,
+      partyLane: party,
+      districtOrUnit: district,
+      officeTitle: cleanOffice,
+      zone: zoneMatch?.[1] ?? null,
+      position: posMatch?.[1] ?? null,
+      candidateName: cleanCand,
+      normalizedName: normalizePulaskiRegisterName(cleanCand).normalizedName,
+      isPrimaryNomination: section === 'republican_primary' || section === 'democratic_primary',
+      promotesToSittingOfficial: false,
+      page: item.page,
+      xLeft: item.x,
+      yBaseline: item.y,
+    });
+  };
+
+  for (const page of pages) {
+    const pageItems = items.filter((i) => i.page === page);
+    for (const col of [0, 1, 2] as const) {
+      const colItems = pageItems
+        .filter((i) => bucketOf(i.x) === col)
+        .sort((a, b) => (a.y !== b.y ? a.y - b.y : a.x - b.x));
+
+      for (const item of colItems) {
+        const line = words(item.text);
+        if (line === '' || PULASKI_MILLAGE_OR_AGG_RE.test(line)) {
+          pendingOffice = '';
+          continue;
+        }
+        if (/^REPUBLICAN\s+(?:PARTY\s+)?UNOPPOSED\b/iu.test(line)) {
+          activeSection = 'republican_primary';
+          activeParty = 'Republican';
+          currentDistrict = null;
+          pendingOffice = '';
+          continue;
+        }
+        if (/^DEMOCRATIC\s+(?:PARTY\s+)?UNOPPOSED\b/iu.test(line)) {
+          activeSection = 'democratic_primary';
+          activeParty = 'Democratic';
+          currentDistrict = null;
+          pendingOffice = '';
+          continue;
+        }
+        if (/^NONPARTISAN\s+JUDICIAL\b/iu.test(line)) {
+          activeSection = 'nonpartisan_judicial';
+          activeParty = 'Nonpartisan';
+          currentDistrict = null;
+          pendingOffice = '';
+          continue;
+        }
+        if (/^(?:ANNUAL\s+)?SCHOOL\s+(?:BOARD\s+)?(?:ELECTION|UNOPPOSED)\b/iu.test(line)) {
+          activeSection = 'school';
+          activeParty = 'Nonpartisan';
+          pendingOffice = '';
+          continue;
+        }
+        if (/\bSchool\s+District\b/iu.test(line) && !/[-–—:]\s*[A-Z][a-z]+\s+[A-Z]/u.test(line)) {
+          activeSection = 'school';
+          activeParty = 'Nonpartisan';
+          currentDistrict = line.replace(/[:\-–—]+$/u, '').trim();
+          pendingOffice = '';
+          continue;
+        }
+
+        // Single-line "Office: Candidate" or "Office - Candidate"
+        const inline =
+          /^(.+?)\s*(?::|—|–|\s-\s)\s*([A-Z][A-Za-z'.-]+(?:\s+[A-Za-z'.-]+){1,4})$/u.exec(line);
+        if (inline?.[1] && inline[2]) {
+          const fullOffice = pendingOffice !== '' ? `${pendingOffice} ${inline[1]}` : inline[1];
+          flushEntry(fullOffice, inline[2], item, activeSection, activeParty, currentDistrict);
+          pendingOffice = '';
+          continue;
+        }
+
+        // Office-header line (including wrapped judicial/assessor titles)
+        if (
+          /\b(?:Judge|Division|Subdistrict|Circuit|District|Justice\s+of\s+the\s+Peace|JP|Constable|Sheriff|Assessor|Clerk|Treasurer|Coroner|County\s+Judge|Zone|Position|At[\s-]*Large|Director|State\s+Representative|State\s+Senator)\b/iu.test(
+            line,
+          )
+        ) {
+          pendingOffice = pendingOffice !== '' ? `${pendingOffice} ${line}` : line;
+          continue;
+        }
+
+        // Candidate name line following pending office heading
+        if (pendingOffice !== '') {
+          flushEntry(pendingOffice, line, item, activeSection, activeParty, currentDistrict);
+          pendingOffice = '';
+        }
+      }
+    }
+  }
+
+  return rows;
+}
+
+export type PulaskiArchiveTarget = {
+  readonly moduleClass: string;
+  readonly datedHeading: string;
+  readonly electionDate: string | null;
+  readonly visibleText: string;
+  readonly targetUrl: string;
+  readonly isSummaryReport: boolean;
+  readonly contentSha256?: string | null;
+};
+
+/**
+ * Extracts visible Divi `et_clickable` election-report targets from Pulaski County's static
+ * archive HTML without executing page scripts. Requires a unique visible module per class, a
+ * single enclosing dated election heading (tolerant of odd casing like `dECEMBER 01, 2026`),
+ * and same-host `votepulaskiar.gov` links. Deduplicates identical SHA-256 content hashes when
+ * provided.
+ */
+export function extractPulaskiArchiveTargets(
+  html: string,
+  meta: {
+    readonly baseUrl: string;
+    readonly sha256ByUrl?: Readonly<Record<string, string>>;
+  },
+): readonly PulaskiArchiveTarget[] {
+  const $ = load(html);
+  const linkMap = new Map<string, string>();
+
+  // Parse static Divi `et_link_options_data = [...]` JSON array without eval()
+  const jsonMatch = /et_link_options_data\s*=\s*(\[[\s\S]*?\])\s*;/u.exec(html);
+  if (jsonMatch?.[1]) {
+    try {
+      const parsed = JSON.parse(jsonMatch[1]) as unknown;
+      if (Array.isArray(parsed)) {
+        for (const entry of parsed) {
+          if (
+            typeof entry === 'object' &&
+            entry !== null &&
+            typeof (entry as Record<string, unknown>)['class'] === 'string' &&
+            typeof (entry as Record<string, unknown>)['url'] === 'string'
+          ) {
+            const cls = words(String((entry as Record<string, unknown>)['class'])).replace(
+              /^\./u,
+              '',
+            );
+            const url = words(String((entry as Record<string, unknown>)['url']));
+            if (cls !== '' && url !== '') linkMap.set(cls, url);
+          }
+        }
+      }
+    } catch {
+      // Ignore unparseable script JSON
+    }
+  }
+
+  const out: PulaskiArchiveTarget[] = [];
+  const seenUrls = new Set<string>();
+  const seenHashes = new Set<string>();
+
+  const register = (
+    moduleClass: string,
+    datedHeading: string,
+    visibleText: string,
+    rawUrl: string,
+  ): void => {
+    try {
+      const resolved = new URL(rawUrl, meta.baseUrl);
+      if (resolved.hostname.toLowerCase() !== 'votepulaskiar.gov') return;
+      const targetUrl = resolved.toString();
+      if (seenUrls.has(targetUrl)) return;
+      const hash = meta.sha256ByUrl?.[targetUrl] ?? null;
+      if (hash !== null && seenHashes.has(hash)) return;
+      seenUrls.add(targetUrl);
+      if (hash !== null) seenHashes.add(hash);
+      out.push({
+        moduleClass,
+        datedHeading,
+        electionDate: parsePulaskiDateToken(datedHeading),
+        visibleText,
+        targetUrl,
+        isSummaryReport: /\bsummary\s+report\b/iu.test(visibleText),
+        contentSha256: hash,
+      });
+    } catch {
+      // Ignore malformed URLs
+    }
+  };
+
+  // 1. Divi et_clickable modules paired with enclosing election section heading
+  $('.et_clickable').each((_idx, el) => {
+    const classes = ($(el).attr('class') ?? '').split(/\s+/u).filter(Boolean);
+    const matchedClass = classes.find((c) => linkMap.has(c));
+    if (!matchedClass) return;
+    // Require unique visible module for that class
+    if ($(`.${matchedClass}`).length !== 1) return;
+    const section = $(el).closest('section, .et_pb_section, .et_pb_row');
+    const headings = section
+      .find('h1, h2, h3, h4, .election-heading')
+      .toArray()
+      .map((h) => words($(h).text()))
+      .filter((t) => parsePulaskiDateToken(t) !== null);
+    if (headings.length !== 1 || !headings[0]) return;
+    const rawUrl = linkMap.get(matchedClass);
+    if (!rawUrl) return;
+    register(matchedClass, headings[0], words($(el).text()), rawUrl);
+  });
+
+  // 2. Ordinary same-host report links (e.g., first special primary report set)
+  $('a[href]').each((_idx, el) => {
+    const visibleText = words($(el).text());
+    if (!/\b(?:summary|canvass|precincts?)\s+report\b/iu.test(visibleText)) return;
+    const href = words($(el).attr('href') ?? '');
+    const section = $(el).closest('section, .et_pb_section, .et_pb_row');
+    const headings = section
+      .find('h1, h2, h3, h4, .election-heading')
+      .toArray()
+      .map((h) => words($(h).text()))
+      .filter((t) => parsePulaskiDateToken(t) !== null);
+    if (headings.length !== 1 || !headings[0]) return;
+    register('anchor', headings[0], visibleText, href);
+  });
+
+  return out;
+}
+
+export type PulaskiEventObservation = {
+  readonly eventId: string;
+  readonly electionDate: string;
+  readonly stage:
+    | 'special_primary'
+    | 'special_general'
+    | 'primary'
+    | 'primary_runoff'
+    | 'general'
+    | 'general_runoff';
+  readonly officeKey: string;
+  readonly partyLane: string | null;
+  readonly candidateName: string;
+  readonly normalizedName: string;
+  readonly totalVotes: number;
+  readonly modeVotes?: {
+    readonly early: number;
+    readonly electionDay: number;
+    readonly absentee: number;
+    readonly provisional: number;
+  } | null;
+  readonly spansMultipleCounties?: boolean;
+  readonly allCountiesReported?: boolean;
+};
+
+export type PulaskiLinkedEventResult = {
+  readonly eventId: string;
+  readonly electionDate: string;
+  readonly stage: PulaskiEventObservation['stage'];
+  readonly officeKey: string;
+  readonly partyLane: string | null;
+  readonly candidateName: string;
+  readonly totalVotes: number;
+  readonly modeSumMatches: boolean | null;
+  readonly crossCountyHold: boolean;
+  readonly canDeclareWinner: boolean;
+  readonly linkedFromPriorStageEventId: string | null;
+};
+
+/**
+ * Links Pulaski County election observations across stages (primary -> runoff -> general) by
+ * explicit `eventId`, keeping distinct same-day contests separate (e.g., March 3 House 70 Special
+ * General vs March 3 House 70 Regular Democratic Primary), verifying mode-vote reconciliation,
+ * and suppressing winner declarations whenever a multi-county jurisdiction (e.g., Alexander Ward 4
+ * Position 2 with 3 Pulaski votes) lacks full county returns.
+ */
+export function linkPulaskiElectionEvents(
+  observations: readonly PulaskiEventObservation[],
+): readonly PulaskiLinkedEventResult[] {
+  const priorStageOf: Readonly<
+    Partial<Record<PulaskiEventObservation['stage'], PulaskiEventObservation['stage']>>
+  > = {
+    primary_runoff: 'primary',
+    general_runoff: 'general',
+  };
+
+  const results: PulaskiLinkedEventResult[] = [];
+
+  for (const obs of observations) {
+    const modeSumMatches =
+      obs.modeVotes != null
+        ? obs.modeVotes.early +
+            obs.modeVotes.electionDay +
+            obs.modeVotes.absentee +
+            obs.modeVotes.provisional ===
+          obs.totalVotes
+        : null;
+
+    const crossCountyHold = obs.spansMultipleCounties === true && obs.allCountiesReported !== true;
+
+    const priorStage = priorStageOf[obs.stage];
+    let linkedFromPriorStageEventId: string | null = null;
+    if (priorStage) {
+      const priorMatch = observations.find(
+        (p) =>
+          p.stage === priorStage &&
+          p.officeKey === obs.officeKey &&
+          (p.partyLane ?? '') === (obs.partyLane ?? '') &&
+          p.normalizedName === obs.normalizedName,
+      );
+      linkedFromPriorStageEventId = priorMatch?.eventId ?? null;
+    }
+
+    results.push({
+      eventId: obs.eventId,
+      electionDate: obs.electionDate,
+      stage: obs.stage,
+      officeKey: obs.officeKey,
+      partyLane: obs.partyLane,
+      candidateName: obs.candidateName,
+      totalVotes: obs.totalVotes,
+      modeSumMatches,
+      crossCountyHold,
+      canDeclareWinner: !crossCountyHold && modeSumMatches !== false,
+      linkedFromPriorStageEventId,
+    });
+  }
+
+  return results;
+}

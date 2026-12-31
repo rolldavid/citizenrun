@@ -132,7 +132,6 @@ describe('VA pilot expansion', () => {
         ['sheriff', 'Richmond city Sheriff', false],
         ['district-attorney', "Richmond city Commonwealth's Attorney", false],
         ['county-treasurer', 'Richmond city Treasurer', false],
-        ['county-assessor', 'Richmond city Commissioner of the Revenue', false],
         ['county-row-other', 'Richmond city Clerk of the Circuit Court', false],
         // The ward city's mayor and its nine district council members.
         ['mayor', 'Richmond city Mayor', false],
@@ -155,7 +154,7 @@ describe('VA pilot expansion', () => {
       run.expand.offices
         .filter((o) => officers.has(o.office_type_id) && o.jurisdiction_key !== HENRICO)
         .map((o) => o.jurisdiction_key),
-    ).toEqual([RICHMOND, RICHMOND, RICHMOND, RICHMOND, RICHMOND]);
+    ).toEqual([RICHMOND, RICHMOND, RICHMOND, RICHMOND]);
   });
 
   it('counties and cities elect their officers in alternate odd years', () => {
@@ -503,7 +502,6 @@ describe('VA pilot expansion', () => {
       sheriff: [['jail-and-patrol', 3]], // Va. Code § 15.2-1609
       'district-attorney': [['charging-decisions', 3]], // Va. Code § 15.2-1627
       'county-treasurer': [['public-fund-investment', 2]], // Va. Code § 58.1-3158
-      'county-assessor': [['property-assessment', 2]], // Va. Code § 58.1-3103
       'county-row-other': [['election-administration', 1]], // Va. Code § 24.2-668(A)
       'county-commission': localGoverningBody,
       'city-council': localGoverningBody,

@@ -4493,6 +4493,7 @@
                   "email_already_set",
                   "email_in_use",
                   "passkey_unknown",
+                  "passkey_removed",
                   "passkey_limit_reached",
                   "passkey_touch_required",
                   "last_sign_in_method",
@@ -33055,7 +33056,7 @@
         ],
         "x-route": {
           "auth": "optional",
-          "rateLimit": "auth.nonce",
+          "rateLimit": "auth.passkeyChallenge",
           "public": true,
           "allowWhenSuspended": true
         },
@@ -33254,6 +33255,7 @@
           "identity_token_invalid",
           "nonce_invalid",
           "passkey_unknown",
+          "passkey_removed",
           "rate_limited"
         ],
         "security": [
@@ -34497,7 +34499,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.copy",
-          "bodyLimitBytes": 196608
+          "bodyLimitBytes": 229376
         },
         "x-errors": [
           "invalid_request",
@@ -34538,7 +34540,7 @@
         },
         "responses": {
           "204": {
-            "description": "They stand in the places of the ones before them."
+            "description": "With the front piece, or that alone. They stand in the places of the ones before them."
           },
           "400": {
             "description": "One of: invalid_request, client_header_required, copy_invalid.",
@@ -47074,7 +47076,8 @@
           "account_suspended",
           "not_found",
           "last_sign_in_method",
-          "rate_limited"
+          "rate_limited",
+          "unavailable"
         ],
         "security": [
           {
@@ -47154,6 +47157,16 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The address could not be told, and stays.",
             "content": {
               "application/json": {
                 "schema": {

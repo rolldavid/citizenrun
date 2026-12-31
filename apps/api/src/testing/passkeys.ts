@@ -1,6 +1,17 @@
-import { LEGAL_VERSIONS } from '@citizenrun/shared';
-import type { PasskeyChallenge, PasskeyPurpose, SessionInfo } from '@citizenrun/shared';
+import { sessions, users } from '@citizenrun/db';
+import { insertUser } from '@citizenrun/db/testing';
+import { ERROR_CODES, LEGAL_VERSIONS } from '@citizenrun/shared';
+import type {
+  ErrorCode,
+  PasskeyChallenge,
+  PasskeyList,
+  PasskeyPurpose,
+  SessionInfo,
+} from '@citizenrun/shared';
+import { eq } from 'drizzle-orm';
+import { expect } from 'vitest';
 import type { TestApp } from './app.ts';
+import { insertIdentity, insertSession } from './factories.ts';
 import { FakePasskey } from './fakes/passkey.ts';
 import type { PasskeyTweaks } from './fakes/passkey.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from './request.ts';
@@ -117,4 +128,62 @@ export async function touchToAdd(
     credential: key.create(asked),
     givesSecret: true,
   });
+}
+
+/** The refusal `code`, with the status it is registered under. */
+export async function expectError(response: TestResponse, code: ErrorCode): Promise<void> {
+  const body = await response.json<{ error: { code: string } }>();
+  expect(body.error.code).toBe(code);
+  expect(response.status).toBe(ERROR_CODES[code].status);
+}
+
+/** The status, with what the answer says where it is another one. */
+export async function expectStatus(response: TestResponse, status: number): Promise<void> {
+  expect([response.status, response.status === status ? '' : await response.text()]).toEqual([
+    status,
+    '',
+  ]);
+}
+
+export function removePasskeyAs(
+  testApp: TestApp,
+  auth: TestAuth,
+  id: string,
+): Promise<TestResponse> {
+  return testApp.request.delete(`/v1/me/passkeys/${id}`, { auth, ip: passkeyIp() });
+}
+
+export async function listPasskeysAs(
+  testApp: TestApp,
+  auth: TestAuth,
+): Promise<PasskeyList['passkeys']> {
+  const response = await testApp.request.get('/v1/me/passkeys', { auth, ip: passkeyIp() });
+  return (await response.json<PasskeyList>()).passkeys;
+}
+
+export async function onlySessionOf(testApp: TestApp, userId: string) {
+  const [row] = await testApp.deps.db.select().from(sessions).where(eq(sessions.userId, userId));
+  if (row === undefined) {
+    throw new Error('The user has no session.');
+  }
+  return row;
+}
+
+/** An account that signs in with an address or Google and has no passkey, in a session of its own. */
+export async function addressAccount(
+  testApp: TestApp,
+  provider: 'email' | 'google' = 'email',
+): Promise<{ userId: string; auth: TestAuth; email: string }> {
+  const { db, clock } = testApp.deps;
+  const user = await insertUser(db);
+  const email = `${user.id}@example.test`;
+  await db.update(users).set({ email }).where(eq(users.id, user.id));
+  await insertIdentity(db, {
+    userId: user.id,
+    provider,
+    subject: provider === 'email' ? email : user.id,
+    email,
+  });
+  const { token } = await insertSession(db, { userId: user.id, authenticatedAt: clock.now() });
+  return { userId: user.id, auth: { kind: 'bearer', token }, email };
 }

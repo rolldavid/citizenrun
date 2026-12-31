@@ -718,7 +718,7 @@ describe('Georgia statute pass, county', () => {
     for (const [key, title, expected] of [
       [GORDON_COUNTY, 'Gordon County Coroner', [['jail-and-patrol', 1]]],
       [CLAYTON_COUNTY, 'Clayton County Surveyor', [['zoning-land-use', 1]]],
-      [GORDON_COUNTY, 'Gordon County Clerk of Superior Court', [['assessment-appeals', 2]]],
+      [GORDON_COUNTY, 'Gordon County Clerk of Superior Court', []],
       [DEKALB_COUNTY, 'DeKalb County Chief Executive Officer', [['police-jail-budget', 2]]],
     ] as const) {
       expect(

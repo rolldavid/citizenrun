@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { ForbiddenHostError } from '../../../lib/fetch/errors.ts';
 import type { FetchRequest, Fetcher } from '../../../lib/fetch/types.ts';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
@@ -167,5 +168,13 @@ describe('al-fcpa-finance adapter', () => {
     await expect(
       createAlFcpaFinance({ fetcher: refusedFetcher }).fetch({ run, parse, previous: null }),
     ).rejects.toThrow(FilingFetchError);
+
+    const forbiddenFetcher = {
+      isForbidden: () => false,
+      stream: () => Promise.reject(new ForbiddenHostError('fcpa.alabamavotes.gov')),
+    } as unknown as Fetcher;
+    await expect(
+      createAlFcpaFinance({ fetcher: forbiddenFetcher }).fetch({ run, parse, previous: null }),
+    ).rejects.toMatchObject({ name: 'FilingFetchError', reason: 'disallowed' });
   });
 });

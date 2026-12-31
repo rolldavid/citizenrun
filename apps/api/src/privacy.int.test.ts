@@ -3064,6 +3064,12 @@ function otherSortCursor(): string {
 /** Operations with a string field that a user never types, each with its reason. */
 const NO_USER_TEXT: Readonly<Record<string, string>> = {
   setIssues: 'Issue ids from the reference list and starred flags.',
+  startPasskey: 'One of four enumerated purposes.',
+  signUpWithPasskey:
+    'A challenge the server made, public bytes a browser made, enumerated values and versions.',
+  signInWithPasskey: 'A challenge the server made and a signature over it that is good once.',
+  provePasskey: 'A challenge the server made and a signature over it that is good once.',
+  addPasskey: 'A challenge the server made, public bytes a browser made and a flag.',
   listChats: 'An enumerated filter and an opaque cursor the server made.',
   addChatDeviceEntry: 'A signed entry with ids, public keys and times, and a number.',
   resetChatIdentity: 'A signed entry with ids, public keys and times.',

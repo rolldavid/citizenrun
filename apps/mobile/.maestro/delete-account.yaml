@@ -33,5 +33,5 @@ onFlowComplete:
 # Phones go back to the welcome screen.
 - extendedWaitUntil:
     visible:
-      id: 'auth.email-field'
+      id: 'auth.sign-in'
     timeout: 30000

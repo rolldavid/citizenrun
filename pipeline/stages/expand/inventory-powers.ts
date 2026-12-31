@@ -130,11 +130,20 @@ export function inventoryPowers(input: Inputs): BOfficePower[] {
   if (!group?.elected.value || group.kind !== rule.kind) return [];
   const j = group.offices.findIndex((e) => e.key === rule.key);
   const entry = group.offices[j];
+  const appliesPattern =
+    entry?.applies_to === undefined || entry.applies_to === null
+      ? null
+      : state === 'UT' &&
+          entry.applies_to.population_min === null &&
+          entry.applies_to.population_max === null &&
+          entry.applies_to.name_pattern !== null
+        ? new RegExp(entry.applies_to.name_pattern, 'u')
+        : 'disallowed';
   if (
     !entry?.placeholder ||
     entry.office_type !== rule.role ||
     entry.title !== rule.title ||
-    entry.applies_to !== null ||
+    appliesPattern === 'disallowed' ||
     group.offices.filter((e) => e.key === rule.key).length !== 1
   )
     return [];
@@ -187,6 +196,7 @@ export function inventoryPowers(input: Inputs): BOfficePower[] {
       unit.key !== key ||
       unit.kind !== rule.kind ||
       unit.censusActive !== true ||
+      (appliesPattern !== null && !appliesPattern.test(unit.name)) ||
       !/^census:\d{6}$/.test(key) ||
       row.state !== state ||
       !label ||

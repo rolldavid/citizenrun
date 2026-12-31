@@ -312,6 +312,14 @@ const EXPLICIT_RETENTION_TITLE =
 const PERSON_NAME_TOKEN = /^[A-Z][A-Za-z'.-]+$/u;
 const PERSON_SUFFIX_TOKEN = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/u;
 const REPEATED_STATE_LOCAL_TITLE = /^State\s+School\s+Board\b/iu;
+/** Non-first ranked-choice voting rank columns published beside 1st Choice in Utah exports. */
+const UT_RCV_SECONDARY_CHOICE =
+  /\b(?:(?:2nd|3rd|[4-9]th|\d{2,}th)\s+choice|choice\s+(?:[2-9]|\d{2,})|rank\s+(?:[2-9]|\d{2,}))\b/iu;
+/** First-choice ranked-choice voting marker on raw single-rank ballot items. */
+const UT_RCV_FIRST_CHOICE =
+  /(?:\s*[-–—:,]?\s*(?:1st\s+choice|first\s+choice|choice\s+1|rank\s+1))\s*$/iu;
+/** Explicit final-round ranked-choice voting marker. */
+const UT_RCV_FINAL_ROUND = /(?:\s*[-–—:,]?\s*final\s+round(?:\s+results?)?)\s*$/iu;
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -444,7 +452,16 @@ function parseExportItem(
 ): ContestTally | null {
   const rawContestName = flexibleText(item.name);
   if (rawContestName === '') return null;
-  const contestName = stripNonpartisanContestPrefix(rawContestName);
+  if (UT_RCV_SECONDARY_CHOICE.test(rawContestName)) return null;
+  const isRcvFirstChoice = UT_RCV_FIRST_CHOICE.test(rawContestName);
+  const isRcvFinalRound = UT_RCV_FINAL_ROUND.test(rawContestName);
+  const cleanedRcv = rawContestName
+    .replace(UT_RCV_FIRST_CHOICE, '')
+    .replace(UT_RCV_FINAL_ROUND, '')
+    .trim();
+  const contestName = stripNonpartisanContestPrefix(
+    cleanedRcv === '' ? rawContestName : cleanedRcv,
+  );
   if (item.contestType && QUESTION_CONTEST_TYPE.test(item.contestType)) return null;
   const options = item.ballotOptions ?? item.summaryResults?.ballotOptions ?? [];
   if (options.length === 0) return null;
@@ -481,7 +498,43 @@ function parseExportItem(
   }
   if (added === 0) return null;
   const normalized = normalizeTally(accumulator.tally(SOURCE_ID, jurisdictionText), isPrimary);
-  return retentionCandidate !== null ? { ...normalized, retentionCandidate } : normalized;
+  let holdWinner = false;
+  if (isRcvFirstChoice && !isRcvFinalRound && !yesNo) {
+    const seats = normalized.magnitude ?? 1;
+    const totalVotes =
+      normalized.candidates.reduce((sum, c) => sum + c.votes, 0) + normalized.writeInTotal;
+    const topVotes = normalized.candidates.reduce((max, c) => Math.max(max, c.votes), 0);
+    // In ranked-choice voting, only a single-seat first-round strict majority is final without
+    // later elimination rounds; multi-seat STV and non-majority single-seat races hold winners.
+    if (seats !== 1 || totalVotes <= 0 || topVotes * 2 <= totalVotes) {
+      holdWinner = true;
+    }
+  }
+  return {
+    ...normalized,
+    ...(retentionCandidate !== null ? { retentionCandidate } : {}),
+    ...(holdWinner ? { holdWinner: true } : {}),
+  };
+}
+
+/**
+ * When a county publishes both a raw first-choice RCV tally (`holdWinner: true`) and a final-round
+ * tally for the same contest, drops the raw first-choice duplicate so the final round wins.
+ */
+function preferUtRcvFinalRound(tallies: readonly ContestTally[]): ContestTally[] {
+  const finalKeys = new Set<string>();
+  const keyOf = (t: ContestTally): string =>
+    [
+      (t.jurisdictionText ?? '').toLowerCase(),
+      t.contestName.toLowerCase(),
+      (t.partyText ?? '').toLowerCase(),
+    ].join('|');
+  for (const tally of tallies) {
+    if (tally.holdWinner !== true) {
+      finalKeys.add(keyOf(tally));
+    }
+  }
+  return tallies.filter((tally) => tally.holdWinner !== true || !finalKeys.has(keyOf(tally)));
 }
 
 /**
@@ -667,7 +720,10 @@ export function parseUtData(raw: Uint8Array): readonly ContestTally[] {
     throw new ResultsFormatError(SOURCE_ID, 'the full export contains no candidate contests');
   }
 
-  return sortTallies([...statewideTallies, ...mergeUtMultiCountyTallies(localTallies)]);
+  return sortTallies([
+    ...statewideTallies,
+    ...mergeUtMultiCountyTallies(preferUtRcvFinalRound(localTallies)),
+  ]);
 }
 
 const electionsByRun = new WeakMap<RunContext, Promise<readonly UtElection[] | null>>();
@@ -689,7 +745,8 @@ export const SOURCE: StateResultsSource = {
   status: 'export',
   resolver: 'inventory',
   certifiedLabel: UT_CERTIFIED_LABEL,
-  parserVersion: 3,
+  parserVersion: 4,
+  backfillListedDates: true,
 
   certifiedLabelFor(stored: StoredExport): string {
     const url = utCanvassPageUrl(stored.date);

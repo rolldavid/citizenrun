@@ -38,6 +38,7 @@ export const ERROR_STATUSES = {
   email_already_set: 409,
   email_in_use: 409,
   passkey_unknown: 422,
+  passkey_removed: 422,
   passkey_limit_reached: 409,
   passkey_touch_required: 403,
   last_sign_in_method: 409,

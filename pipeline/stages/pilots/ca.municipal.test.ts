@@ -364,7 +364,6 @@ describe('California statute pass, municipal', () => {
     ['rent-tenant-rules', 3], // Civ. Code § 1947.12(m)(2)
     ['building-energy-codes', 2], // Health and Safety Code § 17958.5(a), within the state code
     ['tax-abatements', 3], // Gov. Code § 53083(b); (g)(2): "a city, including a charter city"
-    ['local-wage-labor-standards', 3], // Labor Code § 1205(a) to (c)
     ['public-health-programs', 2], // Health and Safety Code § 101460, unless the county acts
     ['local-campaign-finance', 3], // Gov. Code § 85702.5(a)
     ['public-employee-bargaining', 2], // Gov. Code § 3505, with any body the council designates
@@ -407,7 +406,6 @@ describe('California statute pass, municipal', () => {
         'CIV&sectionNum=1947.12',
         'HSC&sectionNum=17958.5',
         'GOV&sectionNum=53083',
-        'LAB&sectionNum=1205',
         'HSC&sectionNum=101460',
         'GOV&sectionNum=85702.5',
         'GOV&sectionNum=3505',

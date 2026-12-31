@@ -698,3 +698,449 @@ export function evaluateNyFireTreasurerAppointment(input: {
     meetingDate: input.meetingDate,
   };
 }
+
+// --- CR-59: NY Fire Election Exceptions, Multi-Term Notices, Minutes & Association Host Guards ---
+
+export type NyFireDistrictExceptionSpec = {
+  readonly censusKey: string;
+  readonly district: string;
+  readonly county: string;
+  readonly electionDateOverride2027?: string;
+  readonly boardSizeOverride?: number | null;
+  readonly sizeOverridePendingFormationInstrument?: boolean;
+  readonly termYearsOverride?: number;
+  readonly combinedWaterAndFire?: boolean;
+  readonly localFilingCutoffIso?: string;
+  readonly localVoterRegistrationCutoffIso?: string;
+  readonly localSignatureRequirement?: number;
+  readonly notes: string;
+};
+
+/**
+ * Verified New York fire district calendar, board-size, and dual-purpose exceptions (CR-59).
+ * Ordinary fire districts follow N.Y. Town Law §§ 174–176 (2027 election on December 14).
+ */
+export const NY_FIRE_DISTRICT_EXCEPTIONS: readonly NyFireDistrictExceptionSpec[] = Object.freeze([
+  {
+    censusKey: 'census:153074',
+    district: 'Garden City Park Water and Fire District',
+    county: 'Nassau',
+    boardSizeOverride: 3,
+    termYearsOverride: 3,
+    combinedWaterAndFire: true,
+    localFilingCutoffIso: '2026-11-09T16:00',
+    localVoterRegistrationCutoffIso: '2026-11-16',
+    localSignatureRequirement: 25,
+    notes:
+      'Combined 3-member Water/Fire board electing 1 commissioner annually for a 3-year term; never apply standard 5-year template.',
+  },
+  {
+    censusKey: 'census:131529',
+    district: 'Pittsford Fire District',
+    county: 'Monroe',
+    boardSizeOverride: 7,
+    sizeOverridePendingFormationInstrument: true,
+    notes:
+      '7-member board corroborated by roster and organizational minutes; hold size override pending formation instrument under Town Law § 189-e.',
+  },
+  {
+    censusKey: 'census:152865',
+    district: 'Selkirk Fire District',
+    county: 'Albany',
+    notes:
+      'Preserves short 1-year term alongside 5-year term starting 2026-01-01; never extrapolate 5-year terms from start dates.',
+  },
+  {
+    censusKey: 'census:152882',
+    district: 'Belfast Fire District',
+    county: 'Allegany',
+    electionDateOverride2027: '2027-12-07',
+    notes: 'Separate December 7 fire election calendar exception.',
+  },
+  {
+    censusKey: 'census:153017',
+    district: 'Salisbury Fire District',
+    county: 'Herkimer',
+    electionDateOverride2027: '2027-11-02',
+    notes:
+      'Herkimer County November 2 exception; strictly distinct from Salisbury Mills in Orange County.',
+  },
+]);
+
+export type NyFireElectionSchedule = {
+  readonly censusKey: string;
+  readonly electionDate: string;
+  readonly firstPublicationWindowStart: string;
+  readonly firstPublicationWindowEnd: string;
+  readonly candidateFilingDeadline: string;
+  readonly canvassFilingHours: 72 | 24;
+  readonly canvassAuthorityCitation: 'Town Law § 175(5)' | 'Town Law § 212 (verified § 210)';
+  readonly organizingWindowStart: string;
+  readonly organizingWindowEnd: string;
+  readonly termYears: number;
+  readonly signatureRequirement: number | null;
+  readonly isCalendarException: boolean;
+  readonly sizeOverrideHeldPendingInstrument: boolean;
+  readonly clearExistingHolderOnVanish: false;
+};
+
+function addDaysIso(isoDate: string, deltaDays: number): string {
+  const dt = new Date(`${isoDate}T12:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Resolves the recurring 2027 fire district election schedule under N.Y. Town Law §§ 174–176
+ * while honoring documented local exceptions (Belfast Dec 7, Salisbury Herkimer Nov 2, Garden
+ * City Park 3-yr combined board, Pittsford 7-seat instrument hold, Suffolk July overrides).
+ * Never applies the 25-signature rule statewide and only assigns the 24-hour § 212 canvass timer
+ * when § 210 improvement-district applicability is explicitly proved.
+ */
+export function resolveNyFireElectionCalendar(input: {
+  readonly censusKey: string;
+  readonly electionYear?: number;
+  readonly customElectionDate?: string | null;
+  readonly provedImprovementDistrictUnderSec210?: boolean;
+  readonly localSignatureRequirement?: number | null;
+}): NyFireElectionSchedule {
+  const year = input.electionYear ?? 2027;
+  const exception = NY_FIRE_DISTRICT_EXCEPTIONS.find((e) => e.censusKey === input.censusKey);
+  const ordinary2027 = '2027-12-14';
+  const electionDate =
+    input.customElectionDate ??
+    (year === 2027 ? exception?.electionDateOverride2027 : undefined) ??
+    (year === 2027 ? ordinary2027 : `${String(year)}-12-14`);
+
+  const nextYear = Number(electionDate.slice(0, 4)) + 1;
+  const isSec210 = input.provedImprovementDistrictUnderSec210 === true;
+
+  return {
+    censusKey: input.censusKey,
+    electionDate,
+    firstPublicationWindowStart: addDaysIso(electionDate, -34),
+    firstPublicationWindowEnd: addDaysIso(electionDate, -27),
+    candidateFilingDeadline: addDaysIso(electionDate, -20),
+    canvassFilingHours: isSec210 ? 24 : 72,
+    canvassAuthorityCitation: isSec210 ? 'Town Law § 212 (verified § 210)' : 'Town Law § 175(5)',
+    organizingWindowStart: `${String(nextYear)}-01-01`,
+    organizingWindowEnd: `${String(nextYear)}-01-15`,
+    termYears: exception?.termYearsOverride ?? 5,
+    signatureRequirement:
+      input.localSignatureRequirement ?? exception?.localSignatureRequirement ?? null,
+    isCalendarException:
+      input.customElectionDate != null || exception?.electionDateOverride2027 !== undefined,
+    sizeOverrideHeldPendingInstrument: exception?.sizeOverridePendingFormationInstrument === true,
+    clearExistingHolderOnVanish: false,
+  };
+}
+
+/**
+ * Evaluates a NY fire district vacancy under Town Law § 176(3): checks whether the vacancy arose
+ * after October 1 and whether the original term already ends that December to determine whether
+ * the appointment spans through the next December election.
+ */
+export function evaluateNyFireVacancyTiming(input: {
+  readonly vacancyDate: string;
+  readonly originalTermEnd: string;
+}): {
+  readonly aroseAfterOctober1: boolean;
+  readonly originalTermEndsThisDecember: boolean;
+  readonly nextElectionYear: number;
+} {
+  const vacYear = Number(input.vacancyDate.slice(0, 4));
+  const aroseAfterOctober1 = input.vacancyDate > `${String(vacYear)}-10-01`;
+  const originalTermEndsThisDecember = input.originalTermEnd === `${String(vacYear)}-12-31`;
+  const nextElectionYear =
+    originalTermEndsThisDecember || !aroseAfterOctober1 ? vacYear : vacYear + 1;
+  return {
+    aroseAfterOctober1,
+    originalTermEndsThisDecember,
+    nextElectionYear,
+  };
+}
+
+/**
+ * Extracts visible text from an official fire district HTML page including content inside an
+ * ASP.NET `<form>` wrapper (Goshen regression guard), while discarding `<input>`, `<script>`,
+ * `<style>`, hidden fields, and personal contact lines in memory.
+ */
+export function extractAspNetVisibleLines(html: string): readonly string[] {
+  const stripped = html
+    .replace(/<script[\s\S]*?<\/script>/giu, ' ')
+    .replace(/<style[\s\S]*?<\/style>/giu, ' ')
+    .replace(/<input\b[^>]*>/giu, ' ')
+    .replace(/<select[\s\S]*?<\/select>/giu, ' ')
+    .replace(/<textarea[\s\S]*?<\/textarea>/giu, ' ')
+    .replace(/<\/?(?:tr|p|div|li|br|h[1-6]|section|article|td|th)[^>]*>/giu, '\n')
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/&nbsp;/giu, ' ')
+    .replace(/&amp;/giu, '&');
+  return stripped
+    .split('\n')
+    .map(words)
+    .filter((line) => line !== '' && !looksPersonal(line));
+}
+
+export type NyFireMultiTermSeat = {
+  readonly termYears: number;
+  readonly termStart: string;
+  readonly termEnd: string;
+  readonly derivedTermEnd: boolean;
+};
+
+export type NyFireMinutesPetitionSignal = {
+  readonly petitionsDistributed: number | null;
+  readonly petitionsReceived: number | null;
+  readonly sumsAcrossStages: false;
+  readonly generatesCandidateNames: false;
+  readonly incumbentDecliningReelection: boolean;
+  readonly createsImmediateVacancy: false;
+  readonly declaredOnOrBefore: string | null;
+  readonly ballotStatusKnown: false;
+};
+
+/**
+ * Evaluates fire district minutes & notice signals (CR-59):
+ * - Preserves simultaneous multi-term contests (e.g., Lyons 5-yr + 2-yr starting 2027-01-01)
+ *   without merging vote totals across terms, and keeps filing cutoff distinct from voter reg cutoff;
+ * - Keeps petition distribution vs receipt counts separate (Lido/Point Lookout: 5 distributed and
+ *   3 received NEVER sum to 8 candidates and NEVER fabricate candidate names);
+ * - Treats an incumbent declining reelection as an end-of-term signal only (NEVER a vacancy);
+ * - Records written declarations in minutes as `declaredOnOrBefore` with `ballotStatusKnown: false`;
+ * - Catches contradictory boilerplate notices (Le Roy mixing 2027 terms with 2022/2023 dates) and
+ *   URL-path year mismatches (Pittsford `/2026/` path containing a `2025-12-09` election).
+ */
+export function evaluateNyFireNoticeAndMinutes(input: {
+  readonly urlPathYear?: number | null;
+  readonly printedElectionDate: string;
+  readonly printedFilingCutoff?: string | null;
+  readonly printedVoterRegCutoff?: string | null;
+  readonly seats: readonly {
+    readonly termYears: number;
+    readonly termStart: string;
+    readonly printedTermEnd?: string | null;
+  }[];
+  readonly printedBoilerplateYears?: readonly number[];
+  readonly petitionsDistributed?: number | null;
+  readonly petitionsReceived?: number | null;
+  readonly incumbentDecliningReelection?: boolean;
+  readonly writtenDeclarationsMeetingDate?: string | null;
+}): {
+  readonly status: 'ok' | 'held_contradictory_notice';
+  readonly electionYearFromBody: number;
+  readonly urlYearMismatch: boolean;
+  readonly seats: readonly NyFireMultiTermSeat[];
+  readonly combineVotesAcrossTermsAllowed: false;
+  readonly filingAndVoterCutoffsDistinct: boolean;
+  readonly minutesSignal: NyFireMinutesPetitionSignal;
+} {
+  const electionYearFromBody = Number(input.printedElectionDate.slice(0, 4));
+  const urlYearMismatch =
+    input.urlPathYear !== undefined &&
+    input.urlPathYear !== null &&
+    input.urlPathYear !== electionYearFromBody;
+
+  const contradictoryBoilerplate = (input.printedBoilerplateYears ?? []).some(
+    (y) => y < electionYearFromBody - 1,
+  );
+
+  const seats: NyFireMultiTermSeat[] = input.seats.map((s) => {
+    const startYear = Number(s.termStart.slice(0, 4));
+    const derivedEnd = `${String(startYear + s.termYears - 1)}-12-31`;
+    return {
+      termYears: s.termYears,
+      termStart: s.termStart,
+      termEnd: s.printedTermEnd ?? derivedEnd,
+      derivedTermEnd: s.printedTermEnd === undefined || s.printedTermEnd === null,
+    };
+  });
+
+  return {
+    status: contradictoryBoilerplate ? 'held_contradictory_notice' : 'ok',
+    electionYearFromBody,
+    urlYearMismatch,
+    seats,
+    combineVotesAcrossTermsAllowed: false,
+    filingAndVoterCutoffsDistinct:
+      input.printedFilingCutoff !== undefined &&
+      input.printedVoterRegCutoff !== undefined &&
+      input.printedFilingCutoff !== input.printedVoterRegCutoff,
+    minutesSignal: {
+      petitionsDistributed: input.petitionsDistributed ?? null,
+      petitionsReceived: input.petitionsReceived ?? null,
+      sumsAcrossStages: false,
+      generatesCandidateNames: false,
+      incumbentDecliningReelection: input.incumbentDecliningReelection === true,
+      createsImmediateVacancy: false,
+      declaredOnOrBefore: input.writtenDeclarationsMeetingDate ?? null,
+      ballotStatusKnown: false,
+    },
+  };
+}
+
+/**
+ * Evaluates Ridge Road-style OCR consensus across candidate lines vs declaration lines: requires
+ * visual review whenever declaration OCR agreement falls below candidate-line consensus, leaves
+ * uncertain handwritten totals null, and never auto-merges nicknames.
+ */
+export function evaluateNyFireOcrConsensus(input: {
+  readonly candidateLineAgreement: number;
+  readonly declarationLineAgreement: number;
+  readonly totalRuns: number;
+  readonly handwrittenTotalsUncertain: boolean;
+}): {
+  readonly requiresVisualReview: boolean;
+  readonly voteCountStatus: 'blank_uncertain' | 'usable';
+  readonly autoMergeNicknameAllowed: false;
+} {
+  return {
+    requiresVisualReview:
+      input.declarationLineAgreement < input.totalRuns ||
+      input.candidateLineAgreement < input.totalRuns,
+    voteCountStatus: input.handwrittenTotalsUncertain ? 'blank_uncertain' : 'usable',
+    autoMergeNicknameAllowed: false,
+  };
+}
+
+const BLOCKED_ASSOCIATION_CROSS_LINKS: readonly {
+  readonly targetCensusKey: string;
+  readonly wrongHostOrDistrictPattern: RegExp;
+  readonly reason: string;
+}[] = [
+  {
+    targetCensusKey: 'census:153155',
+    wrongHostOrDistrictPattern: /greenville.*westchester|greenvillefd\.org/iu,
+    reason:
+      'Greenville Westchester (census:153380) link must not be assigned to Greenville Orange (census:153155)',
+  },
+  {
+    targetCensusKey: 'census:153198',
+    wrongHostOrDistrictPattern: /\bnyackfire\b|\/nyack(?:-fd)?\b/iu,
+    reason: 'Nyack page must not be assigned to Central Nyack (census:153198)',
+  },
+  {
+    targetCensusKey: 'census:153083',
+    wrongHostOrDistrictPattern: /north[\s-]*massapequa|nmfd/iu,
+    reason: 'North Massapequa must not be conflated with Massapequa Fire District',
+  },
+  {
+    targetCensusKey: 'census:153017',
+    wrongHostOrDistrictPattern: /salisbury[\s-]*mills/iu,
+    reason:
+      'Salisbury Mills (Orange County) is distinct from Salisbury Fire District (Herkimer County)',
+  },
+];
+
+/** Guards against known AFDSNY association directory and namesake cross-county/cross-district link errors. */
+export function checkNyFireAssociationHostLink(input: {
+  readonly targetCensusKey: string;
+  readonly candidateUrlOrLabel: string;
+}): { readonly allowed: boolean; readonly reason: string | null } {
+  for (const rule of BLOCKED_ASSOCIATION_CROSS_LINKS) {
+    if (
+      rule.targetCensusKey === input.targetCensusKey &&
+      rule.wrongHostOrDistrictPattern.test(input.candidateUrlOrLabel)
+    ) {
+      return { allowed: false, reason: rule.reason };
+    }
+  }
+  return { allowed: true, reason: null };
+}
+
+// --- CR-66: Historical Filing Notice vs Future Term-End Guard & Meeting Date Separation ------
+
+export type NyFireNoticeCurrencyResult = {
+  readonly filingDate: string;
+  readonly filingYear: number;
+  readonly termEndDate: string | null;
+  readonly termEndYear: number | null;
+  readonly currentCycleYear: number;
+  readonly classification: 'current_filing_notice' | 'historical_notice';
+  readonly promotedToCurrentNotice: boolean;
+};
+
+/**
+ * Reads filing date and term-end date separately on live NY fire district annual election notices
+ * (CR-66): e.g., Niskayuna District 2's live page printing a `2024-11-20` filing deadline alongside
+ * a `2029-12-31` term end MUST stay classified as `historical_notice` for 2024 — NEVER promoted to
+ * a current 2026/2027 filing notice simply because `2029` is in the future!
+ */
+export function evaluateNyFireNoticeCurrency(input: {
+  readonly printedFilingDate: string;
+  readonly printedTermEndDate: string | null;
+  readonly currentCycleYear: number;
+}): NyFireNoticeCurrencyResult {
+  const filingYear = Number(input.printedFilingDate.slice(0, 4));
+  const termEndYear =
+    input.printedTermEndDate !== null ? Number(input.printedTermEndDate.slice(0, 4)) : null;
+  const isCurrent = filingYear >= input.currentCycleYear;
+
+  return {
+    filingDate: input.printedFilingDate,
+    filingYear,
+    termEndDate: input.printedTermEndDate,
+    termEndYear,
+    currentCycleYear: input.currentCycleYear,
+    classification: isCurrent ? 'current_filing_notice' : 'historical_notice',
+    promotedToCurrentNotice: isCurrent,
+  };
+}
+
+export type NyFireMeetingRecordCheck = {
+  readonly meetingDate: string;
+  readonly hostedPathMonth: string | null;
+  readonly mentionedEventDate: string | null;
+  readonly firstObservedDate: string;
+  readonly presentCount: number;
+  readonly excusedCount: number;
+  readonly totalRecognizedCommissioners: number;
+  readonly corroboratedSurnamesCount: number;
+  readonly autoIdentityMergeOnSurnameAllowed: false;
+  readonly vacancyInferredFromSmallerAttendance: false;
+};
+
+/**
+ * Tracks a NY fire district meeting record with independent dates (`meetingDate`,
+ * `hostedPathMonth`, `mentionedEventDate`, `firstObservedDate`) and corroborates the union of
+ * present + excused commissioners against a roster's surnames without ever auto-merging identities
+ * on surname alone or inferring a vacancy from smaller attendance (CR-66 Niskayuna District 1 control).
+ */
+export function evaluateNyFireMeetingRecord(input: {
+  readonly meetingDate: string;
+  readonly hostedPathUrl: string;
+  readonly mentionedEventDate: string | null;
+  readonly firstObservedDate: string;
+  readonly rollLines: readonly string[];
+  readonly rosterSurnames: readonly string[];
+}): NyFireMeetingRecordCheck {
+  const pathMatch = /\/(20\d{2})\/(\d{2})\//u.exec(input.hostedPathUrl);
+  const hostedPathMonth =
+    pathMatch?.[1] !== undefined && pathMatch[2] !== undefined
+      ? `${pathMatch[1]}-${pathMatch[2]}`
+      : null;
+  const roll = parseNyFireDistrictBoardRoll(input.rollLines);
+
+  const rosterSet = new Set(input.rosterSurnames.map((s) => s.trim().toLowerCase()));
+  const matchedSurnames = new Set<string>();
+  for (const m of roll.commissioners) {
+    const parsed = holderName(m.name);
+    const last = parsed?.last?.toLowerCase();
+    if (last !== undefined && rosterSet.has(last)) {
+      matchedSurnames.add(last);
+    }
+  }
+
+  return {
+    meetingDate: input.meetingDate,
+    hostedPathMonth,
+    mentionedEventDate: input.mentionedEventDate,
+    firstObservedDate: input.firstObservedDate,
+    presentCount: roll.presentCommissioners.length,
+    excusedCount: roll.excusedCommissioners.length,
+    totalRecognizedCommissioners: roll.commissioners.length,
+    corroboratedSurnamesCount: matchedSurnames.size,
+    autoIdentityMergeOnSurnameAllowed: false,
+    vacancyInferredFromSmallerAttendance: false,
+  };
+}

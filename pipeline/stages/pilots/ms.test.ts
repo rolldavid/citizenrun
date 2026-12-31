@@ -589,10 +589,11 @@ describe('Mississippi statute pass, merged', () => {
 
   it("municipal: the mayor's veto and the employees' pay; the July start is held", () => {
     const r = capture('municipal');
-    // 21-3-15(2)(b) and 21-3-5; the rent default is not carried (21-17-5(2)(h)).
+    // Mixed-form municipalities omit Code-Charter-only quotes (21-3-15(2)(b), 21-3-5) while
+    // preserving both mayor powers unquoted.
     expect(powers(r, JACKSON_CITY, 'Jackson city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, `${BILLS}2018/html/HB/1100-1199/HB1114SG.htm`, true],
-      ['zoning-land-use', 2, `${BILLS}2023/html/SB/2700-2799/SB2735PS.htm`, true],
+      ['public-employee-bargaining', 2, null, false],
+      ['zoning-land-use', 2, null, false],
     ]);
     // 21-15-1: first day of July after the general election that is not on a weekend (roll rule).
     expect(entry(r, 'municipal-mayor').term_start?.value).toEqual({

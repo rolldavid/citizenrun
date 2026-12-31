@@ -142,7 +142,6 @@ describe('MN counties family', () => {
         ['district-attorney', 'Traverse County Attorney', 1, false],
         ['county-clerk', 'Traverse County Auditor', 1, false],
         ...commissioners('Traverse County', 5),
-        ['county-row-other', 'Traverse County Recorder', 1, false],
         ['sheriff', 'Traverse County Sheriff', 1, false],
         ['county-treasurer', 'Traverse County Treasurer', 1, false],
       ].sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)),
@@ -161,15 +160,13 @@ describe('MN counties family', () => {
         ].sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)),
       );
     }
-    // Olmsted County: seven commissioners (the county's own page) and the officers of 382.01.
+    // Olmsted County: seven commissioners, attorney, and sheriff; auditor, treasurer, and recorder
+    // are appointed.
     expect(summary(OLMSTED)).toEqual(
       [
         ['district-attorney', 'Olmsted County Attorney', 1, false],
-        ['county-clerk', 'Olmsted County Auditor', 1, false],
         ...commissioners('Olmsted County', 7),
-        ['county-row-other', 'Olmsted County Recorder', 1, false],
         ['sheriff', 'Olmsted County Sheriff', 1, false],
-        ['county-treasurer', 'Olmsted County Treasurer', 1, false],
       ].sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)),
     );
     expect(placeholderCount(run, 'county')).toBe(0);
@@ -217,7 +214,7 @@ describe('MN counties family', () => {
   });
 
   it('county officers file their affidavit in the state filing period', () => {
-    const [primary, general] = electionsOf(run, office('Olmsted County Auditor').slug);
+    const [primary, general] = electionsOf(run, office('Traverse County Auditor').slug);
     const affidavit = tracksOf(run, primary?.source_key ?? '');
     expect(affidavit.map((t) => [t.track, t.opens_on, t.closes_on])).toEqual([
       ['nonpartisan', '2026-05-19', '2026-06-02'],
@@ -322,8 +319,8 @@ describe('Minnesota statute pass, county', () => {
         [['charging-decisions', 3, `${STATUTES}388.051`]],
       ],
       [
-        OLMSTED,
-        'Olmsted County Auditor',
+        TRAVERSE,
+        'Traverse County Auditor',
         'county-auditor',
         [['election-administration', 2, `${STATUTES}201.021`]],
       ],
@@ -373,13 +370,10 @@ describe('Minnesota statute pass, county', () => {
           "The county recorder or registrar of titles shall record any deed or instrument when the statement sets forth that the transfer is tax exempt, or when documentary stamps or the treasurer's receipt appear for the amount of deed tax recited in the statement.",
       },
     ]);
+    // Traverse County appoints its recorder, so no recorder office is expanded there.
     expect(
-      powerRows(TRAVERSE, 'Traverse County Recorder').map((p) => [
-        p.power_id,
-        p.relevance,
-        p.source_url,
-      ]),
-    ).toEqual([['property-tax-levy', 1, 'https://www.revisor.mn.gov/statutes/cite/287.241']]);
+      officesOf(merged, TRAVERSE).find((o) => o.title === 'Traverse County Recorder'),
+    ).toBeUndefined();
     // A board entry with statute powers carries no default the statute pass could not quote: the
     // national county-commission defaults zoning-land-use (seven-member entry) and
     // local-wage-labor-standards (every entry) are gone, and no row is left without its quote.

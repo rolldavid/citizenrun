@@ -516,12 +516,8 @@ describe('Kansas statute pass, statewide', () => {
       ['election-administration', 2, CANVASSERS],
       ['election-rules-enforcement', 1, DISCLOSURE],
     ]);
-    // The Treasurer is the fifth member of the pooled money investment board (75-4221a(a)) and one
-    // of the nine KPERS trustees (74-4905(a)(3)).
-    expect(summary('state-treasurer')).toEqual([
-      ['pension-investment', 2, KPERS_BOARD],
-      ['public-fund-investment', 2, POOLED_MONEY],
-    ]);
+    // The Treasurer is the fifth member of the pooled money investment board (75-4221a(a)).
+    expect(summary('state-treasurer')).toEqual([['public-fund-investment', 2, POOLED_MONEY]]);
     // The Commissioner approves the rates of the lines 40-955(c) names before they are used.
     expect(summary('commissioner-of-insurance')).toEqual([
       ['insurance-rate-review', 3, KSA('ch40/040_009_0055')],

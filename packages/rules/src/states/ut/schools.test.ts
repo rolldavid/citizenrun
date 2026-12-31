@@ -487,7 +487,7 @@ describe('UT school and education rules', () => {
     expect(step?.note?.ruleCitation).toBe('Utah Code 20A-9-502(5)(a)');
   });
 
-  it('the schedules and track sets are the fragment ids', () => {
+  it('the schedules and track sets are the fragment ids and local school boards use the 14-day county canvass', () => {
     expect(utSchoolsPart.schedules).toEqual([UT_SCHOOL_BOARD, UT_SCHOOL_STATE_BOARD]);
     expect(utSchoolsPart.trackSets).toEqual([UT_SCHOOL_NONPARTISAN, UT_SCHOOL_STATE_BOARD]);
     expect(
@@ -496,6 +496,26 @@ describe('UT school and education rules', () => {
         contest: GENERAL_2026,
       }),
     ).toBeNull();
+    const localOffice = fixtureOffice('UT', LOCAL_BOARD, 'hand');
+    const local2026 = rules.certificationDate({
+      office: localOffice,
+      contest: GENERAL_2026,
+    });
+    expect(local2026?.value).toBe('2026-11-17');
+    expect(local2026?.citation.citation).toBe('Utah Code 20A-4-301(1)(b)');
+    const local2024 = rules.certificationDate({
+      office: localOffice,
+      contest: { date: '2024-11-05', kind: 'general', party: null },
+    });
+    expect(local2024?.value).toBe('2024-11-19');
+    expect(local2024?.citation.validFrom).toBe('2018-01-01');
+    expect(local2024?.citation.validTo).toBe('2025-05-06');
+    expect(
+      rules.certificationDate({
+        office: localOffice,
+        contest: { date: '2026-06-23', kind: 'primary', party: null },
+      })?.value,
+    ).toBe('2026-07-07');
   });
 });
 

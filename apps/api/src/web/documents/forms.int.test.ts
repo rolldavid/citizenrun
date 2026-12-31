@@ -27,8 +27,10 @@ import { describe, expect, it } from 'vitest';
 import { networkHashOf } from '../../middleware/rate-limit.ts';
 import {
   insertWorkedExamples,
+  turnFundingOff,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
+import { turnRecordSwitches } from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { duringChange } from '../../testing/held-writes.ts';
@@ -792,6 +794,8 @@ describe('the money and record kinds of the support form', () => {
   it('the money kind shows only while funding shows', async () => {
     const testApp = await createTestApp();
     await insertWorkedExamples(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, { records: false });
+    await turnFundingOff(testApp);
     const off = (await send(testApp, 'GET', '/support')).text;
     expect(off).not.toContain('value="money"');
     expect(off).not.toContain('name="itemUrl"');

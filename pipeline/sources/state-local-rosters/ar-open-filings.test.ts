@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ALLOWED_AR_OPEN_HOSTS,
   AR_CAMPAIGN_ACCOUNTS_URL,
+  AR_FAULKNER_CANDIDATES_PDF_URL,
   AR_OPEN_COUNTY_FILINGS,
   AR_OPEN_MUNICIPAL_FILINGS,
   BLOCKED_AR_SUBSCRIBER_HOSTS,
@@ -13,9 +14,11 @@ import {
   evaluateArGeneralRunoff,
   isAllowedArOpenUrl,
   parseArCampaignAccountsPayload,
+  parseArFaulknerCandidatesText,
   parseArOpenListText,
   preserveLastGoodArRows,
   readArOpenFilingPage,
+  summarizeVerifiedVacancyCoverage,
 } from './ar-open-filings.ts';
 import type { CertifiedArBallotContest } from './ar-open-filings.ts';
 import { directoryRow, holderName, rowCarriesContact } from './types.ts';
@@ -548,5 +551,47 @@ describe('Arkansas campaign accounts as second proof (never standalone)', () => 
         (r) => r.officeTitle === 'Sheriff' && r.reason === 'pre_deadline_snapshot',
       ),
     ).toBe(true);
+  });
+
+  it('parses Faulkner County two-column Candidates.pdf with continuation lines, VACANT council seats, and single Recorder/Treasurer', () => {
+    expect(isAllowedArOpenUrl(AR_FAULKNER_CANDIDATES_PDF_URL)).toBe(true);
+
+    const samplePdfText = [
+      'FAULKNER COUNTY CANDIDATE LIST',
+      'CITY OF VILONIA',
+      'Mayor                         Avery Hollow',
+      'Recorder/Treasurer            Jordan Brook',
+      'Ward 1, Pos. 1                Casey Vale',
+      '                              Morgan Pine',
+      'Ward 1, Pos. 2                VACANT',
+      'Ward 2, Pos. 1                VACANT',
+      'TOWN OF WOOSTER',
+      'Recorder/Treasurer            Taylor Reed',
+      'City Council Pos. 1           NO CANDIDATE',
+    ].join('\n');
+
+    const parsed = parseArFaulknerCandidatesText(samplePdfText, { snapshotDate: '2026-09-15' });
+    expect(parsed.vacantSeats).toHaveLength(3);
+    expect(parsed.vacantSeats.every((r) => r.candidateName === null)).toBe(true);
+    expect(parsed.vacantSeats[0]?.status).toContain('No Candidate Filed');
+
+    // Continuation line attaches second candidate to Ward 1 Pos. 1 without duplicating office label.
+    const w1p1 = parsed.rows.filter(
+      (r) => r.place === 'Vilonia' && r.seat.canonicalKey === 'faulkner|vilonia|council|1-1',
+    );
+    expect(w1p1.map((r) => r.candidateName)).toEqual(['Casey Vale', 'Morgan Pine']);
+
+    // Recorder/Treasurer stays a single combined post, never split into clerk + treasurer.
+    const recTreas = parsed.rows.filter((r) => r.seat.officeKind === 'recorder_treasurer');
+    expect(recTreas).toHaveLength(2);
+    expect(recTreas.map((r) => r.candidateName)).toEqual(['Jordan Brook', 'Taylor Reed']);
+
+    const cov = summarizeVerifiedVacancyCoverage({
+      totalSeats: 1000,
+      namedSeats: 700,
+      verifiedVacantSeats: 150,
+    });
+    expect(cov.namedPct).toBe(70);
+    expect(cov.answeredWithVacantPct).toBe(85);
   });
 });

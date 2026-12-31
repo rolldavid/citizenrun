@@ -721,8 +721,21 @@ test.describe('the public pages are taken over from the server', () => {
     // the visitor's. Any other write fails the case: a follow, a bookmark, a run.
     const nonce = operationPath('createAuthNonce');
     const writes: string[] = [];
+    // A browser opens its window for a passkey only right after a press, so the open sign-in page asks
+    // for the challenge ahead: once, saying nothing of who is there. No other page does.
+    const challenge = operationPath('startPasskey');
+    const challenges: unknown[] = [];
+    const ofSignIn = { page: '/sign-in', body: { purpose: 'sign_in' }, isNamed: false };
     page.on('request', (request) => {
       const { pathname } = new URL(request.url());
+      if (request.method() === 'POST' && pathname === challenge) {
+        challenges.push({
+          page: new URL(request.frame().url()).pathname,
+          body: request.postDataJSON() as unknown,
+          isNamed: request.headers()['authorization'] !== undefined,
+        });
+        return;
+      }
       if (request.method() !== 'GET' && pathname.startsWith('/v1/') && pathname !== nonce) {
         writes.push(`${request.method()} ${pathname}`);
       }
@@ -750,11 +763,13 @@ test.describe('the public pages are taken over from the server', () => {
       await expect(asked).toBeVisible();
       await expect(page).toHaveURL((url) => url.pathname === path);
       await expectNoA11yViolations(page);
+      expect(challenges, 'the prompt asks for no passkey').toEqual([]);
       await asked.getByTestId(SELECTORS.signUp.promptPart.id('email')).click();
       await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
       expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: path });
       expect(writes, 'no write was sent').toEqual([]);
       await expectNoA11yViolations(page);
+      await expect.poll(() => challenges).toEqual([ofSignIn]);
 
       // The office page asks in place: the page stays under the prompt, which names the office and
       // leads on with the way back to it.
@@ -773,10 +788,12 @@ test.describe('the public pages are taken over from the server', () => {
         await page.getByTestId(SELECTORS.signUp.promptPart.id('close')).click();
         await expect(prompt).toHaveCount(0);
       }
+      expect(challenges, 'the office asks for no passkey').toEqual([ofSignIn]);
       await page.getByTestId(office.followButton).filter({ visible: true }).click();
       await page.getByTestId(SELECTORS.signUp.promptPart.id('log-in')).click();
       await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
       expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: officePath });
+      await expect.poll(() => challenges).toEqual([ofSignIn, ofSignIn]);
       expect(writes, 'no write was sent').toEqual([]);
     } finally {
       await context.close();

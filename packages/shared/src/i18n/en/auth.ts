@@ -37,12 +37,20 @@ export const auth = {
         'Anyone signed in can join. Other members will see your name when you send a message.',
     },
     documentTitle: 'Sign up or sign in',
-    or: 'or',
+    passkey: 'Continue with passkey',
     email: 'Continue with email',
     apple: 'Continue with Apple',
     google: 'Continue with Google',
     legal:
       'By continuing, you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.',
+  },
+  emailReminder: {
+    text: 'Add an email in case you lose your passkey.',
+    go: 'Add email',
+  },
+  passkey: {
+    create: 'Create account',
+    signIn: 'Sign in',
   },
   email: {
     label: 'Email',
@@ -87,6 +95,7 @@ export const auth = {
   },
   wait: {
     title: 'Setting up your account',
+    signingIn: 'Signing you in',
   },
   state: {
     title: 'Which state or territory do you live in?',

@@ -1,0 +1,10 @@
+{
+  "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/bulk-data/2026-general-primary/vr/voterregistration_2026_primary.txt",
+  "fetchedAt": "2026-12-27T10:30:00.000Z",
+  "sha256": "2770e6af3aae0523b1df79a622628a431a339e2aa154ef8437728d3e1ecabf6e",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "c7e5cd459b2fca11848f4ac76efdc2ecb1e7ebb701c17420dc7072a54af54fbb",
+  "transformations": [
+    "Subset to 33 representative precinct rows across 13 PA counties covering district splits, short VTD codes, duplicate VTD codes, and zero VTDs."
+  ]
+}

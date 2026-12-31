@@ -7,13 +7,19 @@ import { deriveHoldersWithOpenSeats } from '../derive/open-seats.ts';
 import { applyWinnerHolds } from '../derive/winner-holds.ts';
 import { RESULTS_URL, result } from '../derive/zz-derive.fixtures.ts';
 import {
+  findWantedResults,
   holdListsOlderThanVote,
   listDays,
   startedVotesByOffice,
   trackListNames,
 } from './later-vote.ts';
 import type { ListDay, ListReading } from './later-vote.ts';
-import { LaterVoteRowSchema, ListNamesRowSchema, listRowOf } from './later-vote-rows.ts';
+import {
+  LaterVoteRowSchema,
+  ListNamesRowSchema,
+  WantedResultRowSchema,
+  listRowOf,
+} from './later-vote-rows.ts';
 import type { ListNamesRow } from './later-vote-rows.ts';
 
 const COUNCIL = 'zz-town-council';
@@ -1331,5 +1337,78 @@ describe('printed term end day protection', () => {
     expect(out.after.held).toEqual([]);
     expect(out.shown(COUNCIL)).toEqual(['Ann Ash', 'Ben Birch', 'Cal Cedar', 'Ivy Larch']);
     expect(out.derived.conflicts).toHaveLength(1);
+  });
+});
+
+describe('findWantedResults', () => {
+  it('queues boards whose list filing date predates an election with no certified result on file, with zero person names', () => {
+    const mudA = office('tx-headwaters-mud-board', {
+      office_type_id: 'water-district-board',
+      seats: 5,
+    });
+    const mudB = office('tx-montgomery-mud-67-board', {
+      office_type_id: 'water-district-board',
+      seats: 5,
+    });
+    const mudC = office('tx-east-montgomery-id-board', {
+      office_type_id: 'water-district-board',
+      seats: 5,
+    });
+    const out = findWantedResults({
+      today: '2026-12-29',
+      offices: [mudA, mudB, mudC],
+      elections: [
+        election('tx-headwaters-mud-board', '2026-05-02'),
+        election('tx-montgomery-mud-67-board', '2026-05-02'),
+        election('tx-east-montgomery-id-board', '2026-05-02'),
+      ],
+      results: [
+        // MUD 67 already has a certified result on file -> must NOT be queued.
+        vote('tx-montgomery-mud-67-board', '2026-05-02', ['+Alex Sample', '+Morgan Example']),
+      ],
+      readings: [
+        // Headwaters MUD filed March 3, 2026 (before May 2, 2026 vote) with NO result on file -> QUEUED!
+        {
+          officeKey: 'tx-headwaters-mud-board',
+          name: 'Casey Fiction',
+          nameKey: 'casey fiction',
+          list: 'tx-spdpid',
+          listedOn: '2026-03-03',
+          firstSeenOn: null,
+          readOn: '2026-12-29',
+        },
+        // MUD 67 filed Feb 26, 2026, but certified result IS on file -> NOT queued.
+        {
+          officeKey: 'tx-montgomery-mud-67-board',
+          name: 'Jordan Mock',
+          nameKey: 'jordan mock',
+          list: 'tx-spdpid',
+          listedOn: '2026-02-26',
+          firstSeenOn: null,
+          readOn: '2026-12-29',
+        },
+        // East Montgomery ID filed July 13, 2026 (AFTER May 2, 2026 vote) -> NOT queued.
+        {
+          officeKey: 'tx-east-montgomery-id-board',
+          name: 'Taylor Test',
+          nameKey: 'taylor test',
+          list: 'tx-spdpid',
+          listedOn: '2026-07-13',
+          firstSeenOn: null,
+          readOn: '2026-12-29',
+        },
+      ],
+    });
+    expect(out.counts).toEqual({ wanted_results_queued: 1 });
+    expect(out.rows).toEqual([
+      {
+        office_key: 'tx-headwaters-mud-board',
+        election_date: '2026-05-02',
+        list_date: '2026-03-03',
+        list_source: 'tx-spdpid',
+      },
+    ]);
+    expect(WantedResultRowSchema.safeParse(out.rows[0]).success).toBe(true);
+    expect(JSON.stringify(out.rows)).not.toContain('Casey');
   });
 });

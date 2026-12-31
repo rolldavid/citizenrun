@@ -17,6 +17,7 @@ import { PIPELINE_STATES } from '../../lib/states.ts';
 import { DataFileError } from '../../lib/yaml.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { quoteSha256 } from '../../templates/checked.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
@@ -1173,7 +1174,7 @@ describe('mergeCycles', () => {
         ).toBe(false);
       }
     }
-    expect(total).toBe(1186);
+    expect(total).toBe(4323);
 
     // Spot-check all 20 newly covered jurisdictions (51/51 nationwide local-cycles coverage).
     const newStates = [
@@ -1391,5 +1392,97 @@ describe('mergeCycles', () => {
       today: '2026-12-28',
     });
     expect(updatedSl[0]?.seats_up_next).toBe(4);
+  });
+
+  it('disambiguates multiple same-type posts in one unit via optional template_key without altering legacy keys', () => {
+    const clerkRow = row({
+      state: 'AR',
+      unit_key: 'census:100358',
+      office_type_id: 'city-officer',
+      template_key: 'ar-muni-first-class-clerk',
+      seat_label: null,
+      first: 2030,
+      every: 4,
+    });
+    const treasurerRow = row({
+      state: 'AR',
+      unit_key: 'census:100358',
+      office_type_id: 'city-officer',
+      template_key: 'ar-muni-first-class-treasurer',
+      seat_label: null,
+      first: 2030,
+      every: 4,
+    });
+    expect(localCycleKey(row())).toBe('census:990001|county-commission|district-3');
+    expect(localCycleKey(clerkRow)).toBe('census:100358|city-officer||ar-muni-first-class-clerk');
+    expect(localCycleKey(treasurerRow)).toBe(
+      'census:100358|city-officer||ar-muni-first-class-treasurer',
+    );
+
+    const clerkRef = supervisor({
+      slug: 'ar-fixture-city-clerk',
+      jurisdiction_key: 'census:100358',
+      district_key: 'census:100358',
+      office_type_id: 'city-officer',
+      template_key: 'ar-muni-first-class-clerk',
+    });
+    const treasurerRef = supervisor({
+      slug: 'ar-fixture-city-treasurer',
+      jurisdiction_key: 'census:100358',
+      district_key: 'census:100358',
+      office_type_id: 'city-officer',
+      template_key: 'ar-muni-first-class-treasurer',
+    });
+    const checks = {
+      schema_version: 1 as const,
+      state: 'AR' as const,
+      written_at: '2026-12-29T00:00:00.000Z',
+      rows: {
+        [localCycleKey(clerkRow)]: {
+          source_url: clerkRow.source_url,
+          quote_sha256: quoteSha256(clerkRow.quote),
+          grounded: true,
+          reason: 'grounded' as const,
+          checked_at: '2026-12-29T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+        [localCycleKey(treasurerRow)]: {
+          source_url: treasurerRow.source_url,
+          quote_sha256: quoteSha256(treasurerRow.quote),
+          grounded: true,
+          reason: 'grounded' as const,
+          checked_at: '2026-12-29T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+      },
+    };
+    const out = pageCycles({
+      refs: [clerkRef, treasurerRef],
+      rows: [clerkRow, treasurerRow],
+      checks,
+    });
+    expect(out.counts.page_cycle_unmatched).toBe(0);
+    expect(out.cycles.get('ar-fixture-city-clerk')?.first).toBe(2030);
+    expect(out.cycles.get('ar-fixture-city-treasurer')?.first).toBe(2030);
+  });
+
+  it('parses and validates all added state local-cycles YAML files', async () => {
+    const expected: readonly [string, number][] = [
+      ['AR', 1208],
+      ['ID', 141],
+      ['IL', 730],
+      ['KY', 252],
+      ['MN', 32],
+      ['NC', 205],
+      ['NE', 153],
+      ['OH', 178],
+      ['SC', 102],
+      ['UT', 157],
+      ['WA', 99],
+    ];
+    for (const [state, count] of expected) {
+      const rows = await readLocalCycles(state);
+      expect(rows, state).toHaveLength(count);
+    }
   });
 });

@@ -376,12 +376,14 @@ describe('GET /v1/people/:id/executive-actions', () => {
   });
 
   it('switch off is 404: records_on off answers as an unknown id', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const off = await expectEnvelope(await get(f.person.id), 'not_found');
     const unknown = await expectEnvelope(await get(UNKNOWN_ID), 'not_found');
     expect(off).toEqual(unknown);
   });
 
   it('no-store on a 200 and on a 404', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     await expectEnvelope(await get(f.person.id), 'not_found');
     await on();
     await okBody(await get(f.person.id));

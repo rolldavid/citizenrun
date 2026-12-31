@@ -420,14 +420,14 @@ describe('planDailyEngineDispatch', () => {
     expect(gapLedgerPlanDailyEngineDispatch).toBe(planDailyEngineDispatch);
   });
 
-  it('schedules automatic post-turnover verification checks (+3d, +10d, +21d) across all seasons', async () => {
+  it('schedules automatic post-turnover verification checks (+7d, +21d, +45d default) across all seasons', async () => {
     const turnoverWindows: TurnoverWindowsFile = await loadRequiredTurnoverWindows();
 
-    // Verify exact +3d, +10d, +21d offsets helper.
+    // Verify exact default +7d, +21d, +45d offsets helper.
     expect(postTurnoverCheckDates('2027-07-01')).toEqual([
-      { offset_days: 3, date: '2027-07-04' },
-      { offset_days: 10, date: '2027-07-11' },
+      { offset_days: 7, date: '2027-07-08' },
       { offset_days: 21, date: '2027-07-22' },
+      { offset_days: 45, date: '2027-08-15' },
     ]);
 
     // NY school board hits term_start + 3d on 2027-07-04!

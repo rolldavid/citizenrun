@@ -59,11 +59,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
             citation: '11 O.S. § 43-101'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
         pay:
           local: true
         pay_range: null
@@ -130,11 +125,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
             citation: '11 O.S. § 36-114'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
@@ -186,11 +176,7 @@ government_types:
             source_url: https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf
             quote: "As with resolutions adopted by the City Council, Tulsa's Mayor must either approve an ordinance before it has any effect, or the Mayor may veto it."
             citation: 'Tulsa City Council, City of Tulsa Government Guide'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -256,11 +242,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
             citation: '11 O.S. § 36-114'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
           - power: water-supply-rates
             relevance: 2
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
@@ -355,11 +336,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
             citation: '11 O.S. § 43-101'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
         pay:
           local: true
         pay_range: null
@@ -422,11 +398,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
             citation: '11 O.S. § 36-114'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
@@ -494,11 +465,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
             citation: '11 O.S. § 36-114'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
           - power: water-supply-rates
             relevance: 2
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
@@ -557,11 +523,6 @@ government_types:
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
             quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
             citation: '11 O.S. § 36-114'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
-            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
-            citation: '11 O.S. § 51-102(2)'
           - power: water-supply-rates
             relevance: 2
             source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
@@ -676,6 +637,90 @@ government_types:
           name_pattern: ' town$'
           population_min: 2000
           population_max: null
+          exclude_unit_keys:
+            - 'census:111303'
+            - 'census:111308'
+            - 'census:111319'
+            - 'census:111322'
+            - 'census:111328'
+            - 'census:111336'
+            - 'census:111346'
+            - 'census:111347'
+            - 'census:111354'
+            - 'census:111361'
+            - 'census:111377'
+            - 'census:111394'
+            - 'census:111402'
+            - 'census:132932'
+            - 'census:132934'
+            - 'census:132939'
+            - 'census:132942'
+            - 'census:132943'
+            - 'census:132962'
+            - 'census:132978'
+            - 'census:132988'
+            - 'census:132989'
+            - 'census:133003'
+            - 'census:133005'
+            - 'census:133016'
+            - 'census:133025'
+            - 'census:133046'
+            - 'census:133051'
+            - 'census:173359'
+            - 'census:173360'
+            - 'census:173362'
+            - 'census:173377'
+            - 'census:173384'
+            - 'census:173386'
+            - 'census:173388'
+            - 'census:173411'
+            - 'census:173413'
+            - 'census:173414'
+            - 'census:173424'
+            - 'census:173427'
+            - 'census:173441'
+            - 'census:173454'
+            - 'census:173456'
+            - 'census:173460'
+            - 'census:173471'
+            - 'census:173477'
+            - 'census:173492'
+            - 'census:173512'
+            - 'census:173515'
+            - 'census:173535'
+            - 'census:173536'
+            - 'census:173542'
+            - 'census:173568'
+            - 'census:173581'
+            - 'census:173607'
+            - 'census:173608'
+            - 'census:184228'
+            - 'census:187064'
+            - 'census:187072'
+            - 'census:187099'
+            - 'census:187102'
+            - 'census:191245'
+            - 'census:191246'
+            - 'census:191251'
+            - 'census:193933'
+            - 'census:193938'
+            - 'census:193940'
+            - 'census:193945'
+            - 'census:193947'
+            - 'census:193952'
+            - 'census:202389'
+            - 'census:205182'
+            - 'census:205183'
+            - 'census:205184'
+            - 'census:209151'
+            - 'census:209156'
+            - 'census:209165'
+            - 'census:209167'
+            - 'census:209168'
+            - 'census:211825'
+            - 'census:212091'
+            - 'census:225086'
+            - 'census:225277'
         title: '{jurisdiction} Town Clerk'
         seats:
           arrangement: at_large
@@ -737,6 +782,92 @@ government_types:
           name_pattern: ' town$'
           population_min: 2000
           population_max: null
+          exclude_unit_keys:
+            - 'census:111303'
+            - 'census:111308'
+            - 'census:111319'
+            - 'census:111322'
+            - 'census:111328'
+            - 'census:111336'
+            - 'census:111346'
+            - 'census:111347'
+            - 'census:111354'
+            - 'census:111361'
+            - 'census:111377'
+            - 'census:111394'
+            - 'census:111402'
+            - 'census:132932'
+            - 'census:132934'
+            - 'census:132939'
+            - 'census:132942'
+            - 'census:132943'
+            - 'census:132962'
+            - 'census:132978'
+            - 'census:132988'
+            - 'census:132989'
+            - 'census:133003'
+            - 'census:133005'
+            - 'census:133016'
+            - 'census:133046'
+            - 'census:133051'
+            - 'census:173359'
+            - 'census:173360'
+            - 'census:173362'
+            - 'census:173369'
+            - 'census:173377'
+            - 'census:173384'
+            - 'census:173386'
+            - 'census:173387'
+            - 'census:173388'
+            - 'census:173411'
+            - 'census:173412'
+            - 'census:173413'
+            - 'census:173414'
+            - 'census:173424'
+            - 'census:173427'
+            - 'census:173441'
+            - 'census:173454'
+            - 'census:173456'
+            - 'census:173460'
+            - 'census:173471'
+            - 'census:173477'
+            - 'census:173492'
+            - 'census:173512'
+            - 'census:173515'
+            - 'census:173535'
+            - 'census:173536'
+            - 'census:173542'
+            - 'census:173568'
+            - 'census:173581'
+            - 'census:173607'
+            - 'census:173608'
+            - 'census:184228'
+            - 'census:187064'
+            - 'census:187072'
+            - 'census:187099'
+            - 'census:187102'
+            - 'census:191245'
+            - 'census:191246'
+            - 'census:191251'
+            - 'census:193933'
+            - 'census:193938'
+            - 'census:193940'
+            - 'census:193945'
+            - 'census:193947'
+            - 'census:193952'
+            - 'census:202389'
+            - 'census:205182'
+            - 'census:205183'
+            - 'census:205184'
+            - 'census:209151'
+            - 'census:209156'
+            - 'census:209165'
+            - 'census:209167'
+            - 'census:209168'
+            - 'census:211825'
+            - 'census:212091'
+            - 'census:225086'
+            - 'census:225277'
         title: '{jurisdiction} Town Treasurer'
         seats:
           arrangement: at_large
@@ -881,6 +1012,90 @@ government_types:
           name_pattern: ' town$'
           population_min: null
           population_max: 1999
+          exclude_unit_keys:
+            - 'census:111303'
+            - 'census:111308'
+            - 'census:111319'
+            - 'census:111322'
+            - 'census:111328'
+            - 'census:111336'
+            - 'census:111346'
+            - 'census:111347'
+            - 'census:111354'
+            - 'census:111361'
+            - 'census:111377'
+            - 'census:111394'
+            - 'census:111402'
+            - 'census:132932'
+            - 'census:132934'
+            - 'census:132939'
+            - 'census:132942'
+            - 'census:132943'
+            - 'census:132962'
+            - 'census:132978'
+            - 'census:132988'
+            - 'census:132989'
+            - 'census:133003'
+            - 'census:133005'
+            - 'census:133016'
+            - 'census:133025'
+            - 'census:133046'
+            - 'census:133051'
+            - 'census:173359'
+            - 'census:173360'
+            - 'census:173362'
+            - 'census:173377'
+            - 'census:173384'
+            - 'census:173386'
+            - 'census:173388'
+            - 'census:173411'
+            - 'census:173413'
+            - 'census:173414'
+            - 'census:173424'
+            - 'census:173427'
+            - 'census:173441'
+            - 'census:173454'
+            - 'census:173456'
+            - 'census:173460'
+            - 'census:173471'
+            - 'census:173477'
+            - 'census:173492'
+            - 'census:173512'
+            - 'census:173515'
+            - 'census:173535'
+            - 'census:173536'
+            - 'census:173542'
+            - 'census:173568'
+            - 'census:173581'
+            - 'census:173607'
+            - 'census:173608'
+            - 'census:184228'
+            - 'census:187064'
+            - 'census:187072'
+            - 'census:187099'
+            - 'census:187102'
+            - 'census:191245'
+            - 'census:191246'
+            - 'census:191251'
+            - 'census:193933'
+            - 'census:193938'
+            - 'census:193940'
+            - 'census:193945'
+            - 'census:193947'
+            - 'census:193952'
+            - 'census:202389'
+            - 'census:205182'
+            - 'census:205183'
+            - 'census:205184'
+            - 'census:209151'
+            - 'census:209156'
+            - 'census:209165'
+            - 'census:209167'
+            - 'census:209168'
+            - 'census:211825'
+            - 'census:212091'
+            - 'census:225086'
+            - 'census:225277'
         title: '{jurisdiction} Town Clerk'
         seats:
           arrangement: at_large
@@ -932,6 +1147,92 @@ government_types:
           name_pattern: ' town$'
           population_min: null
           population_max: 1999
+          exclude_unit_keys:
+            - 'census:111303'
+            - 'census:111308'
+            - 'census:111319'
+            - 'census:111322'
+            - 'census:111328'
+            - 'census:111336'
+            - 'census:111346'
+            - 'census:111347'
+            - 'census:111354'
+            - 'census:111361'
+            - 'census:111377'
+            - 'census:111394'
+            - 'census:111402'
+            - 'census:132932'
+            - 'census:132934'
+            - 'census:132939'
+            - 'census:132942'
+            - 'census:132943'
+            - 'census:132962'
+            - 'census:132978'
+            - 'census:132988'
+            - 'census:132989'
+            - 'census:133003'
+            - 'census:133005'
+            - 'census:133016'
+            - 'census:133046'
+            - 'census:133051'
+            - 'census:173359'
+            - 'census:173360'
+            - 'census:173362'
+            - 'census:173369'
+            - 'census:173377'
+            - 'census:173384'
+            - 'census:173386'
+            - 'census:173387'
+            - 'census:173388'
+            - 'census:173411'
+            - 'census:173412'
+            - 'census:173413'
+            - 'census:173414'
+            - 'census:173424'
+            - 'census:173427'
+            - 'census:173441'
+            - 'census:173454'
+            - 'census:173456'
+            - 'census:173460'
+            - 'census:173471'
+            - 'census:173477'
+            - 'census:173492'
+            - 'census:173512'
+            - 'census:173515'
+            - 'census:173535'
+            - 'census:173536'
+            - 'census:173542'
+            - 'census:173568'
+            - 'census:173581'
+            - 'census:173607'
+            - 'census:173608'
+            - 'census:184228'
+            - 'census:187064'
+            - 'census:187072'
+            - 'census:187099'
+            - 'census:187102'
+            - 'census:191245'
+            - 'census:191246'
+            - 'census:191251'
+            - 'census:193933'
+            - 'census:193938'
+            - 'census:193940'
+            - 'census:193945'
+            - 'census:193947'
+            - 'census:193952'
+            - 'census:202389'
+            - 'census:205182'
+            - 'census:205183'
+            - 'census:205184'
+            - 'census:209151'
+            - 'census:209156'
+            - 'census:209165'
+            - 'census:209167'
+            - 'census:209168'
+            - 'census:211825'
+            - 'census:212091'
+            - 'census:225086'
+            - 'census:225277'
         title: '{jurisdiction} Town Treasurer'
         seats:
           arrangement: at_large
@@ -948,6 +1249,284 @@ government_types:
           value: 4
           source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
           quote: 'At the next general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from even-numbered wards; and 2. The treasurer.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_meeting_cycle
+        track_set: ok_muni_floor
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Officials elected at town meetings shall be nominated and elected at large by the registered voters present from nominations taken from the floor.
+          citation: 11 O.S. § 16-306(C)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before the town meeting
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: Only a registered voter who has been a registered voter at an address within the municipality for at least six (6) months prior to the date of the town meeting at which the elections are held shall be qualified for nomination for office.
+            citation: 11 O.S. § 16-306(C)
+          - kind: residency
+            value: resident of the town
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ok-muni-town-clerk-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: 2000
+          population_max: null
+          unit_keys:
+            - 'census:111303'
+            - 'census:111308'
+            - 'census:111319'
+            - 'census:111322'
+            - 'census:111328'
+            - 'census:111336'
+            - 'census:111346'
+            - 'census:111347'
+            - 'census:111354'
+            - 'census:111361'
+            - 'census:111377'
+            - 'census:111394'
+            - 'census:111402'
+            - 'census:132932'
+            - 'census:132934'
+            - 'census:132939'
+            - 'census:132942'
+            - 'census:132943'
+            - 'census:132962'
+            - 'census:132978'
+            - 'census:132988'
+            - 'census:132989'
+            - 'census:133003'
+            - 'census:133005'
+            - 'census:133016'
+            - 'census:133046'
+            - 'census:133051'
+            - 'census:173359'
+            - 'census:173360'
+            - 'census:173362'
+            - 'census:173377'
+            - 'census:173384'
+            - 'census:173386'
+            - 'census:173388'
+            - 'census:173411'
+            - 'census:173413'
+            - 'census:173414'
+            - 'census:173424'
+            - 'census:173427'
+            - 'census:173441'
+            - 'census:173454'
+            - 'census:173456'
+            - 'census:173460'
+            - 'census:173471'
+            - 'census:173477'
+            - 'census:173492'
+            - 'census:173512'
+            - 'census:173515'
+            - 'census:173535'
+            - 'census:173536'
+            - 'census:173542'
+            - 'census:173568'
+            - 'census:173581'
+            - 'census:173607'
+            - 'census:173608'
+            - 'census:184228'
+            - 'census:187064'
+            - 'census:187072'
+            - 'census:187099'
+            - 'census:187102'
+            - 'census:191245'
+            - 'census:191246'
+            - 'census:191251'
+            - 'census:193933'
+            - 'census:193938'
+            - 'census:193940'
+            - 'census:193945'
+            - 'census:193947'
+            - 'census:193952'
+            - 'census:202389'
+            - 'census:205182'
+            - 'census:205183'
+            - 'census:205184'
+            - 'census:209151'
+            - 'census:209156'
+            - 'census:209165'
+            - 'census:209167'
+            - 'census:209168'
+            - 'census:211825'
+            - 'census:212091'
+            - 'census:225086'
+            - 'census:225277'
+        title: '{jurisdiction} Town Clerk-Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: The board of trustees may combine the offices of town clerk and town treasurer by ordinance.
+            citation: 11 O.S. § 12-112
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: The term of office of an elected official shall begin at 12:00 noon on the second Monday following the general municipal election
+          citation: 11 O.S. 8-102
+        schedule: ok_muni_cycle
+        track_set: ok_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election
+          citation: 11 O.S. § 16-105.1
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before filing
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A candidate must also be a registered voter at an address within the municipality, or of the ward where the office is from a ward for at least six (6) months prior to filing a declaration of candidacy.
+            citation: 11 O.S. § 16-110
+          - kind: residency
+            value: resident of the town
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ok-muni-meeting-clerk-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: 1999
+          unit_keys:
+            - 'census:111303'
+            - 'census:111308'
+            - 'census:111319'
+            - 'census:111322'
+            - 'census:111328'
+            - 'census:111336'
+            - 'census:111346'
+            - 'census:111347'
+            - 'census:111354'
+            - 'census:111361'
+            - 'census:111377'
+            - 'census:111394'
+            - 'census:111402'
+            - 'census:132932'
+            - 'census:132934'
+            - 'census:132939'
+            - 'census:132942'
+            - 'census:132943'
+            - 'census:132962'
+            - 'census:132978'
+            - 'census:132988'
+            - 'census:132989'
+            - 'census:133003'
+            - 'census:133005'
+            - 'census:133016'
+            - 'census:133046'
+            - 'census:133051'
+            - 'census:173359'
+            - 'census:173360'
+            - 'census:173362'
+            - 'census:173377'
+            - 'census:173384'
+            - 'census:173386'
+            - 'census:173388'
+            - 'census:173411'
+            - 'census:173413'
+            - 'census:173414'
+            - 'census:173424'
+            - 'census:173427'
+            - 'census:173441'
+            - 'census:173454'
+            - 'census:173456'
+            - 'census:173460'
+            - 'census:173471'
+            - 'census:173477'
+            - 'census:173492'
+            - 'census:173512'
+            - 'census:173515'
+            - 'census:173535'
+            - 'census:173536'
+            - 'census:173542'
+            - 'census:173568'
+            - 'census:173581'
+            - 'census:173607'
+            - 'census:173608'
+            - 'census:184228'
+            - 'census:187064'
+            - 'census:187072'
+            - 'census:187099'
+            - 'census:187102'
+            - 'census:191245'
+            - 'census:191246'
+            - 'census:191251'
+            - 'census:193933'
+            - 'census:193938'
+            - 'census:193940'
+            - 'census:193945'
+            - 'census:193947'
+            - 'census:193952'
+            - 'census:202389'
+            - 'census:205182'
+            - 'census:205183'
+            - 'census:205184'
+            - 'census:209151'
+            - 'census:209156'
+            - 'census:209165'
+            - 'census:209167'
+            - 'census:209168'
+            - 'census:211825'
+            - 'census:212091'
+            - 'census:225086'
+            - 'census:225277'
+        title: '{jurisdiction} Town Clerk-Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: The board of trustees may combine the offices of town clerk and town treasurer by ordinance.
+            citation: 11 O.S. § 12-112
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
           citation: 11 O.S. § 16-205
         term_limit_terms: null
         schedule: ok_muni_meeting_cycle

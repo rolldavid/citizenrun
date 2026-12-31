@@ -4,6 +4,8 @@ import type { FetchRequest, Fetcher, StreamMeta, StreamResult } from '../../lib/
 import type { RunContext } from '../../lib/runner.ts';
 import {
   MA_DLS_DATA_URL,
+  MA_DLS_DEFAULT_DEPARTMENTS,
+  MA_DLS_HOUSING_AUTHORITY_DEPT,
   MA_DLS_OFFICIALS,
   MA_DLS_SEARCH_URL,
   buildMaDlsPostBody,
@@ -118,7 +120,11 @@ describe('Massachusetts DLS Municipal Officials reader', () => {
     );
   });
 
-  it('builds the DataTables form POST body and parses multiple date formats', () => {
+  it('builds the DataTables form POST body, queries department 185 for housing authorities, and parses multiple date formats', () => {
+    expect(MA_DLS_HOUSING_AUTHORITY_DEPT).toBe('185');
+    expect(MA_DLS_DEFAULT_DEPARTMENTS).toContain('185');
+    expect(MA_DLS_DEFAULT_DEPARTMENTS).not.toContain('640');
+
     const body = buildMaDlsPostBody({ departmentId: '610' });
     const params = new URLSearchParams(body);
     expect(params.get('length')).toBe('20000');

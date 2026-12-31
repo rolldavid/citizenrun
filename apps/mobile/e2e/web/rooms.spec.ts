@@ -88,6 +88,7 @@ async function somebody(browser: Browser): Promise<Person> {
 
 /** Signs in on the page as a person does. */
 async function signIn(page: Page, email: string): Promise<void> {
+  await page.getByTestId(auth.emailOpen).click();
   await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();

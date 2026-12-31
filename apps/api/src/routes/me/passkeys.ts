@@ -173,6 +173,10 @@ export const removeSignInMethodRoute = defineRoute({
     404: { description: 'The account does not have it.', content: ERROR_RESPONSE },
     409: { description: 'It is the last way to sign in.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
+    503: {
+      description: 'The address could not be told, and stays.',
+      content: ERROR_RESPONSE,
+    },
   },
   meta: { auth: 'user', rateLimit: 'me.passkeys', recentSignIn: '15m' },
   errors: [
@@ -184,6 +188,7 @@ export const removeSignInMethodRoute = defineRoute({
     'not_found',
     'last_sign_in_method',
     'rate_limited',
+    'unavailable',
   ],
 });
 
@@ -198,7 +203,7 @@ export function removeSignInMethodHandler(
 ): Handler<RouterEnv, string, RemoveSignInMethodInput> {
   return async (c) => {
     await removeSignInMethod(deps, {
-      userId: viewerOf(c).userId,
+      viewer: viewerOf(c),
       method: c.req.valid('param').method,
     });
     return c.body(null, 204);

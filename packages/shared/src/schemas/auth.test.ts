@@ -252,6 +252,7 @@ describe('SessionInfo', () => {
       email: null,
       emailStatus: 'ok',
       signInMethods: ['apple'],
+      passkeyCount: 0,
       role: 'user',
       status: 'active',
       suspension: null,

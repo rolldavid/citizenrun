@@ -1,8 +1,19 @@
 // Nightly directory work-order execution, immediate safety stops, edition transition bridge,
 // and daily exception report (strictly zero PII: counts, state codes, office families, reason
 // tokens, and edition/source identifiers only).
-import { IsoDateSchema, IsoInstantSchema, StateCodeSchema } from '@citizenrun/shared';
+import {
+  IsoDateSchema,
+  IsoInstantSchema,
+  SafeUrlSchema,
+  StateCodeSchema,
+} from '@citizenrun/shared';
 import { z } from 'zod';
+import { BoardPageAlarmSchema } from '../../crawl/body-freshness-clock.ts';
+import type { BoardPageAlarm } from '../../crawl/body-freshness-clock.ts';
+import { FORM_EDITION_ALARM_REASONS } from '../../forms/edition-guard.ts';
+
+export { BoardPageAlarmSchema };
+export type { BoardPageAlarm };
 
 /** Minimum unexpected lost rows to qualify a directory list on a single night. */
 export const DIRECTORY_WORK_ORDER_MIN_LOST = 25;
@@ -808,6 +819,17 @@ export const CoverageHeadlineSchema = z.strictObject({
 });
 export type CoverageHeadline = z.infer<typeof CoverageHeadlineSchema>;
 
+export const StaleOrWrongScopeFormSchema = z.strictObject({
+  state: StateCodeSchema,
+  formId: SafeTokenSchema,
+  title: z.string().min(1).max(300),
+  reason: z.enum(FORM_EDITION_ALARM_REASONS),
+  detectedYear: z.int().min(1900).max(2100).nullable(),
+  nextElectionYear: z.int().min(1900).max(2100).nullable(),
+  listPageUrl: SafeUrlSchema.nullable(),
+});
+export type StaleOrWrongScopeForm = z.infer<typeof StaleOrWrongScopeFormSchema>;
+
 export const DailyExceptionReportSchema = z.strictObject({
   day: IsoDateSchema,
   editions: z.strictObject({
@@ -823,6 +845,8 @@ export const DailyExceptionReportSchema = z.strictObject({
   clearedDirectories: z.array(SafeTokenSchema),
   heldDisagreements: z.array(HeldDisagreementSummarySchema),
   attemptsPendingAcknowledgment: z.array(PendingAttemptSummarySchema),
+  boardPageAlarms: z.array(BoardPageAlarmSchema).default([]),
+  staleOrWrongScopeForms: z.array(StaleOrWrongScopeFormSchema).default([]),
   transitionBridge: EditionTransitionBridgeSchema,
   coverageHeadline: CoverageHeadlineSchema,
   ownerDependencies: z.array(OwnerDependencySchema),
@@ -843,6 +867,8 @@ export const DailyExceptionReportInputSchema = z.strictObject({
   unresolvedTimeSensitiveChecks: z.array(UnresolvedTimeSensitiveCheckSchema).default([]),
   heldDisagreements: z.array(HeldDisagreementSummarySchema).default([]),
   attemptsPendingAcknowledgment: z.array(PendingAttemptSummarySchema).default([]),
+  boardPageAlarms: z.array(BoardPageAlarmSchema).default([]),
+  staleOrWrongScopeForms: z.array(StaleOrWrongScopeFormSchema).default([]),
   transitionObservations: z.array(SeatTransitionObservationSchema).default([]),
   coverageInventory: z.array(CoverageInventoryEntrySchema).default([]),
   candidateEligibleContestsWithCompleteList: NonNegInt.default(0),
@@ -968,6 +994,25 @@ export function buildDailyExceptionReport(input: z.input<typeof DailyExceptionRe
       byteOrder(a.dependencyId, b.dependencyId),
   );
 
+  const boardPageAlarms = [...parsed.boardPageAlarms].sort(
+    (a, b) =>
+      byteOrder(a.state, b.state) ||
+      byteOrder(a.kind, b.kind) ||
+      byteOrder(a.unitKey, b.unitKey) ||
+      byteOrder(a.alarmId, b.alarmId),
+  );
+
+  const staleOrWrongScopeForms = [...parsed.staleOrWrongScopeForms].sort(
+    (a, b) =>
+      byteOrder(a.state, b.state) || byteOrder(a.reason, b.reason) || byteOrder(a.formId, b.formId),
+  );
+
+  for (const formAlarm of staleOrWrongScopeForms) {
+    if (containsContactPii(formAlarm.title)) {
+      throw new Error(`Form alarm ${formAlarm.formId} contains prohibited contact data`);
+    }
+  }
+
   let officesWithNames = 0;
   let totalOffices = 0;
   let sizedSeatsNamed = 0;
@@ -1013,6 +1058,8 @@ export function buildDailyExceptionReport(input: z.input<typeof DailyExceptionRe
     clearedDirectories: [...evaluation.clearedDirectories],
     heldDisagreements,
     attemptsPendingAcknowledgment,
+    boardPageAlarms,
+    staleOrWrongScopeForms,
     transitionBridge,
     coverageHeadline,
     ownerDependencies,
@@ -1154,6 +1201,39 @@ export function renderDailyExceptionReportMarkdown(report: DailyExceptionReport)
       ...report.transitionBridge.byFamily.map(
         (fam) =>
           `| ${fam.key} | ${String(fam.newly_named_existing_slots)} | ${String(fam.lost_names)} | ${String(fam.net_name_gain)} | ${String(fam.verified_replacements)} | ${String(fam.confirmed_vacancies)} | ${String(fam.offices_with_names)}/${String(fam.total_offices)} | ${(fam.sized_seat_named_fraction * 100).toFixed(1)}% |`,
+      ),
+    );
+  }
+
+  if (report.boardPageAlarms.length > 0) {
+    lines.push(
+      '',
+      '#### Board-page alarms',
+      '',
+      '| State | Unit | Office type | Alarm | Detected on | Detail |',
+      '|---|---|---|---|---|---|',
+      ...report.boardPageAlarms.map((alarm) => {
+        const detail =
+          alarm.kind === 'stale_after_45_days'
+            ? `seat_change=${alarm.seatChangeDay ?? 'unknown'}`
+            : alarm.kind === 'half_names_gone'
+              ? `old=${String(alarm.oldNameCount ?? 0)}, new=${String(alarm.newNameCount ?? 0)}, removed=${String(alarm.removedNameCount ?? 0)}`
+              : `refusal=${alarm.refusalReason ?? 'unknown'}`;
+        return `| ${alarm.state} | ${alarm.unitKey} | ${alarm.officeTypeId} | ${alarm.kind} | ${alarm.detectedOn} | ${detail} |`;
+      }),
+    );
+  }
+
+  if (report.staleOrWrongScopeForms.length > 0) {
+    lines.push(
+      '',
+      '#### Stale or wrong-scope filing forms',
+      '',
+      '| State | Form | Title | Reason | Detected year | Next election year | List page |',
+      '|---|---|---|---|---:|---:|---|',
+      ...report.staleOrWrongScopeForms.map(
+        (item) =>
+          `| ${item.state} | ${item.formId} | ${item.title} | ${item.reason} | ${item.detectedYear === null ? 'none' : String(item.detectedYear)} | ${item.nextElectionYear === null ? 'none' : String(item.nextElectionYear)} | ${item.listPageUrl ?? 'none'} |`,
       ),
     );
   }

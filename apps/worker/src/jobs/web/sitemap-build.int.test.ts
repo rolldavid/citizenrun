@@ -198,6 +198,7 @@ describe('J-sitemap.build', () => {
       'sitemaps/offices-0001.xml.gz',
       'sitemaps/pages-0001.xml.gz',
       'sitemaps/people-0001.xml.gz',
+      'sitemaps/records-0001.xml.gz',
       'sitemaps/sitemap.xml',
     ]);
     const built = captureLogs().lines.filter((line) => line.parsed.event === 'sitemap.built');
@@ -208,7 +209,7 @@ describe('J-sitemap.build', () => {
         line.parsed.records,
         line.parsed.parts,
       ]),
-    ).toEqual([[2, 2, 0, 3]]);
+    ).toEqual([[2, 2, 2, 4]]);
   });
 
   it('the landing and Explore have a part of their own, with no date', async () => {
@@ -314,6 +315,7 @@ describe('J-sitemap.build', () => {
       'put sitemaps/pages-0001.xml.gz application/gzip',
       'put sitemaps/offices-0001.xml.gz application/gzip',
       'put sitemaps/people-0001.xml.gz application/gzip',
+      'put sitemaps/records-0001.xml.gz application/gzip',
       'put sitemaps/sitemap.xml application/xml',
     ]);
     const index = await indexText();
@@ -323,6 +325,7 @@ describe('J-sitemap.build', () => {
         `<sitemap><loc>${PUBLIC_URL}/sitemaps/pages-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
         `<sitemap><loc>${PUBLIC_URL}/sitemaps/offices-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
         `<sitemap><loc>${PUBLIC_URL}/sitemaps/people-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
+        `<sitemap><loc>${PUBLIC_URL}/sitemaps/records-0001.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n` +
         '</sitemapindex>\n',
     );
   });
@@ -348,6 +351,7 @@ describe('J-sitemap.build', () => {
       'sitemaps/offices-0001.xml.gz',
       'sitemaps/pages-0001.xml.gz',
       'sitemaps/people-0001.xml.gz',
+      'sitemaps/records-0001.xml.gz',
       'sitemaps/sitemap.xml',
     ]);
     expect(await getTestObject('media', 'sitemaps/notes.txt')).toEqual(stale);
@@ -406,6 +410,7 @@ describe('J-sitemap.build', () => {
       `${PUBLIC_URL}/sitemaps/pages-0001.xml.gz`,
       `${PUBLIC_URL}/sitemaps/offices-0001.xml.gz`,
       `${PUBLIC_URL}/sitemaps/people-0001.xml.gz`,
+      `${PUBLIC_URL}/sitemaps/records-0001.xml.gz`,
     ]);
   });
 
@@ -433,11 +438,13 @@ describe('J-sitemap.build', () => {
     expect(await listTestKeys('media', 'sitemaps/')).toEqual([
       'sitemaps/pages-0001.xml.gz',
       'sitemaps/people-0001.xml.gz',
+      'sitemaps/records-0001.xml.gz',
       'sitemaps/sitemap.xml',
     ]);
     expect(locs(await indexText())).toEqual([
       `${PUBLIC_URL}/sitemaps/pages-0001.xml.gz`,
       `${PUBLIC_URL}/sitemaps/people-0001.xml.gz`,
+      `${PUBLIC_URL}/sitemaps/records-0001.xml.gz`,
     ]);
   });
 

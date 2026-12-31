@@ -56,6 +56,12 @@ export const BILLSTATUS_PATHS: readonly string[] = [
   'billStatus/bill/summaries/summary/actionDate',
   'billStatus/bill/summaries/summary/versionCode',
   'billStatus/bill/summaries/summary/text',
+  'billStatus/bill/introducedDate',
+  'billStatus/bill/committees/item/name',
+  'billStatus/bill/laws/item/type',
+  'billStatus/bill/laws/item/number',
+  'billStatus/bill/latestAction/actionDate',
+  'billStatus/bill/latestAction/text',
 ];
 
 /**
@@ -102,6 +108,12 @@ export type RecordedVote = {
   date: string;
 };
 export type BillSponsor = { bioguide: string; role: 'primary' | 'co' };
+export type BillLatestAction = {
+  /** YYYY-MM-DD from `billStatus/bill/latestAction/actionDate`, or null when absent. */
+  readonly date: string | null;
+  /** Raw official action text verbatim from `billStatus/bill/latestAction/text`. */
+  readonly text: string;
+};
 export type BillStatus = {
   measureKey: string;
   /** "H.R. 1834". */
@@ -111,6 +123,14 @@ export type BillStatus = {
   sponsors: readonly BillSponsor[];
   title: string;
   officialTitle: string | null;
+  /** YYYY-MM-DD from `billStatus/bill/introducedDate`, or null when absent. */
+  introducedDate: string | null;
+  /** Official latest action verbatim with its date, or null when absent. */
+  latestAction: BillLatestAction | null;
+  /** Distinct committee names from `billStatus/bill/committees/item/name`. */
+  committees: readonly string[];
+  /** Each `laws/item` as written: "Public Law 119-103". */
+  laws: readonly string[];
   versions: readonly BillTextVersion[];
   recordedVotes: readonly RecordedVote[];
   policyArea: string | null;
@@ -358,6 +378,41 @@ export function parseBillStatus(
     addSponsor(item, 'co');
   }
 
+  const introducedDate = dayOf(textOf(bill['introducedDate']));
+
+  const latestActionNode = bill['latestAction'];
+  const latestActionText = isNode(latestActionNode)
+    ? (textOf(latestActionNode['text'])?.trim() ?? '')
+    : '';
+  const latestAction: BillLatestAction | null =
+    latestActionText === ''
+      ? null
+      : {
+          date: isNode(latestActionNode) ? dayOf(textOf(latestActionNode['actionDate'])) : null,
+          text: latestActionText,
+        };
+
+  const committeesHolder = bill['committees'];
+  const seenCommittees = new Set<string>();
+  const committees: string[] = [];
+  for (const item of list(isNode(committeesHolder) ? committeesHolder['item'] : undefined)) {
+    const name = isNode(item) ? (textOf(item['name'])?.trim() ?? '') : '';
+    if (name !== '' && !seenCommittees.has(name)) {
+      seenCommittees.add(name);
+      committees.push(name);
+    }
+  }
+
+  const lawsHolder = bill['laws'];
+  const laws = list(isNode(lawsHolder) ? lawsHolder['item'] : undefined)
+    .filter(isNode)
+    .map((law) => {
+      const lawType = textOf(law['type'])?.trim() ?? '';
+      const lawNumber = textOf(law['number'])?.trim() ?? '';
+      return lawType === '' || lawNumber === '' ? '' : `${lawType} ${lawNumber}`;
+    })
+    .filter((law) => law !== '');
+
   const measureType = type as CongressMeasureType;
   return {
     measureKey,
@@ -366,6 +421,10 @@ export function parseBillStatus(
     sponsors,
     title: title.trim(),
     officialTitle: officialTitle === null ? null : officialTitle.trim(),
+    introducedDate,
+    latestAction,
+    committees,
+    laws,
     versions,
     recordedVotes,
     policyArea: policyArea === '' ? null : policyArea,

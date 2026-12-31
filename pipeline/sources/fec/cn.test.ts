@@ -8,7 +8,7 @@ import {
   streetAddressesIn,
   withShortFirstLine,
 } from '../../money/bulk-test-support.ts';
-import { parseCn } from './cn.ts';
+import { isStatutoryFecCandidate, mergeCnAcrossPeriods, parseCn } from './cn.ts';
 
 describe('the cn reader', () => {
   it('the saved excerpt parses with the expected fields', async () => {
@@ -59,5 +59,49 @@ describe('the cn reader', () => {
     const rows = await collect(parseCn(linesOf(text), 2026, await fieldsOf('fec-cn')));
     expect(streetAddressesIn(rows)).toEqual([]);
     expect(rows.some((row) => JSON.stringify(row).includes('Fixture St'))).toBe(false);
+  });
+
+  it('never upgrades status N to statutory candidate C even with a principal committee and preserves forward-year records across periods', () => {
+    expect(isStatutoryFecCandidate('N', true)).toBe(false);
+    expect(isStatutoryFecCandidate('N', false)).toBe(false);
+    expect(isStatutoryFecCandidate('F', true)).toBe(false);
+    expect(isStatutoryFecCandidate('P', true)).toBe(false);
+    expect(isStatutoryFecCandidate(null, true)).toBe(false);
+    expect(isStatutoryFecCandidate('C', false)).toBe(true);
+    expect(isStatutoryFecCandidate('C', true)).toBe(true);
+
+    const merged = mergeCnAcrossPeriods(
+      [
+        {
+          cycle: 2026,
+          candidateId: 'S8VA00999',
+          name: 'RIVER, JORDAN',
+          electionYear: 2028,
+          officeState: 'VA',
+          office: 'S',
+          district: '00',
+          incumbentChallenger: 'C',
+          status: 'N',
+          principalCommitteeId: 'C00999001',
+        },
+      ],
+      [
+        {
+          cycle: 2024,
+          candidateId: 'S0NC00888',
+          name: 'VALE, MORGAN',
+          electionYear: 2030,
+          officeState: 'NC',
+          office: 'S',
+          district: '00',
+          incumbentChallenger: 'I',
+          status: 'C',
+          principalCommitteeId: 'C00888002',
+        },
+      ],
+    );
+    expect(merged).toHaveLength(2);
+    expect(merged.find((r) => r.candidateId === 'S8VA00999')?.status).toBe('N');
+    expect(merged.find((r) => r.candidateId === 'S0NC00888')?.electionYear).toBe(2030);
   });
 });

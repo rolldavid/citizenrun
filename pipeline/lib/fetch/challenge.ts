@@ -230,6 +230,64 @@ function looksLikeHtml(trimmedHead: string): boolean {
   return HTML_HEAD_RE.test(trimmedHead);
 }
 
+/** Maximum visible word count for generic bot-check / captcha interstitial HTML shells. */
+export const BOT_CHECK_MAX_VISIBLE_WORDS = 80;
+
+const BOT_CHECK_VISIBLE_PHRASES: readonly {
+  readonly re: RegExp;
+  readonly vendor: SoftBlockVendor;
+  readonly reason: string;
+}[] = [
+  {
+    re: /\bverify\s+you\s+are\s+(?:a\s+)?human\b/iu,
+    vendor: 'client_challenge',
+    reason: 'verify_human_interstitial',
+  },
+  {
+    re: /\bchecking\s+your\s+browser\b/iu,
+    vendor: 'cloudflare',
+    reason: 'checking_browser_interstitial',
+  },
+  {
+    re: /\bplease\s+complete\s+the\s+security\s+check\b/iu,
+    vendor: 'client_challenge',
+    reason: 'security_check_interstitial',
+  },
+  {
+    re: /\bsecurity\s+check\s+to\s+access\b/iu,
+    vendor: 'client_challenge',
+    reason: 'security_check_interstitial',
+  },
+  {
+    re: /\bchecking\s+if\s+the\s+site\s+connection\s+is\s+secure\b/iu,
+    vendor: 'cloudflare',
+    reason: 'cloudflare_connection_check',
+  },
+  {
+    re: /\bhuman\s+verification\b/iu,
+    vendor: 'client_challenge',
+    reason: 'human_verification_interstitial',
+  },
+  {
+    re: /\bconfirm\s+you\s+are\s+(?:not\s+a\s+(?:robot|bot)|human)\b/iu,
+    vendor: 'client_challenge',
+    reason: 'verify_human_interstitial',
+  },
+  { re: /\bjust\s+a\s+moment\b/iu, vendor: 'cloudflare', reason: 'cloudflare_challenge' },
+];
+
+const TURNSTILE_SHELL_RE = /(?:challenges\.cloudflare\.com\/turnstile|\bcf-turnstile\b)/iu;
+const HCAPTCHA_SHELL_RE = /(?:hcaptcha\.com\/1\/api\.js|\bh-captcha\b)/iu;
+const RECAPTCHA_SHELL_RE = /(?:google\.com\/recaptcha\/api\.js|\bg-recaptcha\b)/iu;
+const AWS_WAF_SHELL_RE =
+  /(?:awswaf\.com|\bawsWafCookieDomainList\b|\bAwsWafIntegration\b|\bgokuProps\b)/iu;
+const SUCURI_SHELL_RE =
+  /(?:sucuri_cloudproxy_js|Access Denied\s*[-–—]\s*Sucuri Website Firewall|cloudproxy@sucuri\.net)/iu;
+
+function visibleTextOf(html: string): string {
+  return html.replace(NON_VISIBLE_HTML_RE, ' ').replace(/\s+/gu, ' ').trim();
+}
+
 function detectVendorSoftBlock(
   head: string,
   htmlDocument: boolean,
@@ -286,6 +344,32 @@ function detectVendorSoftBlock(
       (head.includes('PerimeterX') || head.includes('HUMAN')))
   ) {
     return { vendor: 'perimeterx', reason: 'perimeterx_block' };
+  }
+  if (SUCURI_SHELL_RE.test(head)) {
+    return { vendor: 'client_challenge', reason: 'sucuri_challenge' };
+  }
+  if (htmlDocument && bodyBytes <= CHALLENGE_SCAN_CHARS) {
+    const visible = visibleTextOf(head);
+    const words = countVisibleWords(head);
+    if (words < BOT_CHECK_MAX_VISIBLE_WORDS) {
+      if (TURNSTILE_SHELL_RE.test(head)) {
+        return { vendor: 'cloudflare', reason: 'cloudflare_turnstile' };
+      }
+      if (AWS_WAF_SHELL_RE.test(head)) {
+        return { vendor: 'client_challenge', reason: 'aws_waf_challenge' };
+      }
+      if (HCAPTCHA_SHELL_RE.test(head)) {
+        return { vendor: 'client_challenge', reason: 'hcaptcha_challenge' };
+      }
+      if (RECAPTCHA_SHELL_RE.test(head)) {
+        return { vendor: 'client_challenge', reason: 'recaptcha_challenge' };
+      }
+      for (const check of BOT_CHECK_VISIBLE_PHRASES) {
+        if (check.re.test(visible)) {
+          return { vendor: check.vendor, reason: check.reason };
+        }
+      }
+    }
   }
   return null;
 }

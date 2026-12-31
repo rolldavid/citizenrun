@@ -10,7 +10,7 @@ const PROMPT = {
   onClose: press,
   onMethod: press,
   onLogIn: press,
-  providers: { apple: true, google: true },
+  providers: { passkey: true, apple: false, google: true },
   joinsOpen: false,
 } as const;
 
@@ -69,7 +69,7 @@ export const STATES = {
     ...PROMPT,
     action: 'run',
     subject: OFFICE,
-    providers: { apple: false, google: false },
+    providers: { passkey: false, apple: false, google: false },
     testID: 'gallery.sign-up-prompt-email-only',
   },
   longText: {

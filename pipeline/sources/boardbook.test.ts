@@ -7,6 +7,10 @@ import {
   BOARDBOOK_KEY,
   BOARDBOOK_PUBLIC_URL,
   BOARDBOOK_SOURCE,
+  KEYSTONE_AGENDA_KEY,
+  KEYSTONE_AGENDA_ORIGIN,
+  KEYSTONE_AGENDA_PUBLIC_URL,
+  KEYSTONE_AGENDA_SOURCE,
   SOURCE_IDS,
   boardBookBoardsForState,
   boardBookDownloadPdfUrl,
@@ -14,12 +18,21 @@ import {
   disambiguateBoardBookBoard,
   extractBoardBookBoardMembers,
   extractBoardBookDocumentViewerId,
+  extractBoardBookRegularMeetingSchedule,
   extractBoardBookVotes,
+  extractKeystoneOathAndVacancySignals,
+  isAllowedPortalUrl,
+  isBlankMinutesVoteForm,
+  keystoneDownloadPdfUrl,
+  keystoneOrgUrl,
   loadBoardBookBoards,
+  loadKeystonePaBoards,
   parseBoardBookMeetingList,
   parseBoardBookOrganizationList,
   readBoardBookStateRosters,
+  readKeystonePaSchoolBoards,
   type BoardBookBoard,
+  type KeystonePaBoard,
 } from './boardbook.ts';
 
 function makeStreamingFetcher(
@@ -69,8 +82,11 @@ function makeStreamingFetcher(
 
 describe('boardbook public school board meeting portal reader', () => {
   it('loads all 1,132 uniquely matched school boards across 25 states from data/boardbook-boards.json', async () => {
-    expect(SOURCE_IDS).toEqual(['boardbook-school-boards']);
+    expect(SOURCE_IDS).toEqual(['boardbook-school-boards', 'keystoneagenda-pa-schools']);
     expect(BOARDBOOK_SOURCE.key).toBe(BOARDBOOK_KEY);
+    expect(KEYSTONE_AGENDA_SOURCE.key).toBe(KEYSTONE_AGENDA_KEY);
+    expect(KEYSTONE_AGENDA_ORIGIN).toBe('https://meetings.keystoneagenda.com');
+    expect(KEYSTONE_AGENDA_PUBLIC_URL).toBe('https://meetings.keystoneagenda.com/Public');
 
     const boards = await loadBoardBookBoards();
     expect(boards).toHaveLength(1132);
@@ -313,6 +329,178 @@ describe('boardbook public school board meeting portal reader', () => {
     if (read?.kind === 'ok') {
       expect(read.rows).toHaveLength(5);
       expect(read.rows.every((r) => r.directory === BOARDBOOK_KEY)).toBe(true);
+    }
+  });
+
+  it('loads PA Keystone Agenda boards excluding test/trial clients and separating CTC/IU/charter boards', async () => {
+    const boards = await loadKeystonePaBoards();
+    expect(boards.length).toBe(217);
+
+    // Excluded generic test and Trial orgs must never appear.
+    const orgIds = new Set(boards.map((b) => b.orgId));
+    for (const excludedId of ['3916', '3918', '3919', '3924', '3954', '4039']) {
+      expect(orgIds.has(excludedId)).toBe(false);
+    }
+
+    const matchedDistricts = boards.filter(
+      (b) => b.boardKind === 'school_district' && b.unitKey !== null,
+    );
+    expect(matchedDistricts).toHaveLength(168);
+
+    const careerCenters = boards.filter((b) => b.boardKind === 'career_center');
+    const intermediateUnits = boards.filter((b) => b.boardKind === 'intermediate_unit');
+    const charters = boards.filter((b) => b.boardKind === 'charter_school');
+    expect(careerCenters.length).toBe(23);
+    expect(intermediateUnits.length).toBe(10);
+    expect(charters.length).toBe(4);
+
+    // Career centers, IUs, and charters must NEVER join to a regular school district unitKey.
+    for (const nonDistrict of [...careerCenters, ...intermediateUnits, ...charters]) {
+      expect(nonDistrict.unitKey).toBeNull();
+    }
+  });
+
+  it('strictly isolates BoardBook and Keystone Agenda portal hosts so they never cross-mix', () => {
+    expect(keystoneOrgUrl('4135')).toBe(
+      'https://meetings.keystoneagenda.com/Public/Organization/4135',
+    );
+    expect(keystoneDownloadPdfUrl('554433', '4135')).toBe(
+      'https://meetings.keystoneagenda.com/Documents/DownloadPDF/554433?org=4135',
+    );
+
+    expect(isAllowedPortalUrl('https://meetings.boardbook.org/Public', 'boardbook')).toBe(true);
+    expect(isAllowedPortalUrl('https://meetings.keystoneagenda.com/Public', 'boardbook')).toBe(
+      false,
+    );
+    expect(isAllowedPortalUrl('https://meetings.keystoneagenda.com/Public', 'keystone')).toBe(true);
+    expect(isAllowedPortalUrl('https://meetings.boardbook.org/Public', 'keystone')).toBe(false);
+
+    const mixedHtml = `
+      <ul>
+        <li><a href="https://meetings.keystoneagenda.com/Public/Organization/4135">Allegheny Valley SD</a></li>
+        <li><a href="https://meetings.boardbook.org/Public/Organization/1111">Cross Host BoardBook</a></li>
+      </ul>
+    `;
+    const parsedKeystone = parseBoardBookOrganizationList(
+      mixedHtml,
+      KEYSTONE_AGENDA_PUBLIC_URL,
+      'keystone',
+    );
+    expect(parsedKeystone.map((o) => o.orgId)).toEqual(['4135']);
+  });
+
+  it('derives regular meeting schedules, detects blank vote forms, and marks December oath/vacancy signals for verification', () => {
+    const orgHtml = `
+      <table>
+        <tr><td>January 19, 2027 7:00 PM Regular Board Meeting</td><td><a href="/Public/Minutes/4135?meeting=901">Minutes</a></td></tr>
+        <tr><td>February 16, 2027 7:00 PM Regular Board Meeting</td><td><a href="/Public/Minutes/4135?meeting=902">Minutes</a></td></tr>
+        <tr><td>March 16, 2027 7:00 PM Regular Board Meeting</td><td><a href="/Public/Minutes/4135?meeting=903">Minutes</a></td></tr>
+        <tr><td>April 20, 2027 7:00 PM Regular Board Meeting</td><td><a href="/Public/Minutes/4135?meeting=904">Minutes</a></td></tr>
+        <tr><td>April 27, 2027 6:00 PM Special Workshop</td><td><a href="/Public/Minutes/4135?meeting=905">Minutes</a></td></tr>
+      </table>
+    `;
+    const meetings = parseBoardBookMeetingList(orgHtml, '4135', KEYSTONE_AGENDA_ORIGIN, 'keystone');
+    const schedule = extractBoardBookRegularMeetingSchedule(meetings);
+    expect(schedule).toEqual({
+      weekday: 'Tuesday',
+      weeks: '3',
+      hour: '19:00',
+      datesUsed: 4,
+      shareThatFits: 1,
+    });
+
+    // Blank minutes form guard: empty Yes/No cells and underscore placeholders must never be read as votes.
+    const blankFormText = [
+      'Roll Call Vote: ________________________',
+      '| Member | Yes | No |',
+      '| Alex Mercer |  |  |',
+      '| Jordan Vance |  |  |',
+      'Ayes: ____  Nays: ____',
+    ].join('\n');
+    expect(isBlankMinutesVoteForm(blankFormText)).toBe(true);
+    expect(extractBoardBookVotes(blankFormText)).toEqual([]);
+
+    // December oath-of-office and vacancy signals must always carry requiresVerification: true.
+    const decMinutes = [
+      'December 7, 2026 Annual Reorganization Meeting',
+      'Judge Morgan Ellis administered the oath of office to newly elected Directors Alex Mercer and Jordan Vance.',
+      'The Board accepted the resignation of Casey Lin effective December 15, 2026 and declared a vacancy.',
+      'Contact clerk@example.test or 000-555-0199 for copies.',
+    ].join('\n');
+    const signals = extractKeystoneOathAndVacancySignals(decMinutes, {
+      meetingDate: '2026-12-07',
+      sourceUrl: keystoneDownloadPdfUrl('990011', '4135'),
+    });
+    expect(signals.some((s) => s.kind === 'december_oath_of_office')).toBe(true);
+    expect(signals.some((s) => s.kind === 'resignation_or_vacancy')).toBe(true);
+    expect(signals.map((s) => s.requiresVerification)).toEqual(signals.map(() => true));
+    expect(signals.some((s) => s.excerpt.includes('clerk@example.test'))).toBe(false);
+  });
+
+  it('walks PA school boards via readKeystonePaSchoolBoards and skips career centers/IUs', async () => {
+    const bucket = createMemoryBucket();
+    const orgUrl = keystoneOrgUrl('4135');
+    const minUrl = 'https://meetings.keystoneagenda.com/Public/Minutes/4135?meeting=8101';
+    const pdfUrl = keystoneDownloadPdfUrl('771122', '4135');
+
+    const fetcher = makeStreamingFetcher(bucket, {
+      [orgUrl]: {
+        body: `<table><tr><td>November 17, 2026 7:00 PM Regular Board Meeting</td><td><a href="${minUrl}">Minutes</a></td></tr></table>`,
+      },
+      [minUrl]: {
+        body: `<input type="hidden" name="DocumentViewerDocumentID" value="771122" />`,
+      },
+      [pdfUrl]: {
+        body: 'PDF_BYTES_PLACEHOLDER',
+      },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
+
+    const boards: readonly KeystonePaBoard[] = [
+      {
+        orgId: '4135',
+        portalName: 'Allegheny Valley School District',
+        state: 'PA',
+        boardKind: 'school_district',
+        matchStatus: 'one',
+        unitKey: 'census:210869',
+        unitName: 'Allegheny Valley School District',
+        seats: 9,
+      },
+      {
+        orgId: '4391',
+        portalName: 'Beaver County CTC',
+        state: 'PA',
+        boardKind: 'career_center',
+        matchStatus: 'none',
+        unitKey: null,
+        unitName: 'Beaver County CTC',
+        seats: null,
+      },
+    ];
+
+    const read = await readKeystonePaSchoolBoards(
+      ctx,
+      [{ source_key: 'census:210869', state: 'PA', name: 'Allegheny Valley School District' }],
+      {
+        boards,
+        paceMs: 0,
+        extractPdfText: () =>
+          Promise.resolve(
+            [
+              'Allegheny Valley School District Board of School Directors',
+              'Minutes of November 17, 2026',
+              'Present: Alex Mercer, Jordan Vance, Morgan Ellis, Casey Lin, Taylor Brooks',
+            ].join('\n'),
+          ),
+      },
+    );
+
+    expect(read?.kind).toBe('ok');
+    if (read?.kind === 'ok') {
+      expect(read.directory).toBe(KEYSTONE_AGENDA_KEY);
+      expect(read.rows).toHaveLength(5);
+      expect(read.rows.every((r) => r.directory === KEYSTONE_AGENDA_KEY)).toBe(true);
     }
   });
 });

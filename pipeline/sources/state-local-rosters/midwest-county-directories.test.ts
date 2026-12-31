@@ -11,6 +11,7 @@ import {
 import {
   parseButlerPdfPages,
   parseGalliaHtml,
+  parseMuskingumTownshipsHtml,
   parseMuskingumVillagesHtml,
   parseNobleHtml,
   parsePauldingHtml,
@@ -26,11 +27,15 @@ import {
   parseKsFordTownshipsPdf,
   parseKsFranklinCityPageHtml,
   parseKsFranklinTownshipsHtml,
+  parseKsNemahaCitiesPdf,
   parseKsNemahaTownshipsPdf,
   parseKsPrattLocalHtml,
+  parseKsSmithCitiesHtml,
   parseKsSmithTownshipsHtml,
   parseKsStaffordTownshipsPdf,
+  parseKsSumnerCitiesPdf,
   parseKsSumnerTownshipsPdf,
+  parseKsThomasCitiesHtml,
   parseKsThomasTownshipsHtml,
   parseNdBurkeTownshipsPdf,
   parseNdEddyTownshipsHtml,
@@ -39,6 +44,7 @@ import {
   parseNdWalshCitiesPdf,
   parseSdClayTownshipsPdf,
   parseSdDavisonTownshipsHtml,
+  parseSdDeuelMunicipalPdf,
   parseSdDeuelTownshipsPdf,
   parseSdGrantTownshipsPdf,
   parseSdKingsburyTownshipsHtml,
@@ -110,7 +116,7 @@ describe('Midwest 36 additional county directories register wiring', () => {
     for (const key of expectedKeys) {
       expect(byId.has(key)).toBe(true);
     }
-    expect(countyLocalDirectoryReaders('MO')).toHaveLength(19);
+    expect(countyLocalDirectoryReaders('MO')).toHaveLength(20);
     expect(byId.get('mn-olmsted-march-2024-townships')?.turnover_hold_on).toBe('2027-03-09');
     expect(byId.get('mo-knox-municipal-directory')?.turnover_hold_on).toBe('2027-04-06');
     expect(byId.get('nd-walsh-cities-directory')?.last_election_date).toBe('2026-06-09');
@@ -849,4 +855,220 @@ describe('Ohio 7 additional county directories and MO Knox directory', () => {
       ),
     ).toHaveLength(0);
   });
+
+  it('parses Muskingum OH 25 townships (75 trustees + 25 fiscal officers) and Noble OH villages with Summerfield split', () => {
+    const twpNames = [
+      'Adams',
+      'Blue Rock',
+      'Brush Creek',
+      'Cass',
+      'Clay',
+      'Falls (ZONED)',
+      'Harrison',
+      'Highland',
+      'Hopewell',
+      'Jackson',
+      'Jefferson',
+      'Licking',
+      'Madison',
+      'Meigs',
+      'Monroe',
+      'Muskingum',
+      'Newton',
+      'Perry',
+      'Rich Hill',
+      'Salem',
+      'Salt Creek',
+      'Springfield',
+      'Union',
+      'Washington',
+      'Wayne',
+    ];
+    const muskingumHtml = `<main>${twpNames
+      .map(
+        (twp, idx) => `
+        <section>
+          <h3>${twp} Township</h3>
+          <p>Alice ${String.fromCharCode(65 + (idx % 26))}ane (Trustee)</p>
+          <p>123 Main St, Zanesville, OH 43701</p><p>555-0101</p><p>a@example.invalid</p>
+          <p>Term Expires: 2029</p>
+          <p>Brian ${String.fromCharCode(65 + (idx % 26))}ole (Trustee)</p>
+          <p>Term Expires: 2027-Dec</p>
+          <p>Carol ${String.fromCharCode(65 + (idx % 26))}ark (Trustee)</p>
+          <p>Term Expires: Feb-Dec 2029</p>
+          <p>David ${String.fromCharCode(65 + (idx % 26))}all (Fiscal Officer)</p>
+          <p>Term Expires: 2028-Mar</p>
+        </section>`,
+      )
+      .join('\n')}</main>`;
+
+    const muskRows = parseMuskingumTownshipsHtml(
+      muskingumHtml,
+      'https://www.muskingumcountyoh.gov/Contacts/Townships',
+      '2026-12-29',
+    );
+    expect(muskRows).toHaveLength(100);
+    expect(muskRows.filter((r) => r.officeTitle === 'Trustee')).toHaveLength(75);
+    expect(muskRows.filter((r) => r.officeTitle === 'Fiscal Officer')).toHaveLength(25);
+    const fallsRows = muskRows.filter((r) => r.unit.name === 'Falls');
+    expect(fallsRows).toHaveLength(4);
+    expect(fallsRows.find((r) => r.officeTitle === 'Fiscal Officer')?.termEnd).toBe('2028-03-31');
+    assertZeroPii(muskRows);
+
+    const nobleFull = parseNobleHtml(
+      `
+        <main>
+          <h2>Noble County Township Officials 2026</h2>
+          <p>NOBLE</p>
+          <p>Trustee: Chris West 555-555-0101</p>
+          <p>Fiscal Ofc: Shawn May 555-555-0102</p>
+          <h2>Noble County Village Officials</h2>
+          <p>Village of Caldwell</p>
+          <p>Mayor: Clara Hayes 555-0110</p>
+          <p>Clerk/Treasurer: Nathan Bell</p>
+          <p>Village Administrator: Skip Admin</p>
+          <p>Council: Morgan Lane, Victor Shaw, Irene Park</p>
+          <p>SUMMERFIELD</p>
+          <p>Mayor: Peter Moss</p>
+          <p>Clerk/Treasurer: Helen Ford</p>
+          <p>Council: Sarah Reed Emily Grant, Owen Todd</p>
+        </main>
+      `,
+      'https://noblecountyohio.gov/noble-county-township-trustees/',
+      '2026-12-29',
+      'oh-noble-townships-directory',
+      '2026',
+    );
+    expect(nobleFull.filter((r) => r.unit.kind === 'township')).toHaveLength(2);
+    const villageRows = nobleFull.filter((r) => r.unit.kind === 'village');
+    expect(villageRows.some((r) => r.holder?.full === 'Skip Admin')).toBe(false);
+    const summerfieldCouncil = villageRows.filter(
+      (r) => r.unit.name === 'Summerfield' && r.officeTitle === 'Councilmember',
+    );
+    expect(summerfieldCouncil.map((r) => r.holder?.full)).toEqual([
+      'Sarah Reed',
+      'Emily Grant',
+      'Owen Todd',
+    ]);
+    assertZeroPii(nobleFull);
+  });
+
+  it('parses KS Sumner, Nemaha, Smith, Thomas cities and SD Deuel municipal directories cleanly', () => {
+    const sumner = parseKsSumnerCitiesPdf([
+      [
+        pdfLine(700, [[20, 'CITY OF CALDWELL']]),
+        pdfLine(680, [[20, 'Jane Carter Mayor 11/04/2025 Elected']]),
+        pdfLine(660, [[20, 'Mark Ellis Commissioner 11/04/2025 Elected']]),
+        pdfLine(640, [[20, 'CITY OF CONWAY SPRINGS']]),
+        pdfLine(620, [[20, 'Nora Adams Mayor 11/04/2025 Elected']]),
+        pdfLine(600, [[20, 'Vacant Council Member 11/04/2025 Elected']]),
+        pdfLine(580, [[20, 'Paul Reed Council Member 11/04/2025 Elected']]),
+      ],
+    ]);
+    expect(sumner.map((r) => [r.unitName, r.officeTitle, r.holder.full])).toEqual([
+      ['Caldwell', 'Mayor', 'Jane Carter'],
+      ['Caldwell', 'Commissioner', 'Mark Ellis'],
+      ['Conway Springs', 'Mayor', 'Nora Adams'],
+      ['Conway Springs', 'Councilmember', 'Paul Reed'],
+    ]);
+
+    const nemaha = parseKsNemahaCitiesPdf([
+      [
+        pdfLine(700, [
+          [20, 'CITY OF SENECA'],
+          [320, 'CITY OF SABETHA'],
+        ]),
+        pdfLine(680, [
+          [20, 'Mayor: Laura Stone (2027) 123 Main St'],
+          [320, 'Mayor: Kevin Ross [2029] 123 Main St'],
+        ]),
+        pdfLine(660, [
+          [20, 'Council Members:'],
+          [320, 'Commissioner of Finance: Grace Bell (2029)'],
+        ]),
+        pdfLine(640, [
+          [20, 'Daniel West (2029) 123 Main St'],
+          [320, 'City Clerk: Skip Clerk'],
+        ]),
+        pdfLine(620, [[20, 'City Clerk: Skip Staff']]),
+      ],
+    ]);
+    expect(nemaha.map((r) => [r.unitName, r.officeTitle, r.holder.full, r.termEnd])).toEqual([
+      ['Seneca', 'Mayor', 'Laura Stone', '2027-12-31'],
+      ['Seneca', 'Councilmember', 'Daniel West', '2029-12-31'],
+      ['Sabetha', 'Mayor', 'Kevin Ross', '2029-12-31'],
+      ['Sabetha', 'Commissioner', 'Grace Bell', '2029-12-31'],
+    ]);
+
+    const smith = parseKsSmithCitiesHtml(`
+      <main>
+        <h3>City of Smith Center</h3>
+        <p>Mayor: Roger Hale</p>
+        <p>Clerk: Skip Clerk</p>
+        <p>Council Members:</p>
+        <p>Brenda Fox</p>
+        <p>Arthur Lane</p>
+      </main>
+    `);
+    expect(smith.map((r) => [r.unitName, r.officeTitle, r.holder.full])).toEqual([
+      ['Smith Center', 'Mayor', 'Roger Hale'],
+      ['Smith Center', 'Councilmember', 'Brenda Fox'],
+      ['Smith Center', 'Councilmember', 'Arthur Lane'],
+    ]);
+
+    const thomas = parseKsThomasCitiesHtml(`
+      <main>
+        <h3>City of Colby</h3>
+        <table>
+          <tr><th>Name</th><th>Position</th><th>Term Begin</th><th>Term End</th></tr>
+          <tr><td>Rachel Shaw</td><td>Mayor</td><td>January 2026</td><td>January 2030</td></tr>
+          <tr><td>Thomas Park</td><td>Council Ward 1</td><td>January 2024</td><td>January 2028</td></tr>
+          <tr><td>Skip Staff</td><td>City Clerk</td><td>January 2024</td><td>January 2028</td></tr>
+        </table>
+      </main>
+    `);
+    expect(thomaSummary(thomas)).toEqual([
+      ['Colby', 'Mayor', 'Rachel Shaw', '2030-01'],
+      ['Colby', 'Councilmember', 'Thomas Park', '2028-01'],
+    ]);
+
+    const deuel = parseSdDeuelMunicipalPdf([
+      [
+        pdfLine(700, [[20, 'CITY OF CLEAR LAKE']]),
+        pdfLine(680, [
+          [20, 'Mayor'],
+          [180, 'Henry Grant 555-0122'],
+        ]),
+        pdfLine(660, [
+          [20, 'Council Ward 2'],
+          [180, 'Martha Cole 123 Main St'],
+        ]),
+        pdfLine(640, [
+          [20, 'Finance Officer'],
+          [180, 'Skip Finance'],
+        ]),
+        pdfLine(620, [[20, 'TOWN OF ASTORIA']]),
+        pdfLine(600, [
+          [20, 'President'],
+          [180, 'Oscar Mills'],
+        ]),
+        pdfLine(580, [
+          [20, 'Trustee'],
+          [180, 'Ellen Ward'],
+        ]),
+      ],
+    ]);
+    expect(deuel.map((r) => [r.unitName, r.unitKind, r.officeTitle, r.holder.full])).toEqual([
+      ['Clear Lake', 'city', 'Mayor', 'Henry Grant'],
+      ['Clear Lake', 'city', 'Councilmember', 'Martha Cole'],
+      ['Astoria', 'town', 'President', 'Oscar Mills'],
+      ['Astoria', 'town', 'Trustee', 'Ellen Ward'],
+    ]);
+  });
 });
+
+function thomaSummary(
+  rows: ReturnType<typeof parseKsThomasCitiesHtml>,
+): readonly (readonly [string, string, string, string | null | undefined])[] {
+  return rows.map((r) => [r.unitName, r.officeTitle, r.holder.full, r.termEnd]);
+}

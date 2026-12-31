@@ -1,7 +1,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
-import { resolveOffice } from './ks.ts';
+import { resolveOffice, resolveOfficeWithSeat, stripKsCountyBracket } from './ks.ts';
 
 function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
   return {
@@ -326,5 +326,99 @@ describe('KS results contest map municipal resolution', () => {
     expect(
       resolveOffice(row('District Judge, 10th Judicial District, Division 1'), courtParse),
     ).toBe('ks-kansas-district-judge-10th-judicial-district-division-1');
+  });
+
+  it('strips trailing county-in-brackets from Kansas improvement districts and disambiguates by bracketed county', () => {
+    expect(
+      stripKsCountyBracket('Crestview Country Club Improvement District (Sedgwick County)'),
+    ).toEqual({ name: 'Crestview Country Club Improvement District', county: 'sedgwick' });
+    expect(stripKsCountyBracket('Meadowlark Improvement District [Butler]')).toEqual({
+      name: 'Meadowlark Improvement District',
+      county: 'butler',
+    });
+
+    const specialParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...JURISDICTIONS,
+        { key: 'census:200173', kind: 'county', name: 'Sedgwick County', parentKey: null },
+        { key: 'census:200015', kind: 'county', name: 'Butler County', parentKey: null },
+        {
+          key: 'census:209901',
+          kind: 'special_district',
+          name: 'Crestview Country Club Improvement District',
+          parentKey: 'census:200173',
+        },
+        {
+          key: 'census:209902',
+          kind: 'special_district',
+          name: 'Meadowlark Improvement District',
+          parentKey: 'census:200173',
+        },
+        {
+          key: 'census:209903',
+          kind: 'special_district',
+          name: 'Meadowlark Improvement District',
+          parentKey: 'census:200015',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ks-crestview-improvement-board',
+          title: 'Crestview Country Club Improvement District Board',
+          jurisdictionKey: 'census:209901',
+          districtKey: 'census:209901',
+          officeTypeId: 'special-district-other',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-meadowlark-sedgwick-board',
+          title: 'Meadowlark Improvement District Board',
+          jurisdictionKey: 'census:209902',
+          districtKey: 'census:209902',
+          officeTypeId: 'special-district-other',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ks-meadowlark-butler-board',
+          title: 'Meadowlark Improvement District Board',
+          jurisdictionKey: 'census:209903',
+          districtKey: 'census:209903',
+          officeTypeId: 'special-district-other',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row(
+          'Crestview Country Club Improvement District (Sedgwick County) - Special District Board',
+        ),
+        specialParse,
+      ),
+    ).toBe('ks-crestview-improvement-board');
+    expect(
+      resolveOffice(
+        row('Meadowlark Improvement District [Butler] - Special District Board'),
+        specialParse,
+      ),
+    ).toBe('ks-meadowlark-butler-board');
+    expect(
+      resolveOffice(
+        row('Meadowlark Improvement District (Sedgwick County) - Special District Board'),
+        specialParse,
+      ),
+    ).toBe('ks-meadowlark-sedgwick-board');
+
+    // Sole multi-seat city council board accepts seat-labeled contest with canonical seatLabel.
+    expect(resolveOfficeWithSeat(row('Colwich City Council Ward 2'), specialParse)).toEqual({
+      officeSlug: 'ks-colwich-city-city-council',
+      seatLabel: 'ward-2',
+    });
   });
 });

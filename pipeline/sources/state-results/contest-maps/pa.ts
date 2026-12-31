@@ -6,7 +6,12 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { normalizePaPrecinctNameForVtdMatch } from '../../pa-precincts.ts';
+import { precinctDistrictKey } from '../../precinct-keys.ts';
+import { requiresPaMunicipalityTypeWord } from '../../state-local-rosters/pa-pccd-constables.ts';
 import { senateSeatOfYear } from './senate.ts';
+import { resolveBoardSeat } from './sole-board.ts';
+import type { ResolvedOfficeWithSeat } from './sole-board.ts';
 
 const STATE_KEY = 'state:PA';
 const STATE_FIPS = '42';
@@ -18,7 +23,7 @@ export type PaResultsContestRule = {
     m: RegExpExecArray,
     row: AllowedFilingRow,
     parse: ParseContext,
-  ) => string | null;
+  ) => string | ResolvedOfficeWithSeat | null;
 };
 
 const ORDINAL_WORDS: Readonly<Record<string, number>> = {
@@ -89,7 +94,7 @@ const NUM_TO_ORDINAL: Readonly<Record<number, string>> = Object.fromEntries(
 );
 
 const REJECT_PATTERN =
-  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|proposed constitutional amendment|constitutional amendment|referendum|ballot (?:measure|question)|delegate to the|alternate delegate|inspector of election|judge of election|constable)\b|^president$/u;
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|proposed constitutional amendment|constitutional amendment|referendum|ballot (?:measure|question)|delegate to the|alternate delegate|deputy constable)\b|^president$/u;
 
 const PARTY_PREFIX =
   /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
@@ -376,6 +381,124 @@ function paTownship(
     (unit) => unit.kind === 'township' && names.has(normaliseOfficeText(unit.name)),
   );
   return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+const PA_CONSTABLE_CITY_WORD_RE =
+  /^(?:city|borough|boro\.?|town)\s+of\s+|\s+(?:city|borough|boro\.?|town)$/u;
+const PA_CONSTABLE_TWP_WORD_RE = /^(?:township|twp\.?)\s+of\s+|\s+(?:township|twp\.?)$/u;
+
+function paConstableUnit(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const reportingCounty = countyBase(row.jurisdiction_text ?? '');
+  const rawSource =
+    named.trim() !== ''
+      ? named
+      : reportingCounty !== '' && /\bcounty\b/iu.test(row.jurisdiction_text ?? '')
+        ? ''
+        : (row.jurisdiction_text ?? '');
+  const norm = normaliseOfficeText(rawSource)
+    .replace(/\b(?:ward\s*#?\s*\d+|\d+(?:st|nd|rd|th)\s+ward)\b/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (norm === '' || norm === 'philadelphia' || norm === 'philadelphia city') return null;
+
+  const explicitCity = PA_CONSTABLE_CITY_WORD_RE.test(norm);
+  const explicitTwp = PA_CONSTABLE_TWP_WORD_RE.test(norm);
+  const base = norm
+    .replace(/^(?:city|borough|boro\.?|town|township|twp\.?)\s+of\s+/u, '')
+    .replace(/\s+(?:city|borough|boro\.?|town|township|twp\.?|municipality|muni\.?)$/u, '')
+    .trim();
+  if (base === '' || base === 'philadelphia') return null;
+
+  // Enforce collision-prone municipality legal type-word disambiguation (PA_TYPE_WORD_REQUIRED_PLACES
+  // and PA_COUNTY_TYPE_WORD_REQUIRED) whenever no explicit City/Borough/Township word appears.
+  if (
+    !explicitCity &&
+    !explicitTwp &&
+    requiresPaMunicipalityTypeWord(base, reportingCounty || undefined)
+  ) {
+    return null;
+  }
+
+  const cityNames = new Set([base, `${base} city`, `${base} borough`, `${base} town`]);
+  const twpNames = new Set([base, `${base} township`]);
+
+  let candidates = parse.jurisdictions.filter((unit) => {
+    const unitNorm = normaliseOfficeText(unit.name);
+    if (explicitCity) return unit.kind === 'city' && cityNames.has(unitNorm);
+    if (explicitTwp) return unit.kind === 'township' && twpNames.has(unitNorm);
+    return (
+      (unit.kind === 'city' && cityNames.has(unitNorm)) ||
+      (unit.kind === 'township' && twpNames.has(unitNorm))
+    );
+  });
+
+  if (reportingCounty !== '') {
+    const countyUnit = parse.jurisdictions.find(
+      (u) => u.kind === 'county' && countyBase(u.name) === reportingCounty,
+    );
+    if (countyUnit !== undefined) {
+      const sameCounty = candidates.filter((u) => u.parentKey === countyUnit.key);
+      if (sameCounty.length > 0) {
+        candidates = sameCounty;
+      } else {
+        const knownOtherCounty = new Set(
+          parse.jurisdictions
+            .filter((u) => u.kind === 'county' && u.key !== countyUnit.key)
+            .map((u) => u.key),
+        );
+        candidates = candidates.filter(
+          (u) => u.parentKey === null || !knownOtherCounty.has(u.parentKey),
+        );
+      }
+    }
+  }
+
+  return candidates.length === 1 ? (candidates[0] ?? null) : null;
+}
+
+function resolvePaConstableOffice(
+  unit: ContestJurisdiction,
+  wardNum: number | null,
+  isHighConstable: boolean,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const unitConstables = parse.offices.filter(
+    (office) =>
+      !office.placeholder &&
+      office.jurisdictionKey === unit.key &&
+      office.officeTypeId === 'county-row-other' &&
+      /\bconstable\b/u.test(normaliseOfficeText(office.title)),
+  );
+  if (unitConstables.length === 0) return null;
+
+  if (isHighConstable) {
+    const highOnly = unitConstables.filter((office) =>
+      /\bhigh constable\b/u.test(normaliseOfficeText(office.title)),
+    );
+    if (highOnly.length > 0) {
+      return pickOne(highOnly, row, parse);
+    }
+    return pickOne(unitConstables, row, parse);
+  }
+
+  const regular = unitConstables.filter(
+    (office) => !/\bhigh constable\b/u.test(normaliseOfficeText(office.title)),
+  );
+  const pool = regular.length > 0 ? regular : unitConstables;
+
+  if (wardNum !== null) {
+    const wardMatched = pool.filter((office) => seatMatches(office, unit.key, 'ward', wardNum));
+    if (wardMatched.length > 0) {
+      return pickOne(wardMatched, row, parse);
+    }
+  }
+
+  return pickOne(pool, row, parse);
 }
 
 /**
@@ -895,6 +1018,53 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
     },
   },
   {
+    id: 'election-board',
+    test: rx(
+      String.raw`(?:(?<role0>judge of elections?|(?:majority |minority )?inspectors? of elections?)(?: (?<precinct2>.+))?|(?<precinct1>.+?) (?<role1>judge of elections?|(?:majority |minority )?inspectors? of elections?))`,
+    ),
+    resolve: (m, row, parse) => {
+      const roleRaw = m.groups?.['role0'] || m.groups?.['role1'] || '';
+      const isJudge = roleRaw.includes('judge');
+      const rolePhrase = isJudge ? 'judge of elections' : 'inspector of elections';
+      const precinctRaw = (
+        m.groups?.['precinct1'] ||
+        m.groups?.['precinct2'] ||
+        row.district_text ||
+        ''
+      ).trim();
+      if (precinctRaw === '') return null;
+      const wantedPrecinct = normalizePaPrecinctNameForVtdMatch(precinctRaw, {
+        dropMuniKind: true,
+      });
+      if (wantedPrecinct === '') return null;
+
+      const county = paCounty('', row, parse);
+      const isPhila = county === null && countyBase(row.jurisdiction_text ?? '') === 'philadelphia';
+
+      const matches = parse.offices.filter((office) => {
+        if (
+          office.placeholder ||
+          office.officeTypeId !== 'county-clerk' ||
+          !precinctDistrictKey(office.districtKey)
+        ) {
+          return false;
+        }
+        if (county !== null && office.jurisdictionKey !== county.key) return false;
+        if (isPhila && !normaliseOfficeText(office.title).startsWith('philadelphia ')) return false;
+        const idx = office.title.indexOf(', Precinct ');
+        if (idx === -1) return false;
+        const head = normaliseOfficeText(office.title.slice(0, idx));
+        if (!head.endsWith(rolePhrase)) return false;
+        const officePrecinct = normalizePaPrecinctNameForVtdMatch(
+          office.title.slice(idx + ', Precinct '.length),
+          { dropMuniKind: true },
+        );
+        return officePrecinct === wantedPrecinct;
+      });
+      return pickOne(matches, row, parse);
+    },
+  },
+  {
     id: 'county-row-officer',
     test: rx(
       String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?<role>prothonotary (?:and|&) clerk of courts|register of wills (?:and|&) clerk of orphans'? court|board of commissioners|city commissioners?|district attorney|recorder of deeds|register of wills|clerk of courts|commissioners?|prothonotary|controller|treasurer|sheriff|coroner|auditors?)(?: (?:of )?(?<county2>[a-z .'-]+?) county)?`,
@@ -1027,21 +1197,59 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
           office.officeTypeId === 'city-council',
       );
       if (m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? '')) {
-        return pickOne(
-          seats.filter((office) => /at[- ]large$/iu.test(normaliseOfficeText(office.title))),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) =>
+            /at[- ]large$/iu.test(normaliseOfficeText(office.title)),
+          ),
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       const n = readNumber(m, row);
       if (n !== null) {
-        return pickOne(
-          seats.filter((office) => seatMatches(office, city.key, 'district', n)),
-          row,
-          parse,
-        );
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) => seatMatches(office, city.key, 'district', n)),
+          seat: { kind: 'district', value: n },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
       }
       return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'high-constable',
+    test: rx(
+      String.raw`(?:(?<place1>[a-z0-9 .'-]+?) )?high constable(?: (?:of |for )?(?<place2>[a-z0-9 .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const named = m.groups?.['place1'] || m.groups?.['place2'] || '';
+      const unit = paConstableUnit(named, row, parse);
+      if (unit === null) return null;
+      return resolvePaConstableOffice(unit, null, true, row, parse);
+    },
+  },
+  {
+    id: 'municipal-constable',
+    test: rx(
+      String.raw`(?:(?<place1>(?!high\b|deputy\b)[a-z0-9 .'-]+?) )?constable(?: (?:of |for )?(?<place2>[a-z0-9 .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const named = m.groups?.['place1'] || m.groups?.['place2'] || '';
+      const wardSource = `${named} ${row.district_text ?? ''}`;
+      const wardMatch = /\bward\s*#?\s*(\d{1,2})\b|\b(\d{1,2})(?:st|nd|rd|th)\s+ward\b/iu.exec(
+        wardSource,
+      );
+      const wardNum =
+        wardMatch?.[1] !== undefined
+          ? parseOrdOrNum(wardMatch[1])
+          : wardMatch?.[2] !== undefined
+            ? parseOrdOrNum(wardMatch[2])
+            : null;
+      const unit = paConstableUnit(named, row, parse);
+      if (unit === null) return null;
+      return resolvePaConstableOffice(unit, wardNum, false, row, parse);
     },
   },
   {
@@ -1087,7 +1295,10 @@ export const PA_RESULTS_CONTEST_RULES: readonly PaResultsContestRule[] = [
   },
 ];
 
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOfficeWithSeat(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ResolvedOfficeWithSeat | null {
   if (parse.state !== 'PA') return null;
   if (isPaMunicipalLabelWinner(row.name)) return null;
   const raw = normaliseOfficeText(row.office_text);
@@ -1097,8 +1308,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     const match = rule.test.exec(text);
     if (match !== null) {
       const placed = rule.resolve(match, row, parse);
-      if (placed !== null) return placed;
+      if (placed !== null) {
+        return typeof placed === 'string' ? { officeSlug: placed, seatLabel: null } : placed;
+      }
     }
   }
   return null;
+}
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  return resolveOfficeWithSeat(row, parse)?.officeSlug ?? null;
 }

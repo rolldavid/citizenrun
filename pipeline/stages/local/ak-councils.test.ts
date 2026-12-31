@@ -1543,4 +1543,129 @@ describe('Alaska city council directory', () => {
       ['ak-denali-mayor', 'Chris Noel', '2029'],
     ]);
   });
+
+  it('keeps a person who sits on both a borough assembly/mayor and a city council/mayor inside that borough, while holding unrelated multi-place collisions', () => {
+    const asOfMs = Date.parse('2026-12-09T09:00:00Z');
+    const parsed = akDirectoryRows(
+      {
+        councils: {
+          features: [
+            // Lawful dual office: Sand Point city council + Aleutians East Borough assembly (city inside borough).
+            {
+              attributes: {
+                CommunityName: 'Sand Point',
+                EntityName: 'City of Sand Point',
+                OfficialPosition: 'City Council',
+                OfficialName: 'Jordan Harbor',
+                TermEnds: 2028,
+                AsOfDate: asOfMs,
+              },
+            },
+            {
+              attributes: {
+                CommunityName: 'Aleutians East Borough',
+                EntityName: 'Aleutians East Borough',
+                OfficialPosition: 'Borough Assembly',
+                OfficialName: 'Jordan Harbor',
+                TermEnds: 2029,
+                AsOfDate: asOfMs,
+              },
+            },
+            // Lawful three-row dual office: Saxman mayor + council + Ketchikan Gateway Borough assembly.
+            {
+              attributes: {
+                CommunityName: 'Saxman',
+                EntityName: 'City of Saxman',
+                OfficialPosition: 'City Council',
+                OfficialName: 'Taylor Cove',
+                TermEnds: 2028,
+                AsOfDate: asOfMs,
+              },
+            },
+            {
+              attributes: {
+                CommunityName: 'Ketchikan Gateway Borough',
+                EntityName: 'Ketchikan Gateway Borough',
+                OfficialPosition: 'Borough Assembly',
+                OfficialName: 'Taylor Cove',
+                TermEnds: 2029,
+                AsOfDate: asOfMs,
+              },
+            },
+            // Ambiguous: same name in two different cities (must still be dropped from both).
+            {
+              attributes: {
+                CommunityName: 'Palmer',
+                EntityName: 'City of Palmer',
+                OfficialPosition: 'City Council',
+                OfficialName: 'Morgan Drift',
+                TermEnds: 2028,
+                AsOfDate: asOfMs,
+              },
+            },
+            {
+              attributes: {
+                CommunityName: 'Wasilla',
+                EntityName: 'City of Wasilla',
+                OfficialPosition: 'City Council',
+                OfficialName: 'Morgan Drift',
+                TermEnds: 2028,
+                AsOfDate: asOfMs,
+              },
+            },
+            // Ambiguous: city and non-enclosing borough (Homer is in Kenai Peninsula, not Kodiak Island).
+            {
+              attributes: {
+                CommunityName: 'Homer',
+                EntityName: 'City of Homer',
+                OfficialPosition: 'City Council',
+                OfficialName: 'Casey Ridge',
+                TermEnds: 2028,
+                AsOfDate: asOfMs,
+              },
+            },
+            {
+              attributes: {
+                CommunityName: 'Kodiak Island Borough',
+                EntityName: 'Kodiak Island Borough',
+                OfficialPosition: 'Borough Assembly',
+                OfficialName: 'Casey Ridge',
+                TermEnds: 2029,
+                AsOfDate: asOfMs,
+              },
+            },
+          ],
+        },
+        cityMayors: {
+          features: [
+            {
+              attributes: {
+                CommunityName: 'Saxman',
+                EntityName: 'City of Saxman',
+                OfficialPosition: 'Mayor',
+                OfficialName: 'Taylor Cove',
+                TermEnds: 2028,
+                AsOfDate: asOfMs,
+              },
+            },
+          ],
+        },
+      },
+      day,
+    );
+    expect(
+      (parsed ?? [])
+        .map((r) => [r.unit.name, r.unit.kind, r.officeTitle, r.holder?.full])
+        .sort(
+          (a, b) =>
+            String(a[3]).localeCompare(String(b[3])) || String(a[0]).localeCompare(String(b[0])),
+        ),
+    ).toEqual([
+      ['Aleutians East Borough', 'county', 'Borough Assembly', 'Jordan Harbor'],
+      ['Sand Point', 'city', 'City Council', 'Jordan Harbor'],
+      ['Ketchikan Gateway Borough', 'county', 'Borough Assembly', 'Taylor Cove'],
+      ['Saxman', 'city', 'City Council', 'Taylor Cove'],
+      ['Saxman', 'city', 'Mayor', 'Taylor Cove'],
+    ]);
+  });
 });

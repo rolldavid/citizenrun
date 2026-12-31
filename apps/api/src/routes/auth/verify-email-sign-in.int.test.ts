@@ -10,7 +10,12 @@ import {
   users,
 } from '@citizenrun/db';
 import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
-import { LEGAL_VERSIONS, LEGAL_VERSIONS_ENOUGH, MeSchema } from '@citizenrun/shared';
+import {
+  LEGAL_VERSIONS,
+  LEGAL_VERSIONS_ENOUGH,
+  MeSchema,
+  SENSITIVE_RECENT_SIGNIN_MS,
+} from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import {
   keyedHash,
@@ -79,6 +84,12 @@ beforeEach(async () => {
   const now = testApp.deps.clock.now();
   testApp.deps.clock.set(new Date(Math.floor(now.getTime() / DAY_MS) * DAY_MS + 12 * HOUR_MS));
 });
+
+/** A sign-in of this very moment, by the clock of the app and not by the database's. */
+function signInNow(user: { id: string }) {
+  const { db, clock } = testApp.deps;
+  return signIn(db, user, 'bearer', { authenticatedAt: clock.now() });
+}
 
 /** A live challenge for `email`, ten minutes from the test clock, with a code made here. */
 async function challenge(email: string, options: { code?: string; expiresAt?: Date } = {}) {
@@ -461,7 +472,7 @@ describe('POST /v1/auth/email/verify', () => {
 
   it('add email', async () => {
     const user = await insertUser(testApp.deps.db, { email: null });
-    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const auth = await signInNow(user);
     const [session] = await sessionsOf(user.id);
     const { row, pendingToken, code } = await challenge('added@example.test');
     const response = await verify({ pendingToken, code, intent: 'add_email' }, { auth });
@@ -488,7 +499,7 @@ describe('POST /v1/auth/email/verify', () => {
 
     const holder = await insertUser(testApp.deps.db, { email: 'held@example.test' });
     const second = await insertUser(testApp.deps.db, { email: null });
-    const secondAuth = await signIn(testApp.deps.db, second, 'bearer');
+    const secondAuth = await signInNow(second);
     const held = await challenge('held@example.test');
     await expectError(
       await verify(
@@ -502,7 +513,7 @@ describe('POST /v1/auth/email/verify', () => {
     expect(await challengeRow(held.row.id)).toBeDefined();
 
     const withEmail = await insertUser(testApp.deps.db, { email: 'has@example.test' });
-    const withEmailAuth = await signIn(testApp.deps.db, withEmail, 'bearer');
+    const withEmailAuth = await signInNow(withEmail);
     const extra = await challenge('extra@example.test');
     await expectError(
       await verify(
@@ -529,7 +540,7 @@ describe('POST /v1/auth/email/verify', () => {
         reason: 'under_18',
       });
       const user = await insertUser(testApp.deps.db, { email: null });
-      const auth = await signIn(testApp.deps.db, user, 'bearer');
+      const auth = await signInNow(user);
       const { row, pendingToken, code } = await challenge(email);
       await expectError(
         await verify({ pendingToken, code: otherThan(code), intent: 'add_email' }, { auth }),
@@ -558,7 +569,7 @@ describe('POST /v1/auth/email/verify', () => {
     const { db, keyRing } = testApp.deps;
     const email = 'late-add@example.test';
     const user = await insertUser(db, { email: null });
-    const auth = await signIn(db, user, 'bearer');
+    const auth = await signInNow(user);
     const { pendingToken, code } = await challenge(email);
     const ban = { kind: 'email', email } as const;
     const answer = await db.transaction(async (tx) => {
@@ -585,7 +596,7 @@ describe('POST /v1/auth/email/verify', () => {
     expect(await userByEmail(email)).toBeUndefined();
   });
 
-  it('add_email is refused in a restored session and keeps the code', async () => {
+  it('add_email takes a recent sign-in, and a refusal keeps the code', async () => {
     const user = await insertUser(testApp.deps.db, { email: null });
     const createdAt = testApp.deps.clock.now();
     const { token } = await insertSession(testApp.deps.db, {
@@ -610,16 +621,23 @@ describe('POST /v1/auth/email/verify', () => {
     expect((await challengeRow(row.id))?.attempts).toBe(0);
     expect(await userByEmail('restored@example.test')).toBeUndefined();
 
-    // A session that began with a sign-in, however old, adds it with the same code.
-    const signedInAt = new Date(createdAt.getTime() - 30 * DAY_MS);
-    const old = await insertSession(testApp.deps.db, {
-      userId: user.id,
-      platform: 'android',
-      authenticatedAt: signedInAt,
-      createdAt: signedInAt,
-    });
+    // So does a session that began with a sign-in, once that is 15 minutes ago.
+    const sessionOf = async (signedInAt: Date) => {
+      const { token: own } = await insertSession(testApp.deps.db, {
+        userId: user.id,
+        platform: 'android',
+        authenticatedAt: signedInAt,
+        createdAt: signedInAt,
+      });
+      return { auth: { kind: 'bearer', token: own } } as const;
+    };
+    const lapsed = new Date(createdAt.getTime() - SENSITIVE_RECENT_SIGNIN_MS);
+    await expectError(await verify(body, await sessionOf(lapsed)), 403, 'recent_sign_in_required');
+    expect((await challengeRow(row.id))?.attempts).toBe(0);
+
+    // A second later it is still recent, and the same code adds the address.
     const info = await expectSignedIn(
-      await verify(body, { auth: { kind: 'bearer', token: old.token } }),
+      await verify(body, await sessionOf(new Date(lapsed.getTime() + 1000))),
     );
     expect(info.me.email).toBe('restored@example.test');
   });

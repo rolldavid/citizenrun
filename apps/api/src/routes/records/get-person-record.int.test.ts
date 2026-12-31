@@ -275,12 +275,14 @@ describe('GET /v1/people/:id/record', () => {
   });
 
   it('switch off is 404 with the body of an unknown id', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     const off = await expectEnvelope(await get(f.member.id), 'not_found');
     const unknown = await expectEnvelope(await get(UNKNOWN_ID), 'not_found');
     expect(off).toEqual(unknown);
   });
 
   it('no-store on a 200 and on a 404', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     await expectEnvelope(await get(f.member.id), 'not_found');
     await on();
     // okBody checks no-store and the forbidden keys.
@@ -443,6 +445,7 @@ describe('GET /v1/people/:id/record', () => {
   });
 
   it('records off is 404', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     await expectEnvelope(await get(f.member.id), 'not_found');
     await on();
     await record(f.member.id);
@@ -966,8 +969,8 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
           },
         ],
       },
-      // The Funding switch is off.
-      funding: { status: 'off', period: null },
+      // No federal money scope or period is loaded for the former senator.
+      funding: { status: 'not_known', period: null },
     });
   });
 
@@ -1056,6 +1059,7 @@ describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed 
   });
 
   it('records off is 404 for every one of them', async () => {
+    await turnRecordSwitches(db, testApp.deps.clock, { records: false });
     m = await insertM16RecordFixture(db);
     const people = [
       m.member,

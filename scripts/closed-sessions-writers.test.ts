@@ -39,10 +39,11 @@ describe('a session that is told it was closed', () => {
     ]);
   });
 
-  it('was closed by the person: everywhere, with the account, or with a device taken off', () => {
+  it('was closed by the person: everywhere, with the account, or with a device or a passkey taken off', () => {
     expect(those(SAYS)).toEqual([
       'apps/api/src/services/auth/apple-notifications.ts',
       'apps/api/src/services/auth/logout.ts',
+      'apps/api/src/services/auth/passkeys.ts',
       'apps/api/src/services/protected/host.ts',
       'packages/db/src/accounts/mark-deleting.ts',
     ]);

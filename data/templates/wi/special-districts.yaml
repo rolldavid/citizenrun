@@ -371,6 +371,7 @@ special_districts:
           # special assessments for projects the annual or a special meeting approved (33.32(1)), while
           # the general tax is voted by the annual meeting itself (33.30(4)(a)).
           note: 'Public inland lake protection and rehabilitation district commissioners are elected at the annual district meeting without political party designation.'
+
         powers:
           - power: 'soil-water-conservation'
             relevance: 3

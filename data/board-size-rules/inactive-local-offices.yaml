@@ -18939,3 +18939,69 @@ removals:
     reason: office_not_elected
     source_url: https://sos.wv.gov/elections/Pages/default.aspx
     remove_sized: true
+  # Verified inactive/dissolved places in the 2026 Census Gazetteer (FUNCSTAT I/S or absent):
+  # Callimont borough (PA), South New Castle borough (PA), Rendville village (OH), Hoot Owl town (OK).
+  - state: PA
+    unit_key: census:174107
+    office_type_id: mayor
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (Callimont borough 4210808 absent from active places)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: PA
+    unit_key: census:174107
+    office_type_id: city-council
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (Callimont borough 4210808 absent from active places)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: PA
+    unit_key: census:209253
+    office_type_id: mayor
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (South New Castle borough 4272376 FUNCSTAT S — no active government)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: PA
+    unit_key: census:209253
+    office_type_id: city-council
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (South New Castle borough 4272376 FUNCSTAT S — no active government)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: OH
+    unit_key: census:172572
+    office_type_id: mayor
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (Rendville village 3966222 FUNCSTAT I — inactive)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: OH
+    unit_key: census:172572
+    office_type_id: city-council
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (Rendville village 3966222 FUNCSTAT I — inactive)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: OK
+    unit_key: census:111363
+    office_type_id: mayor
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (Hoot Owl town 4036020 FUNCSTAT I — inactive)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true
+  - state: OK
+    unit_key: census:111363
+    office_type_id: city-council
+    reason: office_not_elected
+    proof_strength: law_or_register
+    citation: '2026 U.S. Census Gazetteer Places (Hoot Owl town 4036020 FUNCSTAT I — inactive)'
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_place_national.zip
+    remove_sized: true

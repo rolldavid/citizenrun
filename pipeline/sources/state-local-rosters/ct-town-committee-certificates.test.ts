@@ -3,15 +3,20 @@ import type { RunContext } from '../../lib/runner.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   CT_TOWN_COMMITTEE_CERTIFICATES,
+  DARIEN_REPUBLICAN_COMMITTEE_URL,
   EAST_HAVEN_TOWN_COMMITTEES_URL,
   SOURCE_IDS,
+  STAMFORD_DEMOCRATIC_COMMITTEE_URL,
   ctEndorsementPeriod,
+  ctTownCommitteeCalendarRule,
   ctTownCommitteePrimaryDate,
   ctTownCommitteeTermStart,
   discoverCtCertificateLinks,
   parseCtEndorsementLines,
   parseCtEndorsementPdfItems,
+  parseCtTownCommitteeRollHtml,
   readCtTownCommitteeCertificates,
+  resolveCtTownCommitteeKey,
 } from './ct-town-committee-certificates.ts';
 import { rowCarriesContact } from './types.ts';
 import type { PdfItem } from './va.ts';
@@ -268,5 +273,171 @@ describe('ct-town-committee-certificates', () => {
     const mockCtx = { today: '2026-02-01' } as unknown as RunContext;
     const res = await readCtTownCommitteeCertificates(mockCtx);
     expect(res.kind).toBe('not_found');
+  });
+
+  it('resolves town-before-party committee keys under planning regions without duplicating planning regions as committees', () => {
+    const stamford = resolveCtTownCommitteeKey({
+      townName: 'Stamford',
+      party: 'democratic',
+      subdivisionOrAtLarge: 'District 2',
+      cycle: '2026-28',
+    });
+    expect(stamford.ok).toBe(true);
+    if (!stamford.ok) return;
+    expect(stamford.townKey).toBe('census:225767');
+    expect(stamford.planningRegionKey).toBe('tiger:county:09190');
+    expect(stamford.planningRegionContainerOnly).toBe(true);
+    expect(stamford.committeeKey).toBe('census:225767|democratic|district-2|2026-28');
+    expect(stamford.partyInventoryOnly).toBe(true);
+
+    const darien = resolveCtTownCommitteeKey({
+      townKey: 'census:161455',
+      party: 'republican',
+      subdivisionOrAtLarge: null,
+      cycle: '2026-28',
+    });
+    expect(darien.ok).toBe(true);
+    if (!darien.ok) return;
+    expect(darien.planningRegionKey).toBe('tiger:county:09190');
+    expect(darien.committeeKey).toBe('census:161455|republican|at-large|2026-28');
+
+    // Never allow adding the planning region container itself as a committee.
+    const planningRegionRejected = resolveCtTownCommitteeKey({
+      townKey: 'tiger:county:09190',
+      party: 'democratic',
+      subdivisionOrAtLarge: 'At-Large',
+      cycle: '2026-28',
+    });
+    expect(planningRegionRejected.ok).toBe(false);
+    if (planningRegionRejected.ok) return;
+    expect(planningRegionRejected.reason).toBe('planning_region_container_only');
+  });
+
+  it('parses Stamford Democratic Committee roll strictly before Alternates, preserving blank District 2 as held unresolved', () => {
+    const html = `<!doctype html><html><body>
+      <h1>Stamford Democratic City Committee 2026-28</h1>
+      <h2>District 1</h2>
+      <ul>
+        <li>Alice Rivera</li>
+        <li>Devon Carter</li>
+      </ul>
+      <h2>District 2</h2>
+      <ul>
+        <li>Jordan Patel</li>
+        <li>&nbsp;</li>
+      </ul>
+      <h2>District 3</h2>
+      <ul>
+        <li>Morgan Ellis</li>
+        <li>Taylor Brooks</li>
+      </ul>
+      <h2>Alternates</h2>
+      <ul>
+        <li>Casey Quinn</li>
+        <li>Riley Morgan</li>
+      </ul>
+    </body></html>`;
+
+    const parsed = parseCtTownCommitteeRollHtml(html, {
+      townKey: 'census:225767',
+      townName: 'Stamford',
+      planningRegionKey: 'tiger:county:09190',
+      party: 'democratic',
+      cycle: '2026-28',
+      scope: 'district',
+      sourceUrl: STAMFORD_DEMOCRATIC_COMMITTEE_URL,
+      readOn: '2026-12-30',
+    });
+
+    expect(parsed.partyInventoryOnly).toBe(true);
+    expect(parsed.canInferCivicAffiliation).toBe(false);
+    expect(parsed.canLabelMunicipalOfficeholder).toBe(false);
+    expect(parsed.namedEntries.map((e) => [e.district, e.holder?.full])).toEqual([
+      ['District 1', 'Alice Rivera'],
+      ['District 1', 'Devon Carter'],
+      ['District 2', 'Jordan Patel'],
+      ['District 3', 'Morgan Ellis'],
+      ['District 3', 'Taylor Brooks'],
+    ]);
+    // Blank District 2 slot is preserved as held unresolved, not dropped and not promoted to a person.
+    expect(parsed.heldBlanks).toHaveLength(1);
+    expect(parsed.heldBlanks[0]?.district).toBe('District 2');
+    expect(parsed.heldBlanks[0]?.heldBlank).toBe(true);
+    expect(parsed.heldBlanks[0]?.holder).toBeNull();
+    expect(parsed.heldBlanks[0]?.status).toBe('held_unresolved');
+    // Alternates heading stops primary intake and excludes alternate names.
+    expect(parsed.excludedAlternates).toBe(2);
+    expect(parsed.rows.map((r) => r.holder?.full)).not.toContain('Casey Quinn');
+    expect(parsed.rows.map((r) => r.holder?.full)).not.toContain('Riley Morgan');
+  });
+
+  it('parses Darien Republican town-level roll and deduplicates repeated officer panels', () => {
+    const html = `<!doctype html><html><body>
+      <h1>Darien Republican Town Committee</h1>
+      <h2>Executive Officers</h2>
+      <ul>
+        <li>Chair: Alice Rivera</li>
+        <li>Vice Chair: Devon Carter</li>
+        <li>Treasurer: Jordan Patel</li>
+      </ul>
+      <h2>Town Committee Members</h2>
+      <ul>
+        <li>Alice Rivera</li>
+        <li>Devon Carter</li>
+        <li>Jordan Patel</li>
+        <li>Morgan Ellis</li>
+        <li>Taylor Brooks</li>
+        <li>Casey Quinn</li>
+      </ul>
+    </body></html>`;
+
+    const parsed = parseCtTownCommitteeRollHtml(html, {
+      townKey: 'census:161455',
+      townName: 'Darien',
+      party: 'republican',
+      cycle: '2026-28',
+      scope: 'at_large',
+      sourceUrl: DARIEN_REPUBLICAN_COMMITTEE_URL,
+      readOn: '2026-12-30',
+    });
+
+    expect(parsed.namedEntries).toHaveLength(6);
+    expect(parsed.deduplicatedOfficers).toBe(3);
+    expect(parsed.entries.every((e) => e.district === 'At-Large')).toBe(true);
+    expect(parsed.partyInventoryOnly).toBe(true);
+    expect(parsed.rows).toHaveLength(6);
+  });
+
+  it('branches Conn. Gen. Stat. §§ 9-392 and 9-417(b) large-town calendar rules with provisional March 7, 2028 watch', () => {
+    const provisionalLargeTown = ctTownCommitteeCalendarRule({
+      cycleYear: 2028,
+      isLargeTown: true,
+      certificateCollected: false,
+      partyRulesVerified: false,
+    });
+    expect(provisionalLargeTown.primaryDate).toBe('2028-03-07');
+    expect(provisionalLargeTown.primaryWatchProvisional).toBe(true);
+    expect(provisionalLargeTown.section9417Branch).toBe('large_town_9_417_b');
+    expect(provisionalLargeTown.primaryOutcome).toBe('hold_pending_rules_and_certificate');
+    expect(provisionalLargeTown.statutoryFirstMondayStart).toBe('2028-03-13');
+    expect(provisionalLargeTown.termStartProvisional).toBe(true);
+    expect(provisionalLargeTown.pollingCadence).toEqual({
+      routine: 'weekly',
+      organization: 'daily',
+      filingOpen: 'hourly',
+    });
+
+    const verifiedStandardTown = ctTownCommitteeCalendarRule({
+      cycleYear: 2028,
+      isLargeTown: false,
+      certificateCollected: true,
+      partyRulesVerified: true,
+      partyRulesStartDate: '2028-03-20',
+      opposingPetitionPercent: 10,
+    });
+    expect(verifiedStandardTown.section9417Branch).toBe('standard_9_417_a');
+    expect(verifiedStandardTown.primaryOutcome).toBe('unopposed_elected');
+    expect(verifiedStandardTown.termStartProvisional).toBe(false);
+    expect(verifiedStandardTown.effectiveTermStart).toBe('2028-03-20');
   });
 });

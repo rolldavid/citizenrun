@@ -1,6 +1,8 @@
-import type { ErrorCode, SignupDetails } from '@citizenrun/shared';
+import type { ErrorCode, PasskeyRegistration, SignupDetails } from '@citizenrun/shared';
 
+import type { ApiFailure } from '@/lib/view-models/query';
 import type { AgeOutcome } from '@/platform/age-assurance';
+import type { PasskeyOwner } from '@/platform/passkey';
 
 import { emailCodeReducer, INITIAL_EMAIL_CODE_STATE } from './email-code.machine';
 import type { EmailCodeEvent, EmailCodeState } from './email-code.machine';
@@ -16,7 +18,16 @@ export type PendingCredential =
       name: { givenName: string | null; familyName: string | null } | null;
     }
   | { kind: 'apple_handoff'; code: string; nonce: string }
-  | { kind: 'google'; idToken: string; nonce: string };
+  | { kind: 'google'; idToken: string; nonce: string }
+  | {
+      kind: 'passkey';
+      challenge: string;
+      credential: PasskeyRegistration;
+      givesSecret: boolean | null;
+      owner: PasskeyOwner;
+      /** Told what the server said to it; null is an account. */
+      onAnswer: (failure: ApiFailure | null) => void;
+    };
 
 export type SignInMachineState = {
   stage: SignInStage;
@@ -38,6 +49,9 @@ export type SignInEvent =
   | { type: 'statePicked'; code: string }
   | { type: 'finishRefused'; code: ErrorCode | 'generic'; retryAfterSeconds: number | null }
   | { type: 'signedIn' }
+  | { type: 'emailOpened' }
+  /** Whether the person has a passkey is theirs to say; the notice is why the last one did not do. */
+  | { type: 'passkeyOpened'; notice: SignInMachineState['notice'] }
   | { type: 'providerStarted' }
   | { type: 'providerEnded' }
   | {
@@ -73,6 +87,11 @@ function block(state: SignInMachineState, blocked: SignInViewModel['blocked']): 
   return { ...dropAnswers(state), blocked, stage: 'methods' };
 }
 
+/** The first screen, or the one of its two that a way in has of its own, where that is not done yet. */
+function isChoosing(stage: SignInStage): boolean {
+  return stage === 'methods' || stage === 'email' || stage === 'passkey';
+}
+
 function finishRefused(
   state: SignInMachineState,
   event: Extract<SignInEvent, { type: 'finishRefused' }>,
@@ -99,7 +118,13 @@ function finishRefused(
   if (state.stage !== 'finishing' && state.stage !== 'code') return state;
   return {
     ...dropAnswers(state),
-    stage: 'methods',
+    // Each way in says what was wrong with it on its own screen.
+    stage:
+      state.pending?.kind === 'passkey'
+        ? 'passkey'
+        : state.stage === 'code' || state.pending?.kind === 'email'
+          ? 'email'
+          : 'methods',
     notice: { code: event.code, retryAfterSeconds: event.retryAfterSeconds },
     emailCode: INITIAL_EMAIL_CODE_STATE,
   };
@@ -138,7 +163,16 @@ function back(state: SignInMachineState): SignInMachineState {
   if (state.blocked !== null) return state;
   switch (state.stage) {
     case 'code':
-      return { ...state, stage: 'methods', emailCode: INITIAL_EMAIL_CODE_STATE };
+      return { ...state, stage: 'email', emailCode: INITIAL_EMAIL_CODE_STATE };
+    case 'email':
+    case 'passkey':
+      return {
+        ...state,
+        stage: 'methods',
+        notice: null,
+        providersBusy: false,
+        emailCode: INITIAL_EMAIL_CODE_STATE,
+      };
     case 'state':
       return { ...dropAnswers(state), stage: 'methods' };
     case 'methods':
@@ -151,19 +185,26 @@ function back(state: SignInMachineState): SignInMachineState {
 /** SCR-sign-in's stages: a pure reducer. An event its stage does not take leaves the state unchanged. */
 export function signInReducer(state: SignInMachineState, event: SignInEvent): SignInMachineState {
   switch (event.type) {
-    // The address is typed on the first screen, beside the other ways in.
+    case 'emailOpened':
+      if (state.stage !== 'methods' || state.providersBusy) return state;
+      return { ...state, stage: 'email', notice: null };
+    case 'passkeyOpened':
+      if (state.stage !== 'methods' && state.stage !== 'passkey') return state;
+      return { ...state, stage: 'passkey', notice: event.notice, providersBusy: false };
     case 'emailCode': {
-      if (state.stage !== 'methods' && state.stage !== 'code') return state;
+      // The first screen itself asks for the address where that is the only way in.
+      if (state.stage !== 'methods' && state.stage !== 'email' && state.stage !== 'code')
+        return state;
       const emailCode = emailCodeReducer(state.emailCode, event.event);
       return {
         ...state,
         emailCode,
-        stage: emailCode.stage === 'code' ? 'code' : 'methods',
+        stage: emailCode.stage === 'code' ? 'code' : 'email',
         notice: event.event.type === 'emailSubmitted' ? null : state.notice,
       };
     }
     case 'signupRequired':
-      if (state.stage !== 'code' && state.stage !== 'methods') return state;
+      if (state.stage !== 'code' && !isChoosing(state.stage)) return state;
       return {
         ...state,
         stage: 'checkingAge',
@@ -187,14 +228,14 @@ export function signInReducer(state: SignInMachineState, event: SignInEvent): Si
     case 'signedIn':
       return { ...state, pending: null, providersBusy: false };
     case 'providerStarted':
-      if (state.stage !== 'methods') return state;
+      if (state.stage !== 'methods' && state.stage !== 'passkey') return state;
       return { ...state, providersBusy: true, notice: null };
     case 'providerEnded':
       return { ...state, providersBusy: false };
     case 'providerNotice':
       return {
         ...state,
-        stage: 'methods',
+        stage: state.stage === 'passkey' ? 'passkey' : 'methods',
         notice: { code: event.code, retryAfterSeconds: event.retryAfterSeconds },
         providersBusy: false,
       };

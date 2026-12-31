@@ -1,14 +1,14 @@
-import { assertNever, typeRoles } from '@citizenrun/shared';
-import { useEffect, useRef, useState } from 'react';
+import { assertNever } from '@citizenrun/shared';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { TextInputInstance, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import type { AuthT } from '@/features/auth/components/auth-translation';
 import { AuthScreen, WholeWindow } from '@/features/auth/components/auth-screen';
-import type { AuthAction, AuthScreenProps } from '@/features/auth/components/auth-screen';
+import type { AuthScreenProps } from '@/features/auth/components/auth-screen';
 import {
   CodeBoxes,
   NoEmailLine,
@@ -34,36 +34,19 @@ import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { Select } from '@/ui/components/select';
 import { Skeleton } from '@/ui/components/skeleton';
-import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
 
 type StageProps = { vm: SignInViewModel };
 
 const TEST_ID = 'auth.sign-in';
-const OR: ViewStyle = { marginVertical: space.x3 };
 const LEGAL: ViewStyle = { marginTop: space.x4, alignItems: 'center' };
-const EMAIL_ACTION: ViewStyle = { marginTop: space.x4 };
+/** The ways in stand one above the other. */
+const WAYS: ViewStyle = { gap: space.x3, marginTop: space.x4 };
 
 /** What every stage gives the frame: the step bar comes with the account a new person makes. */
 function frameOf(vm: SignInViewModel): Pick<AuthScreenProps, 'step' | 'offline' | 'testID'> {
   return { step: vm.signingUp ? 1 : null, offline: vm.offline, testID: TEST_ID };
-}
-
-/** The word between two ways to sign in; its line is kept while the second is on its way. */
-function Or({ shown }: { shown: boolean }): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
-  const scale = Math.max(useBreakpoint().fontScale, useTheme().textScale);
-  return (
-    <View style={[OR, { minHeight: typeRoles.caption.lineHeight * scale }]} testID="auth.or">
-      {shown ? (
-        <Text role="caption" tone="secondary" align="center">
-          {t('auth:methods.or')}
-        </Text>
-      ) : null}
-    </View>
-  );
 }
 
 /** The first stage's heading, and what was asked for that needs an account. */
@@ -108,80 +91,23 @@ function wordsFor(
   }
 }
 
-type MethodsStageProps = StageProps & {
-  /** What is typed in the email field. */
-  address: string;
-  onChangeAddress: (address: string) => void;
-};
+/** The heading and the way out of every screen a person can start on. */
+function startOf(vm: SignInViewModel, t: AuthT) {
+  return {
+    ...frameOf(vm),
+    ...wordsFor(vm, t),
+    notice: vm.notice === null ? null : signInNoticeText(vm.notice, t),
+    // Without a connection one button says so in place of all the ways in.
+    action: vm.offline
+      ? { label: t('common:states.offlineAction'), disabled: true, testID: 'auth.offline' }
+      : null,
+    after: <Legal vm={vm} />,
+  } as const;
+}
 
-/**
- * `methods`: the first screen of sign-in and of sign-up. The email field and its button, which
- * always work, then the providers' own buttons where they are offered, and one small sentence that says
- * what whoever goes on agrees to: an account can begin with every way in (D-1220). A provider chosen in the sign-up prompt comes first and has the
- * focus: its own button is what its rules let start it.
- */
-function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
-  const { breakpoint } = useBreakpoint();
-  // Sent on as something that is no address, and not changed since.
-  const [refused, setRefused] = useState(false);
-  const { email, chosenMethod, appleButton, googleButton, providersDrawn, providersRoom } = vm;
-  // The room for the buttons is there from the first drawing, so none of them moves the form.
-  const offered =
-    appleButton !== null || googleButton !== null || providersRoom.apple + providersRoom.google > 0;
-  // "or" stands between two ways in, so it waits for the second to be there.
-  const [secondDrawn, setSecondDrawn] = useState(true);
-  const second = appleButton !== null || googleButton !== null;
-  const or = <Or shown={second && providersDrawn && secondDrawn} />;
-  const lead =
-    (chosenMethod === 'apple' && appleButton !== null) ||
-    (chosenMethod === 'google' && googleButton !== null)
-      ? chosenMethod
-      : null;
-  const notice = vm.notice === null ? null : signInNoticeText(vm.notice, t);
-
-  // An address that is all this screen asks for is typed without a press on its field. Under the
-  // hero's band, where the app has just been opened, the field waits.
-  const fieldRef = useRef<TextInputInstance>(null);
-  const asksOnlyEmail = vm.onlyEmail && vm.canLeave;
-  useEffect(() => {
-    if (asksOnlyEmail) fieldRef.current?.focus();
-  }, [asksOnlyEmail]);
-
-  const submit = (): void => {
-    if (vm.offline || vm.providersBusy || email.status === 'sending') return;
-    if (!isEmailAddress(address)) {
-      setRefused(true);
-      return;
-    }
-    email.onSubmit(address.trim());
-  };
-
-  const field = (
-    <EmailField
-      value={address}
-      onChangeText={(typed) => {
-        onChangeAddress(typed);
-        setRefused(false);
-      }}
-      onSubmit={submit}
-      errorCode={email.errorCode}
-      retryAfterSeconds={email.retryAfterSeconds}
-      notAnAddress={refused}
-      ref={fieldRef}
-      // On a phone a keyboard would cover the other ways in, so it waits to be asked for there.
-      autoFocus={lead === null && (chosenMethod !== null || breakpoint !== 'compact')}
-      testID="auth.email-field"
-    />
-  );
-  const emailAction: AuthAction = {
-    label: t('auth:methods.email'),
-    onPress: submit,
-    busy: email.status === 'sending',
-    disabled: vm.providersBusy,
-    testID: 'auth.email-continue',
-  };
-  const legal = (
+/** An account can begin with every way in, so every one stands over this sentence (D-1220). */
+function Legal({ vm }: StageProps): JSX.Element {
+  return (
     <View style={LEGAL}>
       <LegalLine
         links={vm.legalLinks}
@@ -189,75 +115,169 @@ function MethodsStage({ vm, address, onChangeAddress }: MethodsStageProps): JSX.
       />
     </View>
   );
-  const frame = {
-    ...frameOf(vm),
-    first: true,
-    onBack: vm.canLeave ? vm.onBack : null,
-    ...wordsFor(vm, t),
-    notice,
-    // Where a provider was chosen its button takes the focus; the field takes it by itself.
-    controlTakesFocus: lead !== null || chosenMethod !== null || breakpoint !== 'compact',
-  } as const;
+}
 
-  if (lead !== null) {
-    return (
-      <AuthScreen
-        {...frame}
-        action={null}
-        otherWay={
-          <>
-            {or}
-            {field}
-            <View style={EMAIL_ACTION}>
-              <Button
-                variant="secondary"
-                size="lg"
-                fullWidth={true}
-                {...emailAction}
-                {...(vm.offline ? { label: t('common:states.offlineAction'), disabled: true } : {})}
-              />
-            </View>
-            <View style={EMAIL_ACTION}>
-              <ProviderButtons
-                appleButton={lead === 'apple' ? null : appleButton}
-                googleButton={lead === 'google' ? null : googleButton}
-                room={{ ...providersRoom, [lead]: 0 }}
-              />
-            </View>
-          </>
-        }
-        after={legal}
-      >
-        <ProviderButtons
-          appleButton={lead === 'apple' ? appleButton : null}
-          googleButton={lead === 'google' ? googleButton : null}
-          room={{ apple: 0, google: 0, [lead]: providersRoom[lead] }}
-          takesFocus={true}
-          onDrawn={setSecondDrawn}
-        />
-      </AuthScreen>
-    );
-  }
+/**
+ * `methods`: the first screen of sign-in and of sign-up. The ways in, one button each: a passkey,
+ * a provider's account, an address (D-1231). A provider chosen in the sign-up prompt has the focus where
+ * only a press on its own button may begin it.
+ */
+function MethodsStage({ vm }: StageProps): JSX.Element {
+  const { t } = useTranslation(AUTH_NAMESPACES);
+  const { chosenMethod, passkey, providersBusy } = vm;
+  const [isPasskeyPressed, setPasskeyPressed] = useState(chosenMethod === 'passkey');
+  const chosen = chosenMethod === 'apple' || chosenMethod === 'google' ? chosenMethod : null;
   return (
     <AuthScreen
-      {...frame}
-      action={emailAction}
+      {...startOf(vm, t)}
+      first={true}
+      onBack={vm.canLeave ? vm.onBack : null}
+      controlTakesFocus={chosen !== null}
       otherWay={
-        offered ? (
-          <>
-            {or}
+        vm.offline ? null : (
+          <View style={WAYS}>
+            {passkey === null ? null : (
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth={true}
+                icon="key"
+                label={t('auth:methods.passkey')}
+                onPress={() => {
+                  setPasskeyPressed(true);
+                  passkey.onPress();
+                }}
+                busy={providersBusy && isPasskeyPressed}
+                disabled={providersBusy && !isPasskeyPressed}
+                testID="auth.passkey-button"
+              />
+            )}
             <ProviderButtons
-              appleButton={appleButton}
-              googleButton={googleButton}
-              room={providersRoom}
-              onDrawn={setSecondDrawn}
+              appleButton={vm.appleButton}
+              googleButton={vm.googleButton}
+              room={vm.providersRoom}
+              chosen={chosen}
             />
-          </>
-        ) : null
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth={true}
+              label={t('auth:methods.email')}
+              onPress={vm.onOpenEmail}
+              disabled={providersBusy}
+              testID="auth.email-open"
+            />
+          </View>
+        )
       }
-      after={legal}
     >
-      {field}
+      {null}
+    </AuthScreen>
+  );
+}
+
+type PasskeyStageProps = StageProps & { passkey: NonNullable<SignInViewModel['passkey']> };
+
+/**
+ * `passkey`: none was found at once, and a browser does not say whether there is one. The person does:
+ * no passkey is ever made because none was found (D-1222).
+ */
+function PasskeyStage({ vm, passkey }: PasskeyStageProps): JSX.Element {
+  const { t } = useTranslation(AUTH_NAMESPACES);
+  const [pressed, setPressed] = useState<'create' | 'signIn' | null>(null);
+  const stateOf = (way: 'create' | 'signIn'): { busy: boolean; disabled: boolean } => ({
+    busy: vm.providersBusy && pressed === way,
+    disabled: vm.providersBusy && pressed !== way,
+  });
+  return (
+    <AuthScreen
+      {...startOf(vm, t)}
+      onBack={vm.onBack}
+      otherWay={
+        vm.offline ? null : (
+          <View style={WAYS}>
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth={true}
+              label={t('auth:passkey.create')}
+              onPress={() => {
+                setPressed('create');
+                passkey.onCreate();
+              }}
+              {...stateOf('create')}
+              testID="auth.passkey-create"
+            />
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth={true}
+              label={t('auth:passkey.signIn')}
+              onPress={() => {
+                setPressed('signIn');
+                passkey.onSignIn();
+              }}
+              {...stateOf('signIn')}
+              testID="auth.passkey-sign-in"
+            />
+          </View>
+        )
+      }
+    >
+      {null}
+    </AuthScreen>
+  );
+}
+
+type EmailStageProps = StageProps & {
+  /** What is typed in the email field. */
+  address: string;
+  onChangeAddress: (address: string) => void;
+};
+
+/** `email`: the address a code is sent to, typed without a press on its field. */
+function EmailStage({ vm, address, onChangeAddress }: EmailStageProps): JSX.Element {
+  const { t } = useTranslation(AUTH_NAMESPACES);
+  // Sent on as something that is no address, and not changed since.
+  const [refused, setRefused] = useState(false);
+  const { email } = vm;
+  const { breakpoint } = useBreakpoint();
+  // Under the hero's band on a phone, where the app has just been opened, the field waits.
+  const [takesFocus] = useState(vm.canLeaveEmail || breakpoint !== 'compact');
+  const submit = (): void => {
+    if (vm.offline || email.status === 'sending') return;
+    if (!isEmailAddress(address)) {
+      setRefused(true);
+      return;
+    }
+    email.onSubmit(address.trim());
+  };
+  return (
+    <AuthScreen
+      {...startOf(vm, t)}
+      first={vm.passkey === null && vm.appleButton === null && vm.googleButton === null}
+      onBack={vm.canLeaveEmail ? vm.onBack : null}
+      controlTakesFocus={takesFocus}
+      action={{
+        label: t('auth:methods.email'),
+        onPress: submit,
+        busy: email.status === 'sending',
+        testID: 'auth.email-continue',
+      }}
+    >
+      <EmailField
+        value={address}
+        onChangeText={(typed) => {
+          onChangeAddress(typed);
+          setRefused(false);
+        }}
+        onSubmit={submit}
+        errorCode={email.errorCode}
+        retryAfterSeconds={email.retryAfterSeconds}
+        notAnAddress={refused}
+        autoFocus={takesFocus}
+        testID="auth.email-field"
+      />
     </AuthScreen>
   );
 }
@@ -318,7 +338,12 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
 function WaitingStage({ vm }: StageProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   return (
-    <AuthScreen {...frameOf(vm)} onBack={null} title={t('auth:wait.title')} action={null}>
+    <AuthScreen
+      {...frameOf(vm)}
+      onBack={null}
+      title={vm.signingUp ? t('auth:wait.title') : t('auth:wait.signingIn')}
+      action={null}
+    >
       <Skeleton shape="line" lines={2} />
     </AuthScreen>
   );
@@ -376,7 +401,15 @@ function Stage({ vm }: StageProps): JSX.Element {
   const [address, setAddress] = useState('');
   switch (vm.stage) {
     case 'methods':
-      return <MethodsStage vm={vm} address={address} onChangeAddress={setAddress} />;
+      return <MethodsStage vm={vm} />;
+    case 'passkey':
+      return vm.passkey === null ? (
+        <MethodsStage vm={vm} />
+      ) : (
+        <PasskeyStage vm={vm} passkey={vm.passkey} />
+      );
+    case 'email':
+      return <EmailStage vm={vm} address={address} onChangeAddress={setAddress} />;
     case 'code':
       return vm.code === null ? <WaitingStage vm={vm} /> : <CodeStage vm={vm} code={vm.code} />;
     case 'checkingAge':

@@ -197,7 +197,7 @@ export type AuthScreenProps = {
   /** True where a control of the step takes the focus as it opens, in place of the heading. */
   controlTakesFocus?: boolean;
   testID: string;
-  /** The step's one control. */
+  /** The step's one control; null where the step is a choice of buttons, in `otherWay`. */
   children: ReactNode;
 };
 
@@ -415,7 +415,7 @@ export function AuthScreen({
           </Text>
         </View>
       )}
-      <View style={CONTROL}>{children}</View>
+      {children === null ? null : <View style={CONTROL}>{children}</View>}
       {notice === null ? null : (
         <View style={NOTICE}>
           <Notice

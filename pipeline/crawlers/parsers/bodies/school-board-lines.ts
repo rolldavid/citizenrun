@@ -175,6 +175,31 @@ function toTitleCase(input: string): string {
   return input.toLowerCase().replace(/\b[a-z]/gu, (ch) => ch.toUpperCase());
 }
 
+const SPLIT_VICE_PREFIX_RE =
+  /^(?:(?:school\s+)?(?:board|governing\s+board|committee)\s+)?vice[- ]?$/iu;
+const SPLIT_CHAIR_OR_PRES_SUFFIX_RE =
+  /^(?:chair(?:person|man|woman)?|president)(?:\s*(?:[,–—|/-].*|\(.*\)))?$/iu;
+
+function recombineSplitOfficerLines(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const cur = lines[i] ?? '';
+    const next = lines[i + 1];
+    if (
+      next !== undefined &&
+      SPLIT_VICE_PREFIX_RE.test(cur) &&
+      SPLIT_CHAIR_OR_PRES_SUFFIX_RE.test(next)
+    ) {
+      const merged = `${cur.replace(/-\s*$/u, '').trim()} ${next.trim()}`.replace(/\s+/gu, ' ');
+      out.push(merged);
+      i += 1;
+      continue;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
 /** Extracts visible, contact-stripped lines from a school district board HTML page. */
 export function extractBoardPageLines(html: string): string[] {
   const $ = load(html);
@@ -203,7 +228,7 @@ export function extractBoardPageLines(html: string): string[] {
       out.push(cleaned);
     }
   }
-  return out;
+  return recombineSplitOfficerLines(out);
 }
 
 /** Normalizes a candidate name line, returning null for headings, stop words, or non-names. */

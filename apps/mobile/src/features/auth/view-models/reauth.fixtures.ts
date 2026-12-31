@@ -19,6 +19,7 @@ export const reauthMethods = {
   open: true,
   methods: ['email', 'apple'],
   emailStatus: 'idle',
+  onPasskey: null,
   onSendCode: noop,
   onClose: noop,
   providersBusy: false,
@@ -26,6 +27,14 @@ export const reauthMethods = {
   googleButton: null,
   notice: null,
   code: null,
+} satisfies ReauthViewModel;
+
+/** A person with a passkey and nothing else, on the web. */
+export const reauthPasskeyOnly = {
+  ...reauthMethods,
+  methods: [],
+  onPasskey: noop,
+  appleButton: null,
 } satisfies ReauthViewModel;
 
 export const reauthCode = {

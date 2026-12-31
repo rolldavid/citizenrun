@@ -1,4 +1,4 @@
-import { BOfficeholderSchema } from '@citizenrun/shared';
+import { BOfficeholderSchema, BResultSchema } from '@citizenrun/shared';
 import type { BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { holder, office, person, proof } from '../../bundle/testing/rows.ts';
@@ -1254,6 +1254,81 @@ describe('deriveHolders open-old-seat on incompatible office win', () => {
         reason: 'unverified_pair_review',
       }),
     ]);
+  });
+
+  it('Chisholm guard: losing a mayoral race NEVER terminates an incumbent existing unexpired council seat', () => {
+    const cityKey = 'census:167628';
+    const council = office('mn-chisholm-city-council', {
+      title: 'Chisholm City Council',
+      office_type_id: 'city-council',
+      jurisdiction_key: cityKey,
+      seats: 5,
+      term_years: 4,
+    });
+    const mayor = office('mn-chisholm-city-mayor', {
+      title: 'Chisholm Mayor',
+      office_type_id: 'mayor',
+      jurisdiction_key: cityKey,
+      seats: 1,
+      term_years: 4,
+    });
+
+    const mayorResult: BResult = BResultSchema.parse({
+      source_key: `${mayor.slug}|2026-11-03|general|`,
+      office_key: mayor.slug,
+      election_key: `${mayor.slug}|2026-11-03|general|`,
+      election_date: '2026-11-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'midterm_general',
+      total_votes: 1871,
+      winner_votes: 960,
+      margin_votes: 59,
+      contested: true,
+      candidates: [
+        { name: 'Martin Halvorsen', party: null, votes: 960, winner: true },
+        { name: 'Natalie Soren', party: null, votes: 901, winner: false },
+      ],
+      certified: true,
+      source_url: 'https://results.example.test/chisholm-mayor-2026',
+      checked_at: CHECKED,
+    });
+
+    const out = deriveHolders({
+      today: '2027-01-05',
+      state: 'MN',
+      offices: [council, mayor],
+      termStarts: new Map([
+        [council.slug, FIRST_MON_JAN],
+        [mayor.slug, FIRST_MON_JAN],
+      ]),
+      results: [
+        // Natalie Soren won a 4-year council term in 2024 (serving through 2028) and lost Mayor in 2026.
+        winResult(council.slug, '2024-11-05', [
+          { name: 'Natalie Soren' },
+          { name: 'Owen Dahl' },
+          { name: 'Paula Maki' },
+        ]),
+        winResult(council.slug, '2026-11-03', [{ name: 'Quinn Berg' }, { name: 'Rachel Lind' }]),
+        mayorResult,
+      ],
+      resultsCheckedAt: CHECKED,
+      datasetOf: () => 'mn-results',
+      holders: [],
+      people: new Map(),
+    });
+
+    const councilPeople = out.officeholders
+      .filter((h) => h.office_key === council.slug)
+      .map((h) => h.person_key)
+      .sort();
+    expect(councilPeople).toContain(`result:${council.slug}:natalie soren`);
+    expect(councilPeople).toHaveLength(5);
+    expect(
+      out.officeholders.filter((h) => h.office_key === mayor.slug).map((h) => h.person_key),
+    ).toEqual([`result:${mayor.slug}:martin halvorsen`]);
+    expect(out.promotedVacancies).toEqual([]);
+    expect(out.counts['promoted_old_seat_opened'] ?? 0).toBe(0);
   });
 
   it('applies baselinePeriod cutoff so a Dec 31 baseline never backdates before a prior-cycle win start', () => {

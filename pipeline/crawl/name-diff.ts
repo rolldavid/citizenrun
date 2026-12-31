@@ -12,6 +12,10 @@ export type PageNameDiff = {
   readonly shouldExtract: boolean;
   /** True when vacancy mentions near office words increased; never true on layout_loss. */
   readonly vacancySignal: boolean;
+  /** True when at least half of prior names disappeared (`oldCount >= 2 && removed / oldCount >= 0.5`). */
+  readonly halfNamesGone?: boolean;
+  /** Structured alarm token emitted on >=50% name disappearance. */
+  readonly alarm?: 'half_names_gone';
   readonly oldNames: readonly string[];
   readonly newNames: readonly string[];
   readonly addedNames: readonly string[];
@@ -549,13 +553,21 @@ export function comparePageTextNames(oldText: string | null, newText: string): P
   const addedNames = newNames.filter((name) => !oldSet.has(name));
   const removedNames = oldNames.filter((name) => !newSet.has(name));
 
-  // A layout break or JS shell that drops every name without any vacancy language is a read
-  // fault, never a vacancy.
-  if (oldNames.length > 0 && newNames.length === 0 && newVacancyMentions === 0) {
+  // A layout break or JS shell that drops half or more of prior names (with oldCount >= 2) or
+  // drops every name without any vacancy language is a read fault / half_names_gone alarm, never a
+  // vacancy. Genuine full turnovers that replace removed names with at least as many new names are
+  // not flagged as layout loss.
+  const halfNamesGone =
+    oldNames.length >= 2 &&
+    removedNames.length / oldNames.length >= 0.5 &&
+    newVacancyMentions === 0 &&
+    (newNames.length === 0 || addedNames.length < removedNames.length);
+  if (halfNamesGone || (oldNames.length > 0 && newNames.length === 0 && newVacancyMentions === 0)) {
     return {
       kind: 'layout_loss',
       shouldExtract: false,
       vacancySignal: false,
+      ...(halfNamesGone ? { halfNamesGone: true, alarm: 'half_names_gone' as const } : {}),
       oldNames,
       newNames,
       addedNames,
@@ -605,6 +617,9 @@ export function comparePageTextNames(oldText: string | null, newText: string): P
     newVacancyMentions,
   };
 }
+
+/** Alias for `comparePageTextNames`: diffs extracted roster names and flags >=50% disappearance as `half_names_gone`. */
+export const diffPageNames = comparePageTextNames;
 
 // ---------------------------------------------------------------------------------------------
 // Vanished-name rule on live board pages

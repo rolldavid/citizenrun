@@ -9,6 +9,8 @@ import type { RunContext } from '../lib/runner.ts';
 import { FormStateRecordSchema, formsDueWeekly, readFormsState } from './collect.ts';
 import type { FormEntry, FormStateRecord } from './collect.ts';
 import { FORM_ID } from './field-map.ts';
+import { planListPageWatches } from './list-watch.ts';
+import type { FormListWatchCsvRow, PlannedListPageWatch } from './list-watch.ts';
 import { FormAccessSchema } from './recovery.ts';
 
 /** Upper bound on concurrent form shards in CI (within GitHub's 20-job concurrency budget). */
@@ -54,6 +56,8 @@ export type PlannedFormWork = {
   readonly entries: readonly FormEntry[];
   /** Observed duration of the state's last run in seconds, if known. */
   readonly observedSeconds?: number | null;
+  /** Earliest upcoming filing window open date (YYYY-MM-DD) for this state, if known. */
+  readonly nearestOpenOn?: string | null;
   /** Earliest upcoming filing close date (YYYY-MM-DD) for this state, if known. */
   readonly nearestCloseOn?: string | null;
   /** Oldest unfinished/last checked instant across the state's forms (null = never checked). */
@@ -61,6 +65,35 @@ export type PlannedFormWork = {
   /** Explicit per-form low-urgency flags (only those entries may rotate weekly). */
   readonly lowUrgencyFormIds?: ReadonlySet<string>;
 };
+
+/**
+ * Plans list-page watch checks from `PlannedFormWork` entries carrying `list_page_url` (plus any
+ * optional CSV watch rows), switching automatically from weekly to daily 30 days before opening
+ * through window close.
+ */
+export function planFormListWatches(
+  work: readonly PlannedFormWork[],
+  opts: {
+    readonly today: string;
+    readonly csvRows?: readonly FormListWatchCsvRow[];
+    readonly lastCheckedByUrl?: ReadonlyMap<string, string | null>;
+  },
+): PlannedListPageWatch[] {
+  const entries = work.flatMap((item) =>
+    item.entries.map((entry) => ({
+      state: item.state,
+      entry,
+      windowOpensOn: item.nearestOpenOn ?? null,
+      windowClosesOn: item.nearestCloseOn ?? null,
+    })),
+  );
+  return planListPageWatches({
+    today: opts.today,
+    entries,
+    ...(opts.csvRows !== undefined ? { csvRows: opts.csvRows } : {}),
+    ...(opts.lastCheckedByUrl !== undefined ? { lastCheckedByUrl: opts.lastCheckedByUrl } : {}),
+  });
+}
 
 export const FormsShardSchema = z.strictObject({
   index: z.int().min(0),

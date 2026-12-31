@@ -19,7 +19,10 @@ export type HeldBlockLayout =
   | 'district_then_name'
   | 'under_heading'
   | 'sentence'
-  | 'name_duty';
+  | 'name_duty'
+  | 'diligent_portal'
+  | 'split_name_cells'
+  | 'glued_name_role';
 
 export type HeldBlockMember = {
   readonly name: HolderName;
@@ -99,19 +102,63 @@ const DUTY_PHRASE_RE =
   /\b(?:roads?|bridges?|highways?|streets?|water|sewer|sanitation|parks?|recreation|finance|budget|police|fire|safety|public\s+works|buildings?|grounds?|cemetery|personnel|utilities|lighting|zoning|liaison|operations|equipment|maintenance|administration)\b/iu;
 
 const EMAIL_OR_PHONE_RE =
-  /(?:[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4})/iu;
+  /(?:[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4})/giu;
+
+const PO_BOX_INLINE_RE = /\bp\.?\s*o\.?\s*box\s+\d+(?:[^,|;]*)?/giu;
+
+const STREET_ADDRESS_INLINE_RE =
+  /\b\d{1,6}\s+(?:[NSEW]\.?\s+)?(?:[A-Za-z'.-]+\s+){1,3}(?:Street|St\.?|Avenue|Ave\.?|Road|Rd\.?|Drive|Dr\.?|Lane|Ln\.?|Boulevard|Blvd\.?|Court|Ct\.?|Way|Highway|Hwy\.?|Parkway|Pkwy\.?|Circle|Cir\.?|Place|Pl\.?)\b(?:,?\s*(?:Apt\.?|Suite|Ste\.?|Unit|#)\s*[A-Za-z0-9-]+)?(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
+
+const GLUED_ROLE_BOUNDARY_RE =
+  /(?<=[a-z])(?=(?:Vice\s+President|President|Vice\s+Chair(?:man|woman|person)?|Chair(?:man|woman|person)?|Board\s+Member|Council\s*(?:member|man|woman|person|lor|or)|Mayor(?:\s+Pro[- ]?Tem(?:pore)?)?|Vice\s+Mayor|Deputy\s+Mayor|Trustee\s+Area|Director\s+District|Trustee|Director|Supervisor|Commissioner|Alder(?:man|woman|person)|Select(?:man|woman|person)|Secretary|Treasurer|Member|Ward\s*#?\d+|District\s*#?\d+|Seat\s*#?\d+|Position\s*#?\d+|Area\s*#?\d+|Zone\s*#?\d+|Division\s*#?\d+|At[- ]Large)\b)/gu;
 
 const NON_PERSON_LINE_RE =
-  /\b(?:vacant|vacancy|tbd|to\s+be\s+determined|none|open\s+seat|meetings?|agendas?|minutes|office\s+hours|monday|tuesday|wednesday|thursday|friday|saturday|sunday|copyright|all\s+rights\s+reserved|click\s+here|read\s+more|view\s+all|contact\s+us|township\s+building|city\s+hall|village\s+hall|borough\s+hall|p\.?o\.?\s+box)\b/iu;
+  /\b(?:vacant|vacancy|tbd|to\s+be\s+determined|none|open\s+seat|meetings?|agendas?|minutes|office\s+hours|monday|tuesday|wednesday|thursday|friday|saturday|sunday|copyright|all\s+rights\s+reserved|click\s+here|read\s+more|view\s+all|contact\s+us|township\s+building|city\s+hall|village\s+hall|borough\s+hall|p\.?o\.?\s+box|first\s+name|last\s+name|full\s+name|board\s+officers?|officers?\s+and\s+members?)\b/iu;
 
 const PRESENT_TERM_RE = /\b(20\d{2})\s*(?:-|–|—|to)\s*(?:present|current|incumbent)\b/iu;
 
 function sanitizeLine(raw: string): string {
-  const cleaned = words(raw).replace(EMAIL_OR_PHONE_RE, '').replace(/\s+/gu, ' ').trim();
-  if (cleaned === '' || hasStreetOrHomeAddress(cleaned) || looksPersonal(cleaned)) {
+  const stripped = words(raw)
+    .replace(EMAIL_OR_PHONE_RE, ' ')
+    .replace(PO_BOX_INLINE_RE, ' ')
+    .replace(STREET_ADDRESS_INLINE_RE, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (stripped === '' || hasStreetOrHomeAddress(stripped) || looksPersonal(stripped)) {
     return '';
   }
-  return cleaned;
+  return stripped;
+}
+
+function splitGluedNameAndPost(raw: string): {
+  readonly text: string;
+  readonly wasGlued: boolean;
+} {
+  const separated = raw.replace(GLUED_ROLE_BOUNDARY_RE, ' - ');
+  return {
+    text: words(separated),
+    wasGlued: separated !== raw,
+  };
+}
+
+const TABLE_HEADER_WORD_RE =
+  /^(?:name|first|last|title|position|role|office|term|district|ward|seat|area|zone|email|phone|contact|address|status|party|board|member|notes?)$/iu;
+
+function isSingleNameWord(raw: string): boolean {
+  const cleaned = words(raw).replace(/^[•▪▸►*-]+\s*/u, '');
+  if (cleaned === '' || cleaned.length > 30 || /\d/u.test(cleaned) || /\s/u.test(cleaned)) {
+    return false;
+  }
+  if (
+    TABLE_HEADER_WORD_RE.test(cleaned) ||
+    NON_PERSON_LINE_RE.test(cleaned) ||
+    ROLE_WORD_RE.test(cleaned) ||
+    STAFF_ONLY_ROLE_RE.test(cleaned) ||
+    SEAT_LINE_RE.test(cleaned)
+  ) {
+    return false;
+  }
+  return /^[A-Z][a-zA-Z'’-]{1,}$/u.test(cleaned);
 }
 
 function parseStrictPersonName(raw: string): HolderName | null {
@@ -262,16 +309,83 @@ function trySentenceMembers(line: string, heading: string): readonly HeldBlockMe
   return members.length >= 2 ? members : [];
 }
 
-function tryTableRow(cells: readonly string[], heading: string): HeldBlockMember | null {
+type TableNameColumns = {
+  readonly firstIdx: number;
+  readonly lastIdx: number;
+};
+
+function detectSplitNameHeader(cells: readonly string[]): TableNameColumns | null {
+  let firstIdx = -1;
+  let lastIdx = -1;
+  for (let i = 0; i < cells.length; i += 1) {
+    const c = (cells[i] ?? '').toLowerCase();
+    if (/^first(?:\s+name)?$/u.test(c)) firstIdx = i;
+    else if (/^last(?:\s+name)?$/u.test(c)) lastIdx = i;
+  }
+  return firstIdx >= 0 && lastIdx >= 0 && firstIdx !== lastIdx ? { firstIdx, lastIdx } : null;
+}
+
+function tryTableRow(
+  cells: readonly string[],
+  heading: string,
+  nameColumns: TableNameColumns | null = null,
+  requireGoverningHeading = true,
+): HeldBlockMember | null {
   let person: HolderName | null = null;
   let role: string | null = null;
   let seat: string | null = null;
   let duty: string | null = null;
   let termStart: string | null = null;
   let termEnd: string | null = null;
+  let usedSplitCells = false;
+  const consumed = new Set<number>();
 
-  for (const cell of cells) {
-    if (cell === '') continue;
+  // Skip pure table header rows (`Name | Title | Term`).
+  const nonEmptyCells = cells.filter(Boolean);
+  if (
+    nonEmptyCells.length >= 2 &&
+    nonEmptyCells.every((c) => TABLE_HEADER_WORD_RE.test(c) || /^(?:first|last)\s+name$/iu.test(c))
+  ) {
+    return null;
+  }
+
+  // 1. Explicit First Name / Last Name columns from table header.
+  if (nameColumns !== null) {
+    const first = cells[nameColumns.firstIdx] ?? '';
+    const last = cells[nameColumns.lastIdx] ?? '';
+    const combined = parseStrictPersonName(`${first} ${last}`);
+    if (combined !== null) {
+      person = combined;
+      usedSplitCells = true;
+      consumed.add(nameColumns.firstIdx);
+      consumed.add(nameColumns.lastIdx);
+    }
+  }
+
+  // 2. Adjacent single-word first/last cells (e.g. `<td>Avery</td><td>Brook</td><td>President</td>`).
+  if (person === null) {
+    for (let i = 0; i < cells.length - 1; i += 1) {
+      const a = cells[i] ?? '';
+      const b = cells[i + 1] ?? '';
+      if (isSingleNameWord(a) && isSingleNameWord(b)) {
+        const combined = parseStrictPersonName(`${a} ${b}`);
+        if (combined !== null) {
+          person = combined;
+          usedSplitCells = true;
+          consumed.add(i);
+          consumed.add(i + 1);
+          break;
+        }
+      }
+    }
+  }
+
+  for (let i = 0; i < cells.length; i += 1) {
+    if (consumed.has(i)) continue;
+    const rawCell = cells[i] ?? '';
+    if (rawCell === '') continue;
+    const { text: cell } = splitGluedNameAndPost(rawCell);
+
     const term = parseTermBounds(cell);
     if (term.termStart !== null || term.termEnd !== null) {
       termStart = termStart ?? term.termStart;
@@ -281,9 +395,23 @@ function tryTableRow(cells: readonly string[], heading: string): HeldBlockMember
     if (maybeSeat !== null) seat = seat ?? maybeSeat;
 
     if (person === null) {
-      const parsed = parseStrictPersonName(cell);
-      if (parsed !== null) {
-        person = parsed;
+      const gluedCheck = splitGluedNameAndPost(rawCell);
+      if (!gluedCheck.wasGlued) {
+        const parsed = parseStrictPersonName(cell);
+        if (parsed !== null) {
+          person = parsed;
+          continue;
+        }
+      }
+      // Handle glued or single-line "Name - Role/Ward" inside one table cell.
+      const inline = trySingleLineMember(rawCell, heading, !requireGoverningHeading);
+      if (inline !== null) {
+        person = inline.name;
+        role = role ?? inline.role;
+        seat = seat ?? inline.seat;
+        duty = duty ?? inline.duty;
+        termStart = termStart ?? inline.termStart;
+        termEnd = termEnd ?? inline.termEnd;
         continue;
       }
     }
@@ -297,6 +425,7 @@ function tryTableRow(cells: readonly string[], heading: string): HeldBlockMember
 
   if (person === null) return null;
   if (
+    requireGoverningHeading &&
     role === null &&
     seat === null &&
     termStart === null &&
@@ -312,18 +441,25 @@ function tryTableRow(cells: readonly string[], heading: string): HeldBlockMember
     duty,
     termStart,
     termEnd,
-    layout: 'table',
+    layout: usedSplitCells ? 'split_name_cells' : 'table',
     heading,
     quote: words(
-      [person.full, role, seat, termEnd ? `Term ends ${termEnd}` : null]
-        .filter(Boolean)
-        .join(' | '),
+      usedSplitCells
+        ? cells.filter(Boolean).join(' | ')
+        : [person.full, role, seat, termEnd ? `Term ends ${termEnd}` : null]
+            .filter(Boolean)
+            .join(' | '),
     ),
   };
 }
 
-function trySingleLineMember(line: string, heading: string): HeldBlockMember | null {
-  if (line.length > 160) return null;
+function trySingleLineMember(
+  rawLine: string,
+  heading: string,
+  allowBareHeading = false,
+): HeldBlockMember | null {
+  if (rawLine.length > 180) return null;
+  const { text: line, wasGlued } = splitGluedNameAndPost(rawLine);
 
   // 1. Label: Value (`Chairman: Alice Rivera`, `District 2: Bob Chen`)
   const colonIdx = line.indexOf(':');
@@ -352,19 +488,19 @@ function trySingleLineMember(line: string, heading: string): HeldBlockMember | n
     }
   }
 
-  // 2. Name with inline parenthetical or separated term (`Alice Rivera (Term ends 2028)`)
+  // 2. Name with inline parenthetical or separated term (`Alice Rivera (Term ends 2028)`, `Alice Rivera 2024-2028`)
   const term = parseTermBounds(line);
   const withoutTerm = line
     .replace(/\s*\([^)]*(?:20\d{2}|term|exp|present)[^)]*\)/giu, '')
     .replace(
-      /\s*(?:-|–|—|,|\|)\s*(?:term(?:\s+ends?|\s+expires?)?|expires?|20\d{2}\s*(?:-|–|—|to)\s*(?:20\d{2}|present)).*$/iu,
+      /\s*(?:-|–|—|,|\|)?\s*(?:term(?:\s+ends?|\s+expires?|\s*:)?\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+)?(?:20\d{2}|\d{1,2}\/\d{2,4})|expires?\s*(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+)?(?:20\d{2}|\d{1,2}\/\d{2,4})|20\d{2}\s*(?:-|–|—|to)\s*(?:20\d{2}|present)).*$/iu,
       '',
     )
     .trim();
 
   if (term.termStart !== null || term.termEnd !== null) {
     const barePerson = parseStrictPersonName(withoutTerm);
-    if (barePerson !== null && GOVERNING_HEADING_RE.test(heading)) {
+    if (barePerson !== null && (allowBareHeading || GOVERNING_HEADING_RE.test(heading))) {
       return {
         name: barePerson,
         role: null,
@@ -374,12 +510,12 @@ function trySingleLineMember(line: string, heading: string): HeldBlockMember | n
         termEnd: term.termEnd,
         layout: 'name_term',
         heading,
-        quote: words(line),
+        quote: words(rawLine),
       };
     }
   }
 
-  // 3. Name and post/duty separated by dash, comma, or pipe (`Alice Rivera - Supervisor`, `Bob Chen — Roads and Bridges`)
+  // 3. Name and post/duty separated by dash, comma, or pipe (`Alice Rivera - Supervisor`, `Bob Chen - Ward 2`)
   const sepMatch = /^([^,|–—-]+?)\s*(?:,|[-–—|])\s*(.+)$/u.exec(withoutTerm);
   if (sepMatch?.[1] !== undefined && sepMatch[2] !== undefined) {
     const partA = sepMatch[1].trim();
@@ -396,12 +532,16 @@ function trySingleLineMember(line: string, heading: string): HeldBlockMember | n
           duty: null,
           termStart: term.termStart,
           termEnd: term.termEnd,
-          layout: 'one_line',
+          layout: wasGlued ? 'glued_name_role' : 'one_line',
           heading,
-          quote: words(line),
+          quote: words(rawLine),
         };
       }
-      if (GOVERNING_HEADING_RE.test(heading) && DUTY_PHRASE_RE.test(partB) && partB.length <= 60) {
+      if (
+        (allowBareHeading || GOVERNING_HEADING_RE.test(heading)) &&
+        DUTY_PHRASE_RE.test(partB) &&
+        partB.length <= 60
+      ) {
         return {
           name: personA,
           role: null,
@@ -411,7 +551,7 @@ function trySingleLineMember(line: string, heading: string): HeldBlockMember | n
           termEnd: term.termEnd,
           layout: 'name_duty',
           heading,
-          quote: words(line),
+          quote: words(rawLine),
         };
       }
     }
@@ -428,14 +568,37 @@ function trySingleLineMember(line: string, heading: string): HeldBlockMember | n
         duty: null,
         termStart: term.termStart,
         termEnd: term.termEnd,
-        layout: 'one_line',
+        layout: wasGlued ? 'glued_name_role' : 'one_line',
         heading,
-        quote: words(line),
+        quote: words(rawLine),
       };
     }
   }
 
   return null;
+}
+
+function memberDedupeKey(member: Pick<HeldBlockMember, 'name'>): string {
+  return member.name.first !== null && member.name.last !== null
+    ? (nameKey(member.name.first, member.name.last) ?? member.name.full.toLowerCase())
+    : member.name.full.toLowerCase();
+}
+
+function mergeHeldBlockMember(
+  existing: HeldBlockMember,
+  incoming: HeldBlockMember,
+): HeldBlockMember {
+  return {
+    name: existing.name,
+    role: existing.role ?? incoming.role,
+    seat: existing.seat ?? incoming.seat,
+    duty: existing.duty ?? incoming.duty,
+    termStart: existing.termStart ?? incoming.termStart,
+    termEnd: existing.termEnd ?? incoming.termEnd,
+    layout: existing.layout,
+    heading: existing.heading,
+    quote: existing.quote,
+  };
 }
 
 /**
@@ -459,16 +622,21 @@ export function extractPlainLineBoardBlock(
   const lines = extractDomLines(html);
   let activeHeading: string | null = null;
   let stoppedAtHeading: string | null = null;
+  let tableNameColumns: TableNameColumns | null = null;
   const members: HeldBlockMember[] = [];
-  const seenKeys = new Set<string>();
+  const memberIndexByKey = new Map<string, number>();
 
   const addMember = (member: HeldBlockMember) => {
-    const key =
-      member.name.first !== null && member.name.last !== null
-        ? (nameKey(member.name.first, member.name.last) ?? member.name.full.toLowerCase())
-        : member.name.full.toLowerCase();
-    if (seenKeys.has(key)) return;
-    seenKeys.add(key);
+    const key = memberDedupeKey(member);
+    const existingIdx = memberIndexByKey.get(key);
+    if (existingIdx !== undefined) {
+      const existing = members[existingIdx];
+      if (existing !== undefined) {
+        members[existingIdx] = mergeHeldBlockMember(existing, member);
+      }
+      return;
+    }
+    memberIndexByKey.set(key, members.length);
     members.push(member);
   };
 
@@ -532,10 +700,16 @@ export function extractPlainLineBoardBlock(
 
     // Multi-column HTML table row
     if (item.cells !== undefined) {
-      const tableMember = tryTableRow(item.cells, activeHeading);
+      const splitHeader = detectSplitNameHeader(item.cells);
+      if (splitHeader !== null) {
+        tableNameColumns = splitHeader;
+        continue;
+      }
+      const tableMember = tryTableRow(item.cells, activeHeading, tableNameColumns, true);
       if (tableMember !== null) addMember(tableMember);
       continue;
     }
+    tableNameColumns = null;
 
     // Sentence list ("The Village Board consists of Alice Rivera, Bob Chen, and Carol Diaz.")
     if (
@@ -940,4 +1114,509 @@ export class ServerPacingGuard {
   refusalCount(serverKey: string): number {
     return this.refusalsByServer.get(serverKey.trim().toLowerCase()) ?? 0;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Diligent Community Portal (`<name>.community.diligentoneplatform.com/portal/members.aspx`)
+
+const DILIGENT_COMMUNITY_HOST_RE =
+  /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.community\.diligentoneplatform\.com$/iu;
+const DILIGENT_COMMUNITY_MEMBERS_PATH_RE = /^\/portal\/members\.aspx\/?$/iu;
+const BOARDDOCS_FORBIDDEN_RE = /(?:^|\.)boarddocs\.com$|\/board\.nsf\b/iu;
+
+/**
+ * True only for public Diligent One / Community Portal member pages
+ * (`https://<name>.community.diligentoneplatform.com/portal/members.aspx`).
+ * Strictly rejects `boarddocs.com` URLs and any non-HTTPS or off-platform URL.
+ */
+export function isDiligentCommunityMembersUrl(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  const path = parsed.pathname.toLowerCase();
+  if (BOARDDOCS_FORBIDDEN_RE.test(host) || BOARDDOCS_FORBIDDEN_RE.test(path)) {
+    return false;
+  }
+  return DILIGENT_COMMUNITY_HOST_RE.test(host) && DILIGENT_COMMUNITY_MEMBERS_PATH_RE.test(path);
+}
+
+function finalizeHeldBlockResult(
+  members: readonly HeldBlockMember[],
+  heading: string | null,
+  stoppedAtHeading: string | null,
+  options: HeldBlockExtractOptions,
+): HeldBlockExtractResult {
+  if (members.length === 0) {
+    return {
+      status: 'empty',
+      heading,
+      members: [],
+      layouts: [],
+      stoppedAtHeading,
+    };
+  }
+  const layouts = [...new Set(members.map((m) => m.layout))];
+  const expected = options.expectedSeats ?? null;
+  if (expected !== null) {
+    const exactMatch = members.length === expected;
+    const mayorPlusMatch =
+      options.allowMayorPlusCouncil === true &&
+      members.length === expected + 1 &&
+      members.some((m) => /\bmayor\b/iu.test(m.role ?? ''));
+    if (!exactMatch && !mayorPlusMatch) {
+      return {
+        status: 'size_mismatch',
+        heading,
+        members,
+        layouts,
+        stoppedAtHeading,
+      };
+    }
+  } else {
+    const min = options.minSeatsWhenUnknown ?? 3;
+    const max = options.maxSeatsWhenUnknown ?? 15;
+    if (members.length < min || members.length > max) {
+      return {
+        status: 'size_mismatch',
+        heading,
+        members,
+        layouts,
+        stoppedAtHeading,
+      };
+    }
+  }
+  return {
+    status: 'ok',
+    heading,
+    members,
+    layouts,
+    stoppedAtHeading,
+  };
+}
+
+/**
+ * Extracts elected governing-board members from a Diligent One / Community Portal
+ * `<name>.community.diligentoneplatform.com/portal/members.aspx` page.
+ *
+ * Handles:
+ * 1. Post/title on the line beneath a member's name
+ * 2. `Name - Ward N` / `Name - District N` inline seat labels
+ * 3. Name and term dates on a single line
+ * 4. Name and post concatenated without whitespace (e.g. `Avery BrookPresident`)
+ * 5. Deduplicating members listed twice (e.g. Officers section + full Board list), merging fields
+ * 6. First and last names split across two cells or sibling boxes
+ *
+ * Strictly refuses `boarddocs.com` URLs, strips all contact PII in memory, excludes staff-only
+ * roles, and applies strict board-size matching when `expectedSeats` is provided.
+ */
+export function parseDiligentCommunityMembers(
+  html: string,
+  url: string,
+  options: HeldBlockExtractOptions = {},
+): HeldBlockExtractResult {
+  if (!isDiligentCommunityMembersUrl(url)) {
+    return {
+      status: 'empty',
+      heading: null,
+      members: [],
+      layouts: [],
+      stoppedAtHeading: null,
+    };
+  }
+
+  const $ = load(html);
+  $(
+    'script, style, noscript, nav, footer, aside, [role="navigation"], [aria-hidden="true"]',
+  ).remove();
+
+  const root = $(
+    'main, [role="main"], #content, .portal-content, .members-container, body',
+  ).first();
+  const select = (sel: string) => (root.length > 0 ? root.find(sel) : $(sel));
+  const pageHeading =
+    sanitizeLine(select('h1, h2, .portal-title, .board-title').first().text()) || 'Board Members';
+
+  const members: HeldBlockMember[] = [];
+  const memberIndexByKey = new Map<string, number>();
+
+  const addMember = (member: HeldBlockMember) => {
+    const key = memberDedupeKey(member);
+    const existingIdx = memberIndexByKey.get(key);
+    if (existingIdx !== undefined) {
+      const existing = members[existingIdx];
+      if (existing !== undefined) {
+        members[existingIdx] = mergeHeldBlockMember(existing, member);
+      }
+      return;
+    }
+    memberIndexByKey.set(key, members.length);
+    members.push(member);
+  };
+
+  // Pass 1: Structured member cards / grid items / list items.
+  const cardSelector =
+    '.member-card, .board-member, .portal-member, .member-item, .member-box, .member-row, [data-member], [data-member-id], article.member';
+  const cards = select(cardSelector).toArray();
+  for (const card of cards) {
+    const $card = $(card);
+    // Skip cards nested inside an excluded staff or former-members section.
+    const prevHeading = sanitizeLine(
+      $card.closest('section, .section').find('h1, h2, h3').first().text(),
+    );
+    if (
+      prevHeading !== '' &&
+      STOP_BODY_HEADING_RE.test(prevHeading) &&
+      !GOVERNING_HEADING_RE.test(prevHeading)
+    ) {
+      continue;
+    }
+
+    // Check explicit first/last name boxes inside the card.
+    const firstBox = sanitizeLine(
+      $card
+        .find('.first-name, .firstName, .fname, [data-field="firstName"], [data-field="first"]')
+        .first()
+        .text(),
+    );
+    const lastBox = sanitizeLine(
+      $card
+        .find('.last-name, .lastName, .lname, [data-field="lastName"], [data-field="last"]')
+        .first()
+        .text(),
+    );
+
+    const leafLines: string[] = [];
+    const leafNodes = $card.find('h2, h3, h4, h5, p, div, span, td, li').toArray();
+    for (const leaf of leafNodes) {
+      if ($(leaf).children('h2, h3, h4, h5, p, div, span, td, li').length > 0) continue;
+      const rawHtml = $(leaf).html() ?? '';
+      const frags = rawHtml.includes('<br')
+        ? rawHtml
+            .split(/<br\s*\/?>/iu)
+            .map((f) => sanitizeLine(load(f).text()))
+            .filter(Boolean)
+        : [sanitizeLine($(leaf).text())].filter(Boolean);
+      for (const frag of frags) leafLines.push(frag);
+    }
+
+    let person: HolderName | null = null;
+    let role: string | null = null;
+    let seat: string | null = null;
+    let termStart: string | null = null;
+    let termEnd: string | null = null;
+    let layout: HeldBlockLayout = 'diligent_portal';
+    const consumedIndices = new Set<number>();
+
+    if (firstBox !== '' && lastBox !== '') {
+      const parsed = parseStrictPersonName(`${firstBox} ${lastBox}`);
+      if (parsed !== null) {
+        person = parsed;
+        layout = 'split_name_cells';
+        leafLines.forEach((l, idx) => {
+          if (l === firstBox || l === lastBox) consumedIndices.add(idx);
+        });
+      }
+    }
+
+    // Unnamed adjacent single-word boxes (e.g. `<div>Avery</div><div>Brook</div><div>Trustee</div>`).
+    if (person === null) {
+      for (let i = 0; i < leafLines.length - 1; i += 1) {
+        const a = leafLines[i] ?? '';
+        const b = leafLines[i + 1] ?? '';
+        if (isSingleNameWord(a) && isSingleNameWord(b)) {
+          const parsed = parseStrictPersonName(`${a} ${b}`);
+          if (parsed !== null) {
+            person = parsed;
+            layout = 'split_name_cells';
+            consumedIndices.add(i);
+            consumedIndices.add(i + 1);
+            break;
+          }
+        }
+      }
+    }
+
+    let staffRejected = false;
+    for (let i = 0; i < leafLines.length; i += 1) {
+      if (consumedIndices.has(i)) continue;
+      const raw = leafLines[i] ?? '';
+      if (raw === '') continue;
+
+      const term = parseTermBounds(raw);
+      if (term.termStart !== null || term.termEnd !== null) {
+        termStart = termStart ?? term.termStart;
+        termEnd = termEnd ?? term.termEnd;
+      }
+      const maybeSeat = seatLabelOf(raw);
+      if (maybeSeat !== null) seat = seat ?? maybeSeat;
+
+      if (person === null) {
+        const gluedCheck = splitGluedNameAndPost(raw);
+        if (!gluedCheck.wasGlued) {
+          const direct = parseStrictPersonName(raw);
+          if (direct !== null) {
+            person = direct;
+            continue;
+          }
+        }
+        const single = trySingleLineMember(raw, pageHeading, true);
+        if (single !== null) {
+          person = single.name;
+          role = role ?? single.role;
+          seat = seat ?? single.seat;
+          termStart = termStart ?? single.termStart;
+          termEnd = termEnd ?? single.termEnd;
+          layout = single.layout === 'glued_name_role' ? 'glued_name_role' : 'diligent_portal';
+          continue;
+        }
+      }
+
+      if (isStaffOnlyRole(raw)) {
+        staffRejected = true;
+        break;
+      }
+      if (ROLE_WORD_RE.test(raw)) {
+        role = role === null ? raw : `${role}, ${raw}`;
+      }
+    }
+
+    if (staffRejected || person === null) continue;
+    const quoteParts = [person.full, role, seat].filter(Boolean);
+    addMember({
+      name: person,
+      role,
+      seat,
+      duty: null,
+      termStart,
+      termEnd,
+      layout,
+      heading: pageHeading,
+      quote: words(quoteParts.join(' | ')),
+    });
+  }
+
+  // Pass 2: Tables (including split First Name / Last Name columns).
+  if (members.length === 0) {
+    select('table').each((_, tableEl) => {
+      let nameCols: TableNameColumns | null = null;
+      $(tableEl)
+        .find('tr')
+        .each((__, trEl) => {
+          const cells = $(trEl)
+            .children('th, td')
+            .toArray()
+            .map((cell) => sanitizeLine($(cell).text()));
+          if (cells.filter(Boolean).length === 0) return;
+          const headerSplit = detectSplitNameHeader(cells);
+          if (headerSplit !== null) {
+            nameCols = headerSplit;
+            return;
+          }
+          const member = tryTableRow(cells, pageHeading, nameCols, false);
+          if (member !== null) addMember(member);
+        });
+    });
+  }
+
+  // Pass 3: Plain lines / div/p/li blocks inside the Diligent members portal.
+  let stoppedAtHeading: string | null = null;
+  if (members.length === 0) {
+    const rawLines: { readonly text: string; readonly isHeading: boolean }[] = [];
+    const selector = 'h1, h2, h3, h4, h5, p, li, dt, dd, div';
+    select(selector).each((_, el) => {
+      if (!('tagName' in el)) return;
+      const tag = el.tagName.toLowerCase();
+      if (
+        tag === 'div' &&
+        $(el).children('h1, h2, h3, h4, h5, p, li, dt, dd, div, table').length > 0
+      ) {
+        return;
+      }
+      if ((tag === 'p' || tag === 'li') && $(el).closest('table').length > 0) return;
+      if (tag === 'p' && $(el).closest('li').length > 0) return;
+      const rawHtml = $(el).html() ?? '';
+      const pieces = rawHtml.includes('<br')
+        ? rawHtml
+            .split(/<br\s*\/?>/iu)
+            .map((frag) => sanitizeLine(load(frag).text()))
+            .filter(Boolean)
+        : [sanitizeLine($(el).text())].filter(Boolean);
+      const isHeading = /^h[1-5]$/u.test(tag);
+      for (const piece of pieces) {
+        rawLines.push({ text: piece, isHeading });
+      }
+    });
+
+    for (let i = 0; i < rawLines.length; i += 1) {
+      const item = rawLines[i];
+      if (item === undefined) continue;
+      const text = item.text;
+
+      if (
+        (item.isHeading || text.length <= 65) &&
+        STOP_BODY_HEADING_RE.test(text) &&
+        !GOVERNING_HEADING_RE.test(text)
+      ) {
+        if (members.at(0) !== undefined) {
+          stoppedAtHeading = text;
+          break;
+        }
+        continue;
+      }
+
+      // Split first/last name on two consecutive lines/boxes.
+      const next = rawLines[i + 1];
+      if (
+        next !== undefined &&
+        !item.isHeading &&
+        !next.isHeading &&
+        isSingleNameWord(text) &&
+        isSingleNameWord(next.text)
+      ) {
+        const splitPerson = parseStrictPersonName(`${text} ${next.text}`);
+        if (splitPerson !== null) {
+          const after = rawLines[i + 2];
+          let role: string | null = null;
+          let seat: string | null = null;
+          let termStart: string | null = null;
+          let termEnd: string | null = null;
+          if (after !== undefined && !after.isHeading) {
+            if (isStaffOnlyRole(after.text)) {
+              i += 2;
+              continue;
+            }
+            const t = parseTermBounds(after.text);
+            if (isGoverningRoleLine(after.text) || t.termEnd !== null || t.termStart !== null) {
+              role = ROLE_WORD_RE.test(after.text) ? after.text : null;
+              seat = seatLabelOf(after.text);
+              termStart = t.termStart;
+              termEnd = t.termEnd;
+              i += 1;
+            }
+          }
+          addMember({
+            name: splitPerson,
+            role,
+            seat,
+            duty: null,
+            termStart,
+            termEnd,
+            layout: 'split_name_cells',
+            heading: pageHeading,
+            quote: words([splitPerson.full, role, seat].filter(Boolean).join(' | ')),
+          });
+          i += 1;
+          continue;
+        }
+      }
+
+      const single = trySingleLineMember(text, pageHeading, true);
+      if (single !== null) {
+        addMember(single);
+        continue;
+      }
+
+      if (SEAT_LINE_RE.test(text) && next !== undefined && !next.isHeading) {
+        const nextTerm = parseTermBounds(next.text);
+        const nameClean = next.text.replace(/\s*\([^)]*\)\s*$/u, '').trim();
+        const nextPerson = parseStrictPersonName(nameClean);
+        if (nextPerson !== null) {
+          addMember({
+            name: nextPerson,
+            role: null,
+            seat: seatLabelOf(text) ?? text,
+            duty: null,
+            termStart: nextTerm.termStart,
+            termEnd: nextTerm.termEnd,
+            layout: 'district_then_name',
+            heading: pageHeading,
+            quote: words(`${text} | ${nextPerson.full}`),
+          });
+          i += 1;
+          continue;
+        }
+      }
+
+      if (isGoverningRoleLine(text) && next !== undefined && !next.isHeading) {
+        const nextTerm = parseTermBounds(next.text);
+        const nameClean = next.text.replace(/\s*\([^)]*\)\s*$/u, '').trim();
+        const nextPerson = parseStrictPersonName(nameClean);
+        if (nextPerson !== null) {
+          addMember({
+            name: nextPerson,
+            role: ROLE_WORD_RE.test(text) ? text : null,
+            seat: seatLabelOf(text),
+            duty: null,
+            termStart: nextTerm.termStart,
+            termEnd: nextTerm.termEnd,
+            layout: 'two_line',
+            heading: pageHeading,
+            quote: words(`${text} | ${nextPerson.full}`),
+          });
+          i += 1;
+          continue;
+        }
+      }
+
+      const barePerson = parseStrictPersonName(text);
+      if (barePerson !== null) {
+        let role: string | null = null;
+        let seat: string | null = null;
+        let termStart: string | null = null;
+        let termEnd: string | null = null;
+        let staffSkip = false;
+        let advance = 0;
+
+        // Inspect up to 2 trailing metadata lines (post on line under name + optional term line).
+        for (let step = 1; step <= 2; step += 1) {
+          const follow = rawLines[i + step];
+          if (follow === undefined || follow.isHeading) break;
+          if (parseStrictPersonName(follow.text) !== null) break;
+          if (trySingleLineMember(follow.text, pageHeading, true) !== null) break;
+          if (isStaffOnlyRole(follow.text)) {
+            staffSkip = true;
+            advance = step;
+            break;
+          }
+          const t = parseTermBounds(follow.text);
+          const hasTerm = t.termStart !== null || t.termEnd !== null;
+          if (isGoverningRoleLine(follow.text) || hasTerm) {
+            if (ROLE_WORD_RE.test(follow.text)) {
+              role = role === null ? follow.text : `${role}, ${follow.text}`;
+            }
+            seat = seat ?? seatLabelOf(follow.text);
+            termStart = termStart ?? t.termStart;
+            termEnd = termEnd ?? t.termEnd;
+            advance = step;
+          } else {
+            break;
+          }
+        }
+
+        if (staffSkip) {
+          i += advance;
+          continue;
+        }
+        addMember({
+          name: barePerson,
+          role,
+          seat,
+          duty: null,
+          termStart,
+          termEnd,
+          layout: advance > 0 ? 'two_line' : 'diligent_portal',
+          heading: pageHeading,
+          quote: words([barePerson.full, role, seat].filter(Boolean).join(' | ')),
+        });
+        i += advance;
+      }
+    }
+  }
+
+  return finalizeHeldBlockResult(members, pageHeading, stoppedAtHeading, options);
 }

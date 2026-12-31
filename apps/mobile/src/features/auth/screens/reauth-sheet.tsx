@@ -7,13 +7,12 @@ import type { ViewStyle } from 'react-native';
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import { CodeControl, verifyButton } from '@/features/auth/components/code-control';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
-import { ProviderButtons } from '@/features/auth/components/provider-buttons';
 import { ProviderOptions } from '@/features/auth/components/provider-options';
 import type { ReauthViewModel } from '@/features/auth/view-models/reauth.types';
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
 import { Sheet } from '@/ui/components/sheet';
-import { gutter, size, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 type Code = NonNullable<ReauthViewModel['code']>;
 
@@ -81,23 +80,22 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
             onChangeText={setDigits}
             testIDs={{ field: 'auth.code-field' }}
           />
-        ) : vm.methods.includes('email') ? (
+        ) : (
           <ProviderOptions
             appleButton={appleButton}
             googleButton={googleButton}
-            email={{
-              label: t('auth:reauth.sendCode'),
-              onPress: vm.onSendCode,
-              busy: vm.emailStatus === 'sending',
-              testID: 'auth.reauth-email',
-            }}
+            onPasskey={vm.onPasskey}
+            email={
+              vm.methods.includes('email')
+                ? {
+                    label: t('auth:reauth.sendCode'),
+                    onPress: vm.onSendCode,
+                    busy: vm.emailStatus === 'sending',
+                    testID: 'auth.reauth-email',
+                  }
+                : null
+            }
             busy={vm.providersBusy}
-          />
-        ) : (
-          <ProviderButtons
-            appleButton={appleButton}
-            googleButton={googleButton}
-            within={size.dialogMax - 2 * gutter.regular}
           />
         )}
       </View>

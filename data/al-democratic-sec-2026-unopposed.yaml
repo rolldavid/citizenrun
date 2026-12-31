@@ -1,0 +1,130 @@
+# Verified sole-certified (unopposed) candidates for the Alabama State Democratic Executive
+# Committee (SDEC) elected by Alabama House District (1 Female and 1 Male per district, 4-year
+# terms under Alabama Democratic Party Bylaws and Ala. Code § 17-13-45) from pages 8–15 of the
+# Alabama Secretary of State's Amended 2026 Democratic Candidate Certification (received
+# March 4, 2026). Contested SDEC seats are read separately from the certified 2026 Democratic
+# Primary Election Results workbook (`SDEC` sheet). Zero personal contact data.
+schema_version: 1
+state: AL
+party: democratic
+certification_date: '2026-03-04'
+election_date: '2026-05-19'
+term_start: '2026-05-19'
+term_end: '2030-05-21'
+term_years: 4
+source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/Amended2026DemocratCertification.pdf'
+read_on: '2026-12-27'
+
+unopposed:
+  - { district: 1, gender: male, name: 'John W. Winston', page: 8 }
+  - { district: 3, gender: female, name: 'Tori Bailey', page: 8 }
+  - { district: 3, gender: male, name: 'Wesley Thompson', page: 8 }
+  - { district: 4, gender: female, name: 'Kimberly Fasking', page: 8 }
+  - { district: 4, gender: male, name: 'Hanu Karlapalem', page: 8 }
+  - { district: 8, gender: male, name: 'Rex Cheatham', page: 8 }
+  - { district: 9, gender: male, name: 'George Hearring', page: 8 }
+  - { district: 10, gender: female, name: 'Blair Northcutt', page: 8 }
+  - { district: 11, gender: female, name: 'Alexandria Braswell', page: 8 }
+  - { district: 11, gender: male, name: 'Mitchell Norris', page: 8 }
+  - { district: 12, gender: female, name: 'Carolyn Walker Gunn', page: 8 }
+  - { district: 12, gender: male, name: 'James C. Fields Jr.', page: 8 }
+  - { district: 14, gender: female, name: 'Kathryn Thomas', page: 8 }
+  - { district: 15, gender: male, name: 'Frederick Brock Burks', page: 9 }
+  - { district: 16, gender: female, name: 'Carolyn "CiCi" Culpepper', page: 9 }
+  - { district: 16, gender: male, name: 'Richard White Jr.', page: 9 }
+  - { district: 17, gender: female, name: 'Lynda Kirkpatrick', page: 9 }
+  - { district: 17, gender: male, name: 'Marvie E. Marchbanks', page: 9 }
+  - { district: 18, gender: female, name: 'Judy Bottoms Bullen', page: 9 }
+  - { district: 18, gender: male, name: 'Jerrod McKinney', page: 9 }
+  - { district: 19, gender: female, name: 'Laura Hall', page: 9 }
+  - { district: 19, gender: male, name: 'Korey Wilson', page: 9 }
+  - { district: 21, gender: female, name: 'Ameisha Collins', page: 9 }
+  - { district: 22, gender: female, name: 'Vanessa Davis', page: 9 }
+  - { district: 22, gender: male, name: 'William L. Krause', page: 9 }
+  - { district: 23, gender: female, name: 'Toni McGriff', page: 9 }
+  - { district: 23, gender: male, name: 'Jake Hicks', page: 9 }
+  - { district: 24, gender: female, name: 'Joan W. Swan', page: 9 }
+  - { district: 24, gender: male, name: 'Justin Royal', page: 9 }
+  - { district: 26, gender: female, name: 'Dana Davis', page: 9 }
+  - { district: 26, gender: male, name: 'Stephen Johnson', page: 9 }
+  - { district: 27, gender: female, name: 'Susan McKenney', page: 9 }
+  - { district: 27, gender: male, name: 'John Mann', page: 9 }
+  - { district: 28, gender: female, name: 'Mary Carstarphen Kelley', page: 9 }
+  - { district: 31, gender: female, name: 'Essence Drake', page: 9 }
+  - { district: 32, gender: male, name: 'Trevor Stewart', page: 10 }
+  - { district: 33, gender: male, name: 'Caleb Holloway', page: 10 }
+  - { district: 34, gender: male, name: 'Reilly McDerment', page: 10 }
+  - { district: 35, gender: female, name: 'Jasmin A Bishop', page: 10 }
+  - { district: 37, gender: female, name: 'Michelle French', page: 10 }
+  - { district: 37, gender: male, name: 'Kyle Timurlan Powell', page: 10 }
+  - { district: 38, gender: female, name: 'Hazel Floyd', page: 10 }
+  - { district: 38, gender: male, name: 'Charles Brandon Bagley', page: 10 }
+  - { district: 40, gender: female, name: 'Pam Howard', page: 10 }
+  - { district: 40, gender: male, name: 'Bradley Turner', page: 10 }
+  - { district: 41, gender: female, name: 'Michelle Segrest', page: 10 }
+  - { district: 41, gender: male, name: 'Lee McCarty', page: 10 }
+  - { district: 42, gender: female, name: 'Sheila H. Hall', page: 10 }
+  - { district: 42, gender: male, name: 'Bobby L. Agee', page: 10 }
+  - { district: 44, gender: male, name: 'Victor Kimbrough', page: 10 }
+  - { district: 45, gender: female, name: 'Toni Kornegay Vaughn', page: 10 }
+  - { district: 46, gender: female, name: 'Felicia Stewart', page: 10 }
+  - { district: 47, gender: female, name: 'Hanson Watkins', page: 10 }
+  - { district: 48, gender: female, name: 'Louise New Jones', page: 10 }
+  - { district: 48, gender: male, name: 'James Sturdivant', page: 10 }
+  - { district: 49, gender: female, name: 'Susan Walker', page: 10 }
+  - { district: 49, gender: male, name: 'Bobby "CP" Pierson', page: 11 }
+  - { district: 50, gender: male, name: 'Joshua Carter', page: 11 }
+  - { district: 51, gender: female, name: 'Beverly Scruggs', page: 11 }
+  - { district: 51, gender: male, name: 'Drake Rainwater', page: 11 }
+  - { district: 53, gender: female, name: 'Rebecca England', page: 11 }
+  - { district: 53, gender: male, name: 'Anthony Daniels', page: 11 }
+  - { district: 58, gender: male, name: 'Adarris May', page: 11 }
+  - { district: 60, gender: male, name: 'David Russell', page: 12 }
+  - { district: 61, gender: female, name: 'Linda D Lee', page: 12 }
+  - { district: 62, gender: female, name: 'Donna Murphy Foster', page: 12 }
+  - { district: 62, gender: male, name: 'Fredrick Foster', page: 12 }
+  - { district: 63, gender: female, name: 'Amber Buck', page: 12 }
+  - { district: 63, gender: male, name: 'Stan Glasscox', page: 12 }
+  - { district: 64, gender: male, name: 'Clyde W. Jones, Jr.', page: 12 }
+  - { district: 66, gender: female, name: 'Robyn Monaghan', page: 12 }
+  - { district: 67, gender: female, name: 'Abina D. Billups', page: 12 }
+  - { district: 67, gender: male, name: 'Collins Pettaway, III', page: 12 }
+  - { district: 68, gender: female, name: 'Barbara Turner', page: 12 }
+  - { district: 68, gender: male, name: 'Derek Pugh', page: 12 }
+  - { district: 69, gender: male, name: 'William Pompey', page: 12 }
+  - { district: 70, gender: male, name: 'Bill Foster', page: 12 }
+  - { district: 71, gender: female, name: 'Bettye R. Maye', page: 12 }
+  - { district: 71, gender: male, name: 'Thomas O Moore', page: 12 }
+  - { district: 72, gender: female, name: 'Johnnie M Knott', page: 12 }
+  - { district: 73, gender: female, name: 'Leslie Tyus', page: 12 }
+  - { district: 73, gender: male, name: 'Jack Jacobs', page: 12 }
+  - { district: 74, gender: female, name: 'Tyna D. Davis', page: 12 }
+  - { district: 74, gender: male, name: 'Quentin Burke', page: 12 }
+  - { district: 75, gender: female, name: 'Amerika Blair', page: 12 }
+  - { district: 76, gender: female, name: 'Patrice "Penni" McClammy', page: 13 }
+  - { district: 77, gender: female, name: 'Janet Y Buskey', page: 13 }
+  - { district: 79, gender: female, name: 'Laticia T. Smith', page: 13 }
+  - { district: 79, gender: male, name: 'J. Donell Smith', page: 13 }
+  - { district: 80, gender: female, name: 'Kate Miles', page: 13 }
+  - { district: 80, gender: male, name: 'Manfred Malone', page: 13 }
+  - { district: 81, gender: female, name: 'Rebecca Marion', page: 13 }
+  - { district: 82, gender: male, name: 'Fred Gray, Jr.', page: 13 }
+  - { district: 83, gender: male, name: 'Jeremy A. Gray', page: 13 }
+  - { district: 86, gender: female, name: 'Teretha James', page: 13 }
+  - { district: 86, gender: male, name: 'Paul "Famous" Carnes', page: 13 }
+  - { district: 88, gender: female, name: 'Rachel Turner', page: 13 }
+  - { district: 89, gender: male, name: 'Edward Averett', page: 14 }
+  - { district: 90, gender: female, name: 'Keleskia Cook', page: 14 }
+  - { district: 90, gender: male, name: 'Carlton Cook', page: 14 }
+  - { district: 93, gender: female, name: 'Melanie Kakwitch', page: 14 }
+  - { district: 93, gender: male, name: 'Floyd Madrid', page: 14 }
+  - { district: 94, gender: female, name: 'Catherine Quinley', page: 14 }
+  - { district: 94, gender: male, name: 'Jason Fisher', page: 14 }
+  - { district: 95, gender: female, name: 'Kathleen McVey', page: 14 }
+  - { district: 95, gender: male, name: 'Colby Girard', page: 14 }
+  - { district: 98, gender: female, name: 'Carletta Davis', page: 14 }
+  - { district: 101, gender: female, name: 'Joan Friedlander', page: 14 }
+  - { district: 101, gender: male, name: 'Shelby Brashaw', page: 14 }
+  - { district: 102, gender: female, name: 'Patrice Kimberly Cox', page: 14 }
+  - { district: 102, gender: male, name: 'Devante G. Smith', page: 14 }
+  - { district: 105, gender: female, name: 'Ruby Staten', page: 15 }

@@ -17,6 +17,7 @@ export const fixture: RulesFixture = {
         officeTypeId: 'county-commission',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
+        staggerGroup: null,
       },
       contest: { date: '2023-06-20', kind: 'primary', party: 'democratic' },
       expect: [
@@ -38,6 +39,7 @@ export const fixture: RulesFixture = {
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,
+        staggerGroup: null,
       },
       contest: { date: '2023-11-07', kind: 'general', party: null },
       expect: [{ track: 'independent', closesOn: '2023-06-20', closesTime: '19:00' }],
@@ -220,6 +222,7 @@ export const fixture: RulesFixture = {
         officeTypeId: 'school-board',
         schedule: 'va_november_general',
         trackSet: 'va_nonpartisan',
+        staggerGroup: null,
       },
       contest: { date: '2023-11-07', kind: 'general', party: null },
       expect: [{ track: 'nonpartisan', closesOn: '2023-06-20', closesTime: '19:00' }],

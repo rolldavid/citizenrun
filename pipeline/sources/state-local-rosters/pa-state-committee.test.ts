@@ -519,4 +519,136 @@ describe('Pennsylvania State Committee owner-save reader', () => {
     });
     expect(merged.officeholders.filter((h) => h.office_key === slug)).toHaveLength(46);
   });
+
+  it('suppresses overlapping legacy Chester/Lancaster/Cumberland readers when pa-state-committee succeeds, while preserving them when refused', () => {
+    const unit = BJurisdictionSchema.parse({
+      source_key: 'party:PA:42029:democratic',
+      kind: 'party',
+      name: 'Chester County Democratic Party',
+      state: 'PA',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: 'America/New_York',
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    const slug = 'pa-chester-county-democratic-party-member-of-state-committee';
+    const offices = [
+      {
+        slug,
+        jurisdictionKey: unit.source_key,
+        officeTypeId: 'party-committee',
+        seats: 1,
+        label: null,
+      },
+    ];
+    const records = new Map([
+      [
+        slug,
+        {
+          title: 'Chester County Democratic Party Member of State Committee',
+          placeholder: true,
+          partisan: true,
+        },
+      ],
+    ]);
+
+    const stateRecords = Array.from({ length: 10 }, (_, i) =>
+      makeRecord({
+        CandidateName: `CHESTER${String.fromCharCode(65 + i)}, MEMBER${String.fromCharCode(65 + i)}`,
+        CountyName: 'Chester',
+        PartyName: 'Democratic',
+      }),
+    );
+    const stateRead = parsePaStateCommitteeExport(
+      new TextEncoder().encode(JSON.stringify(stateRecords)),
+      { readOn: DAY, savedAt: SAVED_AT },
+    );
+    expect(stateRead.kind).toBe('ok');
+    if (stateRead.kind !== 'ok') return;
+    const stateHolders = stateRead.rows
+      .map((r) => directoryHolderOf(r))
+      .filter((h): h is NonNullable<typeof h> => h !== null);
+
+    const firstStateHolder = stateHolders[0];
+    expect(firstStateHolder).toBeDefined();
+    if (firstStateHolder === undefined) return;
+
+    // Build a conflicting legacy Chester party-page list: 7 overlapping names + 1 differing name.
+    const legacyHolders = [
+      ...stateHolders.slice(0, 7).map((h) => ({
+        ...h,
+        directory: 'pa-chester-democratic-state-committee',
+        source_url: 'https://www.chescodems.org/state-committee',
+        saved_at: undefined,
+      })),
+      {
+        ...firstStateHolder,
+        directory: 'pa-chester-democratic-state-committee',
+        source_url: 'https://www.chescodems.org/state-committee',
+        saved_at: undefined,
+        name: 'Other Person',
+        first: 'Other',
+        middle: null,
+        last: 'Person',
+        suffix: null,
+      },
+    ];
+
+    // Active pa-state-committee must suppress the legacy reader so all 10 winners seat instead of 0.
+    const placedActive = placeDirectoryRows({
+      rows: [...stateHolders, ...legacyHolders],
+      units: [unit],
+      offices,
+      records,
+      today: DAY,
+      checkedAt: `${DAY}T12:00:00.000Z`,
+      outcomes: {
+        [PA_STATE_COMMITTEE.key]: 'ok',
+        'pa-chester-democratic-state-committee': 'ok',
+      },
+    });
+    expect(placedActive.holdings).toHaveLength(10);
+    const mergedActive = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placedActive.holdings,
+      seats: new Map([[slug, 1]]),
+      placeholderBodies: new Set([slug]),
+      placeholderPartyBodies: new Set([slug]),
+      derived: [],
+    });
+    expect(mergedActive.officeholders.filter((h) => h.office_key === slug)).toHaveLength(10);
+
+    // When pa-state-committee is refused (owner save not uploaded yet), the legacy reader still seats.
+    const placedFallback = placeDirectoryRows({
+      rows: legacyHolders,
+      units: [unit],
+      offices,
+      records,
+      today: DAY,
+      checkedAt: `${DAY}T12:00:00.000Z`,
+      outcomes: {
+        [PA_STATE_COMMITTEE.key]: 'refused',
+        'pa-chester-democratic-state-committee': 'ok',
+      },
+    });
+    expect(placedFallback.holdings).toHaveLength(8);
+    const mergedFallback = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placedFallback.holdings,
+      seats: new Map([[slug, 1]]),
+      placeholderBodies: new Set([slug]),
+      placeholderPartyBodies: new Set([slug]),
+      derived: [],
+    });
+    expect(mergedFallback.officeholders.filter((h) => h.office_key === slug)).toHaveLength(8);
+  });
 });

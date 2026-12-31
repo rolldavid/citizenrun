@@ -329,9 +329,9 @@ describe('Michigan Manual statewide education boards reader', () => {
 
     const msuHtml = `
       <div>
-        <div class="card"><h3>Rebecca Bahar-Cook</h3><div><p>Term ends Jan. 1, 2033</p></div></div>
-        <div class="card"><h3>Mike Balow</h3><div><p>Term ends Jan. 1, 2033</p></div></div>
-        <div class="card"><h3>Dennis Denno</h3><div><p>Term ends Jan. 1, 2031</p></div></div>
+        <div class="card"><h3>Rebecca Bahar-Cook (D)</h3><div><p>Term ends Jan. 1, 2033</p></div></div>
+        <div class="card"><h3>Mike Balow</h3><div><p>Republican</p><p>Term ends Jan. 1, 2033</p></div></div>
+        <div class="card"><h3>Dennis Denno</h3><div><p>Democratic</p><p>Term ends Jan. 1, 2031</p></div></div>
         <div class="card"><h3>Renee Knake Jefferson</h3><div><p>Vice Chair | Term ends Jan. 1, 2031</p></div></div>
         <div class="card"><h3>Sandy Pierce</h3><div><p>Term ends Jan. 1, 2029</p></div></div>
         <div class="card"><h3>Brianna T. Scott</h3><div><p>Chair | Term ends Jan. 1, 2035</p></div></div>
@@ -342,6 +342,12 @@ describe('Michigan Manual statewide education boards reader', () => {
     const msuLive = parseMsuTrusteesHtml(msuHtml, '2026-12-27', MI_MSU_TRUSTEES_URL);
     expect(msuLive.kind).toBe('ok');
     if (msuLive.kind !== 'ok') return;
+    expect(msuLive.members.find((m) => m.holder.full === 'Rebecca Bahar-Cook')?.party).toBe(
+      'democratic',
+    );
+    expect(msuLive.members.find((m) => m.holder.full === 'Mike Balow')?.party).toBe('republican');
+    expect(msuLive.members.find((m) => m.holder.full === 'Dennis Denno')?.party).toBe('democratic');
+    expect(msuLive.members.find((m) => m.holder.full === 'Sandy Pierce')?.party).toBeNull();
 
     const beforeJan1 = mergeMichiganManualWithMsuLive(univ.members, msuLive.members, '2026-12-27');
     const jefferson = beforeJan1.find((m) => m.holder.full === 'Renee Knake Jefferson');

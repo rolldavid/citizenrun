@@ -14,12 +14,14 @@ import { loadSources, sourceHostRules } from './data-files.ts';
 import {
   ALL_DISCOVERED_FILES,
   DiscoveredAddressEntrySchema,
+  buildDiscoveredInventoryIndex,
   canonicalDiscoveredUnitKey,
   createHeldDiscoveredAddressLookup,
   discoveredCountyDirectoriesByGeoid,
   discoveredDir,
   discoveredMeetingPortalByHost,
   discoveredMeetingPortalsByPlatform,
+  evaluateDiscoveredReadScheduleGate,
   isForbiddenDiscoveredHost,
   isOfficialDiscoveredEntry,
   isUnofficialDiscoveredHost,
@@ -31,9 +33,13 @@ import {
   loadDiscoveredMeetingPortalsSync,
   loadDiscoveredMunicipalCouncilsSync,
   loadDiscoveredSchoolAndSpecialDistrictsSync,
+  reconcileDiscoveredRegistries,
+  reconcileDiscoveredUnitKey,
   routeDiscoveredRegistriesForState,
+  summarizeDiscoveredReadFunnel,
   summarizeDiscoveredUnitKeyExceptions,
 } from './exa-discovered.ts';
+import type { DiscoveredAddressEntry, DiscoveredInventoryUnit } from './exa-discovered.ts';
 import { isForbiddenHost } from './fetch/hosts.ts';
 
 describe('data/discovered/exa-*.json registries — schema, URL safety, hygiene, and zero PII', () => {
@@ -286,5 +292,395 @@ describe('data/discovered/exa-*.json registries — schema, URL safety, hygiene,
     });
     expect(ctRoutes.blockedUnitKeys.length).toBe(110);
     expect(ctRoutes.blockedUnitKeys.some((b) => b.reason === 'wrong_family')).toBe(true);
+  });
+});
+
+describe('CR-97: deterministic discovery unit-key reconciliation, pre-schedule read gate, and funnel', () => {
+  const inventoryUnits: readonly DiscoveredInventoryUnit[] = [
+    { unitKey: 'census:160514', state: 'AL', name: 'Baldwin County', kind: 'county' },
+    { unitKey: 'census:101732', state: 'CT', name: 'Town of Wolcott', kind: 'township' },
+    { unitKey: 'census:115629', state: 'AL', name: 'Brewton City', kind: 'city' },
+    {
+      unitKey: 'census:138623',
+      state: 'MN',
+      name: 'Ada city',
+      kind: 'city',
+      priorSlugs: ['mn-ada-city-mayor'],
+    },
+    { unitKey: 'census:106154', state: 'MA', name: 'Abington town', kind: 'township' },
+    {
+      unitKey: 'census:109949',
+      state: 'NY',
+      name: 'Addison Central School District',
+      kind: 'school_district',
+      ncesId: '3602370',
+      schoolSeries: 'unsd',
+    },
+    {
+      unitKey: 'census:211111',
+      state: 'NY',
+      name: 'Amagansett Union Free School District',
+      kind: 'school_district',
+      ncesId: '3602940',
+      schoolSeries: 'elsd',
+    },
+    {
+      unitKey: 'census:333333',
+      state: 'CT',
+      name: 'Amston Lake Tax District',
+      kind: 'special_district',
+    },
+    { unitKey: 'census:444444', state: 'MA', name: 'Springfield city', kind: 'city' },
+    { unitKey: 'census:444445', state: 'MA', name: 'Springfield town', kind: 'township' },
+  ];
+  const inventory = buildDiscoveredInventoryIndex(inventoryUnits);
+
+  const mkEntry = (overrides: Partial<DiscoveredAddressEntry>): DiscoveredAddressEntry => ({
+    state: 'AL',
+    bucket: 'county_ballot_measures',
+    url: 'https://example.gov/board',
+    host: 'example.gov',
+    isPdf: false,
+    ...overrides,
+  });
+
+  it('reconciles exact canonical keys and all four review-candidate families while blocking state mismatches, wrong families, unnormalized keys, and ambiguous joins', () => {
+    // 1. Exact inventory match
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'AL', unitKey: 'census:160514', bucket: 'county_ballot_measures' }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'exact',
+      candidateUnitKey: 'census:160514',
+      reason: 'exact_inventory_match',
+      reviewLeadOnly: false,
+      provesPerson: false,
+    });
+
+    // 2. County label match after punctuation normalization
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'AL', unitKey: 'AL|Baldwin County,', bucket: 'county_ballot_measures' }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'review_candidate',
+      originalUnitKey: 'AL|Baldwin County,',
+      candidateUnitKey: 'census:160514',
+      reason: 'county_label_match',
+      reviewLeadOnly: true,
+      provesPerson: false,
+    });
+
+    // 3. Minnesota prior slug match
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({
+          state: 'MN',
+          unitKey: 'mn-ada-city-mayor',
+          name: 'Ada',
+          bucket: 'muni_mn_al_wv',
+        }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'review_candidate',
+      candidateUnitKey: 'census:138623',
+      reason: 'mn_slug_match',
+      reviewLeadOnly: true,
+      provesPerson: false,
+    });
+
+    // 4. Massachusetts compact municipality match
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({
+          state: 'MA',
+          unitKey: 'ma:abington',
+          name: 'Abington town',
+          bucket: 'ma_towns',
+        }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'review_candidate',
+      candidateUnitKey: 'census:106154',
+      reason: 'ma_municipality_match',
+      reviewLeadOnly: true,
+      provesPerson: false,
+    });
+
+    // 5. New York NCES across both unified (unsd) and elementary (elsd) series; never by name alone
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'NY', unitKey: 'nces:3602370', bucket: 'school_board' }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'review_candidate',
+      candidateUnitKey: 'census:109949',
+      reason: 'nces_school_series_match',
+      schoolSeries: 'unsd',
+    });
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'NY', unitKey: 'nces:3602940', bucket: 'school_board' }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'review_candidate',
+      candidateUnitKey: 'census:211111',
+      reason: 'nces_school_series_match',
+      schoolSeries: 'elsd',
+    });
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({
+          state: 'NY',
+          unitKey: 'nces:9999999',
+          name: 'Addison Central School District',
+          bucket: 'school_board',
+        }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'blocked',
+      candidateUnitKey: null,
+      reason: 'no_unique_key',
+    });
+
+    // 6. State mismatch blocked (CT unit listed under AL)
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'AL', unitKey: 'census:101732', bucket: 'muni_council_rest' }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'blocked',
+      candidateUnitKey: null,
+      reason: 'state_mismatch',
+    });
+
+    // 7. Generic town-list key matching only a special_district -> wrong_family (never substituted!)
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({
+          state: 'CT',
+          unitKey: 'CT|amston lake tax district',
+          bucket: 'new_england_towns',
+        }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'blocked',
+      candidateUnitKey: null,
+      reason: 'wrong_family',
+    });
+
+    // 8. Unnormalized school bucket on city census key & malformed census key
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'AL', unitKey: 'census:115629', bucket: 'school_open' }),
+        inventory,
+      ),
+    ).toMatchObject({ status: 'blocked', reason: 'unnormalized' });
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'AL', unitKey: 'census:1234', bucket: 'muni_council_rest' }),
+        inventory,
+      ),
+    ).toMatchObject({ status: 'blocked', reason: 'unnormalized' });
+
+    // 9. Ambiguous municipality name never picks first hit
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({ state: 'MA', unitKey: 'ma:springfield', bucket: 'ma_towns' }),
+        inventory,
+      ),
+    ).toMatchObject({ status: 'blocked', reason: 'no_unique_key' });
+
+    // 10. Quarantines changed pre-assigned keys on recomputation
+    expect(
+      reconcileDiscoveredUnitKey(
+        mkEntry({
+          state: 'AL',
+          unitKey: 'census:999999',
+          originalUnitKey: 'AL|Baldwin County',
+          bucket: 'county_ballot_measures',
+        }),
+        inventory,
+      ),
+    ).toMatchObject({
+      status: 'review_candidate',
+      candidateUnitKey: 'census:160514',
+      quarantinedAssignmentChange: true,
+    });
+  });
+
+  it('recomputes registry-wide exception reports and enforces pre-schedule read gates and funnel monotonicity', () => {
+    const report = reconcileDiscoveredRegistries(
+      {
+        countyDirectories: [],
+        electionNotices: [],
+        municipalCouncils: [
+          mkEntry({
+            state: 'MN',
+            unitKey: 'mn-ada-city-mayor',
+            bucket: 'muni_mn_al_wv',
+            url: 'https://example.gov/1',
+          }),
+          mkEntry({
+            state: 'MA',
+            unitKey: 'ma:abington',
+            bucket: 'ma_towns',
+            url: 'https://example.gov/2',
+          }),
+          mkEntry({
+            state: 'CT',
+            unitKey: 'CT|amston lake tax district',
+            bucket: 'new_england_towns',
+            url: 'https://example.gov/3',
+          }),
+          mkEntry({
+            state: 'AL',
+            unitKey: 'census:101732',
+            bucket: 'muni_council_rest',
+            url: 'https://example.gov/4',
+          }),
+        ],
+        schoolAndSpecialDistricts: [
+          mkEntry({
+            state: 'NY',
+            unitKey: 'nces:3602370',
+            bucket: 'school_board',
+            url: 'https://example.gov/5',
+          }),
+          mkEntry({
+            state: 'AL',
+            unitKey: 'census:115629',
+            bucket: 'school_open',
+            url: 'https://example.gov/6',
+          }),
+        ],
+        civicLanes: [
+          mkEntry({
+            state: 'AL',
+            unitKey: 'AL|Baldwin County',
+            bucket: 'county_ballot_measures',
+            url: 'https://example.gov/7',
+          }),
+          mkEntry({
+            state: 'AL',
+            unitKey: 'census:160514',
+            bucket: 'county_ballot_measures',
+            url: 'https://example.gov/8',
+          }),
+        ],
+      },
+      inventoryUnits,
+    );
+
+    expect(report.totalEntries).toBe(8);
+    expect(report.entriesWithUnitKey).toBe(8);
+    expect(report.exactMatches).toBe(1);
+    expect(report.exceptionCount).toBe(7);
+    expect(report.reviewCandidateCount).toBe(4);
+    expect(report.blockedCount).toBe(3);
+    expect(report.resolvedByReason).toEqual({
+      county_label_match: 1,
+      mn_slug_match: 1,
+      ma_municipality_match: 1,
+      nces_school_series_match: 1,
+    });
+    expect(report.blockedByReason).toEqual({
+      wrong_family: 1,
+      no_unique_key: 0,
+      unnormalized: 1,
+      state_mismatch: 1,
+    });
+
+    // Pre-schedule read gate: blocks unconfirmed review lead, blocked key, unofficial/excluded hosts
+    const reviewEntry = mkEntry({ state: 'AL', unitKey: 'AL|Baldwin County' });
+    expect(evaluateDiscoveredReadScheduleGate(reviewEntry, { inventory })).toMatchObject({
+      schedulable: false,
+      blockReason: 'unconfirmed_review_candidate',
+      renewsCurrentService: false,
+      provesPerson: false,
+    });
+    expect(
+      evaluateDiscoveredReadScheduleGate(reviewEntry, { inventory, unitConfirmed: true }),
+    ).toMatchObject({
+      schedulable: true,
+      resolvedUnitKey: 'census:160514',
+      blockReason: null,
+      renewsCurrentService: false,
+      provesPerson: false,
+    });
+    expect(
+      evaluateDiscoveredReadScheduleGate(
+        mkEntry({
+          state: 'AL',
+          unitKey: 'census:160514',
+          host: 'countycommons.us',
+          official: false,
+        }),
+        { inventory },
+      ),
+    ).toMatchObject({ schedulable: false, blockReason: 'unofficial_or_forbidden_host' });
+    expect(
+      evaluateDiscoveredReadScheduleGate(
+        mkEntry({ state: 'AL', unitKey: 'census:160514', host: 'excluded.gov' }),
+        { inventory, excludedHosts: new Set(['excluded.gov']) },
+      ),
+    ).toMatchObject({ schedulable: false, blockReason: 'excluded_host' });
+
+    // Funnel summary: URL-only check never renews service or credits extraction/publishing
+    const funnel = summarizeDiscoveredReadFunnel([
+      {
+        url: 'https://example.gov/a',
+        addressEligible: true,
+        unitConfirmed: true,
+        responseAccepted: true,
+        fieldExtracted: true,
+        validated: true,
+        published: true,
+        sameEditionReadback: true,
+      },
+      {
+        url: 'https://example.gov/b',
+        addressEligible: true,
+        unitConfirmed: true,
+        responseAccepted: true,
+        fieldExtracted: true,
+        validated: true,
+        published: true,
+        sameEditionReadback: true,
+        urlCheckOnly: true,
+      },
+      {
+        url: 'https://example.gov/c',
+        addressEligible: true,
+        unitConfirmed: false,
+        responseAccepted: true,
+        fieldExtracted: true,
+        validated: true,
+        published: true,
+        sameEditionReadback: true,
+      },
+    ]);
+    expect(funnel).toEqual({
+      total: 3,
+      addressEligible: 3,
+      unitConfirmed: 2,
+      responseAccepted: 2,
+      fieldExtracted: 1,
+      validated: 1,
+      published: 1,
+      sameEditionReadback: 1,
+      serviceRenewalsFromUrlCheck: 0,
+      rejectedUrlOnlyServiceAttempts: 1,
+    });
   });
 });

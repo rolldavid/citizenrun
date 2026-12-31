@@ -17,11 +17,14 @@ import type {
   ProviderRoom,
 } from '@/platform/auth';
 
+import { keepGoogleRedirect } from '../data/google-return';
+import type { GoogleReturn } from '../data/google-return';
 import {
   postAppleHandoff,
   postAppleToken,
   postGoogleToken,
   requestNonce,
+  retryAfterOf,
 } from '../data/sign-in-requests';
 import type { SignInIntent } from '../data/sign-in-requests';
 
@@ -44,6 +47,8 @@ type ProvidersOptions = {
   intent: SignInIntent;
   enabled: boolean;
   disabled: boolean;
+  /** Where a sign-in on a page of Google's own leads on to. */
+  back: () => string | null;
   onStart: () => void;
   onEnded: () => void;
   onAttempt: (attempt: ProviderAttempt) => void;
@@ -80,6 +85,10 @@ type Controller = {
   /** Starts the nonce lifecycle; answers its stop. */
   enable: () => () => void;
   onlineReturned: () => void;
+  /** Web: goes to Google's page, as its button does. */
+  goToGoogle: () => void;
+  /** Web: sends the server what Google's page answered with. */
+  finishGoogle: (answer: GoogleReturn) => void;
 };
 
 /** One instance per hook: the nonce, its hash and state stay inside it and in the bindings (SCR-sign-in rule 9). */
@@ -127,7 +136,13 @@ function createController(
       onStart: start,
       onResult: onAppleResult,
     });
-    google.bind({ nonceHash: boundHash, disabled: off, onStart: start, onResult: onGoogleResult });
+    google.bind({
+      nonceHash: boundHash,
+      // The press itself waits for a nonce where Google asks on a page of its own.
+      disabled: auth.openGoogle === null ? off : busy || disabled,
+      onStart: auth.openGoogle === null ? start : goToGoogle,
+      onResult: onGoogleResult,
+    });
   }
 
   // E-AUTH-03: one request at a time, never during an attempt.
@@ -161,15 +176,43 @@ function createController(
     setBusyState(value);
   }
 
-  function start(): void {
-    if (busy || nonce === null) return;
-    attemptNonce = nonce.nonce;
+  function begin(): void {
     setBusy(true);
     options.onStart();
     limitTimer = setTimeout(() => {
       end(null);
     }, PROVIDER_BUSY_LIMIT_MS);
     rebind();
+  }
+
+  function start(): void {
+    if (busy || nonce === null) return;
+    attemptNonce = nonce.nonce;
+    begin();
+  }
+
+  function goToGoogle(): void {
+    if (busy || disabled || auth.openGoogle === null) return;
+    const { openGoogle } = auth;
+    const ready = nonce;
+    begin();
+    const timer = limitTimer;
+    void (async () => {
+      const outcome = ready === null ? await requestNonce() : { ok: true as const, value: ready };
+      if (limitTimer !== timer) return; // ended meanwhile
+      if (!outcome.ok) {
+        end({
+          kind: 'refused',
+          code: failureCode(outcome.failure),
+          retryAfterSeconds: retryAfterOf(outcome.failure),
+        });
+        return;
+      }
+      keepGoogleRedirect(outcome.value, { intent: options.intent, back: options.back() });
+      openGoogle(outcome.value, () => {
+        end(null);
+      });
+    })();
   }
 
   function end(attempt: ProviderAttempt | null): void {
@@ -271,9 +314,22 @@ function createController(
     }
   }
 
+  // A button of the app's own is there from the first drawing.
+  if (auth.openGoogle !== null) {
+    boundHash = '';
+    rebind();
+  }
+
   return {
     apple,
     google,
+    goToGoogle,
+    finishGoogle: (answer) => {
+      if (busy) return;
+      begin();
+      attemptNonce = answer.nonce;
+      onGoogleResult(answer.result);
+    },
     setOptions: (next) => {
       options = next;
     },
@@ -319,17 +375,17 @@ export function useProviders(options: ProvidersOptions): {
   drawn: boolean;
   /** The room the buttons may need, known at the first drawing and the same for the whole visit. */
   room: ProviderRoom;
-  /** True once the device has answered that it offers neither. */
+  /** This build offers neither, or the device has answered so. */
   none: boolean;
   busy: boolean;
-} {
+} & Pick<Controller, 'goToGoogle' | 'finishGoogle'> {
   const [busy, setBusy] = useState(false);
   const [controller] = useState(() => createController(options, setBusy));
   const [availability, setAvailability] = useState<ProviderAvailability | null>(null);
   // Both are bound together, by the server's first answer; one that has been drawn stays.
   const { subscribe, isBound } = controller.apple;
   const drawn = useSyncExternalStore(subscribe, isBound, isBound);
-  const [room] = useState(() => auth.room(size.target));
+  const [room] = useState(() => auth.room(size.buttonLarge));
   const online = useIsOnline();
   const { enabled, disabled } = options;
 
@@ -363,7 +419,11 @@ export function useProviders(options: ProvidersOptions): {
     googleButton: availability?.google === true ? controller.google.Button : null,
     drawn,
     room,
-    none: availability !== null && !availability.apple && !availability.google,
+    none:
+      room.apple + room.google === 0 ||
+      (availability !== null && !availability.apple && !availability.google),
     busy,
+    goToGoogle: controller.goToGoogle,
+    finishGoogle: controller.finishGoogle,
   };
 }

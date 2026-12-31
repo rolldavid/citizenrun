@@ -40,7 +40,7 @@ const DOCUMENT_PAGES = [
   '/report-intimate-image',
   '/credits',
 ] as const;
-/** The provider scripts the policy allows, absent while their identifiers are unset. */
+/** The providers' own scripts: no page has one, and the policy would run none (D-1232). */
 const PROVIDER_SCRIPTS = ['appleid.cdn-apple.com', 'accounts.google.com/gsi/client'] as const;
 const FIRST_CHUNK = /<script[^>]*\ssrc="(\/_expo\/static\/js\/web\/[^"]+)"/;
 
@@ -104,6 +104,24 @@ function expectEnforced(response: Response, where: string): void {
   expect(policy, `${where}: frame-ancestors`).toContain("frame-ancestors 'none'");
   expect(policy, `${where}: base-uri`).toContain("base-uri 'none'");
   expect(headers['content-security-policy-report-only'], `${where}: report-only`).toBeUndefined();
+  const scripts = policy.split('; ').find((part) => part.startsWith('script-src ')) ?? '';
+  const others = scripts
+    .split(' ')
+    .slice(1)
+    .filter((source) => source !== "'self'" && !source.startsWith("'sha256-"));
+  expect(others, `${where}: scripts of others`).toEqual([]);
+}
+
+/** The addresses of the scripts a page asks for from anywhere but the site itself, as they come. */
+function foreignScripts(page: Page, baseURL: string | undefined): string[] {
+  const origin = new URL(baseURL ?? '/').origin;
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'script' && new URL(request.url()).origin !== origin) {
+      foreign.push(request.url());
+    }
+  });
+  return foreign;
 }
 
 /** Loads a page, waits until it settles and checks its policy and its violations. */
@@ -217,17 +235,25 @@ test.describe('logged out', () => {
     await expectNoCspViolations(page, 'the unsubscribe answer');
   });
 
-  test('sign-in renders without provider scripts and raises no violation', async ({ page }) => {
+  test('sign-in renders without provider scripts and raises no violation', async ({
+    page,
+    baseURL,
+  }) => {
+    const foreign = foreignScripts(page, baseURL);
     await watchCsp(page);
     const response = answerOf(await page.goto('/sign-in'), '/sign-in');
     expectEnforced(response, '/sign-in');
-    await expect(page.getByTestId(auth.emailField)).toBeVisible();
+    await expect(page.getByTestId(auth.passkeyButton)).toBeVisible();
+    await expect(page.getByTestId(auth.emailOpen)).toBeVisible();
     await expect(page.getByTestId(auth.appleButton)).toHaveCount(0);
     await expect(page.getByTestId(auth.googleButton)).toHaveCount(0);
     await page.waitForLoadState('networkidle');
+    const policy = response.headers()['content-security-policy'] ?? '';
     for (const host of PROVIDER_SCRIPTS) {
+      expect(policy, host).not.toContain(host.split('/')[0]);
       await expect(page.locator(`script[src*="${host}"]`), host).toHaveCount(0);
     }
+    expect(foreign, 'scripts from another origin').toEqual([]);
     await expectNoCspViolations(page, '/sign-in');
   });
 
@@ -286,8 +312,12 @@ test.describe('signed in', () => {
     await expectNoCspViolations(page, 'the explore map');
   });
 
-  test('signed-in screens raise no violation', async ({ page }) => {
+  test('signed-in screens load no script of others and raise no violation', async ({
+    page,
+    baseURL,
+  }) => {
     test.setTimeout(CASE_TIMEOUT_MS);
+    const foreign = foreignScripts(page, baseURL);
     await watchCsp(page);
     const facts = readSeedFacts();
     const screens: PublicPage[] = [
@@ -297,6 +327,8 @@ test.describe('signed in', () => {
       { name: 'chats', path: '/chats', ready: messages.inbox },
       { name: 'activity', path: '/activity', ready: activity.screen },
       { name: 'settings', path: '/settings', ready: settings.rowProfile },
+      // Where a passkey is added, and touched before another goes.
+      { name: 'the ways in', path: '/settings/account', ready: settings.accountAddPasskey },
       { name: 'profile', path: '/profile', ready: profile.screen },
     ];
     for (const screen of screens) {
@@ -310,5 +342,6 @@ test.describe('signed in', () => {
     await page.keyboard.press('?');
     await expect(page.getByTestId(SELECTORS.shortcuts.dialog)).toBeVisible();
     await expectNoCspViolations(page, 'the shortcut list');
+    expect(foreign, 'scripts from another origin').toEqual([]);
   });
 });

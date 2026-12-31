@@ -99,4 +99,73 @@ describe('rural-water-impact', () => {
     const wrongState = inlineHtml.replace('Melissa, TX 75454', 'Springfield, OR 97477');
     expect(parseRuralWaterImpactHtml(wrongState, SITE, '2026-12-30').kind).toBe('wrong_state');
   });
+
+  it('preserves Subdistrict/Ward/Zone seat labels and keeps omitted subdistricts unknown rather than vacant', () => {
+    const andrewSite: RuralWaterImpactSite = {
+      unitKey: 'census:291001',
+      state: 'MO',
+      body: 'Andrew County Public Water Supply District #1',
+      county: 'Andrew County',
+      url: 'https://pwsd1andrewcountymo.myruralwater.com/board-members',
+      seats: 5,
+    };
+    const html = `
+      <html>
+        <head><title>Board Members | Andrew County Public Water Supply District #1</title></head>
+        <body>
+          <main>
+            <h1>Board Members</h1>
+            <table>
+              <tr><th>Position</th><th>Name</th><th>Contact</th></tr>
+              <tr><td>Subdistrict 2 - President</td><td>Alice Rivera</td><td>555-019-2222</td></tr>
+              <tr><td>Subdistrict 3</td><td>Devon Carter</td><td>555-019-3333</td></tr>
+              <tr><td>Subdistrict 4</td><td>Jordan Patel</td><td>555-019-4444</td></tr>
+              <tr><td>Subdistrict 5 - Secretary</td><td>Morgan Ellis</td><td>555-019-5555</td></tr>
+              <tr><td>District Clerk</td><td>Taylor Brooks</td><td>clerk@example.test</td></tr>
+            </table>
+          </main>
+          <footer>Savannah, MO 64485</footer>
+        </body>
+      </html>
+    `;
+    const parsed = parseRuralWaterImpactHtml(html, andrewSite, '2026-12-30');
+    expect(parsed.kind).toBe('ok');
+    if (parsed.kind !== 'ok') return;
+    expect(parsed.members.map((m) => [m.name, m.seat])).toEqual([
+      ['Alice Rivera', 'Subdistrict 2'],
+      ['Devon Carter', 'Subdistrict 3'],
+      ['Jordan Patel', 'Subdistrict 4'],
+      ['Morgan Ellis', 'Subdistrict 5'],
+    ]);
+    // Subdistrict 1 is omitted from the table, NOT explicitly marked Vacant.
+    expect(parsed.vacancies).toBe(0);
+    expect(parsed.skippedStaff).toBe(1);
+    expect(JSON.stringify(parsed)).not.toMatch(/555-019|example\.test/u);
+  });
+
+  it('extracts Ward and Zone seat labels in inline board layouts', () => {
+    const html = `
+      <html>
+        <head><title>Board Members | North Collin Special Utility District</title></head>
+        <body>
+          <main>
+            <h1>Board Members</h1>
+            <ul>
+              <li>Casey Quinn, Director Ward 2, 2025 to 2029</li>
+              <li>Skyler Monroe, Zone 4 Trustee, 2024 to 2028</li>
+            </ul>
+          </main>
+          <footer>Melissa, TX 75454</footer>
+        </body>
+      </html>
+    `;
+    const parsed = parseRuralWaterImpactHtml(html, SITE, '2026-12-30');
+    expect(parsed.kind).toBe('ok');
+    if (parsed.kind !== 'ok') return;
+    expect(parsed.members.map((m) => [m.name, m.seat])).toEqual([
+      ['Casey Quinn', 'Ward 2'],
+      ['Skyler Monroe', 'Zone 4'],
+    ]);
+    expect(parsed.vacancies).toBe(0);
+  });
 });

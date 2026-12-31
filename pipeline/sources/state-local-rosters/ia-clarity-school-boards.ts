@@ -192,7 +192,11 @@ export const IA_SCHOOL_DIRECTOR_TITLE_RE =
 
 const SHORT_TERM_RE = /\b(?:2|two)[- ]?(?:year|yr)\s+Term\b/iu;
 
-const WRITE_IN_RE = /^(?:write[- ]?in|scattering|over\s*votes?|under\s*votes?)$/iu;
+const NON_CANDIDATE_BALLOT_LINE_RE = /^(?:over\s*votes?|under\s*votes?|blanks?)$/iu;
+const AGGREGATE_WRITE_IN_RE =
+  /^(?:write[- ]?ins?|scattering|scattered|unresolved\s+write[- ]?ins?|other\s*\(?write[- ]?in\)?)$/iu;
+const NAMED_WRITE_IN_PREFIX_RE = /^write[- ]?in\s*[:-]\s*/iu;
+const NAMED_WRITE_IN_SUFFIX_RE = /\s*\(\s*write[- ]?in\s*\)\s*$/iu;
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -339,6 +343,8 @@ type MergedIaContest = {
   readonly contestTitle: string;
   readonly sourceUrl: string;
   readonly totals: Map<string, { display: string; votes: number }>;
+  writeInTotal: number;
+  namedWriteInSum: number;
 };
 
 /**
@@ -399,16 +405,41 @@ export function parseIaClaritySchoolSummaries(
           contestTitle: title,
           sourceUrl: cycle.sourceUrl,
           totals: new Map(),
+          writeInTotal: 0,
+          namedWriteInSum: 0,
         };
         mergedContests.set(mergeKey, bucket);
       } else if (voteFor > bucket.voteFor) {
         bucket.voteFor = voteFor;
       }
 
+      // Exclude the aggregate `Write-in` total line from candidate ranking. Named write-in
+      // candidates printed below the `Write-in` total line (or explicitly tagged write-in) are
+      // parts of that total, so subtract their votes to find the unnamed write-in remainder.
+      let seenAggregateWriteIn = false;
       for (let i = 0; i < contest.CH.length; i += 1) {
-        const choice = words(contest.CH[i] ?? '');
+        const rawChoice = words(contest.CH[i] ?? '');
         const votes = parseVotes(contest.V[i]);
-        if (choice === '' || votes === null) continue;
+        if (rawChoice === '' || votes === null) continue;
+        if (NON_CANDIDATE_BALLOT_LINE_RE.test(rawChoice)) continue;
+        if (AGGREGATE_WRITE_IN_RE.test(rawChoice)) {
+          bucket.writeInTotal += votes;
+          seenAggregateWriteIn = true;
+          continue;
+        }
+        const taggedWriteIn =
+          NAMED_WRITE_IN_PREFIX_RE.test(rawChoice) || NAMED_WRITE_IN_SUFFIX_RE.test(rawChoice);
+        const choice = words(
+          rawChoice.replace(NAMED_WRITE_IN_PREFIX_RE, '').replace(NAMED_WRITE_IN_SUFFIX_RE, ''),
+        );
+        if (choice === '' || AGGREGATE_WRITE_IN_RE.test(choice)) {
+          bucket.writeInTotal += votes;
+          seenAggregateWriteIn = true;
+          continue;
+        }
+        if (seenAggregateWriteIn || taggedWriteIn) {
+          bucket.namedWriteInSum += votes;
+        }
         const choiceKey = choice.toLowerCase();
         const prev = bucket.totals.get(choiceKey);
         if (prev === undefined) {
@@ -432,23 +463,31 @@ export function parseIaClaritySchoolSummaries(
       regularSeatsByDistrict.set(contest.districtName, yearMap);
     }
 
+    const unnamedWriteInRemainder = Math.max(0, contest.writeInTotal - contest.namedWriteInSum);
     const ranked = [...contest.totals.values()].sort(
       (a, b) => b.votes - a.votes || byteOrder(a.display, b.display),
     );
-    if (ranked.length === 0) continue;
+    if (ranked.length === 0) {
+      if (unnamedWriteInRemainder > 0) {
+        skippedWriteInWins += contest.voteFor;
+      }
+      continue;
+    }
 
+    let candidatesToSeat = ranked.slice(0, contest.voteFor);
     if (ranked.length > contest.voteFor) {
       const lastIn = ranked[contest.voteFor - 1];
       const firstOut = ranked[contest.voteFor];
       if (lastIn !== undefined && firstOut !== undefined && lastIn.votes === firstOut.votes) {
         skippedTies += 1;
-        continue;
+        candidatesToSeat = ranked.filter((entry) => entry.votes > lastIn.votes);
       }
     }
 
-    for (const entry of ranked.slice(0, contest.voteFor)) {
+    for (const entry of candidatesToSeat) {
       if (entry.votes <= 0) continue;
-      if (WRITE_IN_RE.test(entry.display)) {
+      // Seat a candidate only when strictly ahead of all remaining unnamed write-in votes.
+      if (unnamedWriteInRemainder > 0 && entry.votes <= unnamedWriteInRemainder) {
         skippedWriteInWins += 1;
         continue;
       }
@@ -465,6 +504,11 @@ export function parseIaClaritySchoolSummaries(
         winnerName: entry.display,
         votes: entry.votes,
       });
+    }
+
+    // Count any remaining open seat(s) where no named candidate existed beside unnamed write-ins.
+    if (ranked.length < contest.voteFor && unnamedWriteInRemainder > 0) {
+      skippedWriteInWins += contest.voteFor - ranked.length;
     }
   }
 

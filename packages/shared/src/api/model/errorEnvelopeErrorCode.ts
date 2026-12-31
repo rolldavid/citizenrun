@@ -41,6 +41,7 @@ export const ErrorEnvelopeErrorCode = {
   email_already_set: 'email_already_set',
   email_in_use: 'email_in_use',
   passkey_unknown: 'passkey_unknown',
+  passkey_removed: 'passkey_removed',
   passkey_limit_reached: 'passkey_limit_reached',
   passkey_touch_required: 'passkey_touch_required',
   last_sign_in_method: 'last_sign_in_method',

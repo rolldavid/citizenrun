@@ -27,7 +27,7 @@ import { and, eq, gt, isNull, lte, ne, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { parseAdminEmails } from '../../middleware/gates.ts';
+import { hasRecentSignIn, parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import {
   countWindow,
@@ -48,7 +48,6 @@ import {
   resolveIdentityForWrite,
 } from './resolve-identity.ts';
 import { isReviewAddress, parseReviewEmails } from './review-signin.ts';
-import { isRestoredSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
 import {
   checkCreationPreconditions,
@@ -396,12 +395,9 @@ export async function verifyEmailSignIn(
   if (intent !== 'sign_in' && viewer === null) {
     throw new ApiError('unauthenticated');
   }
-  // Before the code is read, so the same code still works after the user signs in again.
-  if (
-    intent === 'add_email' &&
-    viewer !== null &&
-    (await isRestoredSession(deps.db, viewer.sessionId))
-  ) {
+  // An address is a way in, so it takes the recent sign-in that adding a passkey takes. Before the code
+  // is read, so the same code still works after the user signs in again.
+  if (intent === 'add_email' && viewer !== null && !hasRecentSignIn(viewer, now)) {
     throw new ApiError('recent_sign_in_required');
   }
   const adminEmails = parseAdminEmails(env.ADMIN_EMAILS);

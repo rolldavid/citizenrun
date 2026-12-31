@@ -696,7 +696,7 @@ describe('bundle row schemas', () => {
     });
   });
 
-  it('a result carries no_vote only on an unopposed zero-vote row with winners within seats and a source_url', () => {
+  it('a result carries optional no_vote proof only on uncontested zero-vote non-retention rows with winners', () => {
     const base = {
       ...ROW_FIXTURES.results,
       contested: false,
@@ -715,6 +715,7 @@ describe('bundle row schemas', () => {
       passes('results', { ...base, total_votes: 0, no_vote: { ...noVote, law_url: null } }),
     ).toBe(true);
     expect(passes('results', { ...base, no_vote: null })).toBe(true);
+    expect(BResultSchema.safeParse(ROW_FIXTURES.results).success).toBe(true);
     expect(passes('results', { ...base, contested: true, no_vote: noVote })).toBe(false);
     expect(passes('results', { ...base, total_votes: 12, no_vote: noVote })).toBe(false);
     expect(passes('results', { ...base, source_url: null, no_vote: noVote })).toBe(false);
@@ -732,6 +733,13 @@ describe('bundle row schemas', () => {
       passes('results', {
         ...base,
         candidates: [{ name: 'Alex Sample', party: null, votes: 5, winner: true }],
+        no_vote: noVote,
+      }),
+    ).toBe(false);
+    expect(
+      passes('results', {
+        ...base,
+        candidates: [{ name: 'Alex Sample', party: null, votes: 0, winner: false }],
         no_vote: noVote,
       }),
     ).toBe(false);

@@ -30,8 +30,10 @@ import { gaFultonQualifying } from './ga-fulton-qualifying/adapter.ts';
 import { hiCscFinance } from './hi-csc-finance/adapter.ts';
 import { iaEcdbFinance } from './ia-ecdb-finance/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { idSunshineCandidates } from './id-sunshine-candidates/adapter.ts';
 import { ilCounty2027 } from './il-county-2027/adapter.ts';
 import { ilSbeFinance } from './il-sbe-finance/adapter.ts';
+import { inCan17 } from './in-can17/adapter.ts';
 import { inSos } from './in-sos/adapter.ts';
 import { ksSos } from './ks-sos/adapter.ts';
 import { kySos } from './ky-sos/adapter.ts';
@@ -44,6 +46,8 @@ import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
 import { meEthicsFinance } from './me-ethics-finance/adapter.ts';
 import { mnCfbFinance } from './mn-cfb-finance/adapter.ts';
 import { moSos } from './mo-sos/adapter.ts';
+import { moStLouis2027 } from './mo-st-louis-2027/adapter.ts';
+import { mtSchool2027 } from './mt-school-2027/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { ndSos } from './nd-sos/adapter.ts';
@@ -51,10 +55,15 @@ import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
 import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
+import { nvClarkCandidates } from './nv-clark-candidates/adapter.ts';
+import { nvWashoe } from './nv-washoe/adapter.ts';
 import { nyBoeFinance } from './ny-boe-finance/adapter.ts';
+import { nyOnondagaPetitions } from './ny-onondaga-petitions/adapter.ts';
 import { nycCfbCandidates } from './nyc-cfb-candidates/adapter.ts';
+import { ohCnm } from './oh-cnm/adapter.ts';
 import { okFilings } from './ok-filings/adapter.ts';
 import { okSbe } from './ok-sbe/adapter.ts';
+import { paPhilaBoeCandidates } from './pa-phila-boe-candidates/adapter.ts';
 import { riCfFinance } from './ri-cf-finance/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
@@ -62,6 +71,7 @@ import type { TableAdapterConfig } from './table/config.ts';
 import { scEc } from './sc-ec/adapter.ts';
 import { sdSos } from './sd-sos/adapter.ts';
 import { tnSos } from './tn-sos/adapter.ts';
+import { txCountyLocal } from './tx-county-local/adapter.ts';
 import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
 import { utLtgov } from './ut-ltgov/adapter.ts';
@@ -69,6 +79,7 @@ import { vaElections } from './va-elections/adapter.ts';
 import { vtSos, vtSosPrimaryElection } from './vt-sos/adapter.ts';
 import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
+import { wiLocal2027 } from './wi-local-2027/adapter.ts';
 import { wvSos } from './wv-sos/adapter.ts';
 import { wySos, wySosPrimaryElection } from './wy-sos/adapter.ts';
 
@@ -109,9 +120,11 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   hiCscFinance,
   iaEcdbFinance,
   idSos,
+  idSunshineCandidates,
   ilCounty2027,
   notices('IL'),
   ilSbeFinance,
+  inCan17,
   inSos,
   ksSos,
   kySos,
@@ -126,7 +139,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   mnCfbFinance,
   notices('MO'),
   moSos,
+  moStLouis2027,
   notices('MS'),
+  mtSchool2027,
   mtSos,
   ncSbe,
   ndSos,
@@ -135,16 +150,22 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   notices('NJ'),
   njSos,
   nmSos,
+  nvClarkCandidates,
+  nvWashoe,
   nyBoeFinance,
+  nyOnondagaPetitions,
   nycCfbCandidates,
+  ohCnm,
   notices('OH'),
   okFilings,
   okSbe,
   notices('PA'),
+  paPhilaBoeCandidates,
   riCfFinance,
   scEc,
   sdSos,
   tnSos,
+  txCountyLocal,
   txFinance,
   txSos,
   utLtgov,
@@ -153,6 +174,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   vtSosPrimaryElection,
   waFinance,
   waSos,
+  wiLocal2027,
   notices('WI'),
   wvSos,
   wySos,
@@ -168,12 +190,14 @@ export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
   'ct-seec-finance',
   'hi-csc-finance',
   'ia-ecdb-finance',
+  'id-sunshine-candidates',
   'il-sbe-finance',
   'ma-ocpf-finance',
   'me-ethics-finance',
   'mn-cfb-finance',
   'ny-boe-finance',
   'nyc-cfb-candidates',
+  'pa-phila-boe-candidates',
   'ri-cf-finance',
   'tx-finance',
   'wa-finance',

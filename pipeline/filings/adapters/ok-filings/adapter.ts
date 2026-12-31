@@ -744,7 +744,10 @@ export type OkUnopposedOfficial = {
   readonly unexpired: boolean;
   /** `seated` for currently active terms, `pending_future` for recent filings awaiting seating date. */
   readonly seatingStatus: 'seated' | 'pending_future';
-  readonly expectedSeatingDate: string;
+  /** Known statutory vote day (`YYYY-MM-DD`) when fixed by law or backed by ballot/declaration evidence; null otherwise. */
+  readonly electionDate: string | null;
+  /** Known statutory seating/term-start date (`YYYY-MM-DD`) when fixed by law or backed by declaration/certificate evidence; null otherwise. */
+  readonly expectedSeatingDate: string | null;
   /** Optional term length in years derived from two or more regular filing windows of the same seat. */
   readonly inferredTermYears?: number;
 };
@@ -762,7 +765,7 @@ export type OkHeldReplacedOfficial = {
   readonly unexpiredFilingDate: string;
   readonly unexpiredFilers: readonly string[];
   readonly primaryElectionDate: string | null;
-  readonly generalElectionDate: string;
+  readonly generalElectionDate: string | null;
   readonly reason: 'unexpired_term_replacement_filed';
 };
 
@@ -778,7 +781,7 @@ export type OkReplacedChair = {
   readonly unexpiredFilingDate: string;
   readonly unexpiredFilers: readonly string[];
   readonly primaryElectionDate: string | null;
-  readonly generalElectionDate: string;
+  readonly generalElectionDate: string | null;
 };
 
 /** Summary of unopposed vs contested Oklahoma local contests extracted from the filing zip. */
@@ -795,7 +798,7 @@ export type OkUnopposedExtraction = {
 export type OkSchoolContestWindow = {
   readonly filingDate: string;
   readonly primaryElectionDate: string | null;
-  readonly electionDate: string;
+  readonly electionDate: string | null;
   readonly electionYear: number;
   readonly termEndDate: string | null;
   readonly unexpired: boolean;
@@ -866,7 +869,7 @@ function expectedSeatingDateForFiling(
   officeType: string,
   filingDate: string,
   unexpired = false,
-): string {
+): string | null {
   const ty = officeType.toUpperCase();
   const year = Number(filingDate.slice(0, 4));
   const month = Number(filingDate.slice(5, 7));
@@ -880,8 +883,10 @@ function expectedSeatingDateForFiling(
     }
     return okFirstMondayOfJanuary(year + 1);
   }
+  // Never fabricate firstTuesdayOfApril(year + 1) as an election or seating date for Nov/Dec
+  // filings without actual ballot, declaration, or certificate evidence.
   if (month >= 11) {
-    return firstTuesdayOfApril(year + 1);
+    return null;
   }
   if (month <= 2) {
     return firstTuesdayOfApril(year);
@@ -889,14 +894,41 @@ function expectedSeatingDateForFiling(
   return addDays(filingDate, 60);
 }
 
+function electionDateForFiling(officeType: string, filingDate: string): string | null {
+  const ty = officeType.toUpperCase();
+  const year = Number(filingDate.slice(0, 4));
+  const month = Number(filingDate.slice(5, 7));
+
+  if (ty === 'SEN' || ty === 'REP' || OK_COUNTY_OFFICE_TYPES.has(ty)) {
+    return novemberElectionDay(year);
+  }
+  if (month >= 11) {
+    return null;
+  }
+  if (month <= 2) {
+    return firstTuesdayOfApril(year);
+  }
+  return null;
+}
+
+function cycleYearForFiling(filingDate: string, expectedSeatingDate: string | null): number {
+  if (expectedSeatingDate !== null) {
+    return Number(expectedSeatingDate.slice(0, 4));
+  }
+  const year = Number(filingDate.slice(0, 4));
+  const month = Number(filingDate.slice(5, 7));
+  return month >= 11 ? year + 1 : year;
+}
+
 function termEndDateForWindow(
   officeType: string,
-  expectedSeatingDate: string,
+  filingDate: string,
+  expectedSeatingDate: string | null,
   termYears: number,
   unexpired: boolean,
 ): string {
   const ty = officeType.toUpperCase();
-  const seatingYear = Number(expectedSeatingDate.slice(0, 4));
+  const seatingYear = cycleYearForFiling(filingDate, expectedSeatingDate);
   const wholeYears = Math.max(1, Math.floor(termYears));
 
   if (ty === 'SEN' || ty === 'REP') {
@@ -908,22 +940,32 @@ function termEndDateForWindow(
     }
     return okFirstMondayOfJanuary(seatingYear + wholeYears);
   }
+  const anchor = expectedSeatingDate ?? firstTuesdayOfApril(seatingYear);
   if (ty === 'FBD') {
-    return addDays(expectedSeatingDate, Math.round(termYears * 365.25));
+    return addDays(anchor, Math.round(termYears * 365.25));
   }
   if (SCHOOL_OFFICE_TYPES.has(ty) || ty === 'COUN' || ty === 'MAY' || ty.startsWith('BOT')) {
     return firstTuesdayOfApril(seatingYear + wholeYears);
   }
-  return addDays(expectedSeatingDate, Math.round(termYears * 365.25));
+  return addDays(anchor, Math.round(termYears * 365.25));
 }
 
 function isPendingWindow(
   anchorDate: string,
-  expectedSeatingDate: string,
+  expectedSeatingDate: string | null,
   asOf: string,
   upcomingCutoffDate?: string,
 ): boolean {
-  if (expectedSeatingDate > asOf) return true;
+  if (expectedSeatingDate !== null) {
+    if (expectedSeatingDate > asOf) return true;
+  } else {
+    // For Nov/Dec filings without explicit ballot/declaration/certificate evidence, never treat
+    // the upcoming spring cycle as already seated before the next year's April cycle boundary.
+    const filingYear = Number(anchorDate.slice(0, 4));
+    const filingMonth = Number(anchorDate.slice(5, 7));
+    if (anchorDate > asOf) return true;
+    if (filingMonth >= 11 && asOf < firstTuesdayOfApril(filingYear + 1)) return true;
+  }
   if (upcomingCutoffDate !== undefined && anchorDate >= upcomingCutoffDate) return true;
   return false;
 }
@@ -941,7 +983,9 @@ type OkFilingEntry = {
 type OkFilingWindow = {
   readonly anchorDay: number;
   readonly anchorDate: string;
-  readonly expectedSeatingDate: string;
+  readonly electionDate: string | null;
+  readonly expectedSeatingDate: string | null;
+  readonly cycleYear: number;
   readonly primaryElectionDate: string | null;
   readonly pending: boolean;
   readonly unexpired: boolean;
@@ -1024,12 +1068,12 @@ function groupOkLocalFilings(
 
 function inferRegularTermYearsFromWindows(
   officeType: string,
-  windows: readonly { readonly expectedSeatingDate: string; readonly unexpired: boolean }[],
+  windows: readonly { readonly cycleYear: number; readonly unexpired: boolean }[],
 ): number | null {
   if (officeType !== 'COUN' && officeType !== 'MAY') return null;
   const years = windows
     .filter((w) => !w.unexpired)
-    .map((w) => Number(w.expectedSeatingDate.slice(0, 4)))
+    .map((w) => w.cycleYear)
     .filter((y) => Number.isInteger(y));
   const derived = cycleFromRegularYears({
     years,
@@ -1089,10 +1133,14 @@ function clusterSeatWindows(
       w.anchorDate,
       w.unexpired,
     );
+    const electionDate = electionDateForFiling(group.officeType, w.anchorDate);
+    const cycleYear = cycleYearForFiling(w.anchorDate, expectedSeatingDate);
     const primaryElectionDate = okPrimaryElectionDateForFiling(group.officeType, w.anchorDate);
     return {
       ...w,
+      electionDate,
       expectedSeatingDate,
+      cycleYear,
       primaryElectionDate,
       pending: isPendingWindow(w.anchorDate, expectedSeatingDate, asOf, upcomingCutoffDate),
     };
@@ -1105,6 +1153,7 @@ function clusterSeatWindows(
     if (w.pending) return true;
     const endDate = termEndDateForWindow(
       group.officeType,
+      w.anchorDate,
       w.expectedSeatingDate,
       effectiveTermYears,
       w.unexpired,
@@ -1198,6 +1247,7 @@ export function extractOkUnopposedOfficials(
               filingDate: entry.date,
               unexpired: win.unexpired,
               seatingStatus: win.pending ? 'pending_future' : 'seated',
+              electionDate: win.electionDate,
               expectedSeatingDate: win.expectedSeatingDate,
             };
             if (win.pending) {
@@ -1221,7 +1271,7 @@ export function extractOkUnopposedOfficials(
       const completedByYear = new Map<string, OkFilingWindow>();
       for (const win of activeWindows) {
         if (win.pending) continue;
-        const yearKey = win.expectedSeatingDate.slice(0, 4);
+        const yearKey = String(win.cycleYear);
         completedByYear.set(yearKey, win);
       }
       const recentThree = [...completedByYear.entries()]
@@ -1246,6 +1296,7 @@ export function extractOkUnopposedOfficials(
               filingDate: entry.date,
               unexpired: win.unexpired,
               seatingStatus: 'seated',
+              electionDate: win.electionDate,
               expectedSeatingDate: win.expectedSeatingDate,
             });
             soleByType[group.officeType] = (soleByType[group.officeType] ?? 0) + 1;
@@ -1273,6 +1324,7 @@ export function extractOkUnopposedOfficials(
               filingDate: entry.date,
               unexpired: win.unexpired,
               seatingStatus: 'pending_future',
+              electionDate: win.electionDate,
               expectedSeatingDate: win.expectedSeatingDate,
             });
           }
@@ -1362,6 +1414,7 @@ export function extractOkUnopposedOfficials(
             filingDate: entry.date,
             unexpired: latestCompleted.unexpired,
             seatingStatus: 'seated',
+            electionDate: latestCompleted.electionDate,
             expectedSeatingDate: latestCompleted.expectedSeatingDate,
             ...(inferredTermYears === null ? {} : { inferredTermYears }),
           });
@@ -1393,6 +1446,7 @@ export function extractOkUnopposedOfficials(
             filingDate: entry.date,
             unexpired: pendingWin.unexpired,
             seatingStatus: 'pending_future',
+            electionDate: pendingWin.electionDate,
             expectedSeatingDate: pendingWin.expectedSeatingDate,
             ...(inferredTermYears === null ? {} : { inferredTermYears }),
           });
@@ -1510,11 +1564,12 @@ export function extractOkCouncilCycles(
       .map((w) => {
         const generalDate = expectedSeatingDateForFiling(group.officeType, w.anchorDate, false);
         const primaryDate = okPrimaryElectionDateForFiling(group.officeType, w.anchorDate);
+        const electionYear = cycleYearForFiling(w.anchorDate, generalDate);
         return {
           anchorDate: w.anchorDate,
           generalDate,
           primaryDate,
-          electionYear: Number(generalDate.slice(0, 4)),
+          electionYear,
           filers: new Set(w.entries.map((e) => e.name.toLowerCase())).size,
         };
       })
@@ -1540,8 +1595,17 @@ export function extractOkCouncilCycles(
         });
 
     const upcomingPending = windowMeta
-      .filter((w) => w.generalDate >= options.asOf)
-      .sort((a, b) => byteOrder(a.generalDate, b.generalDate))[0];
+      .filter(
+        (w) =>
+          (w.generalDate !== null && w.generalDate >= options.asOf) ||
+          (w.primaryDate !== null && w.primaryDate >= options.asOf),
+      )
+      .sort((a, b) =>
+        byteOrder(
+          a.generalDate ?? a.primaryDate ?? a.anchorDate,
+          b.generalDate ?? b.primaryDate ?? b.anchorDate,
+        ),
+      )[0];
 
     let nextElectionYear: number | null = null;
     let nextPrimaryDate: string | null = null;
@@ -1679,7 +1743,7 @@ export function extractOkSchoolContests(
       if (win === null) return null;
       const distinct = distinctWindowEntries(win);
       if (distinct.length === 0) return null;
-      const electionYear = Number(win.expectedSeatingDate.slice(0, 4));
+      const electionYear = win.cycleYear;
       let termEndDate: string | null = null;
       if (!win.unexpired) {
         termEndDate = firstTuesdayOfApril(electionYear + termYears);
@@ -1689,7 +1753,7 @@ export function extractOkSchoolContests(
       return {
         filingDate: win.anchorDate,
         primaryElectionDate: win.primaryElectionDate,
-        electionDate: win.expectedSeatingDate,
+        electionDate: win.electionDate,
         electionYear,
         termEndDate,
         unexpired: win.unexpired,
@@ -1700,9 +1764,7 @@ export function extractOkSchoolContests(
     };
 
     const regularAnchorYear =
-      latestCompletedRegular !== null
-        ? Number(latestCompletedRegular.expectedSeatingDate.slice(0, 4))
-        : null;
+      latestCompletedRegular !== null ? latestCompletedRegular.cycleYear : null;
 
     const completedSummary = toContestWindow(latestCompleted, regularAnchorYear);
     const pendingRegularSummary = toContestWindow(latestPendingRegular, null);

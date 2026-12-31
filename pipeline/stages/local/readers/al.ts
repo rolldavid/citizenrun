@@ -31,6 +31,12 @@ import {
   AL_DEMOCRATIC_COUNTY_CHAIRS,
   readAlDemocraticCountyChairs,
 } from '../../../sources/state-local-rosters/al-party-batch1.ts';
+import {
+  AL_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE,
+  AL_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE,
+  readAlDemocraticStateExecutiveCommittee,
+  readAlRepublicanStateExecutiveCommittee,
+} from '../../../sources/state-local-rosters/state-party-committees.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [AL_COUNTY_OFFICERS.key, (ctx) => readAlabamaCountyOfficers(ctx)],
@@ -38,9 +44,20 @@ export const READERS: readonly DirectoryReader[] = [
   [AL_APPELLATE_JUDGES.key, readAlAppellateJudges],
   [AL_OPS_ATTORNEYS.key, readAlOpsAttorneys],
   [AL_DEMOCRATIC_COUNTY_CHAIRS.key, readAlDemocraticCountyChairs],
+  [
+    AL_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE.key,
+    (ctx) => readAlRepublicanStateExecutiveCommittee(ctx),
+  ],
+  [
+    AL_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE.key,
+    (ctx) => readAlDemocraticStateExecutiveCommittee(ctx),
+  ],
   [AL_HUNTSVILLE_COUNCIL.key, readAlHuntsvilleCouncil],
   [AL_ALACOURT_JUDGES.key, (ctx) => readAlAlacourtJudges(ctx)],
   [AL_ALM_MUNICIPAL.key, (ctx) => readAlAlmMunicipal(ctx)],
 ];
 
-export const GATED_READERS: readonly string[] = [];
+export const GATED_READERS: readonly string[] = [
+  AL_REPUBLICAN_STATE_EXECUTIVE_COMMITTEE.key,
+  AL_DEMOCRATIC_STATE_EXECUTIVE_COMMITTEE.key,
+];

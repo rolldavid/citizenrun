@@ -69,3 +69,55 @@ export async function* parseCn(
     yield parsed.data;
   }
 }
+
+/**
+ * Returns true ONLY when the FEC candidate master explicitly marks statutory candidate status
+ * (`CAND_STATUS === 'C'`). Having a principal campaign committee (`CAND_PCC` or a `ccl` linkage
+ * with designation `'P'`) NEVER upgrades status `'N'` (not yet a candidate) to statutory `'C'`.
+ */
+export function isStatutoryFecCandidate(
+  status: string | null | undefined,
+  hasPrincipalCommittee = false,
+): boolean {
+  const normalized = (status ?? '').trim().toUpperCase();
+  if (normalized !== 'C') {
+    return hasPrincipalCommittee ? false : false;
+  }
+  return true;
+}
+
+/**
+ * Merges candidate master rows across current and prior two-year file periods while keeping
+ * declared `electionYear` (including forward years such as 2028/2030) and two-year file period
+ * `cycle` distinct. Newer period rows take precedence for the same `(candidateId, electionYear)`
+ * pair; prior-period pairs absent from the newer file are preserved without modifying status.
+ */
+export function mergeCnAcrossPeriods(
+  current: readonly CnRow[],
+  prior: readonly CnRow[],
+): readonly CnRow[] {
+  const byKey = new Map<string, CnRow>();
+  const keyOf = (row: CnRow): string =>
+    `${row.candidateId}|${row.electionYear === null ? '' : String(row.electionYear)}`;
+  for (const row of prior) {
+    const key = keyOf(row);
+    const existing = byKey.get(key);
+    if (existing === undefined || row.cycle >= existing.cycle) {
+      byKey.set(key, row);
+    }
+  }
+  for (const row of current) {
+    const key = keyOf(row);
+    const existing = byKey.get(key);
+    if (existing === undefined || row.cycle >= existing.cycle) {
+      byKey.set(key, row);
+    }
+  }
+  return [...byKey.values()].sort((a, b) => {
+    if (a.candidateId !== b.candidateId) return a.candidateId < b.candidateId ? -1 : 1;
+    const ay = a.electionYear ?? -1;
+    const by = b.electionYear ?? -1;
+    if (ay !== by) return ay - by;
+    return a.cycle - b.cycle;
+  });
+}

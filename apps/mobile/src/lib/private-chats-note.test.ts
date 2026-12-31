@@ -4,6 +4,7 @@ import { storage } from '@/platform/storage';
 import { storageFake } from '@/test/platform/storage';
 
 import {
+  dropAnswer,
   dropYes,
   hasWaiting,
   isEndAsked,
@@ -94,6 +95,13 @@ it('keeps the answers that wait for their yes, also through a sign-out, until it
   dropYes(ADA, one.chat);
   expect(yesesOf(ADA)).toEqual([two]);
   expect(yesesOf(BEN)).toEqual([]);
-  dropYes(ADA, two.chat);
+  // It opens the chats on every page, also where the text has not said yet that it waits.
+  expect(hasWaiting(ADA)).toBe(true);
+  noteYes(ADA, two);
+  expect(yesesOf(ADA)).toEqual([two]);
+  dropAnswer(ADA, one.message);
+  expect(yesesOf(ADA)).toEqual([two]);
+  dropAnswer(ADA, two.message);
+  expect(hasWaiting(ADA)).toBe(false);
   expect(storage.privateChatsNotes()).toEqual([{ person: ADA, until: null }]);
 });

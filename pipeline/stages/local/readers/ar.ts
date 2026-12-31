@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import { AR_CIRCUITS, readCircuitJudges } from '../../../sources/state-local-rosters/ar-courts.ts';
 import { arCounties, readArkansas } from '../../../sources/state-local-rosters/ar.ts';
 import {
@@ -57,6 +58,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [AR_COUNTY_UNOPPOSED_NOTICES.key, readArCountyUnopposedNotices],
   [AR_ARML_MUNICIPAL.key, (ctx) => readArArmlMunicipal(ctx)],
+  ...countyLocalDirectoryReaders('AR'),
   [AR_LOCAL_SITES.key, (ctx) => readArLocalSites(ctx)],
 ];
 
