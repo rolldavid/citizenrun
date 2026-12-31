@@ -787,4 +787,86 @@ describe('settleDeadlineNotices', () => {
     expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual(petitionTrack);
     expect(out.counts['rule_implausible']).toBe(1);
   });
+
+  it('keeps a closing time when the same unit supplies the settled closing date on another ref or corroborates a statutory closing time (WI/MO)', () => {
+    const statutory = computed(GENERAL, {
+      opens_on: '2026-12-01',
+      closes_on: '2027-01-05',
+      closes_time: '17:00',
+    });
+    const springElection = `${COUNTY}|2027-04-06|general|`;
+    const springTrack = {
+      ...statutory,
+      source_key: `${springElection}|nonpartisan`,
+      election_key: springElection,
+    };
+    // Case 1: WI/MO notice supplies statutory 17:00 closing time without repeating filing_closes.
+    const corroborated = settleDeadlineNotices({
+      today: '2026-12-15',
+      now: new Date('2026-12-15T12:00:00.000Z'),
+      elections: [election(COUNTY, '2027-04-06')],
+      tracks: [springTrack],
+      offices: OFFICES,
+      notices: [
+        notice({
+          unit_sha256: UNIT_B,
+          field: 'filing_closes_time',
+          value: '17:00',
+          election_date: '2027-04-06',
+          quote: 'Nomination papers are due no later than 5:00 p.m.',
+        }),
+      ],
+      stage4FinishedAt: STAGE4,
+    });
+    expect(trackOf(corroborated, `${springElection}|nonpartisan`)?.closes_time).toBe('17:00');
+    expect(
+      trackOf(corroborated, `${springElection}|nonpartisan`)?.field_meta['closes_time']?.confidence,
+    ).toBe('high');
+    expect(corroborated.counts['notice_time_without_date']).toBeUndefined();
+
+    // Case 2: Local earlier closing time (16:30) explicitly quotes the statutory closing date.
+    const earlierLocal = settleDeadlineNotices({
+      today: '2026-12-15',
+      now: new Date('2026-12-15T12:00:00.000Z'),
+      elections: [election(COUNTY, '2027-04-06')],
+      tracks: [springTrack],
+      offices: OFFICES,
+      notices: [
+        notice({
+          unit_sha256: UNIT_B,
+          field: 'filing_closes_time',
+          value: '16:30',
+          election_date: '2027-04-06',
+          quote: 'Filing closes January 5, 2027 at 4:30 p.m.',
+        }),
+      ],
+      stage4FinishedAt: STAGE4,
+    });
+    expect(trackOf(earlierLocal, `${springElection}|nonpartisan`)?.closes_time).toBe('16:30');
+    expect(earlierLocal.counts['notice_time_without_date']).toBeUndefined();
+
+    // Case 3: Same page emits filing_closes on contest ref and filing_closes_time on office ref.
+    const crossRef = settle({
+      notices: [
+        notice({
+          unit_sha256: UNIT_B,
+          ref_kind: 'contest',
+          ref_key: 'contest|2026-11-03|general|nonpartisan|county',
+          field: 'filing_closes',
+          value: '2026-08-14',
+          election_date: null,
+        }),
+        notice({
+          unit_sha256: UNIT_B,
+          ref_kind: 'office',
+          ref_key: COUNTY,
+          field: 'filing_closes_time',
+          value: '12:00',
+          election_date: '2026-11-03',
+        }),
+      ],
+    });
+    expect(trackOf(crossRef, `${GENERAL}|nonpartisan`)?.closes_time).toBe('12:00');
+    expect(crossRef.counts['notice_time_without_date']).toBeUndefined();
+  });
 });

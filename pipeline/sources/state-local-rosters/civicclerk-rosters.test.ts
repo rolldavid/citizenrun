@@ -6,6 +6,7 @@ import type { CivicClerkTenant } from '../civicclerk.ts';
 import {
   CIVICCLERK_ROSTERS,
   CIVICCLERK_ROSTERS_KEY,
+  matchDiscoveredCivicClerkPortalsToUnits,
   readCivicClerkStateRosters,
   readCivicClerkStateTurnover,
   readCivicClerkTenantRoster,
@@ -208,5 +209,39 @@ describe('CivicClerk multi-tenant rosters reader', () => {
     expect(events.map((e) => e.kind)).toEqual(
       expect.arrayContaining(['resignation', 'vacancy', 'appointment', 'cancelled_election']),
     );
+  });
+
+  it('matches net-new discovered CivicClerk slugs to unmapped state units unambiguously 1-to-1', () => {
+    const matched = matchDiscoveredCivicClerkPortalsToUnits(
+      'AK',
+      [
+        { source_key: 'census:100001', state: 'AK', name: 'Bethel city', kind: 'city' },
+        { source_key: 'census:100002', state: 'AK', name: 'Homer city', kind: 'city' },
+        { source_key: 'census:100003', state: 'AK', name: 'Already Mapped city', kind: 'city' },
+      ],
+      [
+        {
+          slug: 'bethelak',
+          state: 'AK',
+          host: 'bethelak.portal.civicclerk.com',
+          portalUrl: 'https://bethelak.portal.civicclerk.com/',
+          apiUrl: 'https://bethelak.api.civicclerk.com/v1/',
+        },
+        {
+          slug: 'alreadymappedak',
+          state: 'AK',
+          host: 'alreadymappedak.portal.civicclerk.com',
+          portalUrl: 'https://alreadymappedak.portal.civicclerk.com/',
+          apiUrl: 'https://alreadymappedak.api.civicclerk.com/v1/',
+        },
+      ],
+      new Set(['100003']),
+    );
+    expect(matched).toHaveLength(1);
+    expect(matched[0]?.tenant).toMatchObject({
+      slug: 'bethelak',
+      state: 'AK',
+      censusPid6: '100001',
+    });
   });
 });

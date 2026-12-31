@@ -398,4 +398,13 @@ describe('the Virginia contest map', () => {
       ),
     ).toBe('va-king-william-county-public-schools');
   });
+
+  it('resolves constitutional officers when historical results put the locality in district_text with null jurisdiction_text', () => {
+    expect(resolveOffice(row('Treasurer', 'Arlington County', null), vaParseContext)).toBe(
+      'va-arlington-county-treasurer',
+    );
+    expect(
+      resolveOffice(row("Commonwealth's Attorney", 'Bedford County', null), vaParseContext),
+    ).toBe('va-bedford-county-commonwealth-s-attorney');
+  });
 });
