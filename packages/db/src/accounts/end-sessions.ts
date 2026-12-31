@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
 
 export type EndedSession = { id: string; userId: string };
 
@@ -7,18 +8,21 @@ export type EndedSession = { id: string; userId: string };
  * Deletes one session, or every session of a user. `isClosed`: somebody ended it on purpose, so the
  * hash of its token stays in `closed_sessions` until the session would have run out, and whoever still
  * has the token learns it. Nothing there names the account.
+ *
+ * A backup still has the session, so its end is written beside the backups too, in the same transaction
+ * (D-1200): a restore ends it again, and tells nobody it was closed who was not told it here.
  */
 export async function endSessions(
   tx: Tx,
   which: { sessionId: string } | { userId: string },
-  { isClosed }: { isClosed: boolean },
+  { isClosed, enqueue }: { isClosed: boolean; enqueue: Enqueue },
 ): Promise<EndedSession[]> {
   const mine =
     'sessionId' in which
       ? sql`id = ${which.sessionId}::uuid`
       : sql`user_id = ${which.userId}::uuid`;
   // index: sessions_pkey, sessions_user, closed_sessions_pkey
-  return tx.execute<EndedSession>(
+  const ended = await tx.execute<EndedSession & { tokenHash: string }>(
     sql`with ended as (
           delete from sessions where ${mine} returning id, user_id, token_hash, expires_at
         ), closed as (
@@ -26,9 +30,13 @@ export async function endSessions(
           select token_hash, expires_at from ended where ${isClosed}::boolean
           on conflict (token_hash) do nothing
         )
-        select id, user_id as "userId" from ended order by id`,
+        select id, user_id as "userId", token_hash as "tokenHash" from ended order by id`,
     'objects',
   );
+  for (const { tokenHash } of ended) {
+    await enqueue('replay.log', { kind: 'session_ended', tokenHash, isClosed }, { tx });
+  }
+  return ended.map(({ id, userId }) => ({ id, userId }));
 }
 
 /** Whether the session of this token was ended on purpose, and would still run. */

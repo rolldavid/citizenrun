@@ -13,4 +13,5 @@ export {
 } from './refresh-token.ts';
 export { signToken, verifyToken } from './tokens.ts';
 export type { SignedPurpose } from './tokens.ts';
+export { openBytes, sealBytes } from './aead.ts';
 export { exportGroupId, exportGroupKey } from './export-group.ts';

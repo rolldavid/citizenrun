@@ -166,6 +166,7 @@ export async function providerSignIn(
         platform: input.platform,
         now,
         adminEmails,
+        enqueue: enqueueOf(deps),
       });
       return {
         done: { userId, created, session: finished.session, promoted: finished.promoted },

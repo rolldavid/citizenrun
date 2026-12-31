@@ -202,6 +202,8 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.
 - Database backups last up to 27 days. We also make a copy of the database each day and keep the last 14.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days.
+- When a session ends, a hash of it stays in our restore log for 28 days, so that restoring a backup cannot sign a device in again.
+- Each change to the list of devices for your private chats stays in our restore log, encrypted, for 28 days, so that restoring a backup cannot bring back a device you took off.
 - Training files: rewritten every week, with no user id.
 - Trained models: permanently. They hold no user data.
 - The register of models: permanently. A retired model's file is cleared from it after 90 days.
@@ -238,6 +240,7 @@ A few things are kept after deletion:
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
 - The codes in the key log of private chats, one made from your account and one from each handle you have had, with a mark for every change and when it was made. Without a key that we hold, nothing in them leads to you.
+- The hashes of your ended sessions and the encrypted changes to the list of devices for your private chats stay in our restore log for 28 days.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
 
 ## Exporting your data

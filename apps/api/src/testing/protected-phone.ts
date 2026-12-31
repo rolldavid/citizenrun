@@ -1,10 +1,16 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { idAt, insertUser } from '@citizenrun/db/testing';
+import {
+  fakeBytes,
+  fakeHash,
+  fakePackage,
+  fakeSignatureChecks,
+  idAt,
+  insertUser,
+} from '@citizenrun/db/testing';
 import type { ProtectedQueue } from '../services/protected/wire.ts';
 import type { TestApp } from './app.ts';
 import { signIn } from './auth.ts';
-import { fakeBytes, fakeHash, fakePackage, fakeSignatureChecks } from './fakes/signature-checks.ts';
-import type { FakeEntry } from './fakes/signature-checks.ts';
+import type { FakeEntry } from '@citizenrun/db/testing';
 import type { TestAuth, TestRequestOptions, TestResponse } from './request.ts';
 
 // A phone of a test: a session with a device, which makes the bodies of protected chats. What it calls

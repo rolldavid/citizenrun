@@ -1,11 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { passkeys, sessions } from '@citizenrun/db';
 import {
+  fakeHash,
+  fakeSealed,
   fetchPresignedGet,
   getTestDb,
   insertPasskey,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
+import type { FakeEntry } from '@citizenrun/db/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -18,8 +21,6 @@ import { sha256Hex } from '@citizenrun/shared/crypto';
 import { flagsOf } from '../../deps.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { fakeHash, fakeSealed } from '../../testing/fakes/signature-checks.ts';
-import type { FakeEntry } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { openProtected, refused } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';

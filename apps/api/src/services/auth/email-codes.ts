@@ -512,6 +512,7 @@ export async function verifyEmailSignIn(
         platform: input.platform,
         now,
         adminEmails,
+        enqueue: enqueueOf(deps),
       });
       return {
         done: {

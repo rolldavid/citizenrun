@@ -1,5 +1,5 @@
 import { pushTokens } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { Db, Enqueue } from '@citizenrun/db';
 import { and, eq } from 'drizzle-orm';
 import { deleteAllSessions, deleteSession } from './sessions.ts';
 
@@ -13,6 +13,7 @@ export async function logout(
   db: Db,
   session: { sessionId: string; userId: string } | null,
   pushToken: string | null,
+  enqueue: Enqueue,
 ): Promise<void> {
   if (session === null) {
     return;
@@ -24,7 +25,7 @@ export async function logout(
         .delete(pushTokens)
         .where(and(eq(pushTokens.token, pushToken), eq(pushTokens.userId, session.userId)));
     }
-    await deleteSession(tx, session.sessionId);
+    await deleteSession(tx, session.sessionId, { enqueue });
   });
 }
 
@@ -33,6 +34,6 @@ export async function logout(
  * tokens and those tokens' tickets cascade (CTL-18). Each device learns with its next request that its
  * session was closed. Returns how many sessions ended.
  */
-export function logoutAll(db: Db, userId: string): Promise<number> {
-  return db.transaction((tx) => deleteAllSessions(tx, userId, { isClosed: true }));
+export function logoutAll(db: Db, userId: string, enqueue: Enqueue): Promise<number> {
+  return db.transaction((tx) => deleteAllSessions(tx, userId, { isClosed: true, enqueue }));
 }

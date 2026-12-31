@@ -15,7 +15,7 @@ import type { ProtectedHost } from '@citizenrun/messaging/server/protected';
 import { ApiError, assertNever, newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { flagsOf } from '../../deps.ts';
+import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
 import { sayableChecks } from './sayable.ts';
@@ -114,7 +114,7 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
-        await deleteSession(tx, id, { isClosed: true });
+        await deleteSession(tx, id, { isClosed: true, enqueue: enqueueOf(deps) });
       }
     },
     store: {

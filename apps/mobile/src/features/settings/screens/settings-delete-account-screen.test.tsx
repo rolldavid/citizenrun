@@ -49,7 +49,7 @@ const KEPT = [
   'If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.',
   'Records of moderation decisions.',
   'If the account was suspended or is under a legal hold, a keyed fingerprint of its sign-in, so it cannot sign up again.',
-  'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+  'Backups for up to 27 days. In our recovery log, a keyed fingerprint of the account id for 35 days, and fingerprints of your sign-ins and the encrypted list of your chat devices for 28 days.',
   'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for 7 days and until the nightly cleanup after that.',
 ];
 

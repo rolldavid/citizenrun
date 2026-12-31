@@ -643,6 +643,9 @@ importers:
       '@citizenrun/messaging':
         specifier: file:../../vendor/citizenrun-messaging-0.2.0-preview.6.1.tgz
         version: file:vendor/citizenrun-messaging-0.2.0-preview.6.1.tgz(drizzle-orm@1.0.0-rc.5(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(pg@8.23.1)(zod@4.6.7))(zod@4.6.7)
+      '@citizenrun/messaging-checks':
+        specifier: file:../../vendor/citizenrun-messaging-checks-0.2.2.tgz
+        version: file:vendor/citizenrun-messaging-checks-0.2.2.tgz
       '@citizenrun/rules':
         specifier: workspace:*
         version: link:../../packages/rules

@@ -7,6 +7,7 @@ import { loadEnv } from '../env.ts';
 import type { WorkerEnv } from '../env.ts';
 import { createWorkerDb } from '../lib/db.ts';
 import { createWorkerKeyLog } from '../lib/key-log.ts';
+import { signatureChecks } from '../lib/signature-checks.ts';
 import { createWorkerBuckets } from '../lib/storage.ts';
 import { compareNames } from './reconcile-key-log.ts';
 import {
@@ -16,13 +17,14 @@ import {
   parseScratchUrl,
   runReconcile,
 } from './reconcile-run.ts';
-import type { ReconcileOptions } from './reconcile-run.ts';
+import type { ReconcileOptions, ReconcileReport } from './reconcile-run.ts';
 import { createReconcileObjects, createReconcileStore } from './reconcile-store.ts';
 
 // OPS-restore-reconcile's command, bundled to dist/reconcile.js and run inside the worker's
 // container: node apps/worker/dist/reconcile.js --since <ISO> [--target live|scratch] [--apply].
 // The only file of the reconciliation that ends the process: 0 when the run finished with every
-// replay entry readable, 1 on a failure or an unreadable entry, 2 on a usage or setup refusal.
+// replay entry readable and in its place, 1 on a failure, an entry that was not, or a restore point
+// older than what is kept of ended sessions and lists of devices, 2 on a usage or setup refusal.
 // A scratch database's URL is read from standard input and never logged or printed.
 
 const STDIN_WAIT_MS = 30_000;
@@ -37,6 +39,13 @@ function errorClassOf(error: unknown): string {
     }
   }
   return 'Error';
+}
+
+/** Whether every entry of the log was read and found its place, and the log reached back far enough. */
+function isWhole({ invalidEntries, shortLogComplete, deviceLists }: ReconcileReport): boolean {
+  return (
+    invalidEntries === 0 && shortLogComplete && deviceLists.gap === 0 && deviceLists.refused === 0
+  );
 }
 
 async function flush(stream: NodeJS.WriteStream): Promise<void> {
@@ -135,7 +144,12 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
     await boss.start();
     const report = await runReconcile(
       {
-        store: createReconcileStore({ db, boss, enqueue: createEnqueue(boss) }),
+        store: createReconcileStore({
+          db,
+          boss,
+          enqueue: createEnqueue(boss),
+          checks: signatureChecks,
+        }),
         objects: createReconcileObjects({ backups: buckets.backups, media: buckets.media }),
         keys: loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS),
         compareNames: (asked) => compareNames({ db, keyLog, backups: buckets.backups, now }, asked),
@@ -144,7 +158,7 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
       },
       options,
     );
-    return report.invalidEntries > 0 ? 1 : 0;
+    return isWhole(report) ? 0 : 1;
   } catch (error) {
     // A pg error can name the host and the user: the class only.
     if (error instanceof ReconcileStepError) {

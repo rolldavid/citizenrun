@@ -186,6 +186,7 @@ export async function signUpWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+      enqueue: enqueueOf(deps),
     });
     await notePasskeyProof(tx, {
       sessionId: session.sessionId,
@@ -292,6 +293,7 @@ export async function signInWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+      enqueue: enqueueOf(deps),
     });
     await notePasskeyProof(tx, { sessionId: session.sessionId, credentialId: credential.id, now });
     return { userId, created: false, session, promoted };

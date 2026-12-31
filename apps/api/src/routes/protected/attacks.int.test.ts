@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import {
   captureOsEvents,
+  fakeBytes,
+  fakeHash,
+  fakePackage,
   getTestDb,
   idAt,
   insertBlock,
@@ -28,7 +31,6 @@ import {
   REJOINS_PER_DAY,
   WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
-import { fakeBytes, fakeHash } from '../../testing/fakes/signature-checks.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { asking, chatting as chattingOf } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';

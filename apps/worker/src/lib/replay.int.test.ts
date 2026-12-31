@@ -10,7 +10,12 @@ import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { headObject } from './bucket-ops.ts';
 import { InvalidReplayEntryError, writeReplayEntry } from './replay.ts';
-import type { DeletionReplayEntry, ModerationReplayEntry } from './replay.ts';
+import type {
+  DeletionReplayEntry,
+  DeviceListReplayEntry,
+  ModerationReplayEntry,
+  SessionReplayEntry,
+} from './replay.ts';
 
 const JOB_ID = '0195d2c4-7a10-7c3e-9a51-2f4c8b6d1e07';
 const AT = '2027-03-05T23:59:00.000Z';
@@ -34,6 +39,15 @@ const MODERATION: ModerationReplayEntry = {
   reason: 'under_18',
   at: AT,
 };
+
+const SESSION: SessionReplayEntry = {
+  v: 1,
+  kind: 'session_ended',
+  tokenHash: 'c'.repeat(64),
+  isClosed: true,
+  at: AT,
+};
+const DEVICES: DeviceListReplayEntry = { v: 1, kind: 'device_list', sealed: 'AAEC', at: AT };
 
 function text(bytes: Uint8Array | null): string | null {
   return bytes === null ? null : new TextDecoder().decode(bytes);
@@ -77,6 +91,16 @@ describe('the replay writer', () => {
     expect(second).toEqual(first);
   });
 
+  it('writes the end of a session and an entry of a list under prefixes of their own', async () => {
+    const backups = await getTestBucket('backups');
+    await writeReplayEntry(backups, 'replay/sessions', JOB_ID, SESSION);
+    await writeReplayEntry(backups, 'replay/devices', JOB_ID, DEVICES);
+    const written = async (prefix: string) =>
+      text(await getTestObject('backups', `${prefix}/2027-03-05/${JOB_ID}.json`));
+    expect(await written('replay/sessions')).toBe(JSON.stringify(SESSION));
+    expect(await written('replay/devices')).toBe(JSON.stringify(DEVICES));
+  });
+
   it('writes an under-13 finding, and no key for it without one', async () => {
     const backups = await getTestBucket('backups');
     const key = `replay/moderation/2027-03-05/${JOB_ID}.json`;
@@ -99,6 +123,18 @@ describe('the replay writer', () => {
       [
         'deletion under moderation',
         () => writeReplayEntry(backups, 'replay/moderation', JOB_ID, DELETION),
+      ],
+      [
+        'an end of a session that says whose it was',
+        () =>
+          writeReplayEntry(backups, 'replay/sessions', JOB_ID, {
+            ...SESSION,
+            userHash: USER_HASH,
+          } as SessionReplayEntry),
+      ],
+      [
+        'an entry of a list under sessions',
+        () => writeReplayEntry(backups, 'replay/sessions', JOB_ID, DEVICES),
       ],
       [
         'a user hash that is a uuid',

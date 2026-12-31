@@ -1,10 +1,16 @@
 import { createLogger } from '@citizenrun/shared';
-import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { keyedHash, loadKeyRing, sealBytes } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
-import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
+import { DEVICE_LIST_SEAL } from '../lib/replay.ts';
+import type {
+  DeletionReplayEntry,
+  ModerationReplayEntry,
+  SessionReplayEntry,
+} from '../lib/replay.ts';
 import {
   REPLAY_KEEP_DAYS,
+  noLists,
   parseReconcileArgs,
   parseScratchUrl,
   runReconcile,
@@ -132,6 +138,18 @@ function harness(world: World, ring: KeyRing = RING) {
     applyModeration(entry, userId, apply): Promise<ModerationOutcome> {
       record('applyModeration', entry, userId, apply);
       return Promise.resolve('applied');
+    },
+    endSession(entry, apply) {
+      record('endSession', entry, apply);
+      return Promise.resolve('applied');
+    },
+    replayDeviceLists(entries, apply) {
+      record('replayDeviceLists', entries, apply);
+      return Promise.resolve({ ...noLists(), applied: entries.length });
+    },
+    settleChats(since, apply) {
+      record('settleChats', since, apply);
+      return Promise.resolve({ packages: 1, pairings: 2, proofs: 3, marked: 4, copies: 5 });
     },
     scanLiveMedia(after, limit) {
       record('scanLiveMedia', after, limit);
@@ -291,7 +309,90 @@ describe('runReconcile', () => {
     expect(first('scanLiveMedia')).toBeGreaterThan(first('listTrashDates'));
     expect(
       calls.filter((call) => call.fn === 'listReplayKeys').map((call) => call.args[0]),
-    ).toEqual(['replay/deletions/', 'replay/moderation/']);
+    ).toEqual(['replay/deletions/', 'replay/moderation/', 'replay/sessions/', 'replay/devices/']);
+  });
+
+  it('ends sessions again, and reads no day from before the restore point', async () => {
+    const world = emptyWorld();
+    const ended = (sign: string, when: string): SessionReplayEntry => ({
+      v: 1,
+      kind: 'session_ended',
+      tokenHash: sign.repeat(64),
+      isClosed: true,
+      at: when,
+    });
+    const [early, late] = [ended('a', at(0)), ended('b', at(HOUR_MS))];
+    world.replay.set('replay/sessions/2027-03-10/late.json', late);
+    world.replay.set('replay/sessions/2027-03-09/early.json', early);
+    world.replay.set('replay/sessions/2027-03-09/before.json', ended('c', at(-MINUTE_MS)));
+    world.replay.set('replay/sessions/2027-03-08/old.json', ended('d', at(-DAY_MS)));
+    world.replay.set('replay/sessions/2027-03-10/wrong.json', { v: 1, kind: 'session_ended' });
+    const { lines, named, run } = harness(world);
+
+    const report = await run();
+
+    expect(named('endSession').map((call) => call.args)).toEqual([
+      [early, true],
+      [late, true],
+    ]);
+    expect(report.sessions).toEqual({ entries: 2, applied: 2, unchanged: 0 });
+    expect(report.invalidEntries).toBe(1);
+    // A folder from before the restore point is not even read.
+    expect(named('readReplayObject').map((call) => call.args[0])).not.toContain(
+      'replay/sessions/2027-03-08/old.json',
+    );
+    expect(lines.some((line) => line.includes('a'.repeat(64)))).toBe(false);
+  });
+
+  it('opens the entries of the lists and gives them by account, in the order they were made', async () => {
+    const world = emptyWorld();
+    const identity = '7'.repeat(96);
+    const entry = (accountId: string, number: number, when: string, label = DEVICE_LIST_SEAL) => ({
+      v: 1,
+      kind: 'device_list',
+      sealed: Buffer.from(
+        sealBytes(
+          RING,
+          'replay-seal',
+          Buffer.from(JSON.stringify({ accountId, identity, number, entry: 'AQI=' })),
+          label,
+        ),
+      ).toString('base64'),
+      at: when,
+    });
+    const put = (name: string, value: unknown) => world.replay.set(`replay/devices/${name}`, value);
+    put('2027-03-09/1.json', entry(USER_A, 3, at(MINUTE_MS)));
+    put('2027-03-09/2.json', entry(USER_A, 2, at(MINUTE_MS)));
+    put('2027-03-09/3.json', entry(USER_B, 1, at(0)));
+    put('2027-03-09/4.json', entry(USER_B, 9, at(-MINUTE_MS)));
+    put('2027-03-09/5.json', entry(USER_A, 4, at(MINUTE_MS), 'another'));
+    const { calls, lines, named, run } = harness(world);
+
+    const report = await run();
+
+    const given = (accountId: string, number: number, when: string) => ({
+      accountId,
+      identity,
+      number,
+      entry: Buffer.from([1, 2]),
+      at: new Date(when),
+    });
+    expect(named('replayDeviceLists').map((call) => call.args)).toEqual([
+      [[given(USER_B, 1, at(0))], true],
+      [[given(USER_A, 2, at(MINUTE_MS)), given(USER_A, 3, at(MINUTE_MS))], true],
+    ]);
+    expect(report.deviceLists).toEqual({ ...noLists(), entries: 3, applied: 3 });
+    expect(report.invalidEntries).toBe(1);
+    // The chats come last of all: what is emptied and marked is what the lists have left.
+    expect(calls.at(-1)).toEqual({ fn: 'settleChats', args: [SINCE, true] });
+    expect(report.chats).toEqual({ packages: 1, pairings: 2, proofs: 3, marked: 4, copies: 5 });
+    expect([...lines, JSON.stringify(report)].some((line) => line.includes(identity))).toBe(false);
+  });
+
+  it('says when the restore point is older than what is kept of sessions and lists', async () => {
+    const old = { since: new Date(NOW.getTime() - 29 * DAY_MS) };
+    expect((await harness(emptyWorld()).run(old)).shortLogComplete).toBe(false);
+    expect((await harness(emptyWorld()).run()).shortLogComplete).toBe(true);
   });
 
   it('cancels queued push and email notices from before since', async () => {
@@ -590,6 +691,9 @@ describe('runReconcile', () => {
       ['reconcile.step', 2],
       ['reconcile.step', 3],
       ['reconcile.step', 4],
+      ['reconcile.step', 5],
+      ['reconcile.step', 6],
+      ['reconcile.step', 7],
       ['reconcile.step', 8],
       ['reconcile.done', null],
     ]);

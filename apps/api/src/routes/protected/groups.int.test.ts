@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { fetchPresignedGet, getTestDb } from '@citizenrun/db/testing';
+import { fakeBytes, fetchPresignedGet, getTestDb } from '@citizenrun/db/testing';
 import { ChatsPageSchema } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -23,7 +23,6 @@ import {
 import type { Person } from '../../services/rooms/testing/world.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { fakeBytes } from '../../testing/fakes/signature-checks.ts';
 import { refused, waiting } from '../../testing/protected-chats.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 
