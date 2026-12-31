@@ -451,11 +451,15 @@ describe('the small parts', () => {
     expect(card.onStartOver).toHaveBeenCalledOnce();
     press('sealed.card-close');
     expect(card.onClose).toHaveBeenCalledOnce();
-    // While it is asked, nothing is given up.
-    await draw(<ChatsCardRow card={{ ...card, isBusy: true }} />);
+  });
+
+  it('gives nothing up while the chats are asked for anew', async () => {
+    const onStartOver = vi.fn();
+    const asks = { onAgain: vi.fn(), onStartOver, onClose: vi.fn() };
+    await draw(<ChatsCardRow card={{ kind: 'replaced', isBusy: true, ...asks }} />);
     expect(screen.getByTestId('sealed.card-again').getAttribute('aria-busy')).toBe('true');
     press('unlock.start-over');
-    expect(card.onStartOver).toHaveBeenCalledOnce();
+    expect(onStartOver).not.toHaveBeenCalled();
   });
 
   it('asks before a program is saved, by the name it really has', async () => {
