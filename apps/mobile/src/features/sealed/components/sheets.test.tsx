@@ -17,7 +17,7 @@ import { DetailsSheet } from './details-sheet';
 import { DevicesPage } from './devices-page';
 import { ExportBlock } from './export-block';
 import { loadSealedParts } from './layers';
-import { SaveFileDialog } from './questions';
+import { KeepChatsDialog, SaveFileDialog } from './questions';
 import { ScanningSheet } from './scanning-sheet';
 import { SyncSheet } from './sync-sheet';
 
@@ -241,6 +241,20 @@ describe('the small parts', () => {
     expect(text()).toContain('photogpj.exe can run on your device.');
     press('sealed.file-save');
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['signOut', 'Sign out'],
+    ['remove', 'Remove'],
+  ] as const)('asks before %s, and does only what was pressed', async (before, leave) => {
+    const [onClose, onKeep, onLeave] = [vi.fn(), vi.fn(), vi.fn()];
+    await draw(<KeepChatsDialog open={true} {...{ before, onClose, onKeep, onLeave }} />);
+    expect(text()).toContain("Don't lose your chats");
+    expect(screen.getByTestId('sealed.keep-leave').textContent).toBe(leave);
+    press('sealed.keep-chats');
+    expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 0, 0]);
+    press('sealed.keep-leave');
+    expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 1, 0]);
   });
 
   it('says how far the file of an export is', async () => {

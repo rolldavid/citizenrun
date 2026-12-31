@@ -111,6 +111,7 @@ export const sealed = {
     account: 'Open Account',
     recovery: "Don't lose your chats",
     protect: 'Keep them',
+    signOut: 'Sign out',
   },
   settings: {
     thisDevice: 'This device · added {{date}}',
