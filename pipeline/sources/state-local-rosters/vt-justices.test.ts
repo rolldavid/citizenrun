@@ -1,3 +1,4 @@
+import { NE_UNION_SCHOOL_BOARDS_VT } from './ne-union-school-boards.ts';
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
 import { VT_NOV_2026_WINNERS_ID } from './vt-nov-2026-winners.ts';
@@ -268,6 +269,7 @@ describe('Vermont justice register', () => {
         VT_DEMOCRATIC_STATE_COMMITTEE.key,
         VT_NOV_2026_WINNERS_ID,
         VT_SCHOOL_BOARDS_ID,
+        NE_UNION_SCHOOL_BOARDS_VT.key,
         VT_TOWN_MEETINGS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
         'civicpatch-verified-vt',

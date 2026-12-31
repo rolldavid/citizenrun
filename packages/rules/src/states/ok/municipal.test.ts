@@ -31,6 +31,7 @@ import {
   OK_MUNI_MEETING,
   OK_MUNI_MEETING_CYCLE,
   OK_MUNI_NONPARTISAN,
+  deriveOkAlternatingOfficerCycle,
   okMunicipalPart,
 } from './municipal.ts';
 
@@ -269,6 +270,26 @@ describe('Oklahoma municipal family', () => {
     // An even-year derived cycle never lands on the odd-year election.
     const even = withDerivedCycle(CLERK, fixtureDerivedCycle(2026, 4));
     expect([2026, 2027, 2030, 2031].flatMap((y) => contestsOf(even, y))).toEqual([]);
+  });
+
+  it('derives the alternating four-year odd-year cycle between statutory town clerk and treasurer (11 O.S. § 16-205)', () => {
+    expect(deriveOkAlternatingOfficerCycle({ knownRole: 'clerk', knownOddYear: 2027 })).toEqual({
+      pairedRole: 'treasurer',
+      first: 2029,
+      every: 4,
+      electionDate: '2029-04-03',
+    });
+    expect(deriveOkAlternatingOfficerCycle({ knownRole: 'treasurer', knownOddYear: 2025 })).toEqual(
+      {
+        pairedRole: 'clerk',
+        first: 2027,
+        every: 4,
+        electionDate: '2027-04-06',
+      },
+    );
+    expect(() =>
+      deriveOkAlternatingOfficerCycle({ knownRole: 'clerk', knownOddYear: 2026 }),
+    ).toThrow(RangeError);
   });
 
   it('the town meeting is held on the same day, and takes no papers', () => {

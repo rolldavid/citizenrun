@@ -378,15 +378,16 @@ describe('Louisiana pilot expansion', () => {
   it('offices whose election years no source gives have no contest and are counted (D-923)', () => {
     // Written by hand from the template: parish governing bodies outside Plaquemines Parish now
     // follow the gubernatorial cycle (9 October 2027), and municipalities with register-verified
-    // future term ends (Addis, Baker, Brusly, and Port Allen mayor) carry their verified cycles;
-    // offices with expired 2026 terms (Central, Zachary), mixed council ends (Port Allen council),
-    // or unanchored schedules remain unknown.
+    // future term ends (Addis, Baker, Brusly, and Port Allen mayor and their La. R.S. 33:381(B)
+    // elected chiefs of police) carry their verified cycles; offices with expired 2026 terms
+    // (Central, Zachary), mixed council ends (Port Allen council), or unanchored schedules remain
+    // unknown.
     const unknown: Record<string, number> = {
       'ebr-mayor-president': 1,
       'ebr-metropolitan-council': 12,
       'municipal-mayor': 2,
       'municipal-governing-body': 3,
-      'municipal-chief-of-police': 5,
+      'municipal-chief-of-police': 1,
       'public-service-commission': 5,
       'supreme-court': 7,
       'district-court-18': 1,
@@ -411,7 +412,7 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(54);
+    expect(run.expand.counts['election_years_unknown']).toBe(50);
     // West Baton Rouge Parish governing body and Parish President vote on 9 October 2027 (general 20 November) with 4-year terms.
     const wbrBoard = byTitle(
       WEST_BATON_ROUGE_PARISH,

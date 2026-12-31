@@ -360,7 +360,7 @@ describe('stateWindows', () => {
     const bucket = await fixtureBucket();
     const now = new Date('2027-02-20T06:00:00.000Z');
     const open = await openWindows(filingsRunContext({ bucket, now }), now);
-    expect(open.states).toEqual(new Set(['WA']));
+    expect(open.states).toEqual(new Set(['WA', 'PA']));
   });
 
   it('includes tracks with opening_basis not_set_by_law using petition_opens or lookback fallback', () => {
@@ -514,6 +514,13 @@ describe('2027 season table windows and calendar check', () => {
         closesOn: '2027-01-08',
         electionDate: '2027-05-18',
       },
+      {
+        state: 'PA',
+        jurisdictionKey: null,
+        opensOn: '2027-02-16',
+        closesOn: '2027-03-09',
+        electionDate: '2027-05-18',
+      },
     ]);
   });
 
@@ -567,6 +574,16 @@ describe('2027 season table windows and calendar check', () => {
         state: 'MA',
         authority: 'census:166526',
         electionDate: '2027-03-30',
+        electionKind: 'general',
+      },
+      {
+        state: 'PA',
+        electionDate: '2027-05-18',
+        electionKind: 'primary',
+      },
+      {
+        state: 'PA',
+        electionDate: '2027-11-02',
         electionKind: 'general',
       },
     ];

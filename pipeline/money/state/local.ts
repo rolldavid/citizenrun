@@ -68,6 +68,7 @@ export type JurisdictionName = {
   readonly source_key: string;
   readonly name: string;
   readonly kind?: string;
+  readonly population?: number | null;
 };
 
 /**
