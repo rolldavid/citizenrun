@@ -1,4 +1,10 @@
-import { insertBlock, insertPost, insertPostTag, insertUser, setUserDistricts } from '@citizenrun/db/testing';
+import {
+  insertBlock,
+  insertPost,
+  insertPostTag,
+  insertUser,
+  setUserDistricts,
+} from '@citizenrun/db/testing';
 import { ExploreItemPageSchema } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { expect, it, vi } from 'vitest';
@@ -65,7 +71,10 @@ it('holds no post, whoever wrote it, and no office that was taken down', async (
   if (gone === undefined || kept === undefined) throw new Error('There are no offices.');
   const [blocked, author] = [await insertUser(db), await insertUser(db)];
   for (const { id } of [blocked, author]) {
-    const post = await insertPost(db, { authorId: id, createdAt: new Date('2027-03-04T12:00:00Z') });
+    const post = await insertPost(db, {
+      authorId: id,
+      createdAt: new Date('2027-03-04T12:00:00Z'),
+    });
     await insertPostTag(db, { postId: post.id, targetType: 'office', targetId: kept.id });
   }
   await db.execute(sql`update offices set retired_at = ${NOW} where id = ${gone.id}::uuid`);
