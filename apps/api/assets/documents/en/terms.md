@@ -18,7 +18,7 @@ You may use a pseudonym: your handle and name do not have to be your legal name.
 
 ## Your content
 
-You own what you post. {{appName}} no longer takes posts and comments. Posts and comments you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. The privacy policy says how long posts and comments are kept. To have one deleted sooner, email {{supportEmail}} from the address on your account. By posting, you give us a worldwide, non-exclusive, royalty-free licence to host, store, copy, show and share your content as part of running the service, including photos a claimed candidate uploads to their page. The licence ends when you delete the content or your account, except for copies we must keep as the privacy policy explains.
+You own what you post. {{appName}} no longer takes posts and comments. Posts and comments you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. The privacy policy says how long posts and comments are kept. To have one deleted sooner, email {{supportEmail}} from the address on your account. By adding something to your profile or sending it in a group or discussion, you give us a worldwide, non-exclusive, royalty-free licence to host, store, copy, show and share your content as part of running the service, including photos a claimed candidate uploads to their page. Private chats are not part of it. The licence ends when you delete the content or your account, except for copies we must keep as the privacy policy explains.
 
 ## The content policy
 
