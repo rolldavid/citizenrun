@@ -529,6 +529,7 @@ const EXPECTED_OBJECTS = {
     'district_fallbacks',
     'district_display',
     'zip_centroids',
+    'zip_districts',
     'offices',
     'office_powers',
     'office_power_tops',
@@ -692,6 +693,8 @@ const EXPECTED_OBJECTS = {
     'district_fallbacks_pkey',
     'district_display_pkey',
     'zip_centroids_pkey',
+    'zip_districts_pkey',
+    'zip_districts_district',
     'offices_pkey',
     'office_powers_pkey',
     'office_power_tops_pkey',
@@ -996,6 +999,8 @@ const EXPECTED_OBJECTS = {
     'auth_challenges_session_id_check',
     'user_consents_kind_check',
     'user_consents_platform_check',
+    'user_districts_share_rank_check',
+    'user_districts_certain_outline_check',
     'reserved_handles_reason_check',
     'uploads_kind_check',
     'uploads_purpose_check',
@@ -1037,6 +1042,9 @@ const EXPECTED_OBJECTS = {
     'district_display_level_check',
     'zip_centroids_zip_check',
     'zip_centroids_state_check',
+    'zip_districts_zip_check',
+    'zip_districts_share_check',
+    'zip_districts_outline_check',
     'offices_slug_check',
     'offices_state_check',
     'offices_seats_check',
@@ -1283,6 +1291,7 @@ const EXPECTED_OBJECTS = {
     'district_fallbacks_pkey',
     'district_display_pkey',
     'zip_centroids_pkey',
+    'zip_districts_pkey',
     'offices_pkey',
     'office_powers_pkey',
     'office_power_tops_pkey',
@@ -1504,6 +1513,7 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   bundle_changes_bundle_id_fkey: 'c',
   user_districts_user_id_fkey: 'c',
   user_districts_district_id_fkey: 'c',
+  zip_districts_district_id_fkey: 'c',
   follows_follower_id_fkey: 'c',
   bookmarks_user_id_fkey: 'c',
   bookmarks_office_id_fkey: 'c',
@@ -6083,6 +6093,83 @@ describe('the restore key migration', () => {
         expect(await keyCount()).toBe(1);
         await client.query('delete from sessions where user_id = $1::uuid', [userId]);
         expect(await keyCount()).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the ZIP districts migration', () => {
+  it(
+    'applies on a database with places in it, which the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_zip_districts'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const [userId, placeId, one, two] = [newId(), newId(), newId(), newId()];
+      const refused = (statement: string, constraint: string) =>
+        expect(client.query(statement)).rejects.toMatchObject({ constraint });
+      try {
+        await client.query('insert into users (id) values ($1::uuid)', [userId]);
+        await client.query(
+          `insert into jurisdictions (id, source_key, kind, name, state, timezone)
+           values ($1::uuid, 'test:place', 'city', 'Fixture City', 'ZZ', 'America/New_York')`,
+          [placeId],
+        );
+        for (const id of [one, two]) {
+          await client.query(
+            `insert into districts (id, source_key, jurisdiction_id, level, name, geometry_quality)
+             values ($1::uuid, 'test:' || $1, $2::uuid, 'local', 'Fixture District', 'county_approx')`,
+            [id, placeId],
+          );
+        }
+        const keep = (id: string) =>
+          client.query(
+            `insert into user_districts (user_id, district_id) values ($1::uuid, $2::uuid)`,
+            [userId, id],
+          );
+        await keep(one);
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        await keep(two);
+        const { rows } = await client.query(
+          'select distinct share_rank, certain_outline from user_districts',
+        );
+        expect(rows).toEqual([{ share_rank: null, certain_outline: null }]);
+        const outline = '0'.repeat(16);
+        await client.query(
+          `insert into zip_districts (zip, district_id, share, outline) values ('00001', $1::uuid, 1, $2)`,
+          [one, outline],
+        );
+        await refused('update zip_districts set share = 0', 'zip_districts_share_check');
+        await refused('update zip_districts set share = 1.1', 'zip_districts_share_check');
+        await refused(`update zip_districts set zip = '0000a'`, 'zip_districts_zip_check');
+        await refused(`update zip_districts set outline = 'z'`, 'zip_districts_outline_check');
+        await refused(
+          'update user_districts set share_rank = 0',
+          'user_districts_share_rank_check',
+        );
+        await refused(
+          `update user_districts set certain_outline = '${outline}'`,
+          'user_districts_certain_outline_check',
+        );
+        await client.query('delete from districts where id = $1::uuid', [one]);
+        expect((await client.query('select 1 from zip_districts')).rowCount).toBe(0);
       } finally {
         await client.end();
       }

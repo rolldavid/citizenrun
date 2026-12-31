@@ -13,6 +13,7 @@ import {
   numeric,
   pgTable,
   primaryKey,
+  real,
   smallint,
   text,
   timestamp,
@@ -333,3 +334,33 @@ export const zipCentroids = pgTable(
 
 export type ZipCentroidRow = typeof zipCentroids.$inferSelect;
 export type NewZipCentroidRow = typeof zipCentroids.$inferInsert;
+
+/**
+ * How much of the land of a ZIP code's area lies in each district (T-zip_districts). `outline` is the
+ * start of the `geom_hash` the share was worked out for: a row whose district has another outline by
+ * now says nothing. Written only by J-zip_shares.load.
+ */
+export const zipDistricts = pgTable(
+  'zip_districts',
+  {
+    zip: char('zip', { length: 5 }).notNull(),
+    districtId: uuid('district_id').notNull(),
+    share: real('share').notNull(),
+    outline: char('outline', { length: 16 }).notNull(),
+  },
+  (table) => [
+    primaryKey({ name: 'zip_districts_pkey', columns: [table.zip, table.districtId] }),
+    foreignKey({
+      name: 'zip_districts_district_id_fkey',
+      columns: [table.districtId],
+      foreignColumns: [districts.id],
+    }).onDelete('cascade'),
+    index('zip_districts_district').on(table.districtId),
+    check('zip_districts_zip_check', sql`${table.zip} ~ '^[0-9]{5}$'`),
+    check('zip_districts_share_check', sql`${table.share} > 0 and ${table.share} <= 1`),
+    check('zip_districts_outline_check', sql`${table.outline} ~ '^[0-9a-f]{16}$'`),
+  ],
+);
+
+export type ZipDistrictRow = typeof zipDistricts.$inferSelect;
+export type NewZipDistrictRow = typeof zipDistricts.$inferInsert;

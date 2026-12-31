@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  char,
   check,
   foreignKey,
   index,
@@ -9,6 +10,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -422,14 +424,19 @@ export type UserIssueRow = typeof userIssues.$inferSelect;
 export type NewUserIssueRow = typeof userIssues.$inferInsert;
 
 /**
- * The districts a user lives in: ids only, never the point or the address they came from; private
- * to the user (T-user_districts).
+ * The districts a user lives in: ids only, never the point, the ZIP code or the address they came
+ * from; private to the user (T-user_districts). Of a ZIP code (D-1233) two things are kept, never a
+ * share: `share_rank` orders its districts, the one with the largest part of it first, and
+ * `certain_outline` marks one that held it whole, with the start of the `geom_hash` it had then. Both
+ * are null for a place that was not measured.
  */
 export const userDistricts = pgTable(
   'user_districts',
   {
     userId: uuid('user_id').notNull(),
     districtId: uuid('district_id').notNull(),
+    shareRank: smallint('share_rank'),
+    certainOutline: char('certain_outline', { length: 16 }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -445,6 +452,11 @@ export const userDistricts = pgTable(
       foreignColumns: [districts.id],
     }).onDelete('cascade'),
     index('user_districts_district').on(table.districtId),
+    check('user_districts_share_rank_check', sql`${table.shareRank} >= 1`),
+    check(
+      'user_districts_certain_outline_check',
+      sql`${table.certainOutline} is null or ${table.shareRank} is not null`,
+    ),
   ],
 );
 
