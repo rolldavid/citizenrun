@@ -72,11 +72,14 @@ function SentenceLink({ href, external, role, testID, children }: SentenceLinkPr
 }
 
 /**
- * The sentence of a refusal. A refusal with no code, and the one code whose sentence holds a date
+ * The sentence of a refusal. A refusal with no code, and a code whose sentence holds a date
  * this sheet does not have, read the generic sentence.
  */
 function errorText(code: ErrorCode | null, t: AgreementsT): string {
-  return code === null || code === 'handle_change_too_soon'
+  return code === null ||
+    code === 'handle_change_too_soon' ||
+    code === 'way_in_too_new' ||
+    code === 'way_in_waiting'
     ? t('errors:generic')
     : t(`errors:${code}`);
 }

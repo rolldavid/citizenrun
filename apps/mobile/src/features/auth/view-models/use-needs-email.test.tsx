@@ -41,6 +41,11 @@ describe('needsEmail', () => {
     ['an address', { email: 'fixture@example.test' }, false],
     ['Google', { signInMethods: ['google'] }, false],
     ['no passkey', { passkeyCount: 0, signInMethods: ['apple'] }, false],
+    [
+      'a new way in that waits',
+      { waitingWayIn: { kind: 'email', startsAt: '2027-01-22T12:00:00.000Z', askedHere: true } },
+      false,
+    ],
   ] as const)('%s', (_name, over, expected) => {
     const { signInMethods = [], ...rest } = { signInMethods: undefined, ...over };
     const me = fixtureMe({ ...ALONE, ...rest, signInMethods: [...signInMethods] });

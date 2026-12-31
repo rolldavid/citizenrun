@@ -28,6 +28,13 @@ import { giveWayToSignIn } from './running-logout';
 
 export type SignInIntent = 'sign_in' | 'reauth';
 
+/** What a sign-in again is made for (D-1235): `account`, `email`, `google` or `passkey:<id>`. */
+export type Confirms = string | null;
+
+function confirmsBody(confirms: Confirms | undefined): { confirms?: string } {
+  return confirms === null || confirms === undefined ? {} : { confirms };
+}
+
 /** The wait a refusal carries (Retry-After), else null. */
 export function retryAfterOf(failure: ApiFailure): number | null {
   return failure.kind === 'api' ? failure.retryAfterSeconds : null;
@@ -55,11 +62,14 @@ export function verifyEmailCode(body: {
   pendingToken: string;
   code: string;
   intent: SignInIntent | 'add_email';
+  confirms?: Confirms;
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
-  const { signup, ...rest } = body;
+  const { signup, confirms, ...rest } = body;
   giveWayToSignIn();
-  return attempt(() => verifyEmailSignIn({ ...rest, ...signupBody(signup) }));
+  return attempt(() =>
+    verifyEmailSignIn({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
+  );
 }
 
 // E-AUTH-03
@@ -74,11 +84,14 @@ export function postAppleToken(body: {
   nonce: string;
   name?: { givenName: string | null; familyName: string | null };
   intent: SignInIntent;
+  confirms?: Confirms;
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
-  const { signup, ...rest } = body;
+  const { signup, confirms, ...rest } = body;
   giveWayToSignIn();
-  return attempt(() => signInWithApple({ ...rest, ...signupBody(signup) }));
+  return attempt(() =>
+    signInWithApple({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
+  );
 }
 
 // E-AUTH-06
@@ -86,11 +99,14 @@ export function postAppleHandoff(body: {
   code: string;
   nonce: string;
   intent: SignInIntent;
+  confirms?: Confirms;
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
-  const { signup, ...rest } = body;
+  const { signup, confirms, ...rest } = body;
   giveWayToSignIn();
-  return attempt(() => appleSignInHandoff({ ...rest, ...signupBody(signup) }));
+  return attempt(() =>
+    appleSignInHandoff({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
+  );
 }
 
 // E-AUTH-08
@@ -98,11 +114,14 @@ export function postGoogleToken(body: {
   idToken: string;
   nonce: string;
   intent: SignInIntent;
+  confirms?: Confirms;
   signup?: SignupDetails;
 }): Promise<Outcome<SessionInfo>> {
-  const { signup, ...rest } = body;
+  const { signup, confirms, ...rest } = body;
   giveWayToSignIn();
-  return attempt(() => signInWithGoogle({ ...rest, ...signupBody(signup) }));
+  return attempt(() =>
+    signInWithGoogle({ ...rest, ...confirmsBody(confirms), ...signupBody(signup) }),
+  );
 }
 
 // D-1231
@@ -117,9 +136,11 @@ export function postPasskey(body: {
   challenge: string;
   credential: PasskeyAssertion;
   intent: SignInIntent;
+  confirms?: Confirms;
 }): Promise<Outcome<SessionInfo>> {
+  const { confirms, ...rest } = body;
   giveWayToSignIn();
-  return attempt(() => signInWithPasskey(body));
+  return attempt(() => signInWithPasskey({ ...rest, ...confirmsBody(confirms) }));
 }
 
 // D-1231

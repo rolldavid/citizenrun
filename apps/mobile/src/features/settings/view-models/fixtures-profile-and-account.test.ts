@@ -146,6 +146,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'accountLongText',
         'accountPasskeys',
         'accountPasskeyOnly',
+        'accountRemoveSignIn',
+        'accountWaiting',
         'accountNoEmail',
         'accountEmailBounced',
         'accountAddEmailCode',

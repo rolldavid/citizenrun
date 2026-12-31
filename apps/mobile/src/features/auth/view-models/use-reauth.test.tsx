@@ -236,6 +236,44 @@ describe('useReauth', () => {
     expect(action).toHaveBeenCalledTimes(1);
   });
 
+  it('tells the server what the sign-in is for, and forgets it at the next one', async () => {
+    const hook = render();
+    act(() => {
+      hook.result.current.openFor(action, 'google');
+    });
+    expect(hook.result.current.vm.confirms).toBe('google');
+    act(() => {
+      hook.result.current.vm.onSendCode();
+    });
+    await settle();
+    submitCode(hook);
+    await settle();
+    await openAndSendCode(hook);
+    submitCode(hook);
+    await settle();
+    expect(
+      stub.requests.filter(({ path }) => path === '/v1/auth/email/verify').map(({ body }) => body),
+    ).toEqual([
+      { pendingToken: PENDING, code: '123456', intent: 'reauth', confirms: 'google' },
+      { pendingToken: PENDING, code: '123456', intent: 'reauth' },
+    ]);
+  });
+
+  it('offers a new way in only to whoever has passkeys alone and no new one waiting', () => {
+    const alone = { signInMethods: [], email: null, passkeyCount: 1 } satisfies Partial<Me>;
+    const lostOf = (me: Partial<Me>) => render(fixtureMe(me)).result.current.vm.onLost;
+    // Also in a browser that has no passkeys: there an address is the way.
+    expect(lostOf(alone)).not.toBeNull();
+    expect(lostOf({ ...alone, email: 'fixture@example.test' })).toBeNull();
+    expect(lostOf({ ...alone, signInMethods: ['google'] })).toBeNull();
+    const waitingWayIn = {
+      kind: 'email',
+      startsAt: '2027-01-22T12:00:00.000Z',
+      askedHere: false,
+    } as const;
+    expect(lostOf({ ...alone, waitingWayIn })).toBeNull();
+  });
+
   it('reports a different account', async () => {
     answerVerify(apiError(409, 'reauth_mismatch'));
     const hook = render();

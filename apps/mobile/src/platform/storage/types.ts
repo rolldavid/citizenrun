@@ -44,6 +44,7 @@ export type GoogleRedirectRecord = {
   state: string;
   intent: 'sign_in' | 'reauth';
   back: string | null; // a path of the app
+  confirms?: string; // what a sign-in again is made for (D-1235)
   startedAt: string; // ISO 8601 UTC instant of the press
 };
 
@@ -88,6 +89,7 @@ export type StorageEntries = {
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once
+  'wayIn.told': string; // user data; the new way in that this device has told of, by the instant it works from
   'google.redirect': GoogleRedirectRecord; // web; visit scope; taken as the page comes back
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over

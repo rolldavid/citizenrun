@@ -5,7 +5,12 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
 import { activityFixtures } from '@/features/activity/fixtures';
-import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import {
+  reauthFixtures,
+  signInFixtures,
+  wayInRequestedFixtures,
+  welcomeFixtures,
+} from '@/features/auth/fixtures';
 import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import {
@@ -333,6 +338,7 @@ describe('the registry', () => {
       welcome: Object.keys(welcomeFixtures).sort(),
       'sign-in': Object.keys(signInFixtures).sort(),
       'sign-in-reauth': Object.keys(reauthFixtures).sort(),
+      'way-in-requested': Object.keys(wayInRequestedFixtures).sort(),
       'onboarding-photo': Object.keys(photoFixtures).sort(),
       'onboarding-handle': Object.keys(handleFixtures).sort(),
       'onboarding-issues': Object.keys(issuesFixtures).sort(),

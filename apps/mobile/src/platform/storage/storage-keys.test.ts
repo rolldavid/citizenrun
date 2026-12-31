@@ -57,6 +57,7 @@ describe('storage keys', () => {
       'session.ending',
       'session.epoch',
       'theme',
+      'wayIn.told',
     ]);
     expectTypeOf<StorageKey>().toEqualTypeOf<
       | 'theme'
@@ -73,6 +74,7 @@ describe('storage keys', () => {
       | 'chats.addedSeen'
       | 'privateChats.listSeen'
       | 'passkey.used'
+      | 'wayIn.told'
       | 'google.redirect'
       | 'session.epoch'
       | 'session.ending'
@@ -166,8 +168,11 @@ describe('storage keys', () => {
     expect(rule.isExpired()).toBe(false);
   });
 
-  it('what was told of the own devices goes with the person', () => {
-    const rule = STORAGE_KEY_RULES['privateChats.listSeen'];
+  it.each([
+    ['the own devices', 'privateChats.listSeen'],
+    ['a new way in that was asked for', 'wayIn.told'],
+  ] as const)('what was told of %s goes with the person', (_what, key) => {
+    const rule = STORAGE_KEY_RULES[key];
     expect(rule).toMatchObject({ scope: 'persistent', userData: true });
     expect(rule.isValid(NOW.toISOString())).toBe(true);
     expect(rule.isValid('soon')).toBe(false);
@@ -233,6 +238,7 @@ describe('storage keys', () => {
       'emoji.recent',
       'action.pending',
       'chats.addedSeen',
+      'wayIn.told',
       'privateChats.listSeen',
     ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');

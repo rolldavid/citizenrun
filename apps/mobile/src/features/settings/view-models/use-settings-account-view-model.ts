@@ -14,23 +14,20 @@ type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'
 
 function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
   const removable = removableWays(me);
-  const { offered, change, errorCode, addPasskey, prepareTouch, removePasskey, removeMethod } =
-    waysIn;
+  const { offered, change, error, removed, addPasskey, removePasskey, removeMethod } = waysIn;
+  const waiting = me.waitingWayIn;
   return {
     passkeys: waysIn.passkeys.map(({ id, manager, createdAt }) => ({
       id,
       manager,
       createdAt,
-      // It takes the touch of a passkey, which this browser may not have.
-      onRemove:
-        offered && removable.passkey
-          ? () => {
-              removePasskey(id);
-            }
-          : null,
+      onRemove: removable.passkey
+        ? () => {
+            removePasskey(id);
+          }
+        : null,
     })),
     onAddPasskey: offered ? addPasskey : null,
-    onAskRemovePasskey: prepareTouch,
     onRemoveEmail: removable.email
       ? () => {
           removeMethod('email');
@@ -42,7 +39,12 @@ function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
         }
       : null,
     change,
-    errorCode,
+    error,
+    removed,
+    waiting:
+      waiting === null
+        ? null
+        : { kind: waiting.kind, startsAt: waiting.startsAt, onCancel: waysIn.cancelWaiting },
   };
 }
 

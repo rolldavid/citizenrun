@@ -28,6 +28,9 @@ const REAUTH_CLOSED = {
   onPasskey: null,
   onSendCode: noop,
   onClose: noop,
+  confirms: null,
+  onLost: null,
+  lost: null,
   providersBusy: false,
   appleButton: null,
   googleButton: null,
@@ -38,11 +41,12 @@ const REAUTH_CLOSED = {
 const WAYS: Ways = {
   passkeys: [],
   onAddPasskey: noop,
-  onAskRemovePasskey: noop,
   onRemoveEmail: null,
   onRemoveGoogle: null,
   change: null,
-  errorCode: null,
+  error: null,
+  removed: null,
+  waiting: null,
 };
 
 const PASSKEYS: Ways['passkeys'] = [
@@ -104,6 +108,40 @@ export const accountPasskeyOnly = readyWith(
   CLOSED,
   LOGOUT_ALL_IDLE,
   { ...WAYS, passkeys: PASSKEYS.slice(0, 1).map((row) => ({ ...row, onRemove: null })) },
+) satisfies SettingsAccountViewModel;
+
+/** "Remove" was pressed at Google's row: the sign-in is made for it. */
+export const accountRemoveSignIn = {
+  ...accountWithEmail,
+  data: {
+    ...accountWithEmail.data,
+    me: fixtureMe({ signInMethods: ['email', 'google'], passkeyCount: 1 }),
+    ways: { ...WAYS, passkeys: PASSKEYS.slice(0, 1), onRemoveGoogle: noop },
+    reauth: {
+      ...REAUTH_CLOSED,
+      open: true,
+      methods: ['email'],
+      onPasskey: noop,
+      confirms: 'google',
+    },
+  },
+} satisfies SettingsAccountViewModel;
+
+/** The passkey is lost, and a new way in was asked for. */
+export const accountWaiting = readyWith(
+  fixtureMe({
+    email: null,
+    signInMethods: [],
+    passkeyCount: 1,
+    waitingWayIn: { kind: 'email', startsAt: '2027-01-22T12:00:00.000Z', askedHere: true },
+  }),
+  CLOSED,
+  LOGOUT_ALL_IDLE,
+  {
+    ...WAYS,
+    passkeys: PASSKEYS.slice(0, 1).map((row) => ({ ...row, onRemove: null })),
+    waiting: { kind: 'email', startsAt: '2027-01-22T12:00:00.000Z', onCancel: noop },
+  },
 ) satisfies SettingsAccountViewModel;
 
 export const accountNoEmail = readyWith(noEmail()) satisfies SettingsAccountViewModel;

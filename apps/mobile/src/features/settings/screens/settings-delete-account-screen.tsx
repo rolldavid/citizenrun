@@ -28,7 +28,7 @@ export function SettingsDeleteAccountScreenView({
 }: {
   vm: SettingsDeleteViewModel;
 }): JSX.Element {
-  const { t } = useTranslation(SETTINGS_NAMESPACES);
+  const { t, i18n } = useTranslation(SETTINGS_NAMESPACES);
   const deleted = vm.status === 'ready' && vm.data.status === 'deleted';
 
   useToastOn(deleted, { kind: 'success', text: t('settings:delete.done') });
@@ -42,7 +42,14 @@ export function SettingsDeleteAccountScreenView({
       testID="settings.delete"
       footer={(data, stale) => (
         <SettingsFooter
-          error={data.errorCode === null ? null : errorText(data.errorCode, t)}
+          error={
+            data.error === null
+              ? null
+              : errorText(data.error.code, t, {
+                  seconds: data.error.retryAfterSeconds,
+                  locale: i18n.language,
+                })
+          }
           variant="destructive"
           button={
             stale

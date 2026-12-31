@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import { CodeControl, verifyButton } from '@/features/auth/components/code-control';
+import { LostPasskeyChoice, useLostPasskeyAddress } from '@/features/auth/components/lost-passkey';
 import { signInNoticeText } from '@/features/auth/components/notice-text';
 import { ProviderOptions } from '@/features/auth/components/provider-options';
 import type { ReauthViewModel } from '@/features/auth/view-models/reauth.types';
@@ -19,6 +20,7 @@ type Code = NonNullable<ReauthViewModel['code']>;
 // The sheet's title has as much room under it already.
 const CONTROL: ViewStyle = { marginTop: space.x2 };
 const NOTICE: ViewStyle = { marginBottom: space.x4 };
+const LOST: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 
 /**
  * The digits typed so far. A code that turned out wrong is typed again from the first box, and
@@ -37,15 +39,18 @@ function useDigits(status: Code['status'] | null): [string, (value: string) => v
 }
 
 /**
- * The re-authentication sheet: a fresh sign-in before an export or a deletion, by the ways
- * the account itself signs in. The email option sends a code to the account's own address, so the
- * sheet never asks for one. Once a code was sent, the six boxes stand in place of the options.
+ * The re-authentication sheet: a fresh sign-in before what needs one, by the ways the account itself
+ * signs in; `title` says what for. The email option sends a code to the account's own address, so the
+ * sheet never asks for one. Once a code was sent, the six boxes stand in place of the options. Whoever
+ * has lost the passkey that is their only way in asks for a new one here (D-1235).
  */
-export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
-  const { code } = vm;
+export function ReauthSheet({ vm, title }: { vm: ReauthViewModel; title?: string }): JSX.Element {
+  const { t, i18n } = useTranslation(AUTH_NAMESPACES);
+  const { lost, onLost } = vm;
+  const { code, notice: said } = lost ?? vm;
   const [digits, setDigits] = useDigits(vm.open && code !== null ? code.status : null);
-  const notice = vm.notice === null ? null : signInNoticeText(vm.notice, t);
+  const address = useLostPasskeyAddress(lost);
+  const notice = said === null ? null : signInNoticeText(said, t, i18n.language);
 
   const appleButton = vm.methods.includes('apple') ? vm.appleButton : null;
   const googleButton = vm.methods.includes('google') ? vm.googleButton : null;
@@ -54,9 +59,11 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
     <Sheet
       open={vm.open}
       onClose={vm.onClose}
-      title={t('auth:reauth.title')}
+      title={lost === null ? (title ?? t('auth:reauth.title')) : t('auth:lost.title')}
       footer={
-        code === null ? undefined : (
+        code === null ? (
+          (address.button ?? undefined)
+        ) : (
           <Button
             variant="primary"
             fullWidth={true}
@@ -80,6 +87,8 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
             onChangeText={setDigits}
             testIDs={{ field: 'auth.code-field' }}
           />
+        ) : lost !== null ? (
+          (address.field ?? <LostPasskeyChoice vm={lost} />)
         ) : (
           <ProviderOptions
             appleButton={appleButton}
@@ -97,6 +106,17 @@ export function ReauthSheet({ vm }: { vm: ReauthViewModel }): JSX.Element {
             }
             busy={vm.providersBusy}
           />
+        )}
+        {lost !== null || onLost === null ? null : (
+          <View style={LOST}>
+            <Button
+              variant="quiet"
+              label={t('auth:reauth.lost')}
+              onPress={onLost}
+              disabled={vm.providersBusy}
+              testID="auth.reauth-lost"
+            />
+          </View>
         )}
       </View>
     </Sheet>

@@ -3,8 +3,10 @@ import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
+import type { Outcome } from '@/lib/view-models/query';
 
 import { requestEmailCode, retryAfterOf, verifyEmailCode } from '../data/sign-in-requests';
+import type { Confirms } from '../data/sign-in-requests';
 
 import { emailCodeReducer, INITIAL_EMAIL_CODE_STATE } from './email-code.machine';
 import type { SignInViewModel } from './sign-in.types';
@@ -25,14 +27,35 @@ const CODE_REFUSALS: ReadonlySet<string> = new Set([
   'code_expired',
 ]);
 
+export type CodeProof = { pendingToken: string; code: string };
+
+type CodeFlowOptions<T> = {
+  verify: (proof: CodeProof) => Promise<Outcome<T>>;
+  onVerified: (answer: T) => void;
+  /** Whether the person types an address here; else it is the account's own. */
+  takesAddress: boolean;
+  /** Where the last sign-in is too long ago: `again` sends the same code once more, which is not spent. */
+  onRecentSignInRequired?: (again: () => void) => void;
+};
+
 /** The email code outside SCR-sign-in: the re-authentication sheet and "Add an email" (D-245). */
 export function useEmailCodeFlow(options: {
   intent: 'reauth' | 'add_email';
+  confirms?: Confirms;
   onVerified: (info: SessionInfo) => void;
-  /** 'add_email' where the last sign-in is too long ago: `again` sends the same code once more, which is not spent. */
   onRecentSignInRequired?: (again: () => void) => void;
 }): EmailCodeFlow {
-  const { intent, onVerified, onRecentSignInRequired } = options;
+  const { intent, confirms = null, ...rest } = options;
+  return useCodeFlow({
+    ...rest,
+    takesAddress: intent === 'add_email',
+    verify: (proof) => verifyEmailCode({ ...proof, intent, confirms }),
+  });
+}
+
+/** An address, the code sent to it, and what takes the two. */
+export function useCodeFlow<T>(options: CodeFlowOptions<T>): EmailCodeFlow {
+  const { verify, takesAddress, onVerified, onRecentSignInRequired } = options;
   const [machine, dispatch] = useReducer(emailCodeReducer, INITIAL_EMAIL_CODE_STATE);
   const [isOpen, setOpen] = useState(false);
   const [refusal, setRefusal] = useState<ErrorCode | null>(null);
@@ -87,7 +110,7 @@ export function useEmailCodeFlow(options: {
     setRefusal(null);
     dispatch({ type: 'codeSubmitted' });
     void (async () => {
-      const outcome = await verifyEmailCode({ pendingToken: challenge.pendingToken, code, intent });
+      const outcome = await verify({ pendingToken: challenge.pendingToken, code });
       if (current !== generation.current) return;
       inFlight.current = false;
       if (outcome.ok) {
@@ -101,12 +124,12 @@ export function useEmailCodeFlow(options: {
         return;
       }
       // The address cannot be added; another one can.
-      if (intent === 'add_email' && (refused === 'email_in_use' || refused === 'account_banned')) {
+      if (takesAddress && (refused === 'email_in_use' || refused === 'account_banned')) {
         dispatch({ type: 'changeEmail' });
         dispatch({ type: 'emailFailed', code: refused, retryAfterSeconds: null });
         return;
       }
-      if (intent === 'reauth' && refused === 'reauth_mismatch') {
+      if (!takesAddress && refused === 'reauth_mismatch') {
         dispatch({ type: 'changeEmail' });
         setRefusal(refused);
         return;

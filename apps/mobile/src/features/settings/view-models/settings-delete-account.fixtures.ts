@@ -16,6 +16,9 @@ const REAUTH_CLOSED = {
   onPasskey: null,
   onSendCode: noop,
   onClose: noop,
+  confirms: null,
+  onLost: null,
+  lost: null,
   providersBusy: false,
   appleButton: null,
   googleButton: null,
@@ -29,7 +32,7 @@ function readyWith(data: Partial<Data> = {}, stale = false): Ready {
     data: {
       me: fixtureMe(),
       status: 'idle',
-      errorCode: null,
+      error: null,
       reauth: REAUTH_CLOSED,
       exportHref: '/settings/export',
       onAskDelete: noop,
@@ -65,7 +68,12 @@ export const deleteReauth = readyWith({
 export const deleteDeleting = readyWith({ status: 'deleting' }) satisfies SettingsDeleteViewModel;
 
 export const deleteError = readyWith({
-  errorCode: 'unavailable',
+  error: { code: 'unavailable', retryAfterSeconds: null },
+}) satisfies SettingsDeleteViewModel;
+
+/** The way in that was used is younger than seven days. */
+export const deleteTooNew = readyWith({
+  error: { code: 'way_in_too_new', retryAfterSeconds: 3 * 86_400 },
 }) satisfies SettingsDeleteViewModel;
 
 export const deleteSuspended = readyWith({ me: SUSPENDED }) satisfies SettingsDeleteViewModel;

@@ -4,12 +4,13 @@ import { useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
-import { currentPath } from '@/lib/navigation';
+import { currentPath, navigateTo } from '@/lib/navigation';
 
 import { startSession } from '../data/session-start';
 
 import type { ReauthViewModel } from './reauth.types';
 import { useEmailCodeFlow } from './use-email-code-flow';
+import { useLostPasskey } from './use-lost-passkey';
 import { usePasskey } from './use-passkey';
 import { useProviders } from './use-providers';
 import type { ProviderAttempt } from './use-providers';
@@ -20,8 +21,11 @@ export type Reauth = {
   vm: ReauthViewModel;
   /** Runs `action` now when `until` (Me.session.sensitiveActionsUntil) is in the future; else opens the sheet first. */
   run: (until: string | null, action: () => void) => void;
-  /** Opens the sheet and runs `action` once after a successful sign-in (a 403 recent_sign_in_required). */
-  openFor: (action: () => void) => void;
+  /**
+   * Opens the sheet and runs `action` once after a successful sign-in (a 403 recent_sign_in_required).
+   * `confirms` tells the server what the sign-in is for, where only one made for it will do (D-1235).
+   */
+  openFor: (action: () => void, confirms?: string) => void;
 };
 
 /** The re-authentication sheet: a sign-in with intent 'reauth'. */
@@ -31,6 +35,8 @@ export function useReauth(): Reauth {
   const [open, setOpen] = useState(false);
   const [providerNotice, setProviderNotice] = useState<ReauthViewModel['notice']>(null);
   const held = useRef<(() => void) | null>(null);
+  // It stays as the sheet closes, whose title is still seen.
+  const [confirms, setConfirms] = useState<string | null>(null);
 
   const onVerified = (info: SessionInfo): void => {
     void (async () => {
@@ -46,7 +52,7 @@ export function useReauth(): Reauth {
     })();
   };
 
-  const flow = useEmailCodeFlow({ intent: 'reauth', onVerified });
+  const flow = useEmailCodeFlow({ intent: 'reauth', confirms, onVerified });
 
   const onStart = (): void => {
     setProviderNotice(null);
@@ -68,6 +74,7 @@ export function useReauth(): Reauth {
   const [isPasskeyAsked, setPasskeyAsked] = useState(false);
   const passkeys = usePasskey({
     intent: 'reauth',
+    confirms,
     enabled: open && hasPasskey,
     onStart: () => {
       setPasskeyAsked(true);
@@ -83,6 +90,7 @@ export function useReauth(): Reauth {
 
   const providers = useProviders({
     intent: 'reauth',
+    confirms,
     enabled: open,
     disabled: flow.email.status === 'sending' || isPasskeyAsked,
     // Google's own page leads back to this one, where the person presses again what they wanted.
@@ -92,9 +100,27 @@ export function useReauth(): Reauth {
     onAttempt,
   });
 
-  const openFor = (action: () => void): void => {
-    held.current = action;
+  const close = (): void => {
+    setOpen(false);
+    passkeys.stop();
+    held.current = null;
     flow.close();
+  };
+
+  // A new way in was asked for: the page of the ways in says from when it works.
+  const lost = useLostPasskey({
+    me,
+    onAsked: () => {
+      close();
+      navigateTo('/settings/account');
+    },
+  });
+
+  const openFor = (action: () => void, what?: string): void => {
+    held.current = action;
+    setConfirms(what ?? null);
+    flow.close();
+    lost.stop();
     setProviderNotice(null);
     setOpen(true);
   };
@@ -132,12 +158,10 @@ export function useReauth(): Reauth {
         setProviderNotice(null);
         flow.sendTo(email);
       },
-      onClose: () => {
-        setOpen(false);
-        passkeys.stop();
-        held.current = null;
-        flow.close();
-      },
+      onClose: close,
+      confirms,
+      onLost: lost.begin,
+      lost: lost.vm,
       providersBusy: providers.busy || isPasskeyAsked,
       // D-455: before any other rule
       appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,

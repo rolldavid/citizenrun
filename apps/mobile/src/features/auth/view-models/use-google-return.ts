@@ -2,7 +2,7 @@ import { START_PATH } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 
-import { handToSignIn } from '@/lib/google-answer';
+import { handConfirmed, handToSignIn } from '@/lib/google-answer';
 import { replaceWith, signInHref } from '@/lib/navigation';
 import { failureCode } from '@/lib/view-models/query';
 
@@ -44,7 +44,7 @@ export function useGoogleReturn(): GoogleReturnViewModel {
       replaceWith(answer.back === null ? '/sign-in' : signInHref(answer.back));
       return;
     }
-    const { result, nonce, back } = answer;
+    const { result, nonce, back, confirms } = answer;
     if (result.kind === 'cancelled') {
       replaceWith(back ?? START_PATH);
       return;
@@ -52,7 +52,7 @@ export function useGoogleReturn(): GoogleReturnViewModel {
     void (async () => {
       const outcome =
         result.kind === 'token'
-          ? await postGoogleToken({ idToken: result.idToken, nonce, intent: 'reauth' })
+          ? await postGoogleToken({ idToken: result.idToken, nonce, intent: 'reauth', confirms })
           : null;
       if (outcome === null) {
         setNotice({ code: 'generic', retryAfterSeconds: null });
@@ -67,6 +67,8 @@ export function useGoogleReturn(): GoogleReturnViewModel {
         setNotice({ code: 'generic', retryAfterSeconds: null });
         return;
       }
+      // The page finishes what the person signed in for: nothing else is pressed.
+      if (confirms !== null && back !== null) handConfirmed({ confirms, path: back });
       replaceWith(back ?? START_PATH);
     })();
   }, [client]);
