@@ -123,6 +123,8 @@ const otherwise: Record<string, Way> = {
     const user = await insertUser(db);
     const authenticatedAt = new Date(clock.now().getTime() - HOUR_MS);
     const oldest = await signIn(db, user, 'bearer', { authenticatedAt });
+    // The first one has the time of the database, which may be ahead of the clock of the test.
+    clock.advance(HOUR_MS);
     for (let made = 0; made < SESSIONS_MAX; made += 1) {
       clock.advance(1000);
       const input = { userId: user.id, platform: 'ios', now: clock.now() } as const;
