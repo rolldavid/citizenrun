@@ -44837,7 +44837,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys",
+          "rateLimit": "me.removeSignInMethod",
           "recentSignIn": "15m"
         },
         "x-errors": [
