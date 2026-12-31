@@ -11,7 +11,7 @@ import {
   px,
   WRAPS_AS_THE_APP,
 } from './css-values.ts';
-import { breakpoints, color, gutter, radius, rule, size, space } from './tokens.ts';
+import { breakpoints, color, gutter, radius, rule, size, space, wordsFrom } from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
 import { typeRoles } from './type.ts';
 
@@ -24,8 +24,14 @@ export const PAGE_FIT_FROM = [
   240, 260, 276, 288, 300, 312, 320, 340, 360, 375, 390, 412, 430, 480, 600, 768, 1024,
 ] as const;
 
-/** The class of a title whose plate is small, or stands above it, in the window that starts so wide. */
-export const pageFitClass = (fit: 'small' | 'up', from: number): string =>
+/** The least window whose own words a title steps down for with one class for every phone. */
+export const PHONES_FROM = 360;
+
+/**
+ * The class of a title whose plate is small, or stands above it, or whose own size steps down, in the
+ * window that starts so wide.
+ */
+export const pageFitClass = (fit: 'small' | 'up' | 'less', from: number): string =>
   `os-page__title--${fit}-${String(from)}`;
 
 /** The plate's side and its gap beside the title, as the app has them in the window. */
@@ -53,9 +59,12 @@ const MAP_ROOM =
 /**
  * The rules of the first screen of a page with a hero, one per line: the name on the hero, the office
  * and the date over its edge, the closed parts, and Follow and Discuss in a bar or on a card beside it.
- * Without `fitted` the plate keeps its side and the title breaks beside it, as an office's does.
+ * With `fitted` 'enlarged' the plate keeps its side on every phone, as an office's does, and only a
+ * window that large text narrows further has its title fitted.
  */
-export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}): string[] {
+export function pageHeroRules({
+  fitted: fits = 'always',
+}: { fitted?: 'always' | 'enlarged' } = {}): string[] {
   const from = (width: number, rules: string): string =>
     `@media (min-width:${px(width)}){${rules}}`;
   const colors = (theme: ThemeName): string =>
@@ -106,16 +115,23 @@ export function pageHeroRules({ fitted: fits = true }: { fitted?: boolean } = {}
     `.os-page__byline{color:var(--on-hero-secondary)}.os-page__heading+.os-page__byline{margin-top:${px(space.x2)}}`,
     `.os-page__plate{display:flex;flex:none;align-items:center;justify-content:center;width:${px(size.heroPlate.base)};height:${px(size.heroPlate.base)};border-radius:var(--radius-card);overflow:hidden;background:${color.light.surface};color:var(--hero-ink);box-shadow:var(--shadow-featured);${cssRole('initialsLg')}}`,
     '.os-page__plate img{display:block;width:100%;height:100%;object-fit:cover;background:var(--well)}',
-    ...(fits ? PAGE_FIT_FROM : []).map((width, index) =>
-      fitted(
-        index,
-        `.${pageFitClass('small', width)} .os-page__plate{width:${px(small)};height:${px(small)}}` +
-          `#os-hero .${pageFitClass('up', width)}{flex-direction:column-reverse;align-items:flex-start;gap:${px(space.x4)}}.${pageFitClass('up', width)} .os-page__name{flex:none;width:100%}.${pageFitClass('up', width)} h1{display:block}`,
-      ),
+    ...PAGE_FIT_FROM.filter((width) => fits === 'always' || width < wordsFrom.wholeLabels).map(
+      (width, index) =>
+        fitted(
+          index,
+          (fits === 'always'
+            ? `.${pageFitClass('small', width)} .os-page__plate{width:${px(small)};height:${px(small)}}`
+            : '') +
+            `#os-hero .${pageFitClass('up', width)}{flex-direction:column-reverse;align-items:flex-start;gap:${px(space.x4)}}.${pageFitClass('up', width)} .os-page__name{flex:none;width:100%}.${pageFitClass('up', width)} h1{display:block}` +
+            // A word that has no room even there steps the title down.
+            (width < PHONES_FROM
+              ? `.${pageFitClass('less', width)} h1{${cssRole('heading')}}`
+              : ''),
+        ),
     ),
     `@media (max-width:${px(breakpoints.medium - 0.02)}){.os-page__title--less .os-page__heading{${cssRole('heading')}}}`,
     // What rides over the hero's edge: the office, the race and the one date.
-    `.os-page__over{display:grid;gap:${px(space.x2 + space.pip)};margin-top:${px(-size.heroOverlap)};padding:0 var(--side)}`,
+    `.os-page__over{display:grid;grid-template-columns:minmax(0,1fr);gap:${px(space.x2 + space.pip)};margin-top:${px(-size.heroOverlap)};padding:0 var(--side)}`,
     `.os-page__office{display:flex;align-items:center;min-height:${px(size.listRowMin)};padding:${px(space.x2)} ${px(space.rowPadding)};border-radius:${px(radius.row)};${raised}}`,
     `.os-page__pin{display:flex;flex:none;align-items:center;justify-content:center;width:${px(size.target)};height:${px(size.target)};margin-right:${px(space.x3)};border-radius:${px(radius.small)};background:var(--tint-blue);color:var(--brand-text)}`,
     `.os-page__office>svg{margin-left:${px(space.x3)};color:var(--text-secondary)}`,

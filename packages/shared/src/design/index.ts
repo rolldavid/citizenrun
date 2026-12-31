@@ -8,5 +8,5 @@ export * from './motion.ts';
 export * from './contrast.ts';
 export * from './css.ts';
 export { LIST_PANES_FROM } from './css-list.ts';
-export { PAGE_FIT_FROM, pageContent, pageFitClass, pagePlate } from './css-page.ts';
+export { PAGE_FIT_FROM, pageContent, pageFitClass, pagePlate, PHONES_FROM } from './css-page.ts';
 export * from './email-mark.ts';

@@ -2,10 +2,6 @@
 // hold or run for, the one date and the closed parts, in the words and the places the app has them in,
 // inside the app's frame. The app takes its place and does what was pressed meanwhile.
 import {
-  PAGE_FIT_FROM,
-  pageContent,
-  pageFitClass,
-  pagePlate,
   parseSafeUrl,
   PERSON_CONTROLS,
   size,
@@ -18,7 +14,6 @@ import { photoCreditOf } from '@citizenrun/shared/pages/person-facts';
 import { personPartHeads } from '@citizenrun/shared/pages/person-parts';
 import { presentPersonDuty, presentPersonTop } from '@citizenrun/shared/pages/person-top';
 import type { PersonFacts, PersonLine } from '@citizenrun/shared/pages/person-top';
-import { fitTitle } from '@citizenrun/shared/pages/title-fit';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml, isSafeHref } from '../escape.ts';
 import type { PageContext } from './context.ts';
@@ -26,6 +21,7 @@ import { serverIcon } from './explore-icons.ts';
 import { frameBar, frameRail } from './frame-view.ts';
 import type { FrameViewer } from './frame-view.ts';
 import { closedParts, control, dateTile } from './page-parts.ts';
+import { titleClasses } from './title-classes.ts';
 
 /** The lines a name takes beside its plate before the plate gives way to it, as in the app. */
 const NAME_LINES = 3;
@@ -42,34 +38,6 @@ export type PersonViewInput = {
 
 const LOCALE = 'en';
 
-/** The classes that fit a name beside its plate, or under it, in each window. */
-function fitClasses(name: string): string {
-  const classes = PAGE_FIT_FROM.flatMap((from) => {
-    const { sides, gap } = pagePlate(from);
-    const fit = fitTitle(
-      name,
-      { content: pageContent(from), gap, sides, role: 'title' },
-      { lines: NAME_LINES, scale: 1, stacked: false },
-    );
-    return fit.stacked
-      ? [pageFitClass('up', from)]
-      : fit.side === sides[0]
-        ? []
-        : [pageFitClass('small', from)];
-  });
-  // A word too wide for a phone steps the name down.
-  const whole = fitTitle(
-    name,
-    { content: pageContent(360), gap: 0, sides: [], role: 'title' },
-    { lines: NAME_LINES, scale: 1, stacked: true },
-  );
-  return [
-    'os-page__title',
-    ...(whole.role === 'title' ? [] : ['os-page__title--less']),
-    ...classes,
-  ].join(' ');
-}
-
 /** The hero: back and share, the name with what is said of the person, and the photo or the initials. */
 function heroOf(person: PersonDetail, lines: readonly string[], ctx: PageContext): string {
   const { t } = ctx;
@@ -85,7 +53,7 @@ function heroOf(person: PersonDetail, lines: readonly string[], ctx: PageContext
     '<div class="os-page__hero"><div class="os-page__bar">' +
     `<a class="os-page__disc" href="${START_PATH}" aria-label="${escapeHtml(t('common:ui.nav.back'))}">${serverIcon('back', size.icon.standard)}</a>` +
     `<button type="button" class="os-page__disc" ${control(PERSON_CONTROLS.share, 'act')} aria-label="${escapeHtml(t('common:ui.actions.share'))}">${serverIcon('share', size.icon.standard)}</button></div>` +
-    `<div class="${fitClasses(person.name)}"><div class="os-page__name"><h1 class="os-page__heading">${escapeHtml(person.name)}</h1>` +
+    `<div class="${titleClasses(person.name, { lines: NAME_LINES })}"><div class="os-page__name"><h1 class="os-page__heading">${escapeHtml(person.name)}</h1>` +
     lines.map((line) => `<p class="os-page__byline">${escapeHtml(line)}</p>`).join('') +
     `</div><div class="os-page__plate" aria-hidden="true">${picture}</div></div></div>`
   );

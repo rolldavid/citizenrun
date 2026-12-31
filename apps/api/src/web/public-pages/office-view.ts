@@ -54,6 +54,7 @@ import type { ServerIcon } from './explore-icons.ts';
 import { frameBar, frameRail } from './frame-view.ts';
 import type { FrameViewer } from './frame-view.ts';
 import { closedParts, control, dateTile } from './page-parts.ts';
+import { titleClasses } from './title-classes.ts';
 
 export type OfficeViewInput = {
   viewer: FrameViewer;
@@ -62,6 +63,8 @@ export type OfficeViewInput = {
 };
 
 const LOCALE = 'en';
+/** The lines an office's title takes beside its drawing on a phone, as in the app. */
+const TITLE_LINES = 5;
 /** The holders a long list opens with, and the most it shows whole, as the app folds it. */
 const FIRST_HOLDERS = 4;
 const WHOLE_HOLDERS = 6;
@@ -122,7 +125,7 @@ function heroOf({ viewer, office, words, ctx }: Drawn): string {
     `<a class="os-page__disc" href="${START_PATH}" aria-label="${escapeHtml(t('common:ui.nav.back'))}">${serverIcon('back', size.icon.standard)}</a>` +
     `<div class="os-page__two">${save}<button type="button" class="os-page__disc" ${control(OFFICE_CONTROLS.share, 'act')} aria-label="${escapeHtml(t('common:device.share.share'))}">${serverIcon('share', size.icon.standard)}</button></div></div>` +
     topicPill(model.kicker) +
-    `<div class="os-page__title"><div class="os-page__name"><h1 class="os-page__heading">${escapeHtml(office.title)}</h1>` +
+    `<div class="${titleClasses(office.title, { lines: TITLE_LINES, drawn: true })}"><div class="os-page__name"><h1 class="os-page__heading">${escapeHtml(office.title)}</h1>` +
     (place === null ? '' : `<p class="os-page__byline">${escapeHtml(place)}</p>`) +
     `</div><div class="os-page__plate" aria-hidden="true">${renderOfficeArt({ id: model.illustrationId, size: size.heroPlate.base, roles: PLATE }, 'os-art')}</div></div></div>`
   );

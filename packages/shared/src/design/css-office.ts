@@ -27,7 +27,7 @@ export function officeHeroRules(): string[] {
   const over = (bar: string): string =>
     `${bar}{flex-wrap:wrap}${bar} .os-page__run{flex-basis:100%}${bar} .os-page__follow{flex:1}`;
   return [
-    ...pageHeroRules({ fitted: false }),
+    ...pageHeroRules({ fitted: 'enlarged' }),
     `:root{${colors('light')}}`,
     `@media (prefers-color-scheme:dark){:root{${colors('dark')}}}`,
     '.os-page__two{display:flex}.os-page__two i{width:' + px(size.target) + '}',
