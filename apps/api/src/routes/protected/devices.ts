@@ -112,6 +112,7 @@ const addChatDeviceEntryRoute = protectedRoute({
     'list_full',
     'device_not_active',
     'id_conflict',
+    'passkey_touch_required',
     'daily_limit_reached',
     'copy_moved',
     'copy_invalid',

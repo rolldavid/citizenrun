@@ -20488,6 +20488,33 @@
       "ProtectedCopies": {
         "type": "object",
         "properties": {
+          "signingKeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sealed": {
+                  "type": "string"
+                },
+                "until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "sealed",
+                "until"
+              ]
+            }
+          },
           "copies": {
             "type": "array",
             "items": {
@@ -20540,17 +20567,14 @@
                 "moreKeys": {
                   "type": "boolean"
                 },
-                "signingKey": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
                 "fronts": {
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/ProtectedCopyPiece"
                   }
+                },
+                "moreFronts": {
+                  "type": "boolean"
                 },
                 "updatedAt": {
                   "type": "string",
@@ -20581,8 +20605,8 @@
                 "copy",
                 "keys",
                 "moreKeys",
-                "signingKey",
                 "fronts",
+                "moreFronts",
                 "updatedAt",
                 "asideUntil",
                 "entries"
@@ -20591,6 +20615,7 @@
           }
         },
         "required": [
+          "signingKeys",
           "copies"
         ]
       },
@@ -20676,6 +20701,24 @@
           "keys"
         ],
         "additionalProperties": false
+      },
+      "ProtectedCopyFronts": {
+        "type": "object",
+        "properties": {
+          "fronts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProtectedCopyPiece"
+            }
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fronts",
+          "more"
+        ]
       },
       "ProtectedCopyKey": {
         "type": "object",
@@ -20912,7 +20955,7 @@
           "bytes": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 1114112
+            "maximum": 327680
           }
         },
         "required": [
@@ -33788,6 +33831,7 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "list_changed",
           "copy_moved",
           "copy_invalid",
           "copy_full",
@@ -33846,7 +33890,7 @@
             }
           },
           "409": {
-            "description": "One of: copy_moved, copy_full.",
+            "description": "One of: list_changed, copy_moved, copy_full.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33877,6 +33921,140 @@
           },
           "429": {
             "description": "One of: rate_limited, daily_limit_reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "One of: protected_paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-copy/fronts": {
+      "get": {
+        "operationId": "listChatCopyFronts",
+        "tags": [
+          "protected-chats"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "protected.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "protected_paused",
+          "device_not_active",
+          "not_found"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "copy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "required": true,
+            "name": "before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The last front piece of each key below that version, the newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedCopyFronts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "One of: invalid_request, client_header_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "One of: unauthenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "One of: onboarding_incomplete, device_not_active.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "One of: not_found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "One of: upgrade_required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "One of: rate_limited.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34198,8 +34376,10 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "list_changed",
           "copy_moved",
           "copy_missing",
+          "copy_invalid",
           "copy_full",
           "daily_limit_reached"
         ],
@@ -34226,7 +34406,7 @@
             "description": "They stand in the places of the ones before them."
           },
           "400": {
-            "description": "One of: invalid_request, client_header_required.",
+            "description": "One of: invalid_request, client_header_required, copy_invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34256,7 +34436,7 @@
             }
           },
           "409": {
-            "description": "One of: copy_moved, copy_missing, copy_full.",
+            "description": "One of: list_changed, copy_moved, copy_missing, copy_full.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34331,8 +34511,10 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
+          "list_changed",
           "copy_moved",
-          "copy_missing"
+          "copy_missing",
+          "copy_invalid"
         ],
         "security": [
           {
@@ -34357,7 +34539,7 @@
             "description": "They are gone, and the front piece names them no more."
           },
           "400": {
-            "description": "One of: invalid_request, client_header_required.",
+            "description": "One of: invalid_request, client_header_required, copy_invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34387,7 +34569,7 @@
             }
           },
           "409": {
-            "description": "One of: copy_moved, copy_missing.",
+            "description": "One of: list_changed, copy_moved, copy_missing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34613,9 +34795,11 @@
           "account_suspended",
           "payload_too_large",
           "device_not_active",
-          "upload_invalid",
+          "list_changed",
           "copy_moved",
           "copy_missing",
+          "copy_invalid",
+          "upload_invalid",
           "copy_full"
         ],
         "security": [
@@ -34653,7 +34837,7 @@
             "description": "It counts, together with the front piece that names it."
           },
           "400": {
-            "description": "One of: invalid_request, client_header_required.",
+            "description": "One of: invalid_request, client_header_required, copy_invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34683,7 +34867,7 @@
             }
           },
           "409": {
-            "description": "One of: copy_moved, copy_missing, copy_full.",
+            "description": "One of: list_changed, copy_moved, copy_missing, copy_full.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34885,6 +35069,7 @@
           "list_full",
           "device_not_active",
           "id_conflict",
+          "passkey_touch_required",
           "daily_limit_reached",
           "copy_moved",
           "copy_invalid",
@@ -34940,7 +35125,7 @@
             }
           },
           "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
+            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active, passkey_touch_required.",
             "content": {
               "application/json": {
                 "schema": {

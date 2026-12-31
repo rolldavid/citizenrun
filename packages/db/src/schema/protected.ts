@@ -629,6 +629,8 @@ export const chatCopies = pgTable(
     identity: bytea('identity').notNull(),
     state: text('state').notNull().default('current'),
     version: integer('version').notNull(),
+    /** Of the public key of that version, which every sealed one names. */
+    keyHash: bytea('key_hash').notNull(),
     highest: integer('highest').notNull().default(0),
     bytes: bigint('bytes', { mode: 'number' }).notNull().default(0),
     turnDue: boolean('turn_due').notNull().default(false),
@@ -651,6 +653,7 @@ export const chatCopies = pgTable(
       'chat_copies_size_check',
       sql`${table.version} >= 1 and ${table.highest} >= 0 and ${table.bytes} >= 0`,
     ),
+    check('chat_copies_key_hash_check', sql`octet_length(${table.keyHash}) = 48`),
     uniqueIndex('chat_copies_current')
       .on(table.accountId)
       .where(sql`${table.state} = 'current'`),
@@ -725,7 +728,8 @@ export const chatPasskeyKeys = pgTable(
 
 /**
  * The pieces of a copy (T-chat_copy_pieces): a small one in its row, a large one in the store of objects.
- * Which device wrote one is not known any more once it counts. Without a copy a piece is one to delete.
+ * Which device wrote one is not known any more once it counts, but for the front (number 0), whose own bytes
+ * name it: each device's last one is kept for some weeks. Without a copy a piece is one to delete.
  */
 export const chatCopyPieces = pgTable(
   'chat_copy_pieces',
@@ -764,7 +768,7 @@ export const chatCopyPieces = pgTable(
     ),
     check(
       'chat_copy_pieces_device_check',
-      sql`(${table.state} = 'held') = (${table.deviceId} is not null)`,
+      sql`(${table.state} = 'held' or ${table.number} = 0) = (${table.deviceId} is not null)`,
     ),
     check(
       'chat_copy_pieces_size_check',

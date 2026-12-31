@@ -8,6 +8,7 @@ export type ProtectedChatBody = z.infer<typeof wire.ProtectedChatBodySchema>;
 export type ProtectedClaimBody = z.infer<typeof ClaimBodySchema>;
 export type ProtectedClaimed = z.infer<typeof wire.ProtectedClaimedSchema>;
 export type ProtectedCopies = z.infer<typeof wire.ProtectedCopiesSchema>;
+export type ProtectedCopyFronts = z.infer<typeof wire.ProtectedCopyFrontsSchema>;
 export type ProtectedCopyKeys = z.infer<typeof wire.ProtectedCopyKeysSchema>;
 export type ProtectedCopyBody = z.infer<typeof wire.ProtectedCopyBodySchema>;
 export type ProtectedCopyPieces = z.infer<typeof wire.ProtectedCopyPiecesSchema>;
@@ -55,7 +56,7 @@ export const IdentitiesSchema = z
   .object({ lists: z.array(DeviceListSchema) })
   .meta({ id: 'ProtectedIdentities' });
 
-/** The older keys of a sealed copy: those below the version `before`. */
+/** The older keys or front pieces of a sealed copy: those of a key below the version `before`. */
 export const CopyKeysQuerySchema = z
   .strictObject({
     copy: z.uuid(),

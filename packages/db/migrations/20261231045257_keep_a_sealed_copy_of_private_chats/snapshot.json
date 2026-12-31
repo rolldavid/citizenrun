@@ -615,6 +615,22 @@
       "row": {
         "schema": "public",
         "table": "chat_copies",
+        "name": "key_hash",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_copies",
         "name": "highest",
         "type": "integer",
         "typeSchema": null,
@@ -1613,6 +1629,16 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "table": "chat_copies",
+        "name": "chat_copies_key_hash_check",
+        "value": "octet_length(\"key_hash\") = 48",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "table": "chat_copy_pieces",
         "name": "chat_copy_pieces_state_check",
         "value": "\"state\" in ('held', 'stored', 'former', 'gone')",
@@ -1645,7 +1671,7 @@
         "schema": "public",
         "table": "chat_copy_pieces",
         "name": "chat_copy_pieces_device_check",
-        "value": "(\"state\" = 'held') = (\"device_id\" is not null)",
+        "value": "(\"state\" = 'held' or \"number\" = 0) = (\"device_id\" is not null)",
         "entityType": "checks"
       }
     },

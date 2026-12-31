@@ -4,6 +4,7 @@ CREATE TABLE "chat_copies" (
 	"identity" bytea NOT NULL,
 	"state" text DEFAULT 'current' NOT NULL,
 	"version" integer NOT NULL,
+	"key_hash" bytea NOT NULL,
 	"highest" integer DEFAULT 0 NOT NULL,
 	"bytes" bigint DEFAULT 0 NOT NULL,
 	"turn_due" boolean DEFAULT false NOT NULL,
@@ -12,7 +13,8 @@ CREATE TABLE "chat_copies" (
 	"aside_at" timestamp with time zone,
 	CONSTRAINT "chat_copies_state_check" CHECK ("state" in ('current', 'aside')),
 	CONSTRAINT "chat_copies_aside_check" CHECK (("state" = 'aside') = ("aside_at" is not null)),
-	CONSTRAINT "chat_copies_size_check" CHECK ("version" >= 1 and "highest" >= 0 and "bytes" >= 0)
+	CONSTRAINT "chat_copies_size_check" CHECK ("version" >= 1 and "highest" >= 0 and "bytes" >= 0),
+	CONSTRAINT "chat_copies_key_hash_check" CHECK (octet_length("key_hash") = 48)
 );
 --> statement-breakpoint
 CREATE TABLE "chat_copy_keys" (
@@ -40,7 +42,7 @@ CREATE TABLE "chat_copy_pieces" (
 	CONSTRAINT "chat_copy_pieces_state_check" CHECK ("state" in ('held', 'stored', 'former', 'gone')),
 	CONSTRAINT "chat_copy_pieces_former_check" CHECK ("state" <> 'former' or "replaced_at" is not null),
 	CONSTRAINT "chat_copy_pieces_where_check" CHECK (("data" is null) <> ("object_key" is null)),
-	CONSTRAINT "chat_copy_pieces_device_check" CHECK (("state" = 'held') = ("device_id" is not null)),
+	CONSTRAINT "chat_copy_pieces_device_check" CHECK (("state" = 'held' or "number" = 0) = ("device_id" is not null)),
 	CONSTRAINT "chat_copy_pieces_size_check" CHECK ("number" >= 0 and "revision" >= 1 and "bytes" > 0)
 );
 --> statement-breakpoint

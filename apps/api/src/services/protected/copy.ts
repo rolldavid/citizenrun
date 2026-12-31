@@ -8,6 +8,7 @@ import {
   readHeldCopyPiece,
   readKeysOfCopy,
   readListOfCopy,
+  readSigningKeys,
   removeCopyPieces,
   holdCopyPiece,
   settleCopyPiece,
@@ -35,9 +36,9 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { passkeyProof } from '../auth/passkey-proof.ts';
 import { bytesOf, keysIn, textOf } from './bytes.ts';
-import { hasArrived, linkTo, uploadOf } from './files.ts';
+import { hasArrived, linkTo, readObject, uploadOf } from './files.ts';
 import { protectedOf, requirePart } from './host.ts';
-import { countCopy, countCopyKey, countCopyTurn } from './limits.ts';
+import { countCopy, countCopyKey, countCopyVersion } from './limits.ts';
 import { deviceIdOf } from './own-device.ts';
 import { refused, refusedInCopy, writeProtected } from './refusals.ts';
 import type {
@@ -45,6 +46,7 @@ import type {
   CopyPiecesQuery,
   ProtectedCopies,
   ProtectedCopyBody,
+  ProtectedCopyFronts,
   ProtectedCopyKeys,
   ProtectedCopyPieces,
 } from './wire.ts';
@@ -55,6 +57,8 @@ import type {
 
 /** Small pieces that come with one answer. */
 const ANSWER_BYTES = 512 * 1024;
+/** And front pieces beside one copy, of which there can be six. */
+const FRONT_BYTES = 128 * 1024;
 
 type Piece = ProtectedCopyPieces['pieces'][number];
 type Front = z.infer<typeof ProtectedCopyArrivedBodySchema>['front'];
@@ -166,6 +170,25 @@ async function pieceAnswer(deps: Deps, piece: StoredCopyPiece, now: Date): Promi
   };
 }
 
+/** What signs for the passkey that was proved, also when there is no copy: it brings a device back. */
+async function signingKeysFor(
+  deps: Deps,
+  { userId: accountId }: Viewer,
+  readers: readonly CopyReader[],
+  now: Date,
+): Promise<ProtectedCopies['signingKeys']> {
+  const proved = readers.find((reader) => 'credential' in reader);
+  if (proved === undefined) {
+    return [];
+  }
+  const { credential } = proved;
+  const keys = await readSigningKeys(deps.db, { accountId, credential, now });
+  return keys.map(({ id, sealed, until }) => ({
+    ...{ id, sealed: textOf(sealed) },
+    until: until?.toISOString() ?? null,
+  }));
+}
+
 /** The copies the person can open here, with their keys. */
 export async function readCopy(deps: Deps, viewer: Viewer): Promise<ProtectedCopies> {
   await requirePart(deps, 'protected_recovery');
@@ -174,15 +197,17 @@ export async function readCopy(deps: Deps, viewer: Viewer): Promise<ProtectedCop
   await countCopyKey(deps.db, viewer.userId, readers, now);
   const copies = await copiesFor(deps, viewer, readers, now);
   return {
+    signingKeys: await signingKeysFor(deps, viewer, readers, now),
     copies: await Promise.all(
       copies.map(async (copy) => {
-        const { id, version, highest, isDue, revisions, keys, moreKeys, signingKey } = copy;
+        const { id, version, highest, isDue, revisions, keys, moreKeys } = copy;
         const { updatedAt, asideUntil } = copy;
-        const fronts = await readCopyFronts(deps.db, { copyId: id, upTo: newestKey(copy), now });
+        const { fronts, more: moreFronts } = await readCopyFronts(deps.db, {
+          ...{ copyId: id, upTo: newestKey(copy), before: null, bytes: FRONT_BYTES, now },
+        });
         return {
-          ...{ copy: id, version, highest, isDue, revisions, moreKeys },
+          ...{ copy: id, version, highest, isDue, revisions, moreKeys, moreFronts },
           keys: keys.map(keyAnswer),
-          signingKey: signingKey === null ? null : textOf(signingKey),
           fronts: await Promise.all(fronts.map((one) => pieceAnswer(deps, one, now))),
           updatedAt: updatedAt.toISOString(),
           asideUntil: asideUntil?.toISOString() ?? null,
@@ -206,6 +231,21 @@ export async function readOlderKeys(
   const input = { accountId: viewer.userId, reader, copyId, before, now };
   const { keys, more } = await readKeysOfCopy(deps.db, input);
   return { keys: keys.map(keyAnswer), more };
+}
+
+/** The older front pieces of one of them. */
+export async function readOlderFronts(
+  deps: Deps,
+  viewer: Viewer,
+  { copy, before }: CopyKeysQuery,
+): Promise<ProtectedCopyFronts> {
+  await requirePart(deps, 'protected_recovery');
+  const now = deps.clock.now();
+  const found = await copyFor(deps, viewer, copy, 'pieces', now);
+  const { fronts, more } = await readCopyFronts(deps.db, {
+    ...{ copyId: found.id, upTo: newestKey(found), before, bytes: ANSWER_BYTES, now },
+  });
+  return { fronts: await Promise.all(fronts.map((one) => pieceAnswer(deps, one, now))), more };
 }
 
 /** Pieces of one of them, the newest first. */
@@ -237,20 +277,24 @@ export async function beginCopyOf(
     if (!begun.ok) {
       throw refused(begun.code, now);
     }
-    await countCopyTurn(tx, viewer.userId, now);
+    await countCopyVersion(tx, viewer.userId, deviceId, now);
   });
 }
+
+type Writer = Omit<Parameters<typeof writeCopyPieces>[1], 'pieces'>;
 
 /** One write of a device, all of it or nothing. Which device it is, is asked again while the copy is held. */
 async function writeCopy<T extends { ok: true }>(
   deps: Deps,
   viewer: Viewer,
-  run: (tx: Tx, of: { accountId: string; deviceId: string; now: Date }) => Promise<T | NotWritten>,
+  run: (tx: Tx, of: Writer) => Promise<T | NotWritten>,
   count?: (tx: Tx, written: T, now: Date) => Promise<void>,
 ): Promise<void> {
   await writeProtected(deps, async (tx, now) => {
     const deviceId = await deviceIdOf(tx, viewer);
-    const written = await run(tx, { accountId: viewer.userId, deviceId, now });
+    const written = await run(tx, {
+      ...{ checks: deps.signatureChecks, accountId: viewer.userId, deviceId, now },
+    });
     if (!written.ok) {
       throw refusedInCopy(written);
     }
@@ -295,6 +339,18 @@ export async function holdPiece(
   return { upload: await uploadOf(deps, objectKey, bytes) };
 }
 
+/** The bytes of a large piece, looked at once: whether they are what a device of the list has sealed. */
+async function arrivedBytes(
+  deps: Deps,
+  { objectKey: key, bytes }: { objectKey: string; bytes: number },
+): Promise<Uint8Array> {
+  const data = (await hasArrived(deps, { key, bytes })) ? await readObject(deps, key) : null;
+  if (data === null) {
+    throw new ApiError('upload_invalid');
+  }
+  return data;
+}
+
 /** It is there, and the front piece names it. It was counted when its place was held. */
 export async function settlePiece(
   deps: Deps,
@@ -307,11 +363,9 @@ export async function settlePiece(
   const by = { accountId: viewer.userId, deviceId, number, revision };
   const held = await readHeldCopyPiece(deps.db, by);
   // Without one the same request came before, or another device was faster: that is answered below.
-  if (held !== null && !(await hasArrived(deps, { key: held.objectKey, bytes: held.bytes }))) {
-    throw new ApiError('upload_invalid');
-  }
+  const data = held === null ? new Uint8Array(0) : await arrivedBytes(deps, held);
   await writeCopy(deps, viewer, (tx, of) =>
-    settleCopyPiece(tx, { ...of, number, revision, front: frontIn(front) }),
+    settleCopyPiece(tx, { ...of, number, revision, data, front: frontIn(front) }),
   );
 }
 

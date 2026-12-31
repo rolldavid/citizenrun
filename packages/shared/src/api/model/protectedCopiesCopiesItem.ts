@@ -15,9 +15,8 @@ export type ProtectedCopiesCopiesItem = {
   copy: string;
   keys: ProtectedCopyKey[];
   moreKeys: boolean;
-  /** @nullable */
-  signingKey: string | null;
   fronts: ProtectedCopyPiece[];
+  moreFronts: boolean;
   updatedAt: string;
   /** @nullable */
   asideUntil: string | null;

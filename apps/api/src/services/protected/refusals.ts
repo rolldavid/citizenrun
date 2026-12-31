@@ -37,6 +37,7 @@ export type StoreRefusal =
   | OurWord
   | CopyRefusal
   | 'proof_invalid'
+  | 'passkey_touch_required'
   | 'list_full'
   | 'list_ahead'
   | 'clock_wrong';

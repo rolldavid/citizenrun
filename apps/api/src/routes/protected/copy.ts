@@ -8,6 +8,7 @@ import {
   beginCopyOf,
   holdPiece,
   readCopy,
+  readOlderFronts,
   readOlderKeys,
   readPiecesOfCopy,
   removePieces,
@@ -26,6 +27,15 @@ import { COPY_KEYS_BODY_BYTES, openTo, protectedRoute } from '../protected-route
 
 /** 128 KB of pieces at the most, written in the letters of base64. */
 const PIECES_BODY_BYTES = 192 * 1024;
+
+/** What is sealed is held against the list of the account, and has to name what stands beside it. */
+const WRITE_ERRORS = [
+  'device_not_active',
+  'list_changed',
+  'copy_moved',
+  'copy_missing',
+  'copy_invalid',
+] as const;
 
 const NumberParamsSchema = z.object({ number: z.coerce.number().int().min(1).max(2_147_483_647) });
 
@@ -62,7 +72,14 @@ const beginChatCopyRoute = protectedRoute({
   rateLimit: 'protected.entries',
   bodyLimitBytes: COPY_KEYS_BODY_BYTES,
   body: wire.ProtectedCopyBodySchema,
-  errors: ['device_not_active', 'copy_moved', 'copy_invalid', 'copy_full', 'daily_limit_reached'],
+  errors: [
+    'device_not_active',
+    'list_changed',
+    'copy_moved',
+    'copy_invalid',
+    'copy_full',
+    'daily_limit_reached',
+  ],
 });
 
 const beginChatCopyHandler =
@@ -97,6 +114,32 @@ const listChatCopyKeysHandler =
     const viewer = await openTo(deps, c);
     const answer = await readOlderKeys(deps, viewer, c.req.valid('query'));
     return respond(c, wire.ProtectedCopyKeysSchema, answer);
+  };
+
+/** `GET /v1/chat-copy/fronts`: older front pieces of one. */
+const listChatCopyFrontsRoute = protectedRoute({
+  method: 'get',
+  path: '/chat-copy/fronts',
+  operationId: 'listChatCopyFronts',
+  says: 'The last front piece of each key below that version, the newest first.',
+  rateLimit: 'protected.read',
+  query: CopyKeysQuerySchema,
+  answer: wire.ProtectedCopyFrontsSchema,
+  errors: ['device_not_active', 'not_found'],
+});
+
+const listChatCopyFrontsHandler =
+  (
+    deps: Deps,
+  ): Handler<
+    RouterEnv,
+    string,
+    { in: { query: Record<string, string> }; out: { query: CopyKeysQuery } }
+  > =>
+  async (c) => {
+    const viewer = await openTo(deps, c);
+    const answer = await readOlderFronts(deps, viewer, c.req.valid('query'));
+    return respond(c, wire.ProtectedCopyFrontsSchema, answer);
   };
 
 /** `GET /v1/chat-copy/pieces`: pieces of one, the newest first. */
@@ -134,7 +177,7 @@ const writeChatCopyPiecesRoute = protectedRoute({
   rateLimit: 'protected.copy',
   bodyLimitBytes: PIECES_BODY_BYTES,
   body: wire.ProtectedCopyPiecesBodySchema,
-  errors: ['device_not_active', 'copy_moved', 'copy_missing', 'copy_full', 'daily_limit_reached'],
+  errors: [...WRITE_ERRORS, 'copy_full', 'daily_limit_reached'],
 });
 
 const writeChatCopyPiecesHandler =
@@ -156,7 +199,7 @@ const removeChatCopyPiecesRoute = protectedRoute({
   rateLimit: 'protected.copy',
   bodyLimitBytes: PIECES_BODY_BYTES,
   body: wire.ProtectedCopyRemovedBodySchema,
-  errors: ['device_not_active', 'copy_moved', 'copy_missing'],
+  errors: [...WRITE_ERRORS],
 });
 
 const removeChatCopyPiecesHandler =
@@ -203,7 +246,7 @@ const settleChatCopyPieceRoute = protectedRoute({
   bodyLimitBytes: PIECES_BODY_BYTES,
   params: NumberParamsSchema,
   body: wire.ProtectedCopyArrivedBodySchema,
-  errors: ['device_not_active', 'upload_invalid', 'copy_moved', 'copy_missing', 'copy_full'],
+  errors: [...WRITE_ERRORS, 'upload_invalid', 'copy_full'],
 });
 
 const settleChatCopyPieceHandler =
@@ -221,6 +264,7 @@ export const copyRoutes: readonly (readonly [ApiRoute, (deps: Deps) => Handler<R
   [getChatCopyRoute, getChatCopyHandler],
   [beginChatCopyRoute, beginChatCopyHandler],
   [listChatCopyKeysRoute, listChatCopyKeysHandler],
+  [listChatCopyFrontsRoute, listChatCopyFrontsHandler],
   [listChatCopyPiecesRoute, listChatCopyPiecesHandler],
   [writeChatCopyPiecesRoute, writeChatCopyPiecesHandler],
   [removeChatCopyPiecesRoute, removeChatCopyPiecesHandler],

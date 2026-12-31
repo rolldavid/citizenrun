@@ -28,6 +28,7 @@ import type {
   KeyLogOwn,
   KeyLogState,
   KeyLogSteps,
+  ListChatCopyFrontsParams,
   ListChatCopyKeysParams,
   ListChatCopyPiecesParams,
   ListChatPeopleParams,
@@ -39,6 +40,7 @@ import type {
   ProtectedCopies,
   ProtectedCopyArrivedBody,
   ProtectedCopyBody,
+  ProtectedCopyFronts,
   ProtectedCopyKeys,
   ProtectedCopyPieces,
   ProtectedCopyPiecesBody,
@@ -324,6 +326,136 @@ export const useBeginChatCopy = <TError = ErrorType<ErrorEnvelope>, TContext = u
 > => {
   return useMutation(getBeginChatCopyMutationOptions(options), queryClient);
 };
+export const getListChatCopyFrontsUrl = (params: ListChatCopyFrontsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/chat-copy/fronts?${stringifiedParams}`
+    : `/v1/chat-copy/fronts`;
+};
+
+export const listChatCopyFronts = async (
+  params: ListChatCopyFrontsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtectedCopyFronts> => {
+  return apiFetch<ProtectedCopyFronts>(getListChatCopyFrontsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListChatCopyFrontsQueryKey = (params?: ListChatCopyFrontsParams) => {
+  return [`/v1/chat-copy/fronts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListChatCopyFrontsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListChatCopyFrontsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listChatCopyFronts>>> = ({ signal }) =>
+    listChatCopyFronts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listChatCopyFronts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListChatCopyFrontsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listChatCopyFronts>>
+>;
+export type ListChatCopyFrontsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyFronts>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyFronts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChatCopyFronts>>,
+          TError,
+          Awaited<ReturnType<typeof listChatCopyFronts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListChatCopyFronts<
+  TData = Awaited<ReturnType<typeof listChatCopyFronts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: ListChatCopyFrontsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listChatCopyFronts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListChatCopyFrontsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getListChatCopyKeysUrl = (params: ListChatCopyKeysParams) => {
   const normalizedParams = new URLSearchParams();
 

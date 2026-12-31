@@ -67,6 +67,7 @@ export async function insertChatCopy(
   const createdAt = asideAt ?? now;
   await db.insert(chatCopies).values({
     ...{ id, accountId: userId, identity, version: 1, highest: 1, bytes: 40 + 200_000 },
+    keyHash: randomBytes(48),
     ...{ state: asideAt === null ? 'current' : 'aside', asideAt, createdAt, updatedAt: createdAt },
   });
   await db.insert(chatPasskeyKeys).values({
@@ -78,7 +79,14 @@ export async function insertChatCopy(
     .values({ copyId: id, toId: keyId, version: 1, sealed: randomBytes(64) });
   const piece = { copyId: id, revision: 1, keyVersion: 1, state: 'stored', createdAt };
   await db.insert(chatCopyPieces).values([
-    { ...piece, id: randomUUID(), number: 0, bytes: 40, data: randomBytes(40) },
+    {
+      ...piece,
+      id: randomUUID(),
+      number: 0,
+      bytes: 40,
+      data: randomBytes(40),
+      deviceId: randomUUID(),
+    },
     { ...piece, id: randomUUID(), number: 1, bytes: 200_000, objectKey },
   ]);
   return id;

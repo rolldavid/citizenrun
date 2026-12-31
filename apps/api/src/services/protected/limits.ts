@@ -159,8 +159,12 @@ export const COPY_WRITTEN_KB_PER_DAY = 256 * KB;
 /** Pieces a day that take the place of older ones, and their bytes: that is how a text leaves the copy. */
 export const COPY_REPLACED_PER_DAY = 1_000;
 export const COPY_REPLACED_KB_PER_DAY = 512 * KB;
-/** Times a day an account turns the key of its copy without an entry. A key has 256 versions at the most. */
-export const COPY_TURNS_PER_DAY = 10;
+/**
+ * New versions of the key of the copy that one device makes in a day, with an entry or without. Whoever comes
+ * back with a passkey reads all of the last thirty days, and there are 256 at the most. When somebody goes,
+ * each of the others may turn it once more.
+ */
+export const COPY_VERSIONS_PER_DAY = 10;
 /** Times a day the key of the copy is given for a passkey, and to one device. */
 export const COPY_KEYS_FOR_PASSKEY_PER_DAY = 20;
 export const COPY_KEYS_FOR_DEVICE_PER_DAY = 100;
@@ -212,9 +216,9 @@ export async function countCopy(
   );
 }
 
-/** Counts new keys of the copy that came without an entry, once they are stored. */
-export const countCopyTurn = (tx: Tx, userId: string, now: Date): Promise<void> =>
-  countDay(tx, userId, [['copy_turns', 1, COPY_TURNS_PER_DAY]], now);
+/** Counts a new version of the key, once it is stored, for the device or the passkey that made it. */
+export const countCopyVersion = (tx: Tx, userId: string, by: string, now: Date): Promise<void> =>
+  countDay(tx, userId, [[`copy_version_${by}`, 1, COPY_VERSIONS_PER_DAY]], now);
 
 /** Counts that somebody asks for the key of the copy: for the passkey if they proved one, else for the device. */
 export async function countCopyKey(
@@ -296,13 +300,14 @@ export const REMOVALS_PER_DAY = 20;
 /** Times a day a session starts over with a new list. */
 export const RESETS_PER_DAY = 20;
 
-export type Signed = { by: string; isRemoval: boolean };
+/** `isByPasskey`: signed with a passkey, by somebody who comes back. */
+export type Signed = { by: string; isRemoval: boolean; isByPasskey: boolean };
 
 /**
  * Counts an entry whose signature held, for the device that signed it and for the account: what somebody
- * sends who only has a session of the account uses up nothing of its devices. Taking a device off and
- * starting over have numbers of their own, and starting over is counted for the session, so that nobody can
- * lock the owner out of either.
+ * sends who only has a session of the account uses up nothing of its devices. Taking a device off, coming
+ * back with a passkey and starting over have numbers of their own, and starting over is counted for the
+ * session, so that no device on the list can lock the owner out of any of them.
  */
 export async function countEntry(
   db: Db | Tx,
@@ -317,7 +322,7 @@ export async function countEntry(
         ? [[`removal_${entry.by}`, REMOVALS_PER_DAY]]
         : [
             [`entry_${entry.by}`, ENTRIES_PER_DAY],
-            ['entries', ENTRIES_OF_ACCOUNT_PER_DAY],
+            ...(entry.isByPasskey ? [] : [['entries', ENTRIES_OF_ACCOUNT_PER_DAY] as const]),
           ];
   let isOver = false;
   for (const [action, most] of numbers) {

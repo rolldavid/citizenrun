@@ -20,6 +20,7 @@ import type {
 import { sealedFileKey } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { OUTBOUND_TIMEOUT_MS } from '../../lib/outbound-fetch.ts';
 import { countWindow, retryAfterSeconds, userKey } from '../../middleware/rate-limit-store.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { requireSwitch } from '../moderation/switches.ts';
@@ -201,7 +202,23 @@ export async function hasArrived(
   }
 }
 
-/** The store of objects answers a missing key of HeadObject with 404 and no code. */
+/** The bytes of an object that has arrived; null when it is gone again. */
+export async function readObject(deps: Deps, key: string): Promise<Uint8Array | null> {
+  const { client, bucket } = deps.storage.media;
+  try {
+    const object = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }), {
+      abortSignal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS.bucket),
+    });
+    return (await object.Body?.transformToByteArray()) ?? null;
+  } catch (error) {
+    if (isMissing(error)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** The store of objects answers a missing key of HeadObject with 404 and no code, and one of GetObject with 404 too. */
 function isMissing(error: unknown): boolean {
   const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
   return status === 404;
