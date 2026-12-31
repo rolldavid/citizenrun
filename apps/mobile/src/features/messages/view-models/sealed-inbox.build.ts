@@ -75,8 +75,21 @@ export function withSealedRows(
       chat.conversation === null ? [] : [[chat.conversation, chat] as const],
     ),
   );
+  // The device may hear only later which conversation the server made of one it has begun.
+  const unheard = new Map(
+    chats.flatMap((chat) =>
+      chat.kind === 'dm' && chat.conversation === null && chat.other !== null
+        ? [[chat.other, chat] as const]
+        : [],
+    ),
+  );
+  const chatOf = ({ kind, id, personId }: ChatThread): ListedChat | undefined => {
+    if (kind !== 'dm') return undefined;
+    return known.get(id) ?? (personId === null ? undefined : unheard.get(personId));
+  };
+  const named = new Set(rows.map(({ thread }) => thread.personId));
   const merged = rows.map((row) => {
-    const chat = row.thread.kind === 'dm' ? known.get(row.thread.id) : undefined;
+    const chat = chatOf(row.thread);
     // Which conversation a chat belongs to is the server's word: the person has to be the same as well.
     const isTheirs =
       chat !== undefined && chat.other !== null && chat.other === row.thread.personId;
@@ -94,7 +107,9 @@ export function withSealedRows(
     ? []
     : chats.flatMap((chat): ChatEntry[] => {
         if (chat.kind !== 'dm' || chat.conversation !== null || chat.last === null) return [];
-        const person = chat.other === null ? null : personOf(chat.other);
+        // Everybody stands here once: whom the server names has a row already.
+        if (chat.other === null || named.has(chat.other)) return [];
+        const person = personOf(chat.other);
         if (person === null) return [];
         const thread: ChatThread = {
           kind: 'dm',

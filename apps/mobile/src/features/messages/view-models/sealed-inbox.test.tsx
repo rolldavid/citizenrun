@@ -76,6 +76,31 @@ describe('the list with private chats', () => {
     expect(second).toBe(rows[0]);
   });
 
+  it('has somebody once whose conversation the device has not heard of, with the words', () => {
+    const chat = privateChat({
+      chat: 'c',
+      other: 'dana',
+      last: last('2026-11-16T12:00:00.000Z', 'Hello', true),
+    });
+    const [only, ...more] = withSealedRows([row({})], [chat], OPTIONS);
+    expect(more).toEqual([]);
+    expect(only).toMatchObject({ href: '/chats/dm/a', thread: { preview: { text: 'Hello' } } });
+    // One that the server does name counts for more, whichever comes first.
+    const heard = {
+      ...chat,
+      chat: 'd',
+      conversation: 'a',
+      last: last('2026-11-16T12:00:00.000Z', 'New'),
+    };
+    for (const both of [
+      [chat, heard],
+      [heard, chat],
+    ]) {
+      const rows = withSealedRows([row({})], both, OPTIONS);
+      expect(rows.map(({ thread }) => thread.preview?.text)).toEqual(['New']);
+    }
+  });
+
   it('says of a chat that could not be opened that it was not, until there are words of it', () => {
     const chat = privateChat({ chat: 'c', conversation: 'a', other: 'dana', isNotOpened: true });
     const [none] = withSealedRows([row({})], [chat], OPTIONS);
