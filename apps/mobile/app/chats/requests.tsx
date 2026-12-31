@@ -1,6 +1,8 @@
-// The screen's own module, not the feature's index, so the route carries no other screen (D-994).
-import { InboxScreen } from '@/features/messages/screens/inbox-screen';
+import { Redirect } from 'expo-router';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
+
+/** Whoever asks stands in the list of chats. This address is in links and notifications from before. */
 export default function ChatRequestsRoute() {
-  return <InboxScreen box="requests" />;
+  return <Redirect href={CHATS_PATH} />;
 }

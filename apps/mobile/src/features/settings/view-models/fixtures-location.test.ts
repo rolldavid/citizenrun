@@ -42,6 +42,7 @@ describe('the location settings fixtures', () => {
         'settingsLocationApprox',
         'settingsLocationNeedsConfirmation',
         'settingsLocationSaved',
+        'settingsLocationSavedZip',
         'settingsLocationLongText',
         'settingsLocationRemoveSending',
         'settingsLocationRemoved',

@@ -1,18 +1,16 @@
 import { illustrationFor } from '@citizenrun/cards';
 import { formatDate, formatInstant, localDateTimeIn } from '@citizenrun/shared';
-import type { ConversationView, TFunction } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 
 import type { ChatPicture, ChatRowProps } from '@/ui/components/chat-row';
 
-import type { ChatEntry, ChatThread, ConversationEntry } from '../view-models/inbox.types';
+import type { ChatEntry, ChatThread } from '../view-models/inbox.types';
 
 import { daysBefore, localDay } from './local-day';
 
 /** What a row's words are made with; `zone` is the device's. */
 export type RowCtx = { locale: string; now: Date; zone: string };
 
-/** A handle as it is written. */
-const AT = '@';
 /** So many days back a day is named by its weekday alone. */
 const WEEK_DAYS = 6;
 
@@ -31,10 +29,8 @@ export function chatTime(iso: string, t: TFunction, { locale, now, zone }: RowCt
   return formatDate(day, locale, day.slice(0, 4) === today.slice(0, 4) ? 'short' : 'medium');
 }
 
-type Shared = 'post' | 'office' | 'person' | 'user' | 'any';
-
 /** What stands for something sent without words of its own; one written key for each. */
-function sentWords(kind: 'photo' | 'video' | 'file' | Shared, t: TFunction): string {
+function sentWords(kind: 'photo' | 'video' | 'file' | 'any', t: TFunction): string {
   switch (kind) {
     case 'photo':
       return t('messages:preview.photo');
@@ -42,14 +38,6 @@ function sentWords(kind: 'photo' | 'video' | 'file' | Shared, t: TFunction): str
       return t('messages:preview.video');
     case 'file':
       return t('messages:preview.file');
-    case 'post':
-      return t('messages:preview.sharedPost');
-    case 'office':
-      return t('messages:preview.sharedOffice');
-    case 'person':
-      return t('messages:preview.sharedPerson');
-    case 'user':
-      return t('messages:preview.sharedUser');
     case 'any':
       return t('messages:preview.shared');
   }
@@ -86,12 +74,9 @@ function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
 }
 
 /** What stands in place of the newest text of a private chat this device has no text of. */
-function unheld(
-  { isNotOpened, isElsewhere, isSilent }: ChatEntry | ConversationEntry,
-  t: TFunction,
-): string | null {
+function unheld({ isHidden, isNotOpened, isSilent }: ChatEntry, t: TFunction): string | null {
+  if (isHidden === true) return t('messages:preview.hidden');
   if (isNotOpened === true) return t('sealed:line.notOpened');
-  if (isElsewhere === true) return t('sealed:line.elsewhere');
   return isSilent === true ? '' : null;
 }
 
@@ -117,55 +102,6 @@ export function presentChatRow(
     // What is open is being read.
     unread: thread.unread && !selected,
     muted: thread.muted ? t('messages:row.muted') : null,
-    selected,
-    href,
-    testID: 'messages.row',
-  };
-}
-
-type LastMessage = NonNullable<ConversationView['lastMessage']>;
-
-function requestText(last: LastMessage, t: TFunction): string {
-  if (last.hidden && !last.removed) return t('messages:preview.hidden');
-  const sent =
-    last.attachment ??
-    (last.kind === 'photo' ? 'photo' : last.kind === 'shared' ? last.sharedType : null);
-  if (last.removed || (sent === null && last.preview === null)) {
-    return t('common:ui.message.removed');
-  }
-  if (sent === null) return last.preview ?? '';
-  // The words that go with a video or a file say more than what it is.
-  return last.attachment !== undefined && last.preview !== null && last.preview !== ''
-    ? last.preview
-    : sentWords(sent, t);
-}
-
-/** A message request: the person who asks, with the handle, and the first words. */
-export function presentRequestRow(
-  entry: ConversationEntry,
-  t: TFunction,
-  ctx: RowCtx,
-  selected: boolean,
-): ChatRowProps {
-  const { conversation, href } = entry;
-  const { other, lastMessage: last } = conversation;
-  const handle = AT + other.handle;
-  const text =
-    unheld(entry, t) ?? (last === null ? t('common:ui.message.removed') : requestText(last, t));
-  return {
-    picture: {
-      kind: 'person',
-      image: other.avatar === null ? null : { key: other.avatar.key, url: other.avatar.url },
-      name: other.name,
-      handle: other.handle,
-    },
-    detail: other.name === null ? t('messages:row.dm') : handle,
-    title: other.name ?? handle,
-    preview:
-      last?.isOwn === true ? t('messages:row.said', { name: t('messages:row.you'), text }) : text,
-    time: chatTime(last?.createdAt ?? conversation.createdAt, t, ctx),
-    unread: conversation.unread && !selected,
-    muted: conversation.muted ? t('messages:row.muted') : null,
     selected,
     href,
     testID: 'messages.row',

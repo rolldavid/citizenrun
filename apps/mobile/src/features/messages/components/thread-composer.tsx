@@ -12,7 +12,6 @@ import { useInboxT } from './inbox-t';
 import { ClosedBar, MessageBar } from './message-bar';
 import { presentSharedItem } from './present-shared-item';
 import { SealedBar } from './sealed-bar';
-import { SealedRequest } from './sealed-request';
 
 type Composer = ThreadReady['composer'];
 
@@ -106,18 +105,16 @@ function OpenBar({
 }
 
 /**
- * What stands at the foot of a thread: the message bar, the answers to a request, or the one sentence
- * of a thread nothing can be written in. Only a private chat has the first two: between two people the
- * app takes no ordinary words, whatever a view-model or the server says.
+ * What stands at the foot of a thread: the message bar, or the one sentence of a thread nothing can be
+ * written in. Only a private chat has the first: between two people the app takes no ordinary words,
+ * whatever a view-model or the server says.
  */
 export function ThreadComposer({
   composer,
   seal,
   hasMessages,
-  onBlock,
   otherName,
   isFirst,
-  stale,
   readyFor,
   onSent,
 }: {
@@ -126,11 +123,9 @@ export function ThreadComposer({
   seal: ChatSeal | null;
   /** Whether there is something to read here. */
   hasMessages: boolean;
-  onBlock: () => void;
   otherName: string;
   /** The two have no conversation yet. */
   isFirst: boolean;
-  stale: boolean;
   /**
    * Whom the thread is with, where its field takes the focus as the thread opens; null where it waits
    * for a press.
@@ -141,30 +136,17 @@ export function ThreadComposer({
   if (seal?.shut != null) {
     return <SealedBar shut={seal.shut} otherName={otherName} />;
   }
-  if (seal === null || composer.mode === 'closed') {
+  if (seal === null || composer.mode !== 'open') {
     return <ClosedComposer composer={composer} hasMessages={hasMessages} />;
   }
-  switch (composer.mode) {
-    case 'request':
-      return (
-        <SealedRequest
-          composer={composer}
-          otherName={otherName}
-          stale={stale}
-          onBlock={onBlock}
-          onReport={seal.onReport}
-        />
-      );
-    case 'open':
-      return (
-        <OpenBar
-          // Words that could not be taken stand in it again.
-          key={composer.returned ?? 0}
-          composer={composer}
-          isFirst={isFirst}
-          readyFor={readyFor}
-          onSent={onSent}
-        />
-      );
-  }
+  return (
+    <OpenBar
+      // Words that could not be taken stand in it again, and words for one person never under another.
+      key={`${composer.writesTo ?? ''} ${String(composer.returned ?? 0)}`}
+      composer={composer}
+      isFirst={isFirst}
+      readyFor={readyFor}
+      onSent={onSent}
+    />
+  );
 }

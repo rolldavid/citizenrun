@@ -354,7 +354,7 @@ async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Serv
           groups: 1,
           discussions: 0,
           requests: 1,
-          invitations: 0,
+          invitations: server.invited ? 1 : 0,
           threads: 3,
           refreshSeconds: 60,
         });
@@ -556,7 +556,6 @@ test('the list reads on as it is scrolled, draws few rows, and keeps its filter'
   const server = await serve(page);
   await page.goto('/chats');
   await expect(page.getByTestId(messages.row).first()).toBeVisible();
-  await expect(page.getByTestId(messages.requestsRow)).toBeVisible();
   for (let turn = 0; turn < 12; turn += 1) {
     await scrollBy(page, messages.inbox, 1_600);
     await page.waitForTimeout(120);
@@ -572,7 +571,6 @@ test('the list reads on as it is scrolled, draws few rows, and keeps its filter'
 
   await page.getByTestId(messages.filterGroup).click();
   await expect(page.getByTestId(messages.row).first()).toContainText('Chat 2');
-  expect(await page.getByTestId(messages.requestsRow).count()).toBe(1);
   expect(server.asked).toContain('GET /v1/chats?filter=group');
 });
 
@@ -715,12 +713,11 @@ test('an invitation shows no message and no number, and opens the group once it 
   page,
 }) => {
   const server = await serve(page, GROUP);
-  await page.goto('/chats/requests');
+  await page.goto('/chats');
   const invitation = page.getByTestId(messages.invitation);
   await expect(invitation).toContainText('Neighbors for Cedar Bend');
   await expect(invitation).toContainText('Invited by Lee Fixture');
   await expect(invitation).not.toContainText(/member/iu);
-  await expect(page.getByText('No requests.')).toHaveCount(0);
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.invitationAccept).click();
   await expect(page).toHaveURL(new RegExp(`/chats/group/${ROOM}$`, 'u'));

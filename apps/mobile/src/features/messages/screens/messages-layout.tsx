@@ -46,8 +46,8 @@ function NewChatHost({ seq, open, sharing, onClose }: Opened & { onClose: () => 
 }
 
 /**
- * The frame of every Messages route. Where two panes do not fit it is the stack alone: the inbox,
- * Requests and a thread are screens of their own. On a wider screen the list of conversations
+ * The frame of every Messages route. Where two panes do not fit it is the stack alone: the inbox and
+ * a thread are screens of their own. On a wider screen the list of conversations
  * stands at the left of whatever the stack shows; its code comes with that width alone. New chat is
  * held here, over both, so it stays as it is while the window changes its width.
  */

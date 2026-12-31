@@ -6,7 +6,7 @@ import type { ChatThread } from '../data/chat-types';
 import type { ChatOnScreen, ChatView, ProtectedContent } from '@/lib/protected-chats';
 import { dmPath } from '@/lib/chat-paths';
 
-import type { ChatEntry, ConversationEntry } from './inbox.types';
+import type { ChatEntry } from './inbox.types';
 import { wordsOf } from './sealed-thread.build';
 
 // SCR-messages with private chats: the server says who a chat is with and in which order, and this
@@ -149,56 +149,14 @@ export function unnamedIn(
   );
 }
 
-type Entry = ChatEntry | ConversationEntry;
-
-function isWordless(row: Entry): boolean {
-  return 'thread' in row
-    ? row.thread.kind === 'dm' && row.thread.preview === null
-    : row.conversation.lastMessage === null;
-}
-
-/** A device without the private chats: of theirs the server names the person and never a word. */
-export function asElsewhere<Row extends Entry>(rows: readonly Row[]): Row[] {
-  return rows.map((row) => (isWordless(row) ? { ...row, isElsewhere: true } : row));
+function isWordless({ thread }: ChatEntry): boolean {
+  return thread.kind === 'dm' && thread.preview === null;
 }
 
 /**
- * A device with the private chats that has no word of one, or has not read it yet. The server knows no
- * words either, so the row says neither that there are none nor that one was taken back.
+ * A device that has no word of a private chat, or has not read it yet. The server knows none either, so
+ * the row says neither that there are none nor that one was taken back.
  */
-export function asSilent<Row extends Entry>(rows: readonly Row[]): readonly Row[] {
+export function asSilent(rows: readonly ChatEntry[]): readonly ChatEntry[] {
   return rows.map((row) => (isWordless(row) ? { ...row, isSilent: true } : row));
-}
-
-/** The first words of a request, and whether they were looked at, which only this device knows. */
-export function withSealedRequests(
-  rows: readonly ConversationEntry[],
-  chats: readonly ListedChat[],
-): readonly ConversationEntry[] {
-  return rows.map((row) => {
-    const chat = chats.find(
-      ({ conversation, other }) =>
-        conversation === row.conversation.id && other === row.conversation.other.id,
-    );
-    if (chat === undefined) return row;
-    const { last } = chat;
-    if (last === null) return chat.isNotOpened ? { ...row, isNotOpened: true } : row;
-    return {
-      ...row,
-      conversation: {
-        ...row.conversation,
-        unread: chat.unread > 0,
-        lastMessage: {
-          id: last.message,
-          isOwn: last.isOwn,
-          kind: isShared(last.content) ? 'shared' : 'text',
-          sharedType: last.content?.t === 'shared' ? last.content.kind : null,
-          preview: wordsOf(last.content),
-          hidden: false,
-          removed: last.content === null,
-          createdAt: isoOf(last.time),
-        },
-      },
-    };
-  });
 }

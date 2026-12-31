@@ -25,7 +25,6 @@ import {
   InboxScreenView,
   MessagesSplitPreview,
   NewChatPreview,
-  RequestsScreenView,
   RoomScreenPreview,
   ThreadScreenPreview,
   groupFixtures,
@@ -607,17 +606,10 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     '/settings/blocked',
   ),
   'system-suspended': defineScreen(SuspendedScreenView, suspendedFixtures, { mode: 'bare' }),
-  // The inbox and Requests share one fixtures module: each screen draws the states named for it.
   // The wide state with a thread open is drawn with the thread's screen.
   messages: defineScreen(
     InboxScreenView,
     fixturesNamed(inboxFixtures, 'inbox', ['inboxExpanded']),
-    MESSAGES_SHELL,
-    { now: MESSAGES_FIXTURE_TIME },
-  ),
-  'messages-requests': defineScreen(
-    RequestsScreenView,
-    fixturesNamed(inboxFixtures, 'requests'),
     MESSAGES_SHELL,
     { now: MESSAGES_FIXTURE_TIME },
   ),

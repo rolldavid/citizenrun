@@ -87,6 +87,7 @@ export {
   insertDistrictFallback,
   insertJurisdiction,
   insertZipCentroid,
+  insertZipDistricts,
   makeDistrict,
   makeJurisdiction,
   makeZipCentroid,

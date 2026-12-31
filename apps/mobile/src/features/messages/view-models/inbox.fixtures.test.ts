@@ -1,4 +1,3 @@
-import { UserSummarySchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { chatOf } from './chat-paths';
@@ -29,10 +28,9 @@ const READY = [
   inboxFixtures.inboxLongNames,
   inboxFixtures.inboxLongText,
   inboxFixtures.inboxStale,
-  inboxFixtures.requestsReady,
-  inboxFixtures.requestsEmpty,
-  inboxFixtures.requestsLongText,
-  inboxFixtures.requestsStale,
+  inboxFixtures.inboxAsked,
+  inboxFixtures.inboxInvited,
+  inboxFixtures.inboxInvitedLongText,
 ];
 
 describe('the inbox fixtures', () => {
@@ -75,41 +73,27 @@ describe('the inbox fixtures', () => {
         'inboxError',
         'inboxOffline',
         'inboxStale',
-        'requestsLoading',
-        'requestsReady',
-        'requestsEmpty',
-        'requestsInvited',
-        'requestsInvitedOnly',
-        'requestsInvitedLoading',
-        'requestsInvitedFailed',
-        'requestsLongText',
-        'requestsError',
-        'requestsOffline',
-        'requestsStale',
+        'inboxAsked',
+        'inboxInvited',
+        'inboxInvitedAnswering',
+        'inboxInvitedLoading',
+        'inboxInvitedFailed',
+        'inboxInvitedLongText',
       ].sort(),
     );
   });
 
-  it('holds users of the API shape and links each row to its thread', () => {
+  it('links each row to its thread', () => {
     for (const vm of READY) {
       const data = dataOf(vm);
       for (const { thread, href } of data.chats.list.items) {
         expect(chatOf(href)).toEqual({ kind: thread.kind, id: thread.id });
-      }
-      for (const entry of data.conversations.items) {
-        expect(UserSummarySchema.parse(entry.conversation.other)).toEqual(entry.conversation.other);
-        expect(entry.href).toBe(`/chats/dm/${entry.conversation.id}`);
-        expect(entry.conversation.other.avatar).toBeNull();
       }
     }
   });
 
   it('dates no message after 2026-11-16', () => {
     for (const vm of READY) {
-      for (const entry of dataOf(vm).conversations.items) {
-        const sent = entry.conversation.lastMessage?.createdAt ?? entry.conversation.createdAt;
-        expect(sent < '2026-11-17').toBe(true);
-      }
       const moved = dataOf(vm).chats.list.items.map(({ thread }) => thread.activityAt);
       expect(moved.every((at) => at < '2026-11-17')).toBe(true);
       // The newest activity stands first.
@@ -134,10 +118,9 @@ describe('the inbox fixtures', () => {
     expect(dataOf(inboxFixtures.inboxDms).chats.list.items).toHaveLength(2);
     expect(dataOf(inboxFixtures.inboxPaused).dmsOpen.enabled).toBe(false);
     expect(dataOf(inboxFixtures.inboxExpanded).selectedId).toBe(chats[1]?.id);
-    const requests = dataOf(inboxFixtures.requestsReady).conversations.items;
-    expect(requests.every((e) => e.conversation.state === 'request_incoming')).toBe(true);
-    expect(requests.every((e) => !e.conversation.linksClickable)).toBe(true);
-    expect(requests.some((e) => e.conversation.lastMessage?.hidden === true)).toBe(true);
+    const asked = dataOf(inboxFixtures.inboxAsked).chats.list.items;
+    expect(asked).toHaveLength(9);
+    expect(asked.filter(({ isHidden }) => isHidden === true)).toHaveLength(1);
     const help = dataOf(inboxFixtures.inboxHelpThread).chats.list.items;
     expect(help).toHaveLength(8);
     expect(help.slice(1)).toEqual(ready.chats.list.items);

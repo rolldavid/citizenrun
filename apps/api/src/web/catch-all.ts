@@ -42,8 +42,10 @@ import { withGoogleReturn } from './google-return.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
 import { exploreFirstSource } from './public-pages/explore-first.ts';
 import { withLightOutlines } from './public-pages/explore-outlines.ts';
+import { exploreOwn } from './public-pages/explore-own.ts';
 import {
   exploreCells,
+  exploreParts,
   exploreTopics,
   exploreView,
   landingCard,
@@ -316,7 +318,7 @@ function publicPageResponse(
  * `/explore`, the first page (E-WEB-05): the words and the preview of the site in its head, one
  * address whatever its query, and the page's first view. A visitor gets the first offices, which are
  * the same for every visitor, and with them the list the app then shows; a person with a session gets
- * the frame alone. An address that opens the map or a place is the plain app, which draws it.
+ * their own, or the frame alone where it takes too long. An address that opens the map or a place is the plain app, which draws it.
  */
 async function exploreShell(
   c: Context<RouterEnv>,
@@ -325,12 +327,20 @@ async function exploreShell(
   viewer: Viewer | null,
 ): Promise<Response> {
   const now = deps.clock.now();
+  const query = new URL(c.req.url).searchParams;
+  const opensPlace = query.has('view') || query.has('office');
   const source = exploreFirstSource(deps, deps.env);
-  // The list is a visitor's: a person with a session does not wait for it.
+  const own =
+    viewer === null || opensPlace ? null : await exploreOwn(deps, viewer, readerOf(c, viewer), now);
   const { page, issues, image, readAt } =
     viewer === null
       ? await source.get(now)
-      : { page: null, issues: null, image: await source.image(now), readAt: now };
+      : {
+          page: own?.page ?? null,
+          issues: own?.issues ?? null,
+          image: await source.image(now),
+          readAt: now,
+        };
   const ctx = pageContextOf(deps.env);
   const meta = explorePageMeta({
     t: ctx.t,
@@ -338,15 +348,16 @@ async function exploreShell(
     appStoreId: ctx.appStoreId,
     image,
   });
-  const query = new URL(c.req.url).searchParams;
-  const opensPlace = query.has('view') || query.has('office');
+  const parts = own === null ? null : exploreParts(own.page, ctx);
   const hero = opensPlace
     ? ''
     : exploreView(
         {
           viewer: viewer === null ? 'visitor' : 'account',
-          cells: exploreCells(page?.items ?? null, ctx, readAt),
-          topics: issues === null ? null : exploreTopics(issues, ctx),
+          cells: exploreCells(page?.items ?? null, ctx, readAt, parts?.headings),
+          ...(parts === null ? {} : { line: parts.line, asksPlace: parts.asksPlace }),
+          // Which topics come first is a person's own, and the app alone draws them.
+          topics: issues === null || viewer !== null ? null : exploreTopics(issues, ctx),
         },
         ctx,
       );
@@ -354,7 +365,12 @@ async function exploreShell(
     page === null || issues === null
       ? ''
       : renderDataBlock(
-          buildPublicPageData({ route: 'explore', data: withLightOutlines(page), issues }),
+          buildPublicPageData({
+            route: 'explore',
+            data: withLightOutlines(page),
+            issues,
+            ownerId: viewer?.userId ?? null,
+          }),
         );
   const head = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
@@ -369,6 +385,8 @@ async function exploreShell(
       fillShellParts(assets.shellAt(c.req.path, query), headFor(deps.env, head), body),
     ),
     200,
+    // Of one person, for this one time: no store keeps it, the browser's included.
+    viewer === null ? {} : { 'Cache-Control': 'private, no-store' },
   );
 }
 

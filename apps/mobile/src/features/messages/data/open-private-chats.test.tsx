@@ -1,4 +1,4 @@
-import { AnswerTooLarge, httpPost } from '@citizenrun/messaging/protected/client';
+import { AnswerTooLarge, Engine, httpPost } from '@citizenrun/messaging/protected/client';
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
 import { newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
@@ -135,24 +135,22 @@ describe('opening the private chats', () => {
     ).rejects.toMatchObject(refused);
   });
 
-  it('tries a text that waits once a minute on every page, until it is gone', async () => {
-    // The client's own pauses go by a timer that is not moved here: only the minute passes.
+  it('looks for whoever a text waits for every half minute on every page, until it is gone', async () => {
+    // The client's own pauses go by a timer that is not moved here.
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    const lookFor = vi.spyOn(Engine.prototype, 'inFront');
+    const tryAll = vi.spyOn(Engine.prototype, 'look');
     try {
       privateCoreFake.keep(FIXTURE_USER_ID);
       answer({ kind: 'network_error' });
       openPrivateChats(FIXTURE_USER_ID);
       const { chats } = await opened();
-      const asked = (): number =>
-        stub.requests.filter(({ path }) => path === '/v1/chat-devices').length;
-      const triedIn = async (minutes: number): Promise<boolean> => {
-        await chats.sync(null);
-        const before = asked();
-        vi.advanceTimersByTime(minutes * 61_000);
+      const pass = async (minutes: number): Promise<void> => {
+        vi.advanceTimersByTime(minutes * 60_000);
         await new Promise((resolve) => setTimeout(resolve, 20));
-        return asked() > before;
       };
-      expect(await triedIn(5)).toBe(false);
+      await pass(5);
+      expect(lookFor).not.toHaveBeenCalled();
       const chat = await chats.chatWith({ person: OTHER_ID });
       const message = newId();
       const content = { t: 'text', body: 'Hello', files: [] } as const;
@@ -160,14 +158,21 @@ describe('opening the private chats', () => {
       await vi.waitFor(() => {
         expect(hasWaiting(FIXTURE_USER_ID)).toBe(true);
       });
-      for (let n = 0; n < 3; n += 1) expect(await triedIn(1.1)).toBe(true);
+      tryAll.mockClear();
+      await pass(2);
+      expect(lookFor.mock.calls).toEqual(Array(4).fill([chat.chat]));
+      // Each round of everything would use up one of the few tries a day for the keys of a new device.
+      expect(tryAll).not.toHaveBeenCalled();
       await chats.discard({ message });
       await vi.waitFor(() => {
         expect(hasWaiting(FIXTURE_USER_ID)).toBe(false);
       });
-      expect(await triedIn(5)).toBe(false);
+      lookFor.mockClear();
+      await pass(5);
+      expect(lookFor).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();
+      vi.restoreAllMocks();
     }
   });
 

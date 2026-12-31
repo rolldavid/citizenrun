@@ -16,10 +16,6 @@ export const messages = {
     video: 'Video',
     file: 'File',
     shared: 'Shared something',
-    sharedPost: 'Shared a post',
-    sharedOffice: 'Shared an office',
-    sharedPerson: 'Shared a profile',
-    sharedUser: 'Shared a profile',
     hidden: 'Hidden message',
   },
   picker: {
@@ -93,10 +89,6 @@ export const messages = {
     emptyGroup: 'No groups yet.',
     emptyDiscussion: 'No discussions yet.',
     joinsPaused: 'Joining discussions and groups is paused right now.',
-    requestsNote: 'Requests are text only. The sender is not told whether you saw them.',
-    requestsEmpty: 'No requests.',
-    requestsEmptyBody:
-      "Messages from people you don't follow and invitations to groups show up here.",
   },
   composer: {
     placeholder: 'Message',
@@ -185,7 +177,7 @@ export const messages = {
     report: 'Report message',
   },
   request: {
-    question: 'Accept messages from {{name}}?',
+    question: '{{name}} wants to chat',
     accept: 'Accept',
     decline: 'Decline',
   },

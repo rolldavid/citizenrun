@@ -223,6 +223,7 @@ describe('the queue registry', () => {
       'score.offices': ['stately', 300, 3600, 14400, 60],
       'tiles.prewarm': ['stately', 300, 3600, 7200, 60],
       'places.overlaps': ['stately', 300, 3600, 7200, 60],
+      'zip-shares.load': ['stately', 300, 3600, 1800, 60],
       'notify.event': ['standard', 10, 600, 600, 60],
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
@@ -831,6 +832,7 @@ describe('the queue registry', () => {
         ['S-rooms.reconcile', '55 7 * * *', 'skip'],
         ['S-keylog.run', '* * * * *', 'skip'],
         ['S-activity.read', '*/10 * * * *', 'skip'],
+        ['S-zip-shares.load', '15 10 * * *', 'once'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-filings.poll', '*/5 * * * *', 'skip'],
         ['S-ml.export', '30 10 * * 0', 'once'],
@@ -1173,6 +1175,7 @@ describe('the account job queues and schedules', () => {
         'score.offices',
         'sitemap.build',
         'suggestions.build',
+        'zip-shares.load',
       ]);
       for (const schedule of others) {
         expect(schedule.key).toBe('');

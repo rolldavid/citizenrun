@@ -62,7 +62,7 @@ describe('the reveal fixtures', () => {
     expect(revealFourteen).toMatchObject({
       exactDistrictCount: 14,
       officeCount: 38,
-      approximateCount: 0,
+      mayInclude: [],
       precision: 'exact',
       sequence: true,
     });
@@ -79,14 +79,15 @@ describe('the reveal fixtures', () => {
     expect(revealNoOutline).toMatchObject({ exactDistrictCount: 3, officeCount: 9 });
     expect(revealNoOutline.districts).toEqual([]);
     expect(revealNoOutline.rows).toHaveLength(3);
-    expect(revealApproximate).toMatchObject({ approximateCount: 2, precision: 'approx' });
+    expect(revealApproximate.precision).toBe('approx');
+    expect(revealApproximate.mayInclude).toHaveLength(2);
     expect(revealApproximate.rows).toHaveLength(14);
     expect(revealZip).toMatchObject({
       exactDistrictCount: 1,
       officeCount: 9,
-      approximateCount: 15,
       precision: 'approx',
     });
+    expect(revealZip.mayInclude).toHaveLength(15);
     // Only what is certain is a row and is drawn.
     expect(revealZip.rows.map((row) => row.name)).toEqual(['Fixture State']);
     expect(revealZip.districts).toHaveLength(1);

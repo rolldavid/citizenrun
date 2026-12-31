@@ -235,6 +235,12 @@ export function isSessionEpoch(value: unknown): value is SessionEpoch {
   );
 }
 
+function isSaidYes(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const { chat, message } = value as { chat?: unknown; message?: unknown };
+  return typeof chat === 'string' && typeof message === 'string';
+}
+
 function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
   return (
     typeof value === 'object' &&
@@ -243,7 +249,8 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     (value.until === null || isIsoInstant(value.until)) &&
     (!('isSettled' in value) || value.isSettled === true) &&
     (!('hasWaiting' in value) || value.hasWaiting === true) &&
-    (!('isEndAsked' in value) || value.isEndAsked === true)
+    (!('isEndAsked' in value) || value.isEndAsked === true) &&
+    (!('saidYes' in value) || (Array.isArray(value.saidYes) && value.saidYes.every(isSaidYes)))
   );
 }
 

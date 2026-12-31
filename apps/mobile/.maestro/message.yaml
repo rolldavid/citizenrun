@@ -55,9 +55,9 @@ onFlowComplete:
     visible:
       text: ${output.msg.reply}
     timeout: 5000
-# A request of before is read, and answered nowhere but in a private chat: its sender sees it waiting.
+# Somebody new of before stands in the list, and is answered nowhere but in a private chat.
 - runScript: scripts/message-request.js
-- openLink: ${APP_SCHEME}://messages/requests
+- openLink: ${APP_SCHEME}://messages
 - tapOn:
     text: 'Open'
     optional: true

@@ -202,17 +202,35 @@ describe('a block outside of the chats', () => {
     expect(await isShown()).toBe(true);
   });
 
-  it('that still waits to be told once more counts for more than an unblocking after it', async () => {
+  it('is told to the server once, and the newest word about somebody counts', async () => {
     const { isShown } = await chatting();
     const { block, unblock } = elsewhere();
-    blockAnswers = [DONE, { kind: 'network_error' }];
+    for (const times of [1, 2]) {
+      await block();
+      expect(await isShown()).toBe(false);
+      await unblock();
+      expect(await isShown()).toBe(true);
+      expect([askedFor('POST'), askedFor('DELETE')]).toEqual([times, times]);
+    }
     await block();
-    expect(askedFor('POST')).toBe(2);
-    await unblock();
-    // Hidden too long is seen and undone; the other way round the person would be written to.
-    expect(await isShown()).toBe(false);
     await opened().readBlocked();
     expect(await isShown()).toBe(false);
+    expect([askedFor('POST'), blocked.has(DANA)]).toEqual([3, true]);
+  });
+
+  it('here while one of the chats themselves still waits to be told ends with it', async () => {
+    const { isShown } = await chatting();
+    blockAnswers = [{ kind: 'network_error' }];
+    await opened().chats.block({ person: DANA, isBlocked: true });
+    await settled();
+    expect(await isShown()).toBe(false);
+    await elsewhere().unblock();
+    expect(await isShown()).toBe(true);
+    // The older word is not told any more.
+    await opened().chats.sync(null);
+    await settled();
+    expect(blocked.has(DANA)).toBe(false);
+    expect(await isShown()).toBe(true);
   });
 
   it('takes the list anew where the unblocking came from another device', async () => {

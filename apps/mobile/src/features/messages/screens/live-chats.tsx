@@ -17,7 +17,7 @@ type Props = { input: InboxRouteInput; variant: InboxListPaneProps['variant'] };
 
 function PlainInbox({ input, variant }: Props): JSX.Element {
   const vm = useInboxViewModel(input);
-  return <InboxListPane vm={vm} box={input.box} variant={variant} />;
+  return <InboxListPane vm={vm} variant={variant} />;
 }
 
 function OpenInbox({ open, ...props }: Props & { open: OpenChats }): JSX.Element {

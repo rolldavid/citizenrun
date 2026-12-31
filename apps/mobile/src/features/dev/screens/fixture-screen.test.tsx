@@ -370,13 +370,9 @@ describe('the registry', () => {
       'settings-blocked': Object.keys(settingsBlockedFixtures).sort(),
       'system-suspended': Object.keys(suspendedFixtures).sort(),
       'dev-safety': Object.keys(safetyFixtures).sort(),
-      // One fixtures module for two screens: each lists the states named for it. The wide inbox
-      // with a thread open is drawn with the thread's screen.
+      // The wide inbox with a thread open is drawn with the thread's screen.
       messages: Object.keys(inboxFixtures)
-        .filter((name) => name.startsWith('inbox') && name !== 'inboxExpanded')
-        .sort(),
-      'messages-requests': Object.keys(inboxFixtures)
-        .filter((name) => name.startsWith('requests'))
+        .filter((name) => name !== 'inboxExpanded')
         .sort(),
       'messages-id': Object.keys(threadFixtures).sort(),
       'messages-room': Object.keys(roomFixtures).sort(),
@@ -399,10 +395,6 @@ describe('the registry', () => {
     expect(SCREEN_FIXTURES.settings?.shell).toEqual({ mode: 'app', active: 'profile' });
     expect(SCREEN_FIXTURES.activity?.shell).toEqual({ mode: 'app', active: 'activity' });
     expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'chats' });
-    expect(SCREEN_FIXTURES['messages-requests']?.shell).toEqual({
-      mode: 'app',
-      active: 'chats',
-    });
     expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'chats' });
     expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'chats' });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });

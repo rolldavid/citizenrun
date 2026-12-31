@@ -148,6 +148,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       Promise.resolve(privatePerson(person, { compared: { at: 1, stillTrue: true } })),
     ),
     sync: vi.fn<OpenChats['chats']['sync']>(done),
+    inFront: vi.fn<OpenChats['chats']['inFront']>(done),
     deleteChat: vi.fn<OpenChats['chats']['deleteChat']>(({ chat }) =>
       sure(chat, () => {
         deleted.add(chat.chat);
@@ -155,6 +156,11 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       }),
     ),
     startFresh: vi.fn<OpenChats['chats']['startFresh']>(done),
+    heardBlock: vi.fn<OpenChats['chats']['heardBlock']>(({ person, isBlocked: is }) => {
+      if (is) blocked.add(person);
+      else blocked.delete(person);
+      return done();
+    }),
     beforeBlocked: vi.fn<OpenChats['chats']['beforeBlocked']>(() => Promise.resolve('asked')),
     setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(({ people }) => {
       blocked.clear();
@@ -243,6 +249,7 @@ export function privateText(
     state: rest.isOwn === true ? 'sent' : 'read',
     replyTo: null,
     mayBeUnread: false,
+    wentAgain: false,
     waitsFor: null,
     refusal: null,
     removal: null,

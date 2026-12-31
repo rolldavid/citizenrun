@@ -118,7 +118,7 @@ type Held = {
   isAhead: boolean;
   /** Whether they were paused when they were opened. */
   wasPaused: boolean;
-  /** What is typed and not sent, by its chat. It is written nowhere: there it would not be encrypted. */
+  /** What is typed and not sent, by the person it is for. It is written nowhere: there it would not be encrypted. */
   drafts: Map<string, string>;
   /** Whom the person pressed on, by the conversation the server gave for them. */
   meant: Map<string, string>;

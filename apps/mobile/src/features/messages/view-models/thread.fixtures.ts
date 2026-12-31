@@ -16,6 +16,7 @@ import {
   sharedPerson,
   sharedVote,
 } from '@/ui/present/shared-thing.fixtures';
+import type { ChatNote } from '@/features/sealed';
 import { sealedFixtures } from '@/features/sealed/fixtures';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
@@ -128,6 +129,8 @@ const NOOP_BIND: ThreadBinders = {
   report: noop,
 };
 
+/** What stands at the top of a chat that only its two can read. */
+const ENCRYPTED: ChatNote = { key: 'encrypted', after: null, kind: 'encrypted' };
 const ACTIVE_ID = fixtureId(300);
 
 function conversation(
@@ -244,7 +247,7 @@ function data(
     seenMessageId: seenMessageIdFor(thread, confirmed),
     composer: OPEN_COMPOSER,
     // Only a private chat has a field.
-    seal: sealedFixtures.sealIn(),
+    seal: sealedFixtures.sealIn({ notes: [ENCRYPTED] }),
     muted: thread?.muted ?? false,
     unverifiedCandidate: false,
     zone: ZONE,
@@ -422,7 +425,8 @@ const INCOMING = conversation(INCOMING_ID, SAM, {
 
 export const threadRequestIncoming: ThreadViewModel = ready(
   data(INCOMING, SAM, INCOMING_MESSAGES, {
-    composer: { ...OPEN_COMPOSER, mode: 'request', canAttach: false, linksAllowed: false },
+    composer: { ...OPEN_COMPOSER, canAttach: false, linksAllowed: false },
+    seal: sealedFixtures.sealIn({ notes: [ENCRYPTED], asks: true }),
   }),
 );
 
@@ -937,6 +941,7 @@ export const threadSealedLines: ThreadViewModel = ready({
   seenMessageId: null,
   seal: sealedFixtures.sealIn({
     notes: [
+      ENCRYPTED,
       {
         key: 'missed',
         after: FIRST_ACTIVE ?? null,
@@ -951,7 +956,7 @@ export const threadSealedLines: ThreadViewModel = ready({
         name: 'Dana Okafor',
         onCompare: noop,
       },
-      { key: 'restarted', after: SECOND_ACTIVE ?? null, kind: 'restarted' },
+      { key: 'reach', after: SECOND_ACTIVE ?? null, kind: 'unreachable' },
     ],
     standing: Object.fromEntries([
       ...ACTIVE_MESSAGES.filter(({ senderId }) => senderId === DANA.id)
@@ -1006,7 +1011,18 @@ export const threadSealedReportFailed: ThreadViewModel = ready({
 /** The first message of somebody unknown. */
 export const threadSealedRequest: ThreadViewModel = ready({
   ...data(INCOMING, SAM, INCOMING_MESSAGES.slice(0, 1), {
-    composer: { ...OPEN_COMPOSER, mode: 'request', canAttach: false, linksAllowed: false },
+    composer: { ...OPEN_COMPOSER, canAttach: false, linksAllowed: false },
   }),
-  seal: sealedFixtures.sealIn(),
+  seal: sealedFixtures.sealIn({ notes: [ENCRYPTED], asks: true }),
+});
+
+/** Somebody unknown with the longest name there is. */
+export const threadSealedRequestLongName: ThreadViewModel = ready({
+  ...data(
+    { ...INCOMING, other: LONG_PERSON },
+    LONG_PERSON,
+    [texted(INCOMING_ID, '2026-11-16T15:58:00.000Z', 19, LONG_PERSON, LONG_BODY)],
+    { composer: { ...OPEN_COMPOSER, canAttach: false, linksAllowed: false } },
+  ),
+  seal: sealedFixtures.sealIn({ notes: [ENCRYPTED], asks: true }),
 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useAssumedPresence, useFramePresence } from '@/lib/session-state';
+import { useViewerPresence } from '@/lib/viewer';
 
 export type EarlyToggle = {
   /** What to show in place of the value: what was asked for on a page written for an account. */
@@ -47,6 +48,7 @@ export function useEarlyToggle(
 
 /** Whether a person with an account is here, by what the page itself knows of them; null until known. */
 export function useIsHere(signedIn: boolean): boolean | null {
-  const nobody = useAssumedPresence() === 'absent';
+  const saidSignedOut = useViewerPresence() === 'signedOut';
+  const nobody = useAssumedPresence() === 'absent' || saidSignedOut;
   return signedIn ? true : nobody ? false : null;
 }

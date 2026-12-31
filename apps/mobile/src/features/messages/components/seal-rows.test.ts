@@ -28,7 +28,7 @@ describe('withNotes', () => {
       ROWS,
       [
         { key: '1', after: 'b', kind: 'newDevice', name: 'Ben', onCompare },
-        { key: '2', after: 'b', kind: 'restarted' },
+        { key: '2', after: 'b', kind: 'notOpened' },
       ],
       idOf,
       false,
@@ -44,17 +44,17 @@ describe('withNotes', () => {
   it('puts a note behind its message and the word that it was seen', () => {
     const notes = [
       { key: '1', after: 'a', kind: 'newDevice', name: 'Ben', onCompare: vi.fn() },
-      { key: '2', after: 'b', kind: 'restarted' },
+      { key: '2', after: 'b', kind: 'notOpened' },
     ] as const;
     const rows = withNotes(ROWS, notes, idOf, false, CTX);
     expect(keys(rows)).toEqual(['s', 'a', 'note:1', 'b', 'seen', 'note:2']);
-    expect(rows[2]).toMatchObject({ text: 'Ben set up private chats on a new device.' });
+    expect(rows[2]).toMatchObject({ text: "Ben's numbers have changed." });
   });
 
   it('keeps a note whose message is not held yet back, and the first one until all is read', () => {
     const notes = [
-      { key: '0', after: null, kind: 'restarted' },
-      { key: '9', after: 'gone', kind: 'restarted' },
+      { key: '0', after: null, kind: 'notOpened' },
+      { key: '9', after: 'gone', kind: 'notOpened' },
     ] as const;
     expect(keys(withNotes(ROWS, notes, idOf, true, CTX))).toEqual(keys(ROWS));
     expect(keys(withNotes(ROWS, notes, idOf, false, CTX))[0]).toBe('note:0');
@@ -69,27 +69,37 @@ describe('withNotes', () => {
         { key: '1', ...at, kind: 'renamed', from: '@old', to: '@new' },
         { key: '2', ...at, kind: 'alsoNamed', handle: 'ben', name: 'Ben', onCompare },
         { key: '3', ...at, kind: 'formerDevice' },
-        { key: '4', ...at, kind: 'orderDiffers' },
-        { key: '5', ...at, kind: 'notOpened' },
-        { key: '6', ...at, kind: 'unreachable' },
+        { key: '4', ...at, kind: 'notOpened' },
+        { key: '5', ...at, kind: 'unreachable' },
       ],
       idOf,
       false,
       CTX,
     );
-    const notes = rows.slice(-6) as NoteRow[];
+    const notes = rows.slice(-5) as NoteRow[];
     expect(notes.map(({ text }) => text)).toEqual([
       '@old is now @new.',
-      'More than one account has gone by @ben here. Compare to be sure who this is.',
-      'This came from a device that is no longer connected to their account.',
-      'Messages may be in a different order for the other person.',
+      'More than one account has gone by @ben here.',
+      'This may be from somebody else.',
       'This chat could not be opened.',
-      'This contact cannot be reached privately at the moment.',
+      "This person can't be reached right now.",
     ]);
     expect(notes.map(({ compare }) => compare?.label ?? null)).toEqual([
       null,
       'Compare with Ben',
-      ...Array.from({ length: 4 }, () => null),
+      ...Array.from({ length: 3 }, () => null),
+    ]);
+  });
+
+  it('has the lock before the line that says it is encrypted, and before no other', () => {
+    const notes = [
+      { key: '1', after: null, kind: 'encrypted' },
+      { key: '2', after: 'b', kind: 'notOpened' },
+    ] as const;
+    const said = withNotes(ROWS, notes, idOf, false, CTX).filter((row) => row.kind === 'note');
+    expect(said.map(({ text, hasLock }) => [text, hasLock])).toEqual([
+      ['End-to-end encrypted', true],
+      ['This chat could not be opened.', false],
     ]);
   });
 
@@ -98,10 +108,10 @@ describe('withNotes', () => {
     const said = (to: string) =>
       withNotes(ROWS, [{ key: '1', after: 'a', kind: 'missed', from, to }], idOf, false, CTX)[2];
     expect(said('2026-06-09T10:00:00Z')).toMatchObject({
-      text: 'Messages between May 3 and Jun 9 did not reach this device',
+      text: 'Messages between May 3 and Jun 9 are missing.',
     });
     expect(said('2026-05-03T11:00:00Z')).toMatchObject({
-      text: 'Messages from May 3 did not reach this device',
+      text: 'Messages from May 3 are missing.',
     });
   });
 });
@@ -128,7 +138,7 @@ describe('sealedState', () => {
   it('says that a message cannot be opened, in its place', () => {
     expect(said('sent', 'unreadable')).toEqual({
       state: 'removed',
-      text: "This message can't be shown on this device.",
+      text: "This message can't be shown.",
     });
   });
 });

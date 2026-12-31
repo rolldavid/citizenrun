@@ -4,13 +4,10 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
 
-import { CHATS_PATH } from '@/lib/chat-paths';
-import { dismissTo, goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import type { DrawnState } from '@/lib/on-demand';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Button } from '@/ui/components/button';
-import { IconButton } from '@/ui/components/icon-button';
 import { Screen } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -24,14 +21,11 @@ import { useKeptFilter } from '../view-models/kept-filter';
 import { NewChatContext } from '../view-models/new-chat-start';
 
 import { ChatFilters, PANE_GUTTER, TABS } from './chat-filters';
-import type { Box } from './chat-filters';
 import { useInboxParts } from './ready-parts';
 import { errorSentence, useInboxT } from './inbox-t';
 
 export type InboxListPaneProps = {
   vm: InboxViewModel;
-  /** Which list it is: a state with no data still says so. */
-  box: Box;
   /** 'screen': the whole screen, under its own bar. 'pane': the list beside the open thread. */
   variant: 'screen' | 'pane';
 };
@@ -51,8 +45,6 @@ const PANE_HEAD: ViewStyle = {
   paddingLeft: PANE_GUTTER + space.x2,
   paddingRight: PANE_GUTTER,
 };
-// The way back stands where a row card starts, and the title after it.
-const PANE_HEAD_BACK: ViewStyle = { ...PANE_HEAD, gap: space.x1, paddingLeft: space.x1 };
 const PANE_TITLE: ViewStyle = { flex: 1, minWidth: 0 };
 const WAITING_ROWS: ViewStyle = { paddingTop: space.x3, gap: space.x2 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
@@ -67,11 +59,9 @@ const QUIET = {
 /** A state with no data: the filters stand and can be chosen already. */
 function NoData({
   vm,
-  box,
   variant,
 }: {
   vm: Exclude<DrawnState<InboxViewModel, unknown>, { status: 'ready' }>;
-  box: Box;
   variant: InboxListPaneProps['variant'];
 }): JSX.Element {
   const { t } = useInboxT();
@@ -128,40 +118,27 @@ function NoData({
 
   return (
     <View style={pad}>
-      {box === 'inbox' ? (
-        <View style={TABS}>
-          <ChatFilters filter={filter} onFilter={setFilter} />
-        </View>
-      ) : null}
+      <View style={TABS}>
+        <ChatFilters filter={filter} onFilter={setFilter} />
+      </View>
       {content()}
     </View>
   );
 }
 
 /** The head of the list pane: the title at its start and New chat at its end. */
-function PaneHead({ box, onNewChat }: { box: Box; onNewChat: (() => void) | null }): JSX.Element {
+function PaneHead({ onNewChat }: { onNewChat: (() => void) | null }): JSX.Element {
   const { t } = useInboxT();
   const title = useRef<TextInstance>(null);
   useFocusOnMount(title);
-  const isInbox = box === 'inbox';
   return (
-    <View style={isInbox ? PANE_HEAD : PANE_HEAD_BACK}>
-      {isInbox ? null : (
-        <IconButton
-          icon="back"
-          label={t('common:ui.nav.back')}
-          onPress={() => {
-            dismissTo(CHATS_PATH);
-          }}
-          testID="messages.requests-back"
-        />
-      )}
+    <View style={PANE_HEAD}>
       <View style={PANE_TITLE}>
         <Text ref={title} role="heading" heading={1} numberOfLines={1}>
-          {isInbox ? t('messages:title') : t('messages:requests')}
+          {t('messages:title')}
         </Text>
       </View>
-      {isInbox && onNewChat !== null ? (
+      {onNewChat === null ? null : (
         <Button
           variant="primary"
           size="sm"
@@ -169,20 +146,19 @@ function PaneHead({ box, onNewChat }: { box: Box; onNewChat: (() => void) | null
           onPress={onNewChat}
           testID="messages.new"
         />
-      ) : null}
+      )}
     </View>
   );
 }
 
 /**
- * The inbox or Requests, in every state: the bar, the filters of the inbox, and the list. By itself
- * it is the whole screen. Beside an open chat it is the list pane: a head over the same content, and
- * no screen of its own, so the page keeps the one main landmark of the screen at its right. The
- * inbox is a place of the menu and has no way back; Requests leads back to it.
+ * The inbox in every state: the bar, the filters, and the list. By itself it is the whole screen.
+ * Beside an open chat it is the list pane: a head over the same content, and no screen of its own, so
+ * the page keeps the one main landmark of the screen at its right. It is a place of the menu and has
+ * no way back.
  */
-export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Element {
+export function InboxListPane({ vm, variant }: InboxListPaneProps): JSX.Element {
   const { t } = useInboxT();
-  const isInbox = box === 'inbox';
   // What draws the conversations arrives on demand: the loading rows keep their place until then.
   const drawn = drawnState(vm, useInboxParts());
   const ready = drawn.status === 'ready' ? drawn.vm : null;
@@ -212,33 +188,28 @@ export function InboxListPane({ vm, box, variant }: InboxListPaneProps): JSX.Ele
     drawn.status === 'ready' ? (
       <drawn.parts.ReadyBox
         data={drawn.vm.data}
-        box={box}
         variant={variant}
         refreshing={drawn.vm.refreshing}
         stale={drawn.vm.stale}
       />
     ) : (
-      <NoData vm={drawn} box={box} variant={variant} />
+      <NoData vm={drawn} variant={variant} />
     );
 
   if (variant === 'pane') {
     return (
       <View style={FILL}>
-        <PaneHead box={box} onNewChat={onNewChat} />
+        <PaneHead onNewChat={onNewChat} />
         {content}
       </View>
     );
   }
   const appBar: AppBarProps = {
     variant: 'screen',
-    title: isInbox ? t('messages:title') : t('messages:requests'),
-    onBack: isInbox
-      ? null
-      : () => {
-          goBack(CHATS_PATH);
-        },
+    title: t('messages:title'),
+    onBack: null,
     action:
-      isInbox && onNewChat !== null
+      onNewChat !== null
         ? { icon: 'edit', label: t('messages:new'), onPress: onNewChat, testID: 'messages.new' }
         : null,
   };

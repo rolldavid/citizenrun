@@ -265,3 +265,19 @@ export async function insertZipCentroid(
   }
   return row;
 }
+
+/**
+ * Writes how much of a ZIP code lies in each district, worked out for the outline the district has now.
+ */
+export async function insertZipDistricts(
+  db: Db | Tx,
+  zip: string,
+  shares: readonly { districtId: string; share: number }[],
+): Promise<void> {
+  for (const { districtId, share } of shares) {
+    await db.execute(
+      sql`insert into zip_districts (zip, district_id, share, outline)
+          select ${zip}, id, ${share}, left(geom_hash, 16) from districts where id = ${districtId}::uuid`,
+    );
+  }
+}

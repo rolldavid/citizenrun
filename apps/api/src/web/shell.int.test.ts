@@ -19,7 +19,9 @@ import {
   insertOffice,
   insertPerson,
   insertPost,
+  insertRateCounter,
   insertUser,
+  setUserDistricts,
   itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OfficeRow } from '@citizenrun/db';
@@ -28,6 +30,7 @@ import {
   IssuePageSchema,
   DOCUMENT_PAGE_CSS,
   LIST_HERO_CSS,
+  listOwnerMark,
   OFFICE_HERO_CSS,
   PAGE_HERO_CSS,
   PROTECTED_CORE_FILES,
@@ -622,7 +625,7 @@ describe('the web shell and static files', () => {
 });
 
 describe('logged-out redirects and route classes', () => {
-  it('/explore answers every visitor the same and every account the same, at one indexed address', async () => {
+  it('/explore answers every visitor the same, at one indexed address, and an account the same but for its list', async () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
@@ -639,7 +642,9 @@ describe('logged-out redirects and route classes', () => {
     for (const [path, headers] of requests) {
       const response = await send(testApp, 'GET', path, headers);
       expect(response.status, path).toBe(200);
-      expect(response.headers.get('cache-control'), path).toBe('no-cache');
+      expect(response.headers.get('cache-control'), path).toBe(
+        headers['Cookie'] === cookieHeader(auth.token)['Cookie'] ? 'private, no-store' : 'no-cache',
+      );
       expect(response.headers.get('vary'), path).toContain('Cookie');
       expect(await response.clone().text(), path).toContain(
         '<link rel="canonical" href="https://app.example.test/explore">',
@@ -656,11 +661,13 @@ describe('logged-out redirects and route classes', () => {
     expect(old).toBe(visitor);
     expect(map).not.toContain('id="os-hero"');
     expect(visitor).toContain('<meta name="robots" content="index">');
-    // Two accounts get the same page: nothing in it is anybody's.
-    const other = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
-    expect(await (await send(testApp, 'GET', '/explore', cookieHeader(other.token))).text()).toBe(
-      account,
-    );
+    // Two accounts with the same list get the same page: only the mark says whose it is.
+    const second = await insertUser(testApp.deps.db);
+    const other = await signIn(testApp.deps.db, second, 'cookie');
+    const theirs = await (await send(testApp, 'GET', '/explore', cookieHeader(other.token))).text();
+    const [mark, otherMark] = [listOwnerMark(user.id), listOwnerMark(second.id)];
+    expect(account).toContain(`"owner":"${mark}"`);
+    expect(theirs).toBe(account?.replace(`"owner":"${mark}"`, `"owner":"${otherMark}"`));
     await expectNotFoundShell(await send(testApp, 'GET', '/explore/offices'));
   });
 
@@ -688,7 +695,7 @@ describe('logged-out redirects and route classes', () => {
     expect(await viewerIn('/no-such-page', cookieHeader(auth.token))).toEqual([]);
   });
 
-  it("/explore holds a visitor's first offices, and an account's frame alone", async () => {
+  it("/explore holds a visitor's first offices, and an account's own", async () => {
     const testApp = await createTestApp();
     const office = await closingOffice(testApp, 'TX', 40, {});
     const user = await insertUser(testApp.deps.db);
@@ -718,11 +725,94 @@ describe('logged-out redirects and route classes', () => {
     const [first] = topics.items;
     expect(visitor).toContain(`data-os-control="explore.issue-chip-${first?.id ?? ''}"`);
 
+    // A person's own first page is the answer they get to the app's first question.
     const account = await read(cookieHeader(auth.token));
-    expect(account).toContain('id="os-hero"');
-    expect(account).not.toContain(office.slug);
-    expect(dataOf(account)).toBeNull();
-    expect(account).not.toContain(user.id);
+    const own = await testApp.request.get('/v1/explore', { auth, query: { allIssues: 'true' } });
+    const page = ExploreItemPageSchema.parse(await own.json());
+    expect(page.items).toHaveLength(1);
+    expect(dataOf(account)).toMatchObject({
+      route: 'explore',
+      data: { items: page.items, nextCursor: page.nextCursor },
+      issues: topics.items,
+      owner: listOwnerMark(user.id),
+    });
+    expect(account).toContain(`href="/office/${office.slug}"`);
+    for (const personal of [user.id, user.email ?? '', user.handle, auth.token]) {
+      expect(personal).not.toBe('');
+      expect(account).not.toContain(personal);
+    }
+  });
+
+  it("nothing keeps a person's own page, and each gets theirs", async () => {
+    const testApp = await createTestApp();
+    const db = testApp.deps.db;
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    const other = await closingOffice(testApp, 'OH', 50, {});
+    const people = [];
+    for (const { districtId } of [office, other]) {
+      const user = await insertUser(db);
+      await setUserDistricts(db, user.id, [districtId]);
+      people.push(await signIn(db, user, 'cookie'));
+    }
+    const read = (headers: Record<string, string>): Promise<Response> =>
+      send(testApp, 'GET', '/explore', headers);
+    const firstOf = async (response: Response): Promise<string | undefined> => {
+      const html = await response.text();
+      return /<ul class="os-explore__grid">[\s\S]*?href="\/office\/([^"]+)"/.exec(html)?.[1];
+    };
+    const [one, two] = people;
+    for (const [person, slug] of [
+      [one, office.slug],
+      [two, other.slug],
+      [one, office.slug],
+    ] as const) {
+      const response = await read(cookieHeader(person?.token ?? ''));
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+      expect(varyValues(response)).toContain('Cookie');
+      expect(await firstOf(response)).toBe(slug);
+    }
+    // The page that opens the map holds no list, and is not kept either.
+    const map = await send(testApp, 'GET', '/explore?view=map', cookieHeader(one?.token ?? ''));
+    expect(map.headers.get('cache-control')).toBe('private, no-store');
+    expect(await map.text()).not.toContain('os-page-data');
+    // A visitor's page, before and after, holds nothing of theirs.
+    const visitor = await read({});
+    expect(visitor.headers.get('cache-control')).toBe('no-cache');
+    expect(await visitor.text()).not.toContain('"owner"');
+  });
+
+  it('an account that Explore is not shown to gets the frame alone', async () => {
+    const testApp = await createTestApp();
+    const db = testApp.deps.db;
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    for (const columns of [
+      { status: 'suspended', suspendedAt: testApp.deps.clock.now() },
+      { onboardingStep: 'location', onboardedAt: null },
+    ] as const) {
+      const auth = await signIn(db, await insertUser(db, columns), 'cookie');
+      const response = await send(testApp, 'GET', '/explore', cookieHeader(auth.token));
+      const html = await response.text();
+      expect(html).toContain('id="os-hero"');
+      expect(html).not.toContain(office.slug);
+      expect(html).not.toContain('os-page-data');
+      expect(response.headers.get('cache-control')).toBe('private, no-store');
+    }
+  });
+
+  it('a page past the limits of the list holds none', async () => {
+    const testApp = await createTestApp();
+    const db = testApp.deps.db;
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    const user = await insertUser(db);
+    const auth = await signIn(db, user, 'cookie');
+    await insertRateCounter(db, {
+      key: `u:${user.id}:explore:1m`,
+      windowStart: new Date(Math.floor(testApp.deps.clock.now().getTime() / 60_000) * 60_000),
+      count: 120,
+    });
+    const html = await (await send(testApp, 'GET', '/explore', cookieHeader(auth.token))).text();
+    expect(html).toContain('id="os-hero"');
+    expect(html).not.toContain(office.slug);
   });
 
   it("a person with a session never waits for the visitors' list on /explore", async () => {
@@ -764,7 +854,7 @@ describe('logged-out redirects and route classes', () => {
     }
   });
 
-  it('the pages whose first view stands fetch their own code beside the app, and no other does', async () => {
+  it("no page has its own code fetched beside the app's first file", async () => {
     const dir = temporaryDir();
     cpSync(FIXTURE_DIR, dir, { recursive: true });
     mkdirSync(join(dir, '_expo/static/js/first'));

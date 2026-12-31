@@ -43,7 +43,7 @@ vi.mock('@/features/explore', () => ({
   ExploreScreen: (props: object): ReactNode => (
     <div data-testid="explore">{JSON.stringify(props)}</div>
   ),
-  keepServerList: (): null => null,
+  useServerList: (): null => null,
 }));
 vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
 

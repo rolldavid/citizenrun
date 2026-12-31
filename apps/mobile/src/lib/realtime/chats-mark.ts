@@ -44,18 +44,23 @@ const inChats = (): boolean => isInChats;
 /** The question that has not been sent yet: all who ask meanwhile share it. */
 let asking: Promise<void> | null = null;
 let askedAt = -Infinity;
+/** Whose question it is: with the person it is over, sent or not. */
+let turn = 0;
 
 /** Asks whether something waits. The server alone knows what is muted and what is only a request. */
 function ask(client: QueryClient): Promise<void> {
   asking ??= (async () => {
+    const own = turn;
     const since = Date.now() - askedAt;
     // A clock that was set back delays nothing for long.
     await pause(Math.max(0, ASK_EVERY_MS - Math.abs(since)));
+    if (own !== turn) return;
     asking = null;
     askedAt = Date.now();
     if (isInChats) return;
     const queryKey = liveKeys.chatsUnread();
     await client.refetchQueries({ queryKey, type: 'active' });
+    if (own !== turn) return;
     const state = client.getQueryState<ChatsUnread>(queryKey);
     if (state === undefined || state.dataUpdatedAt < askedAt || inChats()) return;
     // An older server does not say it.
@@ -99,6 +104,8 @@ export const chatsMark = {
   },
   /** Nobody is here, or somebody else. */
   forget: (): void => {
+    turn += 1;
+    asking = null;
     wasWaiting = false;
     askedAt = -Infinity;
     set(false);
