@@ -412,8 +412,8 @@ describe('a private group', () => {
     [
       rooms.roomAskLeadsAndMore,
       'Should Carol Wynn (@carol.wynn) lead this group?',
-      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it.',
-      '3 more people come in. 3 roles change. 1 person is no longer in it.',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. 3 more people come in. 3 roles change. 1 person is no longer in it.',
+      'See who',
     ],
     [
       rooms.roomAskLeadsYou,

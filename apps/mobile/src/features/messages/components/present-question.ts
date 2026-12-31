@@ -172,16 +172,12 @@ export function presentQuestion(
   const [first] = more;
   const named =
     more.length === 1 && first !== undefined ? alsoText(first.kind, first.somebody, ctx.t) : null;
+  const besides = more.length > 1 ? moreText(changes, others, ctx) : named;
   const isAboutMany = asked.reduce((sum, kind) => sum + changes[kind].length, 0) > 1;
   return {
     ...about,
-    meaning: named === null ? about.meaning : `${about.meaning} ${named}`,
-    toList:
-      more.length > 1
-        ? moreText(changes, others, ctx)
-        : isAboutMany
-          ? ctx.t('sealed:ask.see')
-          : null,
+    meaning: besides === null ? about.meaning : `${about.meaning} ${besides}`,
+    toList: more.length > 1 || isAboutMany ? ctx.t('sealed:ask.see') : null,
   };
 }
 

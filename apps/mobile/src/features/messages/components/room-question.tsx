@@ -36,6 +36,12 @@ const ROWS: ViewStyle = { ...ROW_ROOM.area, ...ROW_ROOM.content, paddingBottom: 
 const MANY: ViewStyle = { flex: 1, minHeight: 0, ...ROW_ROOM.area };
 const BESIDE: ViewStyle = { paddingHorizontal: ROW_ROOM.content.paddingHorizontal };
 const HEADING: ViewStyle = { paddingTop: space.x4 };
+// The viewer has no face in the list: their line begins where the names of the others do.
+const YOU: ViewStyle = {
+  justifyContent: 'center',
+  minHeight: size.listRowMin,
+  paddingLeft: size.avatar.sm + space.x3,
+};
 
 /** Holds back presses that were meant for what stood in this place a moment before. */
 function useSettled(): (press: () => void) => () => void {
@@ -63,9 +69,9 @@ function Line({ line }: { line: ChangeLine }): JSX.Element {
     );
   }
   return line.somebody === 'viewer' ? (
-    <Text role="label" testID="messages.question-person">
-      {t('messages:row.you')}
-    </Text>
+    <View style={YOU} testID="messages.question-person">
+      <Text role="label">{t('messages:row.you')}</Text>
+    </View>
   ) : (
     <PersonLine user={line.somebody} testID="messages.question-person" />
   );
