@@ -92,7 +92,6 @@ export async function runPersonPhotoFlow(
         return picked.state === 'blocked' ? failed('photos_blocked') : CANCELLED;
       case 'failed':
       case 'invalid_selection':
-      case 'unsupported':
         return failed('prepare_failed');
     }
     made.push(...picked.items);

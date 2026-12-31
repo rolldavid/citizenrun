@@ -239,6 +239,13 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/state-local-rosters/mo-oath-news.ts',
       'sources/state-local-rosters/sc-scsba-board-facts.ts',
       'sources/state-local-rosters/small-public-rosters.ts',
+      'sources/boardbook.ts',
+      'sources/state-local-rosters/ks-budget-files.ts',
+      'sources/audit-rosters/ok-school-audits.ts',
+      'sources/state-local-rosters/mn-lbae-training.ts',
+      'sources/state-local-rosters/nj-fire-district-sites.ts',
+      'sources/audit-rosters/wv-sao-audits.ts',
+      'sources/state-local-rosters/ar-local-sites.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);

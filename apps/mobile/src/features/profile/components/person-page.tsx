@@ -201,7 +201,7 @@ function WholePerson({
   const [cardHeight, setCardHeight] = useState(0);
   const pinned = wide && cardHeight + 2 * PAGE_TOP <= layout.freeHeight;
   const columns: ViewStyle = wide ? { ...frame.columns, minHeight: cardHeight } : frame.columns;
-  const actions = { actions: main, discusses: slot !== null, t };
+  const actions = { actions: main };
   const footer =
     wide || main.length === 0 ? null : (
       <View style={{ marginHorizontal: -spare }}>

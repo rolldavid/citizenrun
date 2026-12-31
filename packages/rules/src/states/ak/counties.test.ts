@@ -30,6 +30,7 @@ import type { ContestRef, OfficeRef, RulesFixture } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   AK_COUNTY_ANCHORAGE,
+  AK_COUNTY_FAIRBANKS,
   AK_COUNTY_MATSU,
   AK_COUNTY_REGULAR,
   AK_COUNTY_RUN_PLAN_TYPES,
@@ -98,7 +99,7 @@ describe('Alaska counties family rules', () => {
 
   it('ids carry the family prefix', () => {
     expect(akCountiesPart.family).toBe('counties');
-    const ids = [AK_COUNTY_REGULAR, AK_COUNTY_MATSU, AK_COUNTY_ANCHORAGE];
+    const ids = [AK_COUNTY_REGULAR, AK_COUNTY_MATSU, AK_COUNTY_FAIRBANKS, AK_COUNTY_ANCHORAGE];
     expect(akCountiesPart.schedules).toEqual(ids);
     expect(akCountiesPart.trackSets).toEqual(ids);
     // The pipeline's ak.counties test checks that the fragment names each id.
@@ -126,13 +127,17 @@ describe('Alaska counties family rules', () => {
       rules
         .contests({ office: office(fixture, 'years'), year })
         .map((c) => [c.date, c.kind, c.party]);
-    // AS 29.26.040: the first Tuesday of October, every year.
-    expect([2024, 2025, 2026, 2027].map((y) => datesOf(FAIRBANKS_ASSEMBLY, y))).toEqual([
+    // Fairbanks North Star Borough: October through 2026 (AS 29.26.040), moving to November
+    // starting in 2027 (Proposition 2, approved October 6, 2026).
+    expect([2024, 2025, 2026, 2027, 2028].map((y) => datesOf(FAIRBANKS_ASSEMBLY, y))).toEqual([
       [['2024-10-01', 'general', null]],
       [['2025-10-07', 'general', null]],
       [['2026-10-06', 'general', null]],
-      [['2027-10-05', 'general', null]],
+      [['2027-11-02', 'general', null]],
+      [['2028-11-07', 'general', null]],
     ]);
+    // Other regular boroughs stay on the first Tuesday of October (AS 29.26.040).
+    expect(datesOf(JUNEAU_ASSEMBLY, 2027)).toEqual([['2027-10-05', 'general', null]]);
     // The Matanuska-Susitna Borough: the Tuesday after the first Monday of November.
     expect(datesOf(MATSU_ASSEMBLY, 2027)).toEqual([['2027-11-02', 'general', null]]);
     // Anchorage: the first Tuesday of April (AMC 28.20.010A).

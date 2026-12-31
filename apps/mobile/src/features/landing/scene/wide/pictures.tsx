@@ -491,14 +491,7 @@ export function WidePersonRow({
 
 export function ListTitle(): JSX.Element {
   const { t } = useTranslation('landing');
-  return (
-    <View style={{ gap: space.x1 }}>
-      <Text role="display">{t('example.campaigns')}</Text>
-      <Text role="leadCompact" tone="secondary">
-        {t('example.campaignsLine')}
-      </Text>
-    </View>
-  );
+  return <Text role="display">{t('example.campaigns')}</Text>;
 }
 
 /** Tells the message how many of its letters are typed; the scene calls it, the message sets it. */

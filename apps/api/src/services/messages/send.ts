@@ -40,6 +40,7 @@ import type { StartCounts } from './queries.ts';
 import { helpGateOf, helpThreadFacts, requestCounts } from './queries.ts';
 import { buildMessageViews, loadConversationForViewer } from './read.ts';
 import type { ConversationRow } from './read.ts';
+import { refuseReadable } from './readable.ts';
 
 // E-MSG-05 and the send core shared with E-MSG-02 (L-message-content, L-message-policy). Nothing
 // here logs: never the body, the upload key, the keyword result or the shared item's id.
@@ -344,8 +345,9 @@ export async function runSendCore(
   const viewerId = viewer.userId;
   const c = sql`${conversationId}::uuid`;
 
-  // 0. A repeat under the lock.
+  // 0. A repeat under the lock; then whether readable messages are still taken.
   await assertNotWrittenMeanwhile(tx, id);
+  await refuseReadable(tx);
 
   // 1. Content (L-message-content). The keyword filter runs on request messages only.
   const bodyHasLink = body !== null && containsLink(body);
@@ -502,6 +504,7 @@ export async function sendMessage(
     if ((await findRepeat(deps, viewer, message.id, conversationId)) !== null) {
       return { httpStatus: 200, message: await messageViewFor(deps, viewerId, message.id) };
     }
+    await refuseReadable(deps.db);
     await requireDmsOpen(deps);
     requireShareable(message.shared);
     const kinds = await directKinds(deps, message);

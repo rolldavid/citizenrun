@@ -10,6 +10,8 @@ import { createWorkerAi } from './lib/ai.ts';
 import { dbForJob } from './lib/db.ts';
 import { ClassifierError } from './lib/media/classifier.ts';
 import type { ImageClassifier } from './lib/media/classifier.ts';
+import { createWorkerKeyLog } from './lib/key-log.ts';
+import type { WorkerKeyLog } from './lib/key-log.ts';
 import { matchKnownMaterial } from './lib/media/known-material.ts';
 import type { KnownMaterialMatcher } from './lib/media/known-material.ts';
 import { createOutboundFetch } from './lib/outbound-fetch.ts';
@@ -61,6 +63,8 @@ export type JobContext = {
   /** The worker's outbound fetch (INV-39), built once at boot; tests pass a fake. */
   outbound: OutboundFetch;
   env: WorkerEnv;
+  /** The key log of protected chats; null while its secrets are not set. */
+  keyLog: WorkerKeyLog | null;
   /** Which builds have Chats, in place of CHATS_CLIENT_MIN; for tests. */
   chatsClientMin?: typeof CHATS_CLIENT_MIN;
   /** Keeps a long job alive; handlers call it once per batch of work. */
@@ -87,6 +91,7 @@ export type WorkerRuntime = {
   classifier?: ImageClassifier;
   knownMaterial?: KnownMaterialMatcher;
   flags?: FlagReader;
+  keyLog?: WorkerKeyLog | null;
   chatsClientMin?: typeof CHATS_CLIENT_MIN;
   clock: { now(): Date };
   abort: AbortController;
@@ -103,6 +108,7 @@ type RuntimeExtras = {
   classifier: ImageClassifier;
   knownMaterial: KnownMaterialMatcher;
   flags: FlagReader;
+  keyLog: WorkerKeyLog | null;
 };
 
 // A runtime given no classifier holds every image instead of passing it unscored: each call fails
@@ -134,6 +140,7 @@ function extrasOf(runtime: WorkerRuntime): RuntimeExtras {
       classifier: runtime.classifier ?? NO_CLASSIFIER,
       knownMaterial: runtime.knownMaterial ?? matchKnownMaterial,
       flags: runtime.flags ?? createFlagReader(runtime.db, runtime.clock),
+      keyLog: runtime.keyLog === undefined ? createWorkerKeyLog(runtime.env) : runtime.keyLog,
     };
     builtExtras.set(runtime, built);
   }
@@ -177,6 +184,7 @@ export function createJobContext(
     keys: extras.keys,
     outbound: extras.outbound,
     env: runtime.env,
+    keyLog: extras.keyLog,
     ...(runtime.chatsClientMin && { chatsClientMin: runtime.chatsClientMin }),
     touch,
   };

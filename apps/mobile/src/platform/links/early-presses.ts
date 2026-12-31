@@ -1,4 +1,4 @@
-import { FIRST_VIEW } from '@citizenrun/shared';
+import { APP_BAR_VIEW, FIRST_VIEW } from '@citizenrun/shared';
 
 // What a person did on the first view the server wrote, before the app was there (E-WEB-05): it is
 // read from the view as the view goes, and done on the app's own controls.
@@ -51,6 +51,14 @@ function controlOf(id: string): HTMLElement | null {
 /** Whether the app has every control that was used; true where none was. */
 export function hasControlsFor({ typed, presses }: EarlyPresses): boolean {
   return [...typed, ...presses].every(({ id }) => controlOf(id) !== null);
+}
+
+/** Whether the app draws the announcement bar where the view shows one, which it asks for on demand. */
+export function hasBarOf(view: HTMLElement): boolean {
+  return (
+    view.querySelector(`[${APP_BAR_VIEW.box}]:not([hidden])`) === null ||
+    controlOf(APP_BAR_VIEW.close) !== null
+  );
 }
 
 /** Gives a field the text as typing it would: the app's field is told of it by the same event. */

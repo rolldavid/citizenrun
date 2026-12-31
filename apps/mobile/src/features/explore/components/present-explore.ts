@@ -127,39 +127,31 @@ function scopeWords(scope: ExploreScope, data: ExploreReadyData, t: TFunction): 
 /**
  * The heading of the results: where the offices are, and how many there are when that was counted;
  * no count is ever estimated. While a place is chosen on the map it names the place, whose own panel
- * carries the count; with the offices left out it names the kinds that are shown. `reading` is the part of
- * the list whose heading has gone up under this one: it then says that part's words.
+ * carries the count; with the offices left out it names the kinds that are shown. The whole country is
+ * said to a screen reader alone (`isSeen`): what is chosen above the list says it to the eye.
  */
 export function presentResultsHead(
   data: ExploreReadyData,
   t: TFunction,
   locale: string,
   place: string | null = null,
-  reading: ExplorePhase | null = null,
-): { title: string; count: string | null } {
+): { title: string; count: string | null; isSeen: boolean } {
   if (place !== null) {
-    return { title: t('explore:results.place', { place }), count: null };
+    return { title: t('explore:results.place', { place }), count: null, isSeen: true };
   }
   const { show } = data.filters;
   if (data.grid.source === 'mix' && !show.office) {
     const kinds = EXPLORE_KINDS.filter((kind) => show[kind]).map((kind) => presentKind(kind, t));
-    return { title: kinds.join(BETWEEN), count: null };
+    return { title: kinds.join(BETWEEN), count: null, isSeen: true };
   }
   const scope = scopeOf(data);
-  // Of a list that has been read again since, only a part it still holds.
-  if (
-    reading !== null &&
-    reading !== scope &&
-    data.grid.items.some(({ phase }) => phase === reading)
-  ) {
-    return { title: phaseHeading(reading, data, t), count: null };
-  }
   // The offices of the person's own districts are what is counted when no scope is chosen.
   const counted = data.filters.scope !== null || data.grid.source === 'offices' || scope === 'mine';
   return {
     title: scopeWords(scope, data, t),
     count:
       data.total === null || !counted ? null : `${BEFORE_COUNT}${formatNumber(data.total, locale)}`,
+    isSeen: scope !== 'nation',
   };
 }
 
@@ -175,8 +167,8 @@ function phaseHeading(phase: ExplorePhase, data: ExploreReadyData, t: TFunction)
 
 /**
  * The heading that stands before each cell of the grid where one part of the list ends and the next
- * begins; null before every other cell. The heading over the list names its first part. A list without
- * offices is of kinds and says no place.
+ * begins; null before every other cell. The heading over the list names its first part, and the offices
+ * of the whole country go on with none. A list without offices is of kinds and says no place.
  */
 export function presentPhaseHeadings(
   data: ExploreReadyData,
@@ -186,7 +178,7 @@ export function presentPhaseHeadings(
   return data.grid.items.map(({ phase }) => {
     if (phase === undefined || phase === current || !data.filters.show.office) return null;
     current = phase;
-    return phaseHeading(phase, data, t);
+    return phase === 'nation' ? null : phaseHeading(phase, data, t);
   });
 }
 
@@ -241,16 +233,14 @@ export function presentSortShort(sort: ExploreSort, t: TFunction): string | null
   }
 }
 
-/** What an order goes by, for the ones a name alone does not explain; null for the others. */
+/** What an order goes by, for the one a name alone does not explain; null for the others. */
 export function presentSortHelp(sort: ExploreSort, t: TFunction): string | null {
   switch (sort) {
-    case 'overall':
-      return t('explore:sort.overallHelp');
-    case 'pay_term':
-      return t('explore:sort.payTermHelp');
     case 'pay_hourly':
       return t('explore:sort.payHourlyHelp');
     case 'opportunity':
+    case 'overall':
+    case 'pay_term':
     case 'ease':
     case 'impact':
     case 'pay':

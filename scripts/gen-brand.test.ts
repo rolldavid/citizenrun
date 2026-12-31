@@ -185,12 +185,12 @@ describe('renderBrandModule', () => {
 });
 
 describe('renderNativeStrings', () => {
-  it('maps the native catalog to seven Info.plist keys', async () => {
+  it('maps the native catalog to six Info.plist keys', async () => {
     const native = RESOURCES.en.native;
     const text = renderNativeStrings(native);
     const parsed = JSON.parse(text) as { ios: Record<string, string> }; // the shape renderNativeStrings writes
     const plistKeys = NATIVE_STRING_MAP.map(([, plistKey]) => plistKey);
-    expect(plistKeys).toHaveLength(7);
+    expect(plistKeys).toHaveLength(6);
     expect(Object.keys(parsed.ios)).toEqual([...plistKeys].sort());
     expect(parsed.ios.NSCalendarsUsageDescription).toBe(native.permissions.calendar);
     expect(parsed.ios.NSCalendarsFullAccessUsageDescription).toBe(native.permissions.calendar);
@@ -199,9 +199,9 @@ describe('renderNativeStrings', () => {
   });
 
   it('throws naming a missing catalog key', () => {
-    const { camera: _camera, ...rest } = RESOURCES.en.native.permissions;
-    expect(_camera.length).toBeGreaterThan(0);
-    expect(() => renderNativeStrings({ permissions: rest })).toThrow('permissions.camera');
+    const { photos: _photos, ...rest } = RESOURCES.en.native.permissions;
+    expect(_photos.length).toBeGreaterThan(0);
+    expect(() => renderNativeStrings({ permissions: rest })).toThrow('permissions.photos');
   });
 });
 

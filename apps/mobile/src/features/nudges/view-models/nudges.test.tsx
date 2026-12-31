@@ -5,7 +5,6 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as Navigation from '@/lib/navigation';
-import { noteAsked } from '@/lib/one-question';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { setViewerPresence } from '@/lib/viewer';
 import { storage } from '@/platform/storage';
@@ -20,10 +19,9 @@ import { openGetApp, requestNudge } from '../data/registry';
 import { resetNudgeVisitForTests } from '../data/visit-state';
 
 import type { GetAppBarViewModel } from './get-app-bar.types';
-import type { GetAppCardViewModel, InlineNudgeId, NudgeViewModel } from './nudge.types';
+import type { InlineNudgeId, NudgeViewModel } from './nudge.types';
 import type { PublicPageChrome } from './public-page.types';
 import { useGetAppBar } from './use-get-app-bar';
-import { useGetAppCard } from './use-get-app-card';
 import { useNudge } from './use-nudge';
 import { usePublicPageChrome } from './use-public-page-chrome';
 
@@ -87,7 +85,7 @@ function iosTarget(path: string): AppTarget {
   return { kind: 'link', href: `https://go.example.test${path}`, device: 'ios' };
 }
 
-/** The bar is closed now; every case that expects an inline nudge or the card does this first. */
+/** The bar is closed now; every case that expects an inline nudge does this first. */
 function closeBarNow(): void {
   storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
 }
@@ -96,7 +94,6 @@ function closeBarNow(): void {
 const nudges = new Map<string, NudgeViewModel>();
 // Every answer each probe rendered, in order; a case presses the last one.
 const bars: GetAppBarViewModel[] = [];
-const cards: GetAppCardViewModel[] = [];
 const chromes: PublicPageChrome[] = [];
 
 function NudgeProbe({ slot, name }: { slot: InlineNudgeId; name?: string }): JSX.Element | null {
@@ -113,12 +110,6 @@ function BarProbe(): JSX.Element {
       {JSON.stringify({ showing: vm.showing, reserveSlot: vm.reserveSlot })}
     </span>
   );
-}
-
-function CardProbe(): JSX.Element {
-  const vm = useGetAppCard();
-  cards.push(vm);
-  return <span data-testid="probe.card">{JSON.stringify({ show: vm.show })}</span>;
 }
 
 function ChromeProbe({ path }: { path: string }): JSX.Element {
@@ -165,7 +156,6 @@ beforeEach(() => {
   });
   nudges.clear();
   bars.length = 0;
-  cards.length = 0;
   chromes.length = 0;
 });
 
@@ -180,19 +170,20 @@ afterEach(async () => {
 describe('TEST-nudges', () => {
   it('one inline nudge per screen', () => {
     closeBarNow();
-    setRoute('/chats');
+    setRoute('/office/x/run');
+    requestNudge('after_run', '/office/x/run');
     renderWithProviders(
       <>
-        <NudgeProbe slot="messages_inbox" />
-        <NudgeProbe slot="activity_empty" />
+        <NudgeProbe slot="after_run" name="first" />
+        <NudgeProbe slot="after_run" name="second" />
       </>,
     );
-    const rendered = [shown('messages_inbox'), shown('activity_empty')].filter(Boolean);
+    const rendered = [shown('first'), shown('second')].filter(Boolean);
     expect(rendered).toHaveLength(1);
     advance(1_999);
     expect(eventCalls()).toEqual([]);
     advance(1);
-    expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'messages_inbox' }]);
+    expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
   it('the bar holds inline nudges', () => {
@@ -243,59 +234,22 @@ describe('TEST-nudges', () => {
     expect(allEvents()).toEqual([{ name: 'nudge_shown', nudge: 'after_run' }]);
   });
 
-  it('one question a visit: no other nudge on another page, whoever asked first', () => {
-    closeBarNow();
-    setRoute('/chats');
-    const first = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
-    expect(shown('messages_inbox')).toBe(true);
-    first.unmount();
-    setRoute('/activity');
-    const second = renderWithProviders(<NudgeProbe slot="activity_empty" />);
-    expect(shown('activity_empty')).toBe(false);
-    second.unmount();
-
-    resetNudgeVisitForTests();
-    noteAsked();
-    renderWithProviders(<NudgeProbe slot="activity_empty" />);
-    expect(shown('activity_empty')).toBe(false);
-    advance(2_000);
-    expect(allEvents()).toEqual([]);
-  });
-
-  it('the run plan keeps its line whatever was asked before, and takes no other question away', () => {
-    closeBarNow();
-    noteAsked();
-    setRoute('/office/x/run');
-    requestNudge('after_run', '/office/x/run');
-    const late = renderWithProviders(<NudgeProbe slot="after_run" />);
-    expect(shown('after_run')).toBe(true);
-    late.unmount();
-
-    resetNudgeVisitForTests();
-    requestNudge('after_run', '/office/x/run');
-    const plan = renderWithProviders(<NudgeProbe slot="after_run" />);
-    expect(shown('after_run')).toBe(true);
-    plan.unmount();
-    setRoute('/chats');
-    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
-    expect(shown('messages_inbox')).toBe(true);
-  });
-
   it('dismissed stays quiet 30 days', () => {
     closeBarNow();
-    setRoute('/chats');
-    const first = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
-    expect(shown('messages_inbox')).toBe(true);
+    setRoute('/office/x/run');
+    requestNudge('after_run', '/office/x/run');
+    const first = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
 
     act(() => {
-      nudges.get('messages_inbox')?.onDismiss();
+      nudges.get('after_run')?.onDismiss();
     });
-    expect(shown('messages_inbox')).toBe(false);
-    expect(storage.get('nudge:dismissed:messages_inbox')).toBe(T0.toISOString());
+    expect(shown('after_run')).toBe(false);
+    expect(storage.get('nudge:dismissed:after_run')).toBe(T0.toISOString());
     advance(2_000);
     expect(allEvents()).toEqual([
-      { name: 'nudge_shown', nudge: 'messages_inbox' },
-      { name: 'nudge_dismissed', nudge: 'messages_inbox' },
+      { name: 'nudge_shown', nudge: 'after_run' },
+      { name: 'nudge_dismissed', nudge: 'after_run' },
     ]);
     first.unmount();
 
@@ -303,15 +257,17 @@ describe('TEST-nudges', () => {
     resetNudgeVisitForTests();
     vi.setSystemTime(T0.getTime() + 30 * DAY_MS);
     closeBarNow();
-    const second = renderWithProviders(<NudgeProbe slot="messages_inbox" />);
-    expect(shown('messages_inbox')).toBe(false);
+    requestNudge('after_run', '/office/x/run');
+    const second = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(false);
     second.unmount();
 
     resetNudgeVisitForTests();
     vi.setSystemTime(T0.getTime() + 30 * DAY_MS + 1);
     closeBarNow();
-    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
-    expect(shown('messages_inbox')).toBe(true);
+    requestNudge('after_run', '/office/x/run');
+    renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
   });
 
   it('never in the way', () => {
@@ -359,18 +315,19 @@ describe('TEST-nudges', () => {
     }
     run.unmount();
 
-    setRoute('/chats');
-    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
+    resetNudgeVisitForTests();
+    requestNudge('after_run', '/office/x/run');
+    renderWithProviders(<NudgeProbe slot="after_run" />);
     act(() => {
-      nudges.get('messages_inbox')?.onDismiss();
+      nudges.get('after_run')?.onDismiss();
     });
     expect(eventCalls()).toHaveLength(1);
     advance(2_000);
     const queued = eventCalls()[1];
     expect(queued?.keepalive).toBe(false);
     expect(queued?.events).toEqual([
-      { name: 'nudge_shown', nudge: 'messages_inbox' },
-      { name: 'nudge_dismissed', nudge: 'messages_inbox' },
+      { name: 'nudge_shown', nudge: 'after_run' },
+      { name: 'nudge_dismissed', nudge: 'after_run' },
     ]);
 
     for (let index = 0; index < 21; index += 1) {
@@ -399,7 +356,7 @@ describe('TEST-nudges', () => {
       { op: 'followAppTarget', href: 'https://go.example.test/office/x' },
     ]);
     queueNudgeEvent('nudge_shown', 'after_run');
-    queueNudgeEvent('nudge_dismissed', 'messages_inbox');
+    queueNudgeEvent('nudge_dismissed', 'after_run');
     advance(2_000);
     expect(fetchSpy.mock.calls.length).toBe(before);
   });
@@ -407,9 +364,10 @@ describe('TEST-nudges', () => {
   it('what is shown before the session is known counts once it is, and never for a visitor', () => {
     closeBarNow();
     setViewerPresence('unknown');
-    setRoute('/chats');
-    renderWithProviders(<NudgeProbe slot="messages_inbox" />);
-    expect(shown('messages_inbox')).toBe(true);
+    setRoute('/office/x/run');
+    requestNudge('after_run', '/office/x/run');
+    renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(true);
     advance(5_000);
     expect(eventCalls()).toEqual([]);
 
@@ -417,12 +375,12 @@ describe('TEST-nudges', () => {
       setViewerPresence('signedIn');
     });
     act(() => {
-      nudges.get('messages_inbox')?.onDismiss();
+      nudges.get('after_run')?.onDismiss();
     });
     advance(2_000);
     expect(allEvents()).toEqual([
-      { name: 'nudge_shown', nudge: 'messages_inbox' },
-      { name: 'nudge_dismissed', nudge: 'messages_inbox' },
+      { name: 'nudge_shown', nudge: 'after_run' },
+      { name: 'nudge_dismissed', nudge: 'after_run' },
     ]);
 
     // A click waits with the rest, in its place.
@@ -450,18 +408,17 @@ describe('TEST-nudges', () => {
 
   it('nothing offers the app on the web while no store has it', () => {
     linksFake.appOffered = false;
-    setRoute('/chats');
+    setRoute('/office/x/run');
+    requestNudge('after_run', '/office/x/run');
     renderWithProviders(
       <>
         <BarProbe />
-        <CardProbe />
-        <NudgeProbe slot="messages_inbox" />
+        <NudgeProbe slot="after_run" />
         <ChromeProbe path="/office/x" />
       </>,
     );
     expect(barState()).toEqual({ showing: false, reserveSlot: false });
-    expect(cards.at(-1)?.show).toBe(false);
-    expect(shown('messages_inbox')).toBe(false);
+    expect(shown('after_run')).toBe(false);
     // The rest of a public page's chrome stands: "Sign up" leads somewhere.
     expect(chromes.at(-1)?.onOpenInApp).toBeNull();
     expect(chromes.at(-1)?.signUpHref).toBe('/sign-in?next=%2Foffice%2Fx');
@@ -471,28 +428,13 @@ describe('TEST-nudges', () => {
     linksFake.appPromotionSupported = false;
     closeBarNow();
     requestNudge('after_run', '/office/x/run');
-    requestNudge('after_follow_office', '/office/x');
-    const slots: readonly [InlineNudgeId, string][] = [
-      ['after_run', '/office/x/run'],
-      ['after_follow_office', '/office/x'],
-      ['messages_inbox', '/chats'],
-      ['activity_empty', '/activity'],
-    ];
-    for (const [slot, pathname] of slots) {
-      setRoute(pathname);
-      const view = renderWithProviders(<NudgeProbe slot={slot} />);
-      expect(shown(slot), slot).toBe(false);
-      view.unmount();
-    }
+    setRoute('/office/x/run');
+    const view = renderWithProviders(<NudgeProbe slot="after_run" />);
+    expect(shown('after_run')).toBe(false);
+    view.unmount();
     setRoute('/');
-    renderWithProviders(
-      <>
-        <BarProbe />
-        <CardProbe />
-      </>,
-    );
+    renderWithProviders(<BarProbe />);
     expect(barState()).toEqual({ showing: false, reserveSlot: false });
-    expect(cards.at(-1)?.show).toBe(false);
     expect(openGetApp('bar', '/')).toBeNull();
     expect(
       linksFake.calls.filter((call) => call.op === 'sendBeacon' || call.op === 'followAppTarget'),

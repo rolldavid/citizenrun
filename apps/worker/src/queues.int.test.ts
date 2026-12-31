@@ -264,6 +264,7 @@ describe('the queue registry', () => {
       'rooms.refresh-author': ['standard', 30, 600, 900, null],
       'rooms.fill': ['stately', 30, 600, 300, null],
       'media.process.file': ['standard', 2, 60, 120, null],
+      'keylog.run': ['stately', 30, 300, 300, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -828,6 +829,7 @@ describe('the queue registry', () => {
         ['S-affinity.decay', '25 10 * * *', 'once'],
         ['S-rooms.sweep-joins', '* * * * *', 'skip'],
         ['S-rooms.reconcile', '55 7 * * *', 'skip'],
+        ['S-keylog.run', '* * * * *', 'skip'],
         ['S-activity.read', '*/10 * * * *', 'skip'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-filings.poll', '*/5 * * * *', 'skip'],
@@ -1153,6 +1155,7 @@ describe('the account job queues and schedules', () => {
         'db.size-check',
         'field-reports.export',
         'filings.poll',
+        'keylog.run',
         'ml.export',
         'models.poll',
         'moderate.sweep',

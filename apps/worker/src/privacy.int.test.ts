@@ -2581,6 +2581,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     reason:
       'its payload is ids and the name of a word list; its own suite looks for the name, the words, the hash and the keys of a file in the logs, the other jobs and the events',
   },
+  'keylog.run': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; its log lines and alerts carry counts and fixed words, and its own suite looks for the ids and handles of the accounts in the logs and the job table`,
+  },
   'rooms.refresh-author': {
     covered: false,
     reason:

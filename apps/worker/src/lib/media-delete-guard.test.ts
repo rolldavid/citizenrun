@@ -26,7 +26,7 @@ const ALLOWED_DELETERS: Record<string, number> = {
   'apps/worker/src/jobs/cleanup/retention.ts': 5, // data
   'apps/worker/src/jobs/ml/export-manifest.ts': 2, // data
   'apps/worker/src/jobs/legal/destroy.ts': 2, // legal
-  'apps/worker/src/backup/prune.ts': 3, // backups
+  'apps/worker/src/backup/prune.ts': 4, // backups
 };
 
 /** Every file that calls deleteMediaObjects, under apps/worker/src. */

@@ -14,7 +14,7 @@ export const KEPT_PRESS_JS =
   'if(!/"kind":"discuss_/.test(s)){return;}' +
   `if(/"kind":"discuss_office"/.test(s)){k.className+=' os-sign-in__kept--long';}` +
   "v.className+=' os-sign-in--asked';q('back').hidden=false;" +
-  "v.querySelector('h1').textContent=k.getAttribute('data-title');q('body').textContent=k.getAttribute('data-line');" +
+  "v.querySelector('h1').textContent=k.getAttribute('data-title');q('body').hidden=false;q('body').textContent=k.getAttribute('data-line');" +
   `v.querySelector('input').setAttribute('${FIRST_VIEW.focus}',k.getAttribute('data-focus'));` +
   '}catch(x){}})();';
 

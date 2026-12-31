@@ -558,11 +558,9 @@ describe('J-notify.push', () => {
           `@fixture_true says they're running for ${target.title}. Not verified.`,
         );
         expect(declaration?.data.url).toBe(`/office/${target.slug}`);
-        expect(remind?.body).toBe(`Filing for ${target.title} closes in 14 days.`);
+        expect(remind).toMatchObject({ title: target.title, body: 'Filing closes in 14 days.' });
         expect(remind?.data.url).toBe(`/office/${target.slug}/run`);
-        expect(change?.body).toBe(
-          `The filing details for ${target.title} changed. Check your run plan.`,
-        );
+        expect(change?.body).toBe('The filing details changed. Check your run plan.');
         expect(change?.data.url).toBe(`/office/${target.slug}/run`);
       }
       expect(push.messages).toHaveLength(3);
@@ -576,7 +574,7 @@ describe('J-notify.push', () => {
     const reminder = await row(user.id, 'deadline_reminder', reminderTarget(target.id), DAY);
     const push = new FakePush();
     await run(single(reminder.id), DAY, push);
-    expect(push.messages[0]?.body).toBe(`Filing for ${target.title} closes in 14 days.`);
+    expect(push.messages[0]?.body).toBe('Filing closes in 14 days.');
     expect(push.messages[0]?.data.url).toBe(`/office/${target.slug}`);
   });
 
@@ -597,7 +595,7 @@ describe('J-notify.push', () => {
     );
     const push = new FakePush();
     await run(single(reminder.id), DAY, push);
-    expect(push.messages[0]?.body).toBe(`Filing for ${target.title} closes in 21 days.`);
+    expect(push.messages[0]?.body).toBe('Filing closes in 21 days.');
   });
 
   it('a reminder is not pushed when no row states its deadline any more', async () => {
@@ -654,7 +652,7 @@ describe('J-notify.push', () => {
     const push = new FakePush();
     await run(single(reminder.id), DAY, push);
     expect(push.messages.map((message) => [message.body, message.collapseId])).toEqual([
-      [`Filing for ${target.title} closes in 6 days.`, `n:deadline:${own.id}:2027-03-08`],
+      ['Filing closes in 6 days.', `n:deadline:${own.id}:2027-03-08`],
     ]);
   });
 

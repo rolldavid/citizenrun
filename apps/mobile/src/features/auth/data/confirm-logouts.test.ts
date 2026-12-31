@@ -70,12 +70,15 @@ describe('telling the server of a logout', () => {
     expect(stub.requests).toHaveLength(1);
   });
 
-  it('a session the server no longer knows is over too', async () => {
-    answers(apiError(401, 'unauthenticated'));
-    await confirmNewLogout();
-    expect(sessionFake.unconfirmedCount()).toBe(0);
-    expect(told).toEqual([]);
-  });
+  it.each(['unauthenticated', 'session_closed'] as const)(
+    'a session the server no longer knows is over too (%s)',
+    async (code) => {
+      answers(apiError(401, code));
+      await confirmNewLogout();
+      expect(sessionFake.unconfirmedCount()).toBe(0);
+      expect(told).toEqual([]);
+    },
+  );
 
   it('every other answer leaves it open, says so once, and is tried again until it is done', async () => {
     for (const refusal of [

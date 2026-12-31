@@ -24,6 +24,7 @@ import type { JobContext, WorkerRuntime } from '../context.ts';
 import type { WorkerEnv } from '../env.ts';
 import { JobFailedError, errorClassOf } from '../jobs/types.ts';
 import type { AnyJobDefinition, JobDefinition } from '../jobs/types.ts';
+import type { WorkerKeyLog } from '../lib/key-log.ts';
 import type { ImageClassifier } from '../lib/media/classifier.ts';
 import type { KnownMaterialMatcher } from '../lib/media/known-material.ts';
 import type { OutboundFetch } from '../lib/outbound-fetch.ts';
@@ -72,6 +73,8 @@ export type RunJobOverrides = {
   knownMaterial?: KnownMaterialMatcher;
   /** Default: a new flag reader on the test database, timed by the call's clock. */
   flags?: FlagReader;
+  /** Default: what the environment describes, which is no key log. */
+  keyLog?: WorkerKeyLog | null;
   /** Which builds have Chats; default CHATS_CLIENT_MIN. */
   chatsClientMin?: JobContext['chatsClientMin'];
   /** The job's metadata: drives `isFinalAttempt` and the replay key. */
@@ -104,6 +107,7 @@ type ContextOverrides = {
   classifier?: ImageClassifier;
   knownMaterial?: KnownMaterialMatcher;
   flags?: FlagReader;
+  keyLog?: WorkerKeyLog | null;
   /** Which builds have Chats; default CHATS_CLIENT_MIN. */
   chatsClientMin?: JobContext['chatsClientMin'];
 };
@@ -137,6 +141,7 @@ const DERIVED_ENV_MEMBERS: ReadonlySet<string> = new Set([
   'capturePush',
   'autoApproveBundleHolds',
   'envLabel',
+  'keyLog',
 ]);
 
 function buildEnv(base: Record<string, string>, overrides: RunJobEnv | undefined): WorkerEnv {
@@ -206,6 +211,7 @@ async function testRuntime(input: {
     classifier: context.classifier ?? new FakeClassifier(),
     knownMaterial: context.knownMaterial ?? stubKnownMaterial(),
     flags: context.flags ?? createFlagReader(getTestDb(), input.clock),
+    ...(context.keyLog !== undefined && { keyLog: context.keyLog }),
     ...(context.chatsClientMin && { chatsClientMin: context.chatsClientMin }),
     clock: input.clock,
     abort: new AbortController(),
@@ -278,6 +284,7 @@ function contextOverrides(options: ContextOverrides): ContextOverrides {
     ...(options.classifier === undefined ? {} : { classifier: options.classifier }),
     ...(options.knownMaterial === undefined ? {} : { knownMaterial: options.knownMaterial }),
     ...(options.flags === undefined ? {} : { flags: options.flags }),
+    ...(options.keyLog === undefined ? {} : { keyLog: options.keyLog }),
     ...(options.chatsClientMin === undefined ? {} : { chatsClientMin: options.chatsClientMin }),
   };
 }

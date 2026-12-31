@@ -39,6 +39,8 @@ export const ChatThreadSchema = z
     muted: z.boolean(),
     /** Of a discussion only. */
     subject: RoomSubjectSchema.nullable(),
+    /** Of a direct message only: the account of the other one. */
+    personId: z.uuid().nullable(),
   })
   .meta({ id: 'ChatThread' });
 
@@ -86,6 +88,8 @@ export const ChatsUnreadSchema = z
     invitations: CountSchema,
     /** Direct messages, groups and discussions together. */
     threads: CountSchema,
+    /** A text of a protected chat waits for the device that asks. Not how many, and not in which. */
+    waiting: z.boolean(),
     refreshSeconds: RefreshSecondsSchema,
   })
   .meta({ id: 'ChatsUnread' });

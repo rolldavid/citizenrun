@@ -54,8 +54,6 @@ type AmountBarProps = {
   height: number;
   /** The meter gradient, or the accent for the current step of a run plan. */
   fill: 'meter' | 'accent';
-  /** The once-per-item family the fill belongs to. */
-  once: 'meters' | 'fill';
   itemKey: string | undefined;
 };
 
@@ -66,14 +64,13 @@ function GrowingFill({ style, children }: { style: ViewStyle[]; children: JSX.El
 }
 
 /**
- * One round bar of the track color filled from the left to a share: the amount of C-Progress and
- * the bar of C-Meter. The fill is the meter gradient, or the accent. It grows once per item
- * (MO-meter-fill); a later value is drawn in one frame, and under reduced motion it stands at its
- * value. It carries no name: the element that holds it does.
+ * One round bar of the track color filled from the left to a share. The fill is the meter gradient,
+ * or the accent. It grows once per item (MO-meter-fill); a later value is drawn in one frame, and
+ * under reduced motion it stands at its value. It carries no name: the element that holds it does.
  */
-export function AmountBar({ share, height, fill, once, itemKey }: AmountBarProps): JSX.Element {
+function AmountBar({ share, height, fill, itemKey }: AmountBarProps): JSX.Element {
   const theme = useTheme();
-  const { shouldPlay, markPlayed } = useOncePerItem(once, share > 0 ? itemKey : undefined);
+  const { shouldPlay, markPlayed } = useOncePerItem('fill', share > 0 ? itemKey : undefined);
   // Whether the fill grows is settled when the bar is first drawn.
   const [plays] = useState(shouldPlay);
   useEffect(() => {
@@ -137,7 +134,6 @@ export function Progress(props: ProgressProps): JSX.Element {
           share={shareOf(props.value, props.max)}
           height={size.progress}
           fill={props.current === true ? 'accent' : 'meter'}
-          once="fill"
           itemKey={props.itemKey}
         />
       )}

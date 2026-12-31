@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
+import { evaluateDirectoryTermHold } from '../../stages/local/roster-retention.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import { countyLocalDirectories, countyLocalDirectoryReaders } from './county-local-directories.ts';
 import {
@@ -8,6 +9,8 @@ import {
   KS_CLERK_PRIOR_TERM_END,
   KS_TRUSTEE_TREASURER_TERM_END,
   ND_FIVE_SUPERVISOR_TOWNSHIPS,
+  ND_MARCH_2027_MEETING,
+  ND_MARCH_2028_MEETING,
   classifyPlainsOffice,
   evaluateDakotaLocalRoleEligibility,
   evaluateDakotaMissedMeetingPath,
@@ -16,6 +19,8 @@ import {
   isBlankDakotaOfficerReturnForm,
   isHeldByDakotaMeetingTurnover,
   isHeldByKsClerkTurnover,
+  isNdBiennialTownshipOffice,
+  isNdSupervisorLastKnown,
   reconcileDakotaTownshipEvents,
   selectAuthoritativeRansomEdition,
   parseKsChaseXlsRows,
@@ -732,6 +737,140 @@ describe('reusable plains layout parsers', () => {
         termEnd: null,
       }),
     ).toBe(false);
+  });
+
+  it('keeps ND township clerks and treasurers from an April 2026 list on 17 March 2027 and marks undated supervisors as last known', () => {
+    expect(isNdBiennialTownshipOffice('Clerk')).toBe(true);
+    expect(isNdBiennialTownshipOffice('Treasurer')).toBe(true);
+    expect(isNdBiennialTownshipOffice('Clerk-Treasurer')).toBe(true);
+    expect(isNdBiennialTownshipOffice('Assessor')).toBe(true);
+    expect(isNdBiennialTownshipOffice('Supervisor')).toBe(false);
+
+    // On 17 March 2027, ND clerk/treasurer from April 2026 serve through March 2028 (N.D.C.C. 58-05-02/04).
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Clerk',
+        readOn: '2027-03-17',
+        editionDate: '2026-04-15',
+      }),
+    ).toBe(false);
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Treasurer',
+        readOn: '2027-03-17',
+        editionDate: '2026-04-15',
+      }),
+    ).toBe(false);
+    // Held starting at the March 2028 annual meeting (2028-03-21).
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Clerk',
+        readOn: ND_MARCH_2028_MEETING,
+        editionDate: '2026-04-15',
+      }),
+    ).toBe(true);
+
+    // South Dakota keeps its yearly March 2027 hold for clerks and supervisors.
+    expect(
+      isHeldByDakotaMeetingTurnover({
+        state: 'SD',
+        unitKind: 'township',
+        officeTitle: 'Clerk',
+        readOn: '2027-03-17',
+        editionDate: '2026-04-15',
+      }),
+    ).toBe(true);
+
+    // Undated ND supervisor from April 2026 is marked last known on 17 March 2027, not dropped.
+    expect(
+      isNdSupervisorLastKnown({
+        state: 'ND',
+        unitKind: 'township',
+        officeTitle: 'Supervisor',
+        readOn: '2027-03-17',
+        editionDate: '2026-04-15',
+      }),
+    ).toBe(true);
+
+    const entry = makeEntry({
+      directory: 'nd-ransom-townships-directory',
+      state: 'ND',
+      county: 'Ransom',
+      county_geoid: '38073',
+      edition_date: '2026-04-15',
+      turnover_hold_on: ND_MARCH_2028_MEETING,
+    });
+    const out = finalizePlainsCandidates({
+      entry,
+      candidates: [
+        {
+          unitName: 'Alder',
+          unitKind: 'township',
+          officeTitle: 'Clerk',
+          bodyName: null,
+          seat: null,
+          role: null,
+          holder: {
+            full: 'Morgan Sample',
+            first: 'Morgan',
+            middle: null,
+            last: 'Sample',
+            suffix: null,
+            nickname: null,
+          },
+          printedTitle: 'Clerk',
+        },
+        {
+          unitName: 'Alder',
+          unitKind: 'township',
+          officeTitle: 'Supervisor',
+          bodyName: 'Board of Supervisors',
+          seat: null,
+          role: 'Chair',
+          holder: {
+            full: 'Avery Example',
+            first: 'Avery',
+            middle: null,
+            last: 'Example',
+            suffix: null,
+            nickname: null,
+          },
+          printedTitle: 'Supervisor Chairman',
+        },
+      ],
+      unreadLines: [],
+      sourceUrl: entry.landing_url,
+      readOn: '2027-03-17',
+      editionDate: '2026-04-15',
+    });
+
+    const clerk = out.rows.find((r) => r.officeTitle === 'Clerk');
+    const sup = out.rows.find((r) => r.officeTitle === 'Supervisor');
+    expect(clerk?.holder?.full).toBe('Morgan Sample');
+    expect(clerk?.termEnd).toBeNull();
+    expect(sup?.holder?.full).toBe('Avery Example');
+    expect(sup?.termEnd).toBe(ND_MARCH_2027_MEETING);
+    expect(sup?.quote).toContain('last known as of 2026-04-15');
+    expect(
+      evaluateDirectoryTermHold({
+        termEnd: sup?.termEnd ?? null,
+        today: '2027-03-17',
+        readOn: '2027-03-17',
+      }),
+    ).toEqual({ status: 'held', termEndedOn: ND_MARCH_2027_MEETING });
+
+    // All North Dakota township directory entries carry the March 2028 turnover hold date.
+    const ndTownshipDirs = countyLocalDirectories('ND').filter((e) =>
+      e.expected_kinds.includes('township'),
+    );
+    expect(ndTownshipDirs.length).toBeGreaterThanOrEqual(20);
+    expect(ndTownshipDirs.every((e) => e.turnover_hold_on === ND_MARCH_2028_MEETING)).toBe(true);
   });
 });
 

@@ -1,4 +1,5 @@
 import { landingScene } from '@citizenrun/shared/landing';
+import { useMemo } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import { Circle, Defs, G, Mask, Path, RadialGradient, Stop, Svg } from 'react-native-svg';
@@ -8,6 +9,8 @@ import { fixed } from '@/ui/tokens';
 
 import { COUNTRY } from './layout';
 import { COUNTRY_POINTS, HOME_LINES } from './map-data';
+import { seenAt } from './quiet';
+import type { Quiet } from './quiet';
 
 /** Half the box of the country's drawing, in kilometres round home, so that it turns about its own middle. */
 const HALF = { width: 3340, height: 1715 } as const;
@@ -32,12 +35,24 @@ const WHOLE = 1;
 const LINE = { place: 0.4, seat: 2.3, district: 0.7 } as const;
 const INK = { sky: 0.8, ground: 0.9, place: 0.34, seat: 0.8, district: 0.17 } as const;
 
-const COUNTRY_PATH = COUNTRY_POINTS.split(' ')
-  .map((pair) => {
-    const [x, y] = pair.split(',').map(Number);
-    return `M${String(x ?? 0)} ${String(-(y ?? 0))}h1`;
-  })
-  .join('');
+/** The points of the country, up to where they are seen whole and in steps under that. */
+const STEPS = 8;
+const pointAt = (x: number, y: number): string => `M${String(x)} ${String(-y)}h1`;
+const PLACES = COUNTRY_POINTS.split(' ').map((pair): [number, number] => {
+  const [x, y] = pair.split(',').map(Number);
+  return [x ?? 0, y ?? 0];
+});
+const COUNTRY_PATHS = [PLACES.map(([x, y]) => pointAt(x, y)).join('')];
+
+/** The same points as paths, the first of those seen whole and each after it fainter. */
+function pathsRound(quiet: Quiet): string[] {
+  const steps = Array.from({ length: STEPS }, (): string[] => []);
+  for (const [x, y] of PLACES) {
+    // Past the last step nothing is seen, and the point is left out.
+    steps[STEPS - Math.round(seenAt(quiet, x, y) * STEPS)]?.push(pointAt(x, y));
+  }
+  return steps.map((points) => points.join(''));
+}
 
 const HOME_PATH = HOME_LINES.map((line) => {
   let x = 0;
@@ -62,19 +77,32 @@ const SEAT_PATH = Array.from({ length: 60 }, (_, index) => {
   return `M${(Math.cos(turn) * far).toFixed(1)} ${(Math.sin(turn) * far).toFixed(1)}h.1`;
 }).join('');
 
-/** The country as points: in white on the hero's ground, in the brand's blue on the page. */
-export function CountryMap({ onHero }: { onHero: boolean }): JSX.Element {
+/**
+ * The country as points: in white on the hero's ground, in the brand's blue on the page. In the quiet
+ * place, in kilometres on the map, they fade to nothing.
+ */
+export function CountryMap({
+  onHero,
+  quiet = null,
+}: {
+  onHero: boolean;
+  quiet?: Quiet | null;
+}): JSX.Element {
   const theme = useTheme();
+  const paths = useMemo(() => (quiet === null ? COUNTRY_PATHS : pathsRound(quiet)), [quiet]);
   return (
     <Svg {...COUNTRY_SIZE} viewBox={COUNTRY_BOX}>
-      <Path
-        d={COUNTRY_PATH}
-        fill="none"
-        stroke={onHero ? fixed.white : theme.color.brand}
-        strokeOpacity={onHero ? INK.sky : INK.ground}
-        strokeWidth={POINT}
-        strokeLinecap="round"
-      />
+      {paths.map((path, step) => (
+        <Path
+          key={step}
+          d={path}
+          fill="none"
+          stroke={onHero ? fixed.white : theme.color.brand}
+          strokeOpacity={(onHero ? INK.sky : INK.ground) * (1 - step / STEPS)}
+          strokeWidth={POINT}
+          strokeLinecap="round"
+        />
+      ))}
     </Svg>
   );
 }

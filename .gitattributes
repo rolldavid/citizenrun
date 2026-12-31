@@ -1,6 +1,8 @@
 * text=auto eol=lf
 
 *.png binary
+*.tgz binary
+*.wasm binary
 *.jpg binary
 *.ttf binary
 *.woff2 binary
@@ -17,6 +19,9 @@ packages/cards/src/font-metrics.json linguist-generated=true
 apps/api/openapi.json linguist-generated=true
 apps/api/assets/map/** linguist-generated=true
 pnpm-lock.yaml linguist-generated=true
+
+# Compared byte for byte with their checksums.
+vendor/protected-core-web/** -text
 
 # The licence texts are kept byte for byte: SHA256SUMS lists them.
 packages/cards/assets/slide-fonts/OFL-*.txt -text

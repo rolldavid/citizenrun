@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends postgresql-clie
 WORKDIR /app
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
+COPY vendor ./vendor
 RUN pnpm fetch
 # The classifier files of D-279 in their own layer, so a source change does not fetch them again.
 COPY apps/worker/models/models.json apps/worker/models/models.json

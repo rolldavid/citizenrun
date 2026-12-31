@@ -30,6 +30,7 @@ blob-report/
 apps/mobile/e2e/.auth/
 apps/mobile/e2e/.stack/
 apps/mobile/public/fonts/
+apps/mobile/public/protected-core/
 
 # credentials and signing material
 *.pem

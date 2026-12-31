@@ -190,12 +190,7 @@ describe('SignInScreenView', () => {
 
   it('says why a private place, or a chat, needs an account', () => {
     draw(fixtures.signInForCampaigns);
-    expect(
-      screen.getByText(
-        'Sign in to see your campaigns. Only you can see the offices and people you follow.',
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByText('New here or coming back, start here.')).toBeNull();
+    expect(screen.getByText('Sign in to see your campaigns.')).toBeTruthy();
     expect(screen.getByTestId('auth.back')).toBeTruthy();
     cleanup();
     draw(fixtures.signInForDiscussion);
@@ -231,7 +226,7 @@ describe('SignInScreenView', () => {
   it('email first, then the providers, under one heading', () => {
     const root = draw(fixtures.signInMethods);
     expect(title()).toBe('Sign up or sign in');
-    expect(within(root).getByText('New here or coming back, start here.')).toBeTruthy();
+    expect(root.textContent).not.toContain('start here');
     expect(waysIn(root)).toEqual([
       'auth.email-field',
       EMAIL,
@@ -631,9 +626,7 @@ describe('SignInScreenView', () => {
     expect(title()).toBe('Check your email');
     // The first box is where the step starts.
     expect(document.activeElement).toBe(field('auth.code-field'));
-    expect(
-      within(root).getByText('We sent a code to fixture@example.test. It works for 10 minutes.'),
-    ).toBeTruthy();
+    expect(within(root).getByText('We sent a code to fixture@example.test.')).toBeTruthy();
     const verify = button('auth.code-verify');
     expect(isDisabled(verify)).toBe(true);
     expect(verify.textContent).toBe('Enter the 6 digits');
@@ -654,7 +647,20 @@ describe('SignInScreenView', () => {
     expect(onSubmit.mock.calls).toEqual([['123456'], ['123456']]);
   });
 
-  it('says from the start what to do when no email comes', () => {
+  it('says what to do when no email comes once a new code can be asked for, and keeps saying it', () => {
+    draw(fixtures.signInCode);
+    expect(screen.queryByTestId('auth.code-no-email')).toBeNull();
+    tick(30_000);
+    expect(button('auth.code-resend-live').textContent).toBe('Send a new code');
+    expect(button('auth.code-no-email')).toBeTruthy();
+    // Where too many codes were asked for, there is nothing to wait for either.
+    vi.setSystemTime(FIXTURE_TIME);
+    draw(withCode(fixtures.signInCode, { resendStatus: 'limited', resendRetryAfterSeconds: 600 }));
+    expect(button('auth.code-no-email')).toBeTruthy();
+  });
+
+  it('names in the line about no email the ways in that this device offers', () => {
+    vi.setSystemTime(FIXTURE_TIME + 30_000);
     const line = (): string => button('auth.code-no-email').textContent;
     const both =
       'No email after a few minutes? Check your spam folder, go back and use Apple or Google, or\u00a0try\u00a0again\u00a0tomorrow.';
@@ -1086,6 +1092,7 @@ describe('SignInScreenView', () => {
 
   it('large text keeps every stage whole', () => {
     setViewport(360, 740);
+    vi.setSystemTime(FIXTURE_TIME + 30_000);
     draw(fixtures.signInCode, { textScale: 1.3 });
     expect(button('auth.code-no-email')).toBeTruthy();
     expect(button('auth.code-verify')).toBeTruthy();

@@ -138,23 +138,26 @@ describe('useLogoutEverywhere', () => {
     expect(stub.requests).toEqual([]);
   });
 
-  it("a 401 is left to the app's 401 path", async () => {
-    const onUnauthorized = vi.fn();
-    configureTestApiClient({ onUnauthorized });
-    answer(apiError(401, 'unauthenticated'));
-    const hook = renderHook(() => useLogoutEverywhere());
+  it.each(['unauthenticated', 'session_closed'] as const)(
+    "a 401 is left to the app's 401 path (%s)",
+    async (code) => {
+      const onUnauthorized = vi.fn();
+      configureTestApiClient({ onUnauthorized });
+      answer(apiError(401, code));
+      const hook = renderHook(() => useLogoutEverywhere());
 
-    act(() => {
-      hook.result.current.run();
-    });
+      act(() => {
+        hook.result.current.run();
+      });
 
-    await waitFor(() => {
-      expect(stub.requests).toHaveLength(1);
-      expect(hook.result.current.status).toBe('idle');
-    });
-    expect(hook.result.current.errorCode).toBeNull();
-    expect(onUnauthorized).toHaveBeenCalledTimes(1);
-    expect(endLocalCalls()).toEqual([]);
-    expect(routerCalls).toEqual([]);
-  });
+      await waitFor(() => {
+        expect(stub.requests).toHaveLength(1);
+        expect(hook.result.current.status).toBe('idle');
+      });
+      expect(hook.result.current.errorCode).toBeNull();
+      expect(onUnauthorized).toHaveBeenCalledTimes(1);
+      expect(endLocalCalls()).toEqual([]);
+      expect(routerCalls).toEqual([]);
+    },
+  );
 });

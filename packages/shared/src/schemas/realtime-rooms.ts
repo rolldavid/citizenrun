@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WS_PING_ID_MAX } from '../realtime/constants.ts';
+import { WsProtectedFrameSchema } from './realtime-protected.ts';
 import { WsPingSchema, WsServerFrameSchema } from './realtime.ts';
 
 // The frames about rooms. The app loads them with its chats, from `@citizenrun/shared/rooms`.
@@ -51,7 +52,11 @@ export const WsRoomFrameSchema = z
 export type WsRoomFrame = z.infer<typeof WsRoomFrameSchema>;
 
 /** Everything the server sends. */
-export const WsAnyServerFrameSchema = z.union([WsServerFrameSchema, WsRoomFrameSchema]);
+export const WsAnyServerFrameSchema = z.union([
+  WsServerFrameSchema,
+  WsRoomFrameSchema,
+  WsProtectedFrameSchema,
+]);
 
 export type WsAnyServerFrame = z.infer<typeof WsAnyServerFrameSchema>;
 

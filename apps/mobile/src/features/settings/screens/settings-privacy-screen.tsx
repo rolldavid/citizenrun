@@ -14,7 +14,6 @@ import { useSettingsPrivacyViewModel } from '@/features/settings/view-models/use
 import { head } from '@/platform/head';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { Switch } from '@/ui/components/switch';
-import { Text } from '@/ui/components/text';
 import { usePulse } from '@/ui/motion';
 import { space } from '@/ui/tokens';
 
@@ -72,7 +71,7 @@ function PolicyGroup<P extends string>({
   );
 }
 
-/** "Who can message me": each choice says under it what it means for a new conversation. */
+/** "Who can message me": each choice says it by its name, and No one what becomes of the chats there are. */
 function MessagePolicy({ data, stale }: { data: PrivacyData; stale: boolean }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
   return (
@@ -83,12 +82,10 @@ function MessagePolicy({ data, stale }: { data: PrivacyData; stale: boolean }): 
         {
           value: 'everyone',
           label: t('settings:privacy.messagesOption.everyone'),
-          helper: t('settings:privacy.messagesHelper.everyone'),
         },
         {
           value: 'following',
           label: t('settings:privacy.messagesOption.following'),
-          helper: t('settings:privacy.messagesHelper.following'),
         },
         {
           value: 'none',
@@ -105,8 +102,7 @@ function MessagePolicy({ data, stale }: { data: PrivacyData; stale: boolean }): 
 }
 
 /**
- * SCR-settings-privacy: what the profile never shows, whether earlier activity is learned from, then
- * who can message the viewer, and, for a viewer with a campaign of their own, whether people can
+ * SCR-settings-privacy: whether earlier activity is learned from, then who can message the viewer, and, for a viewer with a campaign of their own, whether people can
  * offer to help it. It asks nothing about AI screening (D-900).
  */
 export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel }): JSX.Element {
@@ -128,26 +124,20 @@ export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel
     >
       {(data, stale) => (
         <>
-          <Text role="caption" tone="secondary">
-            {t('settings:privacy.intro')}
-          </Text>
-          <View style={CONTROL}>
-            <Switch
-              label={t('settings:privacy.personalize')}
-              helper={t('settings:privacy.personalizeHelper')}
-              value={data.me.personalize}
-              onChange={data.onSetPersonalize}
-              busy={data.saving === 'personalize'}
-              disabled={stale}
-              testID="settings.privacy-personalize"
-            />
-          </View>
+          <Switch
+            label={t('settings:privacy.personalize')}
+            helper={t('settings:privacy.personalizeHelper')}
+            value={data.me.personalize}
+            onChange={data.onSetPersonalize}
+            busy={data.saving === 'personalize'}
+            disabled={stale}
+            testID="settings.privacy-personalize"
+          />
           <MessagePolicy data={data} stale={stale} />
           {data.showAcceptsHelp ? (
             <View style={CONTROL}>
               <Switch
                 label={t('settings:privacy.help')}
-                helper={t('settings:privacy.helpHelper')}
                 value={data.me.acceptsHelp}
                 onChange={data.onSetAcceptsHelp}
                 busy={data.saving === 'acceptsHelp'}

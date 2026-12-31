@@ -27,9 +27,17 @@ const ACTION: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 const BLOCKED: ViewStyle = { marginTop: space.x3 };
 
 /**
- * SCR-settings-notifications, "This device": whether this device gets notifications, and the way
- * to change that. A device gets them only once its token reached the server, so a grant alone
- * reads as off (PM-push). Where there is no push, the email alternative stands in its place.
+ * Whether this device gets notifications: only once its token reached the server, so a grant alone
+ * reads as off (PM-push).
+ */
+export function getsPush(push: SettingsNotificationsData['push']): boolean {
+  const allowed = push.permission === 'granted' || push.permission === 'limited';
+  return push.supported && allowed && push.registered;
+}
+
+/**
+ * SCR-settings-notifications, "This device", for a device that gets no notifications: that it gets
+ * none, and the way to change that. Where there is no push, the email alternative stands in its place.
  */
 export function ThisDeviceGroup({
   push,
@@ -86,13 +94,10 @@ export function ThisDeviceGroup({
     }
   };
 
-  const allowed = push.permission === 'granted' || push.permission === 'limited';
   return (
     <View>
       <Text role="body" testID="settings.push-device-status">
-        {allowed && push.registered
-          ? t('common:device.push.thisDeviceOn')
-          : t('common:device.push.thisDeviceOff')}
+        {t('common:device.push.thisDeviceOff')}
       </Text>
       {actionOf()}
     </View>

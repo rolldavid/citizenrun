@@ -46,9 +46,7 @@ export function SettingsIssuesScreenView({ vm }: { vm: SettingsIssuesViewModel }
       appBar={{ variant: 'screen', title: t('settings:issues.title'), onBack }}
       heading={null}
       groupLabel={t('settings:issues.title')}
-      helper={t('settings:issues.body')}
       primaryLabel={t('common:save')}
-      showChangeLater={false}
       testIDs={{
         screen: 'settings.issues',
         primary: 'settings.issues-save',

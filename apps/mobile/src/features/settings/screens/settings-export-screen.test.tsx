@@ -107,7 +107,7 @@ describe('SettingsExportScreenView', () => {
     const onRequest = vi.fn();
     const none = draw(withData(fixtures.exportNone, { onRequest }));
     expect(none.textContent).toContain(
-      'Get a copy of your profile, issues, follows, posts, comments, runs and messages as one file.',
+      'Get a copy of your profile, issues, follows, runs and messages as one file.',
     );
     expect(within(none).queryByRole('status')).toBeNull();
     expect(within(none).queryByRole('alert')).toBeNull();
@@ -120,7 +120,7 @@ describe('SettingsExportScreenView', () => {
     const waiting = vi.fn();
     const queued = draw(withData(fixtures.exportQueued, { onRequest: waiting }));
     expect(within(queued).getByRole('status').textContent).toBe(
-      'We are building your file. This can take a few minutes. We will tell you in Activity.',
+      'We will tell you in Activity when it is ready.',
     );
     const building = screen.getByTestId('settings.export-request');
     expect(building.textContent).toBe('Building your file');

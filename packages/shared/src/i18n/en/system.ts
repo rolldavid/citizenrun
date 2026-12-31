@@ -1,12 +1,10 @@
 export const system = {
   notFound: {
     title: 'That page is not here',
-    body: 'The link may be old, or the page may have been removed.',
     action: 'Explore offices',
   },
   update: {
     title: 'Update {{appName}} to keep going.',
-    body: 'This version is too old to work with the service.',
     bodyNoStore: 'Close {{appName}} and open it again in a few minutes.',
     action: 'Update',
   },

@@ -18,6 +18,7 @@ export const STATES = {
   empty: { ...BASE, testID: 'gallery.zip-field-empty' },
   focused: { ...BASE, testID: 'gallery.zip-field-focused' },
   filled: { ...BASE, value: '00501', testID: 'gallery.zip-field-filled' },
+  beside: { ...BASE, form: 'beside', testID: 'gallery.zip-field-beside' },
   busy: { ...BASE, value: '00501', busy: true, testID: 'gallery.zip-field-busy' },
   invalid: { ...BASE, value: '005', error: INVALID, testID: 'gallery.zip-field-invalid' },
   failed: {

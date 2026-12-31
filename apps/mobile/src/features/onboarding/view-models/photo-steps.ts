@@ -25,11 +25,9 @@ export function failureOfPick(
       return null;
     case 'denied':
       return outcome.state === 'blocked' ? 'photos_blocked' : null;
-    // The avatar picker asks for one photo and never the camera, so the last two cannot come
-    // back from it.
+    // The avatar picker asks for one photo, so the last cannot come back from it.
     case 'failed':
     case 'invalid_selection':
-    case 'unsupported':
       return 'prepare_failed';
     default:
       return assertNever(outcome);

@@ -41,6 +41,12 @@ import {
   exportKey,
   postPrefix,
 } from '@citizenrun/shared/storage';
+import {
+  dropExpired,
+  dropLeftCursors,
+  dropPieces,
+  endEnvelopes,
+} from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -195,6 +201,7 @@ export type RetentionRuleId =
   | 'H11'
   | 'H12'
   | 'H13'
+  | 'H14'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -237,6 +244,7 @@ export type RetentionRuleId =
   | 'N41'
   | 'N42'
   | 'N43'
+  | 'N44'
   | 'W1';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
@@ -589,7 +597,7 @@ const H9: RetentionRule = {
 const N1: RetentionRule = {
   id: 'N1',
   scope: 'nightly',
-  tables: ['sessions'],
+  tables: ['sessions', 'closed_sessions'],
   run: async (ctx, now) => {
     const expired = await runBatches(
       () =>
@@ -614,7 +622,18 @@ const N1: RetentionRule = {
         ),
       ctx,
     );
-    return expired + pastMax;
+    const forgotten = await runBatches(
+      () =>
+        // index: closed_sessions_expires
+        changed(
+          ctx,
+          sql`delete from closed_sessions where token_hash in (
+                select token_hash from closed_sessions where expires_at < ${instant(now)}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    return expired + pastMax + forgotten;
   },
 };
 
@@ -1986,6 +2005,117 @@ const H13: RetentionRule = {
     }, ctx),
 };
 
+/** Protected chats looked through in one transaction. */
+const PROTECTED_CHATS_BATCH = 100;
+/** Rows of protected chats taken away in one statement. */
+const PROTECTED_ROWS_BATCH = 1_000;
+/** An encrypted file that no text took, and one that a text took: as long as a text waits. */
+const SEALED_UNUSED_KEEP_MS = 24 * HOUR_MS;
+const SEALED_USED_KEEP_MS = 60 * DAY_MS;
+/** No upload can still be on its way to the object of a file this old. */
+const SEALED_SETTLED_MS = HOUR_MS;
+
+/** The encrypted files nobody needs any more: first marked, then their objects, then their rows. */
+async function dropSealedFiles(ctx: JobContext, now: Date): Promise<number> {
+  await runBatches(
+    () =>
+      changed(
+        ctx,
+        // index: chat_sealed_files_age. Without its chat or its account a file is out of reach at once.
+        sql`update chat_sealed_files set state = 'gone', account_id = null where id in (
+              select id from chat_sealed_files
+              where state <> 'gone' and (
+                (state = 'used' and (queue_id is null or created_at < ${before(now, SEALED_USED_KEEP_MS)}))
+                or (state <> 'used' and (account_id is null
+                                         or created_at < ${before(now, SEALED_UNUSED_KEEP_MS)})))
+              limit ${PROTECTED_ROWS_BATCH} for update skip locked)`,
+      ),
+    ctx,
+  );
+  return runBatches(async () => {
+    // index: chat_sealed_files_gone
+    const rows = await ctx.db.execute<{ id: string; key: string }>(
+      sql`select id, object_key as key from chat_sealed_files
+          where state = 'gone' and created_at < ${before(now, SEALED_SETTLED_MS)}
+          order by id limit ${DELETE_BATCH_MAX}`,
+      'objects',
+    );
+    if (rows.length === 0) {
+      return 0;
+    }
+    await deleteMediaObjects(
+      ctx.storage.media,
+      rows.map(({ key }) => key),
+      'restricted',
+      mediaOptions(ctx, now),
+    );
+    return changed(ctx, sql`delete from chat_sealed_files where id in ${rows.map(({ id }) => id)}`);
+  }, ctx);
+}
+
+// T-chat_envelopes: what every device of the people in a protected chat has fetched, and what nobody
+// fetched for sixty days. T-chat_device_proofs, T-chat_pairings, T-chat_key_packages, T-chat_invitations:
+// what has run out; T-chat_queues: a request that nobody answered for thirty days. T-chat_sealed_files:
+// what was taken back, what no text took in a day, and what one took sixty days ago.
+const H14: RetentionRule = {
+  id: 'H14',
+  scope: 'hourly',
+  tables: [
+    'chat_envelopes',
+    'chat_device_proofs',
+    'chat_pairings',
+    'chat_key_packages',
+    'chat_invitations',
+    'chat_queues',
+    'chat_sealed_files',
+  ],
+  run: async (ctx, now) => {
+    let after: string | null = null;
+    let ended = 0;
+    do {
+      if (ctx.signal.aborted) {
+        throw new RetryableJobError('shutdown');
+      }
+      const from: string | null = after;
+      const done: Awaited<ReturnType<typeof endEnvelopes>> = await ctx.db.transaction((tx) =>
+        endEnvelopes(tx, { now, after: from, chats: PROTECTED_CHATS_BATCH }),
+      );
+      await ctx.touch();
+      ended += done.ended;
+      after = done.next;
+    } while (after !== null);
+    const dropped = await runBatches(async () => {
+      const rows = await ctx.db.transaction((tx) =>
+        dropExpired(tx, { now, limit: PROTECTED_ROWS_BATCH }),
+      );
+      return Object.values(rows).reduce((sum, count) => sum + count, 0);
+    }, ctx);
+    return ended + dropped + (await dropSealedFiles(ctx, now));
+  },
+};
+
+// T-chat_tree_pieces: pieces of a group's public keys that no invitation names, a day after they came.
+// T-chat_cursors: the places of devices that are in no list any more and out of the group.
+const N44: RetentionRule = {
+  id: 'N44',
+  scope: 'nightly',
+  tables: ['chat_tree_pieces', 'chat_cursors'],
+  run: async (ctx, now) => {
+    const cursors = await runBatches(
+      () => ctx.db.transaction((tx) => dropLeftCursors(tx, PROTECTED_ROWS_BATCH)),
+      ctx,
+    );
+    const pieces = await runBatches(async () => {
+      const { dropped, objectKeys } = await ctx.db.transaction((tx) =>
+        dropPieces(tx, { now, limit: PROTECTED_ROWS_BATCH }),
+      );
+      await deleteMediaObjects(ctx.storage.media, objectKeys, 'restricted', mediaOptions(ctx, now));
+      return dropped;
+    }, ctx);
+    return cursors + pieces;
+  },
+};
+
 // T-chat_attachments: the row of a refused attachment of a direct message that was removed fourteen
 // days ago and holds nothing else, which N28 does not find.
 const N43: RetentionRule = {
@@ -2276,6 +2406,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H10,
   H12,
   H13,
+  H14,
   // Last of the hour: it throws when the store refused a file, and holds up no other rule.
   H11,
   N1,
@@ -2319,6 +2450,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N41,
   N42,
   N43,
+  N44,
   W1,
   // Last: it never sees a copy this run made, which is dated today.
   N30,

@@ -195,8 +195,6 @@ export const fixed = {
   violet: '#6B3DF2',
   coral: '#FF6A5C',
   runRed: '#D92D3A',
-  doubleTapHeartFill: WHITE, // the heart stamped on media by a double tap
-  doubleTapHeartKeyline: INK,
   cropFrame: WHITE, // the 1 px crop frame in the cropper
   notificationTint: '#3F5BFF', // the Android notification icon tint
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
@@ -518,7 +516,6 @@ export const rule = {
   active: 4, // the height of a sheet grabber
   panel: 2, // the rule down the left edge of a meter's inputs panel
   fieldState: 2, // the border of an invalid or a valid field
-  heartKeyline: 3, // the keyline of the double-tap heart
   underline: 1, // a link or an opening figure in running text
   underlineHover: 2, // the same under a pointer or keyboard focus
 } as const;
@@ -606,7 +603,6 @@ export const size = {
   pullIndicator: 24,
   pullThreshold: 64,
   pullMax: 96,
-  doubleTapHeart: 96,
   mediaControl: 36, // the mute button
   playControl: 56, // the play block when autoplay is off
   mediaControlInset: 12,
@@ -718,7 +714,7 @@ export const z = {
   overlay: 40, // sheets and dialogs
   popover: 50, // popovers, menus, tooltips, address suggestions
   toast: 60,
-  transition: 70, // the card-to-page overlay
+  transition: 70, // the celebration of a run, over the whole app
 } as const;
 
 /** Text scaling limits. */

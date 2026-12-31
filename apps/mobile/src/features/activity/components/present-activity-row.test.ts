@@ -960,7 +960,7 @@ describe('presentActivityRow', () => {
       name: 'Ames Fixture',
       handle: 'test_ames',
     });
-    expect(one?.href).toBe('/profile');
+    expect(one?.href).toBe('/u/test_ames');
     const three = presentActivityRow(
       rowOf({ ...by([AMES, BELL, CRUZ]), type: 'help_offer' }),
       t,

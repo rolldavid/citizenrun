@@ -3,6 +3,8 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
+import { checkChatGrowth, pgChatSize } from './chat-growth.ts';
+import type { ChatSizeReader } from './chat-growth.ts';
 
 /** The database volume in bytes: 100,000 MB read as decimal megabytes, so percentages err early. */
 export const DB_VOLUME_BYTES = 100_000_000_000; // D-137
@@ -73,10 +75,11 @@ export function sizeAlertValues(size: number): { gb: number; pct: string } {
  * write-ahead log; at DB_SIZE_ALERT_BYTES or more it raises `db_size_high`, at most once a day. At
  * FEED_FEATURES_OFF_AT and FEED_EVENTS_OFF_AT of the volume it turns the matching logging flag off
  * and raises `db_logging_paused` in the same transaction, once per change; it never turns a flag on
- * (INV-34, CTL-56).
+ * (INV-34, CTL-56). Last it looks at how fast the tables of protected chats grow.
  */
 export function createDbSizeCheckJob(
   reader: DbSizeReader = pgSizeReader,
+  chatSize: ChatSizeReader = pgChatSize,
 ): JobDefinition<'db.size-check'> {
   return {
     name: 'db.size-check',
@@ -128,6 +131,7 @@ export function createDbSizeCheckJob(
         }
       }
       ctx.log.info('db.size.checked', { bytes: size, pct });
+      await checkChatGrowth(ctx, chatSize);
     },
   };
 }

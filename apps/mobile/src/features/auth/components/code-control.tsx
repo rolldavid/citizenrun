@@ -1,4 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -153,20 +154,30 @@ export function CodeBoxes({
 }
 
 export type NoEmailLineProps = {
+  code: Code;
   /** The other ways to sign in that a step back leads to; none in a sheet. */
   ways?: { apple: boolean; google: boolean };
   align?: 'start' | 'center';
 };
 
 /**
- * What to do when no email comes. It stands under every code from the start, in the same words
- * whoever asked: the app is never told whether an email went out.
+ * What to do when no email comes. It comes with the first moment a new code can be asked for and
+ * stays, in the same words whoever asked: the app is never told whether an email went out.
  */
 export function NoEmailLine({
+  code,
   ways = { apple: false, google: false },
   align = 'start',
-}: NoEmailLineProps): JSX.Element {
+}: NoEmailLineProps): JSX.Element | null {
   const { t } = useTranslation(AUTH_NAMESPACES);
+  const isDue = useSecondsUntil(code.resendAvailableAt) === 0 || code.resendStatus === 'limited';
+  const [shown, setShown] = useState(isDue);
+  if (isDue && !shown) {
+    setShown(true);
+  }
+  if (!shown) {
+    return null;
+  }
   const text = ways.apple
     ? ways.google
       ? t('auth:code.noEmail.appleOrGoogle')
@@ -205,7 +216,7 @@ export function CodeControl({ code, value, onChangeText, testIDs }: CodeControlP
           testID="auth.code-change-email"
         />
       </View>
-      <NoEmailLine />
+      <NoEmailLine code={code} />
     </View>
   );
 }

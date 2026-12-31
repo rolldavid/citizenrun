@@ -1,0 +1,39 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d61490a6-9241-4a11-821f-1c053153320e",
+  "prevIds": [
+    "d8f1535b-33c5-4dbf-877a-5d7359309e8c",
+    "df7be691-a554-40a2-9deb-6ad10db7faf6"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_flags"
+      ],
+      "writes": [
+        "s|ck|public.app_flags.app_flags_key_check"
+      ],
+      "reads": [
+        "n|tbl|public.app_flags",
+        "n|sch|public",
+        "n|col|public.app_flags.key",
+        "e|col|public.app_flags.key"
+      ],
+      "sqlHash": "8ccb07c504349ea7"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"app_flags\",\"app_flags_key_check\"]",
+      "set": {
+        "value": "\"key\" in (\n    'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',\n    'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',\n    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on', 'lobbying_on',\n    'shares_open', 'room_joins_open', 'room_sends_open', 'room_files_open', 'activity_reader_on',\n    'data_engine_on', 'protected_chats', 'protected_files')"
+      }
+    }
+  ]
+}

@@ -442,7 +442,7 @@ describe('useOfficeViewModel', () => {
     const data = readyOf(hook.result.current);
     expect(data.shareMenu.open).toBe(false);
     expect(data.menu.onShare).toBe(data.share);
-    expect([data.menu.onBlock, data.menu.onDelete]).toEqual([null, null]);
+    expect(data.menu.onBlock).toBeNull();
 
     act(() => {
       readyOf(hook.result.current).share?.();

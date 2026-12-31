@@ -4,7 +4,6 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTight } from '@/ui/shells/use-tight';
 import { useTheme } from '@/ui/theme';
 import { rule, space, z } from '@/ui/tokens';
 
@@ -13,8 +12,8 @@ import type { ButtonProps } from './button';
 import { Text } from './text';
 
 export type StickyFooterProps = {
-  /** At the left: what the buttons will act on. Its helper is dropped on a tight layout. */
-  info?: { line: string; helper?: string };
+  /** At the left: what the buttons will act on. */
+  info?: { line: string };
   /** The ink button. A disabled one says why in its label. */
   primary?: Pick<
     ButtonProps,
@@ -57,7 +56,6 @@ export function StickyFooter({
 }: StickyFooterProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
-  const tight = useTight();
   const insets = useSafeAreaInsets();
 
   if (__DEV__ && primary === undefined && secondary === undefined) {
@@ -85,11 +83,6 @@ export function StickyFooter({
           // What is picked changes as the person picks: a screen reader hears each new count.
           <View style={INFO} accessibilityLiveRegion="polite" aria-live="polite">
             <Text role="label">{info.line}</Text>
-            {info.helper === undefined || tight ? null : (
-              <Text role="caption" tone="secondary">
-                {info.helper}
-              </Text>
-            )}
           </View>
         )}
         {secondary === undefined ? null : (

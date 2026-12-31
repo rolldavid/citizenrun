@@ -17,7 +17,7 @@ export function MessagesPaneEmpty(): JSX.Element {
   const startNewChat = useContext(NewChatContext);
   return (
     <Screen width="center" appBar={null} testID="messages.pane-empty">
-      <EmptyState art="none" title={t('messages:pane.empty')} body={t('messages:pane.body')} />
+      <EmptyState art="none" title={t('messages:pane.empty')} />
       <EmptyButtons>
         {startNewChat === null ? null : (
           <Button

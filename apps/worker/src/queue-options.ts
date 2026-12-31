@@ -1065,4 +1065,21 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 1, // the sender waits for it
     },
   },
+  'keylog.run': {
+    queue: {
+      policy: JOB_POLICIES['keylog.run'],
+      retryLimit: 2, // D-238
+      retryDelay: 30,
+      retryBackoff: true, // D-238
+      retryDelayMax: 300,
+      expireInSeconds: 300, // 25,000 names take 25 beside a million
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 5,
+    },
+  },
 };

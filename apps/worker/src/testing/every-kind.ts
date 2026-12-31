@@ -1,7 +1,14 @@
+import { randomBytes } from 'node:crypto';
 import {
   authChallenges,
   authIdentities,
   bookmarks,
+  chatDeviceProofs,
+  chatInvitations,
+  chatPairings,
+  chatPeople,
+  chatSealedFiles,
+  chatWelcomes,
   emailCodes,
   issues,
   roomBackfills,
@@ -21,6 +28,8 @@ import {
   insertAppEvent,
   insertBlock,
   insertBookmark,
+  insertChatDevice,
+  insertChatQueue,
   insertClaim,
   insertComment,
   insertConsents,
@@ -1555,6 +1564,58 @@ export async function everyKindRooms(build: EveryKindBuild): Promise<void> {
   });
 }
 
+/** Two people with a device each: the chat between them, the own one of each, and what is on its way. */
+export async function everyKindProtected(build: EveryKindBuild): Promise<void> {
+  const { db, now, user, other } = build;
+  const later = new Date(now.getTime() + 600_000);
+  const devices: string[] = [];
+  for (const { id: userId } of [user, other]) {
+    const device = await insertChatDevice(db, { userId, now });
+    devices.push(device);
+    await insertChatQueue(db, {
+      of: { accountId: userId },
+      devices: [{ id: device, fetched: 0 }],
+      texts: 0,
+      now,
+    });
+    const session = { sessionId: newId(), accountId: userId, expiresAt: later };
+    await db.insert(chatDeviceProofs).values({ ...session, value: randomBytes(32) });
+    await db.insert(chatPairings).values({ ...session, id: newId(), offer: randomBytes(32) });
+  }
+  const between = await insertChatQueue(db, {
+    of: { conversationId: build.social.activeConversationId },
+    devices: devices.map((id) => ({ id, fetched: 0 })),
+    texts: 1,
+    now,
+  });
+  await db
+    .insert(chatPeople)
+    .values([user, other].map(({ id: accountId }) => ({ queueId: between.id, accountId })));
+  await db.insert(chatInvitations).values({
+    queueId: between.id,
+    place: 1,
+    welcome: randomBytes(32),
+    roster: randomBytes(32),
+    tree: [randomBytes(48)],
+  });
+  await db.insert(chatWelcomes).values(
+    devices.map((deviceId) => ({
+      queueId: between.id,
+      place: 1,
+      deviceId,
+      secrets: randomBytes(32),
+    })),
+  );
+  await db.insert(chatSealedFiles).values(
+    [user, other].map(({ id: accountId }) => ({
+      id: newId(),
+      accountId,
+      objectKey: `sealed/${newId()}`,
+      sealedBytes: 10,
+    })),
+  );
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1594,6 +1655,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindCandidates,
   everyKindRestoreCredentials,
   everyKindRooms,
+  everyKindProtected,
 ];
 
 /**

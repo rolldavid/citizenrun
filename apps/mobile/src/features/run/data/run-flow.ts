@@ -47,7 +47,11 @@ const REFRESHING_CODES: ReadonlySet<string> = new Set([
   'not_found',
 ]);
 /** Codes the app's fixed paths already handle: the question goes without a word. */
-const SILENT_CODES: ReadonlySet<string> = new Set(['unauthenticated', 'upgrade_required']);
+const SILENT_CODES: ReadonlySet<string> = new Set([
+  'unauthenticated',
+  'session_closed',
+  'upgrade_required',
+]);
 /** Codes the same press cannot get past, now or in a minute. */
 const FINAL_CODES: ReadonlySet<string> = new Set([
   ...REFRESHING_CODES,

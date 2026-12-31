@@ -91,7 +91,7 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
   const { data, stale } = vm;
   const { profile, running } = data;
 
-  const items = presentItemMenu(data.menu, t, { handle: profile.handle, deleteLabel: 'plain' });
+  const items = presentItemMenu(data.menu, t, { handle: profile.handle });
   const openMenu = (): void => {
     setMenuOpen(true);
   };

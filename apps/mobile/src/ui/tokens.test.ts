@@ -166,7 +166,6 @@ describe('design tokens equal the reference', () => {
     expect(tokens.INK).toBe(TOKENS_REFERENCE.fixed.ink);
     expect(tokens.CLOUD).toBe(TOKENS_REFERENCE.fixed.cloud);
     expect(tokens.WHITE).toBe(TOKENS_REFERENCE.fixed.white);
-    expect(fixed.doubleTapHeartFill).toBe(tokens.WHITE);
     expect(fixed.cropFrame).toBe(tokens.WHITE);
     expect(fixed.appIconField).toEqual(TOKENS_REFERENCE.gradient.light.hero.stops.map(([c]) => c));
     expect(fixed.deviceCalendar).toBe(color.light.brand);

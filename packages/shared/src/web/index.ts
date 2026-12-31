@@ -54,6 +54,8 @@ export type { SignInPlace } from './sign-in-path.ts';
 export {
   EXPLORE_CONTROLS,
   EXPLORE_TOPIC_CONTROLS,
+  APP_BAR_CLOSED,
+  APP_BAR_VIEW,
   FIRST_VIEW,
   LANDING_CONTROLS,
   KEPT_PRESS_KEY,

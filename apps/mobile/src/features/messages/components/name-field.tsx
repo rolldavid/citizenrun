@@ -30,7 +30,6 @@ export function GroupNameField({
       label={t('messages:groupName.label')}
       value={value}
       onChangeText={onChange}
-      helper={t('messages:groupName.helper')}
       {...(error === null ? {} : { status: 'error' as const, statusText: words[error] })}
       autoFocus={true}
       submitLabel="done"
