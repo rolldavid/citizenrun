@@ -1368,6 +1368,30 @@ describe('a private chat on this device', () => {
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
   });
 
+  it('deletes no text that came in after the page was last drawn: it shows it', async () => {
+    const first = privateText({ message: FIRST, body: 'one' });
+    const second = privateText({ message: SECOND, body: 'two', place: 2 });
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [first],
+    });
+    const { data } = await render(open);
+    const bodies = () => data().messages.items.map(({ message }) => message.body);
+    expect(bodies()).toEqual(['one']);
+    open.now.lines = [first, second];
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).not.toHaveBeenCalled();
+    expect(routerCalls).toEqual([]);
+    expect([...bodies()].sort()).toEqual(['one', 'two']);
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).toHaveBeenCalledOnce();
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
   it('deletes what was written before with a chat that was only begun here', async () => {
     const begun = privateChat({ chat: CHAT, conversation: null, other: OTHER_ID });
     const open = privateChats(FIXTURE_USER_ID, { chats: [begun] });

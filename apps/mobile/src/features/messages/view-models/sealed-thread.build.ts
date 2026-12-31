@@ -470,6 +470,12 @@ export function lineToMark(
   return at > before ? seen : null;
 }
 
+/** Whether one of these is a text of somebody else that is not among the lines a page has drawn. */
+export function hasUndrawn(now: readonly LineView[], drawn: readonly LineView[]): boolean {
+  const held = new Set(drawn.map(({ key }) => key));
+  return now.some((line) => line.type === 'text' && !line.isOwn && !held.has(line.key));
+}
+
 /** The texts the server has, by the name that stays with them. */
 export function placedTexts(lines: readonly LineView[]): ReadonlySet<string> {
   return new Set(
