@@ -239,3 +239,299 @@ export function filingPrecinct(
   });
   return result === undefined ? undefined : (result?.officeSlug ?? null);
 }
+
+// ---------------------------------------------------------------------------
+// Dated party-register supplements & between-election appointment tracking
+// ---------------------------------------------------------------------------
+
+/** Independent evidence states for party precinct committee roles (never civic offices). */
+export type PartyRoleEvidenceState =
+  | 'declared_winner'
+  | 'party_acclamation'
+  | 'named_member'
+  | 'appointed'
+  | 'explicit_open'
+  | 'blank_unknown';
+
+export type PartyRegisterSupplementRecord = {
+  readonly state: string;
+  readonly county: string;
+  readonly party: string;
+  readonly role: string;
+  readonly precinct: string;
+  readonly cycle: string;
+  readonly personName: string | null;
+  readonly evidenceState: PartyRoleEvidenceState;
+  /** Printed document edition date (never URL query-string timestamp). */
+  readonly editionDate: string | null;
+  /** Cell-specific term expiry (e.g. Campbell WY Precinct 02-01 appointee ending 2027-01-04). */
+  readonly termEnd: string | null;
+  readonly sourceUrl: string;
+  /** True when a single cell/pair has a contested or undifferentiated exception held for clerk review. */
+  readonly heldForConflict?: boolean;
+};
+
+export type PartyRegisterReconcileDecision = {
+  readonly slotKey: string;
+  readonly state: string;
+  readonly county: string;
+  readonly party: string;
+  readonly role: string;
+  readonly precinct: string;
+  readonly cycle: string;
+  readonly status:
+    | 'current_named'
+    | 'between_election_appointment'
+    | 'appointment_expiry_review'
+    | 'explicit_open'
+    | 'blank_unknown'
+    | 'conflict_held'
+    | 'retained_prior_missing_in_later';
+  readonly activeRecord: PartyRegisterSupplementRecord | null;
+  /** True when a May zero-candidate slot was later filled on the November register (never inferred as a write-in win). */
+  readonly filledBetweenElections: boolean;
+  /** Civic office party affiliation is NEVER inferred from any party-register entry. */
+  readonly infersCivicAffiliation: false;
+};
+
+function partySlotKey(r: {
+  readonly state: string;
+  readonly county: string;
+  readonly party: string;
+  readonly role: string;
+  readonly precinct: string;
+  readonly cycle: string;
+}): string {
+  return [
+    r.state.trim().toUpperCase(),
+    fold(r.county).replace(/\s+county$/u, ''),
+    fold(r.party),
+    fold(r.role),
+    fold(r.precinct),
+    r.cycle.trim(),
+  ].join('|');
+}
+
+const EXPAND_VACANT_RE = /^vacant\s*\(\s*(\d+)\s*\)$/iu;
+const EXPLICIT_OPEN_RE = /^(?:vacant|open(?:\s+seat|\s+position)?|unfilled)$/iu;
+const EXECUTIVE_OR_EX_OFFICIO_RE =
+  /\b(?:executive\s+(?:board|committee)|ex[- ]officio|state\s+(?:central\s+)?committee(?:man|woman|member)?|county\s+(?:chair|vice\s+chair|secretary|treasurer)|officer\s+panel|at[- ]large\s+appointee)\b/iu;
+
+/**
+ * Normalizes and deduplicates raw party-register supplement entries:
+ * - discards executive, ex-officio, officer-panel, and state-committee sections;
+ * - expands `Vacant (N)` into N explicit open slots while keeping blank cells `blank_unknown`;
+ * - deduplicates repeated precinct vacancy rows (e.g. Campbell WY Precinct 06-01 repeated in
+ *   rows 26 and 38) so a repeated row never doubles seat or vacancy counts;
+ * - preserves cell-specific appointment expiry dates (e.g. `2027-01-04` for an `A`-coded row)
+ *   independently of elected `2029-01-01` terms.
+ */
+export function normalizePartyRegisterSupplement(
+  rawRecords: readonly PartyRegisterSupplementRecord[],
+): readonly PartyRegisterSupplementRecord[] {
+  const out: PartyRegisterSupplementRecord[] = [];
+  const seenExact = new Set<string>();
+
+  for (const rec of rawRecords) {
+    if (EXECUTIVE_OR_EX_OFFICIO_RE.test(rec.role)) continue;
+    const rawName = rec.personName?.trim() ?? '';
+
+    const vacantExpand = EXPAND_VACANT_RE.exec(rawName);
+    if (vacantExpand?.[1] !== undefined) {
+      const count = Math.min(Number(vacantExpand[1]), 10);
+      for (let i = 1; i <= count; i += 1) {
+        const slotRole = count > 1 ? `${rec.role} #${String(i)}` : rec.role;
+        const key = `${partySlotKey({ ...rec, role: slotRole })}|explicit_open`;
+        if (seenExact.has(key)) continue;
+        seenExact.add(key);
+        out.push({
+          ...rec,
+          role: slotRole,
+          personName: null,
+          evidenceState: 'explicit_open',
+        });
+      }
+      continue;
+    }
+
+    if (rec.evidenceState === 'explicit_open' || EXPLICIT_OPEN_RE.test(rawName)) {
+      const key = `${partySlotKey(rec)}|explicit_open`;
+      if (seenExact.has(key)) continue;
+      seenExact.add(key);
+      out.push({ ...rec, personName: null, evidenceState: 'explicit_open' });
+      continue;
+    }
+
+    if (rec.evidenceState === 'blank_unknown' || rawName === '') {
+      const key = `${partySlotKey(rec)}|blank_unknown`;
+      if (seenExact.has(key)) continue;
+      seenExact.add(key);
+      out.push({ ...rec, personName: null, evidenceState: 'blank_unknown' });
+      continue;
+    }
+
+    const key = `${partySlotKey(rec)}|${fold(rawName)}|${rec.evidenceState}`;
+    if (seenExact.has(key)) continue;
+    seenExact.add(key);
+    out.push({ ...rec, personName: rawName });
+  }
+
+  return out;
+}
+
+/**
+ * Reconciles an earlier party-register or primary edition against a later dated supplement
+ * (e.g. Lycoming County PA May primary -> November 2026 county register, or Campbell County WY
+ * January 4, 2027 appointee expiry check):
+ * - keeps every slot keyed by `(state, county, party, role, precinct, cycle)`;
+ * - bridges a May open/zero-candidate slot filled by a later November member without inferring a
+ *   write-in election win (`filledBetweenElections: true`);
+ * - flags an appointed slot whose `termEnd < asOfDate` as `appointment_expiry_review` rather than
+ *   silently extending a stale page;
+ * - retains a prior named holder (`retained_prior_missing_in_later`) when a name disappears from
+ *   a later list without an affirmative vacancy/removal event;
+ * - holds conflicting or undifferentiated pairs (`conflict_held`);
+ * - guarantees `infersCivicAffiliation: false` on every decision.
+ */
+export function reconcilePartyRegisterEditions(input: {
+  readonly earlier: readonly PartyRegisterSupplementRecord[];
+  readonly later: readonly PartyRegisterSupplementRecord[];
+  readonly asOfDate: string;
+}): readonly PartyRegisterReconcileDecision[] {
+  const earlierNorm = normalizePartyRegisterSupplement(input.earlier);
+  const laterNorm = normalizePartyRegisterSupplement(input.later);
+
+  const bySlot = new Map<
+    string,
+    {
+      earlier: PartyRegisterSupplementRecord[];
+      later: PartyRegisterSupplementRecord[];
+    }
+  >();
+
+  for (const rec of earlierNorm) {
+    const key = partySlotKey(rec);
+    const bucket = bySlot.get(key) ?? { earlier: [], later: [] };
+    bucket.earlier.push(rec);
+    bySlot.set(key, bucket);
+  }
+  for (const rec of laterNorm) {
+    const key = partySlotKey(rec);
+    const bucket = bySlot.get(key) ?? { earlier: [], later: [] };
+    bucket.later.push(rec);
+    bySlot.set(key, bucket);
+  }
+
+  const decisions: PartyRegisterReconcileDecision[] = [];
+  for (const [slotKey, pair] of bySlot) {
+    const sample = pair.later[0] ?? pair.earlier[0];
+    if (sample === undefined) continue;
+    const base = {
+      slotKey,
+      state: sample.state,
+      county: sample.county,
+      party: sample.party,
+      role: sample.role,
+      precinct: sample.precinct,
+      cycle: sample.cycle,
+      infersCivicAffiliation: false as const,
+    };
+
+    if (pair.later.length > 1 || pair.later.some((r) => r.heldForConflict === true)) {
+      decisions.push({
+        ...base,
+        status: 'conflict_held',
+        activeRecord: null,
+        filledBetweenElections: false,
+      });
+      continue;
+    }
+
+    const latest = pair.later[0];
+    const prior = pair.earlier[0];
+
+    if (latest === undefined && prior !== undefined) {
+      decisions.push({
+        ...base,
+        status:
+          prior.personName !== null
+            ? 'retained_prior_missing_in_later'
+            : prior.evidenceState === 'explicit_open'
+              ? 'explicit_open'
+              : 'blank_unknown',
+        activeRecord: prior,
+        filledBetweenElections: false,
+      });
+      continue;
+    }
+
+    if (latest === undefined) continue;
+
+    if (latest.evidenceState === 'explicit_open') {
+      decisions.push({
+        ...base,
+        status: 'explicit_open',
+        activeRecord: latest,
+        filledBetweenElections: false,
+      });
+      continue;
+    }
+    if (latest.evidenceState === 'blank_unknown') {
+      decisions.push({
+        ...base,
+        status: 'blank_unknown',
+        activeRecord: latest,
+        filledBetweenElections: false,
+      });
+      continue;
+    }
+
+    const priorWasOpenOrBlank =
+      prior !== undefined &&
+      (prior.evidenceState === 'explicit_open' || prior.evidenceState === 'blank_unknown');
+
+    if (latest.evidenceState === 'appointed') {
+      const expired = latest.termEnd !== null && latest.termEnd < input.asOfDate;
+      decisions.push({
+        ...base,
+        status: expired ? 'appointment_expiry_review' : 'between_election_appointment',
+        activeRecord: latest,
+        filledBetweenElections: priorWasOpenOrBlank || true,
+      });
+      continue;
+    }
+
+    decisions.push({
+      ...base,
+      status: 'current_named',
+      activeRecord: latest,
+      filledBetweenElections: priorWasOpenOrBlank,
+    });
+  }
+
+  return decisions.sort((a, b) => (a.slotKey < b.slotKey ? -1 : a.slotKey > b.slotKey ? 1 : 0));
+}
+
+/**
+ * Splits a two-column PDF party register page (e.g. Lycoming County PA Republican/Democratic
+ * committee lists with headings at x~40/316 and role names at x~135/412) into left and right
+ * columns independently so neither column is dropped or merged across the gutter.
+ */
+export function splitTwoColumnPartyPdfItems<T extends { readonly x: number; readonly y: number }>(
+  items: readonly T[],
+  gutterX: number,
+): { readonly left: T[]; readonly right: T[] } {
+  const left: T[] = [];
+  const right: T[] = [];
+  for (const item of items) {
+    if (item.x < gutterX) {
+      left.push(item);
+    } else {
+      right.push(item);
+    }
+  }
+  const byReadingOrder = (a: T, b: T) => (b.y !== a.y ? b.y - a.y : a.x - b.x);
+  left.sort(byReadingOrder);
+  right.sort(byReadingOrder);
+  return { left, right };
+}

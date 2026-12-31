@@ -1,0 +1,27 @@
+# Verified Stamford, Connecticut Board of Representatives size and 4-year election cycle.
+# 20 paired districts with 2 peer representatives each (40 unpaid members) elected concurrently
+# with the mayor on a 4-year cycle (2025 -> 2029), suppressing erroneous 2027 projections.
+schema_version: 1
+sources:
+  - url: https://www.boardofreps.org/about.aspx
+    quote: The Board of Representatives is the 40-member legislative body of the City of Stamford, with two unpaid members elected from each of 20 districts for four-year terms concurrent with the Mayor.
+  - url: https://www.boardofreps.org/district-listing.aspx
+    quote: Two peer representatives listed in each of Districts 1 through 20 (40 total seats).
+sizes:
+  - state: CT
+    unit_key: census:225767
+    office_type_id: city-council
+    seats: 40
+    basis: official_source
+    source: 0
+    seat_plan_source: 1
+    derived_from: 'Stamford Board of Representatives about and district listing: 20 paired districts x 2 unpaid peer representatives = 40 seats on a 4-year cycle concurrent with the Mayor (2025 -> 2029; no 2027 regular slate)'
+    arrangement: district
+    grade: A
+    term_years: 4
+    groups:
+      - group: A
+        seats: 40
+        every: 4
+        first: 2025
+removals: []

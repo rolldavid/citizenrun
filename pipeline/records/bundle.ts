@@ -13,6 +13,7 @@ import {
   BExecutiveActionLabelSchema,
   BExecutiveActionSchema,
   BUNDLE_SCHEMA_REVISION,
+  looksPersonal,
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
 import {
@@ -183,6 +184,164 @@ const ONE_SECOND_MS = 1000;
 
 /** Maximum share (in percent) of referenced persons or person-referencing records that may be unknown before refusing the records bundle. */
 export const UNKNOWN_PERSON_MAX_PERCENT = 2;
+
+/** Maximum share (in percent) of quotes or person documents that may be held back for personal-data patterns before refusing the records bundle. */
+export const PERSONAL_DATA_HOLD_MAX_PERCENT = 2;
+
+/** Maximum absolute number of quotes/person-documents that may be held back for personal-data patterns before refusing the records bundle. */
+export const PERSONAL_DATA_HOLD_MAX_ROWS = 50;
+
+export type PersonalDataFilterResult =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'held_back';
+      readonly rows: FinalRows;
+      readonly documents: readonly BPersonDocument[];
+      readonly heldQuotes: number;
+      readonly totalQuotes: number;
+      readonly heldDocuments: number;
+      readonly totalDocuments: number;
+      readonly strippedClaimEvidence: number;
+      readonly keys: readonly string[];
+      readonly byFile: Record<string, number>;
+    }
+  | {
+      readonly kind: 'over_threshold';
+      readonly heldQuotes: number;
+      readonly totalQuotes: number;
+      readonly heldDocuments: number;
+      readonly totalDocuments: number;
+      readonly byFile: Record<string, number>;
+    };
+
+/**
+ * Scans scraped `person_quotes` and `person_documents` (never `record_bodies` or `roll_calls`)
+ * with `looksPersonal`. When only an isolated bounded set of rows matches (`<= 2%` per table and
+ * `<= 50` rows total), holds back those specific rows (relinking quote history and stripping any
+ * quote evidence references in `position_claims` so Gate 01 remains intact) so the authoritative
+ * `personalDataCheck` still guarantees zero personal data enters a published records bundle.
+ */
+export function filterPersonalDataRows(input: {
+  readonly rows: FinalRows;
+  readonly documents: readonly BPersonDocument[];
+}): PersonalDataFilterResult {
+  const heldQuoteKeys = new Set<string>();
+  const heldDocumentKeys = new Set<string>();
+  const keys: string[] = [];
+
+  for (const quote of input.rows.person_quotes) {
+    if (looksPersonal(quote.quote)) {
+      heldQuoteKeys.add(quote.source_key);
+      keys.push(`person_quotes ${quote.source_key} quote`);
+    }
+  }
+  for (const doc of input.documents) {
+    const titleHit = looksPersonal(doc.title);
+    const quoteHit = doc.quote !== null && looksPersonal(doc.quote);
+    if (titleHit || quoteHit) {
+      heldDocumentKeys.add(doc.source_key);
+      if (titleHit) keys.push(`person_documents ${doc.source_key} title`);
+      if (quoteHit) keys.push(`person_documents ${doc.source_key} quote`);
+    }
+  }
+
+  const heldQuotes = heldQuoteKeys.size;
+  const heldDocuments = heldDocumentKeys.size;
+  if (heldQuotes === 0 && heldDocuments === 0) {
+    return { kind: 'none' };
+  }
+
+  const totalQuotes = input.rows.person_quotes.length;
+  const totalDocuments = input.documents.length;
+  const byFile: Record<string, number> = {};
+  if (heldQuotes > 0) byFile['person_quotes'] = heldQuotes;
+  if (heldDocuments > 0) byFile['person_documents'] = heldDocuments;
+
+  const totalHeld = heldQuotes + heldDocuments;
+  const quotesWithinLimit =
+    heldQuotes === 0 ||
+    (heldQuotes <= PERSONAL_DATA_HOLD_MAX_ROWS &&
+      heldQuotes * 100 <= totalQuotes * PERSONAL_DATA_HOLD_MAX_PERCENT);
+  const documentsWithinLimit =
+    heldDocuments === 0 ||
+    (heldDocuments <= PERSONAL_DATA_HOLD_MAX_ROWS &&
+      heldDocuments * 100 <= totalDocuments * PERSONAL_DATA_HOLD_MAX_PERCENT);
+  if (!quotesWithinLimit || !documentsWithinLimit || totalHeld > PERSONAL_DATA_HOLD_MAX_ROWS) {
+    return {
+      kind: 'over_threshold',
+      heldQuotes,
+      totalQuotes,
+      heldDocuments,
+      totalDocuments,
+      byFile,
+    };
+  }
+
+  const personQuotes =
+    heldQuoteKeys.size === 0
+      ? input.rows.person_quotes
+      : relinkQuotes(
+          input.rows.person_quotes,
+          input.rows.person_quotes.filter((quote) => !heldQuoteKeys.has(quote.source_key)),
+          heldQuoteKeys,
+        );
+
+  let strippedClaimEvidence = 0;
+  const positionClaims =
+    heldQuoteKeys.size === 0
+      ? input.rows.position_claims
+      : input.rows.position_claims.flatMap((claim) => {
+          if (
+            !claim.evidence.some((entry) => entry.type === 'quote' && heldQuoteKeys.has(entry.key))
+          ) {
+            return [claim];
+          }
+          const nextEvidence = claim.evidence.filter(
+            (entry) => !(entry.type === 'quote' && heldQuoteKeys.has(entry.key)),
+          );
+          strippedClaimEvidence += claim.evidence.length - nextEvidence.length;
+          return nextEvidence.length === 0 ? [] : [{ ...claim, evidence: nextEvidence }];
+        });
+
+  const documents =
+    heldDocumentKeys.size === 0
+      ? input.documents
+      : input.documents.filter((doc) => !heldDocumentKeys.has(doc.source_key));
+
+  return {
+    kind: 'held_back',
+    rows: {
+      ...input.rows,
+      person_quotes: personQuotes,
+      position_claims: positionClaims,
+    },
+    documents,
+    heldQuotes,
+    totalQuotes,
+    heldDocuments,
+    totalDocuments,
+    strippedClaimEvidence,
+    keys,
+    byFile,
+  };
+}
+
+/**
+ * Formats safe, content-free gate details for `records.bundle_refused` logs. By contract,
+ * `bundle-gates.ts` details hold only counts and up to 20 failing key/field identifiers (never
+ * row content or PII). For `records_gate_13`, keep only the count prefix because committee seat
+ * keys include person identifiers already summarized by `records.service_gate_failed`.
+ */
+function safeRefusalGateDetails(failed: readonly GateResult[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const check of failed) {
+    out[check.name] =
+      check.name === 'records_gate_13'
+        ? (check.detail.split(':')[0] ?? check.detail)
+        : check.detail;
+  }
+  return out;
+}
 
 export type UnknownPeopleFilterResult =
   | { readonly kind: 'none' }
@@ -1353,10 +1512,12 @@ export async function runRecordsBundle(
   if (!phrases.passed) {
     const copied = await copyScopeReports(ctx, version, loaded.outputs);
     ctx.log.info('records.reports_copied', { version, files: copied });
+    const gateDetails = safeRefusalGateDetails([phrases]);
     ctx.log.warn('records.bundle_refused', {
       reason: 'gates',
       gates: [phrases.name],
-      details: { [phrases.name]: phrases.detail },
+      details: gateDetails,
+      gateDetails,
     });
     return outcome([phrases], null);
   }
@@ -1372,8 +1533,9 @@ export async function runRecordsBundle(
     knownPeople: loaded.people.known,
     omittedUnknown: assembled.omittedUnknown,
   });
-  const rows = unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.rows : assembled.rows;
-  const documentRows =
+  const peopleFilteredRows =
+    unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.rows : assembled.rows;
+  const peopleFilteredDocuments =
     unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.documents : documents.rows;
   const service =
     unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.service : rawService;
@@ -1393,6 +1555,27 @@ export async function runRecordsBundle(
       heldBackRows: executiveReconciled.heldBackKeys.length,
       keys: executiveReconciled.heldBackKeys.slice(0, GATE_SHOWN_KEYS),
       byReason: executiveReconciled.byReason,
+    });
+  }
+  const personalDataFilter = filterPersonalDataRows({
+    rows: peopleFilteredRows,
+    documents: peopleFilteredDocuments,
+  });
+  const rows =
+    personalDataFilter.kind === 'held_back' ? personalDataFilter.rows : peopleFilteredRows;
+  const documentRows =
+    personalDataFilter.kind === 'held_back'
+      ? personalDataFilter.documents
+      : peopleFilteredDocuments;
+  if (personalDataFilter.kind === 'held_back') {
+    ctx.log.warn('records.personal_data_rows_held_back', {
+      heldQuotes: personalDataFilter.heldQuotes,
+      totalQuotes: personalDataFilter.totalQuotes,
+      heldDocuments: personalDataFilter.heldDocuments,
+      totalDocuments: personalDataFilter.totalDocuments,
+      strippedClaimEvidence: personalDataFilter.strippedClaimEvidence,
+      byFile: personalDataFilter.byFile,
+      keys: personalDataFilter.keys.slice(0, GATE_SHOWN_KEYS),
     });
   }
   const publishers = documentPublishers(documentRows, sources);
@@ -1511,6 +1694,19 @@ export async function runRecordsBundle(
           },
         ]
       : []),
+    ...(personalDataFilter.kind === 'held_back'
+      ? [
+          {
+            name: 'personal_data_rows_held_back',
+            passed: true,
+            detail: (
+              `held_back quotes=${String(personalDataFilter.heldQuotes)} of ${String(personalDataFilter.totalQuotes)}; ` +
+              `documents=${String(personalDataFilter.heldDocuments)} of ${String(personalDataFilter.totalDocuments)}: ` +
+              personalDataFilter.keys.slice(0, GATE_SHOWN_KEYS).join(', ')
+            ).slice(0, GATE_DETAIL_MAX),
+          },
+        ]
+      : []),
   ];
   if (unknownPeopleFilter.kind === 'held_back') {
     ctx.log.warn('records.unknown_people_held_back', {
@@ -1534,25 +1730,14 @@ export async function runRecordsBundle(
       detail: `no hosts in data/sources.yaml: ${publishers.missing.slice(0, 20).join(', ')}`,
     });
   }
-  const SAFE_REFUSAL_DETAIL_GATES = new Set([
-    GATE_12,
-    GATE_14,
-    'unknown_people',
-    'rubric_phrases',
-    'parts',
-    'document_publishers',
-  ]);
   const failed = [...preliminary, ...checks].filter((check) => !check.passed);
   if (failed.length > 0) {
-    const safeDetails = Object.fromEntries(
-      failed
-        .filter((check) => SAFE_REFUSAL_DETAIL_GATES.has(check.name))
-        .map((check) => [check.name, check.detail]),
-    );
+    const gateDetails = safeRefusalGateDetails(failed);
     ctx.log.warn('records.bundle_refused', {
       reason: 'gates',
       gates: failed.map((check) => check.name),
-      ...(Object.keys(safeDetails).length > 0 ? { details: safeDetails } : {}),
+      details: gateDetails,
+      gateDetails,
     });
     return outcome([...preliminary.filter((check) => !check.passed), ...checks], null);
   }

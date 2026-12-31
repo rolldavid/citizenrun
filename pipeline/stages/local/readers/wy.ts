@@ -41,6 +41,10 @@ import {
   WY_WSBA_TRUSTEES,
   readWyWsbaTrustees,
 } from '../../../sources/state-local-rosters/wy-wsba-trustees.ts';
+import {
+  WY_SCHOOL_DISTRICTS,
+  readWySchoolDistricts,
+} from '../../../sources/state-local-rosters/wy-school-districts.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)],
@@ -68,6 +72,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [WY_SWEETWATER_PRECINCT_COMMITTEE.key, (ctx) => readWySweetwaterPrecinctCommittee(ctx)],
   [WY_WSBA_TRUSTEES.key, (ctx) => readWyWsbaTrustees(ctx)],
+  [WY_SCHOOL_DISTRICTS.key, (ctx) => readWySchoolDistricts(ctx)],
   ...countyLocalDirectoryReaders('WY'),
 ];
 

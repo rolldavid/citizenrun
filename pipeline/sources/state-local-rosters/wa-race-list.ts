@@ -641,7 +641,7 @@ export function parseWaRaceListCsv(
   }) as readonly Record<string, string>[];
 
   const rows: WaScheduledRaceRow[] = [];
-  const seenInYear = new Set<string>();
+  const rowIndexByKey = new Map<string, number>();
 
   for (const raw of rawRows) {
     const district = words(raw['District'] ?? '');
@@ -660,16 +660,43 @@ export function parseWaRaceListCsv(
     const seat = extractWaSeatLabel(office);
     const term = parseWaTermField(termRaw);
 
-    // Deduplicate case-variant duplicate districts within the same year (King, Cowlitz, Thurston).
+    // Deduplicate case-variant duplicate districts within the same year (King, Cowlitz, Thurston),
+    // while keeping distinct regular term lengths on unnumbered At-Large seats (e.g. Ritzville
+    // 2-year vs 4-year At-Large) separate. Never let an Unexpired row create a duplicate seat key.
+    const unnumberedAtLargeTermPart =
+      seat === 'At-Large' && term.kind === 'regular' && term.termYears !== null
+        ? `${String(term.termYears)}yr`
+        : '';
     const dedupeKey = [
       normalizeCountyName(leadCounty),
       kind,
       normalizeDistrictKey(district),
       office.toLowerCase(),
       (seat ?? '').toLowerCase(),
+      unnumberedAtLargeTermPart,
     ].join('|');
-    if (seenInYear.has(dedupeKey)) continue;
-    seenInYear.add(dedupeKey);
+    const existingIdx = rowIndexByKey.get(dedupeKey);
+    if (existingIdx !== undefined) {
+      // Kahlotus duplicate guard: if the earlier duplicate row had a blank incumbent and the
+      // later duplicate row carries a named incumbent, keep the named row rather than the blank
+      // (and never turn the duplicate blank row into a vacancy).
+      const prev = rows[existingIdx];
+      if (
+        prev !== undefined &&
+        prev.incumbentRaw === '' &&
+        !prev.isVacant &&
+        incumbentRaw !== '' &&
+        !VACANT_RE.test(incumbentRaw)
+      ) {
+        const replacement = holderName(incumbentRaw);
+        rows[existingIdx] = {
+          ...prev,
+          incumbentRaw,
+          holder: prev.holderWithheldBeforeTermStart ? null : replacement,
+        };
+      }
+      continue;
+    }
 
     const joined =
       options.joinIndex !== undefined
@@ -710,6 +737,7 @@ export function parseWaRaceListCsv(
       holder = holderName(incumbentRaw);
     }
 
+    rowIndexByKey.set(dedupeKey, rows.length);
     rows.push({
       scheduledYear: options.scheduledYear,
       district,
@@ -750,7 +778,11 @@ function canonicalSeatKey(row: WaScheduledRaceRow): string {
   const unitPart =
     row.censusUnitKey ??
     `${normalizeCountyName(row.leadCounty)}|${row.kind}|${normalizeDistrictKey(row.district)}`;
-  return `${unitPart}|${row.kind}|${normalizeOfficeKey(row.office)}`;
+  const atLargeRegularTerm =
+    row.seat === 'At-Large' && row.term.kind === 'regular' && row.term.termYears !== null
+      ? `|${String(row.term.termYears)}yr`
+      : '';
+  return `${unitPart}|${row.kind}|${normalizeOfficeKey(row.office)}${atLargeRegularTerm}`;
 }
 
 /**

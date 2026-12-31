@@ -1180,7 +1180,7 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
   precinctMaps: readonly StatePrecinctMapCheckSpec[] = DEFAULT_STATE_PRECINCT_MAPS,
-  opts: { readonly holdFailedMaps?: boolean } = {},
+  opts: { readonly holdFailedMaps?: boolean; readonly consumeAssembled?: boolean } = {},
 ): {
   assembled: Assembled;
   ramp: PrecinctRamp;
@@ -1283,9 +1283,18 @@ export function applyPrecinctRamp(
       held.push(state);
     }
   }
-  const geometry = new Map<string, readonly BGeometry[]>(assembled.geometry);
+  const geometry = new Map<string, readonly BGeometry[]>();
   const droppedOffices = new Set<string>();
-  const states = assembled.states.map((state) => {
+  const mutableStates =
+    opts.consumeAssembled === true ? (assembled.states as (AssembledState | undefined)[]) : null;
+  const mutableGeometry =
+    opts.consumeAssembled === true
+      ? (assembled.geometry as Map<string, readonly BGeometry[]>)
+      : null;
+  const states: AssembledState[] = [];
+  for (let i = 0; i < assembled.states.length; i += 1) {
+    const state = assembled.states[i];
+    if (state === undefined) continue;
     const keep = admitted.has(state.state);
     const drop: 'precinct' | 'county' = keep ? 'county' : 'precinct';
     const own = heldMaps.filter((held) => held.state === state.state);
@@ -1298,34 +1307,37 @@ export function applyPrecinctRamp(
     for (const officeKey of offices) droppedOffices.add(officeKey);
     const dropDistrict = (key: string) =>
       (!keep && precinctDistrictKey(key)) || own.some((held) => held.map.district(key));
-    if (!keep || own.length > 0) {
-      const rows = geometry.get(state.state);
-      if (rows !== undefined) {
-        geometry.set(
-          state.state,
-          rows.filter((row) => !dropDistrict(row.source_key)),
-        );
+    const origGeometry = assembled.geometry.get(state.state);
+    if (origGeometry !== undefined) {
+      let nextGeometry =
+        !keep || own.length > 0
+          ? origGeometry.filter((row) => !dropDistrict(row.source_key))
+          : origGeometry;
+      if (keep && state.state === 'OR') {
+        nextGeometry = nextGeometry.filter((r) => retainMap(r.source_key));
       }
+      geometry.set(state.state, nextGeometry);
+      if (mutableGeometry !== null) mutableGeometry.delete(state.state);
     }
     const result = withoutForm(state, offices, dropDistrict);
     // S01 may contain a newly reviewed county while S04 still carries county offices.
-    if (keep && state.state === 'OR') {
-      const shapes = geometry.get('OR');
-      if (shapes)
-        geometry.set(
-          'OR',
-          shapes.filter((r) => retainMap(r.source_key)),
-        );
-      return {
-        ...result,
-        rows: {
-          ...result.rows,
-          districts: result.rows.districts.filter((d) => retainMap(d.source_key)),
-        },
-      };
-    }
-    return result;
-  });
+    states.push(
+      keep && state.state === 'OR'
+        ? {
+            ...result,
+            rows: {
+              ...result.rows,
+              districts: result.rows.districts.filter((d) => retainMap(d.source_key)),
+            },
+          }
+        : result,
+    );
+    if (mutableStates !== null) mutableStates[i] = undefined;
+  }
+  for (const [key, geom] of assembled.geometry) {
+    if (!geometry.has(key)) geometry.set(key, geom);
+  }
+  if (mutableGeometry !== null) mutableGeometry.clear();
   return {
     assembled: { ...assembled, states, geometry },
     ramp: {
