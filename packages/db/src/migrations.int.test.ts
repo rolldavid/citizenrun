@@ -2378,7 +2378,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(24);
+    expect(flags).toHaveLength(27);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       room_joins_open: false,
