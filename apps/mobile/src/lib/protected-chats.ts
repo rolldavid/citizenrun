@@ -1,9 +1,10 @@
-import type { ProtectedChats } from '@citizenrun/messaging/protected/client';
+import type { ChatOnScreen, ProtectedChats } from '@citizenrun/messaging/protected/client';
 import { ApiError } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 import { hasRunOut, isNoted, notedHere, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
+import type { FileClient } from '@/lib/private-files';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { hasSignedIn, nameSession, namedPerson, onSessionEnd } from '@/lib/session-generation';
 import { links } from '@/platform/links';
@@ -44,6 +45,8 @@ export type OpenChats = {
    * 'nowhere': this device has none, and while they are paused nothing can be asked of it.
    */
   place: 'here' | 'elsewhere' | 'nextVersion' | 'nowhere';
+  /** Photos, videos and files; not there while the chats of this version have none. */
+  files?: FileClient<ChatOnScreen>;
 };
 
 export type PrivateChats =

@@ -36,8 +36,8 @@ export type AttachmentAccess = {
   onAskVideo: (attachmentId: string) => Promise<string | null>;
   /** Saves a file on the device; done when the device has it, or when it was said that it has not. */
   onSaveFile: (attachment: ChatAttachment) => Promise<void>;
-  /** Files of a private chat: nobody but the two has seen them, and nothing says that they were checked. */
-  isPrivate?: boolean;
+  /** Of a private message: nobody but the two has seen it, and nothing says that it was checked. */
+  isPrivate?: (id: string) => boolean;
 };
 
 /** How the photo, video or file of a private message stands. `share`: from 0 to 1. */

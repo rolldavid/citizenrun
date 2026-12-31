@@ -18,7 +18,7 @@ import type {
 } from '@/platform/upload';
 
 import type { ChatAttachmentKind, LocalAttachment } from './chat-types';
-import { keepLocalFile } from './local-files';
+import { keepLocalFile, localFileOf, releaseLocalFile, takeBackLocalFile } from './local-files';
 
 // The one photo, video or file of a message, from the moment it is chosen until the message takes it. It
 // goes up at once, while it stands in the bar. A lost connection stops nothing: it waits and goes on.
@@ -71,6 +71,8 @@ export type AttachmentUpload = {
   handOff: (messageKey: string) => TakenAttachment | null;
   /** The same for a private message, whose file has not gone anywhere yet. */
   handOver: (messageKey: string) => LocalAttachment | null;
+  /** That message was not stored: what it took stands in the bar again, unless something else does. */
+  giveBack: (messageKey: string) => void;
   /** Who hears what is said beside the bar. */
   tell: (listener: (notice: AttachmentNotice) => void) => void;
   /** The bar is there. The answer ends the work with it and frees its files. */
@@ -193,6 +195,8 @@ function stepOf(error: unknown): Step {
 export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
   let held: Held | null = null;
   let run: Run | null = null;
+  /** What a message took last, as it stood here. */
+  let handed: { messageKey: string; held: Held } | null = null;
   let isOpen = false;
   let onNotice: (notice: AttachmentNotice) => void = () => undefined;
   const listeners = new Set<() => void>();
@@ -409,6 +413,7 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
       durationMs,
     };
     keepLocalFile(messageKey, local, filesOf(held));
+    handed = { messageKey, held };
     show(null);
     return local;
   };
@@ -460,6 +465,16 @@ export function createAttachmentUpload(way: AttachmentWay): AttachmentUpload {
       return { ...local, uploadId: ticket.uploadId, uploadKey: ticket.key };
     },
     handOver,
+    giveBack: (messageKey) => {
+      const was = handed?.messageKey === messageKey ? handed.held : null;
+      handed = null;
+      if (was === null || held !== null || !isOpen || localFileOf(messageKey) === null) {
+        releaseLocalFile(messageKey);
+        return;
+      }
+      takeBackLocalFile(messageKey);
+      show(was);
+    },
     tell: (listener) => {
       onNotice = listener;
     },

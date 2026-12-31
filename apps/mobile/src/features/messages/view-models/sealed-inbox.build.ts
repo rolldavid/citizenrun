@@ -24,12 +24,22 @@ function isShared(content: ProtectedContent | null): boolean {
   return content?.t === 'shared';
 }
 
+type FileKind = 'photo' | 'video' | 'file';
+/** What a message carries besides its words, by the encrypted text itself: the server knows of none. */
+function kindOf(content: ProtectedContent | null): FileKind | null {
+  return content?.t === 'text' ? (content.files[0]?.kind ?? null) : null;
+}
+/** Its words, also beside a file; null where the row has to name what it is. */
+function saidIn(content: ProtectedContent | null): string | null {
+  return content?.t === 'text' && content.body !== '' ? content.body : wordsOf(content);
+}
+
 function previewOf({ isOwn, content }: Last): ChatThread['preview'] {
   return {
     author: null,
     own: isOwn,
-    text: wordsOf(content),
-    attachment: content?.t === 'text' && content.files.length > 0 ? 'file' : null,
+    text: saidIn(content),
+    attachment: kindOf(content),
     shared: isShared(content),
   };
 }

@@ -17,7 +17,7 @@ import type { Href } from '@/lib/view-models/common.types';
 import { withFile } from './sealed-files.build';
 import type { FileBinders } from './sealed-files.build';
 import { sharedHrefFor } from './thread.build';
-import type { ThreadMessage } from './thread.types';
+import type { LocalAttachment, ThreadMessage } from './thread.types';
 
 // SCR-messages-id for a private chat: the pure rules from the lines of this device to the thread.
 // No React, no clock, no wording, no router.
@@ -133,6 +133,16 @@ export type SealedBinders = {
   remove: (message: string) => void;
 };
 
+export type SealedFiles = {
+  /** Null for a message without one, and for one with several, which nothing here can draw. */
+  of: (message: string) => {
+    file: FileView;
+    opening: FileOpening;
+    local: LocalAttachment | null;
+  } | null;
+  bind: Pick<FileBinders, 'open' | 'stop'>;
+};
+
 type Input = {
   lines: readonly LineView[];
   conversationId: string;
@@ -144,11 +154,7 @@ type Input = {
   /** The other one of the two, by the name on the screen. */
   other: { id: string; name: string; onCompare: () => void } | null;
   /** Null while photos and files are not part of private chats here. */
-  files?: {
-    /** Null for a message without one, and for one with several, which nothing here can draw. */
-    of: (message: string) => { file: FileView; opening: FileOpening } | null;
-    bind: Pick<FileBinders, 'open' | 'stop'>;
-  } | null;
+  files?: SealedFiles | null;
 };
 
 function viewOf(
@@ -245,7 +251,7 @@ function textEntry(
     entry:
       file === null || files == null
         ? entry
-        : withFile(entry, file.file, file.opening, { ...bind, ...files.bind }),
+        : withFile(entry, file.file, file.opening, file.local, { ...bind, ...files.bind }),
     standing: isUnreadable ? 'unreadable' : mayBeUnread ? 'maybeUnread' : sent.standing,
   };
 }

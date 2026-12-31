@@ -27,6 +27,7 @@ const PHOTO: FileView = {
   width: 1200,
   height: 900,
   durationMs: null,
+  hasSmall: false,
   way: null,
 };
 const FILE: FileView = { ...PHOTO, kind: 'file', name: 'agenda.pdf', width: null, height: null };
@@ -66,7 +67,7 @@ function drawn(text: Text, file: FileView | null, opening: FileOpening = null) {
     sentHere: new Set(),
     bind,
     other: null,
-    files: { of: () => (file === null ? null : { file, opening }), bind: files },
+    files: { of: () => (file === null ? null : { file, opening, local: null }), bind: files },
   });
   const [entry] = messages;
   if (entry === undefined) throw new Error('nothing was drawn');

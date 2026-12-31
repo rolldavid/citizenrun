@@ -23,12 +23,55 @@ export type FileView = {
   width: number | null;
   height: number | null;
   durationMs: number | null;
+  /** A still of a video, or a small picture of a photo, can be opened by itself. */
+  hasSmall: boolean;
   /** How far it has come; null once it is stored, and for whoever receives it. `share`: from 0 to 1. */
   way:
     | { step: 'waiting' }
     | { step: 'sealing' | 'sending'; share: number }
     | { step: 'failed'; problem: FileProblem }
     | null;
+};
+
+/** The one file of a message; null without one, and for several, which nothing here can draw. */
+export function fileOfLine(line: {
+  message: string;
+  files?: readonly FileView[];
+}): FileView | null {
+  return line.files?.length === 1 ? (line.files[0] ?? null) : null;
+}
+
+/** What is chosen, as a message takes it. */
+export type FileToSend = Omit<FileView, 'way' | 'hasSmall'> & {
+  /** This device's own address of it. */
+  uri: string;
+  /** Called once, when nothing reads the address any more. */
+  release: () => void;
+};
+
+/** A file that was opened here: readable, until it is released. */
+export type OpenedFile = { uri: string; release: () => void };
+
+/** What a screen asks of the files of private chats. A chat is named as it stands on the screen. */
+export type FileClient<Chat> = {
+  /** Answers once the message is stored; the file follows by itself. */
+  send: (input: {
+    chat: Chat;
+    message: string;
+    body: string | null;
+    file: FileToSend;
+  }) => Promise<void>;
+  /** Nothing is handed over before all of it was checked. `small`: the still of a video. */
+  openFile: (input: {
+    chat: Chat;
+    message: string;
+    part: 'whole' | 'small';
+    onShare: (share: number) => void;
+    signal: AbortSignal;
+  }) => Promise<
+    | ({ state: 'ready' } & OpenedFile)
+    | { state: 'gone' | 'damaged' | 'no_connection' | 'cancelled' }
+  >;
 };
 
 /** How opening a stored file went, or how far it is; null while nobody has asked for it. */

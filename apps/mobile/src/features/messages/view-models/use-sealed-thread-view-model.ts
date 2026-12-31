@@ -1,7 +1,7 @@
 import { MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
 import type { ConversationView, ErrorCode, SharedItem, UserSummary } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
@@ -14,6 +14,7 @@ import { heldPrivately, isSomebodyElse, privateStandingOf } from '@/lib/protecte
 import type { ChatOnScreen, ChatView, LineView, OpenChats } from '@/lib/protected-chats';
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
+import { PRIVATE_FILES_OPEN } from '@/lib/private-files';
 import { useNow } from '@/lib/now';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
@@ -29,7 +30,9 @@ import {
 import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
+import type { ChatAttachmentKind } from '../data/chat-types';
 import { keepPrivateDraft, privateDraft } from '../data/private-drafts';
+import { noteRead } from '../data/private-sent-files';
 import { dropDraft, storedDraft } from '../data/use-draft';
 import {
   invalidateConversationLists,
@@ -72,8 +75,10 @@ import {
   unverifiedCandidateOf,
 } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
+import { useChatFiles } from './use-chat-files';
 import type { FilesNotice } from './use-chat-files';
 import { useOldMessages } from './use-old-messages';
+import { usePrivateFiles } from './use-private-files';
 
 /** What this screen keeps of one chat; a route with another id draws it anew. */
 type Local = {
@@ -129,6 +134,8 @@ const NOT_YET: Latest = {
 };
 
 const nothing = (): void => undefined;
+const EVERY_KIND: readonly ChatAttachmentKind[] = ['photo', 'video', 'file'];
+const NO_KIND: readonly ChatAttachmentKind[] = [];
 
 /** What a question to the chats failed with, in the app's own codes. */
 function codeOf(error: unknown): ErrorCode {
@@ -483,6 +490,18 @@ export function useSealedThreadViewModel(
     setLocal((now) => ({ ...now, openedWith, openedWithout: opened === null }));
   }
 
+  const files =
+    PRIVATE_FILES_OPEN && me?.flags.protectedFiles.enabled === true ? (open.files ?? null) : null;
+  const held = usePrivateFiles({
+    client: files,
+    chat: opened,
+    lines,
+    sentHere: local.sentHere,
+    old: old.attachments,
+    onNotice: showToast,
+    onSomebodyElse,
+  });
+  const { drawn: heldFiles } = held;
   const drawn = useMemo(
     () =>
       sealedLines({
@@ -492,8 +511,19 @@ export function useSealedThreadViewModel(
         sentHere: local.sentHere,
         bind,
         other: otherId === null ? null : { id: otherId, name: otherName, onCompare },
+        files: heldFiles,
       }),
-    [lines, conversationId, openedWith, local.sentHere, bind, otherId, otherName, onCompare],
+    [
+      lines,
+      conversationId,
+      openedWith,
+      local.sentHere,
+      bind,
+      otherId,
+      otherName,
+      onCompare,
+      heldFiles,
+    ],
   );
   const shut = isPaused
     ? 'paused'
@@ -522,6 +552,7 @@ export function useSealedThreadViewModel(
             },
             onClose: onRemovingClose,
           },
+    saving: held.saving,
     standing: drawn.standing,
     shut:
       shut === null
@@ -539,8 +570,7 @@ export function useSealedThreadViewModel(
   const plain = composerState({
     suspended: me?.status === 'suspended',
     dmsOpen: me?.flags.dmsOpen ?? { enabled: true, message: null },
-    // Photos, videos and files of private chats come with a later step.
-    uploadsOpen: false,
+    uploadsOpen: files !== null,
     conversation,
     startMode,
     refusal: refusedFor(lines),
@@ -553,6 +583,8 @@ export function useSealedThreadViewModel(
       : plain.mode === 'closed'
         ? plain
         : { ...plain, mode: plain.mode === 'request' && chat !== null ? 'open' : plain.mode };
+  // Nobody is sent a file before they have said yes to the chat.
+  const canAttach = composer.canAttach && shut === null && chat?.isRequest !== true;
 
   const toConfirm = isLost ? null : (opened?.chat ?? null);
   const isConfirmed = useConfirmed(appFocused, toConfirm, thread);
@@ -606,12 +638,70 @@ export function useSealedThreadViewModel(
     setLocal((now) => ({ ...now, sharing: null }));
   }, []);
 
+  const isScreenInFront = useIsFocused();
+  const {
+    chosen,
+    dragging,
+    onAttach,
+    onRetry: onRetryAttachment,
+    onTakeOff,
+    handOver,
+    giveBack,
+  } = useChatFiles({
+    way: 'private',
+    kinds: canAttach ? EVERY_KIND : NO_KIND,
+    inFront: files !== null && isScreenInFront,
+    onChoose: onDropShare,
+    onNotice: showToast,
+  });
+
   const canSend = mode === 'open' && shut === null;
+  /** Nothing was stored: the words stand in the bar again, before what was typed since. */
+  const onUnstored = useCallback(
+    (error: unknown, text: string) => {
+      const typed = privateDraft(routeId);
+      const words = [text, typed].filter((part) => part !== '').join('\n');
+      keepPrivateDraft(routeId, words);
+      setLocal((now) => ({ ...now, sharing, returned: now.returned + 1 }));
+      if (isSomebodyElse(error)) onSomebodyElse();
+      else if ((error as { code?: unknown }).code === 'content_invalid') {
+        showToast({ kind: 'unsendable' });
+      } else showFailure(error);
+    },
+    [onSomebodyElse, routeId, sharing, showFailure, showToast],
+  );
   const onSend = useCallback(
     (text: string) => {
       const body = text.trim();
       if (!canSend || otherId === null) return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
+      if (files !== null && chosen !== null) {
+        const message = newId();
+        const local = handOver(message);
+        if (local === null) return;
+        setLocal((now) => ({ ...now, sentHere: new Set([...now.sentHere, message]) }));
+        const { size: bytes, ...file } = local;
+        const send = async (): Promise<void> => {
+          await files.send({
+            chat: opened ?? (await chats.chatWith({ person: otherId })),
+            message,
+            body: body === '' ? null : body,
+            file: {
+              ...file,
+              bytes,
+              release: () => {
+                noteRead(message);
+              },
+            },
+          });
+          void refreshSealed(client);
+        };
+        send().catch((error: unknown) => {
+          giveBack(message);
+          onUnstored(error, text);
+        });
+        return;
+      }
       // Once for a press: the same id again changes nothing.
       const parts = contentsOf(body, sharing, (href) => publicPageUrl(href as PublicPagePath)).map(
         (content) => ({ message: newId(), content }),
@@ -634,25 +724,22 @@ export function useSealedThreadViewModel(
           showFailure(error);
           return;
         }
-        // Nothing was stored: the words stand in the bar again, before what was typed since.
-        const typed = privateDraft(routeId);
-        keepPrivateDraft(routeId, typed === '' ? text : `${text}\n${typed}`);
-        setLocal((now) => ({ ...now, sharing, returned: now.returned + 1 }));
-        if (isElsewhere) onSomebodyElse();
-        else showToast({ kind: 'unsendable' });
+        onUnstored(error, text);
       });
     },
     [
       canSend,
       chats,
+      chosen,
       client,
-      onSomebodyElse,
+      files,
+      giveBack,
+      handOver,
+      onUnstored,
       opened,
       otherId,
-      routeId,
       sharing,
       showFailure,
-      showToast,
     ],
   );
 
@@ -690,13 +777,15 @@ export function useSealedThreadViewModel(
     maybeMark();
   }, [lines, chat, appFocused, isConfirmed, maybeMark]);
   const { onVisibleChange: showOld } = old;
+  const { onVisible: showFiles } = held;
   const onVisibleChange = useCallback(
     (ids: readonly string[]) => {
       visible.current = new Set(ids);
       maybeMark();
       showOld(ids);
+      showFiles(ids);
     },
-    [maybeMark, showOld],
+    [maybeMark, showFiles, showOld],
   );
   useFocusEffect(
     useCallback(() => {
@@ -828,19 +917,20 @@ export function useSealedThreadViewModel(
       onEndReached,
       onRetryMore,
     },
-    attachments: old.attachments,
+    attachments: held.access,
     seenMessageId: seenText(lines),
     composer: {
       ...composer,
+      canAttach,
       linksAllowed: composer.linksAllowed && mayLearn,
       readDraft,
-      attachment: null,
-      dragging: false,
+      attachment: chosen,
+      dragging,
       sharing,
       onDraftChange,
-      onAttach: nothing,
-      onRetryAttachment: nothing,
-      onRemoveAttachment: onDropShare,
+      onAttach,
+      onRetryAttachment,
+      onRemoveAttachment: chosen === null ? onDropShare : onTakeOff,
       onSend,
       returned: local.returned,
       onAccept,

@@ -1,7 +1,7 @@
 import { shownFileName } from '@/lib/private-files';
 import type { FileOpening, FileProblem, FileView } from '@/lib/private-files';
 
-import type { ChatAttachment, MessageFile, ThreadMessage } from './thread.types';
+import type { ChatAttachment, LocalAttachment, MessageFile, ThreadMessage } from './thread.types';
 
 // The pure rules of a photo, a video or a file in a private chat: what is drawn of it, and what can be
 // done. No React, no clock, no wording.
@@ -70,13 +70,15 @@ export function withFile(
   entry: ThreadMessage,
   file: FileView,
   opening: FileOpening,
+  /** The copy that was chosen here, while it is held. */
+  localAttachment: LocalAttachment | null,
   bind: FileBinders,
 ): ThreadMessage {
   const { id } = entry.message;
   const message = { ...entry.message, attachment: attachmentOfFile(id, file) };
   const standing = standingOf(file, opening);
-  if (standing === null) return { ...entry, message };
-  const drawn = { ...entry, message, file: standing };
+  if (standing === null) return { ...entry, message, localAttachment };
+  const drawn = { ...entry, message, localAttachment, file: standing };
   const discard = (): void => {
     bind.discard(id);
   };

@@ -27,6 +27,11 @@ export function localFileOf(key: string | null): LocalAttachment | null {
   return key === null ? null : (kept.get(key)?.local ?? null);
 }
 
+/** Its message was not stored: whoever handed it over has it again. */
+export function takeBackLocalFile(key: string): void {
+  kept.delete(key);
+}
+
 /** Frees what was kept for a message. Safe to call twice. */
 export function releaseLocalFile(key: string): void {
   const held = kept.get(key);

@@ -112,6 +112,27 @@ describe('the list with private chats', () => {
   });
 
   it.each([
+    ['photo', null, 'Photo'],
+    ['video', null, 'Video'],
+    ['file', null, 'File'],
+    ['photo', 'The hall', 'The hall'],
+  ] as const)('names a %s that came with the words %s: %s', (kind, body, words) => {
+    const about = { name: 'a', contentType: 'b/c', bytes: 1, width: 1, height: 1 };
+    const file = { kind, file: 0, thumb: null, durationMs: null, ...about };
+    const chat = privateChat({
+      chat: 'c',
+      conversation: 'a',
+      other: 'dana',
+      last: {
+        ...last('2026-11-16T12:00:00.000Z', ''),
+        content: { t: 'text', body, files: [file] },
+      },
+    });
+    const rows = withSealedRows([row({})], [chat], OPTIONS);
+    expect(rows.map((entry) => presentChatRow(entry, t, CTX, false).preview)).toEqual([words]);
+  });
+
+  it.each([
     ['not_sent', 'Waiting to send'],
     ['waiting', 'Waiting to send'],
     ['sending', 'You · Hello'],

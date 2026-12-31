@@ -926,7 +926,17 @@ const fileOf = (
   { kind, name, contentType, sizeBytes, width, height, durationMs }: typeof AGENDA,
   more: Partial<FileView> = {},
 ): FileView => ({
-  ...{ kind, name, contentType, bytes: sizeBytes, width, height, durationMs, way: null },
+  ...{
+    kind,
+    name,
+    contentType,
+    bytes: sizeBytes,
+    width,
+    height,
+    durationMs,
+    hasSmall: false,
+    way: null,
+  },
   ...more,
 });
 type FileLine = [from: UserSummary, file: FileView, opening?: FileOpening, words?: string];
@@ -936,7 +946,7 @@ function filesData(lines: readonly FileLine[], more: Partial<ThreadReady> = {}):
   const items = lines.map(([from, file, opening = null, words], at) => {
     const time = `2026-11-16T17:${String(at * 6).padStart(2, '0')}:00.000Z`;
     const plain = message(ACTIVE_ID, time, 90 + at, from, { body: words ?? null });
-    return entries([plain]).map((entry) => withFile(entry, file, opening, NO_FILE_PRESSES));
+    return entries([plain]).map((entry) => withFile(entry, file, opening, null, NO_FILE_PRESSES));
   });
   const messages = items.flat();
   const links = messages.flatMap(({ message: { id } }) => [
@@ -947,7 +957,7 @@ function filesData(lines: readonly FileLine[], more: Partial<ThreadReady> = {}):
     ...ACTIVE_DATA,
     seenMessageId: null,
     messages: { ...ACTIVE_DATA.messages, items: messages },
-    attachments: fixtureAccess({ isPrivate: true, links: Object.fromEntries(links) }),
+    attachments: fixtureAccess({ isPrivate: () => true, links: Object.fromEntries(links) }),
     ...more,
   };
 }

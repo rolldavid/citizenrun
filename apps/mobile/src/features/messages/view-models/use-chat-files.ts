@@ -78,6 +78,7 @@ export function useChatFiles(input: {
   onTakeOff: () => void;
   handOff: AttachmentUpload['handOff'];
   handOver: AttachmentUpload['handOver'];
+  giveBack: AttachmentUpload['giveBack'];
   /** The messages on screen, whose pictures are needed. */
   onSeen: (entries: SeenEntries, visible: ReadonlySet<string>) => void;
   access: AttachmentAccess;
@@ -145,6 +146,7 @@ export function useChatFiles(input: {
     onTakeOff: attachment.takeOff,
     handOff: attachment.handOff,
     handOver: attachment.handOver,
+    giveBack: attachment.giveBack,
     onSeen,
     access,
   };

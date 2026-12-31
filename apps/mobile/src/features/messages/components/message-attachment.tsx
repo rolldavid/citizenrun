@@ -127,7 +127,7 @@ export function MessageAttachment({
       <FileCard
         key={messageKey}
         file={attachment}
-        hasNote={!isOwn && access.isPrivate !== true}
+        hasNote={!isOwn && access.isPrivate?.(attachment.id) !== true}
         onSave={isSent ? access.onSaveFile : null}
       />
     );
