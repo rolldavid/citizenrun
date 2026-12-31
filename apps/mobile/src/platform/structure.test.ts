@@ -78,10 +78,10 @@ function indexFiles(platform: 'native' | 'web', folder: string): string[] {
 }
 
 describe('the platform folder', () => {
-  it('twenty-two folders', () => {
+  it('twenty-three folders', () => {
     const folders = new Set(Object.keys(typesFiles).map(folderOf));
     expect(folders).toEqual(new Set(MODULES.map((row) => row.folder)));
-    expect(folders.size).toBe(22);
+    expect(folders.size).toBe(23);
   });
 
   it('every module has its name in shared.ts', () => {
@@ -107,7 +107,7 @@ describe('the platform folder', () => {
   it('one runtime export', () => {
     const expected = new Map(MODULES.map((row) => [row.folder, row.runtimeExport]));
     const sources = Object.entries({ ...nativeTs, ...nativeTsx, ...webTs, ...webTsx });
-    expect(sources).toHaveLength(44);
+    expect(sources).toHaveLength(46);
     for (const [key, source] of sources) {
       const names = [...source.matchAll(RUNTIME_EXPORT)].map((match) => match[1]);
       expect(names, key).toEqual([expected.get(folderOf(key))]);
@@ -122,7 +122,7 @@ describe('the platform folder', () => {
   });
 
   it('types files import only types', () => {
-    expect(Object.keys(typesFiles)).toHaveLength(22);
+    expect(Object.keys(typesFiles)).toHaveLength(23);
     for (const [key, source] of Object.entries(typesFiles)) {
       expect(/^import (?!type )/m.test(source), key).toBe(false);
     }
