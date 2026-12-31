@@ -132,6 +132,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['A post, a repost or a comment that you ask us at', 'until we have deleted it'],
   ['Private chats, encrypted:', '60 days at most'],
   ['Devices for private chats:', 'until deletion'],
+  ['The key log of private chats:', '35 days, or longer if our backup of the log is late'],
   ['Messages you write in discussions and groups:', '14 days'],
   [
     'Copies of messages from discussions and groups taken for a report:',
@@ -899,6 +900,17 @@ describe('required content', () => {
       ).toBeUndefined();
       expect(text, page.file).not.toContain('passkey');
     }
+  });
+
+  it('the privacy policy says what the key log keeps for good and whom that leads to', () => {
+    const privacy = draft('privacy.md');
+    expect(section(privacy, 'Private chats')).toContain('is written into a log that only grows');
+    expect(
+      itemOf(section(privacy, 'How long we keep data'), 'The key log of private chats:'),
+    ).toContain('The codes made from them stay for good');
+    const stays = itemOf(section(privacy, 'Deleting your account'), 'The codes in the key log');
+    expect(stays).toContain('one from each handle you have had');
+    expect(stays).toContain('Without a key that we hold');
   });
 
   it('the content policy says that every first private message waits, also from somebody followed', () => {
