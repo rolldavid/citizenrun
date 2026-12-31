@@ -1,4 +1,5 @@
 import type { Db } from '@citizenrun/db';
+import { bodyOfficesSql } from '@citizenrun/db/records';
 import {
   FIXTURE_RECORD_ISSUE_ID,
   MONEY_MARKER_CENTS,
@@ -11,8 +12,10 @@ import {
   insertMeasureLabel,
   insertMeasureVersion,
   insertMemberVote,
+  insertJurisdiction,
   insertMoneySurfaceFixture,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertRecordBody,
   insertRecordBodyMember,
@@ -21,6 +24,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { recordSitemapPaths } from './record-paths.ts';
 
@@ -290,3 +294,206 @@ describe('recordSitemapPaths', () => {
     expect(result.join('\n')).not.toContain(String(MONEY_MARKER_CENTS));
   });
 });
+
+type Placed = { id: string; state: string };
+
+const TYPES = ['city-council', 'county-commission', 'mayor', 'state-house', 'us-house'] as const;
+
+/**
+ * Three towns of two states, each with a holder and a candidate for every type, and bodies of every
+ * tier over them: some of two office types, one retired, one whose state is not its town's.
+ */
+async function insertSeatWorld(db: Db): Promise<void> {
+  const towns: Placed[] = [];
+  for (const state of ['CO', 'CO', 'VT']) {
+    towns.push({ id: (await insertJurisdiction(db, { state })).id, state });
+  }
+  for (const [index, town] of towns.entries()) {
+    const people = [];
+    for (const officeTypeId of TYPES) {
+      const office = await insertOffice(db, {
+        officeTypeId,
+        jurisdictionId: town.id,
+        state: town.state,
+        // The last town's mayor sits in an office no longer kept.
+        retiredAt: index === 2 && officeTypeId === 'mayor' ? new Date() : null,
+      });
+      const holder = await insertPerson(db);
+      await insertOfficeholder(db, { officeId: office.id, personId: holder.id });
+      const past = await insertPerson(db);
+      await insertOfficeholder(db, {
+        officeId: office.id,
+        personId: past.id,
+        until: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      const candidate = await insertPerson(db);
+      const election = await insertElection(db, { officeId: office.id });
+      await insertCandidacy(db, { personId: candidate.id, electionId: election.id });
+      people.push({ office, holder });
+    }
+    // The council member of each town holds its state house seat as well.
+    const council = people[0]?.holder.id ?? '';
+    const chamber = people[3]?.office.id ?? '';
+    await insertOfficeholder(db, { officeId: chamber, personId: council });
+  }
+  const listed = { stage: 'listed', listedOn: '2026-06-01' };
+  const local = (town: Placed | undefined, client: string, state = town?.state ?? '') => ({
+    ...listed,
+    tier: 'local',
+    scope: state,
+    state,
+    jurisdictionId: town?.id ?? '',
+    legistarClient: client,
+    sourceKey: `legistar:${client}`,
+  });
+  await insertRecordBody(db, { ...listed, congress: 'us-house', sort: 900 });
+  await insertRecordBody(db, {
+    ...listed,
+    scope: 'CO',
+    state: 'CO',
+    sourceKey: 'co-house',
+    officeTypeIds: ['state-house', 'mayor'],
+    sort: 500,
+  });
+  await insertRecordBody(db, {
+    ...listed,
+    scope: 'VT',
+    state: 'VT',
+    sourceKey: 'vt-house',
+    sort: 510,
+  });
+  await insertRecordBody(db, {
+    ...local(towns[0], 'first'),
+    officeTypeIds: ['city-council', 'county-commission'],
+    sort: 10,
+  });
+  await insertRecordBody(db, {
+    ...local(towns[0], 'first-again'),
+    officeTypeIds: ['mayor', 'mayor', 'city-council'],
+    sort: 20,
+  });
+  await insertRecordBody(db, {
+    ...local(towns[1], 'retired'),
+    officeTypeIds: ['city-council'],
+    retiredAt: new Date(),
+  });
+  await insertRecordBody(db, {
+    ...local(towns[1], 'other-state', 'VT'),
+    officeTypeIds: ['county-commission'],
+  });
+  await insertRecordBody(db, {
+    ...local(towns[2], 'third'),
+    officeTypeIds: ['city-council', 'mayor'],
+    sort: 600,
+  });
+}
+
+describe('the bodies of every officeholder and candidate', () => {
+  it('are those the shared office rule gives, compared office by office', async () => {
+    const db = getTestDb();
+    await insertSeatWorld(db);
+    await turnRecordsOn(db);
+    const byRule = async (): Promise<string[]> => {
+      const rows = await db.execute<{ slug: string }>(
+        sql`with held as (
+              select oh.person_id, oh.office_id, true as seated
+              from officeholders oh join offices o on o.id = oh.office_id and o.retired_at is null
+              where oh.until is null
+              union all
+              select c.person_id, e.office_id, false
+              from candidacies c join elections e on e.id = c.election_id
+            ),
+            first_body as (
+              select distinct on (h.person_id) h.person_id, b.scope
+              from held h
+              join offices o on o.id = h.office_id
+              join record_bodies b on ${bodyOfficesSql('o', 'b')}
+              order by h.person_id, h.seated desc, b.sort, b.source_key
+            )
+            select p.slug
+            from first_body f
+            join people p on p.id = f.person_id
+            join record_scope_rules r on r.scope = f.scope and r.lists = 'on'`,
+        'objects',
+      );
+      return rows.map((row) => `/c/${row.slug}/record`).sort();
+    };
+    const pages = async () => (await listed()).filter((path) => path.endsWith('/record')).sort();
+    const all = await byRule();
+    // Of the fixture: its holder and its candidate. Of the first town: all five types, twice. Of the
+    // second: mayor, state and federal seat, and the council member by the state seat. Of the third:
+    // council, state and federal seat, and its candidate for mayor.
+    expect(all).toHaveLength(2 + 10 + 7 + 7);
+    expect(await pages()).toEqual(all);
+    // A person of two bodies goes by the first of them, so a state switched off takes those alone.
+    for (const scope of ['CO', 'VT']) {
+      await setRecordScopeRule(db, scope, { lists: 'off' });
+      const some = await byRule();
+      expect(some.length).toBeLessThan(all.length);
+      expect(await pages()).toEqual(some);
+      await setRecordScopeRule(db, scope, { lists: 'on' });
+    }
+  });
+
+  it('are found by equal columns, never by comparing each person with each body', async () => {
+    const db = getTestDb();
+    await insertSeatWorld(db);
+    await turnRecordsOn(db);
+    // A nested loop left in the plan with nested loops made dear is a join the server has no other
+    // way to run. The bodies are few here; in use they are thousands, and the officeholders more.
+    const plans: unknown[] = [];
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`set local enable_nestloop = off`);
+      const explaining = {
+        execute: async (query: SQL): Promise<never[]> => {
+          const rows = await tx.execute<{ 'QUERY PLAN': unknown }>(
+            sql`explain (format json) ${query}`,
+            'objects',
+          );
+          plans.push(...rows.map((row) => row['QUERY PLAN']));
+          return [];
+        },
+      } as unknown as Db;
+      for await (const path of recordSitemapPaths(explaining, new Date())) {
+        expect(path).toBeUndefined();
+      }
+    });
+    expect(plans).toHaveLength(1);
+    const found = pairedByLoop(plans[0]);
+    expect(found).toEqual([]);
+  });
+});
+
+type PlanNode = {
+  'Node Type': string;
+  'Relation Name'?: string;
+  'CTE Name'?: string;
+  'Subplan Name'?: string;
+  Plans?: PlanNode[];
+};
+
+// What a plan node reads by itself, without the CTEs and subplans written under it.
+function reads(node: PlanNode): string[] {
+  const own = [node['Relation Name'], node['CTE Name']].filter((name) => name !== undefined);
+  const below = (node.Plans ?? []).filter((child) => child['Subplan Name'] === undefined);
+  return [...own, ...below.flatMap(reads)];
+}
+
+/** The nested loops with people's offices on one side and bodies on the other. */
+function pairedByLoop(plan: unknown): string[] {
+  const [root] = plan as [{ Plan: PlanNode }];
+  const loops: string[] = [];
+  const visit = (node: PlanNode): void => {
+    if (node['Node Type'] === 'Nested Loop') {
+      const names = reads(node);
+      const people = names.some((name) => ['offices', 'seated', 'standing'].includes(name));
+      const bodies = names.some((name) => ['record_bodies', 'body_offices'].includes(name));
+      if (people && bodies) {
+        loops.push(names.join(', '));
+      }
+    }
+    (node.Plans ?? []).forEach(visit);
+  };
+  visit(root.Plan);
+  return loops;
+}
