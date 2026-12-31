@@ -14,6 +14,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   COPY_KEYS_FOR_PASSKEY_PER_DAY,
   COPY_VERSIONS_PER_DAY,
+  ENTRIES_KEPT_PER_DAY,
+  ENTRIES_OF_ACCOUNT_PER_DAY,
   REMOVALS_PER_DAY,
   RETURNS_PER_DAY,
 } from '../../services/protected/limits.ts';
@@ -378,6 +380,46 @@ describe('the hour after somebody came back with a passkey', () => {
     const last = await comes();
     await last.phone.took(last.answer);
     await refused((await comes()).answer, 'daily_limit_reached');
+  });
+});
+
+describe('the entries of a day', () => {
+  it('are not used up for the other devices by one that was stolen', async () => {
+    const { ann: stolen, list, passkey } = await withCopy();
+    // A tablet of the same person, on the list for a day.
+    const tablet = await letsIn(stolen, list, passkey);
+    testApp.deps.clock.advance(DAY);
+    // The thief gives the stolen phone new keys again and again, each time as another device.
+    let [by, last] = [stolen.device, null as TestResponse | null];
+    for (let n = 0; n <= ENTRIES_OF_ACCOUNT_PER_DAY && last?.status !== 429; n += 1) {
+      testApp.deps.clock.advance(7_000);
+      const device = randomUUID();
+      last = await list.sign({ action: 'replace', device, by });
+      by = last.status === 200 ? device : by;
+    }
+    await refused(last as TestResponse, 'daily_limit_reached');
+
+    // The tablet still changes the list, some times a day.
+    const owns = { by: tablet.device, action: 'recovery_add', deviceClass: 'recovery' } as const;
+    const adds = async (signer: TestPhone, of: object = owns) => {
+      testApp.deps.clock.advance(7_000);
+      const beside = { passkey: { credential: await ownPasskey(stolen), sealed: some() } };
+      return list.sign({ ...of, device: randomUUID() }, beside, signer);
+    };
+    expect(ENTRIES_KEPT_PER_DAY).toBe(5);
+    for (let n = 0; n < ENTRIES_KEPT_PER_DAY; n += 1) {
+      await tablet.took(await adds(tablet));
+    }
+    await refused(await adds(tablet), 'daily_limit_reached');
+
+    // So does whoever comes back with the passkey, from the first moment.
+    const phone = await stolen.another();
+    const back = { action: 'replace', device: phone.device } as const;
+    await phone.took(await list.sign({ ...back, action: 'add', by: passkey }, {}, phone));
+    const off = { action: 'remove', device: by, by: phone.device } as const;
+    await phone.took(await list.sign(off, {}, phone));
+    const anew = { action: 'replace', device: randomUUID(), by: phone.device } as const;
+    await phone.took(await list.sign(anew, {}, phone));
   });
 });
 

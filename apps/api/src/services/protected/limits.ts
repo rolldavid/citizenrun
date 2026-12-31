@@ -296,6 +296,11 @@ export const ENTRIES_PER_DAY = 20;
 /** The same for all devices of the account together, for each entry can name a new one. */
 export const ENTRIES_OF_ACCOUNT_PER_DAY = 2 * ENTRIES_PER_DAY;
 /**
+ * Of its own entries, so many a day a device hands in however many the others have signed. Only one that was on
+ * the list a day ago: the new ones of a stolen device would else have as many again, each of them.
+ */
+export const ENTRIES_KEPT_PER_DAY = 5;
+/**
  * Times a day somebody comes back with one passkey. Whoever has not touched it uses up none of them, and what
  * the devices did that day takes nothing from them.
  */
@@ -309,6 +314,35 @@ export const RESETS_PER_DAY = 20;
 export type Signed = { by: string; isRemoval: boolean; isByPasskey: boolean };
 
 /**
+ * How many entries a device has today though the number of the account is used up. Whoever came back last with a
+ * passkey has all of its own for a day: that is how the owner gets rid of a stolen one. It is known by its
+ * session, which stays when its keys are new.
+ */
+async function keptFor(
+  db: Db | Tx,
+  { userId, sessionId }: { userId: string; sessionId: string },
+  device: string,
+  now: Date,
+): Promise<number> {
+  const aDayAgo = sql`${new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()}::timestamptz`;
+  // index: chat_devices_pkey, chat_identities_current
+  const [row] = await db.execute<{ is_back: boolean; is_old: boolean }>(
+    sql`select exists (
+                 select from chat_identities i join chat_devices r on r.id = i.returned_id
+                 where i.account_id = ${userId}::uuid and i.state = 'current'
+                   and i.returned_at > ${aDayAgo} and r.session_id = ${sessionId}::uuid
+               ) as is_back,
+               exists (
+                 select from chat_devices d
+                 where d.id = ${device}::uuid and d.account_id = ${userId}::uuid
+                   and d.created_at <= ${aDayAgo}
+               ) as is_old`,
+    'objects',
+  );
+  return row?.is_back === true ? ENTRIES_PER_DAY : row?.is_old === true ? ENTRIES_KEPT_PER_DAY : 0;
+}
+
+/**
  * Counts an entry whose signature held, for the device that signed it and for the account: what somebody
  * sends who only has a session of the account uses up nothing of its devices. Taking a device off, coming
  * back with a passkey and starting over have numbers of their own, and starting over is counted for the
@@ -320,21 +354,21 @@ export async function countEntry(
   entry: Signed | 'reset',
   now: Date,
 ): Promise<void> {
-  const numbers: (readonly [action: string, most: number])[] =
+  const [own, most]: readonly [action: string, most: number] =
     entry === 'reset'
-      ? [[`reset_${viewer.sessionId}`, RESETS_PER_DAY]]
+      ? [`reset_${viewer.sessionId}`, RESETS_PER_DAY]
       : entry.isRemoval
-        ? [[`removal_${entry.by}`, REMOVALS_PER_DAY]]
+        ? [`removal_${entry.by}`, REMOVALS_PER_DAY]
         : entry.isByPasskey
-          ? [[`return_${entry.by}`, RETURNS_PER_DAY]]
-          : [
-              [`entry_${entry.by}`, ENTRIES_PER_DAY],
-              ['entries', ENTRIES_OF_ACCOUNT_PER_DAY],
-            ];
-  let isOver = false;
-  for (const [action, most] of numbers) {
-    const count = await countWindow(db, userKey(viewer.userId, action, '1d'), '1d', now);
-    isOver ||= count > most;
+          ? [`return_${entry.by}`, RETURNS_PER_DAY]
+          : [`entry_${entry.by}`, ENTRIES_PER_DAY];
+  const count = (action: string) =>
+    countWindow(db, userKey(viewer.userId, action, '1d'), '1d', now);
+  const times = await count(own);
+  let isOver = times > most;
+  if (entry !== 'reset' && !entry.isRemoval && !entry.isByPasskey) {
+    const isAccountOver = (await count('entries')) > ENTRIES_OF_ACCOUNT_PER_DAY;
+    isOver ||= isAccountOver && times > (await keptFor(db, viewer, entry.by, now));
   }
   if (isOver) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
