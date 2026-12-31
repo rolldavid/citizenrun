@@ -8,6 +8,7 @@ import type { ContactTarget } from '@/lib/contact-target';
 import { useOfficeNow } from '@/lib/filing-clock';
 import { getI18n } from '@/lib/i18n';
 import { openExploreOnOffice, publicPageUrl } from '@/lib/navigation';
+import { useEarlyToggle, useIsHere } from '@/lib/early-toggle';
 import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
@@ -102,7 +103,7 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   // It waits for no focus and no new answer.
   const loaded = office.data;
   const now = useOfficeNow(loaded === undefined ? [] : [loaded]);
-  const detail = useMemo(
+  const answered = useMemo(
     () => (loaded === undefined ? undefined : officeAt(loaded, now)),
     [loaded, now],
   );
@@ -113,19 +114,53 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       locale: getI18n().language,
       now: new Date(),
     });
-  const signInFirst = (kind: 'follow_office' | 'bookmark_office'): boolean => {
-    if (signedIn) {
-      return false;
-    }
-    // A signed-out press sends no request: the visitor is asked in place, and it is finished after.
-    if (detail !== undefined) {
+  // A signed-out press sends no request: the visitor is asked in place, and it is finished after.
+  const askFirst = (kind: 'follow_office' | 'bookmark_office'): void => {
+    if (answered !== undefined) {
       askForAccount(
-        { kind, officeId: detail.id, slug: detail.slug },
-        { subject: subjectOf(detail) },
+        { kind, officeId: answered.id, slug: answered.slug },
+        { subject: subjectOf(answered) },
       );
     }
-    return true;
   };
+  const isHere = useIsHere(signedIn);
+  const viewer = answered?.viewer;
+  const earlyFollow = useEarlyToggle(officeId, isHere, {
+    send: (asked) => {
+      if (answered !== undefined && asked !== viewer?.following) {
+        toggles.setFollowing(answered, asked);
+      }
+    },
+    ask: () => {
+      askFirst('follow_office');
+    },
+  });
+  const earlyBookmark = useEarlyToggle(officeId, isHere, {
+    send: (asked) => {
+      if (answered !== undefined && asked !== viewer?.bookmarked) {
+        toggles.setBookmarked(answered.id, asked);
+      }
+    },
+    ask: () => {
+      askFirst('bookmark_office');
+    },
+  });
+  // The office as it is drawn: a press that still waits shows as done.
+  const [following, bookmarked] = [earlyFollow.shown, earlyBookmark.shown];
+  const detail = useMemo(
+    () =>
+      answered === undefined || (following === null && bookmarked === null)
+        ? answered
+        : {
+            ...answered,
+            viewer: {
+              ...answered.viewer,
+              following: following ?? answered.viewer.following,
+              bookmarked: bookmarked ?? answered.viewer.bookmarked,
+            },
+          },
+    [answered, following, bookmarked],
+  );
 
   const callbacks = {
     onRun: () => {
@@ -137,16 +172,18 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
       }
     },
     onToggleFollow: () => {
-      if (signInFirst('follow_office') || detail === undefined) {
+      if (detail === undefined || earlyFollow.take(!detail.viewer.following)) {
         return;
       }
-      toggles.setFollowing(detail, !detail.viewer.following);
+      if (signedIn) toggles.setFollowing(detail, !detail.viewer.following);
+      else askFirst('follow_office');
     },
     onToggleBookmark: () => {
-      if (signInFirst('bookmark_office') || detail === undefined) {
+      if (detail === undefined || earlyBookmark.take(!detail.viewer.bookmarked)) {
         return;
       }
-      toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);
+      if (signedIn) toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);
+      else askFirst('bookmark_office');
     },
     // A row offers the follow only to a signed-in viewer (buildCandidates).
     onToggleFollowPerson: toggleFollowPerson,
