@@ -4,9 +4,10 @@ import {
   EXPLORE_HERO_CSS,
   ISSUE_IDS,
 } from '@citizenrun/shared';
-import type { CandidacyView, Issue, OfficeSummary } from '@citizenrun/shared';
+import type { CandidacyView, ExplorePhase, Issue, OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { EARLY_PRESS } from '../early-press.ts';
+import { SIGNED_OUT } from '../signed-out.ts';
 import {
   candidateFixture,
   officeDetailFixture,
@@ -20,6 +21,7 @@ import {
   EXPLORE_VIEW_TILES,
   EXPLORE_VIEW_TOPICS,
   exploreCells,
+  exploreParts,
   exploreTopics,
   exploreView,
 } from './explore-view.ts';
@@ -172,6 +174,69 @@ describe('exploreTopics', () => {
     expect(exploreTopics([strange], CTX)).toBe(exploreTopics([], CTX));
     expect(html.match(/id="os-heart"/g)).toHaveLength(1);
     expect(html.length).toBeLessThan(18_000);
+  });
+});
+
+describe("a person's own list", () => {
+  const at = (phase: ExplorePhase, slug: string): ExploreFirstItem => ({ ...office(slug), phase });
+  const list = [at('mine', 'a'), at('mine', 'b'), at('state', 'c'), at('nation', 'd')];
+  const viewOf = (items: ExploreFirstItem[], state?: string): string => {
+    const { line, headings, asksPlace } = exploreParts({ items, state }, CTX);
+    const cells = exploreCells(items, CTX, NOW, headings);
+    return exploreView({ viewer: 'account', cells, topics: null, line, asksPlace }, CTX);
+  };
+
+  it('is named over each part that is not the whole country, as in the app', () => {
+    expect(exploreParts({ items: list, state: 'TX' }, CTX)).toEqual({
+      line: 'Offices in your districts',
+      asksPlace: false,
+      headings: [null, null, 'More offices in Texas', null],
+    });
+    expect(exploreParts({ items: list.slice(2), state: 'TX' }, CTX)).toEqual({
+      line: 'Offices in Texas',
+      asksPlace: false,
+      headings: [null, null],
+    });
+    expect(exploreParts({ items: list.slice(3), state: null }, CTX).line).toBeNull();
+    // A state nobody can name is said as the filter says it.
+    expect(exploreParts({ items: list.slice(2), state: 'ZZ' }, CTX).line).toBe('My state');
+  });
+
+  it('has its line, its headings in their places and its offices in their order', () => {
+    const html = viewOf(list, 'TX');
+    expect(html.match(/<h1 /g)).toHaveLength(1);
+    expect(html).toContain('<h1 class="os-explore__line">Offices in your districts</h1>');
+    const [, grid = ''] = /<ul class="os-explore__grid">([\s\S]*?)<\/ul>/.exec(html) ?? [];
+    expect(
+      [...grid.matchAll(/<h2>([^<]+)|href="\/office\/([^"]+)"/g)].map((m) => m[1] ?? m[2]),
+    ).toEqual(['a', 'b', 'More offices in Texas', 'c', 'd']);
+    expect(viewOf(list.slice(3))).toContain('<h1 class="os-explore__title">');
+  });
+
+  it('asks a person who gave no place for it, and nobody else', () => {
+    const notice = 'Add where you live to see your own offices.';
+    const html = viewOf(list.slice(3));
+    expect(html).toContain(notice);
+    expect(linksOf(html)).toContain('/settings/location');
+    expect(viewOf(list, 'TX')).not.toContain(notice);
+    // Offices of the whole country alone, for a person whose place is known.
+    expect(viewOf(list.slice(3), 'TX')).not.toContain(notice);
+    for (const viewer of ['visitor', 'account'] as const) {
+      expect(exploreView({ viewer, cells: '', topics: null }, CTX)).not.toContain(notice);
+    }
+  });
+
+  it('is hidden in a browser that logged out before the server heard of it', () => {
+    const html = viewOf(list, 'TX');
+    // The script comes before anything of the list.
+    expect(html.indexOf(SIGNED_OUT)).toBeGreaterThan(0);
+    expect(html.indexOf(SIGNED_OUT)).toBeLessThan(html.indexOf('Offices in your districts'));
+    expect(EXPLORE_HERO_CSS).toContain(
+      '#os-hero[data-os-signed-out] :is(.os-explore__line,.os-explore__notice,.os-explore__grid){visibility:hidden}',
+    );
+    for (const viewer of ['visitor', 'account'] as const) {
+      expect(exploreView({ viewer, cells: '', topics: null }, CTX)).not.toContain(SIGNED_OUT);
+    }
   });
 });
 

@@ -1,0 +1,363 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e95b482e-93c2-4a16-b1dd-a274fe57fe18",
+  "prevIds": [
+    "ef0a8099-3a92-48a1-b9a3-8fa5f9c9c3b4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "zip_districts"
+      ],
+      "writes": [
+        "s|tbl|public.zip_districts",
+        "n|tbl|public.zip_districts",
+        "e|tbl|public.zip_districts",
+        "n|rel|public.zip_districts",
+        "n|type|public.zip_districts",
+        "n|rel|public.zip_districts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_districts",
+        "share_rank"
+      ],
+      "writes": [
+        "s|col|public.user_districts.share_rank",
+        "n|col|public.user_districts.share_rank",
+        "e|col|public.user_districts.share_rank"
+      ],
+      "reads": [
+        "n|tbl|public.user_districts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "user_districts",
+        "certain_outline"
+      ],
+      "writes": [
+        "s|col|public.user_districts.certain_outline",
+        "n|col|public.user_districts.certain_outline",
+        "e|col|public.user_districts.certain_outline"
+      ],
+      "reads": [
+        "n|tbl|public.user_districts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "zip_districts",
+        "zip_districts_district"
+      ],
+      "writes": [
+        "s|idx|public.zip_districts_district",
+        "n|idx|public.zip_districts_district",
+        "e|idx|public.zip_districts_district",
+        "n|rel|public.zip_districts_district"
+      ],
+      "reads": [
+        "n|tbl|public.zip_districts",
+        "n|sch|public",
+        "n|col|public.zip_districts.district_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "zip_districts"
+      ],
+      "writes": [
+        "s|fk|public.zip_districts.zip_districts_district_id_fkey",
+        "n|fk|public.zip_districts.zip_districts_district_id_fkey",
+        "e|fk|public.zip_districts.zip_districts_district_id_fkey",
+        "n|con|public.zip_districts.zip_districts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.zip_districts",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.zip_districts.district_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_districts"
+      ],
+      "writes": [
+        "s|ck|public.user_districts.user_districts_share_rank_check",
+        "n|ck|public.user_districts.user_districts_share_rank_check",
+        "e|ck|public.user_districts.user_districts_share_rank_check",
+        "n|con|public.user_districts.user_districts_share_rank_check"
+      ],
+      "reads": [
+        "n|tbl|public.user_districts",
+        "n|sch|public",
+        "n|col|public.user_districts.share_rank"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_districts"
+      ],
+      "writes": [
+        "s|ck|public.user_districts.user_districts_certain_outline_check",
+        "n|ck|public.user_districts.user_districts_certain_outline_check",
+        "e|ck|public.user_districts.user_districts_certain_outline_check",
+        "n|con|public.user_districts.user_districts_certain_outline_check"
+      ],
+      "reads": [
+        "n|tbl|public.user_districts",
+        "n|sch|public",
+        "n|col|public.user_districts.certain_outline",
+        "n|col|public.user_districts.share_rank"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "zip_districts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_districts",
+        "name": "share_rank",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_districts",
+        "name": "certain_outline",
+        "type": "char(16)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip",
+        "type": "char(5)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "district_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "share",
+        "type": "real",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "outline",
+        "type": "char(16)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip_districts_district",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "district_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip_districts_district_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "district_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip_districts_pkey",
+        "columns": [
+          "zip",
+          "district_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_districts",
+        "name": "user_districts_share_rank_check",
+        "value": "\"share_rank\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_districts",
+        "name": "user_districts_certain_outline_check",
+        "value": "\"certain_outline\" is null or \"share_rank\" is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip_districts_zip_check",
+        "value": "\"zip\" ~ '^[0-9]{5}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip_districts_share_check",
+        "value": "\"share\" > 0 and \"share\" <= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "zip_districts",
+        "name": "zip_districts_outline_check",
+        "value": "\"outline\" ~ '^[0-9a-f]{16}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

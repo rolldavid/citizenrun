@@ -11,6 +11,7 @@ import type {
   OfficeType,
   PersonSummary,
   TFunction,
+  ViewerDistrict,
 } from '@citizenrun/shared';
 import { getListExploreInfiniteQueryKey } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
@@ -244,6 +245,7 @@ const SEARCH_CLOSED: Partial<State> = {
   searchHasText: false,
 };
 
+const NO_DISTRICTS: readonly ViewerDistrict[] = [];
 const NO_OFFICE_TYPES: readonly OfficeType[] = [];
 const NO_SELECTION: Partial<State> = {
   selection: null,
@@ -697,12 +699,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const districts = useMyDistricts(hasLocation);
   const zipPlace = zipHome.place;
   const precision = zipPlace?.precision ?? me?.location.precision ?? null;
-  const viewerDistricts = useMemo(
-    () => toHomeDistricts(zipPlace?.districts ?? districts.data ?? [], precision),
-    [districts.data, precision, zipPlace],
-  );
+  const ownDistricts = zipPlace?.districts ?? districts.data ?? NO_DISTRICTS;
   const meBbox = zipPlace?.bbox ?? me?.location.bbox ?? null;
-  const home = useMemo(() => homeBounds(viewerDistricts, meBbox), [viewerDistricts, meBbox]);
+  const home = useMemo(
+    () => homeBounds(toHomeDistricts(ownDistricts, precision), meBbox),
+    [ownDistricts, precision, meBbox],
+  );
   // The map opens once: not before it is known where the person lives.
   const homeReady = isVisitor
     ? !isZipPending

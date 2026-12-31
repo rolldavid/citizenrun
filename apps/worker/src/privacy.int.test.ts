@@ -2419,6 +2419,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads district boundaries only`,
   },
+  'zip-shares.load': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads a file of public map figures only`,
+  },
   'notify.event': { covered: true, run: notifyEventPaths },
   'notify.push': {
     covered: true,

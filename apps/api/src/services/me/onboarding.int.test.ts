@@ -352,10 +352,20 @@ describe('L-onboarding location step', () => {
     expect(row.locationPrecision).toBe('exact');
     expect(JSON.stringify(row)).not.toContain(DEFAULT_FIXTURE_POINT.lat.toFixed(6));
     expect(JSON.stringify(row)).not.toContain(DEFAULT_FIXTURE_POINT.lng.toFixed(6));
-    const stored = await testApp.deps.db.execute<{ district_id: string; created_at: Date }>(
+    const stored = await testApp.deps.db.execute(
       sql`select * from user_districts where user_id = ${user.id}`,
       'objects',
     );
-    expect(Object.keys(stored[0] ?? {}).sort()).toEqual(['created_at', 'district_id', 'user_id']);
+    // The last two say what a ZIP code alone left open (D-1233), and nothing where the place is exact.
+    expect(Object.keys(stored[0] ?? {}).sort()).toEqual([
+      'certain_outline',
+      'created_at',
+      'district_id',
+      'share_rank',
+      'user_id',
+    ]);
+    for (const { certain_outline: outline, share_rank: rank } of stored) {
+      expect([outline, rank]).toEqual([null, null]);
+    }
   });
 });

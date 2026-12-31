@@ -5,6 +5,7 @@ import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { publicPageUrl, replaceWith } from '@/lib/navigation';
+import { useEarlyToggle, useIsHere } from '@/lib/early-toggle';
 import { askForAccount } from '@/lib/pending-action';
 import { useShareMenu } from '@/lib/share-menu';
 import { untilSharesSaid } from '@/lib/shares-open';
@@ -136,9 +137,28 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
     void profileRefetch();
   }, [profileRefetch]);
 
+  const askToFollow = (user: UserProfile): void => {
+    askForAccount(
+      { kind: 'follow_user', userId: user.id, handle: user.handle },
+      { subject: userSubject(user) },
+    );
+  };
+  // Until it is known who is here a press on Follow waits, and shows as done.
+  const early = useEarlyToggle(shown?.id ?? null, useIsHere(signedIn), {
+    send: (asked) => {
+      if (shown !== undefined && !shown.isSelf && asked !== shown.viewer.following) toggle(shown);
+    },
+    ask: () => {
+      if (shown !== undefined) askToFollow(shown);
+    },
+  });
+
   const build = (from: UserProfile, blockedByViewer: boolean): ReadyData =>
     buildUserProfile({
-      profile: from,
+      profile:
+        early.shown === null
+          ? from
+          : { ...from, viewer: { ...from.viewer, following: early.shown } },
       messageHref: blockedByViewer ? null : messageHref,
       help: blockedByViewer ? null : help,
       publicPage,
@@ -147,10 +167,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       handlers: {
         toggleFollow: toggle,
         askToFollow: () => {
-          askForAccount(
-            { kind: 'follow_user', userId: from.id, handle: from.handle },
-            { subject: userSubject(from) },
-          );
+          if (!early.take(!(early.shown ?? from.viewer.following))) askToFollow(from);
         },
         askToMessage: () => {
           askForAccount(

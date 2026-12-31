@@ -1,13 +1,11 @@
-import type { ViewerDistrict } from '@citizenrun/shared';
+import type { Level, ViewerDistrict } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import { toHomeDistricts, toMapViewerDistrict, toMapViewerDistricts } from './map-viewer-districts';
 
-function item(
-  n: number,
-  geometryQuality: ViewerDistrict['district']['geometryQuality'],
-  approximate: boolean,
-): ViewerDistrict {
+type Quality = ViewerDistrict['district']['geometryQuality'];
+
+function item(n: number, geometryQuality: Quality, approximate: boolean): ViewerDistrict {
   return {
     district: {
       id: `d${String(n)}`,
@@ -52,18 +50,35 @@ describe('toMapViewerDistrict', () => {
 });
 
 describe('toHomeDistricts', () => {
-  const items = [item(1, 'exact', true), item(2, 'parent_fallback', true), item(3, 'exact', false)];
+  const at = (n: number, level: Level, approximate: boolean, quality: Quality = 'exact') => {
+    const source = item(n, quality, approximate);
+    return { ...source, district: { ...source.district, level } };
+  };
+  const opensOn = (items: readonly ViewerDistrict[]): string[] =>
+    toHomeDistricts(items, 'approx')
+      .filter((district) => district.exact)
+      .map((district) => district.districtId);
 
-  it('opens on the districts at the centre of an approximate place', () => {
-    expect(toHomeDistricts(items, 'approx').map((district) => district.exact)).toEqual([
-      true,
-      // A shape that is not the district's own is no place to open on.
-      false,
-      true,
+  it('opens on the certain local districts of an approximate place', () => {
+    expect(opensOn([at(1, 'local', false), at(2, 'state', false), at(3, 'local', true)])).toEqual([
+      'd1',
+      'd2',
     ]);
   });
 
+  it('opens on the first local district, else the first county, where no local one is certain', () => {
+    const state = at(9, 'state', false);
+    // A shape that is not the district's own is no place to open on.
+    const fallback = at(1, 'local', true, 'parent_fallback');
+    expect(opensOn([state, fallback, at(2, 'local', true), at(3, 'local', true)])).toEqual(['d2']);
+    expect(opensOn([state, fallback, at(4, 'county', true), at(5, 'county', true)])).toEqual([
+      'd4',
+    ]);
+    expect(opensOn([state, fallback])).toEqual(['d9']);
+  });
+
   it('opens on the certain ones of an exact place', () => {
+    const items = [at(1, 'local', true), at(3, 'local', false)];
     for (const precision of ['exact', null] as const) {
       expect(toHomeDistricts(items, precision)).toEqual(toMapViewerDistricts(items));
     }

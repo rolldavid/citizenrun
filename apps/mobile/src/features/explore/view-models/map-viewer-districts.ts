@@ -25,14 +25,26 @@ export function toMapViewerDistricts(items: readonly ViewerDistrict[]): MapViewe
 }
 
 /**
- * The districts the map opens on. Of an approximate place (a ZIP code) hardly one is certain, so the
- * ones at its centre say where to look: the map opens there, and not on the whole state.
+ * The districts the map opens on. Of an approximate place (a ZIP code) often no district close to home
+ * is certain; the first local one in the list then says where to look, or the first county: of a
+ * measured ZIP code that is the one with the largest part of it (D-1233).
  */
 export function toHomeDistricts(
   items: readonly ViewerDistrict[],
   precision: 'exact' | 'approx' | null,
 ): MapViewerDistrict[] {
-  return toMapViewerDistricts(
-    precision === 'approx' ? items.map((item) => ({ ...item, approximate: false })) : items,
-  );
+  const districts = toMapViewerDistricts(items);
+  if (precision !== 'approx') return districts;
+  for (const level of ['local', 'county'] as const) {
+    const drawn = items.filter(
+      (item) =>
+        item.district.level === level &&
+        item.district.geometryQuality === 'exact' &&
+        item.outline !== null,
+    );
+    if (drawn.some((item) => !item.approximate)) return districts;
+    const first = drawn[0];
+    if (first !== undefined) return [toMapViewerDistrict({ ...first, approximate: false })];
+  }
+  return districts;
 }

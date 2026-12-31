@@ -141,7 +141,7 @@ async function hasDistricts(db: Db, userId: string): Promise<boolean> {
   return rows[0]?.found === true;
 }
 
-/** The state of most of the viewer's districts, ties by code; null with no districts (L-explore-mix step 2). */
+/** The state of most of the viewer's districts, ties by code, and of a measured ZIP code the one that holds most of it; null with no districts (L-explore-mix step 2). */
 export async function viewerState(db: Db, userId: string): Promise<string | null> {
   // index: user_districts_pkey, districts_pkey, jurisdictions_pkey
   const rows = await db.execute<{ state: string }>(
@@ -151,7 +151,7 @@ export async function viewerState(db: Db, userId: string): Promise<string | null
         join jurisdictions j on j.id = d.jurisdiction_id
         where ud.user_id = ${userId}::uuid
         group by j.state
-        order by count(*) desc, j.state
+        order by min(ud.share_rank) nulls last, count(*) desc, j.state
         limit 1`,
     'objects',
   );

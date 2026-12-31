@@ -164,6 +164,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'rooms.fill': {},
   'media.process.file': { target: 'chat', attachmentId: SAMPLE_ID, heldBy: null },
   'keylog.run': {},
+  'zip-shares.load': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -759,6 +760,7 @@ describe('the job list', () => {
       'notify.walk',
       'media.process.file',
       'keylog.run',
+      'zip-shares.load',
     ]);
   });
 
@@ -863,6 +865,7 @@ describe('the job list', () => {
       'notify.walk',
       'media.process.file',
       'keylog.run',
+      'zip-shares.load',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');

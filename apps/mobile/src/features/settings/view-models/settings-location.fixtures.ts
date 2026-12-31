@@ -150,6 +150,28 @@ export const settingsLocationSaved = ready({
   result: { kind: 'saved', districts: FIXTURE_DISTRICTS, officeCount: 38 },
 }) satisfies SettingsLocationViewModel;
 
+/** A saved ZIP code: the county for certain, and more districts of one level than stand at first. */
+export const settingsLocationSavedZip = ready({
+  location: { ...SET, precision: 'approx' },
+  result: {
+    kind: 'saved',
+    districts: FIXTURE_DISTRICTS.flatMap((item) =>
+      item.district.level === 'county'
+        ? [item]
+        : ['A', 'B'].map((part) => ({
+            ...item,
+            approximate: true,
+            district: {
+              ...item.district,
+              id: `${item.district.id.slice(0, -1)}${part.toLowerCase()}`,
+              name: `${item.district.name} ${part}`,
+            },
+          })),
+    ),
+    officeCount: 9,
+  },
+}) satisfies SettingsLocationViewModel;
+
 /** A saved location whose districts have long names, with every count at its longest. */
 export const settingsLocationLongText = ready({
   location: {

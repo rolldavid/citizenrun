@@ -2,7 +2,7 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 
 import { newDmUserOf, opensChat } from '@/lib/chat-paths';
 import { currentPath } from '@/lib/current-path';
-import { dropYes, noteWaiting, yesesOf } from '@/lib/private-chats-note';
+import { dropAnswer, dropYes, noteWaiting, yesesOf } from '@/lib/private-chats-note';
 import type { ChatView, OpenChats } from '@/lib/protected-chats';
 
 /** The client itself looks for somebody's device no sooner than this. */
@@ -14,6 +14,10 @@ function isOpen({ conversation, other }: ChatView): boolean {
   if (conversation !== null && opensChat(path, conversation)) return true;
   return other !== null && newDmUserOf(path) === other;
 }
+
+/** Whether an own text is still here, also one that the client has not tried yet. */
+const hasUnsent = (last: ChatView['last']): boolean =>
+  last?.isOwn === true && last.state !== 'sent';
 
 /**
  * Looks every half minute whether somebody has a device by now for whom a text of this person waits: for
@@ -38,6 +42,8 @@ export function tryWaiting(
   let isLooking = false;
   let isWanted = false;
   let isFirst = true;
+  // What an earlier page has left.
+  const before = new Set(yesesOf(account).map(({ message }) => message));
   // The newest text first.
   let waiting: readonly ChatView[] = [];
   // Those that had their turn in this round.
@@ -47,7 +53,7 @@ export function tryWaiting(
     timer = null;
   };
   const answerIn = ({ chat, isRequest, last }: ChatView) =>
-    isRequest
+    isRequest && hasUnsent(last)
       ? yesesOf(account).find((yes) => yes.chat === chat && yes.message === last?.message)
       : undefined;
   const sayYes = async ({ chat, onScreen, other }: ChatView, keysSince: number | null) => {
@@ -89,13 +95,23 @@ export function tryWaiting(
     const noted = yesesOf(account);
     const list = await chats.list(null);
     if (isOver) return;
-    // The newest of a chat is what waits there, as long as anything does.
+    // The newest of a chat is what waits there, as long as anything does. An answer that was only just
+    // stored does not say yet that it waits.
     waiting = list
-      .filter(({ last }) => last?.isOwn === true && last.state === 'waiting')
+      .filter(
+        (one) =>
+          (one.last?.isOwn === true && one.last.state === 'waiting') || answerIn(one) !== undefined,
+      )
       .toSorted((one, two) => (two.last?.time ?? 0) - (one.last?.time ?? 0));
-    // Answered elsewhere, blocked, deleted, or the text was taken back: nothing is said any more.
-    const asking = new Set(waiting.flatMap(({ chat, isRequest }) => (isRequest ? [chat] : [])));
-    for (const { chat } of noted) if (!asking.has(chat)) dropYes(account, chat);
+    // Answered elsewhere, blocked or deleted: nothing is said any more. A chat that still asks and does not
+    // show the noted text may be one where it is being stored at this moment: there only what an earlier
+    // page left without its text goes.
+    const asking = new Map(list.flatMap((one) => (one.isRequest ? [[one.chat, one]] : [])));
+    for (const { chat, message } of noted) {
+      const there = asking.get(chat);
+      if (there === undefined) dropYes(account, chat);
+      else if (before.has(message) && !hasUnsent(there.last)) dropAnswer(account, message);
+    }
     // What an earlier visit left over does not wait for the clock.
     if (isFirst) sayYeses();
     isFirst = false;

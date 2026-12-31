@@ -10,7 +10,7 @@ import { feedRevisionAfter, replaceDistricts } from './user-districts.ts';
  */
 export async function clearLocation(db: Db, input: { userId: string }): Promise<void> {
   await db.transaction(async (tx) => {
-    const changed = await replaceDistricts(tx, { userId: input.userId, districtIds: [] });
+    const changed = await replaceDistricts(tx, { userId: input.userId, districts: [] });
     await tx
       .update(users)
       .set({

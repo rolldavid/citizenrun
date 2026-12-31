@@ -5,6 +5,7 @@ import type { Tx } from '../client.ts';
 import { suggestions } from '../schema/feed.ts';
 import type { NewSuggestionRow } from '../schema/feed.ts';
 import { electionStandsAloneSql } from './ended-government.ts';
+import { noticedDistrictSql } from './noticed-districts.ts';
 
 /** The scores and bounds of the nightly suggestions (J-suggestions.build, Plan choices). */
 export const SUGGESTION_RULES = {
@@ -158,6 +159,7 @@ function suggestionsStatement(viewerIds: readonly string[], now: Date): SQL {
       select ud.user_id as viewer, o.id as office_id, o.state
       from user_districts ud join v on v.viewer = ud.user_id
       join offices o on o.district_id = ud.district_id and o.retired_at is null and not o.placeholder
+      where ${noticedDistrictSql}
     ),
     declared as (
       select voff.viewer, 'user'::text, d.user_id, ${r.declaredScore}::numeric,
@@ -246,6 +248,7 @@ export async function buildSuggestionsFor(
     return { viewers: 0, rows: 0 };
   }
   // index: follows_follower, follows_target, offices_district, declarations_office_public,
+  // user_districts_pkey, districts_pkey,
   // post_tags_target, candidacies_election, office_issues_pkey, user_issues_pkey
   // index: bookmarks_user, follows_follower, office_issues pkey, offices_office_type, offices_state_rank
   const found = await tx.execute<SuggestionOut>(suggestionsStatement(viewerIds, now), 'objects');

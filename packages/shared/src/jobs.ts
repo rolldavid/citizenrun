@@ -85,6 +85,8 @@ export const JOB_NAMES = [
   // The files of the chats
   'media.process.file',
   'keylog.run',
+  // D-1233
+  'zip-shares.load',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -162,6 +164,7 @@ export const JOB_POLICIES = {
   'rooms.fill': 'stately',
   'media.process.file': 'standard',
   'keylog.run': 'stately',
+  'zip-shares.load': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -738,6 +741,7 @@ export const JOB_PAYLOADS = {
     z.object({ scope: z.literal('offices'), reason: z.literal('bundle') }).strict(),
   ]),
   'places.overlaps': Empty,
+  'zip-shares.load': Empty,
   'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
   'notify.event': NotifyEventSchema,
   'notify.push': NotifyPushSchema,
