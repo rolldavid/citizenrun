@@ -3087,6 +3087,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   startChatPeriod: 'The start of a group; the text it may carry is the one of startProtectedChat.',
   reportFromProtectedChat: 'A random id and a user id.',
   listInvitations: 'An opaque cursor the server made.',
+  listGroupMembers: 'An opaque cursor the server made.',
+  listSentInvitations: 'An opaque cursor the server made.',
   inviteToGroup: 'User ids only.',
   setGroupRole: 'An enumerated role.',
   transferGroup: "The random reference of a member's place in the group.",
