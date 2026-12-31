@@ -16,7 +16,7 @@ import { renderLayout, renderLayoutText } from './layout.ts';
 import type { FooterLine, LayoutInput } from './layout.ts';
 import type { RenderedEmail, TFunction } from './ops-alert.ts';
 import { removalOutcomeParts } from './removal-outcome.ts';
-import { signinMethodAddedParts } from './signin-method-added.ts';
+import { signinMethodAddedParts, signinMethodRemovedParts } from './signin-method-added.ts';
 
 /** The translate function a user email is rendered with, for the recipient's locale. */
 export type NotificationsT = TFunction;
@@ -31,7 +31,13 @@ export type EmailContacts = { supportEmail: string | null; postalAddress: string
  */
 export type EmailTemplateData = {
   signin_method_added: {
-    provider: 'email' | 'apple' | 'google';
+    provider: 'email' | 'apple' | 'google' | 'passkey';
+    date: string;
+    locale: string;
+    contacts: EmailContacts;
+  };
+  signin_method_removed: {
+    provider: 'google' | 'passkey';
     date: string;
     locale: string;
     contacts: EmailContacts;
@@ -125,6 +131,8 @@ function partsOf<T extends EmailTemplate>(
   switch (name) {
     case 'signin_method_added':
       return signinMethodAddedParts(data as EmailTemplateData['signin_method_added'], t); // T is this member here
+    case 'signin_method_removed':
+      return signinMethodRemovedParts(data as EmailTemplateData['signin_method_removed'], t); // T is this member here
     case 'chats_fresh_start':
       return chatsFreshStartParts(data as EmailTemplateData['chats_fresh_start'], t); // T is this member here
     case 'chats_copy_aside':

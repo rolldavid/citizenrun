@@ -33,12 +33,12 @@ import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { passkeyProof } from '../auth/passkey-proof.ts';
 import { bytesOf, keysIn, textOf } from './bytes.ts';
 import { hasArrived, linkTo, uploadOf } from './files.ts';
 import { protectedOf, requirePart } from './host.ts';
 import { countCopy, countCopyKey, countCopyTurn } from './limits.ts';
 import { deviceIdOf } from './own-device.ts';
-import { passkeyProof } from './passkey-proof.ts';
 import { refused, refusedInCopy, writeProtected } from './refusals.ts';
 import type {
   CopyKeysQuery,

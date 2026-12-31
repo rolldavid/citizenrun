@@ -105,6 +105,8 @@ const NOTICE_PATHS = {
   links_rejected: '/c/fixture-person-1',
   chat_removed: '/activity',
   chat_read_only: '/activity',
+  way_in_added: '/settings/account',
+  way_in_removed: '/settings/account',
 } as const;
 
 describe('notificationDeepLink', () => {

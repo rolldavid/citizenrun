@@ -19,7 +19,7 @@ const ADDRESS_LINE = `${BRAND.displayName}, Fixture Address, Fixture City, ZZ 00
 const NOT_YOU = "If this wasn't you, email support@example.test right away.";
 
 function signin(
-  provider: 'email' | 'apple' | 'google',
+  provider: 'email' | 'apple' | 'google' | 'passkey',
   contacts: EmailContacts = NO_CONTACTS,
   locale = 'en',
 ): ReturnType<typeof renderEmail> {
@@ -74,8 +74,9 @@ describe('user emails', () => {
       apple: 'Sign in with Apple was added to your account on March 5, 2027.',
       google: 'Sign in with Google was added to your account on March 5, 2027.',
       email: 'Sign-in with an email code was added to your account on March 5, 2027.',
+      passkey: 'A passkey was added to your account on March 5, 2027.',
     } as const;
-    for (const provider of ['apple', 'google', 'email'] as const) {
+    for (const provider of ['apple', 'google', 'email', 'passkey'] as const) {
       const email = signin(provider, FIXTURE_CONTACTS);
       expect(email.subject).toBe(`A sign-in method was added to your ${BRAND.displayName} account`);
       expect(email.text).toContain(sentences[provider]);
@@ -88,6 +89,26 @@ describe('user emails', () => {
         expect(part).not.toContain('email.footerAddress');
         expect(part).not.toContain('{{');
       }
+    }
+  });
+
+  it('says when a sign-in method was removed, and what to do if it was somebody else', () => {
+    const sentences = {
+      google: 'Sign in with Google was removed from your account on March 5, 2027.',
+      passkey: 'A passkey was removed from your account on March 5, 2027.',
+    } as const;
+    for (const provider of ['google', 'passkey'] as const) {
+      const email = renderEmail(
+        'signin_method_removed',
+        { provider, date: '2027-03-05', locale: 'en', contacts: FIXTURE_CONTACTS },
+        t,
+      );
+      expect(email.subject).toBe(
+        `A sign-in method was removed from your ${BRAND.displayName} account`,
+      );
+      expect(email.text).toContain(sentences[provider]);
+      expect(email.text).toContain("If this wasn't you");
+      expect(email.headers).toBeNull();
     }
   });
 

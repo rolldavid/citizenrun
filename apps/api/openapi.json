@@ -151,6 +151,30 @@
           "subject"
         ]
       },
+      "AddPasskeyBody": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PasskeyRegistration"
+          },
+          "givesSecret": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "challenge",
+          "credential",
+          "givesSecret"
+        ],
+        "additionalProperties": false
+      },
       "AgeRecord": {
         "type": [
           "object",
@@ -4468,6 +4492,10 @@
                   "reauth_mismatch",
                   "email_already_set",
                   "email_in_use",
+                  "passkey_unknown",
+                  "passkey_limit_reached",
+                  "passkey_touch_required",
+                  "last_sign_in_method",
                   "handle_taken",
                   "handle_reserved",
                   "handle_change_too_soon",
@@ -4565,7 +4593,6 @@
                   "members_changed",
                   "list_changed",
                   "list_ahead",
-                  "clock_wrong",
                   "list_full",
                   "state_old",
                   "tree_missing",
@@ -4574,10 +4601,6 @@
                   "device_not_in_chat",
                   "too_many_changes",
                   "later",
-                  "copy_missing",
-                  "copy_moved",
-                  "copy_invalid",
-                  "copy_full",
                   "snapshot_expired",
                   "outcome_not_allowed",
                   "target_gone",
@@ -4649,47 +4672,6 @@
                     "candidacy_collision"
                   ]
                 }
-              },
-              "copy": {
-                "type": "object",
-                "properties": {
-                  "version": {
-                    "type": "integer"
-                  },
-                  "highest": {
-                    "type": "integer"
-                  },
-                  "isDue": {
-                    "type": "boolean"
-                  },
-                  "revisions": {
-                    "type": "object",
-                    "properties": {
-                      "front": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      },
-                      "highest": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "front",
-                      "highest"
-                    ]
-                  }
-                },
-                "required": [
-                  "version",
-                  "highest",
-                  "isDue",
-                  "revisions"
-                ]
               }
             },
             "required": [
@@ -7912,15 +7894,6 @@
           "protectedFiles": {
             "$ref": "#/components/schemas/FlagState"
           },
-          "protectedGroups": {
-            "$ref": "#/components/schemas/FlagState"
-          },
-          "protectedLinking": {
-            "$ref": "#/components/schemas/FlagState"
-          },
-          "protectedRecovery": {
-            "$ref": "#/components/schemas/FlagState"
-          },
           "protectedOnly": {
             "$ref": "#/components/schemas/FlagState"
           }
@@ -7934,9 +7907,6 @@
           "sharesOpen",
           "protectedChats",
           "protectedFiles",
-          "protectedGroups",
-          "protectedLinking",
-          "protectedRecovery",
           "protectedOnly"
         ]
       },
@@ -8690,6 +8660,10 @@
               ]
             }
           },
+          "passkeyCount": {
+            "type": "integer",
+            "minimum": 0
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -8810,6 +8784,7 @@
           "email",
           "emailStatus",
           "signInMethods",
+          "passkeyCount",
           "role",
           "status",
           "suspension",
@@ -12484,7 +12459,9 @@
                   "links_approved",
                   "links_rejected",
                   "chat_removed",
-                  "chat_read_only"
+                  "chat_read_only",
+                  "way_in_added",
+                  "way_in_removed"
                 ]
               },
               "subjectType": {
@@ -17330,6 +17307,226 @@
           null
         ]
       },
+      "PasskeyAssertion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1364,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "public-key"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "clientDataJSON": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "authenticatorData": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "signature": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "userHandle": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              }
+            },
+            "required": [
+              "clientDataJSON",
+              "authenticatorData",
+              "signature",
+              "userHandle"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeyChallenge": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "rpId": {
+            "type": "string"
+          },
+          "userHandle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passkeys": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1364,
+                  "pattern": "^[A-Za-z0-9_-]+$"
+                },
+                "transports": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "transports"
+              ]
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "challenge",
+          "rpId",
+          "userHandle",
+          "passkeys",
+          "expiresAt"
+        ]
+      },
+      "PasskeyList": {
+        "type": "object",
+        "properties": {
+          "passkeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PasskeyView"
+            }
+          }
+        },
+        "required": [
+          "passkeys"
+        ]
+      },
+      "PasskeyRegistration": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1364,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "public-key"
+            ]
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "clientDataJSON": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "attestationObject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              "transports": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z-]{1,32}$"
+                },
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "clientDataJSON",
+              "attestationObject",
+              "transports"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "response"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeyView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1364,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "manager": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "syncs": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "manager",
+          "syncs",
+          "createdAt",
+          "lastUsedAt"
+        ]
+      },
       "PastHolderView": {
         "type": "object",
         "properties": {
@@ -20089,15 +20286,6 @@
           },
           "isRenewal": {
             "type": "boolean"
-          },
-          "roster": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 131072,
-            "pattern": "^[A-Za-z0-9_-]*$"
           }
         },
         "required": [
@@ -20230,443 +20418,6 @@
           "packages"
         ]
       },
-      "ProtectedCopies": {
-        "type": "object",
-        "properties": {
-          "copies": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "version": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "highest": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "isDue": {
-                  "type": "boolean"
-                },
-                "revisions": {
-                  "type": "object",
-                  "properties": {
-                    "front": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 1
-                    },
-                    "highest": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ],
-                      "minimum": 1
-                    }
-                  },
-                  "required": [
-                    "front",
-                    "highest"
-                  ]
-                },
-                "copy": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "keys": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProtectedCopyKey"
-                  }
-                },
-                "moreKeys": {
-                  "type": "boolean"
-                },
-                "signingKey": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "fronts": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProtectedCopyPiece"
-                  }
-                },
-                "updatedAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "asideUntil": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "format": "date-time"
-                },
-                "entries": {
-                  "type": [
-                    "array",
-                    "null"
-                  ],
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              },
-              "required": [
-                "version",
-                "highest",
-                "isDue",
-                "revisions",
-                "copy",
-                "keys",
-                "moreKeys",
-                "signingKey",
-                "fronts",
-                "updatedAt",
-                "asideUntil",
-                "entries"
-              ]
-            }
-          }
-        },
-        "required": [
-          "copies"
-        ]
-      },
-      "ProtectedCopyArrivedBody": {
-        "type": "object",
-        "properties": {
-          "revision": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "front": {
-            "type": "object",
-            "properties": {
-              "revision": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "key": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "data": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 87382,
-                "pattern": "^[A-Za-z0-9_-]*$"
-              }
-            },
-            "required": [
-              "revision",
-              "key",
-              "data"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "revision",
-          "front"
-        ],
-        "additionalProperties": false
-      },
-      "ProtectedCopyBody": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "from": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "keys": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "to": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "sealed": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 21846,
-                  "pattern": "^[A-Za-z0-9_-]*$"
-                }
-              },
-              "required": [
-                "to",
-                "sealed"
-              ],
-              "additionalProperties": false
-            },
-            "minItems": 1,
-            "maxItems": 10
-          }
-        },
-        "required": [
-          "version",
-          "from",
-          "keys"
-        ],
-        "additionalProperties": false
-      },
-      "ProtectedCopyKey": {
-        "type": "object",
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "to": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "sealed": {
-            "type": "string"
-          },
-          "until": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "version",
-          "to",
-          "sealed",
-          "until"
-        ]
-      },
-      "ProtectedCopyKeys": {
-        "type": "object",
-        "properties": {
-          "keys": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProtectedCopyKey"
-            }
-          },
-          "more": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "keys",
-          "more"
-        ]
-      },
-      "ProtectedCopyPiece": {
-        "type": "object",
-        "properties": {
-          "number": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "key": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "bytes": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "data": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "url": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uri"
-          }
-        },
-        "required": [
-          "number",
-          "revision",
-          "key",
-          "bytes",
-          "data",
-          "url"
-        ]
-      },
-      "ProtectedCopyPieces": {
-        "type": "object",
-        "properties": {
-          "pieces": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProtectedCopyPiece"
-            }
-          },
-          "more": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "pieces",
-          "more"
-        ]
-      },
-      "ProtectedCopyPiecesBody": {
-        "type": "object",
-        "properties": {
-          "pieces": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "number": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "revision": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "key": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "data": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 87382,
-                  "pattern": "^[A-Za-z0-9_-]*$"
-                }
-              },
-              "required": [
-                "number",
-                "revision",
-                "key",
-                "data"
-              ],
-              "additionalProperties": false
-            },
-            "minItems": 1,
-            "maxItems": 4
-          }
-        },
-        "required": [
-          "pieces"
-        ],
-        "additionalProperties": false
-      },
-      "ProtectedCopyRemovedBody": {
-        "type": "object",
-        "properties": {
-          "numbers": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "minItems": 1,
-            "maxItems": 1000
-          },
-          "front": {
-            "type": "object",
-            "properties": {
-              "revision": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "key": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "data": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 87382,
-                "pattern": "^[A-Za-z0-9_-]*$"
-              }
-            },
-            "required": [
-              "revision",
-              "key",
-              "data"
-            ],
-            "additionalProperties": false
-          }
-        },
-        "required": [
-          "numbers",
-          "front"
-        ],
-        "additionalProperties": false
-      },
-      "ProtectedCopyUpload": {
-        "type": "object",
-        "properties": {
-          "upload": {
-            "type": "object",
-            "properties": {
-              "url": {
-                "type": "string"
-              },
-              "fields": {
-                "type": "object",
-                "additionalProperties": {
-                  "type": "string"
-                }
-              }
-            },
-            "required": [
-              "url",
-              "fields"
-            ]
-          }
-        },
-        "required": [
-          "upload"
-        ]
-      },
-      "ProtectedCopyUploadBody": {
-        "type": "object",
-        "properties": {
-          "revision": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "key": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "bytes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1114112
-          }
-        },
-        "required": [
-          "revision",
-          "key",
-          "bytes"
-        ],
-        "additionalProperties": false
-      },
       "ProtectedDeviceList": {
         "type": "object",
         "properties": {
@@ -20728,9 +20479,6 @@
           },
           "handleProof": {
             "$ref": "#/components/schemas/ProtectedLogProof"
-          },
-          "provenHandle": {
-            "type": "string"
           },
           "devices": {
             "type": "array",
@@ -20817,72 +20565,6 @@
               "signatureKey"
             ],
             "additionalProperties": false
-          },
-          "copy": {
-            "type": "object",
-            "properties": {
-              "version": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "from": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "keys": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "to": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "sealed": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 21846,
-                      "pattern": "^[A-Za-z0-9_-]*$"
-                    }
-                  },
-                  "required": [
-                    "to",
-                    "sealed"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 10
-              }
-            },
-            "required": [
-              "version",
-              "from",
-              "keys"
-            ],
-            "additionalProperties": false
-          },
-          "passkey": {
-            "type": "object",
-            "properties": {
-              "credential": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 1364,
-                "pattern": "^[A-Za-z0-9_-]*$"
-              },
-              "sealed": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 10923,
-                "pattern": "^[A-Za-z0-9_-]*$"
-              }
-            },
-            "required": [
-              "credential",
-              "sealed"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -20953,26 +20635,6 @@
                         "type": [
                           "string",
                           "null"
-                        ]
-                      },
-                      "sender": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "account": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "device": {
-                            "type": "string",
-                            "format": "uuid"
-                          }
-                        },
-                        "required": [
-                          "account",
-                          "device"
                         ]
                       },
                       "createdAt": {
@@ -21187,19 +20849,6 @@
           "file",
           "upload"
         ]
-      },
-      "ProtectedGroupReportBody": {
-        "type": "object",
-        "properties": {
-          "room": {
-            "type": "string",
-            "format": "uuid"
-          }
-        },
-        "required": [
-          "room"
-        ],
-        "additionalProperties": false
       },
       "ProtectedIdentities": {
         "type": "object",
@@ -21579,50 +21228,6 @@
           },
           "ownChange": {
             "$ref": "#/components/schemas/ProtectedChangeBody"
-          },
-          "copy": {
-            "type": "object",
-            "properties": {
-              "version": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "from": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "keys": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "to": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "sealed": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 21846,
-                      "pattern": "^[A-Za-z0-9_-]*$"
-                    }
-                  },
-                  "required": [
-                    "to",
-                    "sealed"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 10
-              }
-            },
-            "required": [
-              "version",
-              "from",
-              "keys"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -21725,16 +21330,6 @@
                 },
                 "isClosed": {
                   "type": "boolean"
-                },
-                "isSuspended": {
-                  "type": "boolean"
-                },
-                "since": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 0
                 }
               },
               "required": [
@@ -21858,14 +21453,6 @@
           },
           "period": {
             "type": "integer",
-            "minimum": 1,
-            "maximum": 2147483647
-          },
-          "nextPeriod": {
-            "type": [
-              "integer",
-              "null"
-            ],
             "minimum": 1,
             "maximum": 2147483647
           },
@@ -22085,50 +21672,6 @@
             "minLength": 1,
             "maxLength": 21846,
             "pattern": "^[A-Za-z0-9_-]*$"
-          },
-          "copy": {
-            "type": "object",
-            "properties": {
-              "version": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "from": {
-                "type": "integer",
-                "minimum": 0
-              },
-              "keys": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "to": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "sealed": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 21846,
-                      "pattern": "^[A-Za-z0-9_-]*$"
-                    }
-                  },
-                  "required": [
-                    "to",
-                    "sealed"
-                  ],
-                  "additionalProperties": false
-                },
-                "minItems": 1,
-                "maxItems": 10
-              }
-            },
-            "required": [
-              "version",
-              "from",
-              "keys"
-            ],
-            "additionalProperties": false
           }
         },
         "required": [
@@ -22158,15 +21701,6 @@
           },
           "invitation": {
             "$ref": "#/components/schemas/ProtectedInvitationBody"
-          },
-          "roster": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 131072,
-            "pattern": "^[A-Za-z0-9_-]*$"
           },
           "text": {
             "$ref": "#/components/schemas/ProtectedTextBody"
@@ -22259,23 +21793,20 @@
           "createdAt"
         ]
       },
-      "ProtectedTreesBody": {
+      "ProvePasskeyBody": {
         "type": "object",
         "properties": {
-          "pieces": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 699051,
-              "pattern": "^[A-Za-z0-9_-]*$"
-            },
-            "minItems": 1,
-            "maxItems": 256
+          "challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PasskeyAssertion"
           }
         },
         "required": [
-          "pieces"
+          "challenge",
+          "credential"
         ],
         "additionalProperties": false
       },
@@ -26613,28 +26144,6 @@
           "invitations"
         ]
       },
-      "SentInvitationsPage": {
-        "type": "object",
-        "properties": {
-          "invitations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SentInvitation"
-            }
-          },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 512
-          }
-        },
-        "required": [
-          "invitations",
-          "nextCursor"
-        ]
-      },
       "SessionInfo": {
         "type": "object",
         "properties": {
@@ -28529,6 +28038,59 @@
           "nonce"
         ]
       },
+      "SignInWithPasskeyBody": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PasskeyAssertion"
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "sign_in",
+              "reauth"
+            ],
+            "default": "sign_in"
+          }
+        },
+        "required": [
+          "challenge",
+          "credential"
+        ],
+        "additionalProperties": false
+      },
+      "SignUpWithPasskeyBody": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$"
+          },
+          "credential": {
+            "$ref": "#/components/schemas/PasskeyRegistration"
+          },
+          "givesSecret": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "signup": {
+            "$ref": "#/components/schemas/SignupDetails"
+          }
+        },
+        "required": [
+          "challenge",
+          "credential",
+          "givesSecret",
+          "signup"
+        ],
+        "additionalProperties": false
+      },
       "SignupDetails": {
         "type": "object",
         "properties": {
@@ -28989,6 +28551,24 @@
           "not_allowed",
           null
         ]
+      },
+      "StartPasskeyBody": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "sign_in",
+              "sign_up",
+              "add",
+              "prove"
+            ]
+          }
+        },
+        "required": [
+          "purpose"
+        ],
+        "additionalProperties": false
       },
       "StateLobbyingLine": {
         "type": "object",
@@ -32527,6 +32107,405 @@
         }
       }
     },
+    "/v1/auth/passkey/challenge": {
+      "post": {
+        "operationId": "startPasskey",
+        "tags": [
+          "auth"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "auth.nonce",
+          "public": true,
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPasskeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A challenge that is good once, for this purpose.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyChallenge"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The purpose needs a session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/passkey/prove": {
+      "post": {
+        "operationId": "provePasskey",
+        "tags": [
+          "auth"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "auth.passkeyProve",
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "identity_token_invalid",
+          "nonce_invalid",
+          "passkey_unknown",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvePasskeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The touch is noted; the session stays as it is."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The challenge or the passkey cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/passkey/sign-in": {
+      "post": {
+        "operationId": "signInWithPasskey",
+        "tags": [
+          "auth"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "auth.token",
+          "public": true,
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_deleting",
+          "reauth_mismatch",
+          "identity_token_invalid",
+          "nonce_invalid",
+          "passkey_unknown",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInWithPasskeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; on the web the session cookie is set and the token is null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The intent needs a session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is being deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The passkey is of another account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The challenge or the passkey cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/passkey/sign-up": {
+      "post": {
+        "operationId": "signUpWithPasskey",
+        "tags": [
+          "auth"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "auth.token",
+          "public": true,
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "origin_rejected",
+          "signups_closed",
+          "unavailable_in_state",
+          "age_signal_required",
+          "identity_token_invalid",
+          "nonce_invalid",
+          "consent_version_outdated",
+          "rate_limited",
+          "signup_limit_reached"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpWithPasskeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; on the web the session cookie is set and the token is null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the sign-up is refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The challenge, the passkey or the sign-up details cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests or sign-ups.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/restore": {
       "post": {
         "operationId": "restoreSession",
@@ -32922,1087 +32901,6 @@
         }
       }
     },
-    "/v1/chat-copy": {
-      "get": {
-        "operationId": "getChatCopy",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.read"
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "device_not_active",
-          "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The copy that counts, then those set aside.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProtectedCopies"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "beginChatCopy",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.entries",
-          "bodyLimitBytes": 262144
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "device_not_active",
-          "copy_moved",
-          "copy_invalid",
-          "copy_full",
-          "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedCopyBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "The copy has these keys from now on."
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required, copy_invalid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: copy_moved, copy_full.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/chat-copy/keys": {
-      "get": {
-        "operationId": "listChatCopyKeys",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.read"
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "device_not_active",
-          "not_found"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "copy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647
-            },
-            "required": true,
-            "name": "before",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The keys below that version, the newest first.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProtectedCopyKeys"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "One of: not_found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/chat-copy/pieces": {
-      "get": {
-        "operationId": "listChatCopyPieces",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.read"
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "device_not_active",
-          "not_found"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "copy",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647
-            },
-            "required": true,
-            "name": "before",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "default": 20
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The pieces below that number. A large one is a link.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProtectedCopyPieces"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "One of: not_found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "writeChatCopyPieces",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.copy",
-          "bodyLimitBytes": 196608
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "device_not_active",
-          "copy_moved",
-          "copy_missing",
-          "copy_full",
-          "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedCopyPiecesBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "They stand in the places of the ones before them."
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: copy_moved, copy_missing, copy_full.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/chat-copy/pieces/removed": {
-      "post": {
-        "operationId": "removeChatCopyPieces",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.copy",
-          "bodyLimitBytes": 196608
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "device_not_active",
-          "copy_moved",
-          "copy_missing"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedCopyRemovedBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "They are gone, and the front piece names them no more."
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: copy_moved, copy_missing.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/chat-copy/pieces/{number}": {
-      "post": {
-        "operationId": "holdChatCopyPiece",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.copy"
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "device_not_active",
-          "copy_moved",
-          "copy_missing",
-          "copy_full",
-          "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647
-            },
-            "required": true,
-            "name": "number",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedCopyUploadBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The form that uploads it. The one before it counts until it has arrived.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProtectedCopyUpload"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: copy_moved, copy_missing, copy_full.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/chat-copy/pieces/{number}/arrived": {
-      "post": {
-        "operationId": "settleChatCopyPiece",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.copy",
-          "bodyLimitBytes": 196608
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "device_not_active",
-          "upload_invalid",
-          "copy_moved",
-          "copy_missing",
-          "copy_full"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 2147483647
-            },
-            "required": true,
-            "name": "number",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedCopyArrivedBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "It counts, together with the front piece that names it."
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: copy_moved, copy_missing, copy_full.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "One of: upload_invalid.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/chat-devices": {
       "get": {
         "operationId": "listChatDevices",
@@ -34123,8 +33021,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.entries",
-          "bodyLimitBytes": 262144
+          "rateLimit": "protected.entries"
         },
         "x-errors": [
           "invalid_request",
@@ -34143,10 +33040,7 @@
           "list_full",
           "device_not_active",
           "id_conflict",
-          "daily_limit_reached",
-          "copy_moved",
-          "copy_invalid",
-          "copy_full"
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -34178,7 +33072,7 @@
             }
           },
           "400": {
-            "description": "One of: invalid_request, client_header_required, signature_invalid, copy_invalid.",
+            "description": "One of: invalid_request, client_header_required, signature_invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34208,7 +33102,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, list_ahead, list_full, id_conflict, copy_moved, copy_full.",
+            "description": "One of: list_changed, list_ahead, list_full, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34283,7 +33177,6 @@
           "account_suspended",
           "payload_too_large",
           "signature_invalid",
-          "clock_wrong",
           "device_not_active",
           "daily_limit_reached"
         ],
@@ -34338,16 +33231,6 @@
           },
           "403": {
             "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "One of: clock_wrong.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34681,10 +33564,7 @@
           "too_many_changes",
           "later",
           "daily_limit_reached",
-          "id_conflict",
-          "copy_moved",
-          "copy_invalid",
-          "copy_full"
+          "id_conflict"
         ],
         "security": [
           {
@@ -34726,7 +33606,7 @@
             }
           },
           "400": {
-            "description": "One of: invalid_request, client_header_required, signature_invalid, copy_invalid.",
+            "description": "One of: invalid_request, client_header_required, signature_invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34766,7 +33646,7 @@
             }
           },
           "409": {
-            "description": "One of: list_changed, list_ahead, list_full, period_over, epoch_over, members_changed, state_old, tree_missing, id_conflict, copy_moved, copy_full.",
+            "description": "One of: list_changed, list_ahead, list_full, period_over, epoch_over, members_changed, state_old, tree_missing, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35059,8 +33939,7 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.entries",
-          "bodyLimitBytes": 262144
+          "rateLimit": "protected.entries"
         },
         "x-errors": [
           "invalid_request",
@@ -35078,10 +33957,7 @@
           "list_ahead",
           "list_changed",
           "id_conflict",
-          "daily_limit_reached",
-          "copy_moved",
-          "copy_invalid",
-          "copy_full"
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -35106,7 +33982,7 @@
             "description": "A new list begins, and the old devices are out."
           },
           "400": {
-            "description": "One of: invalid_request, client_header_required, signature_invalid, copy_invalid.",
+            "description": "One of: invalid_request, client_header_required, signature_invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -35136,7 +34012,7 @@
             }
           },
           "409": {
-            "description": "One of: list_ahead, list_changed, id_conflict, copy_moved, copy_full.",
+            "description": "One of: list_ahead, list_changed, id_conflict.",
             "content": {
               "application/json": {
                 "schema": {
@@ -36398,8 +35274,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.write",
-          "bodyLimitBytes": 655360,
-          "largeBodyLimitBytes": 8388608
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",
@@ -37125,8 +36000,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.write",
-          "bodyLimitBytes": 655360,
-          "largeBodyLimitBytes": 8388608
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",
@@ -37894,126 +36768,6 @@
           },
           "422": {
             "description": "One of: awaiting_reply, id_out_of_window, upload_invalid, request_text_only.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/chat-trees": {
-      "post": {
-        "operationId": "keepChatTree",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "protected.write",
-          "largeBodyLimitBytes": 1572864
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "device_not_active",
-          "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedTreesBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "They are kept for a day, and for as long as an invitation names them."
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended, device_not_active.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
             "content": {
               "application/json": {
                 "schema": {
@@ -45628,6 +44382,275 @@
         }
       }
     },
+    "/v1/me/passkeys": {
+      "get": {
+        "operationId": "listPasskeys",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.read"
+        },
+        "x-errors": [
+          "unauthenticated",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user's passkeys, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addPasskey",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.passkeys",
+          "recentSignIn": "15m"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "recent_sign_in_required",
+          "account_suspended",
+          "identity_token_invalid",
+          "nonce_invalid",
+          "passkey_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPasskeyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The passkey signs the user in from now on."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the sign-in is not recent enough.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account has the most it may have.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The challenge or the passkey cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/passkeys/{id}": {
+      "delete": {
+        "operationId": "removePasskey",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.passkeys"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "passkey_touch_required",
+          "not_found",
+          "last_sign_in_method",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1364,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The passkey signs in no more."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or no passkey was touched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account has no such passkey.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It is the last way to sign in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/push-tokens": {
       "post": {
         "operationId": "registerPushToken",
@@ -45700,6 +44723,116 @@
           },
           "422": {
             "description": "A web session has no push.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/sign-in-methods/{method}": {
+      "delete": {
+        "operationId": "removeSignInMethod",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.passkeys",
+          "recentSignIn": "15m"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "recent_sign_in_required",
+          "account_suspended",
+          "not_found",
+          "last_sign_in_method",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "email",
+                "google"
+              ]
+            },
+            "required": true,
+            "name": "method",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "It signs in no more."
+          },
+          "400": {
+            "description": "The request is not valid, or the address belongs to a connected provider.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the sign-in is not recent enough.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The account does not have it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It is the last way to sign in.",
             "content": {
               "application/json": {
                 "schema": {
@@ -52095,8 +51228,7 @@
         "x-route": {
           "auth": "onboarded",
           "rateLimit": "protected.send",
-          "bodyLimitBytes": 655360,
-          "largeBodyLimitBytes": 8388608
+          "bodyLimitBytes": 655360
         },
         "x-errors": [
           "invalid_request",
@@ -52367,142 +51499,6 @@
           },
           "422": {
             "description": "One of: cannot_report_self.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "426": {
-            "description": "One of: upgrade_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "One of: protected_paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/protected-reports/groups": {
-      "post": {
-        "operationId": "reportPrivateGroup",
-        "tags": [
-          "protected-chats"
-        ],
-        "x-route": {
-          "auth": "onboarded",
-          "rateLimit": "report.create"
-        },
-        "x-errors": [
-          "invalid_request",
-          "client_header_required",
-          "unauthenticated",
-          "onboarding_incomplete",
-          "upgrade_required",
-          "rate_limited",
-          "protected_paused",
-          "origin_rejected",
-          "account_suspended",
-          "payload_too_large",
-          "not_found",
-          "daily_limit_reached"
-        ],
-        "security": [
-          {
-            "bearer": []
-          },
-          {
-            "cookie": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ProtectedGroupReportBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The report is stored. The same when this person reported the group before.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProtectedReportTaken"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "One of: invalid_request, client_header_required.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "One of: unauthenticated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "One of: onboarding_incomplete, origin_rejected, account_suspended.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "One of: not_found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "One of: payload_too_large.",
             "content": {
               "application/json": {
                 "schema": {
@@ -53578,7 +52574,6 @@
           "client_header_required",
           "unauthenticated",
           "onboarding_incomplete",
-          "invalid_cursor",
           "not_found",
           "upgrade_required",
           "rate_limited",
@@ -53600,15 +52595,6 @@
             "required": true,
             "name": "id",
             "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "required": false,
-            "name": "cursor",
-            "in": "query"
           }
         ],
         "responses": {
@@ -53617,7 +52603,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentInvitationsPage"
+                  "$ref": "#/components/schemas/SentInvitations"
                 }
               }
             }
@@ -53992,7 +52978,6 @@
           "client_header_required",
           "unauthenticated",
           "onboarding_incomplete",
-          "invalid_cursor",
           "not_found",
           "upgrade_required",
           "rate_limited",
@@ -54014,15 +52999,6 @@
             "required": true,
             "name": "id",
             "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 512
-            },
-            "required": false,
-            "name": "cursor",
-            "in": "query"
           }
         ],
         "responses": {

@@ -223,6 +223,10 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
           : t('notifications:accountNotice.chatReadOnlyAppeal', { supportEmail }),
       );
     }
+    case 'way_in_added':
+      return sentence(() => t('notifications:accountNotice.wayInAdded'));
+    case 'way_in_removed':
+      return sentence(() => t('notifications:accountNotice.wayInRemoved'));
     // The row carries no person, so the two links sentences name none.
     case 'links_approved':
       return sentence(() => t('activity:links.approved'));

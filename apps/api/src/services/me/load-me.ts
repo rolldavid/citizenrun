@@ -1,6 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
   authIdentities,
+  passkeys,
   issues,
   sessions,
   uploads,
@@ -181,6 +182,11 @@ export async function loadMe(
     .from(authIdentities)
     .where(eq(authIdentities.userId, userId))
     .orderBy(asc(authIdentities.provider));
+  // index: passkeys_user
+  const passkeyCount = await db.$count(
+    passkeys,
+    and(eq(passkeys.userId, userId), isNull(passkeys.removedAt)),
+  );
   // index: user_issues_pkey
   const picks = await db
     .select({ issueId: userIssues.issueId, starred: userIssues.starred })
@@ -231,6 +237,7 @@ export async function loadMe(
     email: user.email,
     emailStatus: user.emailStatus,
     signInMethods: methods.map((row) => row.provider),
+    passkeyCount,
     role: user.role,
     status: user.status,
     suspension:

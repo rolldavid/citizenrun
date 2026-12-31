@@ -55,6 +55,7 @@ import {
   createUserWithIdentity,
   readStateRulesAhead,
 } from './sign-up.ts';
+import { tellDevices } from './tell-devices.ts';
 
 /** Seconds between two `signin_ceiling` alerts: one email a day (J-ops.alert's throttle table). */
 const SIGNIN_ALERT_THROTTLE_SECONDS = 86400; // J-ops.alert
@@ -357,6 +358,7 @@ async function addEmail(
     { template: 'signin_method_added', userId: viewer.userId, provider: 'email' },
     { tx },
   );
+  await tellDevices(deps, tx, { userId: viewer.userId, added: true });
   return {
     done: {
       userId: viewer.userId,

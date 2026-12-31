@@ -176,6 +176,10 @@ export const notifications = {
     bodyApple: 'Sign in with Apple was added to your account on {{date}}.',
     bodyGoogle: 'Sign in with Google was added to your account on {{date}}.',
     bodyEmail: 'Sign-in with an email code was added to your account on {{date}}.',
+    bodyPasskey: 'A passkey was added to your account on {{date}}.',
+    removedSubject: 'A sign-in method was removed from your {{appName}} account',
+    removedGoogle: 'Sign in with Google was removed from your account on {{date}}.',
+    removedPasskey: 'A passkey was removed from your account on {{date}}.',
     notYou: "If this wasn't you, email {{supportEmail}} right away.",
   },
   emailChatsFreshStart: {
