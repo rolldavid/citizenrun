@@ -155,16 +155,6 @@ describe('a private chat of two', () => {
     }
   });
 
-  it('says under a message that it was sent again', async () => {
-    const mine = threadData(threads.threadSealed).messages.items.find(
-      ({ message }) => message.isOwn,
-    );
-    if (mine === undefined) throw new Error('fixture: no own message');
-    const standing = { [mine.message.id]: 'wentAgain' } as const;
-    await draw(thread(threads.threadSealed, { seal: sealedFixtures.sealIn({ standing }) }));
-    expect(text()).toContain('Sent again');
-  });
-
   it('offers to send again what may not have been read, in place of a retry', async () => {
     const data = threadData(threads.threadSealed);
     const mine = data.messages.items.find(({ message }) => message.isOwn);

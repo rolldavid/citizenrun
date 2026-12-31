@@ -63,8 +63,6 @@ function standingText(standing: SendStanding, t: TFunction): string {
       return t('sealed:sending.unreadable');
     case 'maybeUnread':
       return t('sealed:sending.maybeUnread');
-    case 'wentAgain':
-      return t('sealed:sending.wentAgain');
   }
 }
 
@@ -139,7 +137,6 @@ export function sealedState(
     case 'unreadable':
       return { state: 'removed', text: standingText(standing, t) };
     case 'maybeUnread':
-    case 'wentAgain':
       return state === 'sent' ? { state, text: standingText(standing, t) } : null;
     case 'waiting':
       // One that failed or was removed since says that.

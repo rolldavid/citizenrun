@@ -614,7 +614,7 @@ describe('a private chat on this device', () => {
     expect(open.chats.discard).toHaveBeenCalledWith({ message: FIRST });
   });
 
-  it('says of one that went once more by itself that it was sent again, and asks for nothing', async () => {
+  it('says nothing of one that went once more by itself, and asks for nothing', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
       chats: [known],
       lines: [
@@ -623,7 +623,7 @@ describe('a private chat on this device', () => {
       ],
     });
     const { data } = await render(open);
-    expect(data().seal?.standing).toEqual({ [FIRST]: 'wentAgain', [SECOND]: 'maybeUnread' });
+    expect(data().seal?.standing).toEqual({ [SECOND]: 'maybeUnread' });
     expect(data().messages.items[0]?.onRetry).toBeNull();
   });
 

@@ -31,7 +31,6 @@ export const sealed = {
     waiting: 'Waiting to send',
     unreadable: "This message can't be shown.",
     maybeUnread: 'May not have been read',
-    wentAgain: 'Sent again',
     again: 'Send again',
     invalid: "This message can't be sent as it is.",
   },
