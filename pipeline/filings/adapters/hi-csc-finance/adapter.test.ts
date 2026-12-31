@@ -8,13 +8,18 @@ import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { ParseContext } from '../../types.ts';
 import {
   HI_CSC_AFFIDAVIT_URL,
+  HI_CSC_EXPENDITURE_AFFIDAVIT_SELECT,
+  HI_CSC_EXPENDITURE_AFFIDAVIT_URL,
   HI_CSC_FINANCE_SOURCE_ID,
   HI_CSC_ORG_REPORTS_URL,
   createHiCscFinance,
+  extractHiElectionYear,
+  joinHiEarlyToNominations,
   normaliseHiOfficeLabel,
   parseHiCscFinance,
   sanitizeHiCscRows,
 } from './adapter.ts';
+import { parseHiBallotLegalNamesHtml } from './ballot-legal-names.ts';
 
 function buildParseContext(): ParseContext {
   return {
@@ -167,6 +172,7 @@ describe('hi-csc-finance adapter', () => {
 
     const fetcher = fakeStreamFetcher({
       [HI_CSC_AFFIDAVIT_URL]: JSON.stringify(affidavitRows),
+      [HI_CSC_EXPENDITURE_AFFIDAVIT_URL]: JSON.stringify([]),
       [HI_CSC_ORG_REPORTS_URL]: JSON.stringify(orgReportRows),
     });
     const bucket = createMemoryBucket();
@@ -276,5 +282,174 @@ describe('hi-csc-finance adapter', () => {
     await expect(
       createHiCscFinance({ fetcher: challengedFetcher }).fetch({ run, parse, previous: null }),
     ).rejects.toThrow(FilingFetchError);
+  });
+
+  it('observes 3fbc-bviy expenditure affidavits independently with strict $select, keeps election=2026 from spilling to 2028, and preserves multi-contest reg_no rows', async () => {
+    // Explicit election: '2026' must take precedence over election_period: '2026-2028'.
+    expect(extractHiElectionYear('2026', '2026-2028', null, 2026)).toBe(2026);
+    expect(extractHiElectionYear('', '2026-2028', null, 2026)).toBe(2028);
+
+    const requestedUrls: string[] = [];
+    const expenditureRows = [
+      {
+        reg_no: 'CC30001',
+        candidate_name: 'Rivera, Alice',
+        office: 'Senate',
+        district: '18',
+        county: null,
+        election: '2026',
+        election_period: '2026-2028',
+        affidavit_filing_date: '2026-03-10T00:00:00.000',
+        expenditure_limit_per_election: '50000',
+      },
+      // Same reg_no spanning a second contest must NOT be dropped.
+      {
+        reg_no: 'CC30001',
+        candidate_name: 'Rivera, Alice',
+        office: 'House',
+        district: '35',
+        county: null,
+        election: '2026',
+        election_period: '2026-2028',
+        affidavit_filing_date: '2026-03-15T00:00:00.000',
+        expenditure_limit_per_election: '25000',
+      },
+    ];
+    const orgReportRows = [
+      {
+        reg_no: 'CC30001',
+        candidate_name: 'Rivera, Alice',
+        office: 'Senate',
+        district: '18',
+        election: '2026',
+        election_period: '2026-2028',
+        statement_of_intent_filing_date: '2026-04-02T00:00:00.000',
+        status: 'Active',
+      },
+    ];
+
+    const records = sanitizeHiCscRows({
+      affidavitRows: [],
+      expenditureAffidavitRows: expenditureRows,
+      orgReportRows,
+      minYear: 2026,
+    });
+
+    // All 3 independent records preserved: Senate 18 expenditure_affidavit, Senate 18 org_report, House 35 expenditure_affidavit.
+    expect(records).toHaveLength(3);
+    const senExp = records.find(
+      (r) => r.office === 'Senate' && r.district === '18' && r.kind === 'expenditure_affidavit',
+    );
+    const senOrg = records.find(
+      (r) => r.office === 'Senate' && r.district === '18' && r.kind === 'org_report',
+    );
+    const houseExp = records.find(
+      (r) => r.office === 'House' && r.district === '35' && r.kind === 'expenditure_affidavit',
+    );
+    expect(senExp?.electionYear).toBe(2026);
+    expect(senExp?.filedOn).toBe('2026-03-10');
+    expect(senExp?.expenditureLimitPerElection).toBe('50000');
+    expect(senOrg?.electionYear).toBe(2026);
+    expect(senOrg?.filedOn).toBe('2026-04-02');
+    expect(houseExp?.electionYear).toBe(2026);
+    expect(houseExp?.filedOn).toBe('2026-03-15');
+
+    // Verify fetchHiCscFinance requests 3fbc-bviy with strict allowlisted $select and transientStream: true.
+    const spyStream: Fetcher['stream'] = async (req, consume) => {
+      requestedUrls.push(req.url);
+      expect(req.transientStream).toBe(true);
+      const payload = req.url.startsWith(HI_CSC_EXPENDITURE_AFFIDAVIT_URL)
+        ? JSON.stringify(expenditureRows)
+        : req.url.startsWith(HI_CSC_ORG_REPORTS_URL)
+          ? JSON.stringify(orgReportRows)
+          : JSON.stringify([]);
+      const body = Readable.from([Buffer.from(payload, 'utf8')]);
+      const outcome = await consume(body, {
+        status: 200,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: null,
+      });
+      return {
+        kind: 'streamed',
+        status: 200,
+        finalUrl: req.url,
+        bytes: Buffer.byteLength(payload, 'utf8'),
+        aborted: outcome === 'abort',
+      };
+    };
+    const spyFetcher = { stream: spyStream } as unknown as Fetcher;
+
+    const bucket = createMemoryBucket();
+    const parse = buildParseContext();
+    const run = fixtureContext({ bucket, fetcher: spyFetcher, now: new Date(parse.checkedAt) });
+    const snap = await createHiCscFinance({ fetcher: spyFetcher }).fetch({
+      run,
+      parse,
+      previous: null,
+    });
+    expect(snap).not.toBeNull();
+    const expReqUrl = requestedUrls.find((u) => u.startsWith(HI_CSC_EXPENDITURE_AFFIDAVIT_URL));
+    expect(expReqUrl).toBeDefined();
+    expect(decodeURIComponent(expReqUrl ?? '')).toContain(
+      `$select=${HI_CSC_EXPENDITURE_AFFIDAVIT_SELECT.join(',')}`,
+    );
+  });
+
+  it('joins early CSC affidavits and intentions to ballot/legal nominations strictly by (contest, cycle, exactNameTokenSet) and holds non-exact rows as review leads', () => {
+    const html = `<html><head><title>2026 Ballot and Legal Names</title></head><body>
+      <h1>2026 Ballot and Legal Names</h1>
+      <table>
+        <tr><th>Contests</th><th>Party</th><th>Ballot Name</th><th>Legal Name</th></tr>
+        <tr><td>State Senator, Dist 12</td><td>DEMOCRATIC</td><td>RIVERA, Alice</td><td>RIVERA, Alice</td></tr>
+        <tr><td>Honolulu City Council, District IV</td><td>NONPARTISAN SPECIAL</td><td>PATEL, Jordan</td><td>PATEL, Jordan Kai</td></tr>
+      </table>
+    </body></html>`;
+    const nominations = parseHiBallotLegalNamesHtml(html, { expectedYear: 2026 }).rows;
+
+    const earlyRecords = sanitizeHiCscRows({
+      affidavitRows: [],
+      expenditureAffidavitRows: [
+        {
+          reg_no: 'CC40001',
+          candidate_name: 'Alice Rivera',
+          office: 'Senate',
+          district: '12',
+          election: '2026',
+          affidavit_filing_date: '2026-02-14T00:00:00.000',
+        },
+        {
+          reg_no: 'CC40002',
+          candidate_name: 'Jordan Kai Patel',
+          office: 'Honolulu Council',
+          district: '4',
+          county: 'Honolulu',
+          election: '2026',
+          affidavit_filing_date: '2026-02-20T00:00:00.000',
+        },
+        {
+          reg_no: 'CC40003',
+          candidate_name: 'Devon Carter',
+          office: 'Senate',
+          district: '12',
+          election: '2026',
+          affidavit_filing_date: '2026-02-25T00:00:00.000',
+        },
+      ],
+      orgReportRows: [],
+      minYear: 2026,
+    });
+
+    const joined = joinHiEarlyToNominations(earlyRecords, nominations);
+    expect(joined.matched).toHaveLength(2);
+    expect(joined.matched.every((m) => m.affidavitOnly)).toBe(true);
+    expect(joined.matched.find((m) => m.early.regNo === 'CC40001')?.matchedVia).toBe('ballot_name');
+    expect(joined.matched.find((m) => m.early.regNo === 'CC40002')?.matchedVia).toBe('legal_name');
+
+    expect(joined.reviewLeads).toHaveLength(1);
+    expect(joined.reviewLeads[0]?.early.regNo).toBe('CC40003');
+    expect(joined.reviewLeads[0]?.reason).toBe('no_exact_name_token_match');
   });
 });

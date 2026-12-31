@@ -54,7 +54,70 @@ const fields = [
 const divider = ' … ';
 const dayMs = 86400000;
 const blank =
-  /\b(vacant|vacancy|pending|unfilled|unknown|none|former|resigned|deceased|interim|acting|appointed|tbd|elect|office|audit|associates|council|supervisor|commissioner|tax|collector|treasurer|borough|township|county|secretary|auditor|berkheimer|keystone\s+collections?|jordan\s+tax|hab[-\s]?dlt|portnoff|muniservices|collections?\s+(?:bureau|agency)|bureau)\b/i;
+  /\b(vacant|vacancy|pending|unfilled|unknown|none|former|resigned|deceased|interim|acting|appointed|tbd|elect|office|audit|associates|council|supervisor|commissioner|tax|collector|treasurer|borough|township|county|secretary|auditor|keystone\s+(?:munic[ai]?p[ae]?l\s+)?collections?|pennsylvania\s+munic[ai]?p[ae]?l\s+services?|pa\.?\s+munic[ai]?p[ae]?l\s+services?|jordan\s+tax|hab[-\s]?dlt|portnoff|muniservices|collections?\s+(?:bureau|agency)|municipal\s+collections?)\b/i;
+
+const TAX_COLLECTION_FIRM_SURNAME = /\b(?:berkheimer|bureau)\b/iu;
+const FIRM_CONTEXT_WORDS =
+  /\b(?:collections?|tax|agency|associates?|municipal|service|services|earned\s+income|inc\.?|llc|llp|corp\.?|company|group|firm|office)\b/iu;
+const SURNAME_CAMEL_PREFIXES: ReadonlySet<string> = new Set([
+  'mc',
+  'mac',
+  'de',
+  'di',
+  'da',
+  'la',
+  'le',
+  'du',
+  'st',
+  'van',
+  'von',
+  'fitz',
+  'el',
+  'al',
+]);
+
+/**
+ * Normalizes a raw PA DCED NAME cell before person parsing:
+ * - rejects known tax-collection firms (including misspelled Keystone Municipal Collections and
+ *   Pennsylvania Municipal Service);
+ * - strips trailing titles appended behind a person's name (`Tax Collector`, `CPA`, `Elected`);
+ * - splits two name words concatenated without a space (e.g. `AlexSample` -> `Alex Sample`,
+ *   `J.Sample` -> `J. Sample`) while preserving compound surnames (`McDonald`, `DeLuca`, etc.).
+ */
+export function normalizePaOfficialNameCell(raw: string): string {
+  let text = words(raw);
+  if (text === '') return '';
+  if (
+    /\b(?:keystone\s+(?:munic[ai]?p[ae]?l\s+)?collections?|pennsylvania\s+munic[ai]?p[ae]?l\s+services?|pa\.?\s+munic[ai]?p[ae]?l\s+services?)\b/iu.test(
+      text,
+    )
+  ) {
+    return text;
+  }
+  // Strip trailing office/credential/status suffixes written behind a person's name, only when
+  // preceded by a name token so standalone placeholders ("Tax Collector", "Elected") stay rejected.
+  const strippedTrailing = text
+    .replace(/(?:,\s*|\s+[-–—]\s*|\s+\(|\s+)(?:tax\s+collector|c\.?p\.?a\.?|elected)\)?$/iu, '')
+    .trim();
+  if (strippedTrailing !== '' && /[A-Za-z]{2,}/u.test(strippedTrailing)) {
+    text = strippedTrailing;
+  }
+  // Split period-joined initial + surname (`J.Sample` -> `J. Sample`).
+  text = text.replace(/\b([A-Z]\.)([A-Z][a-z]{2,})\b/gu, '$1 $2');
+  // Split single concatenated FirstLast camelCase token (`AlexSample` -> `Alex Sample`) while
+  // preserving compound surnames like `McDonald`, `MacArthur`, `DeLuca`, `VanHorn`.
+  if (!text.includes(' ') && !text.includes(',')) {
+    const joined = /^([A-Z][a-z]{1,})([A-Z][a-z]{2,})$/u.exec(text);
+    if (
+      joined?.[1] !== undefined &&
+      joined[2] !== undefined &&
+      !SURNAME_CAMEL_PREFIXES.has(joined[1].toLowerCase())
+    ) {
+      text = `${joined[1]} ${joined[2]}`;
+    }
+  }
+  return text;
+}
 
 function firstMonday(year: number) {
   const first = new Date(Date.UTC(year, 0, 1));
@@ -467,11 +530,17 @@ export function paRosterEvidence(
   const current = editedInCurrentCycle;
   const council =
     kind === borough && role.role === 'Council' ? paCouncil(county, id, base, day) : null;
-  const person = officialName(name);
+  const cleanedName = normalizePaOfficialNameCell(name);
+  const person = officialName(cleanedName);
+  const isTaxFirmSurname =
+    person.holder !== null &&
+    TAX_COLLECTION_FIRM_SURNAME.test(person.holder.full) &&
+    (role.role === 'Tax Collector' || FIRM_CONTEXT_WORDS.test(name));
   if (
     !person.holder?.first ||
     !person.holder.last ||
     blank.test(person.holder.full) ||
+    isTaxFirmSurname ||
     (person.role !== null && /^acting\b/iu.test(person.role))
   )
     return null;

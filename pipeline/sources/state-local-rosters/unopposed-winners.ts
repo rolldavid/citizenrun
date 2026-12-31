@@ -51,7 +51,8 @@ export type CancellationNoticeFormat =
   | 'co-cancellation'
   | 'ok-unopposed'
   | 'md-municipal-cancellation'
-  | 'id-nez-perce-unopposed';
+  | 'id-nez-perce-unopposed'
+  | 'mo-st-charles-non-election';
 
 export type UnopposedSourceFormat =
   ExplicitUnopposedFormat | 'set-subtraction' | CancellationNoticeFormat;
@@ -2172,6 +2173,12 @@ const NOTICE_SPECS: Readonly<Record<CancellationNoticeFormat, NoticeSpec>> = {
     statutoryBasis: 'Idaho Code 34-1407 / 50-405 (Unopposed / Non-Election Winner Declaration)',
     triggerPattern:
       /\b(?:nez\s+perce|unopposed|elected\s+without\s+(?:an?\s+)?election|no\s+election\s+(?:required|held)|non[-\s]?election|declared\s+elected)\b/iu,
+  },
+  'mo-st-charles-non-election': {
+    state: 'MO',
+    format: 'mo-st-charles-non-election',
+    statutoryBasis: 'RSMo 115.124 (Filing-Stage Non-Election Notice)',
+    triggerPattern: /\b(?:non[-\s]?election|no\s+election|115\.124)\b/iu,
   },
 };
 
@@ -4869,4 +4876,535 @@ export function mergeNezPerceUnopposedPapers(
   }
 
   return { winners, vacancies, rejected, strippedPiiCount };
+}
+
+// --- Missouri St. Charles Non-Election & Callaway Historical Access Hold (`CR-96`) --------------
+
+export type MoHeldHostEntry = {
+  readonly host: string;
+  readonly county: string;
+  readonly reason: string;
+  readonly allowLiveFetch: false;
+  readonly allowAlternateRoute: false;
+};
+
+/**
+ * Normalized hostname registry for Missouri election hosts placed on access hold.
+ * Keyed strictly by normalized hostname (independent of the county label field) so nonstandard
+ * labels like `"Callaway County, results page"` can NEVER bypass a historical warning.
+ */
+export const MO_HELD_ELECTION_HOSTS: Readonly<Record<string, MoHeldHostEntry>> = Object.freeze({
+  'callawaycountyclerk.com': {
+    host: 'callawaycountyclerk.com',
+    county: 'Callaway',
+    reason:
+      'Historical Part 9 access warning on results index (suspected challenge/parked host); block all live fetches and alternate routes pending review.',
+    allowLiveFetch: false,
+    allowAlternateRoute: false,
+  },
+});
+
+/** Normalizes a URL or host string to bare lowercase hostname without `www.` for access-hold checks. */
+export function normalizeMoElectionHost(urlOrHost: string): string {
+  const trimmed = urlOrHost.trim();
+  if (trimmed === '') return '';
+  try {
+    const parsed = new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`);
+    return parsed.hostname.toLowerCase().replace(/^www\./u, '');
+  } catch {
+    return trimmed
+      .toLowerCase()
+      .replace(/^https?:\/\//u, '')
+      .replace(/\/.*$/u, '')
+      .replace(/:\d+$/u, '')
+      .replace(/^www\./u, '');
+  }
+}
+
+/**
+ * Returns the active Missouri access-hold record when a URL or hostname is blocked (for example
+ * ANY request targeting `callawaycountyclerk.com`), regardless of county label formatting.
+ */
+export function getMoHeldElectionHost(urlOrHost: string): MoHeldHostEntry | null {
+  const host = normalizeMoElectionHost(urlOrHost);
+  if (host === '') return null;
+  if (host in MO_HELD_ELECTION_HOSTS) {
+    return MO_HELD_ELECTION_HOSTS[host] ?? null;
+  }
+  for (const [heldHost, entry] of Object.entries(MO_HELD_ELECTION_HOSTS)) {
+    if (host.endsWith(`.${heldHost}`)) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+/** True when live retrieval against the Missouri election URL or hostname is hard-blocked. */
+export function isMoElectionHostHeld(urlOrHost: string): boolean {
+  return getMoHeldElectionHost(urlOrHost) !== null;
+}
+
+export type MoStCharlesBoundSchoolRow = UnopposedWinnerRecord & {
+  readonly targetSlug: string;
+  readonly unitKey: string;
+  readonly locator: string;
+  /** Printed listing order on page 17; NEVER a permanent seat number. */
+  readonly printedOrder: number;
+  readonly permanentSeatNumber: null;
+  readonly verificationPending: readonly string[];
+};
+
+export type MoBlockedNonElectionRow = {
+  readonly jurisdiction: string;
+  readonly officeTitle: string;
+  readonly candidateName: string | null;
+  readonly locator: string;
+  readonly printedOrder: number;
+  readonly termYears: number | null;
+  readonly blockReason:
+    | 'electorate_and_subdistrict_unresolved_owner_hold'
+    | 'rsmo_115_124_post_withdrawal_ineligible'
+    | 'held_host_blocked';
+  readonly detail: string;
+};
+
+export type MoStCharlesNonElectionResult = UnopposedEngineResult & {
+  readonly boundSchoolPositions: readonly MoStCharlesBoundSchoolRow[];
+  readonly blockedRows: readonly MoBlockedNonElectionRow[];
+};
+
+const MO_NON_ELECTION_SECTION_RE =
+  /^\s*(?:non[-\s]?election(?:\s+section|\s+notices?)?|no\s+election\s+required)\b/iu;
+const MO_WENTZVILLE_RE = /\bwentzville\s+r[-\s]?iv\b/iu;
+const MO_PWSD_WATER_RE = /\b(?:public\s+water\s+supply\s+district|pwsd)\b/iu;
+const MO_TERM_YEARS_RE = /\b(\d+|one|two|three|four|five|six)[-\s]?year(?:\s+term)?\b/iu;
+const MO_TERM_WORDS: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+};
+
+function parseMoTermYears(text: string): number | null {
+  const m = MO_TERM_YEARS_RE.exec(text);
+  if (m?.[1] === undefined) return null;
+  const tok = m[1].toLowerCase();
+  if (tok in MO_TERM_WORDS) return MO_TERM_WORDS[tok] ?? null;
+  const n = Number(tok);
+  return Number.isInteger(n) && n >= 1 && n <= 6 ? n : null;
+}
+
+/**
+ * Parses the dedicated St. Charles County filing packet Non-Election section (e.g. page 17) under
+ * RSMo § 115.124:
+ * - Blocks immediately if `opts.sourceUrl` targets a held Missouri host (e.g. `callawaycountyclerk.com`).
+ * - Binds verified school-district non-election rows (such as the 3 Wentzville R-IV School District
+ *   three-year positions) to their canonical school slug with exact page/line locators and printed
+ *   order (`permanentSeatNumber: null`), flagging final notice / oath / seating verification.
+ * - HARD-BLOCKS Public Water Supply District rows (e.g. PWSD #2 director) from promotion because
+ *   electorate and subdistrict remain unconfirmed (`CR-33` / `DN-87` owner-only hold).
+ * - Enforces RSMo § 115.124: if `initialQualifiedCountsByDistrict` shows more candidates originally
+ *   filed than open seats (a later withdrawal reduced the list), rejects off-ballot declaration.
+ * - Strips all personal contact data in memory.
+ */
+export function parseMoStCharlesNonElectionSection(
+  rawText: string,
+  opts: {
+    readonly electionDate: string;
+    readonly sourceUrl: string;
+    readonly pageNumber?: number;
+    /** Optional original-filer counts before any later withdrawal (RSMo § 115.124 guard). */
+    readonly initialQualifiedCountsByDistrict?: Readonly<Record<string, number>>;
+  },
+): MoStCharlesNonElectionResult {
+  const heldHost = getMoHeldElectionHost(opts.sourceUrl);
+  if (heldHost !== null) {
+    return {
+      winners: [],
+      vacancies: [],
+      rejected: [
+        {
+          contestKey: normalizeContestKey(heldHost.host),
+          officeTitle: `${heldHost.county} County`,
+          reason: 'policy_blocked_on_ballot',
+          detail: heldHost.reason,
+        },
+      ],
+      strippedPiiCount: 0,
+      boundSchoolPositions: [],
+      blockedRows: [
+        {
+          jurisdiction: `${heldHost.county} County`,
+          officeTitle: 'All contests',
+          candidateName: null,
+          locator: 'host-check',
+          printedOrder: 0,
+          termYears: null,
+          blockReason: 'held_host_blocked',
+          detail: heldHost.reason,
+        },
+      ],
+    };
+  }
+
+  const scrubbed = scrubPiiText(rawText);
+  let strippedPiiCount = scrubbed.strippedCount;
+  const page = opts.pageNumber ?? 17;
+  const electionDate = isValidIsoDate(opts.electionDate) ? opts.electionDate : null;
+  const statutoryBasis = NOTICE_SPECS['mo-st-charles-non-election'].statutoryBasis;
+
+  const lines = scrubbed.text.split(/\r?\n/u);
+  let inNonElectionSection = false;
+  let currentJurisdiction: string | null = null;
+  let currentKind: 'school' | 'water' | 'other' | null = null;
+  let currentTermYears: number | null = null;
+  let currentMagnitude = 1;
+  let currentOrder = 0;
+
+  type PendingCandidate = {
+    readonly jurisdiction: string;
+    readonly kind: 'school' | 'water' | 'other';
+    readonly termYears: number | null;
+    readonly magnitude: number;
+    readonly name: string;
+    readonly locator: string;
+    readonly printedOrder: number;
+  };
+  const pending: PendingCandidate[] = [];
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = words(lines[i] ?? '');
+    if (line === '') continue;
+
+    if (!inNonElectionSection) {
+      if (MO_NON_ELECTION_SECTION_RE.test(line)) {
+        inNonElectionSection = true;
+      }
+      continue;
+    }
+
+    // Detect district heading inside the Non-Election section
+    if (MO_WENTZVILLE_RE.test(line) || /\bschool\s+district\b/iu.test(line)) {
+      currentJurisdiction = line
+        .replace(/\s*\([^)]*\)\s*/gu, ' ')
+        .replace(/\s*[-–—:]\s*.*$/u, '')
+        .trim();
+      if (MO_WENTZVILLE_RE.test(line)) {
+        currentJurisdiction = 'Wentzville R-IV School District';
+      }
+      currentKind = 'school';
+      currentTermYears = parseMoTermYears(line);
+      const voteFor = /\b(?:vote\s+for|elect|seats?|openings?)\s*:?\s*(\d+)\b/iu.exec(line);
+      currentMagnitude = voteFor?.[1] !== undefined ? Number(voteFor[1]) : 3;
+      currentOrder = 0;
+      continue;
+    }
+
+    if (MO_PWSD_WATER_RE.test(line)) {
+      currentJurisdiction = line
+        .replace(/\s*\([^)]*\)\s*/gu, ' ')
+        .replace(/\s*[-–—:]\s*.*$/u, '')
+        .trim();
+      currentKind = 'water';
+      currentTermYears = parseMoTermYears(line);
+      const voteFor = /\b(?:vote\s+for|elect|seats?|openings?)\s*:?\s*(\d+)\b/iu.exec(line);
+      currentMagnitude = voteFor?.[1] !== undefined ? Number(voteFor[1]) : 1;
+      currentOrder = 0;
+      continue;
+    }
+
+    if (currentJurisdiction === null || currentKind === null) continue;
+
+    // Sub-header specifying term or role only (e.g. "Board Member - 3 Year Term (Vote for 3)")
+    if (/^(?:board\s+(?:of\s+education|member|of\s+directors)|director|trustee)\b/iu.test(line)) {
+      const years = parseMoTermYears(line);
+      if (years !== null) currentTermYears = years;
+      const voteFor = /\b(?:vote\s+for|elect|seats?|openings?)\s*:?\s*(\d+)\b/iu.exec(line);
+      if (voteFor?.[1] !== undefined) currentMagnitude = Number(voteFor[1]);
+      continue;
+    }
+
+    if (isExcludedFilerStatus(line)) continue;
+    if (containsPii(line)) {
+      strippedPiiCount += 1;
+      continue;
+    }
+
+    const cleanedName = words(
+      line
+        .replace(/^\d+[.)]\s*/u, '')
+        .replace(/\s*[-–—|]\s*(?:3|three|2|two|1|one)[-\s]?year(?:\s+term)?.*$/iu, '')
+        .replace(/\s*\((?:incumbent|non-?election|unopposed|3[-\s]?year(?:\s+term)?)\)\s*$/iu, ''),
+    );
+    const parsedHolder = holderName(cleanedName);
+    if (parsedHolder === null) continue;
+
+    currentOrder += 1;
+    pending.push({
+      jurisdiction: currentJurisdiction,
+      kind: currentKind,
+      termYears: parseMoTermYears(line) ?? currentTermYears,
+      magnitude: currentMagnitude,
+      name: parsedHolder.full,
+      locator: `p${String(page)} L${String(i + 1)}`,
+      printedOrder: currentOrder,
+    });
+  }
+
+  const winners: UnopposedWinnerRecord[] = [];
+  const vacancies: VacancySignal[] = [];
+  const rejected: RejectedContest[] = [];
+  const boundSchoolPositions: MoStCharlesBoundSchoolRow[] = [];
+  const blockedRows: MoBlockedNonElectionRow[] = [];
+
+  for (const item of pending) {
+    // Hard-block PWSD / water rows under CR-33 / DN-87 owner-only & subdistrict hold
+    if (item.kind === 'water') {
+      blockedRows.push({
+        jurisdiction: item.jurisdiction,
+        officeTitle: `${item.jurisdiction} Board of Directors`,
+        candidateName: item.name,
+        locator: item.locator,
+        printedOrder: item.printedOrder,
+        termYears: item.termYears,
+        blockReason: 'electorate_and_subdistrict_unresolved_owner_hold',
+        detail:
+          'Public Water Supply District non-election row blocked: electorate and subdistrict unresolved (owner-only hold).',
+      });
+      rejected.push({
+        contestKey: normalizeContestKey(item.jurisdiction),
+        officeTitle: `${item.jurisdiction} Board of Directors`,
+        reason: 'policy_blocked_on_ballot',
+        detail:
+          'Water district non-election row blocked pending electorate and subdistrict verification.',
+      });
+      continue;
+    }
+
+    // RSMo § 115.124 withdrawal guard: if initial qualified count exceeded open seats, a later
+    // withdrawal cannot qualify the race for non-election cancellation.
+    const distKey = normalizeContestKey(item.jurisdiction);
+    const initialCount =
+      opts.initialQualifiedCountsByDistrict?.[item.jurisdiction] ??
+      opts.initialQualifiedCountsByDistrict?.[distKey];
+    if (initialCount !== undefined && initialCount > item.magnitude) {
+      blockedRows.push({
+        jurisdiction: item.jurisdiction,
+        officeTitle: `${item.jurisdiction} Board of Education`,
+        candidateName: item.name,
+        locator: item.locator,
+        printedOrder: item.printedOrder,
+        termYears: item.termYears,
+        blockReason: 'rsmo_115_124_post_withdrawal_ineligible',
+        detail: `RSMo 115.124 bars non-election after ${String(initialCount)} initial filers exceeded ${String(item.magnitude)} open seats.`,
+      });
+      rejected.push({
+        contestKey: distKey,
+        officeTitle: `${item.jurisdiction} Board of Education`,
+        reason: 'contested_exceeds_magnitude',
+        detail: `Initial filer count (${String(initialCount)}) exceeded magnitude (${String(item.magnitude)}); later withdrawal cannot trigger RSMo 115.124.`,
+      });
+      continue;
+    }
+
+    const isWentzville = MO_WENTZVILLE_RE.test(item.jurisdiction);
+    const targetSlug = isWentzville
+      ? 'mo-wentzville-r-iv-school-district-board-of-education'
+      : `mo-${distKey.replace(/\s+/gu, '-')}-board-of-education`;
+    const unitKey = isWentzville ? 'census:203375' : 'unknown';
+
+    const record = buildWinnerRecord({
+      path: 'cancellation_notice',
+      state: 'MO',
+      county: 'St. Charles County',
+      jurisdiction: item.jurisdiction,
+      officeTitle: `${item.jurisdiction} Board of Education`,
+      seat: null,
+      electionDate,
+      candidateName: item.name,
+      party: null,
+      magnitude: item.magnitude,
+      termYears: item.termYears,
+      districtCategory: 'school',
+      statusFlag: 'Non-Election - Filing Stage (Verify Final Notice & Qualification)',
+      sourceFormat: 'mo-st-charles-non-election',
+      statutoryBasis,
+      sourceUrl: opts.sourceUrl,
+    });
+    if (record !== null) {
+      winners.push(record);
+      boundSchoolPositions.push({
+        ...record,
+        targetSlug,
+        unitKey,
+        locator: item.locator,
+        printedOrder: item.printedOrder,
+        permanentSeatNumber: null,
+        verificationPending: ['final_notice_by_april_1', 'oath_and_seating', 'organizing_meeting'],
+      });
+    }
+  }
+
+  return {
+    winners,
+    vacancies,
+    rejected,
+    strippedPiiCount,
+    boundSchoolPositions,
+    blockedRows,
+  };
+}
+
+export type MoCallawayOcrPageInput = {
+  readonly physicalPage: number;
+  readonly logicalReportPage: number;
+  readonly side: 'left' | 'right';
+  readonly contestTitle: string;
+  readonly termYears: number | null;
+  readonly magnitude: number | null;
+  readonly candidateNames: readonly string[];
+};
+
+export type MoCallawayOcrDeduplicatedContest = {
+  readonly contestKey: string;
+  readonly electionDate: string | null;
+  readonly logicalReportPage: number;
+  readonly side: 'left' | 'right';
+  readonly contestTitle: string;
+  readonly termYears: number | null;
+  readonly magnitude: number | null;
+  readonly candidates: readonly string[];
+  readonly duplicatePhysicalPagesSkipped: readonly number[];
+  readonly needsVisualReview: boolean;
+  /** County subtotal slice only: never establishes multi-county vacancies or winners. */
+  readonly countySliceOnly: true;
+  readonly promotableToWinner: false;
+  readonly createsPermanentExtraBoardSeats: false;
+};
+
+const EVENT_HEADING_DATE_RE =
+  /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(20\d{2})\b/iu;
+
+const MO_MONTHS: Readonly<Record<string, string>> = {
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+};
+
+/**
+ * Offline historical OCR deduplication control for Callaway County two-column scans (`CR-96`):
+ * - Parses election date ONLY from the clerk event heading/link text (ignoring printer filename
+ *   timestamps like `BP-70C31_20250411_152941.pdf` and upload path folders like `/2025/03/`).
+ * - Deduplicates repeated physical pages (e.g. 2025 physical pages 1–2 recurring as pages 3–4)
+ *   by `(logicalReportPage, side, normalizedContestTitle, termYears)` so repeated names are read once.
+ * - Preserves separate full vs partial term contests (e.g. South Callaway FPD 6-year vs 2-year;
+ *   Fulton 58 School Board 3-year vs 1-year) without creating extra permanent board seats.
+ * - Flags empty OCR blocks as `needsVisualReview: true` (never zero filers) and keeps every row
+ *   `countySliceOnly: true`, `promotableToWinner: false`.
+ */
+export function deduplicateMoCallawayHistoricalOcr(input: {
+  readonly eventHeadingText: string;
+  readonly filename: string;
+  readonly blocks: readonly MoCallawayOcrPageInput[];
+}): {
+  readonly electionDate: string | null;
+  readonly ignoredPrinterTimestamp: boolean;
+  readonly contests: readonly MoCallawayOcrDeduplicatedContest[];
+  readonly skippedDuplicateBlockCount: number;
+  readonly emptyBlocksNeedingVisualReview: number;
+} {
+  const headingMatch = EVENT_HEADING_DATE_RE.exec(input.eventHeadingText);
+  let electionDate: string | null = null;
+  if (
+    headingMatch?.[1] !== undefined &&
+    headingMatch[2] !== undefined &&
+    headingMatch[3] !== undefined
+  ) {
+    const mm = MO_MONTHS[headingMatch[1].toLowerCase()];
+    if (mm !== undefined) {
+      electionDate = `${headingMatch[3]}-${mm}-${headingMatch[2].padStart(2, '0')}`;
+    }
+  }
+  const ignoredPrinterTimestamp = /\d{8}_\d{6}/u.test(input.filename);
+
+  const byKey = new Map<
+    string,
+    {
+      readonly block: MoCallawayOcrPageInput;
+      readonly candidates: string[];
+      readonly skippedPages: number[];
+    }
+  >();
+
+  let skippedDuplicateBlockCount = 0;
+
+  for (const block of input.blocks) {
+    const normTitle = normalizeContestKey(block.contestTitle);
+    const key = `${String(block.logicalReportPage)}|${block.side}|${normTitle}|${String(block.termYears ?? '')}`;
+    const existing = byKey.get(key);
+    if (existing !== undefined) {
+      skippedDuplicateBlockCount += 1;
+      existing.skippedPages.push(block.physicalPage);
+      continue;
+    }
+
+    const cleanNames: string[] = [];
+    const seenNames = new Set<string>();
+    for (const rawName of block.candidateNames) {
+      const cleaned = cleanCandidateName(rawName);
+      if (cleaned === null) continue;
+      const lower = cleaned.toLowerCase();
+      if (seenNames.has(lower)) continue;
+      seenNames.add(lower);
+      cleanNames.push(cleaned);
+    }
+
+    byKey.set(key, {
+      block,
+      candidates: cleanNames,
+      skippedPages: [],
+    });
+  }
+
+  const contests: MoCallawayOcrDeduplicatedContest[] = [];
+  let emptyBlocksNeedingVisualReview = 0;
+
+  for (const [contestKey, entry] of byKey) {
+    const needsVisualReview = entry.candidates.length === 0;
+    if (needsVisualReview) emptyBlocksNeedingVisualReview += 1;
+    contests.push({
+      contestKey,
+      electionDate,
+      logicalReportPage: entry.block.logicalReportPage,
+      side: entry.block.side,
+      contestTitle: words(entry.block.contestTitle),
+      termYears: entry.block.termYears,
+      magnitude: entry.block.magnitude,
+      candidates: entry.candidates,
+      duplicatePhysicalPagesSkipped: entry.skippedPages,
+      needsVisualReview,
+      countySliceOnly: true,
+      promotableToWinner: false,
+      createsPermanentExtraBoardSeats: false,
+    });
+  }
+
+  return {
+    electionDate,
+    ignoredPrinterTimestamp,
+    contests,
+    skippedDuplicateBlockCount,
+    emptyBlocksNeedingVisualReview,
+  };
 }

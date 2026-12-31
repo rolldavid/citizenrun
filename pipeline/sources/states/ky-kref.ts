@@ -41,17 +41,23 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
-import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
+import {
+  KY_EXEMPTION_HOLD_THRESHOLD_CENTS,
+  STATE_MONEY_FIRST_YEAR,
+  validateNoReportMark,
+} from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
   ContributorCategory,
+  HeldNoReportMark,
   StateAdapterEntry,
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
   StateFiler,
   StateMoneyAdapter,
+  StateNoReportRegisterMark,
 } from '../../money/state/types.ts';
 
 export const KY_DATASET_ID = 'ky-kref-cf';
@@ -65,6 +71,10 @@ export const KY_SEARCH_PAGE = `${KY_BASE}/AllContributors`;
 export const KY_ELECTION_DATES_URL = `${KY_BASE}/GetAllElectionDates`;
 /** The address the page's Export control requests. */
 export const KY_EXPORT_URL = `${KY_BASE}/ExportContributors`;
+/** Candidate search export (includes `Exemption Status`, raised, spent; DN-231). */
+export const KY_EXPORT_SEARCH_URL = `${KY_BASE}/ExportSearch`;
+/** Statutory Kentucky KREF exemption threshold in cents ($5,000, KRS 121.180; DN-231). */
+export const KY_EXEMPTION_THRESHOLD_CENTS = KY_EXEMPTION_HOLD_THRESHOLD_CENTS;
 /** A list of the page's is a few kilobytes; an export of one office measured up to 2.6 MB on 2026-12-21. */
 export const KY_LIST_MAX_BYTES = 1_000_000;
 export const KY_MAX_BYTES = 500_000_000;
@@ -1189,3 +1199,141 @@ export const kyKrefEntry: StateAdapterEntry = {
   profile: kyKrefProfile,
   create: (classifier) => makeKyKrefAdapter({ classifier }),
 };
+
+// ---------------------------------------------------------------------------------------------
+// Per-person no-report marks from KREF ExportSearch (DN-231)
+
+/** A raw KREF candidate export row containing `Exemption Status` and optional totals. */
+export type KyKrefExportRow = Readonly<Record<string, string | number | null | undefined>>;
+
+function kyCell(row: KyKrefExportRow, ...keys: readonly string[]): string {
+  for (const key of keys) {
+    if (Object.hasOwn(row, key)) {
+      const value = row[key];
+      if (value !== null && value !== undefined) {
+        const text = String(value).trim();
+        if (text !== '') return text;
+      }
+    }
+  }
+  return '';
+}
+
+function kyCentsOpt(text: string): number | null {
+  if (text === '') return null;
+  const cleaned = text
+    .trim()
+    .replace(/^\$/u, '')
+    .replace(/(?<=\d),(?=\d)/gu, '');
+  try {
+    return parseCents(cleaned);
+  } catch (error) {
+    if (error instanceof AmountFormatError) return null;
+    throw error;
+  }
+}
+
+/** True when a KREF `Exemption Status` cell indicates the candidate declared exempt (< $5,000). */
+export function isKyExemptStatus(status: string): boolean {
+  const norm = status.trim().toUpperCase();
+  if (norm === '' || norm === 'N' || norm === 'NO' || norm === 'FALSE' || norm === 'NONE') {
+    return false;
+  }
+  if (/\b(?:NOT|NON)[\s-]*EXEMPT\b/u.test(norm) || /\bFULL\b/u.test(norm)) {
+    return false;
+  }
+  return norm === 'Y' || norm === 'YES' || norm === 'TRUE' || norm.includes('EXEMPT');
+}
+
+/**
+ * Parses Kentucky KREF candidate export rows (`ExportSearch` / `Exemption Status`, DN-231).
+ * CRITICAL TRAP: Any exempt candidate showing more than $5,000 (`> 500_000` cents) in either
+ * raised or spent totals is HELD (`reason: 'ky_exempt_over_threshold'`) and NEVER returned in
+ * `marks`. Valid exempt candidates produce structured per-person register marks with source URL
+ * and date (`precedence: 'person_register'`).
+ */
+export function parseKyKrefExemptionMarks(
+  rows: readonly KyKrefExportRow[],
+  opts: { readonly asOfDate: string; readonly sourceUrl?: string } = { asOfDate: '' },
+): {
+  readonly marks: StateNoReportRegisterMark[];
+  readonly held: HeldNoReportMark[];
+  readonly notExempt: number;
+} {
+  const marks: StateNoReportRegisterMark[] = [];
+  const held: HeldNoReportMark[] = [];
+  let notExempt = 0;
+  const sourceUrl = opts.sourceUrl ?? KY_EXPORT_SEARCH_URL;
+
+  for (const row of rows) {
+    const status = kyCell(row, 'Exemption Status', 'ExemptionStatus', 'exemption_status');
+    if (!isKyExemptStatus(status)) {
+      notExempt += 1;
+      continue;
+    }
+    const fullName = kyCell(row, 'Candidate Name', 'CandidateName', 'Name');
+    const first = kyCell(row, 'Candidate First Name', 'Recipient First Name', 'First Name');
+    const last = kyCell(row, 'Candidate Last Name', 'Recipient Last Name', 'Last Name');
+    const candidateName = oneSpace(fullName !== '' ? fullName : `${first} ${last}`);
+    if (candidateName === '') continue;
+
+    const electionDateRaw = kyCell(row, 'Election Date', 'ElectionDate', 'election_date');
+    const electionDate =
+      parseKyDate(electionDateRaw) ??
+      (IsoDateSchema.safeParse(electionDateRaw).success ? electionDateRaw : null);
+    const electionYearRaw = kyCell(row, 'Election Year', 'ElectionYear', 'Cycle');
+    const cycle =
+      electionDate !== null
+        ? Number.parseInt(electionDate.slice(0, 4), 10)
+        : /^\d{4}$/u.test(electionYearRaw)
+          ? Number.parseInt(electionYearRaw, 10)
+          : 0;
+    if (cycle < 1976 || cycle > 2100) continue;
+
+    const raisedCents = kyCentsOpt(
+      kyCell(row, 'Total Receipts', 'Total Raised', 'Receipts', 'Amount', 'TotalReceipts'),
+    );
+    const spentCents = kyCentsOpt(
+      kyCell(row, 'Total Expenditures', 'Total Spent', 'Disbursements', 'TotalExpenditures'),
+    );
+    const reportedAmountCents =
+      raisedCents === null && spentCents === null
+        ? null
+        : Math.max(raisedCents ?? 0, spentCents ?? 0);
+
+    const markDateRaw = kyCell(row, 'Filed Date', 'Date', 'As Of Date');
+    const markDate =
+      parseKyDate(markDateRaw) ??
+      (IsoDateSchema.safeParse(markDateRaw).success ? markDateRaw : null) ??
+      opts.asOfDate;
+
+    const officeText = oneSpace(kyCell(row, 'Office Sought', 'Office', 'OfficeSought')) || null;
+    const district = oneSpace(kyCell(row, 'Location', 'District')) || null;
+    const filerId = oneSpace(kyCell(row, 'Candidate ID', 'Filer ID', 'ID')) || null;
+
+    const mark: StateNoReportRegisterMark = {
+      state: 'KY',
+      kind: 'ky_kref_exemption',
+      filerId,
+      candidateName,
+      officeText,
+      district,
+      cycle,
+      reason: 'declared_under',
+      thresholdCents: KY_EXEMPTION_THRESHOLD_CENTS,
+      sourceUrl,
+      markDate,
+      printedMark: status,
+      precedence: 'person_register',
+      reportedAmountCents,
+    };
+
+    const verdict = validateNoReportMark(mark);
+    if (verdict.ok) {
+      marks.push(verdict.mark);
+    } else {
+      held.push(verdict.held);
+    }
+  }
+  return { marks, held, notExempt };
+}

@@ -29,7 +29,8 @@ aliases:
   # The FEC's party codes (https://www.fec.gov/campaign-finance-data/party-code-descriptions/,
   # read on 2026-12-05), each to the key of its description; a code whose description names no
   # party is under nonpartisan. NPP keeps its alias above, and D/C is not a label this file holds.
-  alaskan_independence: [aki]
+  alaskan_independence: [aki, alaskan independence]
+  alliance: [alliance]
   american_independent_conservative: [aic]
   american_independent: [aip]
   american: [amp]
@@ -38,7 +39,7 @@ aliases:
   citizens: [cit]
   commandments: [cmd]
   commonwealth_party_of_the_u_s: [cmp]
-  communist: [com]
+  communist: [communist]
   concerned_citizens_party_of_connecticut: [cnc]
   conservative: [crv]
   constitution: [con, constitution, constitution party of florida]
@@ -49,6 +50,7 @@ aliases:
   democratic_farmer_labor: [dfl]
   desert_green: [dgr]
   federalist: [fed]
+  forward: [fwd, forward]
   freedom_labor: [flp]
   freedom: [fre]
   george_wallace: [gwp]
@@ -97,27 +99,41 @@ aliases:
   taxpayers: [taxpayers]
   taxpayers_without_representation: [twr]
   theo_democratic: [thd]
-  u_s_labor: [lab]
+  u_s_labor: [u s labor]
   u_s_people_s: [usp]
   u_s_taxpayers: [ust]
-  united_citizen: [uc]
+  united_citizen: [uc, ucp, united citizen]
+  united_citizens: [united citizens]
   united: [uni]
   veterans: [vet]
   we_the_people: [wtp]
+  workers: [workers]
   working_families: [wor, wf, wfp, working families]
 state_aliases:
   AK:
-    alaskan_independence: [ai, aki]
+    alaskan_independence: [ai, aki, alp]
   CA:
     american_independent: [ai, aip]
     peace_and_freedom: [pf, paf, pfp]
   CO:
     independent: [uaf]
+  CT:
+    independent_party_of_connecticut: [independent party, ind]
   ND:
     democratic_nonpartisan_league: [npl, dnl]
+  NM:
+    forward: [fwd]
   NY:
     conservative: [c, con, crv]
+    independence: [independent party, ind, idp, independence]
     working_families: [wf, wor, wfp]
+  OR:
+    independent_party_of_oregon: [independent party, ind]
+  PA:
+    forward: [fwd]
+  SC:
+    constitution: [con]
+    united_citizen: [uc, ucp]
   VT:
     progressive: [p, prog, pro]
 nonpartisan:
@@ -165,6 +181,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: AKI Alaskan Independence Party
     retrieved_on: 2026-12-05
+  alliance:
+    name: Alliance Party
+    source_url: https://scvotes.gov/candidates/political-parties/
+    quote: Alliance Party
+    retrieved_on: 2026-12-30
   america_first:
     name: America First Party
     source_url: https://sos.nebraska.gov/sites/default/files/doc/news-releases/Secretary%20of%20State%20certifies%20two%20new%20political%20parties.pdf
@@ -275,6 +296,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: FED Federalist
     retrieved_on: 2026-12-05
+  forward:
+    name: Forward Party
+    source_url: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/political-parties
+    quote: FWD Forward Party
+    retrieved_on: 2026-12-30
   freedom:
     name: Freedom Party
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
@@ -335,11 +361,21 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: IGR Independent Green
     retrieved_on: 2026-12-05
+  independent_party_of_connecticut:
+    name: Independent Party of Connecticut
+    source_url: https://portal.ct.gov/sots/election-services/voter-information/political-parties
+    quote: Independent Party of Connecticut
+    retrieved_on: 2026-12-30
   independent_party_of_delaware:
     name: Independent Party of Delaware
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: IDE Independent Party of Delaware
     retrieved_on: 2026-12-05
+  independent_party_of_oregon:
+    name: Independent Party of Oregon
+    source_url: https://sos.oregon.gov/elections/Pages/political-parties.aspx
+    quote: Independent Party of Oregon
+    retrieved_on: 2026-12-30
   industrial_government:
     name: Industrial Government Party
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
@@ -580,6 +616,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: UC United Citizen
     retrieved_on: 2026-12-05
+  united_citizens:
+    name: United Citizens Party
+    source_url: https://scvotes.gov/candidates/political-parties/
+    quote: United Citizens Party
+    retrieved_on: 2026-12-30
   veterans:
     name: Veterans Party
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
@@ -590,3 +631,13 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: WTP We the People
     retrieved_on: 2026-12-05
+  workers:
+    name: Workers Party
+    source_url: https://scvotes.gov/candidates/political-parties/
+    quote: Workers Party
+    retrieved_on: 2026-12-30
+  working_families:
+    name: Working Families Party
+    source_url: https://elections.ny.gov/political-parties
+    quote: Working Families Party
+    retrieved_on: 2026-12-30

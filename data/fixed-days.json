@@ -2565,6 +2565,14 @@
     {
       "finder": "line",
       "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/midwest-township-reconcile.ts",
+      "state": "US",
+      "status": "law",
+      "notes": "Kansas township clerk handover after the November 2026 election, the second Monday of January."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
       "target": "pipeline/sources/state-local-rosters/plains-county-directories.ts",
       "state": "US",
       "status": "law",
@@ -3337,6 +3345,62 @@
       "state": "MN",
       "status": "law",
       "notes": "Example calendar year-end printed term date in Minnesota Iron Range township guard type annotation."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/filings/watched.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Start date for early-2027 Georgia and Maryland municipal election portal watch rules."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/sources/state-local-rosters/dakota-township-routing.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Recorded terms-of-use review date on Charles Mix County South Dakota township directory source declaration."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/sources/state-local-rosters/declared-elected-cancellations.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Recorded terms-of-use review date on Montana and Colorado election cancellation source declarations."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/sources/state-local-rosters/fl-zephyrhills-council.ts",
+      "state": "FL",
+      "status": "expected",
+      "notes": "Recorded terms-of-use review date on City of Zephyrhills council roster source declaration."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/sources/state-local-rosters/ma-ward-committees.ts",
+      "state": "MA",
+      "status": "expected",
+      "notes": "Recorded terms-of-use review date on Somerville ward committee source declaration."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/sources/state-local-rosters/midwest-township-reconcile.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Recorded terms-of-use review date on Riley County Kansas township results source declaration."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-30",
+      "target": "pipeline/sources/state-local-rosters/oh-township-service-reconcile.ts",
+      "state": "OH",
+      "status": "expected",
+      "notes": "Recorded terms-of-use review date on Ashtabula and Franklin County Ohio township directory source declarations."
     },
     {
       "finder": "line",

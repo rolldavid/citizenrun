@@ -1652,3 +1652,98 @@ it('retains unverified First Class Townships up to 15 seats, deduplicates Chair+
   ];
   expect(paSheet(report(sameSuffixDuplicate), today)).toBeNull();
 });
+
+it('keeps people with firm-like surnames outside tax collector, strips trailing titles, splits concatenated names, and rejects collection firms (DN-210)', () => {
+  // 12 synthetic kept-person patterns across Bureau/Berkheimer surnames, trailing titles
+  // (Tax Collector, CPA, Elected), and concatenated FirstLast / initial+last tokens.
+  const keptCases: readonly (readonly [
+    code: string,
+    title: string,
+    rawName: string,
+    expectedFull: string,
+    borough?: boolean,
+  ])[] = [
+    ['03', 'Supervisor', 'Alex Bureau', 'Alex Bureau'],
+    ['25', 'Elected Auditor', 'Jordan Berkheimer', 'Jordan Berkheimer'],
+    ['02', 'President / Chairperson', 'Casey Berkheimer', 'Casey Berkheimer'],
+    ['01', 'Mayor / Executive', 'Morgan Bureau', 'Morgan Bureau', true],
+    ['20', 'Tax Collector', 'Riley Sample, Tax Collector', 'Riley Sample'],
+    ['20', 'Tax Collector', 'Taylor Example Tax Collector', 'Taylor Example'],
+    ['25', 'Elected Auditor', 'Drew Sample, CPA', 'Drew Sample'],
+    ['25', 'Elected Auditor', 'Jamie Fixture C.P.A.', 'Jamie Fixture'],
+    ['03', 'Supervisor', 'Quinn Sample, Elected', 'Quinn Sample'],
+    ['03', 'Supervisor', 'Avery Example (Elected)', 'Avery Example'],
+    ['04', 'Supervisor', 'RobinSample', 'Robin Sample'],
+    ['04', 'Supervisor', 'J.Brooks', 'J. Brooks'],
+  ];
+
+  for (const [code, title, rawName, expectedFull, isBorough] of keptCases) {
+    const unitId = isBorough ? '010013' : '010015';
+    const unitName = isBorough ? 'SAMPLE BORO' : 'SAMPLE TWP';
+    const unitClass = isBorough ? 'Boroughs' : 'Second Class Townships';
+    const quote = [
+      'ALPHA',
+      unitId,
+      unitName,
+      unitClass,
+      code,
+      title,
+      rawName,
+      'Republican',
+      '2030',
+      '2026-03-21',
+    ].join(' … ');
+    const ev = paRosterEvidence(quote, today);
+    expect(ev, rawName).not.toBeNull();
+    expect(ev?.row.holder?.full, rawName).toBe(expectedFull);
+  }
+
+  // Compound surnames with standard prefixes (McDonald, DeLuca, VanHorn) are NOT split.
+  const compoundQuote = [
+    'ALPHA',
+    '010015',
+    'SAMPLE TWP',
+    'Second Class Townships',
+    '03',
+    'Supervisor',
+    'Casey McDonald',
+    'Republican',
+    '2030',
+    '2026-03-21',
+  ].join(' … ');
+  expect(paRosterEvidence(compoundQuote, today)?.row.holder?.full).toBe('Casey McDonald');
+
+  // Bureau and Berkheimer MUST still be refused when the office IS Tax Collector, and the three
+  // collection firm variants MUST always be refused (even on non-tax-collector posts).
+  const rejectedCases: readonly (readonly [code: string, title: string, rawName: string])[] = [
+    ['20', 'Tax Collector', 'Keystone Municipal Collections'],
+    ['20', 'Tax Collector', 'Keystone Municpal Collections'],
+    ['20', 'Tax Collector', 'Keystone Municipal Collection'],
+    ['20', 'Tax Collector', 'Pennsylvania Municipal Service'],
+    ['20', 'Tax Collector', 'Pennsylvania Municipal Services'],
+    ['20', 'Tax Collector', 'Jordan Berkheimer'],
+    ['20', 'Tax Collector', 'Alex Bureau'],
+    ['03', 'Supervisor', 'Keystone Municipal Collections'],
+    ['03', 'Supervisor', 'Keystone Municpal Collections'],
+    ['03', 'Supervisor', 'Pennsylvania Municipal Service'],
+    ['03', 'Supervisor', 'Berkheimer Associates'],
+    ['03', 'Supervisor', 'Collections Bureau'],
+    ['20', 'Tax Collector', 'Tax Collector'],
+  ];
+
+  for (const [code, title, rawName] of rejectedCases) {
+    const quote = [
+      'ALPHA',
+      '010015',
+      'SAMPLE TWP',
+      'Second Class Townships',
+      code,
+      title,
+      rawName,
+      '',
+      '2030',
+      '2026-03-21',
+    ].join(' … ');
+    expect(paRosterEvidence(quote, today), `${title}: ${rawName}`).toBeNull();
+  }
+});

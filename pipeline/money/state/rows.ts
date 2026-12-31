@@ -22,6 +22,15 @@ import type {
   StateWindow,
 } from './types.ts';
 
+export {
+  aggregateCycleFiledReports,
+  checkFiledReportBalance,
+  dedupeAmendedFiledReports,
+  personSpentFromExpenditureTotals,
+  validateFiledReports,
+} from './filed-reports.ts';
+export type { BalanceCheckOptions, BalanceCheckResult } from './filed-reports.ts';
+
 export type ClassifiedRow = StateContributionRow & { readonly category: ContributorCategory };
 
 function byteOrder(a: string, b: string): number {

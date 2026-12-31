@@ -25,6 +25,14 @@ import {
   readMeDemocraticStateCommittee,
 } from '../../../sources/state-local-rosters/me-party-batch1.ts';
 import {
+  ME_BIDDEFORD_WARDS,
+  readMeBiddefordWards,
+} from '../../../sources/state-local-rosters/me-ma-ward-and-early-papers.ts';
+import {
+  ME_SHARED_MUNICIPAL_REGIONAL_BOARDS,
+  readMeSharedMunicipalRegionalBoards,
+} from '../../../sources/state-local-rosters/me.ts';
+import {
   ME_SOUTH_PORTLAND_WARDS,
   readMeSouthPortlandWards,
 } from '../../../sources/state-local-rosters/me-ward-officials.ts';
@@ -43,6 +51,8 @@ export const READERS: readonly DirectoryReader[] = [
   [NE_UNION_SCHOOL_BOARDS_ME.key, (ctx) => readNeUnionSchoolBoards(ctx, 'ME')],
   [ME_SOUTH_PORTLAND_WARDS.key, (ctx) => readMeSouthPortlandWards(ctx)],
   civicPatchVerifiedReader('ME'),
+  [ME_BIDDEFORD_WARDS.key, (ctx) => readMeBiddefordWards(ctx)],
+  [ME_SHARED_MUNICIPAL_REGIONAL_BOARDS.key, (ctx) => readMeSharedMunicipalRegionalBoards(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [];

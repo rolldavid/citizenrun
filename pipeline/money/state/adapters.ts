@@ -7,32 +7,46 @@ import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
-import { coTracerEntry } from '../../sources/states/co-tracer.ts';
+import { coTracerEntry, readCoTracerRaceSummaries } from '../../sources/states/co-tracer.ts';
 import { ctSeecEntry } from '../../sources/states/ct-seec.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
+import { fetchFlDosWaiverMarks, parseFlDosWaiverMarks } from '../../sources/states/fl-dos-cf.ts';
 import { gaEthicsEntry } from '../../sources/states/ga-ethics.ts';
 import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { idSosEntry } from '../../sources/states/id-sos.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
-import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
+import { kyKrefEntry, parseKyKrefExemptionMarks } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mdSbeEntry } from '../../sources/states/md-sbe.ts';
 import { miBoeEntry } from '../../sources/states/mi-boe.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
-import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
+import {
+  fetchMtCoppThresholdMarks,
+  parseMtCoppThresholdMarks,
+} from '../../sources/states/mt-copp.ts';
+import {
+  ncSbeCfEntry,
+  parseNcThresholdCertificates,
+  readNcFiledReports,
+} from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
 import { njElecEntry } from '../../sources/states/nj-elec.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
 import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { scEthicsEntry } from '../../sources/states/sc-ethics.ts';
+import { parseTnReportSummary, readTnFiledReports } from '../../sources/states/tn-tncamp.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
 import { vaElectEntry } from '../../sources/states/va-elect.ts';
 import { vtSosEntry } from '../../sources/states/vt-sos.ts';
-import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
+import {
+  parseWaC4FiledReports,
+  parseWaMiniReportingMarks,
+  waPdcEntry,
+} from '../../sources/states/wa-pdc.ts';
 import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
 import { wvSosEntry } from '../../sources/states/wv-sos.ts';
 import { wySosEntry } from '../../sources/states/wy-sos.ts';
@@ -155,3 +169,27 @@ export function stateAdapterFor(
   assertOneAdapterPerState(adapters);
   return adapters.find((entry) => adapterScope(entry) === scope) ?? null;
 }
+
+/**
+ * Registry of the five state registers' per-person no-report mark parsers and readers (DN-231):
+ * KY KREF exemption (with >$5,000 hold), MT COPP <$500 affidavit, WA PDC mini reporting,
+ * NC SBE Certificate of Threshold, and FL DOS `W` waiver.
+ */
+export const STATE_NO_REPORT_MARK_READERS = Object.freeze({
+  KY: { parse: parseKyKrefExemptionMarks },
+  MT: { parse: parseMtCoppThresholdMarks, fetch: fetchMtCoppThresholdMarks },
+  WA: { parse: parseWaMiniReportingMarks },
+  NC: { parse: parseNcThresholdCertificates },
+  FL: { parse: parseFlDosWaiverMarks, fetch: fetchFlDosWaiverMarks },
+});
+
+/**
+ * Registry of standalone filed-report summary readers for DN-232 (NC CFDocLkup, TN tncamp,
+ * CO TRACER race page, WA PDC C4 dataset `7qr9-q2c9`).
+ */
+export const STATE_FILED_REPORT_READERS = Object.freeze({
+  NC: { read: readNcFiledReports },
+  TN: { read: readTnFiledReports, parseSummary: parseTnReportSummary },
+  CO: { read: readCoTracerRaceSummaries },
+  WA: { parseC4: parseWaC4FiledReports },
+});

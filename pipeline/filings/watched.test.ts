@@ -5,12 +5,15 @@ import { NO_FETCHER } from '../lib/runner.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  SPRING_2027_LOCAL_WATCH_RULES,
   buildWatchedSnapshotPointer,
   collectWatchedSnapshotPointers,
   compareCandidateListSections,
+  diffFederalDotGovDomains,
   diffParentPageLinks,
   extractCandidateListSection,
   inspectFilingOfficePages,
+  isParkedLanderResponse,
   isSequentialIdWalk,
   readWatchedSnapshotPointers,
   reconcileCandidateListAgainstResult,
@@ -633,5 +636,63 @@ describe('parent-page link watching and 4-outcome list-vs-result reconciliation'
       body_not_in_result: 1,
       not_found: 2,
     });
+  });
+
+  it('flags HTTP 200 responses under 500 bytes redirecting to /lander as dead parked pages (DN-214)', () => {
+    expect(
+      isParkedLanderResponse(
+        200,
+        '<html><head><meta http-equiv="refresh" content="0;url=/lander"></head></html>',
+      ),
+    ).toBe(true);
+    expect(
+      isParkedLanderResponse(
+        200,
+        '<html><body><script>window.location.href="/lander";</script></body></html>',
+      ),
+    ).toBe(true);
+    // >= 500 bytes is NOT treated as a short parked redirect stub.
+    expect(
+      isParkedLanderResponse(
+        200,
+        `<html><body>${'x'.repeat(500)}<a href="/lander">lander</a></body></html>`,
+      ),
+    ).toBe(false);
+    // Non-200 status or normal municipal homepage is not flagged.
+    expect(isParkedLanderResponse(404, '<meta http-equiv="refresh" content="0;url=/lander">')).toBe(
+      false,
+    );
+    expect(isParkedLanderResponse(200, '<html><body><h1>City of Sample</h1></body></html>')).toBe(
+      false,
+    );
+  });
+
+  it('compares weekly federal .gov municipal domains against official site tables (DN-214)', () => {
+    const diff = diffFederalDotGovDomains(
+      [
+        { domain: 'samplecityga.gov', state: 'GA', city: 'Sample City', domainType: 'City' },
+        { domain: 'www.existingtown.gov', state: 'AL', city: 'Existing Town', domainType: 'City' },
+        { domain: 'countyagency.gov', state: 'GA', city: 'Sample County', domainType: 'County' },
+        { domain: 'notgov.org', state: 'GA', city: 'Other City', domainType: 'City' },
+      ],
+      [['AL', 'census:100001', 'https://existingtown.gov/', 1]],
+    );
+    expect(diff.missingFromSiteTables).toEqual([
+      { domain: 'samplecityga.gov', state: 'GA', city: 'Sample City', domainType: 'City' },
+    ]);
+    expect(diff.alreadyPresentCount).toBe(1);
+    expect(diff.skippedNonCityCount).toBe(2);
+  });
+
+  it('registers early-2027 watch rules for GA Springfield (unannounced day), MD portal, and NH/VT March towns (DN-233, DN-50, DN-49)', () => {
+    const byKey = new Map(SPRING_2027_LOCAL_WATCH_RULES.map((r) => [r.key, r]));
+    const springfield = byKey.get('dn-233-ga-springfield-weekly-watch');
+    expect(springfield?.cadence).toBe('weekly');
+    expect(springfield?.electionDate).toBeNull();
+    expect(springfield?.registryKeys).toEqual(['ga-springfield-city-clerk']);
+
+    expect(byKey.get('dn-50-md-municipal-portal-daily')?.cadence).toBe('daily');
+    expect(byKey.get('dn-49-nh-march-towns-daily')?.windowStart).toBe('2027-01-20');
+    expect(byKey.get('dn-49-vt-march-towns-daily')?.windowStart).toBe('2027-01-25');
   });
 });

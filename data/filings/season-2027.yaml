@@ -117,6 +117,53 @@
   verified_on: '2026-12-27'
   notes: 'Party primary filing closes Friday January 8, 2027 at 4:00 p.m. local time (KRS 118.165); poll hourly on January 7 and January 8 past 4:30 p.m. and recheck on Monday January 11, 2027. Independent statement of candidacy closes April 1, 2027 and independent petition closes June 8, 2027. A gubernatorial running mate may be designated later; keep the slate as one row.'
 
+- id: ma-2027-04-13-lynnfield-town
+  state: MA
+  place: 'Lynnfield, Massachusetts'
+  jurisdiction_key: 'census:166509'
+  election_date: '2027-04-13'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Nine town openings up April 13, 2027 (Select Board, School Committee, Board of Assessors, Planning Board, Library Trustees, and related town offices)'
+  office_count: 9
+  opens_on: '2027-01-07'
+  closes_on: '2027-02-23'
+  closes_time: '17:00'
+  hourly_watch_from: '2027-02-22'
+  hourly_watch_to: '2027-02-24'
+  follow_up_dates:
+    - '2027-01-07'
+    - '2027-03-11'
+  list_url: https://www.lynnfieldma.gov/280/Running-for-Office-in-Lynnfield
+  readers:
+    - ma-early-clerk-windows
+  watch_signal: 'Nomination paper issuances and submissions beginning January 7 at 8:30 a.m. Eastern (50 valid signatures required; objections and withdrawals due March 11 at 5:00 p.m.)'
+  verified_on: '2026-12-30'
+  notes: 'Town clerk page lists nine current officeholders whose seats are up on April 13, 2027; current holder names never enter the candidate list without an explicit nomination filing.'
+
+- id: ma-2027-05-01-chester-town
+  state: MA
+  place: 'Chester, Massachusetts'
+  jurisdiction_key: 'census:166418'
+  election_date: '2027-05-01'
+  general_date: null
+  election_kind: general
+  offices_summary: 'Nine town openings including separate two-year and three-year Water Commissioner terms, two Library Trustees, and Electric Light Commissioner'
+  office_count: 9
+  opens_on: null
+  closes_on: '2027-03-12'
+  closes_time: null
+  hourly_watch_from: '2027-03-11'
+  hourly_watch_to: '2027-03-13'
+  follow_up_dates:
+    - '2027-03-15'
+  list_url: https://townofchester.net/2026/12/2027-elections/
+  readers:
+    - ma-early-clerk-windows
+  watch_signal: 'Nomination papers returned by March 12, 2027 and certified town election slate for May 1, 2027'
+  verified_on: '2026-12-30'
+  notes: 'Preserves two-year and three-year Water Commissioner openings separately and records asterisk-marked offices as paid without inventing a dollar rate.'
+
 - id: pa-lycoming-2027-05-18-primary
   state: PA
   place: 'Lycoming County and 50 Pennsylvania county election offices'
