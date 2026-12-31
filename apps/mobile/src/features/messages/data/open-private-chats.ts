@@ -46,6 +46,7 @@ import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
 import { readAtMost } from './read-at-most';
+import { tryWaiting } from './try-waiting';
 
 // Runs the private chats of the person who is signed in: the engine of the messaging package, with the
 // app's own requests, clock and socket. One runs for an account in a browser, whatever the tabs.
@@ -360,10 +361,14 @@ function run(account: string, isFresh: boolean): void {
     },
     onNews: () => {
       void showOnceKnown();
+      waiting.look();
       for (const listener of [...listeners]) listener();
     },
   });
   const chats = chatsThrough(pages);
+  const waiting = tryWaiting(account, chats, () => {
+    fetching(() => chats.sync(null)).catch(nothing);
+  });
   // The chats are told before the server is asked: whom the person blocks meanwhile stays blocked.
   const readBlocked = async (): Promise<void> => {
     const asked = await chats.beforeBlocked(null);
@@ -411,6 +416,7 @@ function run(account: string, isFresh: boolean): void {
   const stopSession = onSessionEnd(stop);
   end = () => {
     isOver = true;
+    waiting.stop();
     stopFocus();
     stopOnline();
     stopSession();
@@ -425,6 +431,7 @@ function run(account: string, isFresh: boolean): void {
     const device = await chats.device(null).catch(nothing);
     // The server knows this browser as a device of the account, in this session.
     if (isStillHere() && device?.round === 'ready' && device.state !== 'new') noteSettled(account);
+    waiting.look();
     show();
     sync();
   })();

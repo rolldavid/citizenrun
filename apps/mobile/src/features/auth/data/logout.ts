@@ -4,7 +4,7 @@ import { logoutAll } from '@citizenrun/shared/api';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { clearRememberedNext, leaveForStart } from '@/lib/navigation';
-import { noteOpen, noteRunOut } from '@/lib/private-chats-note';
+import { noteEndAsked, noteEndRefused, noteOpen } from '@/lib/private-chats-note';
 import { namedPerson, noteEndedHere, sessionOwner } from '@/lib/session-generation';
 import { setSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode, useIsOnline } from '@/lib/view-models/query';
@@ -68,16 +68,19 @@ export async function logoutEverywhere(): Promise<LogoutEverywhereResult> {
   // closed, and that would take the private chats away, as it does on a device somebody has lost.
   const person = namedPerson() ?? sessionOwner();
   if (person !== null) {
-    noteRunOut(person); // the other tabs read it
+    noteEndAsked(person); // the other tabs read it, and this one after a reload
     noteEndedHere(person);
   }
   const outcome = await attempt(() => logoutAll({}, { signal: controller.signal }));
   clearTimeout(timer);
   if (!outcome.ok) {
     const code = failureCode(outcome.failure);
-    // They go on here. Where no answer came the server may have done it all the same.
+    // They go on here. Where no answer came the server may have done it all the same: that stays noted.
     if (outcome.failure.kind === 'api') noteEndedHere(null);
-    if (person !== null && !isSignedOutCode(code)) noteOpen(person);
+    if (person !== null && !isSignedOutCode(code)) {
+      if (outcome.failure.kind === 'api') noteEndRefused(person);
+      else noteOpen(person);
+    }
     return { ok: false, code };
   }
   setSessionPresence('absent');

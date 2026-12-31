@@ -79,7 +79,12 @@ export const privateCore: PrivateCoreModule = {
       openStore: () =>
         openOrBeginAnew(account, false, async () =>
           hasTabKey(account)
-            ? moveRows(window.indexedDB, SESSION_STORE_NAME, await session.open(), openLasting)
+            ? moveRows(
+                window.indexedDB,
+                { from: SESSION_STORE_NAME, to: name },
+                await session.open(),
+                openLasting,
+              )
             : openLasting(),
         ),
       // All tabs share one store, and so one engine.

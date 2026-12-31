@@ -37,7 +37,6 @@ import {
 } from '../data/use-conversation-actions';
 import { useConversationLookup } from '../data/use-conversation-lookup';
 import {
-  useAskedAgain,
   useNamesHere,
   refreshSealed,
   rereadSealedList,
@@ -263,13 +262,13 @@ export function useSealedThreadViewModel(
   const lookup = useConversationLookup(newPairUserId);
   const actions = useConversationActions(conversationId);
 
-  const conversation: ConversationView | null = conversationQuery.data ?? null;
   const known = lookup.data?.conversation ?? null;
+  const conversation: ConversationView | null = conversationQuery.data ?? known;
   // Whom the person pressed on. What the server has under that address is of them, or of somebody else.
   const meantId =
     newPairUserId ??
     (conversationId === null ? null : (heldPrivately().meant.get(conversationId) ?? null));
-  const said: UserSummary | null = conversation?.other ?? known?.other ?? null;
+  const said: UserSummary | null = conversation?.other ?? null;
   const isOther = meantId !== null && said !== null && said.id !== meantId;
   const remembered = meantId === null ? null : recipientFor(meantId);
   // A reload forgets them. Where this device has a chat with them, it has their name as well.
@@ -290,7 +289,6 @@ export function useSealedThreadViewModel(
   );
   const isUnsure = found.isUnsure || isOther;
   const chat = isUnsure ? null : found.chat;
-  useAskedAgain(open, chat, appFocused);
   const mayLearn = mayLearnOfMe({ chat, isUnsure, state: conversation?.state ?? null });
   // One without a word in it stands in no list. What the device knows of the person comes with it.
   const begun = !isUnsure && local.begun?.person === otherId ? local.begun : null;
@@ -314,6 +312,8 @@ export function useSealedThreadViewModel(
   const conversationOf =
     lookup.data === undefined ? (chat?.conversation ?? null) : (known?.id ?? null);
   const foundId = newPairUserId === null || isUnsure ? null : conversationOf;
+  // A page that is drawn stays as it is, with the field somebody writes in: its address alone changes.
+  const isDrawn = local.openedWith !== null;
   useEffect(() => {
     if (foundId === null || newPairUserId === null) return;
     // The new address names nobody.
@@ -324,8 +324,14 @@ export function useSealedThreadViewModel(
       keepPrivateDraft(foundId, typed);
       keepPrivateDraft(routeId, '');
     }
-    replaceWith(router, dmPath(foundId));
-  }, [foundId, newPairUserId, routeId, router]);
+    if (!isDrawn || known === null) {
+      replaceWith(router, dmPath(foundId));
+      return;
+    }
+    // Drawn at once from what the server said of the pair, and asked for again all the same.
+    client.setQueryData<ConversationView>(liveKeys.conversation(foundId), known, { updatedAt: 0 });
+    router.setParams({ id: foundId });
+  }, [client, foundId, isDrawn, known, newPairUserId, routeId, router]);
 
   const showToast = useCallback((toast: FilesNotice | { kind: 'unsendable' }) => {
     setLocal((now) => ({ ...now, toast: { ...toast, seq: (now.toast?.seq ?? 0) + 1 } }));
@@ -388,7 +394,7 @@ export function useSealedThreadViewModel(
   );
   // What the two wrote before their chat was private, all of it above the rest. None of it stands under
   // the name of somebody who may not have written it.
-  const hasOld = !isUnsure && conversation?.lastMessage != null;
+  const hasOld = !isUnsure && conversationId !== null && conversation?.lastMessage != null;
   const old = useOldMessages({
     conversationId: hasOld ? conversationId : null,
     conversation,
@@ -817,7 +823,7 @@ export function useSealedThreadViewModel(
   const state = viewStateOf(sources, () => undefined, online);
   if (isLost || (opened !== null && !isAnswered && !isArriving)) return { status: 'loading' };
   if (state.status !== 'ready') return state;
-  if (foundId !== null || (isToBegin && other !== null)) return { status: 'loading' };
+  if ((foundId !== null && !isDrawn) || (isToBegin && other !== null)) return { status: 'loading' };
   if (other === null) return { status: 'error', code: 'not_found', onRetry: nothing };
 
   const data: ThreadReady = {

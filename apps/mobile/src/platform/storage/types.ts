@@ -46,6 +46,10 @@ export type PrivateChatsNote = {
   until: string | null;
   /** In this session it is settled where they are: on this device, or on others alone. */
   isSettled?: true;
+  /** A text of theirs has not left this device yet. */
+  hasWaiting?: true;
+  /** In this session the end of every session was asked for in this browser. */
+  isEndAsked?: true;
 };
 
 /** A session that ended on this device and that the server may still keep. */
