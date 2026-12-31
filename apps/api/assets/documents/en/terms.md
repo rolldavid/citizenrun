@@ -54,7 +54,7 @@ An account with three upheld copyright notices within 180 days is suspended. We 
 
 ## Intimate images shared without consent
 
-We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report the image in the app, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
+We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report the message it is in, in a group or discussion, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
 
 - Email: {{supportEmail}}
 
@@ -76,7 +76,7 @@ As 47 U.S.C. 230(d) requires, we tell you that parental control protections, suc
 
 ## Links to other sites
 
-Posts, profiles and pages may link to other websites. We do not control them and are not responsible for their content or their privacy practices.
+Messages, profiles and pages may link to other websites. We do not control them and are not responsible for their content or their privacy practices.
 
 ## Disclaimers and limits of liability
 

@@ -935,6 +935,22 @@ describe('required content', () => {
     expect(messages).not.toContain('from someone you do not follow waits');
   });
 
+  it('sends nobody to a list of requests, or to a report of anything but a chat', () => {
+    expect(section(draft('content-policy.md'), 'Messages')).toContain(
+      'Until then it stands in your list of chats.',
+    );
+    expect(section(draft('child-safety.md'), 'How to report')).toContain(
+      'from the menu of the chat. That blocks them',
+    );
+    for (const page of LEGAL_PAGES) {
+      // The privacy page still names the request as a place.
+      if (page.id === 'privacy') continue;
+      expect(draft(page.file), page.file).not.toMatch(
+        /under a request|among your requests|report the image in the app|use Report in the app/i,
+      );
+    }
+  });
+
   it('each document that explains a report says that a private chat has none on a message', () => {
     for (const file of ['privacy.md', 'terms.md', 'content-policy.md', 'child-safety.md']) {
       expect(draft(file), file).toContain('In a private chat you report the person');
