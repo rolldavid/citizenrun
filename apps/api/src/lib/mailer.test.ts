@@ -292,6 +292,48 @@ describe('the Resend mailer', () => {
     await expect(gate.acquire(500)).rejects.toThrow('did not answer in time');
   });
 
+  it('finishes every send that got a turn, however many come', async () => {
+    vi.useFakeTimers();
+    const stub = stubClient(
+      () =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            resolve({ data: { id: 'fixture-id' }, error: null });
+          }, 200);
+        }),
+    );
+    const mailer = createResendMailer({
+      apiKey: FIXTURE_KEY,
+      from: FIXTURE_FROM,
+      logger: capture().logger,
+      client: stub.client,
+      gate: createRateGate(10, {
+        now: () => Date.now(),
+        sleep: (ms) =>
+          new Promise((resolve) => {
+            setTimeout(resolve, ms);
+          }),
+      }),
+    });
+    const counts = { sent: 0, refused: 0 };
+    // Fifteen a second for a minute, where ten can go.
+    for (let index = 0; index < 900; index += 1) {
+      void mailer.sendEmail(message(index)).then(
+        () => {
+          counts.sent += 1;
+        },
+        () => {
+          counts.refused += 1;
+        },
+      );
+      await vi.advanceTimersByTimeAsync(1000 / 15);
+    }
+    await vi.advanceTimersByTimeAsync(RESEND_TIMEOUT_MS);
+    expect(stub.calls).toHaveLength(counts.sent);
+    expect(counts.sent).toBeGreaterThanOrEqual(600);
+    expect(counts.sent + counts.refused).toBe(900);
+  });
+
   it('answers a send whose turn is too far off at once, and says why without the message', async () => {
     const stub = stubClient(() => Promise.resolve({ data: { id: 'fixture-id' }, error: null }));
     const log = capture();
@@ -302,12 +344,12 @@ describe('the Resend mailer', () => {
       logger: log.logger,
       client: stub.client,
       gate,
+      // Half of it may pass before a turn: a tenth of a second.
       timeoutMs: 200,
     });
     await mailer.sendEmail(message(1));
-    await mailer.sendEmail(message(2));
     await expect(mailer.sendEmail(message(3))).rejects.toMatchObject({ code: 'unavailable' });
-    expect(stub.calls).toHaveLength(2);
+    expect(stub.calls).toHaveLength(1);
     expect(log.raw).toHaveLength(1);
     expect(JSON.parse(log.raw[0] ?? '{}')).toMatchObject({
       event: 'mailer.failed',

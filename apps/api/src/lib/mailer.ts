@@ -243,7 +243,8 @@ export function createResendMailer(input: {
         }, timeoutMs);
       });
       const inTurn = async (): Promise<ResendResult> => {
-        await gate.acquire(timeoutMs);
+        // Half of the time is left for the send itself: a turn at the last moment helps nobody.
+        await gate.acquire(timeoutMs / 2);
         // Given up while it waited: its caller has said that nothing was sent.
         if (controller.signal.aborted) {
           throw new ResendTimeoutError();
