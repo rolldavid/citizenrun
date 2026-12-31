@@ -6,7 +6,12 @@ import type { Deps } from '../deps.ts';
 import type { ApiEnv } from '../env.ts';
 import { compressBytes, exportPaths, isCompressedPath, readPackedExport } from './packed-export.ts';
 import type { Copies, PackProblem } from './packed-export.ts';
-import { joinedPageAt, joinedListOf, withJoinedScript } from './joined-scripts.ts';
+import {
+  joinedListOf,
+  joinedPageAt,
+  withJoinedScript,
+  withoutUnusedFace,
+} from './joined-scripts.ts';
 import { parseShellTemplate } from './shell.ts';
 import type { ShellTemplate } from './shell.ts';
 
@@ -110,7 +115,9 @@ async function loadWebAssets(
   const list = await joinedListOf(root, deps.logger);
   const pages = list.pages.map((page) => ({
     ...page,
-    shell: parseShellTemplate(withJoinedScript(indexHtml, page.script, page.preload)),
+    shell: parseShellTemplate(
+      withJoinedScript(withoutUnusedFace(indexHtml, page.paths), page.script, page.preload),
+    ),
   }));
   const shellAt = (path: string, query = new URLSearchParams()): ShellTemplate =>
     joinedPageAt(pages, path, query)?.shell ?? shell;

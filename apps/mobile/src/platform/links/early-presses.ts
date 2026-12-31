@@ -16,7 +16,7 @@ export type EarlyPresses = { typed: readonly Typed[]; presses: readonly Press[] 
 
 const idOf = (control: Element): string => control.getAttribute(FIRST_VIEW.control) ?? '';
 
-/** Everything a person has done on the view so far. */
+/** Everything a person has done on the view so far, or on its announcement bar. */
 export function pressesOn(view: HTMLElement): EarlyPresses {
   const fields = [...view.querySelectorAll<HTMLInputElement>(`input[${FIRST_VIEW.control}]`)];
   const typed = fields
@@ -53,12 +53,16 @@ export function hasControlsFor({ typed, presses }: EarlyPresses): boolean {
   return [...typed, ...presses].every(({ id }) => controlOf(id) !== null);
 }
 
-/** Whether the app draws the announcement bar where the view shows one, which it asks for on demand. */
-export function hasBarOf(view: HTMLElement): boolean {
-  return (
-    view.querySelector(`[${APP_BAR_VIEW.box}]:not([hidden])`) === null ||
-    controlOf(APP_BAR_VIEW.close) !== null
-  );
+/** The announcement bar of the view that the app, which asks for its own on demand, has not drawn yet. */
+export function barToKeep(view: HTMLElement): Element | null {
+  return controlOf(APP_BAR_VIEW.close) === null
+    ? view.querySelector(`[${APP_BAR_VIEW.box}]:not([hidden])`)
+    : null;
+}
+
+/** The same without what was done on the announcement bar. */
+export function withoutBar({ typed, presses }: EarlyPresses): EarlyPresses {
+  return { typed, presses: presses.filter(({ id }) => id !== APP_BAR_VIEW.getApp) };
 }
 
 /** Gives a field the text as typing it would: the app's field is told of it by the same event. */

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { matchesRoutePattern } from '@citizenrun/shared';
+import { FONT_FILES, matchesRoutePattern } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { Deps } from '../deps.ts';
 import { errorClassOf } from '../lib/process-errors.ts';
@@ -44,6 +44,20 @@ export async function joinedListOf(
 
 /** The app's own scripts in the export's page. */
 const APP_SCRIPT = /<script\b[^>]*\ssrc="\/_expo\/static\/[^"]+"[^>]*><\/script>/gi;
+
+/** The pages whose first view has no word in ExtraBold. */
+const WITHOUT_EXTRA_BOLD: readonly string[] = ['/campaigns', '/chats'];
+const EXTRA_BOLD_LINK = new RegExp(`<link\\b[^>]*/${FONT_FILES.extrabold}\\.woff2"[^>]*>\\s*`, 'i');
+
+/**
+ * The export's page for these addresses, without the link that loads a face their first view does not
+ * use: on a slow line it would come before the app's own code. The app asks for it as it starts.
+ */
+export function withoutUnusedFace(indexHtml: string, paths: readonly string[]): string {
+  return paths.some((path) => WITHOUT_EXTRA_BOLD.includes(path))
+    ? indexHtml.replace(EXTRA_BOLD_LINK, '')
+    : indexHtml;
+}
 
 /** The joined file of an address: the first row that names its path and asks for no query it lacks. */
 export function joinedPageAt<Page extends Pick<JoinedPages[number], 'paths' | 'query'>>(

@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 
 import { readChats } from './chats-reads';
+import { holdLive } from './live-session';
 import { pageReads } from './page-reads-holder';
 import { liveKeys } from './query-keys';
 import { readAgain, readAllAgain } from './read-again';
@@ -40,6 +41,25 @@ export function refreshChats(client: QueryClient, wait = 0): void {
 /** The same after a press of the person, who is not to wait for it. */
 export function refreshChatsNow(client: QueryClient): void {
   readAllAgain(client, [liveKeys.chats(), liveKeys.chatsUnread()]);
+}
+
+/** A new chat has nothing unread, so its count is read some time within this. */
+const COUNT_AFTER_JOIN_MS = 3 * 60_000;
+
+/**
+ * The inbox after somebody came into a discussion from a record page. When thousands come at once, the list is read by those
+ * who have it open, and the counts little by little.
+ */
+export function refreshAfterJoin(client: QueryClient): void {
+  readAgain(client, liveKeys.chats());
+  void client.invalidateQueries({ queryKey: liveKeys.chatsUnread(), refetchType: 'none' });
+  const isLive = holdLive(client);
+  setTimeout(() => {
+    // An event or a page that opened may have read it since.
+    if (isLive() && client.getQueryState(liveKeys.chatsUnread())?.isInvalidated === true) {
+      refreshCounts(client);
+    }
+  }, Math.random() * COUNT_AFTER_JOIN_MS);
 }
 
 /** The top of each mounted conversation list (E-MSG-01), and the row of the conversation named. */

@@ -1,3 +1,4 @@
+import { CAMPAIGNS_CONTROLS } from '@citizenrun/shared';
 import { fireEvent, screen } from '@testing-library/react';
 import { cloneElement } from 'react';
 import type { ReactElement } from 'react';
@@ -45,6 +46,10 @@ describe('Campaigns before what draws its list is here', () => {
       await screen.findByTestId('campaigns.list', undefined, { timeout: 10_000 }),
     ).toBeTruthy();
     expect(screen.queryByTestId('campaigns.waiting')).toBeNull();
+    // What was pressed on the server's first view is carried out on these.
+    for (const control of Object.values(CAMPAIGNS_CONTROLS)) {
+      expect(screen.getAllByTestId(control), control).toHaveLength(1);
+    }
   });
 
   it('offers to try again when its code could not be fetched', () => {

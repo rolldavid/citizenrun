@@ -32,7 +32,10 @@ const FILE: Record<ServerIcon, string> = {
   explore: 'explore',
   exploreFilled: 'explore-filled',
   campaigns: 'bookmark',
+  campaignsFilled: 'bookmark-filled',
   chats: 'chats',
+  chatsFilled: 'chats-filled',
+  edit: 'edit',
   activity: 'activity',
   profile: 'profile',
 };

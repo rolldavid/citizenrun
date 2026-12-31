@@ -1,6 +1,16 @@
-import { ROOM_READERS_AT_ONCE, ROOM_READERS_WAITING_MAX, ROOM_WATCH } from '@citizenrun/shared';
+import {
+  ROOM_JOINS_AT_ONCE,
+  ROOM_JOINS_CHECKED_AT_ONCE,
+  ROOM_JOINS_WAITING_MAX,
+  ROOM_JOIN_CHECK_WAIT_MS,
+  ROOM_JOIN_WAIT_MS,
+  ROOM_READERS_AT_ONCE,
+  ROOM_READERS_WAITING_MAX,
+  ROOM_WATCH,
+} from '@citizenrun/shared';
 import { seededRandom } from '@citizenrun/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLine } from '../../middleware/join-line.ts';
 import { RoomBusyError, createRoomGate } from './gate.ts';
 import { createTogether } from './together.ts';
 
@@ -9,7 +19,13 @@ import { createTogether } from './together.ts';
 // of the real requests, which the crowd of the integration tests sends.
 
 const CONNECTIONS = 10;
-const QUESTIONS = { beforeEach: 2, read: 10, mark: 3, send: { before: 6, store: 10, after: 4 } };
+const QUESTIONS = {
+  beforeEach: 2,
+  join: 26,
+  read: 10,
+  mark: 3,
+  send: { before: 6, store: 10, after: 4 },
+};
 const ROUNDS = 3;
 const SENDS = 40;
 
@@ -134,6 +150,72 @@ describe('a discussion that many people have open', () => {
       expect(found).toMatchObject({ readsRefused: 0, sendsRefused: 0 });
       expect(found.slowestRead).toBeLessThan(2_000);
       expect(found.slowestSend).toBeLessThan(5_000);
+    },
+  );
+});
+
+describe('a rush of people who all press Discuss at one moment', () => {
+  it.each([1, 4])(
+    '5,000 at %i ms a question: everybody who is not told to come back is in, and nobody else waits long',
+    async (ms) => {
+      const ask = connections(CONNECTIONS);
+      const questions = async (count: number): Promise<void> => {
+        for (let n = 0; n < count; n += 1) {
+          await ask(ms);
+        }
+      };
+      const gate = createRoomGate();
+      const line = createLine({
+        slots: ROOM_JOINS_CHECKED_AT_ONCE,
+        waiting: ROOM_JOINS_WAITING_MAX,
+        waitMs: ROOM_JOIN_CHECK_WAIT_MS,
+      });
+      const joins = createTogether<null, true>({
+        atOnce: ROOM_JOINS_AT_ONCE,
+        waiting: ROOM_JOINS_WAITING_MAX,
+        waitingInAll: ROOM_JOINS_WAITING_MAX,
+        waitMs: ROOM_JOIN_WAIT_MS,
+        turn: (key, run) => gate.run('join', key, run),
+        work: async (_key, asks) => {
+          // One transaction: its questions are asked on one connection.
+          await ask(QUESTIONS.join * ms);
+          return asks.map(() => true as const);
+        },
+      });
+      const start = Date.now();
+      const waits: number[] = [];
+      let again = 0;
+      const press = async (): Promise<void> => {
+        for (;;) {
+          try {
+            const leave = await line.enter();
+            await questions(QUESTIONS.beforeEach).finally(leave);
+            await joins.ask('office:one', null);
+            waits.push(Date.now() - start);
+            return;
+          } catch (error) {
+            if (!(error instanceof RoomBusyError)) throw error;
+            again += 1;
+            await sleep(2_000);
+          }
+        }
+      };
+      const beside: number[] = [];
+      const written = Array.from({ length: 30 }, async (_, n) => {
+        await sleep(n * 1_000);
+        const at = Date.now();
+        await questions(QUESTIONS.beforeEach);
+        await gate.run('send', `room:${String(n)}`, () => questions(QUESTIONS.send.store));
+        beside.push(Date.now() - at);
+      });
+      const pressed = Array.from({ length: 5_000 }, press);
+      await vi.advanceTimersByTimeAsync(60_000);
+      await Promise.all([...pressed, ...written]);
+      expect(waits).toHaveLength(5_000);
+      // Each press asks two questions first, four people at a time.
+      expect(Math.max(...waits)).toBeLessThan(15_000);
+      expect(ms === 1 ? again : 0).toBe(0);
+      expect(Math.max(...beside)).toBeLessThan(200);
     },
   );
 });

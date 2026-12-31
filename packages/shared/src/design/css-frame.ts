@@ -52,6 +52,23 @@ export function frameRules(): string[] {
   ];
 }
 
+/** The rules of what a person with an account has at the foot of a phone, one per line. The sheet says what `--tab-bar-bg` is. */
+export function frameTabRules(): string[] {
+  const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
+  return [
+    `.os-frame__tabs{display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
+    '.os-frame__tabs a{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center}',
+    `.os-frame__tabs i{padding:${px(space.pip)} ${px(space.x4)};border-radius:${px(radius.full)}}`,
+    `.os-frame__tabs span{font:${cssFont('caption')}}`,
+    '#os-hero .os-frame__tab--here{color:var(--brand-text)}',
+    '.os-frame__tab--here i{background:var(--tint-blue)}',
+    `.os-frame__tabs .os-frame__tab--here span{font:${cssFont('captionStrong')}}`,
+    // Five equal places from the window that leaves each as wide as the longest word.
+    `@media (min-width:${px(5 * (size.target + space.x6 + space.x1) + 2 * space.x2)}){.os-frame__tabs a{flex:1 1 0}}`,
+    `@media (min-width:${px(breakpoints.medium)}){.os-frame__tabs{display:none}}`,
+  ];
+}
+
 /**
  * The rules of the announcement bar over a first view, one per line, as the app draws its own: the line
  * and its button in the middle, the close button at the end, in the height `data-app-bar` keeps. A bar
@@ -66,6 +83,8 @@ export function appBarRules({ states = false }: { states?: boolean } = {}): stri
     `.os-app-bar{position:fixed;top:0;left:0;right:0;box-sizing:border-box;display:flex;align-items:center;gap:${px(space.x2)};height:${px(size.getAppBar)};padding:${px(space.x1)} ${px(gutter.narrow)};background:var(--well);color:var(--text)}`,
     '.os-app-bar[hidden]{display:none}@media (scripting:none){.os-app-bar{display:none}}',
     '#os-hero>.os-app-bar{max-width:none}',
+    // The page under the bar is the app's already.
+    `#os-hero[data-os-bar-left]{position:fixed;top:0;left:0;right:0;height:${px(size.getAppBar)};min-height:0;max-width:none;padding:0;background:none}#os-hero[data-os-bar-left]~#root{visibility:visible}`,
     // As wide as the close button at the other end, so the line and its button stand in the middle.
     `.os-app-bar::before{content:"";flex:none;width:${px(size.buttonSmall)}}`,
     `.os-app-bar__middle{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:${px(space.x3)}}`,

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { pageTranslator } from './context.ts';
 import type { PageContext } from './context.ts';
 import { serverIcon } from './explore-icons.ts';
-import { frameRail, PLACES } from './frame-view.ts';
+import { frameRail, frameTabs, PLACES } from './frame-view.ts';
 
 const CTX: PageContext = {
   t: pageTranslator('The app'),
@@ -56,6 +56,21 @@ describe('the side navigation as the server writes it', () => {
       expect(hereOf(rail), path).toEqual([]);
       expect(rail, path).toContain(drawing('explore'));
       expect(rail, path).not.toContain(drawing('exploreFilled'));
+    }
+  });
+});
+
+describe('the tabs at the foot of a phone', () => {
+  it('names the five places, and marks and fills the one a person is at', () => {
+    for (const { path, icon, here } of PLACES.slice(0, 3)) {
+      const tabs = frameTabs(path, CTX);
+      expect([...tabs.matchAll(/ href="([^"]+)"/g)].map((match) => match[1])).toEqual(
+        PLACES.map((one) => one.path),
+      );
+      expect(tabs.match(/aria-current="page"/g)).toHaveLength(1);
+      expect(tabs).toContain(`href="${path}" aria-current="page"><i>${serverIcon(here, 24)}</i>`);
+      expect(tabs).not.toContain(`href="${path}"><i>${serverIcon(icon, 24)}`);
+      expect(frameRail('account', path, CTX)).toContain(serverIcon(here, 24));
     }
   });
 });

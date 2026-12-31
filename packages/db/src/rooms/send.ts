@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { isoInstant } from '../room-body.ts';
 import { emitRoomChange } from './live.ts';
+import { uuidArray } from './subjects.ts';
 
 // What stands between a member and a message: the state of the room, a sanction, a pause between two
 // messages. Read once before the room is locked, for a quick answer, and once under the lock, which
@@ -29,11 +30,20 @@ export type WriteFacts = {
 /** The room and the sender as they stand; null when they are not an active member. */
 export async function readWriteFacts(
   db: Db | Tx,
-  input: { roomId: string; userId: string; now: Date },
+  { userId, ...input }: { roomId: string; userId: string; now: Date },
 ): Promise<WriteFacts | null> {
+  return (await readWriteFactsOf(db, { ...input, userIds: [userId] })).get(userId) ?? null;
+}
+
+/** The same of many people in one statement; whoever is not an active member is left out. */
+export async function readWriteFactsOf(
+  db: Db | Tx,
+  input: { roomId: string; userIds: readonly string[]; now: Date },
+): Promise<Map<string, WriteFacts>> {
   const now = sql`${input.now.toISOString()}::timestamptz`;
   // index: rooms_pkey, room_members_pkey, users_pkey, room_sanctions_one, app_flags_pkey
-  const [row] = await db.execute<{
+  const rows = await db.execute<{
+    userId: string;
     kind: WriteFacts['kind'];
     state: WriteFacts['state'];
     slowModeSeconds: number;
@@ -48,7 +58,7 @@ export async function readWriteFacts(
     restricted: boolean;
     until: string | null;
   }>(
-    sql`select r.kind, r.state, r.slow_mode_seconds as "slowModeSeconds", r.revision,
+    sql`select me.user_id as "userId", r.kind, r.state, r.slow_mode_seconds as "slowModeSeconds", r.revision,
                r.reset_revision as "resetRevision", me.role, me.epoch,
                me.history_floor as floor, ${isoInstant(sql`me.last_sent_at`)} as "lastSentAt",
                u.status = 'active' as "accountActive",
@@ -56,7 +66,8 @@ export async function readWriteFacts(
                  as "sendsOpen", x.id is not null as restricted,
                ${isoInstant(sql`x.until`)} as until
         from rooms r
-        join room_members me on me.room_id = r.id and me.user_id = ${input.userId}::uuid
+        join room_members me on me.room_id = r.id
+          and me.user_id = any(${uuidArray(input.userIds)})
         join users u on u.id = me.user_id
         left join lateral (
           select s.id, s.until from room_sanctions s
@@ -66,18 +77,21 @@ export async function readWriteFacts(
         where r.id = ${input.roomId}::uuid and me.status = 'active'`,
     'objects',
   );
-  if (row === undefined) {
-    return null;
-  }
-  const { restricted, until, floor, lastSentAt, revision, resetRevision, ...rest } = row;
-  return {
-    ...rest,
-    revision: Number(revision),
-    resetRevision: Number(resetRevision),
-    floor: Number(floor),
-    lastSentAt: lastSentAt === null ? null : new Date(lastSentAt),
-    restricted: restricted ? { until: until === null ? null : new Date(until) } : null,
-  };
+  return new Map(
+    rows.map((row) => {
+      const { userId, restricted, until, floor, lastSentAt, revision, resetRevision, ...rest } =
+        row;
+      const facts: WriteFacts = {
+        ...rest,
+        revision: Number(revision),
+        resetRevision: Number(resetRevision),
+        floor: Number(floor),
+        lastSentAt: lastSentAt === null ? null : new Date(lastSentAt),
+        restricted: restricted ? { until: until === null ? null : new Date(until) } : null,
+      };
+      return [userId, facts];
+    }),
+  );
 }
 
 /** Holds the room's row to the end of the transaction. False when there is no such room. */

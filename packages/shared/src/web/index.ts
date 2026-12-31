@@ -52,6 +52,8 @@ export { officePlace } from './office-place.ts';
 export { safeInternalPath, signInPath, signInPlaceOf } from './sign-in-path.ts';
 export type { SignInPlace } from './sign-in-path.ts';
 export {
+  CAMPAIGNS_CONTROLS,
+  CHATS_CONTROLS,
   EXPLORE_CONTROLS,
   EXPLORE_TOPIC_CONTROLS,
   APP_BAR_CLOSED,
