@@ -31,6 +31,8 @@ const OF_TWO = [
 /** The files that make the address of a chat of two. */
 const WAYS = [
   'src/features/messages/components/thread-code.ts',
+  // The one page itself: it tells from its own address whom a new chat is with.
+  'src/features/messages/screens/thread-screen.tsx',
   'src/features/messages/view-models/chat-paths.ts',
   'src/features/messages/view-models/inbox.types.ts',
   'src/features/messages/view-models/new-chat.build.ts',
