@@ -211,9 +211,10 @@ export function NotificationRow({
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
   // At the default text size the sentence is cut at three lines; with larger text it is drawn
-  // whole, so a report's outcome and a comment's words are never cut short.
+  // whole, so a report's outcome is never cut short, and beside an action too, for the question the
+  // action answers stands at its end.
   const larger = useLargerText();
-  const lines = larger ? {} : { numberOfLines: 3 };
+  const lines = larger || action !== null ? {} : { numberOfLines: 3 };
   // The sentence keeps a column of its own beside the action until larger text narrows it.
   const crowded = useCrowdedBeside(action !== null) && larger;
   // A row with an address or a press is one target: a link where it leads somewhere, else a button.

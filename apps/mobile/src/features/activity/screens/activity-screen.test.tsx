@@ -871,13 +871,14 @@ describe('ActivityScreenView', () => {
       const all = rows();
       const given = fixtures.activityLongText.data.rows.map((row) => row.notification);
       expect(all).toHaveLength(given.length);
-      // At the default size each row's sentence is cut at three lines; with larger text it is drawn
-      // whole (06a section 9 rule 6). The other limits are the app bar's title and, at the default
+      // At the default size each row's sentence is cut at three lines, but for one with a button
+      // beside it; with larger text it is drawn whole (06a section 9 rule 6). The other limits are the app bar's title and, at the default
       // size alone, the label of the claim prompt's button.
+      const cut = fixtures.activityLongText.data.rows.filter((row) => row.action === null);
       const limits = texts.props
         .map((props) => props['numberOfLines'])
         .filter((lines) => lines !== undefined);
-      expect([...limits].sort()).toEqual(textScale === 1 ? [1, 2, ...given.map(() => 3)] : [1]);
+      expect([...limits].sort()).toEqual(textScale === 1 ? [1, 2, ...cut.map(() => 3)] : [1]);
       for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
         expect(sentence['style']).not.toHaveProperty('height');
         expect(sentence['style']).not.toHaveProperty('maxHeight');

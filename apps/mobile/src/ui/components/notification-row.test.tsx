@@ -472,6 +472,17 @@ describe('NotificationRow', () => {
     }
   });
 
+  it('beside an action the sentence is drawn whole, for its question stands at its end', () => {
+    for (const state of ['withAction', 'claim'] as const) {
+      texts.props.length = 0;
+      drawState(state);
+      const limits = texts.props
+        .filter((props) => props.children === ALL[state].text)
+        .map((props) => props['numberOfLines']);
+      expect(limits, state).toEqual([undefined]);
+    }
+  });
+
   it('the action is its own target', () => {
     for (const state of ['withAction', 'claim'] as const) {
       const onPress = vi.fn();
