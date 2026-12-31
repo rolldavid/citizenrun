@@ -58,6 +58,19 @@ export type PrivateChatsNote = {
 };
 export type SaidYes = { chat: string; message: string };
 
+/** The two things the app reminds of above the list of chats. */
+export type ReminderKind = 'chats' | 'email';
+
+/** How often a reminder was closed or followed, and when last. */
+export type ReminderSeen = { count: number; lastAt: string };
+
+/** The reminders of the person who was here last. A person who comes after them has their own. */
+export type RemindersSeen = {
+  person: string;
+  /** The one that stood last, closed or not, and since when. */
+  shown?: { kind: ReminderKind; at: string };
+} & Partial<Record<ReminderKind, ReminderSeen>>;
+
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {
   signedInAt: string | null; // ISO 8601 UTC instant of its sign-in, by which the server tells it from a later one
@@ -77,6 +90,7 @@ export type StorageEntries = {
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
   'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
+  'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over
 } & {
