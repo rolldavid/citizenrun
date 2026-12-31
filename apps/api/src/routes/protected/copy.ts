@@ -75,6 +75,7 @@ const beginChatCopyRoute = protectedRoute({
   errors: [
     'device_not_active',
     'list_changed',
+    'wait_after_return',
     'copy_moved',
     'copy_invalid',
     'copy_full',

@@ -14,6 +14,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   COPY_KEYS_FOR_PASSKEY_PER_DAY,
   COPY_VERSIONS_PER_DAY,
+  REMOVALS_PER_DAY,
+  RETURNS_PER_DAY,
 } from '../../services/protected/limits.ts';
 import { onPasskeyRemoved } from '../../services/protected/on-passkey-removed.ts';
 import type { ProtectedCopies, ProtectedCopyPieces } from '../../services/protected/wire.ts';
@@ -23,6 +25,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { openProtected, refused } from '../../testing/protected-chats.ts';
+import type { TestResponse } from '../../testing/request.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 
 // The sealed copy of a person's chats: who may read which keys and pieces, and what a day allows.
@@ -138,12 +141,13 @@ async function withCopy() {
   return { ann, list, passkey, credential, signingKey, copy, pieces };
 }
 
-/** Another device of the same person, let in by the passkey and with the key of the copy. */
+/** Another device of the same person comes in with the passkey and gets the key of the copy, an hour ago. */
 async function letsIn(ann: TestPhone, list: Signer, passkey: string): Promise<TestPhone> {
   const tablet = await ann.another();
   const add = { action: 'add', device: tablet.device, by: passkey } as const;
   const copy = { version: 1, from: 1, keys: keysFor(ann, { version: 1 }, tablet.device) };
   await tablet.took(await list.sign(add, { copy }, tablet));
+  testApp.deps.clock.advance(3_600_000);
   return tablet;
 }
 
@@ -318,6 +322,62 @@ describe('what a device of the list hands in', () => {
     const off = { action: 'remove', device: ann.device, by: phone.device } as const;
     expect((await list.sign(off, {}, phone)).status).toBe(200);
     await refused(await ann.get('/chat-copy'), 'session_closed');
+  });
+});
+
+describe('the hour after somebody came back with a passkey', () => {
+  /** What waits, with the seconds that are left. */
+  const waits = async (response: TestResponse, seconds: number) => {
+    expect(response.headers.get('Retry-After')).toBe(String(seconds));
+    await refused(response, 'wait_after_return');
+  };
+
+  it('is that of the device that came back, and what waits uses up nothing', async () => {
+    const { ann, list, passkey } = await withCopy();
+    const phone = await ann.another();
+    const add = { action: 'add', device: phone.device, by: passkey } as const;
+    await phone.took(await list.sign(add, {}, phone));
+
+    const off = { action: 'remove', device: phone.device } as const;
+    const copy = newKey(ann, 2, ann.device, passkey, phone.device);
+    await waits(await ann.post('/chat-copy', copy), 3_600);
+    // More than a day allows, of which none was one.
+    for (let n = 1; n <= REMOVALS_PER_DAY + 1; n += 1) {
+      testApp.deps.clock.advance(10_000);
+      await waits(await list.sign(off), 3_600 - 10 * n);
+    }
+    testApp.deps.clock.advance(3_600_000 - 10_000 * (REMOVALS_PER_DAY + 1));
+    await ann.took(await ann.post('/chat-copy', copy));
+    await ann.took(await list.sign(off));
+    await refused(await phone.get('/chat-copy'), 'session_closed');
+  });
+
+  it('comes as often as fifty times a day, whatever the devices have used up', async () => {
+    const { ann, list, passkey } = await withCopy();
+    const comes = async () => {
+      testApp.deps.clock.advance(1_000);
+      const phone = await ann.another();
+      const back = { action: 'add', device: phone.device, by: passkey } as const;
+      return { phone, answer: await list.sign(back, {}, phone) };
+    };
+    const count = (number: number, action: string) =>
+      getTestDb().execute(
+        sql`insert into rate_limits (key, window_start, count)
+            select ${`u:${ann.account}:${action}:1d`}, window_start, ${number}
+            from rate_limits where key = ${`u:${ann.account}:entries:1d`}
+            on conflict (key, window_start) do update set count = excluded.count`,
+      );
+    await count(1_000, 'entries');
+    const first = await comes();
+    await first.phone.took(first.answer);
+    // The device that is there takes the other one off, though the day of the account is over.
+    const off = { action: 'remove', device: ann.device, by: first.phone.device } as const;
+    await first.phone.took(await list.sign(off, {}, first.phone));
+    expect(RETURNS_PER_DAY).toBe(50);
+    await count(RETURNS_PER_DAY - 1, `return_${passkey}`);
+    const last = await comes();
+    await last.phone.took(last.answer);
+    await refused((await comes()).answer, 'daily_limit_reached');
   });
 });
 

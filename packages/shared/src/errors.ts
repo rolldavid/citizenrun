@@ -146,6 +146,7 @@ export const ERROR_STATUSES = {
   device_not_active: 403,
   device_not_in_chat: 403,
   too_many_changes: 429,
+  wait_after_return: 429,
   later: 429,
   copy_missing: 409,
   copy_moved: 409,

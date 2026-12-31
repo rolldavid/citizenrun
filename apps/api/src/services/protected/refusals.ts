@@ -4,7 +4,12 @@ import {
   ChatRefusedError,
   DeviceIdTakenError,
 } from '@citizenrun/messaging/server/protected';
-import type { CopyRefusal, NotWritten, WriteRefusal } from '@citizenrun/messaging/server/protected';
+import type {
+  CopyRefusal,
+  NotWritten,
+  WaitAfterReturn,
+  WriteRefusal,
+} from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -60,6 +65,15 @@ export function refused(code: StoreRefusal, now: Date): ApiError {
   }
   return new ApiError(code);
 }
+
+/** The same for the list of devices and the key of the copy, where one waits after somebody came back. */
+export const refusedOnList = (
+  refusal: { code: StoreRefusal } | WaitAfterReturn,
+  now: Date,
+): ApiError =>
+  refusal.code === 'wait_after_return'
+    ? new ApiError(refusal.code, { retryAfterSeconds: refusal.seconds })
+    : refused(refusal.code, now);
 
 /** The same for a write into a chat. Whoever asks has a device by then, so it is this chat it is not in. */
 export function refusedInChat(code: StoreRefusal, now: Date): ApiError {

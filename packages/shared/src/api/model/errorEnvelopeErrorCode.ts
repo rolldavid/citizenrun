@@ -149,6 +149,7 @@ export const ErrorEnvelopeErrorCode = {
   device_not_active: 'device_not_active',
   device_not_in_chat: 'device_not_in_chat',
   too_many_changes: 'too_many_changes',
+  wait_after_return: 'wait_after_return',
   later: 'later',
   copy_missing: 'copy_missing',
   copy_moved: 'copy_moved',

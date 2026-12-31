@@ -154,6 +154,8 @@ export const errors = {
   device_not_in_chat:
     'This chat is not on this device yet. It comes as soon as another device adds it.',
   too_many_changes: 'Too many changes in this chat. Try again in an hour.',
+  wait_after_return:
+    'A device of yours just came back with a passkey. Do this there, or try again in an hour.',
   later: 'This will be done later by itself.',
   copy_missing: "That couldn't be done. Try again.",
   copy_moved: "That couldn't be done. Try again.",

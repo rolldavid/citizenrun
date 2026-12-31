@@ -295,6 +295,11 @@ export async function movesSomebody(
 export const ENTRIES_PER_DAY = 20;
 /** The same for all devices of the account together, for each entry can name a new one. */
 export const ENTRIES_OF_ACCOUNT_PER_DAY = 2 * ENTRIES_PER_DAY;
+/**
+ * Times a day somebody comes back with one passkey. Whoever has not touched it uses up none of them, and what
+ * the devices did that day takes nothing from them.
+ */
+export const RETURNS_PER_DAY = 50;
 /** Times a day a device takes one off the list. */
 export const REMOVALS_PER_DAY = 20;
 /** Times a day a session starts over with a new list. */
@@ -320,10 +325,12 @@ export async function countEntry(
       ? [[`reset_${viewer.sessionId}`, RESETS_PER_DAY]]
       : entry.isRemoval
         ? [[`removal_${entry.by}`, REMOVALS_PER_DAY]]
-        : [
-            [`entry_${entry.by}`, ENTRIES_PER_DAY],
-            ...(entry.isByPasskey ? [] : [['entries', ENTRIES_OF_ACCOUNT_PER_DAY] as const]),
-          ];
+        : entry.isByPasskey
+          ? [[`return_${entry.by}`, RETURNS_PER_DAY]]
+          : [
+              [`entry_${entry.by}`, ENTRIES_PER_DAY],
+              ['entries', ENTRIES_OF_ACCOUNT_PER_DAY],
+            ];
   let isOver = false;
   for (const [action, most] of numbers) {
     const count = await countWindow(db, userKey(viewer.userId, action, '1d'), '1d', now);

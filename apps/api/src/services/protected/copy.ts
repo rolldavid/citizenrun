@@ -40,7 +40,7 @@ import { hasArrived, linkTo, readObject, uploadOf } from './files.ts';
 import { protectedOf, requirePart } from './host.ts';
 import { countCopy, countCopyKey, countCopyVersion } from './limits.ts';
 import { deviceIdOf } from './own-device.ts';
-import { refused, refusedInCopy, writeProtected } from './refusals.ts';
+import { refusedInCopy, refusedOnList, writeProtected } from './refusals.ts';
 import type {
   CopyKeysQuery,
   CopyPiecesQuery,
@@ -275,7 +275,7 @@ export async function beginCopyOf(
     const input = { accountId: viewer.userId, deviceId, version, from, keys: keysIn(keys), now };
     const begun = await protectedOf(deps).startCopy(tx, input);
     if (!begun.ok) {
-      throw refused(begun.code, now);
+      throw refusedOnList(begun, now);
     }
     await countCopyVersion(tx, viewer.userId, deviceId, now);
   });

@@ -91,6 +91,9 @@ export const chatIdentities = pgTable(
     listState: bytea('list_state'),
     /** Whether a recovery key stands on the list. Only the account itself is told. */
     hasRecoveryKey: boolean('has_recovery_key').notNull().default(false),
+    /** The newest device that came back with a passkey, and when: for an hour it alone changes the list. */
+    returnedId: uuid('returned_id'),
+    returnedAt: timestamp('returned_at', { withTimezone: true, mode: 'date' }),
   },
   (table) => [
     foreignKey({
@@ -101,6 +104,10 @@ export const chatIdentities = pgTable(
     primaryKey({ name: 'chat_identities_pkey', columns: [table.accountId, table.identity] }),
     check('chat_identities_state_check', sql`${table.state} in ('current', 'replaced')`),
     check('chat_identities_number_check', sql`${table.listNumber} >= 1`),
+    check(
+      'chat_identities_returned_check',
+      sql`(${table.returnedId} is null) = (${table.returnedAt} is null)`,
+    ),
     uniqueIndex('chat_identities_current')
       .on(table.accountId)
       .where(sql`${table.state} = 'current'`),

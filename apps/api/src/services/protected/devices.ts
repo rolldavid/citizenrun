@@ -20,7 +20,7 @@ import { protectedOf, requirePart } from './host.ts';
 import { countCopyVersion, countEntry } from './limits.ts';
 import type { Signed } from './limits.ts';
 import { deviceIdOf } from './own-device.ts';
-import { refused, refusedInChat, writeProtected } from './refusals.ts';
+import { refused, refusedInChat, refusedOnList, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
   ProtectedDevices,
@@ -181,7 +181,9 @@ async function writeEntry<T>(
     if (error instanceof TooManyVersions) {
       return writeEntry(deps, viewer, { isReset, copy: null }, run, written);
     }
-    if (heard.entry !== null) {
+    // Whoever only waits for the hour after a return uses up nothing, of theirs or of the account's.
+    const isWaiting = error instanceof ApiError && error.code === 'wait_after_return';
+    if (heard.entry !== null && !isWaiting) {
       // The refusal took the count with it.
       await countEntry(deps.db, viewer, heard.entry, deps.clock.now()).catch((over: unknown) => {
         if (!(over instanceof ApiError)) {
@@ -223,7 +225,7 @@ export async function addEntry(
   return writeEntry(deps, viewer, { copy: copyIn(copy) }, async (store, tx, now, keys) => {
     const added = await store.addEntry(tx, { ...input, copy: keys, now });
     if (!added.ok) {
-      throw refused(added.code, now);
+      throw refusedOnList(added, now);
     }
     if (await hasSetAsideAt(tx, viewer.userId, now)) {
       await tellByEmail(deps, tx, 'chats_copy_aside', viewer.userId);
@@ -408,7 +410,7 @@ export async function answerPairing(
         now,
       });
       if (!done.ok) {
-        throw refused(done.code, now);
+        throw refusedOnList(done, now);
       }
       return { place: done.place };
     },

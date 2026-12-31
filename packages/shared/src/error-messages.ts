@@ -149,6 +149,7 @@ const ERROR_MESSAGES = {
   device_not_active: 'The session belongs to no active device.',
   device_not_in_chat: 'Another device has to take this one into the chat.',
   too_many_changes: 'Too many changes of the group.',
+  wait_after_return: 'Another device came back with a passkey within the hour.',
   later: 'The keys were renewed often enough today.',
   copy_missing: 'The sealed copy needs a new key first.',
   copy_moved: 'The sealed copy moved on since this was made.',
