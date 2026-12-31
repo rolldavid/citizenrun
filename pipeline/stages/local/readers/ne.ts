@@ -47,7 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
     NE_DEMOCRATIC_COUNTY_CHAIRS.key,
     (ctx) => readStatePartyBatch19(ctx, 'ne-democratic-county-chairs'),
   ],
-  [NE_BUDGET_MINUTES.key, (ctx) => readNeBudgetMinutes(ctx)],
+  [NE_BUDGET_MINUTES.key, (ctx) => readNeBudgetMinutes(ctx, { multiYearFireFallback: true })],
   [NE_KNOX_TOWNSHIPS.key, (ctx) => readNeKnoxTownships(ctx)],
 ];
 

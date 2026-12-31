@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   classifyVendorByDns,
   extractBoardSitemapUrls,
+  extractSitemapIndexUrls,
   isBoardSitemapPath,
+  isBrowserChallengeHtml,
+  isElectedBoardSitemapPath,
+  parseNewEnglandBoardSectionHtml,
   vendorRefusesPlainFetch,
 } from './site-vendor.ts';
 
@@ -96,5 +100,81 @@ describe('site-vendor DNS classification and sitemap board discovery', () => {
       { url: 'https://www.somersetny.org/government/town-board', lastmod: null },
       { url: 'https://www.somersetny.org/BoardofEducation.aspx', lastmod: null },
     ]);
+  });
+
+  it('admits New England elected town boards strictly from the town allowlist and expands sitemap indexes', () => {
+    const indexXml = `<?xml version="1.0" encoding="UTF-8"?>
+      <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        <sitemap><loc>https://www.mendonma.gov/post-sitemap.xml</loc></sitemap>
+        <sitemap><loc>https://www.mendonma.gov/page-sitemap.xml</loc></sitemap>
+        <sitemap><loc>https://other.org/page-sitemap.xml</loc></sitemap>
+      </sitemapindex>`;
+    expect(extractSitemapIndexUrls(indexXml, 'mendonma.gov')).toEqual([
+      'https://www.mendonma.gov/page-sitemap.xml',
+    ]);
+
+    const townSitemap = `<?xml version="1.0" encoding="UTF-8"?>
+      <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        <url><loc>https://www.mendonma.gov/211/Planning-Board</loc><lastmod>2026-11-05</lastmod></url>
+        <url><loc>https://www.mendonma.gov/207/Taft-Library-Trustees</loc><lastmod>2026-11-05</lastmod></url>
+        <url><loc>https://www.mendonma.gov/212/Parks-Commission</loc><lastmod>2026-11-05</lastmod></url>
+        <url><loc>https://www.mendonma.gov/227/Board-of-Assessors</loc><lastmod>2026-11-05</lastmod></url>
+        <url><loc>https://www.mendonma.gov/344/Board-of-Finance</loc><lastmod>2026-11-05</lastmod></url>
+      </urlset>`;
+
+    // Without an allowlist, appointed-elsewhere boards remain excluded.
+    expect(isBoardSitemapPath('/211/Planning-Board')).toBe(false);
+    expect(isElectedBoardSitemapPath('/344/Board-of-Finance', ['planning-board'])).toBeNull();
+
+    // With Mendon's verified elected boards, only those boards are admitted (Board of Finance stays out).
+    const found = extractBoardSitemapUrls(townSitemap, 'mendonma.gov', 'CivicPlus Web Central', {
+      electedBoardKinds: [
+        'planning-board',
+        'library-trustees',
+        'parks-recreation',
+        'board-of-assessors',
+      ],
+    });
+    expect(found.map((c) => [c.url, c.boardKind])).toEqual([
+      ['https://www.mendonma.gov/211/Planning-Board', 'planning-board'],
+      ['https://www.mendonma.gov/207/Taft-Library-Trustees', 'library-trustees'],
+      ['https://www.mendonma.gov/212/Parks-Commission', 'parks-recreation'],
+      ['https://www.mendonma.gov/227/Board-of-Assessors', 'board-of-assessors'],
+    ]);
+  });
+
+  it('parses New England board sections cleanly, drops alternates/expired 2026 terms/contacts, repairs split years, and stops on challenges', () => {
+    expect(
+      isBrowserChallengeHtml('<html><body>Checking your browser before accessing</body></html>'),
+    ).toBe(true);
+    expect(isBrowserChallengeHtml('<html><body><h1>Board Members</h1></body></html>')).toBe(false);
+
+    const html = `
+      <html><body>
+        <h2>School Committee</h2>
+        <table>
+          <tr><td>Jordan Sample, Chair (603-555-0100)</td><td>Term ends 202 8</td></tr>
+          <tr><td>Taylor Example</td><td>2029</td></tr>
+          <tr><td>Casey Alternate, Alternate</td><td>2028</td></tr>
+          <tr><td>Morgan Past</td><td>Term expires 2026</td></tr>
+          <tr><td>Seat 5</td><td>Vacant</td></tr>
+          <tr><td>Pat Clerk, Recording Secretary</td><td>2028</td></tr>
+        </table>
+        <h2>Contact Us</h2>
+        <p>Office Phone 603-555-0199</p>
+      </body></html>`;
+
+    const parsed = parseNewEnglandBoardSectionHtml(html, {
+      readYear: 2027,
+      targetHeading: /school\s+(?:committee|board)/i,
+    });
+    expect(parsed.browserChallenge).toBe(false);
+    expect(parsed.currentMembers).toEqual([
+      { name: 'Jordan Sample', role: 'Chair', termEndYear: 2028 },
+      { name: 'Taylor Example', role: null, termEndYear: 2029 },
+    ]);
+    expect(parsed.heldExpiredCount).toBe(1);
+    expect(parsed.skippedNonVotingCount).toBe(2);
+    expect(parsed.vacantCount).toBe(1);
   });
 });

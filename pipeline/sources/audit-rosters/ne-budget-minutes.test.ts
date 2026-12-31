@@ -14,12 +14,16 @@ import {
   NE_BUDGET_SUBTYPE_ROAD,
   SOURCE_IDS,
   activeNeBudgetYear,
+  applyPostRollFireMeetingVote,
   buildNeBudgetIndexBody,
   classifyNeBudgetEntity,
   extractNeBudgetBoardFromPages,
   extractNeBudgetPdfPages,
+  hasMinutesVoteLineAgreement,
   parseNeBudgetIndexHtml,
+  priorNeBudgetYears,
   readNeBudgetMinutes,
+  resolveFireBoardAcrossBudgetYears,
   type BrokenNeBudgetLink,
 } from './ne-budget-minutes.ts';
 
@@ -422,5 +426,122 @@ describe('ne-budget-minutes', () => {
     // Every single request used transientStream: true
     expect(calls.length).toBeGreaterThan(0);
     expect(calls.every((c) => c.transientStream === true)).toBe(true);
+  });
+
+  it('joins multi-year fire budget papers to resolve surnames, corroborate across years/vote lines, apply post-roll votes, and send only no-roll pages to handwriting', async () => {
+    expect(priorNeBudgetYears('2026-2027', 4)).toEqual([
+      '2026-2027',
+      '2025-2026',
+      '2024-2025',
+      '2023-2024',
+    ]);
+
+    const mkEntry = (budgetYear: string) => ({
+      county: 'Saunders',
+      subdivisionType: NE_BUDGET_SUBTYPE_FIRE,
+      entityName: 'Sample Creek Rural Fire District',
+      budgetYear,
+      reportUrl: `https://auditors.nebraska.gov/Budgets_Filed/${budgetYear}/Sample_Creek_Fire.pdf`,
+    });
+
+    // This year's paper has a surname-only roll call + a post-roll election replacing Devon Caldwell with Samira Patel.
+    // Last year's paper has full names so unique surnames resolve cleanly and corroborate across both years!
+    const paper2026 = {
+      entry: mkEntry('2026-2027'),
+      pages: [
+        [
+          'Annual Budget Hearing Minutes — September 10, 2026',
+          'Roll Call Present: Vance, Mercer, Brooks, Caldwell, Okafor',
+          'Annual election: Samira Patel was nominated and elected to replace Devon Caldwell for a new term. Votes: 12-0.',
+          'Motion moved by Vance, seconded by Mercer to adopt the budget.',
+        ].join('\n'),
+      ],
+    };
+    const paper2025 = {
+      entry: mkEntry('2025-2026'),
+      pages: [
+        [
+          'Annual Budget Hearing Minutes — September 11, 2025',
+          'Members Present: Avery Vance, Jordan Mercer, Elena Brooks, Devon Caldwell, Nadia Okafor',
+        ].join('\n'),
+      ],
+    };
+
+    const resolved = await resolveFireBoardAcrossBudgetYears([paper2026, paper2025], {
+      today: '2026-12-30',
+    });
+    expect(resolved.status).toBe('seated');
+    expect(resolved.resolvedYear).toBe('2026-2027');
+    expect([...resolved.resolvedFromPriorSurnames].sort()).toEqual([
+      'Avery Vance',
+      'Devon Caldwell',
+      'Elena Brooks',
+      'Jordan Mercer',
+      'Nadia Okafor',
+    ]);
+    expect(resolved.replacementsApplied).toEqual([
+      { outgoing: 'Devon Caldwell', incoming: 'Samira Patel' },
+    ]);
+    expect(resolved.rows.map((r) => r.holder?.full).sort()).toEqual([
+      'Avery Vance',
+      'Elena Brooks',
+      'Jordan Mercer',
+      'Nadia Okafor',
+      'Samira Patel',
+    ]);
+    expect(
+      resolved.rows.every((r) => r.quote.startsWith('named in the minutes of 2026-09-10:')),
+    ).toBe(true);
+
+    // Handwriting fallback is invoked ONLY on pages where OCR extracts no roll call, and fallback
+    // walks back to 2024-2025 stopping at the first whole 5-member board.
+    let handwritingCalls = 0;
+    const fallbackRes = await resolveFireBoardAcrossBudgetYears(
+      [
+        {
+          entry: mkEntry('2026-2027'),
+          pages: ['Budget Hearing Minutes — illegible scan'],
+        },
+        {
+          entry: mkEntry('2024-2025'),
+          pages: [
+            [
+              'Annual Budget Hearing Minutes — September 12, 2024',
+              'Members Present: Avery Vance, Jordan Mercer, Elena Brooks, Devon Caldwell, Nadia Okafor',
+              'Votes: Vance, Mercer, Brooks, Caldwell, Okafor all voted Aye.',
+            ].join('\n'),
+          ],
+        },
+      ],
+      {
+        today: '2026-12-30',
+        readHandwrittenPage: () => {
+          handwritingCalls += 1;
+          return Promise.resolve(null);
+        },
+      },
+    );
+    expect(handwritingCalls).toBe(1);
+    expect(fallbackRes.status).toBe('seated');
+    expect(fallbackRes.resolvedYear).toBe('2024-2025');
+    expect(fallbackRes.rows).toHaveLength(5);
+
+    // Pure helpers sanity checks.
+    expect(
+      hasMinutesVoteLineAgreement('Motion moved by Avery Vance to approve budget.', {
+        holder: {
+          full: 'Avery Vance',
+          first: 'Avery',
+          middle: null,
+          last: 'Vance',
+          suffix: null,
+          nickname: null,
+        },
+      }),
+    ).toBe(true);
+    expect(
+      applyPostRollFireMeetingVote([], 'Nominated and re-elected Avery Vance for a 3-year term.')
+        .annualVoteDetected,
+    ).toBe(true);
   });
 });
