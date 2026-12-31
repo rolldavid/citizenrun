@@ -332,39 +332,47 @@ describe('a private group', () => {
       'Let Sam Reed (@sam.reed) into this group?',
       'They can read new messages.',
       'Let in',
+      "Don't",
     ],
     [
       rooms.roomAskAdmin,
       'Make Sam Reed (@sam.reed) an admin?',
       'Admins can invite and remove people.',
       'Make admin',
+      "Don't",
     ],
     [
       rooms.roomAskLeads,
       'Should Carol Wynn (@carol.wynn) lead this group?',
       'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it.',
-      'Let them lead',
+      'Yes',
+      'No',
     ],
     [
       rooms.roomAskLeadsAndIn,
       'Should Carol Wynn (@carol.wynn) lead this group?',
       'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. Sam Reed (@sam.reed) comes in as well.',
-      'Let them lead',
+      'Yes',
+      'No',
     ],
     [
       rooms.roomAskLeadsYou,
       'Should you lead this group?',
       'Dana Okafor (@dana.okafor) leads it now. If you say yes, you decide who is in it.',
-      'Lead it',
+      'Yes',
+      'No',
     ],
-  ])('asks one question in the place of the field, case %#', async (vm, question, means, yes) => {
-    await draw(<RoomScreenView vm={vm} />);
-    expect(screen.queryByTestId('messages.composer')).toBeNull();
-    expect(screen.getByTestId('messages.question-asked').textContent).toBe(question);
-    expect(screen.getByTestId('messages.question-means').textContent).toBe(means);
-    expect(screen.getByTestId('messages.question-yes').textContent).toBe(yes);
-    expect(screen.getByTestId('messages.question-no').textContent).toBe("Don't");
-  });
+  ])(
+    'asks one question in the place of the field, case %#',
+    async (vm, question, means, yes, no) => {
+      await draw(<RoomScreenView vm={vm} />);
+      expect(screen.queryByTestId('messages.composer')).toBeNull();
+      expect(screen.getByTestId('messages.question-asked').textContent).toBe(question);
+      expect(screen.getByTestId('messages.question-means').textContent).toBe(means);
+      expect(screen.getByTestId('messages.question-yes').textContent).toBe(yes);
+      expect(screen.getByTestId('messages.question-no').textContent).toBe(no);
+    },
+  );
 
   it('takes no press that was meant for the field, and then one for each answer', async () => {
     const [onYes, onNo] = [vi.fn(), vi.fn()];

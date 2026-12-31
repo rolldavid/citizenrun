@@ -36,9 +36,13 @@ function calledOf(user: UserSummary | null, t: TFunction): string {
   return user === null ? t('messages:members.hidden') : (user.name ?? AT + user.handle);
 }
 
-type Words = { question: string; meaning: string; yes: string };
+type Words = { question: string; meaning: string; yes: string; no: string };
 
-function leadWords(now: GroupLead, next: GroupLead, t: TFunction): Omit<Words, 'yes'> {
+function leadWords(
+  now: GroupLead,
+  next: GroupLead,
+  t: TFunction,
+): Pick<Words, 'question' | 'meaning'> {
   const today =
     now === 'viewer' ? t('sealed:ask.youLead') : t('sealed:ask.leads', { who: whoOf(now, t) });
   return next === 'viewer'
@@ -60,6 +64,7 @@ export function questionWords(about: RoomQuestion['about'], t: TFunction): Words
         question: t('sealed:ask.comesIn', { who: whoOf(about.person, t) }),
         meaning: t('sealed:ask.comesInMeans'),
         yes: t('sealed:ask.letIn'),
+        no: t('sealed:ask.no'),
       };
     case 'becomes':
       return about.role === 'admin'
@@ -67,11 +72,13 @@ export function questionWords(about: RoomQuestion['about'], t: TFunction): Words
             question: t('sealed:ask.admin', { who: whoOf(about.person, t) }),
             meaning: t('sealed:ask.adminMeans'),
             yes: t('messages:members.makeAdmin'),
+            no: t('sealed:ask.no'),
           }
         : {
             question: t('messages:members.ownerTitle', { name: whoOf(about.person, t) }),
             meaning: t('messages:members.ownerBody'),
             yes: t('messages:members.makeOwner'),
+            no: t('sealed:ask.no'),
           };
     case 'leads': {
       const { question, meaning } = leadWords(about.now, about.next, t);
@@ -85,7 +92,8 @@ export function questionWords(about: RoomQuestion['about'], t: TFunction): Words
       return {
         question,
         meaning: also === null ? meaning : `${meaning} ${also}`,
-        yes: about.next === 'viewer' ? t('sealed:ask.leadIt') : t('sealed:ask.letLead'),
+        yes: t('sealed:ask.yes'),
+        no: t('sealed:ask.noLead'),
       };
     }
   }
@@ -127,7 +135,7 @@ export function RoomQuestionBar({
   const { gutter } = useBreakpoint();
   const insets = useSafeAreaInsets();
   const settled = useSettled(key);
-  const { question, meaning, yes } = questionWords(about, t);
+  const { question, meaning, yes, no } = questionWords(about, t);
   const held = stale || answering !== null;
   return (
     <View
@@ -172,7 +180,7 @@ export function RoomQuestionBar({
             variant="secondary"
             size="lg"
             fullWidth={true}
-            label={t('sealed:ask.no')}
+            label={no}
             busy={answering === 'no'}
             disabled={held}
             onPress={settled(onNo)}
