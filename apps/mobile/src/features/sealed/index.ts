@@ -1,7 +1,13 @@
 // What other features draw of private chats. The sheets and the page load as they are asked for.
 export { ChatsCardRow, ChatsSealLayer } from './components/chats-card';
 export { ExportBlock } from './components/export-block';
-export { DetailsLayer, FreshLayer, PlacesPart, loadSealedParts } from './components/layers';
+export {
+  DetailsLayer,
+  FreshLayer,
+  PlacesPart,
+  StillYoursLayer,
+  loadSealedParts,
+} from './components/layers';
 export { KeepChatsDialog, SaveFileDialog } from './components/questions';
 export { KeepCardRow } from './components/keep-card';
 export { EncryptedLayer, LockedChatsLayer, loadUnlockParts } from './components/unlock-layers';
@@ -9,7 +15,7 @@ export { ReportDialog } from './components/report-dialog';
 export { asksBeforeSaving, shownFileName } from './files';
 export { useChatDetails } from './view-models/use-chat-details';
 export { useAccountReport } from './view-models/use-account-report';
-export { outgoingOf, shutOf } from './view-models/from-core';
+export { othersOf, outgoingOf, shutOf } from './view-models/from-core';
 export type {
   AccountReport,
   ChatNote,
@@ -19,5 +25,5 @@ export type {
   OwnExport,
   SendStanding,
 } from './view-models/sealed.types';
-export type { PlacesReady } from './view-models/places.types';
+export type { PlacesReady, StillYours } from './view-models/places.types';
 export type { EncryptedAsk, KeepCard, LockedChats, StartOver } from './view-models/unlock.types';

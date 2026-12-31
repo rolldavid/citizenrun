@@ -3,7 +3,6 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { dayText } from '@/lib/private-chats';
 import { Button } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
 import { ListRow } from '@/ui/components/list-row';
@@ -12,10 +11,11 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
-import type { LeavingHere, OwnPlace, PlacesReady } from '../view-models/places.types';
+import type { LeavingHere, PlacesReady } from '../view-models/places.types';
 
 import { ScanLayer } from './layers';
-import { hereText, placeText, usedText, waitText } from './present-places';
+import { PasskeyRow, PlaceRow } from './place-rows';
+import { hereText, waitText } from './present-places';
 import { KeepChatsDialog } from './questions';
 import { RemoveDialog } from './remove-dialog';
 import { useSealedCtx } from './use-sealed-ctx';
@@ -25,51 +25,6 @@ const PART: ViewStyle = { gap: space.x3 };
 const BUTTON: ViewStyle = { alignItems: 'flex-start' };
 /** Where passkeys are added and taken off, beside the other ways to sign in. */
 const PASSKEYS_PATH = '/settings/account';
-
-function PlaceRow({
-  place,
-  canRemove,
-  onAskRemove,
-}: {
-  place: OwnPlace;
-  canRemove: boolean;
-  onAskRemove: (id: string) => void;
-}): JSX.Element {
-  const ctx = useSealedCtx();
-  const { t } = ctx;
-  const name = placeText(place.name, t);
-  return (
-    <ListRow
-      title={place.isThis ? hereText(place.name, t).title : name}
-      subtitle={
-        <Text role="caption" tone="secondary">
-          {usedText(place, ctx)}
-        </Text>
-      }
-      {...(place.isThis || place.isLeaving
-        ? {}
-        : {
-            trailing: {
-              kind: 'action',
-              node: (
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  label={t('places:remove')}
-                  accessibilityLabel={t('places:removeNamed', { name })}
-                  disabled={!canRemove}
-                  onPress={() => {
-                    onAskRemove(place.id);
-                  }}
-                  testID="sealed.remove"
-                />
-              ),
-            } as const,
-          })}
-      testID="sealed.place"
-    />
-  );
-}
 
 type Leaving = { leaving: LeavingHere; title: string; hasPasskey: boolean };
 
@@ -175,15 +130,8 @@ export function PlacesPage({ data, stale }: { data: PlacesReady; stale: boolean 
       {passkeys.length === 0 ? null : (
         <View>
           <SectionHeader label={t('places:passkeys')} level={2} />
-          {passkeys.map(({ id, addedAt }) => (
-            <ListRow
-              key={id}
-              title={t('places:passkey')}
-              subtitle={t('places:added', { day: dayText(addedAt, ctx) })}
-              href={PASSKEYS_PATH}
-              trailing={{ kind: 'chevron' }}
-              testID="sealed.passkey"
-            />
+          {passkeys.map((passkey) => (
+            <PasskeyRow key={passkey.id} passkey={passkey} href={PASSKEYS_PATH} />
           ))}
         </View>
       )}

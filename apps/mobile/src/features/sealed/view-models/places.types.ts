@@ -20,15 +20,22 @@ export type OwnPlace = {
   isLeaving: boolean;
 };
 
-export type OwnPasskey = { id: string; addedAt: string };
+export type OwnPasskey = {
+  id: string;
+  addedAt: string;
+  /** Where it was made; null where that is not known. */
+  place: PlaceName | null;
+  /** It was removed here, and that is not yet confirmed. */
+  isLeaving: boolean;
+};
 
 /** How a press stands. After 'failed' it can be pressed again. */
 export type PressState = 'resting' | 'busy' | 'failed';
 
-/** The question before a place is taken off. */
+/** The question before a place or a passkey is taken off. */
 export type RemovingPlace = {
-  name: PlaceName;
-  /** Those that were made on it: whether each goes too is asked beside it, and is no by itself. */
+  name: PlaceName | { kind: 'passkey'; addedAt: string };
+  /** Those that were made on a place: whether each goes too is asked beside it, and is no by itself. */
   passkeys: readonly OwnPasskey[];
   state: PressState;
   onCancel: () => void;
@@ -98,5 +105,22 @@ export type NewPlace = {
   /** "Yes": it was this person. */
   onGo: () => void;
   onNo: () => void;
+  onClose: () => void;
+};
+
+/** Asked once, right after somebody opened their chats here with a passkey: which are still theirs. */
+export type StillYours = {
+  open: boolean;
+  /** Every other place. */
+  places: readonly OwnPlace[];
+  /** Every passkey but the one just used. */
+  passkeys: readonly OwnPasskey[];
+  /** The hour in which only this place may change the list. It can end while the question is up. */
+  isOnlyHere: boolean;
+  isOffline: boolean;
+  removing: RemovingPlace | null;
+  /** With the id of a place or of a passkey. */
+  onAskRemove: (id: string) => void;
+  /** "Done", and every other way out. What was not removed stays. */
   onClose: () => void;
 };

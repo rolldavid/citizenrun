@@ -12,7 +12,7 @@ import { radius, space } from '@/ui/tokens';
 
 import type { NewPlace } from '../view-models/places.types';
 
-import { newText, placeText } from './present-places';
+import { keepName, newText, placeText } from './present-places';
 import { RemoveDialog } from './remove-dialog';
 import { useSealedT } from './use-sealed-t';
 
@@ -53,7 +53,7 @@ export function NewPlaceCard({ card }: { card: NewPlace }): JSX.Element {
             <Text role="label">
               {isNew
                 ? newText(card.place, t)
-                : keepTogether(t('places:removed', { name: placeText(card.place, t) }))}
+                : keepTogether(t('places:removed', { name: keepName(placeText(card.place, t)) }))}
             </Text>
           </View>
           {isNew ? null : (

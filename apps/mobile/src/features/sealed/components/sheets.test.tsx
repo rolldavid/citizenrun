@@ -21,6 +21,7 @@ import { loadSealedParts } from './layers';
 import { PlacesPage } from './places-page';
 import { KeepChatsDialog, SaveFileDialog } from './questions';
 import { ScanningSheet } from './scanning-sheet';
+import { StillYoursSheet } from './still-yours-sheet';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -74,6 +75,9 @@ afterEach(() => {
 });
 
 const SHEETS: readonly (readonly [string, ReactElement])[] = [
+  ...Object.entries(fixtures.still).map(
+    ([name, vm]) => [`still ${name}`, <StillYoursSheet key={name} vm={vm} />] as const,
+  ),
   ...Object.entries(fixtures.details).map(
     ([name, vm]) => [`details ${name}`, <DetailsSheet key={name} vm={vm} />] as const,
   ),
@@ -298,6 +302,64 @@ describe('PlacesPage', () => {
   });
 });
 
+describe('which of the others are still theirs', () => {
+  const lines = (id: string): string[] =>
+    screen.getAllByTestId(id).map((row) => plain(row.textContent));
+
+  it('lists the others with one button each, and asks before one goes', async () => {
+    const onAskRemove = vi.fn();
+    await draw(<StillYoursSheet vm={{ ...fixtures.still.five, onAskRemove }} />);
+    expect(text()).toContain('Are these still yours?');
+    expect(lines('sealed.place')).toHaveLength(5);
+    expect(lines('sealed.place')[1]).toMatch(/^iPhone.*Last used Nov 2.*Remove$/);
+    expect(lines('sealed.passkey')).toEqual([
+      expect.stringMatching(/^Passkey.*Added Dec 20, 2025.*Remove$/),
+      expect.stringMatching(/^Passkey.*Added May 3 on an iPhone.*Remove$/),
+    ]);
+    expect(screen.queryByTestId('sealed.remove-dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove iPhone' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the passkey from May 3' }));
+    expect(onAskRemove.mock.calls).toEqual([['a-phone'], ['a-passkey']]);
+  });
+
+  it('asks about the passkey of a place, and by its day about a passkey alone', async () => {
+    await draw(<StillYoursSheet vm={fixtures.still.removing} />);
+    expect(text()).toContain('Remove iPhone?');
+    expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('false');
+    cleanup();
+    await draw(<StillYoursSheet vm={fixtures.still.removingPasskey} />);
+    expect(text()).toContain('Remove the passkey from May 3?');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('removes nothing by itself: done and escape are the same', async () => {
+    const [onClose, onAskRemove] = [vi.fn(), vi.fn()];
+    await draw(<StillYoursSheet vm={{ ...fixtures.still.one, onClose, onAskRemove }} />);
+    expect(text()).toContain('Is this still yours?');
+    press('sealed.still-done');
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onAskRemove).not.toHaveBeenCalled();
+  });
+
+  it('waits without a connection, and says the hour only as long as it lasts', async () => {
+    const line = (): HTMLElement => screen.getByTestId('sealed.still-line');
+    await draw(<StillYoursSheet vm={fixtures.still.five} />);
+    expect(plain(line().textContent)).toBe('Only you can change this for the next hour.');
+    expect(line().getAttribute('aria-hidden')).not.toBe('true');
+    cleanup();
+    await draw(<StillYoursSheet vm={fixtures.still.hourOver} />);
+    expect(line().getAttribute('aria-hidden')).toBe('true');
+    expect(isOff('sealed.remove')).toBe(false);
+    cleanup();
+    await draw(<StillYoursSheet vm={fixtures.still.offline} />);
+    expect(line().textContent).toBe('No connection.');
+    expect(line().getAttribute('aria-hidden')).not.toBe('true');
+    expect(isOff('sealed.remove')).toBe(true);
+    expect(isOff('sealed.still-done')).toBe(false);
+  });
+});
+
 describe('a new place, on the others', () => {
   const cardOf = (name: 'added' | 'addedPhone' | 'addedRemoving' | 'addedRemoved') =>
     fixtures.over[name].card;
@@ -314,7 +376,7 @@ describe('a new place, on the others', () => {
     expect(onGo).toHaveBeenCalledTimes(1);
     cleanup();
     await draw(<ChatsCardRow card={must(cardOf('addedRemoving'))} />);
-    expect(text()).toContain('Remove Chrome on a Mac?');
+    expect(plain(text())).toContain('Remove Chrome on a Mac?');
   });
 
   it('says on what it was opened, and that it is gone', async () => {

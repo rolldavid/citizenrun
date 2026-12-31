@@ -2,8 +2,8 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { EncryptedLayer, KeepCardRow, LockedChatsLayer } from '@/features/sealed';
-import type { EncryptedAsk, KeepCard, LockedChats } from '@/features/sealed';
+import { EncryptedLayer, KeepCardRow, LockedChatsLayer, StillYoursLayer } from '@/features/sealed';
+import type { EncryptedAsk, KeepCard, LockedChats, StillYours } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { ChatRow } from '@/ui/components/chat-row';
 import { Screen } from '@/ui/components/screen';
@@ -112,6 +112,22 @@ export function EncryptedAskPreview({
     <>
       <InboxScreenView vm={list} />
       <EncryptedLayer vm={vm} />
+    </>
+  );
+}
+
+/** The question which of the other places are still theirs, over the list. */
+export function StillYoursPreview({
+  vm,
+  list,
+}: {
+  vm: StillYours;
+  list: InboxViewModel;
+}): JSX.Element {
+  return (
+    <>
+      <InboxScreenView vm={list} />
+      <StillYoursLayer vm={vm} />
     </>
   );
 }

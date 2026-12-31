@@ -11,14 +11,15 @@ import { space } from '@/ui/tokens';
 
 import type { RemovingPlace } from '../view-models/places.types';
 
-import { placeText } from './present-places';
+import { keepName, placeText } from './present-places';
 import { useSealedCtx } from './use-sealed-ctx';
 
 const CONTENT: ViewStyle = { gap: space.x2 };
 const NONE: readonly string[] = [];
 
 /**
- * The question before a place is taken off, and beside it whether the passkeys made there go too.
+ * The question before a place or a passkey is taken off, and beside a place whether the passkeys
+ * made there go too.
  * Nothing is ticked for the person: a passkey made on an old phone lives on in its manager.
  */
 export function RemoveDialog({ removing }: { removing: RemovingPlace | null }): JSX.Element | null {
@@ -41,7 +42,11 @@ export function RemoveDialog({ removing }: { removing: RemovingPlace | null }): 
       open={removing !== null}
       onClose={asked.onCancel}
       size="sm"
-      title={t('places:removeTitle', { name: placeText(asked.name, t) })}
+      title={
+        asked.name.kind === 'passkey'
+          ? t('places:passkeyTitle', { day: dayText(asked.name.addedAt, ctx) })
+          : t('places:removeTitle', { name: keepName(placeText(asked.name, t)) })
+      }
       dismissible={!isBusy}
       actions={[
         {

@@ -3,11 +3,21 @@ import type { TFunction } from '@citizenrun/shared';
 
 import { dayText } from '@/lib/private-chats';
 
-import type { OwnPlace, PlaceName } from '../view-models/places.types';
+import type { OwnPasskey, OwnPlace, PlaceName } from '../view-models/places.types';
 
 import type { SealedCtx } from './present-sealed';
 
-/** The name of a place in a list or a title. */
+const NO_BREAK = '\u00a0';
+
+/** For a name in a sentence: "Chrome on a Mac" breaks before its "on", never within what follows. */
+export function keepName(name: string): string {
+  return name.replace(
+    / on (?:an? )?/u,
+    (words) => ` ${words.trim().replace(/ /gu, NO_BREAK)}${NO_BREAK}`,
+  );
+}
+
+/** The name of a place by itself. */
 export function placeText(name: PlaceName, t: TFunction): string {
   switch (name.kind) {
     case 'browser':
@@ -27,7 +37,7 @@ export function placeText(name: PlaceName, t: TFunction): string {
 function placeWithin(name: PlaceName, t: TFunction): string {
   switch (name.kind) {
     case 'browser':
-      return name.name ?? t('places:inBrowser');
+      return name.name === null ? t('places:inBrowser') : keepName(name.name);
     case 'iphone':
       return t('places:onIphone');
     case 'ipad':
@@ -101,6 +111,18 @@ export function usedText(place: OwnPlace, ctx: SealedCtx): string {
   return dayOf(new Date(place.usedAt)) === dayOf(now)
     ? t('places:usedToday')
     : t('places:lastUsed', { day: dayText(place.usedAt, ctx) });
+}
+
+/** The line under a passkey: when it was made, and where, if that is known. */
+export function madeText({ addedAt, place, isLeaving }: OwnPasskey, ctx: SealedCtx): string {
+  const { t } = ctx;
+  if (isLeaving) return t('places:leaving');
+  const day = dayText(addedAt, ctx);
+  if (place === null) return t('places:added', { day });
+  const where = placeWithin(place, t);
+  return place.kind === 'browser'
+    ? t('places:addedIn', { day, place: where })
+    : t('places:addedOn', { day, place: where });
 }
 
 export function waitText(until: string, { t, zone, locale }: SealedCtx): string {

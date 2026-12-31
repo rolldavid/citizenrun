@@ -1,5 +1,5 @@
 // The words round the places where somebody's private chats are open: the list of them in Settings,
-// the code a phone scans, and the card that tells of a new one.
+// the code a phone scans, the card that tells of a new one, and the question which are still theirs.
 export const places = {
   // The names of a place, in a list and in a title.
   browser: 'Browser',
@@ -20,6 +20,8 @@ export const places = {
   usedToday: 'Used today',
   lastUsed: 'Last used {{day}}',
   added: 'Added {{day}}',
+  addedIn: 'Added {{day}} in {{place}}',
+  addedOn: 'Added {{day}} on {{place}}',
   leaving: 'Being removed',
   unsure: 'This list may not be complete right now.',
   wait: 'You can change this again at {{time}}.',
@@ -29,6 +31,8 @@ export const places = {
   remove: 'Remove',
   removeNamed: 'Remove {{name}}',
   removeTitle: 'Remove {{name}}?',
+  passkeyNamed: 'Remove the passkey from {{day}}',
+  passkeyTitle: 'Remove the passkey from {{day}}?',
   passkeyToo: 'Also remove the passkey from {{day}}',
   here: {
     browser: 'Remove private chats from this browser',
@@ -60,4 +64,8 @@ export const places = {
   yes: 'Yes',
   no: 'No',
   removed: '{{name}} was removed.',
+  // Asked once, right after somebody opened their chats here with a passkey.
+  still_one: 'Is this still yours?',
+  still_other: 'Are these still yours?',
+  hour: 'Only you can change this for the next hour.',
 } as const;

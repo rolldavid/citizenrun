@@ -8339,6 +8339,56 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/chats-keep/keepEmail?textScale=1.3',
     auth: 'none',
   },
+  {
+    id: 'chats-still-one',
+    path: '/dev/screens/chats-still/stillOne',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-five',
+    path: '/dev/screens/chats-still/stillFive',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing',
+    path: '/dev/screens/chats-still/stillRemoving',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing-passkey',
+    path: '/dev/screens/chats-still/stillRemovingPasskey',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing-busy',
+    path: '/dev/screens/chats-still/stillRemovingBusy',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing-failed',
+    path: '/dev/screens/chats-still/stillRemovingFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-leaving',
+    path: '/dev/screens/chats-still/stillLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-offline',
+    path: '/dev/screens/chats-still/stillOffline',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-hour-over',
+    path: '/dev/screens/chats-still/stillHourOver',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-five-x130',
+    path: '/dev/screens/chats-still/stillFive?textScale=1.3',
+    auth: 'none',
+  },
   { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },
   {
     id: 'messages-id-thread-sealed-not-sent',

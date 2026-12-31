@@ -11,7 +11,7 @@ import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
 import { space } from '@/ui/tokens';
 
-import type { PlacesReady, ScanViewModel } from '../view-models/places.types';
+import type { PlacesReady, ScanViewModel, StillYours } from '../view-models/places.types';
 import type { DetailsViewModel, FreshStart } from '../view-models/sealed.types';
 
 import { useSealedT } from './use-sealed-t';
@@ -23,10 +23,12 @@ const detailsCode = onDemand(() => import('./details-sheet'));
 const freshCode = onDemand(() => import('./fresh-sheet'));
 const scanCode = onDemand(() => import('./scanning-sheet'));
 const pageCode = onDemand(() => import('./places-page'));
+const stillCode = onDemand(() => import('./still-yours-sheet'));
 
 /** Loads all of it, for what draws it at once. */
 export async function loadSealedParts(): Promise<void> {
-  await Promise.all([detailsCode.load(), freshCode.load(), scanCode.load(), pageCode.load()]);
+  const codes = [detailsCode, freshCode, scanCode, pageCode, stillCode];
+  await Promise.all(codes.map((code) => code.load()));
 }
 
 const FAILED: ViewStyle = { alignItems: 'flex-start', gap: space.x3 };
@@ -59,6 +61,15 @@ export function ScanLayer({ vm }: { vm: ScanViewModel }): JSX.Element | null {
   const load = scanCode.useParts(vm.open);
   useFailure(load, vm.onClose);
   return load.parts === null ? null : <load.parts.ScanningSheet vm={vm} />;
+}
+
+/**
+ * The question which of the others are still theirs. Nobody has pressed for it, so code that did not
+ * come says nothing, and `onClose` is not called: the question has not been asked yet.
+ */
+export function StillYoursLayer({ vm }: { vm: StillYours }): JSX.Element | null {
+  const { parts } = stillCode.useParts(vm.open);
+  return parts === null ? null : <parts.StillYoursSheet vm={vm} />;
 }
 
 /** What the settings page of private chats holds. */

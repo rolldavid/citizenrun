@@ -35,6 +35,7 @@ import {
   newChatFixtures,
   roomFixtures,
   threadFixtures,
+  StillYoursPreview,
 } from '@/features/messages/fixtures';
 import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
@@ -84,6 +85,7 @@ import {
   encryptedAskFixtures,
   keepCardFixtures,
   lockedChatsFixtures,
+  stillYoursFixtures,
 } from '@/features/sealed/fixtures';
 import { SHARE_FIXTURE_NOW, shareSheetFixtures } from '@/features/share/fixtures';
 import {
@@ -671,6 +673,13 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'chats-keep': definePairedScreen(
     KeepCardPreview,
     keepCardFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  'chats-still': definePairedScreen(
+    StillYoursPreview,
+    stillYoursFixtures,
     (vm) => ({ vm, list: inboxFixtures.inboxReady }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,

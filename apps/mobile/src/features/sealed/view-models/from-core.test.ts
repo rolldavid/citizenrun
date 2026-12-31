@@ -5,6 +5,7 @@ import {
   halvesOf,
   incomingOf,
   outgoingOf,
+  othersOf,
   passkeysOf,
   placeNameOf,
   placesOf,
@@ -104,10 +105,39 @@ describe('placesOf', () => {
   });
 
   it('lists the passkeys with the day each was made, the oldest first', () => {
-    expect(passkeysOf(list)).toEqual([
-      { id: 'q', addedAt: new Date(AT * 1_000).toISOString() },
-      { id: 'r', addedAt: new Date((AT + 1) * 1_000).toISOString() },
+    const madeOn = { r: { kind: 'iphone' } } as const;
+    expect(passkeysOf({ list, madeOn, leaving: new Set(['q']) })).toEqual([
+      { id: 'q', addedAt: new Date(AT * 1_000).toISOString(), place: null, isLeaving: true },
+      {
+        id: 'r',
+        addedAt: new Date((AT + 1) * 1_000).toISOString(),
+        place: { kind: 'iphone' },
+        isLeaving: false,
+      },
     ]);
+  });
+
+  describe('right after a passkey opened the chats here', () => {
+    const none = { names: {}, used: {}, leaving: new Set<string>() };
+    const places = placesOf({ list, own: ME, ...none });
+    const passkeys = passkeysOf({ list });
+    const ask = { places, passkeys, usedPasskey: 'q', isUnsure: false };
+
+    it('asks about every other place and passkey', () => {
+      const others = othersOf(ask);
+      expect(others?.places.map(({ id }) => id)).toEqual(['i', 'w']);
+      expect(others?.passkeys.map(({ id }) => id)).toEqual(['r']);
+      const unknown = othersOf({ ...ask, usedPasskey: null });
+      expect(unknown?.passkeys.map(({ id }) => id)).toEqual(['q', 'r']);
+    });
+
+    it('asks nothing where there is no other, or while the list cannot be relied on', () => {
+      const here = places.filter(({ isThis }) => isThis);
+      const used = passkeys.filter(({ id }) => id === 'q');
+      expect(othersOf({ ...ask, places: here, passkeys: used })).toBeNull();
+      expect(othersOf({ ...ask, places: here })?.passkeys).toHaveLength(1);
+      expect(othersOf({ ...ask, isUnsure: true })).toBeNull();
+    });
   });
 
   it('guesses no name', () => {

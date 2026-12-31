@@ -10,6 +10,7 @@ import type {
   PlacesReady,
   RemovingPlace,
   ScanViewModel,
+  StillYours,
 } from '../places.types';
 import type { ChatSeal, ChatsSeal, DetailsViewModel, FreshStart, OwnExport } from '../sealed.types';
 
@@ -127,8 +128,18 @@ const OLD_PHONE: OwnPlace = {
   isThis: false,
   isLeaving: false,
 };
-const PASSKEY: OwnPasskey = { id: 'a-passkey', addedAt: '2026-05-03T10:00:00.000Z' };
-const OLD_PASSKEY: OwnPasskey = { id: 'an-old-passkey', addedAt: '2025-12-20T10:00:00.000Z' };
+const PASSKEY: OwnPasskey = {
+  id: 'a-passkey',
+  addedAt: '2026-05-03T10:00:00.000Z',
+  place: PHONE.name,
+  isLeaving: false,
+};
+const OLD_PASSKEY: OwnPasskey = {
+  id: 'an-old-passkey',
+  addedAt: '2025-12-20T10:00:00.000Z',
+  place: null,
+  isLeaving: false,
+};
 
 const REMOVING: RemovingPlace = {
   name: PHONE.name,
@@ -254,6 +265,49 @@ export const pages = {
   placesOffline: { status: 'offline', onRetry: noop },
   placesStale: page({}, true),
 } satisfies Record<string, Page>;
+
+const STILL: StillYours = {
+  open: true,
+  places: [PHONE],
+  passkeys: [],
+  isOnlyHere: true,
+  isOffline: false,
+  removing: null,
+  onAskRemove: noop,
+  onClose: noop,
+};
+const FIVE: StillYours = {
+  ...STILL,
+  places: [
+    OLD_PHONE,
+    PHONE,
+    LAPTOP,
+    ELSEWHERE,
+    { ...LAPTOP, id: 'a-nameless-browser', name: { kind: 'browser', name: null } },
+  ],
+  passkeys: [OLD_PASSKEY, PASSKEY],
+};
+const TAKING_OFF = { ...REMOVING, passkeys: [PASSKEY] };
+
+/** Which of the others are still theirs, over the chats that a passkey has just opened. */
+export const still = {
+  one: STILL,
+  five: FIVE,
+  removing: { ...FIVE, removing: TAKING_OFF },
+  removingPasskey: {
+    ...FIVE,
+    removing: { ...REMOVING, name: { kind: 'passkey', addedAt: PASSKEY.addedAt } },
+  },
+  removingBusy: { ...FIVE, removing: { ...TAKING_OFF, state: 'busy' } },
+  removingFailed: { ...FIVE, removing: { ...TAKING_OFF, state: 'failed' } },
+  leaving: {
+    ...FIVE,
+    places: FIVE.places.map((place) => ({ ...place, isLeaving: place.id === PHONE.id })),
+    passkeys: [OLD_PASSKEY, { ...PASSKEY, isLeaving: true }],
+  },
+  offline: { ...FIVE, isOffline: true },
+  hourOver: { ...FIVE, isOnlyHere: false },
+} satisfies Record<string, StillYours>;
 
 const EXPORT: OwnExport = { state: { kind: 'idle' }, onMake: noop, onSave: noop };
 

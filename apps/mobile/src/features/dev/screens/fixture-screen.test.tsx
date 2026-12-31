@@ -43,6 +43,7 @@ import {
   encryptedAskFixtures,
   keepCardFixtures,
   lockedChatsFixtures,
+  stillYoursFixtures,
 } from '@/features/sealed/fixtures';
 import { shareSheetFixtures } from '@/features/share/fixtures';
 import {
@@ -387,6 +388,7 @@ describe('the registry', () => {
       'chats-encrypted': Object.keys(encryptedAskFixtures).sort(),
       'chats-locked': Object.keys(lockedChatsFixtures).sort(),
       'chats-keep': Object.keys(keepCardFixtures).sort(),
+      'chats-still': Object.keys(stillYoursFixtures).sort(),
       nudges: Object.keys(nudgesFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {

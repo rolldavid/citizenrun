@@ -123,11 +123,50 @@ export function placesOf({
 }
 
 /** The passkeys that open the chats, by the time they were added. */
-export function passkeysOf(list: readonly CoreDevice[]): OwnPasskey[] {
+export function passkeysOf({
+  list,
+  madeOn = {},
+  leaving = new Set(),
+}: {
+  list: readonly CoreDevice[];
+  /** The place each was made on, where that is known. */
+  madeOn?: Readonly<Record<string, PlaceName | null>>;
+  leaving?: ReadonlySet<string>;
+}): OwnPasskey[] {
   return list
     .filter(({ deviceClass }) => deviceClass === 'recovery')
     .sort((a, b) => a.since - b.since)
-    .map(({ device, since }) => ({ id: device, addedAt: isoOf(since) }));
+    .map(({ device, since }) => ({
+      id: device,
+      addedAt: isoOf(since),
+      place: madeOn[device] ?? null,
+      isLeaving: leaving.has(device),
+    }));
+}
+
+/**
+ * What somebody is asked about right after a passkey opened their chats here: every other place, and
+ * every passkey but that one. Null where there is nothing to ask, or while the list cannot be relied
+ * on; then it is asked at the next opening.
+ */
+export function othersOf({
+  places,
+  passkeys,
+  usedPasskey,
+  isUnsure,
+}: {
+  places: readonly OwnPlace[];
+  passkeys: readonly OwnPasskey[];
+  /** Null where it is not known which one was used: then each of them is asked about. */
+  usedPasskey: string | null;
+  isUnsure: boolean;
+}): { places: OwnPlace[]; passkeys: OwnPasskey[] } | null {
+  if (isUnsure) return null;
+  const others = {
+    places: places.filter(({ isThis }) => !isThis),
+    passkeys: passkeys.filter(({ id }) => id !== usedPasskey),
+  };
+  return others.places.length + others.passkeys.length === 0 ? null : others;
 }
 
 export function comparedOf(
