@@ -19,6 +19,7 @@ import {
   IsoInstantSchema,
 } from '@citizenrun/shared';
 import {
+  KIND_MANIFEST_MAX_BYTES,
   KindManifestSchema,
   KindPointerSchema,
   MONEY_KIND_FILES,
@@ -27,7 +28,7 @@ import {
 import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
-import { BundleRowInvalid, encodeFile } from '../bundle/files.ts';
+import { BundleRowInvalid, encodeFile, manifestOverLimit } from '../bundle/files.ts';
 import { requiredKindKeys, writeArtifact } from '../bundle/promote-artifact.ts';
 import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
@@ -1619,6 +1620,14 @@ export async function runMoneyBundle(
       reports_path: `reports/funding/${version}/`,
       attribution_path: `bundles/${version}/${ATTRIBUTION_FILE}`,
     });
+    const tooLarge = manifestOverLimit(manifest);
+    if (tooLarge !== null) {
+      ctx.log.error('money.manifest_too_large', {
+        bytes: tooLarge.bytes,
+        limit: KIND_MANIFEST_MAX_BYTES,
+      });
+      return refused(ctx, 'manifest_too_large', tooLarge.detail);
+    }
     attribution = renderMoneyAttribution(manifest, readSourcesFile());
   } catch (error) {
     if (

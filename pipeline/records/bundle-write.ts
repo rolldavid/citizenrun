@@ -1,5 +1,5 @@
-// PIPE-records-bundle step 5: the byte-stable files in the load order, every measure part and
-// every body part present, empty when it has no row, so a missing row always means removed
+// PIPE-records-bundle step 5: the byte-stable files in the load order, a measure part or a body
+// with all its files or, when it has no row, with none, so a part not listed always means emptied
 // (PC12B-48); a local body's measures in its own `legistar:<client>` part; the committee scope
 // parts of every scope that has committees; the local bodies' datasets and credits; the bundle's
 // ATTRIBUTION.md; and the manifest.
@@ -125,14 +125,40 @@ export function rowParts(
   return { partOf, unknown };
 }
 
+/** The rows of `rows` by part, each row asked for its part once. */
+function byPart<T>(rows: readonly T[], partOf: (row: T) => string | null): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const row of rows) {
+    const part = partOf(row);
+    if (part === null) continue;
+    const found = out.get(part);
+    if (found === undefined) out.set(part, [row]);
+    else found.push(row);
+  }
+  return out;
+}
+
+/** The bodies of `bodies`, in their order, that have a body file among `files`. */
+export function bodiesWithFiles(
+  files: readonly Pick<EncodedFile, 'name' | 'part'>[],
+  bodies: readonly string[],
+): string[] {
+  const listed = new Set(
+    files.filter((file) => RECORDS_FILE_PART[file.name] === 'body').map((file) => file.part),
+  );
+  return bodies.filter((body) => listed.has(body));
+}
+
 /**
- * Every file of the bundle in the load order: unparted files once, each measure-part file once per
+ * The files of the bundle in the load order: unparted files once, each measure-part file once per
  * scope in `scopes`' order then once per local part in `localParts`' order, and each body-part
  * file once per body in `bodies`' order; then the committee files once per scope of
  * `service.committeeScopes` (scope parts, 12a 7.1) and the attendance file once per body (body
- * parts). Each is sorted by `source_key`, keys in schema order, gzip level 9 with a fixed header
- * (PIPE-bundle-writer step 10), so an unchanged part keeps its SHA-256. Every part is written,
- * empty or not.
+ * parts). A body or a measure part comes with all its files, or with none when no file has a row
+ * of it: the loader empties a part that is not listed. With no row of any body the first body
+ * keeps its empty files, because a bundle names at least one body. Each file is sorted by
+ * `source_key`, keys in schema order, gzip level 9 with a fixed header (PIPE-bundle-writer step
+ * 10), so an unchanged part keeps its SHA-256.
  */
 export function encodeRecordsFiles(
   rows: FinalRows,
@@ -146,13 +172,31 @@ export function encodeRecordsFiles(
   },
 ): EncodedFile[] {
   const out: EncodedFile[] = [];
-  const measureParts = [...i.scopes, ...(i.localParts ?? [])];
+  const grouped = new Map<RecordsFileName, Map<string, unknown[]>>();
+  const filled = { measure: new Set<string>(), body: new Set<string>() };
   for (const name of RECORDS_FILES_R7) {
     const kind = RECORDS_FILE_PART[name];
-    const all = rows[name] as readonly unknown[];
-    const parts = kind === 'none' ? [''] : kind === 'measure' ? measureParts : i.bodies;
+    if (kind !== 'measure' && kind !== 'body') continue;
+    const parts = byPart(rows[name] as readonly unknown[], (row) => i.partOf(name, row));
+    grouped.set(name, parts);
+    for (const part of parts.keys()) filled[kind].add(part);
+  }
+  const attendance = byPart(i.service?.member_attendance ?? [], (row) => {
+    const body = (row as { body_key?: unknown }).body_key;
+    return typeof body === 'string' ? body : null;
+  });
+  for (const body of attendance.keys()) filled.body.add(body);
+  const measureParts = [...i.scopes, ...(i.localParts ?? [])].filter((part) =>
+    filled.measure.has(part),
+  );
+  const withRows = i.bodies.filter((body) => filled.body.has(body));
+  const bodies = withRows.length > 0 ? withRows : i.bodies.slice(0, 1);
+  for (const name of RECORDS_FILES_R7) {
+    const kind = RECORDS_FILE_PART[name];
+    const parts = kind === 'none' ? [''] : kind === 'measure' ? measureParts : bodies;
     for (const part of parts) {
-      const selected = kind === 'none' ? all : all.filter((row) => i.partOf(name, row) === part);
+      const selected =
+        kind === 'none' ? (rows[name] as readonly unknown[]) : (grouped.get(name)?.get(part) ?? []);
       const encoded = encodeFile(selected, RECORDS_ROW_SCHEMAS[name], name);
       out.push({ name, part, path: filePath(name, part), ...encoded });
     }
@@ -165,11 +209,9 @@ export function encodeRecordsFiles(
       out.push({ name, part: scope, path: filePath(name, scope), ...encoded });
     }
   }
-  const attendance = i.service?.member_attendance ?? [];
-  for (const body of i.bodies) {
-    const selected = attendance.filter((row) => (row as { body_key?: unknown }).body_key === body);
+  for (const body of bodies) {
     const encoded = encodeFile(
-      selected,
+      attendance.get(body) ?? [],
       RECORDS_ROW_SCHEMAS.member_attendance,
       'member_attendance',
     );
@@ -229,7 +271,7 @@ export function mergeDatasets(
   return Object.fromEntries(Object.entries(out).sort(([x], [y]) => byteOrder(x, y)));
 }
 
-/** The manifest, parsed with KindManifestSchema. */
+/** The manifest, parsed with KindManifestSchema; its `bodies` are those of `bodies` that have files. */
 export function recordsManifest(i: {
   version: string;
   createdAt: string;
@@ -255,7 +297,7 @@ export function recordsManifest(i: {
     created_at: i.createdAt,
     git_sha: i.gitSha,
     scopes: [...i.scopes],
-    bodies: [...i.bodies],
+    bodies: bodiesWithFiles(i.files, i.bodies),
     rule_version: CLAIM_RULE_VERSION,
     rubric_version: greatestRubricVersion(i.families),
     files: i.files.map((file) => ({
