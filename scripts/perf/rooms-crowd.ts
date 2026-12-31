@@ -6,11 +6,14 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { RECONNECT_BASE_MS, RECONNECT_MAX_MS, WS_PATH, newId } from '@citizenrun/shared';
 import { PERF_CLIENT } from './api.ts';
 import { KINDS, Times, spreadOf } from './rooms-report.ts';
-import type { Kind, PhaseResult, ReturnResult, Spread, Tally } from './rooms-report.ts';
+import type { Kind, PhaseResult, ReturnResult, RushResult, Spread, Tally } from './rooms-report.ts';
 
 const READ_MARK_EVERY_MS = 10_000;
 const TRIES = 8;
 const FAILED_WAIT_MS = 1_000;
+/** As in the app: a press goes on this long, with pauses that grow up to so much, and more by chance. */
+export const PRESS_LASTS_MS = 5 * 60_000;
+const PRESS_PAUSE_MAX_MS = 30_000;
 const OPENED_PER_SECOND = 100;
 const STAY_MS = 5_000;
 /** One in so many messages answers the last one of somebody who has the room open. */
@@ -324,14 +327,30 @@ export class Crowd {
     return { apps: this.apps.length, away: this.apps.length - back.size, back: spreadOf(back) };
   }
 
-  /** So many people press Discuss at one moment and try again when they are refused, up to `withinMs`. */
-  async rush(people: readonly Account[], withinMs: number): Promise<Tally> {
-    const until = performance.now() + withinMs;
+  /**
+   * So many people press Discuss at one moment. As in the app, a press that is refused is sent again
+   * until it is decided, and whoever is in opens the room. Everybody has it open until the crowd closes.
+   */
+  async rush(people: readonly Account[]): Promise<Pick<RushResult, 'tally' | 'opened' | 'open'>> {
+    const until = performance.now() + PRESS_LASTS_MS;
     const path = `/v1/discussions/office/${this.input.officeId}/join`;
+    let opened = 0;
     await Promise.all(
-      people.map((person) => this.timed('join', person, 'POST', path, undefined, until)),
+      people.map(async (person) => {
+        if ((await this.timed('join', person, 'POST', path, undefined, until)) === null) {
+          return;
+        }
+        const app = new App(this, person, false);
+        this.apps.push(app);
+        await app.open().then(
+          () => {
+            opened += 1;
+          },
+          () => undefined,
+        );
+      }),
     );
-    return this.counted.tally('join');
+    return { tally: this.counted.tally('join'), opened, open: this.counted.tally('open') };
   }
 
   /**
@@ -515,7 +534,7 @@ export class Crowd {
 
   /**
    * Asks until there is an answer, as an app does; null when there is none after some tries, or with
-   * `until` when that time has come.
+   * `until`, for a press, when that time has come.
    */
   async ask(
     kind: Kind,
@@ -547,7 +566,12 @@ export class Crowd {
         // No answer at all counts as a refusal too.
       }
       this.counted.refuse(kind);
-      await sleep(waitMs * (1 + Math.random() / 2));
+      if (until === undefined) {
+        await sleep(waitMs * (1 + Math.random() / 2));
+        continue;
+      }
+      const grown = Math.min(PRESS_PAUSE_MAX_MS, 1_000 * 2 ** attempt);
+      await sleep(Math.max(waitMs, grown) + (attempt === 0 ? 0 : (grown / 2) * Math.random()));
     }
     return null;
   }
