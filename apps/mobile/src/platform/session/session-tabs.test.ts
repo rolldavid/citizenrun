@@ -97,6 +97,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.doUnmock('@/platform/storage');
   vi.unstubAllGlobals();
 });
@@ -305,6 +306,17 @@ describe('the session of a browser over its tabs', () => {
       expect(until(reloaded, A)).toBeUndefined();
     });
 
+    it('one that an earlier version had begun is finished too: its note names that moment', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      databases.add(nameOf(B));
+      tab.storage.set(`privateChats:of:${A}`, { until: '2026-12-30T18:00:00.000Z' });
+      const reloaded = await openTab();
+      await reloaded.session.hydrate();
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(B)]));
+      expect(until(reloaded, A)).toBeUndefined();
+    });
+
     it('they go with the account also before it is known who is here', async () => {
       await begin({ id: A, signedInAt: A_SIGNED_IN });
       const starting = await openTab();
@@ -369,7 +381,8 @@ describe('the session of a browser over its tabs', () => {
 
     it('a day that an earlier version wrote takes nothing away once it has come', async () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
-      tab.storage.set(`privateChats:of:${A}`, { until: '2026-12-01T00:00:00.000Z' });
+      tab.storage.set(`privateChats:of:${A}`, { until: '2027-01-29T03:51:00.000Z' });
+      vi.setSystemTime('2027-06-01T00:00:00.000Z');
       const later = await openTab();
       await later.session.hydrate();
       await settled();
