@@ -4,9 +4,11 @@ import {
   insertJurisdiction,
   insertOffice,
   insertZipCentroid,
+  insertZipDistricts,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, ZipPlaceSchema } from '@citizenrun/shared';
 import type { ErrorCode, ZipPlace } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -55,7 +57,7 @@ async function expectEnvelope(
 }
 
 describe('POST /v1/geo/zip', () => {
-  it('answers the place, the districts, the box and the exact offices', async () => {
+  it('answers the place, the box and the districts at the centre, none of them certain', async () => {
     const { db } = testApp.deps;
     const city = await insertJurisdiction(db, { name: 'Fixture City', kind: 'city' });
     const district = await insertDistrict(db, {
@@ -70,14 +72,56 @@ describe('POST /v1/geo/zip', () => {
     expect(place).toMatchObject({
       state: 'ZZ',
       placeName: 'Fixture City',
-      officeCount: 1,
+      officeCount: 0,
       precision: 'approx',
     });
     expect(place.bbox).not.toBeNull();
     expect(place.districts.map((row) => [row.district.id, row.approximate])).toEqual([
-      [district.id, false],
+      [district.id, true],
       [special.districtId, true],
     ]);
+  });
+
+  it('of a measured ZIP code the districts that hold it whole are certain, the largest part first', async () => {
+    const { db } = testApp.deps;
+    const at = async (
+      name: string,
+      sourceKey: string,
+      level: 'local' | 'state',
+      wkt: string,
+    ): Promise<string> => {
+      const place = await insertJurisdiction(db, { name, kind: 'city' });
+      return (await insertDistrict(db, { jurisdictionId: place.id, name, sourceKey, level, wkt }))
+        .id;
+    };
+    const away =
+      'POLYGON((-39.990 30.000,-39.980 30.000,-39.980 30.010,-39.990 30.010,-39.990 30.000))';
+    const schools = await at('Fixture Schools', 'tiger:unsd:9900001', 'local', SQUARE);
+    const town = await at('Fixture Town', 'tiger:place:9900002', 'local', away);
+    const village = await at('Fixture Village', 'tiger:place:9900003', 'local', away);
+    const house = await at('Fixture House District', 'tiger:sldl:99001', 'state', SQUARE);
+    const old = await at('Fixture Senate District', 'tiger:sldu:99001', 'state', SQUARE);
+    await insertOffice(db, { districtId: house });
+    await insertOffice(db, { districtId: town });
+    await insertZipDistricts(db, ZIP, [
+      { districtId: village, share: 0.02 },
+      { districtId: town, share: 0.43 },
+      { districtId: schools, share: 0.53 },
+      { districtId: house, share: 0.9995 },
+      { districtId: old, share: 1 },
+    ]);
+    // The Senate district has a newer outline than its share was worked out for.
+    await db.execute(sql`update districts set geom_hash = repeat('a', 64) where id = ${old}::uuid`);
+    const place = await placeOf(ZIP);
+    expect(place.districts.map((row) => [row.district.id, row.approximate])).toEqual([
+      [house, false],
+      [schools, true],
+      [town, true],
+      [village, true],
+      [old, true],
+    ]);
+    // A town names the place before a school district, and the one with the larger part before the other.
+    expect(place).toMatchObject({ placeName: 'Fixture Town', officeCount: 1 });
   });
 
   it('a centre inside no district answers its state and no district', async () => {

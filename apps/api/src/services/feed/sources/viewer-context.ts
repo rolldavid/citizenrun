@@ -17,6 +17,8 @@ export type ViewerDistrict = {
   level: string;
   geometryQuality: GeometryQuality;
   state: string;
+  /** user_districts.share_rank */
+  rank?: number | null;
 };
 
 export type ViewerContext = {
@@ -61,18 +63,18 @@ function geometryQualityOf(value: string): GeometryQuality {
 }
 
 const vd = alias(districts, 'd');
+const UNRANKED = Number.MAX_SAFE_INTEGER;
 
 /**
- * The user's state: the state of the viewer's `state`-level district when there is one (the
- * smaller code when there are several); otherwise the most frequent state among the districts,
+ * The user's state: the state of the viewer's `state`-level district when there is one (of several
+ * the one with the largest part of their ZIP code, else the smaller code); otherwise the most frequent state among the districts,
  * ties to the smaller code; otherwise null.
  */
 export function viewerState(list: readonly ViewerDistrict[]): string | null {
   const stateLevel = list
     .filter((district) => district.level === 'state')
-    .map((district) => district.state)
-    .sort();
-  const first = stateLevel[0];
+    .sort((a, b) => (a.rank ?? UNRANKED) - (b.rank ?? UNRANKED) || (a.state < b.state ? -1 : 1));
+  const first = stateLevel[0]?.state;
   if (first !== undefined) {
     return first;
   }
@@ -121,8 +123,10 @@ export async function loadViewerContext(
     level: string;
     geometry_quality: string;
     state: string;
+    rank: number | null;
   }>(
-    sql`select ${vd.id} as id, ${vd.level} as level, ${vd.geometryQuality} as geometry_quality, j.state
+    sql`select ${vd.id} as id, ${vd.level} as level, ${vd.geometryQuality} as geometry_quality, j.state,
+               ud.share_rank as rank
         from user_districts ud
         join ${districts} ${vd} on ${vd.id} = ud.district_id
         join jurisdictions j on j.id = ${vd.jurisdictionId}
@@ -169,6 +173,7 @@ export async function loadViewerContext(
     level: row.level,
     geometryQuality: geometryQualityOf(row.geometry_quality),
     state: row.state,
+    rank: row.rank,
   }));
   const followed = (type: string): Set<string> =>
     new Set(followRows.filter((row) => row.target_type === type).map((row) => row.target_id));

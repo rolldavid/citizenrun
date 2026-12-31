@@ -9,8 +9,9 @@ import type { Platform, Viewer } from '../../middleware/session.ts';
 import { CensusUnavailableError, censusOf } from '../geo/census.ts';
 import type { CensusMatch } from '../geo/census.ts';
 import { coveredStatesOf } from '../geo/covered-states.ts';
+import { measuredDistricts, withCentre } from '../geo/held-districts.ts';
+import type { HeldDistrict } from '../geo/held-districts.ts';
 import { zipCentre } from '../geo/zip-place.ts';
-import { isCertain } from './location-state.ts';
 import { advanceOnboarding } from './onboarding.ts';
 import { resolveDistricts } from './resolve-districts.ts';
 import type { ResolvedDistrict } from './resolve-districts.ts';
@@ -20,6 +21,8 @@ type LocatedPoint = {
   point: { lat: number; lng: number };
   precision: 'exact' | 'approx';
   census: CensusMatch | null;
+  /** The districts a typed ZIP code's area lies in, where it was measured (D-1233). */
+  measured: HeldDistrict[];
 };
 /** A ZIP code of a territory: we hold no centre for those, and the code alone names the territory. */
 type LocatedTerritory = { territory: Territory };
@@ -32,6 +35,7 @@ async function locateZip(db: Db, zip: string): Promise<LocatedPoint | LocatedTer
       point: { lat: centre.lat, lng: centre.lng },
       precision: 'approx',
       census: null,
+      measured: await measuredDistricts(db, zip),
     };
   }
   const territory = territoryOfZip(zip);
@@ -51,7 +55,7 @@ async function locate(deps: Deps, body: SetLocationBody): Promise<LocatedPoint |
       // The body schema refuses this; a broken chain, never a caller's error.
       throw new Error('The location body holds neither a point nor an address.');
     }
-    return { point: { lat, lng }, precision, census: null };
+    return { point: { lat, lng }, precision, census: null, measured: [] };
   }
   // A ZIP code never goes to the Census Geocoder.
   const zip = zipOf(address);
@@ -72,7 +76,12 @@ async function locate(deps: Deps, body: SetLocationBody): Promise<LocatedPoint |
     throw new ApiError('address_not_found');
   }
   const { match } = result;
-  return { point: { lat: match.lat, lng: match.lng }, precision: 'exact', census: match };
+  return {
+    point: { lat: match.lat, lng: match.lng },
+    precision: 'exact',
+    census: match,
+    measured: [],
+  };
 }
 
 // Step 5: the state of the exact `tiger:state:` district, else of any exact level-state district.
@@ -97,9 +106,8 @@ export async function setLocation(
   outcome: 'matched' | 'not_covered_yet';
   precision: 'exact' | 'approx' | null;
   territory: Territory | null;
-  districtIds: string[];
-  /** The stored districts that are certainly the person's own (isCertain). */
-  exactIds: string[];
+  /** The stored districts. */
+  held: HeldDistrict[];
 }> {
   const { viewer, now } = input;
   const located = await locate(deps, input.body);
@@ -146,16 +154,19 @@ export async function setLocation(
     }
   }
 
-  const stored = outcome === 'matched' ? districts : [];
+  const measured = 'territory' in located ? [] : located.measured;
+  const held =
+    outcome === 'matched'
+      ? withCentre(
+          measured,
+          districts.map((district) => district.id),
+        )
+      : [];
   const precision = 'territory' in located ? null : located.precision;
-  const districtIds = stored.map((district) => district.id);
-  const exactIds = stored
-    .filter((district) => !district.approximate && isCertain(district, precision))
-    .map((district) => district.id);
 
   // Step 6.
   await deps.db.transaction(async (tx) => {
-    const changed = await replaceDistricts(tx, { userId: viewer.userId, districtIds, now });
+    const changed = await replaceDistricts(tx, { userId: viewer.userId, districts: held, now });
     await tx
       .update(users)
       .set({
@@ -174,5 +185,5 @@ export async function setLocation(
     });
   });
 
-  return { outcome, precision, territory, districtIds, exactIds };
+  return { outcome, precision, territory, held };
 }
