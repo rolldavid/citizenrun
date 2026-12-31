@@ -15,7 +15,7 @@ import type { ChatOnScreen, ChatView, LineView, OpenChats } from '@/lib/protecte
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
-import { dropYes, noteYes } from '@/lib/private-chats-note';
+import { dropAnswer, dropYes, noteYes } from '@/lib/private-chats-note';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
@@ -473,6 +473,7 @@ export function useSealedThreadViewModel(
           .then((isGone) => {
             // It may have been had: then it can only be deleted for both.
             if (!isGone) setLocal((now) => ({ ...now, removing: message }));
+            else if (account !== null) dropAnswer(account, message);
           })
           .catch(showFailure);
       },
@@ -480,7 +481,7 @@ export function useSealedThreadViewModel(
         if (opened !== null) chats.remove({ chat: opened, message }).catch(onFailed);
       },
     }),
-    [chats, opened, onFailed, showFailure],
+    [account, chats, opened, onFailed, showFailure],
   );
 
   // A request the device has just opened arrives on a page that stands already: it stays, with whatever is
@@ -690,10 +691,10 @@ export function useSealedThreadViewModel(
         }
         const into = opened ?? (await chats.chatWith({ person: otherId }));
         for (const part of parts) {
-          await chats.send({ chat: into, ...part, replyTo: null });
           if (asking !== null && account !== null) {
             noteYes(account, { chat: asking.chat, message: part.message });
           }
+          await chats.send({ chat: into, ...part, replyTo: null });
         }
         void refreshSealed(client);
         // It is said again by itself where it does not arrive now.
@@ -709,6 +710,7 @@ export function useSealedThreadViewModel(
           return;
         }
         // Nothing was stored: the words stand in the bar again, before what was typed since.
+        if (account !== null) for (const message of ids) dropAnswer(account, message);
         const typed = privateDraft(otherId);
         keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
         setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
