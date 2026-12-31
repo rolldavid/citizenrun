@@ -63,7 +63,7 @@ function googleMark(): string {
 
 /**
  * The `#os-hero` block of `/sign-in` and `/welcome`: `place` is the private page the visitor asked for,
- * which the app names in its line and leads back from.
+ * which the app leads back from.
  */
 export function signInView(
   { place, otherWays }: { place: SignInPlace | null; otherWays: OtherWaysIn },
@@ -71,11 +71,6 @@ export function signInView(
 ): string {
   const words = (key: string): string => escapeHtml(ctx.t(key));
   const title = place === 'discussion' ? 'auth:methods.chatTitle' : 'auth:methods.title';
-  // The heading says it all for a chat, and where nobody was sent here.
-  const line =
-    place === null || place === 'discussion'
-      ? ''
-      : `<p class="os-sign-in__body">${words(`auth:methods.reason.${place}`)}</p>`;
   // Hidden where nobody was sent here: a press on Discuss that this tab keeps shows it.
   const back = `<a class="os-sign-in__back"${place === null ? ' hidden' : ''} href="${START_PATH}">${serverIcon('back', size.icon.medium)}${words('common:ui.nav.back')}</a>`;
   const kept =
@@ -86,7 +81,7 @@ export function signInView(
     `<div class="os-sign-in__hero"><div class="os-sign-in__column">${lockup(ctx.appName)}<div class="os-sign-in__spare"></div>` +
     `<p class="os-sign-in__claim">${words('auth:hero.start.title')}</p></div></div>` +
     `<div class="os-sign-in__side"><div class="os-sign-in__form"><div class="os-sign-in__head">${back}</div>${kept}` +
-    `<h1>${words(title)}</h1>${line}` +
+    `<h1>${words(title)}</h1>` +
     wayIn('passkey', serverIcon('key', size.icon.medium), words('auth:methods.passkey')) +
     (otherWays === 0 ? '' : wayIn('google', googleMark(), words('auth:methods.google'))) +
     wayIn('email', '', words('auth:methods.email')) +

@@ -49,38 +49,18 @@ function frameOf(vm: SignInViewModel): Pick<AuthScreenProps, 'step' | 'offline' 
   return { step: vm.signingUp ? 1 : null, offline: vm.offline, testID: TEST_ID };
 }
 
-/** The first stage's heading, and what was asked for that needs an account. */
-function wordsFor(
-  { reason }: Pick<SignInViewModel, 'reason'>,
-  t: AuthT,
-): { title: string; body?: string } {
-  const title = t('auth:methods.title');
-  switch (reason) {
-    case null:
-      return { title };
-    case 'campaigns':
-      return { title, body: t('auth:methods.reason.campaigns') };
-    case 'chats':
-      return { title, body: t('auth:methods.reason.chats') };
-    case 'activity':
-      return { title, body: t('auth:methods.reason.activity') };
-    case 'profile':
-      return { title, body: t('auth:methods.reason.profile') };
-    case 'settings':
-      return { title, body: t('auth:methods.reason.settings') };
-    case 'discussion':
-    case 'discuss':
-      return { title: t('auth:methods.chatTitle') };
-    default:
-      return assertNever(reason);
-  }
+/** The first stage's heading: a press on Discuss, or the address of a discussion, leads into a chat. */
+function titleFor({ reason }: Pick<SignInViewModel, 'reason'>, t: AuthT): string {
+  return reason === 'discussion' || reason === 'discuss'
+    ? t('auth:methods.chatTitle')
+    : t('auth:methods.title');
 }
 
 /** The heading and the way out of every screen a person can start on. */
 function startOf(vm: SignInViewModel, t: AuthT) {
   return {
     ...frameOf(vm),
-    ...wordsFor(vm, t),
+    title: titleFor(vm, t),
     notice: vm.notice === null ? null : signInNoticeText(vm.notice, t),
     // Without a connection one button says so in place of all the ways in.
     action: vm.offline

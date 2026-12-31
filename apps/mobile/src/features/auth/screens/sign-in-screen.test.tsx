@@ -190,9 +190,10 @@ describe('SignInScreenView', () => {
       .filter((id) => offered.includes(id));
   }
 
-  it('says why a private place, or a chat, needs an account', () => {
+  it('leads back from a private place, and is headed as a chat for one', () => {
     draw(fixtures.signInForCampaigns);
-    expect(screen.getByText('Sign in to see your campaigns.')).toBeTruthy();
+    expect(title()).toBe('Sign up or sign in');
+    expect(screen.queryByText(/^Sign in to see/)).toBeNull();
     expect(screen.getByTestId('auth.back')).toBeTruthy();
     cleanup();
     draw(fixtures.signInForDiscussion);

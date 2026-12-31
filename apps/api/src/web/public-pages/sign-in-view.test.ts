@@ -75,7 +75,7 @@ describe('sign-in as the server writes it', () => {
     expect(PLAIN).not.toContain('start here');
     expect(PLAIN).toContain('<a class="os-sign-in__back" hidden href=');
     expect(CHATS).toContain('<a class="os-sign-in__back" href=');
-    expect(CHATS).toContain('Sign in to see your chats.');
+    expect(CHATS).toContain('<h1>Sign up or sign in</h1><button');
     expect(linksOf(CHATS)[0]).toBe('/explore');
     const place = signInPlaceOf('/chats/discussion/secret-id?x="><script>');
     const discussion = signInView({ place, otherWays: 0 }, CTX);

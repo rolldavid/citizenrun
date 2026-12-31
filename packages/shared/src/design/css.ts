@@ -841,7 +841,6 @@ function signInHeroRules(): string[] {
     `.os-sign-in__kept{height:${px(2 * space.rowPadding + size.avatar.sm)};margin-bottom:${px(space.x6)};border-radius:${px(radius.row)};background:var(--surface);box-shadow:var(--elevation-raised)}`,
     `.os-sign-in__kept--long{height:${px(2 * space.rowPadding + 2 * typeRoles.meta.lineHeight + typeRoles.label.lineHeight)}}`,
     `.os-sign-in__form h1{${cssRole('title')}}`,
-    `.os-sign-in__body{margin-top:${px(space.x2)};color:var(--text-secondary)}`,
     // The ways in, one above the other; the first of them is the one the page leads with.
     `.os-sign-in__way{display:flex;align-items:center;justify-content:center;gap:${px(space.x2)};width:100%;min-height:${px(size.buttonLarge)};margin-top:${px(space.x3)};padding:${px(space.x2)} ${px(space.x4)};border:${px(rule.hairline)} solid var(--rule-soft);border-radius:${px(radius.control)};background:var(--surface);box-shadow:var(--elevation-raised);font:${cssFont('bodyStrong')}}`,
     `.os-sign-in__way--passkey{margin-top:${px(space.x4)};border-color:transparent;background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)}`,
