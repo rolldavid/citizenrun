@@ -499,6 +499,26 @@ describe('server CSS from tokens', () => {
     expect(rules).toMatch(/\.os-explore__topics\{[^}]*grid-column:1\/-1/);
   });
 
+  it('a link over a drawing takes the whole card, and its ring is one the card does not cut off', () => {
+    for (const [css, card, ring, gaps] of [
+      // Inside where the cells touch the window's edges, round the cell where they have room.
+      [EXPLORE_HERO_CSS, '.os-explore__cell', '--focus-ring', [-rule.focus, rule.focusGap]],
+      [LANDING_HERO_CSS, '.os-landing__card', '--on-hero', [rule.focusGap]],
+    ] as const) {
+      const rules = css.replace(/[{}]/gu, (one) => `${one}\n`).split('\n');
+      const after = (selector: string): string[] =>
+        rules.flatMap((line, index) => (line === `${selector}{` ? [rules[index + 1] ?? ''] : []));
+      expect(after(`${card} a`), card).toEqual(['position:absolute;inset:0}']);
+      expect(after(card)[0], card).toContain('position:relative;');
+      const focused = after(`#os-hero ${card}:has(a:focus-visible)`);
+      expect(focused[0], card).toContain(`outline:${px(rule.focus)} solid var(${ring});`);
+      expect(
+        focused.map((line) => /outline-offset:([^;}]+)/u.exec(line)?.[1]),
+        card,
+      ).toEqual(gaps.map((gap) => px(gap)));
+    }
+  });
+
   it('EXPLORE_HERO_CSS declares what it uses in both themes and hands over as the other heroes do', () => {
     expect(EXPLORE_HERO_CSS.startsWith(tokensCss())).toBe(true);
     const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);

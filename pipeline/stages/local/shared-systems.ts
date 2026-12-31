@@ -2,6 +2,7 @@
 // and PrimeGov / eScribe public meeting portals. Scoped cleanly to a single state's units and
 // skipped cleanly when the directory key is already fresh in stored outcomes.
 import type { RunContext } from '../../lib/runner.ts';
+import { BOARDBOOK_KEY, readBoardBookStateRosters } from '../../sources/boardbook.ts';
 import {
   CIVICPLUS_DIRECTORY_KEY,
   civicPlusUnitMismatchReason,
@@ -251,6 +252,19 @@ export async function readSharedSystemDirectories(
       })),
     ).catch(() => null);
     if (civicClerkRead !== null) out.push(civicClerkRead);
+  }
+
+  if (!skip.has(BOARDBOOK_KEY)) {
+    const boardBookRead = await readBoardBookStateRosters(
+      ctx,
+      state,
+      units.map((u) => ({
+        source_key: u.source_key,
+        state: u.state,
+        name: u.name,
+      })),
+    ).catch(() => null);
+    if (boardBookRead !== null) out.push(boardBookRead);
   }
 
   if (!skip.has('primegov') || !skip.has('escribe')) {

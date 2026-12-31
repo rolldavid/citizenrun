@@ -77,6 +77,8 @@ export const KS_CLERK_NEW_TERM_END = '2031-01';
 export const ND_MARCH_2026_MEETING = '2026-03-17';
 /** North Dakota 2027 annual township meeting date (3rd Tuesday in March, N.D.C.C. § 58-04-01). */
 export const ND_MARCH_2027_MEETING = '2027-03-16';
+/** North Dakota 2028 annual township meeting date (3rd Tuesday in March, N.D.C.C. § 58-04-01). */
+export const ND_MARCH_2028_MEETING = '2028-03-21';
 /** South Dakota 2026 annual township meeting date (1st Tuesday in March, SDCL § 8-3-1). */
 export const SD_MARCH_2026_MEETING = '2026-03-03';
 /** South Dakota 2027 annual township meeting date (1st Tuesday in March, SDCL § 8-3-1). */
@@ -200,12 +202,75 @@ export function isHeldByKsClerkTurnover(input: {
 }
 
 /**
+ * True when an office title is a North Dakota biennial even-year township office whose two-year
+ * term runs from March of an even year to March of the next even year (N.D.C.C. §§ 58-05-02,
+ * 58-05-04: township clerk, treasurer, combined clerk-treasurer, and elected assessor).
+ */
+export function isNdBiennialTownshipOffice(officeTitle: string): boolean {
+  const lower = officeTitle.trim().toLowerCase();
+  return (
+    lower === 'clerk' ||
+    lower === 'treasurer' ||
+    lower === 'clerk-treasurer' ||
+    lower === 'assessor' ||
+    lower === 'township assessor'
+  );
+}
+
+/** True when an office title is a North Dakota township supervisor seat (3-year staggered terms). */
+export function isNdSupervisorTownshipOffice(officeTitle: string): boolean {
+  const lower = officeTitle.trim().toLowerCase();
+  return (
+    lower === 'supervisor' ||
+    lower === 'township supervisor' ||
+    lower === 'chairman' ||
+    lower === 'chair'
+  );
+}
+
+/**
+ * True when an undated North Dakota township supervisor row from a post-March-2026 edition
+ * (`2026-03-17 <= editionDate < 2027-03-16`) is read on/after the March 2027 annual meeting
+ * (`2027-03-16`) and before the March 2028 annual meeting (`2028-03-21`): because one of three
+ * supervisors stands each year (N.D.C.C. § 58-05-02) and the list does not print which seat is up,
+ * the row is kept and marked as last known (term ended at the 2027 meeting) rather than emptied.
+ */
+export function isNdSupervisorLastKnown(input: {
+  readonly state: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly officeTitle: string;
+  readonly readOn: string;
+  readonly editionDate: string | null;
+  readonly termEnd?: string | null;
+}): boolean {
+  if (
+    input.state !== 'ND' ||
+    input.unitKind !== 'township' ||
+    !isNdSupervisorTownshipOffice(input.officeTitle)
+  ) {
+    return false;
+  }
+  if (input.readOn < ND_MARCH_2027_MEETING || input.readOn >= ND_MARCH_2028_MEETING) {
+    return false;
+  }
+  if (input.termEnd !== null && input.termEnd !== undefined && input.termEnd.trim() !== '') {
+    return false;
+  }
+  const ed = input.editionDate ? normalizePartialDateStart(input.editionDate) : null;
+  return ed !== null && ed >= ND_MARCH_2026_MEETING && ed < ND_MARCH_2027_MEETING;
+}
+
+/**
  * True when a North Dakota or South Dakota township row must be held because the edition predates
  * the relevant March annual township meeting:
- * - On or after the 2027 meeting (`2027-03-16` ND, `2027-03-02` SD): pre-meeting editions without
- *   explicit post-March-2027 term ends are held.
- * - Pre-March-2026 editions without explicit per-officer term ends: ND/SD Clerk and Treasurer
- *   posts stood for election in March 2026 and are held until a post-March-2026 edition arrives.
+ * - South Dakota keeps its yearly hold at the first Tuesday in March (`2027-03-02`, SDCL Title 8).
+ * - North Dakota clerks, treasurers, and elected assessors serve two-year terms from even year to
+ *   even year (N.D.C.C. §§ 58-05-02, 58-05-04): post-March-2026 editions are NOT emptied on
+ *   `2027-03-16` and are held only starting at the March 2028 annual meeting (`2028-03-21`).
+ * - North Dakota supervisors serve staggered three-year terms (one of three up each year):
+ *   undated rows from post-March-2026 editions are preserved and marked as last known on/after
+ *   `2027-03-16` (until `2028-03-21`), while pre-March-2026 editions without explicit future term
+ *   ends remain held.
  */
 export function isHeldByDakotaMeetingTurnover(input: {
   readonly state: string;
@@ -223,27 +288,65 @@ export function isHeldByDakotaMeetingTurnover(input: {
     ? normalizeTermEndIso(input.termEnd, { state: input.state, unitKind: 'township' })
     : null;
 
-  const meeting2027 = input.state === 'ND' ? ND_MARCH_2027_MEETING : SD_MARCH_2027_MEETING;
-  if (input.readOn >= meeting2027) {
-    if (termIso !== null && termIso > meeting2027) return false;
-    if (ed !== null && ed >= meeting2027) return false;
+  if (input.state === 'SD') {
+    if (input.readOn >= SD_MARCH_2027_MEETING) {
+      if (termIso !== null && termIso > SD_MARCH_2027_MEETING) return false;
+      if (ed !== null && ed >= SD_MARCH_2027_MEETING) return false;
+      return true;
+    }
+    const lowerOffice = input.officeTitle.toLowerCase();
+    if (
+      ed !== null &&
+      ed < SD_MARCH_2026_MEETING &&
+      (lowerOffice === 'clerk' ||
+        lowerOffice === 'treasurer' ||
+        lowerOffice === 'clerk-treasurer' ||
+        lowerOffice === 'supervisor' ||
+        lowerOffice === 'township supervisor' ||
+        lowerOffice === 'chairman' ||
+        lowerOffice === 'chair')
+    ) {
+      if (termIso !== null && termIso > SD_MARCH_2026_MEETING) return false;
+      return true;
+    }
+    return false;
+  }
+
+  // North Dakota townships (N.D.C.C. ch. 58-04 & 58-05).
+  if (input.readOn >= ND_MARCH_2028_MEETING) {
+    if (termIso !== null && termIso > ND_MARCH_2028_MEETING) return false;
+    if (ed !== null && ed >= ND_MARCH_2028_MEETING) return false;
     return true;
   }
 
-  const meeting2026 = input.state === 'ND' ? ND_MARCH_2026_MEETING : SD_MARCH_2026_MEETING;
-  const lowerOffice = input.officeTitle.toLowerCase();
+  if (isNdBiennialTownshipOffice(input.officeTitle)) {
+    // Biennial even-year officers (March 2026 -> March 2028): only pre-March-2026 editions are held.
+    if (ed !== null && ed < ND_MARCH_2026_MEETING) {
+      if (termIso !== null && termIso > ND_MARCH_2026_MEETING) return false;
+      return true;
+    }
+    if (ed === null) {
+      if (termIso !== null && termIso > ND_MARCH_2026_MEETING) return false;
+      return input.readOn >= ND_MARCH_2027_MEETING;
+    }
+    return false;
+  }
+
+  if (input.readOn >= ND_MARCH_2027_MEETING) {
+    if (termIso !== null && termIso > ND_MARCH_2027_MEETING) return false;
+    if (ed !== null && ed >= ND_MARCH_2027_MEETING) return false;
+    // Undated ND supervisors from post-March-2026 editions are kept and marked as last known
+    // rather than dropped on 2027-03-16.
+    if (isNdSupervisorLastKnown(input)) return false;
+    return true;
+  }
+
   if (
     ed !== null &&
-    ed < meeting2026 &&
-    (lowerOffice === 'clerk' ||
-      lowerOffice === 'treasurer' ||
-      lowerOffice === 'clerk-treasurer' ||
-      lowerOffice === 'supervisor' ||
-      lowerOffice === 'township supervisor' ||
-      lowerOffice === 'chairman' ||
-      lowerOffice === 'chair')
+    ed < ND_MARCH_2026_MEETING &&
+    isNdSupervisorTownshipOffice(input.officeTitle)
   ) {
-    if (termIso !== null && termIso > meeting2026) return false;
+    if (termIso !== null && termIso > ND_MARCH_2026_MEETING) return false;
     return true;
   }
   return false;
@@ -666,6 +769,15 @@ export function finalizePlainsCandidates(input: {
         continue;
       }
 
+      const supervisorLastKnown = isNdSupervisorLastKnown({
+        state: entry.state,
+        unitKind,
+        officeTitle: c.officeTitle,
+        readOn,
+        editionDate,
+        termEnd,
+      });
+
       // Check Dakota annual meeting turnover guard.
       if (
         isHeldByDakotaMeetingTurnover({
@@ -681,8 +793,16 @@ export function finalizePlainsCandidates(input: {
         continue;
       }
 
-      // Drop explicitly expired per-officer terms (e.g., Pembina `03-2026`).
+      if (supervisorLastKnown) {
+        // Mark undated ND supervisors from post-March-2026 editions as last known after the
+        // March 2027 meeting so stage 9 displays "Last known holder" instead of dropping them.
+        termEnd = ND_MARCH_2027_MEETING;
+      }
+
+      // Drop explicitly expired per-officer terms (e.g., Pembina `03-2026`), preserving
+      // last-known ND supervisors whose meeting turnover just passed.
       if (
+        !supervisorLastKnown &&
         termEnd !== null &&
         !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)
       ) {
@@ -696,7 +816,11 @@ export function finalizePlainsCandidates(input: {
         c.officeTitle !== c.printedTitle ? `(${c.officeTitle})` : null,
         c.holder.full,
         termStart ? `term starts ${termStart}` : null,
-        termEnd ? `term ends ${termEnd}` : null,
+        supervisorLastKnown && editionDate
+          ? `last known as of ${editionDate}`
+          : termEnd
+            ? `term ends ${termEnd}`
+            : null,
       ].filter((p): p is string => p !== null && p !== '');
 
       const built = directoryRow({

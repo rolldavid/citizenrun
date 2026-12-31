@@ -69,6 +69,10 @@ import {
   readMnTownResults,
 } from '../../../sources/state-local-rosters/mn-town-results.ts';
 import {
+  MN_LBAE_TRAINING,
+  readMnLbaeTraining,
+} from '../../../sources/state-local-rosters/mn-lbae-training.ts';
+import {
   MN_RICE_TOWN_CANDIDATES_KEY,
   readMnRiceTownCandidatesDirectory,
 } from '../../../sources/state-local-rosters/mn-rice-town-candidates.ts';
@@ -106,6 +110,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MN_OSA_LOCAL_ROSTER.key, (ctx) => readMnOsaLocalRoster(ctx)],
   [MN_TOWN_RESULTS.key, (ctx) => readMnTownResults(ctx)],
   [MN_RICE_TOWN_CANDIDATES_KEY, (ctx) => readMnRiceTownCandidatesDirectory(ctx)],
+  [MN_LBAE_TRAINING.key, (ctx) => readMnLbaeTraining(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [...mnTownships.map((s) => s.key)];

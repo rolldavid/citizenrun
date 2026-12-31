@@ -10,7 +10,7 @@ calendar_pages:
     notes: 'Matanuska-Susitna Borough Clerk: the November regular election, its candidate filing period and results'
   - url: 'https://www.fnsb.gov/269/Election-Information'
     scope: 'county'
-    notes: 'Fairbanks North Star Borough Clerk: the October regular election dates and deadlines'
+    notes: 'Fairbanks North Star Borough Clerk: regular municipal elections move to the first Tuesday after the first Monday in November starting in 2027 (Proposition 2, October 6, 2026)'
 government_types:
   - key: 'county'
     kind: 'county'
@@ -248,8 +248,8 @@ government_types:
           source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
           quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
           citation: 'AS 29.20.150(c), 29.20.230(a)'
-        schedule: 'ak_county_regular'
-        track_set: 'ak_county_regular'
+        schedule: 'ak_county_fairbanks'
+        track_set: 'ak_county_fairbanks'
         partisan:
           value: false
           source_url: 'https://www.fnsb.gov/269/Election-Information'
@@ -319,10 +319,82 @@ government_types:
           source_url: 'https://www.fnsb.gov/171/Borough-Assembly'
           quote: 'Each member is elected at-large to serve three-year staggered terms.'
           citation: 'Fairbanks North Star Borough, Borough Assembly'
+      - key: 'fairbanks-north-star-borough-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Fairbanks North Star Borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'The mayor of a borough or first class city is elected at large.'
+            citation: 'AS 29.20.230(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city is elected at large.'
+          citation: 'AS 29.20.230(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
+          citation: 'AS 29.20.230(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 7
+            not_after:
+              kind: 'days_after_election'
+              days: 45
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.150&secEnd=29.20.150'
+          quote: 'The regular term of office begins on the first Monday following certification of the election, unless a different date is prescribed by charter or ordinance.'
+          citation: 'AS 29.20.150(c), 29.20.230(a)'
+        schedule: 'ak_county_fairbanks'
+        track_set: 'ak_county_fairbanks'
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'AS 29.26.010; Fairbanks North Star Borough Election Information'
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.40.010&secEnd=29.40.200'
+            quote: 'A member shall be appointed by the borough mayor for a term of three years subject to confirmation by the assembly, except that a member from a home rule or first class city shall be selected from a list of recommendations submitted by the council.'
+            citation: 'AS 29.40.020(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'the mayor may veto an ordinance, resolution, motion, or other action of the governing body and may strike or reduce appropriation items.'
+            citation: 'AS 29.20.270(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a voter of the borough'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A voter of the municipality is eligible to hold the office of mayor in a borough or first class city.'
+            citation: 'AS 29.20.240(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'borough-mayor'
         office_type: 'county-executive'
         applies_to:
-          name_pattern: '^(?!Matanuska-Susitna Borough$).*$'
+          name_pattern: '^(?!(Matanuska-Susitna|Fairbanks North Star) Borough$).*$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'

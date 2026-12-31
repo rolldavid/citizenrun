@@ -29,6 +29,7 @@ import {
   AK_MUNI_CHARTER,
   AK_MUNI_KETCHIKAN,
   AK_MUNI_LOCAL,
+  AK_MUNI_NORTH_POLE,
   AK_MUNI_REGULAR,
   akMunicipalPart,
 } from './municipal.ts';
@@ -114,6 +115,7 @@ describe('Alaska municipal family rules', () => {
     expect(akMunicipalPart.schedules).toEqual([
       AK_MUNI_REGULAR,
       AK_MUNI_KETCHIKAN,
+      AK_MUNI_NORTH_POLE,
       AK_MUNI_CHARTER,
     ]);
     expect(akMunicipalPart.trackSets).toEqual([AK_MUNI_LOCAL]);
@@ -179,6 +181,18 @@ describe('Alaska municipal family rules', () => {
   it('a home rule city whose charter date is not read has no contest', () => {
     // AS 29.26.040 is not among the provisions AS 29.10.200 applies to home rule municipalities.
     expect(years(HOME_RULE_MAYOR, 2024, 2030)).toEqual([]);
+  });
+
+  it('North Pole votes in November starting in 2027 while City of Fairbanks stays in October', () => {
+    const northPoleMayor: FixtureOffice = {
+      ...HOME_RULE_MAYOR,
+      templateKey: 'north-pole-mayor',
+      schedule: AK_MUNI_NORTH_POLE,
+    };
+    expect(datesOf(northPoleMayor, 2026)).toEqual([]);
+    expect(datesOf(northPoleMayor, 2027)).toEqual([['2027-11-02', 'general', null, false]]);
+    expect(datesOf(northPoleMayor, 2028)).toEqual([['2028-11-07', 'general', null, false]]);
+    expect(datesOf(FIRST_CLASS_COUNCIL, 2027)).toEqual([['2027-10-05', 'general', null, false]]);
   });
 
   it('no filing track and no run plan: nomination is by ordinance', () => {
