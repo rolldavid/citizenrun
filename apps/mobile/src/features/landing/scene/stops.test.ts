@@ -50,10 +50,19 @@ function pageOf(route: Route, height: number, from: number) {
     for (; frame <= until; frame += FRAME) held.frame(frame);
     time = until;
   };
+  /** The page is busy: it draws no frame and hears no event for this long, and one frame then. */
+  const block = (ms: number): void => {
+    time += ms;
+    frame = time;
+    held.frame(frame);
+    frame += FRAME;
+  };
   return {
     held,
     where: (): number => held.at / height,
     wait,
+    block,
+    now: (): number => time,
     /** Sends events `gap` apart, with a frame after each; answers how far the page was after each. */
     send: (deltas: readonly number[], gap = FRAME): number[] =>
       deltas.map((delta) => {
@@ -273,6 +282,97 @@ describe('a browser that is busy', () => {
         expect(Math.abs(page.where() - (route.stops[3] ?? 0)), said).toBeLessThan(0.05);
       }
     }
+  });
+});
+
+describe('a page that is busy itself', () => {
+  const FORM = FORMS.map(({ name, route, height }) => [name, route, height] as const);
+  const sent = (deltas: readonly number[]): number => deltas.reduce((sum, delta) => sum + delta, 0);
+  const said = (gaps: readonly number[]): string => gaps.map(String).join(' ');
+  /** How long the page is away before it takes each of a flick's events, one after the other. */
+  const AWAY = [
+    [70],
+    [90, 150, 110],
+    [180],
+    [250, 90],
+    [55, 570, 416],
+    [233, 18, 138, 98, 166, 120, 144],
+    [420],
+    [700],
+  ];
+
+  it.each(FORM)(
+    'takes the events of a flick late and in heaps, and it is still one: %s',
+    (...of) => {
+      const [, route, height] = of;
+      for (const { name, deltas } of FLICKS) {
+        for (const gaps of AWAY) {
+          for (const { from, to, way } of pairs(route)) {
+            const page = pageOf(route, height, from);
+            // The first event of a flick finds a page that still draws.
+            page.send([(deltas[0] ?? 0) * way]);
+            const gone = (time: number): number => sent(deltas.slice(1, 1 + time / FRAME));
+            let time = 0;
+            for (let index = 0; time / FRAME < deltas.length; index += 1) {
+              const gap = gaps[index % gaps.length] ?? 0;
+              page.block(gap);
+              page.held.push((gone(time + gap) - gone(time)) * way, page.now());
+              time += gap;
+            }
+            page.settle();
+            page.wait(1500);
+            const which = `${name}, ${said(gaps)}, ${String(from)} to ${String(to)}`;
+            expect(Math.abs(page.where() - to), which).toBeLessThan(0.05);
+          }
+        }
+      }
+    },
+  );
+
+  it.each([60, 110, 200])('goes on with the next flick, with a frame every %i ms', (slow) => {
+    const [, route, height] = FORM[0] ?? [];
+    if (route === undefined || height === undefined) throw new Error('no form');
+    for (const { name, deltas } of FLICKS) {
+      const page = pageOf(route, height, 0);
+      const per = Math.round(slow / FRAME);
+      for (const step of [1, 2, 3]) {
+        for (let at = 0; at < deltas.length; at += per) {
+          page.held.push(sent(deltas.slice(at, at + per)), page.now());
+          page.block(slow);
+        }
+        while (page.held.isAwake) page.block(slow);
+        expect(page.where(), `${name}, step ${String(step)}`).toBeCloseTo(
+          route.stops[step] ?? 0,
+          6,
+        );
+      }
+    }
+  });
+
+  it.each([60, 110, 200])(
+    'goes on with every turn of a wheel, with a frame every %i ms',
+    (slow) => {
+      const [, route, height] = FORM[0] ?? [];
+      if (route === undefined || height === undefined) throw new Error('no form');
+      const page = pageOf(route, height, 0);
+      for (const stop of route.stops.slice(1)) {
+        page.held.push(100, page.now());
+        while (page.held.isGoing) page.block(slow);
+        for (let since = 0; since < 600; since += slow) page.block(slow);
+        expect(page.where()).toBeCloseTo(stop, 6);
+      }
+    },
+  );
+
+  it('needs no more frames once the wheel has been quiet', () => {
+    const page = pageOf(wideRouteOf(PLAN), 760, 0);
+    expect(page.held.isAwake).toBe(false);
+    page.held.push(3, page.now());
+    expect(page.held.isAwake).toBe(true);
+    page.wait(300);
+    expect(page.held.isAwake).toBe(true);
+    page.wait(200);
+    expect(page.held.isAwake).toBe(false);
   });
 });
 
