@@ -66,6 +66,40 @@ import {
   type HolderName,
 } from './types.ts';
 
+export {
+  OH_ASHTABULA_INDEX_URL,
+  OH_ASHTABULA_TOWNSHIPS,
+  OH_FRANKLIN_FCTA_URL,
+  OH_FRANKLIN_TOWNSHIPS,
+  OH_TOWNSHIP_FISCAL_TERM_START_2028,
+  OH_TOWNSHIP_NEXT_VOTE_2027,
+  OH_TOWNSHIP_PETITION_DEADLINE_2027,
+  OH_TOWNSHIP_TRUSTEE_TERM_START_2028,
+  OH_TOWNSHIP_WRITEIN_WINDOW_2027,
+  attachSubsequentDatedService,
+  buildOhTownshipWatchPlan,
+  corroborateFranklinWithDirectTownship,
+  extractAshtabulaTownshipIndexLinks,
+  hasMalformedNameSuffix,
+  parseAshtabulaDirectTownshipHtml,
+  parseAshtabulaTownshipPdf,
+  parseFranklinFctaHtml,
+  parseGenevaTownshipMinutesRoll,
+  parseVanlueMayorMeetingHeader,
+  readOhAshtabulaTownships,
+  readOhFranklinTownships,
+  upgradeApprovedHttpMinutesUrl,
+  type AshtabulaIndexEntry,
+  type AshtabulaTownshipParseAudit,
+  type FranklinAssociationObservation,
+  type FranklinFctaParseResult,
+  type OhComparedAppearance,
+  type OhSeparatedTermServiceRecord,
+  type OhServiceAppearance,
+  type OhTermServiceStatus,
+  type OhTownshipWatchEntry,
+} from './oh-township-service-reconcile.ts';
+
 /** Statutory maximum elected trustees per Ohio township (R.C. 505.01). */
 export const OH_TOWNSHIP_MAX_TRUSTEES = 3;
 /** Statutory maximum elected fiscal officers per Ohio township (R.C. 507.01). */

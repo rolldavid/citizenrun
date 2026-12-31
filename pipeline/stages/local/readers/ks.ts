@@ -121,6 +121,10 @@ import {
   KS_DEMOCRATIC_COUNTY_CHAIRS,
   readKsDemocraticCountyChairs,
 } from '../../../sources/state-local-rosters/ks-party-rosters.ts';
+import {
+  KS_RILEY_TOWNSHIP_RESULTS,
+  readKsRileyTownshipResults,
+} from '../../../sources/state-local-rosters/midwest-township-reconcile.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -172,6 +176,7 @@ export const READERS: readonly DirectoryReader[] = [
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
   [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   [KS_KCDAA_ATTORNEYS.key, (ctx) => readKsKcdaaAttorneys(ctx)],
+  [KS_RILEY_TOWNSHIP_RESULTS.key, (ctx) => readKsRileyTownshipResults(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 

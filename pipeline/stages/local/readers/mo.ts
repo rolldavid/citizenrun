@@ -93,6 +93,14 @@ import {
   readMoNwmorcogDirectory,
   readMoOfrpcDirectory,
 } from '../../../sources/state-local-rosters/mo-rpc-municipal-directories.ts';
+export {
+  MO_HELD_ELECTION_HOSTS,
+  deduplicateMoCallawayHistoricalOcr,
+  getMoHeldElectionHost,
+  isMoElectionHostHeld,
+  normalizeMoElectionHost,
+  parseMoStCharlesNonElectionSection,
+} from '../../../sources/state-local-rosters/unopposed-winners.ts';
 
 /**
  * Omits county-section rows from the Missouri SOS Roster reader while its

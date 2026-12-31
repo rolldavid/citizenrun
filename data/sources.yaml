@@ -84298,3 +84298,83 @@
   notes: 'Discovers current filing and objection PDFs from the Onondaga filings hub, carries petitions across page breaks, nulls 1753 placeholder dates, and reduces multi-edition dispositions canonically.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: sd-charles-mix-townships
+  kind: crawl_host
+  name: 'Charles Mix County — Township Supervisors Directory'
+  publisher: 'Charles Mix County, South Dakota'
+  url: https://charlesmixcounty.gov/township/
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official public township officers directory published by Charles Mix County, South Dakota. Streamed in memory; splits paired supervisor labels on ampersand and discards all address, phone, and email fields.'
+  licence_spdx: null
+  attribution: 'Charles Mix County, South Dakota'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: SD
+  county_geoid: '46023'
+  hosts: [charlesmixcounty.gov]
+  fetch_class: adapter
+  notes: 'Splits two supervisor labels per township paragraph on ampersand in memory before contact stripping, omits county-service blocks, and leaves unresolved third-seat and clerk/treasurer positions uninferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-ashtabula-townships
+  kind: crawl_host
+  name: 'Ashtabula County — Township Community Directories'
+  publisher: 'Ashtabula County, Ohio'
+  url: https://www.ashtabulacounty.gov/638/Townships
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Ashtabula County Township Community Directory PDFs published by Ashtabula County, Ohio. Streamed in memory; extracts bounded Board of Township Trustees and Fiscal Officer blocks while discarding all contact PII.'
+  licence_spdx: null
+  attribution: 'Ashtabula County, Ohio'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OH
+  county_geoid: '39007'
+  hosts: [www.ashtabulacounty.gov]
+  fetch_class: adapter
+  notes: 'Enumerates DocumentCenter township PDF editions, emits current rows only for 2026+ editions while retaining older editions as historical discovery links, strips chair and term notes, and holds malformed suffixes without silent repair.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-franklin-townships
+  kind: crawl_host
+  name: 'Franklin County Township Association — Township Directory'
+  publisher: 'Franklin County Township Association'
+  url: https://www.fctaoh.org/townships
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Public township directory published by the Franklin County Township Association. Used as an undated association discovery source; holds all unconfirmed entries until corroborated by direct township evidence.'
+  licence_spdx: null
+  attribution: 'Franklin County Township Association'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: OH
+  county_geoid: '39049'
+  hosts: [www.fctaoh.org]
+  fetch_class: adapter
+  notes: 'Reads bounded Franklin County township headings with exact three-trustee and one-fiscal-officer parsing, holding unconfirmed association entries outside live seating until corroborated by direct township pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-riley-township-results
+  kind: crawl_host
+  name: 'Riley County — Official Final Township Clerk Results'
+  publisher: 'Riley County Clerk / Election Office, Kansas'
+  url: https://www.rileycountyks.gov/DocumentCenter/View/27750/Official-Final-Results?bidId=
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official final election results PDF published by the Riley County Election Office, Kansas. Separates named vote leaders with printed party labels from aggregate-write-in-only township contests held for canvass verification.'
+  licence_spdx: null
+  attribution: 'Riley County Election Office, Kansas'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: KS
+  county_geoid: '20161'
+  hosts: [www.rileycountyks.gov]
+  fetch_class: adapter
+  notes: 'Parses Riley County township clerk contest outcomes while holding aggregate write-in-only contests without inferring seated winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

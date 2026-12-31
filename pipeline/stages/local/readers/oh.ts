@@ -134,6 +134,12 @@ import {
   OH_AUDITOR_HINKLE,
   readOhAuditorHinkle,
 } from '../../../sources/audit-rosters/oh-auditor-hinkle.ts';
+import {
+  OH_ASHTABULA_TOWNSHIPS,
+  OH_FRANKLIN_TOWNSHIPS,
+  readOhAshtabulaTownships,
+  readOhFranklinTownships,
+} from '../../../sources/state-local-rosters/oh-county-directories.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [OH_COURTS.key, readOhCourts],
@@ -183,6 +189,8 @@ export const READERS: readonly DirectoryReader[] = [
   [OH_DEMOCRATIC_OFFICERS.key, (ctx) => readOhDemocraticOfficers(ctx)],
   ...OH_BATCH23_READERS,
   [OH_AUDITOR_HINKLE.key, (ctx) => readOhAuditorHinkle(ctx)],
+  [OH_ASHTABULA_TOWNSHIPS.key, (ctx) => readOhAshtabulaTownships(ctx)],
+  [OH_FRANKLIN_TOWNSHIPS.key, (ctx) => readOhFranklinTownships(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

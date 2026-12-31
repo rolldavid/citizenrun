@@ -5,10 +5,13 @@ import {
   ND_BATCH23_READERS,
   SOURCE_IDS,
   filterDedicatedTownshipAssessors,
+  guardRamseyTownshipCapacity,
+  parseDickeyGrid,
   parseDickeyLines,
   parseMcLeanLines,
   parseMountrailLines,
   parseRamseyLines,
+  type PdfClipRect,
 } from './nd-townships-batch23.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -133,5 +136,191 @@ describe('North Dakota batch 23 county township adapters', () => {
       ['Gamma', 'Assessor', 'Taylor Own'],
     ]);
     expect(filterDedicatedTownshipAssessors(rows)).toHaveLength(1);
+  });
+
+  it('CR-71: recovers Dickey multi-line Valley/Elm/Albertha cells via clipping rectangles, stops at Ellendale City, skips Assessor col 2, and preserves 2025 vintage', () => {
+    const rects: PdfClipRect[] = [
+      // Header box
+      { x: 14.28, y: 940, width: 64.22, height: 22 },
+      // Elm box
+      { x: 14.28, y: 880, width: 64.22, height: 42 },
+      // Grand Valley box (wrapped 2-line township label)
+      { x: 14.28, y: 820, width: 64.22, height: 44 },
+      // Spring Valley box (wrapped 2-line township label)
+      { x: 14.28, y: 760, width: 64.22, height: 44 },
+      // James River Valley box (wrapped 2-line township label)
+      { x: 14.28, y: 700, width: 64.22, height: 44 },
+      // Plain Valley box
+      { x: 14.28, y: 640, width: 64.22, height: 42 },
+      // Ellendale City block — MUST stop township channel before emitting any city cells!
+      { x: 14.28, y: 580, width: 64.22, height: 42 },
+    ];
+    const page1 = [
+      [item(20, 950, 'TOWNSHIP'), item(85, 950, 'CLERK'), item(255, 950, 'ASSESSOR')],
+      [
+        item(20, 905, 'ELM'),
+        item(85, 905, 'ALEX MERCER'),
+        item(170, 905, 'JORDAN VALE'),
+        item(255, 905, 'ROBIN LANE'),
+        item(337, 905, 'TAYLOR BROOKS'),
+        item(427, 905, 'MORGAN ELLIS'),
+        item(517, 905, 'CASEY BENNETT'),
+      ],
+      [
+        item(20, 848, 'GRAND'),
+        item(85, 848, 'RILEY HAYES'),
+        item(170, 848, 'QUINN FOSTER'),
+        item(337, 848, 'AVERY PARKER'),
+        item(427, 848, 'SKYLER WALSH'),
+        item(517, 848, 'DEVON REED'),
+      ],
+      [item(20, 834, 'VALLEY')],
+      [
+        item(20, 788, 'SPRING'),
+        item(85, 788, 'JAMIE CROSS'),
+        item(170, 788, 'ROWAN GRANT'),
+        item(337, 788, 'HARPER LANE'),
+      ],
+      [item(20, 774, 'VALLEY')],
+      [item(20, 728, 'JAMES RIVER'), item(85, 728, 'LOGAN PIERCE'), item(337, 728, 'EMERY SHAW')],
+      [item(20, 714, 'VALLEY')],
+      [item(20, 665, 'VALLEY'), item(85, 665, 'PARKER COLE'), item(337, 665, 'BLAIR QUINN')],
+      [item(20, 608, 'ELLENDALE'), item(85, 608, 'SHOULD NOT EMIT')],
+      [item(20, 594, 'CITY'), item(337, 594, 'CITY MAYOR')],
+    ];
+
+    const audit = parseDickeyGrid(
+      [page1],
+      [rects],
+      'https://dickeynd.com/ufile/f1/QuickLinks/New_Officials_2025.pdf',
+      '2026-12-30',
+    );
+    expect(audit.stoppedAtCityBlock).toBe(true);
+    expect(audit.editionVintage).toBe('2025');
+    expect(audit.skippedAssessorCells).toBe(1);
+    expect(audit.rows.every((r) => r.asOf === '2025')).toBe(true);
+    expect(audit.rows.every((r) => r.officeTitle !== 'Assessor')).toBe(true);
+    expect(audit.rows.some((r) => r.holder?.full === 'Should Not Emit')).toBe(false);
+
+    const towns = [...new Set(audit.rows.map((r) => r.unit.name))].sort();
+    expect(towns).toEqual(['Elm', 'Grand Valley', 'James River Valley', 'Spring Valley', 'Valley']);
+    expect(audit.rows.filter((r) => r.unit.name === 'Grand Valley')).toHaveLength(5);
+    expect(audit.rows.filter((r) => r.unit.name === 'Elm')).toHaveLength(5);
+  });
+
+  it('CR-71: holds conflicting repeated-township cells (16 labels competing for 8 slots) while emitting uncontested slots', () => {
+    const rects: PdfClipRect[] = [
+      { x: 14.28, y: 900, width: 64.22, height: 40 },
+      { x: 14.28, y: 850, width: 64.22, height: 40 },
+    ];
+    // Ada Township appears in two boxes with different names in column 4 (Supervisor) — MUST HOLD col 4
+    // while keeping uncontested Clerk (col 0), Chair (col 3), and Supervisor (col 5).
+    const page1 = [
+      [
+        item(20, 920, 'ADA'),
+        item(85, 920, 'ALEX MERCER'),
+        item(337, 920, 'JORDAN VALE'),
+        item(427, 920, 'TAYLOR BROOKS'),
+        item(517, 920, 'MORGAN ELLIS'),
+      ],
+      [item(20, 870, 'ADA'), item(427, 870, 'CASEY BENNETT')],
+    ];
+    const audit = parseDickeyGrid(
+      [page1],
+      [rects],
+      'https://dickeynd.com/pdf/generic-right-column/Township_Officials_2025_2.pdf',
+      '2026-12-30',
+    );
+    expect(audit.heldConflicts).toHaveLength(1);
+    expect(audit.heldConflicts[0]).toMatchObject({
+      township: 'Ada',
+      columnIndex: 4,
+      officeTitle: 'Supervisor',
+      reason: 'multiple_labels_for_position',
+    });
+    expect(audit.heldConflicts[0]?.competingNames).toEqual(['Taylor Brooks', 'Casey Bennett']);
+    expect(audit.rows.map((r) => [r.officeTitle, r.holder?.full])).toEqual([
+      ['Clerk', 'Alex Mercer'],
+      ['Supervisor', 'Jordan Vale'],
+      ['Supervisor', 'Morgan Ellis'],
+    ]);
+  });
+
+  it('CR-71: holds Sullivan 4-supervisor overflow in Ramsey and preserves single printed Clerk-Treasurer labels without doubling seats', () => {
+    const page1 = [
+      [item(44, 700, 'SULLIVAN TOWNSHIP')],
+      [item(43, 688, 'Chairman'), item(113, 688, 'ALEX MERCER')],
+      [item(43, 676, 'Supervisor'), item(113, 676, 'JORDAN VALE')],
+      [item(43, 664, 'Supervisor'), item(113, 664, 'TAYLOR BROOKS')],
+      [item(43, 652, 'Supervisor'), item(113, 652, 'MORGAN ELLIS')],
+      [item(43, 640, 'Clerk / Treasurer'), item(113, 640, 'CASEY BENNETT')],
+    ];
+    const rows = parseRamseyLines([page1], 'https://example.gov/ramsey.pdf', '2026-12-30');
+    // Sullivan's 4 supervisors are held (no automatic 4th seat!), while its single Clerk-Treasurer
+    // stays preserved as ONE row (never auto-doubled into Clerk + Treasurer!).
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      unit: { name: 'Sullivan', kind: 'township' },
+      officeTitle: 'Clerk-Treasurer',
+      holder: { full: 'Casey Bennett' },
+    });
+
+    const baseRow = rows[0];
+    if (!baseRow) throw new Error('expected Ramsey row');
+    const audit = guardRamseyTownshipCapacity([
+      ...rows,
+      {
+        ...baseRow,
+        officeTitle: 'Supervisor',
+        holder: {
+          first: 'A',
+          middle: null,
+          last: 'One',
+          suffix: null,
+          nickname: null,
+          full: 'A One',
+        },
+      },
+      {
+        ...baseRow,
+        officeTitle: 'Supervisor',
+        holder: {
+          first: 'B',
+          middle: null,
+          last: 'Two',
+          suffix: null,
+          nickname: null,
+          full: 'B Two',
+        },
+      },
+      {
+        ...baseRow,
+        officeTitle: 'Supervisor',
+        holder: {
+          first: 'C',
+          middle: null,
+          last: 'Three',
+          suffix: null,
+          nickname: null,
+          full: 'C Three',
+        },
+      },
+      {
+        ...baseRow,
+        officeTitle: 'Supervisor',
+        holder: {
+          first: 'D',
+          middle: null,
+          last: 'Four',
+          suffix: null,
+          nickname: null,
+          full: 'D Four',
+        },
+      },
+    ]);
+    expect(audit.heldOverflowTownships).toEqual([
+      { township: 'Sullivan', supervisorCount: 4, maxSeats: 3 },
+    ]);
+    expect(audit.combinedClerkTreasurerTownships).toEqual(['Sullivan']);
   });
 });

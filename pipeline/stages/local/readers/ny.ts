@@ -101,6 +101,22 @@ import {
   NY_NJ_PARTY_DISTRICTS,
   readNyNjPartyDistricts,
 } from '../../../sources/state-local-rosters/party-districts.ts';
+export {
+  NY_BLOCKED_STATE_CODE_CONTROLS,
+  NY_CONFIRMED_TAX_WATCHES,
+  NY_COUNTY_FIPS,
+  NY_TBGF_URLS,
+  classifyNyTaxFamily,
+  crosswalkNyTaxTable,
+  diffNyTaxTableEditions,
+  normalizeNyTaxDistrictKey,
+  parseNySpecialDistrictTaxCsv,
+  resolveNyCountyFips,
+} from '../../../sources/ny-tax-crosswalk.ts';
+export {
+  parseNyLibraryAnnualReport,
+  reconcileNyLibraryAnnualReports,
+} from '../../../sources/ny-library-annual-reports.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
