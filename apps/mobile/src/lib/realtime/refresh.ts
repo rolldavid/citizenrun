@@ -44,10 +44,10 @@ export function refreshChatsNow(client: QueryClient): void {
 }
 
 /** A new chat has nothing unread, so its count is read some time within this. */
-const COUNT_AFTER_JOIN_MS = 60_000;
+const COUNT_AFTER_JOIN_MS = 3 * 60_000;
 
 /**
- * The inbox after somebody came into a discussion. When thousands come at once, the list is read by those
+ * The inbox after somebody came into a discussion from a record page. When thousands come at once, the list is read by those
  * who have it open, and the counts little by little.
  */
 export function refreshAfterJoin(client: QueryClient): void {

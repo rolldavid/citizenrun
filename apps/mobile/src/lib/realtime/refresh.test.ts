@@ -31,10 +31,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it('the count is read some time in the minute after a join, not at once', async () => {
+it('the count is read some time in the minutes after a join, not at once', async () => {
   vi.spyOn(Math, 'random').mockReturnValue(0.5);
   refreshAfterJoin(client);
-  await vi.advanceTimersByTimeAsync(29_000);
+  await vi.advanceTimersByTimeAsync(89_000);
   expect(counted).toBe(1);
   await vi.advanceTimersByTimeAsync(2_000);
   expect(counted).toBe(2);
@@ -45,6 +45,6 @@ it('an event in that time is not kept waiting, and nothing is read twice', async
   refreshCounts(client);
   await vi.advanceTimersByTimeAsync(100);
   expect(counted).toBe(2);
-  await vi.advanceTimersByTimeAsync(61_000);
+  await vi.advanceTimersByTimeAsync(181_000);
   expect(counted).toBe(2);
 });
