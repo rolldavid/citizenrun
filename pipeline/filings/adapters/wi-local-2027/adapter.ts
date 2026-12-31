@@ -123,8 +123,7 @@ export type WiLocal2027CollectorSnapshotPayload = {
 };
 
 export type WiLocal2027SnapshotPayload =
-  | WiLocal2027LedgerSnapshotPayload
-  | WiLocal2027CollectorSnapshotPayload;
+  WiLocal2027LedgerSnapshotPayload | WiLocal2027CollectorSnapshotPayload;
 
 export type WiLocalClerkOutcomeSummary = {
   readonly clerk: string;

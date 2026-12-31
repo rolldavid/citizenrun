@@ -1023,6 +1023,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.votepalmbeach.gov/',
     'https://www.votepinellas.gov/',
     'https://www.votescount.santacruzcountyca.gov/',
+    'https://www.wadenacounty.gov/273/Wadena-County-Townships',
     'https://www.warrencountynj.gov/our-county/about-warren-county/governmental-structure',
     'https://www.warrencountyny.gov/sites/default/files/boe/election/2027/Elected%20Officials%202027%20.pdf',
     'https://www.warrencountyvotes.com/',

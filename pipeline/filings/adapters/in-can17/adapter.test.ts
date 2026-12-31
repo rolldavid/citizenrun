@@ -140,10 +140,10 @@ describe('Indiana Form CAN-17 county small-town filings adapter', () => {
   });
 
   it('strips residential addresses, rural routes, PO boxes, emails, and phones immediately in memory', () => {
-    expect(stripInCan17PersonalData('Avery Brook, 412 Maple Street, Galveston, IN 46932')).toBe(
+    expect(stripInCan17PersonalData('Avery Brook, 123 Example Street, Galveston, IN 46932')).toBe(
       'Avery Brook',
     );
-    expect(stripInCan17PersonalData('Jordan Lee   PO Box 91, Rockville, IN 47872')).toBe(
+    expect(stripInCan17PersonalData('Jordan Lee   PO Box 1, Sampletown, IN 47872')).toBe(
       'Jordan Lee',
     );
     expect(stripInCan17PersonalData('Morgan Vance, CR 200 North, Sampletown, IN 47993')).toBe(
@@ -165,8 +165,8 @@ describe('Indiana Form CAN-17 county small-town filings adapter', () => {
 
 Town of Galveston
 Town Council, Ward 1
-Avery Brook, 110 Pine Ave, Galveston, IN 46932 (Republican) 08/01/2026
-Jordan Lee, PO Box 12, Galveston, IN 46932 (Democratic) 07/28/2026
+Avery Brook, 100 Example Ave, Galveston, IN 46932 (Republican) 08/01/2026
+Jordan Lee, PO Box 1, Sampletown, IN 46932 (Democratic) 07/28/2026
 
 Town of Walton
 Town Clerk-Treasurer
@@ -175,7 +175,7 @@ Morgan Vance - Independent - 07/15/2026
 Town: Royal Center
 Office: Town Council, At-Large
 Candidate Name: Casey Reed
-Residential Address: 305 Oak Lane, Royal Center, IN 46978
+Residential Address: 123 Example Lane, Royal Center, IN 46978
 Email: ${syntheticEmail}
 Phone: ${syntheticPhone}
 Political Party: R

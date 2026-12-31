@@ -2533,6 +2533,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'vtdemocrats.org',
   'vtgop.org',
   'wacities.org',
+  'wadenacounty.gov',
   'wagop.org',
   'wakeshmatownship.com',
   'walkercountyga.gov',

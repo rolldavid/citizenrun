@@ -2494,7 +2494,7 @@ describe('local directory reader registry', () => {
   it('has no circular imports back to s09-local.ts', () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const files = readdirSync(dir).filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'));
-    expect(files.length).toBe(54);
+    expect(files.length).toBe(56);
     for (const file of files) {
       const content = readFileSync(join(dir, file), 'utf8');
       expect(content, file).not.toMatch(/froms+['"][^'"]*s09-local/);

@@ -70408,6 +70408,26 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: mn-wadena-townships-directory
+  kind: crawl_host
+  name: 'Wadena County Townships Directory'
+  publisher: 'Wadena County Auditor-Treasurer'
+  url: https://www.wadenacounty.gov/273/Wadena-County-Townships
+  terms_url: null
+  terms_read_on: 2026-12-30
+  basis: 'Official Minnesota county per-township HTML pages covering 15 Wadena County townships; streamed transiently in memory with home addresses, phones, and emails stripped.'
+  licence_spdx: null
+  attribution: 'Wadena County Auditor-Treasurer'
+  robots_checked_on: 2026-12-30
+  ci_status: unknown
+  state: MN
+  county_geoid: '27159'
+  hosts: [www.wadenacounty.gov]
+  fetch_class: adapter
+  notes: 'Wadena County per-township pages (15 townships; enforces township context to prevent city collisions, strips contact details, and holds on 2027-03-09).'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-henry-local-directory
   kind: crawl_host
   name: 'Henry County Handbook of Elected and Appointed Officials'

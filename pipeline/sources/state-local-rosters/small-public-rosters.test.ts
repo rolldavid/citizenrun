@@ -57,7 +57,7 @@ describe('small-public-rosters (four allowed public sources)', () => {
         <tr>
           <td>Castalia Township</td>
           <td>Avery Brook<br>123 Rural Road, Platte, SD 57369<br>${syntheticPhoneA}</td>
-          <td>Jordan Lee<br>PO Box 44, Platte, SD 57369<br>${syntheticPhoneB}</td>
+          <td>Jordan Lee<br>PO Box 1, Sampletown, SD 57369<br>${syntheticPhoneB}</td>
           <td>Casey Reed ${syntheticEmail}</td>
         </tr>
         <tr>
