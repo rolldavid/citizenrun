@@ -7,6 +7,7 @@ import { signUpThroughApi } from './helpers/accounts.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
+import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -14,7 +15,7 @@ import { shot } from './helpers/shot.ts';
 // dialog that does not put its focus on the destructive action, and ends the session on the device
 // and the server.
 
-const { settings } = SELECTORS;
+const { auth, settings } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 90_000;
 /** What the screen says, in its order; each line must be on it. */
@@ -51,9 +52,8 @@ test('an account is deleted from settings', async ({ context, page }) => {
   const handle = `del${runId}`;
   const address = clientAddress(runId);
   await context.setExtraHTTPHeaders({ 'x-real-ip': address });
-  await signUpThroughApi(context, { email: `del_${runId}@example.test`, handle, address });
-  // The browser keeps the real clock here: whether the sign-in is recent enough to delete without
-  // signing in again is read against the server's time.
+  const email = `del_${runId}@example.test`;
+  await signUpThroughApi(context, { email, handle, address });
 
   // Step 1: what deleting removes and keeps, and the way to export first.
   await page.goto('/settings');
@@ -81,8 +81,11 @@ test('an account is deleted from settings', async ({ context, page }) => {
   await expectNoA11yViolations(page);
   await shot(page, 'delete-account-confirm');
 
-  // Step 3: no fresh sign-in is asked (signed in minutes ago); the session ends on both sides.
+  // Step 3: a sign-in for this alone, however late the last one was; the session ends on both sides.
   await page.getByTestId(settings.deleteConfirm).click();
+  await page.getByTestId(auth.reauthEmail).click();
+  await expect(page.getByTestId(auth.codeField)).toBeVisible();
+  await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
   await expect(page).toHaveURL('/');
   const me = await page.request.get(operationPath('getMe'), { headers: await apiHeaders(page) });
   expect(me.status(), 'GET /v1/me answers 401 once the account is deleted').toBe(401);
