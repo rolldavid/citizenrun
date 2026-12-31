@@ -48,9 +48,10 @@ function holdWheel(node: HTMLElement, places: StopPlaces): () => void {
   const goOn = (time: number): void => {
     frame = 0;
     follow();
+    const { isGoing } = held;
     held.frame(time);
-    node.scrollTop = held.at;
-    if (held.isGoing) frame = requestAnimationFrame(goOn);
+    if (isGoing) node.scrollTop = held.at;
+    if (held.isAwake) frame = requestAnimationFrame(goOn);
   };
   const onWheel = (event: WheelEvent): void => {
     // Two fingers that pinch, and a way to the side, are the browser's.
@@ -60,7 +61,7 @@ function holdWheel(node: HTMLElement, places: StopPlaces): () => void {
     follow();
     const before = held.at;
     held.push(pointsOf(event, node.clientHeight), event.timeStamp);
-    if (held.isGoing) frame ||= requestAnimationFrame(goOn);
+    if (held.isAwake) frame ||= requestAnimationFrame(goOn);
     if (event.cancelable) {
       if (!held.isGoing) node.scrollTop = held.at;
       return;
