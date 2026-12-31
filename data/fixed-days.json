@@ -3441,6 +3441,54 @@
       "state": "NY",
       "status": "review",
       "notes": "NYC Community and Citywide Education Councils 2027 parent-elected application opening calendar date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ak/counties.ts",
+      "state": "AK",
+      "status": "law",
+      "notes": "Fairbanks North Star Borough Proposition 2 effective date moving regular municipal elections from October to November starting in 2027 (AS 29.26.040)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "packages/rules/src/states/ak/municipal.ts",
+      "state": "AK",
+      "status": "law",
+      "notes": "City of North Pole election date initiative effective date moving regular municipal elections from October to November starting in 2027 (AS 29.26.040)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-local-rosters/ar-local-sites.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Outgoing 2025-2026 Arkansas county Quorum Court and municipal council term end date before January 2027 turnover."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/state-local-rosters/ar-local-sites.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Arkansas county Quorum Court and municipal council January 2027 turnover refresh date after January 1 term start."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-01",
+      "target": "pipeline/sources/state-results/ar.ts",
+      "state": "AR",
+      "status": "law",
+      "notes": "Default January 1, 2027 term start date for Arkansas November 2026 general-election local office winners (Ark. Const. art. 19, s. 5)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-07",
+      "target": "pipeline/sources/state-local-rosters/ne-townships.ts",
+      "state": "NE",
+      "status": "law",
+      "notes": "Nebraska Constitution art. XVII, s. 5 default township term start (first Thursday after first Tuesday in January 2027)."
     }
   ]
 }

@@ -342,6 +342,49 @@ export function parseFlElectionOptions(html: string, today: string): string[] {
   return [...found].sort(byteOrder);
 }
 
+/**
+ * Resolves the candidate download form's POST action URL (strictly on `dos.elections.myflorida.com`
+ * over HTTPS), falling back to `FL_EXTRACT_URL` when the form omits an action.
+ */
+export function parseFlDownloadActionUrl(html: string, pageUrl: string = FL_LIST_URL): string {
+  const $ = load(html);
+  let action: string | undefined;
+  $('form').each((_, form) => {
+    if (action !== undefined) {
+      return;
+    }
+    const name = ($(form).attr('name') ?? '').trim().toLowerCase();
+    const hasElecId =
+      $(form)
+        .find('select')
+        .toArray()
+        .some((select) => ($(select).attr('name') ?? '').trim().toLowerCase() === 'elecid') ||
+      name === 'candownload';
+    if (hasElecId) {
+      const candidate = ($(form).attr('action') ?? '').trim();
+      if (candidate !== '') {
+        action = candidate;
+      }
+    }
+  });
+  if (action === undefined) {
+    return FL_EXTRACT_URL;
+  }
+  try {
+    const resolved = new URL(action, pageUrl);
+    if (
+      resolved.protocol === 'https:' &&
+      resolved.hostname.toLowerCase() === 'dos.elections.myflorida.com'
+    ) {
+      resolved.hash = '';
+      return resolved.href;
+    }
+  } catch {
+    // Fall back to the canonical extract endpoint.
+  }
+  return FL_EXTRACT_URL;
+}
+
 /** Form body for downloading one Florida state-level candidate list (`cantype=STA`). */
 export function flDownloadFormBody(electionId: string): string {
   return new URLSearchParams({
@@ -390,8 +433,11 @@ async function readFl(
 
 /**
  * Fetches the Florida Division of Elections download form, discovers every open state general and
- * special election (`elecID`), posts the download form for each (`cantype=STA`), combines the
- * tab-delimited lists with personal columns cleared, and stores one raw snapshot.
+ * special election (`elecID`), posts the download form to the form's extract endpoint
+ * (`extractCanList.asp`, `cantype=STA`) for each, skips any individual future election whose
+ * download is not yet a valid candidate list while failing loudly if no election yields a valid
+ * list, combines the tab-delimited lists with personal columns cleared, and stores one raw
+ * snapshot.
  */
 export async function fetchFlList(ctx: AdapterContext): Promise<RawSnapshot> {
   const formBytes = await readFl(
@@ -405,20 +451,19 @@ export async function fetchFlList(ctx: AdapterContext): Promise<RawSnapshot> {
     },
     PAGE_MAX_BYTES,
   );
-  const elections = parseFlElectionOptions(
-    new TextDecoder('utf-8').decode(formBytes),
-    ctx.run.today,
-  );
+  const formHtml = new TextDecoder('utf-8').decode(formBytes);
+  const elections = parseFlElectionOptions(formHtml, ctx.run.today);
   if (elections.length === 0) {
     throw new FilingFetchError('fetch_failed', 'the download form lists no open election');
   }
+  const actionUrl = parseFlDownloadActionUrl(formHtml, FL_LIST_URL);
   const fetchedAt = ctx.run.now.toISOString();
   const parts: RawPart[] = [];
   for (const electionId of elections) {
     const bytes = await readFl(
       ctx,
       {
-        url: FL_LIST_URL,
+        url: actionUrl,
         class: 'adapter',
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -428,12 +473,24 @@ export async function fetchFlList(ctx: AdapterContext): Promise<RawSnapshot> {
       },
       LIST_MAX_BYTES,
     );
+    try {
+      records(bytes);
+    } catch (error) {
+      if (error instanceof FilingFormatError) {
+        ctx.run.log.warn('fl_elections.election_skipped', { electionId });
+        continue;
+      }
+      throw error;
+    }
     parts.push({
-      url: `${FL_LIST_URL}?elecID=${encodeURIComponent(electionId)}`,
+      url: `${actionUrl}?elecID=${encodeURIComponent(electionId)}`,
       label: electionId,
       fetchedAt,
       body: bytes,
     });
+  }
+  if (parts.length === 0) {
+    throw new FilingFetchError('fetch_failed', 'an election download is not the candidate list');
   }
   let body: Uint8Array;
   try {

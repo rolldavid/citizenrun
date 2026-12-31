@@ -188,6 +188,7 @@ import {
   stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './merge.ts';
+import type { PreviousPrecincts } from './merge.ts';
 import {
   detectUnexplainedHolderDropFallbacks,
   type PreviousStateHolderCountsResult,
@@ -646,7 +647,7 @@ function text(value: string): Uint8Array {
  * finished, keeping only the stage metadata, counters and filing snapshots needed for coverage
  * statistics and the manifest.
  */
-function stripStateInputsForCoverage(state: StateInputs): StateInputs {
+export function stripStateInputsForCoverage(state: StateInputs): StateInputs {
   return {
     state: state.state,
     fips: state.fips,
@@ -886,7 +887,10 @@ export function extractAssemblyMetadata(
  * Clears per-state row tables that are never read by coverage statistics, filing-window checks,
  * or slug-clash office removal once combined bundle tables have been built.
  */
-function trimStateRowsForCoverage(rows: AssembledRows): AssembledRows {
+function trimStateRowsForCoverage(
+  rows: AssembledRows,
+  opts: { readonly keepForms?: boolean } = {},
+): AssembledRows {
   return {
     ...rows,
     district_fallbacks: [],
@@ -896,7 +900,7 @@ function trimStateRowsForCoverage(rows: AssembledRows): AssembledRows {
     given_name_aliases: [],
     power_phrases: [],
     search_synonyms: [],
-    forms: [],
+    forms: opts.keepForms === true ? rows.forms : [],
     finance_report_deadlines: [],
     campaign_links: [],
     legislative_committees: [],
@@ -1240,25 +1244,67 @@ export async function runBundle(
     rowsCount: source.rows.length,
   }));
   carriedSources.length = 0;
+  if (withFilings) {
+    // Raw filing rows are now held in `filingRows`; clear duplicate copies from per-state inputs
+    // while preserving source snapshots and facts needed by metadata extraction and assembly.
+    inputs = {
+      ...inputs,
+      states: inputs.states.map((state) =>
+        state.filings === undefined
+          ? state
+          : {
+              ...state,
+              filings: {
+                ...state.filings,
+                sources: state.filings.sources.map((source) => ({ ...source, rows: [] })),
+              },
+            },
+      ),
+    };
+  }
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
   enter('assembly');
   // From revision 8, one parties row per key the people, results and filings name (B-parties).
   const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
-  // Load precinct rollout inputs before assembling so prior-bundle streaming never overlaps with
-  // both raw stage inputs and assembled state tables in heap.
-  const precinctRollout = (await loadPrecinctRollout()).map((row) => row.state);
-  const prevPrecincts = await previousPrecincts(ctx);
-  const precinctMaps = await loadPrecinctMaps();
   const assemblyMeta = extractAssemblyMetadata(inputs, {
     full: opts.kind === 'full',
     withParties,
   });
-  let preRamp: ReturnType<typeof assemble> | null = assemble(inputs, ctx.today);
-  // Release all 51 states' raw stage inputs immediately after assemble() so V8 GC can reclaim
-  // raw geometry, rows, facts, and duplicated filing snapshots before the ramp and merge loop.
-  inputs = stripInputsForCoverage(inputs);
+  // Release each state's heavy raw stage inputs immediately after assembling that state so V8 GC
+  // never holds all 52 states' raw stage tables and assembled tables simultaneously.
+  const mutableStates: StateInputs[] = [...inputs.states];
+  let mutableInputs: BundleInputs = { ...inputs, states: mutableStates };
+  inputs = mutableInputs;
+  let preRamp: ReturnType<typeof assemble> | null = assemble(mutableInputs, ctx.today, {
+    onStateAssembled: (index) => {
+      const raw = mutableStates[index];
+      if (raw !== undefined) {
+        mutableStates[index] = stripStateInputsForCoverage(raw);
+      }
+    },
+    onNationAssembled: () => {
+      const nation = mutableInputs.nation ?? null;
+      if (nation !== null) {
+        mutableInputs = {
+          ...mutableInputs,
+          nation: {
+            ...stripStateInputsForCoverage(nation),
+            electorContests: [],
+            electorResults: { meta: nation.electorResults.meta, rows: [] },
+          },
+        };
+      }
+    },
+  });
+  // Release remaining top-level raw arrays (zipCentroids, givenNameAliases, records, powers,
+  // powerPhrases, searchSynonyms, parties, boundarySources) before loading prior precinct inputs.
+  inputs = stripInputsForCoverage(mutableInputs);
+  mutableInputs = inputs;
+  let precinctRollout: string[] = (await loadPrecinctRollout()).map((row) => row.state);
+  let prevPrecincts: PreviousPrecincts | null = await previousPrecincts(ctx);
+  let precinctMaps: Awaited<ReturnType<typeof loadPrecinctMaps>> = await loadPrecinctMaps();
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
   let ramped: ReturnType<typeof applyPrecinctRamp> | null = applyPrecinctRamp(
     preRamp,
@@ -1266,16 +1312,19 @@ export async function runBundle(
     prevPrecincts,
     undefined,
     precinctMaps,
-    { holdFailedMaps: opts.kind === 'full' },
+    { holdFailedMaps: opts.kind === 'full', consumeAssembled: true },
   );
   preRamp = null;
+  precinctRollout = [];
+  prevPrecincts = null;
+  precinctMaps = [];
   const heldMaps = ramped.heldMaps;
   let assembledStates: (AssembledState | undefined)[] = [...ramped.assembled.states];
   // The nation's rows of the people a state also has: a few, kept until the last state is held.
   let nationPeople: ReadonlyMap<string, BPerson> = ramped.assembled.nationPeople;
-  const assembledGivenNameAliases = ramped.assembled.givenNameAliases;
-  const assembledPowerPhrases = ramped.assembled.powerPhrases;
-  const assembledSearchSynonyms = ramped.assembled.searchSynonyms;
+  let assembledGivenNameAliases = ramped.assembled.givenNameAliases;
+  let assembledPowerPhrases = ramped.assembled.powerPhrases;
+  let assembledSearchSynonyms = ramped.assembled.searchSynonyms;
   let assembledElectorContests = ramped.assembled.electorContests;
   const geometryByState = new Map<string, readonly BGeometry[]>(ramped.assembled.geometry);
   let zipCentroids: readonly BZipCentroid[] = ramped.assembled.zipCentroids;
@@ -1563,6 +1612,12 @@ export async function runBundle(
     powerPhrases: assembledPowerPhrases,
     searchSynonyms: assembledSearchSynonyms,
   });
+  assembledGivenNameAliases = [];
+  assembledPowerPhrases = [];
+  assembledSearchSynonyms = [];
+  for (const state of states) {
+    state.rows = trimStateRowsForCoverage(state.rows, { keepForms: state.state === 'MS' });
+  }
   let previousHolders: PreviousStateHolderCountsResult | null = null;
   let termEndedDroppedByState: ReadonlyMap<string, number> = new Map();
   const holderDropFallbackStates = new Set<string>();

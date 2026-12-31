@@ -93,6 +93,10 @@ import {
   readMoNwmorcogDirectory,
   readMoOfrpcDirectory,
 } from '../../../sources/state-local-rosters/mo-rpc-municipal-directories.ts';
+import {
+  MO_SPECIAL_DISTRICTS,
+  readMoSpecialDistricts,
+} from '../../../sources/state-local-rosters/mo-special-districts.ts';
 export {
   MO_HELD_ELECTION_HOSTS,
   deduplicateMoCallawayHistoricalOcr,
@@ -152,6 +156,7 @@ export const READERS: readonly DirectoryReader[] = [
   [MO_NWMORCOG_DIRECTORY.key, (ctx) => readMoNwmorcogDirectory(ctx)],
   [MO_MARKTWAINCOG_DIRECTORY.key, (ctx) => readMoMarkTwainCogDirectory(ctx)],
   [MO_OFRPC_DIRECTORY.key, (ctx) => readMoOfrpcDirectory(ctx)],
+  [MO_SPECIAL_DISTRICTS.key, (ctx) => readMoSpecialDistricts(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

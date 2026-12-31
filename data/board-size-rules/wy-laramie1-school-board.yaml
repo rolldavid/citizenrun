@@ -1,0 +1,18 @@
+# Verified Laramie County School District No. 1 (Wyoming) board size and mixed triad-area +
+# at-large structure (3 triad residence areas + 4 at-large seats = 7 trustees, 4-year terms).
+schema_version: 1
+sources:
+  - url: https://laramie1.org/board-of-trustees
+    quote: 'The Laramie County School District 1 Board of Trustees consists of seven elected members: four at-large trustees and three area representatives (South Triad Area 1, East Triad Area 2, and Central Triad Area 3).'
+sizes:
+  - state: WY
+    unit_key: census:119167
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Laramie County School District No. 1 official Board of Trustees page: 4 at-large seats + 3 triad residence areas (South Triad Area 1, East Triad Area 2, Central Triad Area 3) = 7 trustees'
+    arrangement: mixed
+    grade: A
+    term_years: 4
+removals: []
