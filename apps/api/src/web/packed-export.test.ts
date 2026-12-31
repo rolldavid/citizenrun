@@ -180,6 +180,7 @@ describe('hostedExportProblem', () => {
   const assets = (packProblem: 'pack_missing' | 'file_missing' | null) => ({
     shell: { parts: [], scriptHashes: [] } as never,
     shellAt: undefined as never,
+    preloadsAt: undefined as never,
     csp: { header: '', value: '' } as never,
     root: '/none',
     compressed: new Map(),

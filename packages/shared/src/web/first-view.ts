@@ -36,6 +36,25 @@ export const EXPLORE_TOPIC_CONTROLS = {
   all: 'all',
 } as const;
 
+/** The controls of the first view of Campaigns. Its links are links and need no name here. */
+export const CAMPAIGNS_CONTROLS = {
+  search: 'campaigns.search',
+  all: 'campaigns.filter-all',
+  offices: 'campaigns.filter-offices',
+  people: 'campaigns.filter-people',
+  order: 'campaigns.order',
+} as const;
+
+/** The controls of the first view of Chats: New chat stands over the list, and in the pane beside it too. */
+export const CHATS_CONTROLS = {
+  all: 'messages.filter-all',
+  dm: 'messages.filter-dm',
+  group: 'messages.filter-group',
+  discussion: 'messages.filter-discussion',
+  start: 'messages.new',
+  startBeside: 'messages.pane-new',
+} as const;
+
 /** The announcement bar over a first view: the box both sides find it by, and its two controls in the app. */
 export const APP_BAR_VIEW = {
   box: 'data-os-bar',

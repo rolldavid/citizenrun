@@ -52,6 +52,23 @@ export function frameRules(): string[] {
   ];
 }
 
+/** The rules of what a person with an account has at the foot of a phone, one per line. The sheet says what `--tab-bar-bg` is. */
+export function frameTabRules(): string[] {
+  const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
+  return [
+    `.os-frame__tabs{display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
+    '.os-frame__tabs a{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center}',
+    `.os-frame__tabs i{padding:${px(space.pip)} ${px(space.x4)};border-radius:${px(radius.full)}}`,
+    `.os-frame__tabs span{font:${cssFont('caption')}}`,
+    '#os-hero .os-frame__tab--here{color:var(--brand-text)}',
+    '.os-frame__tab--here i{background:var(--tint-blue)}',
+    `.os-frame__tabs .os-frame__tab--here span{font:${cssFont('captionStrong')}}`,
+    // Five equal places from the window that leaves each as wide as the longest word.
+    `@media (min-width:${px(5 * (size.target + space.x6 + space.x1) + 2 * space.x2)}){.os-frame__tabs a{flex:1 1 0}}`,
+    `@media (min-width:${px(breakpoints.medium)}){.os-frame__tabs{display:none}}`,
+  ];
+}
+
 /**
  * The rules of the announcement bar over a first view, one per line, as the app draws its own: the line
  * and its button in the middle, the close button at the end, in the height `data-app-bar` keeps. A bar

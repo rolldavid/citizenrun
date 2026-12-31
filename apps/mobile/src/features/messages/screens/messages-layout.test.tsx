@@ -1,3 +1,4 @@
+import { CHATS_CONTROLS } from '@citizenrun/shared';
 import type { SharedItem } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useContext, useImperativeHandle, useState } from 'react';
@@ -6,6 +7,7 @@ import { View } from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
 
@@ -404,4 +406,34 @@ describe('New chat', () => {
         .textContent,
     ).toBe('Send to');
   });
+});
+
+describe('the first view the server wrote for Chats', () => {
+  const { start, startBeside, ...filters } = CHATS_CONTROLS;
+
+  it.each([
+    ['on a phone', COMPACT, [start]],
+    ['with two panes', MEDIUM, [start, startBeside]],
+    ['on a wide window', EXPANDED, [start, startBeside]],
+  ] as const)(
+    'goes as the page stands %s, which has every control of it',
+    (_, viewport, starts) => {
+      cleanup();
+      linksFake.reset();
+      setRoute('/chats');
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(
+        <MessagesLayout>
+          <InboxScreen box="inbox" />
+        </MessagesLayout>,
+      );
+      expect(linksFake.calls.filter((call) => call.op === 'removePublicHero')).toEqual([
+        { op: 'removePublicHero', list: 'messages.inbox' },
+      ]);
+      expect(screen.getByTestId('messages.inbox')).toBeTruthy();
+      for (const control of [...Object.values(filters), ...starts]) {
+        expect(screen.getAllByTestId(control), control).toHaveLength(1);
+      }
+    },
+  );
 });

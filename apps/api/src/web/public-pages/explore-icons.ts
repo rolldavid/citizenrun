@@ -31,8 +31,12 @@ export const SERVER_ICONS = {
   exploreFilled:
     'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM16 8l-2.300 5.700L8 16l2.300-5.700z',
   campaigns: 'M8.500 4h7a2 2 0 0 1 2 2v14L12 16.200 6.500 20V6a2 2 0 0 1 2-2z',
+  campaignsFilled: 'M8.500 4h7a2 2 0 0 1 2 2v14L12 16.200 6.500 20V6a2 2 0 0 1 2-2z',
   chats:
     'M12 4.500c4.800 0 8.500 3.200 8.500 7.250S16.800 19 12 19c-1.200 0-2.350-.200-3.400-.570L4 19.800l1.300-3.900c-1.150-1.150-1.800-2.600-1.800-4.150 0-4.050 3.700-7.250 8.500-7.250zM8.500 10.300h7M8.500 13.500h4.500',
+  chatsFilled:
+    'M12 4.500c4.800 0 8.500 3.200 8.500 7.250S16.800 19 12 19c-1.200 0-2.350-.200-3.400-.570L4 19.800l1.300-3.900c-1.150-1.150-1.800-2.600-1.800-4.150 0-4.050 3.700-7.250 8.500-7.250zM7.700 8.350h8.600v3.500H7.700zM7.700 12.050h5.800v3.500H7.700z',
+  edit: 'M4.500 19.500h3.800L19 8.800 15.200 5 4.500 15.700zM13.200 7l3.800 3.800',
   activity:
     'M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2H5zM10 20.800a2.200 2.200 0 0 0 4 0',
   profile:
@@ -41,10 +45,17 @@ export const SERVER_ICONS = {
 
 export type ServerIcon = keyof typeof SERVER_ICONS;
 
+/** The icons of the place a person is at, which are filled. */
+const FILLED: ReadonlySet<ServerIcon> = new Set([
+  'exploreFilled',
+  'campaignsFilled',
+  'chatsFilled',
+]);
+
 /** One icon in the color of the text around it, as the app draws it. */
 export function serverIcon(name: ServerIcon, px: number): string {
   const side = String(px);
-  const fill = name === 'exploreFilled' ? 'currentColor' : 'none';
+  const fill = FILLED.has(name) ? 'currentColor' : 'none';
   return (
     `<svg width="${side}" height="${side}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">` +
     `<path d="${SERVER_ICONS[name]}" fill="${fill}" fill-rule="evenodd" stroke="currentColor" stroke-width="${String(size.iconStroke)}" stroke-linecap="round" stroke-linejoin="round"/></svg>`

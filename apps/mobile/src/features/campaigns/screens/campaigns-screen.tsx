@@ -9,6 +9,7 @@ import { hideToast, showToast } from '@/ui/components/toast';
 import { useFocusBackOnReturn } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useAnnouncer } from '@/ui/use-announcer';
+import { useFrameRemoval } from '@/ui/use-frame-removal';
 
 import { useCampaignsList } from '../components/campaigns-list-loader';
 import { CampaignsWaiting } from '../components/campaigns-waiting';
@@ -102,6 +103,7 @@ export function CampaignsScreen(): JSX.Element {
     [t],
   );
   const vm = useCampaignsViewModel({ onDiscussAnswer });
+  useFrameRemoval(useCampaignsList(), 'campaigns.list');
   const inFront = useScreenFocused();
   useFocusBackOnReturn(inFront);
   // Its button acts for this page alone.

@@ -48,6 +48,7 @@ import {
   landingCard,
 } from './public-pages/explore-view.ts';
 import { landingView } from './public-pages/landing-view.ts';
+import { listHead, listViewAt } from './public-pages/list-view.ts';
 import { officePage } from './public-pages/office.ts';
 import { personPage } from './public-pages/person.ts';
 import { postPage } from './public-pages/post.ts';
@@ -354,10 +355,11 @@ async function exploreShell(
       : renderDataBlock(
           buildPublicPageData({ route: 'explore', data: withLightOutlines(page), issues }),
         );
-  const head = renderHeadTags(meta, ctx.appName, {
+  const tags = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
     heroCss: opensPlace ? false : 'explore',
   });
+  const head = opensPlace ? tags : `${tags}${assets.preloadsAt(c.req.path, query)}`;
   const body = bodyFor(c, deps.env, hero + data);
   return shellResponse(
     c,
@@ -431,6 +433,31 @@ async function signInShell(
   return shellResponse(c, assets, shellFor(null, html), 200);
 }
 
+/**
+ * Campaigns and Chats for a person with a session: the frame and the head of the page, the same for
+ * everybody, and the links to the code of the page. Null for every other address, and for one with a
+ * query, which asks the app for something of its own.
+ */
+function listShell(
+  c: Context<RouterEnv>,
+  deps: Deps,
+  assets: WebAssets,
+  appName: string,
+  viewer: Viewer,
+): Response | null {
+  const { path } = c.req;
+  const view = new URL(c.req.url).search === '' ? listViewAt(path, pageContextOf(deps.env)) : null;
+  if (view === null) {
+    return null;
+  }
+  const html = fillShellParts(
+    assets.shellAt(path),
+    listHead(appName) + assets.preloadsAt(path),
+    bodyFor(c, deps.env, view),
+  );
+  return shellResponse(c, assets, shellFor(viewer, html), 200);
+}
+
 /** Where a request goes on to; nobody keeps the answer, which may differ for the next person. */
 function goOn(c: Context<RouterEnv>, location: string): Response {
   return c.body(null, 302, {
@@ -451,7 +478,8 @@ function goOn(c: Context<RouterEnv>, location: string): Response {
  * name as its title. `/` is the landing for a visitor and answers 302 to `/explore` for a person with
  * a session (D-1184); every address whose page has another one now (`movedPath`, D-1175) answers 302 to it; the old page for a post is the plain app,
  * never indexed, since the app says there that posting has ended.
- * `/sign-in` and `/welcome` have the form of their first stage for a visitor.
+ * `/sign-in` and `/welcome` have the form of their first stage for a visitor, and `/campaigns` and
+ * `/chats` the head of their list for a person with a session.
  * A `record_page` path gets its page. The four public pages (E-WEB-15 to E-WEB-18) are filled for
  * the cookie's viewer. The query string never reaches the `next` of a page asked for, and the shell
  * sets no cookie. Where the cookie was read, the shell says whether there is a viewer
@@ -517,6 +545,10 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
     }
     if (routeClass === 'auth') {
       return signInShell(c, deps, assets, appName);
+    }
+    const list = viewer === null ? null : listShell(c, deps, assets, appName, viewer);
+    if (list !== null) {
+      return list;
     }
     const plain = fillShell(assets.shellAt(c.req.path), { title: appName });
     // A page that needs a session: the viewer was read above.

@@ -75,7 +75,7 @@ export default function RootLayout() {
     ) : (
       agreements.screen
     );
-  useStartViewRemoval(pathname, systemScreen !== null);
+  useStartViewRemoval(pathname, systemScreen !== null || agreements.overlay !== null);
   // The shell's banner while the account is suspended; it appeals where SCR-system-suspended does.
   const banner =
     vm.shell.suspended === null ? null : (

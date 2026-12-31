@@ -1,7 +1,8 @@
 // Plain CSS for the web shell, for the pages the server writes and for email (DS-css). Every color,
 // gradient, shadow, size and family is read from the token modules, so these strings cannot drift
 // from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
-import { appBarRules, frameRules } from './css-frame.ts';
+import { appBarRules, frameRules, frameTabRules } from './css-frame.ts';
+import { listHeroRules } from './css-list.ts';
 import { officeHeroRules } from './css-office.ts';
 import { pageHeroRules } from './css-page.ts';
 import { publicHeroRules, TAKE_OVER_RULES } from './css-summary.ts';
@@ -467,6 +468,7 @@ function exploreHeroRules(): string[] {
     `#os-hero :is(a,button):focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     ':where(#os-hero svg){display:block;flex:none}',
     ...frameRules(),
+    ...frameTabRules(),
     ...appBarRules(),
     // The page.
     '.os-explore__page{display:flex;flex:1;min-width:0;min-height:0;flex-direction:row}',
@@ -524,16 +526,6 @@ function exploreHeroRules(): string[] {
     `#os-hero .os-explore__cell:has(a:focus-visible){outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(-rule.focus)}}`,
     '.os-explore__cell svg{width:100%;height:auto}',
     '.os-explore__cell text{font-family:var(--font-sans)}',
-    // What a person with an account has at the foot of a phone.
-    `.os-explore__tabs{display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
-    '.os-explore__tabs a{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center}',
-    `.os-explore__tabs i{padding:${px(space.pip)} ${px(space.x4)};border-radius:${px(radius.full)}}`,
-    `.os-explore__tabs .os-explore__word{display:block;font:${cssFont('caption')}}`,
-    '#os-hero .os-explore__tab--here{color:var(--brand-text)}',
-    '.os-explore__tab--here i{background:var(--tint-blue)}',
-    `.os-explore__tabs .os-explore__tab--here .os-explore__word{font:${cssFont('captionStrong')}}`,
-    // Five equal places from the window that leaves each as wide as the longest word.
-    from(5 * (size.target + space.x6 + space.x1) + 2 * space.x2, '.os-explore__tabs a{flex:1 1 0}'),
     from(gutter.narrowBelow, `#os-hero{--side:${px(gutter.regular)}}`),
     from(
       roomyFrom,
@@ -541,7 +533,7 @@ function exploreHeroRules(): string[] {
     ),
     from(
       breakpoints.medium,
-      '.os-explore__tabs,.os-explore__short,.os-explore__views{display:none}.os-explore__long{display:inline}' +
+      '.os-explore__short,.os-explore__views{display:none}.os-explore__long{display:inline}' +
         // The topics that fit whole: the line after the first begins under what is cut.
         `.os-explore__issues-name{display:none}.os-explore__topics{grid-area:1/1;flex-wrap:wrap;align-content:flex-start;gap:${px(size.chip)} ${px(gap)};margin:${px(-space.x2)} ${px(-space.x2)} ${px(-space.x4)};padding:${px(space.x2)} ${px(space.x2)} ${px(space.x4)}}.os-explore__issues{grid-template-columns:minmax(0,1fr) auto;column-gap:${px(space.x3)};padding-bottom:${px(space.x3)}}` +
         `.os-explore__map{display:block;height:min(${px(size.explore.mapHeight)},(100vh - var(--bar))*.4);margin:0 var(--side);border-radius:var(--radius-card)}` +
@@ -834,6 +826,9 @@ export const LANDING_HERO_CSS: string = tokensCss() + '\n' + landingHeroRules().
 
 /** The stylesheet of the server-written #os-hero on Explore (DS-css). */
 export const EXPLORE_HERO_CSS: string = tokensCss() + '\n' + exploreHeroRules().join('\n');
+
+/** The stylesheet of the server-written #os-hero on Campaigns and on Chats (DS-css). */
+export const LIST_HERO_CSS: string = tokensCss() + '\n' + listHeroRules().join('\n');
 
 const EMAIL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 

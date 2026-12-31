@@ -79,3 +79,20 @@ export function withJoinedScript(
   const soon = preload.length === 0 ? '' : ` data-os-soon="${preload.join(' ')}"`;
   return `${indexHtml.slice(0, at)}<template data-os-joined="${script}"${soon}></template>${indexHtml.slice(at)}`;
 }
+
+/**
+ * The links that have the browser fetch the app's own scripts and a page's joined file together, for the
+ * head of a page whose first view the server writes: that one stands already, so nothing on the screen
+ * waits while the two share the line. The joined file comes after the app's, which runs first.
+ */
+export function scriptPreloads(indexHtml: string, script: string): string {
+  const own = [...indexHtml.matchAll(APP_SCRIPT)].map(
+    ([tag]) => /\ssrc="([^"]+)"/i.exec(tag)?.[1] ?? '',
+  );
+  if (own.length === 0) {
+    return '';
+  }
+  const link = (href: string, priority: 'high' | 'low'): string =>
+    `<link rel="preload" as="script" href="${href}" fetchpriority="${priority}">`;
+  return [...own.map((href) => link(href, 'high')), link(script, 'low')].join('');
+}

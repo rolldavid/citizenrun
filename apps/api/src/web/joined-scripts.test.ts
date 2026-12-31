@@ -2,7 +2,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { joinedPageAt, joinedListOf, withJoinedScript } from './joined-scripts.ts';
+import { joinedPageAt, joinedListOf, scriptPreloads, withJoinedScript } from './joined-scripts.ts';
 
 const SCRIPT = `/_expo/static/js/first/explore-${'0a'.repeat(16)}.js`;
 const LIBRARY = `/_expo/static/js/web/maplibre-gl-${'0b'.repeat(16)}.js`;
@@ -78,4 +78,15 @@ it('names the joined file behind the last script of the app, and nowhere without
     `<body>${ENTRY}${ENTRY}<template data-os-joined="${SCRIPT}"></template>${other}</body>`,
   );
   expect(withJoinedScript(`<body>${other}</body>`, SCRIPT)).toBe(`<body>${other}</body>`);
+});
+
+it("links to the app's scripts and then to the joined file, each by the address it is run from", () => {
+  const other = '<script src="/other.js"></script>';
+  const runtime = '<script src="/_expo/static/js/web/runtime-1.js" defer></script>';
+  expect(scriptPreloads(`<body>${runtime}${ENTRY}${other}</body>`, SCRIPT)).toBe(
+    '<link rel="preload" as="script" href="/_expo/static/js/web/runtime-1.js" fetchpriority="high">' +
+      '<link rel="preload" as="script" href="/_expo/static/js/web/index-1.js" fetchpriority="high">' +
+      `<link rel="preload" as="script" href="${SCRIPT}" fetchpriority="low">`,
+  );
+  expect(scriptPreloads(`<body>${other}</body>`, SCRIPT)).toBe('');
 });

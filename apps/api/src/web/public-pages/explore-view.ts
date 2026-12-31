@@ -37,7 +37,7 @@ import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
 import { serverIcon } from './explore-icons.ts';
-import { frameBar, frameRail, PLACES } from './frame-view.ts';
+import { frameBar, frameRail, frameTabs } from './frame-view.ts';
 
 /** How many tiles are drawn: what the first window of the widest layout shows. */
 export const EXPLORE_VIEW_TILES = 12;
@@ -151,15 +151,6 @@ export function landingCard(office: OfficeSummary | null, { t }: PageContext, no
 
 const SMALL = size.icon.small;
 const MEDIUM = size.icon.medium;
-
-/** One tab at the foot of a phone, for a person with an account. */
-function tab({ icon, path, label }: (typeof PLACES)[number], t: TFunction): string {
-  const here = path === START_PATH;
-  return (
-    `<a class="os-explore__tab${here ? ' os-explore__tab--here' : ''}" href="${path}"${here ? ' aria-current="page"' : ''}>` +
-    `<i>${serverIcon(icon, size.icon.standard)}</i><span class="os-explore__word">${escapeHtml(t(label))}</span></a>`
-  );
-}
 
 /** A button of the app's page that answers before the app does. `label` names one drawn as an icon. */
 function button(
@@ -348,9 +339,6 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     `<div class="os-explore__page">${frameRail(viewer, START_PATH, ctx)}` +
     `<div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
     `<div class="os-explore__results">${visitor ? title + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
-    (visitor
-      ? ''
-      : `<nav class="os-explore__tabs" aria-label="${words('common:ui.nav.main')}">${PLACES.map((one) => tab(one, t)).join('')}</nav>`) +
-    '</div>'
+    `${visitor ? '' : frameTabs(START_PATH, ctx)}</div>`
   );
 }
