@@ -196,6 +196,13 @@ export const notifications = {
       "If this wasn't you, someone else can use one of your devices. Log out everywhere in Settings.",
     cta: 'Open account settings',
   },
+  emailChatsReturned: {
+    subject: 'Your private chats were opened with a passkey',
+    when: 'This was on {{date}} at {{time}} UTC.',
+    notYou:
+      "If this wasn't you, someone else can use one of your passkeys. Remove it, then log out everywhere in Settings.",
+    cta: 'Open account settings',
+  },
   emailAccountDeleted: {
     subject: 'Your {{appName}} account has been deleted',
     retained:

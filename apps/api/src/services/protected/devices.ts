@@ -227,7 +227,9 @@ export async function addEntry(
     if (!added.ok) {
       throw refusedOnList(added, now);
     }
-    if (await hasSetAsideAt(tx, viewer.userId, now)) {
+    if (await hasReturnedAt(tx, viewer.userId, now)) {
+      await tellByEmail(deps, tx, 'chats_returned', viewer.userId);
+    } else if (await hasSetAsideAt(tx, viewer.userId, now)) {
       await tellByEmail(deps, tx, 'chats_copy_aside', viewer.userId);
     }
     return added.number;
@@ -250,6 +252,18 @@ async function hasRemovedAt(tx: Tx, accountId: string, now: Date): Promise<boole
   return gone.length > 0;
 }
 
+/** Whether a device came back with a passkey at `now`, the time of the running transaction. */
+async function hasReturnedAt(tx: Tx, accountId: string, now: Date): Promise<boolean> {
+  // index: chat_identities_current
+  const returned = await tx.execute<{ one: number }>(
+    sql`select 1 as one from chat_identities
+        where account_id = ${accountId}::uuid and state = 'current'
+          and returned_at = ${now.toISOString()}::timestamptz`,
+    'objects',
+  );
+  return returned.length > 0;
+}
+
 /** Whether the sealed copy was set aside at `now`, the time of the running transaction. */
 async function hasSetAsideAt(tx: Tx, accountId: string, now: Date): Promise<boolean> {
   // index: chat_copies_aside
@@ -266,7 +280,7 @@ async function hasSetAsideAt(tx: Tx, accountId: string, now: Date): Promise<bool
 const tellByEmail = (
   deps: Deps,
   tx: Tx,
-  template: 'chats_fresh_start' | 'chats_copy_aside',
+  template: 'chats_fresh_start' | 'chats_copy_aside' | 'chats_returned',
   userId: string,
 ): Promise<unknown> => enqueueOf(deps)('notify.email', { template, userId }, { tx });
 
@@ -291,7 +305,7 @@ export async function resetIdentity(
     async (store, tx, now, keys) => {
       const done = await store.resetIdentity(tx, { ...input, copy: keys, now });
       if (!done.ok) {
-        throw refused(done.code, now);
+        throw refusedOnList(done, now);
       }
       const { userId } = viewer;
       if (await hasRemovedAt(tx, userId, now)) {

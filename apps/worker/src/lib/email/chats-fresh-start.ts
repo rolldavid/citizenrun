@@ -45,6 +45,18 @@ export function chatsFreshStartParts(data: NoticeData, t: NotificationsT): Email
   }));
 }
 
+/** The same after a device came back to the private chats with a passkey (D-1236). */
+export function chatsReturnedParts(data: NoticeData, t: NotificationsT): EmailParts {
+  return noticeParts(data, t, ({ date, time }) => ({
+    subject: t('notifications:emailChatsReturned.subject', PLAIN_TEXT),
+    paragraphs: [
+      t('notifications:emailChatsReturned.when', { date, time, ...PLAIN_TEXT }),
+      t('notifications:emailChatsReturned.notYou', PLAIN_TEXT),
+    ],
+    cta: t('notifications:emailChatsReturned.cta', PLAIN_TEXT),
+  }));
+}
+
 /** The same after the copy that brings private chats back was set aside (D-1224), without a fresh start. */
 export function chatsCopyAsideParts(data: NoticeData, t: NotificationsT): EmailParts {
   return noticeParts(data, t, ({ date, time }) => ({

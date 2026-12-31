@@ -316,7 +316,7 @@ export async function writePieces(
     deps,
     viewer,
     (tx, of) => writeCopyPieces(tx, { ...of, pieces }),
-    (tx, written, now) => countCopy(tx, viewer.userId, written, now),
+    (tx, written, now) => countCopy(tx, viewer, written, now),
   );
 }
 
@@ -334,7 +334,7 @@ export async function holdPiece(
     deps,
     viewer,
     (tx, of) => holdCopyPiece(tx, { ...of, ...piece }),
-    (tx, written, now) => countCopy(tx, viewer.userId, written, now),
+    (tx, written, now) => countCopy(tx, viewer, written, now),
   );
   return { upload: await uploadOf(deps, objectKey, bytes) };
 }

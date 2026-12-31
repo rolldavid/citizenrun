@@ -36009,6 +36009,7 @@
           "list_ahead",
           "list_changed",
           "id_conflict",
+          "wait_after_return",
           "daily_limit_reached",
           "copy_moved",
           "copy_invalid",
@@ -36097,7 +36098,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
+            "description": "One of: rate_limited, wait_after_return, daily_limit_reached.",
             "content": {
               "application/json": {
                 "schema": {

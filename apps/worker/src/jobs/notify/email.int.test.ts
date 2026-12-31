@@ -336,9 +336,12 @@ describe('J-notify.email after a fresh start of private chats', () => {
     expect(mailer.sent).toHaveLength(1);
   });
 
-  it('tells it in the same way when only the copy that brings the chats back was set aside', async () => {
+  it.each([
+    ['the copy that brings the chats back was set aside', 'chats_copy_aside'],
+    ['a device came back with a passkey', 'chats_returned'],
+  ] as const)('tells it in the same way when only %s', async (_, template) => {
     const user = await insertUser(getTestDb(), { notificationSettings: ALL_OFF });
-    const payload = { template: 'chats_copy_aside', userId: user.id } as const;
+    const payload = { template, userId: user.id } as const;
     const { outcome, mailer } = await runJob(notifyEmail, payload, runOptions(newId()));
     expect([outcome, mailer.sent.length]).toEqual(['completed', 1]);
     const [email] = mailer.sent;
