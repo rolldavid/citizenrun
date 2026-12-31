@@ -179,6 +179,8 @@ describe('a session that ended otherwise leaves nothing', () => {
     const oldest = await signIn(db, busy, 'bearer', {
       authenticatedAt: new Date(now.getTime() - HOUR_MS),
     });
+    // The time of that sign-in is the database's own; the newer ones come clearly after it.
+    clock.advance(HOUR_MS);
     for (let made = 0; made < 20; made += 1) {
       clock.advance(1000);
       await db.transaction((tx) =>

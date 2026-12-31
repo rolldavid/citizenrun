@@ -207,6 +207,7 @@
 - source: nm-sos
   state: NM
   always: true
+  blocked: true
   recipe:
     kind: collect
     recipe: nm-sos-candidate-list

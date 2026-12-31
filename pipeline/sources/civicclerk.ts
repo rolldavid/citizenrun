@@ -988,6 +988,104 @@ export function detectCivicClerkTurnoverInMeeting(input: {
   );
 }
 
+export type CivicClerkPassedAppointment = {
+  readonly tenant: string;
+  readonly state: string;
+  readonly jurisdiction: string;
+  readonly eventId: string;
+  readonly agendaId: string;
+  readonly itemId: string;
+  readonly matterNumber: string | null;
+  readonly title: string;
+  readonly approvalDate: string;
+  /** Oath date is NEVER inferred from a legislative approval motion; stays null until independently proved. */
+  readonly oathDate: null;
+  readonly yesVoteCount: number;
+  readonly noVoteCount: number;
+  readonly abstainVoteCount: number;
+  readonly voters: readonly string[];
+  readonly sourceUrl: string;
+};
+
+const ELECTED_SEAT_APPOINTMENT_RE =
+  /\b(?:mayor|city\s+council|town\s+council|village\s+board|borough\s+council|council(?:or|member|man|woman|person)?|alder(?:man|woman|person)|select(?:man|woman|person|board)|board\s+of\s+(?:commissioners|supervisors|trustees|selectmen|aldermen)|ward\s+\d+|district\s+\d+|seat\s+\d+|school\s+(?:board|committee))\b/iu;
+
+const NON_ELECTED_COMMITTEE_RE =
+  /\b(?:advisory\s+committee|planning\s+board|zoning\s+board|conservation\s+commission|historic\s+preservation|arts\s+commission|parks?\s+(?:and\s+recreation\s+)?commission|library\s+advisory|cable\s+committee|parking\s+committee|shellfish|harbor\s+commission|recreation\s+committee)\b/iu;
+
+const APPOINTMENT_ACTION_RE =
+  /\b(?:appoint(?:ment|ing|ed)?|fill(?:ing)?\s+(?:the\s+|a\s+)?vacanc(?:y|ies)|confirmation\s+of\s+appointment|order\s+\d{4}\.\d+)\b/iu;
+
+/**
+ * Extracts passed governing-body appointment actions from a CivicClerk meeting JSON reply:
+ * - traverses nested `childItems` (ignoring parent appointment containers with empty `minutesItemVotes`);
+ * - requires an explicitly passed recorded vote (`passed === true` with at least one Yes vote);
+ * - rejects title-only items, failed motions, and unrelated advisory/committee appointments;
+ * - keeps `approvalDate` strictly distinct from `oathDate` (`null`, never inferred from a motion);
+ * - records `voters` separately so motion movers/seconders/voters are never confused with the appointee.
+ */
+export function extractCivicClerkPassedAppointments(input: {
+  readonly tenant: CivicClerkTenant;
+  readonly eventId: string;
+  readonly eventDate: string;
+  readonly json: unknown;
+}): readonly CivicClerkPassedAppointment[] {
+  const date = calendarDate(input.eventDate, 'eventDate');
+  const { meetingId, items } = flattenAgendaItems(input.json, input.tenant.slug);
+  const sourceUrl = civicclerkUrl(input.tenant.slug, `Meetings/${meetingId}`);
+  const out: CivicClerkPassedAppointment[] = [];
+
+  for (const item of items) {
+    if (item.votes.length === 0) continue;
+    const rawTitle = item.title ?? '';
+    const rawDesc = item.description ?? '';
+    const combined = words(`${rawTitle} ${rawDesc}`.replace(/<[^>]+>/gu, ' '));
+    if (combined === '') continue;
+    if (!APPOINTMENT_ACTION_RE.test(combined)) continue;
+    if (!ELECTED_SEAT_APPOINTMENT_RE.test(combined)) continue;
+    if (
+      NON_ELECTED_COMMITTEE_RE.test(combined) &&
+      !/\b(?:council(?:or|member)?|ward\s+\d+|mayor|select(?:board|man|woman|person))\b/iu.test(
+        combined,
+      )
+    ) {
+      continue;
+    }
+
+    item.votes.forEach((vote, index) => {
+      const passed = passFlag(vote.passFail);
+      if (passed !== true || vote.yesVotes.length === 0) return;
+      const voters = [...new Set([...vote.yesVotes, ...vote.noVotes, ...vote.abstainVotes])].filter(
+        (name) => !looksPersonal(name),
+      );
+      out.push({
+        tenant: input.tenant.slug,
+        state: input.tenant.state,
+        jurisdiction: input.tenant.jurisdiction,
+        eventId: input.eventId,
+        agendaId: meetingId,
+        itemId: `${item.id}:${String(index)}`,
+        matterNumber: item.number,
+        title: sanitizeTurnoverTitle(rawTitle || rawDesc),
+        approvalDate: date,
+        oathDate: null,
+        yesVoteCount: vote.yesVotes.length,
+        noVoteCount: vote.noVotes.length,
+        abstainVoteCount: vote.abstainVotes.length,
+        voters,
+        sourceUrl,
+      });
+    });
+  }
+
+  return out.sort(
+    (a, b) =>
+      byteOrder(a.approvalDate, b.approvalDate) ||
+      byteOrder(a.agendaId, b.agendaId) ||
+      byteOrder(a.itemId, b.itemId),
+  );
+}
+
 /**
  * Live turnover watch: scans recent CivicClerk `Events` and `Meetings/<agendaId>` items for
  * resignations, vacancies, appointments, oaths of office, and cancelled elections with polite

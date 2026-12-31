@@ -410,6 +410,174 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+export type CtemsBallotLine = {
+  readonly candidateId: string;
+  readonly partyCode: string | null;
+  readonly partyName: string | null;
+  readonly votes: number;
+  readonly writeIn: boolean;
+};
+
+export type CtemsTownBallotLine = {
+  readonly townId: string;
+  readonly townName: string;
+  readonly officeId: string;
+  readonly officeName: string;
+  readonly candidateId: string;
+  readonly exactName: string;
+  readonly normalizedName: string;
+  readonly partyId: string;
+  readonly partyCode: string | null;
+  readonly partyName: string | null;
+  readonly votes: number;
+  readonly writeIn: boolean;
+};
+
+export type CtemsTownCandidateKeySummary = {
+  readonly townId: string;
+  readonly townName: string;
+  readonly officeId: string;
+  readonly officeName: string;
+  readonly normalizedName: string;
+  readonly exactNames: readonly string[];
+  readonly totalVotes: number;
+  readonly namedPartyCodes: readonly string[];
+  readonly isMixedNamedParties: boolean;
+  readonly ballotLines: readonly CtemsBallotLine[];
+};
+
+const CTEMS_QUESTION_OFFICE_RE = /\b(?:question|referendum|amendment|proposition)\b/iu;
+const CTEMS_DIGIT_OR_CONTACT_NAME_RE = /(?:\d|@|https?:\/\/|www\.)/iu;
+
+/** Named CTEMS party codes recognized as distinct partisan ballot designations (never personal affiliation). */
+export const CTEMS_NAMED_PARTY_CODES: ReadonlySet<string> = new Set([
+  'D',
+  'R',
+  'IND',
+  'G',
+  'WF',
+  'WE',
+  'BL',
+  'CFW',
+  'CGP',
+]);
+
+function normalizeCtemsCandidateName(name: string): string {
+  return name.replace(/\s+/gu, ' ').trim().toLowerCase();
+}
+
+/**
+ * Extracts every raw publisher ballot line from `townVotes` BEFORE fusion reduction, keeping
+ * publisher candidate IDs, vote counts, and full party codebook codes (`D`, `R`, `IND`, `G`,
+ * `WF`, `WE`, `BL`, `CFW`, `CGP`, `NonP`, `PC`, `WI`, or null for blank). Skips missing labels,
+ * ballot questions/referenda/amendments, and blank/contact-like/digit-bearing labels.
+ */
+export function extractCtemsTownBallotLines(snapshot: {
+  readonly lookup: SanitizedCtemsLookup;
+  readonly electionData: SanitizedCtemsElectionData;
+}): {
+  readonly lines: readonly CtemsTownBallotLine[];
+  readonly keys: readonly CtemsTownCandidateKeySummary[];
+} {
+  const { lookup, electionData } = snapshot;
+  const officeById = new Map(lookup.officeList.map((o) => [o.ID, o]));
+  const lines: CtemsTownBallotLine[] = [];
+
+  for (const [townId, offices] of Object.entries(electionData.townVotes)) {
+    const townName = lookup.townIds[townId]?.trim() ?? '';
+    if (townName === '') continue;
+    for (const [officeId, voteRows] of Object.entries(offices)) {
+      const office = officeById.get(officeId);
+      const officeName = office?.NM.replace(/\s+/gu, ' ').trim() ?? '';
+      if (officeName === '' || CTEMS_QUESTION_OFFICE_RE.test(officeName)) continue;
+
+      for (const entry of voteRows) {
+        for (const [candId, stats] of Object.entries(entry)) {
+          const candidate = lookup.candidateIds[candId];
+          const exactName = candidate?.NM.replace(/\s+/gu, ' ').trim() ?? '';
+          if (exactName === '' || CTEMS_DIGIT_OR_CONTACT_NAME_RE.test(exactName)) continue;
+          const party = lookup.partyIds[candidate?.P ?? ''];
+          const writeIn = isWriteInParty(party);
+          const votes = parseVoteCount(stats.V);
+          const partyCode = party !== undefined && party.CD.trim() !== '' ? party.CD.trim() : null;
+          const partyName = party !== undefined && party.NM.trim() !== '' ? party.NM.trim() : null;
+
+          lines.push({
+            townId,
+            townName,
+            officeId,
+            officeName,
+            candidateId: candId,
+            exactName,
+            normalizedName: normalizeCtemsCandidateName(exactName),
+            partyId: candidate?.P ?? '',
+            partyCode,
+            partyName,
+            votes,
+            writeIn,
+          });
+        }
+      }
+    }
+  }
+
+  lines.sort(
+    (a, b) =>
+      byteOrder(a.townId, b.townId) ||
+      byteOrder(a.officeId, b.officeId) ||
+      byteOrder(a.candidateId, b.candidateId),
+  );
+
+  const grouped = new Map<string, CtemsTownBallotLine[]>();
+  for (const line of lines) {
+    const key = `${line.townId}|${line.officeId}|${line.normalizedName}`;
+    const list = grouped.get(key) ?? [];
+    list.push(line);
+    grouped.set(key, list);
+  }
+
+  const keys: CtemsTownCandidateKeySummary[] = [];
+  for (const group of grouped.values()) {
+    const first = group[0];
+    if (first === undefined) continue;
+    const exactNames = [...new Set(group.map((l) => l.exactName))].sort(byteOrder);
+    const namedPartyCodes = [
+      ...new Set(
+        group
+          .map((l) => l.partyCode)
+          .filter((code): code is string => code !== null && CTEMS_NAMED_PARTY_CODES.has(code)),
+      ),
+    ].sort(byteOrder);
+    keys.push({
+      townId: first.townId,
+      townName: first.townName,
+      officeId: first.officeId,
+      officeName: first.officeName,
+      normalizedName: first.normalizedName,
+      exactNames,
+      totalVotes: group.reduce((sum, l) => sum + l.votes, 0),
+      namedPartyCodes,
+      isMixedNamedParties: namedPartyCodes.length >= 2,
+      ballotLines: group.map((l) => ({
+        candidateId: l.candidateId,
+        partyCode: l.partyCode,
+        partyName: l.partyName,
+        votes: l.votes,
+        writeIn: l.writeIn,
+      })),
+    });
+  }
+
+  keys.sort(
+    (a, b) =>
+      byteOrder(a.townId, b.townId) ||
+      byteOrder(a.officeId, b.officeId) ||
+      byteOrder(a.normalizedName, b.normalizedName),
+  );
+
+  return { lines, keys };
+}
+
 /** Parses one sanitized CTEMS election snapshot into `ContestTally` rows. */
 export function parseCtemsSnapshot(snapshot: {
   readonly lookup: SanitizedCtemsLookup;
@@ -435,7 +603,8 @@ export function parseCtemsSnapshot(snapshot: {
     const voteRows = electionData.stateVotes[office.ID];
     if (voteRows === undefined || voteRows.length === 0) continue;
 
-    // Sum by candidate name across cross-endorsed party lines; keep highest-vote non-write-in party.
+    // Sum by candidate name across cross-endorsed party lines while retaining every raw publisher
+    // ballot line (candidateId, partyCode, partyName, votes, writeIn) before reduction.
     const byCandidate = new Map<
       string,
       {
@@ -444,6 +613,7 @@ export function parseCtemsSnapshot(snapshot: {
         bestParty: string | null;
         bestPartyVotes: number;
         bestPartyRank: number;
+        ballotLines: CtemsBallotLine[];
       }
     >();
 
@@ -454,8 +624,17 @@ export function parseCtemsSnapshot(snapshot: {
         const party = lookup.partyIds[candidate.P];
         const writeIn = isWriteInParty(party);
         const votes = parseVoteCount(stats.V);
+        const partyCode = party !== undefined && party.CD.trim() !== '' ? party.CD.trim() : null;
         const partyName = !writeIn && party !== undefined && party.NM !== '' ? party.NM : null;
+        const rawPartyName = party !== undefined && party.NM !== '' ? party.NM : null;
         const rank = partyName !== null ? partyRank(partyName) : 0;
+        const ballotLine: CtemsBallotLine = {
+          candidateId: candId,
+          partyCode,
+          partyName: rawPartyName,
+          votes,
+          writeIn,
+        };
 
         const existing = byCandidate.get(candidate.NM);
         if (existing === undefined) {
@@ -465,10 +644,12 @@ export function parseCtemsSnapshot(snapshot: {
             bestParty: partyName,
             bestPartyVotes: partyName !== null ? votes : -1,
             bestPartyRank: rank,
+            ballotLines: [ballotLine],
           });
         } else {
           existing.votes += votes;
           existing.writeInOnly = existing.writeInOnly && writeIn;
+          existing.ballotLines.push(ballotLine);
           if (
             partyName !== null &&
             (votes > existing.bestPartyVotes ||
@@ -494,6 +675,11 @@ export function parseCtemsSnapshot(snapshot: {
         partyText: info.bestParty,
         votes: info.votes,
         writeIn: info.writeInOnly,
+        ballotLines: [...info.ballotLines].sort(
+          (a, b) =>
+            byteOrder(a.candidateId, b.candidateId) ||
+            byteOrder(a.partyCode ?? '', b.partyCode ?? ''),
+        ),
       }))
       .sort((a, b) => byteOrder(a.name, b.name));
 
