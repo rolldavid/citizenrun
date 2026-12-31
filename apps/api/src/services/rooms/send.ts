@@ -30,6 +30,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { countInTurn } from '../limits/daily-limits.ts';
+import { refuseReadableInGroup } from '../messages/readable.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
 import type { KeywordListName } from '../moderation/text-gate.ts';
 import { attachUpload, attachmentKindsNow, takeUpload } from './attachments.ts';
@@ -247,6 +248,9 @@ export async function sendRoomMessage(
       return { answer: await viewed(opened, stored) };
     }
     requireMayWrite(opened.facts, opened.standing, message.epoch, now);
+    if (opened.facts.kind === 'group') {
+      await refuseReadableInGroup(deps.db);
+    }
     const judged = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
     const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
     return { ready: { opened, kinds, ...judged } };
@@ -293,6 +297,9 @@ async function storeMessage(
       }
       const facts = await readWriteFacts(tx, { roomId, userId: senderId, now });
       requireMayWrite(facts, await readStanding(tx, opened.door, now), epoch, now);
+      if (facts.kind === 'group') {
+        await refuseReadableInGroup(tx);
+      }
       if (counted) {
         await requireWordsLeft(tx, sender, now);
       }

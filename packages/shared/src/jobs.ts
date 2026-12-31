@@ -628,7 +628,7 @@ export const LegalHoldPayloadSchema = z
 export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
 
 /** The places of the store J-cleanup.retention W1 reads. */
-export const SWEEP_PLACES = ['chats', 'incoming'] as const;
+export const SWEEP_PLACES = ['chats', 'incoming', 'trees', 'copies'] as const;
 export type SweepPlace = (typeof SWEEP_PLACES)[number];
 export const SweepAllowanceSchema = z
   .object({ place: z.enum(SWEEP_PLACES), objects: z.int().min(1).max(10_000_000) })
@@ -639,7 +639,7 @@ export const ReportsSlaPayloadSchema = z.object({ scope: z.enum(['hourly', 'dige
 
 export const AiLedgerSyncPayloadSchema = Empty;
 
-export const ReplayLogPayloadSchema = z
+const ModerationReplaySchema = z
   .object({
     kind: ReplayKindSchema,
     // The post, comment, message, room message, room or user id; a sanction names the user.
@@ -653,6 +653,28 @@ export const ReplayLogPayloadSchema = z
     under13: z.literal(true).optional(),
   })
   .strict();
+
+export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
+  ModerationReplaySchema,
+  // A session that ended before its time, by the hash its token had. `isClosed`: the person asked for it
+  // (D-1200).
+  z
+    .object({
+      kind: z.literal('session_ended'),
+      tokenHash: z.string().regex(/^[0-9a-f]{64}$/),
+      isClosed: z.boolean(),
+    })
+    .strict(),
+  // One signed entry of a list of devices; the job reads it from its row (D-1200).
+  z
+    .object({
+      kind: z.literal('device_list'),
+      accountId: Id,
+      identity: z.string().regex(/^[0-9a-f]{96}$/),
+      number: z.int32().min(1),
+    })
+    .strict(),
+]);
 
 // The item a `media.process.image` job re-encodes.
 const MediaTargetSchema = z.discriminatedUnion('target', [
@@ -714,6 +736,10 @@ export const JOB_PAYLOADS = {
       .strict(),
     // Private chats began anew, and the devices that were there are out (D-1208).
     z.object({ template: z.literal('chats_fresh_start'), userId: Id }).strict(),
+    // The sealed copy of the private chats was set aside (D-1224).
+    z.object({ template: z.literal('chats_copy_aside'), userId: Id }).strict(),
+    // A device came back to the private chats with a passkey (D-1236).
+    z.object({ template: z.literal('chats_returned'), userId: Id }).strict(),
     z.object({ template: z.literal('deadline_reminder'), notificationId: Id }).strict(),
     z
       .object({

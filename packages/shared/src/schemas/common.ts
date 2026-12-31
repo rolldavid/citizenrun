@@ -27,6 +27,15 @@ export const ErrorEnvelopeSchema = z
       code: ErrorCodeSchema,
       message: z.string().max(200),
       fields: z.record(z.string().max(200), FieldCodeSchema),
+      /** Beside `copy_moved` and `copy_missing`: how the sealed copy of private chats stands. */
+      copy: z
+        .object({
+          version: z.int(),
+          highest: z.int(),
+          isDue: z.boolean(),
+          revisions: z.object({ front: z.int().nullable(), highest: z.int().nullable() }),
+        })
+        .optional(),
     }),
   })
   .meta({ id: 'ErrorEnvelope' });

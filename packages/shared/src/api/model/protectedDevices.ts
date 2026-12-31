@@ -15,6 +15,7 @@ export interface ProtectedDevices {
   entries: string[];
   proof: ProtectedLogProof | null;
   handleProof: ProtectedLogProof | null;
+  provenHandle?: string;
   devices: ProtectedDevicesDevicesItem[];
   /** @minimum 0 */
   packagesLeft: number;

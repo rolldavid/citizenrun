@@ -369,6 +369,9 @@ export const RATE_LIMIT_POLICIES = {
   ],
   // Encrypted files of protected chats: a text has ten, each with a small picture of its own.
   'protected.files': [{ subject: 'user', action: 'pcf', limit: 60, window: '1m', store: 'db' }],
+  // Pieces of the sealed copy. For each session, so that whoever has another one keeps no device from
+  // taking a text out of it.
+  'protected.copy': [{ subject: 'session', action: 'pcy', limit: 120, window: '1m', store: 'db' }],
   // The state of the key log and what lies between two, for whoever watches it. Without a sign-in, so for
   // each address, and for the visitors of one IPv6 /48 together.
   'keyLog.state': [

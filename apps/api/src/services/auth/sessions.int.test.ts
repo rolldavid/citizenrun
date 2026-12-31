@@ -4,6 +4,7 @@ import {
   insertPushTicket,
   insertPushToken,
   insertUser,
+  noJobs,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
 import { sha256Hex } from '@citizenrun/shared/crypto';
@@ -27,7 +28,7 @@ function shift(at: Date, ms: number): Date {
 
 async function create(testApp: TestApp, userId: string, platform: 'ios' | 'android' | 'web') {
   return testApp.deps.db.transaction((tx) =>
-    createSession(tx, { userId, platform, now: testApp.deps.clock.now() }),
+    createSession(tx, { userId, platform, now: testApp.deps.clock.now(), enqueue: noJobs }),
   );
 }
 
@@ -60,7 +61,9 @@ describe('session lifecycle', () => {
     const user = await insertUser(testApp.deps.db);
     const created = await create(testApp, user.id, 'ios');
     const deleteOne = () =>
-      testApp.deps.db.transaction((tx) => deleteSession(tx, created.sessionId));
+      testApp.deps.db.transaction((tx) =>
+        deleteSession(tx, created.sessionId, { enqueue: noJobs }),
+      );
     expect(await deleteOne()).toBe(true);
     expect(await deleteOne()).toBe(false);
   });
@@ -73,7 +76,8 @@ describe('session lifecycle', () => {
     await create(testApp, user.id, 'web');
     await create(testApp, user.id, 'android');
     const kept = await create(testApp, other.id, 'ios');
-    const deleteAll = () => testApp.deps.db.transaction((tx) => deleteAllSessions(tx, user.id));
+    const deleteAll = () =>
+      testApp.deps.db.transaction((tx) => deleteAllSessions(tx, user.id, { enqueue: noJobs }));
     expect(await deleteAll()).toBe(3);
     expect(await deleteAll()).toBe(0);
     const left = await testApp.deps.db.select({ id: sessions.id }).from(sessions);
@@ -97,7 +101,11 @@ describe('session lifecycle', () => {
     const strangerTicket = await insertPushTicket(testApp.deps.db, { token: strangerToken.token });
 
     // End all (L-session), the function E-AUTH-10 and the account routes share.
-    expect(await testApp.deps.db.transaction((tx) => deleteAllSessions(tx, user.id))).toBe(2);
+    expect(
+      await testApp.deps.db.transaction((tx) =>
+        deleteAllSessions(tx, user.id, { enqueue: noJobs }),
+      ),
+    ).toBe(2);
     const tokens = await testApp.deps.db
       .select({ token: pushTokens.token })
       .from(pushTokens)

@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url';
-import { createDb, createEnqueue, createPool } from '@citizenrun/db';
+import { createDb, createEnqueue, createEnqueueEach, createPool } from '@citizenrun/db';
 import type { Db, Enqueue } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
+  fakeSignatureChecks,
   getTestBucket,
   getTestDatabaseUrl,
   registerScanSource,
@@ -36,7 +37,6 @@ import { FakeIdentityProviders } from './fakes/identity.ts';
 import { CaptureMailer } from './fakes/mailer.ts';
 import { createFakeOutbound } from './fakes/outbound.ts';
 import type { FakeOutbound } from './fakes/outbound.ts';
-import { fakeSignatureChecks } from './fakes/signature-checks.ts';
 import { testApiEnv } from './env.ts';
 import { createTestClient } from './request.ts';
 import type { TestClient } from './request.ts';
@@ -48,7 +48,7 @@ export type TestAppOverrides = {
   mailer?: CaptureMailer;
   identity?: FakeIdentityProviders;
   db?: Db;
-  queue?: { enqueue: Enqueue };
+  queue?: { enqueue: Enqueue } & Partial<Deps['queue']>;
   lifecycle?: Lifecycle;
   /** Replaces the legal pages rendered from the committed documents with every contact as brand.json has it. */
   documents?: LegalDocumentPages;
@@ -118,9 +118,9 @@ function testDb(): Db {
   return countingDb;
 }
 
-async function testEnqueue(): Promise<Enqueue> {
+async function testQueue(): Promise<Deps['queue']> {
   boss ??= await createTestBoss();
-  return createEnqueue(boss);
+  return { enqueue: createEnqueue(boss), enqueueEach: createEnqueueEach(boss) };
 }
 
 // The seed of a test app's random source (TEST-harness-clock).
@@ -193,7 +193,13 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
   const deps: TestApp['deps'] = {
     env,
     db,
-    queue: overrides.queue ?? { enqueue: await testEnqueue() },
+    queue:
+      overrides.queue === undefined
+        ? await testQueue()
+        : {
+            enqueueEach: () => Promise.reject(new Error('This test has no queue for that.')),
+            ...overrides.queue,
+          },
     storage: { media },
     mailer: counted,
     clock,

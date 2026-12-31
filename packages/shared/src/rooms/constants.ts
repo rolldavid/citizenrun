@@ -2,8 +2,8 @@
 
 /** The most people active in one discussion; a room keeps its own number, which an admin can set. */
 export const DISCUSSION_MEMBER_LIMIT = 100_000;
-/** The most people active in one group. */
-export const GROUP_MEMBER_LIMIT = 256;
+/** The most people of one group: those in it and the invitations that look open, together. */
+export const GROUP_MEMBER_LIMIT = 1_000;
 /** The most discussions one person is active in. A follow is saved beyond it, without a chat. */
 export const DISCUSSIONS_PER_PERSON = 2_000;
 /** The most groups one person is active in. */

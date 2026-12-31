@@ -1,7 +1,7 @@
 import { authChallenges, authIdentities, users } from '@citizenrun/db';
 import { BRAND } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
-import { newEmailCode } from '@citizenrun/shared/crypto';
+import { newEmailCode, sha256Hex } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -55,7 +55,7 @@ describe('the sessions a removed passkey opened', () => {
   const read = async (auth: TestAuth) =>
     (await testApp.request.get('/v1/me', { auth, ip: passkeyIp() })).status;
 
-  it('end with it, and no others', async () => {
+  it('end with it, and no others, and stay ended after a restore', async () => {
     const { auth, key } = await passkeyAccount(testApp);
     const lost = newKey();
     await expectStatus(await touchToAdd(testApp, auth, lost), 204);
@@ -65,6 +65,12 @@ describe('the sessions a removed passkey opened', () => {
     expect(await read(byLost)).toBe(401);
     expect(await read(byOwn)).toBe(200);
     expect(await read(auth)).toBe(200);
+    // The log a restore of the database reads names that one session.
+    const tokenHash = sha256Hex('token' in byLost ? byLost.token : '');
+    const kept = (await queuedJobs(testApp.deps.db, 'replay.log')).map(({ data }) => data);
+    expect(kept.filter((one) => (one as { kind: string }).kind === 'session_ended')).toEqual([
+      { kind: 'session_ended', tokenHash, isClosed: true },
+    ]);
   });
 
   it('leave out the one that removes it', async () => {

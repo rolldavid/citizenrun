@@ -1,12 +1,25 @@
+import type { LostEntry, Replayed } from '@citizenrun/messaging/server/protected';
 import type { Logger } from '@citizenrun/shared';
-import { keyedHashCandidates } from '@citizenrun/shared/crypto';
+import { keyedHashCandidates, openBytes } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { ComparedNames } from './reconcile-key-log.ts';
 import { mediaTrashDatePrefix } from '../lib/media-delete.ts';
-import { DeletionReplayEntrySchema, ModerationReplayEntrySchema } from '../lib/replay.ts';
-import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
+import {
+  DEVICE_LIST_SEAL,
+  DeletionReplayEntrySchema,
+  DeviceListReplayEntrySchema,
+  DeviceListSealedSchema,
+  ModerationReplayEntrySchema,
+  SessionReplayEntrySchema,
+} from '../lib/replay.ts';
+import type {
+  DeletionReplayEntry,
+  ModerationReplayEntry,
+  SessionReplayEntry,
+} from '../lib/replay.ts';
+import { REPLAY_SHORT_KEEP_DAYS } from './prune.ts';
 
-// OPS-restore-reconcile: the five steps that bring a restored database level with the buckets and
+// OPS-restore-reconcile: the steps that bring a restored database level with the buckets and
 // the replay log. Every write is behind `apply`; without it each step reads and decides the same
 // way and changes nothing. Nothing logged or reported names a user, a post, a comment or a key.
 
@@ -24,6 +37,8 @@ export const MEDIA_SCAN_PAGE = 500;
 /** Object checks in flight at once. */
 export const MEDIA_CHECK_CONCURRENCY = 16;
 
+/** Replay objects read at once, where there may be many. */
+const REPLAY_READ_CONCURRENCY = 16;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SINCE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 const SCRATCH_URL_PATTERN = /^postgres(ql)?:\/\/\S+$/;
@@ -115,6 +130,17 @@ export function parseScratchUrl(text: string): string | null {
 export type NotifyJob = { name: 'notify.push' | 'notify.email'; id: string };
 export type DeletionOutcome = 'applied' | 'already_deleting' | 'user_missing';
 export type ModerationOutcome = 'applied' | 'unchanged' | 'target_missing';
+export type SessionOutcome = 'applied' | 'unchanged';
+/** What the entries of the lists of devices came to, each counted once. */
+export type ReplayedLists = Record<Replayed, number>;
+/** What was emptied, how many chats were marked, and how many sealed copies of them were set aside. */
+export type SettledChats = {
+  packages: number;
+  pairings: number;
+  proofs: number;
+  marked: number;
+  copies: number;
+};
 
 export interface ReconcileStore {
   findNotifyJobs(before: Date): Promise<NotifyJob[]>;
@@ -127,6 +153,21 @@ export interface ReconcileStore {
     userId: string | null,
     apply: boolean,
   ): Promise<ModerationOutcome>;
+  /**
+   * Ends a session as it had ended. Only one the person closed is remembered as closed (D-1200): a device
+   * that is told so erases what it has, so no other session may ever answer that.
+   */
+  endSession(entry: SessionReplayEntry, apply: boolean): Promise<SessionOutcome>;
+  /**
+   * Puts back what one account's lists of devices lost, oldest first, all or nothing. Each entry's
+   * signature is checked again. It ends no session.
+   */
+  replayDeviceLists(entries: readonly LostEntry[], apply: boolean): Promise<ReplayedLists>;
+  /**
+   * Empties what may be used once, marks every chat (D-1200) and sets every sealed copy of them aside, in
+   * one transaction and once: null when it was done for this `since` before.
+   */
+  settleChats(since: Date, apply: boolean): Promise<SettledChats | null>;
   /** post_media rows of posts with status live or held, in id order after `after`. */
   scanLiveMedia(
     after: string | null,
@@ -140,7 +181,8 @@ export interface ReconcileStore {
   leaveEarlyMedia(apply: boolean): Promise<number>;
 }
 
-export type ReplayListPrefix = 'replay/deletions/' | 'replay/moderation/';
+export type ReplayListPrefix =
+  'replay/deletions/' | 'replay/moderation/' | 'replay/sessions/' | 'replay/devices/';
 
 export interface ReconcileObjects {
   listReplayKeys(prefix: ReplayListPrefix): AsyncIterable<string>; // backups bucket
@@ -175,6 +217,12 @@ export type ReconcileReport = {
     copyBackSkipped: number;
     postsRemoved: number;
   };
+  sessions: { entries: number; applied: number; unchanged: number };
+  deviceLists: { entries: number } & ReplayedLists;
+  /** False: the restore point is older than what is kept of ended sessions and of lists of devices. */
+  shortLogComplete: boolean;
+  /** Null: they had been settled since the restore. */
+  chats: SettledChats | null;
   keyLog: ComparedNames | null;
   invalidEntries: number;
 };
@@ -260,27 +308,35 @@ function byTimeThenKey<E>(a: Kept<E>, b: Kept<E>): number {
   return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
 }
 
-// Reads every object under the prefix, whatever its folder; keeps the entries at or after since,
-// sorted by time, then key. An object that fails its shape is counted and skipped.
+// Reads every object under the prefix, whatever its folder unless `fromFolder` names the first date;
+// keeps the entries at or after since, sorted by time, then key. An object that fails its shape is
+// counted and skipped.
 async function readEntries<E extends { at: string }>(
   objects: ReconcileObjects,
   prefix: ReplayListPrefix,
   parse: (value: unknown) => E | null,
   since: Date,
+  fromFolder = '',
 ): Promise<{ kept: Kept<E>[]; invalid: number }> {
+  const keys: string[] = [];
+  for await (const key of objects.listReplayKeys(prefix)) {
+    if (key.slice(prefix.length) >= fromFolder) {
+      keys.push(key);
+    }
+  }
   const kept: Kept<E>[] = [];
   let invalid = 0;
-  for await (const key of objects.listReplayKeys(prefix)) {
+  await eachLimited(keys, REPLAY_READ_CONCURRENCY, async (key) => {
     const entry = parse(await objects.readReplayObject(key));
     if (entry === null) {
       invalid += 1;
-      continue;
+      return;
     }
     const at = Date.parse(entry.at);
     if (at >= since.getTime()) {
       kept.push({ key, at, entry });
     }
-  }
+  });
   kept.sort(byTimeThenKey);
   return { kept, invalid };
 }
@@ -293,6 +349,11 @@ function parseDeletion(value: unknown): DeletionReplayEntry | null {
 function parseModeration(value: unknown): ModerationReplayEntry | null {
   const parsed = ModerationReplayEntrySchema.safeParse(value);
   return parsed.success && fitsKind(parsed.data) ? parsed.data : null;
+}
+
+function parseSession(value: unknown): SessionReplayEntry | null {
+  const parsed = SessionReplayEntrySchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 // The users whose keyed id hash (current key, then previous) is one of `wanted`: one walk of the
@@ -350,6 +411,15 @@ async function eachLimited<T>(
   }
 }
 
+/** No entry of any outcome yet. */
+export const noLists = (): ReplayedLists => ({
+  applied: 0,
+  unchanged: 0,
+  gap: 0,
+  refused: 0,
+  account_missing: 0,
+});
+
 function emptyReport(options: ReconcileOptions): ReconcileReport {
   return {
     since: options.since.toISOString(),
@@ -366,6 +436,10 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       copyBackSkipped: 0,
       postsRemoved: 0,
     },
+    sessions: { entries: 0, applied: 0, unchanged: 0 },
+    deviceLists: { entries: 0, ...noLists() },
+    shortLogComplete: true,
+    chats: null,
     keyLog: null,
     invalidEntries: 0,
   };
@@ -524,6 +598,96 @@ async function checkMedia(
   deps.log.info('reconcile.step', { step: 4, ...counts, earlyLeft });
 }
 
+/** The entries of a prefix that may hold many: a folder of an earlier day is not read at all. */
+function readRecent<E extends { at: string }>(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  prefix: ReplayListPrefix,
+  parse: (value: unknown) => E | null,
+): Promise<{ kept: Kept<E>[]; invalid: number }> {
+  const { since } = options;
+  return readEntries(deps.objects, prefix, parse, since, since.toISOString().slice(0, 10));
+}
+
+// Step 5 (D-1200): the sessions that ended since the backup end again. Nobody else is signed out.
+async function endSessionsAgain(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const { kept, invalid } = await readRecent(deps, options, 'replay/sessions/', parseSession);
+  const counts = report.sessions;
+  counts.entries = kept.length;
+  report.invalidEntries += invalid;
+  const keptFrom = deps.now().getTime() - REPLAY_SHORT_KEEP_DAYS * DAY_MS;
+  report.shortLogComplete = options.since.getTime() >= keptFrom;
+  for (const { entry } of kept) {
+    const outcome = await deps.store.endSession(entry, options.apply);
+    counts[outcome] += 1;
+  }
+  const { shortLogComplete } = report;
+  deps.log.info('reconcile.step', { step: 5, ...counts, invalid, shortLogComplete });
+}
+
+/** An opened entry: what is sealed names the account, so nothing of it is reported. */
+type OpenedEntry = Omit<LostEntry, 'at'> & { at: string };
+
+function openedWith(keys: KeyRing): (value: unknown) => OpenedEntry | null {
+  return (value) => {
+    const parsed = DeviceListReplayEntrySchema.safeParse(value);
+    if (!parsed.success) {
+      return null;
+    }
+    const { sealed, at } = parsed.data;
+    const bytes = openBytes(keys, 'replay-seal', Buffer.from(sealed, 'base64'), DEVICE_LIST_SEAL);
+    if (bytes === null) {
+      return null;
+    }
+    // Sealed by this application alone: what opens is what the job wrote.
+    const said = DeviceListSealedSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+    return { ...said, entry: Buffer.from(said.entry, 'base64'), at };
+  };
+}
+
+// Step 6 (D-1200): the lists of devices as they were, so that a device that was taken off stays off.
+async function replayLists(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const parse = openedWith(deps.keys);
+  const { kept, invalid } = await readRecent(deps, options, 'replay/devices/', parse);
+  const counts = report.deviceLists;
+  counts.entries = kept.length;
+  report.invalidEntries += invalid;
+  kept.sort((a, b) => a.at - b.at || a.entry.number - b.entry.number);
+  const lists = new Map<string, typeof kept>();
+  for (const one of kept) {
+    const { accountId } = one.entry;
+    lists.set(accountId, [...(lists.get(accountId) ?? []), one]);
+  }
+  for (const entries of lists.values()) {
+    const lost = entries.map(({ entry, at }) => ({ ...entry, at: new Date(at) }));
+    const outcomes = await deps.store.replayDeviceLists(lost, options.apply);
+    for (const outcome of Object.keys(outcomes) as Replayed[]) {
+      counts[outcome] += outcomes[outcome];
+    }
+  }
+  deps.log.info('reconcile.step', { step: 6, ...counts, invalid });
+}
+
+// Step 7 (D-1200): what may be used once goes, every chat gets its mark, and the sealed copies, which are as
+// old as the backup, are set aside. Once for each restore.
+async function settleChats(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const settled = await deps.store.settleChats(options.since, options.apply);
+  report.chats = settled;
+  deps.log.info('reconcile.step', { step: 7, wasDone: settled === null, ...settled });
+}
+
 /**
  * Runs the steps of OPS-restore-reconcile in order and returns the counts, which name nobody. A
  * step that throws ends the run with ReconcileStepError (its step and error class).
@@ -543,6 +707,12 @@ export async function runReconcile(
     await replayLog(deps, options, report, setStep);
     setStep(4);
     await checkMedia(deps, options, report);
+    setStep(5);
+    await endSessionsAgain(deps, options, report);
+    setStep(6);
+    await replayLists(deps, options, report);
+    setStep(7);
+    await settleChats(deps, options, report);
     // Last: what is true of a name is what the steps before it left.
     setStep(8);
     report.keyLog = await deps.compareNames(options);

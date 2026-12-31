@@ -1,5 +1,5 @@
 import { emitEvent, endSessions, sessions, users } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import type { Enqueue, Tx } from '@citizenrun/db';
 import {
   SESSIONS_PER_USER_MAX,
   SESSION_ABSOLUTE_MAX_MS,
@@ -32,7 +32,13 @@ function addMs(at: Date, ms: number): Date {
  */
 export async function createSession(
   tx: Tx,
-  input: { userId: string; platform: Platform; now: Date; authenticatedAt?: Date },
+  input: {
+    userId: string;
+    platform: Platform;
+    now: Date;
+    authenticatedAt?: Date;
+    enqueue: Enqueue;
+  },
 ): Promise<NewSession> {
   const token = randomToken();
   const sessionId = newId();
@@ -55,12 +61,13 @@ export async function createSession(
     .where(eq(sessions.userId, input.userId))
     .orderBy(sql`${sessions.lastSeenAt} desc nulls last`, desc(sessions.id))
     .limit(SESSIONS_PER_USER_MAX);
+  // index: sessions_user
   const evicted = await tx
-    .delete(sessions)
-    .where(and(eq(sessions.userId, input.userId), notInArray(sessions.id, kept)))
-    .returning({ id: sessions.id });
-  for (const row of evicted) {
-    await emitEvent(tx, { u: input.userId, t: 'session_ended', s: row.id });
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(and(eq(sessions.userId, input.userId), notInArray(sessions.id, kept)));
+  for (const { id } of evicted) {
+    await deleteSession(tx, id, { enqueue: input.enqueue });
   }
   return { sessionId, token, expiresAt, authenticatedAt };
 }
@@ -74,9 +81,9 @@ export async function createSession(
 export async function deleteSession(
   tx: Tx,
   sessionId: string,
-  { isClosed = false }: { isClosed?: boolean } = {},
+  { isClosed = false, enqueue }: { isClosed?: boolean; enqueue: Enqueue },
 ): Promise<boolean> {
-  const deleted = await endSessions(tx, { sessionId }, { isClosed });
+  const deleted = await endSessions(tx, { sessionId }, { isClosed, enqueue });
   for (const row of deleted) {
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
   }
@@ -92,10 +99,10 @@ export async function deleteSession(
 export async function deleteAllSessions(
   tx: Tx,
   userId: string,
-  { isClosed = false }: { isClosed?: boolean } = {},
+  { isClosed = false, enqueue }: { isClosed?: boolean; enqueue: Enqueue },
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
-  const deleted = await endSessions(tx, { userId }, { isClosed });
+  const deleted = await endSessions(tx, { userId }, { isClosed, enqueue });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
 }

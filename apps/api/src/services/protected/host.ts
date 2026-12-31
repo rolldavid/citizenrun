@@ -28,7 +28,15 @@ const WAKE_ONCE_SECONDS = 10;
 
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
-const isOn = (key: 'protected_chats' | 'protected_files' | 'dms_open'): SQL =>
+const isOn = (
+  key:
+    | 'protected_chats'
+    | 'protected_files'
+    | 'protected_groups'
+    | 'protected_recovery'
+    | 'dms_open'
+    | 'room_sends_open',
+): SQL =>
   // index: app_flags_pkey
   sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
 
@@ -47,8 +55,11 @@ function isOpen(part: Part): SQL {
       return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
     case 'protected_files_open':
       return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
+    // Like every message of a room, those of a group stop with the switch of the rooms.
     case 'protected_groups_open':
+      return sql`(${isOn('protected_chats')} and ${isOn('protected_groups')} and ${isOn('room_sends_open')})`;
     case 'protected_recovery_open':
+      return sql`(${isOn('protected_chats')} and ${isOn('protected_recovery')})`;
     case 'protected_reports_open':
       return sql`false`;
     default:
@@ -56,12 +67,18 @@ function isOpen(part: Part): SQL {
   }
 }
 
-/** Tells a person that something waits. The job names them alone, so no table says who wrote to whom. */
-async function wakePerson(deps: Deps, tx: Tx, userId: string): Promise<void> {
-  await enqueueOf(deps)(
+/**
+ * Tells people that something waits. Each job names one of them alone, so no table says who wrote to whom
+ * or who is in a chat together. A group may be a thousand, and its row is held meanwhile.
+ */
+async function wakePeople(deps: Deps, tx: Tx, people: readonly string[]): Promise<void> {
+  await deps.queue.enqueueEach(
     'notify.push',
-    { kind: 'waiting', userId, sessionIds: null },
-    { tx, debounce: { seconds: WAKE_ONCE_SECONDS, key: `waiting:${userId}` } },
+    people.map((userId) => ({
+      key: `waiting:${userId}`,
+      payload: { kind: 'waiting', userId, sessionIds: null },
+    })),
+    { tx, seconds: WAKE_ONCE_SECONDS },
   );
 }
 
@@ -93,13 +110,11 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
       }
     },
     wake: async (tx, { queueId, from }) => {
-      for (const userId of await peopleToWake(tx, { queueId, from })) {
-        await wakePerson(deps, tx, userId);
-      }
+      await wakePeople(deps, tx, await peopleToWake(tx, { queueId, from }));
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
-        await deleteSession(tx, id, { isClosed: true });
+        await deleteSession(tx, id, { isClosed: true, enqueue: enqueueOf(deps) });
       }
     },
     store: {
@@ -126,7 +141,7 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
         if (notice.event !== 'chat_started' || tx === undefined) {
           throw new Error('A protected chat told what it cannot know.');
         }
-        return wakePerson(deps, tx, notice.userId);
+        return wakePeople(deps, tx, [notice.userId]);
       },
       settleFlags: () => Promise.reject(new Error('No text of a protected chat is ever flagged.')),
       settleNewChat,
@@ -167,6 +182,22 @@ export function protectedOf(
     made.set(deps, store);
   }
   return store;
+}
+
+/** Whether private groups are open. While they are not, nothing here is larger than two people need. */
+export async function groupsOpen(deps: Deps): Promise<boolean> {
+  const flags = flagsOf(deps);
+  return (await flags.isOn('protected_chats')) && (await flags.isOn('protected_groups'));
+}
+
+/** 503 protected_paused while the way in for another device, or the sealed copy, is closed. */
+export async function requirePart(
+  deps: Deps,
+  part: 'protected_linking' | 'protected_recovery',
+): Promise<void> {
+  if (!(await flagsOf(deps).isOn(part))) {
+    throw new ApiError('protected_paused');
+  }
 }
 
 /** 503 protected_paused until private messages are encrypted ones. */

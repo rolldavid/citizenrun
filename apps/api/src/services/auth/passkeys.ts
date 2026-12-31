@@ -190,6 +190,7 @@ export async function signUpWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+      enqueue: enqueueOf(deps),
     });
     await notePasskeyProof(tx, {
       sessionId: session.sessionId,
@@ -300,6 +301,7 @@ export async function signInWithPasskey(
       platform,
       now,
       adminEmails: parseAdminEmails(env.ADMIN_EMAILS),
+      enqueue: enqueueOf(deps),
     });
     await notePasskeyProof(tx, { sessionId: session.sessionId, credentialId: credential.id, now });
     return { userId, created: false, session, promoted };
@@ -421,6 +423,7 @@ async function identitiesOf(tx: Db | Tx, userId: string): Promise<Set<string>> {
 
 // Ends the sessions opened with a passkey that is no longer the account's, but not the one at hand.
 async function endSessionsOf(
+  deps: Deps,
   tx: Tx,
   input: { userId: string; credentialId: string; keptSessionId: string },
 ): Promise<void> {
@@ -436,7 +439,7 @@ async function endSessionsOf(
       ),
     );
   for (const { id } of opened) {
-    await deleteSession(tx, id, { isClosed: true });
+    await deleteSession(tx, id, { isClosed: true, enqueue: enqueueOf(deps) });
   }
 }
 
@@ -470,7 +473,7 @@ export async function removePasskey(
     if (email === null && others.size === 0 && (await tx.$count(passkeys, ofUser(userId))) === 0) {
       throw new ApiError('last_sign_in_method');
     }
-    await endSessionsOf(tx, { userId, credentialId, keptSessionId: sessionId });
+    await endSessionsOf(deps, tx, { userId, credentialId, keptSessionId: sessionId });
     await onPasskeyRemoved(tx, { userId, credentialId, now });
     await tellOfPasskey(deps, tx, { userId, added: false });
   });

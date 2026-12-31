@@ -1,10 +1,16 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { idAt, insertUser } from '@citizenrun/db/testing';
+import {
+  fakeBytes,
+  fakeHash,
+  fakePackage,
+  fakeSignatureChecks,
+  idAt,
+  insertUser,
+} from '@citizenrun/db/testing';
 import type { ProtectedQueue } from '../services/protected/wire.ts';
 import type { TestApp } from './app.ts';
 import { signIn } from './auth.ts';
-import { fakeBytes, fakeHash, fakePackage, fakeSignatureChecks } from './fakes/signature-checks.ts';
-import type { FakeEntry } from './fakes/signature-checks.ts';
+import type { FakeEntry } from '@citizenrun/db/testing';
 import type { TestAuth, TestRequestOptions, TestResponse } from './request.ts';
 
 // A phone of a test: a session with a device, which makes the bodies of protected chats. What it calls
@@ -107,10 +113,18 @@ export class TestPhone {
     return { entry: this.entry({}), expected: 0, device: null };
   }
 
-  packages(count: number) {
-    const expiresAt = Math.floor(this.testApp.deps.clock.now().getTime() / 1000) + 80 * 86_400;
+  private daysOn(days: number): number {
+    return Math.floor(this.testApp.deps.clock.now().getTime() / 1000) + days * 86_400;
+  }
+
+  onePackage(expiresAt = this.daysOn(80)): string {
+    return wire(fakePackage(this.device, randomUUID(), expiresAt));
+  }
+
+  packages(count: number, days = 80) {
+    const expiresAt = this.daysOn(days);
     const make = (lastResort: boolean) => ({
-      package: wire(fakePackage(this.device, randomUUID())),
+      package: this.onePackage(expiresAt),
       lastResort,
       expiresAt,
     });

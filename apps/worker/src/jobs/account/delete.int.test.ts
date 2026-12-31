@@ -8,6 +8,10 @@ import {
   authIdentities,
   bannedIdentities,
   bookmarks,
+  chatCopies,
+  chatCopyKeys,
+  chatCopyPieces,
+  chatPasskeyKeys,
   claims,
   comments,
   createEnqueue,
@@ -48,6 +52,7 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertChatCopy,
   insertComment,
   insertLegalHold,
   insertLike,
@@ -68,7 +73,7 @@ import { HANDLE_HOLD_DAYS, JOB_PAYLOADS, ReportReasonSchema, newId } from '@citi
 import { keyedHash, keyedHashCandidates, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
-import { and, eq, gte, lt, sql } from 'drizzle-orm';
+import { and, eq, gte, isNull, lt, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import type { EveryKind, EveryKindOptions } from '../../testing/every-kind.ts';
@@ -191,6 +196,11 @@ const COVERED: readonly string[] = [
   'chat_log_names',
   // Names nobody once it was sent.
   'chat_sealed_files',
+  // The rows go with the user row, and their objects within the hour after.
+  'chat_copies',
+  'chat_copy_keys',
+  'chat_copy_pieces',
+  'chat_passkey_keys',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -3562,6 +3572,24 @@ describe('J-account.delete', () => {
     expect(await userCount(kind.user.id)).toBe(0);
     expect(await queuedDeletionsOf(kind.user.id)).toEqual([]);
     expect(await rowsHolding('conversations', 'id', kind.social.activeConversationId)).toBe(0);
+  });
+
+  it('the sealed copy of the chats goes, and the copy of nobody else', async () => {
+    const db = getTestDb();
+    const [clock, user, other] = [new FakeClock(), await insertUser(db), await insertUser(db)];
+    const now = clock.now();
+    await insertChatCopy(db, { userId: user.id, objectKey: `copies/${newId()}`, now });
+    const asideAt = new Date(now.getTime() - 1);
+    await insertChatCopy(db, { userId: user.id, objectKey: `copies/${newId()}`, asideAt, now });
+    const kept = await insertChatCopy(db, { userId: other.id, objectKey: 'copies/kept', now });
+    await markDeleting(user.id);
+    const payload = { userId: user.id, skipDeferral: false };
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    expect(await db.select({ id: chatCopies.id }).from(chatCopies)).toEqual([{ id: kept }]);
+    expect(await db.$count(chatCopyKeys)).toBe(1);
+    expect(await db.$count(chatPasskeyKeys)).toBe(1);
+    // Two objects of them wait for the clean-up of the hour, under nobody's name.
+    expect(await db.$count(chatCopyPieces, isNull(chatCopyPieces.copyId))).toBe(4);
   });
 
   it('every table is classified', async () => {

@@ -185,6 +185,10 @@ export const KillSwitchesSchema = z
     protectedChats: FlagStateSchema,
     /** Files in those chats. While it is off none is taken; those that were sent can still be opened. */
     protectedFiles: FlagStateSchema,
+    /** The same for private groups. Readable messages in a group are refused then. */
+    protectedGroups: FlagStateSchema,
+    protectedLinking: FlagStateSchema,
+    protectedRecovery: FlagStateSchema,
     /** No readable private message is taken any more, also while protected chats are closed again. */
     protectedOnly: FlagStateSchema,
   })

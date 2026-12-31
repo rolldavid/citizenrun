@@ -1,5 +1,5 @@
 import type { Context } from 'hono';
-import type { Tx } from '@citizenrun/db';
+import type { Enqueue, Tx } from '@citizenrun/db';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -27,6 +27,7 @@ export async function finishSignIn(
     platform: Platform;
     now: Date;
     adminEmails: AdminEmails;
+    enqueue: Enqueue;
   },
 ): Promise<{ session: NewSession; promoted: boolean }> {
   const promoted = await applyAdminElevation(tx, {
@@ -34,12 +35,13 @@ export async function finishSignIn(
     adminEmails: input.adminEmails,
   });
   if (input.carriedSessionId !== null) {
-    await deleteSession(tx, input.carriedSessionId);
+    await deleteSession(tx, input.carriedSessionId, { enqueue: input.enqueue });
   }
   const session = await createSession(tx, {
     userId: input.userId,
     platform: input.platform,
     now: input.now,
+    enqueue: input.enqueue,
   });
   return { session, promoted };
 }

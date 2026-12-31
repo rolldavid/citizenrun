@@ -21,9 +21,17 @@ import {
   takeBack,
   takeInvitation,
 } from '../../services/protected/chats.ts';
-import { CHANGE_BODY_BYTES, openTo, protectedRoute } from '../protected-route.ts';
+import { givePieces } from '../../services/protected/trees.ts';
+import {
+  CHANGE_BODY_BYTES,
+  GROUP_BODY_BYTES,
+  TREES_BODY_BYTES,
+  openTo,
+  protectedRoute,
+} from '../protected-route.ts';
 
-// Protected chats of two people and of the own devices. The server can read nothing of what they carry.
+// Protected chats of two people, of private groups and of the own devices. The server can read nothing of
+// what they carry.
 
 /** `POST /v1/protected-chats`: a new chat with its first group and its first text, or nothing of it. */
 const startProtectedChatRoute = protectedRoute({
@@ -33,6 +41,7 @@ const startProtectedChatRoute = protectedRoute({
   says: 'The new chat, or the one that was there already.',
   rateLimit: 'protected.send',
   bodyLimitBytes: CHANGE_BODY_BYTES,
+  largeBodyLimitBytes: GROUP_BODY_BYTES,
   body: wire.ProtectedChatBodySchema,
   answer: wire.ProtectedQueueSchema,
   errors: [
@@ -73,6 +82,32 @@ const startProtectedChatHandler =
     const viewer = await openTo(deps, c);
     const body = c.req.valid('json');
     return respond(c, wire.ProtectedQueueSchema, await startChat(deps, viewer, body));
+  };
+
+/** `POST /v1/chat-trees`: pieces of a large tree, ahead of the start or the change that names them. */
+const keepChatTreeRoute = protectedRoute({
+  method: 'post',
+  path: '/chat-trees',
+  operationId: 'keepChatTree',
+  says: 'They are kept for a day, and for as long as an invitation names them.',
+  rateLimit: 'protected.write',
+  largeBodyLimitBytes: TREES_BODY_BYTES,
+  body: wire.ProtectedTreesBodySchema,
+  errors: ['device_not_active', 'daily_limit_reached'],
+});
+
+const keepChatTreeHandler =
+  (
+    deps: Deps,
+  ): Handler<
+    RouterEnv,
+    string,
+    { in: { json: unknown }; out: { json: z.infer<typeof wire.ProtectedTreesBodySchema> } }
+  > =>
+  async (c) => {
+    const viewer = await openTo(deps, c);
+    await givePieces(deps, viewer, c.req.valid('json'));
+    return c.body(null, 204);
   };
 
 /** `GET /v1/chat-queues`: the chats by id. */
@@ -341,6 +376,7 @@ const changeChatGroupRoute = protectedRoute({
   says: 'The change has its place, and the next epoch begins.',
   rateLimit: 'protected.write',
   bodyLimitBytes: CHANGE_BODY_BYTES,
+  largeBodyLimitBytes: GROUP_BODY_BYTES,
   params: wire.ProtectedIdParamsSchema,
   body: wire.ProtectedChangeBodySchema,
   answer: wire.ProtectedPlaceSchema,
@@ -456,6 +492,7 @@ const startChatPeriodRoute = protectedRoute({
   says: 'The chat goes on with a new group.',
   rateLimit: 'protected.write',
   bodyLimitBytes: CHANGE_BODY_BYTES,
+  largeBodyLimitBytes: GROUP_BODY_BYTES,
   params: wire.ProtectedIdParamsSchema,
   body: wire.ProtectedStartBodySchema,
   answer: wire.ProtectedQueueSchema,
@@ -570,6 +607,7 @@ const getMessageStateHandler =
 
 export const chatsRoutes: readonly (readonly [ApiRoute, (deps: Deps) => Handler<RouterEnv>])[] = [
   [startProtectedChatRoute, startProtectedChatHandler],
+  [keepChatTreeRoute, keepChatTreeHandler],
   [listChatQueuesRoute, listChatQueuesHandler],
   [readChatEnvelopesRoute, readChatEnvelopesHandler],
   [markChatFetchedRoute, markChatFetchedHandler],

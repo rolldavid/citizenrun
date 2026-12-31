@@ -214,6 +214,7 @@ const ROOM_CODE_STATUSES: Record<string, number> = {
   members_changed: 409,
   list_changed: 409,
   list_ahead: 409,
+  clock_wrong: 409,
   list_full: 409,
   state_old: 409,
   tree_missing: 409,
@@ -221,7 +222,12 @@ const ROOM_CODE_STATUSES: Record<string, number> = {
   device_not_active: 403,
   device_not_in_chat: 403,
   too_many_changes: 429,
+  wait_after_return: 429,
   later: 429,
+  copy_missing: 409,
+  copy_moved: 409,
+  copy_invalid: 400,
+  copy_full: 409,
 };
 
 // The repost and message codes: status, developer message and `errors:` text, written out by hand.

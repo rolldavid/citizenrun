@@ -1,8 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import type { JobName, JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
-import type { PgBoss, SendOptions } from 'pg-boss';
+import type { JobInsert, PgBoss, SendOptions } from 'pg-boss';
 import type { Tx } from '../client.ts';
 
 export type EnqueueOptions = {
@@ -25,6 +26,16 @@ export type Enqueue = <N extends JobName>(
   payload: JobPayload<N>,
   options?: EnqueueOptions,
 ) => Promise<string | null>;
+
+/**
+ * Sends one job for each key, however many there are, with two statements in all. Each is debounced as
+ * by `debounce`: at once when the key had none in this window, else once in the next one.
+ */
+export type EnqueueEach = <N extends JobName>(
+  name: N,
+  jobs: readonly { key: string; payload: JobPayload<N> }[],
+  options: { tx: Tx; seconds: number },
+) => Promise<void>;
 
 /** Thrown when pg-boss refuses a send because the queue does not exist yet (a deploy that adds a queue). */
 export class QueueMissingError extends Error {
@@ -108,6 +119,40 @@ export function createEnqueue(boss: PgBoss): Enqueue {
         );
       }
       return await boss.send(name, data, send);
+    } catch (error) {
+      if (await isQueueMissing(boss, name)) {
+        throw new QueueMissingError(name);
+      }
+      throw error;
+    }
+  };
+}
+
+/** `EnqueueEach` over pg-boss. */
+export function createEnqueueEach(boss: PgBoss): EnqueueEach {
+  return async (name, jobs, { tx, seconds }) => {
+    const one: JobInsert[] = jobs.map(({ key, payload }) => ({
+      id: randomUUID(),
+      data: jobData(JOB_PAYLOADS[name].parse(payload)) ?? {},
+      singletonKey: key,
+      singletonSeconds: seconds,
+    }));
+    if (one.length === 0) {
+      return;
+    }
+    const db = fromDrizzle(tx, sql);
+    try {
+      const sent = new Set(await boss.insert(name, one, { db, returnId: true }));
+      const late = one.filter(({ id = '' }) => !sent.has(id));
+      if (late.length > 0) {
+        // The next window, as `sendDebounced` names it. The type of the library does not have it.
+        const next = { singletonOffset: seconds, startAfter: seconds };
+        await boss.insert(
+          name,
+          late.map((job) => ({ ...job, ...next })),
+          { db },
+        );
+      }
     } catch (error) {
       if (await isQueueMissing(boss, name)) {
         throw new QueueMissingError(name);

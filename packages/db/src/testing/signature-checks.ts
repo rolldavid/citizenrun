@@ -1,5 +1,9 @@
-import { createHash } from 'node:crypto';
-import type { CheckedList, SignatureChecks } from '@citizenrun/messaging/server/protected';
+import { createHash, randomUUID } from 'node:crypto';
+import type {
+  CheckedList,
+  CheckedSealed,
+  SignatureChecks,
+} from '@citizenrun/messaging/server/protected';
 
 // The signature checks of tests: no key and no signature. What a device made is read as it stands, and
 // what does not follow from the entry before, or names another device, is refused.
@@ -14,6 +18,12 @@ export type FakeEntry = {
   device: string;
   deviceClass: DeviceClass;
   by: string;
+  /** Whose place the device takes, with `swap` and `recovery_replace`. */
+  gone?: string;
+  /** The passkey somebody touched, for taking one off. */
+  touchedBy?: string;
+  /** Of a passkey taken off: added by a device that came after the one that signs. */
+  addedLater?: boolean;
   time: number;
   request: string | null;
 };
@@ -27,7 +37,15 @@ const read = (bytes: Uint8Array): unknown => JSON.parse(Buffer.from(bytes).toStr
 /** The signature of a sign-in, and a package, of a device. */
 export const fakeProof = (device: string, session: string, value: string): Buffer =>
   fakeBytes({ device, session, value });
-export const fakePackage = (device: string, salt: string): Buffer => fakeBytes({ device, salt });
+export const fakePackage = (device: string, salt: string, expiresAt: number): Buffer =>
+  fakeBytes({ device, salt, expiresAt });
+
+/** A sealed key or piece, which says what it is. `bytes`: how long it is then, at least. */
+export const fakeSealed = (says: CheckedSealed, bytes = 0): Buffer => {
+  const salt = randomUUID();
+  const without = fakeBytes({ ...says, salt }).length;
+  return fakeBytes({ ...says, salt: salt.padEnd(salt.length + Math.max(0, bytes - without), '.') });
+};
 
 function refuse(): never {
   throw new Error('This is not signed as it has to be.');
@@ -73,7 +91,9 @@ function readOn(
     if (entry.time > now + DAY) {
       throw Object.assign(new Error('This is dated ahead.'), { code: 'list_ahead' });
     }
-    devices = devices.filter((one) => one.device !== (action === 'replace' ? by : device));
+    const goes =
+      { replace: by, swap: entry.gone, recovery_replace: entry.gone }[action as string] ?? device;
+    devices = devices.filter((one) => one.device !== goes);
     if (action !== 'remove' && action !== 'recovery_remove') {
       devices = [...devices, { device, deviceClass, signatureKey: keyOf(device) }];
     }
@@ -84,6 +104,7 @@ function readOn(
   }
   const { entry, hash } = last;
   const { identity, number, action, device, deviceClass, by, time, request } = entry;
+  const { gone = null, touchedBy = null, addedLater = false } = entry;
   const signatureKey = keyOf(device);
   return {
     account,
@@ -98,7 +119,9 @@ function readOn(
       device,
       deviceClass,
       by,
-      gone: null,
+      gone,
+      touchedBy,
+      addedLater,
       time,
       request,
       signatureKey,
@@ -122,7 +145,21 @@ export const fakeSignatureChecks: SignatureChecks = {
   checkProof: ({ device }, session, value, signature) => {
     sameAs(read(signature), { device, session, value: Buffer.from(value).toString('base64url') });
   },
-  checkPackage: ({ device }, bytes) => {
-    sameAs(read(bytes), { device });
+  checkPackage: ({ device }, bytes, now) => {
+    const found = read(bytes);
+    sameAs(found, { device });
+    const { expiresAt } = found as { expiresAt: number }; // made by the helper above
+    if (expiresAt <= now) {
+      throw Object.assign(new Error('This is over.'), { code: 'clock_wrong' });
+    }
+    return { expiresAt };
   },
+  checkSealed: (state, bytes) => {
+    const says = read(bytes) as CheckedSealed; // made by the helper above
+    if (!(read(state) as Kept).devices.some(({ device }) => device === says.by)) {
+      refuse();
+    }
+    return says;
+  },
+  readRoster: (bytes) => read(bytes) as ReturnType<SignatureChecks['readRoster']>,
 };

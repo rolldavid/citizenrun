@@ -184,7 +184,7 @@ describe('a session that ended otherwise leaves nothing', () => {
     for (let made = 0; made < 20; made += 1) {
       clock.advance(1000);
       await db.transaction((tx) =>
-        createSession(tx, { userId: busy.id, platform: 'ios', now: clock.now() }),
+        createSession(tx, { userId: busy.id, platform: 'ios', now: clock.now(), enqueue: noJobs }),
       );
     }
     for (const auth of [expired, phone, oldest]) {
@@ -199,7 +199,9 @@ describe('a session that ended otherwise leaves nothing', () => {
     await db.transaction((tx) => markAccountDeleting(tx, closed.user.id, noJobs));
     const tokenHash = sha256Hex(replaced.phone.token);
     const [row] = await db.select().from(sessions).where(eq(sessions.tokenHash, tokenHash));
-    expect(await db.transaction((tx) => deleteSession(tx, row?.id ?? ''))).toBe(true);
+    expect(
+      await db.transaction((tx) => deleteSession(tx, row?.id ?? '', { enqueue: noJobs })),
+    ).toBe(true);
     await refused(await me(closed.phone), 'unauthenticated');
     await refused(await me(replaced.phone), 'unauthenticated');
     expect(await remembered()).toEqual([]);

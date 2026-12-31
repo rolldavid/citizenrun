@@ -1,12 +1,12 @@
 import type { Tx } from '@citizenrun/db';
-
-type OnPasskeyRemoved = (
-  tx: Tx,
-  input: { userId: string; credentialId: string; now: Date },
-) => Promise<void>;
+import { endPasskey } from '@citizenrun/messaging/server/protected';
+import { bytesOf } from './bytes.ts';
 
 /**
- * Called in the transaction that takes a passkey off its account, once `removed_at` is set. What is
- * sealed to the passkey is dealt with here; there is nothing yet.
+ * A passkey is off the account. It opens what the sealed copy of the chats holds now for thirty days, and
+ * nothing that is written after that, whether or not the list of the chats was told.
  */
-export const onPasskeyRemoved: OnPasskeyRemoved = () => Promise.resolve();
+export const onPasskeyRemoved = (
+  tx: Tx,
+  { userId, credentialId, now }: { userId: string; credentialId: string; now: Date },
+): Promise<void> => endPasskey(tx, { accountId: userId, credential: bytesOf(credentialId), now });

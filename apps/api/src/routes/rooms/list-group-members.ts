@@ -1,6 +1,11 @@
 import type { Handler } from 'hono';
-import { ErrorEnvelopeSchema, GroupMembersPageSchema, RoomParamsSchema } from '@citizenrun/shared';
-import type { RoomParams } from '@citizenrun/shared';
+import {
+  ChatCursorQuerySchema,
+  ErrorEnvelopeSchema,
+  GroupMembersPageSchema,
+  RoomParamsSchema,
+} from '@citizenrun/shared';
+import type { ChatCursorQuery, RoomParams } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
@@ -15,7 +20,7 @@ export const listGroupMembersRoute = defineRoute({
   path: '/rooms/{id}/members',
   operationId: 'listGroupMembers',
   tags: ['rooms'],
-  request: { params: RoomParamsSchema },
+  request: { params: RoomParamsSchema, query: ChatCursorQuerySchema },
   responses: {
     200: {
       description: 'The members the viewer sees.',
@@ -44,6 +49,7 @@ export const listGroupMembersRoute = defineRoute({
     'client_header_required',
     'unauthenticated',
     'onboarding_incomplete',
+    'invalid_cursor',
     'not_found',
     'upgrade_required',
     'rate_limited',
@@ -52,8 +58,8 @@ export const listGroupMembersRoute = defineRoute({
 });
 
 type Input = {
-  in: { param: Record<string, string> };
-  out: { param: RoomParams };
+  in: { param: Record<string, string>; query: Record<string, string> };
+  out: { param: RoomParams; query: ChatCursorQuery };
 };
 
 /** The handler of `GET /v1/rooms/{id}/members`. */
@@ -66,6 +72,11 @@ export function listGroupMembersHandler(deps: Deps): Handler<RouterEnv, string, 
     const now = deps.clock.now();
     const actor = { userId: viewer.userId, createdAt: viewer.createdAt };
     const { id } = c.req.valid('param');
-    return respond(c, GroupMembersPageSchema, await listGroupMembers(deps, { actor, id, now }));
+    const { cursor } = c.req.valid('query');
+    return respond(
+      c,
+      GroupMembersPageSchema,
+      await listGroupMembers(deps, { actor, id, now, cursor }),
+    );
   };
 }

@@ -21,5 +21,12 @@ export interface ProtectedStartBody {
    */
   previousPlace: number | null;
   invitation: ProtectedInvitationBody | null;
+  /**
+   * @minLength 1
+   * @maxLength 131072
+   * @nullable
+   * @pattern ^[A-Za-z0-9_-]*$
+   */
+  roster?: string | null;
   text: ProtectedTextBody | null;
 }

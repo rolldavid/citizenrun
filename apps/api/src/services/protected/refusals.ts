@@ -4,7 +4,12 @@ import {
   ChatRefusedError,
   DeviceIdTakenError,
 } from '@citizenrun/messaging/server/protected';
-import type { WriteRefusal } from '@citizenrun/messaging/server/protected';
+import type {
+  CopyRefusal,
+  NotWritten,
+  WaitAfterReturn,
+  WriteRefusal,
+} from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -33,7 +38,14 @@ const IN_OUR_WORDS = {
 
 type OurWord = keyof typeof IN_OUR_WORDS;
 export type StoreRefusal =
-  Exclude<WriteRefusal['code'], OurWord> | OurWord | 'proof_invalid' | 'list_full' | 'list_ahead';
+  | Exclude<WriteRefusal['code'], OurWord>
+  | OurWord
+  | CopyRefusal
+  | 'proof_invalid'
+  | 'passkey_touch_required'
+  | 'list_full'
+  | 'list_ahead'
+  | 'clock_wrong';
 
 const isOurWord = (code: StoreRefusal): code is OurWord => Object.hasOwn(IN_OUR_WORDS, code);
 
@@ -54,10 +66,23 @@ export function refused(code: StoreRefusal, now: Date): ApiError {
   return new ApiError(code);
 }
 
+/** The same for the list of devices and the key of the copy, where one waits after somebody came back. */
+export const refusedOnList = (
+  refusal: { code: StoreRefusal } | WaitAfterReturn,
+  now: Date,
+): ApiError =>
+  refusal.code === 'wait_after_return'
+    ? new ApiError(refusal.code, { retryAfterSeconds: refusal.seconds })
+    : refused(refusal.code, now);
+
 /** The same for a write into a chat. Whoever asks has a device by then, so it is this chat it is not in. */
 export function refusedInChat(code: StoreRefusal, now: Date): ApiError {
   return code === 'device_not_active' ? new ApiError('device_not_in_chat') : refused(code, now);
 }
+
+/** The same for a write to the sealed copy, with what the device needs to go on. */
+export const refusedInCopy = ({ code, state }: NotWritten): ApiError =>
+  new ApiError(code, { copy: state });
 
 /** Two who begin at once: the second finds what the first has made. */
 const RACE_ATTEMPTS = 3;

@@ -21,4 +21,10 @@ export type ProtectedPeoplePeopleItem = {
   devices: string[];
   absent: string[];
   isClosed: boolean;
+  isSuspended?: boolean;
+  /**
+   * @minimum 0
+   * @nullable
+   */
+  since?: number | null;
 };

@@ -1,12 +1,12 @@
 import {
   GROUPS_PER_PERSON,
-  GROUP_INVITATIONS_MAX,
   GROUP_MEMBER_LIMIT,
   INVITATION_DECLINES_MAX,
   INVITATION_OPEN_DAYS,
   INVITATION_REST_DAYS,
   newId,
 } from '@citizenrun/shared';
+import { followerByKeys, noteRoomMoved } from '@citizenrun/messaging/server/protected';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -168,6 +168,7 @@ export async function endMembership(
         from ended where s.room_id = ended.room_id`,
   );
   await endInvitationsBy(tx, { roomId: input.roomId, inviterId: input.userId, now: input.now });
+  await noteRoomMoved(tx, input.roomId);
   await emitEvent(tx, { u: input.userId, t: 'room_out', r: input.roomId });
 }
 
@@ -275,10 +276,13 @@ export async function setGroupRole(
     return false;
   }
   // index: room_members_ref_key
-  await tx.execute<never>(
+  const changed = await tx.execute<never>(
     sql`update room_members set role = ${role}, role_since = ${at(now)}
         where ref = ${ref}::uuid and role <> ${role}`,
   );
+  if (changed.rowCount === 1) {
+    await noteRoomMoved(tx, roomId);
+  }
   if (role === 'member') {
     await endInvitationsBy(tx, { roomId, inviterId: target.userId, now });
   }
@@ -322,13 +326,14 @@ export async function transferGroup(
     return false;
   }
   await handOver(tx, { roomId, fromId: actorId, toId: target.userId, now });
+  await noteRoomMoved(tx, roomId);
   return true;
 }
 
 /**
- * Takes a going owner out of their groups, one group to a call: the admin of longest standing takes
- * over, or else the member who came first; a group with nobody left is closed. Returns false when
- * there is no more to do.
+ * Takes a going owner out of their groups, one group to a call: whoever has been an admin longest takes
+ * over, or else whoever has been a member longest, also while suspended (D-1213); a group with nobody left
+ * is closed. Returns false when there is no more to do.
  */
 export async function handOnOneGroup(tx: Tx, ownerId: string, now: Date): Promise<boolean> {
   // index: room_members_user, rooms_pkey
@@ -358,14 +363,16 @@ export async function passOnGroup(
   input: { roomId: string; ownerId: string; status: 'left' | 'removed'; now: Date },
 ): Promise<void> {
   const { roomId, ownerId, status, now } = input;
-  // index: room_members_room
+  // The devices of a private group name the next owner by its keys, and here it has to be the same one.
+  const byKeys = await followerByKeys(tx, { roomId, ownerId });
+  // index: room_members_room, room_members_pkey
   const [next] = await tx.execute<{ userId: string }>(
     sql`select m.user_id as "userId" from room_members m
-        join users u on u.id = m.user_id and u.status = 'active'
+        join users u on u.id = m.user_id and u.status in ('active', 'suspended')
         where m.room_id = ${roomId}::uuid and m.status = 'active'
           and m.user_id <> ${ownerId}::uuid
-        order by m.role = 'admin' desc, case when m.role = 'admin' then m.role_since end,
-                 m.joined_at, m.user_id
+        order by m.user_id is not distinct from ${byKeys}::uuid desc,
+                 m.role = 'admin' desc, m.role_since, m.user_id
         limit 1`,
     'objects',
   );
@@ -393,16 +400,26 @@ export type GroupMemberRow = {
  */
 export async function readGroupMembers(
   db: Db,
-  input: { roomId: string; viewerId: string; runsGroup: boolean },
+  input: {
+    roomId: string;
+    viewerId: string;
+    runsGroup: boolean;
+    /** The `ref` of the last one read. */
+    after: string | null;
+    limit: number;
+  },
 ): Promise<GroupMemberRow[]> {
   const shown = visibleUser(input.viewerId, u);
-  // index: room_members_room, users_pkey
+  // index: room_members_room, room_members_ref_key, users_pkey
   return db.execute<GroupMemberRow>(
     sql`select m.ref, case when ${shown} then m.user_id end as "userId", m.role
         from room_members m join ${users} ${u} on u.id = m.user_id
         where m.room_id = ${input.roomId}::uuid and m.status = 'active'
           and (${input.runsGroup}::boolean or ${shown})
-        order by m.role_since, m.user_id limit ${GROUP_MEMBER_LIMIT}`,
+          and (${input.after}::uuid is null
+               or (m.role_since, m.user_id) > (select last.role_since, last.user_id from room_members last
+                                               where last.room_id = m.room_id and last.ref = ${input.after}::uuid))
+        order by m.role_since, m.user_id limit ${input.limit}`,
     'objects',
   );
 }
@@ -425,6 +442,7 @@ export async function countGroupMembers(
 export type SentInvitationRow = {
   id: string;
   inviteeId: string;
+  /** With microseconds, for a list goes on after it. */
   createdAt: string;
   expiresAt: string;
 };
@@ -435,28 +453,68 @@ function shownAsOpen(now: Date): SQL {
 }
 
 const SENT_COLUMNS = sql`i.id, i.invitee_id as "inviteeId",
-  ${isoInstant(sql`i.created_at`)} as "createdAt", ${isoInstant(sql`i.expires_at`)} as "expiresAt"`;
+  to_char(i.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "createdAt",
+  ${isoInstant(sql`i.expires_at`)} as "expiresAt"`;
 
 /** The invitations of a group that look open to those who run it, the newest first. */
 export async function readSentInvitations(
   db: Db | Tx,
-  roomId: string,
-  now: Date,
+  input: {
+    roomId: string;
+    now: Date;
+    before?: { at: string; id: string } | null;
+    limit: number;
+  },
 ): Promise<SentInvitationRow[]> {
+  const { roomId, now, before = null, limit } = input;
   // index: room_invitations_room
   return db.execute<SentInvitationRow>(
     sql`select ${SENT_COLUMNS} from room_invitations i
         where i.room_id = ${roomId}::uuid and ${shownAsOpen(now)}
-        order by i.created_at desc, i.id desc limit ${GROUP_INVITATIONS_MAX}`,
+          and (${before === null}::boolean
+               or (i.created_at, i.id) < (${before?.at ?? null}::timestamptz, ${before?.id ?? null}::uuid))
+        order by i.created_at desc, i.id desc limit ${limit}`,
     'objects',
   );
+}
+
+/** Those of them to these people. */
+export async function readSentTo(
+  db: Db | Tx,
+  input: { roomId: string; userIds: readonly string[]; now: Date },
+): Promise<SentInvitationRow[]> {
+  // index: room_invitations_invitee_all
+  return db.execute<SentInvitationRow>(
+    sql`select ${SENT_COLUMNS} from room_invitations i
+        where i.room_id = ${input.roomId}::uuid and ${shownAsOpen(input.now)}
+          and i.invitee_id = any(${sql.param([...input.userIds])}::uuid[])
+        order by i.created_at desc, i.id desc`,
+    'objects',
+  );
+}
+
+/**
+ * How many more people a held group can invite: those in it and all invitations that look open count
+ * together. One that was declined counts on until it would have run out, or the places would tell of it.
+ * So a yes always finds its place, unless the group was made smaller meanwhile.
+ */
+async function countPlaces(tx: Tx, roomId: string, now: Date): Promise<number> {
+  // index: room_seats_pkey, room_invitations_room
+  const [row] = await tx.execute<{ free: number }>(
+    sql`select s.member_limit - s.active_count
+               - (select count(*)::int from room_invitations i
+                  where i.room_id = s.room_id and ${shownAsOpen(now)}) as free
+        from room_seats s where s.room_id = ${roomId}::uuid`,
+    'objects',
+  );
+  return row?.free ?? 0;
 }
 
 /**
  * Invites people into a group. Who may be invited at all was decided before; this decides whether an
  * invitation reaches the person. One that does not is stored as declined, and the answer is the same.
  * `notify` holds those the invited person is told of. Null when the person does not run the group or it
- * takes nobody; `full` when it has too many open.
+ * takes nobody; `full` when they do not all fit into it any more.
  */
 export async function inviteToGroup(
   tx: Tx,
@@ -507,13 +565,14 @@ export async function inviteToGroup(
     'objects',
   );
   const facts = new Map(known.map((row) => [row.userId, row]));
-  const open = new Map(
-    (await readSentInvitations(tx, roomId, now)).map((row) => [row.inviteeId, row]),
+  const userIds = invitees.map(({ userId }) => userId);
+  const open = new Set(
+    (await readSentTo(tx, { roomId, userIds, now })).map((row) => row.inviteeId),
   );
   const added = invitees.filter(
     ({ userId }) => facts.get(userId)?.active !== true && !open.has(userId),
   );
-  if (open.size + added.length > GROUP_INVITATIONS_MAX) {
+  if (added.length > 0 && added.length > (await countPlaces(tx, roomId, now))) {
     return 'full';
   }
   const expiresAt = new Date(now.getTime() + INVITATION_OPEN_DAYS * DAY_MS);
@@ -538,11 +597,7 @@ export async function inviteToGroup(
       }
     }
   }
-  const wanted = new Set(invitees.map(({ userId }) => userId));
-  const sent = (await readSentInvitations(tx, roomId, now)).filter((row) =>
-    wanted.has(row.inviteeId),
-  );
-  return { sent, notify };
+  return { sent: await readSentTo(tx, { roomId, userIds, now }), notify };
 }
 
 /** Takes an invitation back: who sent it can, and those who run the group. */
@@ -693,6 +748,7 @@ export async function acceptInvitation(
   await tx.execute<never>(
     sql`update room_invitations set status = 'accepted', decided_at = ${at(now)} where id = ${id}`,
   );
+  await noteRoomMoved(tx, roomId);
   await emitEvent(tx, { u: userId, t: 'unread' });
   await settleInvitation(tx, { userId, invitationId });
   return { outcome: 'joined', roomId };
@@ -731,7 +787,34 @@ export async function endInvitationsBetween(
   );
 }
 
-/** The invitations a person sent since `since`, and when the first of them was. */
+/** SQL: whether this person follows whoever invites them, or has a chat with them that is accepted. */
+function knows(person: SQL, inviterId: string): SQL {
+  const i = sql`${inviterId}::uuid`;
+  // index: follows_pkey, conversations_pair_key
+  return sql`(exists (select 1 from follows f
+                      where f.follower_id = ${person} and f.target_type = 'user' and f.target_id = ${i})
+    or exists (select 1 from conversations c
+               where c.user_a = least(${person}, ${i}) and c.user_b = greatest(${person}, ${i})
+                 and c.status = 'active'))`;
+}
+
+/** Those of these people for whom an invitation of this person is a first contact. */
+export async function strangersAmong(
+  db: Db | Tx,
+  input: { inviterId: string; userIds: readonly string[] },
+): Promise<string[]> {
+  const rows = await db.execute<{ id: string }>(
+    sql`select one.id from unnest(${sql.param([...input.userIds])}::uuid[]) one (id)
+        where not ${knows(sql`one.id`, input.inviterId)}`,
+    'objects',
+  );
+  return rows.map(({ id }) => id);
+}
+
+/**
+ * The people a person invited since `since` who had nothing to do with them, and when the first of them
+ * was. Whoever follows the person by now, or has an accepted chat with them, is none.
+ */
 export async function countInvitationsSent(
   db: Db | Tx,
   input: { userId: string; since: Date },
@@ -740,7 +823,8 @@ export async function countInvitationsSent(
   const [row] = await db.execute<{ count: number; oldest: string | null }>(
     sql`select count(*)::int as count, ${isoInstant(sql`min(created_at)`)} as oldest
         from room_invitations
-        where inviter_id = ${input.userId}::uuid and created_at > ${at(input.since)}`,
+        where inviter_id = ${input.userId}::uuid and created_at > ${at(input.since)}
+          and not ${knows(sql`invitee_id`, input.userId)}`,
     'objects',
   );
   return { count: row?.count ?? 0, oldest: row?.oldest == null ? null : new Date(row.oldest) };
