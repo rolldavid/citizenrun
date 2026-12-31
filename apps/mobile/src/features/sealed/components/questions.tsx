@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 
 import { Dialog } from '@/ui/components/dialog';
 
-import { shownFileName } from '../files';
+import { shownFileName } from '@/lib/private-files';
 
 import { useSealedT } from './use-sealed-t';
 

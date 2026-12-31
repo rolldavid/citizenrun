@@ -1,4 +1,47 @@
 /**
+ * Whether photos and files can be sent and opened in private chats. While it is false a message that
+ * holds one says that it cannot be shown.
+ */
+export const PRIVATE_FILES_OPEN: boolean = false;
+
+/** Why a file did not leave this device. */
+export type FileProblem =
+  | 'too_large'
+  | 'daily_limit'
+  | 'paused'
+  /** Its bytes are not here any more: it has to be chosen again. */
+  | 'not_here'
+  | 'refused';
+
+/** The photo, the video or the file of a message in a private chat, as this device knows it. */
+export type FileView = {
+  kind: 'photo' | 'video' | 'file';
+  /** As the sender gave it: it may hold anything. */
+  name: string | null;
+  contentType: string;
+  bytes: number;
+  width: number | null;
+  height: number | null;
+  durationMs: number | null;
+  /** How far it has come; null once it is stored, and for whoever receives it. `share`: from 0 to 1. */
+  way:
+    | { step: 'waiting' }
+    | { step: 'sealing' | 'sending'; share: number }
+    | { step: 'failed'; problem: FileProblem }
+    | null;
+};
+
+/** How opening a stored file went, or how far it is; null while nobody has asked for it. */
+export type FileOpening =
+  | { state: 'opening'; share: number }
+  /** The server does not give it, whatever the reason. It is asked for nowhere else. */
+  | { state: 'gone' }
+  /** What came is not what was sent. */
+  | { state: 'damaged' }
+  | { state: 'no_connection' }
+  | null;
+
+/**
  * Endings of files that a device can run, or that carry a script which runs as they are opened. The
  * service never sees a file of a private chat, so the device that saves one asks first.
  */

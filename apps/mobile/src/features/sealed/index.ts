@@ -11,7 +11,6 @@ export {
 export type { KeepQuestionProps } from './components/keep-question';
 export { SaveFileDialog, SignOutDialog } from './components/questions';
 export { ReportDialog } from './components/report-dialog';
-export { asksBeforeSaving, shownFileName } from './files';
 export { useChatDetails } from './view-models/use-chat-details';
 export { useAccountReport } from './view-models/use-account-report';
 export { losesPrivateChats } from './view-models/loses-chats';

@@ -118,6 +118,8 @@ export type ChatSeal = {
   canDelete: boolean;
   /** A message that could not be discarded, for it may have been had: whether to delete it for both. */
   removing: { onConfirm: () => void; onClose: () => void } | null;
+  /** A file that can run on this device is about to be saved: it is asked first. */
+  saving?: { name: string; onConfirm: () => void; onClose: () => void } | null;
   onDetails: () => void;
   report: AccountReport;
   /** Asks about the other person; about the group in a group. */

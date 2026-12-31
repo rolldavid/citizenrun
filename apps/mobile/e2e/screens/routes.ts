@@ -8341,6 +8341,31 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-id/threadHelpCandidate',
     auth: 'none',
   },
+  {
+    id: 'messages-id-thread-sealed-files',
+    path: '/dev/screens/messages-id/threadSealedFiles',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-sending',
+    path: '/dev/screens/messages-id/threadSealedFilesSending',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-failed',
+    path: '/dev/screens/messages-id/threadSealedFilesFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-opening',
+    path: '/dev/screens/messages-id/threadSealedFilesOpening',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-ask',
+    path: '/dev/screens/messages-id/threadSealedFilesAsk',
+    auth: 'none',
+  },
   { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },
   {
     id: 'messages-id-thread-sealed-not-sent',

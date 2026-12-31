@@ -254,6 +254,10 @@ export const sealed = {
     title: 'Save this file?',
     body: '{{name}} can run on your device. Save it only if you trust who sent it.',
     save: 'Save',
+    loading: 'Loading, {{n}}%',
+    gone: 'This file is no longer available.',
+    damaged: "This file can't be opened.",
+    unreached: 'Not loaded.',
   },
   report: {
     block: 'Block',

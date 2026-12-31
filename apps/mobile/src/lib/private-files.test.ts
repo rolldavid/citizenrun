@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { asksBeforeSaving, shownFileName } from './files';
+import { asksBeforeSaving, shownFileName } from './private-files';
 
 describe('asksBeforeSaving', () => {
   it.each([

@@ -17,6 +17,7 @@ import {
   sharedVote,
 } from '@/ui/present/shared-thing.fixtures';
 import { sealedFixtures } from '@/features/sealed/fixtures';
+import type { FileOpening, FileView } from '@/lib/private-files';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
@@ -27,7 +28,8 @@ import {
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 
-import { AGENDA, WALK, fixtureAccess, fixtureChosen } from './__fixtures__/attachments';
+import { AGENDA, HALL, WALK, fixtureAccess, fixtureChosen } from './__fixtures__/attachments';
+import { withFile } from './sealed-files.build';
 import { userEntryFor } from './inbox.build';
 import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
 import type { ThreadBinders } from './thread.build';
@@ -918,6 +920,82 @@ export const threadSealedShares: ThreadViewModel = ready({
     })),
   },
 });
+
+const NO_FILE_PRESSES = { discard: noop, retry: noop, open: noop, stop: noop };
+const fileOf = (
+  { kind, name, contentType, sizeBytes, width, height, durationMs }: typeof AGENDA,
+  more: Partial<FileView> = {},
+): FileView => ({
+  ...{ kind, name, contentType, bytes: sizeBytes, width, height, durationMs, way: null },
+  ...more,
+});
+type FileLine = [from: UserSummary, file: FileView, opening?: FileOpening, words?: string];
+
+/** Messages of a private chat with a photo, a video or a file each. The pictures of all are open. */
+function filesData(lines: readonly FileLine[], more: Partial<ThreadReady> = {}): ThreadReady {
+  const items = lines.map(([from, file, opening = null, words], at) => {
+    const time = `2026-11-16T17:${String(at * 6).padStart(2, '0')}:00.000Z`;
+    const plain = message(ACTIVE_ID, time, 90 + at, from, { body: words ?? null });
+    return entries([plain]).map((entry) => withFile(entry, file, opening, NO_FILE_PRESSES));
+  });
+  const messages = items.flat();
+  const links = messages.flatMap(({ message: { id } }) => [
+    [`${id}:full`, PLACEHOLDER_URI],
+    [`${id}:poster`, PLACEHOLDER_URI],
+  ]);
+  return {
+    ...ACTIVE_DATA,
+    seenMessageId: null,
+    messages: { ...ACTIVE_DATA.messages, items: messages },
+    attachments: fixtureAccess({ isPrivate: true, links: Object.fromEntries(links) }),
+    ...more,
+  };
+}
+const SETUP = fileOf(AGENDA, {
+  name: 'setup.exe',
+  contentType: 'application/octet-stream',
+  bytes: 4_100_000,
+});
+
+/** On their way: made ready, going up, and waiting for a connection. */
+export const threadSealedFilesSending: ThreadViewModel = ready(
+  filesData([
+    [JO, fileOf(HALL, { way: { step: 'sealing', share: 0.2 } }), null, 'The hall last night.'],
+    [JO, fileOf(AGENDA, { way: { step: 'sending', share: 0.64 } })],
+    [JO, fileOf(AGENDA, { name: LONG_TEXT.officeTitle, way: { step: 'waiting' } })],
+  ]),
+);
+export const threadSealedFilesFailed: ThreadViewModel = ready(
+  filesData([
+    [JO, fileOf(HALL, { way: { step: 'failed', problem: 'too_large' } })],
+    [JO, fileOf(AGENDA, { way: { step: 'failed', problem: 'daily_limit' } })],
+    [JO, fileOf(AGENDA, { way: { step: 'failed', problem: 'not_here' } })],
+  ]),
+);
+/** What came: nothing says that anybody has checked it. */
+export const threadSealedFiles: ThreadViewModel = ready(
+  filesData([
+    [DANA, fileOf(HALL), null, 'Here is the room.'],
+    [DANA, fileOf(AGENDA)],
+    [DANA, SETUP],
+    [JO, fileOf(AGENDA)],
+  ]),
+);
+/** A video that is being opened, and what cannot be had. */
+export const threadSealedFilesOpening: ThreadViewModel = ready(
+  filesData([
+    [DANA, fileOf(HALL), { state: 'gone' }],
+    [DANA, fileOf(AGENDA), { state: 'gone' }],
+    [DANA, fileOf(AGENDA), { state: 'damaged' }],
+    [JO, fileOf(AGENDA), { state: 'no_connection' }],
+    [DANA, SETUP, { state: 'opening', share: 0.4 }],
+  ]),
+);
+export const threadSealedFilesAsk: ThreadViewModel = ready(
+  filesData([[DANA, SETUP]], {
+    seal: sealedFixtures.sealIn({ saving: { name: 'setup.exe', onConfirm: noop, onClose: noop } }),
+  }),
+);
 
 /** Where private chats are not open: one can read, and nothing else. */
 export const threadOnlyRead: ThreadViewModel = ready({

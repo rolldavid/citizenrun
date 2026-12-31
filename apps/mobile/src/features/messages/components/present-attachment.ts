@@ -2,6 +2,8 @@ import type { TFunction } from '@citizenrun/shared';
 import { FILE_CONTENT_TYPES, FILE_EXTENSIONS } from '@citizenrun/shared/rooms';
 import type { FileContentType } from '@citizenrun/shared/rooms';
 
+import type { FileProblem } from '@/lib/private-files';
+
 import type {
   AttachmentAccess,
   AttachmentNotice,
@@ -127,6 +129,27 @@ export function problemText(
     return t('messages:attachment.unreadable');
   }
   return errorSentence(problem, t);
+}
+
+/** Why the file of a private message did not leave, under that message. */
+export function fileProblemText(
+  problem: FileProblem,
+  kind: ChatAttachmentKind,
+  t: TFunction,
+): string {
+  const notSent = t('messages:bubble.failed');
+  switch (problem) {
+    case 'too_large':
+      return `${notSent} ${tooLarge(kind, t)}`;
+    case 'daily_limit':
+      return `${notSent} ${errorSentence('daily_limit_reached', t)}`;
+    case 'paused':
+      return `${notSent} ${errorSentence('uploads_paused', t)}`;
+    case 'not_here':
+      return t('messages:attachment.again');
+    case 'refused':
+      return notSent;
+  }
 }
 
 /** What is said beside the bar, because nothing stands in it. */

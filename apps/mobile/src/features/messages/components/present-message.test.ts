@@ -4,10 +4,11 @@ import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import type { FileProblem } from '@/lib/private-files';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
 
-import { AGENDA, WALK } from '../view-models/__fixtures__/attachments';
+import { AGENDA, HALL, WALK } from '../view-models/__fixtures__/attachments';
 import type { ThreadMessage } from '../view-models/thread.types';
 
 import { bubbleState, failedText, presentMessage } from './present-message';
@@ -342,6 +343,63 @@ describe('presentMessage', () => {
     expect(
       presentMessage(entry({ isOwn: true, status: 'blocked' }), ctx()).accessibilityLabel,
     ).toBe(`You, ${TIME}: This photo did not pass our check, so your message was not sent.`);
+  });
+
+  describe('the file of a private message', () => {
+    const held = (attachment: typeof AGENDA, file: ThreadMessage['file'], more = {}) =>
+      presentMessage(
+        entry({ body: null, attachment }, { ...(file === undefined ? {} : { file }), ...more }),
+        ctx({ links: LINKS }),
+      );
+    const LINKS = { [`${HALL.id}:full`]: 'blob:hall' };
+
+    it('is a photo that stays private', () => {
+      const { photo, attachment, statusText } = held(HALL, undefined);
+      expect(photo).toMatchObject({ url: 'blob:hall', isPrivate: true });
+      expect([attachment, statusText]).toEqual([null, null]);
+    });
+
+    it.each([
+      [{ state: 'waiting' }, AGENDA, 'Waiting to send'],
+      [{ state: 'preparing', share: 0.2 }, AGENDA, 'Getting ready, 20%'],
+      [{ state: 'sending', share: 0.64 }, AGENDA, 'Uploading, 64%'],
+      [{ state: 'opening', share: 0.4 }, WALK, 'Loading, 40%'],
+      [{ state: 'opening', share: 7 }, AGENDA, 'Loading, 100%'],
+      [{ state: 'opening', share: 0.4 }, HALL, null],
+      [{ state: 'gone' }, AGENDA, 'This file is no longer available.'],
+      [{ state: 'damaged' }, AGENDA, "This file can't be opened."],
+      [{ state: 'unreached' }, AGENDA, 'Not loaded.'],
+    ] as const)('says how it stands (%j)', (file, attachment, words) => {
+      expect(held(attachment, file).statusText).toBe(words);
+    });
+
+    it('says why it did not leave', () => {
+      const why = (problem: FileProblem) =>
+        held(AGENDA, { state: 'failed', problem }, { local: 'failed' }).statusText;
+      expect(why('too_large')).toMatch(/^Not sent\. .*25 MB/);
+      expect(why('daily_limit')).toMatch(/today's limit/);
+      expect(why('paused')).toMatch(/Uploads are paused/);
+    });
+
+    it('is cancelled on its way, and discarded once it failed', () => {
+      const onDiscard = noop;
+      const sending = held(AGENDA, { state: 'sending', share: 0 }, { local: 'pending', onDiscard });
+      expect(sending.discardLabel).toBe('Cancel');
+      const failed = held(
+        AGENDA,
+        { state: 'failed', problem: 'paused' },
+        { local: 'failed', onDiscard },
+      );
+      expect(failed.discardLabel).toBeUndefined();
+    });
+
+    it('leaves the name of a file that is gone, and nothing of a picture', () => {
+      const file = held(AGENDA, { state: 'gone' });
+      expect(file.attachment).not.toBeNull();
+      expect(file.inside ?? []).toEqual([]);
+      const picture = held(HALL, { state: 'gone' });
+      expect([picture.photo, picture.attachment]).toEqual([null, null]);
+    });
   });
 
   it('a video and a file are drawn by the thread, named, and offered to a screen reader', () => {

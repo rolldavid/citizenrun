@@ -7,6 +7,7 @@ import type {
 } from '@citizenrun/shared';
 
 import type { ChatSeal } from '@/features/sealed';
+import type { FileProblem } from '@/lib/private-files';
 import type { ViewState } from '@/lib/view-state';
 import type { BlockFlow, Href, Paged, ReportFlow, UserEntry } from '@/lib/view-models/common.types';
 
@@ -35,12 +36,22 @@ export type AttachmentAccess = {
   onAskVideo: (attachmentId: string) => Promise<string | null>;
   /** Saves a file on the device; done when the device has it, or when it was said that it has not. */
   onSaveFile: (attachment: ChatAttachment) => Promise<void>;
+  /** Files of a private chat: nobody but the two has seen them, and nothing says that they were checked. */
+  isPrivate?: boolean;
 };
+
+/** How the photo, video or file of a private message stands. `share`: from 0 to 1. */
+export type MessageFile =
+  | { state: 'waiting' }
+  | { state: 'preparing' | 'sending' | 'opening'; share: number }
+  | { state: 'failed'; problem: FileProblem }
+  | { state: 'gone' | 'damaged' | 'unreached' };
 
 // SCR-messages-id
 export type ThreadMessage = {
   message: MessageView;
   sharedPage?: { kind: 'office' | 'person'; id: string }; // a shared thing of a private chat: which page it is, with nothing asked of the server
+  file?: MessageFile; // how the file of a private message stands, where there is something to say of it
   localAttachment: LocalAttachment | null; // the photo, video or file as the device that sent it still holds it
   local: 'pending' | 'failed' | null; // an optimistic bubble not yet confirmed, or one whose send failed (L-optimistic-send)
   failureCode: ErrorCode | null;
