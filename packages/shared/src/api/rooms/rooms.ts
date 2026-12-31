@@ -1981,9 +1981,192 @@ export const listSentInvitations = async (
   });
 };
 
+export const getListSentInvitationsInfiniteQueryKey = (
+  id: string,
+  params?: ListSentInvitationsParams,
+) => {
+  return ['infinite', `/v1/rooms/${id}/invitations`, ...(params ? [params] : [])] as const;
+};
+
 export const getListSentInvitationsQueryKey = (id: string, params?: ListSentInvitationsParams) => {
   return [`/v1/rooms/${id}/invitations`, ...(params ? [params] : [])] as const;
 };
+
+export const getListSentInvitationsInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    ListSentInvitationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListSentInvitationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listSentInvitations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListSentInvitationsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListSentInvitationsInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    QueryKey,
+    ListSentInvitationsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listSentInvitations(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    TError,
+    TData,
+    QueryKey,
+    ListSentInvitationsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListSentInvitationsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listSentInvitations>>
+>;
+export type ListSentInvitationsInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListSentInvitationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    ListSentInvitationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListSentInvitationsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listSentInvitations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListSentInvitationsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSentInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof listSentInvitations>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSentInvitationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    ListSentInvitationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListSentInvitationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listSentInvitations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListSentInvitationsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSentInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof listSentInvitations>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSentInvitationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    ListSentInvitationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListSentInvitationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listSentInvitations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListSentInvitationsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSentInvitationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listSentInvitations>>,
+    ListSentInvitationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListSentInvitationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listSentInvitations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListSentInvitationsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListSentInvitationsInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getListSentInvitationsQueryOptions = <
   TData = Awaited<ReturnType<typeof listSentInvitations>>,
@@ -2288,9 +2471,192 @@ export const listGroupMembers = async (
   });
 };
 
+export const getListGroupMembersInfiniteQueryKey = (
+  id: string,
+  params?: ListGroupMembersParams,
+) => {
+  return ['infinite', `/v1/rooms/${id}/members`, ...(params ? [params] : [])] as const;
+};
+
 export const getListGroupMembersQueryKey = (id: string, params?: ListGroupMembersParams) => {
   return [`/v1/rooms/${id}/members`, ...(params ? [params] : [])] as const;
 };
+
+export const getListGroupMembersInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    ListGroupMembersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListGroupMembersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listGroupMembers>>,
+        TError,
+        TData,
+        QueryKey,
+        ListGroupMembersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListGroupMembersInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    QueryKey,
+    ListGroupMembersParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listGroupMembers(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    TError,
+    TData,
+    QueryKey,
+    ListGroupMembersParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListGroupMembersInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGroupMembers>>
+>;
+export type ListGroupMembersInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListGroupMembersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    ListGroupMembersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListGroupMembersParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listGroupMembers>>,
+        TError,
+        TData,
+        QueryKey,
+        ListGroupMembersParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listGroupMembers>>,
+          TError,
+          Awaited<ReturnType<typeof listGroupMembers>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListGroupMembersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    ListGroupMembersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListGroupMembersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listGroupMembers>>,
+        TError,
+        TData,
+        QueryKey,
+        ListGroupMembersParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listGroupMembers>>,
+          TError,
+          Awaited<ReturnType<typeof listGroupMembers>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListGroupMembersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    ListGroupMembersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListGroupMembersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listGroupMembers>>,
+        TError,
+        TData,
+        QueryKey,
+        ListGroupMembersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListGroupMembersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listGroupMembers>>,
+    ListGroupMembersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListGroupMembersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listGroupMembers>>,
+        TError,
+        TData,
+        QueryKey,
+        ListGroupMembersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListGroupMembersInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getListGroupMembersQueryOptions = <
   TData = Awaited<ReturnType<typeof listGroupMembers>>,
