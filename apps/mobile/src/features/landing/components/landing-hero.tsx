@@ -38,7 +38,8 @@ const BAR: ViewStyle = {
   justifyContent: 'space-between',
   gap: space.x2,
 };
-const NAV: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+// It gives way in a narrow window, so its ways go on under each other and none is cut off.
+const NAV: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: space.x2 };
 /** A way in at the top of a wide window. */
 const NAV_LINK: ViewStyle = {
   justifyContent: 'center',
