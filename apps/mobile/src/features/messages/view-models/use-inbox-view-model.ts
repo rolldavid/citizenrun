@@ -1,4 +1,3 @@
-import type { ErrorCode } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -7,7 +6,7 @@ import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH } from '@/lib/chat-paths';
 import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
-import { clearPendingShare, peekPendingShare } from '@/lib/share-handoff';
+import { peekPendingShare } from '@/lib/share-handoff';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
@@ -19,7 +18,7 @@ import { groupKeys } from '../data/use-groups';
 
 import { EXPLORE_PATH } from './chat-paths';
 import { askingEntries, chatEntries, roomsOf, withAsking } from './inbox.build';
-import type { InboxReady, InboxRouteInput, InboxToast, InboxViewModel } from './inbox.types';
+import type { InboxReady, InboxRouteInput, InboxViewModel } from './inbox.types';
 import { useKeptFilter } from './kept-filter';
 import { NewChatContext } from './new-chat-start';
 
@@ -41,7 +40,6 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   );
 
   const startNewChat = useContext(NewChatContext);
-  const [toast, setToast] = useState<InboxToast | null>(null);
   const [zone] = useState(() => push.deviceTimezone());
 
   const [filter, setFilter] = useKeptFilter();
@@ -76,12 +74,6 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
     [setFilter, selectedKind, router],
   );
 
-  const isDmOpen = me?.flags.dmsOpen.enabled ?? null;
-
-  const showError = useCallback((code: ErrorCode) => {
-    setToast((previous) => ({ seq: (previous?.seq ?? 0) + 1, code }));
-  }, []);
-
   const { rows: askingItems, askers } = useMemo(
     () => askingEntries(asking.data?.pages),
     [asking.data?.pages],
@@ -95,23 +87,13 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
 
   // "Send in a message" arrives at /messages?share=1: the parameter goes at once, so a reload does not
   // open the sheet again; the pending item opens it at the people.
-  const shareArrived = input.share && isDmOpen !== null;
-  const dmsNow = useRef(isDmOpen);
-  useEffect(() => {
-    dmsNow.current = isDmOpen;
-  });
+  const shareArrived = input.share && me !== null;
   useEffect(() => {
     if (!shareArrived) return;
     router.setParams({ share: undefined });
     const item = peekPendingShare();
-    if (item === null) return;
-    if (dmsNow.current !== true) {
-      clearPendingShare();
-      showError('dms_paused');
-      return;
-    }
-    startNewChat?.(item);
-  }, [shareArrived, router, showError, startNewChat]);
+    if (item !== null) startNewChat?.(item);
+  }, [shareArrived, router, startNewChat]);
 
   const { refetch: refetchAsking, fetchNextPage, hasNextPage, isFetching } = asking;
   const { refetch: refetchChats } = chats.query;
@@ -190,12 +172,11 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
       rooms: roomsOf(chatsQuery.data),
       invited,
       zone,
-      dmsOpen: me.flags.dmsOpen,
       selectedId,
       inboxHref: CHATS_PATH,
       exploreHref: EXPLORE_PATH,
       onRefresh,
-      toast,
+      toast: null,
     }),
     online,
   );

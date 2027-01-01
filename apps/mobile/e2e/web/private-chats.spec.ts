@@ -1254,12 +1254,11 @@ async function newVersion(browser: Browser): Promise<void> {
   for (const { context } of [a, b]) await context.close();
 }
 
-/** The switch goes off while private chats exist. Runs last: it switches for the whole stack. */
-async function pause(browser: Browser): Promise<void> {
+/** The switches go off while private chats exist. Runs last: it switches for the whole stack. */
+async function stayOpen(browser: Browser): Promise<void> {
   const sent: string[] = [];
   const a = await somebody(browser, sent);
   const b = await somebody(browser, sent);
-  const paused = t('sealed:shut.paused');
 
   await reachable(b.page);
   await reachable(a.page);
@@ -1273,29 +1272,31 @@ async function pause(browser: Browser): Promise<void> {
   const chat = a.page.url();
 
   privateChats('--close');
-  await expect
-    .poll(async () => (await me(a.page)).flags.protectedChats.enabled, { timeout: SWITCHED_MS })
-    .toBe(false);
 
-  await test.step('an app that did not hear of it says so with the first words, and sends them no other way', async () => {
+  await test.step('both go on writing, with the page they have and with one that is loaded anew', async () => {
     await say(b.page, WHILE_AWAY);
-    await expect(b.page.getByText(paused)).toBeVisible({ timeout: LIVE_MS });
-    await expect(seen(b.page, messages.composer)).toHaveCount(0);
-    // Its row in the list says the same.
-    const inChat = seen(b.page, messages.thread);
-    await expect(inChat.getByText(t('sealed:sending.waiting'))).toBeVisible();
-  });
-
-  await test.step('after a reload the chat is there to read, and has no field', async () => {
+    await expect(bubble(a.page, WHILE_AWAY)).toBeVisible({ timeout: LIVE_MS });
     await a.page.goto(chat);
-    await expect(a.page.getByText(paused)).toBeVisible({ timeout: OPENED_MS });
-    for (const word of [HELLO, ANSWER]) await expect(bubble(a.page, word)).toBeVisible();
-    await expect(bubble(a.page, WHILE_AWAY)).toHaveCount(0);
-    await expect(seen(a.page, messages.composer)).toHaveCount(0);
-    await expectNoA11yViolations(a.page);
+    for (const word of [HELLO, ANSWER, WHILE_AWAY]) {
+      await expect(bubble(a.page, word)).toBeVisible({ timeout: OPENED_MS });
+    }
+    await say(a.page, AFTER);
+    await expect(bubble(b.page, AFTER)).toBeVisible({ timeout: LIVE_MS });
+    const { flags } = await me(a.page);
+    expect([flags.protectedChats.enabled, flags.dmsOpen.enabled]).toEqual([true, true]);
   });
 
-  await test.step('a server that denies them all opens no ordinary field either', async () => {
+  await test.step('somebody new begins a chat', async () => {
+    const c = await somebody(browser, sent);
+    await reachable(c.page);
+    await writeTo(c.page, b);
+    await say(c.page, AGAIN);
+    await b.page.goto('/chats');
+    await expect(seen(b.page, messages.row)).toHaveCount(2, { timeout: OPENED_MS });
+    await c.context.close();
+  });
+
+  await test.step('a server that denies them all opens no ordinary field', async () => {
     const mine = `**${operationPath('getMe')}`;
     await a.page.route(mine, async (route) => {
       const answer = await route.fetch();
@@ -1305,8 +1306,10 @@ async function pause(browser: Browser): Promise<void> {
       await route.fulfill({ response: answer, json: { ...said, flags } });
     });
     await a.page.reload();
-    await expect(a.page.getByText(paused)).toBeVisible({ timeout: OPENED_MS });
+    await expect(a.page.getByText(t('sealed:shut.paused'))).toBeVisible({ timeout: OPENED_MS });
+    for (const word of [HELLO, ANSWER]) await expect(bubble(a.page, word)).toBeVisible();
     await expect(seen(a.page, messages.composer)).toHaveCount(0);
+    await expectNoA11yViolations(a.page);
     await a.page.unroute(mine);
   });
 
@@ -1315,23 +1318,12 @@ async function pause(browser: Browser): Promise<void> {
     const page = await other.newPage();
     await signIn(page, a.email);
     await page.goto(chat);
-    await expect(page.getByText(paused)).toBeVisible({ timeout: OPENED_MS });
+    await expect(seen(page, 'messages.composer-closed')).toBeVisible({ timeout: OPENED_MS });
     await expect(seen(page, messages.composer)).toHaveCount(0);
     await expect(page.getByText(HELLO)).toHaveCount(0);
     await other.close();
   });
-
-  await test.step('once they go on, what waited arrives', async () => {
-    privateChats();
-    await expect
-      .poll(async () => (await me(a.page)).flags.protectedChats.enabled, { timeout: SWITCHED_MS })
-      .toBe(true);
-    await b.page.reload();
-    await a.page.reload();
-    await expect(bubble(a.page, WHILE_AWAY)).toBeVisible({ timeout: OPENED_MS * 2 });
-    await expect(seen(a.page, messages.composer)).toBeVisible();
-  });
-  for (const word of [HELLO, ANSWER, WHILE_AWAY]) {
+  for (const word of [HELLO, ANSWER, WHILE_AWAY, AFTER, AGAIN]) {
     expect(sent.filter((body) => body.includes(word))).toEqual([]);
   }
   for (const { context } of [a, b]) await context.close();
@@ -1441,9 +1433,9 @@ test('a page of the version before loads anew and loses nothing, alone and besid
   await newVersion(browser);
 });
 
-test('paused private chats stay readable and never turn into ordinary ones', async ({
+test('private chats go on when every switch of them is off, and never turn into ordinary ones', async ({
   browser,
 }) => {
   test.setTimeout(JOURNEY_MS);
-  await pause(browser);
+  await stayOpen(browser);
 });

@@ -1,10 +1,9 @@
 import { ApiError, newId } from '@citizenrun/shared';
-import type { ErrorCode, FlagState, SharedItem } from '@citizenrun/shared';
+import type { ErrorCode, SharedItem } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
 import { addressPendingShare, clearPendingShare, rememberRecipient } from '@/lib/share-handoff';
 import type { Href } from '@/lib/view-models/common.types';
@@ -18,8 +17,6 @@ import { nameErrorOf, pickOutcome, refusedName, refusedPeople } from './new-chat
 import type { NewChatStep, NewChatViewModel, SheetToast } from './new-chat.types';
 import { useChosenPeople } from './use-chosen-people';
 import { usePeopleSearch } from './use-people-search';
-
-const DMS_OPEN: FlagState = { enabled: true, message: null };
 
 /**
  * New chat, from the first press to the open chat: a direct message, a group with its people and its
@@ -37,14 +34,12 @@ export function useNewChatViewModel({
 }): NewChatViewModel {
   const client = useQueryClient();
   const router = useRouter();
-  const { me } = useMe();
   const groups = useGroupActions();
-  const dmsOpen = me?.flags.dmsOpen ?? DMS_OPEN;
   // As the list said when the sheet was opened: nothing in it comes or goes while it is.
   const [roomsOpen] = useState(() => joinsOpenIn(client));
   // Where only a direct message can begin there is nothing to choose.
   const [first] = useState<NewChatStep>(() =>
-    sharing !== null || (!roomsOpen && dmsOpen.enabled) ? 'direct' : 'choice',
+    sharing !== null || !roomsOpen ? 'direct' : 'choice',
   );
   const [step, setStep] = useState<NewChatStep>(first);
   const [toast, setToast] = useState<SheetToast | null>(null);
@@ -152,7 +147,6 @@ export function useNewChatViewModel({
     open,
     step,
     sharing: sharing !== null,
-    dmsOpen,
     roomsOpen,
     people,
     chosen,

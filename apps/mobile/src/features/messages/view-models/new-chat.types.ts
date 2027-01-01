@@ -1,4 +1,4 @@
-import type { ErrorCode, FlagState } from '@citizenrun/shared';
+import type { ErrorCode } from '@citizenrun/shared';
 
 import type { UserEntry } from '@/lib/view-models/common.types';
 
@@ -42,7 +42,6 @@ export type NewChatViewModel = {
   step: NewChatStep;
   /** Something of the app goes with the message: only a person can be chosen. */
   sharing: boolean;
-  dmsOpen: FlagState;
   /** False while no group can be made and no discussion joined: neither is offered. */
   roomsOpen: boolean;
   people: PeopleSearch;

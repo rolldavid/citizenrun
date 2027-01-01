@@ -173,7 +173,6 @@ const READY_DATA: InboxReady = {
   rooms: 'open',
   invited: 0,
   zone: 'America/New_York',
-  dmsOpen: { enabled: true, message: null },
   selectedId: null,
   inboxHref: '/chats',
   exploreHref: '/explore',
@@ -239,11 +238,6 @@ export const inboxFilterLoading: InboxViewModel = ready({
 export const inboxFilterFailed: InboxViewModel = ready({
   ...READY_DATA,
   chats: inbox([], 'group', 'moreFailed'),
-});
-
-export const inboxPaused: InboxViewModel = ready({
-  ...READY_DATA,
-  dmsOpen: { enabled: false, message: null },
 });
 
 // An "I'll help" thread is an ordinary row: the viewer's fixed first message, no answer yet.

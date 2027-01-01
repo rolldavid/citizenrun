@@ -15,6 +15,10 @@ import type { TestResponse } from './request.ts';
 export const openProtected = (enabled: boolean) =>
   getTestDb().execute(sql`update app_flags set enabled = ${enabled} where key = 'protected_chats'`);
 
+/** Turns every switch there is off. */
+export const closeEverySwitch = () =>
+  getTestDb().execute(sql`update app_flags set enabled = false`);
+
 /** That a request was refused with this code and its status. */
 export async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
   const body = await response.json<{ error?: { code: string } }>();

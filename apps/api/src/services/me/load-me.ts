@@ -28,9 +28,9 @@ import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
 import { waitingWayInOf } from '../auth/waiting-way-in.ts';
-import { readableState } from '../messages/readable.ts';
 import { noticeReaderOf } from '../notifications/reader.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
+import { isPartOpen } from '../protected/open.ts';
 import { loadLocationState } from './location-state.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -87,9 +87,10 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
 }
 
 /**
- * The user-facing kill switches, read only through the server flag helper and its 30-second cache, and
- * whether readable private messages are over, which is asked anew. `ai_screening_on`, the logging
- * switches and the notice rows are never sent.
+ * The user-facing kill switches, read only through the server flag helper and its 30-second cache. What
+ * is open of private chats is asked anew: no switch closes them again, and with them open the one of
+ * messages closes nothing, which an installed app of before is told by its own switch.
+ * `ai_screening_on`, the logging switches and the notice rows are never sent.
  */
 async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
   const flags = await flagsOf(deps).clientFlags();
@@ -97,16 +98,20 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
     enabled: flags[key].enabled,
     message: flags[key].message,
   });
+  const OPEN: FlagState = { enabled: true, message: null };
+  const part = async (key: 'protected_chats' | 'protected_files'): Promise<FlagState> =>
+    (await isPartOpen(deps.db, key)) ? OPEN : { enabled: false, message: state(key).message };
+  const chats = await part('protected_chats');
   return {
     signupsOpen: state('signups_open'),
     postingOpen: state('posting_open'),
     uploadsOpen: state('uploads_open'),
     webVideoOpen: state('web_video_open'),
-    dmsOpen: state('dms_open'),
+    dmsOpen: chats.enabled ? OPEN : state('dms_open'),
     sharesOpen: state('shares_open'),
-    protectedChats: state('protected_chats'),
-    protectedFiles: state('protected_files'),
-    protectedOnly: { enabled: (await readableState(deps.db)) !== 'taken', message: null },
+    protectedChats: chats,
+    protectedFiles: await part('protected_files'),
+    protectedOnly: { enabled: chats.enabled, message: null },
   };
 }
 

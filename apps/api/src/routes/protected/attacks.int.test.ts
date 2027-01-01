@@ -1461,14 +1461,11 @@ describe('somebody who was turned away', () => {
 });
 
 describe('a lost device', () => {
-  it('leaves its chats also while private messages are stopped', async () => {
+  it('leaves its chats whatever the switch of messages says, which stops no text either', async () => {
     const { ada, chat } = await chatting();
     await getTestDb().execute(sql`update app_flags set enabled = false where key = 'dms_open'`);
     try {
-      await refused(
-        await ada.post(`/chat-queues/${chat}/texts`, ada.text().body),
-        'protected_paused',
-      );
+      await ada.took(await ada.post(`/chat-queues/${chat}/texts`, ada.text().body));
       await ada.took(await ada.post(`/chat-queues/${chat}/changes`, changeOf(9)));
     } finally {
       await getTestDb().execute(sql`update app_flags set enabled = true where key = 'dms_open'`);
@@ -1579,7 +1576,7 @@ describe('readable messages', () => {
       await dee.post('/conversations', { userId: ada.account, message: readable() }),
     ];
     for (const answer of answers) {
-      await refused(answer, 'protected_paused');
+      await refused(answer, 'chat_protected');
     }
     expect(await stored()).toEqual([]);
     // What is there can still be looked at.

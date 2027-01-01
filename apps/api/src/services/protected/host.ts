@@ -15,9 +15,10 @@ import type { ProtectedHost } from '@citizenrun/messaging/server/protected';
 import { ApiError, assertNever, newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
+import { isPartOpen, partOpen } from './open.ts';
 import { sayableChecks } from './sayable.ts';
 import type { CheckedList } from './sayable.ts';
 
@@ -28,26 +29,19 @@ const WAKE_ONCE_SECONDS = 10;
 
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
-const isOn = (key: 'protected_chats' | 'protected_files' | 'dms_open'): SQL =>
-  // index: app_flags_pkey
-  sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
-
-/**
- * One switch opens it all; the switch of private messages stops starting and sending too, but not the
- * change that takes a lost device out.
- */
+/** What of private chats is open now. No switch of anything else stops a part of them. */
 function isOpen(part: Part): SQL {
   switch (part) {
     case 'protected_only':
     case 'protected_devices_open':
     case 'protected_changes_open':
-      return isOn('protected_chats');
     case 'protected_start_open':
     case 'protected_send_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
+      return partOpen('protected_chats');
     case 'protected_files_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
+      return partOpen('protected_files');
     case 'protected_groups_open':
+      return partOpen('protected_groups');
     case 'protected_recovery_open':
     case 'protected_reports_open':
       return sql`false`;
@@ -171,7 +165,7 @@ export function protectedOf(
 
 /** 503 protected_paused until private messages are encrypted ones. */
 export async function requireProtected(deps: Deps): Promise<void> {
-  if (!(await flagsOf(deps).isOn('protected_chats'))) {
+  if (!(await isPartOpen(deps.db, 'protected_chats'))) {
     throw new ApiError('protected_paused');
   }
 }
