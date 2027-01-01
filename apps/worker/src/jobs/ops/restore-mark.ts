@@ -1,4 +1,4 @@
-import { isRestoreMarkStuck } from '@citizenrun/db';
+import { isRestoreMarkStuck, restoreMarkMissedStart } from '@citizenrun/db';
 import type { Db, Enqueue } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 import { countRestoreMark } from '../../lib/restore-mark.ts';
@@ -16,18 +16,23 @@ type Deps = { db: Db; storage: { backups: Bucket }; enqueue: Enqueue; log: Logge
  * With each beat and as the worker starts (D-1200): makes sure that the database did not come back from a
  * backup, which is what opens private chats after a start of the database. Never fails the beat: while the
  * store of objects does not answer, what was open stays open and what was closed stays closed, and after
- * 15 minutes an email says that a restored database would not be noticed.
+ * 15 minutes an email says that a restored database would not be noticed. Where the worker itself was away
+ * when the database started again, an email asks whether it was put back, and nothing closes.
  */
 export async function keepRestoreMark({ db, storage, enqueue, log }: Deps): Promise<void> {
-  const alert = (kind: 'database_put_back' | 'restore_mark_stuck') =>
-    enqueue(
-      'ops.alert',
-      { kind, values: {} },
-      { throttle: { seconds: THROTTLE_SECONDS, key: kind } },
-    );
+  const alert = (
+    kind: 'database_put_back' | 'restore_mark_stuck' | 'worker_away_at_start',
+    values: Record<string, string> = {},
+  ) =>
+    enqueue('ops.alert', { kind, values }, { throttle: { seconds: THROTTLE_SECONDS, key: kind } });
   try {
     const signal = AbortSignal.timeout(STORE_TIMEOUT_MS);
+    const missed = await restoreMarkMissedStart(db);
     if (await countRestoreMark(db, storage.backups, signal)) {
+      if (missed !== null) {
+        log.warn('restore.worker_was_away');
+        await alert('worker_away_at_start', { lastCounted: missed.toISOString() });
+      }
       return;
     }
     log.error('restore.database_put_back');

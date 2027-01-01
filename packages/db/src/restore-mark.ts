@@ -8,9 +8,13 @@ import { restoreMark } from './schema/ops.ts';
 // is behind it. Private chats are closed from every start of the database until the worker has compared the
 // two, and after a restore until the reconciliation is through.
 
-/** This database since its last start. A restore never gives back the same: it starts a server or fills a new database. */
+/**
+ * This database since its last start. A restore never gives back the same: it starts a server, fills a new
+ * database, or makes the table anew.
+ */
 const databaseStart = sql`(extract(epoch from pg_postmaster_start_time())::text || ' '
-  || (select oid from pg_database where datname = current_database())::text)`;
+  || (select oid from pg_database where datname = current_database())::text || ' '
+  || 'restore_mark'::regclass::oid::text)`;
 
 /** Whether the mark was compared since the database started. */
 export const isMarkCompared: SQL = sql`exists (select 1 from restore_mark where database_start = ${databaseStart})`;
@@ -36,6 +40,32 @@ export async function readRestoreMark(
   return { mark: mark === null ? null : Number(mark), hasLists: row?.has ?? false };
 }
 
+/**
+ * When the mark was last counted, null before the first time. In a database that was put back that is before
+ * the backup, for nothing counts there until it is accepted.
+ */
+export async function restoreMarkCountedAt(db: Db | Tx): Promise<Date | null> {
+  // One row.
+  const [row] = await db.select({ at: restoreMark.updatedAt }).from(restoreMark);
+  return row?.at ?? null;
+}
+
+/**
+ * When the mark was last counted, if the database has started again since and that was more than 15 minutes
+ * ago: whoever counts was away, and would not know of a backup that was put back. Else null.
+ */
+export async function restoreMarkMissedStart(db: Db | Tx): Promise<Date | null> {
+  // One row.
+  const [row] = await db
+    .select({ at: restoreMark.updatedAt })
+    .from(restoreMark)
+    .where(
+      sql`${restoreMark.databaseStart} not in ('', ${databaseStart})
+          and ${restoreMark.updatedAt} < now() - interval '15 minutes'`,
+    );
+  return row?.at ?? null;
+}
+
 /** Whether the mark was last counted more than 15 minutes ago, or never. By the clock of the database alone. */
 export async function isRestoreMarkStuck(db: Db | Tx): Promise<boolean> {
   // One row.
@@ -45,6 +75,11 @@ export async function isRestoreMarkStuck(db: Db | Tx): Promise<boolean> {
     'objects',
   );
   return row?.is === true;
+}
+
+/** The row with which the count begins, not compared yet. Does nothing where there is one. */
+export async function beginRestoreMark(db: Db | Tx, mark: number): Promise<void> {
+  await db.insert(restoreMark).values({ id: 1, mark, databaseStart: '' }).onConflictDoNothing();
 }
 
 /** Writes the mark, never a lower one, and that it was compared since this start of the database. */

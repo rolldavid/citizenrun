@@ -205,6 +205,7 @@ export const OpsAlertKindSchema = z.enum([
   'key_log_dump_stale',
   'database_put_back',
   'restore_mark_stuck',
+  'worker_away_at_start',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 

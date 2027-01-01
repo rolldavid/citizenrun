@@ -1,4 +1,9 @@
-import { forgetRestoreMarkCompared, readRestoreMark, writeRestoreMark } from '@citizenrun/db';
+import {
+  beginRestoreMark,
+  forgetRestoreMarkCompared,
+  readRestoreMark,
+  writeRestoreMark,
+} from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { z } from 'zod';
 import { getObjectBytes, headObject, putObject } from './bucket-ops.ts';
@@ -42,6 +47,10 @@ export async function countRestoreMark(
     return false;
   }
   const next = mark === null ? (outside ?? 0) + 1 : Math.max(outside ?? 0, mark + 1);
+  if (mark === null) {
+    // Before the first object: else a worker that is cut off after it leaves a database that looks put back.
+    await beginRestoreMark(db, next - 1);
+  }
   const body = new TextEncoder().encode(JSON.stringify({ v: 1, mark: next }));
   await putObject(backups, RESTORE_MARK_KEY, body, { contentType: 'application/json' });
   await writeRestoreMark(db, next);

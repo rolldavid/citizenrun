@@ -216,6 +216,8 @@ export type ReconcileDeps = {
   compareNames: (options: ReconcileOptions) => Promise<ComparedNames | null>;
   /** Lets private chats open on this database, as far as their switches do. */
   acceptDatabase: () => Promise<void>;
+  /** When the restored database last counted its mark, null for one that never did. */
+  lastCounted: () => Promise<Date | null>;
   log: Logger;
   now: () => Date;
 };
@@ -254,6 +256,20 @@ export function isWhole({
   return (
     invalidEntries === 0 && shortLogComplete && deviceLists.gap === 0 && deviceLists.refused === 0
   );
+}
+
+/**
+ * The restore point is later than the last count of the mark, which is from before the backup: what the log
+ * says between the two would be passed over without a word. Nothing was read and nothing changed.
+ */
+export class SinceTooLateError extends Error {
+  override readonly name = 'SinceTooLateError';
+  readonly lastCounted: Date;
+
+  constructor(lastCounted: Date) {
+    super('The restore point is later than the backup.');
+    this.lastCounted = lastCounted;
+  }
 }
 
 /** A step threw; carries the step number and the error's class only, never its message. */
@@ -725,6 +741,10 @@ export async function runReconcile(
   deps: ReconcileDeps,
   options: ReconcileOptions,
 ): Promise<ReconcileReport> {
+  const lastCounted = await deps.lastCounted();
+  if (lastCounted !== null && options.since > lastCounted) {
+    throw new SinceTooLateError(lastCounted);
+  }
   const report = emptyReport(options);
   let step = 1;
   const setStep = (next: number): void => {

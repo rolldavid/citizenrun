@@ -10,6 +10,7 @@ import type {
 } from '../lib/replay.ts';
 import {
   REPLAY_KEEP_DAYS,
+  SinceTooLateError,
   noLists,
   parseReconcileArgs,
   parseScratchUrl,
@@ -110,7 +111,7 @@ function emptyWorld(): World {
   };
 }
 
-function harness(world: World, ring: KeyRing = RING) {
+function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = null) {
   const calls: Call[] = [];
   const lines: string[] = [];
   const record = (fn: string, ...args: unknown[]): void => {
@@ -212,7 +213,10 @@ function harness(world: World, ring: KeyRing = RING) {
   };
   const run = (options: Partial<ReconcileOptions> = {}) =>
     runReconcile(
-      { store, objects, keys: ring, compareNames, acceptDatabase, log, now: () => NOW },
+      {
+        ...{ store, objects, keys: ring, compareNames, acceptDatabase, log, now: () => NOW },
+        lastCounted: () => Promise.resolve(lastCounted),
+      },
       { since: SINCE, target: 'live', apply: true, ...options },
     );
   const named = (fn: string): Call[] => calls.filter((call) => call.fn === fn);
@@ -284,6 +288,32 @@ describe('parseScratchUrl', () => {
     expect(parseScratchUrl('not a url')).toBeNull();
     expect(parseScratchUrl('')).toBeNull();
     expect(parseScratchUrl('mysql://u:p@h/d')).toBeNull();
+  });
+});
+
+describe('a restore point after the backup', () => {
+  it('is refused before anything is read or changed, and the last count is named', async () => {
+    for (const [apply, target] of [
+      [false, 'live'],
+      [true, 'live'],
+      [true, 'scratch'],
+    ] as const) {
+      const last = new Date(SINCE.getTime() - 1);
+      const { calls, accepted, run } = harness(emptyWorld(), RING, last);
+      const refused = await run({ apply, target }).catch((error: unknown) => error);
+      expect(refused).toBeInstanceOf(SinceTooLateError);
+      expect(refused).toMatchObject({ lastCounted: last });
+      expect(calls).toEqual([]);
+      expect(accepted).toEqual([]);
+    }
+  });
+
+  it('is not one at the last count or before it, or where nothing was counted', async () => {
+    for (const last of [SINCE, new Date(SINCE.getTime() + MINUTE_MS), null]) {
+      const { accepted, run } = harness(emptyWorld(), RING, last);
+      await run();
+      expect(accepted).toHaveLength(1);
+    }
   });
 });
 
