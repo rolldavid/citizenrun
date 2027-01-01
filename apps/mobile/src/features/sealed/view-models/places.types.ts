@@ -48,14 +48,16 @@ export type RemovingPlace = {
 
 /** The question before the chats leave this place. */
 export type LeavingHere = {
-  /** 'keeping': the passkey is being made instead. */
-  state: PressState | 'keeping' | NoSecret;
+  /** 'keeping': the passkey is being made instead. 'waits': it cannot be done now, and goes by itself later. */
+  state: PressState | 'keeping' | 'waits' | NoSecret;
   /** The newest messages are kept nowhere else yet: known after the first answer, and asked about once more. */
   isBehind: boolean;
   onCancel: () => void;
   /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
   onKeep: (() => void) | null;
   onConfirm: () => void;
+  /** Takes the chats off this place alone. There only after it could not be taken off the list. */
+  onHere?: (() => void) | null;
 };
 
 export type PlacesReady = {

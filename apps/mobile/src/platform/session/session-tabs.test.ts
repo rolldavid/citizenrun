@@ -427,6 +427,21 @@ describe('the session of a browser over its tabs', () => {
       expect(reload).toHaveBeenCalled();
     });
 
+    it('a removal the server has not taken is carried out here as its person logs out', async () => {
+      const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+      databases.add(nameOf(A)).add(nameOf(B));
+      const { isRemoving, noteOpen, noteRemoving, noteSettled } =
+        await import('@/lib/private-chats-note');
+      noteOpen(A);
+      noteRemoving(A, true);
+      noteSettled(A);
+      expect(isRemoving(A)).toBe(true);
+      await tab.session.endLocal('logout');
+      await settled();
+      expect(databases).toEqual(new Set([nameOf(B)]));
+      expect(until(tab, A)).toBeUndefined();
+    });
+
     it('somebody else who signs in lets those of the person before run out', async () => {
       const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
       await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });

@@ -192,8 +192,9 @@ describe('keeping the chats with one', () => {
   });
 
   it('asks for a new sign-in where the server wants one, and goes on by itself', async () => {
-    const { way, window } = await passkeyOf();
+    const { way, window, chats } = await passkeyOf();
     window.keep.mockResolvedValueOnce({ kind: 'signInFirst', refusal: null });
+    const told = vi.mocked(chats.sync).mockClear();
     const sheet = vi.fn((done: (isSignedIn: boolean) => void) => {
       done(true);
     });
@@ -201,6 +202,13 @@ describe('keeping the chats with one', () => {
     await expect(way.make()).resolves.toBe('made');
     expect(sheet).toHaveBeenCalledTimes(1);
     expect(window.keep).toHaveBeenCalledTimes(2);
+    // The server refuses a passkey from a place it has not heard of in the new session.
+    expect(told).toHaveBeenCalledTimes(1);
+    const at = (mock: { mock: { invocationCallOrder: number[] } }, turn: number) =>
+      mock.mock.invocationCallOrder[turn] ?? 0;
+    expect(at(told, 0)).toBeGreaterThan(at(sheet, 0));
+    expect(at(told, 0)).toBeLessThan(at(window.keep, 1));
+    expect(chats.addPasskey).toHaveBeenCalledTimes(1);
   });
 
   it('says what the server wants of it, as often as another way is too new, and else asks once', async () => {
@@ -327,7 +335,7 @@ describe('taking something off the list', () => {
       now.devices = now.devices.map((one) => ({ ...one, isLeaving: one.isThis }));
       return Promise.reject(askedError('offline'));
     });
-    await expect(way.leave(true)).resolves.toBe('left');
+    await expect(way.leave(true)).resolves.toBe('waits');
     expect(way.now().keys?.leaving).toEqual([way.now().keys?.own]);
   });
 });

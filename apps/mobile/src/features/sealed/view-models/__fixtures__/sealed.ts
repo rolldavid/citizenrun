@@ -265,6 +265,7 @@ export const pages = {
   placesRemovingFailed: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'failed' } }),
   placesLeaving: page({ leaving: LEAVING }),
   placesLeavingFailed: page({ leaving: { ...LEAVING, state: 'failed' } }),
+  placesLeavingHere: page({ leaving: { ...LEAVING, state: 'waits', onHere: noop } }),
   placesLeavingBehind: page({ leaving: { ...LEAVING, isBehind: true } }),
   placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
   placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),

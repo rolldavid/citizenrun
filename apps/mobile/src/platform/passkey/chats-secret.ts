@@ -23,23 +23,41 @@ export class ChatsSecret {
   readonly #secret: PasskeySecret;
   #isThere = true;
   readonly #forget: () => void;
+  readonly #isFromElsewhere: boolean;
   readonly #madeAt = Date.now();
   readonly #timer: ReturnType<typeof setTimeout>;
 
-  /** `forget`: tells the module of a phone that nobody needs the bytes it keeps. */
-  constructor(secret: PasskeySecret, forget: () => void = () => undefined) {
+  /**
+   * `forget`: tells the module of a phone that nobody needs the bytes it keeps. `isFromElsewhere`: the
+   * passkey is on another device than this one.
+   */
+  constructor(
+    secret: PasskeySecret,
+    forget: () => void = () => undefined,
+    isFromElsewhere = false,
+  ) {
     this.#secret = secret;
     this.#forget = forget;
+    this.#isFromElsewhere = isFromElsewhere;
     this.#timer = setTimeout(() => {
       this.drop();
     }, SECRET_KEPT_MS);
   }
 
-  /** The first who asks gets it. Null: it was given, dropped, or is too old. */
-  take(): PasskeySecret | null {
+  get isFromElsewhere(): boolean {
+    return this.#isFromElsewhere;
+  }
+
+  /** How long it is still good for; 0 once it was given or dropped. */
+  get leftMs(): number {
     const age = Date.now() - this.#madeAt;
     // The timer stands still while the page does, and a clock that was set back says nothing.
-    if (age < 0 || age >= SECRET_KEPT_MS) this.drop();
+    return !this.#isThere || age < 0 ? 0 : Math.max(SECRET_KEPT_MS - age, 0);
+  }
+
+  /** The first who asks gets it. Null: it was given, dropped, or is too old. */
+  take(): PasskeySecret | null {
+    if (this.leftMs === 0 && this.#isThere) this.drop();
     clearTimeout(this.#timer);
     if (!this.#isThere) return null;
     this.#isThere = false;

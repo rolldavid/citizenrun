@@ -142,16 +142,16 @@ describe('storage keys', () => {
     const [person, toldUntil] = [CONVERSATION_ID, NOW.toISOString()];
     for (const value of [
       { person },
-      { person, asks: { passkey: null } },
-      { person, asks: { passkey: 'one' }, toldUntil, knowsMissing: true },
+      { person, answeredFor: toldUntil },
+      { person, answeredFor: toldUntil, toldUntil, knowsMissing: true },
     ]) {
       expect(isValid(value)).toBe(true);
     }
     for (const value of [
       {},
       { person: 'x' },
-      { person, asks: {} },
-      { person, asks: null },
+      { person, answeredFor: 'yesterday' },
+      { person, answeredFor: null },
       { person, toldUntil: 'yesterday' },
       { person, knowsMissing: false },
     ]) {

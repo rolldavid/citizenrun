@@ -25,7 +25,7 @@ import { sayBlocked } from '@/lib/block-words';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { asksPasskeys } from '@/lib/chats-questions';
 import { takeForChats } from '@/lib/chats-secret';
-import { openWithSignIn } from '@/lib/chats-unlock';
+import { askWithSignIn, dropOffer, openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import { isMadeHere } from '@/lib/made-here';
@@ -38,7 +38,13 @@ import {
   showPrivateChats,
 } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
-import { hasOnlyLooked, noteOnlyLooked, noteOpen, noteSettled } from '@/lib/private-chats-note';
+import {
+  hasOnlyLooked,
+  noteOnlyLooked,
+  noteOpen,
+  noteRemoving,
+  noteSettled,
+} from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
@@ -356,8 +362,8 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   stop();
   showPrivateChats({ status: 'opening' });
   noteOpen(account);
-  // Before anything is stored for it: what is stored then is no chats.
-  if (begins === 'looks') noteOnlyLooked(account, true);
+  // Before anything is stored for it: what a mere look stores is no chats.
+  noteOnlyLooked(account, begins === 'looks');
   const isFresh = begins === 'fresh';
   const parts = privateCore.parts(account);
   const listeners = new Set<() => void>();
@@ -456,6 +462,11 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
           isStillHere,
         })
       : null;
+  passkey?.onChange(() => {
+    const { keys } = passkey.now();
+    if (isOver || keys === null) return;
+    noteRemoving(account, keys.own !== null && keys.leaving?.includes(keys.own) === true);
+  });
   const waiting = tryWaiting(account, chats, () => {
     refreshConversationLists(queryClient.get(), null);
   });
@@ -484,6 +495,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   /** They are here now, or are not any more. */
   const placeIs = ({ state }: ThisDevice): void => {
     const place = state === 'new' ? 'elsewhere' : 'here';
+    if (place === 'here' && passkey !== null) dropOffer(passkey);
     if (isOver || begins !== 'looks' || open.place === place) return;
     open = { ...open, place };
     noteOnlyLooked(account, place === 'elsewhere');
@@ -518,6 +530,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   const stopSession = onSessionEnd(stop);
   end = () => {
     isOver = true;
+    if (passkey !== null) dropOffer(passkey);
     waiting.stop();
     stopFocus();
     stopOnline();
@@ -553,7 +566,9 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     waiting.look();
     show();
     if (secret !== null && passkey !== null && isNew && device?.hasOthers === true) {
-      openWithSignIn(passkey, account, () => passkey.openWith(secret));
+      const openWith = (): ReturnType<typeof passkey.openWith> => passkey.openWith(secret);
+      if (secret.isFromElsewhere) askWithSignIn(passkey, secret, openWith);
+      else openWithSignIn(passkey, account, openWith);
     } else secret?.drop();
     sync();
   })();

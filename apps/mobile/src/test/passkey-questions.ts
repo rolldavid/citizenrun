@@ -84,7 +84,8 @@ export function chatsWithPasskeys(
     comeBack: vi.fn<PasskeyQuestions['comeBack']>(({ secret }) => {
       note(secret);
       if (now.touched === null) return Promise.reject(askedError('archive_damaged'));
-      now.device = { ...now.device, state: 'active' };
+      const until = Math.floor(Date.now() / 1_000) + 3_600;
+      now.device = { ...now.device, state: 'active', returned: { until, passkey: now.touched } };
       return Promise.resolve({ passkey: now.touched });
     }),
     addPasskey: vi.fn<PasskeyQuestions['addPasskey']>(async ({ secret }) => {
@@ -107,7 +108,10 @@ export function chatsWithPasskeys(
       return null;
     }),
     leave: vi.fn<PasskeyQuestions['leave']>(() => Promise.resolve(null)),
-    settleReturn: vi.fn<PasskeyQuestions['settleReturn']>(() => Promise.resolve(null)),
+    settleReturn: vi.fn<PasskeyQuestions['settleReturn']>(() => {
+      now.device = { ...now.device, returned: null };
+      return Promise.resolve(null);
+    }),
     seeCopy: vi.fn<PasskeyQuestions['seeCopy']>(() =>
       now.device.state === 'new'
         ? Promise.reject(askedError('device_not_active'))

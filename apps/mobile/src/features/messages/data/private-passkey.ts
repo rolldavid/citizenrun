@@ -76,6 +76,8 @@ export function standingOf(
           : changesFrom !== null
             ? { until: isoOf(changesFrom), isThis: false }
             : null,
+      returned:
+        returned === null ? null : { until: isoOf(returned.until), passkey: returned.passkey },
     },
     copy: { isBehind: copy.isBehind, isDamaged: copy.isDamaged },
   };
@@ -244,6 +246,8 @@ export function createPrivatePasskey({
         if (signIns > 0 && touched.refusal === null) throw new Error('generic');
         // Who closes that sheet has closed the window before it opened.
         if (!(await signInFirst(touched.refusal))) return 'closed';
+        // The server knows this place in the new session only once it has heard of it.
+        await chats.sync(null);
         touched = await keep();
       }
       if (touched.kind !== 'given') return touched.kind;
@@ -280,6 +284,7 @@ export function createPrivatePasskey({
         await read().catch(() => undefined);
         const own = standing.keys?.own ?? null;
         if (own === null || !isGoing(own)) throw error;
+        return 'waits';
       }
       return 'left';
     },

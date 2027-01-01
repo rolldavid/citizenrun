@@ -56,6 +56,8 @@ const Made = z.object({
   }),
 }) satisfies z.ZodType<PasskeyRegistration>;
 
+const Where = z.object({ authenticatorAttachment: z.unknown() });
+
 const known = (passkeys: PasskeyRequest['passkeys']): object[] =>
   passkeys.map(({ id, transports }) => ({ type: 'public-key', id, transports }));
 
@@ -64,13 +66,23 @@ function codeOf(error: unknown): unknown {
   return typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
 }
 
-function secretOf(windows: PhoneWindows, { secret }: Given): ChatsSecret | null {
+/** Whether the system says that the passkey is on another device. */
+function isFromElsewhere(answer: string): boolean {
+  try {
+    return Where.parse(JSON.parse(answer)).authenticatorAttachment === 'cross-platform';
+  } catch {
+    return false;
+  }
+}
+
+function secretOf(windows: PhoneWindows, { answer, secret }: Given): ChatsSecret | null {
   if (secret === null) return null;
   const { id } = secret;
-  return new ChatsSecret({ type: 'asked', id }, () => {
+  const forget = (): void => {
     // Where it fails the module wipes it after its two minutes.
     windows.forgetPasskey(id).catch(() => undefined);
-  });
+  };
+  return new ChatsSecret({ type: 'asked', id }, forget, isFromElsewhere(answer));
 }
 
 async function makeWith(
