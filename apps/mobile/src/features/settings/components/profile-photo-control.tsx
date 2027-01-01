@@ -10,6 +10,7 @@ import type { AvatarProps } from '@/ui/components/avatar';
 import { Button } from '@/ui/components/button';
 import { Notice } from '@/ui/components/notice';
 import { Progress } from '@/ui/components/progress';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
@@ -107,9 +108,11 @@ export function ProfilePhotoControl({
       )}
       {me.avatarPending ? (
         <View style={PENDING}>
-          <Text role="caption" tone="secondary">
-            {t('profile:own.avatarPending')}
-          </Text>
+          <Tag
+            variant="outline"
+            label={t('profile:own.avatarPending')}
+            said={t('profile:own.avatarPendingSaid')}
+          />
         </View>
       ) : null}
       {photo.status === 'uploading' ? (

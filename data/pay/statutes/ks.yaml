@@ -194,3 +194,43 @@ entries:
       citation: 'K.S.A. 22a-106(b)'
     hours_per_week: null
     note: null
+  - key: ks-conservation-district-supervisor-unpaid
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch02/002_019_0007.html
+      quote: 'A supervisor shall receive no compensation for services, but may be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of duties.'
+      citation: 'K.S.A. 2-1907'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Kansas conservation district supervisors serve without compensation; reimbursement of necessary expenses is permitted.'
+  - key: ks-watershed-district-directors-unpaid
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: '\bwatershed\b'
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch24/024_012_0010.html
+      quote: 'Such directors shall serve without compensation'
+      citation: 'K.S.A. 24-1210'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Kansas Watershed District Act directors serve without compensation (does not apply to drainage districts).'

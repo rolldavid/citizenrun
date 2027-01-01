@@ -5,8 +5,6 @@ import { formatDate, localDateTimeIn } from '@citizenrun/shared';
  * changes changes one line.
  */
 export const SEALED = {
-  /** The devices one account may use. */
-  devicesMost: 5,
   /** The people of a private group. */
   groupMost: 1_000,
   /** More members than this are searched, and drawn as they come into view. */

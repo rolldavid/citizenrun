@@ -78644,6 +78644,42 @@
   fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: az-nyt-2024-precincts
+  kind: dataset
+  name: Arizona 2024 precinct boundaries and labels
+  publisher: The New York Times (2024 precinct map compilation)
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/AZ-precincts-with-results.geojson.gz
+  terms_url: https://github.com/nytimes/presidential-precinct-map-2024
+  terms_read_on: 2026-12-31
+  basis: 'Publicly distributed 2024 precinct label and boundary compilation built from official Arizona county precinct boundaries. Only county FIPS codes, precinct GEOID labels, and polygon boundaries are extracted; election vote totals are ignored.'
+  licence_spdx: null
+  attribution: The New York Times, 2024 Presidential Precinct Map (Arizona precinct labels and boundaries)
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: AZ
+  notes: '1,694 polygon precincts across all 15 Arizona counties (zero null geometries, zero duplicate keys). Replaces 2020 Census VTDs across Arizona so Maricopa, Pima, Pinal, Cochise, Yuma, Gila, La Paz, and Greenlee precinct committeemen match current precinct boundaries.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nj-nyt-2024-precincts
+  kind: dataset
+  name: New Jersey 2024 precinct boundaries and labels (20 non-Sussex counties)
+  publisher: The New York Times (2024 precinct map compilation)
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/NJ-precincts-with-results.geojson.gz
+  terms_url: https://github.com/nytimes/presidential-precinct-map-2024
+  terms_read_on: 2026-12-31
+  basis: 'Publicly distributed 2024 precinct label and boundary compilation built from official New Jersey county election district boundaries. Only county FIPS codes, precinct GEOID labels, and polygon boundaries are extracted; election vote totals are ignored.'
+  licence_spdx: null
+  attribution: The New York Times, 2024 Presidential Precinct Map (New Jersey precinct labels and boundaries)
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  state: NJ
+  notes: '6,266 polygon election districts across 20 New Jersey counties (excluding Sussex County 34037, which retains its reviewed 119-district clerk quota). Replaces 2020 Census VTDs across those 20 counties.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: mt-msl-precincts
   kind: dataset
   name: Montana 2026 voting precinct boundaries and labels
@@ -88706,3 +88742,21 @@
   notes: 'Discovers and parses county-published Indiana Form CAN-17 small-town candidate filings from August 1 onward across counties with small town councils omitted from the state list, gracefully handling no-election towns and stripping personal addresses.'
   cadence: daily
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: discovered-official-pay-schedules
+  kind: dataset
+  name: 'Official Municipal and County Elected-Official Pay Schedules (HTML and PDF)'
+  publisher: 'U.S. Municipal and County Governments (Verified Official Compensation Schedules)'
+  url: https://www.census.gov/programs-surveys/gus.html
+  terms_url: https://www.census.gov/about/policies.html
+  terms_read_on: 2026-12-31
+  basis: 'Public government compensation ordinances, resolutions, and published salary schedules on official municipal and county government websites (HTML and direct PDF), fetched strictly via robots-compliant crawl requests with zero PII retention.'
+  licence_spdx: null
+  attribution: 'U.S. Municipal and County Governments'
+  robots_checked_on: 2026-12-31
+  ci_status: unknown
+  fetch_class: crawl
+  notes: 'Reads verified official municipal and county elected-official compensation HTML pages and direct PDFs indexed in data/discovered/exa-civic-lanes.json (city_elected_pay and county_elected_pay), stopping per host on robots disallow or 403/429 responses, rejecting proposed/draft schedules, and stripping all inline PII in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+  credit: false

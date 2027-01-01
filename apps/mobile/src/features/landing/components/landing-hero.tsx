@@ -1,5 +1,6 @@
 import { BRAND, typeRoles } from '@citizenrun/shared';
 import { landingWide, landingWords } from '@citizenrun/shared/landing';
+import { keepEnd } from '@citizenrun/shared/pages/keep-end';
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,14 +17,13 @@ import { TextGrow } from '@/ui/components/text-grow';
 import { ZipField } from '@/ui/components/zip-field';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, rule, size, space, wordsFrom } from '@/ui/tokens';
 import type { TypeRole } from '@/ui/typography';
 
 import type { Line } from '../scene/quiet';
 import type { WideFrame } from '../scene/wide/frame';
 import type { LandingViewModel } from '../view-models/landing.types';
 
-import { keepEnd } from './keep-end';
 import { LANDING_TEST_IDS } from './landing-test-ids';
 import { sizeOn } from './stage';
 import type { Stage } from './stage';
@@ -38,7 +38,8 @@ const BAR: ViewStyle = {
   justifyContent: 'space-between',
   gap: space.x2,
 };
-const NAV: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+// It gives way in a narrow window, so its ways go on under each other and none is cut off.
+const NAV: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, gap: space.x2 };
 /** A way in at the top of a wide window. */
 const NAV_LINK: ViewStyle = {
   justifyContent: 'center',
@@ -127,7 +128,7 @@ export function LandingHero({
   onEnd: (end: number) => void;
 }): JSX.Element {
   const { t } = useTranslation(['landing', 'common']);
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, width } = useBreakpoint();
   const insets = useSafeAreaInsets();
   // What is typed stays in memory and goes to the view-model alone.
   const [zip, setZip] = useState('');
@@ -136,7 +137,8 @@ export function LandingHero({
   const { hero } = landingWide;
   const side =
     stage === null ? size.landing.side[breakpoint] : stage.left + landingWide.left * stage.scale;
-  const titleRole = TITLES[breakpoint];
+  // A page enlarged past what holds its longest word whole takes the smaller step.
+  const titleRole = width < wordsFrom.heroHeadline ? 'display' : TITLES[breakpoint];
   const lineRole = breakpoint === 'compact' ? 'leadStrong' : 'title';
   const grown = (role: TypeRole, at: readonly [number, number]): number =>
     stage === null ? 1 : sizeOn(stage, at) / typeRoles[role].size;

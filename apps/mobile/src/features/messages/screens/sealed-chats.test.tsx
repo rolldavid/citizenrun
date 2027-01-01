@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import type { ComponentProps, ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadSealedParts } from '@/features/sealed';
@@ -10,6 +10,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import { GroupSheet } from '../components/group-sheet';
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 import { RemoveMessageDialog } from '../components/thread-dialogs';
+import type * as threadList from '../components/thread-list';
 import * as groups from '../view-models/group.fixtures';
 import * as inboxes from '../view-models/inbox.fixtures';
 import * as rooms from '../view-models/room.fixtures';
@@ -30,6 +31,18 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('a drawing of the app loads no asset');
   },
 }));
+/** How often the list of a thread was asked to show its newest message. */
+const list = vi.hoisted(() => ({ toEnd: 0 }));
+vi.mock('../components/thread-list', async (importActual) => {
+  const actual = await importActual<typeof threadList>();
+  return {
+    ...actual,
+    ThreadList: (props: ComponentProps<typeof actual.ThreadList>): ReactElement => {
+      list.toEnd = props.scrollToEndRequest;
+      return <actual.ThreadList {...props} />;
+    },
+  };
+});
 vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 
 const NOW = new Date('2026-11-16T17:00:00.000Z');
@@ -138,7 +151,7 @@ describe('a private chat of two', () => {
         }),
       }),
     );
-    expect(text()).toContain("Dana's numbers have changed.");
+    expect(text()).toContain("Dana's encryption has changed.");
     const button = screen.getByRole('button', { name: 'Compare with Dana' });
     fireEvent.click(button);
     expect(onCompare).toHaveBeenCalledTimes(1);
@@ -335,8 +348,14 @@ describe('deleting in a private chat', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete conversation' }));
     const dialog = await screen.findByTestId('messages.delete-dialog');
     expect(dialog.textContent).toContain('It is deleted for you. Dana Okafor keeps theirs.');
+    const before = list.toEnd;
     press('messages.delete-confirm');
     expect(onDeleteConversation).toHaveBeenCalledOnce();
+    await waitFor(() => {
+      expect(screen.queryByTestId('messages.delete-dialog')).toBeNull();
+    });
+    // Where a text came in at that moment the chat stays, and the text is in view.
+    expect(list.toEnd).toBe(before + 1);
   });
 
   it('says of a removed message nothing of a report that would hold it', async () => {
@@ -355,10 +374,10 @@ describe('the list of chats', () => {
     ['sync', inboxes.inboxSealSync],
     ['added', inboxes.inboxSealAdded],
     ['replaced', inboxes.inboxSealReplaced],
-    ['recovery', inboxes.inboxSealRecovery],
-  ])('has one line at a time for %s', async (_name, vm) => {
+    ['recovery', inboxes.inboxSealRecovery, 'unlock.card'],
+  ])('has one line at a time for %s', async (_name, vm, id = 'sealed.card') => {
     await draw(<InboxScreenView vm={vm} />);
-    expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);
+    expect(screen.getAllByTestId(id)).toHaveLength(1);
   });
 
   it('names no other device while none can be connected', async () => {

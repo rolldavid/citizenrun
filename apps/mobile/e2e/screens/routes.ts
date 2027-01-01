@@ -4226,6 +4226,12 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-account-with-chats',
+    path: '/dev/screens/settings-account/accountWithChats',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
+  },
+  {
     id: 'settings-account-logout-all-dialog',
     path: '/dev/screens/settings-account/accountWithEmail',
     auth: 'none',
@@ -4264,6 +4270,146 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-privacy-privacy-stale',
     path: '/dev/screens/settings-privacy/privacyStale',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places',
+    path: '/dev/screens/settings-private-chats/places',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-phone',
+    path: '/dev/screens/settings-private-chats/placesPhone',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-one',
+    path: '/dev/screens/settings-private-chats/placesOne',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-five',
+    path: '/dev/screens/settings-private-chats/placesFive',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-unsure',
+    path: '/dev/screens/settings-private-chats/placesUnsure',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-waiting',
+    path: '/dev/screens/settings-private-chats/placesWaiting',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-removing',
+    path: '/dev/screens/settings-private-chats/placesRemoving',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-removing-passkey',
+    path: '/dev/screens/settings-private-chats/placesRemovingPasskey',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-removing-busy',
+    path: '/dev/screens/settings-private-chats/placesRemovingBusy',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-removing-failed',
+    path: '/dev/screens/settings-private-chats/placesRemovingFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving',
+    path: '/dev/screens/settings-private-chats/placesLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-failed',
+    path: '/dev/screens/settings-private-chats/placesLeavingFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-unkept',
+    path: '/dev/screens/settings-private-chats/placesLeavingUnkept',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-unkept-failed',
+    path: '/dev/screens/settings-private-chats/placesLeavingUnkeptFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-camera',
+    path: '/dev/screens/settings-private-chats/scanCamera',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-asking',
+    path: '/dev/screens/settings-private-chats/scanAsking',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-blocked',
+    path: '/dev/screens/settings-private-chats/scanBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-no-camera',
+    path: '/dev/screens/settings-private-chats/scanNoCamera',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-old',
+    path: '/dev/screens/settings-private-chats/scanOld',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-other',
+    path: '/dev/screens/settings-private-chats/scanOther',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-failed',
+    path: '/dev/screens/settings-private-chats/scanFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-question',
+    path: '/dev/screens/settings-private-chats/scanQuestion',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-question-busy',
+    path: '/dev/screens/settings-private-chats/scanQuestionBusy',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-scan-done',
+    path: '/dev/screens/settings-private-chats/scanDone',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-loading',
+    path: '/dev/screens/settings-private-chats/placesLoading',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-error',
+    path: '/dev/screens/settings-private-chats/placesError',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-offline',
+    path: '/dev/screens/settings-private-chats/placesOffline',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-stale',
+    path: '/dev/screens/settings-private-chats/placesStale',
     auth: 'none',
   },
   {
@@ -6461,6 +6607,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-five-x130',
+    path: '/dev/screens/settings-private-chats/placesFive?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'settings-export-export-none-x130',
     path: '/dev/screens/settings-export/exportNone?textScale=1.3',
     auth: 'none',
@@ -7560,7 +7711,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxFilterFailed',
     auth: 'none',
   },
-  { id: 'messages-inbox-added', path: '/dev/screens/messages/inboxAdded', auth: 'none' },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
   { id: 'messages-inbox-soon', path: '/dev/screens/messages/inboxSoon', auth: 'none' },
   { id: 'messages-inbox-soon-empty', path: '/dev/screens/messages/inboxSoonEmpty', auth: 'none' },
@@ -7588,6 +7738,21 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'messages-inbox-seal-sync', path: '/dev/screens/messages/inboxSealSync', auth: 'none' },
   { id: 'messages-inbox-seal-added', path: '/dev/screens/messages/inboxSealAdded', auth: 'none' },
   {
+    id: 'messages-inbox-seal-added-phone',
+    path: '/dev/screens/messages/inboxSealAddedPhone',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-added-removing',
+    path: '/dev/screens/messages/inboxSealAddedRemoving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-added-removed',
+    path: '/dev/screens/messages/inboxSealAddedRemoved',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-replaced',
     path: '/dev/screens/messages/inboxSealReplaced',
     auth: 'none',
@@ -7607,32 +7772,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSealRecovery',
     auth: 'none',
   },
-  { id: 'messages-inbox-sync-code', path: '/dev/screens/messages/inboxSyncCode', auth: 'none' },
+  { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
+  { id: 'messages-inbox-fresh-busy', path: '/dev/screens/messages/inboxFreshBusy', auth: 'none' },
   {
-    id: 'messages-inbox-sync-code-passkey',
-    path: '/dev/screens/messages/inboxSyncCodePasskey',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-sync-code-making',
-    path: '/dev/screens/messages/inboxSyncCodeMaking',
-    auth: 'none',
-  },
-  {
-    id: 'messages-inbox-sync-refused',
-    path: '/dev/screens/messages/inboxSyncRefused',
-    auth: 'none',
-  },
-  { id: 'messages-inbox-sync-broken', path: '/dev/screens/messages/inboxSyncBroken', auth: 'none' },
-  {
-    id: 'messages-inbox-sync-connected',
-    path: '/dev/screens/messages/inboxSyncConnected',
-    auth: 'none',
-  },
-  { id: 'messages-inbox-sync-fresh', path: '/dev/screens/messages/inboxSyncFresh', auth: 'none' },
-  {
-    id: 'messages-inbox-sync-fresh-busy',
-    path: '/dev/screens/messages/inboxSyncFreshBusy',
+    id: 'messages-inbox-fresh-broken',
+    path: '/dev/screens/messages/inboxFreshBroken',
     auth: 'none',
   },
   { id: 'messages-inbox-asked', path: '/dev/screens/messages/inboxAsked', auth: 'none' },
@@ -8143,6 +8287,152 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-help-candidate',
     path: '/dev/screens/messages-id/threadHelpCandidate',
+    auth: 'none',
+  },
+  // The way into private chats: the sheet at the first one, the locked list and the quiet card.
+  {
+    id: 'chats-encrypted-person',
+    path: '/dev/screens/chats-encrypted/askPerson',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-person-x130',
+    path: '/dev/screens/chats-encrypted/askPerson?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-group',
+    path: '/dev/screens/chats-encrypted/askGroup',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-busy',
+    path: '/dev/screens/chats-encrypted/askBusy',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-failed',
+    path: '/dev/screens/chats-encrypted/askFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-long-name',
+    path: '/dev/screens/chats-encrypted/askLongName',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked',
+    path: '/dev/screens/chats-locked/lockedChats',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-plain',
+    path: '/dev/screens/chats-locked/lockedPlain',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-code',
+    path: '/dev/screens/chats-locked/lockedCode',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-code-x130',
+    path: '/dev/screens/chats-locked/lockedCode?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-code-making',
+    path: '/dev/screens/chats-locked/lockedCodeMaking',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-busy',
+    path: '/dev/screens/chats-locked/lockedBusy',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-failed',
+    path: '/dev/screens/chats-locked/lockedFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-opening',
+    path: '/dev/screens/chats-locked/lockedOpening',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-start-over',
+    path: '/dev/screens/chats-locked/lockedStartOver',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-starting-over',
+    path: '/dev/screens/chats-locked/lockedStartingOver',
+    auth: 'none',
+  },
+  {
+    id: 'chats-keep-chats',
+    path: '/dev/screens/chats-keep/keepChats',
+    auth: 'none',
+  },
+  {
+    id: 'chats-keep-email',
+    path: '/dev/screens/chats-keep/keepEmail',
+    auth: 'none',
+  },
+  {
+    id: 'chats-keep-email-x130',
+    path: '/dev/screens/chats-keep/keepEmail?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-one',
+    path: '/dev/screens/chats-still/stillOne',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-five',
+    path: '/dev/screens/chats-still/stillFive',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing',
+    path: '/dev/screens/chats-still/stillRemoving',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing-passkey',
+    path: '/dev/screens/chats-still/stillRemovingPasskey',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing-busy',
+    path: '/dev/screens/chats-still/stillRemovingBusy',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-removing-failed',
+    path: '/dev/screens/chats-still/stillRemovingFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-leaving',
+    path: '/dev/screens/chats-still/stillLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-offline',
+    path: '/dev/screens/chats-still/stillOffline',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-hour-over',
+    path: '/dev/screens/chats-still/stillHourOver',
+    auth: 'none',
+  },
+  {
+    id: 'chats-still-five-x130',
+    path: '/dev/screens/chats-still/stillFive?textScale=1.3',
     auth: 'none',
   },
   { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },

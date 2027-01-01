@@ -41,6 +41,7 @@ import {
   readOkCtaoTreasurers,
 } from '../../../sources/state-local-rosters/ok-ctao-treasurers.ts';
 import {
+  DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS,
   OK_SCHOOL_AUDITS,
   readOkSchoolAudits,
 } from '../../../sources/audit-rosters/ok-school-audits.ts';
@@ -49,6 +50,7 @@ import {
   readWaterRegisterState,
 } from '../../../sources/state-local-rosters/water-register.ts';
 import {
+  DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS,
   OK_OPA_BUDGET_NOTICES,
   OK_SAI_TOWN_BUDGETS,
   readOkOpaBudgetNotices,
@@ -72,10 +74,16 @@ export const READERS: readonly DirectoryReader[] = [
   [OK_SEB_COUNTY_OFFICERS.key, (ctx) => readOkSebCountyOfficers(ctx)],
   [OK_SEB_JUDGES.key, (ctx) => readOkSebJudges(ctx)],
   [OK_WATER_REGISTER.key, (ctx) => readWaterRegisterState(ctx, 'OK')],
-  [OK_SAI_TOWN_BUDGETS.key, (ctx) => readOkSaiTownBudgets(ctx)],
+  [
+    OK_SAI_TOWN_BUDGETS.key,
+    (ctx) => readOkSaiTownBudgets(ctx, { maxReports: DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS }),
+  ],
   [OK_OPA_BUDGET_NOTICES.key, (ctx) => readOkOpaBudgetNotices(ctx)],
   [OK_SWODA_DIRECTORY.key, (ctx) => readOkSwodaDirectory(ctx)],
-  [OK_SCHOOL_AUDITS.key, (ctx) => readOkSchoolAudits(ctx)],
+  [
+    OK_SCHOOL_AUDITS.key,
+    (ctx) => readOkSchoolAudits(ctx, { maxReports: DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS }),
+  ],
 ];
 
 export const GATED_READERS: readonly string[] = [...okCounties.map((s) => s.key)];

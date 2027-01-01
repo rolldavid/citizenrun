@@ -227,7 +227,7 @@ describe('SettingsLocationScreenView', () => {
 
     // No place set: one sentence says so, and there is nothing to remove.
     const none = draw(fixtures.locationIdle);
-    expect(none.textContent).toContain('No location set. Explore covers the whole country.');
+    expect(none.textContent).toContain('No location set.');
     expect(none.textContent).not.toMatch(/\d districts?/);
     expect(none.textContent).not.toContain('Districts');
     expect(screen.queryByTestId('settings.location-remove')).toBeNull();

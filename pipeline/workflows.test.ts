@@ -2899,7 +2899,7 @@ describe('pipeline-results.yml', () => {
       const minutes = entry['timeout-minutes'];
       expect(Number.isInteger(minutes) && minutes > 0 && minutes <= 360, id).toBe(true);
     }
-    expect(job(results, 'plan')['timeout-minutes']).toBe(15);
+    expect(job(results, 'plan')['timeout-minutes']).toBe(45);
     expect(job(results, 'results')['timeout-minutes']).toBe(360);
     expect(job(results, 'history')['timeout-minutes']).toBe(360);
     expect(job(results, 'browser-exports')['timeout-minutes']).toBe(120);

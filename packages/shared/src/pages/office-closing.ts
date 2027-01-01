@@ -1,21 +1,20 @@
-import {
-  assertNever,
-  deadlineFlag,
-  formatLocalTime,
-  officeFilingStanding,
-  sentOrNull,
-} from '@citizenrun/shared';
-import type { FilingStanding, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { deadlineDate } from '@citizenrun/shared/pages/filing-words';
-import type { CardContext } from '@citizenrun/cards';
-
-import type { ClosingInput } from '@/ui/components/deadline-line';
+import { assertNever } from '../errors.ts';
+import { formatLocalTime } from '../i18n/format/local-time.ts';
+import type { TFunction } from '../i18n/format/t-function.ts';
+import type { OfficeSummary } from '../schemas/index.ts';
+import { deadlineFlag } from '../text/deadline-label.ts';
+import { sentOrNull } from '../text/sent-or-null.ts';
+import { officeFilingStanding } from '../time/filing-standing.ts';
+import type { FilingStanding } from '../time/filing-standing.ts';
+import type { ClosingInput } from './closing-words.ts';
+import { deadlineDate } from './filing-words.ts';
+import type { PageCtx } from './words.ts';
 
 /** A flag stands before the closing date from this many days left down. */
 const FLAG_FROM_DAYS = 7;
 
 /** Writes a day of the office's calendar. */
-type DayWords = (date: string, zone: string | null, ctx: CardContext) => string;
+type DayWords = (date: string, zone: string | null, ctx: PageCtx) => string;
 
 export type OfficeClosing = {
   /** Where filing stands: the one decision every row, card and page takes. */
@@ -34,7 +33,7 @@ export type OfficeClosing = {
 export function officeClosing(
   office: OfficeSummary,
   t: TFunction,
-  ctx: CardContext,
+  ctx: PageCtx,
   day: DayWords = deadlineDate,
 ): OfficeClosing {
   const standing = officeFilingStanding(office, ctx.now);

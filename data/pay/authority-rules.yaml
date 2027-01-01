@@ -960,8 +960,10 @@ rules:
     who_sets_summary: set by the board
     citation: K.S.A. 72-1137
     source_url: https://www.ksrevisor.gov/statutes/chapters/ch72/072_011_0037.html
-    quote: null
-    verified: plan_verified
+    quote:
+      Members of a board of education of a school district may receive compensation from the school
+      district for the work and duties performed by such board members.
+    verified: official_text
     open_offices_answered: 308
     note: null
   - key: ks-special-district-cemetery-no-pay-law
@@ -1020,8 +1022,10 @@ rules:
     who_sets_summary: the township board
     citation: K.S.A. 80-207
     source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_002_0007.html
-    quote: null
-    verified: plan_verified
+    quote:
+      Members of the township board shall receive compensation for their services while actually and
+      necessarily conducting township business.
+    verified: official_text
     open_offices_answered: 3636
     note: null
   - key: ky-city
@@ -1769,8 +1773,11 @@ rules:
     who_sets_summary: set by the county commissioners
     citation: G.S. 115C-38
     source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-38.html
-    quote: null
-    verified: plan_verified
+    quote:
+      The tax-levying authority for a local school administrative unit may, under the procedures of
+      G.S. 153A-92, fix the compensation and expense allowances paid members of the board of
+      education of that local school administrative unit.
+    verified: official_text
     open_offices_answered: 116
     note: null
   - key: nd-city
@@ -1919,8 +1926,10 @@ rules:
     who_sets_summary: the town board, at its yearly meeting
     citation: Neb. Rev. Stat. 23-260, 23-224
     source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-260
-    quote: null
-    verified: plan_verified
+    quote:
+      The members of the town board shall be entitled to a per diem as fixed by the town board at
+      its annual meeting.
+    verified: official_text
     open_offices_answered: 321
     note: null
   - key: nh-county-board
@@ -2311,8 +2320,9 @@ rules:
     who_sets_summary: stipend at most $500 a month, raised with prices
     citation: ORS 332.018(3)
     source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors332.html
-    quote: null
-    verified: plan_verified
+    quote: A district school board may choose to provide each director who is a voting member of the
+      board with a stipend in an amount determined by the board, not to exceed $500 per month
+    verified: official_text
     open_offices_answered: 206
     note: null
   - key: or-special-district-cemeter
@@ -2628,8 +2638,12 @@ rules:
     who_sets_summary: at most $166 a day
     citation: 13-8-37
     source_url: https://sdlegislature.gov/Statutes/13-8-37
-    quote: null
-    verified: plan_verified
+    quote:
+      Each local school board shall set the amount of per diem that each member of that local school
+      board may receive. However, the amount of per diem set by the local school board may not
+      exceed the per diem authorized for the members of the South Dakota Board of Education
+      Standards, pursuant to § 4-7-10.4.
+    verified: official_text
     open_offices_answered: 148
     note: null
   - key: sd-special-district-soil
@@ -2658,8 +2672,10 @@ rules:
     who_sets_summary: the voters at the yearly township meeting
     citation: SDCL 8-4-8
     source_url: https://sdlegislature.gov/Statutes/8-4-8
-    quote: null
-    verified: plan_verified
+    quote:
+      The voters of each township shall establish the annual salary and the hourly or daily rate of
+      compensation at the annual township meeting.
+    verified: official_text
     open_offices_answered: 2685
     note: null
   - key: tn-city

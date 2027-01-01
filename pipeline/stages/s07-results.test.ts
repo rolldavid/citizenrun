@@ -4,6 +4,7 @@
 import { join } from 'node:path';
 import { BElectorContestSchema, BResultSchema } from '@citizenrun/shared';
 import type { BElectorContest, BResult } from '@citizenrun/shared';
+import ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -32,6 +33,9 @@ import {
   scanPrecincts,
 } from './s07-results.ts';
 import { ExportSidecarSchema, exportKey } from '../sources/state-results/store.ts';
+import { SOURCE as tnSosResults } from '../sources/state-results/tn.ts';
+import { tnRutherfordResults } from '../sources/state-results/tn-rutherford.ts';
+import { ResultsFormatError } from '../sources/state-results/types.ts';
 import { wiCountyCanvassResults } from '../sources/state-results/wi-county-canvass.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { ELECTOR_RESULTS_FILE, PRESIDENT_SLUG } from './s07-results-president.ts';
@@ -1027,6 +1031,137 @@ describe('results shrink guard and failed-year retention', () => {
           line.parsed['county_fips'] === '55077',
       ),
     ).toBe(true);
+  });
+
+  it('holds one unreadable Tennessee source with a warning when another source is readable, and fails only when all sources are unreadable', async () => {
+    const makeTnWorkbook = async (): Promise<Uint8Array> => {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('SOFFICEL');
+      ws.addRow([
+        'COUNTY',
+        'PRCTSEQ',
+        'PRECINCT',
+        'OFFICENAME',
+        'ELECTDATE',
+        'ELECTTYPE',
+        'COL1HDG',
+        'RNAME1',
+        'PARTY1',
+        'PVTALLY1',
+        'COL2HDG',
+        'RNAME2',
+        'PARTY2',
+        'PVTALLY2',
+      ]);
+      ws.addRow([
+        'County Alpha',
+        '0001',
+        'Precinct 1',
+        'United States Senate',
+        '2026-11-03',
+        'State General',
+        '1',
+        'Fixture Candidate A',
+        'Republican',
+        120,
+        '2',
+        'Fixture Candidate B',
+        'Democratic',
+        85,
+      ]);
+      return new Uint8Array(await wb.xlsx.writeBuffer());
+    };
+
+    const putStoredExport = async (
+      run: ReturnType<typeof scriptedRun>,
+      source: typeof tnSosResults,
+      date: string,
+      fileName: string,
+      bytes: Uint8Array,
+      contentType: string,
+    ): Promise<void> => {
+      const key = exportKey(source, date, '2026-11-25', fileName);
+      const written = await run.bucket.putBytes(key, bytes, contentType);
+      await run.bucket.putJson(
+        `${key}.json`,
+        {
+          url: `https://example.test/${fileName}`,
+          fetched_at: '2026-11-25T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    // Case 1: tn-sos-results is readable while tn-rutherford has an unreadable span-only page.
+    const partialRun = scriptedRun(() => undefined, new Date('2026-12-31T12:00:00.000Z'));
+    const partialLog = captureLogger();
+    const partialCtx = { ...partialRun.ctx, log: partialLog.log };
+    await putStoredExport(
+      partialRun,
+      tnSosResults,
+      '2026-11-03',
+      '20261103ResultsbyPrecinct.xlsx',
+      await makeTnWorkbook(),
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    await putStoredExport(
+      partialRun,
+      tnRutherfordResults,
+      '2026-08-06',
+      'Rutherford_ElecSumm_all.htm',
+      Buffer.from(
+        '<html><body><div><span>Span only layout without table</span></div></body></html>',
+      ),
+      'text/html',
+    );
+
+    await expect(readNewestExport(partialCtx, 'TN')).resolves.toBeUndefined();
+    expect(
+      partialLog.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'results_export.source_held' &&
+          line.parsed['state'] === 'TN' &&
+          line.parsed['source'] === 'tn-rutherford',
+      ),
+    ).toBe(true);
+
+    // Case 2: every stored source for TN is unreadable -> fails with ResultsFormatError.
+    const allBadRun = scriptedRun(() => undefined, new Date('2026-12-31T12:00:00.000Z'));
+    const allBadLog = captureLogger();
+    const allBadCtx = { ...allBadRun.ctx, log: allBadLog.log };
+    await putStoredExport(
+      allBadRun,
+      tnSosResults,
+      '2026-11-03',
+      '20261103ResultsbyPrecinct.xlsx',
+      Buffer.from('not-a-valid-xlsx-file', 'utf8'),
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    await putStoredExport(
+      allBadRun,
+      tnRutherfordResults,
+      '2026-08-06',
+      'Rutherford_ElecSumm_all.htm',
+      Buffer.from(
+        '<html><body><div><span>Span only layout without table</span></div></body></html>',
+      ),
+      'text/html',
+    );
+
+    await expect(readNewestExport(allBadCtx, 'TN')).rejects.toBeInstanceOf(ResultsFormatError);
+    expect(
+      allBadLog.lines.filter(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'results_export.source_held' &&
+          line.parsed['state'] === 'TN',
+      ),
+    ).toHaveLength(2);
   });
 
   it('delivers both winners when an Indiana county holds two commissioner district contests on one day', () => {

@@ -589,8 +589,9 @@ describe('ThreadScreenView', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       await draw('threadHelpWaiting', viewport);
       const line = screen.getByTestId('messages.unverified');
-      expect(line.textContent).toBe('Not verified as a candidate.');
-      // Plain words under the bar and above the messages: no notice, and nothing to press.
+      expect(line.textContent).toBe('Not verified');
+      expect(within(line).getByRole('img', { name: 'Not verified as a candidate' })).toBeTruthy();
+      // Under the bar and above the messages: no notice, and nothing to press.
       expect(line.getAttribute('role')).toBeNull();
       expect(line.closest('[role="status"], [role="alert"], a, [role="button"]')).toBeNull();
       expect(follows(screen.getByTestId('messages.thread-profile'), line)).toBe(true);
@@ -599,9 +600,7 @@ describe('ThreadScreenView', () => {
     }
     // It stays once the candidate has answered, while no claim is approved.
     await draw('threadHelpReplied');
-    expect(screen.getByTestId('messages.unverified').textContent).toBe(
-      'Not verified as a candidate.',
-    );
+    expect(screen.getByTestId('messages.unverified').textContent).toBe('Not verified');
     // With no connection it stands under the line that says so.
     await drawView(
       <ThreadScreenView vm={{ ...readyOf(fixture('threadHelpWaiting')), stale: true }} />,
@@ -615,7 +614,7 @@ describe('ThreadScreenView', () => {
     // The candidate is told nothing of the kind, and no other thread is.
     await draw('threadHelpCandidate');
     expect(screen.queryByTestId('messages.unverified')).toBeNull();
-    expect(screen.queryByText('Not verified as a candidate.')).toBeNull();
+    expect(screen.queryByText('Not verified')).toBeNull();
     await draw('threadActive');
     expect(screen.queryByTestId('messages.unverified')).toBeNull();
   });

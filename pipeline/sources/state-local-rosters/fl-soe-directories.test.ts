@@ -248,22 +248,34 @@ describe('FL county and league directory parsers', () => {
     ]);
   });
 
-  it('Manatee County: filters expired Nov 2025/2026 city terms while retaining active fire districts and 2028 seats', () => {
+  it('Manatee County: filters expired Nov 2025/2026 city terms, strips inline Palmetto emails, and drops menu or no-term lines', () => {
     const html = `<main>
       <p>East Manatee Fire Rescue District</p>
       <p>Seat 1</p><p>Garry Lawson</p><p>Four-Year Term Expires: November 2028</p>
+      <p>Unrelated Staffer</p>
       <p>City of Anna Maria</p>
       <p>City Clerk</p><p>LeAnne Addy</p>
       <p>Commissioners</p>
       <p>Charlie Salem</p><p>Two-Year Term Expires: November 2025</p>
       <p>City of Bradenton</p>
       <p>Mayor</p><p>Gene Brown</p><p>Four-Year Term Expires: November 2028</p>
+      <p>City of Palmetto</p>
+      <p>Ward 1</p><p>Alice Sample asample@palmetto.example.invalid</p><p>Four-Year Term Expires: November 2028</p>
+      <p>Ward 2</p><p>Bob Synthetic - Email: bsynthetic@palmetto.example.invalid</p><p>Four-Year Term Expires: November 2028</p>
+      <p>Sample Ballots</p>
+      <p>Popular Links</p>
+      <p>Other Office Person</p>
     </main>`;
     const rows = parseManateeOfficialsHtml(html, mkCtx('fl-manatee-local-directory', 'Manatee'));
-    expect(rows.map((r) => `${r.unit.name}|${r.holder?.full ?? ''}|${s(r.termEnd)}`)).toEqual([
-      'East Manatee Fire Rescue District|Garry Lawson|2028-11',
-      'City of Bradenton|Gene Brown|2028-11',
+    expect(
+      rows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full ?? ''}|${s(r.termEnd)}`),
+    ).toEqual([
+      'East Manatee Fire Rescue District|Seat 1|Garry Lawson|2028-11',
+      'City of Bradenton|null|Gene Brown|2028-11',
+      'City of Palmetto|Ward 1|Alice Sample|2028-11',
+      'City of Palmetto|Ward 2|Bob Synthetic|2028-11',
     ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 
   it('Seminole, Escambia, and Putnam: skip vacant seats, appointed boards, and expired 2026 rows', () => {
@@ -288,12 +300,22 @@ describe('FL county and league directory parsers', () => {
       <p>District 1</p><p>Vicki Campbell (Republican)</p><p>Term expires 11/2028</p>
       <h3>Santa Rosa Island Authority</h3>
       <p>District 1</p><p>Appointed Member</p><p>Term expires 11/2028</p>
+      <h3>Century Mayor and Town Council</h3>
+      <p>Mayor</p><p>Clara Synthetic</p><p>Term expires 11/2028</p>
+      <p>Seat 1</p><p>Derek Sample</p><p>Term expires 11/2028</p>
+      <p>Sample Ballots</p>
+      <p>Voter Turnout</p>
+      <p>Trailing Person Without Term</p>
     </main>`;
     expect(
       parseEscambiaOfficialsHtml(escHtml, mkCtx('fl-escambia-local-directory', 'Escambia')).map(
-        (r) => `${r.unit.name}|${r.holder?.full ?? ''}|${s(r.party)}`,
+        (r) => `${r.unit.name}|${s(r.officeTitle)}|${r.holder?.full ?? ''}|${s(r.party)}`,
       ),
-    ).toEqual(['Emerald Coast Utilities Authority|Vicki Campbell|Republican']);
+    ).toEqual([
+      'Emerald Coast Utilities Authority|Board Member|Vicki Campbell|Republican',
+      'Town of Century|Mayor|Clara Synthetic|null',
+      'Town of Century|Town Council Member|Derek Sample|null',
+    ]);
 
     const putHtml = `
       <h2>City of Palatka Mayor/Commissioner</h2>

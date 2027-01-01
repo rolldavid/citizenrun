@@ -5,7 +5,6 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { buildVariants, hidesAppleSignIn } from '@/lib/env';
 import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
-import { joinsOpenKnown, joinsOpenNow } from '@/lib/joins-open';
 import { canGoBack, goBack, publicPageUrl, rememberNext, replaceWith } from '@/lib/navigation';
 import { dropPendingAction } from '@/lib/pending-action';
 import { notePasskeyOwner } from '@/lib/passkey-name';
@@ -121,22 +120,6 @@ async function checkAge(): Promise<AgeCheckedEvent> {
   return { type: 'storeSignal', outcome };
 }
 
-/** Whether a discussion can be joined, asked for only where the page speaks of one. */
-function useJoinsOpen(asks: boolean): boolean | null {
-  const [open, setOpen] = useState(() => (asks ? joinsOpenKnown() : null));
-  useEffect(() => {
-    if (!asks) return;
-    let isHere = true;
-    void joinsOpenNow().then((answer) => {
-      if (isHere && answer !== null) setOpen(answer);
-    });
-    return () => {
-      isHere = false;
-    };
-  }, [asks]);
-  return open;
-}
-
 /** SCR-sign-in. The route file passes the `next` parameter. */
 export function useSignInViewModel(input: { next: string | null }): SignInViewModel {
   // Read once, as the screen opens: the prompt that asked has already offered every way in.
@@ -152,7 +135,6 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const [reason] = useState(() =>
     signInReasonOf(input.next, storage.get('action.pending')?.action.kind ?? null),
   );
-  const joinsOpen = useJoinsOpen(reason === 'discussion' || reason === 'discuss');
   const [hasPageBehind] = useState(canGoBack);
   // Whoever was sent here from a private address has a way on without an account.
   const canLeave = hasPageBehind || reason !== null;
@@ -413,7 +395,6 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   return {
     stage: isFinishingGoogle ? 'finishing' : stage,
     reason,
-    joinsOpen,
     signingUp: isSigningUp(state),
     chosenMethod,
     providersBusy: state.providersBusy,

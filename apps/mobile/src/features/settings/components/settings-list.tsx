@@ -104,8 +104,8 @@ function groupsOf(t: SettingsT): readonly { label: string; rows: readonly RowSpe
         ...(SEALED_OPEN
           ? [
               {
-                icon: 'qr',
-                label: t('settings:row.devices'),
+                icon: 'chats',
+                label: t('settings:row.privateChats'),
                 href: PRIVATE_CHATS_PATH,
                 testID: 'settings.row-private-chats',
               } as const,

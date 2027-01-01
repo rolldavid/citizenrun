@@ -693,6 +693,7 @@ describe('South Dakota statute pass, merged', () => {
     ).toEqual([
       ['sd-rural-fire-protection-district-maximum', null, 4000, 'day'],
       ['sd-ambulance-district-maximum', null, 4000, 'day'],
+      ['sd-watershed-district-manager-maximum', null, 6000, 'day'],
     ]);
     const statute: StatutePayRow[] = file.entries.map((row) => ({
       ...row,
