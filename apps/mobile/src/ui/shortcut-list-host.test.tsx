@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { JSX } from 'react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
@@ -24,7 +24,7 @@ const FILE =
   'https://app.example.test/_expo/static/js/web/shortcut-list-dialog-0123456789abcdef.js';
 /** The requests for the list's code, each answered when a case says so. */
 const code = vi.hoisted(() => ({
-  asked: [] as { come: () => void; fail: () => void }[],
+  asked: [] as { come: () => Promise<unknown>; fail: () => void }[],
   forget: (): void => undefined,
 }));
 
@@ -39,8 +39,11 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
           () =>
             new Promise((resolve, reject) => {
               code.asked.push({
+                // The file itself is read with the first answer, so whoever answers waits for it.
                 come: () => {
-                  resolve(fetchParts());
+                  const parts = fetchParts();
+                  resolve(parts);
+                  return parts;
                 },
                 fail: () => {
                   reject(new Error(`Loading module ${FILE} failed.\n(error: ${FILE})`));
@@ -55,6 +58,12 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
       return { useParts: () => source.useParts() };
     },
   };
+});
+
+// The file itself is read once, before the first case: an answer that comes is then there at once,
+// whichever case is the first to ask for it.
+beforeAll(async () => {
+  await import('./shortcut-list-dialog');
 });
 
 beforeEach(() => {
@@ -116,7 +125,7 @@ function draw(): HTMLElement {
 
 async function answer(index: number, how: 'come' | 'fail'): Promise<void> {
   await act(async () => {
-    code.asked[index]?.[how]();
+    await code.asked[index]?.[how]();
     await Promise.resolve();
   });
 }

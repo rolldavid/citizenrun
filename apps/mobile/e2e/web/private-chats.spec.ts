@@ -573,7 +573,7 @@ async function freshStart(browser: Browser): Promise<void> {
 
   await test.step('a fresh start brings nothing back, and new messages arrive', async () => {
     await seen(page, sealed.card)
-      .getByRole('button', { name: t('sealed:link.freshConfirm') })
+      .getByRole('button', { name: t('unlock:startOver') })
       .click();
     await expectNoA11yViolations(page);
     // What is written before the server has the new device is still for the old one alone.

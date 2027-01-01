@@ -284,7 +284,9 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'board-of-supervisors',
-    test: rx(String.raw`(?:member,? |chairman,? )?(?:board of supervisors|county board)(?: .*)?`),
+    test: rx(
+      String.raw`(?:member,? |chair(?:man|person)?,? (?:at[- ]large,? )?)?(?:board of supervisors|county board|county supervisor)(?: .*)?`,
+    ),
     resolve: (_m, row, parse) =>
       pickOne(
         bySeat(

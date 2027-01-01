@@ -760,6 +760,19 @@ describe('the real tree', () => {
     expect(typedShells(files)).toEqual([]);
   });
 
+  it('a page that is not offered yet is captured, and no address leads to it', () => {
+    const chats = readFileSync(join(ROOT, 'apps/mobile/src/lib/protected-chats.ts'), 'utf8');
+    const isOffered = !chats.includes('export const SEALED_OPEN: boolean = false;');
+    const address = /export const PRIVATE_CHATS_PATH = '\/settings\/([a-z-]+)';/.exec(chats)?.[1];
+    expect(address).toBeDefined();
+    const pages = readdirSync(join(ROOT, 'apps/mobile/app/settings'));
+    expect(pages.includes(`${address ?? ''}.tsx`)).toBe(isOffered);
+    // Nor does a page that takes any address.
+    expect(pages.filter((name) => name.startsWith('['))).toEqual([]);
+    const drawn = entries.map(({ path }) => fixturePath(path)?.screen);
+    expect(drawn).toContain('settings-private-chats');
+  });
+
   it('every fixture entry names an existing fixture', () => {
     expect(danglingEntries(entries, fixtures)).toEqual([]);
   });

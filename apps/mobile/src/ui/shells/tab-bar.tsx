@@ -14,7 +14,8 @@ import { Text, TextScaleLimit } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
 import { useKeyboardOpen } from '@/ui/keyboard';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, wordsFrom, z } from '@/ui/tokens';
+import type { TypeRole } from '@/ui/typography';
 
 import { useReportBottomChrome } from './bottom-chrome';
 import { CHATS_BADGE, navIcon, useNavWords } from './nav-look';
@@ -54,6 +55,11 @@ const ICON_PILL: ViewStyle = {
   borderRadius: radius.full,
 };
 const CORNER: ViewStyle = { position: 'absolute', top: -space.x1, right: space.x2 };
+// In a window too narrow for the words at their size the pill takes little more room than its icon, and
+// the badge stays where it is on the icon.
+const PILL_SMALL: ViewStyle = { paddingHorizontal: space.x2, marginHorizontal: -space.x1 };
+const CORNER_SMALL: ViewStyle = { right: 0 };
+const BAR_SMALL: ViewStyle = { paddingHorizontal: 0 };
 // The badge stands outside the link, so the link's visible words are its label alone and its name
 // starts with them. It is laid out over the cell as the cell lays out its content: the pill's box
 // with the icon's room, then a twin of the label that keeps the label's room, so the pill sits where
@@ -103,6 +109,12 @@ export function TabBar({
   const largest = room / WORDS_WIDTH;
   const isTight = room / NAV_ITEMS.length < LONGEST_WORD * theme.textScale * fontScale;
 
+  // A page enlarged in a browser is narrower than any phone: its words take the smaller step.
+  const small = width < wordsFrom.tabWords;
+  const pill = small ? [ICON_PILL, PILL_SMALL] : [ICON_PILL];
+  const roleOf = (isActive: boolean): TypeRole =>
+    small ? 'meta' : isActive ? 'captionStrong' : 'caption';
+
   const choose = (item: NavItemId): void => {
     if (item === active) {
       // The bar stands outside the shell's handler, so it sends the signal itself.
@@ -120,6 +132,7 @@ export function TabBar({
       aria-label={t('ui.nav.main')}
       style={[
         BAR,
+        small ? BAR_SMALL : null,
         {
           minHeight: size.tabBar + insets.bottom,
           paddingBottom: insets.bottom,
@@ -161,10 +174,7 @@ export function TabBar({
                     ]}
                   >
                     <View
-                      style={[
-                        ICON_PILL,
-                        isActive ? { backgroundColor: theme.color.tintBlue } : null,
-                      ]}
+                      style={[...pill, isActive ? { backgroundColor: theme.color.tintBlue } : null]}
                     >
                       <Icon
                         name={navIcon(item, isActive)}
@@ -172,7 +182,7 @@ export function TabBar({
                       />
                     </View>
                     <Text
-                      role={isActive ? 'captionStrong' : 'caption'}
+                      role={roleOf(isActive)}
                       tone={isActive ? 'brand' : 'secondary'}
                       align="center"
                       numberOfLines={1}
@@ -184,9 +194,9 @@ export function TabBar({
               </Pressable>
               {count !== 0 ? (
                 <View style={CELL_BADGE} pointerEvents="none">
-                  <View style={ICON_PILL}>
+                  <View style={pill}>
                     <View style={ICON_BOX} />
-                    <View style={CORNER}>
+                    <View style={small ? [CORNER, CORNER_SMALL] : CORNER}>
                       <CountBadge
                         count={count}
                         size="corner"
@@ -196,12 +206,7 @@ export function TabBar({
                   </View>
                   <View style={LABEL_ROOM}>
                     <View style={OUT_OF_ROOM}>
-                      <Text
-                        role={isActive ? 'captionStrong' : 'caption'}
-                        align="center"
-                        numberOfLines={1}
-                        hidden
-                      >
+                      <Text role={roleOf(isActive)} align="center" numberOfLines={1} hidden>
                         {label}
                       </Text>
                     </View>

@@ -77,7 +77,9 @@ async function openWritten(page: Page): Promise<string | null> {
 
 /** The first tiles of a list, where they lead and where they stand. */
 function tilesIn(page: Page, list: string): Promise<Tile[]> {
-  return page.locator(`${list} a[href^="/office/"]`).evaluateAll(
+  // The page holds each office as a tile and as a row, and shows one of the two.
+  const shown = page.locator(`${list} a[href^="/office/"]`).filter({ visible: true });
+  return shown.evaluateAll(
     (links, first) =>
       links.slice(0, first).map((link) => {
         const { x, y } = link.getBoundingClientRect();

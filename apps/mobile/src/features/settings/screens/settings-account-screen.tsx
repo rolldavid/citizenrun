@@ -1,6 +1,6 @@
 import { assertNever, formatDate } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -8,6 +8,7 @@ import type { ViewStyle } from 'react-native';
 
 import { AddEmailLayer, ReauthLayer } from '@/features/auth';
 import { errorText } from '@/features/settings/components/error-text';
+import { KeepChatsPart } from '@/features/settings/components/private-chats-late';
 import { SettingsFrame, SettingsGroup } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsT } from '@/features/settings/components/settings-translation';
@@ -87,6 +88,9 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
     text: errorText(logoutAllError ?? 'generic', t),
   });
 
+  const ask = useCallback(() => {
+    setAsking(true);
+  }, []);
   const wayError = vm.status === 'ready' ? vm.data.ways.error : null;
   useToastOn(wayError !== null, {
     kind: 'error',
@@ -280,9 +284,7 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 <Button
                   variant="secondary"
                   label={stale ? t('common:states.offlineAction') : t('settings:account.logoutAll')}
-                  onPress={() => {
-                    setAsking(true);
-                  }}
+                  onPress={data.keepFirst?.onAsk ?? ask}
                   busy={data.logoutAll.status === 'sending'}
                   disabled={stale}
                   testID="settings.logout-all"
@@ -293,7 +295,13 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               open={asking}
               onClose={close}
               title={t('settings:account.logoutAllTitle')}
-              body={t('settings:account.logoutAllBody')}
+              body={
+                data.chatsElsewhere === null
+                  ? t('settings:account.logoutAllBody')
+                  : data.chatsElsewhere === 'removed'
+                    ? t('settings:account.logoutAllBodyChats')
+                    : t('settings:account.logoutAllBodyPasskey')
+              }
               actions={[
                 {
                   label: t('common:cancel'),
@@ -313,6 +321,16 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               ]}
               testID="settings.logout-all-dialog"
             />
+            {data.keepFirst === null ? null : (
+              <KeepChatsPart
+                vm={data.keepFirst.vm}
+                before={{
+                  label: t('settings:account.logoutAllConfirm'),
+                  body: t('settings:account.logoutAllBodyChats'),
+                }}
+                onMissing={ask}
+              />
+            )}
             <AddEmailLayer
               title={t('settings:account.addEmail')}
               stage={data.addEmail.stage}

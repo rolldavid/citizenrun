@@ -1596,10 +1596,12 @@ describe('The candidate profile', () => {
     setViewport(...COMPACT);
     draw(fixtures.personOwnPhotoPending);
     expect(
-      within(screen.getByTestId('person.words')).getByText('Your new photo is being checked.'),
-    ).toBeTruthy();
+      within(screen.getByTestId('person.words')).getByRole('img', {
+        name: "Your new photo is in review. Others can't see it yet.",
+      }).textContent,
+    ).toBe('Photo in review');
     draw(fixtures.personOwn);
-    expect(screen.queryByText('Your new photo is being checked.')).toBeNull();
+    expect(screen.queryByText('Photo in review')).toBeNull();
   });
 
   it('owner: uploading progress', () => {

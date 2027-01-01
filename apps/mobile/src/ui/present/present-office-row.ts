@@ -1,10 +1,10 @@
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
+import { officeRowClosing, officeRowLine } from '@citizenrun/shared/pages/office-row';
 
 import type { OfficeRowProps } from '@/ui/components/office-row';
 
-import { officeRowClosing, officeRowLine } from './office-row-parts';
 import { officeRowWinLine } from './office-win-line';
 
 /**

@@ -19,6 +19,7 @@ export {
   size,
   breakpoints,
   windowFrom,
+  wordsFrom,
   z,
   textScale,
   gesture,

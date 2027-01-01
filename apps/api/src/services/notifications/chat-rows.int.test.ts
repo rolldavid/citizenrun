@@ -1,4 +1,5 @@
 import {
+  accountNoticeRow,
   conversationMembers,
   discussionAddedRow,
   groupInvitedRow,
@@ -8,7 +9,12 @@ import {
   roomReplyRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
-import { captureOsEvents, insertConversation, insertMessage } from '@citizenrun/db/testing';
+import {
+  captureOsEvents,
+  insertConversation,
+  insertMessage,
+  updateRoomMember,
+} from '@citizenrun/db/testing';
 import { MeSchema, NotificationsPageSchema, newId } from '@citizenrun/shared';
 import type { NotificationView } from '@citizenrun/shared';
 import { eq, isNull } from 'drizzle-orm';
@@ -176,6 +182,37 @@ describe('what the rows about chats say', () => {
     ]);
     expect(unread).toBe(2);
     expect(JSON.stringify(items)).not.toContain('Fixture answer');
+  });
+
+  it('a removed message is told with the name of the room, and a group only while the person is in it', async () => {
+    const removedIn = (roomId: string) =>
+      write(
+        accountNoticeRow({
+          recipientId: me.id,
+          kind: 'content_removed',
+          subjectType: 'room',
+          subjectId: roomId,
+          utcDate: '2027-01-01',
+          occasionId: newId(),
+        }),
+      );
+    const { roomId: discussion } = await discussionOf(testApp, [me]);
+    const group = await groupWith(testApp, me, [other]);
+    await removedIn(discussion);
+    await removedIn(group);
+    const rooms = async () =>
+      (await activity()).items.flatMap((item) =>
+        item.type === 'account_notice' ? [{ about: item.subjectId, room: item.room }] : [],
+      );
+    expect(await rooms()).toEqual([
+      { about: group, room: expect.objectContaining({ id: group, kind: 'group' }) as unknown },
+      {
+        about: discussion,
+        room: expect.objectContaining({ id: discussion, kind: 'discussion' }) as unknown,
+      },
+    ]);
+    await updateRoomMember(db(), group, me.id, { status: 'left', endedAt: new Date() });
+    expect((await rooms())[0]).toEqual({ about: group, room: null });
   });
 });
 

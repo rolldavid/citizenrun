@@ -467,4 +467,314 @@ describe('party of a local official in a serving roster', () => {
       expect(isPublicPartyReader(publicReader), publicReader).toBe(true);
     }
   });
+
+  it('preserves verified party labels on fresh carried snapshots during transient fetch errors while blocking stale or nonpartisan rows', () => {
+    const carriedDay = '2026-12-21';
+    const carriedAt = carriedDay + 'T12:00:00.000Z';
+    const staleDay = '2027-01-12';
+    const staleAt = staleDay + 'T12:00:00.000Z';
+
+    // PA DCED statewide workbook row read on 2026-12-20, carried on 2026-12-21 after transient fetch_error.
+    const paCounty = BJurisdictionSchema.parse({
+      name: 'Alpha County',
+      kind: 'county',
+      state: 'PA',
+      source_key: 'county:42001',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    const paTownship = BJurisdictionSchema.parse({
+      name: 'Sample township',
+      kind: 'township',
+      state: 'PA',
+      source_key: 'census:420011',
+      census_id: '420011',
+      parent_key: paCounty.source_key,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    const paTaxOffice = {
+      slug: 'pa-sample-township-tax-collector',
+      jurisdictionKey: paTownship.source_key,
+      officeTypeId: 'township-officer',
+      seats: 1,
+      label: null,
+    };
+    const paCountyRef = {
+      identity: 'pa-alpha-county-commissioners',
+      slug: 'pa-alpha-county-commissioners',
+      origin: 's04-expand' as const,
+      template_key: 'county-commissioners',
+      office_type_id: 'county-commission',
+      jurisdiction_key: paCounty.source_key,
+      jurisdiction_kind: 'county' as const,
+      district_key: 'tiger:county:42001',
+      county_geoid: '42001',
+      party: null,
+      party_selection: null,
+      partisan: true,
+      schedule: null,
+      track_set: null,
+      stagger: [],
+      stagger_group: null,
+      seats: 3,
+      body_size: 3,
+      term_years: 4,
+      pay_annual_cents: null,
+      pay_range: null,
+      template_seats: 3,
+      population: null,
+    };
+    const paTaxRef = {
+      identity: paTaxOffice.slug,
+      slug: paTaxOffice.slug,
+      origin: 's04-expand' as const,
+      template_key: 'tax-collector',
+      office_type_id: 'township-officer',
+      jurisdiction_key: paTownship.source_key,
+      jurisdiction_kind: 'township' as const,
+      district_key: 'tiger:cousub:4200110000',
+      county_geoid: '42001',
+      party: null,
+      party_selection: null,
+      partisan: true,
+      schedule: null,
+      track_set: null,
+      stagger: [],
+      stagger_group: null,
+      seats: 1,
+      body_size: null,
+      term_years: 4,
+      pay_annual_cents: null,
+      pay_range: null,
+      template_seats: 1,
+      population: null,
+    };
+    const paTaxRecord: {
+      title: string;
+      placeholder: boolean;
+      partisan: boolean | null;
+      district_key: string;
+    } = {
+      title: 'Sample township Tax Collector',
+      placeholder: false,
+      partisan: true,
+      district_key: paTaxRef.district_key,
+    };
+    const paRow = directoryHolderOf(
+      directoryRow({
+        directory: PA_DCED_OFFICIALS.key,
+        unit: { name: 'SAMPLE', kind: 'township', state: 'PA', county: 'ALPHA' },
+        officeTitle: 'Tax Collector',
+        holder: holderName('Alex Example'),
+        party: 'Republican',
+        termEnd: '2030',
+        asOf: '2026-01-20',
+        sourceUrl: PA_DCED_OFFICIALS.url,
+        quote:
+          'ALPHA … 010015 … SAMPLE TWP … Second Class Townships … 20 … Tax Collector … Alex Example … Republican … 2030 … 2026-01-20',
+        readOn: day,
+      }),
+    );
+    if (paRow === null) throw new Error('expected paRow');
+    const paCarried = placeDirectoryRows({
+      rows: [paRow],
+      units: [paCounty, paTownship],
+      offices: [paTaxOffice],
+      refs: [paCountyRef, paTaxRef],
+      records: new Map([[paTaxOffice.slug, paTaxRecord]]),
+      today: carriedDay,
+      checkedAt: carriedAt,
+      outcomes: { [PA_DCED_OFFICIALS.key]: 'fetch_error' },
+      retainedChecks: { [PA_DCED_OFFICIALS.key]: checkedAt },
+    });
+    expect(paCarried.holdings).toHaveLength(1);
+    expect(paCarried.holdings[0]?.carried).toBe(true);
+    expect(paCarried.holdings[0]?.rosterParty).toBe('republican');
+
+    // Nonpartisan office stays withheld even on fresh carried rows.
+    const paNonpartisan = placeDirectoryRows({
+      rows: [paRow],
+      units: [paCounty, paTownship],
+      offices: [paTaxOffice],
+      refs: [paCountyRef, paTaxRef],
+      records: new Map([[paTaxOffice.slug, { ...paTaxRecord, partisan: false }]]),
+      today: carriedDay,
+      checkedAt: carriedAt,
+      outcomes: { [PA_DCED_OFFICIALS.key]: 'fetch_error' },
+      retainedChecks: { [PA_DCED_OFFICIALS.key]: checkedAt },
+    });
+    expect(paNonpartisan.holdings).toHaveLength(1);
+    expect(paNonpartisan.holdings[0]?.rosterParty).toBeUndefined();
+
+    // Stale carried PA DCED snapshot (> 21 days old) withholds party.
+    const paStale = placeDirectoryRows({
+      rows: [paRow],
+      units: [paCounty, paTownship],
+      offices: [paTaxOffice],
+      refs: [paCountyRef, paTaxRef],
+      records: new Map([[paTaxOffice.slug, paTaxRecord]]),
+      today: staleDay,
+      checkedAt: staleAt,
+      outcomes: { [PA_DCED_OFFICIALS.key]: 'fetch_error' },
+      retainedChecks: { [PA_DCED_OFFICIALS.key]: checkedAt },
+    });
+    expect(paStale.holdings[0]?.rosterParty).toBeUndefined();
+
+    // Public-party directory (MO SOS county officials) keeps party on fresh carried snapshot,
+    // withholds on nonpartisan offices and stale carried copies (> 21 days).
+    const moCounty = BJurisdictionSchema.parse({
+      name: 'Sample County',
+      kind: 'county',
+      state: 'MO',
+      source_key: 'county:29001',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    const moSheriffOffice = {
+      slug: 'mo-sample-county-sheriff',
+      jurisdictionKey: moCounty.source_key,
+      officeTypeId: 'sheriff',
+      seats: 1,
+      label: null,
+    };
+    const moSheriffRecord: { title: string; placeholder: boolean; partisan: boolean | null } = {
+      title: 'Sample County Sheriff',
+      placeholder: false,
+      partisan: true,
+    };
+    const moRow = directoryHolderOf(
+      directoryRow({
+        directory: 'mo-sos-county-officials',
+        unit: { name: 'Sample County', kind: 'county', state: 'MO', county: 'Sample County' },
+        officeTitle: 'Sheriff',
+        holder: holderName('Jordan Sample'),
+        party: 'R',
+        sourceUrl: 'https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/8_Counties.pdf#page=1',
+        quote: 'Sample County Sheriff, Jordan Sample (R)',
+        readOn: day,
+      }),
+    );
+    if (moRow === null) throw new Error('expected moRow');
+    const moCarried = placeDirectoryRows({
+      rows: [moRow],
+      units: [moCounty],
+      offices: [moSheriffOffice],
+      records: new Map([[moSheriffOffice.slug, moSheriffRecord]]),
+      today: carriedDay,
+      checkedAt: carriedAt,
+      outcomes: { 'mo-sos-county-officials': 'fetch_error' },
+      retainedChecks: { 'mo-sos-county-officials': checkedAt },
+    });
+    expect(moCarried.holdings).toHaveLength(1);
+    expect(moCarried.holdings[0]?.carried).toBe(true);
+    expect(moCarried.holdings[0]?.rosterParty).toBe('republican');
+
+    const moNonpartisan = placeDirectoryRows({
+      rows: [moRow],
+      units: [moCounty],
+      offices: [moSheriffOffice],
+      records: new Map([[moSheriffOffice.slug, { ...moSheriffRecord, partisan: false }]]),
+      today: carriedDay,
+      checkedAt: carriedAt,
+      outcomes: { 'mo-sos-county-officials': 'fetch_error' },
+      retainedChecks: { 'mo-sos-county-officials': checkedAt },
+    });
+    expect(moNonpartisan.holdings).toHaveLength(1);
+    expect(moNonpartisan.holdings[0]?.rosterParty).toBeUndefined();
+
+    const moStale = placeDirectoryRows({
+      rows: [moRow],
+      units: [moCounty],
+      offices: [moSheriffOffice],
+      records: new Map([[moSheriffOffice.slug, moSheriffRecord]]),
+      today: staleDay,
+      checkedAt: staleAt,
+      outcomes: { 'mo-sos-county-officials': 'fetch_error' },
+      retainedChecks: { 'mo-sos-county-officials': checkedAt },
+    });
+    expect(moStale.holdings[0]?.rosterParty).toBeUndefined();
+
+    // CT SOTS Register carried snapshot also keeps verified party on partisan local offices.
+    const ctCity = BJurisdictionSchema.parse({
+      name: 'Sample city',
+      kind: 'city',
+      state: 'CT',
+      source_key: 'census:090011',
+      census_id: '090011',
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    const ctMayorOffice = {
+      slug: 'ct-sample-city-mayor',
+      jurisdictionKey: ctCity.source_key,
+      officeTypeId: 'mayor',
+      seats: 1,
+      label: null,
+    };
+    const ctMayorRecord: { title: string; placeholder: boolean; partisan: boolean | null } = {
+      title: 'Sample city Mayor',
+      placeholder: false,
+      partisan: true,
+    };
+    const ctRow = directoryHolderOf(
+      directoryRow({
+        directory: 'ct-sots-register',
+        unit: { name: 'Sample city', kind: 'city', state: 'CT', county: null },
+        officeTitle: 'Mayor',
+        holder: holderName('Morgan Sample'),
+        party: 'Democratic',
+        sourceUrl: 'https://portal.ct.gov/sots/register-and-manual/town-directory',
+        quote: 'Mayor: Morgan Sample (D)',
+        readOn: day,
+      }),
+    );
+    if (ctRow === null) throw new Error('expected ctRow');
+    const ctCarried = placeDirectoryRows({
+      rows: [ctRow],
+      units: [ctCity],
+      offices: [ctMayorOffice],
+      records: new Map([[ctMayorOffice.slug, ctMayorRecord]]),
+      today: carriedDay,
+      checkedAt: carriedAt,
+      outcomes: { 'ct-sots-register': 'fetch_error' },
+      retainedChecks: { 'ct-sots-register': checkedAt },
+    });
+    expect(ctCarried.holdings).toHaveLength(1);
+    expect(ctCarried.holdings[0]?.carried).toBe(true);
+    expect(ctCarried.holdings[0]?.rosterParty).toBe('democratic');
+  });
 });

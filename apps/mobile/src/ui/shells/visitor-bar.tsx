@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/components/button';
 import { useTheme } from '@/ui/theme';
-import { rule, size, space, z } from '@/ui/tokens';
+import { rule, size, space, wordsFrom, z } from '@/ui/tokens';
 
 import { HomeLockup } from './home-lockup';
 import { useBreakpoint } from './use-breakpoint';
@@ -53,7 +53,7 @@ export function VisitorBar({ onSignUp, onLogIn }: VisitorBarProps): JSX.Element 
       ]}
     >
       <HomeLockup
-        form={layout.isTight ? 'mark' : 'full'}
+        form={layout.isTight || layout.width < wordsFrom.visitorName ? 'mark' : 'full'}
         capHeight={size.wordmarkCap.appBar}
         testID="shell.visitor-home"
       />

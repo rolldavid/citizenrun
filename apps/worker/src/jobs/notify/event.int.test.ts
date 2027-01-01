@@ -65,6 +65,7 @@ import {
   insertRepost,
   insertRollCall,
   insertRoom,
+  insertRoomMessageRow,
   insertUser,
   itWithFeedOpen,
   setUserIssues,
@@ -1827,6 +1828,55 @@ describe('J-notify.event sanctions in a room', () => {
     });
     expect(await emailJobs()).toHaveLength(0);
     expect(await pushJobs()).toHaveLength(1);
+  });
+});
+
+describe('J-notify.event a message removed in a room', () => {
+  it('tells its author each time, by push alone, and of the room only', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const other = await insertUser(db);
+    const room = await insertRoom(db, { members: [user.id, other.id] });
+    const said = (senderId: string, removedBy: 'author' | 'platform' | null, at: string) =>
+      insertRoomMessageRow(db, {
+        roomId: room.id,
+        senderId,
+        removedBy,
+        deletedAt: removedBy === null ? null : new Date(at),
+      });
+    const notice: NotifyEvent = {
+      event: 'account_notice',
+      userId: user.id,
+      kind: 'content_removed',
+      subjectType: 'room',
+      subjectId: room.id,
+    };
+    // One that stands, one its author took back, and one of somebody else.
+    await said(user.id, null, NOW);
+    await said(user.id, 'author', NOW);
+    await said(other.id, 'platform', NOW);
+    await run(notice);
+    expect(await rows(user.id)).toHaveLength(0);
+
+    await said(user.id, 'platform', '2026-11-20T10:00:00.000Z');
+    await run(notice);
+    await run(notice);
+    const [first, ...more] = await rows(user.id);
+    expect(more).toEqual([]);
+    expect(first?.target).toEqual({
+      type: 'user',
+      id: user.id,
+      notice: 'content_removed',
+      subject_type: 'room',
+      subject_id: room.id,
+    });
+
+    await said(user.id, 'platform', '2026-11-20T11:00:00.000Z');
+    await run(notice);
+    expect(await rows(user.id)).toHaveLength(2);
+    expect(await pushJobs()).toHaveLength(2);
+    expect(await emailJobs()).toHaveLength(0);
+    expect(await rows(other.id)).toHaveLength(0);
   });
 });
 

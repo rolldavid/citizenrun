@@ -351,6 +351,7 @@ describe('GET /v1/notifications', () => {
             "notice": "export_ready",
             "pinned": false,
             "read": false,
+            "room": null,
             "subjectId": "<uuid>",
             "subjectType": "export",
             "type": "account_notice",

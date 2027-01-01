@@ -618,4 +618,84 @@ describe('namesake safety cases (16 synthetic scenarios)', () => {
     expect(state.counts['mayor_two_holders_days_apart']).toBe(1);
     expect(state.counts['double_sameSeat']).toBe(1);
   });
+
+  it('joins mayors when stage 10 adds derived term_end or agreeing derived not_running/term_limited flags', () => {
+    const derivedTermEnd = proof({
+      source_url: 'https://example.test/results',
+      quote: 'Fixture Person won',
+      checked_at: '2026-12-15T00:00:00.000Z',
+      derived: { rule: 'result_winner', inputs: [`${key}|2025-11-04|general|`] },
+    });
+    const derivedNotRunning = proof({
+      source_url: 'https://example.test/filings',
+      quote: null,
+      checked_at: '2026-12-15T00:00:00.000Z',
+      derived: { rule: 'no_filing_after_close', inputs: [`${key}|2027-02-23|general|`] },
+    });
+    const osWithDerived = holder(key, os.source_key, {
+      since: '2024-04-10',
+      term_end: '2028-01-01',
+      not_running: false,
+      field_meta: {
+        since: proof({ ...termProof, quote: 'start_date 2024-04-10' }),
+        term_end: derivedTermEnd,
+        not_running: derivedNotRunning,
+      },
+    });
+    const localWithDerived = holder(key, local.source_key, {
+      since: '2024-04-10',
+      term_end: '2028-01-01',
+      not_running: false,
+      source_key: `${key}|${local.source_key}|2024-04-10`,
+      field_meta: {
+        person: localProof,
+        since: sinceProof,
+        term_end: derivedTermEnd,
+        not_running: derivedNotRunning,
+      },
+    });
+    const out = mayorAssignments({
+      ...config,
+      officeholders: [osWithDerived, localWithDerived],
+    });
+    expect(out.rows).toHaveLength(1);
+    expect(out.rows[0]?.person_key).toBe(os.source_key);
+    expect(out.rows[0]?.not_running).toBe(false);
+    expect(out.people).toEqual([os]);
+
+    // Conflicting derived not_running flags stay separate rather than silently picking one.
+    const conflictOut = mayorAssignments({
+      ...config,
+      officeholders: [osWithDerived, { ...localWithDerived, not_running: true }],
+    });
+    expect(conflictOut.rows).toHaveLength(2);
+    expect(conflictOut.kept).toEqual([{ office: key, reason: 'other_facts' }]);
+  });
+
+  it('merges canonical plus multiple distinct local sources and local-only pairs for the same mayor', () => {
+    const rosterPerson = person(`roster:${key}:fixture person`, { name: 'Fixture Person' });
+    const rosterRow = holder(key, rosterPerson.source_key, {
+      since: '2024-04-10',
+      source_key: `${key}|${rosterPerson.source_key}|2024-04-10`,
+      field_meta: { person: localProof, since: sinceProof },
+    });
+    const threeWay = mayorAssignments({
+      ...config,
+      people: [os, local, rosterPerson],
+      officeholders: [term, source, rosterRow],
+    });
+    expect(threeWay.rows).toHaveLength(1);
+    expect(threeWay.rows[0]?.person_key).toBe(os.source_key);
+    expect(threeWay.people).toEqual([os]);
+
+    // Without an Open States row, matching wikidata + roster rows merge into the wikidata identity.
+    const localOnly = mayorAssignments({
+      ...config,
+      people: [local, rosterPerson],
+      officeholders: [source, rosterRow],
+    });
+    expect(localOnly.rows).toHaveLength(1);
+    expect(localOnly.rows[0]?.person_key).toBe(local.source_key);
+    expect(localOnly.people).toEqual([local]);
+  });
 });

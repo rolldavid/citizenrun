@@ -79,6 +79,8 @@ function readyWith(
       addEmail,
       reauth: REAUTH_CLOSED,
       logoutAll,
+      chatsElsewhere: null,
+      keepFirst: null,
       onOpenAddEmail: noop,
       onCloseAddEmail: noop,
       onLogoutAll: noop,
@@ -89,6 +91,33 @@ function readyWith(
 }
 
 export const accountWithEmail = readyWith(fixtureMe()) satisfies SettingsAccountViewModel;
+
+const withEmail = readyWith(fixtureMe());
+
+export const accountWithChats = {
+  ...withEmail,
+  data: { ...withEmail.data, chatsElsewhere: 'removed' },
+} satisfies SettingsAccountViewModel;
+
+export const accountWithPasskey = {
+  ...withEmail,
+  data: { ...withEmail.data, chatsElsewhere: 'needPasskey' },
+} satisfies SettingsAccountViewModel;
+
+export const accountKeepFirst = {
+  ...withEmail,
+  data: {
+    ...withEmail.data,
+    chatsElsewhere: 'removed',
+    keepFirst: {
+      onAsk: noop,
+      vm: {
+        ...{ open: true, busy: null, isFailed: false },
+        ...{ onClose: noop, onKeep: noop, onLeave: noop },
+      },
+    },
+  },
+} satisfies SettingsAccountViewModel;
 
 export const accountLongText = readyWith(
   fixtureMe({ email: LONG_TEXT.email }),

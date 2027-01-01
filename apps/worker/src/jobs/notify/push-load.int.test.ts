@@ -362,6 +362,7 @@ describe('loadPushRows', () => {
         subjectType: 'export',
         suspendedReason: null,
         person: null,
+        roomName: null,
       },
     ]);
     // The suspension is left out while the support address is not known; the row stays.
@@ -554,6 +555,7 @@ describe('loadPushRows, the social and account notice types', () => {
         subjectType: 'person',
         suspendedReason: null,
         person: { slug: person.slug, name: 'Fixture Candidate' },
+        roomName: null,
       },
     ]);
   });

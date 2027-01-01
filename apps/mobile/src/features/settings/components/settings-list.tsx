@@ -15,6 +15,7 @@ import { radius, space } from '@/ui/tokens';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { PaneLinkContext } from './pane-link';
+import { KeepChatsPart } from './private-chats-late';
 import { newRowKeys } from './row-keys';
 import type { RowKeys } from './row-keys';
 import { SettingsRow } from './settings-row';
@@ -104,8 +105,8 @@ function groupsOf(t: SettingsT): readonly { label: string; rows: readonly RowSpe
         ...(SEALED_OPEN
           ? [
               {
-                icon: 'qr',
-                label: t('settings:row.devices'),
+                icon: 'chats',
+                label: t('settings:row.privateChats'),
                 href: PRIVATE_CHATS_PATH,
                 testID: 'settings.row-private-chats',
               } as const,
@@ -199,6 +200,7 @@ export function SettingsList({
   }));
   const pages = groups.reduce((count, group) => count + group.rows.length, 0);
   const onRemoveChats = data?.onRemoveChats ?? null;
+  const keepFirst = data?.keepFirst ?? null;
   const keepChats = (): void => {
     setIsRemoving(false);
   };
@@ -277,7 +279,8 @@ export function SettingsList({
               label={t('settings:chats.remove')}
               danger={true}
               onPress={() => {
-                setIsRemoving(true);
+                if (keepFirst?.onAskRemove != null) keepFirst.onAskRemove();
+                else setIsRemoving(true);
               }}
               testID="settings.remove-chats"
             />
@@ -334,7 +337,7 @@ export function SettingsList({
         onClose={keepChats}
         size="sm"
         title={t('settings:chats.title')}
-        body={t('settings:chats.body')}
+        {...(keepFirst?.isKept === true ? {} : { body: t('settings:chats.body') })}
         actions={[
           {
             label: t('common:cancel'),
@@ -354,6 +357,12 @@ export function SettingsList({
         ]}
         testID="settings.remove-chats-dialog"
       />
+      {keepFirst === null ? null : (
+        <>
+          <KeepChatsPart vm={keepFirst.signOut} before="signOut" />
+          <KeepChatsPart vm={keepFirst.remove} before="remove" />
+        </>
+      )}
     </View>
   );
 }

@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { VOTE_BASIS_REVISION, civicId, newId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
-import { KindBundleStatsSchema, ROLL_CALL_SOURCE_REVISION } from '@citizenrun/shared/kinds';
+import {
+  KindBundleStatsSchema,
+  RECORDS_SERVICE_REVISION,
+  ROLL_CALL_SOURCE_REVISION,
+} from '@citizenrun/shared/kinds';
 import { measureSponsorKey, memberVoteKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -23,8 +27,11 @@ import {
   FIXTURE_DOCUMENT_QUOTE,
   FIXTURE_DOCUMENT_TEXT,
   FIXTURE_HOUSE,
+  FIXTURE_LOCAL_BODY,
   FIXTURE_MEASURE_PART,
   FIXTURE_SENATE,
+  addLocalBody,
+  attendanceRow,
   baseClaimKey,
   baseRecordsRows,
   bodyRow,
@@ -35,6 +42,7 @@ import {
   familyOf,
   labelKeyOf,
   labelRow,
+  localBodyRow,
   measureKeyOf,
   measureRow,
   memberRow,
@@ -303,6 +311,141 @@ describe('loadRecordsBundle', () => {
       sql`select retired_at from record_bodies where source_key = 'zz-senate'`,
     );
     expect(senate.retired_at).toBeNull();
+  });
+
+  describe('a bundle that lists only the parts with a row', () => {
+    const PARTED = [
+      'measure_versions',
+      'measure_labels',
+      'measure_sponsors',
+      'roll_calls',
+      'member_votes',
+      'record_body_members',
+      'position_claims',
+      'member_attendance',
+    ] as const;
+
+    /** The base bundle, the fixture city's council beside it, and one attendance row of the house. */
+    async function withCity(): Promise<RecordsFixtureRows> {
+      const jurisdiction = await insertJurisdiction(db, { kind: 'city' });
+      return withRecordsChange(world, (rows) => {
+        addLocalBody(rows, {
+          issueId: world.issueId,
+          jurisdictionKey: jurisdiction.sourceKey,
+          members: [world.personA, world.personB],
+        });
+        rows.member_attendance.push({
+          part: FIXTURE_HOUSE,
+          row: attendanceRow(FIXTURE_HOUSE, world.personA, 'term'),
+        });
+      });
+    }
+
+    /** `rows` with nothing left in the parts of the house and of the state's measures. */
+    function withoutHouse(rows: RecordsFixtureRows): RecordsFixtureRows {
+      const out: RecordsFixtureRows = { ...rows };
+      for (const file of ['measures', ...PARTED] as const) {
+        out[file] = (rows[file] ?? []).filter(
+          (entry) => entry.part !== FIXTURE_HOUSE && entry.part !== FIXTURE_MEASURE_PART,
+        );
+      }
+      return out;
+    }
+
+    const countsOf = async (): Promise<Record<string, number>> =>
+      Object.fromEntries(
+        await Promise.all(PARTED.map(async (table) => [table, await countRows(table)] as const)),
+      );
+
+    it('says the same as one that lists every part, whichever comes first', async () => {
+      const rows = await withCity();
+      await loaded(rows);
+      const before = await snapshotRecords(db);
+      const sparse = await loaded(rows, { fixture: { sparse: true } });
+      expect([...(sparse.stats.parts_loaded ?? [])].sort()).toEqual([...UNPARTED].sort());
+      expect(await snapshotRecords(db)).toEqual(before);
+      expect(Object.keys(sparse.stats.files ?? {})).not.toContain('roll_calls/zz-senate');
+      await loaded(rows);
+      expect(await snapshotRecords(db)).toEqual(before);
+    });
+
+    it('empties every part it no longer lists, and leaves the others as they are', async () => {
+      const rows = await withCity();
+      await loaded(rows);
+      const all = await countsOf();
+      const fewer = withoutHouse(rows);
+      const result = await loaded(fewer, { approved: true, fixture: { sparse: true } });
+      for (const table of PARTED) {
+        const left = (fewer[table] ?? []).length;
+        expect(await countRows(table), table).toBe(left);
+        expect(result.stats.counts[table]?.retired, table).toBe((all[table] ?? 0) - left);
+        expect(all[table], table).toBeGreaterThan(left);
+      }
+      const measures = await one<{ live: number; retired: number }>(
+        sql`select count(*) filter (where retired_at is null)::int as live,
+                   count(*) filter (where retired_at is not null)::int as retired
+            from measures`,
+      );
+      expect(measures).toEqual({ live: (fewer.measures ?? []).length, retired: BASE_MEASURES });
+      // The body stays: only what it held is gone.
+      const house = await one<{ retired_at: Date | null }>(
+        sql`select retired_at from record_bodies where source_key = ${FIXTURE_HOUSE}`,
+      );
+      expect(house.retired_at).toBeNull();
+      expect(result.stats.parts_loaded).toContain(`roll_calls/${FIXTURE_HOUSE}`);
+      expect(result.stats.parts_loaded).toContain(`measures/${FIXTURE_MEASURE_PART}`);
+      expect(result.stats.parts_loaded).not.toContain(`roll_calls/${FIXTURE_LOCAL_BODY}`);
+      // Emptied once: the next one has nothing left to do.
+      const again = await loaded(fewer, { fixture: { sparse: true } });
+      expect([...(again.stats.parts_loaded ?? [])].sort()).toEqual([...UNPARTED].sort());
+    });
+
+    it('is held when a body with votes loses them all by not being listed', async () => {
+      const rows = await withCity();
+      await loaded(rows);
+      const before = await snapshotRecords(db);
+      const { result } = await load(withoutHouse(rows), { fixture: { sparse: true } });
+      expect(result.status).toBe('held');
+      expect(result.stats.holds).toEqual([`records_gate_10:${FIXTURE_HOUSE}`]);
+      expect(await snapshotRecords(db)).toEqual(before);
+    });
+
+    it('of a revision without attendance leaves the attendance as it is', async () => {
+      const rows = await withCity();
+      await loaded(rows);
+      const result = await loaded(withoutHouse(rows), {
+        approved: true,
+        fixture: { sparse: true, schemaRevision: RECORDS_SERVICE_REVISION - 1 },
+      });
+      expect(await countRows('member_attendance')).toBe(1);
+      expect(result.stats.parts_loaded).not.toContain(`member_attendance/${FIXTURE_HOUSE}`);
+    });
+
+    it('loads with some thousands of bodies that have no row', async () => {
+      const jurisdiction = await insertJurisdiction(db, { kind: 'city' });
+      const rows = withRecordsChange(world, (r) => {
+        for (let n = 0; n < 6000; n += 1) {
+          const client = `minutes-fixture-${String(n)}`;
+          r.record_bodies.push({
+            part: '',
+            row: localBodyRow(jurisdiction.sourceKey, {
+              source_key: `legistar:${client}`,
+              legistar_client: client,
+              stage: 'off',
+              listed_on: null,
+              motion_rules: null,
+              motion_rules_version: null,
+              sort: 1000 + n,
+            }),
+          });
+        }
+      });
+      const fixture = buildRecordsFixture(rows, { sparse: true });
+      expect(fixture.manifest.bodies).toEqual([FIXTURE_HOUSE]);
+      await loaded(rows, { fixture: { sparse: true, checks: [] } });
+      expect(await countRows('record_bodies')).toBe(6002);
+      expect(await countRows('roll_calls')).toBe(5);
+    });
   });
 
   it('a label change refused by an unloaded claim rejects with references', async () => {

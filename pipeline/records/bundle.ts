@@ -17,6 +17,7 @@ import {
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
 import {
+  KIND_MANIFEST_MAX_BYTES,
   KindManifestSchema,
   KindPointerSchema,
   RECORDS_FILES_R29,
@@ -32,7 +33,7 @@ import type {
 import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
-import { BundleRowInvalid, gzipFixed, sha256Hex } from '../bundle/files.ts';
+import { BundleRowInvalid, gzipFixed, sha256Hex, manifestOverLimit } from '../bundle/files.ts';
 import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { recordResolutions, runRecordsDisputeLoop } from '../disputes/records.ts';
@@ -1689,6 +1690,7 @@ export async function runRecordsBundle(
     ...perBodyChecks(
       loaded.bodies,
       loaded.outputs.flatMap((output) => output.meta.checks),
+      new Set(rows.roll_calls.map((rollCall) => rollCall.body_key)),
     ),
     documentsGate(documentRows, {
       publishers: publishers.block,
@@ -1925,6 +1927,14 @@ export async function runRecordsBundle(
           loadOrder(a.name as RecordsLoadFileName) - loadOrder(b.name as RecordsLoadFileName),
       ),
     });
+    const tooLarge = manifestOverLimit(manifest);
+    if (tooLarge !== null) {
+      ctx.log.error('records.manifest_too_large', {
+        bytes: tooLarge.bytes,
+        limit: KIND_MANIFEST_MAX_BYTES,
+      });
+      return refused(ctx, 'manifest_too_large', tooLarge.detail);
+    }
     attribution = renderRecordsAttribution(manifest, sources, local.credits);
     for (const file of executiveFiles) {
       await ctx.bucket.putBytes(

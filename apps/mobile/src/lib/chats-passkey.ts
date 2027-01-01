@@ -1,0 +1,83 @@
+import { useCallback, useSyncExternalStore } from 'react';
+
+import { CHATS_PASSKEY_OPEN } from './chats-passkey-open';
+import type { OpenChats } from './protected-chats';
+
+// What the app asks of the passkey that keeps somebody's private chats. Whatever carries it out stands
+// behind this: the encryption's client once it can, and a stand-in in the tests. The secret of the
+// passkey is no part of it and never comes here.
+
+/** An entry of the person's own list: a place with their chats, or a passkey that opens them. */
+export type ListedKey = {
+  device: string;
+  deviceClass: 'ios' | 'android' | 'web' | 'recovery';
+  /** In seconds. */
+  since: number;
+  /** The entry that added it, by the id it has now or had last. */
+  addedBy: string | null;
+};
+
+export type OwnKeys = {
+  /** This place; null while it is not on the list. */
+  own: string | null;
+  list: readonly ListedKey[];
+  /** What each place calls itself, where it has told. */
+  names: Readonly<Record<string, string | null>>;
+  /** When each was last used, where that is known. */
+  used: Readonly<Record<string, string | null>>;
+  /** The list cannot be relied on now. */
+  isUnsure: boolean;
+  /** The time after a passkey opened the chats in which one place alone may change the list. */
+  only: { until: string; isThis: boolean } | null;
+};
+
+export type PasskeyStanding = {
+  /** Whether the account has one that opens the chats. Null while it is not known. */
+  hasPasskey: boolean | null;
+  /** Whether one can be made here. */
+  canMake: boolean;
+  /** Null while it is not known. */
+  keys: OwnKeys | null;
+  /**
+   * What the chats that came back lack: 'isBehind' the newest texts, 'isDamaged' what nobody can read.
+   * A copy that nothing is known against, and that nobody has confirmed yet, is neither.
+   */
+  copy: { isBehind: boolean; isDamaged: boolean } | null;
+};
+
+/**
+ * The passkey opens nothing and keeps nothing: 'cannotThis' where another one may do, 'cannotHere' where none
+ * does in this browser.
+ */
+export type NoSecret = 'cannotThis' | 'cannotHere';
+
+/** 'closed': the person closed the system's window. Anything that fails rejects. */
+export type ChatsPasskey = {
+  /** The same answer until something of it changed. */
+  now: () => PasskeyStanding;
+  onChange: (listener: () => void) => () => void;
+  make: () => Promise<'made' | 'closed' | NoSecret>;
+  /** Opens the chats here. `passkey`: the entry of the one that was used, where it is known. */
+  open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed' | NoSecret>;
+  /** Takes these places and passkeys off the list. */
+  remove: (devices: readonly string[]) => Promise<void>;
+  /** Takes this place off the list, and the chats with it. */
+  leave: () => Promise<void>;
+};
+
+/** The passkey of these chats; null where the app offers none. */
+export function passkeyOf(open: OpenChats): ChatsPasskey | null {
+  return CHATS_PASSKEY_OPEN ? (open.passkey ?? null) : null;
+}
+
+const UNKNOWN: PasskeyStanding = { hasPasskey: null, canMake: false, keys: null, copy: null };
+const none = (): void => undefined;
+const unknown = (): PasskeyStanding => UNKNOWN;
+
+export function usePasskeyStanding(way: ChatsPasskey | null): PasskeyStanding {
+  const subscribe = useCallback(
+    (listener: () => void) => (way === null ? none : way.onChange(listener)),
+    [way],
+  );
+  return useSyncExternalStore(subscribe, way === null ? unknown : way.now, unknown);
+}

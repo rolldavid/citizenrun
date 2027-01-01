@@ -8408,7 +8408,9 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
           bodies: async (ctx, st) => {
             const out = await LOCAL_ROSTERS.bodies(ctx, st);
             // Provide our fixture body alongside the real readPriorPageIndex + readBodyPages path.
-            const realBodies = out.bodies.length > 0 ? out.bodies : [townBody];
+            const realBodies = out.bodies.some((b) => b.unit_key === townBody.unit_key)
+              ? out.bodies
+              : [...out.bodies, townBody];
             const priorSnap = await readPageIndexSnapshot(ctx.bucket, '2026-12-31', st);
             const { readBodyPages } = await import('./local/bodies.ts');
             return {
@@ -14051,5 +14053,240 @@ describe('partial directory lists merge onto a chosen full board without replaci
     ]);
     expect(placed.counts['non_person_name']).toBe(2);
     expect(placed.counts['directory_single_seat_conflict_held']).toBe(2);
+  });
+
+  it('keeps unsized county party central committees (MD) out of partyPrecinctOffices so all members seat', () => {
+    const mdAlleganySlug = 'md-allegany-county-democratic-party-central-committee-member';
+    const mdBaltimoreSlug = 'md-baltimore-city-democratic-party-central-committee-member';
+    const officeRows = [
+      rowOffice(mdAlleganySlug, {
+        jurisdiction_key: 'party:MD:24001:democratic',
+        district_key: 'county_approx:party:MD:24001:democratic',
+        office_type_id: 'party-committee',
+        title: 'Allegany County Democratic Party Central Committee Member',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(mdBaltimoreSlug, {
+        jurisdiction_key: 'party:MD:24510:democratic',
+        district_key: 'county_approx:party:MD:24510:democratic',
+        office_type_id: 'party-committee',
+        title: 'Baltimore City Democratic Party Central Committee Member',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+    ];
+    const records = new Map(officeRows.map((o) => [o.slug, o]));
+    const partyPrecinctOffices = collectPartyPrecinctOffices({
+      offices: officeRows.map(bodyOfficeOf),
+      records,
+    });
+    expect(partyPrecinctOffices.has(mdAlleganySlug)).toBe(false);
+    expect(partyPrecinctOffices.has(mdBaltimoreSlug)).toBe(false);
+
+    const alleganyHoldings = Array.from({ length: 6 }, (_, i) => ({
+      kind: 'directory' as const,
+      directory: 'md-manual-democratic-central-committees',
+      officeKey: mdAlleganySlug,
+      name: `Member${String(i + 1)} Allegany`,
+      first: `Member${String(i + 1)}`,
+      middle: null,
+      last: 'Allegany',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: '2030-12-01',
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: 'https://msa.maryland.gov/msa/mdmanual/40party/html/deml.html',
+        quote: `ALLEGANY COUNTY DEMOCRATIC CENTRAL COMMITTEE … Member${String(i + 1)} Allegany`,
+        confidence: 'medium' as const,
+        checked_at: DAY_1,
+      },
+    }));
+    const baltimoreHoldings = Array.from({ length: 39 }, (_, i) => ({
+      kind: 'directory' as const,
+      directory: 'md-manual-democratic-central-committees',
+      officeKey: mdBaltimoreSlug,
+      name: `Member${String(i + 1)} Baltimore`,
+      first: `Member${String(i + 1)}`,
+      middle: null,
+      last: 'Baltimore',
+      suffix: null,
+      seatLabel: `Legislative District ${String((i % 6) + 40)}`,
+      since: null,
+      sinceProof: null,
+      termEnd: '2030-12-01',
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url: 'https://msa.maryland.gov/msa/mdmanual/40party/html/deml.html',
+        quote: `BALTIMORE CITY DEMOCRATIC CENTRAL COMMITTEE … Member${String(i + 1)} Baltimore`,
+        confidence: 'medium' as const,
+        checked_at: DAY_1,
+      },
+    }));
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...alleganyHoldings, ...baltimoreHoldings],
+      seats: new Map([
+        [mdAlleganySlug, 1],
+        [mdBaltimoreSlug, 1],
+      ]),
+      placeholderBodies: new Set([mdAlleganySlug, mdBaltimoreSlug]),
+      placeholderMaxSeats: new Map([
+        [mdAlleganySlug, 250],
+        [mdBaltimoreSlug, 250],
+      ]),
+      partyPrecinctOffices,
+      derived: [],
+    });
+    expect(merged.counts.roster_over_seats).toBe(0);
+    expect(merged.officeholders.filter((h) => h.office_key === mdAlleganySlug)).toHaveLength(6);
+    expect(merged.officeholders.filter((h) => h.office_key === mdBaltimoreSlug)).toHaveLength(39);
+  });
+
+  it('treats sc-ethics-local as fallback-only so official conservation and SPD boards never overfill', () => {
+    const swcdSlug = 'sc-cherokee-county-soil-conservation-district-commissioners';
+    const dnrHoldings = ['Alice One', 'Bob Two', 'Carol Three'].map((full) => {
+      const [first = '', last = ''] = full.split(' ');
+      return {
+        kind: 'directory' as const,
+        officeKey: swcdSlug,
+        name: full,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        sinceProof: null,
+        termEnd: '2029-01-31',
+        termEndProof: null,
+        website: null,
+        proof: {
+          source_url: 'https://www.dnr.sc.gov/conservation/cherokee.html',
+          quote: full,
+          confidence: 'medium' as const,
+          checked_at: DAY_1,
+        },
+      };
+    });
+    const ethicsHoldings = ['Alice One', 'Bob Two', 'Carol Three', 'Former Four'].map((full) => {
+      const [first = '', last = ''] = full.split(' ');
+      return {
+        kind: 'directory' as const,
+        directory: 'sc-ethics-local',
+        officeKey: swcdSlug,
+        name: full,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: null,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        proof: {
+          source_url: 'https://ethicsfiling.sc.gov/api/Ethics/Get/Public/Search/For/Sei/Reports',
+          quote: `${full} | Elected`,
+          confidence: 'medium' as const,
+          checked_at: DAY_1,
+        },
+      };
+    });
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...ethicsHoldings, ...dnrHoldings],
+      seats: new Map([[swcdSlug, 3]]),
+      derived: [],
+    });
+    expect(merged.counts.roster_over_seats).toBe(0);
+    expect(merged.officeholders.filter((h) => h.office_key === swcdSlug)).toHaveLength(3);
+  });
+
+  it('confirms a single-seat sitting wikidata holder by given-name spelling variant without duplicating', () => {
+    const mayorSlug = 'id-lewiston-city-mayor';
+    const wdPerson = BPersonSchema.parse({
+      source_key: 'wikidata:Q12345',
+      slug: 'dan-johnson',
+      name: 'Dan Johnson',
+      first_name: 'Dan',
+      middle_name: null,
+      last_name: 'Johnson',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: 'wikidata:Q12345', datasets: ['wikidata'] },
+    });
+    const wdHolder = BOfficeholderSchema.parse({
+      source_key: `${mayorSlug}|wikidata:Q12345|2022-01-01`,
+      office_key: mayorSlug,
+      person_key: 'wikidata:Q12345',
+      seat_label: null,
+      since: '2022-01-01',
+      until: null,
+      term_end: null,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
+      field_meta: {
+        person: {
+          source_url: 'https://www.wikidata.org/entity/Q12345',
+          quote: 'Q12345: position held mayor',
+          confidence: 'medium',
+          checked_at: DAY_1,
+        },
+      },
+    });
+    const merged = mergeRosterHolders({
+      people: [wdPerson],
+      officeholders: [wdHolder],
+      holdings: [
+        {
+          kind: 'body_page',
+          officeKey: mayorSlug,
+          name: 'Daniel Johnson',
+          first: 'Daniel',
+          middle: null,
+          last: 'Johnson',
+          suffix: null,
+          seatLabel: null,
+          since: null,
+          sinceProof: null,
+          termEnd: null,
+          termEndProof: null,
+          website: null,
+          proof: {
+            source_url: 'https://www.cityoflewiston.org/mayor',
+            quote: 'Mayor Daniel Johnson',
+            confidence: 'medium',
+            checked_at: DAY_1,
+          },
+        },
+      ],
+      seats: new Map([[mayorSlug, 1]]),
+      derived: [],
+    });
+    expect(merged.counts.roster_over_seats).toBe(0);
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe('wikidata:Q12345');
+    expect(merged.people.map((p) => p.source_key)).toEqual(['wikidata:Q12345']);
   });
 });

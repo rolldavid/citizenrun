@@ -1,5 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { idAt, insertUser } from '@citizenrun/db/testing';
+import { CHAT_DEVICE_HEADER } from '@citizenrun/shared';
 import type { ProtectedQueue } from '../services/protected/wire.ts';
 import type { TestApp } from './app.ts';
 import { signIn } from './auth.ts';
@@ -22,6 +23,8 @@ export class TestPhone {
   readonly handle: string;
   readonly auth: TestAuth;
   readonly device = randomUUID();
+  /** What its requests say of themselves. An older version of the app says nothing. */
+  private headers: Record<string, string> = {};
   /** The next number of what this device sends in a chat. */
   private sent = 0;
 
@@ -65,12 +68,26 @@ export class TestPhone {
     return new TestPhone(this.testApp, row, await signIn(this.testApp.deps.db, row, 'bearer'));
   }
 
+  /** From now on its requests name a device: its own, or the one a test gives. */
+  naming(device = this.device): this {
+    this.headers = { [CHAT_DEVICE_HEADER]: device };
+    return this;
+  }
+
   get(path: string, options: TestRequestOptions = {}): Promise<TestResponse> {
-    return this.testApp.request.get(`/v1${path}`, { ...options, auth: this.auth });
+    return this.testApp.request.get(`/v1${path}`, {
+      ...options,
+      auth: this.auth,
+      headers: { ...options.headers, ...this.headers },
+    });
   }
 
   post(path: string, body?: unknown): Promise<TestResponse> {
-    return this.testApp.request.post(`/v1${path}`, { auth: this.auth, body });
+    return this.testApp.request.post(`/v1${path}`, {
+      auth: this.auth,
+      body,
+      headers: this.headers,
+    });
   }
 
   /** The answer, which must be a yes. */

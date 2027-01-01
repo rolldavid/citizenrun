@@ -365,7 +365,7 @@ export async function releaseRoomMessage(
   return 'released';
 }
 
-/** Takes a message away for the whole room. Its author is told nothing more than that it is gone. */
+/** Takes a message away for the whole room. Whoever decides it tells the author, or keeps silent. */
 export async function removeRoomMessage(
   tx: Tx,
   admin: AdminCall,

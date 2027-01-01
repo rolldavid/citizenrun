@@ -124,12 +124,15 @@ describe('the line round a chosen topic', () => {
 
 describe('the line over the topics of a phone', () => {
   // The room between the gutters of a window 360 wide is 328.
-  const drawAt = (widths: readonly [number, number]): string | null => {
+  /** `widths`: the heading's, the end's, and the end's once it is short. */
+  const drawAt = (widths: readonly [number, number, number?]): string | null => {
     setViewport(360, 740);
     const width = vi
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockImplementation(function (this: HTMLElement) {
-        return this.querySelector('[data-testid^="end-"]') === null ? widths[0] : widths[1];
+        const end = this.querySelector('[data-testid^="end-"]');
+        if (end === null) return widths[0];
+        return end.getAttribute('data-testid') === 'end-short' ? (widths[2] ?? 0) : widths[1];
       });
     renderWithProviders(
       <ExploreTopics
@@ -145,6 +148,19 @@ describe('the line over the topics of a phone', () => {
     expect(drawAt([42, 274])).toBe('end-whole');
     cleanup();
     expect(drawAt([42, 275])).toBe('end-short');
+  });
+
+  it('leaves its heading to a screen reader where even the short end has no room beside it', () => {
+    const isSeen = (): boolean => {
+      const box = screen.getByRole('heading', { level: 2, name: 'Issues' }).parentElement;
+      return getComputedStyle(box ?? document.body).position !== 'absolute';
+    };
+    // What the end took with its words does not count against the short one.
+    expect(drawAt([42, 400, 274])).toBe('end-short');
+    expect(isSeen()).toBe(true);
+    cleanup();
+    expect(drawAt([42, 400, 275])).toBe('end-short');
+    expect(isSeen()).toBe(false);
   });
 });
 

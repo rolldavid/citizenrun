@@ -24,6 +24,7 @@ const PASSKEY_PENDING: PendingCredential = {
   credential: MADE.credential,
   givesSecret: true,
   owner: { rpId: 'app.example.test', userHandle: 'aGFuZGxl' },
+  secret: null,
   onAnswer: () => undefined,
 };
 const NONE = { method: 'none', sourceTier: null } as const;

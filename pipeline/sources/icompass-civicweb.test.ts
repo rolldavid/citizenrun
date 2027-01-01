@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   isCivicWebPortalActive,
+  loadDiscoveredCivicWebHostsSync,
   parseCivicWebMeetingTypeList,
   parseCivicWebMembersHtml,
 } from './icompass-civicweb.ts';
@@ -93,5 +94,20 @@ describe('icompass-civicweb', () => {
       lastMeetingDate: '2025-09-15',
     });
     expect(stale.kind).toBe('stale_portal');
+  });
+
+  it('loads verified U.S. CivicWeb hosts from discovered portals and excludes Canadian hosts', () => {
+    const hosts = loadDiscoveredCivicWebHostsSync();
+    expect(hosts.length).toBe(111);
+    const byHost = new Map(hosts.map((h) => [h.host, h]));
+    expect(byHost.has('plympton-wyoming.civicweb.net')).toBe(false);
+    expect(byHost.get('coventryri.civicweb.net')).toMatchObject({
+      state: 'RI',
+      meetingTypeListUrl: 'https://coventryri.civicweb.net/Portal/MeetingTypeList.aspx',
+      meetingsServiceUrl: 'https://coventryri.civicweb.net/Services/MeetingsService.svc/meetings',
+    });
+    expect(byHost.get('cityofjerseycity.civicweb.net')?.origin).toBe(
+      'https://cityofjerseycity.civicweb.net',
+    );
   });
 });

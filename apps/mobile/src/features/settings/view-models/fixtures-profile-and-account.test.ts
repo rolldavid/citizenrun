@@ -24,6 +24,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'settingsDefault',
         'settingsSupport',
         'settingsWithChats',
+        'settingsKeepSignOut',
+        'settingsKeepRemove',
         'settingsLoggingOut',
         'settingsRowLocationSet',
         'settingsRowLocationApprox',
@@ -143,6 +145,9 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(namesOf(accountFixtures)).toEqual(
       [
         'accountWithEmail',
+        'accountWithChats',
+        'accountWithPasskey',
+        'accountKeepFirst',
         'accountLongText',
         'accountPasskeys',
         'accountPasskeyOnly',

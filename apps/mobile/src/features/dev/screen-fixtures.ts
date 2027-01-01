@@ -31,8 +31,11 @@ import {
   personSectionFixtures,
 } from '@/features/funding/fixtures';
 import {
+  EncryptedAskPreview,
   GroupPreview,
   InboxScreenView,
+  KeepCardPreview,
+  LockedChatsPreview,
   MessagesSplitPreview,
   NewChatPreview,
   RoomScreenPreview,
@@ -42,6 +45,7 @@ import {
   newChatFixtures,
   roomFixtures,
   threadFixtures,
+  StillYoursPreview,
 } from '@/features/messages/fixtures';
 import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
@@ -87,6 +91,12 @@ import {
 import { RunPlanScreenView } from '@/features/run';
 import { runPlanFixtures } from '@/features/run/fixtures';
 import { safetyFixtures } from '@/features/safety/fixtures';
+import {
+  encryptedAskFixtures,
+  keepCardFixtures,
+  lockedChatsFixtures,
+  stillYoursFixtures,
+} from '@/features/sealed/fixtures';
 import { SHARE_FIXTURE_NOW, shareSheetFixtures } from '@/features/share/fixtures';
 import {
   SettingsAboutScreenView,
@@ -106,7 +116,6 @@ import type { SettingsViewModel } from '@/features/settings';
 import {
   SettingsHomePreview,
   SettingsPagePreview,
-  PRIVATE_CHATS_PAGES,
   SettingsPrivateChatsScreenView,
   settingsAboutFixtures,
   settingsAccountFixtures,
@@ -120,6 +129,7 @@ import {
   settingsLocationFixtures,
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
+  settingsPrivateChatsFixtures,
   settingsProfileFixtures,
 } from '@/features/settings/fixtures';
 import {
@@ -559,7 +569,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   ),
   'settings-private-chats': defineSettingsPage(
     SettingsPrivateChatsScreenView,
-    PRIVATE_CHATS_PAGES,
+    settingsPrivateChatsFixtures,
     '/settings/devices',
   ),
   'settings-export': defineSettingsPage(
@@ -653,6 +663,35 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     GroupPreview,
     groupFixtures,
     (vm) => ({ vm, room: roomFixtures.roomGroup, list: roomsInbox() }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // The way into private chats: the sheet at the first one, the locked list and the quiet card.
+  'chats-encrypted': definePairedScreen(
+    EncryptedAskPreview,
+    encryptedAskFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  'chats-locked': definePairedScreen(
+    LockedChatsPreview,
+    lockedChatsFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  'chats-keep': definePairedScreen(
+    KeepCardPreview,
+    keepCardFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  'chats-still': definePairedScreen(
+    StillYoursPreview,
+    stillYoursFixtures,
+    (vm) => ({ vm, list: inboxFixtures.inboxReady }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,
   ),

@@ -26,6 +26,7 @@ export { capitalized, firstSentence } from './sentence.ts';
 export { sentOrNull } from './sent-or-null.ts';
 export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './unnamed-seats.ts';
 export { formatUsPhone, normaliseUsPhone, usPhoneHref } from './us-phone.ts';
+export { voteResultWords } from './vote-result.ts';
 export { recordTopicSentences, winLineText, winPathSentences } from './win-path.ts';
 export type { DealInput } from './deal-line.ts';
 export type { TrackDays, WindowConflicts, WindowDispute, WindowTrack } from './disputed-window.ts';

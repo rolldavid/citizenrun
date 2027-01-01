@@ -1,5 +1,5 @@
 import * as shared from '@citizenrun/shared';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
 import {
@@ -52,6 +52,11 @@ function callOrder(spy: MockInstance): number {
 
 let consoleSpies: MockInstance[] = [];
 
+beforeAll(() => {
+  session.configure({ onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() });
+  client = vi.mocked(shared.configureApiClient).mock.calls[0]?.[0];
+});
+
 beforeEach(() => {
   consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
     vi.spyOn(console, method),
@@ -66,10 +71,8 @@ afterEach(() => {
 
 describe('session on the web', () => {
   it('web', async () => {
-    session.configure({ onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() });
-    const options = vi.mocked(shared.configureApiClient).mock.calls[0]?.[0];
+    const options = client;
     expect(options?.credentials).toBe('same-origin');
-    client = options;
 
     expect(await session.hydrate()).toBe('unknown');
     await expect(

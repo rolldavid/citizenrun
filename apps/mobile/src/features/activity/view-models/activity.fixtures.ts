@@ -238,6 +238,7 @@ const MIXED_ITEMS: NotificationView[] = [
     notice: 'export_ready',
     subjectType: 'export',
     subjectId: EXPORT_ID,
+    room: null,
   },
   GROUPED_REPLIES,
   reminder(4, fixtureInstant(-1, '09:00'), {
@@ -346,6 +347,7 @@ function notice(
     notice: kind,
     subjectType,
     subjectId: fixtureId(100 + n),
+    room: null,
   };
 }
 
@@ -424,6 +426,7 @@ function linksNotice(
     notice: kind,
     subjectType: 'person',
     subjectId: LEE.id,
+    room: null,
   };
 }
 

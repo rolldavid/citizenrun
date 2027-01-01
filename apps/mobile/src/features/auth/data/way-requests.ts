@@ -1,7 +1,8 @@
-import type { PasskeyRegistration } from '@citizenrun/shared';
+import type { PasskeyAssertion, PasskeyRegistration } from '@citizenrun/shared';
 import {
   addPasskey,
   cancelWayIn,
+  provePasskey,
   removePasskey,
   removeSignInMethod,
   waitForWayIn,
@@ -18,6 +19,13 @@ export function postAddedPasskey(body: {
   givesSecret: boolean | null;
 }): Promise<Outcome<void>> {
   return attempt(() => addPasskey(body));
+}
+
+export function postTouch(body: {
+  challenge: string;
+  credential: PasskeyAssertion;
+}): Promise<Outcome<void>> {
+  return attempt(() => provePasskey(body));
 }
 
 /** D-1235: a new way in where every other one is lost; it works after a week. */

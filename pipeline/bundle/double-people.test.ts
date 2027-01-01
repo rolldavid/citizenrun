@@ -243,5 +243,13 @@ describe('doublePeople detection and manifest check', () => {
       current: 1,
       offices: [singleSeat.slug],
     });
+    // Fallen-back state ZZ must not emit a false 100% state_holder_drop_alarm with current: 0.
+    expect(
+      lines.some(
+        (line) =>
+          line.parsed.event === 'bundle.state_holder_drop_alarm' && line.parsed.state === 'ZZ',
+      ),
+    ).toBe(false);
+    expect(nextManifest?.checks.some((c) => c.name === 'state_holder_drop_alarm:ZZ')).toBe(false);
   });
 });

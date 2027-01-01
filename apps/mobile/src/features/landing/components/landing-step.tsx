@@ -1,3 +1,4 @@
+import { keepEnd, keepSmall, PHONE_END } from '@citizenrun/shared/pages/keep-end';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -9,12 +10,10 @@ import { TextGrow } from '@/ui/components/text-grow';
 import type { IconName } from '@/ui/icons';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Breakpoint } from '@/ui/shells/use-breakpoint';
-import { space } from '@/ui/tokens';
+import { space, wordsFrom } from '@/ui/tokens';
 import type { TypeRole } from '@/ui/typography';
 
 import type { LandingOpen, LandingStepId } from '../view-models/landing.types';
-
-import { keepEnd, keepSmall, PHONE_END } from './keep-end';
 
 const STEP: ViewStyle = { gap: space.x3 };
 const HEADING = { heading: 2 } as const;
@@ -91,7 +90,7 @@ export function LandingStep({
   isPicture = false,
   align = 'start',
 }: LandingStepProps): JSX.Element {
-  const { breakpoint } = useBreakpoint();
+  const { breakpoint, width } = useBreakpoint();
   const words = useStepWords(id, open);
   return (
     <View style={[STEP, align === 'center' ? CENTERED : null]}>
@@ -103,7 +102,11 @@ export function LandingStep({
       </View>
       <TextGrow even>
         <View style={breakpoint === 'compact' ? WIDER : null}>
-          <Text role={TITLES[breakpoint]} {...(isPicture ? {} : HEADING)} align={align}>
+          <Text
+            role={width < wordsFrom.heroHeadline ? 'title' : TITLES[breakpoint]}
+            {...(isPicture ? {} : HEADING)}
+            align={align}
+          >
             {keepSmall(words.title)}
           </Text>
         </View>

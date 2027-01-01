@@ -4,9 +4,13 @@ import { useEffect, useRef } from 'react';
 import { useEmailCodeFlow, useLogoutEverywhere, useReauth, useWaysIn } from '@/features/auth';
 import type { WaysIn } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
+import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
+import { usePrivateChats } from '@/lib/protected-chats';
+import { useKeepFirst } from '@/lib/use-keep-first';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
+import { useChatsElsewhere } from '../data/chats-elsewhere';
 import type { SettingsAccountViewModel } from './settings-account.types';
 import { removableWays } from './ways-in.build';
 
@@ -69,6 +73,13 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
     },
   });
   const logoutAll = useLogoutEverywhere();
+  // With a passkey the other devices open their private chats again; without one they lose them.
+  const isElsewhere = useChatsElsewhere(me);
+  const chats = usePrivateChats();
+  const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
+  const { hasPasskey } = usePasskeyStanding(way);
+  const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
+  const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
   const waysIn = useWaysIn(me, reauth);
 
   useEffect(() => {
@@ -100,6 +111,8 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
+            chatsElsewhere: isElsewhere ? leaving : null,
+            keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,
             // Signed in anew before the address is typed, as nobody should be sent a code for nothing.
             onOpenAddEmail: () => {
               reauth.run(me.session.sensitiveActionsUntil, flow.open);

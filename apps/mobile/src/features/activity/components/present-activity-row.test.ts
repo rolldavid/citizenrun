@@ -150,6 +150,7 @@ const EXPORT_READY: NotificationView = {
   notice: 'export_ready',
   subjectType: 'export',
   subjectId: '01890000-0000-7000-8000-000000001792',
+  room: null,
 };
 
 /** An invented person a filing made, with no account behind the profile. */
@@ -226,7 +227,14 @@ function notice(
   kind: Extract<NotificationView, { type: 'account_notice' }>['notice'],
   subjectType: Extract<NotificationView, { type: 'account_notice' }>['subjectType'],
 ): NotificationView {
-  return { ...COMMON, type: 'account_notice', notice: kind, subjectType, subjectId: AMES.id };
+  return {
+    ...COMMON,
+    type: 'account_notice',
+    notice: kind,
+    subjectType,
+    subjectId: AMES.id,
+    room: null,
+  };
 }
 
 /** The sentence of a row, as a screen reader says it. */
@@ -756,6 +764,24 @@ describe('presentActivityRow', () => {
     expect(said(notice('content_removed', 'declaration'))).toBe(
       'We hid your public declaration from the office page.',
     );
+    const removed = notice('content_removed', 'room') as Extract<
+      NotificationView,
+      { type: 'account_notice' }
+    >;
+    const group = {
+      id: REPORT_ID,
+      kind: 'group',
+      name: 'Fixture canvassers',
+      subject: null,
+    } as const;
+    expect(said({ ...removed, room: group })).toBe(
+      'We removed a message of yours in Fixture canvassers.',
+    );
+    expect(strongOf(presentActivityRow(rowOf({ ...removed, room: group }), t, ctx)?.text)).toEqual([
+      'Fixture canvassers',
+    ]);
+    // A group the person has left is not named.
+    expect(said(removed)).toBe('We removed a message of yours in a chat.');
     expect(said(notice('profile_reset', 'user'))).toBe(
       'We removed part of your profile because it broke the content policy. Check your profile.',
     );
@@ -957,6 +983,7 @@ describe('presentActivityRow', () => {
         notice: kind,
         subjectType: 'person',
         subjectId: ORTIZ.id,
+        room: null,
       };
       const props = presentActivityRow(rowOf(about), t, ctx);
       expect(props?.accessibleText, kind).toBe(sentences[kind]);

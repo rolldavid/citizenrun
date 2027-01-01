@@ -12493,6 +12493,16 @@
               "subjectId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "room": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivityRoomRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -12506,7 +12516,8 @@
               "type",
               "notice",
               "subjectType",
-              "subjectId"
+              "subjectId",
+              "room"
             ]
           },
           {
