@@ -646,68 +646,312 @@ export type MadisonCouncilFilingEntry = {
   readonly terminatesCurrentService: false;
 };
 
+export type MadisonFilingEntry = {
+  readonly office: 'Mayor' | 'Common Council';
+  readonly district: number | null;
+  readonly candidateName: string;
+  readonly financeRegistration: MadisonDocumentState;
+  readonly declarationOfCandidacy: MadisonDocumentState;
+  readonly economicInterest: MadisonDocumentState;
+  readonly nominationPapersAudited: MadisonDocumentState;
+  readonly noncandidacy: MadisonDocumentState;
+  readonly filedOn: string | null;
+  /** A noncandidacy record NEVER terminates current sitting officeholder service. */
+  readonly terminatesCurrentService: false;
+};
+
+const MADISON_EMPTY_VALUE_RE =
+  /^(?:|[-–—]+|n\/?a|none|no|not\s+(?:filed|submitted|received|observed|audited|required|applicable)|pending|blank|tbd|0)$/iu;
+
+const MADISON_FINANCE_LABEL_RE =
+  /\b(?:campaign\s+finance|finance\s+registration|cf-?1(?:s)?|registration\s+statement)\b/iu;
+const MADISON_DECLARATION_LABEL_RE = /\b(?:declaration\s+of\s+candidacy|el-?162)\b/iu;
+const MADISON_ECONOMIC_LABEL_RE =
+  /\b(?:statement\s+of\s+economic\s+interests?|economic\s+interests?|sei)\b/iu;
+const MADISON_NOMINATION_AUDITED_LABEL_RE =
+  /\b(?:nomination\s+papers?(?:\s+(?:audited|filed|verified|submitted))?|audited\s+(?:nomination\s+)?(?:papers?|signatures?)|papers?\s+audited|signatures?\s+(?:audited|verified|sufficient)|valid\s+signatures?)\b/iu;
+const MADISON_NONCANDIDACY_LABEL_RE =
+  /\b(?:notification\s+of\s+non-?candidacy|non-?candidacy|el-?163)\b/iu;
+
+const MADISON_CONTACT_FIELD_RE =
+  /\b(?:address|phone|telephone|email|e-mail|website|facebook|twitter|instagram|treasurer)\b/iu;
+
+type MadisonMilestoneField =
+  | 'financeRegistration'
+  | 'declarationOfCandidacy'
+  | 'economicInterest'
+  | 'nominationPapersAudited'
+  | 'noncandidacy';
+
+function classifyMadisonMilestoneLabel(label: string): MadisonMilestoneField | null {
+  if (MADISON_NONCANDIDACY_LABEL_RE.test(label)) return 'noncandidacy';
+  if (MADISON_FINANCE_LABEL_RE.test(label)) return 'financeRegistration';
+  if (MADISON_DECLARATION_LABEL_RE.test(label)) return 'declarationOfCandidacy';
+  if (MADISON_ECONOMIC_LABEL_RE.test(label)) return 'economicInterest';
+  if (MADISON_NOMINATION_AUDITED_LABEL_RE.test(label)) return 'nominationPapersAudited';
+  return null;
+}
+
+function isPositiveMadisonValue(rawValue: string): boolean {
+  const value = words(rawValue);
+  if (MADISON_EMPTY_VALUE_RE.test(value)) return false;
+  if (/^(?:no\b|not\s+)/iu.test(value)) return false;
+  return true;
+}
+
+function extractMadisonIsoDate(raw: string): string | null {
+  const text = words(raw);
+  const direct = parseSafeMunicipalDate(text);
+  if (direct !== null) return direct;
+  const slash = /\b(\d{1,2}\/\d{1,2}\/20\d{2})\b/u.exec(text);
+  if (slash?.[1] !== undefined) return parseSafeMunicipalDate(slash[1]);
+  const mdy =
+    /\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+20\d{2})\b/iu.exec(
+      text,
+    );
+  if (mdy?.[1] !== undefined) return parseSafeMunicipalDate(mdy[1]);
+  return null;
+}
+
+function evaluateMadisonMilestones(
+  $: ReturnType<typeof load>,
+  nodes: ReturnType<ReturnType<typeof load>>,
+): {
+  readonly financeRegistration: MadisonDocumentState;
+  readonly declarationOfCandidacy: MadisonDocumentState;
+  readonly economicInterest: MadisonDocumentState;
+  readonly nominationPapersAudited: MadisonDocumentState;
+  readonly noncandidacy: MadisonDocumentState;
+  readonly filedOn: string | null;
+} {
+  const state: Record<MadisonMilestoneField, MadisonDocumentState> = {
+    financeRegistration: 'not_observed',
+    declarationOfCandidacy: 'not_observed',
+    economicInterest: 'not_observed',
+    nominationPapersAudited: 'not_observed',
+    noncandidacy: 'not_observed',
+  };
+  let earliestDate: string | null = null;
+  const noteDate = (raw: string): void => {
+    const dt = extractMadisonIsoDate(raw);
+    if (dt !== null && (earliestDate === null || dt < earliestDate)) {
+      earliestDate = dt;
+    }
+  };
+
+  const applyPair = (labelRaw: string, valueRaw: string | null): void => {
+    const label = words(labelRaw);
+    if (label === '' || MADISON_CONTACT_FIELD_RE.test(label)) return;
+    const field = classifyMadisonMilestoneLabel(label);
+    if (field === null) return;
+    if (valueRaw === null) {
+      // Standalone label without a colon/value cell: ignore negative wording or empty trailing colon.
+      if (label.endsWith(':') || /^(?:no\b|not\s+)/iu.test(label)) return;
+      state[field] = 'filed';
+      noteDate(label);
+      return;
+    }
+    if (isPositiveMadisonValue(valueRaw)) {
+      state[field] = 'filed';
+      noteDate(valueRaw);
+    }
+  };
+
+  const applyLine = (lineRaw: string): void => {
+    const segments = lineRaw
+      .split(/[\r\n;]+/u)
+      .map((s) => words(s))
+      .filter((s) => s !== '');
+    for (const seg of segments) {
+      const colonIdx = seg.indexOf(':');
+      if (colonIdx !== -1) {
+        const label = seg.slice(0, colonIdx);
+        const value = seg.slice(colonIdx + 1);
+        applyPair(label, value);
+      } else {
+        applyPair(seg, null);
+      }
+    }
+  };
+
+  const handledStructured = new Set<unknown>();
+  // 1. Inspect table rows (`<tr><td>Label</td><td>Value</td></tr>`) and `<dl>` pairs (`<dt>/<dd>`).
+  nodes
+    .find('tr')
+    .addBack('tr')
+    .each((_, tr) => {
+      const cells = $(tr)
+        .children('th, td')
+        .toArray()
+        .map((cell) => words($(cell).text()));
+      if (cells.length >= 2) {
+        handledStructured.add(tr);
+        applyPair(cells[0] ?? '', cells.slice(1).join(' '));
+      }
+    });
+  nodes
+    .find('dt')
+    .addBack('dt')
+    .each((_, dt) => {
+      const dd = $(dt).next('dd');
+      if (dd.length > 0) {
+        handledStructured.add(dt);
+        applyPair($(dt).text(), dd.text());
+      }
+    });
+
+  // 2. Inspect line-oriented leaf elements (`li`, `p`, `div` without nested structured blocks).
+  if (handledStructured.size === 0) {
+    const lineEls = nodes
+      .find('li, p, div')
+      .addBack('li, p, div')
+      .toArray()
+      .filter((el) => $(el).find('li, p, tr, dt, dd').length === 0);
+    if (lineEls.length > 0) {
+      for (const el of lineEls) {
+        const clone = $(el).clone();
+        clone.find('br').replaceWith('\n');
+        applyLine(clone.text());
+      }
+    } else {
+      const clone = nodes.clone();
+      clone.find('br').replaceWith('\n');
+      applyLine(clone.text());
+    }
+  }
+
+  return { ...state, filedOn: earliestDate };
+}
+
+function cleanMadisonCandidateName(raw: string): string | null {
+  const cleaned = words(raw)
+    .replace(/\s*\((?:incumbent|i)\)\s*$/iu, '')
+    .replace(/\*+$/u, '')
+    .trim();
+  if (cleaned === '' || looksPersonal(cleaned)) return null;
+  if (
+    /^(?:district\s+\d|common\s+council|mayor|school\s+board|alder|candidates?\b|filed\b)/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+  if (/\d/u.test(cleaned) || cleaned.includes(':')) return null;
+  const tokens = cleaned.split(/\s+/u).filter(Boolean);
+  if (tokens.length < 2 || tokens.length > 6) return null;
+  return cleaned;
+}
+
+/**
+ * Parses both the Mayor and Common Council (10 odd aldermanic districts) sections of the City of
+ * Madison Clerk Spring 2027 candidate filings tracker HTML:
+ * - ignores empty milestone lines (e.g., `Statement of Economic Interests:` with blank value);
+ * - recognizes audited nomination paper phrasings (`Audited`, `Signatures Audited`, valid counts);
+ * - tracks all 5 document milestones independently and strips any contact/PII lines;
+ * - keeps School Board and even-numbered districts separate, and sets `terminatesCurrentService: false`.
+ */
+export function parseMadisonClerkAllFilingsHtml(html: string): readonly MadisonFilingEntry[] {
+  const $ = load(html);
+  $('script, style, noscript, nav, footer').remove();
+
+  const entries: MadisonFilingEntry[] = [];
+  const seen = new Set<string>();
+  const headings = $('h2').toArray();
+
+  for (const h2 of headings) {
+    const headingText = words($(h2).text());
+    const isMayor =
+      /\bmayor\b/iu.test(headingText) && !/\bcouncil|alder|school/iu.test(headingText);
+    const isCouncil = /\b(?:common\s+council|alder)/iu.test(headingText);
+    if (!isMayor && !isCouncil) continue;
+
+    let currentDistrict: number | null = null;
+    let cursor = $(h2).next();
+
+    while (cursor.length > 0 && cursor[0]?.tagName.toLowerCase() !== 'h2') {
+      const tag = cursor[0]?.tagName.toLowerCase() ?? '';
+      const text = words(cursor.text());
+
+      if (isCouncil) {
+        const distMatch = /^(?:Aldermanic\s+)?District\s+(\d{1,2})\b/iu.exec(text);
+        if ((tag === 'h3' || tag === 'h4') && distMatch?.[1] !== undefined) {
+          const dist = Number(distMatch[1]);
+          // Only the ten odd-numbered aldermanic districts are up in Spring 2027.
+          currentDistrict = dist >= 1 && dist <= 19 && dist % 2 === 1 ? dist : null;
+          cursor = cursor.next();
+          continue;
+        }
+      }
+
+      const inScope = isMayor || currentDistrict !== null;
+      if (
+        inScope &&
+        (tag === 'h3' || tag === 'h4' || tag === 'div' || tag === 'article' || tag === 'li')
+      ) {
+        const rawPersonName =
+          tag === 'h3' || tag === 'h4'
+            ? text
+            : words(cursor.find('h3, h4, .candidate-name, strong').first().text());
+        const personName = cleanMadisonCandidateName(rawPersonName);
+        if (personName !== null) {
+          const milestoneNodes =
+            tag === 'h3' || tag === 'h4' ? cursor.nextUntil('h2, h3, h4') : cursor;
+          const milestones = evaluateMadisonMilestones($, milestoneNodes);
+          const office: 'Mayor' | 'Common Council' = isMayor ? 'Mayor' : 'Common Council';
+          const key = `${office}|${String(currentDistrict ?? '')}|${personName.toLowerCase()}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            entries.push({
+              office,
+              district: isMayor ? null : currentDistrict,
+              candidateName: personName,
+              financeRegistration: milestones.financeRegistration,
+              declarationOfCandidacy: milestones.declarationOfCandidacy,
+              economicInterest: milestones.economicInterest,
+              nominationPapersAudited: milestones.nominationPapersAudited,
+              noncandidacy: milestones.noncandidacy,
+              filedOn: milestones.filedOn,
+              terminatesCurrentService: false,
+            });
+          }
+        }
+      }
+
+      cursor = cursor.next();
+    }
+  }
+
+  return entries.sort(
+    (a, b) =>
+      byteOrder(a.office, b.office) ||
+      (a.district ?? -1) - (b.district ?? -1) ||
+      byteOrder(a.candidateName, b.candidateName),
+  );
+}
+
 /**
  * Parses the City of Madison Clerk Spring 2027 Common Council filing tracker HTML:
  * - reads ONLY the odd-numbered aldermanic districts (`1, 3, 5, 7, 9, 11, 13, 15, 17, 19`)
  *   scoped inside the Common Council `h2` section (keeping Mayor and School seats separate);
- * - tracks all 5 document milestones independently (`filed` vs `not_observed` for blanks);
+ * - tracks all 5 document milestones independently (`filed` vs `not_observed` for blanks/empty lines);
  * - enforces `terminatesCurrentService: false` on every noncandidacy entry.
  */
 export function parseMadisonClerkFilingsHtml(html: string): readonly MadisonCouncilFilingEntry[] {
-  const $ = load(html);
-  $('script, style, noscript').remove();
-
-  // Scope strictly to the Common Council section (`h2` containing Common Council / Alder).
-  const headings = $('h2').toArray();
-  const councilH2 = headings.find((h) => /\b(?:common\s+council|alder)/iu.test(words($(h).text())));
-  if (councilH2 === undefined) return [];
-
-  const entries: MadisonCouncilFilingEntry[] = [];
-  let currentDistrict: number | null = null;
-  let cursor = $(councilH2).next();
-
-  while (cursor.length > 0 && cursor[0]?.tagName.toLowerCase() !== 'h2') {
-    const tag = cursor[0]?.tagName.toLowerCase() ?? '';
-    const text = words(cursor.text());
-
-    const distMatch = /^District\s+(\d{1,2})\b/iu.exec(text);
-    if (tag === 'h3' && distMatch?.[1] !== undefined) {
-      const dist = Number(distMatch[1]);
-      // Only the ten odd-numbered aldermanic districts are up in Spring 2027.
-      currentDistrict = dist >= 1 && dist <= 19 && dist % 2 === 1 ? dist : null;
-      cursor = cursor.next();
-      continue;
-    }
-
-    if (
-      currentDistrict !== null &&
-      (tag === 'h3' || tag === 'div' || tag === 'article' || tag === 'li')
-    ) {
-      const personName =
-        tag === 'h3' ? text : words(cursor.find('h3, h4, .candidate-name, strong').first().text());
-      if (personName !== '' && !looksPersonal(personName) && !/^District\s+\d/iu.test(personName)) {
-        const blockText = tag === 'h3' ? words(cursor.nextUntil('h2, h3').text()) : text;
-        const has = (re: RegExp): MadisonDocumentState =>
-          re.test(blockText) ? 'filed' : 'not_observed';
-        entries.push({
-          district: currentDistrict,
-          candidateName: personName,
-          financeRegistration: has(/\b(?:campaign\s+finance|finance\s+registration|cf-1)\b/iu),
-          declarationOfCandidacy: has(/\b(?:declaration\s+of\s+candidacy|el-162)\b/iu),
-          economicInterest: has(/\b(?:economic\s+interest|statement\s+of\s+economic|sei)\b/iu),
-          nominationPapersAudited: has(/\b(?:nomination\s+papers?|audited\s+signatures?)\b/iu),
-          noncandidacy: has(/\b(?:non-?candidacy|el-163)\b/iu),
-          terminatesCurrentService: false,
-        });
-      }
-    }
-
-    cursor = cursor.next();
-  }
-
-  return entries.sort(
-    (a, b) => a.district - b.district || byteOrder(a.candidateName, b.candidateName),
-  );
+  return parseMadisonClerkAllFilingsHtml(html)
+    .filter(
+      (entry): entry is MadisonFilingEntry & { readonly district: number } =>
+        entry.office === 'Common Council' && entry.district !== null,
+    )
+    .map((entry) => ({
+      district: entry.district,
+      candidateName: entry.candidateName,
+      financeRegistration: entry.financeRegistration,
+      declarationOfCandidacy: entry.declarationOfCandidacy,
+      economicInterest: entry.economicInterest,
+      nominationPapersAudited: entry.nominationPapersAudited,
+      noncandidacy: entry.noncandidacy,
+      terminatesCurrentService: false as const,
+    }));
 }
 
 export type OneidaPetitionRawRow = {

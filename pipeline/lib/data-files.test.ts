@@ -4883,9 +4883,9 @@ describe('data/vote-desk.yaml', () => {
 });
 
 describe('data/filings/season-2027.yaml', () => {
-  it('validates the committed 2027 season table, early-January ME/MA watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
+  it('validates the committed 2027 season table, early-January ME/MA/MO watches, repaired DC watch address, KY party filing window, PA municipal primary, and Honolulu neighborhood boards', async () => {
     const entries = await loadSeasonFilings();
-    expect(entries).toHaveLength(9);
+    expect(entries).toHaveLength(11);
     expect(Object.isFrozen(entries)).toBe(true);
     expect(Object.isFrozen(entries[0])).toBe(true);
     expect(DATA_FILE_LOADERS['seasonFilings']).toBe(loadSeasonFilings);
@@ -4980,6 +4980,27 @@ describe('data/filings/season-2027.yaml', () => {
       readers: [],
     });
     expect(hi?.notes).toContain('web5.hnl.info/nbe');
+
+    expect(byId.get('mo-2027-04-06-wildwood-city-council')).toMatchObject({
+      state: 'MO',
+      place: 'Wildwood, Missouri',
+      jurisdiction_key: 'census:190688',
+      election_date: '2027-04-06',
+      closes_on: '2027-01-05',
+      closes_time: '17:00',
+      office_count: 8,
+      list_url: 'https://cityofwildwood.com/2245/Municipal-Elections-and-Voting',
+    });
+
+    expect(byId.get('mo-2027-04-06-springfield-city-council')).toMatchObject({
+      state: 'MO',
+      place: 'Springfield, Missouri',
+      jurisdiction_key: 'census:168896',
+      election_date: '2027-04-06',
+      closes_on: '2027-01-19',
+      closes_time: '17:00',
+      list_url: 'https://www.springfieldmo.gov',
+    });
 
     const sourceIds = new Set((await loadSources()).map((entry) => entry.id));
     for (const entry of entries) {

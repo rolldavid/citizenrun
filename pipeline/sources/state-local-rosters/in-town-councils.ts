@@ -20,8 +20,13 @@
 //    - Preserves Dec 31 staggered cohorts (e.g. Edinburgh 5 at-large: 2 ending 2026-12-31,
 //      3 ending 2027-12-31) and enforces `isTermEndBeyondReaderFloor`.
 import { parse as parseCsv } from 'csv-parse/sync';
-import { looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
+import {
+  IN_COUNTY_DECLARED_NOTE,
+  isAfterInCountyCanvass,
+  parseInElectionDate,
+} from '../state-results/in.ts';
 import {
   cleanRows,
   countsOf,
@@ -36,9 +41,11 @@ import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['in-town-councils'] as const;
 
-export const IN_ENR_SETTINGS_URL = 'https://enr.indianavoters.in.gov/site/settings.json';
+export const IN_ENR_SETTINGS_URL = 'https://enr.indianavoters.in.gov/site/data/settings.json';
 export const IN_ENR_ALL_OFFICE_RESULTS_URL =
   'https://enr.indianavoters.in.gov/site/download/AllOfficeResults.csv';
+
+export const IN_TOWN_COUNCIL_STATE_FILE_OPEN_MARK = 'state file not closed' as const;
 
 export const IN_TOWN_COUNCILS: DirectorySource = {
   key: 'in-town-councils',
@@ -64,6 +71,7 @@ export const IN_TOWN_COUNCILS: DirectorySource = {
 export type InEnrTownWinnerRow = {
   readonly electionDate: string;
   readonly certifiedFlag: 'T' | 'F';
+  readonly writeTime?: string | null;
   readonly county: string;
   readonly jurisdictionUnit: string;
   readonly officeTitle: string;
@@ -82,6 +90,7 @@ export type InTownCouncilWinnerAudit = {
   readonly officeTitle: string;
   readonly status:
     | 'certified_winner'
+    | 'county_declared_winner'
     | 'hold_uncertified'
     | 'hold_category_conflict'
     | 'hold_cross_county_mismatch'
@@ -131,6 +140,7 @@ function extractTownSlugFromOffice(officeTitle: string): {
  */
 export function reconcileInTownCouncilWinners(
   rows: readonly InEnrTownWinnerRow[],
+  options?: { readonly allowCountyDeclaredLocal?: boolean },
 ): readonly InTownCouncilWinnerAudit[] {
   const grouped = new Map<
     string,
@@ -139,6 +149,7 @@ export function reconcileInTownCouncilWinners(
       isAbbreviatedPrefix: boolean;
       electionDate: string;
       certifiedFlag: 'T' | 'F';
+      writeTime: string | null;
       officeTitle: string;
       officeCategory: string;
       jurisdictionUnit: string;
@@ -182,6 +193,7 @@ export function reconcileInTownCouncilWinners(
         isAbbreviatedPrefix: parsedTown.isAbbreviatedPrefix,
         electionDate: row.electionDate,
         certifiedFlag: row.certifiedFlag,
+        writeTime: row.writeTime ?? null,
         officeTitle: words(row.officeTitle),
         officeCategory: words(row.officeCategory),
         jurisdictionUnit: words(row.jurisdictionUnit),
@@ -192,6 +204,9 @@ export function reconcileInTownCouncilWinners(
     } else {
       existing.counties.add(words(row.county));
       if (row.certifiedFlag === 'F') existing.certifiedFlag = 'F';
+      if (existing.writeTime === null && row.writeTime != null) {
+        existing.writeTime = row.writeTime;
+      }
     }
   }
 
@@ -260,6 +275,24 @@ export function reconcileInTownCouncilWinners(
     }
 
     if (entry.certifiedFlag !== 'T') {
+      const canUseCountyCertificate =
+        options?.allowCountyDeclaredLocal === true &&
+        isAfterInCountyCanvass(entry.electionDate, entry.writeTime);
+      if (canUseCountyCertificate) {
+        out.push({
+          normalizedTown: entry.town,
+          electionDate: entry.electionDate,
+          candidateName: entry.candidateName,
+          counties,
+          officeTitle: entry.officeTitle,
+          status: 'county_declared_winner',
+          reason:
+            counties.length > 1
+              ? `county-declared town council winner corroborated across ${String(counties.length)} counties (${IN_TOWN_COUNCIL_STATE_FILE_OPEN_MARK}; ${IN_COUNTY_DECLARED_NOTE})`
+              : `county-declared town council winner (${IN_TOWN_COUNCIL_STATE_FILE_OPEN_MARK}; ${IN_COUNTY_DECLARED_NOTE})`,
+        });
+        continue;
+      }
       out.push({
         normalizedTown: entry.town,
         electionDate: entry.electionDate,
@@ -392,10 +425,14 @@ function titleCaseTown(raw: string): string {
 }
 
 /**
- * Fetches Indiana Election Division `settings.json` and `AllOfficeResults.csv`, gating strictly
- * on `Certified === 'T'`, reconciling multi-county towns and category collisions via
- * `reconcileInTownCouncilWinners`, and emitting clean `DirectoryRow` records via
- * `parseInTownCouncilRosterEntries`.
+ * Fetches Indiana Election Division `/site/data/settings.json` and `AllOfficeResults.csv`:
+ * - accepts `Certified === 'T'` directly, or `Certified === 'F'` after county canvass
+ *   (`WriteTime` >= 13 days after election day under IC 3-12-4-9) for local town council winners
+ *   with an explicit `"state file not closed"` mark while keeping state contests strictly behind
+ *   `Certified === 'T'`;
+ * - reads real ENR columns `ReportingCountyName`, `NumberofOfficeSeats`, and `Winner = Yes`
+ *   alongside legacy fallback headers;
+ * - reconciles multi-county towns and category collisions via `reconcileInTownCouncilWinners`.
  */
 export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead> {
   const settingsRes = await fetchBody(ctx, IN_ENR_SETTINGS_URL, {
@@ -409,20 +446,44 @@ export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead
 
   let certifiedFlag: 'T' | 'F' = 'F';
   let electionDate = ctx.today;
+  let writeTime: string | null = null;
   try {
     const parsed = JSON.parse(Buffer.from(settingsRes.bytes).toString('utf8')) as {
-      Root?: { Certified?: unknown; ElectionDate?: unknown };
+      Root?: {
+        Certified?: unknown;
+        ElectionDate?: unknown;
+        CurrentElection?: unknown;
+        WriteTime?: unknown;
+      };
     };
-    if (parsed.Root?.Certified === 'T') certifiedFlag = 'T';
-    if (typeof parsed.Root?.ElectionDate === 'string' && parsed.Root.ElectionDate.trim() !== '') {
+    if (typeof parsed.Root?.Certified === 'string' && parsed.Root.Certified.trim() === 'T') {
+      certifiedFlag = 'T';
+    }
+    if (typeof parsed.Root?.WriteTime === 'string' && parsed.Root.WriteTime.trim() !== '') {
+      writeTime = parsed.Root.WriteTime.trim();
+    }
+    const fromCurrent =
+      typeof parsed.Root?.CurrentElection === 'string'
+        ? parseInElectionDate(parsed.Root.CurrentElection)
+        : null;
+    if (fromCurrent !== null) {
+      electionDate = fromCurrent;
+    } else if (
+      typeof parsed.Root?.ElectionDate === 'string' &&
+      IsoDateSchema.safeParse(parsed.Root.ElectionDate.trim()).success
+    ) {
       electionDate = parsed.Root.ElectionDate.trim();
     }
   } catch {
     return { kind: 'format', directory: IN_TOWN_COUNCILS.key, url: settingsRes.finalUrl };
   }
 
-  // Strict Certified=T gate: never emit preliminary / uncertified ENR winners as officeholders.
-  if (certifiedFlag !== 'T') {
+  const countyCanvassComplete =
+    certifiedFlag === 'F' && isAfterInCountyCanvass(electionDate, writeTime);
+
+  // Hold pre-canvass uncertified ENR files (election night / missing WriteTime); accept
+  // post-canvass county-declared town council contests (IC 3-12-4-9) with explicit mark.
+  if (certifiedFlag !== 'T' && !countyCanvassComplete) {
     return {
       kind: 'ok',
       directory: IN_TOWN_COUNCILS.key,
@@ -431,6 +492,7 @@ export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead
       refused: [],
       failed: [],
       unreadLines: [],
+      fetchedBytes: settingsRes.bytes.byteLength,
     };
   }
 
@@ -461,15 +523,19 @@ export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead
     const officeCategory = words(r['OfficeCategory'] ?? '');
     const candidateName = words(r['NameonBallot'] ?? r['CandidateName'] ?? '');
     if (officeTitle === '' || candidateName === '') continue;
-    const wonRaw = words(r['Won'] ?? r['Winner'] ?? '').toUpperCase();
-    const won = wonRaw === 'Y' || wonRaw === 'T' || wonRaw === 'TRUE' || wonRaw === '1';
+    const wonRaw = words(r['Winner'] ?? r['Won'] ?? '').toUpperCase();
+    const won =
+      wonRaw === 'YES' || wonRaw === 'Y' || wonRaw === 'T' || wonRaw === 'TRUE' || wonRaw === '1';
     if (!won) continue;
-    const seatsRaw = Number(words(r['VoteFor'] ?? r['Seats'] ?? '0'));
+    const seatsRaw = Number(words(r['NumberofOfficeSeats'] ?? r['VoteFor'] ?? r['Seats'] ?? '0'));
     enrRows.push({
       electionDate,
       certifiedFlag,
-      county: words(r['County'] ?? r['Jurisdiction'] ?? ''),
-      jurisdictionUnit: words(r['JurisdictionUnit'] ?? r['Jurisdiction'] ?? ''),
+      writeTime,
+      county: words(r['ReportingCountyName'] ?? r['County'] ?? r['Jurisdiction'] ?? ''),
+      jurisdictionUnit: words(
+        r['JurisdictionName'] ?? r['JurisdictionUnit'] ?? r['Jurisdiction'] ?? '',
+      ),
       officeTitle,
       officeCategory,
       printedSeats: Number.isFinite(seatsRaw) && seatsRaw > 0 ? seatsRaw : 0,
@@ -479,26 +545,38 @@ export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead
     });
   }
 
-  const audited = reconcileInTownCouncilWinners(enrRows).filter(
-    (item) => item.status === 'certified_winner',
+  const audited = reconcileInTownCouncilWinners(enrRows, {
+    allowCountyDeclaredLocal: countyCanvassComplete,
+  }).filter(
+    (item) => item.status === 'certified_winner' || item.status === 'county_declared_winner',
   );
-  const byTownCounty = new Map<string, { town: string; county: string; names: string[] }>();
+
+  const byTownCounty = new Map<
+    string,
+    { town: string; county: string; items: { name: string; countyDeclared: boolean }[] }
+  >();
   for (const item of audited) {
     const county = item.counties[0] ?? '';
     const key = `${item.normalizedTown}|${county.toLowerCase()}`;
     const bucket = byTownCounty.get(key) ?? {
       town: titleCaseTown(item.normalizedTown),
       county,
-      names: [],
+      items: [],
     };
-    bucket.names.push(item.candidateName);
+    bucket.items.push({
+      name: item.candidateName,
+      countyDeclared: item.status === 'county_declared_winner',
+    });
     byTownCounty.set(key, bucket);
   }
 
   const allRows: DirectoryRow[] = [];
   for (const bucket of byTownCounty.values()) {
+    const countyDeclaredNames = new Set(
+      bucket.items.filter((i) => i.countyDeclared).map((i) => i.name.toLowerCase()),
+    );
     const parsed = parseInTownCouncilRosterEntries(
-      bucket.names.map((rawName) => ({ rawName })),
+      bucket.items.map((item) => ({ rawName: item.name })),
       {
         townName: bucket.town,
         county: bucket.county,
@@ -506,7 +584,16 @@ export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead
         readOn: ctx.today,
       },
     );
-    allRows.push(...parsed.rows);
+    for (const row of parsed.rows) {
+      if (row.holder !== null && countyDeclaredNames.has(row.holder.full.toLowerCase())) {
+        allRows.push({
+          ...row,
+          quote: `${row.quote} (${IN_TOWN_COUNCIL_STATE_FILE_OPEN_MARK})`,
+        });
+      } else {
+        allRows.push(row);
+      }
+    }
   }
 
   const clean = cleanRows(allRows);
@@ -518,5 +605,6 @@ export async function readInTownCouncils(ctx: RunContext): Promise<DirectoryRead
     refused: [],
     failed: [],
     unreadLines: [],
+    fetchedBytes: settingsRes.bytes.byteLength + csvRes.bytes.byteLength,
   };
 }

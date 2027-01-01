@@ -718,7 +718,11 @@ import {
   readRegistryRosters,
   SC_SPD_DIRECTORY,
 } from '../sources/state-local-rosters/registries.ts';
-import { holderName, isNonPersonDirectoryPhrase } from '../sources/state-local-rosters/types.ts';
+import {
+  attachMeasuredDirectoryBytes,
+  holderName,
+  isNonPersonDirectoryPhrase,
+} from '../sources/state-local-rosters/types.ts';
 import type {
   DirectoryCoverage,
   DirectoryRead,
@@ -12843,13 +12847,24 @@ async function runRosters(
             });
             ctx.log.warn('local.directory_silent_copy', silentHost);
           }
+          const cachedRows = keep ? previous.length : 0;
+          ctx.log.warn(
+            'local.directory_read_not_ok',
+            buildNonOkDirectoryReadLogFields({
+              state,
+              read,
+              outcome: outcomes[key] ?? outcomeOf(read),
+              previousRows: previous.length,
+              cachedRows,
+            }),
+          );
           if (previous.length > 0)
             ctx.log.warn('local.directory_interrupted', {
               state,
               directory: key,
               outcome: read.kind,
               previousRows: previous.length,
-              cachedRows: keep ? previous.length : 0,
+              cachedRows,
             });
           return;
         }
@@ -14465,18 +14480,19 @@ async function runRosters(
   }
 
   // Emit one structured nightly funnel line per list AFTER the judicial placement steps so
-  // judges seated by the post-local passes are counted as placed rather than lost.
+  // judges seated by the post-local passes are counted as placed rather than lost. Includes
+  // 0-row and non-ok directories recorded in `outcomes` so every reader called in a night gets
+  // a funnel line.
   if (directories.read) {
     const telemetryByDir = new Map(
       (directoryPlacementTelemetry ?? []).map((entry) => [entry.directory, entry]),
     );
-    const allDirectories = new Set<string>([
-      ...telemetryByDir.keys(),
-      ...judgePlacedByDirectory.keys(),
-    ]);
-    for (const row of directories.read.payload.rows) {
-      allDirectories.add(row.directory);
-    }
+    const allDirectories = collectNightlyFunnelDirectories({
+      telemetryDirectories: telemetryByDir.keys(),
+      judgeDirectories: judgePlacedByDirectory.keys(),
+      rowDirectories: directories.read.payload.rows.map((row) => row.directory),
+      outcomeDirectories: Object.keys(directories.read.payload.outcomes),
+    });
     const listInputs: NightlyDirectoryListInput[] = [];
     for (const directory of allDirectories) {
       const stats = telemetryByDir.get(directory);
@@ -14506,8 +14522,10 @@ async function runRosters(
       const expectedLosses = loadExpectedDirectoryLossesSync();
       const nightlyLines = buildNightlyDirectoryLines(listInputs, expectedLosses);
       for (const line of nightlyLines) {
+        const outcome = directories.read.payload.outcomes[line.directory] ?? 'ok';
         ctx.log.info('local.directory_list_funnel', {
           ...line,
+          outcome,
           line: formatNightlyDirectoryLine(line),
         });
       }
@@ -15611,6 +15629,48 @@ export type SilentEmptyDirectoryAlarm = {
   readonly documents: number;
 };
 
+/** Structured log fields emitted for every non-ok directory read, including first-night runs with 0 prior rows. */
+export function buildNonOkDirectoryReadLogFields(input: {
+  readonly state: string;
+  readonly read: Exclude<DirectoryRead, { readonly kind: 'ok' }>;
+  readonly outcome: string;
+  readonly previousRows: number;
+  readonly cachedRows: number;
+}): {
+  readonly state: string;
+  readonly directory: string;
+  readonly kind: Exclude<DirectoryRead, { readonly kind: 'ok' }>['kind'];
+  readonly status: number | null;
+  readonly outcome: string;
+  readonly previousRows: number;
+  readonly cachedRows: number;
+} {
+  return {
+    state: input.state,
+    directory: input.read.directory,
+    kind: input.read.kind,
+    status: input.read.kind === 'refused' ? input.read.status : null,
+    outcome: input.outcome,
+    previousRows: input.previousRows,
+    cachedRows: input.cachedRows,
+  };
+}
+
+/** Collects every directory key that should emit a nightly funnel line, including 0-row and non-ok reads. */
+export function collectNightlyFunnelDirectories(input: {
+  readonly telemetryDirectories: Iterable<string>;
+  readonly judgeDirectories: Iterable<string>;
+  readonly rowDirectories: Iterable<string>;
+  readonly outcomeDirectories: Iterable<string>;
+}): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const key of input.telemetryDirectories) out.add(key);
+  for (const key of input.judgeDirectories) out.add(key);
+  for (const key of input.rowDirectories) out.add(key);
+  for (const key of input.outcomeDirectories) out.add(key);
+  return out;
+}
+
 /**
  * Treats a fetched page of substantial size yielding zero rows from an active directory reader
  * as a reader failure/alarm rather than a silent green pass.
@@ -15841,7 +15901,9 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       hostOf: ([directory]) => directoryHostKey(directory, sourceHosts),
       run: async ([directory, read]) => {
         try {
-          return await read(ctx, browser, units);
+          return await attachMeasuredDirectoryBytes(ctx, (trackedCtx) =>
+            read(trackedCtx, browser, units),
+          );
         } catch (error) {
           // One directory's failure is that directory's: the state's other readers still run.
           ctx.log.warn('local.directory_failed', {
@@ -15863,7 +15925,11 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       if (!hasPrimarySwcdRows) {
         const [directory, read] = deferredOrSwcdFallback;
         try {
-          reads.push(await read(ctx, browser, units));
+          reads.push(
+            await attachMeasuredDirectoryBytes(ctx, (trackedCtx) =>
+              read(trackedCtx, browser, units),
+            ),
+          );
         } catch (error) {
           ctx.log.warn('local.directory_failed', {
             state,
