@@ -103,7 +103,7 @@ function thread(
   });
 }
 
-const FLAGS = { suspended: false, dmsOpen: { enabled: true, message: null }, uploadsOpen: true };
+const FLAGS = { suspended: false, uploadsOpen: true };
 
 describe('thread rules', () => {
   it('route parsing', () => {
@@ -137,11 +137,10 @@ describe('thread rules', () => {
         'closed',
         'suspended',
       ],
-      // 2: an incoming request is answered, even while messages are paused
+      // 2: an incoming request is answered
       [
         {
           ...FLAGS,
-          dmsOpen: { enabled: false, message: null },
           conversation: conversation({ state: 'request_incoming', canSend: false }),
           startMode: null,
           refusal: null,
@@ -151,15 +150,9 @@ describe('thread rules', () => {
       ],
       // 3
       [
-        {
-          ...FLAGS,
-          dmsOpen: { enabled: false, message: 'Back soon.' },
-          conversation: active,
-          startMode: null,
-          refusal: 'awaiting_reply',
-        },
+        { ...FLAGS, conversation: active, startMode: null, refusal: 'awaiting_reply' },
         'closed',
-        'dms_paused',
+        'awaiting_reply',
       ],
       // 4
       [
@@ -193,15 +186,6 @@ describe('thread rules', () => {
       const state = composerState(input);
       expect([state.mode, state.closedReason]).toEqual([mode, closedReason]);
     }
-    expect(
-      composerState({
-        ...FLAGS,
-        dmsOpen: { enabled: false, message: 'Back soon.' },
-        conversation: active,
-        startMode: null,
-        refusal: null,
-      }).pausedMessage,
-    ).toBe('Back soon.');
 
     // Photos, videos and files: open and not a request, while uploads are open.
     expect(
@@ -272,7 +256,7 @@ describe('thread rules', () => {
       [null, 'active'] as const,
       [null, 'request'] as const,
     ];
-    const open = { suspended: false, dmsOpen: { enabled: true, message: null } };
+    const open = { suspended: false };
     for (const [pair, startMode] of pairs) {
       expect(closedComposer({ ...open, conversation: pair, startMode })).toMatchObject({
         mode: 'closed',
@@ -284,8 +268,6 @@ describe('thread rules', () => {
     const none = { conversation: null, startMode: 'not_allowed' } as const;
     expect(closedComposer({ ...open, ...none }).closedReason).toBe('not_allowed');
     expect(closedComposer({ ...open, ...none, suspended: true }).closedReason).toBe('suspended');
-    const paused = { enabled: false, message: null };
-    expect(closedComposer({ ...open, ...none, dmsOpen: paused }).closedReason).toBe('dms_paused');
   });
 
   it('confirmed messages: one each, oldest first', () => {
@@ -471,15 +453,6 @@ describe('help threads', () => {
         refusal: null,
       }),
     ).toMatchObject({ mode: 'closed', closedReason: 'suspended' });
-    expect(
-      composerState({
-        ...FLAGS,
-        dmsOpen: { enabled: false, message: null },
-        conversation: help(),
-        startMode: null,
-        refusal: null,
-      }),
-    ).toMatchObject({ mode: 'closed', closedReason: 'dms_paused' });
     expect(
       composerState({ ...FLAGS, conversation: help(), startMode: null, refusal: 'not_allowed' }),
     ).toMatchObject({ mode: 'closed', closedReason: 'not_allowed' });

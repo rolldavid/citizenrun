@@ -19,6 +19,10 @@ const databaseStart = sql`(extract(epoch from pg_postmaster_start_time())::text 
 /** Whether the mark was compared since the database started. */
 export const isMarkCompared: SQL = sql`exists (select 1 from restore_mark where database_start = ${databaseStart})`;
 
+/** Whether the database started within so many seconds. */
+export const isDatabaseNew = (seconds: number): SQL =>
+  sql`pg_postmaster_start_time() > now() - make_interval(secs => ${seconds})`;
+
 /** The same as a question of its own, for a server that keeps what the switches said for a while. */
 export async function hasComparedMark(db: Db | Tx): Promise<boolean> {
   // One row.

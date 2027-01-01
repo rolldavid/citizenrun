@@ -3088,6 +3088,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   removeChatCopyPieces: 'Numbers of pieces, and one that the device has sealed.',
   settleChatCopyPiece: 'Two numbers, and a piece the device has sealed.',
   giveStorePart: 'The random id of a store in a browser, a number and a yes or no.',
+  openStore: 'The random id of a store in a browser, and that of the session it may open in.',
   readChatIdentities: 'User ids, hashes and numbers.',
   readChatLogState: 'The number of an epoch.',
   followChatLog: 'The numbers of two epochs.',

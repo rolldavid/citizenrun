@@ -18,6 +18,7 @@ import { queuedJobs } from '../../testing/jobs.ts';
 import {
   asking,
   chatting,
+  closeEverySwitch,
   openProtected,
   refused,
   two,
@@ -26,6 +27,19 @@ import {
 import { TestPhone, hashOfText, some } from '../../testing/protected-phone.ts';
 
 // Protected chats over their routes: two people, and what waits for them.
+
+const handleOf = async (account: string): Promise<string> => {
+  const [row] = await getTestDb().execute<{ handle: string }>(
+    sql`select handle from users where id = ${account}::uuid`,
+    'objects',
+  );
+  return row?.handle ?? '';
+};
+
+const turnLinking = (enabled: boolean) =>
+  getTestDb().execute(
+    sql`update app_flags set enabled = ${enabled} where key = 'protected_linking'`,
+  );
 
 let testApp: TestApp;
 let capture: OsEventCapture;
@@ -59,6 +73,76 @@ describe('the switch', () => {
     const { id } = await insertConversation(testApp.deps.db, { users: [ann.account, ben.account] });
     await refused(await ann.post(`/conversations/${id}/messages`, message), 'chat_protected');
     expect(await queuedJobs(testApp.deps.db, 'notify.event')).toEqual([]);
+  });
+
+  it('opens it alone: no other switch is asked before the first chat either', async () => {
+    await closeEverySwitch();
+    const cat = await TestPhone.signedIn(testApp);
+    await refused(await cat.post('/chat-devices/entries', cat.firstEntry()), 'protected_paused');
+    await refused(await cat.get('/chat-queues'), 'protected_paused');
+    await openProtected(true);
+    await chatting(testApp);
+  });
+
+  it('closes nothing from the first chat on, and neither does any other', async () => {
+    const { ann, ben, chat, conversationId } = await chatting(testApp);
+    const cat = await TestPhone.ready(testApp);
+    await closeEverySwitch();
+    // The switches are read anew after this time.
+    testApp.deps.clock.advance(60_000);
+
+    // Both send, and both read what came.
+    for (const [from, to] of [
+      [ann, ben],
+      [ben, ann],
+    ] as const) {
+      const { place } = await from.took<{ place: number }>(
+        await from.post(`/chat-queues/${chat}/texts`, from.text().body),
+      );
+      expect(await waiting(to, chat, place - 1)).toMatchObject([
+        { place, bytes: expect.any(String) },
+      ]);
+    }
+    // Somebody who never had one begins one, and it is accepted.
+    const begun = await cat.took<{ chat: string; conversationId: string }>(
+      await cat.post('/protected-chats', cat.chatWith(ben).chat),
+    );
+    await ben.took(await ben.post(`/conversations/${begun.conversationId}/accept`));
+    await ben.took(await ben.post(`/chat-queues/${begun.chat}/texts`, ben.text().body));
+    // Another device of somebody is let in, for which its own switch is asked, and goes out of the list again.
+    await turnLinking(true);
+    const dan = await TestPhone.ready(testApp);
+    const { tablet, path, answer } = await asking(dan);
+    await dan.took(await dan.post(path, answer));
+    const removed = dan.entry({
+      number: 3,
+      previous: hashOfText(answer.entry),
+      action: 'remove',
+      device: tablet.device,
+    });
+    const body = { entry: removed, expected: 2, device: null };
+    await dan.took(await dan.post('/chat-devices/entries', body));
+    await refused(await tablet.get('/chat-devices'), 'session_closed');
+
+    const { flags } = await ben.took<{ flags: Record<string, unknown> }>(await ben.get('/me'));
+    const open = { enabled: true, message: null };
+    expect(flags).toMatchObject({ protectedChats: open, protectedOnly: open, dmsOpen: open });
+    expect(flags).toMatchObject({
+      protectedFiles: { enabled: false },
+      uploadsOpen: { enabled: false },
+    });
+    // The way to write to somebody stays on their profile, and the landing tells of it.
+    const handle = await handleOf(ben.account);
+    const profile = await cat.took<{ canMessage: boolean }>(await cat.get(`/users/${handle}`));
+    expect(profile.canMessage).toBe(true);
+    const landing = await testApp.request.get('/v1/landing');
+    expect((await landing.json<{ open: { dms: boolean } }>()).open.dms).toBe(true);
+    // Readable messages stay over.
+    const message = { id: idAt(testApp.deps.clock.now()), body: 'Hello there' };
+    await refused(
+      await cat.post(`/conversations/${conversationId}/messages`, message),
+      'chat_protected',
+    );
   });
 
   it('says for itself whether readable messages are over', async () => {
@@ -517,7 +601,7 @@ describe('the mark of what waits', () => {
     expect(await waits(dan)).toBe(false);
   });
 
-  it('is not lit by a muted chat, a deleted one, one of the blocked, or while closed', async () => {
+  it('is not lit by a muted chat, a deleted one or one of the blocked, and the switch puts it out no more', async () => {
     const { ann, ben, chat, conversationId } = await chatting(testApp);
     const mute = async (muted: boolean) => {
       const path = `/v1/conversations/${conversationId}`;
@@ -533,8 +617,7 @@ describe('the mark of what waits', () => {
       testApp.deps.clock.advance(60_000);
     };
     await turn(false);
-    expect(await waits(ben)).toBe(false);
-    await turn(true);
+    expect(await waits(ben)).toBe(true);
     expect((await ben.post(`/chat-queues/${chat}/cleared`, { place: 2 })).status).toBe(204);
     expect(await waits(ben)).toBe(false);
     await send(ann, chat);

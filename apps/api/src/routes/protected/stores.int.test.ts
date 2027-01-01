@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { enqueueOf } from '../../deps.ts';
 import type { ProtectedStorePart, ProtectedStoresAside } from '../../services/protected/wire.ts';
 import { createTestApp } from '../../testing/app.ts';
+import { confirmAs } from '../../testing/auth.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { openProtected, refused } from '../../testing/protected-chats.ts';
@@ -448,6 +449,7 @@ describe('more stores than one entry of the log takes', () => {
     expect(open).toBe(0);
 
     await fill(ben.account, 1_001);
+    await confirmAs(testApp.deps.db, ben.auth, 'account');
     const gone = await testApp.request.delete('/v1/me', { auth: ben.auth });
     expect(gone.status).toBeLessThan(300);
     expect(await getTestDb().$count(sessions)).toBe(0);

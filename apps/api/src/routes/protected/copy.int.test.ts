@@ -34,7 +34,7 @@ import { flagsOf } from '../../deps.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import { openProtected, refused } from '../../testing/protected-chats.ts';
+import { closeEverySwitch, openProtected, refused } from '../../testing/protected-chats.ts';
 import type { TestResponse } from '../../testing/request.ts';
 import { TestPhone, hashOfText, some, wire } from '../../testing/protected-phone.ts';
 
@@ -208,17 +208,26 @@ describe('the sealed copy', () => {
     await refused(await ben.get(fronts), 'not_found');
   });
 
-  it('is closed with its switch, and what a person deletes goes all the same', async () => {
+  it('waits for its switch before the first one, and no switch closes it after that', async () => {
+    await turnRecovery(false);
+    const eve = await TestPhone.ready(testApp);
+    await refused(await eve.get('/chat-copy'), 'protected_paused');
+    await refused(
+      await eve.post('/chat-copy/pieces', { pieces: [piece(eve, 1, 1), piece(eve, 0, 1)] }),
+      'protected_paused',
+    );
+    const large = { revision: 1, key: 1, bytes: 300_000 };
+    await refused(await eve.post('/chat-copy/pieces/1', large), 'protected_paused');
+    await turnRecovery(true);
+
     const { ann, list, passkey } = await withCopy();
     const tablet = await letsIn(ann, list, passkey);
-    await turnRecovery(false);
+    await closeEverySwitch();
     flagsOf(testApp.deps).invalidate();
+    expect(await copiesOf(ann)).toHaveLength(1);
     const pieces = [piece(ann, 2, 1), piece(ann, 0, 2)];
-    await refused(await ann.get('/chat-copy'), 'protected_paused');
-    await refused(await ann.post('/chat-copy/pieces', { pieces }), 'protected_paused');
-    const large = { revision: 2, key: 1, bytes: 300_000 };
-    await refused(await ann.post('/chat-copy/pieces/1', large), 'protected_paused');
-    const gone = { numbers: [1], front: frontOf(ann, 2) };
+    expect((await ann.post('/chat-copy/pieces', { pieces })).status).toBe(204);
+    const gone = { numbers: [1], front: frontOf(ann, 3) };
     expect((await ann.post('/chat-copy/pieces/removed', gone)).status).toBe(204);
     // The list goes on, and the key with it.
     const off = { action: 'remove', device: tablet.device } as const;
@@ -677,6 +686,7 @@ describe('a passkey that goes', () => {
 
 describe('what a day allows', () => {
   it('is ten new keys of one device, and an entry goes on without one', async () => {
+    testApp.deps.clock.leaveOfDay(2 * 3_600_000);
     const { ann, list, passkey } = await withCopy();
     const tablet = await letsIn(ann, list, passkey);
     const turn = (version: number) =>

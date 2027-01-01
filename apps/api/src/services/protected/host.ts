@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { emitEvent, hasComparedMark, settleNewChat, visibleTo } from '@citizenrun/db';
+import { emitEvent, isPartOpen, partOpen, settleNewChat, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   chatPoints,
@@ -15,7 +15,7 @@ import type { ProtectedHost } from '@citizenrun/messaging/server/protected';
 import { ApiError, assertNever, newId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { deleteSession } from '../auth/sessions.ts';
 import { sayableChecks } from './sayable.ts';
@@ -28,38 +28,21 @@ const WAKE_ONCE_SECONDS = 10;
 
 type Part = Parameters<ProtectedHost['isOpen']>[0];
 
-const isOn = (
-  key:
-    | 'protected_chats'
-    | 'protected_files'
-    | 'protected_groups'
-    | 'protected_recovery'
-    | 'dms_open'
-    | 'room_sends_open',
-): SQL =>
-  // index: app_flags_pkey
-  sql`exists (select 1 from app_flags where key = ${key} and enabled)`;
-
-/**
- * One switch opens it all; the switch of private messages stops starting and sending too, but not the
- * change that takes a lost device out.
- */
+/** What of private chats is open now. No switch of anything else stops a part of them. */
 function isOpen(part: Part): SQL {
   switch (part) {
     case 'protected_only':
     case 'protected_devices_open':
     case 'protected_changes_open':
-      return isOn('protected_chats');
     case 'protected_start_open':
     case 'protected_send_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('dms_open')})`;
+      return partOpen('protected_chats');
     case 'protected_files_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('protected_files')} and ${isOn('dms_open')})`;
-    // Like every message of a room, those of a group stop with the switch of the rooms.
+      return partOpen('protected_files');
     case 'protected_groups_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('protected_groups')} and ${isOn('room_sends_open')})`;
+      return partOpen('protected_groups');
     case 'protected_recovery_open':
-      return sql`(${isOn('protected_chats')} and ${isOn('protected_recovery')})`;
+      return partOpen('protected_recovery');
     case 'protected_reports_open':
       return sql`false`;
     default:
@@ -186,8 +169,7 @@ export function protectedOf(
 
 /** Whether private groups are open. While they are not, nothing here is larger than two people need. */
 export async function groupsOpen(deps: Deps): Promise<boolean> {
-  const flags = flagsOf(deps);
-  return (await flags.isOn('protected_chats')) && (await flags.isOn('protected_groups'));
+  return isPartOpen(deps.db, 'protected_groups');
 }
 
 /** 503 protected_paused while the way in for another device, or the sealed copy, is closed. */
@@ -195,17 +177,14 @@ export async function requirePart(
   deps: Deps,
   part: 'protected_linking' | 'protected_recovery',
 ): Promise<void> {
-  if (!(await flagsOf(deps).isOn(part))) {
+  if (!(await isPartOpen(deps.db, part))) {
     throw new ApiError('protected_paused');
   }
 }
 
-/**
- * 503 protected_paused until private messages are encrypted ones. Every route of them begins here, and asks
- * the database itself whether it was put back: the switches are kept for a while.
- */
+/** 503 protected_paused until private messages are encrypted ones. Every route of them begins here. */
 export async function requireProtected(deps: Deps): Promise<void> {
-  if (!(await flagsOf(deps).isOn('protected_chats')) || !(await hasComparedMark(deps.db))) {
+  if (!(await isPartOpen(deps.db, 'protected_chats'))) {
     throw new ApiError('protected_paused');
   }
 }

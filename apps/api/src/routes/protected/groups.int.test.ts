@@ -145,10 +145,8 @@ describe('the switch of private groups', () => {
 
     await ann.took(await begin(ann, room, [ben]));
     await turn(testApp, 'protected_groups', false);
-    // Closed again: a pause, and no way back.
-    expect(errorOf(await trySend(testApp, as(ben), room, words))).toEqual([
-      ...[503, 'protected_paused'],
-    ]);
+    // Its switch has opened it once, and closes nothing.
+    expect(errorOf(await trySend(testApp, as(ben), room, words))).toEqual([409, 'chat_protected']);
     expect((await trySend(testApp, as(ben), roomId, words)).status).toBe(201);
   });
 });

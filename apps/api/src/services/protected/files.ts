@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { GetObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { visibleTo } from '@citizenrun/db';
+import { isPartOpen, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -23,7 +23,6 @@ import type { Deps } from '../../deps.ts';
 import { OUTBOUND_TIMEOUT_MS } from '../../lib/outbound-fetch.ts';
 import { countWindow, retryAfterSeconds, userKey } from '../../middleware/rate-limit-store.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { requireSwitch } from '../moderation/switches.ts';
 import { requireDevice } from './devices.ts';
 import { protectedOf } from './host.ts';
 import { deviceIdOf } from './own-device.ts';
@@ -38,10 +37,11 @@ const SECOND_MS = 1000;
 /** Whatever a file is, this is all that is said about it. */
 const SEALED_TYPE = 'application/octet-stream';
 
-/** Files are taken while uploads are open and those of protected chats are. */
+/** Files are taken once those of private chats are open; the switch of uploads does not reach them. */
 async function requireFilesOpen(deps: Deps): Promise<void> {
-  await requireSwitch(deps, 'uploads_open', 'uploads_paused');
-  await requireSwitch(deps, 'protected_files', 'uploads_paused');
+  if (!(await isPartOpen(deps.db, 'protected_files'))) {
+    throw new ApiError('uploads_paused');
+  }
 }
 
 type Uploader = Pick<Viewer, 'userId' | 'createdAt'>;

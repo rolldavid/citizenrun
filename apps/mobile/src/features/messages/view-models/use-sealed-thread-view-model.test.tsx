@@ -1623,6 +1623,21 @@ describe('a private chat on this device', () => {
     );
   });
 
+  it('takes words whatever the switch of messages says', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const me = meWith(true);
+    const { data } = await render(open, ID, {
+      ...me,
+      flags: { ...me.flags, dmsOpen: { enabled: false, message: 'Back at noon.' } },
+    });
+    expect(data().seal?.shut).toBeNull();
+    expect(data().composer).toMatchObject({ mode: 'open', closedReason: null });
+    await run(() => {
+      data().composer.onSend('Hello');
+    });
+    expect(open.chats.send).toHaveBeenCalledTimes(1);
+  });
+
   it('stands as it is while private chats are paused, says so, and takes no words', async () => {
     const open = privateChats(FIXTURE_USER_ID, {
       chats: [known],

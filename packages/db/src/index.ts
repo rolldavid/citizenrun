@@ -58,6 +58,15 @@ export {
   writeRestoreMark,
 } from './restore-mark.ts';
 export {
+  areChatsPrivate,
+  areGroupsPrivate,
+  isPartBegun,
+  isPartOpen,
+  isPartSaidOpen,
+  partOpen,
+} from './private-parts.ts';
+export type { PrivatePart } from './private-parts.ts';
+export {
   AUTOMATIC_ADMIN_ID,
   insertAdminAction,
   recordSystemAdminAction,

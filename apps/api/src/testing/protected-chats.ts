@@ -18,6 +18,10 @@ export const openProtected = (enabled: boolean) =>
         where key in ('protected_chats', 'protected_linking', 'protected_recovery')`,
   );
 
+/** Turns every switch there is off. */
+export const closeEverySwitch = () =>
+  getTestDb().execute(sql`update app_flags set enabled = false`);
+
 /** That a request was refused with this code and its status. */
 export async function refused(response: TestResponse, code: ErrorCode): Promise<void> {
   const body = await response.json<{ error?: { code: string } }>();

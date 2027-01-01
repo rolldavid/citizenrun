@@ -1,7 +1,6 @@
-// Turns the private chats of the running end-to-end stack into encrypted ones, or closes them again:
+// Opens the private chats of the running end-to-end stack, or turns their switch off again:
 //   tsx scripts/e2e-protected-chats.ts [--close]
-// It writes to the stack's own local database and to no other. The server reads its switches again
-// after half a minute.
+// It writes to the stack's own local database and to no other.
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { stackDatabaseUrl } from './e2e-stack.ts';
@@ -11,11 +10,13 @@ import { repoRoot } from './lib/repo-root.ts';
 type Env = Readonly<Record<string, string | undefined>>;
 
 /**
- * The two switches as they are to stand. Closed, private chats are paused: a server that has had them
- * open once takes no ordinary words between two people any more.
+ * The switch of private chats and the one of messages, both on or both off. Off, they stop nothing in a
+ * server that has one private chat: it stays open, and takes no ordinary words between two people.
  */
 export function switchesSql(isOpen: boolean): string {
-  const values = [`('protected_chats', ${String(isOpen)})`, `('dms_open', true)`].join(', ');
+  const values = [`('protected_chats', ${String(isOpen)})`, `('dms_open', ${String(isOpen)})`].join(
+    ', ',
+  );
   return `insert into app_flags (key, enabled) values ${values}
           on conflict (key) do update set enabled = excluded.enabled, updated_at = now()`;
 }

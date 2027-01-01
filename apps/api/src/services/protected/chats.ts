@@ -1,4 +1,4 @@
-import { visibleTo } from '@citizenrun/db';
+import { isPartOpen, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   noteDeviceSeen,
@@ -18,7 +18,6 @@ import * as wire from '@citizenrun/messaging/schemas/protected';
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
@@ -437,7 +436,7 @@ export async function readWaiting(
  * blocked, and after what this person deleted. Unlike a push, the first text of somebody unknown counts.
  */
 export async function hasWaiting(deps: Deps, viewer: Viewer): Promise<boolean> {
-  if (!(await flagsOf(deps).isOn('protected_chats'))) {
+  if (!(await isPartOpen(deps.db, 'protected_chats'))) {
     return false;
   }
   const a = sql`${viewer.userId}::uuid`;

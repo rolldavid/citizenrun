@@ -7818,7 +7818,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxFilterFailed',
     auth: 'none',
   },
-  { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
   { id: 'messages-inbox-soon', path: '/dev/screens/messages/inboxSoon', auth: 'none' },
   { id: 'messages-inbox-soon-empty', path: '/dev/screens/messages/inboxSoonEmpty', auth: 'none' },
   { id: 'messages-inbox-soon-groups', path: '/dev/screens/messages/inboxSoonGroups', auth: 'none' },
@@ -7956,7 +7955,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-id/threadBlocked',
     auth: 'none',
   },
-  { id: 'messages-id-thread-paused', path: '/dev/screens/messages-id/threadPaused', auth: 'none' },
   {
     id: 'messages-id-thread-suspended',
     path: '/dev/screens/messages-id/threadSuspended',
@@ -8273,11 +8271,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
-  {
-    id: 'messages-new-new-chat-paused',
-    path: '/dev/screens/messages-new/newChatPaused',
-    auth: 'none',
-  },
   {
     id: 'messages-new-new-chat-alone',
     path: '/dev/screens/messages-new/newChatAlone',
