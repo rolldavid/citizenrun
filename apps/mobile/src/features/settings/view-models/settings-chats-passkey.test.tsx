@@ -308,6 +308,23 @@ describe('the page of the places', () => {
     expect(data().leaving).toBeNull();
   });
 
+  it('asks once more where the newest messages would be lost, and goes only then', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    way.leave.mockResolvedValueOnce('behind');
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    expect(data().leaving?.isBehind).toBe(false);
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(data().leaving).toMatchObject({ isBehind: true, state: 'resting' });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(way.leave.mock.calls).toEqual([[false], [true]]);
+    expect(data().leaving).toBeNull();
+  });
+
   it('asks all the same where nothing can keep them, and offers no way to', async () => {
     const { data } = await page(chatsPasskey({ canMake: false, keys }));
     act(() => {

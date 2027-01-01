@@ -362,6 +362,7 @@ export const inboxSealArrivingFirst = ready({
   chats: inbox([], 'all'),
   seal: sealedFixtures.over.arriving,
 });
+export const inboxSealStartsOver = withSeal(sealedFixtures.over.startsOver);
 export const inboxSealMissing = withSeal(sealedFixtures.over.missing);
 export const inboxFresh = withSeal(sealedFixtures.asking(sealedFixtures.fresh.asked));
 export const inboxFreshBusy = withSeal(sealedFixtures.asking(sealedFixtures.fresh.busy));

@@ -20,6 +20,8 @@ export type ScanCode = readonly (readonly boolean[])[] | null;
 
 /** What stands in the place of the private chats on a device that has not opened them. */
 export type LockedChats = {
+  /** Nobody has begun them for this account: the button begins them, and nothing is locked. */
+  isFirst?: boolean;
   /** 'opening': they are on their way, and the list's own loading rows stand here. */
   state: UnlockState | 'opening';
   onOpen: () => void;
@@ -40,6 +42,8 @@ export type StartOver = {
   isFailed?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  /** It was pressed and waits until then: it goes by itself, and the press gives its place to that. */
+  startsAt?: string | null;
 };
 
 /** The quiet card over the list of chats: one at most. */

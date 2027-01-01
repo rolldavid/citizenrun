@@ -309,9 +309,12 @@ describe('taking something off the list', () => {
   it('removes the chats of this place only once the list is without it', async () => {
     const { way, chats, onLeft } = await passkeyOf(two);
     chats.leave.mockRejectedValueOnce(askedError('offline'));
-    await expect(way.leave()).rejects.toMatchObject({ code: 'offline' });
+    await expect(way.leave(false)).rejects.toMatchObject({ code: 'offline' });
+    chats.leave.mockRejectedValueOnce(askedError('copy_behind'));
+    await expect(way.leave(false)).resolves.toBe('behind');
     expect(onLeft).not.toHaveBeenCalled();
-    await way.leave();
+    await expect(way.leave(true)).resolves.toBe('left');
+    expect(chats.leave.mock.calls.map(([ask]) => ask.withoutCopy)).toEqual([false, false, true]);
     expect(onLeft).toHaveBeenCalledTimes(1);
   });
 });

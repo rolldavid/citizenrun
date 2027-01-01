@@ -8,6 +8,8 @@ import { useMe } from '@/features/system';
 import { usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { noteMissingKnown, placesNoteOf } from '@/lib/chats-places-note';
+import { withoutChats } from '@/lib/chats-questions';
+import type { DeviceNow } from '@/lib/chats-questions';
 import { lockedChats, useOpening } from '@/lib/chats-unlock';
 import type { OpenChats } from '@/lib/protected-chats';
 import type { ReminderKind } from '@/lib/reminder-rhythm';
@@ -27,6 +29,7 @@ import {
 import { withAskingNear } from './inbox.build';
 import type { InboxRouteInput, InboxViewModel } from './inbox.types';
 import { asSilent, unnamedIn, withSealedRows } from './sealed-inbox.build';
+import type { Starting } from './use-fresh-start';
 import { useInboxViewModel } from './use-inbox-view-model';
 
 const ACCOUNT_PATH = '/settings/account';
@@ -83,23 +86,40 @@ function useKeep(way: ChatsPasskey | null): { failures: number; onKeep: () => vo
   return { failures, onKeep };
 }
 
-/** The private chats that a passkey opens here, while they are locked. */
+type Fresh = {
+  sync: ChatsSeal['sync'];
+  onSync: (isHere: boolean) => void;
+  starting: Starting;
+};
+
+/** When starting over goes by itself, where it was pressed in another place's hour. */
+function startsAtOf(device: DeviceNow | undefined): string | null {
+  const from = device?.freshFrom ?? null;
+  return from === null ? null : new Date(from * SECOND_MS).toISOString();
+}
+
+/** What stands in the place of the chats: the way to open them here, or to begin them. */
 function useLocked({
   way,
   person,
-  isElsewhere,
-  fresh: { sync, onSync },
+  device,
+  fresh: { sync, onSync, starting },
 }: {
   way: ChatsPasskey | null;
   person: string | null;
-  isElsewhere: boolean;
-  fresh: { sync: ChatsSeal['sync']; onSync: (isHere: boolean) => void };
+  device: DeviceNow | undefined;
+  fresh: Fresh;
 }): { locked: LockedChats | null; onLed: () => void } {
   const { hasPasskey } = usePasskeyStanding(way);
   const { state, onOpen, onArrived } = useOpening(way, person);
   const [led, setLed] = useState(0);
   // While the chats are on their way the server may know this place before its own list does.
+  const without = withoutChats(device);
+  const isElsewhere = without === 'elsewhere';
   const isLocked = isElsewhere && hasPasskey === true;
+  const isFirst = without === 'first';
+  const startsAt = startsAtOf(device);
+  const wantsSignIn = device?.wantsSignIn === true;
   useEffect(() => {
     if (!isElsewhere && state === 'opening') onArrived();
   }, [isElsewhere, onArrived, state]);
@@ -108,26 +128,38 @@ function useLocked({
   }, []);
   const locked = useMemo<LockedChats | null>(
     () =>
-      !isLocked
-        ? null
-        : {
-            state,
-            onOpen,
-            // The code for another device comes with connecting two of them.
+      isFirst
+        ? {
+            isFirst: true,
+            state: starting.state,
+            onOpen: starting.onStart,
             scan: null,
-            startOver: {
-              isAsking: sync?.open === true,
-              isBusy: sync?.isBusy === true,
-              isFailed: sync?.isBroken === true,
-              onAsk: () => {
-                onSync(false);
-              },
-              onCancel: () => sync?.onClose(),
-              onConfirm: () => sync?.onFresh(),
-            },
+            startOver: null,
             led,
-          },
-    [isLocked, led, onOpen, onSync, state, sync],
+          }
+        : !isLocked
+          ? null
+          : {
+              state,
+              onOpen,
+              // The code for another device comes with connecting two of them.
+              scan: null,
+              startOver: {
+                isAsking: sync?.open === true,
+                startsAt,
+                isBusy: sync?.isBusy === true,
+                isFailed: sync?.isBroken === true,
+                onAsk: () => {
+                  // The question was answered before the hour; now the server wants to see who it is.
+                  if (wantsSignIn) starting.onStart();
+                  else onSync(false);
+                },
+                onCancel: () => sync?.onClose(),
+                onConfirm: () => sync?.onFresh(),
+              },
+              led,
+            },
+    [isFirst, isLocked, led, onOpen, onSync, starting, startsAt, state, sync, wantsSignIn],
   );
   return { locked, onLed };
 }
@@ -136,22 +168,24 @@ function useLocked({
 export function useSealedInboxViewModel(
   input: InboxRouteInput,
   open: OpenChats,
-  fresh: { sync: ChatsSeal['sync']; onSync: (isHere: boolean) => void },
+  fresh: Fresh,
   way: ChatsPasskey | null = null,
 ): { vm: InboxViewModel; stillYours: StillYours | null } {
-  const { sync, onSync } = fresh;
+  const { sync, onSync, starting } = fresh;
   const vm = useInboxViewModel(input);
   useSealedNews(open);
   const held = useSealedList(open).data;
   const list = held ?? NO_CHATS;
-  const device = useSealedDevice(open).data;
+  const device: DeviceNow | undefined = useSealedDevice(open).data;
   const state = device?.state ?? null;
-  const isElsewhere = state === 'new' && device?.hasOthers === true;
+  const isElsewhere = withoutChats(device) === 'elsewhere';
+  const startsAt = startsAtOf(device);
+  const wantsSignIn = device?.wantsSignIn === true;
   const router = useRouter();
   const { me } = useMe();
   const person = me?.id ?? null;
   const { hasPasskey, canMake } = usePasskeyStanding(way);
-  const { locked, onLed } = useLocked({ way, person, isElsewhere, fresh });
+  const { locked, onLed } = useLocked({ way, person, device, fresh });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const missing = useMissing(way, person);
   const { failures, onKeep } = useKeep(way);
@@ -195,22 +229,26 @@ export function useSealedInboxViewModel(
   const reminder = useReminder(person, due);
   const seal = useMemo<ChatsSeal>(() => {
     const onStartOver = (): void => {
-      onSync(true);
+      if (wantsSignIn) starting.onStart();
+      else onSync(true);
     };
     const lasting: ChatsCard | null =
-      state === 'replaced'
-        ? { kind: 'replaced', isBusy, onGo: onAgain, onStartOver, onClose }
-        : hasTwoLists
-          ? { kind: 'twoLists', isBusy: false, onGo, onStartOver, onClose }
-          : isElsewhere && locked === null
-            ? {
-                kind: 'sync',
-                onGo: () => {
-                  onSync(false);
-                },
-                onClose,
-              }
-            : null;
+      startsAt !== null
+        ? null
+        : state === 'replaced'
+          ? { kind: 'replaced', isBusy, onGo: onAgain, onStartOver, onClose }
+          : hasTwoLists
+            ? { kind: 'twoLists', isBusy: false, onGo, onStartOver, onClose }
+            : isElsewhere && locked === null
+              ? {
+                  kind: 'sync',
+                  onGo: () => {
+                    if (wantsSignIn) starting.onStart();
+                    else onSync(false);
+                  },
+                  onClose,
+                }
+              : null;
     const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
     const reminding: ChatsCard | null =
       reminder === null
@@ -232,6 +270,7 @@ export function useSealedInboxViewModel(
       locked,
       missing,
       card,
+      startsAt: locked === null ? startsAt : null,
       sync: locked === null ? sync : null,
     };
   }, [
@@ -247,6 +286,9 @@ export function useSealedInboxViewModel(
     onGo,
     onTold,
     onSync,
+    starting,
+    startsAt,
+    wantsSignIn,
     onClose,
     sync,
     locked,

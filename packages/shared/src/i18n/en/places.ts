@@ -46,6 +46,7 @@ export const places = {
     ipad: 'Remove private chats from this iPad?',
     device: 'Remove private chats from this device?',
   },
+  behind: "Your newest messages can't be brought back.",
   scan: 'Scan the code',
   scanWhere: 'Open Chats on your other device.',
   scanOld: 'That code is too old. Scan the new one.',

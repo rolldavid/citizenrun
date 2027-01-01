@@ -202,6 +202,20 @@ describe('LockedChatsPart', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it('has one button and no word of a lock where the chats were never begun', async () => {
+    const onOpen = vi.fn();
+    await draw(<LockedChatsPart vm={{ ...locks.lockedFirst, onOpen }} />);
+    expect(text()).toBe('Start private chats');
+    press('unlock.open');
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('says when they start over in place of the press', async () => {
+    await draw(<LockedChatsPart vm={locks.lockedStartsOver} />);
+    expect(text()).toMatch(/Open my chatsYour chats start over at \d{1,2}:\d{2}.[AP]M\.$/);
+    expect(screen.queryByTestId('unlock.start-over')).toBeNull();
+  });
+
   it('hears nothing else while the window of the system is open', async () => {
     const onAsk = vi.fn();
     const onOpen = vi.fn();

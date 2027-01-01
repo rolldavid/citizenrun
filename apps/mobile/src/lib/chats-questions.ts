@@ -44,8 +44,11 @@ export type PasskeyQuestions = {
   /** For two minutes it also stands beside one change that wants a touch. */
   checkPasskey: (ask: { secret: PasskeySecret }) => Promise<PasskeyCheck>;
   removePasskey: (ask: { passkey: string }) => Promise<null>;
-  /** Takes this device off the list; answers when the server has the entry. */
-  leave: (ask: null) => Promise<null>;
+  /**
+   * Takes this device off the list, and its chats with it once the server has the entry. `copy_behind`:
+   * something of here is not in the copy yet, and goes only with `withoutCopy`.
+   */
+  leave: (ask: { withoutCopy: boolean }) => Promise<null>;
   /** The person has looked at their devices after a return: the others may change the list again. */
   settleReturn: (ask: null) => Promise<null>;
   /** Looks at the copy on the server anew. */
@@ -64,6 +67,23 @@ export type DeviceNow = ThisDevice & {
   /** This device came back, and alone changes the list until then. */
   returned?: { until: number; passkey: string | null } | null;
 };
+
+/** How a device without chats stands towards those of the account. */
+export type WithoutChats =
+  /** The account has them on others, or a passkey can bring them. */
+  | 'elsewhere'
+  /** The server says that the account never had any. Only the person can know that it is so. */
+  | 'first';
+
+/** Null where the chats are here, and while it is not known. */
+export function withoutChats(device: DeviceNow | undefined): WithoutChats | null {
+  if (device?.state !== 'new') return null;
+  // A passkey for chats that were never begun makes no sense: then there were some.
+  if (device.hasOthers || (device.hasNoList === true && device.hasPasskey === true)) {
+    return 'elsewhere';
+  }
+  return device.hasNoList === true ? 'first' : null;
+}
 
 export type OwnDevice = Awaited<ReturnType<ProtectedChats['devices']>>[number] & {
   /** In its first days it cannot take off those before it. */

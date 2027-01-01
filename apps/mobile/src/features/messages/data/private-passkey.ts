@@ -21,6 +21,9 @@ const isoOf = (seconds: number): string => new Date(seconds * SECOND_MS).toISOSt
 /** A day without an hour, in the middle of it: so it is the same day for everybody who reads it. */
 const noonOf = (day: string): string => `${day}T12:00:00.000Z`;
 
+/** What a passkey fails with that opens nothing of this account. */
+const OPENS_NOTHING: ReadonlySet<string | null> = new Set(['archive_damaged', 'passkey_needed']);
+
 const UNKNOWN: PasskeyStanding = { hasPasskey: null, canMake: false, keys: null, copy: null };
 
 /** `mayKeep`: passkeys keep chats for this person now, and this app can use one. */
@@ -211,7 +214,7 @@ export function createPrivatePasskey({
     } catch (error) {
       secret.drop();
       hasFailed = true;
-      if (codeOf(error) === 'archive_damaged') return { opens: false, passkey: null };
+      if (OPENS_NOTHING.has(codeOf(error))) return { opens: false, passkey: null };
       // The page that runs the chats may have gone just before it answered.
       if (codeOf(error) === 'passkey_cancelled') {
         await read();
@@ -274,9 +277,15 @@ export function createPrivatePasskey({
         await read().catch(() => undefined);
       }
     },
-    leave: async () => {
-      await chats.leave(null);
+    leave: async (isSure) => {
+      try {
+        await chats.leave({ withoutCopy: isSure });
+      } catch (error) {
+        if (codeOf(error) === 'copy_behind') return 'behind';
+        throw error;
+      }
       onLeft();
+      return 'left';
     },
     settle: () => {
       // Where it fails the hour ends by itself.

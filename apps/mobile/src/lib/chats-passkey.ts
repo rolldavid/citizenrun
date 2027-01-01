@@ -68,8 +68,11 @@ export type ChatsPasskey = {
    * given, those before it are gone, and the next press goes on with the rest.
    */
   remove: (devices: readonly string[]) => Promise<'removed' | 'closed' | NoSecret>;
-  /** Takes this place off the list, and the chats with it. */
-  leave: () => Promise<void>;
+  /**
+   * Takes this place off the list, and the chats with it. 'behind': the newest texts are in no copy yet, and
+   * nothing happened; `isSure` takes them along all the same.
+   */
+  leave: (isSure: boolean) => Promise<'left' | 'behind'>;
   /** The person has looked at the other places after they opened the chats here. */
   settle: () => void;
 };

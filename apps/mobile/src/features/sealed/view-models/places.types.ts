@@ -50,6 +50,8 @@ export type RemovingPlace = {
 export type LeavingHere = {
   /** 'keeping': the passkey is being made instead. */
   state: PressState | 'keeping' | NoSecret;
+  /** The newest messages are kept nowhere else yet: known after the first answer, and asked about once more. */
+  isBehind: boolean;
   onCancel: () => void;
   /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
   onKeep: (() => void) | null;

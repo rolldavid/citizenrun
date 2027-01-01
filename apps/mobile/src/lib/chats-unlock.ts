@@ -26,15 +26,22 @@ function tell(press: Press, state: OpeningState): void {
   for (const listener of [...press.listeners]) listener();
 }
 
-function openChats(way: ChatsPasskey, person: string): void {
+/** `isPressed`: whoever did not ask for it hears nothing where it does not open. */
+function openChats(
+  way: ChatsPasskey,
+  person: string,
+  open: ChatsPasskey['open'],
+  isPressed: boolean,
+): void {
   const press = pressOf(way);
   if (press.state === 'busy' || press.state === 'opening') return;
   tell(press, 'busy');
-  way.open().then(
+  const failed = isPressed ? 'failed' : 'resting';
+  open().then(
     (answer) => {
       if (answer === 'closed') tell(press, 'resting');
       else if (typeof answer === 'string') tell(press, answer);
-      else if (!answer.opens) tell(press, 'failed');
+      else if (!answer.opens) tell(press, failed);
       else {
         // Asked once the chats are here, and also after a reload.
         notePlacesAsk(person, answer.passkey);
@@ -42,9 +49,18 @@ function openChats(way: ChatsPasskey, person: string): void {
       }
     },
     () => {
-      tell(press, 'failed');
+      tell(press, failed);
     },
   );
+}
+
+/** Opens them by the touch that has signed the person in: nothing is pressed for it. */
+export function openWithSignIn(
+  way: ChatsPasskey,
+  person: string,
+  open: ChatsPasskey['open'],
+): void {
+  openChats(way, person, open, false);
 }
 
 export type Opening = { state: OpeningState; onOpen: () => void; onArrived: () => void };
@@ -69,7 +85,7 @@ export function useOpening(way: ChatsPasskey | null, person: string | null): Ope
     () => ({
       state,
       onOpen: () => {
-        if (way !== null && person !== null) openChats(way, person);
+        if (way !== null && person !== null) openChats(way, person, way.open, true);
       },
       onArrived: () => {
         if (way !== null) tell(pressOf(way), 'resting');

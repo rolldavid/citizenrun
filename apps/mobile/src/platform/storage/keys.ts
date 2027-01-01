@@ -251,6 +251,7 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     'until' in value &&
     (value.until === null || isIsoInstant(value.until)) &&
     (!('isSettled' in value) || value.isSettled === true) &&
+    (!('hasLooked' in value) || value.hasLooked === true) &&
     (!('hasWaiting' in value) || value.hasWaiting === true) &&
     (!('isEndAsked' in value) || value.isEndAsked === true) &&
     (!('saidYes' in value) || (Array.isArray(value.saidYes) && value.saidYes.every(isSaidYes)))

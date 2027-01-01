@@ -1,17 +1,19 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { useLentReauth, useReauth } from '@/features/auth';
 import type { ReauthViewModel } from '@/features/auth';
 import type { ChatsSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
 import type { OpenChats } from '@/lib/protected-chats';
+import { signInFirst } from '@/lib/sign-in-first';
 
 type State = { open: boolean; busy: boolean; isBroken: boolean; isHere: boolean };
 const SHUT: State = { open: false, busy: false, isBroken: false, isHere: false };
 
-function needsSignIn(error: unknown): boolean {
-  return (error as { detail?: unknown }).detail === 'recent_sign_in_required';
-}
+const detailOf = (error: unknown): unknown => (error as { detail?: unknown } | null)?.detail;
+
+/** A press without the question before it: where there are no old chats, or it was answered already. */
+export type Starting = { state: 'resting' | 'busy' | 'failed'; onStart: () => void };
 
 /**
  * The sheet of a device whose account has its private chats elsewhere. Until two devices can be
@@ -22,6 +24,7 @@ export function useFreshStart({ chats }: OpenChats): {
   reauth: ReauthViewModel;
   /** `isHere`: this device has private chats and keeps them. */
   onSync: (isHere: boolean) => void;
+  starting: Starting;
 } {
   const { me } = useMe();
   const reauth = useReauth();
@@ -36,12 +39,34 @@ export function useFreshStart({ chats }: OpenChats): {
         setState(SHUT);
       },
       (error: unknown) => {
-        const asksAgain = needsSignIn(error);
+        const detail = detailOf(error);
+        if (detail === 'wait_after_return') {
+          // It waits, and goes by itself. The page says until when.
+          setState(SHUT);
+          return;
+        }
+        const asksAgain = detail === 'recent_sign_in_required';
         setState({ open: true, busy: false, isBroken: !asksAgain, isHere });
         if (asksAgain) openFor(begin);
       },
     );
   };
+  const [starting, setStarting] = useState<Starting['state']>('resting');
+  const start = useCallback(() => {
+    const attempt = async (isSecond: boolean): Promise<Starting['state']> => {
+      try {
+        await chats.startFresh(null);
+        return 'resting';
+      } catch (error) {
+        const detail = detailOf(error);
+        if (detail === 'wait_after_return') return 'resting';
+        if (isSecond || detail !== 'recent_sign_in_required') return 'failed';
+        return (await signInFirst()) ? attempt(true) : 'resting';
+      }
+    };
+    setStarting('busy');
+    void attempt(false).then(setStarting);
+  }, [chats]);
   const onSync = useCallback((hasThemHere: boolean) => {
     setState({ ...SHUT, open: true, isHere: hasThemHere });
   }, []);
@@ -50,6 +75,7 @@ export function useFreshStart({ chats }: OpenChats): {
   }, []);
   return {
     onSync,
+    starting: useMemo(() => ({ state: starting, onStart: start }), [start, starting]),
     reauth: vm,
     sync:
       state === null

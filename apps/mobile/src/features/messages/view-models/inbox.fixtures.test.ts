@@ -58,6 +58,7 @@ describe('the inbox fixtures', () => {
         'inboxSealAddedRemoving',
         'inboxSealAddedRemoved',
         'inboxSealReplaced',
+        'inboxSealStartsOver',
         'inboxSealTwoLists',
         'inboxSealArriving',
         'inboxSealArrivingFirst',

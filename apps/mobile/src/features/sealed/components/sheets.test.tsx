@@ -308,6 +308,13 @@ describe('PlacesPage', () => {
     );
   });
 
+  it('says that the newest messages would be lost', async () => {
+    await draw(pageOf('placesLeavingBehind', {}));
+    expect(screen.getByTestId('sealed.leave-dialog').textContent).toBe(
+      "Remove private chats from this browser?Your newest messages can't be brought back.CancelRemove",
+    );
+  });
+
   it.each([
     ['placesLeavingFailed', 'sealed.leave-failed', 'sealed.leave-confirm'],
     ['placesLeavingUnkeptFailed', 'sealed.keep-failed', 'sealed.keep-leave'],

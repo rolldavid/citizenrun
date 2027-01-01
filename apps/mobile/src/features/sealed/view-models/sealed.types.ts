@@ -97,7 +97,7 @@ export type ChatSeal = {
   shut:
     | { reason: 'notLinked'; onSync: () => void }
     /** The chats are locked here, and a passkey opens them. */
-    | { reason: 'locked'; state: OpeningState; onOpen: () => void }
+    | { reason: 'locked'; state: OpeningState; onOpen: () => void; isFirst?: boolean }
     | { reason: 'paused' | 'unsure' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' }
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */
@@ -164,6 +164,8 @@ export type ChatsSeal = {
   /** Some of the messages that came back are missing; said until it is closed. */
   missing?: { onClose: () => void } | null;
   card: ChatsCard | null;
+  /** Starting over was pressed, and goes by itself at that time. Not beside `locked`, which says so itself. */
+  startsAt?: string | null;
   /** Null before the question was ever asked. */
   sync: FreshStart | null;
 };

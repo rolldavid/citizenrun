@@ -18,14 +18,17 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
   const { canMake } = usePasskeyStanding(way);
   const isSigningIn = useIsSigningInFirst();
   const [state, setState] = useState<Leaving['state'] | null>(null);
+  const [isBehind, setIsBehind] = useState(false);
   const onAsk = useCallback(() => {
     way?.prepare();
+    setIsBehind(false);
     setState('resting');
   }, [way]);
   const leaving = useMemo((): Leaving | null => {
     if (state === null || way === null || isSigningIn) return null;
     return {
       state,
+      isBehind,
       onCancel: () => {
         setState(null);
       },
@@ -44,9 +47,10 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
           },
       onConfirm: () => {
         setState('busy');
-        way.leave().then(
-          () => {
-            setState(null);
+        way.leave(isBehind).then(
+          (answer) => {
+            setIsBehind(answer === 'behind');
+            setState(answer === 'left' ? null : 'resting');
           },
           () => {
             setState('failed');
@@ -54,7 +58,7 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
         );
       },
     };
-  }, [canMake, isSigningIn, state, way]);
+  }, [canMake, isBehind, isSigningIn, state, way]);
   return { leaving, onAsk };
 }
 
