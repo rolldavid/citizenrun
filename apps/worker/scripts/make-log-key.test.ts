@@ -1,5 +1,14 @@
 import { StateSigner } from '@citizenrun/key-log';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -31,5 +40,19 @@ describe('the key in reserve', () => {
     expect(() => makeLogKey(path)).toThrow();
     expect(readFileSync(path, 'utf8')).toBe(before);
     expect(makeLogKey(join(folder, 'other'))).not.toEqual(makeLogKey(join(folder, 'third')));
+  });
+
+  it('is never written into a folder that git keeps, nor into one below it', () => {
+    const [clone, tree, below] = ['clone', 'tree', 'clone/notes'].map((name) => join(folder, name));
+    for (const each of [clone, tree, below]) mkdirSync(each ?? '');
+    mkdirSync(join(clone ?? '', '.git'));
+    // A further working tree has a file of that name, and not a folder.
+    writeFileSync(join(tree ?? '', '.git'), 'gitdir: elsewhere');
+    symlinkSync(below ?? '', join(folder, 'link'));
+    for (const each of ['clone', 'tree', 'clone/notes', 'link']) {
+      const path = join(folder, each, 'reserve');
+      expect(() => makeLogKey(path)).toThrow('git');
+      expect(existsSync(path)).toBe(false);
+    }
   });
 });
