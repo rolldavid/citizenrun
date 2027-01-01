@@ -49,6 +49,8 @@ function useLeaving(
       isBehind,
       onHere: isRefused ? onRemoveHere : null,
       onCancel: () => {
+        // Where the press before failed it is not known whether the wish is still kept.
+        if (state === 'failed' && isRefused) way.stay().catch(() => undefined);
         setState(null);
         if (isAsked) clearRemoveParam();
       },
@@ -70,11 +72,15 @@ function useLeaving(
         setState('busy');
         way.leave(isBehind).then(
           (answer) => {
-            setIsBehind(answer === 'behind');
-            setIsRefused(answer === 'waits');
-            setState(answer === 'left' ? null : answer === 'waits' ? 'waits' : 'resting');
+            const isDone = answer === 'left' || answer === 'goes';
+            const isNotTaken = answer === 'offline' || answer === 'refused';
+            // Once it was said, it stands before every way to go on.
+            if (answer === 'behind' || answer === 'refused') setIsBehind(true);
+            setIsRefused(isNotTaken);
+            setState(isDone ? null : isNotTaken ? 'refused' : 'resting');
           },
           () => {
+            setIsBehind(true);
             setIsRefused(true);
             setState('failed');
           },

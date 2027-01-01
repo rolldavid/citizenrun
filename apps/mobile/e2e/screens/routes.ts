@@ -4410,6 +4410,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-leaving-here-behind',
+    path: '/dev/screens/settings-private-chats/placesLeavingHereBehind',
+    auth: 'none',
+  },
+  {
     id: 'settings-private-chats-places-leaving-behind',
     path: '/dev/screens/settings-private-chats/placesLeavingBehind',
     auth: 'none',
@@ -7860,6 +7865,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-inbox-seal-added-leaving',
+    path: '/dev/screens/messages/inboxSealAddedLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-seal-added-leaving-hour',
+    path: '/dev/screens/messages/inboxSealAddedLeavingHour',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-replaced',
     path: '/dev/screens/messages/inboxSealReplaced',
     auth: 'none',
@@ -7889,6 +7904,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
   },
+  { id: 'messages-inbox-seal-away', path: '/dev/screens/messages/inboxSealAway', auth: 'none' },
   { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
   { id: 'messages-inbox-fresh-busy', path: '/dev/screens/messages/inboxFreshBusy', auth: 'none' },
   {

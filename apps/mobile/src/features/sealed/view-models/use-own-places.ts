@@ -29,7 +29,7 @@ function rowsOf(keys: OwnKeys, pressed: ReadonlySet<string>): Rows {
 
 /**
  * The places where somebody's private chats are open and the passkeys that open them, and taking one
- * off. `keys` is null while they are not known. `onRemoved` hears of each that was taken off here.
+ * off. `keys` is null while they are not known. `onRemoved` hears of each that was taken off here, also where that waits.
  */
 export function useOwnPlaces(
   way: ChatsPasskey | null,
@@ -78,12 +78,12 @@ export function useOwnPlaces(
       stateIs('busy');
       way.remove(ids).then(
         (answer) => {
-          if (answer !== 'removed') {
+          if (answer !== 'removed' && answer !== 'waits') {
             stateIs(answer === 'closed' ? 'resting' : answer);
             return;
           }
-          // Off the list as soon as the server's answer comes; until then the rows say so.
-          setLeaving((now) => new Set([...now, ...ids]));
+          // The list names what waits itself.
+          if (answer === 'removed') setLeaving((now) => new Set([...now, ...ids]));
           setAsked((now) => (now?.id === id ? null : now));
           onRemoved?.(id);
         },

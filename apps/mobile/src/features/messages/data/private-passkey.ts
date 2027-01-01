@@ -17,6 +17,8 @@ import type { ChatsSecret, PasskeySecret } from '@/platform/passkey';
 // secret goes from the one to the other, and is wiped here as soon as the client has answered.
 
 const SECOND_MS = 1_000;
+/** For so long after a passkey brought a place in, the server takes a change only beside a touch. */
+const HOUR_S = 3_600;
 const isoOf = (seconds: number): string => new Date(seconds * SECOND_MS).toISOString();
 /** A day without an hour, in the middle of it: so it is the same day for everybody who reads it. */
 const noonOf = (day: string): string => `${day}T12:00:00.000Z`;
@@ -113,6 +115,15 @@ export function createPrivatePasskey({
   let reads = 0;
   let needsTouch = false;
 
+  const become = (next: PasskeyStanding): void => {
+    standing = next;
+    for (const listener of [...listeners]) listener();
+  };
+
+  const isGoing = (id: string): boolean => standing.keys?.leaving?.includes(id) === true;
+  const entryOf = (id: string): ListedKey | null =>
+    standing.keys?.list.find(({ device }) => device === id) ?? null;
+
   async function read(): Promise<void> {
     reads += 1;
     const own = reads;
@@ -128,8 +139,7 @@ export function createPrivatePasskey({
         ? { ...UNKNOWN, hasPasskey: device.hasPasskey }
         : standingOf(device, ...list, mayKeep());
     if (JSON.stringify(next) === JSON.stringify(standing)) return;
-    standing = next;
-    for (const listener of [...listeners]) listener();
+    become(next);
   }
 
   /** Hands the secret over once, and leaves nothing of it here, whatever the answer. */
@@ -163,18 +173,43 @@ export function createPrivatePasskey({
     return window.keep(me);
   }
 
-  const isGoing = (id: string): boolean => standing.keys?.leaving?.includes(id) === true;
-  const entryOf = (id: string): ListedKey | null =>
-    standing.keys?.list.find(({ device }) => device === id) ?? null;
+  /** Whether the server takes it only beside a touch now, and one of their passkeys can give that. */
+  function isInHour({ addedBy, since }: ListedKey): boolean {
+    const { keys } = standing;
+    if (keys === null) return false;
+    const passkeys = keys.list.filter(
+      ({ device, deviceClass }) => deviceClass === 'recovery' && !isGoing(device),
+    );
+    if (passkeys.length === 0 || keys.only?.isThis === true) return false;
+    const now = Date.now();
+    const isOfAnother = keys.only !== null && Date.parse(keys.only.until) > now;
+    const isBack = passkeys.some(({ device }) => device === addedBy);
+    return isOfAnother || (isBack && since + HOUR_S > now / SECOND_MS);
+  }
 
-  async function removeOne(id: string): Promise<'done' | 'closed' | NoSecret> {
+  /** Nothing of the wish is kept: what was not done by the press does not happen later. */
+  async function stay(): Promise<boolean> {
+    const { isLeaving } = await chats.stay(null);
+    const { keys } = standing;
+    if (!isLeaving && keys?.own != null && isGoing(keys.own)) {
+      const leaving = keys.leaving?.filter((id) => id !== keys.own) ?? [];
+      become({ ...standing, keys: { ...keys, leaving } });
+    }
+    await read().catch(() => undefined);
+    return isLeaving;
+  }
+
+  async function removeOne(id: string): Promise<'done' | 'waits' | 'closed' | NoSecret> {
     const entry = entryOf(id);
-    if (entry === null || isGoing(id)) return 'done';
-    const change = async (): Promise<void> => {
+    if (entry === null) return 'done';
+    if (isGoing(id)) return 'waits';
+    /** It is gone only once it is off the list: until then it reads what is written. */
+    const change = async (): Promise<'done' | 'waits'> => {
       try {
         await (entry.deviceClass === 'recovery'
           ? chats.removePasskey({ passkey: id })
           : chats.removeDevice({ device: id }));
+        await read().catch(() => undefined);
       } catch (error) {
         if (codeOf(error) === 'passkey_needed') {
           wantTouch.add(id);
@@ -184,18 +219,20 @@ export function createPrivatePasskey({
         await read();
         if (entryOf(id) !== null && !isGoing(id)) throw error;
       }
+      return entryOf(id) === null ? 'done' : 'waits';
     };
     if (!wantTouch.has(id)) {
+      // With a touch it goes at once. Without one it waits until the hour is over.
+      const before = isInHour(entry) ? await touchOne().catch(() => 'closed' as const) : 'done';
       try {
-        await change();
-        return 'done';
+        return await change();
       } catch (error) {
         if (codeOf(error) !== 'passkey_needed') throw error;
+        if (before !== 'done') return before;
       }
     }
     const touched = await touchOne();
-    if (touched === 'done') await change();
-    return touched;
+    return touched === 'done' ? change() : touched;
   }
 
   async function openWith(
@@ -264,13 +301,15 @@ export function createPrivatePasskey({
       return 'made';
     },
     remove: async (ids) => {
+      let isWaiting = false;
       try {
         for (const id of ids) {
           const answer = await removeOne(id);
-          if (answer !== 'done') return answer;
+          if (answer === 'waits') isWaiting = true;
+          else if (answer !== 'done') return answer;
           wantTouch.delete(id);
         }
-        return 'removed';
+        return isWaiting ? 'waits' : 'removed';
       } finally {
         await read().catch(() => undefined);
       }
@@ -280,14 +319,13 @@ export function createPrivatePasskey({
         await chats.leave({ withoutCopy: isSure });
       } catch (error) {
         if (codeOf(error) === 'copy_behind') return 'behind';
-        // Without a connection it waits and goes by itself. The list says that it is under way.
-        await read().catch(() => undefined);
-        const own = standing.keys?.own ?? null;
-        if (own === null || !isGoing(own)) throw error;
-        return 'waits';
+        // What the server does not take at the press is not done later by itself: the person may cancel.
+        if (await stay()) return 'goes';
+        return codeOf(error) === 'offline' ? 'offline' : 'refused';
       }
       return 'left';
     },
+    stay,
     settle: () => {
       // Where it fails the hour ends by itself.
       chats.settleReturn(null).catch(() => undefined);

@@ -12,8 +12,10 @@ export type { PlacesNote } from '@/platform/storage';
 export function placesNoteOf(person: string): Omit<PlacesNote, 'person'> {
   const held = storage.get('privateChats.places');
   if (held?.person !== person) return {};
-  const { answeredFor, toldUntil, knowsMissing } = held;
+  const { answeredFor, toldUntil, knowsMissing, backUntil, awayTold } = held;
   return {
+    ...(backUntil === undefined ? {} : { backUntil }),
+    ...(awayTold === undefined ? {} : { awayTold }),
     ...(answeredFor === undefined ? {} : { answeredFor }),
     ...(toldUntil === undefined ? {} : { toldUntil }),
     ...(knowsMissing === undefined ? {} : { knowsMissing }),
@@ -64,4 +66,16 @@ export function notePlacesTold(person: string, toldUntil: string): void {
 
 export function noteMissingKnown(person: string): void {
   write(person, { ...placesNoteOf(person), knowsMissing: true });
+}
+
+/** They came back to their chats here. What was sent before that may never arrive. */
+export function noteBack(person: string, backUntil: string): void {
+  const note = placesNoteOf(person);
+  if (note.backUntil !== backUntil) write(person, { ...note, backUntil });
+}
+
+/** They have read that what was sent before their last return may be missing. */
+export function noteAwayTold(person: string): void {
+  const { backUntil, ...note } = placesNoteOf(person);
+  if (backUntil !== undefined) write(person, { ...note, backUntil, awayTold: backUntil });
 }

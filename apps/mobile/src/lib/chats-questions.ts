@@ -49,6 +49,11 @@ export type PasskeyQuestions = {
    * something of here is not in the copy yet, and goes only with `withoutCopy`.
    */
   leave: (ask: { withoutCopy: boolean }) => Promise<null>;
+  /**
+   * Takes back a `leave` that the server has not taken; one that still waits for its answer fails with
+   * `stays`. `isLeaving`: it may be with the server already, and goes on.
+   */
+  stay: (ask: null) => Promise<{ isLeaving: boolean }>;
   /** The person has looked at their devices after a return: the others may change the list again. */
   settleReturn: (ask: null) => Promise<null>;
   /** Looks at the copy on the server anew. */

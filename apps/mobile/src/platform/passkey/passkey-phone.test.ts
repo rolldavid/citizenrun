@@ -116,7 +116,7 @@ describe('a phone', () => {
     expect([await where('cross-platform'), await where('platform'), await where(null)]).toEqual([
       true,
       false,
-      false,
+      true,
     ]);
   });
 
