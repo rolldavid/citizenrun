@@ -93,9 +93,14 @@ async function deletionJobsFor(userId: string) {
     .filter((payload) => payload.userId === userId);
 }
 
+/** What the log is told of the account, and that each session that ended stands in it as well. */
 async function replayJobs() {
   const jobs = await queuedJobs(testApp.deps.db, 'replay.log');
-  return jobs.map((job) => JOB_PAYLOADS['replay.log'].parse(job.data));
+  const told = jobs.map((job) => JOB_PAYLOADS['replay.log'].parse(job.data));
+  const ended = told.filter(({ kind }) => kind === 'session_ended');
+  const rest = told.filter(({ kind }) => kind !== 'session_ended');
+  expect(ended).toHaveLength(rest.length);
+  return rest;
 }
 
 const adult = { result: 'adult', sourceTier: 'confirmed' };
