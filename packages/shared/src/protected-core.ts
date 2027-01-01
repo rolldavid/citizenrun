@@ -2,7 +2,7 @@
 // their own, so they are four files beside the bundle and no part of it.
 
 /** The first characters of the checksum of `vendor/protected-core-web/SHA256SUMS`: new files, new folder. */
-const PROTECTED_CORE_VERSION = '37c43fa86ece4f9f';
+const PROTECTED_CORE_VERSION = '5555bc7d866b7ed7';
 
 /** The folder of the four files on the app's own address. */
 export const PROTECTED_CORE_URL_BASE = `/protected-core/${PROTECTED_CORE_VERSION}`;
