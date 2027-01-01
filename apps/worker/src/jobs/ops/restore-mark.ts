@@ -1,4 +1,4 @@
-import { isRestoreMarkStuck, restoreMarkMissedStart } from '@citizenrun/db';
+import { hasComparedMark, isRestoreMarkStuck, restoreMarkMissedStart } from '@citizenrun/db';
 import type { Db, Enqueue } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 import { countRestoreMark } from '../../lib/restore-mark.ts';
@@ -9,6 +9,10 @@ import { errorClassOf } from '../types.ts';
 const THROTTLE_SECONDS = 6 * 60 * 60;
 /** So long a beat waits for the store of objects. */
 const STORE_TIMEOUT_MS = 8_000;
+/** So often the worker looks whether the database has started again. */
+const LOOK_EVERY_MS = 2_000;
+/** After comparisons that opened nothing it looks less often, and at last no more often than a beat. */
+const LOOK_AGAIN_MOST_MS = 60_000;
 
 type Deps = { db: Db; storage: { backups: Bucket }; enqueue: Enqueue; log: Logger };
 
@@ -48,4 +52,48 @@ export async function keepRestoreMark({ db, storage, enqueue, log }: Deps): Prom
       // The database does not answer either, which the beat itself says.
     }
   }
+}
+
+/**
+ * Compares the marks as soon as the database has started again, and not with the next beat: until then
+ * private chats are closed. While the database does not answer there is nothing to do; where the comparison
+ * opens nothing, the beats go on with it. The answer ends it.
+ */
+export function watchDatabaseStart(
+  deps: Deps,
+  wait: (ms: number, look: () => void) => () => void = (ms, look) => {
+    const timer = setTimeout(look, ms);
+    return () => {
+      clearTimeout(timer);
+    };
+  },
+): () => void {
+  let isOver = false;
+  let pause = LOOK_EVERY_MS;
+  let stop = (): void => undefined;
+  const look = async (): Promise<void> => {
+    try {
+      if (!(await hasComparedMark(deps.db))) {
+        await keepRestoreMark(deps);
+        pause = (await hasComparedMark(deps.db))
+          ? LOOK_EVERY_MS
+          : Math.min(pause * 2, LOOK_AGAIN_MOST_MS);
+      } else {
+        pause = LOOK_EVERY_MS;
+      }
+    } catch {
+      // The database is away. Its first answer is what this waits for.
+    }
+    next();
+  };
+  const next = (): void => {
+    if (!isOver) {
+      stop = wait(pause, () => void look());
+    }
+  };
+  next();
+  return () => {
+    isOver = true;
+    stop();
+  };
 }

@@ -14,7 +14,7 @@ import type { WorkerRuntime } from './context.ts';
 import { loadEnv, logMissingOwnerInputs } from './env.ts';
 import type { WorkerEnv } from './env.ts';
 import { processStartedAt, writeHeartbeat } from './jobs/ops/heartbeat.ts';
-import { keepRestoreMark } from './jobs/ops/restore-mark.ts';
+import { keepRestoreMark, watchDatabaseStart } from './jobs/ops/restore-mark.ts';
 import { errorClassOf } from './jobs/types.ts';
 import { createWorkerAi } from './lib/ai.ts';
 import { createWorkerDb, createWorkerPool } from './lib/db.ts';
@@ -127,13 +127,20 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
     version: env.RAILWAY_GIT_COMMIT_SHA,
   });
   // And the mark at once, so private chats open with the worker and not a minute later.
-  await keepRestoreMark({ db, storage, enqueue: runtime.enqueue, log: logger });
+  const markDeps = { db, storage, enqueue: runtime.enqueue, log: logger };
+  await keepRestoreMark(markDeps);
+  const stopWatching = watchDatabaseStart(markDeps);
   await registerSchedules(boss, logger);
 
   installShutdown(
     createShutdown({
       boss,
-      pool: { end: () => Promise.all([pool.end(), keyLog?.end()]).then(() => undefined) },
+      pool: {
+        end: () => {
+          stopWatching();
+          return Promise.all([pool.end(), keyLog?.end()]).then(() => undefined);
+        },
+      },
       abort,
       logger,
       exit: (code) => process.exit(code),

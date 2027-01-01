@@ -9,7 +9,7 @@ import { getTestBucket, getTestDb, insertChatDevice, insertUser } from '@citizen
 import { createLogger } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteKeys, getObjectBytes, putObject } from '../../lib/bucket-ops.ts';
 import {
   RESTORE_MARK_KEY,
@@ -18,7 +18,7 @@ import {
 } from '../../lib/restore-mark.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { opsHeartbeatJob } from './heartbeat.ts';
-import { keepRestoreMark } from './restore-mark.ts';
+import { keepRestoreMark, watchDatabaseStart } from './restore-mark.ts';
 
 const SWITCHES = [
   'protected_chats',
@@ -380,5 +380,86 @@ describe('private chats after a restore', () => {
     await sayOutside('{"v":1,"mark":1}');
     await runJob(opsHeartbeatJob, {});
     expect(await open()).toEqual([]);
+  });
+});
+
+describe('the look at the start of the database', () => {
+  /** Runs the looks one by one, and notes how long each waited. */
+  async function watching(db = getTestDb()) {
+    const waited: number[] = [];
+    let due: (() => void) | null = null;
+    const enqueue = () => Promise.resolve(null);
+    const log = createLogger({ service: 'worker', write: () => undefined });
+    const stop = watchDatabaseStart(
+      { db, storage: { backups: await backups() }, enqueue, log },
+      (ms, look) => {
+        waited.push(ms);
+        due = look;
+        return () => {
+          due = null;
+        };
+      },
+    );
+    const look = async (): Promise<void> => {
+      const before = waited.length;
+      due?.();
+      await vi.waitFor(
+        () => {
+          expect(waited.length).toBe(before + 1);
+        },
+        { timeout: 10_000 },
+      );
+    };
+    return { waited, look, stop, isWaiting: () => due !== null };
+  }
+
+  it('opens private chats seconds after a start, without a beat', async () => {
+    await countRestoreMark(getTestDb(), await backups());
+    const { waited, look, stop, isWaiting } = await watching();
+    await look();
+    expect(await outside()).toEqual({ v: 1, mark: 1 });
+    await putBack(1);
+    expect(await open()).toEqual([]);
+    await look();
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await outside()).toEqual({ v: 1, mark: 2 });
+    expect(waited).toEqual([2_000, 2_000, 2_000]);
+    stop();
+    expect(isWaiting()).toBe(false);
+  });
+
+  it('looks less often while nothing opens, and as before once it is open', async () => {
+    await sayOutside('{"v":1,"mark":900}');
+    await someList();
+    await putBack(3);
+    const { waited, look, stop } = await watching();
+    for (let n = 0; n < 6; n += 1) await look();
+    expect(await open()).toEqual([]);
+    expect(waited).toEqual([2_000, 4_000, 8_000, 16_000, 32_000, 60_000, 60_000]);
+    await acceptRestoredDatabase(getTestDb(), await backups());
+    await look();
+    expect(waited.at(-1)).toBe(2_000);
+    stop();
+  });
+
+  it('goes on while the database does not answer', async () => {
+    await countRestoreMark(getTestDb(), await backups());
+    await putBack(1);
+    let isAway = true;
+    const db = new Proxy(getTestDb(), {
+      get(target, name) {
+        const own: unknown = Reflect.get(target, name);
+        if (name === 'execute' && isAway) return () => Promise.reject(new Error('away'));
+        return typeof own === 'function' ? (own.bind(target) as unknown) : own;
+      },
+    });
+    const { waited, look, stop } = await watching(db);
+    await look();
+    await look();
+    expect(waited).toEqual([2_000, 2_000, 2_000]);
+    isAway = false;
+    await look();
+    expect(await open()).toEqual([...SWITCHES]);
+    stop();
   });
 });
