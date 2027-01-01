@@ -9,7 +9,7 @@ export interface ProtectedCopyUploadBody {
   key: number;
   /**
    * @minimum 1
-   * @maximum 327680
+   * @maximum 589824
    */
   bytes: number;
 }
