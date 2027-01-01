@@ -186,6 +186,8 @@ export const OpsAlertKindSchema = z.enum([
   'filings_withdrawal_gate',
   'model_rejected',
   'push_credentials',
+  // The provider of emails refused one about a way in or a code for a reason of ours (D-1257).
+  'email_refused',
   'cost_projection',
   'results_dark_states',
   'legal_hold_expiring',
@@ -569,6 +571,8 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
     .strict(),
   // Something waits in a protected chat. It names no chat, so that no job says who wrote to whom.
   z.object({ kind: z.literal('waiting'), userId: Id, sessionIds: SessionIds }).strict(),
+  // Devices that another one logged out. They are read from closed_sessions, which names no account (D-1257).
+  z.object({ kind: z.literal('signed_out') }).strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 
@@ -712,8 +716,13 @@ export const JOB_PAYLOADS = {
           .string()
           .regex(/^[0-9a-f]{32}$/)
           .optional(),
+        // The address was new itself when this way was asked for, and so may not take it off (D-1257).
+        withoutLink: z.literal(true).optional(),
       })
       .strict(),
+    // The code of a sign-in to an address that is taken off the provider's list first (D-1257). It names
+    // the challenge, never the address or the code.
+    z.object({ template: z.literal('signin_code'), challengeId: Id }).strict(),
     z
       .object({
         template: z.literal('signin_method_removed'),

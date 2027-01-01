@@ -5,7 +5,7 @@ export type { DerivedKey, KeyLabel, KeyRing } from './keys.ts';
 export { keyedHash, keyedHashCandidates, safeEqualHex, sha256Hex } from './hashes.ts';
 export type { KeyedInput } from './hashes.ts';
 export { newEmailCode, randomToken } from './random.ts';
-export { emailCodeHash } from './email-code.ts';
+export { challengeEmailCode, emailCodeHash } from './email-code.ts';
 export {
   decryptRefreshToken,
   encryptRefreshToken,

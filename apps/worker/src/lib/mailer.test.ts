@@ -47,11 +47,20 @@ const openGate = { acquire: (): Promise<void> => Promise.resolve() };
 function stubClient(answer: () => Promise<ResendResult>): {
   client: ResendClient;
   calls: { payload: ResendPayload; options: { idempotencyKey: string } }[];
+  removed: string[];
 } {
+  const removed: string[] = [];
   const calls: { payload: ResendPayload; options: { idempotencyKey: string } }[] = [];
   return {
     calls,
+    removed,
     client: {
+      suppressions: {
+        remove: (address) => {
+          removed.push(address);
+          return answer();
+        },
+      },
       emails: {
         send: (payload, options) => {
           calls.push({ payload, options });
@@ -68,10 +77,12 @@ function resendMailer(
 ): {
   mailer: ReturnType<typeof createResendMailer>;
   calls: ReturnType<typeof stubClient>['calls'];
+  removed: string[];
 } {
   const stub = stubClient(answer);
   return {
     calls: stub.calls,
+    removed: stub.removed,
     mailer: createResendMailer({
       apiKey: FIXTURE_KEY,
       from: FIXTURE_FROM,
@@ -220,6 +231,30 @@ describe('the Resend mailer', () => {
       Promise.reject(Object.assign(new Error('refused'), { statusCode: 422 })),
     );
     await expect(mailer.sendEmail(message(1))).rejects.toBeInstanceOf(PermanentJobError);
+  });
+
+  it('takes an address off the list, where it is on one and our key may', async () => {
+    const refusal = (statusCode: number, name: string) => () =>
+      Promise.resolve({ data: null, error: { statusCode, name, message: 'provider text' } });
+    for (const [answer, result] of [
+      [() => Promise.resolve({ data: {}, error: null }), 'done'],
+      [refusal(404, 'not_found'), 'done'],
+      [refusal(401, 'restricted_api_key'), 'not_allowed'],
+      [refusal(403, 'invalid_permission'), 'not_allowed'],
+    ] as const) {
+      const { mailer, removed } = resendMailer(answer);
+      expect(await mailer.unblock('reader@example.test')).toBe(result);
+      expect(removed).toEqual(['reader@example.test']);
+    }
+    for (const [answer, kind] of [
+      [refusal(401, 'validation_error'), PermanentJobError],
+      [refusal(403, 'suspended_api_key'), PermanentJobError],
+      [refusal(429, 'rate_limit_exceeded'), RetryableJobError],
+      [refusal(500, 'application_error'), RetryableJobError],
+    ] as const) {
+      const { mailer } = resendMailer(answer);
+      await expect(mailer.unblock('reader@example.test')).rejects.toBeInstanceOf(kind);
+    }
   });
 
   it('provider text is never logged', async () => {

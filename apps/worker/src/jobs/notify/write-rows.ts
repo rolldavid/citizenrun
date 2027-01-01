@@ -5,12 +5,13 @@ import {
   insertNotificationRows,
 } from '@citizenrun/db';
 import type { NotificationRowInput, Tx } from '@citizenrun/db';
-import { newId, noticeWanted, resolveNotificationSetting } from '@citizenrun/shared';
+import { newId, noticeWanted } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { RetryableJobError } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { pushWanted } from './push-wanted.ts';
 import type { Recipient } from './social-recipients.ts';
 
 // Steps 4 and 5 of J-notify.event, which every notice ends with: the rows, and with each new row its
@@ -136,7 +137,7 @@ export async function writeBatch(
     const { type } = plan.row;
     if (
       !NEVER_PUSHED.has(type) &&
-      resolveNotificationSetting(plan.recipient.notificationSettings, type, 'push')
+      pushWanted(plan.recipient.notificationSettings, type, plan.row.target)
     ) {
       await enqueuePushFor(ctx.enqueue, tx, {
         id: notification.id,

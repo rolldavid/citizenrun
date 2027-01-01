@@ -147,6 +147,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H9: 'H9 unfinished sign-ups are deleted',
   H13: 'H13 what came to the address of an original after it was dealt with',
   H15: 'H15 a new way in works from the day it has waited for',
+  H17: 'H17 a device that was logged out is told of it where its push was lost',
   H16: 'H16 a new way in is told of again until the email was taken, and ages where none can come',
   H14: 'H14 what every device of a protected chat has fetched, and what has run out there',
   N1: 'N1 expired sessions and sessions past a year, and closed ones once they would have expired',
@@ -208,7 +209,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   users: { rules: ['H9'] },
   email_codes: { rules: ['H3'] },
   sessions: { rules: ['N1'] },
-  closed_sessions: { rules: ['N1'] },
+  closed_sessions: { rules: ['N1', 'H17'] },
   restore_credentials: { none: 'ends with its session' },
   // Otherwise kept until the account is deleted.
   passkeys: { rules: ['H16', 'N45'] },
@@ -1508,6 +1509,24 @@ describe('J-cleanup.retention', () => {
       .where(eq(passkeys.credentialId, alone.credentialId));
     expect(aged?.agesFrom).toEqual(now);
     expect(ruleRows()['H16']).toBe(3);
+  });
+
+  it(RULE_CASES.H17, async () => {
+    const clock = new FakeClock();
+    const later = shift(clock.now(), DAY_MS);
+    const db = getTestDb();
+    await db.insert(closedSessions).values([
+      { tokenHash: fixture('told'), expiresAt: later },
+      { tokenHash: fixture('over'), expiresAt: shift(clock.now(), -1), pushTokens: ['t1'] },
+      { tokenHash: fixture('untold'), expiresAt: later, pushTokens: ['t2'] },
+    ]);
+    await runScope('hourly', clock);
+    const left = await db.select({ tokens: closedSessions.pushTokens }).from(closedSessions);
+    expect(left.flatMap(({ tokens }) => tokens ?? [])).toEqual(['t2']);
+    expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
+      { kind: 'signed_out' },
+    ]);
+    expect(ruleRows()['H17']).toBe(1);
   });
 
   it(RULE_CASES.N1, async () => {
@@ -4212,6 +4231,13 @@ describe('J-cleanup.retention', () => {
     const userId = (await insertUser(getTestDb())).id;
     await insertSession(userId, { expiresAt: shift(now, -MINUTE_MS) });
     await insertSession(userId, { expiresAt: shift(now, DAY_MS) });
+    await getTestDb()
+      .insert(closedSessions)
+      .values({
+        tokenHash: fixture('closed-hash'),
+        expiresAt: shift(now, -MINUTE_MS),
+        pushTokens: ['ExponentPushToken[fixture]'],
+      });
     await insertPasskey(getTestDb(), { userId, removedAt: shift(now, -31 * DAY_MS) });
     await insertPasskey(getTestDb(), { userId, removedAt: now });
     await insertWaitingWayIn(getTestDb(), { userId, startsAt: shift(now, -MINUTE_MS) });
@@ -4519,6 +4545,7 @@ describe('J-cleanup.retention', () => {
       'H14',
       'H15',
       'H16',
+      'H17',
       'H11',
     ]);
     captureLogs().clear();

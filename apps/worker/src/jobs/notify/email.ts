@@ -1,9 +1,11 @@
 import {
   AdminAlertTargetSchema,
   authIdentities,
+  emailCodes,
   notifications,
   passkeys,
   reminderClosed,
+  takesAccountMail,
   users,
 } from '@citizenrun/db';
 import {
@@ -15,8 +17,14 @@ import {
   resolveNotificationSetting,
   usesGenericAlert,
 } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
-import { NOT_ME_PATH, signNotMe, wayRef } from '@citizenrun/shared/crypto';
+import type { EmailMessage, JobPayload } from '@citizenrun/shared';
+import {
+  NOT_ME_PATH,
+  challengeEmailCode,
+  emailCodeHash,
+  signNotMe,
+  wayRef,
+} from '@citizenrun/shared/crypto';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { JobContext } from '../../context.ts';
@@ -38,6 +46,7 @@ import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.t
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
 type SigninMethodRemoved = Extract<EmailPayload, { template: 'signin_method_removed' }>;
+type SigninCode = Extract<EmailPayload, { template: 'signin_code' }>;
 type ChatsFreshStart = Extract<EmailPayload, { template: 'chats_fresh_start' }>;
 type DeadlineEmail = Extract<
   EmailPayload,
@@ -66,7 +75,11 @@ type SkipReason =
   | 'no_request'
   | 'not_decided'
   | 'already_sent'
-  | 'contact_not_email';
+  | 'contact_not_email'
+  | 'no_challenge';
+
+/** One `email_refused` alert a day (J-ops.alert's throttle). */
+const EMAIL_REFUSED_THROTTLE_SECONDS = 86_400;
 
 // One instance per process, made on first use: importing this file starts nothing.
 let i18n: ReturnType<typeof createI18n> | null = null;
@@ -88,8 +101,13 @@ function brandContacts(): EmailContacts {
 /** The user an email goes to, or why it is not sent. */
 type Recipient = { skip: SkipReason } | { skip: null; userId: string; to: string; locale: string };
 
-// Skips, in order: no row, no address, a bounced or complained address, an account not active.
-async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient> {
+// Skips, in order: no row, no address, an address no such email goes to, an account not active. A
+// complaint stops no email about a way in (D-1257).
+async function loadRecipient(
+  ctx: JobContext,
+  userId: string,
+  isAboutWayIn: boolean,
+): Promise<Recipient> {
   const [user] = await ctx.db
     .select({
       email: users.email,
@@ -105,7 +123,7 @@ async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient
   if (user.email === null) {
     return { skip: 'no_address' };
   }
-  if (user.emailStatus !== 'ok') {
+  if (!(isAboutWayIn ? takesAccountMail(user.emailStatus) : user.emailStatus === 'ok')) {
     return { skip: 'email_status' };
   }
   if (user.status !== 'active') {
@@ -124,8 +142,16 @@ async function deliver(
   to: string,
   contacts: EmailContacts,
 ): Promise<boolean> {
+  return handOver(ctx, template, toEmailMessage(rendered, { to, jobId: ctx.job.id, contacts }));
+}
+
+async function handOver(
+  ctx: JobContext,
+  template: EmailPayload['template'],
+  message: EmailMessage,
+): Promise<boolean> {
   try {
-    await ctx.mailer.sendEmail(toEmailMessage(rendered, { to, jobId: ctx.job.id, contacts }));
+    await ctx.mailer.sendEmail(message);
   } catch (error) {
     if (error instanceof PermanentJobError) {
       ctx.log.error('email.failed', { template, errorClass: errorClassOf(error) });
@@ -155,6 +181,79 @@ async function deliverCounted(
   }
 }
 
+// Takes the address off the provider's list before an email that must reach it (D-1257): a complaint, or a
+// bounce of long ago, would have it thrown away in silence. Where our key may not do that, the email goes
+// all the same. False where the provider refused, which is a fault of ours.
+async function unblock(
+  ctx: JobContext,
+  template: EmailPayload['template'],
+  address: string,
+): Promise<boolean> {
+  try {
+    await ctx.mailer.unblock(address);
+    return true;
+  } catch (error) {
+    if (error instanceof PermanentJobError) {
+      ctx.log.error('email.failed', { template, errorClass: errorClassOf(error) });
+      return false;
+    }
+    throw error;
+  }
+}
+
+// A refusal that is no bounce is a fault of ours, as a wrong key is (D-1257).
+async function raiseRefused(ctx: JobContext): Promise<void> {
+  await ctx.enqueue(
+    'ops.alert',
+    { kind: 'email_refused', values: {} },
+    { throttle: { seconds: EMAIL_REFUSED_THROTTLE_SECONDS, key: 'email_refused' } },
+  );
+}
+
+/**
+ * The code of a sign-in to an address that is taken off the provider's list first. The challenge says to
+ * whom, and the code is made again from it, so neither stands in the job (D-1257).
+ */
+async function sendSigninCode(payload: SigninCode, ctx: JobContext): Promise<void> {
+  const { template, challengeId } = payload;
+  // index: email_codes_pkey
+  const [challenge] = await ctx.db
+    .select({
+      email: emailCodes.email,
+      codeHash: emailCodes.codeHash,
+      sendCount: emailCodes.sendCount,
+      expiresAt: emailCodes.expiresAt,
+      locale: users.locale,
+    })
+    .from(emailCodes)
+    .innerJoin(users, eq(users.email, emailCodes.email))
+    .where(eq(emailCodes.id, challengeId));
+  const sendCount = challenge?.sendCount ?? 0;
+  const code = challengeEmailCode(ctx.keys, { id: challengeId, sendCount });
+  if (
+    challenge === undefined ||
+    challenge.expiresAt.getTime() <= ctx.now().getTime() ||
+    emailCodeHash(ctx.keys, challenge.email, code) !== challenge.codeHash
+  ) {
+    ctx.log.info('email.skipped', { template, reason: 'no_challenge' satisfies SkipReason });
+    return;
+  }
+  const { email: to, locale } = challenge;
+  const contacts = brandContacts();
+  const { subject, text, html } = renderEmail(
+    template,
+    { code, locale, contacts },
+    translatorFor(locale),
+  );
+  const idempotencyKey = `signin-${challengeId}-${String(sendCount)}`;
+  const isSent =
+    (await unblock(ctx, template, to)) &&
+    (await handOver(ctx, template, { to, subject, text, html, idempotencyKey }));
+  if (!isSent) {
+    await raiseRefused(ctx);
+  }
+}
+
 type ToldWay = { way: string; addedAt: Date };
 
 // The way in the notice is about, and when the account got it; null where it has it no more.
@@ -179,14 +278,15 @@ async function toldWayOf(ctx: JobContext, payload: SigninMethodAdded): Promise<T
 }
 
 // The link "This wasn't me", of a way that is not the address itself (D-1251). It is made from the time of
-// the job, so that a second try sends the same email. The secret is in no job and no log.
+// the job, so that a second try sends the same email. The secret is in no job and no log. An address that was
+// new itself when the way was asked for gets none (D-1257).
 async function notMeUrlOf(
   ctx: JobContext,
   payload: SigninMethodAdded,
   address: string,
 ): Promise<string | null> {
-  const { userId, provider } = payload;
-  if (provider === 'email') {
+  const { userId, provider, withoutLink = false } = payload;
+  if (provider === 'email' || withoutLink) {
     return null;
   }
   const { createdOn } = ctx.job;
@@ -232,13 +332,19 @@ async function sendSecurityNotice(
   ctx: JobContext,
 ): Promise<void> {
   const { template } = payload;
-  const recipient = await loadRecipient(ctx, payload.userId);
+  const isAboutWayIn = payload.template !== 'chats_fresh_start';
+  const recipient = await loadRecipient(ctx, payload.userId, isAboutWayIn);
   if (recipient.skip !== null) {
     ctx.log.info('email.skipped', { template, reason: recipient.skip });
     const isUnreachable = recipient.skip === 'no_address' || recipient.skip === 'email_status';
     if (payload.template === 'signin_method_added' && isUnreachable) {
       await startDays(ctx, payload, ctx.now());
     }
+    return;
+  }
+
+  if (isAboutWayIn && !(await unblock(ctx, template, recipient.to))) {
+    await raiseRefused(ctx);
     return;
   }
 
@@ -280,9 +386,11 @@ async function sendSecurityNotice(
       );
       break;
   }
-  await deliverCounted(ctx, template, rendered, recipient, contacts, now);
-  // Taken, or refused for good: an address the provider never sends to cannot hold the days up.
-  if (payload.template === 'signin_method_added') {
+  const isTaken = await deliverCounted(ctx, template, rendered, recipient, contacts, now);
+  if (!isTaken) {
+    // The days wait: the hourly rule sends another one (H16).
+    await raiseRefused(ctx);
+  } else if (payload.template === 'signin_method_added') {
     await startDays(ctx, payload, now);
   }
 }
@@ -473,7 +581,7 @@ async function sendAdminAlert(payload: AdminAlertEmail, ctx: JobContext): Promis
     ctx.log.info('email.skipped', { template, reason: 'no_notification' });
     return;
   }
-  const recipient = await loadRecipient(ctx, row.userId);
+  const recipient = await loadRecipient(ctx, row.userId, false);
   if (recipient.skip !== null) {
     ctx.log.info('email.skipped', { template, reason: recipient.skip });
     return;
@@ -627,6 +735,8 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
   work: QUEUE_OPTIONS['notify.email'].work,
   async handle(payload, ctx) {
     switch (payload.template) {
+      case 'signin_code':
+        return sendSigninCode(payload, ctx);
       case 'signin_method_added':
       case 'signin_method_removed':
       case 'chats_fresh_start':

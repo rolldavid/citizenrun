@@ -64,6 +64,7 @@ export {
   outlastsAgeFinding,
   plainIdentity,
   recordLateBan,
+  takesAccountMail,
 } from './accounts/index.ts';
 export {
   ReportTargetGoneError,

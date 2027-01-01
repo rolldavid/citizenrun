@@ -884,6 +884,7 @@ export * from './receiptLink.ts';
 export * from './receiveAppleNotificationResponse.ts';
 export * from './receiveResendWebhookBody.ts';
 export * from './receiveResendWebhookBodyData.ts';
+export * from './receiveResendWebhookBodyDataBounce.ts';
 export * from './receiveResendWebhookResponse.ts';
 export * from './recipientKind.ts';
 export * from './recordAgeSignalBody.ts';

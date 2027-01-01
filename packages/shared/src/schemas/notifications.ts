@@ -383,11 +383,16 @@ export const ReceiveResendWebhookHeadersSchema = z
 
 export type ReceiveResendWebhookHeaders = z.infer<typeof ReceiveResendWebhookHeadersSchema>;
 
-/** The body of E-NOTIF-03; only the recipient addresses of `data` are kept. */
+/** The body of E-NOTIF-03; only the recipient addresses of `data` and the kind of its bounce are kept. */
 export const ReceiveResendWebhookBodySchema = z
   .object({
     type: z.string().min(1).max(64),
-    data: z.object({ to: z.array(z.string().max(254)).min(1).max(50).optional() }),
+    data: z.object({
+      to: z.array(z.string().max(254)).min(1).max(50).optional(),
+      bounce: z
+        .object({ type: z.string().max(64).optional(), subType: z.string().max(64).optional() })
+        .optional(),
+    }),
   })
   .meta({ id: 'ReceiveResendWebhookBody' });
 
