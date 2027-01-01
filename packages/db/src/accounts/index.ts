@@ -1,3 +1,4 @@
+export { takesAccountMail } from './account-mail.ts';
 export {
   closedSession,
   endSessions,

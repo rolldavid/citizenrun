@@ -235,6 +235,7 @@ const UNKNOWN_DECLARATION = `/v1/declarations/${UNKNOWN_ID}`;
 const PARTY_ZONE = 'America/Chicago';
 
 const PUSH_TOKENS = '/v1/me/push-tokens';
+const PERMANENT_BOUNCE = { type: 'Permanent', subType: 'General' } as const;
 const RESEND_WEBHOOK = '/v1/webhooks/resend';
 const CALENDAR_TOKEN = '/v1/me/calendar-token';
 const CALENDAR_FEED_PREFIX = '/v1/calendar/';
@@ -2234,8 +2235,11 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
   receiveResendWebhook: {
     path: RESEND_WEBHOOK,
     transport: { client: null },
-    fields: ['data.to.0', 'type'],
-    validBody: () => ({ type: 'email.bounced', data: { to: ['fixture.bounce@example.test'] } }),
+    fields: ['data.to.0', 'type', 'data.bounce.type', 'data.bounce.subType'],
+    validBody: () => ({
+      type: 'email.bounced',
+      data: { to: ['fixture.bounce@example.test'], bounce: PERMANENT_BOUNCE },
+    }),
     isValid: (body) => ReceiveResendWebhookBodySchema.safeParse(body).success,
     // Without the secret every delivery is 503 before its body is read.
     app: async () => (await webhookApp()).testApp,
@@ -2249,7 +2253,7 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       expect(address).toContain(marker());
       const response = await deliverWebhook(testApp, secret, {
         type: 'email.bounced',
-        data: { to: [address] },
+        data: { to: [address], bounce: PERMANENT_BOUNCE },
       });
       expect(await emailStatusOf(user.id)).toBe('bounced');
       return { testApp, response, secrets: [secret, address] };
@@ -3988,7 +3992,7 @@ describe('the API privacy suite', () => {
     // A bounce listing the marked address changes its status.
     const bounced = await deliverWebhook(testApp, secret, {
       type: 'email.bounced',
-      data: { to: [address] },
+      data: { to: [address], bounce: PERMANENT_BOUNCE },
     });
     expect(bounced.status).toBe(200);
     expect(await emailStatusOf(user.id)).toBe('bounced');

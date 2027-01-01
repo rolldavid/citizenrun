@@ -114,9 +114,15 @@ describe('private chats in a database whose mark was not compared', () => {
     expect(await isPartSaidOpen(db, 'protected_chats', YEARS)).toBe(true);
     expect(await isPartSaidOpen(db, 'protected_groups', YEARS)).toBe(false);
     expect(await isPartSaidOpen(db, 'protected_chats', 0)).toBe(false);
+    const flagsOf = async () =>
+      (await ann.took<{ flags: Record<string, unknown> }>(await ann.get('/me'))).flags;
+    // However long it takes, they have begun: no page goes back to plain words.
+    expect((await flagsOf())['protectedOnly']).toEqual({ enabled: true, message: null });
     await compared();
-    const { flags } = await ann.took<{ flags: Record<string, unknown> }>(await ann.get('/me'));
-    expect(flags['protectedChats']).toEqual({ enabled: true, message: null });
+    expect(await flagsOf()).toMatchObject({
+      protectedChats: { enabled: true, message: null },
+      protectedOnly: { enabled: true, message: null },
+    });
   });
 });
 

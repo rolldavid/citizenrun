@@ -8745,6 +8745,9 @@
           "waitingWayIn": {
             "$ref": "#/components/schemas/WaitingWayIn"
           },
+          "mayAskForWayIn": {
+            "type": "boolean"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -8867,6 +8870,7 @@
           "signInMethods",
           "passkeyCount",
           "waitingWayIn",
+          "mayAskForWayIn",
           "role",
           "status",
           "suspension",
@@ -23519,6 +23523,19 @@
                 },
                 "minItems": 1,
                 "maxItems": 50
+              },
+              "bounce": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "subType": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
               }
             }
           }
@@ -29593,7 +29610,8 @@
               "sign_in",
               "sign_up",
               "add",
-              "prove"
+              "prove",
+              "wait"
             ]
           }
         },
@@ -47482,6 +47500,8 @@
         "x-errors": [
           "unauthenticated",
           "origin_rejected",
+          "recent_sign_in_required",
+          "older_way_in_required",
           "rate_limited"
         ],
         "security": [
@@ -47507,7 +47527,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed.",
+            "description": "The request-forgery check failed, or an older way in has to end it.",
             "content": {
               "application/json": {
                 "schema": {

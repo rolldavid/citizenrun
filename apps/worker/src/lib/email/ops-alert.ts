@@ -58,6 +58,7 @@ type OpsAlertName =
   | 'keyLogLate'
   | 'keyLogRefused'
   | 'keyLogDumpStale'
+  | 'emailRefused'
   | 'databasePutBack'
   | 'restoreMarkStuck'
   | 'workerAwayAtStart'
@@ -196,6 +197,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.pushCredentials.subject', options),
         body: t('notifications:opsAlert.pushCredentials.body', options),
+      };
+    case 'email_refused':
+      return {
+        subject: t('notifications:opsAlert.emailRefused.subject', options),
+        body: t('notifications:opsAlert.emailRefused.body', options),
       };
     case 'cost_projection':
       return {

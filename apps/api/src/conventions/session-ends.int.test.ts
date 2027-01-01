@@ -178,7 +178,7 @@ const withAWayIn: Record<string, Way> = {
     const now = clock.now();
     const link = { userId, way: added.id, address: email, addedAt: now };
     const pressed = await pressNotMe(testApp.deps, { token: signNotMe(keyRing, link, now), now });
-    expect(pressed).toEqual({ state: 'done' });
+    expect(pressed).toMatchObject({ state: 'done' });
     return [auth, thief];
   },
 };
@@ -212,7 +212,7 @@ const otherwise: Record<string, Way> = {
     const identityOf = { userId: user.id, provider: 'email', subject: address } as const;
     await insertIdentity(testApp.deps.db, { ...identityOf, email: address });
     await testApp.deps.db.transaction((tx) =>
-      finishSignIn(tx, {
+      finishSignIn(testApp.deps, tx, {
         userId: user.id,
         carriedSessionId,
         platform: 'ios',
@@ -220,7 +220,6 @@ const otherwise: Record<string, Way> = {
         adminEmails: new Set(),
         way: { kind: 'email', address },
         confirms: null,
-        enqueue: enqueueOf(testApp.deps),
       }),
     );
     return [first];

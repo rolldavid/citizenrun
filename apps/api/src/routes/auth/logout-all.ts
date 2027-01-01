@@ -1,7 +1,6 @@
 import type { Handler } from 'hono';
 import { ErrorEnvelopeSchema, LogoutAllBodySchema } from '@citizenrun/shared';
 import type { LogoutAllBody } from '@citizenrun/shared';
-import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { clearSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -63,11 +62,8 @@ export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutA
   return async (c) => {
     const { userId, sessionId, platform } = signedInOf(c);
     const { keepThis, store } = c.req.valid('json');
-    await logoutAll(
-      deps.db,
-      { userId, sessionId, keepThis, keptStore: store ?? null, now: deps.clock.now() },
-      enqueueOf(deps),
-    );
+    const now = deps.clock.now();
+    await logoutAll(deps, { userId, sessionId, keepThis, keptStore: store ?? null, now });
     if (platform === 'web' && !keepThis) {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }

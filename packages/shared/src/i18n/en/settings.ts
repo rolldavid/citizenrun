@@ -78,7 +78,7 @@ export const settings = {
     emailStatus: {
       bounced: 'Email to this address is bouncing. Add another address or contact support.',
       complained:
-        'Email to this address was marked as spam. Add another address or contact support.',
+        'Email to this address was marked as spam. It now gets only emails about signing in.',
       disabled: 'We stopped sending email to this address. Add another address or contact support.',
     },
     sessions: 'Sessions',

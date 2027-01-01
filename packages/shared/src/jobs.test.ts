@@ -403,7 +403,7 @@ describe('the job list', () => {
     const kinds = OpsAlertKindSchema.options;
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
-    expect(kinds[at + 1]).toBe('cost_projection');
+    expect(kinds.slice(at + 1, at + 3)).toEqual(['email_refused', 'cost_projection']);
     expect(kinds.slice(-15)).toEqual([
       'moderation_digest',
       'stuck_items',
@@ -453,6 +453,15 @@ describe('the job list', () => {
         provider: 'google',
       }).success,
     ).toBe(false);
+  });
+
+  it('a signin_code payload names the challenge, neither the code nor the address', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'signin_code', challengeId: SAMPLE_ID };
+    expect(schema.parse(payload)).toEqual(payload);
+    for (const extra of [{ code: '123456' }, { email: 'reader@example.test' }]) {
+      expect(schema.safeParse({ ...payload, ...extra }).success).toBe(false);
+    }
   });
 
   it('a signin_method_removed payload names Google or a passkey, never an address', () => {
@@ -1466,6 +1475,11 @@ describe('the notification vocabularies', () => {
     expect(NotifyPushSchema.safeParse({ ...active, sessionIds: [SAMPLE_ID] }).success).toBe(true);
     expect(NotifyPushSchema.safeParse({ ...active, roomId: undefined }).success).toBe(false);
     expect(NotifyPushSchema.safeParse({ ...active, body: 'hello' }).success).toBe(false);
+    // Devices that were logged out are named nowhere in the job.
+    expect(NotifyPushSchema.parse({ kind: 'signed_out' })).toEqual({ kind: 'signed_out' });
+    expect(NotifyPushSchema.safeParse({ kind: 'signed_out', userId: SAMPLE_ID }).success).toBe(
+      false,
+    );
     const waiting = { kind: 'waiting', userId: SAMPLE_ID, sessionIds: null };
     expect(NotifyPushSchema.parse(waiting)).toEqual(waiting);
     // It says neither in which chat nor from whom.

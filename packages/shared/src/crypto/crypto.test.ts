@@ -10,6 +10,7 @@ import {
   keyedHash,
   keyedHashCandidates,
   loadKeyRing,
+  challengeEmailCode,
   newEmailCode,
   RefreshTokenDecryptError,
   randomToken,
@@ -409,6 +410,18 @@ describe('random secrets and comparison', () => {
     for (let i = 0; i < 1000; i += 1) {
       expect(newEmailCode()).toMatch(/^[0-9]{6}$/);
     }
+  });
+
+  it('challengeEmailCode is the same six digits for a challenge, and others for its next sending', () => {
+    const codes = Array.from({ length: 200 }, (_, sendCount) =>
+      challengeEmailCode(ring, { id: 'one', sendCount }),
+    );
+    expect(codes.every((code) => /^[0-9]{6}$/.test(code))).toBe(true);
+    expect(new Set(codes).size).toBeGreaterThan(195);
+    expect(challengeEmailCode(ring, { id: 'one', sendCount: 0 })).toBe(codes[0]);
+    expect(challengeEmailCode(ring, { id: 'two', sendCount: 0 })).not.toBe(codes[0]);
+    const other = loadKeyRing(SECRET_B, null);
+    expect(challengeEmailCode(other, { id: 'one', sendCount: 0 })).not.toBe(codes[0]);
   });
 
   it('sha256Hex is the lower-case hex digest', () => {

@@ -79,6 +79,8 @@ describe('the other sessions of an account whose way in goes', () => {
       kind: 'session_ended',
       tokenHash: sha256Hex(ended.token),
       isClosed,
+      // With why, so that a device hears the same after it (D-1264).
+      ...(isClosed ? { reason: 'way_in_removed' } : {}),
     });
     expect(ends).toHaveLength(3);
     expect(ends).toEqual(

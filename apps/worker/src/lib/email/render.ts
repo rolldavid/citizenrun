@@ -20,6 +20,7 @@ import { renderLayout, renderLayoutText } from './layout.ts';
 import type { FooterLine, LayoutInput } from './layout.ts';
 import type { RenderedEmail, TFunction } from './ops-alert.ts';
 import { removalOutcomeParts } from './removal-outcome.ts';
+import { signinCodeParts } from './signin-code.ts';
 import { signinMethodAddedParts, signinMethodRemovedParts } from './signin-method-added.ts';
 
 /** The translate function a user email is rendered with, for the recipient's locale. */
@@ -34,6 +35,7 @@ export type EmailContacts = { supportEmail: string | null; postalAddress: string
  * form of a private declaration.
  */
 export type EmailTemplateData = {
+  signin_code: { code: string; locale: string; contacts: EmailContacts };
   signin_method_added: {
     provider: 'email' | 'apple' | 'google' | 'passkey';
     /** The link "This wasn't me" of a way that is not the address itself. */
@@ -122,6 +124,7 @@ export type EmailParts = {
   paragraphs: readonly string[];
   footer: string | null;
   button?: { label: string; url: string };
+  code?: { shown: string; said: string };
   footerLines?: readonly FooterLine[];
   headers?: Record<string, string>;
 };
@@ -136,6 +139,8 @@ function partsOf<T extends EmailTemplate>(
 ): EmailParts {
   const name: EmailTemplate = template;
   switch (name) {
+    case 'signin_code':
+      return signinCodeParts(data as EmailTemplateData['signin_code'], t); // T is this member here
     case 'signin_method_added':
       return signinMethodAddedParts(data as EmailTemplateData['signin_method_added'], t); // T is this member here
     case 'signin_method_removed':
@@ -185,6 +190,7 @@ export function renderEmail<T extends EmailTemplate>(
     footer: parts.footer,
     lang: data.locale,
     ...(parts.button === undefined ? {} : { button: parts.button }),
+    ...(parts.code === undefined ? {} : { code: parts.code }),
     ...(parts.footerLines === undefined ? {} : { footerLines: parts.footerLines }),
   };
   return {

@@ -17,6 +17,9 @@ export const notifications = {
   },
   // Of a protected chat: neither from whom nor what.
   waiting: 'New message',
+  // To a device that another one logged out.
+  signedOut: 'Another device logged you out.',
+  signedOutWayRemoved: 'You were logged out because a way to sign in was removed.',
   groupActive: {
     single: 'New messages in {{group}}.',
     generic: 'New messages in a group chat.',
@@ -367,6 +370,10 @@ export const notifications = {
     pushCredentials: {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
       body: "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
+    },
+    emailRefused: {
+      subject: '[{{appName}} {{env}}] Emails about signing in are refused',
+      body: 'The email provider refused an email about a way to sign in, or a sign-in code. Look at the lines mailer.failed in the log of the worker: most often it is the key or the domain. The emails about new ways to sign in are sent again every hour.',
     },
     visitorReadingHigh: {
       subject: '[{{appName}} {{env}}] Visitors are reading far more than usual',

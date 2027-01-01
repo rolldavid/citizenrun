@@ -161,7 +161,7 @@ describe('a passkey that is taken off the account', () => {
     const now = clock.now();
     const before = await listed(ann.account);
     const token = signNotMe(keyRing, { ...link, addedAt: now }, now);
-    expect(await pressNotMe(testApp.deps, { token, now })).toEqual({ state: 'done' });
+    expect(await pressNotMe(testApp.deps, { token, now })).toMatchObject({ state: 'done' });
 
     for (const id of Object.values(ids)) {
       expect(await keysOf(id)).toEqual({ copy: now, passkey: now });

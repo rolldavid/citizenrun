@@ -86,6 +86,7 @@ export {
   plainIdentity,
   recordLateBan,
   setOtherStoresAside,
+  takesAccountMail,
 } from './accounts/index.ts';
 export {
   ReportTargetGoneError,

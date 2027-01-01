@@ -1,5 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { emitEvent, isPartOpen, partOpen, settleNewChat, visibleTo } from '@citizenrun/db';
+import {
+  emitEvent,
+  isPartBegun,
+  isPartOpen,
+  partOpen,
+  settleNewChat,
+  visibleTo,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   chatPoints,
@@ -32,6 +39,7 @@ type Part = Parameters<ProtectedHost['isOpen']>[0];
 function isOpen(part: Part): SQL {
   switch (part) {
     case 'protected_only':
+      return isPartBegun('protected_chats');
     case 'protected_devices_open':
     case 'protected_changes_open':
     case 'protected_start_open':
@@ -97,7 +105,7 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
-        await deleteSession(tx, id, { isClosed: true, enqueue: enqueueOf(deps) });
+        await deleteSession(tx, id, { isClosed: true, tells: true, enqueue: enqueueOf(deps) });
       }
     },
     store: {

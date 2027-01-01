@@ -4,7 +4,6 @@ import { ApiError } from '@citizenrun/shared';
 import type { Confirms, SignInIntent, SignupDetails } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
-import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
@@ -158,7 +157,7 @@ export async function appleHandoff(
         completed = true;
       }
     }
-    const signedIn = await finishSignIn(tx, {
+    const signedIn = await finishSignIn(deps, tx, {
       userId: consumedBy,
       carriedSessionId: input.session?.id ?? null,
       platform: ANDROID,
@@ -166,7 +165,6 @@ export async function appleHandoff(
       adminEmails,
       way: { kind: 'apple' },
       confirms: madeFor(input),
-      enqueue: enqueueOf(deps),
     });
     return { ...signedIn, completed };
   });

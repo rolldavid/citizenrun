@@ -21,7 +21,7 @@ import { readSessionCookie, writeSessionCookie } from '../middleware/session-coo
 import type { SessionOptions } from '../middleware/session-cookie.ts';
 import type { ApiEnv } from '../router.ts';
 import { NOT_ME_CODES_MS, isNotMeLink, pressNotMe, viewNotMe } from '../services/auth/not-me.ts';
-import type { NewWay, NotMeView } from '../services/auth/not-me.ts';
+import type { NotMeView, Way } from '../services/auth/not-me.ts';
 import { brandHeader } from './brand-header.ts';
 import type { TFunction } from './documents/load.ts';
 import { escapeHtml } from './escape.ts';
@@ -46,11 +46,12 @@ export const NOT_ME_JS =
   "headers:{'Content-Type':'application/json'},body:JSON.stringify({token:k})})" +
   '.then(function(r){if(!r.ok){throw r;}return r.json();})' +
   '.then(then).catch(function(){n.hidden=false;b.disabled=false;});};' +
-  `send('${NOT_ME_VIEW_PATH}',function(v){var l=g('ways');(v.ways||[]).forEach(function(w){` +
-  "var e=d.createElement('li');e.textContent=w;l.appendChild(e);});" +
-  "g(l.firstChild?'none':'some').hidden=true;l.hidden=!l.firstChild;show(v.state);});" +
-  `b.addEventListener('click',function(){b.disabled=true;send('${NOT_ME_PATH}',` +
-  'function(v){show(v.state);});});})();';
+  "var list=function(l,a){l.textContent='';(a||[]).forEach(function(w){" +
+  "var e=d.createElement('li');e.textContent=w;l.appendChild(e);});l.hidden=!l.firstChild;};" +
+  "var all=function(v){var l=g('ways'),s=g('staying');if(v.ways){list(l,v.ways);}list(s,v.stays);" +
+  "g('stays').hidden=!s.firstChild;g(l.firstChild?'none':'some').hidden=true;show(v.state);};" +
+  `send('${NOT_ME_VIEW_PATH}',all);` +
+  `b.addEventListener('click',function(){b.disabled=true;send('${NOT_ME_PATH}',all);});})();`;
 
 /** The page's own policy: its style, its script, and this address alone. */
 export const NOT_ME_CSP = [
@@ -112,6 +113,11 @@ export function buildNotMePage(input: { appName: string; t: TFunction }): string
     line(t('common:notMe.done')),
     `<p><a href="/sign-in">${escapeHtml(t('common:notMe.signIn'))}</a></p>`,
     '</div>',
+    '<div id="os-not-me-stays" hidden>',
+    line(t('common:notMe.stays')),
+    '<ul id="os-not-me-staying"></ul>',
+    line(t('common:notMe.notYours')),
+    '</div>',
     `<div id="os-not-me-gone" role="status" hidden>${line(t('common:notMe.gone'))}</div>`,
     `<p id="os-not-me-failed" role="alert" hidden>${escapeHtml(t('errors:generic'))}</p>`,
     '</article></main>',
@@ -130,7 +136,7 @@ function translator(): TFunction {
   return englishT;
 }
 
-function wayText(way: NewWay, t: TFunction): string {
+function wayText(way: Way, t: TFunction): string {
   const date = formatDate(way.createdAt.toISOString().slice(0, 10), LOCALE, 'long');
   switch (way.kind) {
     case 'passkey':
@@ -139,6 +145,8 @@ function wayText(way: NewWay, t: TFunction): string {
       return t('common:notMe.google', { date });
     case 'apple':
       return t('common:notMe.apple', { date });
+    case 'email':
+      return t('common:notMe.email', { date });
   }
 }
 
@@ -203,10 +211,12 @@ function linkHandler(
       const until = new Date(now.getTime() + NOT_ME_CODES_MS);
       writeSessionCookie(c, cookieOptions(deps.env.PUBLIC_URL), token, until, now);
     }
-    const answer =
-      view.state === 'ask'
-        ? { state: view.state, ways: view.ways.map((way) => wayText(way, translator())) }
-        : { state: view.state };
+    const named = (ways: readonly Way[]): string[] => ways.map((way) => wayText(way, translator()));
+    const answer = {
+      state: view.state,
+      ...(view.state === 'ask' ? { ways: named(view.ways) } : {}),
+      ...(view.state === 'gone' ? {} : { stays: named(view.stays) }),
+    };
     return c.json(answer, 200, PRIVATE_HEADERS);
   };
 }

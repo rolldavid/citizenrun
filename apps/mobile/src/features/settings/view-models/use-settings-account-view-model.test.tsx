@@ -384,7 +384,12 @@ describe('the ways in', () => {
   });
 
   it('asks for the passkey before every device is logged out, or logs out only the others', async () => {
-    const me = person({ email: null, signInMethods: [], passkeyCount: 1 });
+    const me = person({
+      email: null,
+      signInMethods: [],
+      passkeyCount: 1,
+      mayAskForWayIn: true,
+    });
     const path = '/v1/auth/logout-all';
     let answer: StubReply = apiError(403, 'recent_sign_in_required');
     const hook = open(me, me, [{ method: 'POST', path, reply: () => answer }]);
@@ -656,7 +661,10 @@ describe('the ways in', () => {
   // D-1235
   describe('a lost passkey', () => {
     const PATH = '/v1/me/waiting-way-in';
-    const alone = person({ email: null, signInMethods: [], passkeyCount: 1 }, LONG_AGO);
+    const alone = person(
+      { email: null, signInMethods: [], passkeyCount: 1, mayAskForWayIn: true },
+      LONG_AGO,
+    );
     const waitingWayIn = {
       kind: 'passkey',
       startsAt: '2027-01-22T12:00:00.000Z',
@@ -679,7 +687,7 @@ describe('the ways in', () => {
     }
 
     it('asks for a new passkey, which the page then shows with its day', async () => {
-      const hook = await begin({ ...alone, waitingWayIn }, [
+      const hook = await begin({ ...alone, waitingWayIn, mayAskForWayIn: false }, [
         { method: 'POST', path: PATH, reply: done },
         { method: 'DELETE', path: PATH, reply: done },
       ]);
@@ -715,7 +723,7 @@ describe('the ways in', () => {
         { method: 'POST', path: PATH, reply: done },
       ]);
       act(() => {
-        dataOf(hook.result.current).reauth.lost?.onEmail();
+        dataOf(hook.result.current).reauth.lost?.onEmail?.();
       });
       act(() => {
         dataOf(hook.result.current).reauth.lost?.email.onSubmit(NEW_EMAIL);

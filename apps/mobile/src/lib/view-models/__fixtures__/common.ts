@@ -28,6 +28,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
     signInMethods: ['email'],
     passkeyCount: 0,
     waitingWayIn: null,
+    mayAskForWayIn: false,
     role: 'user',
     status: 'active',
     suspension: null,

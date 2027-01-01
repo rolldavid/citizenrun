@@ -38,6 +38,7 @@ export interface Me {
   /** @minimum 0 */
   passkeyCount: number;
   waitingWayIn: WaitingWayIn | null;
+  mayAskForWayIn: boolean;
   role: MeRole;
   status: MeStatus;
   /** @nullable */

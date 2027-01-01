@@ -1,6 +1,7 @@
 import type { Db, PrivatePart, Tx } from '@citizenrun/db';
 import {
   authIdentities,
+  areChatsPrivate,
   isPartSaidOpen,
   passkeys,
   issues,
@@ -28,6 +29,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { hasOldOtherWay } from '../auth/confirmations.ts';
 import { waitingWayInOf } from '../auth/waiting-way-in.ts';
 import { noticeReaderOf } from '../notifications/reader.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
@@ -114,7 +116,8 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
     protectedGroups: await part('protected_groups'),
     protectedLinking: await part('protected_linking'),
     protectedRecovery: await part('protected_recovery'),
-    protectedOnly: { enabled: chats.enabled, message: null },
+    // True also while a database that was put back waits for its lists: nothing goes in plain words then.
+    protectedOnly: { enabled: await areChatsPrivate(deps.db), message: null },
   };
 }
 
@@ -231,6 +234,7 @@ export async function loadMe(
   const handleChangeAvailableAt =
     user.handleChangedAt === null ? null : addMs(user.handleChangedAt, HANDLE_CHANGE_DAYS * DAY_MS);
 
+  const waitingWayIn = await waitingWayInOf(db, { userId, sessionId });
   return MeSchema.parse({
     id: user.id,
     handle: user.handle,
@@ -244,7 +248,9 @@ export async function loadMe(
     emailStatus: user.emailStatus,
     signInMethods: methods.map((row) => row.provider),
     passkeyCount,
-    waitingWayIn: await waitingWayInOf(db, { userId, sessionId }),
+    waitingWayIn,
+    mayAskForWayIn:
+      passkeyCount > 0 && waitingWayIn === null && !(await hasOldOtherWay(db, { userId, now })),
     role: user.role,
     status: user.status,
     suspension:
