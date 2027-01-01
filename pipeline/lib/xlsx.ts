@@ -156,6 +156,9 @@ export async function writeXlsx(
   sheets: readonly { name: string; rows: readonly (readonly (string | number | null)[])[] }[],
 ): Promise<Uint8Array> {
   const workbook = new ExcelJS.Workbook();
+  const epoch = new Date(0);
+  workbook.created = epoch;
+  workbook.modified = epoch;
   for (const sheet of sheets) {
     const worksheet = workbook.addWorksheet(sheet.name);
     for (const row of sheet.rows) {
