@@ -169,8 +169,18 @@ export const over = {
   addedPhone: withNew({ place: { kind: 'iphone' } }),
   addedRemoving: withNew({ removing: { ...REMOVING, name: NEW.place } }),
   addedRemoved: withNew({ state: 'removed' }),
-  replaced: { arriving: false, card: { kind: 'replaced', ...ON_CARD }, sync: null },
+  replaced: {
+    arriving: false,
+    card: { kind: 'replaced', isBusy: false, onStartOver: noop, ...ON_CARD },
+    sync: null,
+  },
+  twoLists: {
+    arriving: false,
+    card: { kind: 'twoLists', isBusy: false, onStartOver: noop, ...ON_CARD },
+    sync: null,
+  },
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
+  missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },
   arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
 
@@ -249,6 +259,7 @@ export const pages = {
   placesLeaving: page({ leaving: LEAVING }),
   placesLeavingFailed: page({ leaving: { ...LEAVING, state: 'failed' } }),
   placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
+  placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),
   placesLeavingUnkeptFailed: page({ passkeys: [], leaving: { ...LEAVING, state: 'failed' } }),
   scanCamera: camera({}),
   scanAsking: camera({ state: 'asking' }),

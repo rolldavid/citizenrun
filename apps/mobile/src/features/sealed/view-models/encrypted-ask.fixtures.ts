@@ -16,6 +16,8 @@ export const askPerson: EncryptedAsk = ASK;
 export const askGroup: EncryptedAsk = { ...ASK, name: null };
 export const askBusy: EncryptedAsk = { ...ASK, state: 'busy' };
 export const askFailed: EncryptedAsk = { ...ASK, state: 'failed' };
+export const askCannotThis: EncryptedAsk = { ...ASK, state: 'cannotThis' };
+export const askCannotHere: EncryptedAsk = { ...ASK, state: 'cannotHere' };
 export const askLongName: EncryptedAsk = {
   ...ASK,
   name: 'Maximiliana Featherstonehaugh-Oyelaran de la Cruz',

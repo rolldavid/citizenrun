@@ -13,6 +13,7 @@ import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
 import type { AgeOutcome } from '@/platform/age-assurance';
+import type { ChatsSecret } from '@/platform/passkey';
 import { storage } from '@/platform/storage';
 
 import { startSession } from '../data/session-start';
@@ -157,8 +158,11 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   }, [isBlocked]);
   const challenge = emailCode.challenge;
 
-  const finishSignIn = async (info: SessionInfo): Promise<void> => {
-    const started = await startSession(info, client);
+  const finishSignIn = async (
+    info: SessionInfo,
+    secret: ChatsSecret | null = null,
+  ): Promise<void> => {
+    const started = await startSession(info, client, secret);
     if (started === 'store_failed') {
       dispatch({ type: 'providerNotice', code: 'generic', retryAfterSeconds: null });
       return;
@@ -179,7 +183,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
         notePasskeyUsed();
         notePasskeyOwner(outcome.value.me.id, pending.owner);
       }
-      await finishSignIn(outcome.value);
+      await finishSignIn(outcome.value, pending.kind === 'passkey' ? pending.secret : null);
       return;
     }
     if (isStateRequired(outcome.failure)) {
@@ -214,7 +218,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const onAttempt = (attempt: ProviderAttempt): void => {
     switch (attempt.kind) {
       case 'session':
-        void finishSignIn(attempt.info);
+        void finishSignIn(attempt.info, attempt.secret);
         return;
       case 'signupRequired':
         startSignup(attempt.pending);

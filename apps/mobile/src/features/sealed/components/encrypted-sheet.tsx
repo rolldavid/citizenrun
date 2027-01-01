@@ -13,6 +13,7 @@ import { size, space } from '@/ui/tokens';
 import type { EncryptedAsk } from '../view-models/unlock.types';
 
 import { LockMark } from './lock-mark';
+import { NoSecretNotice } from './no-secret-notice';
 import { useFocusBack } from './use-focus-back';
 import { useUnlockT } from './use-unlock-t';
 
@@ -44,6 +45,7 @@ export function EncryptedSheet({ vm }: { vm: EncryptedAsk }): JSX.Element {
           {vm.state === 'failed' ? (
             <Notice kind="error" text={t('errors:generic')} testID="unlock.ask-failed" />
           ) : null}
+          <NoSecretNotice of={vm.state} />
           <Button
             ref={button}
             variant="primary"

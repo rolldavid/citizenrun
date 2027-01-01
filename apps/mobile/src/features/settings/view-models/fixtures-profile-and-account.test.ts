@@ -24,6 +24,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'settingsDefault',
         'settingsSupport',
         'settingsWithChats',
+        'settingsKeepSignOut',
+        'settingsKeepRemove',
         'settingsLoggingOut',
         'settingsRowLocationSet',
         'settingsRowLocationApprox',
@@ -144,6 +146,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
       [
         'accountWithEmail',
         'accountWithChats',
+        'accountWithPasskey',
+        'accountKeepFirst',
         'accountLongText',
         'accountPasskeys',
         'accountPasskeyOnly',

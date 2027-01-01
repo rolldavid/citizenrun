@@ -1,6 +1,8 @@
+import { PASSKEY_PRF_SALT } from '@citizenrun/messaging/protected';
 import { BRAND } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CHATS_INPUT, SECRET_KEPT_MS } from './chats-secret';
 import type * as WebIndex from './index.web';
 import type { PasskeyRequest } from './types';
 
@@ -242,6 +244,109 @@ describe('what leaves the module', () => {
         },
       },
     });
+  });
+});
+
+describe('the secret of the private chats', () => {
+  const given = (): Uint8Array<ArrayBuffer> =>
+    Uint8Array.from({ length: 32 }, (_, index) => 200 + (index % 50));
+  const giving = (first: unknown): Record<string, unknown> => ({
+    prf: { enabled: true, results: { first } },
+  });
+  const ASKED = {
+    prf: { eval: { first: new TextEncoder().encode('protected-chat recovery v1') } },
+  };
+
+  it('is asked for with the input of the encryption, and by these two alone', async () => {
+    expect(CHATS_INPUT).toBe(PASSKEY_PRF_SALT);
+    create.mockResolvedValue(made());
+    get.mockResolvedValue(touched(null));
+    const passkey = await load();
+    await passkey.make(REQUEST, null);
+    await passkey.makeForChats(REQUEST, null);
+    await passkey.touch(REQUEST);
+    await passkey.touchForChats(REQUEST);
+    expect(create.mock.calls.map(([options]) => options.publicKey?.extensions)).toEqual([
+      { prf: {} },
+      ASKED,
+    ]);
+    expect(get.mock.calls.map(([options]) => options.publicKey?.extensions)).toEqual([
+      undefined,
+      ASKED,
+    ]);
+  });
+
+  it('comes beside the answer for the server, is given once, and is in nothing that is written', async () => {
+    create.mockResolvedValue(made(giving(given().buffer)));
+    get.mockResolvedValue(touched(bytes('handle'), giving(given())));
+    const passkey = await load();
+    const answers = [
+      await passkey.makeForChats(REQUEST, null),
+      await passkey.touchForChats(REQUEST),
+    ];
+    for (const [index, answer] of answers.entries()) {
+      if (!('secret' in answer) || answer.secret === null) throw new Error('no secret');
+      const { secret, credential } = answer;
+      expect(JSON.stringify(credential)).not.toMatch(/prf|secret/);
+      expect(JSON.stringify(answer)).toContain('"secret":{}');
+      expect(JSON.stringify(Object.getOwnPropertyDescriptors(secret))).not.toContain('200');
+      expect(structuredClone(secret)).toEqual({});
+      expect(secret.take()).toEqual({
+        type: 'prf',
+        credential: index === 0 ? 'bmV3' : 'dG91Y2hlZA',
+        output: given(),
+      });
+      expect(secret.take()).toBeNull();
+    }
+  });
+
+  it('is wiped where the browser had it, and where nobody took it in time', async () => {
+    vi.useFakeTimers();
+    try {
+      const there = given();
+      get.mockResolvedValue(touched(null, giving(there)));
+      const answer = await (await load()).touchForChats(REQUEST);
+      expect([...there]).toEqual(Array(32).fill(0));
+      if (answer.kind !== 'touched' || answer.secret === null) throw new Error('no secret');
+      vi.advanceTimersByTime(SECRET_KEPT_MS);
+      expect(answer.secret.take()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    ['gives none', {}],
+    ['says that it can, and gives none yet', { prf: { enabled: true } }],
+    ['gives something else', giving(new Uint8Array(16))],
+  ])(
+    'is null where the passkey %s, and signing in works all the same',
+    async (_name, extensions) => {
+      get.mockResolvedValue(touched(null, extensions));
+      create.mockResolvedValue(made(extensions));
+      const passkey = await load();
+      expect(await passkey.touchForChats(REQUEST)).toMatchObject({ kind: 'touched', secret: null });
+      expect(await passkey.makeForChats(REQUEST, null)).toMatchObject({
+        kind: 'made',
+        secret: null,
+      });
+    },
+  );
+
+  it('is dropped by the ordinary ways, whatever the browser gives', async () => {
+    create.mockResolvedValue(made(giving(given())));
+    get.mockResolvedValue(touched(null, giving(given())));
+    const passkey = await load();
+    expect(await passkey.make(REQUEST, null)).not.toHaveProperty('secret');
+    expect(await passkey.touch(REQUEST)).not.toHaveProperty('secret');
+  });
+
+  it('closes and fails like the ordinary ways', async () => {
+    get.mockRejectedValue(refusal('NotAllowedError'));
+    create.mockRejectedValue(refusal('InvalidStateError'));
+    const passkey = await load();
+    expect(await passkey.touchForChats(REQUEST)).toEqual({ kind: 'closed' });
+    expect(await passkey.makeForChats(REQUEST, null)).toEqual({ kind: 'here' });
   });
 });
 

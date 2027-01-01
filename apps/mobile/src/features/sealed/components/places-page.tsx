@@ -39,13 +39,14 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const { title, hasPasskey } = shown;
   const { state, onCancel, onKeep, onConfirm } = shown.leaving;
   const isOpen = asked !== null;
-  if (!hasPasskey) {
+  if (!hasPasskey && onKeep !== null) {
     return (
       <KeepChatsDialog
         open={isOpen}
         before="remove"
         busy={!isOpen ? null : state === 'busy' ? 'leave' : state === 'keeping' ? 'keep' : null}
         isFailed={state === 'failed'}
+        cannot={state === 'cannotThis' || state === 'cannotHere' ? state : null}
         onClose={onCancel}
         onKeep={onKeep}
         onLeave={onConfirm}
@@ -59,6 +60,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
       onClose={onCancel}
       size="sm"
       title={title}
+      {...(hasPasskey ? {} : { body: t('sealed:card.gone') })}
       dismissible={!isBusy}
       actions={[
         {

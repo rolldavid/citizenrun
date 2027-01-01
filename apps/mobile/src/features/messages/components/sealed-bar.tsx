@@ -9,10 +9,13 @@ import { ClosedBar } from './message-bar';
 export function SealedBar({
   shut,
   otherName,
+  hasMessages = false,
 }: {
   shut: NonNullable<ChatSeal['shut']>;
   /** Null in a group. */
   otherName: string | null;
+  /** Whether there is something to read over it. */
+  hasMessages?: boolean;
 }): JSX.Element {
   const { t } = useInboxT();
   if (shut.reason === 'notLinked') {
@@ -20,10 +23,25 @@ export function SealedBar({
       <ClosedBar
         text={t('sealed:card.notHere')}
         action={{
-          label: t('sealed:link.freshConfirm'),
+          label: t('unlock:startOver'),
           onPress: shut.onSync,
           busy: false,
           testID: 'messages.sync',
+        }}
+        testID="messages.composer-closed"
+      />
+    );
+  }
+  if (shut.reason === 'locked') {
+    return (
+      <ClosedBar
+        // Not that they are locked, under some that can be read.
+        text={shut.state === 'failed' ? t('errors:generic') : hasMessages ? '' : t('unlock:locked')}
+        action={{
+          label: t('unlock:open'),
+          onPress: shut.onOpen,
+          busy: shut.state === 'busy' || shut.state === 'opening',
+          testID: 'messages.unlock',
         }}
         testID="messages.composer-closed"
       />

@@ -6,6 +6,7 @@ import type { ComponentType } from 'react';
 import { failureCode, subscribeAppFocus, useIsOnline } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { auth } from '@/platform/auth';
+import type { ChatsSecret } from '@/platform/passkey';
 import type {
   AppleCallbackError,
   AppleSignInButtonProps,
@@ -35,7 +36,8 @@ import type { PendingCredential } from './sign-in.machine';
 export const PROVIDER_BUSY_LIMIT_MS = 30_000; // PC6B-16
 
 export type ProviderAttempt =
-  | { kind: 'session'; info: SessionInfo }
+  /** `secret`: of the passkey they signed in with, for their private chats. */
+  | { kind: 'session'; info: SessionInfo; secret?: ChatsSecret | null }
   | { kind: 'signupRequired'; pending: PendingCredential }
   | {
       kind: 'refused';

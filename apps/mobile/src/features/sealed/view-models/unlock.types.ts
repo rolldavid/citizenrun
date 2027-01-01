@@ -1,7 +1,9 @@
+import type { NoSecret } from '@/lib/chats-passkey';
+
 // What the parts round the way into private chats draw. Each gets its state and its callbacks.
 
 /** How a press that opens the system's window stands. Closed again, it is back to resting. */
-export type UnlockState = 'resting' | 'busy' | 'failed';
+export type UnlockState = 'resting' | 'busy' | 'failed' | NoSecret;
 
 /** The sheet at the first private chat somebody starts or accepts. */
 export type EncryptedAsk = {
@@ -25,6 +27,8 @@ export type LockedChats = {
   scan: { code: ScanCode } | null;
   /** Null where the way is not offered. */
   startOver: StartOver | null;
+  /** "New chat" leads here: with each higher number the button takes the focus. */
+  led?: number;
 };
 
 /** The way on without the old chats, and the question before it. */
@@ -32,6 +36,8 @@ export type StartOver = {
   onAsk: () => void;
   isAsking: boolean;
   isBusy: boolean;
+  /** The last try did not go through. */
+  isFailed?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };

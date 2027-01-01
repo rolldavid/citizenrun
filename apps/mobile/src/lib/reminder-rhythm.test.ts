@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { storageFake } from '@/test/platform/storage';
 
-import { nextReminder, noteReminder, noteReminderShown, remindersOf } from './reminder-rhythm';
+import {
+  nextReminder,
+  noteReminder,
+  noteReminderShown,
+  remindersOf,
+  wakeReminder,
+} from './reminder-rhythm';
 import type { ReminderKind } from './reminder-rhythm';
 
 const OTHER_ID = '01890000-0000-7000-8000-0000000064a2';
@@ -75,5 +81,21 @@ describe('the rhythm of the reminders', () => {
     expect(remindersOf(OTHER_ID)).toEqual({ seen: {} });
     noteReminder(OTHER_ID, 'email', day(0));
     expect(remindersOf(FIXTURE_USER_ID)).toEqual({ seen: {} });
+  });
+});
+
+describe('what brings the reminder back before its time', () => {
+  it('ends the rest of the one for the chats, once, and never within its day', () => {
+    noteReminder(FIXTURE_USER_ID, 'chats', day(0));
+    noteReminder(FIXTURE_USER_ID, 'chats', day(1));
+    noteReminder(FIXTURE_USER_ID, 'email', day(2));
+    expect(next(day(4), BOTH)).toBe('email');
+    wakeReminder(FIXTURE_USER_ID, day(1.5));
+    expect(next(day(2.5), BOTH)).toBeNull();
+    expect(next(day(3), BOTH)).toBe('chats');
+    noteReminder(FIXTURE_USER_ID, 'chats', day(3));
+    // What it is said of has not happened again.
+    wakeReminder(FIXTURE_USER_ID, day(1.5));
+    expect(next(day(4), ['chats'])).toBeNull();
   });
 });

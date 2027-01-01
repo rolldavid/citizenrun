@@ -8,7 +8,8 @@ import { space } from '@/ui/tokens';
 /** As many rows as the list's own loading has. */
 const WAITING = [0, 1, 2, 3, 4, 5] as const;
 
-const ROWS: ViewStyle = { gap: space.x2 };
+/** The discussions stand right under it. */
+const ROWS: ViewStyle = { gap: space.x2, marginBottom: space.x4 };
 
 /** Out of a screen reader's way: every loading row after the first, which says nothing new. */
 const QUIET = {

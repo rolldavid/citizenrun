@@ -355,13 +355,14 @@ export const inboxSealAddedPhone = withSeal(sealedFixtures.over.addedPhone);
 export const inboxSealAddedRemoving = withSeal(sealedFixtures.over.addedRemoving);
 export const inboxSealAddedRemoved = withSeal(sealedFixtures.over.addedRemoved);
 export const inboxSealReplaced = withSeal(sealedFixtures.over.replaced);
+export const inboxSealTwoLists = withSeal(sealedFixtures.over.twoLists);
 export const inboxSealArriving = withSeal(sealedFixtures.over.arriving);
 export const inboxSealArrivingFirst = ready({
   ...READY_DATA,
   chats: inbox([], 'all'),
   seal: sealedFixtures.over.arriving,
 });
-export const inboxSealRecovery = withSeal(sealedFixtures.over.recovery);
+export const inboxSealMissing = withSeal(sealedFixtures.over.missing);
 export const inboxFresh = withSeal(sealedFixtures.asking(sealedFixtures.fresh.asked));
 export const inboxFreshBusy = withSeal(sealedFixtures.asking(sealedFixtures.fresh.busy));
 export const inboxFreshBroken = withSeal(sealedFixtures.asking(sealedFixtures.fresh.broken));

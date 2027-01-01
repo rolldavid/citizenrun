@@ -1,8 +1,10 @@
 // What the screens of private chats draw, and what a press on them asks for. Nothing here holds a
 // secret: a code is drawn from its modules, and the numbers are what two people may read aloud.
 
+import type { OpeningState } from '@/lib/chats-unlock';
+
 import type { NewPlace } from './places.types';
-import type { KeepCard } from './unlock.types';
+import type { KeepCard, LockedChats } from './unlock.types';
 
 /** The modules of a QR code, row by row, true for a dark one. */
 export type CodeMatrix = readonly (readonly boolean[])[];
@@ -94,6 +96,8 @@ export type ChatSeal = {
   /** Why the bar gives way to a line; null where one may write. */
   shut:
     | { reason: 'notLinked'; onSync: () => void }
+    /** The chats are locked here, and a passkey opens them. */
+    | { reason: 'locked'; state: OpeningState; onOpen: () => void }
     | { reason: 'paused' | 'unsure' | 'notInChat' | 'replaced' | 'stopped' | 'outdated' }
     | null;
   /** Somebody new has written, and nobody has answered yet. Null: this device has no chat to say it of. */
@@ -126,13 +130,28 @@ export type FreshStart = {
   onClose: () => void;
 };
 
+/**
+ * What starting over ends, beside what may help without it. 'replaced': another list of devices stands for
+ * the account, which can end by itself. 'twoLists': the own list exists twice, and whoever has seen both
+ * writes to this person no more.
+ */
+export type StandingCard = ({ kind: 'replaced' } | { kind: 'twoLists' }) & {
+  /** What the button does is under way. */
+  isBusy: boolean;
+  /** Asks anew for 'replaced', and leads to the account for 'twoLists'. */
+  onGo: () => void;
+  onStartOver: () => void;
+  onClose: () => void;
+};
+
 /** The one card over the chats: a line with its button and its way out, or the news of a new place. */
 export type ChatsCard =
   | ((
       | { kind: 'sync' }
-      /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
-      | { kind: 'replaced' | 'twoLists' | 'wasReplaced' }
+      /** It is over, and was not this person. */
+      | { kind: 'wasReplaced' }
     ) & { onGo: () => void; onClose: () => void })
+  | StandingCard
   | KeepCard
   | ({ kind: 'added' } & NewPlace);
 
@@ -140,17 +159,13 @@ export type ChatsCard =
 export type ChatsSeal = {
   /** This device is linked and does not have its chats yet. */
   arriving: boolean;
+  /** What stands in the place of the private chats while they are locked here. */
+  locked?: LockedChats | null;
+  /** Some of the messages that came back are missing; said until it is closed. */
+  missing?: { onClose: () => void } | null;
   card: ChatsCard | null;
   /** Null before the question was ever asked. */
   sync: FreshStart | null;
-};
-
-/** What this app knows of the passkey that brings somebody's private chats back. */
-export type Keeping = {
-  /** Null while it is not known. Who has one is never reminded of it. */
-  hasPasskey: boolean | null;
-  /** Makes the passkey. */
-  onKeep: () => void;
 };
 
 // ---- Export
