@@ -109,9 +109,11 @@ import {
 } from './bundle-labels.ts';
 import {
   MINUTES_BODY_PREFIX,
+  ODW_BODY_PREFIX,
   copyReviewQueues,
   localDatasets,
   minutesBodyKeys,
+  odwBodyKeys,
 } from './bundle-local.ts';
 import {
   SCOPE_REPORT_FILES,
@@ -1239,8 +1241,9 @@ async function loadInputs(
     }
     outputs.push({ ...output, scope });
   }
-  // The minutes bodies are in no `bodies.yaml`: each scope output's rows name them (D-942 O-Q).
+  // The minutes and dynamic Open Data Works bodies are in no `bodies.yaml`: each scope output's rows name them.
   appendAll(bodies, minutesBodyKeys(outputs.map((output) => output.rows.record_bodies)));
+  appendAll(bodies, odwBodyKeys(outputs.map((output) => output.rows.record_bodies)));
   const quotes: Loaded['quotes'] = [];
   const missing: string[] = [];
   for (const scope of scopes) {
@@ -1650,7 +1653,9 @@ export async function runRecordsBundle(
   // 11. The gates; the rows parse with their schemas first.
   const localParts = [
     ...localMeasureParts(loaded.inputs.bodies),
-    ...loaded.bodies.filter((key) => key.startsWith(MINUTES_BODY_PREFIX)),
+    ...loaded.bodies.filter(
+      (key) => key.startsWith(MINUTES_BODY_PREFIX) || key.startsWith(ODW_BODY_PREFIX),
+    ),
   ];
   const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
   const shipped = resolvableSummaries(summaries.rows, {

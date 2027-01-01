@@ -14,6 +14,11 @@ import {
   ND_ROLLCALLS_PARSER_ID,
   parseRollCalls as parseNd,
 } from './nd-rollcalls.ts';
+import {
+  NH_ROLLCALLS_HOST,
+  NH_ROLLCALLS_PARSER_ID,
+  parseRollCalls as parseNh,
+} from './nh-rollcalls.ts';
 import { NY_OPENLEG_HOST, NY_OPENLEG_PARSER_ID, parseRollCalls as parseNy } from './ny-openleg.ts';
 import {
   PA_ROLLCALLS_HOST,
@@ -108,6 +113,16 @@ export const NATIVE_PARSERS = {
     input: 'text',
     needsKey: false,
     parseRollCalls: parseNd,
+  },
+  [NH_ROLLCALLS_PARSER_ID]: {
+    id: NH_ROLLCALLS_PARSER_ID,
+    state: 'NH',
+    host: NH_ROLLCALLS_HOST,
+    sourceId: 'nh-roll-calls',
+    chambers: ['nh-house', 'nh-senate'],
+    input: 'text',
+    needsKey: false,
+    parseRollCalls: parseNh,
   },
   [NY_OPENLEG_PARSER_ID]: {
     id: NY_OPENLEG_PARSER_ID,

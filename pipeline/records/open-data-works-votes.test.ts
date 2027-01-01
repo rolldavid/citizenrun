@@ -13,9 +13,18 @@ import {
 } from '../sources/state-local-rosters/open-data-works.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
-import { buildOdwLocalVotes, readOpenDataWorksVotes } from './open-data-works-votes.ts';
+import {
+  buildOdwLocalVotes,
+  defaultOdwClientSlug,
+  readOpenDataWorksVotes,
+} from './open-data-works-votes.ts';
 import type { OdwBodyLinkContext } from './open-data-works-votes.ts';
-import { RecordsMemberVoteRowSchema, RecordsRollCallRowSchema } from './rows.ts';
+import {
+  RecordsMeasureRowSchema,
+  RecordsMemberServiceRowSchema,
+  RecordsMemberVoteRowSchema,
+  RecordsRollCallRowSchema,
+} from './rows.ts';
 
 const P = (n: number) =>
   `openstates:ocd-person/00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`;
@@ -150,12 +159,13 @@ describe('Open Data Works local votes pack reader', () => {
 
     const votesCsv = [
       'agenda_item_id,government_id,official_id,voter_name,vote',
-      '1001,136562,v1,Councilmember Alvarez,Aye',
-      '1001,136562,v2,M. Bennett,Nay',
-      '1001,136562,v3,Councilmember Smith,Aye',
-      '1001,136562,v4,Alice Smith,Nay',
-      '1002,136562,v1,Councilmember Alvarez,Present',
-      '1003,136562,v1,Councilmember Alvarez,UnrecognizedOption',
+      '1001,136562,v1,Elena Alvarez,Aye',
+      '1001,136562,v2,Councilmember Alvarez,Aye',
+      '1001,136562,v3,M. Bennett,Nay',
+      '1001,136562,v4,Councilmember Smith,Aye',
+      '1001,136562,v5,Alice Smith,Nay',
+      '1002,136562,v1,Elena Alvarez,Present',
+      '1003,136562,v1,Elena Alvarez,UnrecognizedOption',
       '2001,136562,p1,Planner Pat,Aye',
       '3001,201614,c1,Clara Ortiz,Yes',
       '3001,201614,c2,David Cho,No',
@@ -167,7 +177,9 @@ describe('Open Data Works local votes pack reader', () => {
         '136562',
         {
           governmentId: '136562',
-          clientSlug: 'milwaukee',
+          clientSlug: 'odw-wi-milwaukee-136562',
+          state: 'WI',
+          bodyName: 'Milwaukee Common Council',
           aliases: null,
           allowed: new Set([P(1), P(2), P(3), P(4)]),
           holders: [
@@ -182,7 +194,9 @@ describe('Open Data Works local votes pack reader', () => {
         '201614',
         {
           governmentId: '201614',
-          clientSlug: 'dupage-county',
+          clientSlug: 'odw-il-dupage-201614',
+          state: 'IL',
+          bodyName: 'DuPage County Board',
           aliases: [{ source_name: 'David Cho', person: P(6) }],
           allowed: new Set([P(5), P(6)]),
           holders: [
@@ -205,6 +219,7 @@ describe('Open Data Works local votes pack reader', () => {
     expect(result.licenseSpdx).toBe(ODW_LICENSE_SPDX);
     expect(result.attribution).toBe(ODW_ATTRIBUTION);
     expect(result.rollCalls).toHaveLength(2);
+    expect(result.measures).toHaveLength(2);
     expect(result.unknownValues).toEqual(['UnrecognizedOption']);
     expect(result.counts).toMatchObject({
       non_governing_meetings: 2,
@@ -213,36 +228,36 @@ describe('Open Data Works local votes pack reader', () => {
       attendance_only: 1,
       vote_value_unknown: 1,
       roll_calls: 2,
+      measures: 2,
       governments_with_votes: 2,
     });
 
     const mke = result.byGovernment.get('136562');
     expect(mke?.rollCalls[0]).toMatchObject({
-      source_key: 'legistar:milwaukee:1001',
-      body_key: 'legistar:milwaukee',
+      source_key: 'legistar:odw-wi-milwaukee-136562:1001',
+      body_key: 'legistar:odw-wi-milwaukee-136562',
       motion_text: 'Adopt Ordinance 2026-14 authorizing transit funding',
       measure_title: 'VISITORS',
-      yes_count: 2,
+      yes_count: 3,
       no_count: 2,
       passed: true,
       cross_check: 'legistar',
       source_url: 'https://milwaukee.legistar.com/MeetingDetail.aspx?ID=1',
     });
-    // Alvarez, Bennett, and "Alice Smith" link; ambiguous "Councilmember Smith" stays unlinked!
-    expect(mke?.memberVotes.map((row) => [row.person_key, row.option])).toEqual([
-      [P(1), 'yes'],
-      [P(2), 'no'],
-      [P(3), 'no'],
-    ]);
+    expect(mke?.officialHosts).toEqual(['milwaukee.legistar.com']);
+    expect(mke?.measures).toHaveLength(1);
+    // Strict full-first-name rule: "Elena Alvarez" links; surname-only ("Councilmember Alvarez"),
+    // initial-only ("M. Bennett"), and shared-surname ("Alice Smith", "Councilmember Smith") are held!
+    expect(mke?.memberVotes.map((row) => [row.person_key, row.option])).toEqual([[P(1), 'yes']]);
     expect(mke?.counts).toMatchObject({
-      names_linked: 3,
-      names_linked_unique_surname: 3,
-      names_unlinked: 1,
+      names_linked: 1,
+      names_linked_unique_surname: 1,
+      names_unlinked: 4,
     });
 
     const dupage = result.byGovernment.get('201614');
     expect(dupage?.rollCalls[0]).toMatchObject({
-      source_key: 'legistar:dupage-county:3001',
+      source_key: 'legistar:odw-il-dupage-201614:3001',
       cross_check: 'civicclerk',
       yes_count: 1,
       no_count: 1,
@@ -255,8 +270,14 @@ describe('Open Data Works local votes pack reader', () => {
     for (const rc of result.rollCalls) {
       expect(RecordsRollCallRowSchema.safeParse(rc).success).toBe(true);
     }
+    for (const m of result.measures) {
+      expect(RecordsMeasureRowSchema.safeParse(m).success).toBe(true);
+    }
     for (const mv of result.memberVotes) {
       expect(RecordsMemberVoteRowSchema.safeParse(mv).success).toBe(true);
+    }
+    for (const s of result.service) {
+      expect(RecordsMemberServiceRowSchema.safeParse(s).success).toBe(true);
     }
   });
 
@@ -510,5 +531,126 @@ describe('Open Data Works local votes pack reader', () => {
       (v) => v.person_key === P(3) && v.roll_call_key === amendRc?.source_key,
     );
     expect(claraOther?.option).toBe('not_voting');
+  });
+
+  it('collapses duplicate consent-agenda items, shows title + action on Legistar rows without motion text, and enforces official meeting links', async () => {
+    const meetingsCsv = [
+      'meeting_id,government_id,body_name,body_kind,meeting_date,cancelled,platform,source_url',
+      'm-20,654321,City Council,governing,2026-08-12,0,civicclerk,https://oakview.portal.civicclerk.com/event/20',
+      'm-21,654321,City Council,governing,2026-08-19,0,legistar,https://oakview.legistar.com/MeetingDetail.aspx?ID=21',
+      'm-22,654321,City Council,governing,2026-08-26,0,legistar,https://opendataworks.org/data',
+    ].join('\n');
+
+    const itemsCsv = [
+      'agenda_item_id,meeting_id,government_id,agenda_number,matter_id,title,motion_text,outcome,passed',
+      // Three consent items under the same meeting, motion with "consent", and identical votes -> 1 collapsed roll call!
+      '501,m-20,654321,2A,,Approve Street Lighting Contract,Motion to approve consent agenda,Passed,1',
+      '502,m-20,654321,2B,,Approve Fleet Maintenance Agreement,Motion to approve consent agenda,Passed,1',
+      '503,m-20,654321,2C,,Approve Park Bench Grant,Motion to approve consent agenda,Passed,1',
+      // Separate item in same meeting with a DIFFERENT vote -> NOT collapsed!
+      '504,m-20,654321,3A,,Adopt Downtown Parking Ordinance,Motion to adopt ordinance,Passed,1',
+      // Legistar item with NO motion_text and NO matter_id -> shows title + action and still emits a measure!
+      '505,m-21,654321,4A,,Authorize Sidewalk Repair Bond,,Adopted,1',
+      // Item whose only URL is opendataworks.org (not an official meeting portal) -> dropped!
+      '506,m-22,654321,5A,,Approve Stormwater Study,Approve Study,Passed,1',
+    ].join('\n');
+
+    const votesCsv = [
+      'agenda_item_id,government_id,official_id,voter_name,vote',
+      '501,654321,v1,Nadia Patel,Yes',
+      '501,654321,v2,Owen Reyes,Yes',
+      '502,654321,v1,Nadia Patel,Yes',
+      '502,654321,v2,Owen Reyes,Yes',
+      '503,654321,v1,Nadia Patel,Yes',
+      '503,654321,v2,Owen Reyes,Yes',
+      '504,654321,v1,Nadia Patel,Yes',
+      '504,654321,v2,Owen Reyes,No',
+      '505,654321,v1,Nadia Patel,Aye',
+      '505,654321,v2,Owen Reyes,Aye',
+      '506,654321,v1,Nadia Patel,Aye',
+      '506,654321,v2,Owen Reyes,Aye',
+    ].join('\n');
+
+    const slug = defaultOdwClientSlug('654321', {
+      governmentId: '654321',
+      state: 'WI',
+      govType: 'municipal',
+      rawName: 'CITY OF OAKVIEW',
+      unitName: 'Oakview',
+      unitKind: 'city',
+      isActive: true,
+      websiteUrl: 'https://oakview.gov',
+    });
+    expect(slug).toBe('odw-wi-oakview-654321');
+
+    const bodies = new Map<string, OdwBodyLinkContext>([
+      [
+        '654321',
+        {
+          governmentId: '654321',
+          clientSlug: slug,
+          state: 'WI',
+          bodyName: 'Oakview City Council',
+          aliases: null,
+          allowed: new Set([P(11), P(12)]),
+          holders: [
+            { person: P(11), name: 'Nadia Patel', lastName: 'Patel', since: '2024-04-01' },
+            { person: P(12), name: 'Owen Reyes', lastName: 'Reyes', since: '2024-04-01' },
+          ],
+        },
+      ],
+    ]);
+
+    const result = buildOdwLocalVotes({
+      meetings: await parseCsvRecords(meetingsCsv),
+      agendaItems: await parseCsvRecords(itemsCsv),
+      agendaItemVotes: await parseCsvRecords(votesCsv),
+      bodies,
+      checkedAt: '2026-12-30T10:00:00.000Z',
+      today: '2026-12-30',
+    });
+
+    expect(result.counts).toMatchObject({
+      consent_agenda_collapsed: 1,
+      consent_agenda_duplicates_merged: 2,
+      missing_official_meeting_url: 1,
+      roll_calls: 3,
+      measures: 3,
+    });
+
+    const oak = result.byGovernment.get('654321');
+    expect(oak?.rollCalls).toHaveLength(3);
+    expect(oak?.measures).toHaveLength(3);
+    expect(oak?.officialHosts).toEqual(['oakview.legistar.com', 'oakview.portal.civicclerk.com']);
+
+    const consentRc = oak?.rollCalls.find((rc) => rc.motion_text === 'Consent agenda');
+    expect(consentRc).toMatchObject({
+      motion_text: 'Consent agenda',
+      measure_title: 'Consent agenda (3 items)',
+      yes_count: 2,
+      no_count: 0,
+      source_url: 'https://oakview.portal.civicclerk.com/event/20',
+    });
+    expect(oak?.measures.find((m) => m.source_key === consentRc?.measure_key)).toMatchObject({
+      title: 'Consent agenda (3 items)',
+      source_url: 'https://oakview.portal.civicclerk.com/event/20',
+    });
+
+    const legistarNoMotion = oak?.rollCalls.find(
+      (rc) => rc.source_url === 'https://oakview.legistar.com/MeetingDetail.aspx?ID=21',
+    );
+    expect(legistarNoMotion).toMatchObject({
+      motion_text: 'Authorize Sidewalk Repair Bond — Adopted',
+      measure_title: 'Authorize Sidewalk Repair Bond',
+      kind: 'passage',
+    });
+    expect(legistarNoMotion?.measure_key).not.toBeNull();
+    expect(oak?.measures.find((m) => m.source_key === legistarNoMotion?.measure_key)?.title).toBe(
+      'Authorize Sidewalk Repair Bond',
+    );
+    expect(oak?.service.map((s) => [s.person_key, s.first_day, s.last_day])).toEqual([
+      [P(11), '2026-08-12', '2026-08-19'],
+      [P(12), '2026-08-12', '2026-08-19'],
+    ]);
   });
 });

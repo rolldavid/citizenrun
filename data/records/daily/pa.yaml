@@ -19,6 +19,6 @@ own_source:
   host: www.palegis.us
   listing_url: 'https://www.palegis.us/house/rss/session/votes'
   format: xml
-  parser: null
-  reason: "no parser yet: the House feed and the Senate's (/senate/rss/session/votes) list each floor roll call as it is taken, linking its page, which gives the date and time, the action and each member's vote"
+  parser: pa-rollcalls
+  reason: null
 chambers: [pa-house, pa-senate]
