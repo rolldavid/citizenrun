@@ -710,7 +710,7 @@ export function loadDiscoveredArcGisBoundaryCatalogSync(
   if (cachedCatalog?.path === path) return cachedCatalog.catalog;
   if (!existsSync(path)) {
     return {
-      verifiedOn: '2026-12-30',
+      verifiedOn: '',
       totalEntries: 0,
       candidates: [],
       rejectedByReason: emptyRejectCounts(),
@@ -730,7 +730,7 @@ export async function loadDiscoveredArcGisBoundaryCatalog(
   if (cachedCatalog?.path === path) return cachedCatalog.catalog;
   if (!existsSync(path)) {
     return {
-      verifiedOn: '2026-12-30',
+      verifiedOn: '',
       totalEntries: 0,
       candidates: [],
       rejectedByReason: emptyRejectCounts(),
@@ -965,7 +965,7 @@ export function resolveDiscoveredArcGisBoundarySources(input: {
   readonly verifiedOn?: string;
 }): ResolvedDiscoveredArcGisResult {
   const state = input.state.toUpperCase();
-  const verifiedOn = input.verifiedOn ?? '2026-12-30';
+  const verifiedOn = input.verifiedOn ?? new Date().toISOString().slice(0, 10);
   const skipped: Record<string, number> = {};
   const skip = (reason: string) => {
     skipped[reason] = (skipped[reason] ?? 0) + 1;
