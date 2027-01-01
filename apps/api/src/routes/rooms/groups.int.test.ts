@@ -144,9 +144,14 @@ describe('making a group', () => {
     await seatsMatch(made.room.id, 1);
     // An invited person knows the name and who asks; the room is not there for them.
     const [invitation] = await inbox(b);
+    // Only of a private group does it say more.
+    expect(invitation).toMatchObject({ roomId: null, people: null, isFull: null });
     expect(invitation).toMatchObject({ groupName: 'Block captains', inviter: { id: a.id } });
     expect(Object.keys(invitation ?? {}).sort()).toEqual(
-      ['createdAt', 'expiresAt', 'groupName', 'id', 'inviter'].sort(),
+      [
+        ...['createdAt', 'expiresAt', 'groupName', 'id', 'inviter'],
+        ...['isFull', 'people', 'roomId'],
+      ].sort(),
     );
     const room = await ask(testApp.request.get(`/v1/rooms/${made.room.id}`, { auth: b.auth }));
     expect(errorOf(room)).toEqual([404, 'not_found']);

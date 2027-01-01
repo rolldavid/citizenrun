@@ -752,6 +752,9 @@ export type OpenInvitation = {
   roomId: string;
   inviterId: string;
   groupName: string;
+  /** How many are in the group now, whoever of them the invited person sees. */
+  people: number;
+  isFull: boolean;
   /** With microseconds, for the cursor. */
   createdAt: string;
   expiresAt: string;
@@ -768,13 +771,15 @@ export async function selectOpenInvitations(
   },
 ): Promise<OpenInvitation[]> {
   const { before } = input;
-  // index: room_invitations_invitee, rooms_pkey, users_pkey
+  // index: room_invitations_invitee, rooms_pkey, room_seats_pkey, users_pkey
   return db.execute<OpenInvitation>(
     sql`select i.id, i.room_id as "roomId", i.inviter_id as "inviterId", i.group_name as "groupName",
+               s.active_count as people, s.active_count >= s.member_limit as "isFull",
                to_char(i.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as "createdAt",
                ${isoInstant(sql`i.expires_at`)} as "expiresAt"
         from room_invitations i
         join rooms r on r.id = i.room_id and r.state in ('open', 'read_only')
+        join room_seats s on s.room_id = r.id
         join ${users} ${au} on au.id = i.inviter_id
         where i.invitee_id = ${input.inviteeId}::uuid and i.status = 'pending'
           and i.expires_at > ${input.now.toISOString()}::timestamptz
