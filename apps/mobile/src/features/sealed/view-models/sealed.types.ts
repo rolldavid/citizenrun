@@ -130,11 +130,16 @@ export type FreshStart = {
   onClose: () => void;
 };
 
-/** Another list of devices stands for the account now. It can end by itself. */
-export type CantOpen = {
-  /** It is asked anew. */
+/**
+ * What starting over ends, beside what may help without it. 'replaced': another list of devices stands for
+ * the account, which can end by itself. 'twoLists': the own list exists twice, and whoever has seen both
+ * writes to this person no more.
+ */
+export type StandingCard = ({ kind: 'replaced' } | { kind: 'twoLists' }) & {
+  /** What the button does is under way. */
   isBusy: boolean;
-  onAgain: () => void;
+  /** Asks anew for 'replaced', and leads to the account for 'twoLists'. */
+  onGo: () => void;
   onStartOver: () => void;
   onClose: () => void;
 };
@@ -143,10 +148,10 @@ export type CantOpen = {
 export type ChatsCard =
   | ((
       | { kind: 'sync' }
-      /** 'twoLists': of the own devices. 'wasReplaced': it is over, and was not this person. */
-      | { kind: 'twoLists' | 'wasReplaced' }
+      /** It is over, and was not this person. */
+      | { kind: 'wasReplaced' }
     ) & { onGo: () => void; onClose: () => void })
-  | ({ kind: 'replaced' } & CantOpen)
+  | StandingCard
   | KeepCard
   | ({ kind: 'added' } & NewPlace);
 

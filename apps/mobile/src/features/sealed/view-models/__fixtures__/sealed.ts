@@ -171,7 +171,12 @@ export const over = {
   addedRemoved: withNew({ state: 'removed' }),
   replaced: {
     arriving: false,
-    card: { kind: 'replaced', isBusy: false, onAgain: noop, onStartOver: noop, onClose: noop },
+    card: { kind: 'replaced', isBusy: false, onStartOver: noop, ...ON_CARD },
+    sync: null,
+  },
+  twoLists: {
+    arriving: false,
+    card: { kind: 'twoLists', isBusy: false, onStartOver: noop, ...ON_CARD },
     sync: null,
   },
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },

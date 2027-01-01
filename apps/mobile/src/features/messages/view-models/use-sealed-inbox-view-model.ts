@@ -194,27 +194,22 @@ export function useSealedInboxViewModel(
   }, [isAsked, isUnkept, needsEmail]);
   const reminder = useReminder(person, due);
   const seal = useMemo<ChatsSeal>(() => {
-    const goFresh = (isHere: boolean) => ({
-      onGo: () => {
-        onSync(isHere);
-      },
-      onClose,
-    });
+    const onStartOver = (): void => {
+      onSync(true);
+    };
     const lasting: ChatsCard | null =
       state === 'replaced'
-        ? {
-            kind: 'replaced',
-            isBusy,
-            onAgain,
-            onStartOver: () => {
-              onSync(true);
-            },
-            onClose,
-          }
+        ? { kind: 'replaced', isBusy, onGo: onAgain, onStartOver, onClose }
         : hasTwoLists
-          ? { kind: 'twoLists', ...goFresh(true) }
+          ? { kind: 'twoLists', isBusy: false, onGo, onStartOver, onClose }
           : isElsewhere && locked === null
-            ? { kind: 'sync', ...goFresh(false) }
+            ? {
+                kind: 'sync',
+                onGo: () => {
+                  onSync(false);
+                },
+                onClose,
+              }
             : null;
     const news: ChatsCard | null = isNews ? { kind: 'wasReplaced', onGo, onClose: onTold } : null;
     const reminding: ChatsCard | null =

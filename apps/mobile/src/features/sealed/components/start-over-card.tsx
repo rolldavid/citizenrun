@@ -9,7 +9,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, space } from '@/ui/tokens';
 
-import type { CantOpen } from '../view-models/sealed.types';
+import type { StandingCard } from '../view-models/sealed.types';
 
 import { StartOverPress } from './start-over-press';
 import { useSealedT } from './use-sealed-t';
@@ -25,10 +25,14 @@ const LINE: ViewStyle = { flex: 1, marginRight: space.x3 };
 const CLOSE: ViewStyle = { marginLeft: space.x1 };
 const LAST: ViewStyle = { alignItems: 'center' };
 
-/** The chats do not open now. Asking anew comes first; what gives the old ones up stands under it. */
-export function CantOpenCard({ card }: { card: CantOpen }): JSX.Element {
+/**
+ * Something stands in the way of the chats that starting over ends. What may help without it comes first;
+ * what gives the old ones up stands under it.
+ */
+export function StartOverCard({ card }: { card: StandingCard }): JSX.Element {
   const { t } = useSealedT();
   const theme = useTheme();
+  const isReplaced = card.kind === 'replaced';
   return (
     <View
       style={[CARD, elevationStyle(theme.name, 'raised'), { backgroundColor: theme.color.surface }]}
@@ -36,15 +40,17 @@ export function CantOpenCard({ card }: { card: CantOpen }): JSX.Element {
     >
       <View style={ROW}>
         <View style={LINE}>
-          <Text role="label">{t('sealed:card.replaced')}</Text>
+          <Text role="label">
+            {isReplaced ? t('sealed:card.replaced') : t('sealed:card.twoLists')}
+          </Text>
         </View>
         <Button
           variant="secondary"
           size="sm"
-          label={t('common:ui.retry')}
+          label={isReplaced ? t('common:ui.retry') : t('sealed:card.account')}
           busy={card.isBusy}
-          onPress={card.onAgain}
-          testID="sealed.card-again"
+          onPress={card.onGo}
+          testID="sealed.card-go"
         />
         <View style={CLOSE}>
           <IconButton

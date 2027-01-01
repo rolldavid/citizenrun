@@ -128,7 +128,7 @@ afterEach(() => {
 /** Presses what the line over the list offers. */
 function press(data: Awaited<ReturnType<typeof render>>): void {
   const card = data().seal?.card;
-  if (card == null || card.kind === 'replaced') throw new Error('no line');
+  if (card == null) throw new Error('no line');
   act(card.onGo);
 }
 
@@ -214,7 +214,7 @@ describe('the chats with what this device holds', () => {
         };
       }),
     );
-    act(card().onAgain);
+    act(card().onGo);
     expect(vi.mocked(open.chats.sync).mock.calls).toHaveLength(asked + 1);
     expect(card().isBusy).toBe(true);
     expect(onSync).not.toHaveBeenCalled();
@@ -223,7 +223,7 @@ describe('the chats with what this device holds', () => {
     expect(card().isBusy).toBe(false);
     // Without an answer the button can be pressed again as well.
     vi.mocked(open.chats.sync).mockRejectedValueOnce(new Error('offline'));
-    act(card().onAgain);
+    act(card().onGo);
     await flush();
     expect(card().isBusy).toBe(false);
     act(card().onStartOver);
@@ -232,12 +232,18 @@ describe('the chats with what this device holds', () => {
     expect(data().seal?.card).toBeNull();
   });
 
-  it('offers a fresh start where two lists of the account stand', async () => {
+  it('leads to the account where the own list exists twice, and starts over only when told', async () => {
     const open = privateChats(FIXTURE_USER_ID);
     open.now.device = { ...open.now.device, isListForged: true };
     const data = await render(open);
     expect(data().seal?.card?.kind).toBe('twoLists');
     press(data);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/settings/account' }]);
+    expect(onSync).not.toHaveBeenCalled();
+    act(() => {
+      const card = data().seal?.card;
+      if (card?.kind === 'twoLists') card.onStartOver();
+    });
     expect(onSync.mock.calls).toEqual([[true]]);
     act(() => data().seal?.card?.onClose());
     expect(data().seal?.card).toBeNull();

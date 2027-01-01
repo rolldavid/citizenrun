@@ -7780,6 +7780,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-inbox-seal-two-lists',
+    path: '/dev/screens/messages/inboxSealTwoLists',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-arriving',
     path: '/dev/screens/messages/inboxSealArriving',
     auth: 'none',

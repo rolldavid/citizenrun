@@ -416,7 +416,7 @@ describe('a new place, on the others', () => {
 
 describe('the small parts', () => {
   const cards = Object.values(fixtures.over).flatMap(({ card }) =>
-    card === null || card.kind === 'added' || card.kind === 'replaced' ? [] : [card],
+    card === null || ['added', 'replaced', 'twoLists'].includes(card.kind) ? [] : [card],
   );
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
@@ -429,35 +429,35 @@ describe('the small parts', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('asks anew first where the chats do not open, and has starting over quietly under it', async () => {
-    const card = {
-      kind: 'replaced',
-      isBusy: false,
-      onAgain: vi.fn(),
-      onStartOver: vi.fn(),
-      onClose: vi.fn(),
-    } as const;
-    await draw(<ChatsCardRow card={card} />);
-    expect(text()).toContain("Your chats can't be opened right now.");
-    expect(text()).not.toMatch(/wrong with your account/);
-    const names = within(document.body)
-      .getAllByRole('button')
-      .map((button) => button.getAttribute('aria-label') ?? button.textContent);
-    expect(names).toEqual(['Try again', 'Close', 'Start over']);
-    press('sealed.card-again');
-    expect(card.onAgain).toHaveBeenCalledOnce();
-    expect(card.onStartOver).not.toHaveBeenCalled();
-    press('unlock.start-over');
-    expect(card.onStartOver).toHaveBeenCalledOnce();
-    press('sealed.card-close');
-    expect(card.onClose).toHaveBeenCalledOnce();
-  });
+  it.each([
+    ['replaced', "Your chats can't be updated right now.", 'Try again'],
+    ['twoLists', 'Some people may not be able to write to you.', 'Open Account'],
+  ] as const)(
+    'has what may help first for %s, and starting over under it',
+    async (kind, line, go) => {
+      const card = { isBusy: false, onGo: vi.fn(), onStartOver: vi.fn(), onClose: vi.fn() };
+      await draw(<ChatsCardRow card={{ kind, ...card }} />);
+      expect(text()).toContain(line);
+      expect(text()).not.toMatch(/wrong with your account/);
+      const names = within(document.body)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label') ?? button.textContent);
+      expect(names).toEqual([go, 'Close', 'Start over']);
+      press('sealed.card-go');
+      expect(card.onGo).toHaveBeenCalledOnce();
+      expect(card.onStartOver).not.toHaveBeenCalled();
+      press('unlock.start-over');
+      expect(card.onStartOver).toHaveBeenCalledOnce();
+      press('sealed.card-close');
+      expect(card.onClose).toHaveBeenCalledOnce();
+    },
+  );
 
   it('gives nothing up while the chats are asked for anew', async () => {
     const onStartOver = vi.fn();
-    const asks = { onAgain: vi.fn(), onStartOver, onClose: vi.fn() };
+    const asks = { onGo: vi.fn(), onStartOver, onClose: vi.fn() };
     await draw(<ChatsCardRow card={{ kind: 'replaced', isBusy: true, ...asks }} />);
-    expect(screen.getByTestId('sealed.card-again').getAttribute('aria-busy')).toBe('true');
+    expect(screen.getByTestId('sealed.card-go').getAttribute('aria-busy')).toBe('true');
     press('unlock.start-over');
     expect(onStartOver).not.toHaveBeenCalled();
   });

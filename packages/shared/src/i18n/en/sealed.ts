@@ -77,8 +77,8 @@ export const sealed = {
   card: {
     notHere: "Your earlier chats can't be opened here.",
     arriving: 'Getting your chats',
-    replaced: "Your chats can't be opened right now.",
-    twoLists: 'Something is wrong with your account. Starting over ends that.',
+    replaced: "Your chats can't be updated right now.",
+    twoLists: 'Some people may not be able to write to you.',
     wasReplaced: 'Somebody else may have had access to your account.',
     account: 'Open Account',
     missing: 'Some of your messages may be missing.',
