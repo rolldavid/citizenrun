@@ -1208,6 +1208,7 @@ import {
   txOcaAttorneyTitle,
 } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
 import {
+  stripLeadingEmailPrefix,
   stripTrailingOfficeRole,
   validateRosterRead,
 } from '../sources/state-local-rosters/straighten.ts';
@@ -12865,8 +12866,9 @@ async function runRosters(
         }
         const cleanedRows = read.rows.map((row) => {
           if (row.holder === null) return row;
-          const stripped = stripTrailingOfficeRole(row.holder.full);
-          if (stripped.role === null) return row;
+          const withoutEmail = stripLeadingEmailPrefix(row.holder.full);
+          const stripped = stripTrailingOfficeRole(withoutEmail);
+          if (withoutEmail === row.holder.full && stripped.role === null) return row;
           const nextHolder = holderName(stripped.name);
           if (nextHolder === null) return row;
           return {
