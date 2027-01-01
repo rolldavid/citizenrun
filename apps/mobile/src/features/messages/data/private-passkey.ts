@@ -242,12 +242,13 @@ export function createPrivatePasskey({
         if (before !== 'done') return before;
       }
       let touched = await keep();
-      if (touched.kind === 'signInFirst') {
+      for (let signIns = 0; touched.kind === 'signInFirst'; signIns += 1) {
+        // A way that is too new may be taken again and again; any other sign-in has to do.
+        if (signIns > 0 && touched.refusal === null) throw new Error('generic');
         // Who closes that sheet has closed the window before it opened.
-        if (!(await signInFirst())) return 'closed';
+        if (!(await signInFirst(touched.refusal))) return 'closed';
         touched = await keep();
       }
-      if (touched.kind === 'signInFirst') throw new Error('generic');
       if (touched.kind !== 'given') return touched.kind;
       try {
         const { opens } = await handing(touched, (secret) => chats.addPasskey({ secret }));

@@ -14,15 +14,25 @@ export function useLentReauth({ vm, openFor }: Reauth): ReauthViewModel {
   });
   useEffect(
     () =>
-      lendSignIn((done) => {
+      lendSignIn((done, refusal) => {
         answer.current = done;
-        open.current(() => {
-          answer.current = null;
-          done(true);
-        });
+        open.current(
+          () => {
+            answer.current = null;
+            done(true);
+          },
+          { refusal },
+        );
       }),
     [],
   );
+  // It closes by itself as well: who has lost their passkey is led to another page. A sign-in has
+  // answered before this runs.
+  useEffect(() => {
+    if (vm.open) return;
+    answer.current?.(false);
+    answer.current = null;
+  }, [vm.open]);
   return {
     ...vm,
     onClose: () => {

@@ -1,9 +1,11 @@
+import type { ErrorCode } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 // Something of the private chats wants a sign-in of the last minutes. What asks for it is not on a page,
 // so the page that is open lends its sign-in sheet.
 
-type Sheet = (done: (isSignedIn: boolean) => void) => void;
+/** `refusal`: what the sheet says at once, where the server wants a sign-in with another way. */
+type Sheet = (done: (isSignedIn: boolean) => void, refusal: ErrorCode | null) => void;
 
 /** Two panes lend one each. The last one is used. */
 const sheets: Sheet[] = [];
@@ -18,7 +20,7 @@ function settle(isSignedIn: boolean): void {
 }
 
 /** Whether the person has signed in again. No where they closed the sheet, and where no page has one. */
-export function signInFirst(): Promise<boolean> {
+export function signInFirst(refusal: ErrorCode | null = null): Promise<boolean> {
   settle(false);
   const lent = sheets.at(-1);
   if (lent === undefined) return Promise.resolve(false);
@@ -27,7 +29,7 @@ export function signInFirst(): Promise<boolean> {
     for (const listener of [...listeners]) listener();
     lent((isSignedIn) => {
       if (pending === resolve) settle(isSignedIn);
-    });
+    }, refusal);
   });
 }
 

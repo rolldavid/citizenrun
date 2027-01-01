@@ -195,7 +195,7 @@ describe('keeping the chats with one', () => {
 
   it('asks for a new sign-in where the server wants one, and goes on by itself', async () => {
     const { way, window } = await passkeyOf();
-    window.keep.mockResolvedValueOnce({ kind: 'signInFirst' });
+    window.keep.mockResolvedValueOnce({ kind: 'signInFirst', refusal: null });
     const sheet = vi.fn((done: (isSignedIn: boolean) => void) => {
       done(true);
     });
@@ -205,9 +205,25 @@ describe('keeping the chats with one', () => {
     expect(window.keep).toHaveBeenCalledTimes(2);
   });
 
+  it('says what the server wants of it, as often as another way is too new, and else asks once', async () => {
+    const { way, window } = await passkeyOf();
+    const tooNew = { kind: 'signInFirst', refusal: 'older_way_in_required' } as const;
+    const said: unknown[] = [];
+    giveBack = lendSignIn((done, refusal) => {
+      said.push(refusal);
+      done(true);
+    });
+    window.keep.mockResolvedValueOnce(tooNew).mockResolvedValueOnce(tooNew);
+    await expect(way.make()).resolves.toBe('made');
+    expect(said).toEqual(['older_way_in_required', 'older_way_in_required']);
+    window.keep.mockResolvedValue({ kind: 'signInFirst', refusal: null });
+    await expect(way.make()).rejects.toThrow();
+    expect(said).toHaveLength(3);
+  });
+
   it('makes nothing where that sheet is closed', async () => {
     const { way, window, chats } = await passkeyOf();
-    window.keep.mockResolvedValue({ kind: 'signInFirst' });
+    window.keep.mockResolvedValue({ kind: 'signInFirst', refusal: null });
     giveBack = lendSignIn((done) => {
       done(false);
     });
