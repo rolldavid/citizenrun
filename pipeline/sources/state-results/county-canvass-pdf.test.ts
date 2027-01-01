@@ -1902,4 +1902,94 @@ describe('title cleanup, year guard, term/candidate splitting, and conflicting v
       noBallotCandidate: true,
     });
   });
+
+  it('recognizes Early-Grace, Vote By Mail, and generic Candidate/Choice ... Total column headers so multi-percent rows are not withheld', () => {
+    const lines = [
+      'CUMULATIVE RESULTS Fixture County, Illinois Official Results',
+      'Consolidated Election',
+      '4/1/2025',
+      'CITY OF MAPLETON FOR MAYOR - (Vote for one)',
+      'Precincts Voters',
+      'Counted Total Percent Ballots Registered Percent',
+      '2 2 100.00% 183 1,046 17.50%',
+      'Choice Party Election Day Early-Grace Vote By Mail Total',
+      'AVERY NORTH IND 123 100.00% 2 100.00% 49 100.00% 174 100.00%',
+      'Cast Votes: 123 100.00% 2 100.00% 49 100.00% 174 100.00%',
+      'Undervotes: 8 0 1 9',
+      'Overvotes: 0 0 0 0',
+      'CITY OF MAPLETON FOR CLERK - (Vote for one)',
+      'Choice Party Election Day Vote By Mail Total',
+      'BLAKE SOUTH IND 90 60.00% 60 60.00% 150 60.00%',
+      'CASEY WEST IND 60 40.00% 40 40.00% 100 40.00%',
+      'Cast Votes: 150 100.00% 100 100.00% 250 100.00%',
+      'CITY OF MAPLETON FOR TREASURER - (Vote for one)',
+      'Candidate Party Precinct Dropoff Special Total',
+      'DANA EAST IND 40 80.00% 10 80.00% 50 80.00%',
+      'ELLIS RIDGE IND 10 20.00% 2 16.67% 12 19.35%',
+      'Cast Votes: 50 100.00% 12 100.00% 62 100.00%',
+    ];
+
+    const parsed = parseCountyCanvassLines(lines, {
+      jurisdictionText: 'Fixture County',
+      requireExplicitCertification: false,
+      skipBallotQuestions: true,
+    });
+    expect(parsed.withheld).toEqual([]);
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+      'CITY OF MAPLETON FOR CLERK',
+      'CITY OF MAPLETON FOR MAYOR',
+      'CITY OF MAPLETON FOR TREASURER',
+    ]);
+    const mayor = parsed.tallies.find((t) => t.contestName === 'CITY OF MAPLETON FOR MAYOR');
+    expect(mayor?.candidates).toEqual([
+      { name: 'AVERY NORTH', partyText: 'IND', votes: 174, writeIn: false },
+    ]);
+    const clerk = parsed.tallies.find((t) => t.contestName === 'CITY OF MAPLETON FOR CLERK');
+    expect(clerk?.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['BLAKE SOUTH', 150],
+      ['CASEY WEST', 100],
+    ]);
+  });
+
+  it('proves Statement of Votes Cast contests by candidate percentages when Total Votes prints registered voters, and holds when any row deviates', () => {
+    const lines = [
+      'Official Results',
+      'Statement of Votes Cast',
+      'MAPLE CITY WARD 1 ALDERPERSON',
+      'Avery Alder (IND) 50 100.00%',
+      'Total Votes 408',
+      'Statement of Votes Cast',
+      'MAPLE CITY WARD 3 ALDERPERSON 2-YEAR UNEXPIRED TERM',
+      'Blair Birch (IND) 62 43.97%',
+      'Casey Cedar (WI) 79 56.03%',
+      'Total Votes 498',
+      'Statement of Votes Cast',
+      'CEDAR TOWNSHIP TRUSTEE',
+      'Dana Elm (IND) 211 25.06%',
+      'Ellis Fern (IND) 208 24.70%',
+      'Finley Grove (IND) 188 22.33%',
+      'Harper Heath (IND) 148 17.58%',
+      'Jordan Ivy (IND) 87 10.33%',
+      'Total Votes 756',
+      'Statement of Votes Cast',
+      'CORRUPTED WARD ALDERPERSON',
+      'Kendall Pine (IND) 60 43.97%',
+      'Logan Reed (IND) 79 56.03%',
+      'Total Votes 498',
+    ];
+
+    const parsed = parseCountyCanvassLines(lines, {
+      jurisdictionText: 'Fixture County',
+      requireExplicitCertification: false,
+      skipBallotQuestions: true,
+    });
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+      'CEDAR TOWNSHIP TRUSTEE',
+      'MAPLE CITY WARD 1 ALDERPERSON',
+      'MAPLE CITY WARD 3 ALDERPERSON 2-YEAR UNEXPIRED TERM',
+    ]);
+    expect(parsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+      ['CORRUPTED WARD ALDERPERSON', 'withheld_arithmetic_mismatch'],
+    ]);
+  });
 });

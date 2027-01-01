@@ -29,8 +29,8 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/civicplus-meetings.ts': 'CivicPlus RSS calendar parser awaiting meetings runner',
   'sources/fec-raw/redact.ts': 'test/redaction helper used by testing/money-redact.ts',
   'sources/federal-url-discovery.ts': 'federal SAM/EPA URL discovery helper',
-  'sources/finance/ne-summary.ts': 'NE campaign finance summary reader awaiting finance stage hook',
-  'sources/finance/sd-summary.ts': 'SD campaign finance summary reader awaiting finance stage hook',
+  'sources/finance/sd-summary.ts':
+    'SD campaign finance summary reader awaiting sd-sos-cf read-source terms approval',
   'sources/fl-local-election-calendar.ts':
     'Florida local election calendar parser awaiting scheduled calendar hook',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
@@ -45,8 +45,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/registration/nc-vip.ts':
     'NC VIP county registration helper awaiting registration stage hook',
   // State local roster helpers and non-seating lookup tables
-  'sources/state-local-rosters/az-pima-schools.ts':
-    'AZ Pima County school board roster parser awaiting live runner hook',
   'sources/state-local-rosters/fl-soil-reviews.ts':
     'FL soil conservation review parser awaiting live runner hook',
   'sources/state-local-rosters/il-county-party-lookup.ts':
@@ -71,13 +69,10 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/state-local-rosters/tx-sos-unlisted.ts':
     'TX SOS unlisted precinct-chair derivation guard',
   // State results parsers awaiting StateResultsSource registration
-  'sources/state-results/mp-cec.ts':
-    'MP CEC results HTML parser awaiting StateResultsSource wrapper',
   'sources/state-results/oh-no-candidates.ts':
     'OH no-candidate vacancy helper awaiting StateResultsSource integration',
   'sources/state-results/party-precinct-shared.ts':
     'Shared party precinct canvass parser awaiting state-results runner hook',
-  'sources/state-results/pr-cee.ts': 'PR CEE results parser awaiting StateResultsSource wrapper',
   'sources/state-results/tn-county-canvass.ts':
     'TN county canvass PDF parser awaiting live runner hook',
   'sources/state-results/tx-az-2024-county-canvass.ts':
@@ -249,6 +244,11 @@ describe('pipeline source reader reachability from cli.ts', () => {
       'sources/state-local-rosters/nj-fire-district-sites.ts',
       'sources/audit-rosters/wv-sao-audits.ts',
       'sources/state-local-rosters/ar-local-sites.ts',
+      'sources/state-local-rosters/az-pima-schools.ts',
+      'sources/state-local-rosters/wi-county-boards.ts',
+      'sources/finance/ne-summary.ts',
+      'sources/state-results/mp-cec.ts',
+      'sources/state-results/pr-cee.ts',
     ];
     for (const rel of required) {
       expect(reachable.has(join(PIPELINE_ROOT, rel)), rel).toBe(true);

@@ -138,7 +138,7 @@ export const COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, CountyTownPagePr
     state: 'WI',
     county: 'Douglas',
     countyGeoid: '55031',
-    indexUrl: 'https://www.douglascountywi.gov/',
+    indexUrl: 'https://www.douglascountywi.gov/507/Town-Village-Officials',
     host: 'www.douglascountywi.gov',
     pathPattern: /^\/\d{2,5}\/[A-Za-z][A-Za-z0-9_-]*\/?$/u,
     defaultUnitKind: 'township',
@@ -164,7 +164,7 @@ export const COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, CountyTownPagePr
     state: 'WI',
     county: 'Sawyer',
     countyGeoid: '55113',
-    indexUrl: 'https://www.sawyercounty.gov/',
+    indexUrl: 'https://www.sawyercounty.gov/314/Municipal-Govt-Contacts',
     host: 'www.sawyercounty.gov',
     pathPattern: /^\/\d{2,5}\/(?:Town|Village|City)-of-[A-Za-z0-9_-]+\/?$/iu,
     defaultUnitKind: 'township',
@@ -177,7 +177,7 @@ export const COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, CountyTownPagePr
     state: 'WI',
     county: 'Iron',
     countyGeoid: '55051',
-    indexUrl: 'https://www.co.iron.wi.gov/',
+    indexUrl: 'https://www.co.iron.wi.gov/170/Municipalities',
     host: 'www.co.iron.wi.gov',
     pathPattern: /^\/\d{2,5}\/Town-of-[A-Za-z0-9_-]+\/?$/iu,
     defaultUnitKind: 'township',
@@ -204,7 +204,7 @@ export const COUNTY_TOWN_PAGE_PROFILES: Readonly<Record<string, CountyTownPagePr
     state: 'IL',
     county: 'Warren',
     countyGeoid: '17187',
-    indexUrl: 'https://warrencountyil.gov/',
+    indexUrl: 'https://warrencountyil.gov/townships/',
     host: 'warrencountyil.gov',
     pathPattern: /^\/townships\/[A-Za-z0-9_-]+\/?$/iu,
     defaultUnitKind: 'township',
@@ -278,12 +278,12 @@ function stripContactDetails(raw: string): string {
         /\b(?:e-?mail|phone|ph\.?|cell|home|work|office|fax|tel\.?|hall|address)\s*:?.*$/iu,
         '',
       )
-      .replace(/\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}.*$/u, '')
+      .replace(/\.?\s*\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}.*$/u, '')
       .replace(/\b\d{3}\s*[-–—.]\s*\d{4}\b.*$/u, '')
-      .replace(/\b(?:p\.?\s*o\.?\s*box|box\s+\d+)\b.*$/iu, '')
-      .replace(/\b[NSEW]\d{2,6}\s+[A-Za-z0-9.'#-]+.*$/u, '')
+      .replace(/\.?\s*\b(?:p\.?\s*o\.?\s*box|box\s+\d+)\b.*$/iu, '')
+      .replace(/\.?\s*\b(?:[NSEW]\d{2,6}|\d{2,6}[NSEW])\s+[A-Za-z0-9.'#-]+.*$/u, '')
       .replace(
-        /\b\d{1,5}\s+(?:(?:N|S|E|W|North|South|East|West)\.?\s+)?[A-Za-z0-9.'#-]+(?:\s+[A-Za-z0-9.'#-]+){0,4}\s+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|trl|trail|pkwy|wi\b|mi\b|il\b|ar\b)\b.*$/iu,
+        /\.?\s*\b\d{1,5}\s+(?:(?:N|S|E|W|North|South|East|West)\.?\s+)?[A-Za-z0-9.'#-]+(?:\s+[A-Za-z0-9.'#-]+){0,4}\s+(?:st(?:reet)?|rd|road|ave(?:nue)?|blvd|dr(?:ive)?|ln|lane|way|ct|court|pl|place|cir|circle|hwy|highway|trl|trail|pkwy|wi\b|mi\b|il\b|ar\b)\b.*$/iu,
         '',
       )
       .replace(/\b\d{5}(?:-\d{4})?\b.*$/u, '')
@@ -293,10 +293,14 @@ function stripContactDetails(raw: string): string {
 }
 
 function parsePerson(raw: string): HolderName | null {
-  const cleaned = stripContactDetails(raw)
+  let cleaned = stripContactDetails(raw)
     .replace(/[“”"]/gu, '')
     .replace(/\s*\([^)]*\)\s*/gu, ' ')
+    .replace(/\b([A-Z])\.([A-Z][a-z])/gu, '$1. $2')
     .trim();
+  if (!/\b(?:jr|sr)\.$/iu.test(cleaned)) {
+    cleaned = cleaned.replace(/\.+$/u, '').trim();
+  }
   if (cleaned === '' || /\d/u.test(cleaned) || VACANT_RE.test(cleaned) || FIRM_RE.test(cleaned)) {
     return null;
   }
@@ -315,6 +319,7 @@ function parsePerson(raw: string): HolderName | null {
 
 function normalizeUnitSlug(raw: string): string {
   return words(raw)
+    .replace(/,\s*(?:town(?:ship)?|village|city)\s+of$/iu, '')
     .replace(/^(?:town(?:ship)?|village|city)\s+of\s+/iu, '')
     .replace(/\s+(?:township|twp\.?|town|village|city)$/iu, '')
     .replace(/[-_]+/gu, ' ')
@@ -340,6 +345,7 @@ function inferUnitKind(
 
 function formatUnitDisplayName(rawLabel: string, kind: DirectoryUnitKind): string {
   const stripped = words(rawLabel)
+    .replace(/,\s*(?:town(?:ship)?|village|city)\s+of$/iu, '')
     .replace(/^(?:town(?:ship)?|village|city)\s+of\s+/iu, '')
     .replace(/\s+(?:township|twp\.?|town|village|city)$/iu, '')
     .trim();
@@ -361,10 +367,16 @@ function resolveLocalTownOffice(
   state: 'WI' | 'AR' | 'IL' | 'MI',
   unitKind: DirectoryUnitKind,
 ): RoleResolution | null {
-  const role = words(rawRole)
-    .replace(/[:\-–—]+$/u, '')
+  let role = words(rawRole)
+    .replace(/[,:\-–—]+$/u, '')
     .trim();
   if (role === '' || APPOINTED_OR_STAFF_ROLE_RE.test(role)) return null;
+  if (state === 'IL') {
+    const prefixedTwp = /^[A-Za-z][A-Za-z .'-]{1,35}\s+(?:twp\.?|township)\s+(.+)$/iu.exec(role);
+    if (prefixedTwp?.[1] !== undefined) {
+      role = words(prefixedTwp[1]);
+    }
+  }
 
   if (/^(?:town\s+)?chair(?:man|woman|person)?$/iu.test(role)) {
     return { officeTitle: 'Town Chair', bodyName: 'Town Board', seat: 'Chair' };
@@ -424,7 +436,7 @@ function resolveLocalTownOffice(
       seat: alderMatch[1] ? `Ward ${alderMatch[1]}` : null,
     };
   }
-  if (/^(?:(?:town|township|village|city)\s+)?clerk\s*(?:\/|&|and)\s*treasurer$/iu.test(role)) {
+  if (/^(?:(?:town|township|village|city)\s+)?clerk\s*(?:\/|&|and|-)\s*treasurer$/iu.test(role)) {
     return { officeTitle: 'Clerk-Treasurer', bodyName: 'Clerk-Treasurer', seat: null };
   }
   if (/^(?:(?:town|township|village|city)\s+)?clerk$/iu.test(role)) {
@@ -452,7 +464,10 @@ function resolveLocalTownOffice(
   if (/^(?:recorder|city\s+recorder|recorder\s*\/\s*treasurer)$/iu.test(role) && state === 'AR') {
     return { officeTitle: 'Recorder-Treasurer', bodyName: 'Recorder-Treasurer', seat: null };
   }
-  if (/^(?:highway\s+commissioner|road\s+commissioner)$/iu.test(role) && state === 'IL') {
+  if (
+    /^(?:highway\s+commissioner|road\s+commissioner|rd\.?\s*comm\.?)$/iu.test(role) &&
+    state === 'IL'
+  ) {
     return { officeTitle: 'Highway Commissioner', bodyName: 'Highway Commissioner', seat: null };
   }
   if (/^(?:township\s+)?assessor$/iu.test(role) && state === 'IL') {
@@ -494,10 +509,19 @@ export function discoverCountyTownPageLinks(
   const seenUrls = new Set<string>();
   const out: DiscoveredTownPageLink[] = [];
   const expectedHost = profile.host.toLowerCase().replace(/^www\./u, '');
+  let normalizedIndexUrl = profile.indexUrl;
+  try {
+    const idxParsed = new URL(profile.indexUrl);
+    idxParsed.hash = '';
+    idxParsed.search = '';
+    normalizedIndexUrl = idxParsed.href;
+  } catch {
+    // keep raw
+  }
 
   $('a[href]').each((_, el) => {
     const href = $(el).attr('href');
-    if (!href) return;
+    if (!href || href.trim().startsWith('#')) return;
     let parsed: URL;
     try {
       parsed = new URL(href.trim(), profile.indexUrl);
@@ -513,12 +537,12 @@ export function discoverCountyTownPageLinks(
     parsed.hash = '';
     parsed.search = '';
     const hrefClean = parsed.href;
-    if (seenUrls.has(hrefClean)) return;
+    if (hrefClean === normalizedIndexUrl || seenUrls.has(hrefClean)) return;
 
     const rawText = words($(el).text());
     if (rawText === '' || rawText.length > 80) return;
     if (
-      /\b(?:home|contact|calendar|minutes|agendas?|news|departments?|directory|search)\b/iu.test(
+      /\b(?:home|contact|calendar|minutes|agendas?|news|departments?|directory|search|government|how\s+do\s+i|taxes?|land\s+sales?|maps?|gis|campgrounds?|privacy|about\s+us|services|residents|business|community|officials|municipalities|townships?|skip\s+to)\b/iu.test(
         rawText,
       )
     ) {
@@ -554,7 +578,7 @@ type RawTownCandidate = {
 };
 
 const INLINE_ROLE_NAME_RE =
-  /^([A-Za-z][A-Za-z0-9 /&'#-]{1,42}?)\s*(?::|\t|\s[-–—]\s|\s{2,})\s*(.+)$/u;
+  /^([A-Za-z][A-Za-z0-9 /&'#-]{1,42}?)\s*(?::|\t|,\s+|\s+[-–—]\s*|\s*[-–—]\s+|\s{2,})\s*(.+)$/u;
 
 function extractCandidatesFromTownHtml(
   page: TownPageInput,
@@ -562,6 +586,7 @@ function extractCandidatesFromTownHtml(
 ): RawTownCandidate[] {
   const $ = load(page.html);
   $('script, style, noscript, svg, template').remove();
+  $('br').replaceWith('\n');
   const candidates: RawTownCandidate[] = [];
   const seen = new Set<string>();
 
@@ -602,6 +627,63 @@ function extractCandidatesFromTownHtml(
     }
   });
 
+  const processLineList = (list: readonly string[]): void => {
+    for (let i = 0; i < list.length; i += 1) {
+      const line = list[i] ?? '';
+      const inline = INLINE_ROLE_NAME_RE.exec(line);
+      if (inline?.[1] && inline[2]) {
+        if (resolveLocalTownOffice(inline[1], profile.state, page.unitKind) !== null) {
+          pushCandidate(inline[1], inline[2]);
+          continue;
+        }
+        // Single-line name-first layout: `Name, <Township> Twp <Role>, <address>`
+        const afterFirstComma = inline[2].split(',')[0]?.trim() ?? '';
+        if (
+          afterFirstComma !== '' &&
+          resolveLocalTownOffice(afterFirstComma, profile.state, page.unitKind) !== null &&
+          parsePerson(inline[1]) !== null
+        ) {
+          pushCandidate(afterFirstComma, inline[1]);
+          continue;
+        }
+      }
+      // Two-line pattern: Role on line i (optionally ending with comma), Name on line i+1.
+      if (resolveLocalTownOffice(line, profile.state, page.unitKind) !== null) {
+        const next = list[i + 1] ?? '';
+        if (next !== '' && resolveLocalTownOffice(next, profile.state, page.unitKind) === null) {
+          pushCandidate(line, next);
+        }
+        continue;
+      }
+      // Two-line name-first pattern (e.g. Warren County IL): Name on line i,
+      // `<Township> Twp <Role>, <address>` on line i+1.
+      const next = list[i + 1] ?? '';
+      if (next !== '' && parsePerson(line) !== null) {
+        const roleBeforeComma = next.split(',')[0]?.trim() ?? '';
+        if (
+          roleBeforeComma !== '' &&
+          resolveLocalTownOffice(roleBeforeComma, profile.state, page.unitKind) !== null
+        ) {
+          pushCandidate(roleBeforeComma, line);
+        }
+      }
+    }
+  };
+
+  // 1b. Table cells whose own content stacks Role/Name across `<br>` lines (e.g. Douglas County WI)
+  // are parsed strictly within each cell so lines never bleed across adjacent table rows/columns.
+  $('td, th').each((_, el) => {
+    if ($(el).children('p, li, div, table, tr, td, th, h1, h2, h3, h4, h5').length > 0) return;
+    const cellLines = $(el)
+      .text()
+      .split(/\r?\n/u)
+      .map((part) => part.trim())
+      .filter((part) => part !== '');
+    if (cellLines.length > 0) {
+      processLineList(cellLines);
+    }
+  });
+
   // 2. Definition lists and labeled paragraphs / list items / headings.
   $('dt').each((_, dt) => {
     const roleText = words($(dt).text());
@@ -613,29 +695,14 @@ function extractCandidatesFromTownHtml(
 
   const lines: string[] = [];
   $('h1, h2, h3, h4, h5, p, li, div').each((_, el) => {
-    if ($(el).children('p, li, div, table, tr, h1, h2, h3, h4, h5').length > 0) return;
+    if ($(el).children('p, li, div, table, tr, td, th, h1, h2, h3, h4, h5').length > 0) return;
     const text = $(el).text();
     for (const part of text.split(/\r?\n/u)) {
       const trimmed = part.trim();
       if (trimmed !== '') lines.push(trimmed);
     }
   });
-
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i] ?? '';
-    const inline = INLINE_ROLE_NAME_RE.exec(line);
-    if (inline?.[1] && inline[2]) {
-      pushCandidate(inline[1], inline[2]);
-      continue;
-    }
-    // Two-line pattern: Role on line i, Name on line i+1.
-    if (resolveLocalTownOffice(line, profile.state, page.unitKind) !== null) {
-      const next = lines[i + 1] ?? '';
-      if (next !== '' && resolveLocalTownOffice(next, profile.state, page.unitKind) === null) {
-        pushCandidate(line, next);
-      }
-    }
-  }
+  processLineList(lines);
 
   return candidates;
 }
