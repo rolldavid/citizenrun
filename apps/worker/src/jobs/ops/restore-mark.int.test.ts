@@ -389,7 +389,7 @@ describe('the look at the start of the database', () => {
     const waited: number[] = [];
     let due: (() => void) | null = null;
     const enqueue = () => Promise.resolve(null);
-    const log = createLogger({ service: 'worker', write: () => undefined });
+    const log = createLogger({ service: 'worker', level: 'error', sink: () => undefined });
     const stop = watchDatabaseStart(
       { db, storage: { backups: await backups() }, enqueue, log },
       (ms, look) => {
