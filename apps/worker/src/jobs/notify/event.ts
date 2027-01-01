@@ -13,6 +13,7 @@ import {
   governmentEndsRow,
   helpOfferRow,
   insertNotificationRows,
+  lastRemovedMessage,
   likeRow,
   officeTodaySql,
   publicDeclarationRow,
@@ -865,7 +866,12 @@ async function accountNoticeOfModeration(
   now: Date,
 ): Promise<void> {
   const { event, kind } = payload;
-  const reason = await noticeHolds(ctx, payload);
+  // Of a removed message only the room is named; the message itself tells one removal from the next.
+  const removed =
+    kind === 'content_removed' && payload.subjectType === 'room'
+      ? await lastRemovedMessage(ctx.db, { userId: payload.userId, roomId: payload.subjectId })
+      : null;
+  const reason = removed === null ? await noticeHolds(ctx, payload) : null;
   if (reason !== null) {
     drop(ctx, event, reason);
     return;
@@ -882,6 +888,7 @@ async function accountNoticeOfModeration(
     subjectType: payload.subjectType,
     subjectId: payload.subjectId,
     utcDate: utcDateOf(now),
+    ...(removed === null ? {} : { occasionId: removed }),
   });
   const emailed = kind === 'suspended' || kind === 'restored';
   const inserted = await writePlanned(

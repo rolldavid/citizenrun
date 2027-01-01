@@ -293,6 +293,7 @@ export type NotificationView =
         | 'way_in_removed';
       subjectType: 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person' | 'room';
       subjectId: string;
+      room: ActivityRoomRef | null;
     }
   | {
       id: string;

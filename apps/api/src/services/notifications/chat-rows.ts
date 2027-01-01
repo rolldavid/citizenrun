@@ -1,5 +1,6 @@
 import {
   addedDiscussionsSql,
+  nameableRooms,
   readDiscussionCards,
   readDiscussionRecords,
   readInvitationNames,
@@ -26,7 +27,14 @@ export type ChatRows = {
   added: ReadonlyMap<string, AddedDiscussions>;
   /** By id; a discussion whose record has no public page is left out. */
   rooms: ReadonlyMap<string, ActivityRoomRef>;
+  /** The rooms a notice about a removed message may name, by id. */
+  noticeRooms: ReadonlySet<string>;
 };
+
+/** Whether a notice is about a message that was removed: its subject is the room it was in. */
+function isRemovedMessage(target: { notice: string; subject_type: string }): boolean {
+  return target.notice === 'content_removed' && target.subject_type === 'room';
+}
 
 async function readAdded(
   db: Db | Tx,
@@ -110,6 +118,7 @@ export async function readChatRows(
   const invitationIds: string[] = [];
   const days: string[] = [];
   const roomIds: string[] = [];
+  const noticeRoomIds: string[] = [];
   for (const { type, target } of heads) {
     if (type === 'group_invited') {
       const parsed = targetSchemaFor(type).safeParse(target);
@@ -120,16 +129,22 @@ export async function readChatRows(
     } else if (type === 'room_reply') {
       const parsed = targetSchemaFor(type).safeParse(target);
       roomIds.push(...(parsed.success ? [parsed.data.room_id] : []));
+    } else if (type === 'account_notice') {
+      const parsed = targetSchemaFor(type).safeParse(target);
+      if (parsed.success && isRemovedMessage(parsed.data)) {
+        noticeRoomIds.push(parsed.data.subject_id);
+      }
     }
   }
-  const [invitations, added] = await Promise.all([
+  const [noticeRooms, invitations, added] = await Promise.all([
+    nameableRooms(db, viewerId, noticeRoomIds),
     readInvitationNames(db, invitationIds),
     readAdded(db, viewerId, days),
   ]);
   const rooms = await readRooms(
     db,
-    [...roomIds, ...[...added.values()].map(({ roomId }) => roomId)],
+    [...roomIds, ...noticeRooms, ...[...added.values()].map(({ roomId }) => roomId)],
     now,
   );
-  return { invitations, added, rooms };
+  return { invitations, added, rooms, noticeRooms };
 }

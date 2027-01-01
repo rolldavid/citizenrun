@@ -131,6 +131,8 @@ type Parsed =
       subjectType: NoticeSubjectType;
       /** The subject person of a links notice, whose name and slug the push reads. */
       personId: string | null;
+      /** The room a message was removed in. */
+      roomId: string | null;
     }
   | { type: 'group_invited'; id: string; actorId: string; invitationId: string }
   | { type: 'room_reply'; id: string; actorId: string; roomId: string };
@@ -401,10 +403,18 @@ function parseRow(row: StoredNotification): Parsed | null {
       const { notice, subject_type: subjectType, subject_id: subjectId } = target.data;
       if (isLinksNotice(notice)) {
         return subjectType === 'person'
-          ? { type: 'account_notice', id: row.id, notice, subjectType, personId: subjectId }
+          ? {
+              type: 'account_notice',
+              id: row.id,
+              notice,
+              subjectType,
+              personId: subjectId,
+              roomId: null,
+            }
           : null;
       }
-      return { type: 'account_notice', id: row.id, notice, subjectType, personId: null };
+      const roomId = notice === 'content_removed' && subjectType === 'room' ? subjectId : null;
+      return { type: 'account_notice', id: row.id, notice, subjectType, personId: null, roomId };
     }
     default:
       return null;
@@ -684,6 +694,9 @@ export async function loadPushRows(
   );
   const asked = {
     roomIds: parsed.flatMap((row) => (row.type === 'room_reply' ? [row.roomId] : [])),
+    noticeRoomIds: parsed.flatMap((row) =>
+      row.type === 'account_notice' && row.roomId !== null ? [row.roomId] : [],
+    ),
     invitationIds: parsed.flatMap((row) =>
       row.type === 'group_invited' ? [row.invitationId] : [],
     ),
@@ -791,6 +804,7 @@ export async function loadPushRows(
           subjectType: row.subjectType,
           suspendedReason: row.notice === 'suspended' ? suspendedReason : null,
           person,
+          roomName: row.roomId === null ? null : (chats.noticeRooms.get(row.roomId) ?? null),
         });
         continue;
       }
