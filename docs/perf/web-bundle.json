@@ -40,6 +40,7 @@
     "settings/blocked",
     "settings/calendar",
     "settings/delete-account",
+    "settings/devices",
     "settings/export",
     "settings/index",
     "settings/issues",
@@ -376,6 +377,11 @@
       "question": "D-822",
       "note": "grew with added official source-cadences URLs"
     },
+    "settings/devices": {
+      "bytes": 550000,
+      "date": "2027-01-01",
+      "question": "D-822"
+    },
     "settings/export": {
       "bytes": 660000,
       "date": "2026-12-30",
@@ -667,6 +673,12 @@
       "common": 132237,
       "route": 567,
       "total": 636486
+    },
+    "settings/devices": {
+      "entry": 467377,
+      "common": 76255,
+      "route": 753,
+      "total": 544385
     },
     "settings/export": {
       "entry": 503682,
