@@ -13,8 +13,8 @@ export const errors = {
   unavailable: "This isn't available right now. Try again in a few minutes.",
   signature_invalid: "We couldn't verify this request. Try again.",
   unauthenticated: 'Your session has ended. Sign in again.',
-  session_closed: 'You were signed out. Sign in again.',
-  session_closed_way_removed: 'You were signed out because a way to sign in was removed.',
+  session_closed: 'You were logged out. Sign in again.',
+  session_closed_way_removed: 'You were logged out because a way to sign in was removed.',
   forbidden: "You don't have access to this.",
   origin_rejected:
     'This request was blocked to keep your account safe. Reload the page and try again.',
