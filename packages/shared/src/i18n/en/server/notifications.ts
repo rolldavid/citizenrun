@@ -460,7 +460,7 @@ export const notifications = {
     },
     workerAwayAtStart: {
       subject: '[{{appName}} {{env}}] The database started again while the worker was away',
-      body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. If it was put back from a backup, private chats may be open all the same: close them, and run reconcile.js with --since no later than that time, as the runbook for a restore says. If it only started again, there is nothing to do.',
+      body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. If it was put back from a backup, private chats are open all the same: stop the API and the admin service, run reconcile.js with --apply and a --since no later than that time, and start them again, as the runbook for a restore says. If it only started again, there is nothing to do.',
     },
     storeKeyChanged: {
       subject:

@@ -836,6 +836,36 @@ describe('restore reconciliation', () => {
     expect((await postRow(fixture.p3))?.status).toBe('removed');
   });
 
+  it('opens what was in use since a backup from before it was opened, and leaves the rest', async () => {
+    const db = getTestDb();
+    const parts = ['protected_chats', 'protected_files', 'protected_groups'];
+    const on = async () =>
+      (
+        await db.execute<{ key: string }>(
+          sql`select key from app_flags where key = any(${sql.param(parts)}::text[]) and enabled order by key`,
+          'objects',
+        )
+      ).map(({ key }) => key);
+    const testBoss = await boss();
+    const store = createReconcileStore({
+      ...{ db, boss: testBoss, enqueue: createEnqueue(testBoss), checks: fakeSignatureChecks },
+    });
+    expect(await on()).toEqual([]);
+    expect(await store.openUsedParts({ chats: false, files: false })).toEqual({
+      ...{ protected_chats: 'off', protected_files: 'off', protected_groups: 'not_known' },
+    });
+    expect(await on()).toEqual([]);
+    expect(await store.openUsedParts({ chats: true, files: false })).toEqual({
+      ...{ protected_chats: 'turned_on', protected_files: 'off', protected_groups: 'not_known' },
+    });
+    expect(await on()).toEqual(['protected_chats']);
+    await db.execute(sql`update app_flags set enabled = true where key = 'protected_groups'`);
+    expect(await store.openUsedParts({ chats: true, files: true })).toEqual({
+      ...{ protected_chats: 'on', protected_files: 'turned_on', protected_groups: 'on' },
+    });
+    expect(await on()).toEqual(parts);
+  });
+
   it('the output names nobody', async () => {
     const fixture = await buildFixture();
     await writeAllEntries(fixture);

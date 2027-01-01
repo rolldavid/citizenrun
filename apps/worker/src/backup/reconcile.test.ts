@@ -170,6 +170,15 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
       record('removePostForMissingMedia', postId, apply);
       return Promise.resolve(true);
     },
+    openUsedParts(used) {
+      record('openUsedParts', used);
+      const turned = (is: boolean) => (is ? 'turned_on' : 'off');
+      return Promise.resolve({
+        protected_chats: turned(used.chats),
+        protected_files: turned(used.files),
+        protected_groups: 'not_known',
+      });
+    },
     leaveEarlyMedia(apply) {
       record('leaveEarlyMedia', apply);
       return Promise.resolve(0);
@@ -192,6 +201,10 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
     mediaExists(key) {
       record('mediaExists', key);
       return Promise.resolve(world.objects.has(key));
+    },
+    hasSealedFile() {
+      record('hasSealedFile');
+      return Promise.resolve([...world.objects].some((key) => key.startsWith('sealed/')));
     },
     listTrashDates() {
       record('listTrashDates');
@@ -793,7 +806,8 @@ describe('runReconcile', () => {
     const { calls, lines, run } = harness(emptyWorld());
     const report = await run();
     const options = { since: SINCE, target: 'live', apply: true };
-    expect(calls.at(-1)).toEqual({ fn: 'compareNames', args: [options] });
+    const last = calls.findLast(({ fn }) => !['hasSealedFile', 'openUsedParts'].includes(fn));
+    expect(last).toEqual({ fn: 'compareNames', args: [options] });
     const counts = { changed: 3, caughtUp: 1, behind: 1, refused: 0 };
     expect(report.keyLog).toEqual(counts);
     expect(JSON.parse(lines.at(-3) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
@@ -844,6 +858,36 @@ describe('runReconcile', () => {
       store.settleChats = () => Promise.reject(new Error('no'));
       await expect(run({ acceptMissing: true })).rejects.toMatchObject({ step: 7 });
       expect(accepted).toEqual([]);
+    });
+
+    it('with the switches of what was in use since the backup, and says so in the last line', async () => {
+      const unused = harness(emptyWorld());
+      await unused.run();
+      expect(unused.named('openUsedParts')).toMatchObject([
+        { args: [{ chats: false, files: false }] },
+      ]);
+      const world = emptyWorld();
+      world.objects.add('sealed/one');
+      const { accepted, calls, lines, named, run } = harness(world);
+      await run();
+      // Files are those of private chats, so these were in use as well.
+      expect(named('openUsedParts')).toMatchObject([{ args: [{ chats: true, files: true }] }]);
+      expect(calls.at(-1)?.fn).toBe('openUsedParts');
+      expect(accepted).toEqual([calls.length]);
+      expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({
+        step: 9,
+        switches: {
+          protected_chats: 'turned_on',
+          protected_files: 'turned_on',
+          protected_groups: 'not_known',
+        },
+      });
+    });
+
+    it('turns no switch in a report', async () => {
+      const { named, run } = harness(emptyWorld());
+      await run({ apply: false });
+      expect(named('openUsedParts')).toEqual([]);
     });
 
     it('takes the word of the owner from a flag of its own', () => {
