@@ -6,6 +6,7 @@ import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { useNow } from '@/lib/now';
 import { usePrivateChats } from '@/lib/protected-chats';
+import { useIsSigningInFirst } from '@/lib/sign-in-first';
 import { useIsOnline } from '@/lib/view-models/query';
 
 import type { SettingsPrivateChatsViewModel } from './settings-private-chats.types';
@@ -15,12 +16,14 @@ type Leaving = NonNullable<PlacesReady['leaving']>;
 /** The question before the chats leave this place, and keeping them with a passkey instead. */
 function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk: () => void } {
   const { canMake } = usePasskeyStanding(way);
+  const isSigningIn = useIsSigningInFirst();
   const [state, setState] = useState<Leaving['state'] | null>(null);
   const onAsk = useCallback(() => {
+    way?.prepare();
     setState('resting');
-  }, []);
+  }, [way]);
   const leaving = useMemo((): Leaving | null => {
-    if (state === null || way === null) return null;
+    if (state === null || way === null || isSigningIn) return null;
     return {
       state,
       onCancel: () => {
@@ -51,7 +54,7 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
         );
       },
     };
-  }, [canMake, state, way]);
+  }, [canMake, isSigningIn, state, way]);
   return { leaving, onAsk };
 }
 

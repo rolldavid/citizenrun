@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { useReauth } from '@/features/auth';
+import { useLentReauth, useReauth } from '@/features/auth';
 import type { ReauthViewModel } from '@/features/auth';
 import type { ChatsSeal } from '@/features/sealed';
 import { useMe } from '@/features/system';
@@ -25,6 +25,7 @@ export function useFreshStart({ chats }: OpenChats): {
 } {
   const { me } = useMe();
   const reauth = useReauth();
+  const vm = useLentReauth(reauth);
   const [state, setState] = useState<State | null>(null);
   const { run, openFor } = reauth;
   const isHere = state?.isHere === true;
@@ -49,7 +50,7 @@ export function useFreshStart({ chats }: OpenChats): {
   }, []);
   return {
     onSync,
-    reauth: reauth.vm,
+    reauth: vm,
     sync:
       state === null
         ? null

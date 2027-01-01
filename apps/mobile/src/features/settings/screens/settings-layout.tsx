@@ -1,6 +1,9 @@
 import { usePathname } from 'expo-router';
 import type { JSX, ReactNode } from 'react';
 
+import { SignInFirstLayer } from '@/features/auth';
+import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
+
 import { SettingsListPane, SettingsSplitView } from '../components/settings-split';
 import { useSettingsPanes } from '../components/use-settings-panes';
 import { useSettingsViewModel } from '../view-models/use-settings-view-model';
@@ -21,6 +24,7 @@ export function SettingsLayout({ children }: { children: ReactNode }): JSX.Eleme
   return (
     <SettingsSplitView list={panes === null ? null : <ConnectedListPane />}>
       {children}
+      {CHATS_PASSKEY_OPEN ? <SignInFirstLayer /> : null}
     </SettingsSplitView>
   );
 }

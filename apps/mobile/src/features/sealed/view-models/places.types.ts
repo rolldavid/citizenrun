@@ -39,7 +39,8 @@ export type RemovingPlace = {
   name: PlaceName | { kind: 'passkey'; addedAt: string };
   /** Those that were made on a place: whether each goes too is asked beside it, and is no by itself. */
   passkeys: readonly OwnPasskey[];
-  state: PressState;
+  /** 'cannotThis': the passkey that was touched is none of those that keep the chats. */
+  state: PressState | NoSecret;
   onCancel: () => void;
   /** With the passkeys that go too. */
   onConfirm: (passkeys: readonly string[]) => void;

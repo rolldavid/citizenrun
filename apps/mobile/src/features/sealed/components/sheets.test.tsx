@@ -265,6 +265,13 @@ describe('PlacesPage', () => {
     expect(onConfirm.mock.calls).toEqual([[[]], [['a-passkey']], [[]]]);
   });
 
+  it('says in the question that the passkey that was touched is none of them', async () => {
+    const removing = must(dataOf('placesRemovingPasskey').removing);
+    await draw(pageOf('placesRemovingPasskey', { removing: { ...removing, state: 'cannotThis' } }));
+    expect(screen.getByTestId('unlock.no-secret').textContent).toContain('Try another one.');
+    expect(screen.getByTestId('sealed.remove-confirm')).toBeTruthy();
+  });
+
   it('forgets what was chosen once the question is closed', () => {
     const onConfirm = vi.fn();
     const removing = { ...must(dataOf('placesRemovingPasskey').removing), onConfirm };

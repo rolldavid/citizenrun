@@ -6,6 +6,7 @@ import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { showPrivateChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
+import { lendSignIn, signInFirst } from '@/lib/sign-in-first';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
 import { queryClient } from '@/platform/query-client';
@@ -232,6 +233,48 @@ describe('the page of the places', () => {
     await flush();
     expect(data().removing).toBeNull();
     expect(data().places[1]).toMatchObject({ id: 'phone', isLeaving: true });
+  });
+
+  it('keeps the question where the touch for it is not given, or is of another passkey', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data } = await page(way);
+    act(() => {
+      data().onAskRemove('mine');
+    });
+    expect(way.prepare).toHaveBeenCalled();
+    way.remove.mockResolvedValueOnce('closed').mockResolvedValueOnce('cannotThis');
+    act(() => data().removing?.onConfirm([]));
+    await flush();
+    expect(data().removing?.state).toBe('resting');
+    act(() => data().removing?.onConfirm([]));
+    await flush();
+    expect(data().removing?.state).toBe('cannotThis');
+    expect(data().passkeys.every(({ isLeaving }) => !isLeaving)).toBe(true);
+  });
+
+  it('says of one that is being removed by the word of the encryption alone', async () => {
+    const { data } = await page(chatsPasskey({ keys: { ...keys, leaving: ['mine'] } }));
+    expect(data().passkeys.find(({ id }) => id === 'mine')?.isLeaving).toBe(true);
+  });
+
+  it('stands aside while the person signs in again', async () => {
+    const { data } = await page(chatsPasskey({ keys }));
+    act(() => {
+      data().onAskLeave();
+    });
+    let end: (isSignedIn: boolean) => void = () => undefined;
+    const giveBack = lendSignIn((done) => {
+      end = done;
+    });
+    act(() => {
+      void signInFirst();
+    });
+    expect(data().leaving).toBeNull();
+    act(() => {
+      end(true);
+    });
+    expect(data().leaving).not.toBeNull();
+    giveBack();
   });
 
   it('waits while another place alone may change the list', async () => {

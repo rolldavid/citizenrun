@@ -1,0 +1,86 @@
+import type { PasskeySecret } from '@/platform/passkey';
+
+import type { ProtectedChats, ThisDevice } from './protected-chats';
+
+// What the encryption's client answers about passkeys and the sealed copy of the chats. The version the
+// app has now answers none of it, so each of it may be missing here.
+
+/** `passkey`: its entry on the own list, null for one that is on no list any more. `opens`: the copy. */
+export type PasskeyCheck = { passkey: string | null; opens: boolean };
+
+export type CopyView = {
+  /** Those on the own list. `isChecked`: false for one made here that was not seen to open the copy. */
+  passkeys: readonly {
+    device: string;
+    /** In seconds. */
+    since: number;
+    addedBy: string;
+    isChecked: boolean;
+    /** It was taken off here, and the server has not taken that yet. */
+    isLeaving: boolean;
+  }[];
+  /** Texts of before are still on their way. */
+  isComing: boolean;
+  isBehind: boolean;
+  isDamaged: boolean;
+  /** A new passkey goes on the list only after one of those on it was touched: `checkPasskey` comes first. */
+  needsTouch: boolean;
+};
+
+/**
+ * A secret is of a touch that was proved to the server just before. The client overwrites it as soon as the
+ * encryption has it, so each is good for one question. After `passkey_cancelled` the work may be done all
+ * the same: the page that did it went before it had answered.
+ */
+export type PasskeyQuestions = {
+  copy: (ask: null) => Promise<CopyView>;
+  /** Answers once the people and the chats are here. `gone`: who leaves a full list, or null for the one away longest. */
+  comeBack: (ask: { secret: PasskeySecret; gone: string | null }) => Promise<{
+    /** Null where the one that was touched has left the list meanwhile. */
+    passkey: string | null;
+  }>;
+  /** Puts a passkey on the list, and sees it open the copy. */
+  addPasskey: (ask: { secret: PasskeySecret }) => Promise<PasskeyCheck>;
+  /** For two minutes it also stands beside one change that wants a touch. */
+  checkPasskey: (ask: { secret: PasskeySecret }) => Promise<PasskeyCheck>;
+  removePasskey: (ask: { passkey: string }) => Promise<null>;
+  /** Takes this device off the list; answers when the server has the entry. */
+  leave: (ask: null) => Promise<null>;
+  /** The person has looked at their devices after a return: the others may change the list again. */
+  settleReturn: (ask: null) => Promise<null>;
+  /** Looks at the copy on the server anew. */
+  seeCopy: (ask: null) => Promise<null>;
+};
+
+export type DeviceNow = ThisDevice & {
+  /** The server says that the account has no list, and nobody can check that: the person begins one. */
+  hasNoList?: boolean;
+  /** Another device came back with a passkey: what was pressed here waits until then, and goes by itself. */
+  changesFrom?: number | null;
+  /** The same for starting over. */
+  freshFrom?: number | null;
+  /** That time is over, and starting over wants a new sign-in. */
+  wantsSignIn?: boolean;
+  /** This device came back, and alone changes the list until then. */
+  returned?: { until: number; passkey: string | null } | null;
+};
+
+export type OwnDevice = Awaited<ReturnType<ProtectedChats['devices']>>[number] & {
+  /** In its first days it cannot take off those before it. */
+  isNew?: boolean;
+  isLeaving?: boolean;
+  addedBy?: string | null;
+};
+
+export type ChatsOfPasskeys = ProtectedChats & PasskeyQuestions;
+
+/** Whether this version of the client answers about passkeys. */
+export function asksPasskeys(chats: ProtectedChats): chats is ChatsOfPasskeys {
+  return 'comeBack' in chats;
+}
+
+/** The code the encryption failed with, or null. */
+export function codeOf(error: unknown): string | null {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' ? code : null;
+}
