@@ -69,9 +69,32 @@ const forChats = (): AuthenticationExtensionsClientInputs => ({
   prf: { eval: { first: new TextEncoder().encode(CHATS_INPUT) } },
 });
 
-/** Takes the secret out of what the browser answered, and wipes what is left of it there. */
-function secretOf(credential: PublicKeyCredential): ChatsSecret | null {
-  const first = credential.getClientExtensionResults().prf?.results?.first;
+/** What the extensions answered; nothing where a password manager fails to say it. */
+function extrasOf(credential: PublicKeyCredential): AuthenticationExtensionsClientOutputs {
+  try {
+    return credential.getClientExtensionResults();
+  } catch {
+    return {};
+  }
+}
+
+/** Whether the bytes stand in one of the fields that go to the server. */
+function isWrittenIn(bytes: Uint8Array, fields: readonly (ArrayBuffer | null)[]): boolean {
+  return fields.some((field) => {
+    const all = new Uint8Array(field ?? new ArrayBuffer(0));
+    return all.some((_, from) => bytes.every((byte, index) => all[from + index] === byte));
+  });
+}
+
+/**
+ * Takes the secret out of what the browser answered, and wipes what is left of it there. 'sent': the
+ * answer for the server has it as well, and so must not go.
+ */
+function secretOf(
+  credential: PublicKeyCredential,
+  fields: readonly (ArrayBuffer | null)[],
+): ChatsSecret | 'sent' | null {
+  const first = extrasOf(credential).prf?.results?.first;
   if (first === undefined) return null;
   const given = ArrayBuffer.isView(first)
     ? new Uint8Array(first.buffer, first.byteOffset, first.byteLength)
@@ -79,7 +102,17 @@ function secretOf(credential: PublicKeyCredential): ChatsSecret | null {
   const output = Uint8Array.from(given);
   given.fill(0);
   if (output.length !== SECRET_BYTES) return null;
-  return new ChatsSecret({ type: 'prf', credential: credential.id, output });
+  if (isWrittenIn(output, fields)) {
+    output.fill(0);
+    return 'sent';
+  }
+  const secret = new ChatsSecret({ type: 'prf', credential: credential.id, output });
+  const drop = (): void => {
+    secret.drop();
+  };
+  // The browser may keep the page for the way back, and everything in it.
+  window.addEventListener('pagehide', drop, { once: true });
+  return secret;
 }
 
 type Refused = { kind: 'closed' | 'here' | 'failed' };
@@ -132,7 +165,7 @@ function madeOf(made: PublicKeyCredential): Extract<MadePasskey, { kind: 'made' 
         transports: transportsOf(response),
       },
     },
-    givesSecret: made.getClientExtensionResults().prf?.enabled ?? null,
+    givesSecret: extrasOf(made).prf?.enabled ?? null,
   };
 }
 
@@ -153,7 +186,9 @@ async function makeForChats(
 ): Promise<MadeForChats> {
   const made = await create(request, username, forChats());
   if ('kind' in made) return made;
-  const secret = secretOf(made);
+  const { clientDataJSON, attestationObject } = made.response as AuthenticatorAttestationResponse;
+  const secret = secretOf(made, [clientDataJSON, attestationObject]);
+  if (secret === 'sent') return { kind: 'failed' };
   const answer = madeOf(made);
   return { ...answer, givesSecret: secret === null ? answer.givesSecret : true, secret };
 }
@@ -218,7 +253,11 @@ async function touchForChats(
   { quietly = false }: { quietly?: boolean } = {},
 ): Promise<TouchedForChats> {
   const touched = await ask(request, quietly, forChats());
-  return 'kind' in touched ? touched : { ...touchedOf(touched), secret: secretOf(touched) };
+  if ('kind' in touched) return touched;
+  const { clientDataJSON, authenticatorData, signature, userHandle } =
+    touched.response as AuthenticatorAssertionResponse;
+  const secret = secretOf(touched, [clientDataJSON, authenticatorData, signature, userHandle]);
+  return secret === 'sent' ? { kind: 'failed' } : { ...touchedOf(touched), secret };
 }
 
 /** Tells the password manager something, where the browser can; what it answers is nobody's concern. */

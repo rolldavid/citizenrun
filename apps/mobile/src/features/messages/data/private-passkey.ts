@@ -136,13 +136,12 @@ export function createPrivatePasskey({
     { secret }: Pick<Given, 'secret'>,
     ask: (secret: PasskeySecret) => Promise<Answer>,
   ): Promise<Answer> {
-    if (!isStillHere()) secret.drop();
-    const given = secret.take();
-    if (given === null) throw new Error('generic');
     try {
+      const given = isStillHere() ? secret.take() : null;
+      if (given === null) throw new Error('generic');
       return await ask(given);
     } finally {
-      if (given.type === 'prf') given.output.fill(0);
+      secret.drop();
     }
   }
 

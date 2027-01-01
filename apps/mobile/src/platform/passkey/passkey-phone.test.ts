@@ -34,7 +34,9 @@ function phone(windows: Partial<PhoneWindows> = {}) {
   const make = vi.fn<PhoneWindows['makePasskey']>(() =>
     Promise.resolve({ answer: MADE, secret: null, canGiveSecret: true }),
   );
-  return { ask, make, passkey: phonePasskey({ askPasskey: ask, makePasskey: make, ...windows }) };
+  const forget = vi.fn<PhoneWindows['forgetPasskey']>(() => Promise.resolve());
+  const all = { askPasskey: ask, makePasskey: make, forgetPasskey: forget, ...windows };
+  return { ask, make, forget, passkey: phonePasskey(all) };
 }
 
 const refusing = (code: string) => () => Promise.reject(Object.assign(new Error(SECRET), { code }));
@@ -104,13 +106,43 @@ describe('a phone', () => {
     expect(touched.secret?.take()).toBeNull();
   });
 
-  it('drops the name of the secret in the ordinary ways', async () => {
-    const { passkey } = phone({
+  it('asks for a secret only for the chats', async () => {
+    const { ask, make, passkey } = phone();
+    await passkey.touch(REQUEST);
+    await passkey.touchForChats(REQUEST);
+    await passkey.make(REQUEST, null);
+    await passkey.makeForChats(REQUEST, null);
+    expect([...ask.mock.calls, ...make.mock.calls].map(([, isForChats]) => isForChats)).toEqual([
+      false,
+      true,
+      false,
+      true,
+    ]);
+  });
+
+  it('has the module forget it once it is dropped, before or after it was taken', async () => {
+    const { forget, passkey } = phone();
+    const [dropped, taken] = [
+      await passkey.touchForChats(REQUEST),
+      await passkey.touchForChats(REQUEST),
+    ];
+    if (!('secret' in dropped) || !('secret' in taken)) throw new Error('no secret');
+    dropped.secret?.drop();
+    expect(taken.secret?.take()).toEqual(HELD);
+    expect(forget).toHaveBeenCalledTimes(1);
+    forget.mockRejectedValueOnce(new Error('no module'));
+    taken.secret?.drop();
+    expect(forget.mock.calls).toEqual([[HELD.id], [HELD.id]]);
+  });
+
+  it('drops the secret in the ordinary ways, should there be one', async () => {
+    const { passkey, forget } = phone({
       makePasskey: () => Promise.resolve({ answer: MADE, secret: HELD, canGiveSecret: false }),
     });
     const answers = [await passkey.touch(REQUEST), await passkey.make(REQUEST, null)];
     for (const one of answers) expect(one).not.toHaveProperty('secret');
     expect(JSON.stringify(answers)).not.toContain(HELD.id);
+    expect(forget).toHaveBeenCalledTimes(2);
     // The system says no more than that it does not know.
     expect(answers[1]).toMatchObject({ kind: 'made', givesSecret: null });
   });
@@ -126,11 +158,12 @@ describe('a phone', () => {
   });
 
   it('fails on an answer that is none, and opens no window for a quiet look', async () => {
-    const { ask, passkey } = phone({
+    const { ask, forget, passkey } = phone({
       makePasskey: () =>
         Promise.resolve({ answer: `{"id":"${SECRET}"}`, secret: HELD, canGiveSecret: true }),
     });
     expect(await passkey.makeForChats(REQUEST, null)).toEqual({ kind: 'failed' });
+    expect(forget).toHaveBeenCalledWith(HELD.id);
     expect(await passkey.touch(REQUEST, { quietly: true })).toEqual({ kind: 'closed' });
     expect(ask).not.toHaveBeenCalled();
   });
