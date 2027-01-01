@@ -663,7 +663,18 @@ describe('the other places of the chats', () => {
     act(() => card().removing?.onConfirm([]));
     await flush();
     expect(way.remove.mock.calls).toEqual([[['later']]]);
-    expect(card().state).toBe('removed');
+    // It is on the list for as long as the list says so.
+    expect(card()).toMatchObject({ state: 'leaving', waitsUntil: null });
+    const until = new Date(Date.now() + 1_800_000).toISOString();
+    act(() => {
+      const { keys } = keysOf(HERE, LATER);
+      way.become({ keys: { ...keys, leaving: ['later'], only: { until, isThis: false } } });
+    });
+    expect(card()).toMatchObject({ state: 'leaving', waitsUntil: until });
+    act(() => {
+      way.become(keysOf(HERE));
+    });
+    expect(card()).toMatchObject({ state: 'removed', waitsUntil: null });
     act(() => {
       card().onClose();
     });
@@ -674,6 +685,41 @@ describe('the other places of the chats', () => {
     const way = chatsPasskey(keysOf(HERE, { ...LATER, addedBy: 'here' }));
     const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
     expect(data().seal?.card).toBeNull();
+  });
+
+  it('say once that what was sent before they came back may be missing, after the question about the other places', async () => {
+    storageFake.reset();
+    const way = chatsPasskey(backKeys(HERE, PHONE, USED));
+    const open = privateChats(FIXTURE_USER_ID);
+    const hook = await mount(open, INBOX, way);
+    const said = () => ready(hook.result.current.vm).seal?.missing;
+    expect(hook.result.current.stillYours?.open).toBe(true);
+    expect(said()).toBeNull();
+    act(() => hook.result.current.stillYours?.onClose());
+    await flush();
+    expect(said()).toMatchObject({ isAway: true });
+    // It is still said where the hour is over and the page was loaded anew.
+    hook.unmount();
+    act(() => {
+      way.become(keysOf(HERE, PHONE, USED));
+    });
+    const data = await render(open, INBOX, way);
+    expect(data().seal?.missing).toMatchObject({ isAway: true });
+    act(() => data().seal?.missing?.onClose());
+    expect(data().seal?.missing).toBeNull();
+    expect((await render(open, INBOX, way))().seal?.missing).toBeNull();
+  });
+
+  it('say that beside no other card', async () => {
+    storageFake.reset();
+    const way = chatsPasskey(backKeys(HERE, USED));
+    const data = await render(privateChats(FIXTURE_USER_ID), INBOX, way);
+    expect(data().seal?.missing).toMatchObject({ isAway: true });
+    act(() => {
+      way.become(keysOf(HERE, LATER));
+    });
+    expect(data().seal?.card).toMatchObject({ kind: 'added' });
+    expect(data().seal?.missing).toBeNull();
   });
 });
 

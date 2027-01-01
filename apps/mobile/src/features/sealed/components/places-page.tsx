@@ -39,7 +39,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const { title, hasPasskey } = shown;
   const { state, isBehind, onCancel, onKeep, onConfirm, onHere = null } = shown.leaving;
   const isOpen = asked !== null;
-  if (onHere !== null && (state === 'waits' || state === 'failed')) {
+  if (onHere !== null && (state === 'refused' || state === 'failed')) {
     return (
       <Dialog
         open={isOpen}
@@ -62,7 +62,11 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
           },
         ]}
         testID="sealed.here-dialog"
-      />
+      >
+        {isBehind && hasPasskey ? (
+          <Notice kind="warning" text={t('places:behind')} testID="sealed.here-behind" />
+        ) : null}
+      </Dialog>
     );
   }
   if (!hasPasskey && onKeep !== null) {

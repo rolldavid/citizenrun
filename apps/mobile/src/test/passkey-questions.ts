@@ -108,6 +108,10 @@ export function chatsWithPasskeys(
       return null;
     }),
     leave: vi.fn<PasskeyQuestions['leave']>(() => Promise.resolve(null)),
+    stay: vi.fn<PasskeyQuestions['stay']>(() => {
+      now.devices = now.devices.map((one) => (one.isThis ? { ...one, isLeaving: false } : one));
+      return Promise.resolve({ isLeaving: false });
+    }),
     settleReturn: vi.fn<PasskeyQuestions['settleReturn']>(() => {
       now.device = { ...now.device, returned: null };
       return Promise.resolve(null);
