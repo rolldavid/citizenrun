@@ -146,6 +146,7 @@ export const errors = {
   members_changed: 'This chat has changed. It is sent again by itself.',
   list_changed: 'This chat has changed. It is sent again by itself.',
   list_ahead: 'Check the date and time, then try again.',
+  clock_wrong: 'Check the date and time, then try again.',
   list_full:
     'This account has changed its devices too often. You can still remove devices, or set up private chats again.',
   state_old: "This chat can't be opened here right now.",

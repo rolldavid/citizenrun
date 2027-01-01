@@ -511,6 +511,7 @@ const askChatRejoinRoute = protectedRoute({
   body: wire.ProtectedRejoinBodySchema,
   errors: [
     'signature_invalid',
+    'clock_wrong',
     'device_not_active',
     'device_not_in_chat',
     'not_found',

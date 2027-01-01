@@ -21,4 +21,5 @@ export type ProtectedPeoplePeopleItem = {
   devices: string[];
   absent: string[];
   isClosed: boolean;
+  isSuspended?: boolean;
 };

@@ -62,6 +62,11 @@ describe('devices', () => {
     );
   });
 
+  it('hear that the clock is wrong for a package whose time is over', async () => {
+    const ann = await TestPhone.ready(testApp);
+    await refused(await ann.post('/chat-devices/packages', ann.packages(1, -1)), 'clock_wrong');
+  });
+
   it('come onto the list by a code, together with their place in the own chat', async () => {
     const ann = await TestPhone.ready(testApp);
     const { tablet, path, offer, own, answer } = await asking(ann);

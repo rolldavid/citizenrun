@@ -35,6 +35,13 @@ const enter = (entry: string): Promise<TestResponse> =>
 const codeOf = async (response: TestResponse): Promise<string> =>
   (await response.json<{ error: { code: string } }>()).error.code;
 
+/** The key by which the phone signs, as its first entry says it. */
+function phoneKey(): Uint8Array {
+  const entries = vectors.entries.slice(0, 1).map((entry) => Buffer.from(entry, 'hex'));
+  const list = signatureChecks.checkList(vectors.account, entries, vectors.time);
+  return Buffer.from(list.devices[0]?.signatureKey ?? '', 'hex');
+}
+
 describe('real signatures over the routes', () => {
   it('let the first device in, and take a package that is its own', async () => {
     const [first = ''] = vectors.entries;
@@ -49,6 +56,18 @@ describe('real signatures over the routes', () => {
     const refused = await post('/chat-devices/packages', given(damaged.toString('base64url')));
     expect(await codeOf(refused)).toBe('signature_invalid');
     expect((await post('/chat-devices/packages', given(wire(vectors.package)))).status).toBe(200);
+  });
+
+  it('refuse a package of their own by the clock of the server, before its time and after it', () => {
+    const owner = { account: vectors.account, device: vectors.phone, signatureKey: phoneKey() };
+    const bytes = Buffer.from(vectors.package, 'hex');
+    const at = (days: number) => () => {
+      signatureChecks.checkPackage(owner, bytes, vectors.time + days * 86_400);
+    };
+    expect(at(0)).not.toThrow();
+    for (const days of [-3, 90]) {
+      expect(at(days)).toThrow(expect.objectContaining({ code: 'clock_wrong' }));
+    }
   });
 
   it('refuse a list that was changed, or that begins with a later entry', async () => {
