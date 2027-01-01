@@ -5,7 +5,7 @@ import { writeMeToCache } from '@/features/system';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import type { DeviceNow } from '@/lib/chats-questions';
 import { askWithSignIn, lockedChats } from '@/lib/chats-unlock';
-import type { DeviceState } from '@/lib/protected-chats';
+import type { DeviceState, OpenChats } from '@/lib/protected-chats';
 import { resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
@@ -81,7 +81,7 @@ function ready(vm: InboxViewModel): InboxReady {
 /** Whoever has one passkey and no other way in. */
 const ONE_PASSKEY = fixtureMe({ email: null, signInMethods: [], passkeyCount: 1 });
 let me = fixtureMe();
-async function mount(open: ReturnType<typeof privateChats>, input = INBOX, way?: ChatsPasskey) {
+async function mount(open: OpenChats, input = INBOX, way?: ChatsPasskey) {
   writeMeToCache(queryClient.get(), me);
   const hook = renderHookWithClient(() => useSealedInboxViewModel(input, open, FRESH, way));
   await flush();
@@ -250,6 +250,18 @@ describe('the chats with what this device holds', () => {
     expect(onSync.mock.calls).toEqual([[true]]);
     act(() => data().seal?.card?.onClose());
     expect(data().seal?.card).toBeNull();
+  });
+
+  it('tells first that the chats were started fresh, and then the way on', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    open.now.device = { ...open.now.device, state: 'new', hasOthers: true };
+    const onTold = vi.fn();
+    const data = await render({ ...open, place: 'elsewhere', startedFresh: { onTold } });
+    expect(data().seal?.card?.kind).toBe('wasReplaced');
+    act(() => data().seal?.card?.onClose());
+    expect(onTold).toHaveBeenCalledTimes(1);
+    const after = await render({ ...open, place: 'elsewhere', startedFresh: null });
+    expect(after().seal?.card?.kind).toBe('sync');
   });
 
   it('tells once that other devices were named for the account, when it is over', async () => {
