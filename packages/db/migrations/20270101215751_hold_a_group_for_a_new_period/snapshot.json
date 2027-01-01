@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "6c425e56-fd28-44b1-becd-ed20f2afc528",
+  "prevIds": [
+    "b348d24c-6069-46ef-8bdc-10fa202b7d61"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_people",
+        "moved"
+      ],
+      "writes": [
+        "s|col|public.chat_people.moved",
+        "n|col|public.chat_people.moved",
+        "e|col|public.chat_people.moved"
+      ],
+      "reads": [
+        "n|tbl|public.chat_people",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "held_for"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.held_for",
+        "n|col|public.chat_queues.held_for",
+        "e|col|public.chat_queues.held_for"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "chat_queues",
+        "held_since"
+      ],
+      "writes": [
+        "s|col|public.chat_queues.held_since",
+        "n|col|public.chat_queues.held_since",
+        "e|col|public.chat_queues.held_since"
+      ],
+      "reads": [
+        "n|tbl|public.chat_queues",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_people",
+        "name": "moved",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "held_for",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "chat_queues",
+        "name": "held_since",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

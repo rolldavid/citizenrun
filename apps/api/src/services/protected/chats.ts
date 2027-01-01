@@ -13,7 +13,12 @@ import {
   readQueues,
   removeText,
 } from '@citizenrun/messaging/server/protected';
-import type { ActiveDevice, ChatOf, QueueOfDevice } from '@citizenrun/messaging/server/protected';
+import type {
+  ActiveDevice,
+  ChatOf,
+  QueueOfDevice,
+  StartIn,
+} from '@citizenrun/messaging/server/protected';
 import * as wire from '@citizenrun/messaging/schemas/protected';
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -26,7 +31,7 @@ import { canStartConversation } from '../messages/lookup.ts';
 import { decideNewPair } from '../messages/start.ts';
 import { bytesOf, changeIn, idOf, startIn, textIn, textOf } from './bytes.ts';
 import { requireDevice } from './devices.ts';
-import { countInChat, movesSomebody } from './limits.ts';
+import { countInChat, countTextInGroup, movesSomebody } from './limits.ts';
 import { noteArrived, refuseFilesInRequest } from './files.ts';
 import { groupsOpen, protectedOf } from './host.ts';
 import { deviceIdOf } from './own-device.ts';
@@ -246,7 +251,7 @@ export async function startChat(
         now,
       });
       if (!started.ok && started.code !== 'exists') {
-        throw refusedInChat(started.code, now);
+        throw refusedInChat(started, now);
       }
       await refuseFilesInRequest(tx, started.queue.id, files);
       await noteTextTime(tx, started.queue.id);
@@ -288,7 +293,8 @@ export async function startPeriod(
 ): Promise<ProtectedQueue> {
   const queueId = idOf(id);
   const files = body.text?.files ?? [];
-  return writeProtected(
+  const late: { start?: StartIn } = {};
+  const begun = writeProtected(
     deps,
     async (tx, now) => {
       const device = await requireDevice(tx, viewer);
@@ -301,7 +307,10 @@ export async function startPeriod(
         now,
       });
       if (!started.ok) {
-        throw refusedInChat(started.code, now);
+        if (started.code === 'epoch_over') {
+          late.start = start;
+        }
+        throw refusedInChat(started, now);
       }
       await refuseFilesInRequest(tx, queueId, files);
       const of = { chat: queueId, userId: viewer.userId, what: 'period' } as const;
@@ -318,6 +327,28 @@ export async function startPeriod(
       },
     },
   );
+  try {
+    return await begun;
+  } catch (error) {
+    if (late.start !== undefined) {
+      await holdForStart(deps, viewer, queueId, late.start);
+    }
+    throw error;
+  }
+}
+
+/** In a transaction of its own, for the one that refused the start is taken back. */
+async function holdForStart(
+  deps: Deps,
+  viewer: Viewer,
+  queueId: string,
+  start: StartIn,
+): Promise<void> {
+  const now = deps.clock.now();
+  await deps.db.transaction(async (tx) => {
+    const device = await requireDevice(tx, viewer);
+    await protectedOf(deps, viewer.userId).holdForStart(tx, { queueId, device, start, now });
+  });
 }
 
 export async function sendText(
@@ -339,9 +370,11 @@ export async function sendText(
         now,
       });
       if (!stored.ok) {
-        throw refusedInChat(stored.code, now);
+        throw refusedInChat(stored, now);
       }
       await refuseFilesInRequest(tx, queueId, body.files);
+      const of = { chat: queueId, userId: viewer.userId, bytes: text.envelope.length };
+      await countTextInGroup(tx, deps.keyRing, of, now);
       await noteTextTime(tx, queueId);
       return { place: stored.place, createdAt: stored.createdAt.toISOString() };
     },
@@ -375,7 +408,7 @@ export async function sendChange(
         now,
       });
       if (!stored.ok) {
-        throw refusedInChat(stored.code, now);
+        throw refusedInChat(stored, now);
       }
       // One that had to come, because a list of devices moved, is never refused for its number: there are
       // no more of them than entries on the lists.
@@ -491,7 +524,7 @@ export async function markRead(
     const input = { queueId: idOf(id), accountId: viewer.userId, message, now };
     const noted = await protectedOf(deps).noteRead(tx, input);
     if (!noted.ok) {
-      throw refusedInChat(noted.code, now);
+      throw refusedInChat(noted, now);
     }
   });
 }
@@ -508,7 +541,7 @@ export async function clearChat(
     const input = { queueId: idOf(id), accountId: viewer.userId, place, now };
     const cleared = await protectedOf(deps).clearChat(tx, input);
     if (!cleared.ok) {
-      throw refusedInChat(cleared.code, now);
+      throw refusedInChat(cleared, now);
     }
     await noteClearedTime(tx, input.queueId, input.accountId);
   });
@@ -519,7 +552,7 @@ export async function readChatPeople(
   deps: Deps,
   viewer: Viewer,
   id: string,
-  known: number | undefined,
+  { known, only }: { known?: number | undefined; only?: 'moved' | undefined },
 ): Promise<ProtectedPeople> {
   const queueId = idOf(id);
   await countRead(deps, viewer, [queueId]);
@@ -528,7 +561,7 @@ export async function readChatPeople(
   if ((await readQueueOfDevice(deps.db, input)) === null) {
     throw new ApiError('not_found');
   }
-  const asked = { viewer: viewer.userId, now: deps.clock.now() };
+  const asked = { viewer: viewer.userId, now: deps.clock.now(), onlyMoved: only === 'moved' };
   const answer = await readPeople(deps.db, queueId, known ?? null, asked);
   if (answer === null) {
     return null;
@@ -610,7 +643,7 @@ export async function askAgain(
         if ((await peopleAmong(tx, { queueId, people })).length === 0) {
           throw new ApiError('not_found');
         }
-        throw refusedInChat(asked.code, now);
+        throw refusedInChat(asked, now);
       }
       // Asking again before anybody took it in gives the others nothing new to do.
       if (!wasAsking) {

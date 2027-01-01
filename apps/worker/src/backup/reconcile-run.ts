@@ -199,6 +199,11 @@ export interface ReconcileStore {
    * one transaction and once: null when it was done for this `since` before.
    */
   settleChats(since: Date, apply: boolean): Promise<SettledChats | null>;
+  /**
+   * Turns the switches of private chats on that the backup has off, where something outside it says they were in
+   * use since (D-1260). For groups nothing does.
+   */
+  openUsedParts(used: { chats: boolean; files: boolean }): Promise<PartSwitches>;
   /** post_media rows of posts with status live or held, in id order after `after`. */
   scanLiveMedia(
     after: string | null,
@@ -212,6 +217,12 @@ export interface ReconcileStore {
   leaveEarlyMedia(apply: boolean): Promise<number>;
 }
 
+/** `on`: before too. `off`: nothing says that it was in use. `not_known`: nothing could say it. */
+export type PartSwitches = Record<
+  'protected_chats' | 'protected_files' | 'protected_groups',
+  'on' | 'turned_on' | 'off' | 'not_known'
+>;
+
 export type ReplayListPrefix =
   | 'replay/deletions/'
   | 'replay/moderation/'
@@ -223,6 +234,7 @@ export interface ReconcileObjects {
   listReplayKeys(prefix: ReplayListPrefix): AsyncIterable<string>; // backups bucket
   readReplayObject(key: string): Promise<unknown>; // parsed JSON
   mediaExists(key: string): Promise<boolean>; // HeadObject on media
+  hasSealedFile(): Promise<boolean>; // an encrypted file of a private chat in media
   listTrashDates(): Promise<string[]>; // YYYY-MM-DD, newest first
   copyFromTrash(trashKey: string, key: string): Promise<void>; // CopyObject inside media
 }
@@ -233,7 +245,7 @@ export type ReconcileDeps = {
   keys: KeyRing;
   /** Compares the names of the key log with the restored database; null without a key log. */
   compareNames: (options: ReconcileOptions) => Promise<ComparedNames | null>;
-  /** Lets private chats open on this database, as far as their switches do. */
+  /** Lets private chats open on this database. */
   acceptDatabase: () => Promise<void>;
   /** When the restored database last counted its mark, null for one that never did. */
   lastCounted: () => Promise<Date | null>;
@@ -835,10 +847,14 @@ export async function runReconcile(
       options.apply &&
       options.target === 'live' &&
       (isWhole(report) || options.acceptMissing === true);
+    let switches: PartSwitches | null = null;
     if (chatsMayOpen) {
+      const files = await deps.objects.hasSealedFile();
+      const chats = files || report.deviceLists.entries > 0;
+      switches = await deps.store.openUsedParts({ chats, files });
       await deps.acceptDatabase();
     }
-    deps.log.info('reconcile.step', { step: 9, chatsMayOpen });
+    deps.log.info('reconcile.step', { step: 9, chatsMayOpen, switches });
   } catch (error) {
     throw new ReconcileStepError(step, errorClassOf(error));
   }

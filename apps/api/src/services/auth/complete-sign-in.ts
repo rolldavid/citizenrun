@@ -1,5 +1,7 @@
 import type { Context } from 'hono';
+import { holdStoresOfYes } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
+import { carryStores } from '@citizenrun/messaging/server/protected';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { Confirms, SessionInfo } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
@@ -43,8 +45,12 @@ export async function finishSignIn(
     userId: input.userId,
     adminEmails: input.adminEmails,
   });
-  if (input.carriedSessionId !== null) {
-    await deleteSession(tx, input.carriedSessionId, { enqueue });
+  const from = input.carriedSessionId;
+  const had = from === null ? null : await holdStoresOfYes(tx, from);
+  const isSame = had?.accountId === input.userId;
+  if (from !== null) {
+    // Somebody else who signs in over it has signed the first one out there.
+    await deleteSession(tx, from, { isLeft: !isSame, enqueue });
   }
   const session = await createSession(tx, {
     userId: input.userId,
@@ -54,6 +60,9 @@ export async function finishSignIn(
   });
   const { userId, way, confirms, now } = input;
   const { sessionId } = session;
+  if (from !== null && had !== null && isSame) {
+    await carryStores(tx, { ...had, from, to: sessionId, now });
+  }
   const since = await noteWay(tx, { userId, sessionId, way, confirms, now });
   await answerWaitingWayIn(deps, tx, { userId, sessionId, since, now });
   return { session, promoted };

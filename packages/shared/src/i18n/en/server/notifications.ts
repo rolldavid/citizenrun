@@ -468,11 +468,12 @@ export const notifications = {
     },
     workerAwayAtStart: {
       subject: '[{{appName}} {{env}}] The database started again while the worker was away',
-      body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. If it was put back from a backup, private chats may be open all the same: close them, and run reconcile.js with --since no later than that time, as the runbook for a restore says. If it only started again, there is nothing to do.',
+      body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. If it was put back from a backup, private chats are open all the same: stop the API and the admin service, run reconcile.js with --apply and a --since no later than that time, and start them again, as the runbook for a restore says. If it only started again, there is nothing to do.',
     },
     storeKeyChanged: {
-      subject: '[{{appName}} {{env}}] A key of the private chats in browsers was changed',
-      body: 'In CHAT_STORE_KEYS the key with the number {{version}} is not the one the server had before. Browsers that keep private chats under it get no answer until the former key is back; nothing in them is deleted. Put the former key back. A new key always gets a number of its own, after the others.',
+      subject:
+        '[{{appName}} {{env}}] A key of the private chats in browsers was changed or is missing',
+      body: 'In CHAT_STORE_KEYS the key with the number {{version}} is missing, or is not the one the server had before. Browsers that keep private chats under it get no answer until the former key is back; nothing in them is deleted. Put the former key back. A new key always gets a number of its own, after the others.',
     },
     keyLogDamaged: {
       subject: '[{{appName}} {{env}}] The key log cannot prove some of its names',

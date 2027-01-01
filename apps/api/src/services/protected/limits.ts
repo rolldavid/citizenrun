@@ -30,6 +30,13 @@ export const MOVES_PER_DAY = 2_000;
 /** Times a day the devices of one person ask in one chat to be taken in again. Each makes work for the others. */
 export const REJOINS_PER_DAY = 10;
 
+/**
+ * Texts one person writes in one group in a day, and their bytes in kilobytes: each goes to all its devices,
+ * and the server cannot say whose one was. Files count where they are sent.
+ */
+export const TEXTS_IN_GROUP_PER_DAY = 2_000;
+export const TEXT_KB_IN_GROUP_PER_DAY = 200 * KB;
+
 /** What a session without a device brings in a day: requests to be let in, for some two hundred codes. */
 export const OFFERED_KB_PER_DAY = KB;
 
@@ -308,24 +315,47 @@ const IN_CHAT_PER_DAY = {
   move: MOVES_PER_DAY,
   period: PERIODS_PER_DAY,
   rejoin: REJOINS_PER_DAY,
+  text: TEXTS_IN_GROUP_PER_DAY,
+  text_kb: TEXT_KB_IN_GROUP_PER_DAY,
 } as const;
 
 /**
  * Counts what a person did in a chat, once it is stored: a change, a new period, asking to be taken in
- * again. The two stand in the
- * counter as one keyed hash, so that it tells nobody who writes where.
+ * again, a text in a group. The two stand in the counter as one keyed hash, so that it tells nobody who
+ * writes where.
  */
 export async function countInChat(
   tx: Tx,
   keyRing: KeyRing,
   of: { chat: string; userId: string; what: keyof typeof IN_CHAT_PER_DAY },
   now: Date,
+  units = 1,
 ): Promise<void> {
   const { chat, userId, what } = of;
   const key = `cm:${keyedHash(keyRing, { kind: 'pair', from: userId, to: chat })}:${what}:1d`;
-  if ((await countWindow(tx, key, '1d', now)) > IN_CHAT_PER_DAY[what]) {
+  if ((await countWindow(tx, key, '1d', now, units)) > IN_CHAT_PER_DAY[what]) {
     throw new ApiError('later', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
+}
+
+/** Counts a text and its bytes for who wrote it, when the chat is a group. */
+export async function countTextInGroup(
+  tx: Tx,
+  keyRing: KeyRing,
+  of: { chat: string; userId: string; bytes: number },
+  now: Date,
+): Promise<void> {
+  const { chat, userId, bytes } = of;
+  // index: chat_queues_pkey
+  const [group] = await tx.execute<{ one: number }>(
+    sql`select 1 as one from chat_queues where id = ${chat}::uuid and kind = 'group'`,
+    'objects',
+  );
+  if (group === undefined) {
+    return;
+  }
+  await countInChat(tx, keyRing, { chat, userId, what: 'text' }, now);
+  await countInChat(tx, keyRing, { chat, userId, what: 'text_kb' }, now, Math.ceil(bytes / KB));
 }
 
 /** Whether a change brings in a device that is outside, or takes out one that is inside. */

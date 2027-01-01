@@ -74,6 +74,7 @@ export {
 } from './admin-actions.ts';
 export {
   endSessions,
+  holdStoresOfYes,
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,
@@ -85,7 +86,6 @@ export {
   outlastsAgeFinding,
   plainIdentity,
   recordLateBan,
-  setOtherStoresAside,
   takesAccountMail,
 } from './accounts/index.ts';
 export {

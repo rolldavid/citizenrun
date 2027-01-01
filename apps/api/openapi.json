@@ -22089,6 +22089,17 @@
                 "isClosed"
               ]
             }
+          },
+          "gone": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -38292,11 +38303,22 @@
             "required": false,
             "name": "known",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "moved"
+              ]
+            },
+            "required": false,
+            "name": "only",
+            "in": "query"
           }
         ],
         "responses": {
           "200": {
-            "description": "Who is in the chat; null when nothing moved since `known`.",
+            "description": "Who is in the chat, or of a group only who moved; null when nothing moved since `known`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -39054,7 +39076,8 @@
           "upload_invalid",
           "request_text_only",
           "uploads_paused",
-          "daily_limit_reached"
+          "daily_limit_reached",
+          "later"
         ],
         "security": [
           {
@@ -39176,7 +39199,7 @@
             }
           },
           "429": {
-            "description": "One of: rate_limited, daily_limit_reached.",
+            "description": "One of: rate_limited, daily_limit_reached, later.",
             "content": {
               "application/json": {
                 "schema": {

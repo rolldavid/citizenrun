@@ -30,7 +30,7 @@ export async function logout(
         .delete(pushTokens)
         .where(and(eq(pushTokens.token, pushToken), eq(pushTokens.userId, session.userId)));
     }
-    await deleteSession(tx, session.sessionId, { enqueue });
+    await deleteSession(tx, session.sessionId, { isLeft: true, enqueue });
   });
 }
 
@@ -40,8 +40,8 @@ export async function logout(
  * session was closed. Where a passkey is the only way back in, it needs a sign-in made for it, which shows
  * that the person has one (D-1251). A new way in that waits ends with them, where this session may end it
  * (D-1257). `keepThis`: all but the one at hand, which needs nothing, and a new way in that waits goes on.
- * `keptStore`: the store of private chats of the browser that asks, which stays as it is; those of the other
- * browsers are set aside either way.
+ * `keptStore`: the store of private chats of the browser that asks, which stays as it is, or else the one of
+ * its session; those of the other browsers are set aside either way (D-1265).
  */
 export function logoutAll(
   deps: Deps,
@@ -70,8 +70,8 @@ export function logoutAll(
     }
     await endWaitingFrom(tx, { userId, sessionId, now });
     await deleteAllSessions(tx, userId, {
-      ...{ isClosed: true, tells: true, keptStore, enqueue: enqueueOf(deps) },
-      actingSessionId: sessionId,
+      ...{ isClosed: true, tells: true, enqueue: enqueueOf(deps) },
+      ...{ keptStore, leftBy: sessionId },
     });
   });
 }
