@@ -1911,7 +1911,7 @@ WHAT RUST ITSELF BRINGS
 ------------------------------------------------------------------------
 
 The Rust standard library 1.101.0
-  Licence: MIT OR Apache-2.0
+  Licence: (MIT OR Apache-2.0) AND Unicode-3.0 AND Apache-2.0 WITH LLVM-exception
   In: every part
   Source: https://github.com/rust-lang/rust/tree/1.101.0/library
   Its tables of characters are under Unicode-3.0, and parts of its compiler runtime come from
