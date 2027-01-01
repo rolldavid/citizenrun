@@ -119,15 +119,16 @@ export async function countWritten(
 /**
  * Counts a large body before it is read, by the length it says: reading costs time, whatever comes of it.
  * As many bytes a day as may be written, in a number of its own, since what is good in it counts there too.
+ * Once the account's is used up, each device still has its part.
  */
 export async function countLargeBody(
   db: Db,
-  userId: string,
+  viewer: Written['viewer'],
   bytes: number,
   now: Date,
 ): Promise<void> {
-  const key = userKey(userId, 'protected_body_kb', '1d');
-  if ((await countWindow(db, key, '1d', now, Math.ceil(bytes / KB))) > WRITTEN_KB_PER_DAY) {
+  const units = Math.ceil(bytes / KB);
+  if (!(await countShared(db, viewer, ['protected_body_kb', units, WRITTEN_KB_PER_DAY], now))) {
     throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
 }
