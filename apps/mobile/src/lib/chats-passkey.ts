@@ -45,14 +45,20 @@ export type PasskeyStanding = {
   copy: { isBehind: boolean; isDamaged: boolean } | null;
 };
 
+/**
+ * The passkey opens nothing and keeps nothing: 'cannotThis' where another one may do, 'cannotHere' where none
+ * does in this browser.
+ */
+export type NoSecret = 'cannotThis' | 'cannotHere';
+
 /** 'closed': the person closed the system's window. Anything that fails rejects. */
 export type ChatsPasskey = {
   /** The same answer until something of it changed. */
   now: () => PasskeyStanding;
   onChange: (listener: () => void) => () => void;
-  make: () => Promise<'made' | 'closed'>;
+  make: () => Promise<'made' | 'closed' | NoSecret>;
   /** Opens the chats here. `passkey`: the entry of the one that was used, where it is known. */
-  open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed'>;
+  open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed' | NoSecret>;
   /** Takes these places and passkeys off the list. */
   remove: (devices: readonly string[]) => Promise<void>;
   /** Takes this place off the list, and the chats with it. */

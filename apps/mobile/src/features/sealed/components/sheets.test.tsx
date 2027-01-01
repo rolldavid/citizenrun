@@ -491,6 +491,18 @@ describe('the small parts', () => {
     expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 1, 0]);
   });
 
+  it('offers to stay instead where no passkey keeps them here', async () => {
+    const [onKeep, onLeave, onClose] = [vi.fn(), vi.fn(), vi.fn()];
+    const asked = { open: true, before: 'signOut', onClose, onKeep, onLeave } as const;
+    await draw(<KeepChatsDialog {...asked} cannot="cannotHere" />);
+    expect(screen.getByRole('alert').textContent).toBe(
+      "Passkeys don't work for private chats here. Try somewhere else.",
+    );
+    expect(screen.queryByTestId('sealed.keep-chats')).toBeNull();
+    press('sealed.keep-cancel');
+    expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([0, 0, 1]);
+  });
+
   it('says how far the file of an export is', async () => {
     await draw(<ExportBlock vm={fixtures.ownExports.making} />);
     expect(text()).toContain('Making the file, 40%');

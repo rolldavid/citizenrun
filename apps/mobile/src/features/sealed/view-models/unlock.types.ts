@@ -1,7 +1,9 @@
+import type { NoSecret } from '@/lib/chats-passkey';
+
 // What the parts round the way into private chats draw. Each gets its state and its callbacks.
 
 /** How a press that opens the system's window stands. Closed again, it is back to resting. */
-export type UnlockState = 'resting' | 'busy' | 'failed';
+export type UnlockState = 'resting' | 'busy' | 'failed' | NoSecret;
 
 /** The sheet at the first private chat somebody starts or accepts. */
 export type EncryptedAsk = {

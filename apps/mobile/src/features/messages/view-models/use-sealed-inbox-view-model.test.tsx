@@ -412,6 +412,8 @@ describe('chats that are locked here', () => {
     expect(await state()).toBe('failed');
     way.open.mockRejectedValueOnce(new Error('no'));
     expect(await state()).toBe('failed');
+    way.open.mockResolvedValueOnce('cannotThis').mockResolvedValueOnce('cannotHere');
+    expect([await state(), await state()]).toEqual(['cannotThis', 'cannotHere']);
   });
 
   it('can be left behind, after a question', async () => {

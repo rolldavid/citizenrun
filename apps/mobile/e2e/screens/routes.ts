@@ -8347,6 +8347,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'chats-encrypted-cannot-this',
+    path: '/dev/screens/chats-encrypted/askCannotThis',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-cannot-here',
+    path: '/dev/screens/chats-encrypted/askCannotHere',
+    auth: 'none',
+  },
+  {
     id: 'chats-encrypted-long-name',
     path: '/dev/screens/chats-encrypted/askLongName',
     auth: 'none',
@@ -8384,6 +8394,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'chats-locked-failed',
     path: '/dev/screens/chats-locked/lockedFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-cannot-this',
+    path: '/dev/screens/chats-locked/lockedCannotThis',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-cannot-here',
+    path: '/dev/screens/chats-locked/lockedCannotHere',
     auth: 'none',
   },
   {

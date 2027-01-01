@@ -1,10 +1,12 @@
 import type { JSX } from 'react';
 
+import type { NoSecret } from '@/lib/chats-passkey';
 import { Dialog } from '@/ui/components/dialog';
 import { Notice } from '@/ui/components/notice';
 
 import { shownFileName } from '../files';
 
+import { NoSecretNotice } from './no-secret-notice';
 import { useSealedT } from './use-sealed-t';
 
 type Asked = { open: boolean; onCancel: () => void; onConfirm: () => void };
@@ -49,6 +51,7 @@ export function KeepChatsDialog({
   before,
   busy = null,
   isFailed = false,
+  cannot = null,
   onClose,
   onKeep,
   onLeave,
@@ -60,6 +63,8 @@ export function KeepChatsDialog({
   busy?: 'keep' | 'leave' | null;
   /** The last press did not go through; both can be pressed again. */
   isFailed?: boolean;
+  /** The passkey that was used keeps no chats. */
+  cannot?: NoSecret | null;
   onClose: () => void;
   /** Makes the passkey; the person stays signed in. */
   onKeep: () => void;
@@ -90,20 +95,30 @@ export function KeepChatsDialog({
           disabled: busy === 'keep',
           testID: 'sealed.keep-leave',
         },
-        {
-          label: t('unlock:keepThem'),
-          variant: 'primary',
-          onPress: onKeep,
-          busy: busy === 'keep',
-          disabled: busy === 'leave',
-          testID: 'sealed.keep-chats',
-        },
+        // Nothing keeps them here: the other way out is to stay.
+        cannot === 'cannotHere'
+          ? {
+              label: t('common:cancel'),
+              variant: 'secondary',
+              onPress: onClose,
+              disabled: busy === 'leave',
+              testID: 'sealed.keep-cancel',
+            }
+          : {
+              label: t('unlock:keepThem'),
+              variant: 'primary',
+              onPress: onKeep,
+              busy: busy === 'keep',
+              disabled: busy === 'leave',
+              testID: 'sealed.keep-chats',
+            },
       ]}
       testID="sealed.keep-dialog"
     >
       {isFailed ? (
         <Notice kind="error" text={t('errors:generic')} testID="sealed.keep-failed" />
       ) : null}
+      <NoSecretNotice of={cannot} />
     </Dialog>
   );
 }

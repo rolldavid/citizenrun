@@ -147,6 +147,10 @@ describe('leaving private chats that nothing brings back', () => {
     act(() => data().keepFirst?.signOut.onKeep());
     await flush();
     expect(data().keepFirst?.signOut).toMatchObject({ open: true, isFailed: true });
+    way.make.mockResolvedValueOnce('cannotThis');
+    act(() => data().keepFirst?.signOut.onKeep());
+    await flush();
+    expect(data().keepFirst?.signOut).toMatchObject({ isFailed: false, cannot: 'cannotThis' });
     act(() => data().keepFirst?.signOut.onLeave());
     await waitFor(() => {
       expect(result.current.status).toBe('loading');
@@ -244,6 +248,10 @@ describe('the page of the places', () => {
     act(() => {
       data().onAskLeave();
     });
+    way.make.mockResolvedValueOnce('cannotThis');
+    act(() => data().leaving?.onKeep?.());
+    await flush();
+    expect(data().leaving?.state).toBe('cannotThis');
     act(() => data().leaving?.onKeep?.());
     expect(data().leaving?.state).toBe('keeping');
     await flush();

@@ -32,7 +32,7 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
             setState('keeping');
             way.make().then(
               (answer) => {
-                setState(answer === 'made' ? null : 'resting');
+                setState(answer === 'made' ? null : answer === 'closed' ? 'resting' : answer);
               },
               () => {
                 setState('failed');

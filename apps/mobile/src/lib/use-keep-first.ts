@@ -1,9 +1,15 @@
 import { useCallback, useState } from 'react';
 
 import { usePasskeyStanding } from './chats-passkey';
-import type { ChatsPasskey } from './chats-passkey';
+import type { ChatsPasskey, NoSecret } from './chats-passkey';
 
-type State = { open: boolean; busy: 'keep' | 'leave' | null; isFailed: boolean };
+type State = {
+  open: boolean;
+  busy: 'keep' | 'leave' | null;
+  isFailed: boolean;
+  /** The passkey that was used keeps no chats. */
+  cannot?: NoSecret | null;
+};
 const SHUT: State = { open: false, busy: null, isFailed: false };
 const ASKED: State = { ...SHUT, open: true };
 
@@ -32,7 +38,9 @@ export function useKeepFirst(
     way.make().then(
       (answer) => {
         // The person stays signed in. A window they closed changes nothing.
-        setState(answer === 'made' ? SHUT : ASKED);
+        setState(
+          answer === 'made' ? SHUT : { ...ASKED, cannot: answer === 'closed' ? null : answer },
+        );
       },
       () => {
         setState({ ...ASKED, isFailed: true });

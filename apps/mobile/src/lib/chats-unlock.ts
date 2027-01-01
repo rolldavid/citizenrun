@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
-import type { ChatsPasskey } from './chats-passkey';
+import type { ChatsPasskey, NoSecret } from './chats-passkey';
 import { notePlacesAsk } from './chats-places-note';
 
 // Opening the private chats in a browser that does not have them. The list of chats and an open chat both
 // offer it, so how the press stands is one for the two.
 
 /** 'opening': the passkey fitted, and the chats are on their way. */
-export type OpeningState = 'resting' | 'busy' | 'failed' | 'opening';
+export type OpeningState = 'resting' | 'busy' | 'failed' | 'opening' | NoSecret;
 
 type Press = { state: OpeningState; listeners: Set<() => void> };
 const presses = new WeakMap<ChatsPasskey, Press>();
@@ -33,6 +33,7 @@ function openChats(way: ChatsPasskey, person: string): void {
   way.open().then(
     (answer) => {
       if (answer === 'closed') tell(press, 'resting');
+      else if (typeof answer === 'string') tell(press, answer);
       else if (!answer.opens) tell(press, 'failed');
       else {
         // Asked once the chats are here, and also after a reload.

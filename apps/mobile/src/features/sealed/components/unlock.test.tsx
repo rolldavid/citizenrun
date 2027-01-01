@@ -139,6 +139,24 @@ describe('EncryptedSheet', () => {
   });
 });
 
+describe('a passkey that gives nothing for the chats', () => {
+  const THIS = "This passkey doesn't work for private chats. Try another one.";
+  const HERE = "Passkeys don't work for private chats here. Try somewhere else.";
+  it.each([
+    ['this one', THIS, asks.askCannotThis, locks.lockedCannotThis],
+    ['none here', HERE, asks.askCannotHere, locks.lockedCannotHere],
+  ])('%s: says so in one line, with what helps, and the button stays', async (...row) => {
+    const [, words, ask, locked] = row;
+    const { unmount } = await draw(<EncryptedSheet vm={ask} />);
+    expect(screen.getByRole('alert').textContent).toBe(words);
+    expect(isBusy('unlock.continue')).toBe(false);
+    unmount();
+    await draw(<LockedChatsPart vm={locked} />);
+    expect(screen.getByRole('alert').textContent).toBe(words);
+    expect(screen.getByTestId('unlock.start-over')).toBeTruthy();
+  });
+});
+
 describe('LockedChatsPart', () => {
   it('is whole without a code and without a way to start over', async () => {
     const onOpen = vi.fn();

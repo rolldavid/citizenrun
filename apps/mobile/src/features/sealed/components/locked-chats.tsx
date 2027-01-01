@@ -15,6 +15,7 @@ import type { LockedChats, StartOver } from '../view-models/unlock.types';
 
 import { ChatsOnTheWay } from './chats-on-the-way';
 import { LockMark } from './lock-mark';
+import { NoSecretNotice } from './no-secret-notice';
 import { StartOverPress } from './start-over-press';
 import { useFocusBack } from './use-focus-back';
 import { useUnlockT } from './use-unlock-t';
@@ -96,6 +97,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />
         ) : null}
+        <NoSecretNotice of={state} />
         <Button
           ref={button}
           variant="primary"

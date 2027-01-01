@@ -179,6 +179,24 @@ describe('the first private chat of somebody without a passkey', () => {
     expect(open.chats.send).not.toHaveBeenCalled();
   });
 
+  it('tries another passkey, and goes on without one where none does it here', async () => {
+    const way = chatsPasskey();
+    const { composer, ask, open } = await page(way);
+    await run(() => {
+      composer().onSend('Hi Dana');
+    });
+    way.make.mockResolvedValueOnce('cannotThis').mockResolvedValueOnce('cannotHere');
+    await run(() => ask()?.onContinue());
+    expect(ask()).toMatchObject({ open: true, state: 'cannotThis' });
+    await run(() => ask()?.onContinue());
+    expect(ask()).toMatchObject({ open: true, state: 'cannotHere' });
+    expect(open.chats.send).not.toHaveBeenCalled();
+    await run(() => ask()?.onContinue());
+    expect(way.make).toHaveBeenCalledTimes(2);
+    expect(ask()?.open).toBe(false);
+    expect(open.chats.send).toHaveBeenCalledOnce();
+  });
+
   it('keeps the words for the next visit where the page goes before there was an answer', async () => {
     const { composer, unmount, open } = await page(chatsPasskey());
     await run(() => {

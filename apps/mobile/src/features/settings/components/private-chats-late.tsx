@@ -10,7 +10,7 @@ type KeepBefore = ComponentProps<Parts['KeepChatsDialog']>['before'];
 
 /** Asks somebody to keep their private chats. Its code loads with the first question. */
 export function KeepChatsPart({
-  vm: { open, busy, isFailed, onClose, onKeep, onLeave },
+  vm: { open, busy, isFailed, cannot = null, onClose, onKeep, onLeave },
   before,
   onMissing: onPlain,
 }: {
@@ -34,6 +34,7 @@ export function KeepChatsPart({
       before={before}
       busy={busy}
       isFailed={isFailed}
+      cannot={cannot}
       onClose={onClose}
       onKeep={onKeep}
       onLeave={onLeave}

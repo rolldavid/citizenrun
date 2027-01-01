@@ -46,6 +46,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
         before="remove"
         busy={!isOpen ? null : state === 'busy' ? 'leave' : state === 'keeping' ? 'keep' : null}
         isFailed={state === 'failed'}
+        cannot={state === 'cannotThis' || state === 'cannotHere' ? state : null}
         onClose={onCancel}
         onKeep={onKeep}
         onLeave={onConfirm}

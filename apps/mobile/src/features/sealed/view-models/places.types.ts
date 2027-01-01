@@ -1,3 +1,5 @@
+import type { NoSecret } from '@/lib/chats-passkey';
+
 // The places where somebody's private chats are open: the list of them in Settings, the code a phone
 // scans to open one more, and the card that tells the others of it. Each part gets its state and its
 // callbacks.
@@ -46,7 +48,7 @@ export type RemovingPlace = {
 /** The question before the chats leave this place. */
 export type LeavingHere = {
   /** 'keeping': the passkey is being made instead. */
-  state: PressState | 'keeping';
+  state: PressState | 'keeping' | NoSecret;
   onCancel: () => void;
   /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
   onKeep: (() => void) | null;

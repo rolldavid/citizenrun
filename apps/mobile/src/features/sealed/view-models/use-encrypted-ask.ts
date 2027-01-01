@@ -56,14 +56,14 @@ export function useEncryptedAsk(
     setIsAnswered(true);
     first?.go();
   }, []);
-  const onContinue = useCallback(() => {
+  const onMake = useCallback(() => {
     if (way === null) return;
     setStage('busy');
     way.make().then(
       (answer) => {
         if (waiting.current === null) return;
         if (answer === 'made') goOn();
-        else setStage('resting');
+        else setStage(answer === 'closed' ? 'resting' : answer);
       },
       () => {
         if (waiting.current !== null) setStage('failed');
@@ -75,6 +75,8 @@ export function useEncryptedAsk(
     if (person !== null) noteReminder(person, 'chats', new Date());
     goOn();
   }, [goOn, person]);
+  // Where none can be made that keeps the chats, Continue goes on to the chat itself.
+  const onContinue = stage === 'cannotHere' ? onClose : onMake;
   useEffect(
     () => () => {
       const first = waiting.current;
