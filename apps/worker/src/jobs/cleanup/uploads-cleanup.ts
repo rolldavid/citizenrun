@@ -1,4 +1,12 @@
-import { UPLOAD_SETTLED_MS, earlyMediaKeys, uploads, users } from '@citizenrun/db';
+import {
+  UPLOAD_SETTLED_MS,
+  earlyMediaKeys,
+  forgetReportedPhotos,
+  isExactBlocked,
+  readReportedPhoto,
+  uploads,
+  users,
+} from '@citizenrun/db';
 import { assertNever } from '@citizenrun/shared';
 import { avatarUploadPrefix, postPrefix } from '@citizenrun/shared/storage';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
@@ -48,7 +56,7 @@ async function deleteObjects(
   return result.deleted;
 }
 
-// Whether the user's avatar was removed as an intimate image, whose objects never enter the trash.
+// Whether an avatar of the user was removed as an intimate image, whose objects never enter the trash.
 async function avatarIntimateRemoved(ctx: JobContext, userId: string): Promise<boolean> {
   // index: moderation_flags_target
   const [row] = await ctx.db.execute<{ removed: boolean }>(
@@ -89,14 +97,29 @@ async function cleanAvatar(
     return;
   }
 
-  const reason = uploadsCleanupReason('avatar', {
-    postBlocklisted: false,
-    avatarIntimateRemoved: await avatarIntimateRemoved(ctx, userId),
-  });
   const [upload] = await ctx.db
-    .select({ key: uploads.key, objectDeletedAt: uploads.objectDeletedAt })
+    .select({
+      key: uploads.key,
+      objectDeletedAt: uploads.objectDeletedAt,
+      sha256: uploads.sha256,
+    })
     .from(uploads)
     .where(and(eq(uploads.id, uploadId), eq(uploads.userId, userId)));
+  const reported = await readReportedPhoto(ctx.db, { userId, prefix });
+  const intimateRemoved = await avatarIntimateRemoved(ctx, userId);
+  // A photo that an open report names stays until the decision, unless this very photo was removed as
+  // an intimate image, which puts it on the block-list. The nightly run comes back for it.
+  const hash = upload?.sha256 ?? null;
+  const thisOneRemoved = hash === null ? intimateRemoved : await isExactBlocked(ctx.db, hash);
+  if (reported.kept && !thisOneRemoved) {
+    ctx.log.info('uploads.cleanup.held', { scope: 'avatar' });
+    return;
+  }
+
+  const reason = uploadsCleanupReason('avatar', {
+    postBlocklisted: false,
+    avatarIntimateRemoved: intimateRemoved || thisOneRemoved || reported.noCopy,
+  });
   const original = upload !== undefined && upload.objectDeletedAt === null ? upload.key : null;
   const objects = await deleteObjects(ctx, prefix, original === null ? [] : [original], reason);
   if (original !== null) {
@@ -105,6 +128,7 @@ async function cleanAvatar(
       .set({ objectDeletedAt: ctx.now() })
       .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
   }
+  await forgetReportedPhotos(ctx.db, { userId, prefix });
   ctx.log.info('uploads.cleanup.done', { scope: 'avatar', objects });
 }
 

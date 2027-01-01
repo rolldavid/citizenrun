@@ -5,6 +5,7 @@ import {
   isHeldIdentitySql,
   messageReportIsAbout,
   reassignConversations,
+  selectOpenReportPhotos,
   selectReportedMessages,
   selectReportedRoomMessages,
   trimHeldConversations,
@@ -58,8 +59,8 @@ export type ReportHold = {
   roomMessageIds: string[];
   /** `full` for a report on the profile, `name` for one on a declaration, which names the user. */
   profile: 'none' | 'name' | 'full';
-  /** The current avatar's prefix, for a `full` profile. */
-  avatarPrefix: string | null;
+  /** The prefixes of the current avatar and of each one an open report names, for a `full` profile. */
+  avatarPrefixes: string[];
   /**
    * True while a child-safety report is open: the address, the sign-in subjects and the handle
    * stay for J-legal.hold's snapshot, in a form no sign-in, email or search reaches.
@@ -171,10 +172,12 @@ export async function findReportHold(
     'objects',
   );
   const [profile] = profileRows;
-  const avatarUpload =
-    profile === undefined || profile.avatar_key === null
-      ? null
-      : uploadIdOfAvatarKey(profile.avatar_key);
+  const photos =
+    profile === undefined
+      ? []
+      : [profile.avatar_key ?? '', ...(await selectOpenReportPhotos(db, userId))]
+          .map((key) => uploadIdOfAvatarKey(key))
+          .filter((uploadId) => uploadId !== null);
   return {
     reportIds: [...new Set(reportIds)].sort(),
     postIds,
@@ -186,7 +189,7 @@ export async function findReportHold(
     messageKeys: [...new Set(messages.flatMap((row) => row.objectKeys))],
     roomMessageIds: [...new Set(roomMessages.map((row) => row.id))],
     profile: profile !== undefined ? 'full' : declarationRows.length > 0 ? 'name' : 'none',
-    avatarPrefix: avatarUpload === null ? null : avatarUploadPrefix(userId, avatarUpload),
+    avatarPrefixes: [...new Set(photos)].map((uploadId) => avatarUploadPrefix(userId, uploadId)),
     identity: [
       ...postRows,
       ...commentRows,
@@ -365,6 +368,15 @@ export async function lockHoldReports(tx: Tx, hold: ReportHold): Promise<void> {
   // index: reports_pkey
   await tx.execute(
     sql`select id from reports where id = any(${uuids(hold.reportIds)}) order by id for share`,
+  );
+}
+
+/** The same for the reports on the profile of an account that keeps nothing: their copies go with it. */
+export async function lockProfileReports(tx: Tx, userId: string): Promise<void> {
+  // index: reports_target
+  await tx.execute(
+    sql`select id from reports
+        where target_type = 'user' and target_id = ${userId}::uuid order by id for update`,
   );
 }
 

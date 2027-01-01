@@ -1,4 +1,4 @@
-import { markAccountDeleting, people } from '@citizenrun/db';
+import { markAccountDeleting, people, readReportedProfile, reports, uploads } from '@citizenrun/db';
 import type { PostRow, UploadRow } from '@citizenrun/db';
 import {
   captureLogs,
@@ -10,6 +10,7 @@ import {
   insertModerationFlag,
   insertPost,
   insertPostMedia,
+  insertReport,
   insertUpload,
   insertUser,
   listTestKeys,
@@ -266,6 +267,153 @@ async function expectDeleted(fixture: PostFixture, clock: FakeClock): Promise<vo
     expect((await uploadRow(upload.id)).objectDeletedAt?.getTime()).toBe(clock.now().getTime());
   }
 }
+
+describe('J-uploads.cleanup and a reported photo', () => {
+  type Said = Parameters<typeof insertReport>[1];
+
+  const TEXTS = {
+    name: 'Fixture Name',
+    handle: 'fixture_handle',
+    bio: 'Fixture bio',
+    link: 'https://fixture.example/',
+  };
+
+  const copyOf = (fixture: AvatarFixture) => ({ ...TEXTS, avatar_key: fixture.keys.small });
+
+  async function reported(fixture: AvatarFixture, said: Said = {}): Promise<string> {
+    const { id } = await insertReport(getTestDb(), {
+      targetType: 'user',
+      targetId: fixture.user.id,
+      context: copyOf(fixture),
+      ...said,
+    });
+    return id;
+  }
+
+  async function decideReport(id: string, clock: FakeClock): Promise<void> {
+    await getTestDb()
+      .update(reports)
+      .set({ status: 'dismissed', decidedAt: clock.now() })
+      .where(eq(reports.id, id));
+  }
+
+  /** A replaced photo of somebody who shows another one now. */
+  async function replaced(clock: FakeClock): Promise<Pair> {
+    const pair = await twoAvatars(clock);
+    await setAvatarColumns(pair.a.user.id, { avatarKey: pair.b.keys.small });
+    return pair;
+  }
+
+  const clean = async (fixture: AvatarFixture, clock: FakeClock): Promise<void> => {
+    expect((await runJob(uploadsCleanup, payloadOf(fixture), { clock })).outcome).toBe('completed');
+  };
+
+  it('stays while one of two reports that name it is open, and goes from both copies then', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await replaced(clock);
+    const first = await reported(a);
+    const second = await reported(a);
+    await decideReport(first, clock);
+    const before = await keysOf(a);
+
+    captureLogs().clear();
+    await clean(a, clock);
+    expect(await keysOf(a)).toEqual(before);
+    expect(events('uploads.cleanup.held')).toEqual([expect.objectContaining({ scope: 'avatar' })]);
+    const logged = JSON.stringify(captureLogs().lines.map((line) => line.parsed));
+    for (const text of Object.values(copyOf(a))) {
+      expect(logged).not.toContain(text);
+    }
+
+    await decideReport(second, clock);
+    await clean(a, clock);
+    expect(await keysOf(a)).toEqual([]);
+    expect(await keysOf(b)).toHaveLength(2);
+    for (const id of [first, second]) {
+      expect(await readReportedProfile(getTestDb(), id)).toEqual(TEXTS);
+    }
+  });
+
+  it('another photo of the reported person goes as ever', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoAvatars(clock);
+    await setAvatarColumns(a.user.id, { avatarKey: null });
+    const id = await reported(a);
+
+    await clean(b, clock);
+
+    expect(await keysOf(b)).toEqual([]);
+    expect(await keysOf(a)).toHaveLength(2);
+    expect(await readReportedProfile(getTestDb(), id)).toEqual(copyOf(a));
+  });
+
+  it('stays for the open report when the account is being deleted', async () => {
+    const clock = new FakeClock();
+    const { a } = await replaced(clock);
+    await reported(a);
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, a.user.id, noJobs));
+
+    await clean(a, clock);
+
+    expect(await keysOf(a)).toHaveLength(2);
+  });
+
+  it('goes at once when it was removed as an intimate image, whatever is open', async () => {
+    const clock = new FakeClock();
+    const { a } = await replaced(clock);
+    const id = await reported(a);
+    const sha256 = sha256Hex('a removed photo');
+    await getTestDb().update(uploads).set({ sha256 }).where(eq(uploads.id, a.upload.id));
+    await insertMediaHashBlock(getTestDb(), { sha256 });
+
+    await clean(a, clock);
+
+    expect(await keysOf(a)).toEqual([]);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(await readReportedProfile(getTestDb(), id)).not.toHaveProperty('avatar_key');
+  });
+
+  it('stays when it was another photo that was removed as an intimate image', async () => {
+    const clock = new FakeClock();
+    const { a } = await replaced(clock);
+    await reported(a);
+    await getTestDb()
+      .update(uploads)
+      .set({ sha256: sha256Hex('a photo nobody removed') })
+      .where(eq(uploads.id, a.upload.id));
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'user',
+      targetId: a.user.id,
+      field: 'avatar',
+      source: 'reports',
+      label: 'intimate_image',
+      resolution: 'removed',
+    });
+
+    await clean(a, clock);
+
+    expect(await keysOf(a)).toHaveLength(2);
+  });
+
+  it.each([
+    ['intimate_image', 'actioned', 0],
+    ['child_safety', 'actioned', 0],
+    ['child_safety', 'dismissed', 3],
+    ['spam', 'actioned', 3],
+  ])(
+    'after a report of %s that was %s leaves %i objects in the trash',
+    async (reason, status, left) => {
+      const clock = new FakeClock();
+      const { a } = await replaced(clock);
+      await reported(a, { reason, status });
+
+      await clean(a, clock);
+
+      expect(await keysOf(a)).toEqual([]);
+      expect(await listTestKeys('media', 'trash/')).toHaveLength(left);
+    },
+  );
+});
 
 describe('J-uploads.cleanup for posts and uploads', () => {
   it('a post deleted by its author loses its derivatives and originals', async () => {

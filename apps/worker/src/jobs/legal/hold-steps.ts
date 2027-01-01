@@ -5,6 +5,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  forgetReportedPhotos,
   applyRepostCounter,
   authIdentities,
   AUTOMATIC_ADMIN_ID,
@@ -668,6 +669,10 @@ export async function recordHold(
         ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
       })
       .where(eq(users.id, userId));
+  }
+  if (target.type === 'user') {
+    // Every photo of the account left `media` with the copies of step 4.
+    await forgetReportedPhotos(tx, { userId: target.id, prefix: avatarUserPrefix(target.id) });
   }
   const adminActionId = await recordSystemAdminAction(tx, {
     adminId: payload.adminId ?? NIL_ADMIN_ID,

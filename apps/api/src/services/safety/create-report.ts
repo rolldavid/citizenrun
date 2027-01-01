@@ -1,4 +1,9 @@
-import { ReportTargetGoneError, attachReportContext, lockItem } from '@citizenrun/db';
+import {
+  ReportTargetGoneError,
+  attachReportContext,
+  attachReportedProfile,
+  lockItem,
+} from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ModeratedTextKind, ReportInput, ReportReason } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
@@ -17,8 +22,9 @@ import { resolveReportTarget } from './report-target.ts';
 // (L-report-hide), the hold its reports may tip, one screen of reported public text per item per
 // 24 hours (CTL-58), and the immediate admin alerts (D-352). A message or conversation report is
 // stored against a message with a copy of the messages around it (L-report-context), hides nothing
-// and is never screened. A report on a room or its message is report-room.ts's. The note, the copied messages and the address hash are never logged, and
-// the hash is never returned.
+// and is never screened. A report on a profile is stored with a copy of what the reporter is shown of
+// it. A report on a room or its message is report-room.ts's. The note, the copies and the address hash
+// are never logged, and the hash is never returned.
 
 // CTL-58: reports on one item enqueue at most one screen in this window.
 const SCREEN_THROTTLE_SECONDS = 86_400;
@@ -153,7 +159,7 @@ export async function storeReport(
   }
 
   const enqueue = enqueueOf(deps);
-  const id = await deps.db.transaction(async (tx) => {
+  const made = deps.db.transaction(async (tx) => {
     // The person before the item, as a deletion takes them.
     await countInTurn(tx, viewer.userId);
     if ((await existingReport(tx, viewer.userId, target)) !== null) {
@@ -181,6 +187,9 @@ export async function storeReport(
     if (reportId === null) {
       // A concurrent report of the same target won the race.
       return null;
+    }
+    if (target.type === 'user') {
+      await attachReportedProfile(tx, { reportId, userId: target.id });
     }
 
     let hidden = false;
@@ -211,6 +220,9 @@ export async function storeReport(
 
     await enqueueUrgentAlert(deps, tx, said.reason, reportId);
     return reportId;
+  });
+  const id = await made.catch((error: unknown) => {
+    throw error instanceof ReportTargetGoneError ? new ApiError('not_found') : error;
   });
 
   if (id === null) {

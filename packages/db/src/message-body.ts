@@ -7,9 +7,10 @@ import {
   REPORT_CONTEXT_BEFORE,
   REPORTED_OBJECT_KEEP_DAYS,
   ReportContextSchema,
+  ReportedProfileSchema,
   previewText,
 } from '@citizenrun/shared';
-import type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
+import type { MessageMediaJson, ReportContext, ReportedProfile } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
@@ -19,7 +20,7 @@ import { readInPages } from './sql/read-in-pages.ts';
 // L-message-body: the only code that reads or writes messages.body, conversations.last_preview and
 // reports.context (INV-44, D-488). Every statement is a parameterised template; nothing here logs.
 
-export type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
+export type { MessageMediaJson, ReportContext, ReportedProfile } from '@citizenrun/shared';
 
 export type StoredMessageStatus = 'processing' | 'sent' | 'hidden' | 'blocked';
 type SharedTypeValue = 'post' | 'office' | 'person' | 'user';
@@ -553,6 +554,142 @@ export async function readReportContext(
     return null;
   }
   return ReportContextSchema.parse(row.context);
+}
+
+/**
+ * Copies what the reporter is shown of a profile into a report stored in this transaction. The row of
+ * the account is held, so a photo named here is not replaced before the report is stored, and no
+ * account goes from under it. A held bio and a photo in review are left out.
+ */
+export async function attachReportedProfile(
+  tx: Tx,
+  args: { reportId: string; userId: string },
+): Promise<void> {
+  // A weak lock: two people may report each other at the same moment. index: users_pkey
+  const [shown] = await tx.execute(
+    sql`select name, handle, case when not bio_held then bio end as bio, link, avatar_key
+        from users where id = ${args.userId}::uuid and status <> 'deleting'
+        for key share`,
+    'objects',
+  );
+  if (shown === undefined) {
+    throw new ReportTargetGoneError('the reported account is gone');
+  }
+  const copy = ReportedProfileSchema.parse(shown);
+  // index: reports_pkey
+  const written = await tx.execute<never>(
+    sql`update reports set context = ${JSON.stringify(copy)}::jsonb
+        where id = ${args.reportId}::uuid and context is null and target_type = 'user'`,
+  );
+  if ((written.rowCount ?? 0) === 0) {
+    throw new Error('The report is not ready for the profile.');
+  }
+}
+
+/** The profile as a report on it was made; null for an older report, and when it is cleared by now. */
+export async function readReportedProfile(
+  db: Db | Tx,
+  reportId: string,
+): Promise<ReportedProfile | null> {
+  // index: reports_pkey
+  const [row] = await db.execute<{ context: unknown }>(
+    sql`select context from reports
+        where id = ${reportId}::uuid and target_type = 'user' and context_cleared_at is null`,
+    'objects',
+  );
+  return row == null || row.context === null ? null : ReportedProfileSchema.parse(row.context);
+}
+
+/** SQL: a legal hold on the account `userId` is asked for, and no copy is made yet. */
+function holdAwaited(userId: SQL): SQL {
+  return sql`exists (select 1 from (${unmadeLegalHoldTargets()}) asked where asked.id = ${userId}::text)`;
+}
+
+/** The photos that the open reports on this account name, by their keys. */
+export async function selectOpenReportPhotos(db: Db | Tx, userId: string): Promise<string[]> {
+  // index: reports_target
+  const rows = await db.execute<{ key: string }>(
+    sql`select distinct context ->> 'avatar_key' as key from reports
+        where target_type = 'user' and target_id = ${userId}::uuid and status = 'open'
+          and context ->> 'avatar_key' is not null
+        order by key`,
+    'objects',
+  );
+  return rows.map(({ key }) => key);
+}
+
+/**
+ * What the reports on an account say of its photo under `prefix`. `kept`: one that is open names it, or
+ * a legal hold is still to copy it. `noCopy`: one that names it was upheld as an intimate image or as
+ * child abuse, so that no copy of it may stay.
+ */
+export async function readReportedPhoto(
+  db: Db | Tx,
+  args: { userId: string; prefix: string },
+): Promise<{ kept: boolean; noCopy: boolean }> {
+  // index: reports_target
+  const [row] = await db.execute<{ kept: boolean; no_copy: boolean }>(
+    sql`select coalesce(bool_or(status = 'open' or ${holdAwaited(sql`target_id`)}), false) as kept,
+          coalesce(bool_or(status = 'actioned' and reason in ('intimate_image', 'child_safety')), false)
+            as no_copy
+        from reports
+        where target_type = 'user' and target_id = ${args.userId}::uuid
+          and starts_with(context ->> 'avatar_key', ${args.prefix})`,
+    'objects',
+  );
+  return { kept: row?.kept === true, noCopy: row?.no_copy === true };
+}
+
+/** After the objects under `prefix` are deleted: no report names a photo of the account there any more. */
+export async function forgetReportedPhotos(
+  db: Db | Tx,
+  args: { userId: string; prefix: string },
+): Promise<void> {
+  // index: reports_target
+  await db.execute<never>(
+    sql`update reports set context = context - 'avatar_key'
+        where target_type = 'user' and target_id = ${args.userId}::uuid
+          and starts_with(context ->> 'avatar_key', ${args.prefix})`,
+  );
+}
+
+/**
+ * J-cleanup.retention rule N19: the photos that only decided reports name, and that the account shows
+ * no more, in order from `after` on.
+ */
+export async function selectPhotosOfDecidedReports(
+  db: Db | Tx,
+  args: { after: string; limit: number },
+): Promise<{ userId: string; key: string }[]> {
+  // index: reports_decided, users_pkey, reports_target
+  return db.execute<{ userId: string; key: string }>(
+    sql`select distinct r.target_id as "userId", r.context ->> 'avatar_key' as key
+        from reports r join users u on u.id = r.target_id
+        where r.target_type = 'user' and r.decided_at is not null and r.context_cleared_at is null
+          and r.context ->> 'avatar_key' > ${args.after}
+          and r.context ->> 'avatar_key' is distinct from u.avatar_key
+          and r.context ->> 'avatar_key' is distinct from u.avatar_pending_key
+          and not exists (select 1 from reports o
+            where o.target_type = 'user' and o.target_id = r.target_id and o.status = 'open'
+              and o.context ->> 'avatar_key' = r.context ->> 'avatar_key')
+          and not ${holdAwaited(sql`r.target_id`)}
+        order by key
+        limit ${args.limit}`,
+    'objects',
+  );
+}
+
+/** J-account.delete: clears the copies of this profile, all of them or those of decided reports alone. */
+export async function clearReportedProfiles(
+  tx: Tx,
+  args: { userId: string; of: 'all' | 'decided' },
+): Promise<void> {
+  // index: reports_target
+  await tx.execute<never>(
+    sql`update reports set context = null, context_cleared_at = now()
+        where target_type = 'user' and target_id = ${args.userId}::uuid and context is not null
+          and (${args.of === 'all'}::boolean or status <> 'open')`,
+  );
 }
 
 /** One message of an export, with the conversation it is in. */

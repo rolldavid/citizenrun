@@ -14,6 +14,7 @@ import {
   readMessageOriginals,
   selectLeftOriginals,
   selectOrphanedChatKeys,
+  selectPhotosOfDecidedReports,
   selectPurgeableRemovedMessages,
   selectPurgeableRoomMessages,
   selectStillPurgeable,
@@ -42,6 +43,7 @@ import {
   INCOMING_PREFIX,
   exportKey,
   postPrefix,
+  uploadIdOfAvatarKey,
 } from '@citizenrun/shared/storage';
 import {
   dropExpired,
@@ -1335,8 +1337,41 @@ const N18: RetentionRule = {
   },
 };
 
+/** N19 hands over this many photos at once. */
+const N19_PHOTOS_PER_BATCH = 500;
+
+// Hands each photo that no open report names any more, and that its account no longer shows, to the job
+// that deletes it. Returns how many.
+async function cleanPhotosOfDecidedReports(ctx: JobContext): Promise<number> {
+  let after = '';
+  let total = 0;
+  for (;;) {
+    if (ctx.signal.aborted) {
+      throw new RetryableJobError('shutdown');
+    }
+    const photos = await selectPhotosOfDecidedReports(ctx.db, {
+      after,
+      limit: N19_PHOTOS_PER_BATCH,
+    });
+    for (const { userId, key } of photos) {
+      const uploadId = uploadIdOfAvatarKey(key);
+      if (uploadId !== null) {
+        await ctx.enqueue('uploads.cleanup', { scope: 'avatar', userId, uploadId });
+        total += 1;
+      }
+    }
+    await ctx.touch();
+    const last = photos.at(-1);
+    if (last === undefined) {
+      return total;
+    }
+    after = last.key;
+  }
+}
+
 // J-cleanup.retention N19: decided reports a year after the decision; message
-// copies in `context` ninety days after it; the reporter's address hash once decided.
+// and profile copies in `context` ninety days after it; the reporter's address hash once decided, and a
+// profile photo that only a report kept.
 const N19: RetentionRule = {
   id: 'N19',
   scope: 'nightly',
@@ -1373,7 +1408,7 @@ const N19: RetentionRule = {
         ),
       ctx,
     );
-    return deleted + contexts + addresses;
+    return deleted + contexts + addresses + (await cleanPhotosOfDecidedReports(ctx));
   },
 };
 
