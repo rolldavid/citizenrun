@@ -2,8 +2,8 @@ import { createI18n } from '@citizenrun/shared';
 import type { FilingStatus, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { closingAhead } from './office-closing';
-import { officeRowClosing } from './office-row-parts';
+import { closingAhead } from '@citizenrun/shared/pages/office-closing';
+import { officeRowClosing } from '@citizenrun/shared/pages/office-row';
 import { OFFICE_FIXTURES } from './office-summary.fixtures';
 import { presentMapPlaceOffice } from './present-map-place-office';
 import { presentMapSheetOffice } from './present-map-sheet-office';

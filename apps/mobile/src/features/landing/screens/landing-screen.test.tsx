@@ -1,8 +1,9 @@
 import { BRAND } from '@citizenrun/shared';
-import { fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
+import { wordsFrom } from '@/ui/tokens';
 
 import type { LandingViewModel } from '../view-models/landing.types';
 
@@ -59,6 +60,25 @@ describe('the landing in words', () => {
       'Know when something changes.',
       'Find your campaigns.',
     ]);
+  });
+
+  it('takes a smaller step of its headings where a page enlarged in a browser would break a word', () => {
+    const sizes = (width: number): number[] => {
+      cleanup();
+      setViewport(width, 520);
+      renderWithProviders(<LandingScreenView vm={VM} />);
+      return [
+        screen.getByRole('heading', { level: 1 }),
+        screen.getByRole('heading', { name: /Campaigns\.$/ }),
+      ].map((heading) => Number.parseFloat(heading.style.fontSize));
+    };
+    const whole = sizes(360);
+    for (const width of [276, wordsFrom.heroHeadline]) expect(sizes(width)).toEqual(whole);
+    for (const width of [wordsFrom.heroHeadline - 1, 240]) {
+      sizes(width).forEach((size, index) => {
+        expect(size).toBeLessThan(whole[index] ?? 0);
+      });
+    }
   });
 
   it('says nothing of groups and discussions while they are closed', () => {

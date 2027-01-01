@@ -13,7 +13,7 @@ export * as settingsAboutFixtures from './view-models/settings-about.fixtures';
 export * as settingsLocationFixtures from './view-models/settings-location.fixtures';
 export * as settingsNotificationsFixtures from './view-models/settings-notifications.fixtures';
 export * as settingsCalendarFixtures from './view-models/settings-calendar.fixtures';
-export { PRIVATE_CHATS_PAGES } from './view-models/__fixtures__/private-chats-pages';
+export * as settingsPrivateChatsFixtures from './view-models/settings-private-chats.fixtures';
 export { SettingsPrivateChatsScreenView } from './screens/settings-private-chats-screen';
 export * as settingsBlockedFixtures from './view-models/settings-blocked.fixtures';
 // The pages as a wide screen frames them, beside the list.

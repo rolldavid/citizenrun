@@ -550,6 +550,8 @@ export const StoredDirectoriesSchema = z.strictObject({
   edition_changed_on: z.record(z.string(), IsoDateSchema).optional(),
   // Per-district last-checked dates for rolling-batch Texas water district reports.
   tx_water_checked_on: z.record(z.string(), IsoDateSchema).optional(),
+  // Report PDF URLs already downloaded and parsed by incremental report readers (e.g. OK SAI).
+  checked_report_urls: z.record(z.string(), z.array(SafeUrlSchema).max(5_000)).optional(),
   // Old-to-new name-key transitions returned by directory readers that normalize surname-first names.
   person_key_changes: z
     .record(

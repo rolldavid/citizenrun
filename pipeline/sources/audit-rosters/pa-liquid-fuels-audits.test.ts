@@ -1,14 +1,23 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS,
+  PA_AUDITOR_SITEMAP_INDEX_URL,
   PA_LAST_MUNICIPAL_ELECTION_DATE,
+  mergePaLiquidFuelsRows,
   paAuditBodyKey,
   paLiquidFuelsAuditRows,
   parsePaAuditorSitemapIndex,
   parsePaLiquidFuelsAuditText,
   parsePaLiquidFuelsAuditUrl,
+  readPaLiquidFuelsAudits,
   reconcilePaAuditChairWithElection,
   requiresPaAuditCorroboration,
   selectNewestPaLiquidFuelsAudits,
+  selectPaLiquidFuelsAuditsBatch,
 } from './pa-liquid-fuels-audits.ts';
 
 describe('pa-liquid-fuels-audits (PA Auditor General liquid-fuels audits)', () => {
@@ -259,5 +268,131 @@ describe('pa-liquid-fuels-audits (PA Auditor General liquid-fuels audits)', () =
       auditDate: '2026-03-14',
       corroborated: true,
     });
+  });
+
+  it('rotates PA liquid-fuels audits at 60/night, skips already-read reports without refetching, and merges stored rows', async () => {
+    expect(DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS).toBe(60);
+
+    const entries150 = Array.from({ length: 150 }, (_, idx) => ({
+      auditUrl: `https://www.paauditor.gov/audits/township-of-sample${String(idx).padStart(3, '0')}-centre-county-liquid-fuels-tax-fund-for-the-period-january-1-2024-to-december-31-2024/`,
+      pdfUrl: null,
+      unitName: `Sample${String(idx).padStart(3, '0')} Township`,
+      unitKind: 'township' as const,
+      county: 'Centre County',
+      periodEndYear: 2024,
+      periodEndDate: '2024-12-31',
+      bodyKey: `centre|township|sample${String(idx).padStart(3, '0')}`,
+    }));
+
+    const day0 = selectPaLiquidFuelsAuditsBatch(entries150, { today: '1970-01-01' });
+    const day1 = selectPaLiquidFuelsAuditsBatch(entries150, { today: '1970-01-02' });
+    const day2 = selectPaLiquidFuelsAuditsBatch(entries150, { today: '1970-01-03' });
+    expect(day0.batch.map((e) => e.bodyKey)).toEqual(entries150.slice(0, 60).map((e) => e.bodyKey));
+    expect(day1.batch.map((e) => e.bodyKey)).toEqual(
+      entries150.slice(60, 120).map((e) => e.bodyKey),
+    );
+    expect(day2.batch.map((e) => e.bodyKey)).toEqual([
+      ...entries150.slice(120, 150).map((e) => e.bodyKey),
+      ...entries150.slice(0, 30).map((e) => e.bodyKey),
+    ]);
+
+    // End-to-end skip-already-read + merge keeping Howard Borough and Howard Township distinct.
+    const sitemapUrl = 'https://www.paauditor.gov/audits-sitemap1.xml';
+    const boroughAuditUrl =
+      'https://www.paauditor.gov/audits/borough-of-howard-centre-county-liquid-fuels-tax-fund-for-the-period-january-1-2024-to-december-31-2025/';
+    const townshipAuditUrl =
+      'https://www.paauditor.gov/audits/township-of-howard-centre-county-liquid-fuels-tax-fund-for-the-period-january-1-2024-to-december-31-2024/';
+    const boroughPdfUrl = 'https://www.paauditor.gov/Media/Default/Reports/howard-borough-2025.pdf';
+    const townshipPdfUrl =
+      'https://www.paauditor.gov/Media/Default/Reports/howard-township-2024.pdf';
+
+    const routes: Record<string, string> = {
+      [PA_AUDITOR_SITEMAP_INDEX_URL]: `<sitemapindex><sitemap><loc>${sitemapUrl}</loc></sitemap></sitemapindex>`,
+      [sitemapUrl]: `<urlset><url><loc>${boroughAuditUrl}</loc></url><url><loc>${townshipAuditUrl}</loc></url></urlset>`,
+      [boroughAuditUrl]: `<a href="${boroughPdfUrl}">PDF</a>`,
+      [townshipAuditUrl]: `<a href="${townshipPdfUrl}">PDF</a>`,
+      [boroughPdfUrl]: [
+        'Borough of Howard, Centre County',
+        'March 14, 2026',
+        'This report was initially distributed to:',
+        'The Honorable Henry Alvarez',
+        'President of Council',
+      ].join('\n'),
+      [townshipPdfUrl]: [
+        'Township of Howard, Centre County',
+        'March 14, 2026',
+        'This report was initially distributed to:',
+        'The Honorable Alice Mercer',
+        'Chairman of the Board of Supervisors',
+      ].join('\n'),
+    };
+
+    const bucket = createMemoryBucket();
+    const fetchedUrls: string[] = [];
+    const base = fakeFetcher(bucket, {});
+    const fetcher: Fetcher = {
+      ...base,
+      async stream(req, consume) {
+        fetchedUrls.push(req.url);
+        const body = routes[req.url];
+        if (body === undefined) {
+          return { kind: 'streamed', finalUrl: req.url, status: 404, bytes: 0, aborted: false };
+        }
+        const bytes = Buffer.from(body, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: req.url.endsWith('.pdf') ? 'application/pdf' : 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.byteLength,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.byteLength,
+          aborted: false,
+        };
+      },
+    };
+
+    // Night 1: maxReports=1 reads Howard Borough first (sorted by bodyKey).
+    const readUrls1: string[] = [];
+    const ctx1 = fixtureContext({ bucket, fetcher, now: new Date('1970-01-01T12:00:00Z') });
+    const night1 = await readPaLiquidFuelsAudits(ctx1, {
+      maxReports: 1,
+      onReportRead: (url) => readUrls1.push(url),
+      extractText: (bytes) => Promise.resolve(Buffer.from(bytes).toString('utf8')),
+    });
+    expect(night1.kind).toBe('ok');
+    expect(fetchedUrls).toContain(boroughAuditUrl);
+    expect(fetchedUrls).not.toContain(townshipAuditUrl);
+    const rows1 = night1.kind === 'ok' ? night1.rows : [];
+    expect(rows1.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`)).toEqual([
+      'Howard Borough:Henry Alvarez',
+    ]);
+
+    // Night 2: skipReportUrls skips Howard Borough completely (neither landing page nor PDF fetched),
+    // reads Howard Township, and merges both bodies intact!
+    fetchedUrls.length = 0;
+    const ctx2 = fixtureContext({ bucket, fetcher, now: new Date('1970-01-02T12:00:00Z') });
+    const night2 = await readPaLiquidFuelsAudits(ctx2, {
+      maxReports: 1,
+      skipReportUrls: new Set(readUrls1),
+      priorRows: rows1,
+      extractText: (bytes) => Promise.resolve(Buffer.from(bytes).toString('utf8')),
+    });
+    expect(fetchedUrls).not.toContain(boroughAuditUrl);
+    expect(fetchedUrls).not.toContain(boroughPdfUrl);
+    expect(fetchedUrls).toContain(townshipAuditUrl);
+    expect(fetchedUrls).toContain(townshipPdfUrl);
+    expect(night2.kind).toBe('ok');
+    const rows2 = night2.kind === 'ok' ? night2.rows : [];
+    expect(rows2.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`).sort()).toEqual([
+      'Howard Borough:Henry Alvarez',
+      'Howard Township:Alice Mercer',
+    ]);
+    expect(mergePaLiquidFuelsRows(rows2, [])).toHaveLength(2);
   });
 });

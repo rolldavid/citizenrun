@@ -223,7 +223,7 @@ export const NON_PERSON_WORDS: ReadonlySet<string> = new Set(
   ).split(' '),
 );
 
-const PERSON_REJECT_WORDS: ReadonlySet<string> = new Set(
+export const PERSON_REJECT_WORDS: ReadonlySet<string> = new Set(
   (
     'committee subcommittee commission council hospital authority association assoc officer ' +
     'assistant control priorities priority branch school schools college university superintendent ' +

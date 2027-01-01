@@ -273,6 +273,26 @@ describe("an office's page as the server writes it", () => {
     );
   });
 
+  it('marks a bar whose reason may stand over Follow, for an account too', () => {
+    const bar = (html: string): string => /class="(os-page__bar3[^"]*)"/.exec(html)?.[1] ?? '';
+    expect(bar(draw({ placeholder: true }))).toBe(
+      'os-page__bar3 os-page__bar3--not os-page__bar3--line',
+    );
+    expect(bar(draw({ placeholder: true }, 'account'))).toBe('os-page__bar3 os-page__bar3--line');
+    expect(bar(draw({ filingStatus: 'open' }))).toBe('os-page__bar3');
+  });
+
+  it('fits its title only in the windows large text makes of a phone, and no word breaks there', () => {
+    const title = (name: string): string =>
+      /<div class="(os-page__title[^"]*)"/.exec(draw({ title: name }))?.[1] ?? '';
+    expect(title('Clerk')).toBe('os-page__title');
+    const board = title('Durham County Board of Commissioners');
+    expect(board).toContain('os-page__title--up-276');
+    expect(board).toContain('os-page__title--up-300');
+    expect(board).toContain('os-page__title--less-240');
+    expect(board).not.toMatch(/--less-276|--small|-3[2-9]0/);
+  });
+
   it('has a rule for each of its classes, and declares each color it names', () => {
     const all =
       draw(board(1)) +

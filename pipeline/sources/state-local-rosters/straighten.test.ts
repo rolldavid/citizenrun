@@ -10,6 +10,7 @@ import {
   straightenHtml,
   straightenPdfItems,
   straightenPersonName,
+  stripLeadingEmailPrefix,
   stripTrailingOfficeRole,
   validateRosterRead,
 } from './straighten.ts';
@@ -549,6 +550,132 @@ describe('validateRosterRead (4 Universal Pre-Publish Guards)', () => {
     expect(findOfficeWordInName('Chairperson', 'Chairperson')).toBe('chairperson');
     expect(findOfficeWordInName('County Clerk', 'Clerk')).toBe('county');
     expect(findOfficeWordInName('Judge Mary Smith', 'Smith')).toBe('judge');
+  });
+
+  it('rejects menu words and leading question words while keeping real surnames in last-word position and stripping glued Email/Alternate affixes', () => {
+    // Every surname-bearing menu word passes when it sits in the final surname slot (including before Jr./Sr.).
+    for (const realPerson of [
+      'Alice Arts',
+      'Owen Breach',
+      'Mark Chamber',
+      'Lisa Channel',
+      'John Close',
+      'Casey Current',
+      'Paul Data',
+      'Kevin Files',
+      'Amy Joint',
+      'Eric Level',
+      'Nora Links',
+      'Brian Meals',
+      'Mary Nurse',
+      'Carlos Plaza',
+      'Diane Public',
+      'Jane Quick',
+      'Anna Quick Jr.',
+      'Tom Rail',
+      'David Roof',
+      'Beth Schools',
+      'Alex Search',
+      'Robert Service',
+      'Sarah Session',
+      'Sam Space',
+      'Chris Stay',
+      'Pat Student',
+    ]) {
+      const last =
+        realPerson
+          .replace(/\s+Jr\.$/u, '')
+          .split(' ')
+          .at(-1) ?? null;
+      expect(findOfficeWordInName(realPerson, last), realPerson).toBeNull();
+    }
+
+    // Those same words are rejected whenever they appear before the last word.
+    for (const menuPhrase of [
+      'Arts Festival',
+      'Breach Notice',
+      'Chamber Commerce',
+      'Channel Nine',
+      'Close Menu',
+      'Current Events',
+      'Data Portal',
+      'Files Ready',
+      'Joint Committee',
+      'Level Two',
+      'Links Below',
+      'Meals Program',
+      'Nurse Office',
+      'Plaza Parking',
+      'Public Notice',
+      'Quick Links',
+      'Rail Transit',
+      'Roof Repair',
+      'Schools Open',
+      'Search Archive',
+      'Service Desk',
+      'Session Notes',
+      'Space Rental',
+      'Stay Connected',
+      'Student Council',
+    ]) {
+      expect(findOfficeWordInName(menuPhrase), menuPhrase).not.toBeNull();
+    }
+
+    // Unambiguous menu words are rejected in any slot.
+    for (const menuPhrase of [
+      'Popular Links',
+      'Food Services',
+      'Sample Ballots',
+      'Menu Options',
+      'Home Page',
+      'Homepage Menu',
+      'Homework Help',
+      'Contact Form',
+      'Voter Turnout',
+      'Bargaining Unit',
+      'Parent Handbook',
+      'Youtube Channel',
+    ]) {
+      expect(findOfficeWordInName(menuPhrase), menuPhrase).not.toBeNull();
+    }
+
+    // Leading menu/question words are rejected in the first-word slot.
+    for (const leadingPhrase of [
+      'Our Mission',
+      'How Voting Works',
+      'What We Do',
+      'Where To Vote',
+      'Who We Are',
+      'Why Participate',
+      'Load More',
+    ]) {
+      expect(findOfficeWordInName(leadingPhrase), leadingPhrase).not.toBeNull();
+    }
+
+    // Glued leading "Email" and trailing "Alternate" are stripped from real people without
+    // letting pure menu phrases pass.
+    expect(stripLeadingEmailPrefix('Email Jane Doe')).toBe('Jane Doe');
+    expect(stripLeadingEmailPrefix('Email: Jane Doe')).toBe('Jane Doe');
+    expect(stripLeadingEmailPrefix('Email Us')).toBe('Email Us');
+    expect(stripLeadingEmailPrefix('Email Address')).toBe('Email Address');
+
+    expect(stripTrailingOfficeRole('Jane Doe Alternate')).toEqual({
+      name: 'Jane Doe',
+      role: 'Alternate',
+    });
+    expect(stripTrailingOfficeRole('Jane Doe (Alternate)')).toEqual({
+      name: 'Jane Doe',
+      role: 'Alternate',
+    });
+
+    expect(findOfficeWordInName('Email Jane Doe', 'Doe')).toBeNull();
+    expect(findOfficeWordInName('Jane Doe Alternate', 'Alternate')).toBeNull();
+    expect(findOfficeWordInName('Email Jane Doe Alternate', 'Alternate')).toBeNull();
+    expect(findOfficeWordInName('Email Us', 'Us')).not.toBeNull();
+    expect(findOfficeWordInName('Email Address', 'Address')).not.toBeNull();
+    expect(findOfficeWordInName('Email Our Office', 'Office')).not.toBeNull();
+    expect(findOfficeWordInName('Alternate Member', 'Member')).not.toBeNull();
+    expect(findOfficeWordInName('John Alternate', 'Alternate')).toBe('alternate');
   });
 
   it('Guard 4 (Place-Heading Parity + Zero-PII): catches missing places and contact leakage', () => {

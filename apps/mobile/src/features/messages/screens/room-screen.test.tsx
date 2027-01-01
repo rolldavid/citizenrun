@@ -242,20 +242,22 @@ describe('a room', () => {
     }
   }, 60_000);
 
-  it('says what it is about, who reads it, and leads to its record', async () => {
+  it('says what it is about and that a discussion is public, and leads to its record', async () => {
     await draw(fixtures.roomDiscussion);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('School Board, District 3');
     expect(screen.getByTestId('messages.room-detail').textContent).toBe('Discussion · Cedar Bend');
-    expect(screen.getByTestId('messages.audience').textContent).toContain(
-      'Anyone signed in can join. Only send what you want members to see.',
-    );
+    const strip = screen.getByTestId('messages.audience');
+    expect(strip.textContent).toBe('PublicView record');
+    // The tag is said with its meaning.
+    const tag = within(strip).getByRole('img', { name: 'Public, open to anyone signed in' });
+    expect(tag.textContent).toBe('Public');
     expect(screen.getByRole('link', { name: 'View record' }).getAttribute('href')).toBe(
       '/office/zz-cedar-bend-school-board-3',
     );
     await draw(fixtures.roomGroup);
-    const strip = screen.getByTestId('messages.audience');
-    expect(strip.textContent).toBe('Everyone in this group can read it.');
-    expect(strip.textContent).not.toMatch(/\d/u);
+    // Its kind says it all.
+    expect(screen.getByTestId('messages.room-detail').textContent).toBe('Group');
+    expect(screen.queryByTestId('messages.audience')).toBeNull();
     expect(screen.queryByTestId('messages.record')).toBeNull();
   });
 
@@ -533,8 +535,8 @@ describe('a room', () => {
 
 describe('a discussion for somebody who is not in it', () => {
   it('says what it is and offers one way in, by its state', async () => {
-    const said: Record<string, [string, string | null]> = {
-      roomOutside: ['This is a community discussion. Anyone signed in can join.', 'Join chat'],
+    const said: Record<string, [string | null, string | null]> = {
+      roomOutside: [null, 'Join chat'],
       roomLeft: ['You left this chat.', 'Rejoin chat'],
       roomJustLeft: ["You left this chat. Your Campaigns haven't changed.", 'Rejoin chat'],
       roomFull: ['This discussion is full. You can still follow this campaign.', 'Try again'],
@@ -545,7 +547,12 @@ describe('a discussion for somebody who is not in it', () => {
     };
     for (const [name, [sentence, action]] of Object.entries(said)) {
       await draw(FIXTURES[name] ?? { status: 'loading' });
-      expect(screen.getByTestId('messages.outside-sentence').textContent, name).toBe(sentence);
+      const line = screen.queryByTestId('messages.outside-sentence');
+      expect(line?.textContent ?? null, name).toBe(sentence);
+      expect(
+        screen.getByRole('img', { name: 'Public, open to anyone signed in' }).textContent,
+        name,
+      ).toBe('Public');
       expect(screen.queryByTestId('messages.join')?.textContent ?? null, name).toBe(action);
       expect(screen.queryByTestId('messages.composer'), name).toBeNull();
       expect(screen.queryByTestId('messages.thread'), name).toBeNull();

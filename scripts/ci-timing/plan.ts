@@ -15,8 +15,34 @@ import { appendFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 export type Scope = 'full' | 'scoped';
+export type TestScope = 'full' | 'data' | 'app';
 export type Images = 'run' | 'skip';
 export type PlanMode = 'split' | 'unsplit' | 'parity' | 'reuse';
+
+/** All Playwright projects in apps/mobile/playwright.config.ts (full release matrix). */
+export const ALL_E2E_PROJECTS: readonly string[] = [
+  'phone-light',
+  'phone-dark',
+  'desktop-light',
+  'desktop-dark',
+  'chats-open',
+  'chats-private',
+];
+
+/** Functional Playwright projects run on pull requests (omits dark-theme visual duplicates). */
+export const PR_E2E_PROJECTS: readonly string[] = [
+  'phone-light',
+  'desktop-light',
+  'chats-open',
+  'chats-private',
+];
+
+export const DATA_UNIT_PROJECTS =
+  '--project unit:pipeline --project unit:rules --project unit:ai --project unit:scripts --project unit:shared --project unit:api';
+export const APP_UNIT_PROJECTS =
+  '--project dom:mobile --project unit:mobile --project unit:api --project unit:worker --project unit:db --project unit:cards --project unit:scripts';
+export const DATA_INTEGRATION_PROJECTS = '--project int:pipeline';
+export const APP_INTEGRATION_PROJECTS = '--project int:api --project int:db --project int:worker';
 
 /** Branches whose every push runs the full suite (D-1039). */
 export const FULL_BRANCHES: readonly string[] = ['main', 'staging', 'production'];
@@ -49,6 +75,21 @@ export const SCOPED_FILES: readonly string[] = [
 const SCOPED_WORKFLOW = /^\.github\/workflows\/pipeline-[^/]+\.ya?ml$/;
 const ROOT_DOCUMENT = /^[^/]+\.md$/;
 
+/** Prefixes that only reach the app, server, db or docs, never the data pipeline. */
+export const APP_ONLY_PREFIXES: readonly string[] = [
+  'apps/mobile/',
+  'apps/api/',
+  'apps/worker/',
+  'packages/db/',
+  'packages/cards/',
+  'docs/',
+];
+
+/** True when a changed path cannot affect the data pipeline or server packages. */
+export function isAppOnlyPath(path: string): boolean {
+  return APP_ONLY_PREFIXES.some((prefix) => path.startsWith(prefix)) || ROOT_DOCUMENT.test(path);
+}
+
 /** True when a changed path cannot reach the app's build, images or journeys. */
 export function isScopedPath(path: string): boolean {
   return (
@@ -65,6 +106,20 @@ export function scopeOf(changed: readonly string[] | null): Scope {
     return 'full';
   }
   return changed.every(isScopedPath) ? 'scoped' : 'full';
+}
+
+/** Narrower test scope for branch runs: data-only, mobile-only, or full. */
+export function testScopeOf(changed: readonly string[] | null): TestScope {
+  if (changed === null || changed.length === 0) {
+    return 'full';
+  }
+  if (changed.every(isScopedPath)) {
+    return 'data';
+  }
+  if (changed.every(isAppOnlyPath)) {
+    return 'app';
+  }
+  return 'full';
 }
 
 /**
@@ -123,16 +178,59 @@ export type PlanInput = {
 
 export type PlanOutput = {
   readonly scope: Scope;
+  readonly testScope: TestScope;
   readonly images: Images;
   readonly mode: PlanMode;
   readonly reuse: string;
+  readonly unitShards: readonly number[];
+  readonly unitProjects: string;
+  readonly integrationShards: readonly number[];
+  readonly integrationProjects: string;
+  readonly e2eProjects: readonly string[];
   readonly reasons: string[];
 };
+
+function suitePlan(
+  testScope: TestScope,
+  fullMatrix: boolean,
+): Pick<
+  PlanOutput,
+  'unitShards' | 'unitProjects' | 'integrationShards' | 'integrationProjects' | 'e2eProjects'
+> {
+  const e2eProjects = fullMatrix ? ALL_E2E_PROJECTS : PR_E2E_PROJECTS;
+  if (testScope === 'data') {
+    return {
+      unitShards: [1, 2],
+      unitProjects: DATA_UNIT_PROJECTS,
+      integrationShards: [1],
+      integrationProjects: DATA_INTEGRATION_PROJECTS,
+      e2eProjects,
+    };
+  }
+  if (testScope === 'app') {
+    return {
+      unitShards: [1, 2],
+      unitProjects: APP_UNIT_PROJECTS,
+      integrationShards: [1, 2],
+      integrationProjects: APP_INTEGRATION_PROJECTS,
+      e2eProjects,
+    };
+  }
+  return {
+    unitShards: [1, 2, 3, 4],
+    unitProjects: '',
+    integrationShards: [1, 2, 3],
+    integrationProjects: '',
+    e2eProjects,
+  };
+}
 
 export function decide(input: PlanInput): PlanOutput {
   const reasons: string[] = [];
   let scope: Scope = 'full';
+  let testScope: TestScope = 'full';
   let images: Images = 'run';
+  let fullMatrix = true;
   if (FULL_EVENTS.includes(input.event)) {
     reasons.push(`a ${input.event} run always runs the full suite`);
   } else if (FULL_BRANCHES.includes(input.branch)) {
@@ -142,7 +240,9 @@ export function decide(input: PlanInput): PlanOutput {
   } else if (input.changed === null) {
     reasons.push('the changed files could not be listed');
   } else {
+    fullMatrix = false;
     scope = scopeOf(input.changed);
+    testScope = testScopeOf(input.changed);
     const outside = input.changed.filter((path) => !isScopedPath(path));
     reasons.push(
       scope === 'scoped'
@@ -151,6 +251,9 @@ export function decide(input: PlanInput): PlanOutput {
           ? 'no changed file against main'
           : `app-reaching change: ${outside.slice(0, 5).join(', ')}`,
     );
+    if (testScope !== 'full') {
+      reasons.push(`test scope narrowed to ${testScope}`);
+    }
     images = imagesOf(input.changed);
     const touched = input.changed.filter(isImagePath);
     reasons.push(
@@ -164,10 +267,26 @@ export function decide(input: PlanInput): PlanOutput {
   const reusable = input.event === 'push' && FULL_BRANCHES.includes(input.branch);
   if (reusable && input.reuseRun !== null) {
     reasons.push(`run ${String(input.reuseRun)} already passed in full on this commit`);
-    return { scope: 'full', images: 'run', mode: 'reuse', reuse: String(input.reuseRun), reasons };
+    return {
+      scope: 'full',
+      testScope: 'full',
+      images: 'run',
+      mode: 'reuse',
+      reuse: String(input.reuseRun),
+      ...suitePlan('full', true),
+      reasons,
+    };
   }
   const mode: PlanMode = input.inputs.parity ? 'parity' : input.inputs.split ? 'split' : 'unsplit';
-  return { scope, images, mode, reuse: '', reasons };
+  return {
+    scope,
+    testScope,
+    images,
+    mode,
+    reuse: '',
+    ...suitePlan(testScope, fullMatrix),
+    reasons,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -381,13 +500,27 @@ async function main(env: NodeJS.ProcessEnv): Promise<number> {
     console.log(`plan: ${line}`);
   }
   console.log(
-    `plan: scope ${plan.scope}, images ${plan.images}, mode ${plan.mode}${plan.reuse === '' ? '' : `, reuse run ${plan.reuse}`}`,
+    `plan: scope ${plan.scope}, testScope ${plan.testScope}, images ${plan.images}, mode ${plan.mode}${plan.reuse === '' ? '' : `, reuse run ${plan.reuse}`}`,
   );
   const output = env.GITHUB_OUTPUT;
   if (output !== undefined && output !== '') {
     appendFileSync(
       output,
-      `scope=${plan.scope}\nimages=${plan.images}\nmode=${plan.mode}\nreuse=${plan.reuse}\n`,
+      [
+        `scope=${plan.scope}`,
+        `test_scope=${plan.testScope}`,
+        `images=${plan.images}`,
+        `mode=${plan.mode}`,
+        `reuse=${plan.reuse}`,
+        `unit_shards=${JSON.stringify(plan.unitShards)}`,
+        `unit_count=${String(plan.unitShards.length)}`,
+        `unit_projects=${plan.unitProjects}`,
+        `integration_shards=${JSON.stringify(plan.integrationShards)}`,
+        `integration_count=${String(plan.integrationShards.length)}`,
+        `integration_projects=${plan.integrationProjects}`,
+        `e2e_projects=${JSON.stringify(plan.e2eProjects)}`,
+        '',
+      ].join('\n'),
     );
   }
   return 0;

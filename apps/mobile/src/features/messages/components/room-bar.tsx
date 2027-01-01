@@ -7,6 +7,7 @@ import type { TextInstance, ViewStyle } from 'react-native';
 import type { Href } from '@/lib/view-models/common.types';
 import { ChatPictureView } from '@/ui/components/chat-row';
 import { Link } from '@/ui/components/link';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { useCountedHeading, useFocusOnMount } from '@/ui/focus';
 import type { AppBarProps } from '@/ui/shells/app-bar';
@@ -29,7 +30,7 @@ const STRIP: ViewStyle = {
   minHeight: size.target,
   paddingVertical: space.x1,
 };
-const SENTENCE: ViewStyle = { flex: 1, minWidth: 0 };
+const KIND: ViewStyle = { flex: 1, minWidth: 0 };
 const RECORD = { width: size.target, height: size.icon.medium };
 
 /** What a room is about, in the bar's middle: its picture, its name, its kind and its place. */
@@ -84,7 +85,7 @@ export function roomAppBarProps(input: {
   };
 }
 
-/** Under the bar of a room, always in sight: who reads it, and the way to the record of a discussion. */
+/** Under the bar of a discussion, always in sight: that it is public, and the way to its record. A group has none. */
 export function AudienceStrip({
   audience,
   recordHref,
@@ -95,9 +96,10 @@ export function AudienceStrip({
   /** Null in a group, which is about no record. */
   recordHref: Href | null;
   gutter: number;
-}): JSX.Element {
+}): JSX.Element | null {
   const { t } = useInboxT();
   const theme = useTheme();
+  if (audience === 'invited_members') return null;
   return (
     <View
       style={{
@@ -109,12 +111,12 @@ export function AudienceStrip({
     >
       {/* On the line of the messages under it, which keep the gutter inside their column. */}
       <View style={[STRIP, { paddingHorizontal: gutter }]}>
-        <View style={SENTENCE}>
-          <Text role="caption" tone="secondary">
-            {audience === 'invited_members'
-              ? t('messages:room.audienceGroup')
-              : t('messages:room.audience')}
-          </Text>
+        <View style={KIND}>
+          <Tag
+            variant="outline"
+            label={t('messages:room.public')}
+            said={t('messages:room.publicSaid')}
+          />
         </View>
         {recordHref === null ? null : (
           <Link

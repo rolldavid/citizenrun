@@ -125,13 +125,18 @@ export const STATES = {
   },
   ownProfileAvatarPending: {
     ...OWN,
-    note: 'Your new photo is being checked.',
+    notes: [
+      {
+        label: 'Photo in review',
+        said: "Your new photo is in review. Others can't see it yet.",
+      },
+    ],
     actions: own('gallery.profile-header-own-profile-avatar-pending'),
     testID: 'gallery.profile-header-own-profile-avatar-pending',
   },
   ownProfileBioHeld: {
     ...OWN,
-    note: "Your bio is being reviewed. Others can't see it yet.",
+    notes: [{ label: 'Bio in review', said: "Your bio is in review. Others can't see it yet." }],
     actions: own('gallery.profile-header-own-profile-bio-held'),
     testID: 'gallery.profile-header-own-profile-bio-held',
   },

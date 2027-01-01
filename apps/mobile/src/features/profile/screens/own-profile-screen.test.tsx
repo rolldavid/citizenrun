@@ -153,7 +153,8 @@ const EXPANDED = [1440, 900] as const;
 const PHONE_GRID = 328;
 /** The profile column's grid at its widest. A cell of three holds a canvas. */
 const WIDE_GRID = 899;
-const BIO_HELD = "Your bio is being reviewed. Others can't see it yet.";
+const BIO_HELD = "Your bio is in review. Others can't see it yet.";
+const PHOTO_HELD = "Your new photo is in review. Others can't see it yet.";
 const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const GRID = 'profile.bookmark-grid';
@@ -507,12 +508,12 @@ describe('OwnProfileScreenView', () => {
   it('a held bio says so under the bio', () => {
     draw(fixtures.ownProfileBioHeld);
     const header = screen.getByTestId('profile.header');
-    const note = within(header).getByText(BIO_HELD);
+    const note = within(header).getByRole('img', { name: BIO_HELD });
     expect(before(within(header).getByText('Night shift, day questions.'), note)).toBe(true);
     expect(before(note, screen.getByTestId('profile.edit'))).toBe(true);
     // No other profile says it.
     draw(fixtures.ownProfileRunning);
-    expect(screen.queryByText(BIO_HELD)).toBeNull();
+    expect(screen.queryByRole('img', { name: BIO_HELD })).toBeNull();
   });
 
   it('a link is offered by its domain', () => {
@@ -627,7 +628,7 @@ describe('OwnProfileScreenView', () => {
         expect(nameOf(row)).toMatch(MONTH_DAY);
       }
       const names = rows.map(nameOf);
-      expect(names[0]).toContain('Fixture County Treasurer. Only you can see this. Closes ');
+      expect(names[0]).toContain('Fixture County Treasurer. Private. Closes ');
       expect(names[1]).toContain(
         'Fixture School Board Member. Public · listed as not verified. 5 days to file. Closes ',
       );
@@ -756,13 +757,14 @@ describe('OwnProfileScreenView', () => {
       expect(drawn.querySelector('[data-stand-in="photo"]')).not.toBeNull();
     });
     const header = screen.getByTestId('profile.header');
-    const note = within(header).getByText('Your new photo is being checked.');
+    const note = within(header).getByRole('img', { name: PHOTO_HELD });
+    expect(note.textContent).toBe('Photo in review');
     // Under the bio, and over the way into editing.
     expect(before(within(header).getByText('Night shift, day questions.'), note)).toBe(true);
     expect(before(note, screen.getByTestId('profile.edit'))).toBe(true);
     // No other profile says it.
     draw(fixtures.ownProfileRunning);
-    expect(screen.queryByText('Your new photo is being checked.')).toBeNull();
+    expect(screen.queryByText('Photo in review')).toBeNull();
   });
 
   it('long text', () => {

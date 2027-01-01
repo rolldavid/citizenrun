@@ -1194,20 +1194,65 @@ describe('a private chat on this device', () => {
     expect(open.chats.accept).toHaveBeenCalledOnce();
   });
 
-  it('gives the words back where an answer cannot be stored, and says no yes', async () => {
-    answer(conversation({ state: 'request_incoming' }));
-    noteOpen(FIXTURE_USER_ID);
-    const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }] });
-    const { data } = await render(open, ID, meWith(true));
-    open.chats.send.mockRejectedValueOnce(
-      Object.assign(new Error('refused'), { code: 'content_invalid' }),
-    );
+  it.each(['content_invalid', 'store_full', 'offline'])(
+    'gives the words back where an answer cannot be stored (%s), and says no yes',
+    async (code) => {
+      answer(conversation({ state: 'request_incoming' }));
+      noteOpen(FIXTURE_USER_ID);
+      const open = privateChats(FIXTURE_USER_ID, { chats: [{ ...known, isRequest: true }] });
+      const { data } = await render(open, ID, meWith(true));
+      open.chats.send.mockRejectedValueOnce(Object.assign(new Error('refused'), { code }));
+      await run(() => {
+        data().composer.onSend('Hello back');
+      });
+      expect(open.chats.accept).not.toHaveBeenCalled();
+      expect(yesesOf(FIXTURE_USER_ID)).toEqual([]);
+      expect(data().composer.readDraft()).toBe('Hello back');
+      expect(data().composer.returned).toBe(1);
+      expect(data().toast).not.toBeNull();
+      // It may have been stored after all: the same words are the same message, and others are another.
+      for (const text of ['Hello back', 'Hello again']) {
+        await run(() => {
+          data().composer.onSend(text);
+        });
+      }
+      const [first, second, third] = open.chats.send.mock.calls.map(([{ message }]) => message);
+      expect(second).toBe(first);
+      expect(third).not.toBe(first);
+    },
+  );
+
+  it('reads a private request that only the server knows before it answers', async () => {
+    answer(conversation({ state: 'request_incoming', lastMessage: null }));
+    const open = privateChats(FIXTURE_USER_ID, { chats: [] });
+    const { data } = await render(open);
+    expect(data().seal?.asks).toBe(true);
+    // Without a connection nothing goes the old way, and the words stay.
+    open.now.device = { ...open.now.device, round: 'offline' };
     await run(() => {
       data().composer.onSend('Hello back');
     });
-    expect(open.chats.accept).not.toHaveBeenCalled();
-    expect(yesesOf(FIXTURE_USER_ID)).toEqual([]);
     expect(data().composer.readDraft()).toBe('Hello back');
+    expect(open.chats.send).not.toHaveBeenCalled();
+    open.chats.sync.mockImplementationOnce(() => {
+      open.now.chats = [{ ...known, isRequest: true }];
+      return Promise.resolve(null);
+    });
+    await run(() => {
+      data().composer.onSend('Hello back');
+    });
+    expect(open.chats.send.mock.calls.map(([{ chat }]) => chat)).toEqual([ON_SCREEN]);
+    expect(open.chats.accept).toHaveBeenCalledExactlyOnceWith({ chat: ON_SCREEN });
+    expect(stub.requests.filter(({ path }) => path.endsWith('/accept'))).toEqual([]);
+  });
+
+  it('answers a request that does not come to this device all the same', async () => {
+    answer(conversation({ state: 'request_incoming', lastMessage: null }));
+    const { data } = await render(privateChats(FIXTURE_USER_ID, { chats: [] }));
+    await run(() => {
+      data().composer.onAccept();
+    });
+    expect(stub.requests.filter(({ path }) => path.endsWith('/accept'))).toHaveLength(1);
   });
 
   it('has another field, and nothing to share in it, once the server names another person', async () => {
@@ -1321,6 +1366,68 @@ describe('a private chat on this device', () => {
     // The server takes its conversation away with the texts.
     expect(stub.requests.filter(({ method }) => method === 'DELETE')).toEqual([]);
     expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
+  it('deletes no text that came in after the page was last drawn: it shows it', async () => {
+    const first = privateText({ message: FIRST, body: 'one' });
+    const second = privateText({ message: SECOND, body: 'two', place: 2 });
+    const open = privateChats(FIXTURE_USER_ID, {
+      chats: [known],
+      lines: [first],
+    });
+    const { data } = await render(open);
+    const bodies = () => data().messages.items.map(({ message }) => message.body);
+    expect(bodies()).toEqual(['one']);
+    open.now.lines = [first, second];
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).not.toHaveBeenCalled();
+    expect(routerCalls).toEqual([]);
+    expect([...bodies()].sort()).toEqual(['one', 'two']);
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).toHaveBeenCalledOnce();
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
+  it('deletes at the second press also when the page never draws what came in', async () => {
+    const first = privateText({ message: FIRST, body: 'one' });
+    const second = privateText({ message: SECOND, body: 'two', place: 2 });
+    const third = privateText({ message: THIRD, body: 'three', place: 3 });
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known], lines: [first] });
+    const { data } = await render(open);
+    // The client holds more than it ever gives the page.
+    const client = privateChats(FIXTURE_USER_ID, { chats: [known], lines: [first, second] });
+    const forPage = open.chats.thread.getMockImplementation();
+    open.chats.thread.mockImplementation((ask) =>
+      ask.limit === 50 && forPage !== undefined ? forPage(ask) : client.chats.thread(ask),
+    );
+    const press = () =>
+      run(() => {
+        data().onDeleteConversation();
+      });
+    await press();
+    expect(open.chats.deleteChat).not.toHaveBeenCalled();
+    // Something newer than what held it back counts once as well.
+    client.now.lines = [first, second, third];
+    await press();
+    expect(open.chats.deleteChat).not.toHaveBeenCalled();
+    expect(data().messages.items.map(({ message }) => message.body)).toEqual(['one']);
+    await press();
+    expect(open.chats.deleteChat).toHaveBeenCalledOnce();
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
+  });
+
+  it('deletes also when the device cannot say whether something came in', async () => {
+    const open = privateChats(FIXTURE_USER_ID, { chats: [known] });
+    const { data } = await render(open);
+    open.chats.thread.mockRejectedValue(new Error('full'));
+    await run(() => {
+      data().onDeleteConversation();
+    });
+    expect(open.chats.deleteChat).toHaveBeenCalledWith({ chat: ON_SCREEN });
   });
 
   it('deletes what was written before with a chat that was only begun here', async () => {

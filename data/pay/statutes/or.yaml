@@ -120,3 +120,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The district may pay less or nothing. Reimbursement of actual and reasonable expenses is separate.'
+  - key: or-school-board-monthly-limit
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 50000
+      period: month
+      annual_cap_cents: 600000
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors332.html
+      quote: 'A district school board may choose to provide each director who is a voting member of the board with a stipend in an amount determined by the board, not to exceed $500 per month'
+      citation: 'ORS 332.018(3)(a), monthly stipend limit (CPI-adjusted)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Optional board-set monthly stipend capped at $500/month (adjusted by CPI-U West Region); districts may pay less or nothing and directors may opt out.'
