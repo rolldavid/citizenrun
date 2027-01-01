@@ -17,7 +17,7 @@ const open = (): void => undefined;
 /** No control: whoever draws a state gives it the control that opens it. */
 const NO_ANCHOR: RefObject<HostInstance | null> = { current: null };
 
-const TEXT = 'Scan with your phone’s camera.';
+const LABEL = 'Scan with your phone’s camera.';
 
 /** The two badges, one above the other, as the popover holds them. */
 function badges(state: string): JSX.Element {
@@ -49,7 +49,7 @@ export const STATES = {
       />
     ),
     badges: badges('open'),
-    text: TEXT,
+    label: LABEL,
     testID: 'gallery.qr-popover-open',
   },
   // The code is drawn by a part that loads when the popover first opens: a block stands for it.
@@ -59,7 +59,7 @@ export const STATES = {
     anchor: NO_ANCHOR,
     qr: <Skeleton shape="block" width={size.qrCode} height={size.qrCode} />,
     badges: badges('loading'),
-    text: TEXT,
+    label: LABEL,
     testID: 'gallery.qr-popover-loading',
   },
 } as const satisfies Readonly<Record<string, QrPopoverProps>>;

@@ -1,6 +1,6 @@
 import { links } from '@/platform/links';
 
-/** The nine server pages (L-legal-docs), keyed by the About screen's link id. */
+/** The nine server pages (L-legal-docs) and the notices file, keyed by the About screen's link id. */
 export const DOCUMENT_PATHS = {
   privacy: '/privacy',
   terms: '/terms',
@@ -11,11 +11,12 @@ export const DOCUMENT_PATHS = {
   support: '/support',
   reportIntimateImage: '/report-intimate-image',
   credits: '/credits',
+  notices: '/notices.txt',
 } as const;
 
 export type DocumentId = keyof typeof DOCUMENT_PATHS;
 
-/** The order of the server pages' footer (L-legal-docs), used for About's list. */
+/** The order of the server pages' footer (L-legal-docs), then the notices, used for About's list. */
 export const DOCUMENT_ORDER: readonly DocumentId[] = [
   'privacy',
   'terms',
@@ -26,6 +27,7 @@ export const DOCUMENT_ORDER: readonly DocumentId[] = [
   'support',
   'reportIntimateImage',
   'credits',
+  'notices',
 ];
 
 /** origin + path: a same-origin path on the web (origin ''), an absolute URL on phones (session.apiOrigin). */

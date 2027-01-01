@@ -64,8 +64,11 @@ const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
 ];
 
 describe('presentReportSheet', () => {
-  it('fourteen reasons in the API order for every target', () => {
+  it('fourteen reasons in the API order for everything but an account', () => {
     for (const [flow, title] of BY_TARGET) {
+      if (flow.target?.type === 'user') {
+        continue;
+      }
       const sheet = presentReportSheet(flow, t, NOTHING);
       expect(
         sheet.reasons.map((reason) => reason.value),
@@ -77,6 +80,15 @@ describe('presentReportSheet', () => {
       ).toEqual(LABELS);
     }
     expect(REPORT_REASONS).toHaveLength(14);
+  });
+
+  it('an account is reported for what a photo, a name or a bio can be', () => {
+    const { reasons } = presentReportSheet(fixtures.reportChoosingUser, t, NOTHING);
+    expect(reasons.map((reason) => reason.label)).toEqual(
+      LABELS.filter(
+        (label) => !['False information about voting', 'Altered or AI-made media'].includes(label),
+      ),
+    );
   });
 
   it('helpers only for the four reasons', () => {

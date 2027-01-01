@@ -1,8 +1,9 @@
 import * as shared from '@citizenrun/shared';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
 import {
+  duringSignIn,
   endSession,
   nameSession,
   noteEndedHere,
@@ -51,6 +52,11 @@ function callOrder(spy: MockInstance): number {
 
 let consoleSpies: MockInstance[] = [];
 
+beforeAll(() => {
+  session.configure({ onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() });
+  client = vi.mocked(shared.configureApiClient).mock.calls[0]?.[0];
+});
+
 beforeEach(() => {
   consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
     vi.spyOn(console, method),
@@ -65,10 +71,8 @@ afterEach(() => {
 
 describe('session on the web', () => {
   it('web', async () => {
-    session.configure({ onUnauthorized: vi.fn(), onUpgradeRequired: vi.fn() });
-    const options = vi.mocked(shared.configureApiClient).mock.calls[0]?.[0];
+    const options = client;
     expect(options?.credentials).toBe('same-origin');
-    client = options;
 
     expect(await session.hydrate()).toBe('unknown');
     await expect(
@@ -168,6 +172,32 @@ describe('session on the web', () => {
       expect(onUnauthorized).toHaveBeenCalledTimes(4);
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('ends nothing by what was refused while a sign-in was under way, unless it failed', async () => {
+    vi.useFakeTimers();
+    const onUnauthorized = vi.fn();
+    session.configure({ onUnauthorized, onUpgradeRequired: vi.fn() });
+    try {
+      let answer: () => void = () => undefined;
+      void duringSignIn(
+        new Promise<void>((resolve) => {
+          answer = resolve;
+        }),
+      );
+      client?.onUnauthorized('unauthenticated');
+      answer();
+      await session.adopt({ token: null, expiresAt: '2027-01-22T12:00:00.000Z' });
+      await vi.runAllTimersAsync();
+      expect(onUnauthorized).not.toHaveBeenCalled();
+      void duringSignIn(Promise.resolve('refused'));
+      client?.onUnauthorized('unauthenticated');
+      expect(onUnauthorized).not.toHaveBeenCalled();
+      await vi.runAllTimersAsync();
+      expect(onUnauthorized).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
     }
   });
 

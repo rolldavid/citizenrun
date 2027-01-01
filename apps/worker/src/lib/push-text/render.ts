@@ -42,7 +42,9 @@ export type PushedNotice =
   | 'chat_removed'
   | 'chat_read_only'
   | 'way_in_added'
-  | 'way_in_removed';
+  | 'way_in_requested'
+  | 'way_in_removed'
+  | 'way_in_not_added';
 
 /** A person a push names, read from current rows when sending: its slug and its name. */
 export type PushPersonFacts = { slug: string; name: string };
@@ -229,6 +231,8 @@ export type PushRow =
       suspendedReason: SuspendedReason | null;
       /** The subject person of a links notice, read at send time; null for every other kind. */
       person: PushPersonFacts | null;
+      /** The chat a message was removed in; null for every other notice and where it is not named. */
+      roomName: string | null;
     };
 
 /** A push ready to send, but for the token it goes to. */
@@ -931,7 +935,7 @@ function suspendedText(
   }
 }
 
-function removedText(subjectType: NoticeSubjectType, t: NotificationsT): string {
+function removedText({ subjectType, roomName }: AccountNoticeRow, t: NotificationsT): string {
   switch (subjectType) {
     case 'post':
       return t('notifications:accountNotice.removedPost', PLAIN_TEXT);
@@ -942,8 +946,11 @@ function removedText(subjectType: NoticeSubjectType, t: NotificationsT): string 
     case 'user':
     case 'export':
     case 'person':
+      throw new RangeError('A removal names a post, a comment, a declaration or a room.');
     case 'room':
-      throw new RangeError('A removal names a post, a comment or a declaration.');
+      return roomName === null
+        ? t('notifications:accountNotice.removedMessageUnnamed', PLAIN_TEXT)
+        : t('notifications:accountNotice.removedMessage', { room: roomName, ...PLAIN_TEXT });
     default:
       return assertNever(subjectType);
   }
@@ -978,15 +985,19 @@ function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
     case 'restored':
       return t('notifications:accountNotice.restored', PLAIN_TEXT);
     case 'content_removed':
-      return removedText(row.subjectType, t);
+      return removedText(row, t);
     case 'post_failed':
       return t('notifications:accountNotice.postFailed', PLAIN_TEXT);
     case 'profile_reset':
       return t('notifications:accountNotice.profileReset', PLAIN_TEXT);
     case 'way_in_added':
       return t('notifications:accountNotice.wayInAdded', PLAIN_TEXT);
+    case 'way_in_requested':
+      return t('notifications:accountNotice.wayInRequested', PLAIN_TEXT);
     case 'way_in_removed':
       return t('notifications:accountNotice.wayInRemoved', PLAIN_TEXT);
+    case 'way_in_not_added':
+      return t('notifications:accountNotice.wayInNotAdded', PLAIN_TEXT);
     case 'links_approved':
       return t('notifications:accountNotice.linksApproved', {
         person: personOf(row).name,

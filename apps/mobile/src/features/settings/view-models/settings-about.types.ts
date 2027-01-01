@@ -10,6 +10,7 @@ export type SettingsAboutViewModel = {
       | 'childSafety'
       | 'dmca'
       | 'credits'
+      | 'notices'
       | 'support'
       | 'deleteAccount'
       | 'reportIntimateImage'

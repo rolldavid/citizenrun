@@ -49,7 +49,9 @@ export function isShownInActivity(n: NotificationView): boolean {
         case 'chat_removed':
         case 'chat_read_only':
         case 'way_in_added':
+        case 'way_in_requested':
         case 'way_in_removed':
+        case 'way_in_not_added':
           return true;
         case 'post_failed':
           return false;

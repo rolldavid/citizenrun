@@ -2,6 +2,7 @@ import { sessions, users } from '@citizenrun/db';
 import { insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, LEGAL_VERSIONS } from '@citizenrun/shared';
 import type {
+  Confirms,
   ErrorCode,
   PasskeyChallenge,
   PasskeyList,
@@ -93,13 +94,19 @@ export async function passkeyAccount(
 export async function touchToSignIn(
   testApp: TestApp,
   key: FakePasskey,
-  options: { auth?: TestAuth; intent?: 'sign_in' | 'reauth'; tweaks?: PasskeyTweaks } = {},
+  options: {
+    auth?: TestAuth;
+    intent?: 'sign_in' | 'reauth';
+    confirms?: Confirms;
+    tweaks?: PasskeyTweaks;
+  } = {},
 ): Promise<TestResponse> {
   const { challenge } = await passkeyChallenge(testApp, 'sign_in');
   return postAs(testApp, '/v1/auth/passkey/sign-in', options.auth ?? null, {
     challenge,
     credential: key.get(challenge, options.tweaks),
     intent: options.intent ?? 'sign_in',
+    ...(options.confirms === undefined ? {} : { confirms: options.confirms }),
   });
 }
 
@@ -143,6 +150,30 @@ export async function expectStatus(response: TestResponse, status: number): Prom
     status,
     '',
   ]);
+}
+
+/** Signs the person of `auth` in again with `key`, for the one thing `confirms` names. */
+export async function touchToConfirm(
+  testApp: TestApp,
+  auth: TestAuth,
+  key: FakePasskey,
+  confirms: Confirms,
+): Promise<TestAuth> {
+  const response = await touchToSignIn(testApp, key, { auth, intent: 'reauth', confirms });
+  await expectStatus(response, 200);
+  const { token } = await response.json<SessionInfo>();
+  return { kind: 'bearer', token: token ?? '' };
+}
+
+/** Takes the passkey `id` off after a sign-in with `key` made for it, and answers with its session. */
+export async function removeAfterTouch(
+  testApp: TestApp,
+  auth: TestAuth,
+  key: FakePasskey,
+  id: string,
+): Promise<{ response: TestResponse; auth: TestAuth }> {
+  const own = await touchToConfirm(testApp, auth, key, `passkey:${id}`);
+  return { response: await removePasskeyAs(testApp, own, id), auth: own };
 }
 
 export function removePasskeyAs(

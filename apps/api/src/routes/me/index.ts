@@ -39,6 +39,12 @@ import {
   updateNotificationSettingsHandler,
   updateNotificationSettingsRoute,
 } from './update-notification-settings.ts';
+import {
+  cancelWayInHandler,
+  cancelWayInRoute,
+  waitForWayInHandler,
+  waitForWayInRoute,
+} from './waiting-way-in.ts';
 
 /** Attaches the account routes (E-ME) to the `/v1` router. Registration reads nothing from `deps`. */
 export function registerMeRoutes(
@@ -58,6 +64,8 @@ export function registerMeRoutes(
   registerRoute(router, addPasskeyRoute, addPasskeyHandler(deps), ctx);
   registerRoute(router, removePasskeyRoute, removePasskeyHandler(deps), ctx);
   registerRoute(router, removeSignInMethodRoute, removeSignInMethodHandler(deps), ctx);
+  registerRoute(router, waitForWayInRoute, waitForWayInHandler(deps), ctx);
+  registerRoute(router, cancelWayInRoute, cancelWayInHandler(deps), ctx);
   registerRoute(router, requestExportRoute, requestExportHandler(deps), ctx);
   registerRoute(router, getExportRoute, getExportHandler(deps), ctx);
   registerRoute(router, getExportDownloadRoute, getExportDownloadHandler(deps), ctx);

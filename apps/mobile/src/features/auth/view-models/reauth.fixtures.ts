@@ -22,6 +22,9 @@ export const reauthMethods = {
   onPasskey: null,
   onSendCode: noop,
   onClose: noop,
+  confirms: null,
+  onLost: null,
+  lost: null,
   providersBusy: false,
   appleButton: FIXTURE_APPLE_BUTTON,
   googleButton: null,
@@ -34,7 +37,31 @@ export const reauthPasskeyOnly = {
   ...reauthMethods,
   methods: [],
   onPasskey: noop,
+  onLost: noop,
   appleButton: null,
+} satisfies ReauthViewModel;
+
+const LOST = {
+  stage: 'choose',
+  onPasskey: noop,
+  onEmail: noop,
+  email: { status: 'idle', errorCode: null, retryAfterSeconds: null, onSubmit: noop },
+  code: null,
+  busy: false,
+  notice: null,
+} satisfies ReauthViewModel['lost'];
+
+/** "I lost my passkey" was pressed. */
+export const reauthLost = { ...reauthPasskeyOnly, lost: LOST } satisfies ReauthViewModel;
+
+export const reauthLostEmail = {
+  ...reauthPasskeyOnly,
+  lost: { ...LOST, stage: 'email' },
+} satisfies ReauthViewModel;
+
+export const reauthLostCode = {
+  ...reauthPasskeyOnly,
+  lost: { ...LOST, stage: 'code', code: CODE },
 } satisfies ReauthViewModel;
 
 export const reauthCode = {

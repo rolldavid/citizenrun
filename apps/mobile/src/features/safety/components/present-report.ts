@@ -19,6 +19,19 @@ const COPIES_MESSAGES: ReadonlySet<ReportTarget['type']> = new Set<ReportTarget[
   'room',
 ]);
 
+/** What neither a photo, a name nor a few words about oneself is reported for. */
+const NOT_OF_A_PROFILE: ReadonlySet<ReportReason> = new Set<ReportReason>([
+  'voting_misinfo',
+  'manipulated_media',
+]);
+
+/** The reasons offered for a target, in the order the API lists them. */
+function reasonsFor(type: ReportTarget['type'] | null): readonly ReportReason[] {
+  return type === 'user'
+    ? REPORT_REASONS.filter((reason) => !NOT_OF_A_PROFILE.has(reason))
+    : REPORT_REASONS;
+}
+
 function titleOf(type: ReportTarget['type'], t: TFunction): string {
   switch (type) {
     case 'user':
@@ -111,9 +124,9 @@ function errorSentence(code: ErrorCode | null, t: TFunction): string {
 }
 
 /**
- * C-ReportSheet's words for a report flow: the title names what is reported, every reason is
- * offered for every target in the order the API lists them (PC3C-08), and the one link is the
- * content policy. `input` is what the person has chosen and typed so far, held by the overlay.
+ * C-ReportSheet's words for a report flow: the title names what is reported, the reasons
+ * are those that fit it in the order the API lists them (PC3C-08), and the one link is the content
+ * policy. `input` is what the person has chosen and typed so far, held by the overlay.
  */
 export function presentReportSheet(
   flow: ReportFlow,
@@ -128,7 +141,7 @@ export function presentReportSheet(
       flow.target !== null && COPIES_MESSAGES.has(flow.target.type)
         ? t('safety:report.messagesNote')
         : null,
-    reasons: REPORT_REASONS.map((value) => {
+    reasons: reasonsFor(flow.target?.type ?? null).map((value) => {
       const helper = reasonHelper(value, t);
       return helper === null
         ? { value, label: reasonLabel(value, t) }

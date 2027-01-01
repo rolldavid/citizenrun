@@ -24,15 +24,19 @@ function noteOf(person: string): (PrivateChatsNote & { person: string }) | null 
   return storage.privateChatsNotes().find((note) => note.person === person) ?? null;
 }
 
-/** The answers that wait for their yes. They wait through a sign-out as well, with the chats. */
-const answers = (note: PrivateChatsNote | null): Pick<PrivateChatsNote, 'saidYes'> =>
-  note?.saidYes === undefined || note.saidYes.length === 0 ? {} : { saidYes: note.saidYes };
+/** What stays through a sign-out as well, with the chats: among it the answers that wait for their yes. */
+const ofTheChats = (
+  note: PrivateChatsNote | null,
+): Pick<PrivateChatsNote, 'saidYes' | 'hasLooked'> => ({
+  ...(note?.saidYes === undefined || note.saidYes.length === 0 ? {} : { saidYes: note.saidYes }),
+  ...(note?.hasLooked === true ? { hasLooked: true } : {}),
+});
 
 /** What of a note outlasts all that is written in the same session. */
 const lasting = (
   note: PrivateChatsNote | null,
-): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting' | 'saidYes'> => ({
-  ...answers(note),
+): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting' | 'saidYes' | 'hasLooked'> => ({
+  ...ofTheChats(note),
   ...(note?.isEndAsked === true ? { isEndAsked: true } : {}),
   ...(note?.hasWaiting === true ? { hasWaiting: true } : {}),
 });
@@ -73,7 +77,7 @@ export function noteEndRefused(person: string): void {
   if (storage.isSessionElsewhere() || note?.isEndAsked !== true) return;
   storage.set(keyOf(person), {
     until: null,
-    ...answers(note),
+    ...ofTheChats(note),
     ...(note.hasWaiting === true ? { hasWaiting: true } : {}),
   });
 }
@@ -88,6 +92,23 @@ export function noteOpen(person: string): void {
   if (note === null || (note.until !== null && !goes(note.until))) {
     storage.set(keyOf(person), { until: null, ...lasting(note) });
   }
+}
+
+/**
+ * Whether this device has only looked whether it can open their chats. Then what the encryption keeps for
+ * that person is no chats, and nobody is asked about it.
+ */
+export function hasOnlyLooked(person: string): boolean {
+  return noteOf(person)?.hasLooked === true;
+}
+
+/** As above: noted before anything is stored, and taken back as soon as the chats are here. */
+export function noteOnlyLooked(person: string, hasLooked: boolean): void {
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note === null) return;
+  if (goes(note.until) || (note.hasLooked === true) === hasLooked) return;
+  const { person: _whose, hasLooked: _before, ...rest } = note;
+  storage.set(keyOf(person), { ...rest, ...(hasLooked ? { hasLooked: true } : {}) });
 }
 
 /**
@@ -121,7 +142,7 @@ export function noteWaiting(person: string, isWaiting: boolean): void {
   if ((note.hasWaiting === true) === isWaiting) return;
   storage.set(keyOf(person), {
     until: null,
-    ...answers(note),
+    ...ofTheChats(note),
     ...(note.isSettled === true ? { isSettled: true } : {}),
     ...(note.isEndAsked === true ? { isEndAsked: true } : {}),
     ...(isWaiting ? { hasWaiting: true } : {}),
@@ -166,7 +187,7 @@ export function dropYes(person: string, chat: string): void {
 export function noteSignedIn(person: string | null): void {
   noteOnlyHere(person);
   if (person !== null && isNoted(person)) {
-    storage.set(keyOf(person), { until: null, ...answers(noteOf(person)) });
+    storage.set(keyOf(person), { until: null, ...ofTheChats(noteOf(person)) });
   }
 }
 
@@ -181,7 +202,7 @@ export function noteOnlyHere(person: string | null): void {
 export function noteRunOut(person: string): void {
   const note = noteOf(person);
   if (storage.isSessionElsewhere() || note?.until !== null) return;
-  storage.set(keyOf(person), { until: STAYS, ...answers(note) });
+  storage.set(keyOf(person), { until: STAYS, ...ofTheChats(note) });
 }
 
 /** This device holds chats of that person and knows nothing of them: they stay, closed. */

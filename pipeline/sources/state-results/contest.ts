@@ -1114,20 +1114,37 @@ function officeOf(
         if (
           state === 'NJ' &&
           county !== null &&
-          (source.id === 'clarity-enr' || source.id === 'nj-county-results')
+          (source.id === 'clarity-enr' ||
+            source.id === 'nj-county-results' ||
+            source.id === 'nj-gloucester-civera')
         ) {
-          const map = CONTEST_MAPS['NJ'];
-          if (map !== undefined) {
-            const placed = resolveWithHeadingVariants(
+          const inCountyKeys = new Set<string>(['state:NJ']);
+          for (const unit of inventory.units) {
+            if (
+              unit.active &&
+              (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+            ) {
+              inCountyKeys.add(unit.key);
+            }
+          }
+          const countyParse: ParseContext = {
+            ...parse,
+            jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+          };
+          const mapWithSeat = CONTEST_MAPS_WITH_SEAT['NJ'];
+          if (mapWithSeat !== undefined) {
+            const placed = resolveWithSeatHeadingVariants(
               state,
               tally,
               electionDate,
               sourceUrl,
-              parse,
-              map,
+              countyParse,
+              mapWithSeat,
             );
             if (placed !== null) {
-              const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+              const office = parse.offices.find(
+                (o) => o.slug === placed.officeSlug && !o.placeholder,
+              );
               if (office !== undefined && office.jurisdictionKey !== 'state:NJ') {
                 const unit = inventory.units.find(
                   (u) => u.key === office.jurisdictionKey && u.active,
@@ -1136,7 +1153,7 @@ function officeOf(
                   unit !== undefined &&
                   (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
                 ) {
-                  return { officeSlug: office.slug, seatLabel: null };
+                  return { officeSlug: office.slug, seatLabel: placed.seatLabel };
                 }
               }
             }
@@ -1235,9 +1252,33 @@ function officeOf(
           (source.id === 'ny-oswego-results' ||
             source.id === 'ny-schoharie-results' ||
             source.id === 'ny-seneca-results' ||
-            source.id === 'ny-otsego-results')
+            source.id === 'ny-otsego-results' ||
+            source.id === 'ny-dutchess-results' ||
+            source.id === 'ny-greene-results' ||
+            source.id === 'ny-westchester-canvass' ||
+            source.id === 'ny-monroe-villages')
         ) {
-          const placed = resolveNy(contestRow(state, tally, electionDate, sourceUrl), parse);
+          const inCountyKeys = new Set<string>(['state:NY']);
+          for (const unit of inventory.units) {
+            if (
+              unit.active &&
+              (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+            ) {
+              inCountyKeys.add(unit.key);
+            }
+          }
+          const countyParse: ParseContext = {
+            ...parse,
+            jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+          };
+          const placed = resolveWithHeadingVariants(
+            state,
+            tally,
+            electionDate,
+            sourceUrl,
+            countyParse,
+            resolveNy,
+          );
           if (placed !== null) {
             const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
             if (office !== undefined && office.jurisdictionKey !== 'state:NY') {
@@ -1250,6 +1291,91 @@ function officeOf(
                   (unit.countyGeoids.length === 1 && unit.countyGeoids[0] === county))
               ) {
                 return { officeSlug: office.slug, seatLabel: null };
+              }
+            }
+          }
+        }
+        // Pennsylvania county summary PDFs resolve local county, municipal, township, constable,
+        // election-board, and school-board contests through the PA contest map while strictly
+        // keeping statewide and out-of-county offices off single-county returns. Multi-county
+        // school districts flow to `aggregateMultiCountyContests` until every listed county reports.
+        if (state === 'PA' && county !== null && source.id === 'pa-county-results') {
+          const inCountyKeys = new Set<string>(['state:PA']);
+          for (const unit of inventory.units) {
+            if (
+              unit.active &&
+              (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+            ) {
+              inCountyKeys.add(unit.key);
+            }
+          }
+          const countyParse: ParseContext = {
+            ...parse,
+            jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+          };
+          const placed = resolveWithSeatHeadingVariants(
+            state,
+            tally,
+            electionDate,
+            sourceUrl,
+            countyParse,
+            resolvePaWithSeat,
+          );
+          if (placed !== null) {
+            const office = parse.offices.find(
+              (o) => o.slug === placed.officeSlug && !o.placeholder,
+            );
+            if (office !== undefined && office.jurisdictionKey !== 'state:PA') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return { officeSlug: office.slug, seatLabel: placed.seatLabel };
+              }
+            }
+          }
+        }
+        // Clark County, Nevada results resolve local county, school-district, and municipal
+        // contests through the NV contest map while keeping statewide/federal/legislative offices
+        // off single-county returns.
+        if (state === 'NV' && county !== null && source.id === 'nv-clark-results') {
+          const inCountyKeys = new Set<string>(['state:NV']);
+          for (const unit of inventory.units) {
+            if (
+              unit.active &&
+              (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+            ) {
+              inCountyKeys.add(unit.key);
+            }
+          }
+          const countyParse: ParseContext = {
+            ...parse,
+            jurisdictions: parse.jurisdictions.filter((j) => inCountyKeys.has(j.key)),
+          };
+          const placed = resolveWithSeatHeadingVariants(
+            state,
+            tally,
+            electionDate,
+            sourceUrl,
+            countyParse,
+            resolveNvWithSeat,
+          );
+          if (placed !== null) {
+            const office = parse.offices.find(
+              (o) => o.slug === placed.officeSlug && !o.placeholder,
+            );
+            if (office !== undefined && office.jurisdictionKey !== 'state:NV') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return { officeSlug: office.slug, seatLabel: placed.seatLabel };
               }
             }
           }

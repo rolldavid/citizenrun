@@ -1,8 +1,10 @@
+import { ChatsSecret } from '@/platform/passkey/chats-secret';
+import type { PasskeySecret } from '@/platform/passkey/chats-secret';
 import type { MadePasskey, Passkey, TouchedPasskey } from '@/platform/passkey/types';
 
 export type PasskeyFakeCall =
-  | { op: 'make'; challenge: string; username: string | null }
-  | { op: 'touch'; challenge: string; quietly: boolean; passkeys: string[] }
+  | { op: 'make'; challenge: string; username: string | null; forChats?: true }
+  | { op: 'touch'; challenge: string; quietly: boolean; passkeys: string[]; forChats?: true }
   | { op: 'forget'; id: string }
   | { op: 'nameIs'; userHandle: string; username: string };
 
@@ -35,6 +37,9 @@ type State = {
   looksQuietly: boolean;
   made: MadePasskey;
   touched: TouchedPasskey[];
+  /** What each touch for the private chats gives in turn; after them one that is made up. */
+  secrets: (PasskeySecret | null)[];
+  madeSecret: PasskeySecret | null;
 };
 
 /** A phone app, or a browser without passkeys, until a test says otherwise. */
@@ -43,10 +48,21 @@ const defaults = (): State => ({
   looksQuietly: false,
   made: MADE,
   touched: [],
+  secrets: [],
+  madeSecret: null,
 });
 
 const calls: PasskeyFakeCall[] = [];
 let state = defaults();
+
+/** A new one each time, for whoever takes it wipes it. */
+export const aSecret = (): PasskeySecret => ({
+  type: 'prf',
+  credential: TOUCHED.credential.id,
+  output: new Uint8Array(32).fill(7),
+});
+const held = (secret: PasskeySecret | null): ChatsSecret | null =>
+  secret === null ? null : new ChatsSecret(secret);
 
 export const passkey: Passkey = {
   isSupported: () => state.supported,
@@ -59,6 +75,19 @@ export const passkey: Passkey = {
   touch: ({ challenge, passkeys }, { quietly = false } = {}) => {
     calls.push({ op: 'touch', challenge, quietly, passkeys: passkeys.map(({ id }) => id) });
     return Promise.resolve(state.touched.shift() ?? TOUCHED);
+  },
+  makeForChats: ({ challenge }, username) => {
+    calls.push({ op: 'make', challenge, username, forChats: true });
+    const { made, madeSecret } = state;
+    return Promise.resolve(made.kind === 'made' ? { ...made, secret: held(madeSecret) } : made);
+  },
+  touchForChats: ({ challenge, passkeys }, { quietly = false } = {}) => {
+    const ids = passkeys.map(({ id }) => id);
+    calls.push({ op: 'touch', challenge, quietly, passkeys: ids, forChats: true });
+    const touched = state.touched.shift() ?? TOUCHED;
+    if (touched.kind !== 'touched') return Promise.resolve(touched);
+    const secret = state.secrets.length === 0 ? aSecret() : (state.secrets.shift() ?? null);
+    return Promise.resolve({ ...touched, secret: held(secret) });
   },
   forget: (_rpId, id) => {
     calls.push({ op: 'forget', id });
@@ -81,6 +110,13 @@ export const passkeyFake = {
   /** The answers of the next touches, in their order; after them a touch succeeds. */
   scriptTouches: (...touched: TouchedPasskey[]): void => {
     state.touched = touched;
+  },
+  /** What the next touches for the private chats give, null for nothing, and what a new passkey gives. */
+  scriptSecrets: (...secrets: (PasskeySecret | null)[]): void => {
+    state.secrets = secrets;
+  },
+  scriptMadeSecret: (secret: PasskeySecret): void => {
+    state.madeSecret = secret;
   },
   reset: (): void => {
     calls.length = 0;

@@ -946,7 +946,8 @@ export function governmentEndsRow(input: {
 
 /**
  * The row of a notice about the recipient's own account. The kinds that can recur on one subject
- * append `utcDate`, the caller's UTC `YYYY-MM-DD`, to the dedupe key. Throws on a bad value.
+ * append `utcDate`, the caller's UTC `YYYY-MM-DD`, to the dedupe key. `occasionId` is appended when
+ * given: what happened, where the subject is only the place it happened in. Throws on a bad value.
  */
 export function accountNoticeRow(input: {
   recipientId: string;
@@ -954,6 +955,7 @@ export function accountNoticeRow(input: {
   subjectType: AccountNoticeSubjectType;
   subjectId: string;
   utcDate: string;
+  occasionId?: string;
 }): NotificationRowInput {
   const target = AccountNoticeTargetSchema.parse({
     type: 'user',
@@ -962,7 +964,8 @@ export function accountNoticeRow(input: {
     subject_type: input.subjectType,
     subject_id: input.subjectId,
   });
-  const base = `account_notice:${target.notice}:${target.subject_id}`;
+  const occasion = input.occasionId === undefined ? '' : `:${Id.parse(input.occasionId)}`;
+  const base = `account_notice:${target.notice}:${target.subject_id}${occasion}`;
   return {
     type: 'account_notice',
     actorId: null,

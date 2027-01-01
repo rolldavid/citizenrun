@@ -7,6 +7,7 @@ import type { ViewStyle } from 'react-native';
 import { Link } from '@/ui/components/link';
 import { LinkifiedText } from '@/ui/components/linkified-text';
 import { PhotoCredit } from '@/ui/components/photo-credit';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
@@ -37,8 +38,8 @@ const SITE: ViewStyle = {
 
 export type PersonWordsProps = {
   header: PersonHeaderParts;
-  /** "Your new photo is being checked." */
-  notes: readonly { text: string; testID: string }[];
+  /** The tag "Photo in review", said with its meaning. */
+  notes: readonly { label: string; said: string; testID: string }[];
   /** The small actions: help, a message, the campaign's own pages, the owner's edits. */
   quiet: readonly ReactElement[];
   t: TFunction;
@@ -102,9 +103,9 @@ export function PersonWords({ header, notes, quiet, t }: PersonWordsProps): JSX.
         </View>
       )}
       {notes.map((note) => (
-        <Text key={note.testID} role="caption" tone="secondary" testID={note.testID}>
-          {note.text}
-        </Text>
+        <View key={note.testID} testID={note.testID}>
+          <Tag variant="outline" label={note.label} said={note.said} />
+        </View>
       ))}
       {credit === null ? null : <PhotoCredit text={credit} />}
     </View>

@@ -156,6 +156,60 @@ describe('ny-dutchess-results', () => {
     });
   });
 
+  it('strips combined county summary headers and ignores Election Districts Reported lines without arithmetic mismatch', async () => {
+    const pdf = await buildSummaryPdf([
+      'Dutchess County Summary Results Report',
+      '2026 General Election Official Results',
+      'November 03, 2026',
+      'County Legislator for County Legislative District 1',
+      'Vote for 1',
+      'Election Districts Reported 4 of 4',
+      'TOTAL %',
+      'Avery Mercer (Democratic) 1,800 58.05%',
+      'Avery Mercer (Working Families) 210 6.77%',
+      'Morgan Hale (Republican) 1,091 35.18%',
+      'Total Votes Cast 3,101',
+      'Over Votes 2',
+      'Under Votes 40',
+      'Total Ballots Cast 3,143',
+      '2026 General Election 2 Last Updated: 12/15/2026 10:02:29 AM',
+      'Dutchess County Summary Results Report',
+      '2026 General Election Official Results',
+      'November 03, 2026',
+      'WappingerMember of Town Council- Ward 2',
+      'Vote for 1',
+      'Election Districts Reported 6 of 6',
+      'TOTAL %',
+      'Casey Rowan (Democratic) 910 52.00%',
+      'Devon Pike (Republican) 840 48.00%',
+      'Total Votes Cast 1,750',
+    ]);
+
+    const parsed = await parseDutchessSummaryPdf(pdf, {
+      electionDate: '2026-11-03',
+      fileUrl: DUTCHESS_OFFICIAL_SUMMARY_PDFS['2026-11-03']?.url ?? null,
+    });
+    expect(parsed.official).toBe(true);
+    expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+      'County Legislator for County Legislative District 1',
+      'Wappinger Member of Town Council- Ward 2',
+    ]);
+    expect(parsed.tallies[0]).toMatchObject({
+      districtText: 'District 1',
+      candidates: [
+        { name: 'Avery Mercer', partyText: 'DEM', votes: 2010, writeIn: false },
+        { name: 'Morgan Hale', partyText: 'REP', votes: 1091, writeIn: false },
+      ],
+    });
+    expect(parsed.tallies[1]).toMatchObject({
+      districtText: 'Ward 2',
+      candidates: [
+        { name: 'Casey Rowan', partyText: 'DEM', votes: 910, writeIn: false },
+        { name: 'Devon Pike', partyText: 'REP', votes: 840, writeIn: false },
+      ],
+    });
+  });
+
   it('rejects unofficial Dutchess PDFs', async () => {
     const unofficial = await buildSummaryPdf([
       'DUTCHESS COUNTY BOARD OF ELECTIONS',

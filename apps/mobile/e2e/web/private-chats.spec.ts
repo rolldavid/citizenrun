@@ -573,7 +573,7 @@ async function freshStart(browser: Browser): Promise<void> {
 
   await test.step('a fresh start brings nothing back, and new messages arrive', async () => {
     await seen(page, sealed.card)
-      .getByRole('button', { name: t('sealed:link.freshConfirm') })
+      .getByRole('button', { name: t('unlock:startOver') })
       .click();
     await expectNoA11yViolations(page);
     // What is written before the server has the new device is still for the old one alone.
@@ -728,7 +728,9 @@ async function takingTurns(browser: Browser): Promise<void> {
     await expect(seen(page, messages.row)).toContainText(ANSWER, { timeout: OPENED_MS });
     await seen(page, messages.row).click();
     for (const word of [HELLO, ANSWER]) await expect(bubble(page, word)).toBeVisible();
-    await page.goto('/settings');
+    // The page of the places is closed: its address leads back, and the row asks here.
+    await page.goto('/settings/devices');
+    await expect(page).toHaveURL(/\/settings$/u);
     await page.getByTestId(settings.removeChats).click();
     await page.getByTestId(settings.removeChatsConfirm).click();
     await expect(page.getByTestId(settings.removeChats)).toHaveCount(0);

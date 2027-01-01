@@ -33,7 +33,8 @@ export const run = {
     writeIn: 'Write-in',
     nonpartisan: 'Nonpartisan',
     unavailable: 'Date unavailable',
-    private: 'Only you can see this choice.',
+    private: 'Private',
+    privateSaid: 'Private: only you can see this choice',
   },
   alerts: {
     offer: 'Get deadline alerts on your phone.',
@@ -80,7 +81,7 @@ export const run = {
     whereToFile: 'Where to file',
     checkEligibility: {
       title: 'Check you can run',
-      body: 'Read each rule and answer it for yourself. Your answers stay on this device.',
+      body: 'Your answers stay on this device.',
     },
     chooseBallotLine: {
       title: 'Choose your ballot line',
@@ -185,7 +186,6 @@ export const run = {
     edit: 'Update count',
     dialogTitle: 'Signatures collected',
     field: 'Signatures so far',
-    helper: 'A whole number from 0 to 1,000,000.',
     invalid: 'Enter a whole number from 0 to 1,000,000.',
     save: 'Save',
   },

@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CRAWL_POLICY_TEXT,
+  ENCRYPTION_NOTICES,
   NOTICES_TEXT,
+  encryptionNotices,
   licenceFilesOf,
   noticesText,
   publicTexts,
@@ -19,7 +21,7 @@ function read(path: string): string {
 describe('the texts the website serves', () => {
   it('are the ones pnpm gen:texts writes', async () => {
     const texts = await publicTexts(ROOT);
-    expect([...texts.keys()]).toEqual([CRAWL_POLICY_TEXT, NOTICES_TEXT]);
+    expect([...texts.keys()]).toEqual([ENCRYPTION_NOTICES, CRAWL_POLICY_TEXT, NOTICES_TEXT]);
     for (const [path, text] of texts) {
       expect(read(path), `${path}: run pnpm gen:texts`).toBe(text);
     }
@@ -36,6 +38,29 @@ describe('the texts the website serves', () => {
     const notices = read(NOTICES_TEXT);
     for (const file of files) {
       expect(notices, file).toContain(read(file).replace(/\r\n/g, '\n').trim());
+    }
+  });
+
+  it('the notices name the libraries of the encryption and the source of those under MPL-2.0', () => {
+    const notices = read(NOTICES_TEXT);
+    for (const name of ['openmls', 'akd_core', 'ml-kem', 'unicode-ident', 'hpke-rs']) {
+      expect(notices, name).toMatch(new RegExp(`^${name} \\d+\\.\\d+\\.\\d+$`, 'm'));
+    }
+    for (const name of ['hpke-rs', 'hpke-rs-crypto', 'hpke-rs-rust-crypto']) {
+      expect(notices).toContain(`https://static.crates.io/crates/${name}/${name}-`);
+    }
+  });
+
+  it('the notices of the encryption are those of its package, once it brings them', () => {
+    expect(encryptionNotices(['citizenrun-messaging-9.0.0.tgz'], 'Theirs', 'Kept')).toBe('Theirs');
+  });
+
+  it('a kept text counts only for the files it was written for', () => {
+    const known = 'citizenrun-messaging-0.2.0-preview.6.4.tgz';
+    expect(encryptionNotices([known], null, 'Kept')).toBe('Kept');
+    expect(() => encryptionNotices([known], null, '')).toThrow('no licence notices');
+    for (const other of ['citizenrun-messaging-9.0.0.tgz', 'protected-core-web 000000000000']) {
+      expect(() => encryptionNotices([known, other], null, 'Kept'), other).toThrow(other);
     }
   });
 

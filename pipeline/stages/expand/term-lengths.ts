@@ -261,8 +261,9 @@ function candidateListCycle(
  *   never overwriting template- or charter-populated terms;
  * - mirrors `term_years` onto the matching `OfficeRefRow` and marks `elected_in_part: true` on
  *   staggered multi-seat whole-board references without explicit stagger groups;
- * - attaches verified municipal council schedules and fallback cycles onto non-placeholder
- *   unscheduled `city-council` references (never onto `mayor` or already-scheduled offices).
+ * - attaches verified municipal council and mayor schedules and fallback cycles onto
+ *   non-placeholder unscheduled `city-council` and `mayor` references (never onto
+ *   already-scheduled offices).
  */
 export function applyVerifiedTermLengths(
   input: ApplyVerifiedTermLengthsInput,
@@ -377,12 +378,12 @@ export function applyVerifiedTermLengths(
     let schedule = ref.schedule;
     let trackSet = ref.track_set;
     let derivedCycle = ref.derived_cycle;
-    const canScheduleCouncil =
-      office.office_type_id === 'city-council' &&
+    const canScheduleMunicipal =
+      (office.office_type_id === 'city-council' || office.office_type_id === 'mayor') &&
       !office.placeholder &&
       ref.schedule === null &&
       (isWholeBoard || entry.seatLabel !== null);
-    if (canScheduleCouncil && entry.schedule !== undefined && entry.trackSet !== undefined) {
+    if (canScheduleMunicipal && entry.schedule !== undefined && entry.trackSet !== undefined) {
       const cycle = candidateListCycle(entry, input.checkedAt);
       if (cycle !== null) {
         schedule = entry.schedule;

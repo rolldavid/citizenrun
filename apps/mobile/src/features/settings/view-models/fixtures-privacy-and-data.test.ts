@@ -188,6 +188,7 @@ describe('the privacy and data fixtures', () => {
         'deleteReauth',
         'deleteDeleting',
         'deleteError',
+        'deleteTooNew',
         'deleteSuspended',
         'deleteDeleted',
         'deleteLoading',
@@ -203,7 +204,7 @@ describe('the privacy and data fixtures', () => {
     expect(deleteFixtures.deleteConfirm.data.status).toBe('confirming');
     expect(deleteFixtures.deleteReauth.data.reauth.open).toBe(true);
     expect(deleteFixtures.deleteDeleting.data.status).toBe('deleting');
-    expect(deleteFixtures.deleteError.data.errorCode).toBe('unavailable');
+    expect(deleteFixtures.deleteError.data.error?.code).toBe('unavailable');
     expect(deleteFixtures.deleteSuspended.data.me.status).toBe('suspended');
     expect(deleteFixtures.deleteSuspended.data.me.suspension).not.toBeNull();
     expect(deleteFixtures.deleteDeleted.data.status).toBe('deleted');

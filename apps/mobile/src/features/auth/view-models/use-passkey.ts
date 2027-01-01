@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { notePasskeyOwner } from '@/lib/passkey-name';
 import { failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
@@ -7,7 +8,7 @@ import { passkey } from '@/platform/passkey';
 import { storage } from '@/platform/storage';
 
 import { postPasskey, retryAfterOf } from '../data/sign-in-requests';
-import type { SignInIntent } from '../data/sign-in-requests';
+import type { Confirms, SignInIntent } from '../data/sign-in-requests';
 
 import { createChallengeKeeper } from './passkey-challenge';
 import type { PendingCredential } from './sign-in.machine';
@@ -16,6 +17,8 @@ import type { ProviderAttempt } from './use-providers';
 
 type PasskeyOptions = {
   intent: SignInIntent;
+  /** What a sign-in again is made for. */
+  confirms?: Confirms;
   enabled: boolean;
   onStart: () => void;
   onEnded: () => void;
@@ -83,7 +86,7 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
     isOver: () => boolean,
     { quietly = false, only = null }: { quietly?: boolean; only?: MadePasskey | null } = {},
   ): Promise<() => void> {
-    const { intent } = options;
+    const { intent, confirms = null } = options;
     const asked = await signInChallenge.take();
     if (!asked.ok) return refusal(asked.failure);
     if (isOver()) return () => undefined;
@@ -95,16 +98,23 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
             ...asked.value,
             passkeys: [{ id: only.credential.id, transports: only.credential.response.transports }],
           };
-    const touched = await passkey.touch(named, { quietly });
+    // Who signs in opens their private chats with the same touch. Nothing else is done with it here.
+    const touched =
+      CHATS_PASSKEY_OPEN && intent === 'sign_in'
+        ? await passkey.touchForChats(named, { quietly })
+        : { ...(await passkey.touch(named, { quietly })), secret: null };
     if (touched.kind !== 'touched') {
       return () => {
         choose(touched.kind === 'failed' ? GENERIC : null);
       };
     }
-    if (isOver()) return () => undefined;
+    const { credential, secret } = touched;
+    if (isOver()) {
+      secret?.drop();
+      return () => undefined;
+    }
     isSent = true;
-    const { credential } = touched;
-    const outcome = await postPasskey({ challenge, credential, intent });
+    const outcome = await postPasskey({ challenge, credential, intent, confirms });
     if (outcome.ok) {
       const info = outcome.value;
       const { userHandle } = credential.response;
@@ -112,9 +122,10 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
         made = null;
         notePasskeyUsed();
         if (userHandle !== null) notePasskeyOwner(info.me.id, { rpId, userHandle });
-        options.onAttempt({ kind: 'session', info });
+        options.onAttempt({ kind: 'session', info, secret });
       };
     }
+    secret?.drop();
     const { failure } = outcome;
     const code = failure.kind === 'api' ? failure.code : null;
     if (code === 'passkey_unknown' || code === 'passkey_removed') {
@@ -137,6 +148,7 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
 
   function answered(failure: ApiFailure | null): void {
     if (failure === null || (failure.kind === 'api' && NOT_THIS_ONE.has(failure.code))) {
+      if (failure !== null) made?.secret?.drop();
       made = null;
     } else if (failure.kind !== 'api' || failure.status >= 500) {
       // The account may be there all the same: the next press asks for this passkey first.
@@ -153,16 +165,26 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
     if (!asked.ok) return refusal(asked.failure);
     if (isOver()) return () => undefined;
     const { challenge, rpId, userHandle } = asked.value;
-    const answer = await passkey.make(asked.value, null);
+    const answer = CHATS_PASSKEY_OPEN
+      ? await passkey.makeForChats(asked.value, null)
+      : { ...(await passkey.make(asked.value, null)), secret: null };
     if (answer.kind !== 'made' || userHandle === null) {
       return () => {
         choose(answer.kind === 'closed' ? null : GENERIC);
       };
     }
-    const { credential, givesSecret } = answer;
+    const { credential, givesSecret, secret } = answer;
     const owner = { rpId, userHandle };
     isSpent = false;
-    made = { kind: 'passkey', challenge, credential, givesSecret, owner, onAnswer: answered };
+    made = {
+      kind: 'passkey',
+      challenge,
+      credential,
+      givesSecret,
+      owner,
+      secret,
+      onAnswer: answered,
+    };
     return send(made);
   }
 

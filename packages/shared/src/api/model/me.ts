@@ -17,6 +17,7 @@ import type { OnboardingStep } from './onboardingStep.ts';
 import type { SessionState } from './sessionState.ts';
 import type { TagPolicy } from './tagPolicy.ts';
 import type { UserIssue } from './userIssue.ts';
+import type { WaitingWayIn } from './waitingWayIn.ts';
 
 export interface Me {
   id: string;
@@ -36,6 +37,7 @@ export interface Me {
   signInMethods: MeSignInMethodsItem[];
   /** @minimum 0 */
   passkeyCount: number;
+  waitingWayIn: WaitingWayIn | null;
   role: MeRole;
   status: MeStatus;
   /** @nullable */

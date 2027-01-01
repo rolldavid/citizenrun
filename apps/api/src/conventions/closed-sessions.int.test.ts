@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createSession, deleteSession } from '../services/auth/sessions.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
-import { signIn } from '../testing/auth.ts';
+import { confirmAs, signIn } from '../testing/auth.ts';
 import type { TestAuth, TestResponse } from '../testing/request.ts';
 
 // The memory of sessions that were ended on purpose (T-closed_sessions): who still has the token
@@ -87,7 +87,10 @@ describe('a session that was ended on purpose', () => {
   it('by the owner who deletes the account outlives the account', async () => {
     const { user, phone, browser } = await person();
     const { db } = testApp.deps;
-    expect((await testApp.request.delete('/v1/me', { auth: phone })).status).toBe(202);
+    expect(
+      (await testApp.request.delete('/v1/me', { auth: await confirmAs(db, phone, 'account') }))
+        .status,
+    ).toBe(202);
     await refused(await me(browser), 'session_closed');
     await db.delete(users).where(eq(users.id, user.id));
     await refused(await me(phone), 'session_closed');
@@ -124,7 +127,8 @@ describe('what the answer tells', () => {
   it('is the same after a log-out and after the account is gone', async () => {
     const [left, gone] = [await person(), await person()];
     expect((await logoutAll(left.phone)).status).toBe(204);
-    expect((await testApp.request.delete('/v1/me', { auth: gone.phone })).status).toBe(202);
+    const phone = await confirmAs(testApp.deps.db, gone.phone, 'account');
+    expect((await testApp.request.delete('/v1/me', { auth: phone })).status).toBe(202);
     await testApp.deps.db.delete(users).where(eq(users.id, gone.user.id));
     const said = async ({ browser }: { browser: TestAuth }) => {
       const response = await me(browser);

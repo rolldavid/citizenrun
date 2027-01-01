@@ -293,6 +293,7 @@ describe('the export file', () => {
         email: null,
         createdAt: createdAt.toISOString(),
       })),
+      { provider: 'waiting_passkey', email: null, createdAt: expect.any(String) },
     ]);
     const text = JSON.stringify(file.signInMethods);
     for (const { credentialId } of keys) {

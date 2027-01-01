@@ -2,7 +2,7 @@ import { idAt, insertDataExport, insertRateCounter, insertUser } from '@citizenr
 import { DataExportStatusSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { DataExportStatus, ErrorCode } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { signIn } from '../../testing/auth.ts';
+import { sessionIdOf, signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -96,7 +96,7 @@ describe('GET /v1/me/export', () => {
     const { user, auth } = await member();
     const windowStart = new Date(Math.floor(now().getTime() / MINUTE_MS) * MINUTE_MS);
     await insertRateCounter(testApp.deps.db, {
-      key: `u:${user.id}:me_read:1m`,
+      key: `u:${user.id}:me_read_${await sessionIdOf(testApp.deps.db, auth)}:1m`,
       windowStart,
       count: ME_READ_LIMIT,
     });
@@ -197,7 +197,7 @@ describe('GET /v1/me/export', () => {
     const { user, auth } = await member();
     const windowStart = new Date(Math.floor(now().getTime() / MINUTE_MS) * MINUTE_MS);
     await insertRateCounter(testApp.deps.db, {
-      key: `u:${user.id}:me_read:1m`,
+      key: `u:${user.id}:me_read_${await sessionIdOf(testApp.deps.db, auth)}:1m`,
       windowStart,
       count: ME_READ_LIMIT,
     });

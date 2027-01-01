@@ -3,6 +3,7 @@ import type { ErrorCode, MessageView, SharedItem } from '@citizenrun/shared';
 
 import { outgoingOf, shutOf } from '@/features/sealed';
 import type { ChatNote, SendStanding } from '@/features/sealed';
+import { withoutChats } from '@/lib/chats-questions';
 import type {
   ChatView,
   LineView,
@@ -430,7 +431,7 @@ export function shutHere({
 }): ReturnType<typeof shutOf> {
   if (device === undefined) return null;
   // The first round with the server makes it a device; nothing is in the way of writing.
-  const isFirst = device.state === 'new' && !device.hasOthers;
+  const isFirst = device.state === 'new' && withoutChats(device) === null;
   const shut = shutOf({
     device: isFirst ? 'active' : device.state,
     chat,
@@ -468,6 +469,14 @@ export function lineToMark(
   if (seen?.type !== 'text') return null;
   const before = marked === null ? -1 : lines.findIndex(({ key }) => key === marked);
   return at > before ? seen : null;
+}
+
+/** The texts of somebody else among these that are not among the lines a page has drawn. */
+export function undrawnIn(now: readonly LineView[], drawn: readonly LineView[]): string[] {
+  const held = new Set(drawn.map(({ key }) => key));
+  return now.flatMap((line) =>
+    line.type === 'text' && !line.isOwn && !held.has(line.key) ? [line.key] : [],
+  );
 }
 
 /** The texts the server has, by the name that stays with them. */

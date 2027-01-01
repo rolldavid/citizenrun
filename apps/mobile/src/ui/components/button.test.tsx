@@ -50,7 +50,7 @@ vi.mock('react-native', async (importOriginal) => {
 
 // The layout the button reads: a narrow phone, tight or not as a case sets it.
 const layout = vi.hoisted(() => {
-  const state: { isTight: boolean } = { isTight: false };
+  const state: { isTight: boolean; width: number } = { isTight: false, width: 360 };
   return state;
 });
 
@@ -59,7 +59,7 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
   return {
     ...actual,
     useBreakpoint: (): UseBreakpoint.Layout => ({
-      ...actual.layoutFor({ width: 360, height: 740, fontScale: 1, topBarHeight: 0 }),
+      ...actual.layoutFor({ width: layout.width, height: 740, fontScale: 1, topBarHeight: 0 }),
       isTight: layout.isTight,
     }),
   };
@@ -194,6 +194,7 @@ function iconPaths(target: HTMLElement): (string | null)[] {
 
 afterEach(() => {
   layout.isTight = false;
+  layout.width = 360;
 });
 
 describe('Button', () => {
@@ -673,6 +674,17 @@ describe('Button', () => {
     const { box } = drawState('quiet');
     expect(box.style.paddingLeft).toBe('8px');
     expect(box.style.paddingRight).toBe('8px');
+  });
+
+  it('a label takes the lines it needs in a window that an enlarged page has made narrower than a phone', () => {
+    for (const [width, lines] of [
+      [320, '2'],
+      [319, ''],
+    ] as const) {
+      layout.width = width;
+      const { label } = drawState('twoLines');
+      expect(window.getComputedStyle(label).webkitLineClamp, String(width)).toBe(lines);
+    }
   });
 
   it('every label is centered and clamped at two lines', () => {

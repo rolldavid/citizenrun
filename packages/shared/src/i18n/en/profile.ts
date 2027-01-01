@@ -1,12 +1,13 @@
 export const profile = {
   own: {
-    avatarPending: 'Your new photo is being checked.',
-    bioHeld: "Your bio is being reviewed. Others can't see it yet.",
+    avatarPending: 'Photo in review',
+    avatarPendingSaid: "Your new photo is in review. Others can't see it yet.",
+    bioHeld: 'Bio in review',
+    bioHeldSaid: "Your bio is in review. Others can't see it yet.",
     title: 'Profile',
     edit: 'Edit profile',
     settings: 'Settings',
     changePhoto: 'Change photo',
-    photoPending: 'Your new photo is being checked.',
     photoUploading: 'Uploading your photo',
     publicPage: 'See your public page',
   },
@@ -16,7 +17,7 @@ export const profile = {
     bookmarks: 'Bookmarks',
   },
   running: {
-    private: 'Only you can see this',
+    private: 'Private',
     public: 'Public · listed as not verified',
     publicUnlisted: 'Public · no longer listed',
     filed: 'Filed · verified',

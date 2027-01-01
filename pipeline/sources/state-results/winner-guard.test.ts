@@ -19,6 +19,9 @@ describe('winner-guard', () => {
     expect(suspiciousWinnerReason('MORGAN SAMPLE (declined)')).toBe('declined_or_resigned');
     expect(suspiciousWinnerReason('Alex Sample - Resigned')).toBe('declined_or_resigned');
     expect(suspiciousWinnerReason('Casey Sample (Resigned)')).toBe('declined_or_resigned');
+    expect(suspiciousWinnerReason('---')).toBe('no_letters');
+    expect(suspiciousWinnerReason('_____')).toBe('no_letters');
+    expect(suspiciousWinnerReason('§ , —')).toBe('no_letters');
 
     expect(isPageFurnitureName('Contest Totals')).toBe(true);
     expect(isPageFurnitureName('Page 4 of 12')).toBe(true);

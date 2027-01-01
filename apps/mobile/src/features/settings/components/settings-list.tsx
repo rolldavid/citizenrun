@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import type { GestureResponderEvent, ViewStyle } from 'react-native';
 
 import { replaceWith } from '@/lib/navigation';
-import { PRIVATE_CHATS_PATH, SEALED_OPEN } from '@/lib/protected-chats';
+import { LEAVE_CHATS_PATH, PRIVATE_CHATS_PATH } from '@/lib/protected-chats';
 import { Dialog } from '@/ui/components/dialog';
 import { Text } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
@@ -15,6 +15,7 @@ import { radius, space } from '@/ui/tokens';
 import type { SettingsViewModel } from '../view-models/settings.types';
 
 import { PaneLinkContext } from './pane-link';
+import { KeepChatsPart } from './private-chats-late';
 import { newRowKeys } from './row-keys';
 import type { RowKeys } from './row-keys';
 import { SettingsRow } from './settings-row';
@@ -38,7 +39,11 @@ const HEAD: ViewStyle = { paddingLeft: space.x3, paddingBottom: space.x2 };
 type RowSpec = Pick<SettingsRowProps, 'icon' | 'label' | 'testID'> & { href: string };
 
 /** The rows that lead to a page, group by group, in the order they stand in. */
-function groupsOf(t: SettingsT): readonly { label: string; rows: readonly RowSpec[] }[] {
+/** `isChatsPlace`: private chats are open here, so they have a page. */
+function groupsOf(
+  t: SettingsT,
+  isChatsPlace: boolean,
+): readonly { label: string; rows: readonly RowSpec[] }[] {
   return [
     {
       label: t('settings:group.account'),
@@ -101,11 +106,11 @@ function groupsOf(t: SettingsT): readonly { label: string; rows: readonly RowSpe
           href: '/settings/privacy',
           testID: 'settings.row-privacy',
         },
-        ...(SEALED_OPEN
+        ...(isChatsPlace
           ? [
               {
-                icon: 'qr',
-                label: t('settings:row.devices'),
+                icon: 'chats',
+                label: t('settings:row.privateChats'),
                 href: PRIVATE_CHATS_PATH,
                 testID: 'settings.row-private-chats',
               } as const,
@@ -192,13 +197,15 @@ export function SettingsList({
   const [keys] = useState(newRowKeys);
 
   const shown = path === LIST_PATH ? FIRST_PAGE : path;
-  const groups = groupsOf(t).map((group, index, all) => ({
+  const isChatsPlace = data?.isChatsPlace === true;
+  const groups = groupsOf(t, isChatsPlace).map((group, index, all) => ({
     ...group,
     // The place of its first row among all the rows.
     from: all.slice(0, index).reduce((count, each) => count + each.rows.length, 0),
   }));
   const pages = groups.reduce((count, group) => count + group.rows.length, 0);
   const onRemoveChats = data?.onRemoveChats ?? null;
+  const keepFirst = data?.keepFirst ?? null;
   const keepChats = (): void => {
     setIsRemoving(false);
   };
@@ -269,7 +276,18 @@ export function SettingsList({
             disabled={data === null}
             testID="settings.logout"
           />
-          {onRemoveChats === null ? null : (
+          {onRemoveChats === null ? null : isChatsPlace ? (
+            pageRow(
+              {
+                icon: 'messages',
+                label: t('settings:chats.remove'),
+                href: LEAVE_CHATS_PATH,
+                testID: 'settings.remove-chats',
+              },
+              pages + 1,
+              true,
+            )
+          ) : (
             <PlacedRow
               keys={keys}
               at={pages + 1}
@@ -277,7 +295,8 @@ export function SettingsList({
               label={t('settings:chats.remove')}
               danger={true}
               onPress={() => {
-                setIsRemoving(true);
+                if (keepFirst?.onAskRemove != null) keepFirst.onAskRemove();
+                else setIsRemoving(true);
               }}
               testID="settings.remove-chats"
             />
@@ -334,7 +353,7 @@ export function SettingsList({
         onClose={keepChats}
         size="sm"
         title={t('settings:chats.title')}
-        body={t('settings:chats.body')}
+        {...(keepFirst?.isKept === true ? {} : { body: t('settings:chats.body') })}
         actions={[
           {
             label: t('common:cancel'),
@@ -354,6 +373,12 @@ export function SettingsList({
         ]}
         testID="settings.remove-chats-dialog"
       />
+      {keepFirst === null ? null : (
+        <>
+          <KeepChatsPart vm={keepFirst.signOut} before="signOut" />
+          <KeepChatsPart vm={keepFirst.remove} before="remove" />
+        </>
+      )}
     </View>
   );
 }

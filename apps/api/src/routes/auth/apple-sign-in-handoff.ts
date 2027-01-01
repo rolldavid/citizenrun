@@ -81,6 +81,7 @@ export function appleSignInHandoffHandler(
       nonce: body.nonce,
       intent: body.intent,
       signup: body.signup ?? null,
+      confirms: body.confirms ?? null,
       viewer: c.get('viewer'),
       session: session === null ? null : { id: session.id },
       platform,

@@ -16,7 +16,7 @@ description: The standards against child sexual abuse and exploitation that appl
 
 ## How to report
 
-To report a message in a group or discussion, use Report on it and choose the child safety reason. In a private chat you report the person, not a single message: from the menu of the chat, or under a request. That blocks them and tells us which account it is. We cannot see the messages, so write to {{supportEmail}} with what happened. Do not send us the images themselves.
+To report a message in a group or discussion, use Report on it and choose the child safety reason. To report a photo, a name or a bio, use Report in the menu of that profile and choose the same reason. In a private chat you report the person, not a single message: from the menu of the chat. That blocks them and tells us which account it is. We cannot see the messages, so write to {{supportEmail}} with what happened. Do not send us the images themselves.
 
 You can also email {{supportEmail}}.
 

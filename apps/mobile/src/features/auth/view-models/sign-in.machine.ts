@@ -2,7 +2,7 @@ import type { ErrorCode, PasskeyRegistration, SignupDetails } from '@citizenrun/
 
 import type { ApiFailure } from '@/lib/view-models/query';
 import type { AgeOutcome } from '@/platform/age-assurance';
-import type { PasskeyOwner } from '@/platform/passkey';
+import type { ChatsSecret, PasskeyOwner } from '@/platform/passkey';
 
 import { emailCodeReducer, INITIAL_EMAIL_CODE_STATE } from './email-code.machine';
 import type { EmailCodeEvent, EmailCodeState } from './email-code.machine';
@@ -25,6 +25,8 @@ export type PendingCredential =
       credential: PasskeyRegistration;
       givesSecret: boolean | null;
       owner: PasskeyOwner;
+      /** For their private chats alone. */
+      secret: ChatsSecret | null;
       /** Told what the server said to it; null is an account. */
       onAnswer: (failure: ApiFailure | null) => void;
     };

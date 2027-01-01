@@ -18,7 +18,6 @@ export const SELECTORS = {
     passkeyCreate: 'auth.passkey-create',
     passkeySignIn: 'auth.passkey-sign-in',
     emailOpen: 'auth.email-open',
-    emailReminder: 'auth.email-reminder',
     emailField: 'auth.email-field',
     // What a visitor pressed before signing up, and the line that says it was done.
     waiting: 'auth.waiting',
@@ -39,6 +38,10 @@ export const SELECTORS = {
     stateContinue: 'auth.state-continue',
     reauthSheet: 'auth.reauth-sheet',
     reauthEmail: 'auth.reauth-email',
+    reauthLost: 'auth.reauth-lost',
+    lostEmail: 'auth.lost-email',
+    wayInRequested: 'auth.way-in-requested',
+    wayInRequestedSignIn: 'auth.way-in-requested-sign-in',
     addEmailSheet: 'auth.add-email-sheet',
   },
   onboarding: {
@@ -390,8 +393,7 @@ export const SELECTORS = {
   sealed: {
     // The one line over the list.
     card: 'sealed.card',
-    // Where the chats are on another device: the sheet, and its way to begin anew.
-    noOther: 'sealed.no-other',
+    // The way to begin anew where the chats are on another device.
     fresh: 'sealed.fresh',
     // The one press that tells of an account and blocks it.
     reportConfirm: 'sealed.report-confirm',
@@ -418,6 +420,8 @@ export const SELECTORS = {
     // Another user's profile, and the button of its menu on a wide window.
     menu: 'profile.menu',
     more: 'profile.more',
+    // The same menu's button in the bar of a phone.
+    moreBar: 'profile.more-bar',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',
@@ -531,9 +535,8 @@ export const SELECTORS = {
     accountRemovePasskey: 'settings.account-remove-passkey',
     accountRemoveEmail: 'settings.account-remove-email',
     accountRemoveGoogle: 'settings.account-remove-google',
-    accountRemoveDialog: 'settings.account-remove-dialog',
-    accountRemoveCancel: 'settings.account-remove-cancel',
-    accountRemoveConfirm: 'settings.account-remove-confirm',
+    accountWaiting: 'settings.account-waiting',
+    accountWaitingCancel: 'settings.account-waiting-cancel',
     appearanceScreen: 'settings.appearance-screen',
     appearance: 'settings.appearance',
     appearanceOption: derived(

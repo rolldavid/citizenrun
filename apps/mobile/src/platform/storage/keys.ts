@@ -12,7 +12,9 @@ import type {
   GoogleRedirectRecord,
   PendingAction,
   PendingActionRecord,
+  PlacesNote,
   PrivateChatsNote,
+  RemindersSeen,
   SessionEpoch,
   StorageKey,
   ThemeChoice,
@@ -237,8 +239,9 @@ export function isSessionEpoch(value: unknown): value is SessionEpoch {
 
 function isSaidYes(value: unknown): boolean {
   if (typeof value !== 'object' || value === null) return false;
-  const { chat, message } = value as { chat?: unknown; message?: unknown };
-  return typeof chat === 'string' && typeof message === 'string';
+  const { chat, message, keysSince } = value as Record<string, unknown>;
+  const isWhole = typeof chat === 'string' && typeof message === 'string';
+  return isWhole && (keysSince === undefined || typeof keysSince === 'number');
 }
 
 function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
@@ -248,6 +251,7 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     'until' in value &&
     (value.until === null || isIsoInstant(value.until)) &&
     (!('isSettled' in value) || value.isSettled === true) &&
+    (!('hasLooked' in value) || value.hasLooked === true) &&
     (!('hasWaiting' in value) || value.hasWaiting === true) &&
     (!('isEndAsked' in value) || value.isEndAsked === true) &&
     (!('saidYes' in value) || (Array.isArray(value.saidYes) && value.saidYes.every(isSaidYes)))
@@ -265,6 +269,41 @@ export function privateChatsNotesIn(
   );
 }
 
+function isReminderSeen(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('count' in value) || !('lastAt' in value)) return false;
+  return Number.isSafeInteger(value.count) && Number(value.count) > 0 && isIsoInstant(value.lastAt);
+}
+
+function isRemindersSeen(value: unknown): value is RemindersSeen {
+  if (typeof value !== 'object' || value === null || !('person' in value)) return false;
+  if (!isMatch(value.person, UUID)) return false;
+  if ('chats' in value && !isReminderSeen(value.chats)) return false;
+  if ('email' in value && !isReminderSeen(value.email)) return false;
+  if ('wokenAt' in value && !isIsoInstant(value.wokenAt)) return false;
+  if (!('shown' in value)) return true;
+  const { shown } = value;
+  return (
+    typeof shown === 'object' &&
+    shown !== null &&
+    'kind' in shown &&
+    (shown.kind === 'chats' || shown.kind === 'email') &&
+    'at' in shown &&
+    isIsoInstant(shown.at)
+  );
+}
+
+function isPlacesNote(value: unknown): value is PlacesNote {
+  if (typeof value !== 'object' || value === null || !('person' in value)) return false;
+  if (!isMatch(value.person, UUID)) return false;
+  if ('toldUntil' in value && !isIsoInstant(value.toldUntil)) return false;
+  if ('knowsMissing' in value && value.knowsMissing !== true) return false;
+  if (!('asks' in value)) return true;
+  const { asks } = value;
+  if (typeof asks !== 'object' || asks === null || !('passkey' in asks)) return false;
+  return asks.passkey === null || typeof asks.passkey === 'string';
+}
+
 function isEndingSession(value: unknown): value is EndingSession {
   return (
     typeof value === 'object' &&
@@ -276,11 +315,13 @@ function isEndingSession(value: unknown): value is EndingSession {
 
 function isGoogleRedirect(value: unknown): value is GoogleRedirectRecord {
   if (typeof value !== 'object' || value === null) return false;
-  const { nonce, nonceHash, state, intent, back, startedAt } = value as Record<string, unknown>; // an object
+  const record = value as Record<string, unknown>; // an object
+  const { nonce, nonceHash, state, intent, back, confirms, startedAt } = record;
   return (
     [nonce, nonceHash, state].every((one) => typeof one === 'string' && one !== '') &&
     (intent === 'sign_in' || intent === 'reauth') &&
     (back === null || (typeof back === 'string' && safeInternalPath(back) === back)) &&
+    (confirms === undefined || typeof confirms === 'string') &&
     isIsoInstant(startedAt)
   );
 }
@@ -355,7 +396,7 @@ export const STORAGE_KEY_RULES = {
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
   },
-  'chats.addedSeen': {
+  'wayIn.told': {
     scope: 'persistent',
     userData: true,
     isValid: isIsoInstant,
@@ -374,6 +415,20 @@ export const STORAGE_KEY_RULES = {
     userData: false,
     isValid: isIsoInstant,
     isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
+    normalize: asIs,
+  },
+  'privateChats.places': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isPlacesNote,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
+  'reminders.seen': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isRemindersSeen,
+    isExpired: neverExpires,
     normalize: asIs,
   },
   'passkey.used': {

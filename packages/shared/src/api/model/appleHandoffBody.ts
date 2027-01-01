@@ -11,4 +11,6 @@ export interface AppleHandoffBody {
   nonce: string;
   intent?: AppleHandoffBodyIntent;
   signup?: SignupDetails;
+  /** @pattern ^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$ */
+  confirms?: string;
 }

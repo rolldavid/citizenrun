@@ -5,6 +5,7 @@ import {
   formatMoney,
   formatShare,
   isIssueId,
+  voteResultWords,
 } from '@citizenrun/shared';
 import type {
   IssueId,
@@ -637,7 +638,8 @@ function voteModel(
         : null;
   const body = vote.body === null ? '' : foldForCanvas(vote.body, 'medium');
   const day = t('cards:sharedCard.day', { date: formatDate(vote.date, ctx.locale, 'medium') });
-  const outcome = vote.result === null ? '' : foldForCanvas(vote.result, 'regular');
+  const outcome =
+    vote.result === null ? '' : foldForCanvas(voteResultWords(vote.result, t), 'regular');
   const when = joined(t, day, outcome) ?? day;
   const lines: SharedLine[] =
     named !== null

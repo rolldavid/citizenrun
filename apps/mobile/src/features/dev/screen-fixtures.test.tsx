@@ -423,7 +423,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
           timeZone: 'UTC',
         }).format(new Date(`${day}T12:00:00.000Z`)),
       );
-      data.add(formatDate(day, pseudoInstance.language, 'short'));
+      // A day of an earlier year has its year.
+      for (const style of ['short', 'medium'] as const) {
+        data.add(formatDate(day, pseudoInstance.language, style));
+      }
     }
   }
   // The shell drawn round a screen names the person of its own fixture.

@@ -14,6 +14,7 @@ import {
   userDistricts,
   userIssues,
   users,
+  waitingWaysIn,
 } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { resolveNotificationSettings } from '@citizenrun/shared';
@@ -472,6 +473,11 @@ export async function writeExportFile(
     .from(passkeys)
     .where(eq(passkeys.userId, userId))
     .orderBy(asc(passkeys.createdAt));
+  // index: waiting_ways_in_pkey
+  const waiting = await db
+    .select({ email: waitingWaysIn.email, createdAt: waitingWaysIn.createdAt })
+    .from(waitingWaysIn)
+    .where(eq(waitingWaysIn.userId, userId));
   await out.section('signInMethods', [
     ...methods.map((method) => ({
       provider: method.provider,
@@ -482,6 +488,11 @@ export async function writeExportFile(
       provider: key.removedAt === null ? 'passkey' : 'removed_passkey',
       email: null,
       createdAt: key.createdAt.toISOString(),
+    })),
+    ...waiting.map((way) => ({
+      provider: way.email === null ? 'waiting_passkey' : 'waiting_email',
+      email: way.email,
+      createdAt: way.createdAt.toISOString(),
     })),
   ]);
 

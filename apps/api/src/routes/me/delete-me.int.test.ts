@@ -1,5 +1,5 @@
-import { sessions, users } from '@citizenrun/db';
-import { insertRateCounter, insertUser } from '@citizenrun/db/testing';
+import { authIdentities, sessions, users } from '@citizenrun/db';
+import { insertPasskey, insertRateCounter, insertUser } from '@citizenrun/db/testing';
 import {
   AccountDeletionViewSchema,
   ERROR_CODES,
@@ -9,7 +9,7 @@ import {
 import type { AccountDeletionView, ErrorCode } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { signIn } from '../../testing/auth.ts';
+import { confirmAs, signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
@@ -45,6 +45,11 @@ function deleteMe(options: TestRequestOptions = {}): Promise<TestResponse> {
   return testApp.request.delete(PATH, options);
 }
 
+/** The sign-in of `auth`, made for deleting the account. */
+function toDelete(auth: TestAuth): Promise<TestAuth> {
+  return confirmAs(testApp.deps.db, auth, 'account');
+}
+
 async function expectEnvelope(response: TestResponse, code: ErrorCode): Promise<Envelope> {
   expect(response.status).toBe(ERROR_CODES[code].status);
   expect(response.headers.get('x-request-id')).toMatch(UUID_PATTERN);
@@ -65,7 +70,7 @@ async function expectDeletion(response: TestResponse): Promise<AccountDeletionVi
 async function member(overrides: Parameters<typeof insertUser>[1] = {}) {
   const user = await insertUser(testApp.deps.db, overrides);
   const auth = await signIn(testApp.deps.db, user, 'bearer', { authenticatedAt: now() });
-  return { user, auth };
+  return { user, auth: await toDelete(auth) };
 }
 
 async function userRow(id: string) {
@@ -157,7 +162,7 @@ describe('DELETE /v1/me', () => {
     const recent = await signIn(testApp.deps.db, user, 'bearer', {
       authenticatedAt: ago(14 * MINUTE_MS + 59 * SECOND_MS),
     });
-    await expectDeletion(await deleteMe({ auth: recent }));
+    await expectDeletion(await deleteMe({ auth: await toDelete(recent) }));
     expect((await userRow(user.id)).status).toBe('deleting');
   });
 
@@ -191,6 +196,33 @@ describe('DELETE /v1/me', () => {
     expect(await sessionsOf(user.id)).toEqual([]);
     await expectEnvelope(await testApp.request.get(PATH, { auth }), 'session_closed');
     await expectEnvelope(await testApp.request.get(PATH, { auth: other }), 'session_closed');
+  });
+
+  it('needs a sign-in made for it, with a way that is old enough', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const { db } = testApp.deps;
+    await insertPasskey(db, { userId: user.id, createdAt: ago(30 * DAY_MS) });
+    const auth = await signIn(db, user, 'bearer', { authenticatedAt: now() });
+    await expectEnvelope(await deleteMe({ auth }), 'recent_sign_in_required');
+    await confirmAs(db, auth, 'email');
+    await expectEnvelope(await deleteMe({ auth }), 'recent_sign_in_required');
+    await confirmAs(db, auth, 'account', ago(6 * DAY_MS));
+    const refused = await deleteMe({ auth });
+    await expectEnvelope(refused, 'way_in_too_new');
+    expect(refused.headers.get('retry-after')).toBe(String(DAY_MS / SECOND_MS));
+    expect((await userRow(user.id)).status).toBe('active');
+    await confirmAs(db, auth, 'account', ago(7 * DAY_MS));
+    await expectDeletion(await deleteMe({ auth }));
+  });
+
+  it('lets a new account go with the way it was made with', async () => {
+    const { db } = testApp.deps;
+    const user = await insertUser(db);
+    await db.update(authIdentities).set({ createdAt: ago(MINUTE_MS) });
+    await insertPasskey(db, { userId: user.id, createdAt: ago(MINUTE_MS) });
+    const auth = await signIn(db, user, 'bearer', { authenticatedAt: now() });
+    await confirmAs(db, auth, 'account', ago(MINUTE_MS));
+    await expectDeletion(await deleteMe({ auth }));
   });
 
   it('one account.delete job exists with skipDeferral false', async () => {
@@ -237,13 +269,13 @@ describe('DELETE /v1/me', () => {
     const bearer: TestAuth = await signIn(testApp.deps.db, user, 'bearer', {
       authenticatedAt: now(),
     });
-    await expectDeletion(await deleteMe({ auth: bearer, origin: null }));
+    await expectDeletion(await deleteMe({ auth: await toDelete(bearer), origin: null }));
   });
 
   it('a web request clears the cookie with Max-Age=0', async () => {
     const { user } = await member();
     const cookie = await signIn(testApp.deps.db, user, 'cookie', { authenticatedAt: now() });
-    const response = await deleteMe({ auth: cookie });
+    const response = await deleteMe({ auth: await toDelete(cookie) });
     await expectDeletion(response);
     const setCookie = response.headers.get('set-cookie') ?? '';
     // createTestApp's PUBLIC_URL is https, which selects the __Host- name and Secure.

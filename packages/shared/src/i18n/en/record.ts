@@ -280,6 +280,9 @@ export const record = {
       measure: '{{identifier}} "{{title}}"',
       meta: '{{date, date}} · {{body}}',
       motion: 'Motion: {{motion}}',
+      // The kind of a vote in a tag; read out in full, the first one with `record.procedural_vote`.
+      proceduralKind: 'Procedural vote',
+      lopsidedSpoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
       // Names the share of one vote among others about the same bill: "Share HR 1234, On passage, ...".
       shareName: '{{identifier}}, {{motion}}, {{date, date}}',
       more: 'More about this vote',

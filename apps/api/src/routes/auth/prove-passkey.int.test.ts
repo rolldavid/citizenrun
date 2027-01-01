@@ -11,12 +11,12 @@ import {
   passkeyAccount,
   passkeyChallenge,
   postAs,
+  removeAfterTouch,
   removePasskeyAs,
   touchToAdd,
   touchToProve,
   touchToSignIn,
 } from '../../testing/passkeys.ts';
-import type { TestAuth } from '../../testing/request.ts';
 
 const MINUTE_MS = 60 * 1000;
 const PROVE = '/v1/auth/passkey/prove';
@@ -29,7 +29,6 @@ beforeEach(async () => {
 
 const newKey = (options?: ConstructorParameters<typeof FakePasskey>[1]) =>
   new FakePasskey(testApp.deps.env.PUBLIC_URL, options);
-const remove = (auth: TestAuth, id: string) => removePasskeyAs(testApp, auth, id);
 const sessionOf = (userId: string) => onlySessionOf(testApp, userId);
 
 describe('the touch noted in the session', () => {
@@ -72,10 +71,14 @@ describe('the touch noted in the session', () => {
     const { userId, auth, key } = await passkeyAccount(testApp);
     const second = newKey();
     await expectStatus(await touchToAdd(testApp, auth, second), 204);
-    await expectStatus(await remove(auth, key.id), 204);
-    await expectStatus(await touchToProve(testApp, auth, key), 204);
+    const removed = await removeAfterTouch(testApp, auth, key, key.id);
+    await expectStatus(removed.response, 204);
+    await expectStatus(await touchToProve(testApp, removed.auth, key), 204);
     expect(await proofOf(userId)).toEqual({ credentialId: key.id, isRemoved: true });
-    await expectError(await remove(auth, second.id), 'passkey_touch_required');
+    await expectError(
+      await removePasskeyAs(testApp, removed.auth, second.id),
+      'recent_sign_in_required',
+    );
     await expectError(await touchToSignIn(testApp, key), 'passkey_removed');
   });
 });

@@ -9,6 +9,7 @@ import { allVotesHref } from './record-section.build';
 import {
   COUNCIL_VOTES,
   HELD_VOTE,
+  KINDS_OF_VOTES,
   NEWER_VOTE,
   SENATOR_VOTES,
   WORKED_OUT_VOTES,
@@ -58,6 +59,9 @@ export const recordVotesOlder: RecordVotesViewModel = ready(
   'end',
   { olderUnlisted: true },
 );
+
+// Votes on procedure and lopsided ones: their kind is a tag.
+export const recordVotesKinds: RecordVotesViewModel = ready(DANA, KINDS_OF_VOTES);
 
 // A town council member: no vote has a topic.
 export const recordVotesCouncil: RecordVotesViewModel = ready(LEE, COUNCIL_VOTES);

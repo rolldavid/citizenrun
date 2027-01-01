@@ -1420,20 +1420,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1510,20 +1510,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1600,20 +1600,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1690,20 +1690,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1780,20 +1780,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1870,20 +1870,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -1960,20 +1960,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2050,20 +2050,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2140,20 +2140,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2230,20 +2230,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2320,20 +2320,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2410,20 +2410,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2500,20 +2500,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2590,20 +2590,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2681,20 +2681,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2771,20 +2771,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2861,20 +2861,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -2951,20 +2951,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3041,20 +3041,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3131,20 +3131,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3221,20 +3221,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3311,20 +3311,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3401,20 +3401,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3491,20 +3491,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3581,20 +3581,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3671,20 +3671,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3761,20 +3761,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3851,20 +3851,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -3945,20 +3945,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -4035,20 +4035,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -4125,20 +4125,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3
@@ -4216,20 +4216,20 @@ government_types:
         term_limit_terms: null
         term_start:
           value:
-            month: 7
+            month: 1
             day: 1
             nth_weekday: null
-            year_offset: 0
-          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37639?f=templates$fn=document-frameset.htm$3.0
-          quote: At a regular municipal election held on the second Tuesday in May in the years in which municipal officers are to be elected, in which case the term of office of the mayor and council members shall begin on July 1 next following their election
-          citation: N.J.S.A. 40:69A-34.1(a)
-        schedule: nj_muni_nonpartisan
-        track_set: nj_muni_nonpartisan
+            year_offset: 1
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38712?f=templates$fn=document-frameset.htm$3.0
+          quote: Except as otherwise provided by law, the terms of office of all elective officers in any municipality shall commence at 12 o'clock noon on January 1 next succeeding their election and continue for the terms prescribed by law.
+          citation: N.J.S.A. 40A:9-156
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
         partisan:
-          value: false
-          source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
-          quote: Except as may otherwise be provided by law for initial elections conducted in a municipality following its adoption of a plan or form of government, or a charter or an amendment thereto, regular municipal elections shall be held in each municipality governed by this act on the second Tuesday in May,
-          citation: N.J.S.A. 40:45-7
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
         powers:
           - power: zoning-land-use
             relevance: 3

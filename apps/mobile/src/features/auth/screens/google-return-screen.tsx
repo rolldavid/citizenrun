@@ -11,7 +11,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 
 /** The page Google leads back to: it works, and only a sign-in again that failed has something to say. */
 export function GoogleReturnScreenView({ vm }: { vm: GoogleReturnViewModel }): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
+  const { t, i18n } = useTranslation(AUTH_NAMESPACES);
   const { notice } = vm;
   return (
     <AuthScreen
@@ -19,7 +19,7 @@ export function GoogleReturnScreenView({ vm }: { vm: GoogleReturnViewModel }): J
       onBack={null}
       offline={false}
       title={notice === null ? t('auth:wait.signingIn') : t('auth:reauth.title')}
-      notice={notice === null ? null : signInNoticeText(notice, t)}
+      notice={notice === null ? null : signInNoticeText(notice, t, i18n.language)}
       action={
         notice === null
           ? null

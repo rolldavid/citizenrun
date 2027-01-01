@@ -297,9 +297,12 @@ describe('CO statewide part', () => {
     });
   });
 
-  it('no certification day is computed', () => {
+  it('returns the verified 2026 general certification date and null for other elections', () => {
+    const cert2026 = rules.certificationDate({ office: governor, contest: general('2026-11-03') });
+    expect(cert2026?.value).toBe('2026-11-27');
+    expect(cert2026?.citation.sourceUrl).toContain('PR20261127GeneralCertified.html');
     expect(
-      rules.certificationDate({ office: governor, contest: general('2026-11-03') }),
+      rules.certificationDate({ office: governor, contest: general('2028-11-07') }),
     ).toBeNull();
   });
 

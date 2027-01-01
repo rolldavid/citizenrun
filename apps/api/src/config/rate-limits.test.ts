@@ -77,8 +77,11 @@ describe('rate-limit policies', () => {
       'auth.passkeyProve': [
         { subject: 'user', action: 'passkey_prove', limit: 60, window: '1h', store: 'db' },
       ],
-      'me.passkeys': [
-        { subject: 'user', action: 'me_passkeys', limit: 60, window: '1h', store: 'db' },
+      'me.addWayIn': [
+        { subject: 'user', action: 'me_add_way', limit: 60, window: '1h', store: 'db' },
+      ],
+      'me.removeWayIn': [
+        { subject: 'session', action: 'me_remove_way', limit: 60, window: '1h', store: 'db' },
       ],
       'auth.appleCallback': [
         { subject: 'ip', action: 'apple_callback', limit: 30, window: '1h', store: 'db' },
@@ -90,10 +93,10 @@ describe('rate-limit policies', () => {
         { subject: 'ip', action: 'dev_mailbox', limit: 120, window: '1m', store: 'memory' },
       ],
       'auth.logout': [
-        { subject: 'user', action: 'logout', limit: 30, window: '1m', store: 'db' },
+        { subject: 'session', action: 'logout', limit: 30, window: '1m', store: 'db' },
         { subject: 'ip', action: 'logout', limit: 60, window: '1m', store: 'db' },
       ],
-      'me.read': [{ subject: 'user', action: 'me_read', limit: 120, window: '1m', store: 'db' }],
+      'me.read': [{ subject: 'session', action: 'me_read', limit: 120, window: '1m', store: 'db' }],
       'me.write': [{ subject: 'user', action: 'me_write', limit: 30, window: '1m', store: 'db' }],
       campaigns_read: [
         { subject: 'user', action: 'campaigns', limit: 120, window: '1m', store: 'db' },

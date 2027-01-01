@@ -20,6 +20,7 @@ export {
   insertDataExport,
   insertPushToken,
   insertPasskey,
+  insertWaitingWayIn,
   insertRestoreCredential,
   insertSessionRow,
   insertUser,

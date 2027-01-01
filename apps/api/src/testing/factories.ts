@@ -182,11 +182,16 @@ export type SessionInput = {
   expiresAt?: Date;
   createdAt?: Date;
   lastSeenAt?: Date | null;
+  waySince?: Date | null;
 };
+
+// Older than any way in of a test's account.
+export const WAY_OF_LONG_AGO = new Date('2020-01-01T00:00:00.000Z');
 
 /**
  * Writes a `sessions` row for a new random token, storing only its SHA-256 (T-sessions):
- * platform `ios`, signed in and seen now, 90 days to live. Returns the row and the raw token.
+ * platform `ios`, signed in and seen now with a way of long ago, 90 days to live. Returns the row and
+ * the raw token.
  */
 export async function insertSession(
   db: Db,
@@ -205,6 +210,7 @@ export async function insertSession(
         lastSeenAt:
           input.lastSeenAt === undefined ? (input.authenticatedAt ?? sql`now()`) : input.lastSeenAt,
         expiresAt: input.expiresAt ?? NINETY_DAYS_AHEAD,
+        waySince: input.waySince === undefined ? WAY_OF_LONG_AGO : input.waySince,
         createdAt: input.createdAt ?? sql`now()`,
       })
       .returning(),

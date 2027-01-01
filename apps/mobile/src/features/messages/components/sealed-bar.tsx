@@ -1,7 +1,6 @@
 import type { JSX } from 'react';
 
 import type { ChatSeal } from '@/features/sealed';
-import { SEALED_OPEN } from '@/lib/protected-chats';
 
 import { useInboxT } from './inbox-t';
 import { ClosedBar } from './message-bar';
@@ -10,21 +9,45 @@ import { ClosedBar } from './message-bar';
 export function SealedBar({
   shut,
   otherName,
+  hasMessages = false,
 }: {
   shut: NonNullable<ChatSeal['shut']>;
   /** Null in a group. */
   otherName: string | null;
+  /** Whether there is something to read over it. */
+  hasMessages?: boolean;
 }): JSX.Element {
   const { t } = useInboxT();
   if (shut.reason === 'notLinked') {
     return (
       <ClosedBar
-        text={SEALED_OPEN ? t('sealed:shut.notLinked') : t('sealed:card.notHere')}
+        text={t('sealed:card.notHere')}
         action={{
-          label: SEALED_OPEN ? t('sealed:sync') : t('sealed:link.freshConfirm'),
+          label: t('unlock:startOver'),
           onPress: shut.onSync,
           busy: false,
           testID: 'messages.sync',
+        }}
+        testID="messages.composer-closed"
+      />
+    );
+  }
+  if (shut.reason === 'locked') {
+    return (
+      <ClosedBar
+        // Not that they are locked, under some that can be read.
+        text={
+          shut.state === 'failed'
+            ? t('errors:generic')
+            : hasMessages || shut.isFirst === true
+              ? ''
+              : t('unlock:locked')
+        }
+        action={{
+          label: shut.isFirst === true ? t('unlock:start') : t('unlock:open'),
+          onPress: shut.onOpen,
+          busy: shut.state === 'busy' || shut.state === 'opening',
+          testID: 'messages.unlock',
         }}
         testID="messages.composer-closed"
       />

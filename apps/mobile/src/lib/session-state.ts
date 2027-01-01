@@ -8,6 +8,7 @@ const DEFAULT_PRESENCE: SessionPresence = 'unknown';
 
 let presence: SessionPresence = DEFAULT_PRESENCE;
 let ending = false;
+let afterEnding: (() => void)[] = [];
 let checkFailed = false;
 const listeners = new Set<() => void>();
 
@@ -21,6 +22,16 @@ export function isSessionEnding(): boolean {
 
 export function setSessionEnding(next: boolean): void {
   ending = next;
+  if (next) return;
+  const waiting = afterEnding;
+  afterEnding = [];
+  for (const run of waiting) run();
+}
+
+/** Runs `then` now, or once the end this device asked for came or was refused. */
+export function afterSessionEnding(then: () => void): void {
+  if (ending) afterEnding.push(then);
+  else then();
 }
 
 /** Whether a session exists, as the whole app sees it; 'unknown' until set. */
@@ -95,6 +106,7 @@ export function useSessionPresence(): SessionPresence {
 /** Restores 'unknown'. Called by tests. */
 export function resetSessionPresence(): void {
   ending = false;
+  afterEnding = [];
   setSessionCheckFailed(false);
   setSessionPresence(DEFAULT_PRESENCE);
 }

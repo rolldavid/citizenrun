@@ -70,6 +70,18 @@ export const ConsentStateSchema = z
 
 export type ConsentState = z.infer<typeof ConsentStateSchema>;
 
+/** A way to sign in that was asked for without a sign-in, and works from `startsAt` (D-1235). */
+export const WaitingWayInSchema = z
+  .object({
+    kind: z.enum(['passkey', 'email']),
+    startsAt: InstantSchema,
+    /** Whether the session in use asked for it. */
+    askedHere: z.boolean(),
+  })
+  .meta({ id: 'WaitingWayIn' });
+
+export type WaitingWayIn = z.infer<typeof WaitingWayInSchema>;
+
 /** The session in use: its platform, sign-in time, expiry and the end of its sensitive-action window (L-session). */
 export const SessionStateSchema = z
   .object({
@@ -216,6 +228,7 @@ export const MeSchema = z
     signInMethods: z.array(z.enum(['email', 'apple', 'google'])),
     /** How many passkeys sign the account in. */
     passkeyCount: z.number().int().min(0),
+    waitingWayIn: WaitingWayInSchema.nullable(),
     role: z.enum(['user', 'admin']),
     status: z.enum(['active', 'suspended']),
     suspension: z.object({ reason: SuspendedReasonSchema, since: InstantSchema }).nullable(),

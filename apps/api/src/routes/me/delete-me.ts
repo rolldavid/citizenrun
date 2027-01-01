@@ -24,7 +24,8 @@ export const deleteMeRoute = defineRoute({
     },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or the sign-in is not recent enough.',
+      description:
+        'The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.',
       content: ERROR_RESPONSE,
     },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
@@ -35,15 +36,21 @@ export const deleteMeRoute = defineRoute({
     recentSignIn: '15m',
     allowWhenSuspended: true,
   },
-  errors: ['unauthenticated', 'origin_rejected', 'recent_sign_in_required', 'rate_limited'],
+  errors: [
+    'unauthenticated',
+    'origin_rejected',
+    'recent_sign_in_required',
+    'way_in_too_new',
+    'rate_limited',
+  ],
 });
 
 /** The handler of E-ME-03. */
 export function deleteMeHandler(deps: Deps): Handler<RouterEnv> {
   return async (c) => {
-    const { userId, platform } = signedInOf(c);
+    const { userId, sessionId, platform } = signedInOf(c);
     const now = deps.clock.now();
-    const deletion = await requestAccountDeletion(deps, { userId, now });
+    const deletion = await requestAccountDeletion(deps, { userId, sessionId, now });
     if (platform === 'web') {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }

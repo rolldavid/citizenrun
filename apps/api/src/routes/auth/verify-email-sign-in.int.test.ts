@@ -9,7 +9,7 @@ import {
   userConsents,
   users,
 } from '@citizenrun/db';
-import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
+import { insertBannedIdentity, insertPasskey, insertUser } from '@citizenrun/db/testing';
 import {
   LEGAL_VERSIONS,
   LEGAL_VERSIONS_ENOUGH,
@@ -640,6 +640,51 @@ describe('POST /v1/auth/email/verify', () => {
       await verify(body, await sessionOf(new Date(lapsed.getTime() + 1000))),
     );
     expect(info.me.email).toBe('restored@example.test');
+  });
+
+  it('add_email takes a way that is old enough or the oldest, and ten addresses a day', async () => {
+    const { db, clock } = testApp.deps;
+    const user = await insertUser(db, { email: null });
+    const now = clock.now();
+    const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * HOUR_MS);
+    await insertPasskey(db, { userId: user.id, createdAt: daysAgo(30) });
+    const sessionWith = async (waySince: Date) => {
+      const { token } = await insertSession(db, {
+        userId: user.id,
+        authenticatedAt: now,
+        waySince,
+      });
+      return { auth: { kind: 'bearer', token } } as const;
+    };
+    const { row, pendingToken, code } = await challenge('new-one@example.test');
+    const body = { pendingToken, code, intent: 'add_email' };
+    const young = await sessionWith(daysAgo(6));
+    await expectError(await verify(body, young), 403, 'older_way_in_required');
+    await expectError(
+      await verify({ ...body, code: otherThan(code) }, young),
+      403,
+      'older_way_in_required',
+    );
+    expect((await challengeRow(row.id))?.attempts).toBe(0);
+    const old = await sessionWith(daysAgo(7));
+    await expectSignedIn(await verify(body, old));
+
+    const takeOff = async () => {
+      await db.delete(authIdentities).where(eq(authIdentities.userId, user.id));
+      await db.update(users).set({ email: null }).where(eq(users.id, user.id));
+    };
+    const addAnother = async (which: number) => {
+      const next = await challenge(`number-${String(which)}@example.test`);
+      const { pendingToken: token, code: digits } = next;
+      return verify({ pendingToken: token, code: digits, intent: 'add_email' }, old);
+    };
+    for (let added = 2; added <= 10; added += 1) {
+      await takeOff();
+      await expectSignedIn(await addAnother(added));
+    }
+    await takeOff();
+    await expectError(await addAnother(11), 429, 'rate_limited');
+    expect(await userByEmail('number-11@example.test')).toBeUndefined();
   });
 
   it('a sign-in replaces the carried session', async () => {

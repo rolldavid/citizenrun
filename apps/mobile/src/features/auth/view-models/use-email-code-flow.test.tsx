@@ -7,6 +7,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubReply } from '@/test/api-stub';
 
 import { useEmailCodeFlow } from './use-email-code-flow';
+import type { OnSignInFirst } from './use-email-code-flow';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({
@@ -139,16 +140,19 @@ describe('useEmailCodeFlow', () => {
     expect(hook.result.current.refusal).toBeNull();
   });
 
-  it('hands back the code that needs a new sign-in', async () => {
-    answerVerify(apiError(403, 'recent_sign_in_required'));
-    const onRecentSignInRequired = vi.fn<(again: () => void) => void>();
+  it.each([
+    ['recent_sign_in_required', null],
+    ['older_way_in_required', 'older_way_in_required'],
+  ] as const)('hands back the code that needs a new sign-in: %s', async (code, refusal) => {
+    answerVerify(apiError(403, code));
+    const onSignInFirst = vi.fn<OnSignInFirst>();
     const hook = renderHook(() =>
-      useEmailCodeFlow({ intent: 'add_email', onVerified, onRecentSignInRequired }),
+      useEmailCodeFlow({ intent: 'add_email', onVerified, onSignInFirst }),
     );
     await toCode(hook);
     submit(hook);
     await waitFor(() => {
-      expect(onRecentSignInRequired).toHaveBeenCalledTimes(1);
+      expect(onSignInFirst).toHaveBeenCalledExactlyOnceWith(expect.any(Function), refusal);
     });
     expect(hook.result.current.refusal).toBeNull();
     expect(hook.result.current.code?.status).toBe('idle');
@@ -156,7 +160,7 @@ describe('useEmailCodeFlow', () => {
     const answer = fixtureSessionInfo({ token: null });
     answerVerify(json(200, answer));
     act(() => {
-      onRecentSignInRequired.mock.lastCall?.[0]();
+      onSignInFirst.mock.lastCall?.[0]();
     });
     await waitFor(() => {
       expect(onVerified).toHaveBeenCalledWith(answer);

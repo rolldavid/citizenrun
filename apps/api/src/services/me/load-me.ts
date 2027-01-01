@@ -27,6 +27,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { waitingWayInOf } from '../auth/waiting-way-in.ts';
 import { readableState } from '../messages/readable.ts';
 import { noticeReaderOf } from '../notifications/reader.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
@@ -235,6 +236,7 @@ export async function loadMe(
     emailStatus: user.emailStatus,
     signInMethods: methods.map((row) => row.provider),
     passkeyCount,
+    waitingWayIn: await waitingWayInOf(db, { userId, sessionId }),
     role: user.role,
     status: user.status,
     suspension:

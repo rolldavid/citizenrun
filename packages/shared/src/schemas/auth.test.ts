@@ -253,6 +253,7 @@ describe('SessionInfo', () => {
       emailStatus: 'ok',
       signInMethods: ['apple'],
       passkeyCount: 0,
+      waitingWayIn: null,
       role: 'user',
       status: 'active',
       suspension: null,
@@ -317,7 +318,11 @@ describe('SessionInfo', () => {
 });
 
 // Shared rules that are no OpenAPI component of their own, so they carry no component id.
-const NOT_COMPONENTS: ReadonlySet<string> = new Set(['EmailAddressSchema', 'SignInIntentSchema']);
+const NOT_COMPONENTS: ReadonlySet<string> = new Set([
+  'ConfirmsSchema',
+  'EmailAddressSchema',
+  'SignInIntentSchema',
+]);
 
 describe('component ids', () => {
   it('component ids equal the type names', () => {

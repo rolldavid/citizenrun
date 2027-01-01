@@ -8,7 +8,7 @@ import {
 import type { ErrorCode, GetMyDistrictsResponse } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { signIn } from '../../testing/auth.ts';
+import { sessionIdOf, signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { fakeCensusGeocoder } from '../../testing/fakes/geocoder.ts';
@@ -132,7 +132,7 @@ describe('GET /v1/me/districts', () => {
     const now = testApp.deps.clock.now();
     const windowStart = new Date(Math.floor(now.getTime() / MINUTE_MS) * MINUTE_MS);
     await insertRateCounter(testApp.deps.db, {
-      key: `u:${userId}:me_read:1m`,
+      key: `u:${userId}:me_read_${await sessionIdOf(testApp.deps.db, auth)}:1m`,
       windowStart,
       count: ME_READ_PER_MINUTE,
     });

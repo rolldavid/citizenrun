@@ -1,21 +1,27 @@
 import type { Tx } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
+import type { AccountNoticeKind } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 
-/** Tells the account's devices that a way in was added or removed. */
+type WayInChange = Extract<
+  AccountNoticeKind,
+  'way_in_added' | 'way_in_requested' | 'way_in_removed'
+>;
+
+/** Tells the account's devices what became of its ways in. */
 export async function tellDevices(
   deps: Deps,
   tx: Tx,
-  input: { userId: string; added: boolean },
+  input: { userId: string; change: WayInChange },
 ): Promise<void> {
-  const { userId, added } = input;
+  const { userId, change } = input;
   await enqueueOf(deps)(
     'notify.event',
     {
       event: 'account_notice',
       userId,
-      kind: added ? 'way_in_added' : 'way_in_removed',
+      kind: change,
       subjectType: 'user',
       // The id of the change: each one is told, also the second of a day.
       subjectId: newId(),

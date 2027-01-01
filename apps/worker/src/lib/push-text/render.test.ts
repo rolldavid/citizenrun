@@ -331,6 +331,7 @@ describe('renderPush', () => {
           subjectType: 'export',
           suspendedReason: null,
           person: null,
+          roomName: null,
         },
       ],
       ctx,
@@ -439,6 +440,7 @@ function notice(
     subjectType,
     suspendedReason,
     person: null,
+    roomName: null,
   };
 }
 
@@ -588,6 +590,18 @@ describe('renderPush, social types', () => {
         'n:account:content_removed',
       ],
       [
+        { ...notice('content_removed', 'room'), roomName: 'Fixture canvassers' },
+        'We removed a message of yours in Fixture canvassers.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
+        notice('content_removed', 'room'),
+        'We removed a message of yours in a chat.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
         notice('post_failed', 'post'),
         "Your post couldn't be processed. Try posting it again.",
         '/activity',
@@ -641,6 +655,7 @@ describe('renderPush, social types', () => {
     const cases = [
       ['way_in_added', 'A way to sign in was added to your account.'],
       ['way_in_removed', 'A way to sign in was removed from your account.'],
+      ['way_in_not_added', 'Your new way to sign in could not be added.'],
     ] as const;
     for (const [kind, sentence] of cases) {
       const row = notice(kind, 'user');
@@ -1315,6 +1330,7 @@ function linksNotice(
     subjectType: 'person',
     suspendedReason: null,
     person: CANDIDATE,
+    roomName: null,
   };
 }
 

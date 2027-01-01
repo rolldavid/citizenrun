@@ -6,8 +6,8 @@ import type { MenuProps } from '@/ui/components/menu';
 type MenuItem = MenuProps['items'][number];
 
 /**
- * C-Menu's items for the three-dot menu of a page or a profile: Share, then Block, each only where
- * the view-model offers it. A block names the account.
+ * C-Menu's items for the three-dot menu of a page or a profile: Share, Report, then Block, each only
+ * where the view-model offers it. A block names the account.
  */
 export function presentItemMenu(
   menu: ItemMenu,
@@ -21,6 +21,14 @@ export function presentItemMenu(
       label: t('common:device.share.share'),
       icon: 'share',
       onSelect: menu.onShare,
+    });
+  }
+  if (menu.onReport !== null) {
+    items.push({
+      id: 'report',
+      label: t('common:ui.message.report'),
+      icon: 'report',
+      onSelect: menu.onReport,
     });
   }
   if (menu.onBlock !== null) {

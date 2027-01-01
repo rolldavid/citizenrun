@@ -25,6 +25,11 @@ import {
   sdPayNoticesRegister,
   wiPayNoticesRegister,
 } from './sd-wi-pay-notices.ts';
+import { AFR_PAY_REGISTER_ENTRIES } from './afr-compensation.ts';
+import {
+  SOURCE_IDS as DISCOVERED_PAY_SOURCE_IDS,
+  discoveredPayRegister,
+} from './discovered-pay.ts';
 import { SOURCE_IDS as WPRDC_ALLEGHENY_IDS, wprdcAlleghenyRegister } from './wprdc-allegheny.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
@@ -58,6 +63,10 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   { register: iowaRegister(), sourceIds: [IA_ISAC_REGISTER] },
   { register: sdPayNoticesRegister, sourceIds: [SD_PAY_NOTICES_ID] },
   { register: wiPayNoticesRegister, sourceIds: [WI_PAY_NOTICES_ID] },
+  // State Comptroller/Auditor Annual Financial Report (AFR) elected compensation registers (IL, MI, MN, NY, OH).
+  ...AFR_PAY_REGISTER_ENTRIES,
+  // Verified official HTML and PDF municipal/county pay schedules from discovered registries.
+  { register: discoveredPayRegister, sourceIds: DISCOVERED_PAY_SOURCE_IDS },
   // The open-data payroll registers states publish for their local governments.
   ...STATE_PAYROLL_ENTRIES,
 ]);

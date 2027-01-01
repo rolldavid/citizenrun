@@ -14,7 +14,13 @@ import {
   newId,
   variantForAppEnv,
 } from '@citizenrun/shared';
-import type { EmailStartResult, ErrorCode, SignInIntent, SignupDetails } from '@citizenrun/shared';
+import type {
+  Confirms,
+  EmailStartResult,
+  ErrorCode,
+  SignInIntent,
+  SignupDetails,
+} from '@citizenrun/shared';
 import {
   emailCodeHash,
   keyedHash,
@@ -27,18 +33,20 @@ import { and, eq, gt, isNull, lte, ne, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { hasRecentSignIn, parseAdminEmails } from '../../middleware/gates.ts';
+import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import {
   countWindow,
   emailCodeKey,
   keptCodeKey,
   retryAfterSeconds,
+  userKey,
 } from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
 import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
+import { madeFor, requireOlderWay } from './confirmations.ts';
 import {
   applyExistingIdentity,
   emailIdentityOf,
@@ -55,6 +63,7 @@ import {
   readStateRulesAhead,
 } from './sign-up.ts';
 import { tellDevices } from './tell-devices.ts';
+import { requireNoneWaiting, stillWaiting, waitingAddressStart } from './waiting-way-in.ts';
 
 /** Seconds between two `signin_ceiling` alerts: one email a day (J-ops.alert's throttle table). */
 const SIGNIN_ALERT_THROTTLE_SECONDS = 86400; // J-ops.alert
@@ -62,6 +71,8 @@ const SIGNIN_ALERT_THROTTLE_SECONDS = 86400; // J-ops.alert
 const MS_PER_SECOND = 1000;
 // The language of an email to an address no user holds (L-email-code).
 const DEFAULT_LOCALE = 'en';
+// How many addresses an account may be given a day.
+const ADDRESSES_ADDED_PER_DAY = 10;
 // How many times a sign-in resolves again after a concurrent sign-up won a race.
 const MAX_RESOLUTIONS = 3;
 
@@ -80,10 +91,10 @@ function addMs(at: Date, ms: number): Date {
 export async function startEmailSignIn(
   deps: Deps,
   env: ApiEnv,
-  input: { email: string; pendingToken: string | null; now: Date },
+  input: { email: string; pendingToken: string | null; viewer: Viewer | null; now: Date },
 ): Promise<EmailStartResult> {
   const { db, keyRing } = deps;
-  const { email, now } = input;
+  const { email, viewer, now } = input;
 
   // index: users_email_key
   const [user] = await db
@@ -119,8 +130,13 @@ export async function startEmailSignIn(
   }
 
   const emailHash = keyedHash(keyRing, { kind: 'email', email });
-  // The per-email limit lives in rate_limits, so a deleted challenge never resets it (D-400).
-  const sends = await countWindow(db, emailCodeKey(emailHash), '1h', now);
+  // The limits live in rate_limits, so a deleted challenge never resets them (D-400). Who is signed in
+  // and asks for a code to the account's own address has a count that nobody else can use up.
+  const isOwn = viewer !== null && viewer.email?.toLowerCase() === email;
+  const codesKey = isOwn
+    ? userKey(viewer.userId, `own_code_${viewer.sessionId}`, '1h')
+    : emailCodeKey(emailHash);
+  const sends = await countWindow(db, codesKey, '1h', now);
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
   }
@@ -269,10 +285,80 @@ export type EmailSignInResult = {
 };
 
 // A refusal that keeps the transaction's writes: returned from the callback, thrown after commit.
-type Outcome = { refuse: ErrorCode } | { done: EmailSignInResult };
+type Outcome = { refuse: ErrorCode } | { waitsUntil: Date } | { done: EmailSignInResult };
 
-async function deleteChallenge(tx: Tx, id: string): Promise<void> {
+/** Spends a challenge. */
+export async function deleteChallenge(tx: Tx, id: string): Promise<void> {
   await tx.delete(emailCodes).where(eq(emailCodes.id, id));
+}
+
+/**
+ * Checks the code of the challenge `pendingToken` names, which stays until it is spent, and answers the
+ * address it proves. A refusal is returned, for its caller to throw once the count of tries is stored.
+ */
+export async function proveCode(
+  deps: Deps,
+  tx: Tx,
+  input: { pendingToken: string; code: string; now: Date },
+): Promise<{ refuse: ErrorCode } | { challengeId: string; email: string }> {
+  // index: email_codes_pending_token_hash_key
+  const [row] = await tx
+    .select({
+      id: emailCodes.id,
+      email: emailCodes.email,
+      codeHash: emailCodes.codeHash,
+      expiresAt: emailCodes.expiresAt,
+    })
+    .from(emailCodes)
+    .where(eq(emailCodes.pendingTokenHash, sha256Hex(input.pendingToken)))
+    .for('update');
+  if (row === undefined) {
+    throw new ApiError('code_expired');
+  }
+  if (row.expiresAt.getTime() <= input.now.getTime()) {
+    await deleteChallenge(tx, row.id);
+    return { refuse: 'code_expired' };
+  }
+  const email = row.email.toLowerCase();
+  if (!safeEqualHex(emailCodeHash(deps.keyRing, email, input.code), row.codeHash)) {
+    const [counted] = await tx
+      .update(emailCodes)
+      .set({ attempts: sql`${emailCodes.attempts} + 1` })
+      .where(eq(emailCodes.id, row.id))
+      .returning({ attempts: emailCodes.attempts });
+    if (counted !== undefined && counted.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
+      await deleteChallenge(tx, row.id);
+      return { refuse: 'code_attempts_exhausted' };
+    }
+    return { refuse: 'code_invalid' };
+  }
+  return { challengeId: row.id, email };
+}
+
+/** Refuses an address that another account has. */
+export async function requireFreeAddress(
+  tx: Tx,
+  { userId, email }: { userId: string; email: string },
+): Promise<void> {
+  // index: users_email_key
+  const [holder] = await tx
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.email, email), ne(users.id, userId)));
+  // index: auth_identities_pkey
+  const [identity] = await tx
+    .select({ userId: authIdentities.userId })
+    .from(authIdentities)
+    .where(
+      and(
+        eq(authIdentities.provider, 'email'),
+        eq(authIdentities.subject, email),
+        ne(authIdentities.userId, userId),
+      ),
+    );
+  if (holder !== undefined || identity !== undefined) {
+    throw new ApiError('email_in_use');
+  }
 }
 
 // E-AUTH-02 `add_email` (L-account-link "Intents"): the viewer, who has no email, gets this one. A
@@ -287,9 +373,10 @@ async function addEmail(
     viewer: Viewer;
     session: { id: string; expiresAt: Date } | null;
     adminEmails: AdminEmails;
+    now: Date;
   },
 ): Promise<Outcome> {
-  const { email, viewer } = input;
+  const { email, viewer, now } = input;
   const added = emailIdentityOf(email);
   // Before the account's row (T-banned_identities).
   await lockIdentity(tx, added, deps.keyRing);
@@ -304,25 +391,9 @@ async function addEmail(
   if (own.email !== null) {
     throw new ApiError('email_already_set');
   }
-  // index: users_email_key
-  const [holder] = await tx
-    .select({ id: users.id })
-    .from(users)
-    .where(and(eq(users.email, email), ne(users.id, viewer.userId)));
-  // index: auth_identities_pkey
-  const [identity] = await tx
-    .select({ userId: authIdentities.userId })
-    .from(authIdentities)
-    .where(
-      and(
-        eq(authIdentities.provider, 'email'),
-        eq(authIdentities.subject, email),
-        ne(authIdentities.userId, viewer.userId),
-      ),
-    );
-  if (holder !== undefined || identity !== undefined) {
-    throw new ApiError('email_in_use');
-  }
+  await requireOlderWay(tx, { userId: viewer.userId, sessionId: viewer.sessionId, now });
+  await requireNoneWaiting(tx, viewer.userId);
+  await requireFreeAddress(tx, { userId: viewer.userId, email });
   await deleteChallenge(tx, input.challengeId);
   if (await isBanned(tx, added, deps.keyRing)) {
     return { refuse: 'account_banned' };
@@ -348,6 +419,11 @@ async function addEmail(
     }
     throw error;
   }
+  // The address that goes is sent an email each time, so few a day are added and taken off again.
+  const addedKey = userKey(viewer.userId, 'add_email', '1d');
+  if ((await countWindow(tx, addedKey, '1d', now)) > ADDRESSES_ADDED_PER_DAY) {
+    throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1d', now) });
+  }
   const promoted = await applyAdminElevation(tx, {
     userId: viewer.userId,
     adminEmails: input.adminEmails,
@@ -357,7 +433,7 @@ async function addEmail(
     { template: 'signin_method_added', userId: viewer.userId, provider: 'email' },
     { tx },
   );
-  await tellDevices(deps, tx, { userId: viewer.userId, added: true });
+  await tellDevices(deps, tx, { userId: viewer.userId, change: 'way_in_added' });
   return {
     done: {
       userId: viewer.userId,
@@ -384,6 +460,7 @@ export async function verifyEmailSignIn(
     code: string;
     intent: SignInIntent | 'add_email';
     signup: SignupDetails | null;
+    confirms: Confirms | null;
     viewer: Viewer | null;
     session: { id: string; expiresAt: Date } | null;
     platform: Platform;
@@ -395,55 +472,30 @@ export async function verifyEmailSignIn(
   if (intent !== 'sign_in' && viewer === null) {
     throw new ApiError('unauthenticated');
   }
-  // An address is a way in, so it takes the recent sign-in that adding a passkey takes. Before the code
-  // is read, so the same code still works after the user signs in again.
-  if (intent === 'add_email' && viewer !== null && !hasRecentSignIn(viewer, now)) {
-    throw new ApiError('recent_sign_in_required');
+  // An address is a way in, so it takes the sign-in that adding a passkey takes. Before the code is
+  // read, so the same code still works after the user signs in again.
+  if (intent === 'add_email' && viewer !== null) {
+    await requireOlderWay(deps.db, { userId: viewer.userId, sessionId: viewer.sessionId, now });
   }
   const adminEmails = parseAdminEmails(env.ADMIN_EMAILS);
   // Read before the transaction: the creation checks inside it never wait on a second client.
   const flags = await readStateRulesAhead(deps, input.signup);
 
   const outcome = await deps.db.transaction(async (tx): Promise<Outcome> => {
-    // index: email_codes_pending_token_hash_key
-    const [row] = await tx
-      .select({
-        id: emailCodes.id,
-        email: emailCodes.email,
-        codeHash: emailCodes.codeHash,
-        expiresAt: emailCodes.expiresAt,
-      })
-      .from(emailCodes)
-      .where(eq(emailCodes.pendingTokenHash, sha256Hex(input.pendingToken)))
-      .for('update');
-    if (row === undefined) {
-      throw new ApiError('code_expired');
+    const proved = await proveCode(deps, tx, { ...input, now });
+    if ('refuse' in proved) {
+      return proved;
     }
-    if (row.expiresAt.getTime() <= now.getTime()) {
-      await deleteChallenge(tx, row.id);
-      return { refuse: 'code_expired' };
-    }
-    const email = row.email.toLowerCase();
-    if (!safeEqualHex(emailCodeHash(deps.keyRing, email, input.code), row.codeHash)) {
-      const [counted] = await tx
-        .update(emailCodes)
-        .set({ attempts: sql`${emailCodes.attempts} + 1` })
-        .where(eq(emailCodes.id, row.id))
-        .returning({ attempts: emailCodes.attempts });
-      if (counted !== undefined && counted.attempts >= EMAIL_CODE_MAX_ATTEMPTS) {
-        await deleteChallenge(tx, row.id);
-        return { refuse: 'code_attempts_exhausted' };
-      }
-      return { refuse: 'code_invalid' };
-    }
+    const { challengeId, email } = proved;
 
     if (intent === 'add_email' && viewer !== null) {
       return addEmail(deps, tx, {
-        challengeId: row.id,
+        challengeId,
         email,
         viewer,
         session: input.session,
         adminEmails,
+        now,
       });
     }
 
@@ -451,7 +503,7 @@ export async function verifyEmailSignIn(
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
       const resolution = await resolveIdentityForWrite(tx, identity, deps.keyRing);
       if (resolution.kind === 'refused') {
-        await deleteChallenge(tx, row.id);
+        await deleteChallenge(tx, challengeId);
         return { refuse: resolution.code };
       }
       if (
@@ -459,8 +511,13 @@ export async function verifyEmailSignIn(
         !(resolution.kind === 'existing' && resolution.userId === viewer?.userId)
       ) {
         // The challenge proved the address, so it is spent; nothing else changes.
-        await deleteChallenge(tx, row.id);
+        await deleteChallenge(tx, challengeId);
         return { refuse: 'reauth_mismatch' };
+      }
+      const waitsUntil = resolution.kind === 'new' ? await waitingAddressStart(tx, email) : null;
+      if (waitsUntil !== null) {
+        await deleteChallenge(tx, challengeId);
+        return { waitsUntil };
       }
       if (resolution.kind === 'new') {
         // A refusal here rolls back, leaving the challenge and its attempts for a retry.
@@ -474,7 +531,7 @@ export async function verifyEmailSignIn(
           now,
         });
       }
-      await deleteChallenge(tx, row.id);
+      await deleteChallenge(tx, challengeId);
       let userId: string;
       let created = false;
       if (resolution.kind === 'existing') {
@@ -508,6 +565,8 @@ export async function verifyEmailSignIn(
         platform: input.platform,
         now,
         adminEmails,
+        way: { kind: 'email', address: email },
+        confirms: madeFor(input),
       });
       return {
         done: {
@@ -524,6 +583,9 @@ export async function verifyEmailSignIn(
 
   if ('refuse' in outcome) {
     throw new ApiError(outcome.refuse);
+  }
+  if ('waitsUntil' in outcome) {
+    throw stillWaiting(outcome.waitsUntil, now);
   }
   if (outcome.done.promoted) {
     deps.logger.info('auth.admin_bootstrap', { userId: outcome.done.userId });

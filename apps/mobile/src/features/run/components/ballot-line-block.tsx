@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { GroupCard } from '@/ui/components/group-card';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Text } from '@/ui/components/text';
+import { Tag } from '@/ui/components/tag';
 
 import { ballotLineOptionValue, lineLabel } from './present-run-plan';
 import { UNDER } from './run-plan-parts';
@@ -47,9 +47,7 @@ export function BallotLineBlock({ data, t, writable }: BlockProps & WriteState):
           testID="run.ballot-line"
         />
         <View style={UNDER}>
-          <Text role="caption" tone="secondary">
-            {t('run:line.private')}
-          </Text>
+          <Tag variant="outline" label={t('run:line.private')} said={t('run:line.privateSaid')} />
         </View>
       </GroupCard>
     </View>
