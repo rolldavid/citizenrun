@@ -47,10 +47,13 @@ export type {
   StateSignup,
 } from './flags.ts';
 export {
+  beginRestoreMark,
   forgetRestoreMarkCompared,
   hasComparedMark,
   isRestoreMarkStuck,
   readRestoreMark,
+  restoreMarkCountedAt,
+  restoreMarkMissedStart,
   writeRestoreMark,
 } from './restore-mark.ts';
 export {

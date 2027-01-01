@@ -458,5 +458,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] A restored database would not be noticed',
       body: 'For more than 15 minutes the worker could not compare the database with restore/mark.json in the bucket of the backups. Private chats that are open stay open. If the database starts again meanwhile, they are closed until the two are compared. Look at restore.mark_failed in the logs of the worker, and whether the bucket answers.',
     },
+    workerAwayAtStart: {
+      subject: '[{{appName}} {{env}}] The database started again while the worker was away',
+      body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. Nothing was closed. If it was put back from a backup meanwhile, nobody would know: then close private chats, and run reconcile.js with --since no later than that time, as the runbook for a restore says. If it only started again, there is nothing to do.',
+    },
   },
 } as const;

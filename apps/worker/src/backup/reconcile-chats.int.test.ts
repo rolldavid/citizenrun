@@ -94,6 +94,7 @@ async function reconcile(apply = true): Promise<ReconcileReport> {
         const stores = await getTestDb().select().from(chatStores);
         asideAsChatsOpened = stores.flatMap(({ id, asideAt }) => (asideAt === null ? [] : [id]));
       },
+      lastCounted: () => Promise.resolve(null),
       log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
       now: () => new Date(),
     },

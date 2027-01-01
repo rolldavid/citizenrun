@@ -1,5 +1,10 @@
-import { S3Client } from '@aws-sdk/client-s3';
-import { createFlagReader, readRestoreMark } from '@citizenrun/db';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  createFlagReader,
+  hasComparedMark,
+  readRestoreMark,
+  restoreMarkCountedAt,
+} from '@citizenrun/db';
 import { getTestBucket, getTestDb, insertChatDevice, insertUser } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -119,12 +124,64 @@ describe('private chats after a start of the database', () => {
   });
 });
 
-describe('private chats while a helper is away', () => {
-  const beats = () => runJob(opsHeartbeatJob, {});
-  const alerts = async () => (await peekQueue('ops.alert')).map(({ data }) => data);
-  const lastCounted = (ago: string) =>
-    getTestDb().execute(sql`update restore_mark set updated_at = now() - ${ago}::interval`);
+const beats = () => runJob(opsHeartbeatJob, {});
+const alerts = async () => (await peekQueue('ops.alert')).map(({ data }) => data);
+const lastCounted = (ago: string) =>
+  getTestDb().execute(sql`update restore_mark set updated_at = now() - ${ago}::interval`);
 
+describe('the very first count', () => {
+  const firstIsCutOff = async () => {
+    const [db, bucket] = [getTestDb(), await backups()];
+    const client = new Proxy(bucket.client, {
+      get(target, name) {
+        const own: unknown = Reflect.get(target, name);
+        if (name !== 'send') return typeof own === 'function' ? (own.bind(target) as unknown) : own;
+        return async (command: PutObjectCommand) => {
+          const done = await target.send(command);
+          // The object is there, and the worker is gone before it says so to the database.
+          if (command instanceof PutObjectCommand) throw new Error('cut off');
+          return done;
+        };
+      },
+    });
+    await expect(countRestoreMark(db, { ...bucket, client })).rejects.toThrow('cut off');
+  };
+
+  it('is not taken for a restore when it was cut off beside the backups', async () => {
+    await someList();
+    await getTestDb().execute(sql`delete from restore_mark`);
+    await firstIsCutOff();
+    expect(await outside()).toEqual({ v: 1, mark: 1 });
+    expect(await open()).toEqual([]);
+    await beats();
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await outside()).toEqual({ v: 1, mark: 1 });
+    expect((await readRestoreMark(getTestDb())).mark).toBe(1);
+    expect(await alerts()).toEqual([]);
+  });
+
+  it('is not taken for one in a new database beside an older mark either', async () => {
+    await getTestDb().execute(sql`delete from restore_mark`);
+    await sayOutside('{"v":1,"mark":900}');
+    await firstIsCutOff();
+    await someList();
+    await beats();
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await outside()).toEqual({ v: 1, mark: 901 });
+  });
+
+  it('writes nothing beside the backups for a database that takes no writes', async () => {
+    const [db, bucket] = [getTestDb(), await backups()];
+    await db.execute(sql`delete from restore_mark`);
+    const isRefused = db.transaction((tx) => countRestoreMark(tx, bucket), {
+      accessMode: 'read only',
+    });
+    await expect(isRefused).rejects.toThrow();
+    await expect(outside()).rejects.toThrow();
+  });
+});
+
+describe('private chats while a helper is away', () => {
   it('stay open without a worker for an hour, and it goes on where it was', async () => {
     await beats();
     await lastCounted('1 hour');
@@ -216,13 +273,16 @@ describe('private chats after a restore', () => {
       await runJob(opsHeartbeatJob, {});
     }
     await putBack(2);
+    await lastCounted('2 hours');
+    const before = await restoreMarkCountedAt(getTestDb());
     for (let beat = 0; beat < 3; beat += 1) {
       const { outcome, logs } = await runJob(opsHeartbeatJob, {});
       expect(outcome).toBe('completed');
       expect(logs.some(({ parsed }) => parsed.event === 'restore.database_put_back')).toBe(true);
     }
     expect(await open()).toEqual([]);
-    // Nothing was written that would hide it.
+    // Nothing was written that would hide it, or from when the database is.
+    expect(await restoreMarkCountedAt(getTestDb())).toEqual(before);
     expect(await outside()).toEqual({ v: 1, mark: 4 });
     expect((await readRestoreMark(getTestDb())).mark).toBe(2);
     // One email, not one for each beat.
@@ -247,6 +307,47 @@ describe('private chats after a restore', () => {
     expect(await open()).toEqual([]);
     await acceptRestoredDatabase(getTestDb(), await backups());
     expect(await open()).toEqual([...SWITCHES]);
+  });
+
+  it('are closed at once where a backup was put over the tables of the running database', async () => {
+    await beats();
+    await expect(
+      getTestDb().transaction(async (tx) => {
+        expect(await hasComparedMark(tx)).toBe(true);
+        // Put back with everything it has, the row looks compared in this very start of the database.
+        await tx.execute(sql`create table put_back (like restore_mark including all)`);
+        await tx.execute(sql`insert into put_back select * from restore_mark`);
+        await tx.execute(sql`drop table restore_mark`);
+        await tx.execute(sql`alter table put_back rename to restore_mark`);
+        expect(await hasComparedMark(tx)).toBe(false);
+        throw new Error('taken back');
+      }),
+    ).rejects.toThrow('taken back');
+    expect(await open()).toEqual([...SWITCHES]);
+  });
+
+  it('open where the worker was away as well, and one email says what to look at', async () => {
+    await beats();
+    await putBack(1);
+    await getTestDb().execute(
+      sql`update restore_mark set updated_at = '2027-01-01T10:00:00.123456Z'`,
+    );
+    for (let beat = 0; beat < 3; beat += 1) await beats();
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await alerts()).toEqual([
+      { kind: 'worker_away_at_start', values: { lastCounted: '2027-01-01T10:00:00.123Z' } },
+    ]);
+  });
+
+  it('say nothing of it where the worker was there, or only the worker was away', async () => {
+    await beats();
+    await putBack(1);
+    await lastCounted('14 minutes');
+    await beats();
+    await lastCounted('1 hour');
+    await beats();
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await alerts()).toEqual([]);
   });
 
   it('stay closed also with a backup from before there was a mark', async () => {
