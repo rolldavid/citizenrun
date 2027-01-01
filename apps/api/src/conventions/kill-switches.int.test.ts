@@ -407,8 +407,12 @@ describe('the kill switches', () => {
         const state = me.flags[key as keyof KillSwitches]; // one of the keys checked above
         if (key === entry.meKey) {
           expect(state, entry.key).toEqual({ enabled: false, message });
-        } else if (key === 'protectedOnly' && entry.key === 'protected_chats') {
-          // Nobody has a protected chat here, so readable messages are taken again.
+        } else if (
+          (key === 'protectedOnly' || key === 'protectedFiles') &&
+          entry.key === 'protected_chats'
+        ) {
+          // Nobody has a protected chat here, so readable messages are taken again, and there is no
+          // chat a file could go into.
           expect(state, entry.key).toEqual({ enabled: false, message: null });
         } else {
           expect(state, `${entry.key}: ${key}`).toEqual({ enabled: true, message: null });
