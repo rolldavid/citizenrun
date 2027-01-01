@@ -33,8 +33,6 @@ export function standingOf(
   copy: CopyView,
   mayKeep: boolean,
 ): PasskeyStanding {
-  // A device without the chats knows no more than what the server says.
-  if (device.state === 'new') return { ...UNKNOWN, hasPasskey: device.hasPasskey };
   const own = devices.find(({ isThis }) => isThis) ?? null;
   // In its first days a place that somebody added makes none without one of before.
   const isTooNew = copy.needsTouch && copy.passkeys.length === 0;
@@ -114,21 +112,22 @@ export function createPrivatePasskey({
   const wantTouch = new Set<string>();
   let standing = UNKNOWN;
   let reads = 0;
-  let hasFailed = false;
   let needsTouch = false;
 
   async function read(): Promise<void> {
     reads += 1;
     const own = reads;
-    const [device, devices, copy] = await Promise.all([
-      chats.device(null),
-      chats.devices(null),
-      chats.copy(null),
-    ]);
+    const device = await chats.device(null);
+    // A device without the chats knows no more than what the server says, and answers nothing else.
+    const list =
+      device.state === 'new' ? null : await Promise.all([chats.devices(null), chats.copy(null)]);
     // A later question may have been answered before.
     if (own !== reads) return;
-    ({ needsTouch } = copy);
-    const next = standingOf(device, devices, copy, mayKeep());
+    needsTouch = list?.[1].needsTouch === true;
+    const next =
+      list === null
+        ? { ...UNKNOWN, hasPasskey: device.hasPasskey }
+        : standingOf(device, ...list, mayKeep());
     if (JSON.stringify(next) === JSON.stringify(standing)) return;
     standing = next;
     for (const listener of [...listeners]) listener();
@@ -204,16 +203,13 @@ export function createPrivatePasskey({
     secret: ChatsSecret,
   ): Promise<{ opens: boolean; passkey: string | null }> {
     try {
-      // What was seen of the copy before may be what was wrong.
-      if (hasFailed) await chats.seeCopy(null);
+      // Each try reads what the server holds anew.
       const answer = await handing({ secret }, (given) =>
         chats.comeBack({ secret: given, gone: null }),
       );
-      hasFailed = false;
       return { opens: true, passkey: answer.passkey };
     } catch (error) {
       secret.drop();
-      hasFailed = true;
       if (OPENS_NOTHING.has(codeOf(error))) return { opens: false, passkey: null };
       // The page that runs the chats may have gone just before it answered.
       if (codeOf(error) === 'passkey_cancelled') {

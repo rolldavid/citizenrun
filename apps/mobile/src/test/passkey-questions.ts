@@ -75,7 +75,12 @@ export function chatsWithPasskeys(
     hasTouch = false;
   };
   const questions = {
-    copy: vi.fn<PasskeyQuestions['copy']>(() => Promise.resolve(now.copy)),
+    copy: vi.fn<PasskeyQuestions['copy']>(() =>
+      // Without the chats there is no list here that could say anything of it.
+      now.device.state === 'new'
+        ? Promise.reject(askedError('device_not_active'))
+        : Promise.resolve(now.copy),
+    ),
     comeBack: vi.fn<PasskeyQuestions['comeBack']>(({ secret }) => {
       note(secret);
       if (now.touched === null) return Promise.reject(askedError('archive_damaged'));
@@ -103,7 +108,11 @@ export function chatsWithPasskeys(
     }),
     leave: vi.fn<PasskeyQuestions['leave']>(() => Promise.resolve(null)),
     settleReturn: vi.fn<PasskeyQuestions['settleReturn']>(() => Promise.resolve(null)),
-    seeCopy: vi.fn<PasskeyQuestions['seeCopy']>(() => Promise.resolve(null)),
+    seeCopy: vi.fn<PasskeyQuestions['seeCopy']>(() =>
+      now.device.state === 'new'
+        ? Promise.reject(askedError('device_not_active'))
+        : Promise.resolve(null),
+    ),
   } satisfies PasskeyQuestions;
   const removeDevice = vi.fn(async ({ device }: { device: string }): Promise<null> => {
     await Promise.resolve();

@@ -8578,6 +8578,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-id-thread-sealed-first',
+    path: '/dev/screens/messages-id/threadSealedFirst',
+    auth: 'none',
+  },
+  {
     id: 'messages-id-thread-sealed-locked',
     path: '/dev/screens/messages-id/threadSealedLocked',
     auth: 'none',

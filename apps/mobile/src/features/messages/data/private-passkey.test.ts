@@ -129,29 +129,22 @@ describe('opening the chats with it', () => {
     expectWiped(secrets);
   });
 
-  it('says that one opens nothing of this account, and looks anew at the next press', async () => {
-    const { way, now, chats, secrets } = await passkeyOf(away);
+  it('says that one opens nothing of this account, and tries again at the next press', async () => {
+    const { way, now, secrets } = await passkeyOf(away);
     now.touched = null;
     await expect(way.open()).resolves.toEqual({ opens: false, passkey: null });
-    expect(chats.seeCopy).not.toHaveBeenCalled();
     now.touched = 'pass';
     await expect(way.open()).resolves.toMatchObject({ opens: true });
-    expect(chats.seeCopy).toHaveBeenCalledTimes(1);
     expectWiped(secrets);
   });
 
-  it('wipes the secret too where the client fails or the copy cannot be looked at', async () => {
-    const { way, chats, secrets, window } = await passkeyOf(away);
+  it('wipes the secret too where the client fails', async () => {
+    const { way, chats, secrets } = await passkeyOf(away);
     chats.comeBack.mockImplementationOnce(({ secret }) => {
       secrets.push(secret);
       return Promise.reject(askedError('offline'));
     });
     await expect(way.open()).rejects.toMatchObject({ code: 'offline' });
-    chats.seeCopy.mockRejectedValueOnce(askedError('offline'));
-    const touched = secretOf();
-    window.open.mockResolvedValueOnce({ kind: 'given', secret: touched });
-    await expect(way.open()).rejects.toMatchObject({ code: 'offline' });
-    expect(touched.take()).toBeNull();
     expectWiped(secrets);
   });
 
