@@ -6,6 +6,7 @@ import {
   restoreMarkCountedAt,
 } from '@citizenrun/db';
 import { getTestBucket, getTestDb, insertChatDevice, insertUser } from '@citizenrun/db/testing';
+import { createLogger } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -17,6 +18,7 @@ import {
 } from '../../lib/restore-mark.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { opsHeartbeatJob } from './heartbeat.ts';
+import { keepRestoreMark } from './restore-mark.ts';
 
 const SWITCHES = [
   'protected_chats',
@@ -273,7 +275,7 @@ describe('private chats after a restore', () => {
       await runJob(opsHeartbeatJob, {});
     }
     await putBack(2);
-    await lastCounted('2 hours');
+    await lastCounted('10 minutes');
     const before = await restoreMarkCountedAt(getTestDb());
     for (let beat = 0; beat < 3; beat += 1) {
       const { outcome, logs } = await runJob(opsHeartbeatJob, {});
@@ -337,6 +339,28 @@ describe('private chats after a restore', () => {
     expect(await alerts()).toEqual([
       { kind: 'worker_away_at_start', values: { lastCounted: '2027-01-01T10:00:00.123Z' } },
     ]);
+  });
+
+  it('have that email also when it could not be sent at first, and after a restore beside the other one', async () => {
+    const [db, bucket] = [getTestDb(), await backups()];
+    for (let beat = 0; beat < 4; beat += 1) await beats();
+    await putBack(4);
+    await lastCounted('1 hour');
+    const log = createLogger({ service: 'worker', level: 'debug', sink: () => undefined });
+    const enqueue = () => Promise.reject(new Error('the queue says no'));
+    await keepRestoreMark({ db, storage: { backups: bucket }, enqueue, log });
+    await beats();
+    expect(await alerts()).toMatchObject([{ kind: 'worker_away_at_start' }]);
+    expect(await open()).toEqual([...SWITCHES]);
+
+    await putBack(2);
+    await lastCounted('1 hour');
+    await beats();
+    expect(await alerts()).toMatchObject([
+      { kind: 'worker_away_at_start' },
+      { kind: 'database_put_back' },
+    ]);
+    expect(await open()).toEqual([]);
   });
 
   it('say nothing of it where the worker was there, or only the worker was away', async () => {

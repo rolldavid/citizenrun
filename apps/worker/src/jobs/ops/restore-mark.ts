@@ -28,11 +28,12 @@ export async function keepRestoreMark({ db, storage, enqueue, log }: Deps): Prom
   try {
     const signal = AbortSignal.timeout(STORE_TIMEOUT_MS);
     const missed = await restoreMarkMissedStart(db);
+    if (missed !== null) {
+      // Before the count, after which no later beat would know of it.
+      log.warn('restore.worker_was_away');
+      await alert('worker_away_at_start', { lastCounted: missed.toISOString() });
+    }
     if (await countRestoreMark(db, storage.backups, signal)) {
-      if (missed !== null) {
-        log.warn('restore.worker_was_away');
-        await alert('worker_away_at_start', { lastCounted: missed.toISOString() });
-      }
       return;
     }
     log.error('restore.database_put_back');
