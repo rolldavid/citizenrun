@@ -407,6 +407,36 @@ describe('useLiveUpdates', () => {
     expect(sessionFake.sockets).toHaveLength(2);
   });
 
+  it.each([
+    ['comes', 0, 1],
+    ['is refused', 1, 2],
+  ])(
+    '4401 during a sign-in leaves an end that it was made for alone, which %s',
+    async (how, asked, sockets) => {
+      await renderConnected();
+      let answer: () => void = () => undefined;
+      void duringSignIn(
+        new Promise<void>((resolve) => {
+          answer = resolve;
+        }),
+      );
+      await serverClose(socketAt(0), 4401);
+      answer();
+      setSessionEnding(true);
+      await advance(1000);
+      expect(callsOf('me')).toBe(0);
+      if (how === 'comes') {
+        act(() => {
+          client.removeQueries({ queryKey: liveKeys.me() });
+        });
+      }
+      setSessionEnding(false);
+      await advance(1);
+      expect(callsOf('me')).toBe(asked);
+      expect(sessionFake.sockets).toHaveLength(sockets);
+    },
+  );
+
   it('4401 opens no socket when Me fails', async () => {
     await renderConnected();
     meFails = true;

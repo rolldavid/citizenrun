@@ -3,7 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import { afterSignIn } from '@/lib/session-generation';
-import { isSessionEnding } from '@/lib/session-state';
+import { afterSessionEnding, isSessionEnding } from '@/lib/session-state';
 import { push } from '@/platform/push';
 import { queryClient as queryClientModule } from '@/platform/query-client';
 import { session } from '@/platform/session';
@@ -45,17 +45,23 @@ function createRuntime(queryClient: QueryClient): Runtime {
       dispatcher.resync();
     }, Math.random() * RESYNC_SPREAD_MS);
   };
+  const startIfSomebodyIsHere = (): void => {
+    // Nobody is where the end this device asked for has come.
+    if (queryClient.getQueryData(liveKeys.me()) === undefined) return;
+    void queryClient.refetchQueries({ queryKey: liveKeys.me() }).then(() => {
+      const state = queryClient.getQueryState(liveKeys.me());
+      if (state?.status === 'success' && state.data !== undefined) connection.start();
+    });
+  };
   // The session ended (WS_CLOSE.sessionEnded), but one may exist again: a sign-in that replaced the
-  // cookie, a newly adopted token. One under way is waited for: its cookie comes with its answer. A 401 here makes the mutator sign the person out, and the session
-  // effect stops the connection. A 4401 for an end this device asked for (an account deletion) is
-  // left to the flow that ends the session, so its Me check cannot race that flow's navigation.
+  // cookie, a newly adopted token. One under way is waited for: its cookie comes with its answer. A 401
+  // here makes the mutator sign the person out, and the session effect stops the connection. A 4401 for
+  // an end this device asked for (an account deletion) is left to the flow that ends the session, so its
+  // Me check cannot race that flow's navigation; nor can one that waited for the sign-in before it.
   const onSessionEnded = (): void => {
     if (isSessionEnding()) return;
     afterSignIn(() => {
-      void queryClient.refetchQueries({ queryKey: liveKeys.me() }).then(() => {
-        const state = queryClient.getQueryState(liveKeys.me());
-        if (state?.status === 'success' && state.data !== undefined) connection.start();
-      });
+      afterSessionEnding(startIfSomebodyIsHere);
     });
   };
   const connection = createRealtimeConnection({
