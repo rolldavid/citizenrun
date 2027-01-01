@@ -5,7 +5,6 @@ import { onDemand } from '@/lib/on-demand';
 import type { KeepFirst } from '@/lib/use-keep-first';
 
 const code = onDemand(() => import('./private-chats-parts'));
-const auth = onDemand(() => import('@/features/auth'));
 type Parts = Awaited<ReturnType<typeof code.load>>;
 type KeepBefore = ComponentProps<Parts['KeepChatsDialog']>['before'];
 
@@ -45,7 +44,7 @@ export function KeepChatsPart({
 
 /** Lends the page a sign-in sheet, for what wants a new sign-in. Its code comes once the page is there. */
 export function SignInFirstPart(): JSX.Element | null {
-  const { parts } = auth.useParts();
+  const { parts } = code.useParts();
   return parts === null ? null : <parts.SignInFirstLayer />;
 }
 
