@@ -49,12 +49,12 @@ describe('devices', () => {
     const first = fresh.entry({ identity: hashOfText(some()) });
     await fresh.took(await fresh.post('/chat-devices/reset', { entry: first }));
     const all = await kept();
-    // What a reset leaves out goes with its sessions, by the person's own act.
+    // What a reset leaves out goes with its sessions, which a restore does not tell of it either (D-1265).
     const lists = all.filter(({ kind }) => kind === 'device_list');
     expect(lists).toEqual([entry(1), entry(2), entry(1)]);
     expect(all.filter(({ kind }) => kind === 'session_ended')).toEqual([
-      { kind: 'session_ended', tokenHash: expect.any(String) as unknown, isClosed: true },
-      { kind: 'session_ended', tokenHash: expect.any(String) as unknown, isClosed: true },
+      { kind: 'session_ended', tokenHash: expect.any(String) as unknown, isClosed: false },
+      { kind: 'session_ended', tokenHash: expect.any(String) as unknown, isClosed: false },
     ]);
   });
 
@@ -241,7 +241,8 @@ describe('a fresh start', () => {
     const ann = await TestPhone.ready(testApp);
     const phone = await ann.another();
     await phone.took(await startsFresh(phone));
-    await refused(await ann.get('/chat-devices'), 'session_closed');
+    // Logged out, and not told to delete what it holds (D-1265).
+    await refused(await ann.get('/chat-devices'), 'unauthenticated');
     expect(await told()).toEqual([mailTo(ann)]);
   });
 

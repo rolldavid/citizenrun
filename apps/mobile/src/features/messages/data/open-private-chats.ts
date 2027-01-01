@@ -633,12 +633,18 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
       keepOwnList(device);
     }
     const starts = ownList.starts();
-    if (begins === 'looks' && isNew && starts !== null) {
-      const startedFresh = await startedFreshOf(account, starts, () => {
-        open = { ...open, startedFresh: null };
+    // A browser that was logged out by a fresh start elsewhere still holds the chats from before it.
+    const isReplaced = device?.state === 'replaced';
+    if (((begins === 'looks' && isNew) || isReplaced) && starts !== null) {
+      const startedFreshIs = (startedFresh: StartedFresh | null): void => {
+        open = { ...open, startedFresh };
         if (isShown && !isOver) showPrivateChats({ status: 'open', open });
-      });
-      open = { ...open, startedFresh };
+      };
+      startedFreshIs(
+        await startedFreshOf(account, starts, () => {
+          startedFreshIs(null);
+        }),
+      );
     }
     // The server knows this browser as a device of the account in this session, or they are elsewhere.
     if (device?.round === 'ready' && (!isNew || begins === 'looks')) noteSettled(account);

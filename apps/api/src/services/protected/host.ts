@@ -73,7 +73,12 @@ async function wakePeople(deps: Deps, tx: Tx, people: readonly string[]): Promis
   );
 }
 
-function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): ProtectedHost {
+function hostOf(
+  deps: Deps,
+  by?: string,
+  heard?: (list: CheckedList) => void,
+  isFreshStart = false,
+): ProtectedHost {
   return {
     checks: sayableChecks(deps.signatureChecks, heard),
     newId: () => randomUUID(),
@@ -105,7 +110,13 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
-        await deleteSession(tx, id, { isClosed: true, tells: true, enqueue: enqueueOf(deps) });
+        // A fresh start says nothing of a lost device: the others keep what they have, closed (D-1265).
+        const enqueue = enqueueOf(deps);
+        await deleteSession(
+          tx,
+          id,
+          isFreshStart ? { enqueue } : { isClosed: true, tells: true, enqueue },
+        );
       }
     },
     store: {
@@ -142,8 +153,13 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
 
 const made = new WeakMap<Deps, ReturnType<typeof make>>();
 
-function make(deps: Deps, by?: string, heard?: (list: CheckedList) => void) {
-  const host = hostOf(deps, by, heard);
+function make(
+  deps: Deps,
+  by?: string,
+  heard?: (list: CheckedList) => void,
+  isFreshStart?: boolean,
+) {
+  const host = hostOf(deps, by, heard, isFreshStart);
   return {
     ...chatPoints(host),
     ...deviceLists(host),
@@ -158,14 +174,16 @@ function make(deps: Deps, by?: string, heard?: (list: CheckedList) => void) {
 /**
  * The writes of the store of protected chats, made once for these `deps`. `by`: who writes into a chat,
  * so that nothing is lit on their own devices. `heard` is told of each device list that held.
+ * `isFreshStart`: the devices that go with it are only logged out.
  */
 export function protectedOf(
   deps: Deps,
   by?: string,
   heard?: (list: CheckedList) => void,
+  isFreshStart = false,
 ): ReturnType<typeof make> {
-  if (by !== undefined || heard !== undefined) {
-    return make(deps, by, heard);
+  if (by !== undefined || heard !== undefined || isFreshStart) {
+    return make(deps, by, heard, isFreshStart);
   }
   let store = made.get(deps);
   if (store === undefined) {

@@ -124,13 +124,6 @@ const byThePerson: Record<string, Way> = {
     await ann.took(await ann.post('/chat-devices/entries', body));
     return [tablet.auth];
   },
-  'a new beginning of the own chats': async () => {
-    const ann = await TestPhone.ready(testApp);
-    const phone = await ann.another();
-    const entry = phone.entry({ identity: hashOfText(some()) });
-    await phone.took(await phone.post('/chat-devices/reset', { entry }));
-    return [ann.auth];
-  },
 };
 
 const withAWayIn: Record<string, Way> = {
@@ -184,6 +177,13 @@ const withAWayIn: Record<string, Way> = {
 };
 
 const otherwise: Record<string, Way> = {
+  'a new beginning of the own chats': async () => {
+    const ann = await TestPhone.ready(testApp);
+    const phone = await ann.another();
+    const entry = phone.entry({ identity: hashOfText(some()) });
+    await phone.took(await phone.post('/chat-devices/reset', { entry }));
+    return [ann.auth];
+  },
   'a log-out on the device itself': async () => {
     const { first } = await signedIn(2);
     await done(await testApp.request.post('/v1/auth/logout', { auth: first, body: {} }));
