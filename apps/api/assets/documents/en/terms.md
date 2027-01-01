@@ -18,7 +18,7 @@ You may use a pseudonym: your handle and name do not have to be your legal name.
 
 ## Your content
 
-You own what you post. {{appName}} no longer takes posts and comments. Posts and comments you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. The privacy policy says how long posts and comments are kept. To have one deleted sooner, email {{supportEmail}} from the address on your account. By posting, you give us a worldwide, non-exclusive, royalty-free licence to host, store, copy, show and share your content as part of running the service, including photos a claimed candidate uploads to their page. The licence ends when you delete the content or your account, except for copies we must keep as the privacy policy explains.
+You own what you post. {{appName}} no longer takes posts and comments. Posts and comments you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. The privacy policy says how long posts and comments are kept. To have one deleted sooner, email {{supportEmail}} from the address on your account. By adding something to your profile or sending it in a group or discussion, you give us a worldwide, non-exclusive, royalty-free licence to host, store, copy, show and share your content as part of running the service, including photos a claimed candidate uploads to their page. Private chats are not part of it. The licence ends when you delete the content or your account, except for copies we must keep as the privacy policy explains.
 
 ## The content policy
 
@@ -54,7 +54,7 @@ An account with three upheld copyright notices within 180 days is suspended. We 
 
 ## Intimate images shared without consent
 
-We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report the image in the app, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
+We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report it in the chat it is in, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
 
 - Email: {{supportEmail}}
 
@@ -76,7 +76,7 @@ As 47 U.S.C. 230(d) requires, we tell you that parental control protections, suc
 
 ## Links to other sites
 
-Posts, profiles and pages may link to other websites. We do not control them and are not responsible for their content or their privacy practices.
+Messages, profiles and pages may link to other websites. We do not control them and are not responsible for their content or their privacy practices.
 
 ## Disclaimers and limits of liability
 

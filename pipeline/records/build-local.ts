@@ -86,10 +86,14 @@ export type HeldReason =
   | 'no_recall_run'
   | 'recall_failed'
   | 'completeness'
+  | 'few_votes'
   | 'meetings'
   | 'minutes_audit';
 
-/** The first hold of a body's stage, after the action table's or motion rules' own hold. */
+/**
+ * The first hold of a body's stage, after the action table's or motion rules' own hold. A recall
+ * reason beside `stage=listed` means that the body's votes show and its topics do not (D-1238).
+ */
 export function heldReason(
   hold: 'no_rule_file' | 'fixtures_failed' | null,
   checks: BodyChecks,
@@ -98,9 +102,9 @@ export function heldReason(
   if (hold !== null) return hold;
   const { holds } = bodyStage(entry, checks);
   if (holds.includes('no_votes')) return 'coverage';
+  if (holds.includes('members_incomplete')) return 'completeness';
   if (holds.includes('recall_missing')) return 'no_recall_run';
   if (holds.includes('recall_failed')) return 'recall_failed';
-  if (holds.includes('members_incomplete')) return 'completeness';
   return 'ok';
 }
 

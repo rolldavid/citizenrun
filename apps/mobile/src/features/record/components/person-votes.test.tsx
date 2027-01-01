@@ -58,7 +58,7 @@ describe('the votes behind their row on a person page', () => {
     show(fixtures.recordVotesNoTopic);
     expect(screen.getByTestId('record.all-votes-row-2')).toBeDefined();
     expect(screen.queryByTestId('record.all-votes-row-3')).toBeNull();
-    expect(screen.getByRole('link', { name: 'See all votes' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'See more votes' })).toBeDefined();
   });
 
   it('opens a vote with its motion, its result and its links', () => {

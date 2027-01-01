@@ -74,8 +74,12 @@ function kindOf({ kind, subtitle }: ChatThread, t: TFunction): string {
 }
 
 /** What stands in place of the newest text of a private chat this device has no text of. */
-function unheld({ isHidden, isNotOpened, isSilent }: ChatEntry, t: TFunction): string | null {
+function unheld(
+  { isHidden, isNotOpened, isTooOld, isSilent }: ChatEntry,
+  t: TFunction,
+): string | null {
   if (isHidden === true) return t('messages:preview.hidden');
+  if (isTooOld === true) return t('sealed:line.outdated');
   if (isNotOpened === true) return t('sealed:line.notOpened');
   return isSilent === true ? '' : null;
 }

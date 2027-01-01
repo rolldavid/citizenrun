@@ -10,7 +10,7 @@ import { usePersonVotesPages } from '../data/votes';
 
 import { answeredNotFound, recordShownFor } from './person-record.build';
 import { toPagedStatus } from './record-issue.build';
-import { buildRecordVotes, voteItems } from './record-votes.build';
+import { buildRecordVotes, olderUnlistedOf, voteItems } from './record-votes.build';
 import type { RecordVotesViewModel } from './record-votes.types';
 
 /**
@@ -81,6 +81,6 @@ export function useRecordVotes(input: { slug: string; vote: string | null }): Re
     person,
     list,
     vote: input.vote,
-    bind: { votes: paged, onRefresh },
+    bind: { votes: paged, olderUnlisted: olderUnlistedOf(data), onRefresh },
   });
 }

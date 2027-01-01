@@ -358,7 +358,8 @@ export function RecordIssuePage({
         </View>
       )}
 
-      {votes.items.length === 0 && votes.status === 'end' ? (
+      {/* Said beside larger bills alone: no vote here may only mean that none is sorted by topic yet. */}
+      {votes.items.length === 0 && votes.status === 'end' && topic.largerCount >= 1 ? (
         <View style={EMPTY_GROUP}>
           <Text role="body" testID={ISSUE_TEST_IDS.none}>
             {t('record:ui.votes.none')}

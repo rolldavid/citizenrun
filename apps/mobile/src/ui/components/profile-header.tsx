@@ -12,6 +12,7 @@ import { useLargerText } from './crowded-beside';
 import { ProfileWords } from './profile-words';
 import { StatRow } from './stat-row';
 import type { StatRowProps } from './stat-row';
+import { Tag } from './tag';
 import { Text } from './text';
 
 export type ProfileHeaderProps = {
@@ -35,15 +36,16 @@ export type ProfileHeaderProps = {
   support?: ReactElement | null;
   /** C-RunningChip: what the account runs for. */
   chip?: ReactElement | null;
-  /** "You blocked this account.": replaces the counts, the bio, the link, the chip and the note. */
+  /** "You blocked this account.": replaces the counts, the bio, the link, the chip and the notes. */
   notice: string | null;
-  /** One caption line under the bio, for the owner: "Your new photo is being checked." */
-  note?: string | null;
+  /** Tags under the bio, for the owner: "Photo in review", each said with its meaning. */
+  notes?: readonly { label: string; said: string }[];
   /** The ids a screen names for its counts that are targets, by stat id (D-522). */
   statPartTestIDs?: Partial<Record<string, string>>;
   testID: string;
 };
 
+const NOTES: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
 /** A handle as it is written. */
 const AT = '@';
 
@@ -116,7 +118,7 @@ export function ProfileHeader({
   support = null,
   chip = null,
   notice,
-  note = null,
+  notes = [],
   statPartTestIDs,
   testID,
 }: ProfileHeaderProps): JSX.Element {
@@ -156,10 +158,12 @@ export function ProfileHeader({
   );
   const running = blocked || chip === null ? null : <View style={PART}>{chip}</View>;
   const told =
-    blocked || note === null ? null : (
-      <Text role="caption" tone="secondary">
-        {note}
-      </Text>
+    blocked || notes.length === 0 ? null : (
+      <View style={NOTES}>
+        {notes.map(({ label, said }) => (
+          <Tag key={label} variant="outline" label={label} said={said} />
+        ))}
+      </View>
     );
 
   if (compact) {

@@ -547,6 +547,55 @@ describe('buildExtractOutputs', () => {
       ),
     );
     expect(conflict.holders.map((h) => h.name)).toEqual(['Avery Quill', 'Dana Rival']);
+
+    // Roster page wins over extra names from general site pages; site page wins over notice extras.
+    const uSite = unit('mayor-site', {
+      url: 'https://fixture.example.gov/zz/about-town',
+      page_kind: 'site',
+    });
+    const rosterOverSite = buildExtractOutputs(
+      input(
+        [uRoster, uSite],
+        [
+          fixtureFindingsFile({ ...mayorRef, text_sha256: uRoster.unit_sha256 }, [
+            finding('holder_name', 'Avery Quill', 'Mayor: Avery Quill'),
+          ]),
+          fixtureFindingsFile({ ...mayorRef, text_sha256: uSite.unit_sha256 }, [
+            finding('holder_name', 'Morgan Bellamy', 'Mayor Morgan Bellamy spoke'),
+          ]),
+        ],
+        [],
+        [],
+        [],
+        offices,
+      ),
+    );
+    expect(rosterOverSite.holders.map((h) => h.name)).toEqual(['Avery Quill']);
+    expect(rosterOverSite.counts['holder_site_over_seats']).toBe(1);
+
+    const uNotice2 = unit('mayor-notice-2', {
+      url: 'https://fixture.example.gov/zz/election-notice',
+      page_kind: 'notice',
+    });
+    const siteOverNotice = buildExtractOutputs(
+      input(
+        [uSite, uNotice2],
+        [
+          fixtureFindingsFile({ ...mayorRef, text_sha256: uSite.unit_sha256 }, [
+            finding('holder_name', 'Avery Quill', 'Mayor: Avery Quill'),
+          ]),
+          fixtureFindingsFile({ ...mayorRef, text_sha256: uNotice2.unit_sha256 }, [
+            finding('holder_name', 'Morgan Bellamy', 'Mayor Morgan Bellamy'),
+          ]),
+        ],
+        [],
+        [],
+        [],
+        offices,
+      ),
+    );
+    expect(siteOverNotice.holders.map((h) => h.name)).toEqual(['Avery Quill']);
+    expect(siteOverNotice.counts['holder_notice_over_seats']).toBe(1);
   });
 
   it('a crawl re-check refreshes checked_at', () => {

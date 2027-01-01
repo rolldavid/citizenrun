@@ -705,6 +705,23 @@ export const windowFrom = {
   four: 1800,
 } as const;
 
+/**
+ * The least windows of a phone that hold a line of words whole, by the widths the words take in the
+ * app's font. A window under one shows the mark or the icons alone. Enlarging a page in a browser makes
+ * its window that narrow.
+ */
+export const wordsFrom = {
+  visitorName: 325, // the name beside the mark, with Sign in and Sign up
+  exploreHeading: 271, // Issues, All topics, and the icons of Grid and Map
+  wholeLabels: 320, // the least phone: under it a button takes the lines its label needs
+  exploreModes: 337, // Issues, All topics, and Grid and Map with their words
+  appBarLine: 356, // the short line of the announcement bar beside its button
+  tabWords: 312, // the five words of the tab bar at their size, on tabs as wide as their pill
+  officeRun: 268, // "Running" beside Follow and Discuss
+  zipButton: 304, // what a ZIP code's field reads while it is empty, beside "Show offices"
+  heroHeadline: 264, // the longest words of the landing's headline and of its steps at their size
+} as const;
+
 /** Stacking order: paint order only. Shadows are the elevation steps above. */
 export const z = {
   base: 0,

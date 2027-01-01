@@ -48,7 +48,14 @@ import type { RecallPoolRow } from './audit-draws.ts';
 import { promoteLabels } from './audit-promote.ts';
 import type { AuditBatch } from './audit-promote.ts';
 import { readAuditBatches } from './audit-worksheets.ts';
-import { auditState, bodyAsOf, bodyCoverage, recallState, recordBodyRow } from './bodies.ts';
+import {
+  atPublishedVotes,
+  auditState,
+  bodyAsOf,
+  bodyCoverage,
+  recallState,
+  recordBodyRow,
+} from './bodies.ts';
 import type { BodyChecks } from './bodies.ts';
 import { bodyCheckLines, buildLocalBodies, heldReason } from './build-local.ts';
 import { buildMinutesBodies } from './build-minutes.ts';
@@ -113,6 +120,7 @@ import type { LabelKind, LabelQueueEntry } from './label-queue.ts';
 import { runBodyFixtures } from './motion-rules.fixtures.ts';
 import { motionRuleSummary } from './motion-rules.ts';
 import { membershipCheck, membershipInputs } from './membership-refresh.ts';
+import { hostMatches, hostOf } from './openstates-build.ts';
 import { buildPeopleFacts, readPeopleRows } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import type { FormerMembership } from './prior-office.ts';
@@ -775,8 +783,12 @@ async function buildScope(
     const bodyLabels = (work.labelWork?.labels ?? []).map(
       (label) => promoted.get(label.source_key) ?? label,
     );
+    // Only a vote whose link is on one of the body's official hosts goes out (D-1238).
     const publishable = work.rollCalls.filter(
-      (row) => !excludedFromFloor.has(row.source_key) && row.held_back !== true,
+      (row) =>
+        !excludedFromFloor.has(row.source_key) &&
+        row.held_back !== true &&
+        hostMatches(hostOf(row.source_url), entry.official_hosts),
     );
     const rollCallsB = publishable.flatMap((row) => {
       const converted = bundleRollCall(row);
@@ -1017,6 +1029,28 @@ async function buildScope(
   appendAll(out.members, minutes.rows.record_body_members ?? []);
   appendAll(checks, minutes.checks);
   for (const counts of minutes.bodies) bodyCounts.push({ ...counts });
+
+  // 2.15 A body with too few published votes goes back to `off` (D-1238).
+  const publishedVotes = new Map<string, number>();
+  for (const call of out.rollCalls) {
+    publishedVotes.set(call.body_key, (publishedVotes.get(call.body_key) ?? 0) + 1);
+  }
+  out.bodies = out.bodies.map((row) => {
+    const kept = atPublishedVotes(
+      row,
+      publishedVotes.get(row.source_key) ?? 0,
+      inputs.publishedVotesMin,
+    );
+    if (kept === row) return row;
+    const lines = bodyCheckLines(row.source_key, 'off', 'few_votes', 0).slice(0, 2);
+    for (const line of lines) {
+      const at = checks.findIndex((check) => check.name === line.name);
+      if (at >= 0) checks[at] = line;
+    }
+    const counts = bodyCounts.find((entry) => entry['bodyKey'] === row.source_key);
+    if (counts !== undefined) Object.assign(counts, { stage: 'off', reason: 'few_votes' });
+    return kept;
+  });
 
   // The executive orders' pass A entries and the executive action labels.
   const documents = await enqueueExecutiveDocuments(

@@ -22,6 +22,7 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  selectRotatingSlice,
   withoutContact,
   words,
 } from '../state-local-rosters/types.ts';
@@ -39,6 +40,9 @@ export const PA_AUDITOR_SITEMAP_INDEX_URL = 'https://www.paauditor.gov/sitemap_i
 
 /** Most recent Pennsylvania odd-year municipal general election date for audit-date corroboration. */
 export const PA_LAST_MUNICIPAL_ELECTION_DATE = '2025-11-04';
+
+/** Default nightly rotating report budget for `pa-liquid-fuels-audits` on `www.paauditor.gov`. */
+export const DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS = 60;
 
 export const PA_LIQUID_FUELS_AUDITS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -744,17 +748,123 @@ async function streamBytes(
   return { ok: true, bytes: merged };
 }
 
+export type PaLiquidFuelsMergeRow =
+  | {
+      readonly unit: {
+        readonly name: string;
+        readonly kind: DirectoryUnitKind | null;
+        readonly county: string | null;
+      };
+      readonly sourceUrl: string;
+    }
+  | {
+      readonly unit_name: string;
+      readonly unit_kind: DirectoryUnitKind | null;
+      readonly unit_county?: string | null | undefined;
+      readonly source_url: string;
+    };
+
+function paLiquidFuelsRowBodyKey(row: PaLiquidFuelsMergeRow): string {
+  const name = 'unit' in row ? row.unit.name : row.unit_name;
+  const kind = 'unit' in row ? row.unit.kind : row.unit_kind;
+  const county = ('unit' in row ? row.unit.county : row.unit_county) ?? '';
+  const unitKind: 'township' | 'borough' | 'city' =
+    kind === 'borough' ? 'borough' : kind === 'city' ? 'city' : 'township';
+  return paAuditBodyKey(county, unitKind, name);
+}
+
+function paLiquidFuelsRowUrl(row: PaLiquidFuelsMergeRow): string {
+  return 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+}
+
+/**
+ * Merges freshly read PA Liquid Fuels audit rows into previously stored rows: replaces only
+ * municipal bodies updated in `freshRows` (preserving Howard Borough vs. Howard Township
+ * separately) and carries forward all stored rows for skipped or unvisited bodies.
+ */
+export function mergePaLiquidFuelsRows<T extends PaLiquidFuelsMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+): T[] {
+  const replacedBodies = new Set<string>();
+  const replacedUrls = new Set<string>();
+  for (const row of freshRows) {
+    replacedBodies.add(paLiquidFuelsRowBodyKey(row));
+    replacedUrls.add(paLiquidFuelsRowUrl(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (
+      replacedBodies.has(paLiquidFuelsRowBodyKey(row)) ||
+      replacedUrls.has(paLiquidFuelsRowUrl(row))
+    ) {
+      continue;
+    }
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
+/**
+ * Skips audit landing or PDF URLs already read in stored state and selects a deterministic daily
+ * rotating slice of up to `maxReports` (default 60) unread PA Liquid Fuels audits.
+ */
+export function selectPaLiquidFuelsAuditsBatch(
+  entries: readonly PaLiquidFuelsAuditEntry[],
+  options: {
+    readonly maxReports?: number;
+    readonly today: string;
+    readonly skipReportUrls?: ReadonlySet<string>;
+    readonly rotateByDay?: boolean;
+  },
+): {
+  readonly batch: readonly PaLiquidFuelsAuditEntry[];
+  readonly skippedCount: number;
+  readonly unreadCount: number;
+} {
+  const skip = options.skipReportUrls;
+  const unread =
+    skip !== undefined && skip.size > 0
+      ? entries.filter(
+          (entry) =>
+            !skip.has(entry.auditUrl) && (entry.pdfUrl === null || !skip.has(entry.pdfUrl)),
+        )
+      : entries;
+  const skippedCount = entries.length - unread.length;
+  const limit = options.maxReports ?? DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS;
+  const batch =
+    options.rotateByDay === false
+      ? unread.slice(0, Math.max(0, limit))
+      : selectRotatingSlice(unread, limit, options.today);
+  return { batch, skippedCount, unreadCount: unread.length };
+}
+
 export type ReadPaLiquidFuelsAuditsOptions = {
   readonly minEndYear?: number;
   readonly maxSitemaps?: number;
+  /** Maximum unread audits to read per night (alias of `maxReports`; defaults to 60). */
   readonly maxAudits?: number;
+  /** Maximum unread audits to read per night (defaults to 60). */
+  readonly maxReports?: number;
+  /** Audit landing or PDF URLs already read in stored state; skipped without re-fetching. */
+  readonly skipReportUrls?: ReadonlySet<string>;
+  /** Optional previously retained rows to carry forward and merge with newly read audits. */
+  readonly priorRows?: readonly DirectoryRow[];
+  /** When true (default), rotates unread audits deterministically across UTC days. */
+  readonly rotateByDay?: boolean;
+  /** Called after each audit is checked cleanly so callers can record already-read report URLs. */
+  readonly onReportRead?: (reportUrl: string) => void;
   readonly extractText?: (bytes: Uint8Array, sourceUrl: string) => Promise<string>;
 };
 
 /**
  * Reads the PA Auditor General sitemap index and child audit sitemaps, locates the newest Liquid
- * Fuels Tax Fund audit PDF per township/borough/city, and extracts elected chairs/supervisors/council
- * presidents from the report distribution list strictly in memory.
+ * Fuels Tax Fund audit PDF per township/borough/city, skips already-read reports, reads a
+ * deterministic daily rotating slice (default 60/night), extracts elected chairs/supervisors/council
+ * presidents from the report distribution list strictly in memory, and merges into any `priorRows`.
  */
 export async function readPaLiquidFuelsAudits(
   ctx: RunContext,
@@ -782,8 +892,12 @@ export async function readPaLiquidFuelsAudits(
   for (const sitemapUrl of childSitemapUrls) {
     const res = await streamBytes(ctx, sitemapUrl, MAX_XML_BYTES);
     if (!res.ok) {
-      if (res.failure.kind === 'refused') refused.push(sitemapUrl);
-      else failed.push(sitemapUrl);
+      if (res.failure.kind === 'deferred') break;
+      if (res.failure.kind === 'refused') {
+        refused.push(sitemapUrl);
+        break;
+      }
+      failed.push(sitemapUrl);
       continue;
     }
     sitemapXmls.push(decoder.decode(res.bytes));
@@ -792,16 +906,23 @@ export async function readPaLiquidFuelsAudits(
   const newestAudits = selectNewestPaLiquidFuelsAudits(sitemapXmls, {
     minEndYear: options.minEndYear ?? 2023,
   });
-  const targets =
-    options.maxAudits !== undefined
-      ? newestAudits.slice(0, Math.max(0, options.maxAudits))
-      : newestAudits;
+  const skipUrls = new Set<string>(options.skipReportUrls ?? []);
+  for (const row of options.priorRows ?? []) {
+    skipUrls.add(row.sourceUrl);
+  }
+  const maxReports = options.maxAudits ?? options.maxReports ?? DEFAULT_PA_LIQUID_FUELS_MAX_REPORTS;
+  const { batch: targets } = selectPaLiquidFuelsAuditsBatch(newestAudits, {
+    maxReports,
+    today: ctx.today,
+    skipReportUrls: skipUrls,
+    ...(options.rotateByDay !== undefined ? { rotateByDay: options.rotateByDay } : {}),
+  });
 
   const extractText =
     options.extractText ??
     (async (bytes: Uint8Array, sourceUrl: string) => (await extractPdfText(bytes, sourceUrl)).text);
 
-  const rows: DirectoryRow[] = [];
+  const freshRows: DirectoryRow[] = [];
   const unreadLines: string[] = [];
   let documents = 0;
   let droppedContact = 0;
@@ -811,12 +932,17 @@ export async function readPaLiquidFuelsAudits(
     if (pdfUrl === null) {
       const pageRes = await streamBytes(ctx, entry.auditUrl, MAX_HTML_BYTES);
       if (!pageRes.ok) {
-        if (pageRes.failure.kind === 'refused') refused.push(entry.auditUrl);
-        else failed.push(entry.auditUrl);
+        if (pageRes.failure.kind === 'deferred') break;
+        if (pageRes.failure.kind === 'refused') {
+          refused.push(entry.auditUrl);
+          break;
+        }
+        failed.push(entry.auditUrl);
         continue;
       }
       pdfUrl = extractPaAuditPdfLink(decoder.decode(pageRes.bytes), entry.auditUrl);
       if (pdfUrl === null) {
+        options.onReportRead?.(entry.auditUrl);
         unreadLines.push(
           `PA liquid-fuels audit missing PDF link: ${entry.unitName} (${entry.county})`,
         );
@@ -824,14 +950,25 @@ export async function readPaLiquidFuelsAudits(
       }
     }
 
+    if (skipUrls.has(pdfUrl)) {
+      options.onReportRead?.(entry.auditUrl);
+      continue;
+    }
+
     const pdfRes = await streamBytes(ctx, pdfUrl, MAX_PDF_BYTES);
     if (!pdfRes.ok) {
-      if (pdfRes.failure.kind === 'refused') refused.push(pdfUrl);
-      else failed.push(pdfUrl);
+      if (pdfRes.failure.kind === 'deferred') break;
+      if (pdfRes.failure.kind === 'refused') {
+        refused.push(pdfUrl);
+        break;
+      }
+      failed.push(pdfUrl);
       continue;
     }
 
     documents += 1;
+    options.onReportRead?.(entry.auditUrl);
+    options.onReportRead?.(pdfUrl);
     let pdfText: string;
     try {
       pdfText = await extractText(pdfRes.bytes, pdfUrl);
@@ -845,16 +982,36 @@ export async function readPaLiquidFuelsAudits(
       fallbackAuditDate: entry.periodEndDate,
     });
     const built = paLiquidFuelsAuditRows({ ...entry, pdfUrl }, parsed, ctx.today);
-    rows.push(...built.rows);
+    freshRows.push(...built.rows);
     droppedContact += built.droppedContact;
   }
 
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergePaLiquidFuelsRows(options.priorRows, freshRows)
+      : freshRows;
+
+  if (mergedRows.length === 0 && refused.length > 0 && failed.length === 0) {
+    return {
+      kind: 'refused',
+      directory,
+      url: refused[0] ?? PA_AUDITOR_SITEMAP_INDEX_URL,
+      status: 403,
+    };
+  }
+
+  const cleaned = cleanRows(mergedRows);
   const safeUnread = withoutContact(unreadLines);
   return {
     kind: 'ok',
     directory,
-    rows,
-    counts: countsOf(rows, documents, droppedContact, safeUnread.length),
+    rows: cleaned.rows,
+    counts: countsOf(
+      cleaned.rows,
+      documents,
+      droppedContact + cleaned.droppedContact,
+      safeUnread.length,
+    ),
     refused,
     failed,
     unreadLines: safeUnread,

@@ -23,3 +23,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Each district board sets its per diem by resolution within the cap.'
+  - key: 'mn-watershed-district-manager-maximum'
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 12500
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103D.315'
+      quote: 'The compensation of managers for meetings and for performance of other necessary duties may not exceed $125 a day.'
+      citation: 'Minn. Stat. § 103D.315, subd. 8'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Minnesota watershed district managers receive per-diem compensation capped at $125/day plus reimbursement of necessary expenses.'

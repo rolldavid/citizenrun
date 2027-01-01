@@ -13,7 +13,7 @@ import type { Layout } from '@/ui/shells/use-breakpoint';
 import { fitTitle } from '@citizenrun/shared/pages/title-fit';
 import type { TitleFit } from '@citizenrun/shared/pages/title-fit';
 import { useTheme } from '@/ui/theme';
-import { color, radius, size, space, textScale } from '@/ui/tokens';
+import { color, radius, size, space, textScale, wordsFrom } from '@/ui/tokens';
 
 import { GradientSurface } from './gradient-surface';
 import { useHeroTop } from './screen';
@@ -36,8 +36,9 @@ export type HeroFrameProps = {
   /** Look only: a drawing on the white plate at the right of the title (the office page). */
   drawing?: ReactNode;
   /**
-   * Look only. Default 'fixed': the plate keeps its side and the title breaks as it must. 'fit': the
-   * plate gives way to the title, a person's name, which no word may break inside: it takes the small
+   * Look only. Default 'fixed': the plate keeps its side and the title breaks as it must; in a window that an
+   * enlarged page makes narrower than any phone it goes above a title whose words would break. 'fit':
+   * the plate gives way to the title, a person's name, which no word may break inside: it takes the small
    * side where that keeps every word whole, and else stands above the title.
    */
   plate?: 'fixed' | 'fit';
@@ -135,16 +136,19 @@ export function HeroFrame({
   const fullSide = led ? size.heroPlate.wide : size.heroPlate.base;
   const scale = Math.max(layout.fontScale, theme.textScale);
   const large = scale >= textScale.tightFrom;
+  // A window that an enlarged page makes narrower than any phone leaves no title a fixed plate.
+  const fits = plate === 'fit' || layout.width < wordsFrom.wholeLabels;
   // At large text a plate stands above the title, which then has the whole measure.
   const fit: TitleFit =
-    plate === 'fixed' || !hasPlate || title === null
+    !fits || !hasPlate || title === null
       ? { side: fullSide, stacked: hasPlate && large, role: titleRole }
       : fitTitle(
           title,
           {
             content: contentWidth(layout, block),
             gap: led ? space.x6 : space.x4,
-            sides: [fullSide, size.heroPlate.small],
+            // A drawing is made for the full plate alone.
+            sides: plate === 'fit' ? [fullSide, size.heroPlate.small] : [fullSide],
             role: titleRole,
           },
           {
@@ -205,7 +209,7 @@ export function HeroFrame({
                   role={fit.role}
                   tone="onHero"
                   heading={1}
-                  {...(titleLines === undefined || large || (plate === 'fit' && stacked)
+                  {...(titleLines === undefined || large || (fits && stacked)
                     ? {}
                     : { numberOfLines: titleLines })}
                 >

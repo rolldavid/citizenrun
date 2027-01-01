@@ -1,7 +1,7 @@
 // How the plain CSS of a page the server writes says a token's value (DS-css).
 import { FONT_CSS, typeRoles } from './type.ts';
 import type { TypeRole } from './type.ts';
-import { glow, gradient } from './tokens.ts';
+import { glow, gradient, rule } from './tokens.ts';
 import type { LinearGradientToken } from './tokens.ts';
 
 /** A camelCase token name as a kebab-case custom property name, without the two dashes. */
@@ -10,6 +10,13 @@ export function kebabCase(name: string): string {
 }
 
 export const px = (n: number): string => `${String(n)}px`;
+
+/** Rules for the windows narrower than `width`, up to where the app's own test of a width changes. */
+export const under = (width: number, rules: string): string =>
+  `@media not all and (min-width:${px(width)}){${rules}}`;
+
+/** Out of sight, and still read by a screen reader. */
+export const UNSEEN = `position:absolute;width:${px(rule.hairline)};height:${px(rule.hairline)};overflow:hidden`;
 
 /** A share from 0 to 1 as a percentage. */
 export const percent = (share: number): string => `${String(Math.round(share * 1000) / 10)}%`;

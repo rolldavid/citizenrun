@@ -8,9 +8,11 @@
 # TIGER VTD file. Other counties keep their existing county-level offices.
 # Michigan, Indiana, and Montana use official 2026 state precinct layers configured in
 # data/precinct-maps.yaml, replacing 2020 Census VTDs cleanly with precinct:MI:, precinct:IN:, and
-# precinct:MT: keys. Idaho and Ohio use their 2024 precinct compilations in data/precinct-maps.yaml
-# with precinct:ID: and precinct:OH: keys. Kansas uses Sedgwick County's official 2026 precinct layer
-# (precinct:KS:20173:) in data/precinct-maps.yaml alongside 2020 Census VTDs for the other counties.
+# precinct:MT: keys. Idaho, Ohio, Arizona, and 20 non-Sussex New Jersey counties use their 2024
+# precinct compilations in data/precinct-maps.yaml with precinct:ID:, precinct:OH:, precinct:AZ:,
+# and precinct:NJ: keys (Sussex County NJ retains its reviewed 119-district clerk quota). Kansas
+# uses Sedgwick County's official 2026 precinct layer (precinct:KS:20173:) in data/precinct-maps.yaml
+# alongside 2020 Census VTDs for the other counties.
 # Florida Broward County (12011) uses its official 2024 county GIS precinct layer configured in
 # data/precinct-maps.yaml (358 precincts, precinct:FL:12011: keys), replacing 2020 VTDs in Broward.
 - state: OR

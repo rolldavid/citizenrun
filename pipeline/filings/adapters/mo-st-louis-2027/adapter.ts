@@ -46,29 +46,84 @@ export type MoStLouis2027Envelope =
     };
 
 const OFFICE_HEADING_RE =
-  /^(?:PRESIDENT\s+OF\s+THE\s+BOARD\s+OF\s+ALDERMEN|ALDERPERSON\s*,?\s*WARD\s+\d{1,2}.*|WARD\s+\d{1,2}.*|.*SCHOOLS?\s+BOARD.*|BOARD\s+OF\s+EDUCATION.*)$/iu;
-const CANDIDATE_LINE_RE =
-  /^(\*)?\s*([A-Za-z][A-Za-z'’., -]{2,80}?)\s+(\d{1,2}\/\d{1,2}\/\d{2,4})$/u;
+  /^(?:PRESIDENT\s+OF\s+THE\s+BOARD\s+OF\s+ALDER(?:MEN|PERSONS)|ALDER(?:PERSON|MAN|WOMAN)[\s,:-]+WARD\s+\d{1,2}.*|WARD\s+\d{1,2}\b.*|(?!\d).*(?:SCHOOLS?\s+BOARD|BOARD\s+OF\s+EDUCATION).*)$/iu;
 
-/** Extracts structured `StLouisPdfEntry` rows from St. Louis Board of Election Commissioners PDF text lines. */
+const HEADER_OR_DATE_NOISE_RE =
+  /^(?:printed|revised|updated|as\s+of|date|page|list\s+of\s+candidates|board\s+of\s+election|general\s+election|primary\s+election|municipal\s+(?:primary|general))\b/iu;
+
+// Live St. Louis PDFs print: `IND\tNAME\t[drawn# (1-3 digits, first day only)]\tM/D/YYYY\tH:MM AM/PM`
+// (also accepts legacy single-line `* Name M/D/YYYY` format).
+const CANDIDATE_LINE_RE =
+  /^(?:(\*)\s*)?(?:IND\s+)?([A-Za-z][A-Za-z'’"., -]{1,80}?)(?:\s+(\d{1,3}))?\s+(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[AaPp]\.?[Mm]\.?)?)?$/u;
+
+const PERSONAL_DROP_LINES = 3;
+
+function isOfficeHeadingLine(line: string): boolean {
+  return !/^\d/u.test(line) && OFFICE_HEADING_RE.test(line);
+}
+
+/** Counts distinct contests in extracted St. Louis entries (each candidate repeats the office line). */
+export function countDistinctStLouisContests(entries: readonly StLouisPdfEntry[]): number {
+  return new Set(entries.map((e) => e.officeHeading.replace(/\s+/gu, ' ').trim().toUpperCase()))
+    .size;
+}
+
+/**
+ * Extracts structured `StLouisPdfEntry` rows from St. Louis Board of Election Commissioners PDF
+ * text lines. Accepts optional `IND`, optional 1–3 digit drawn number (first day only), filing
+ * date, and time; uses the next `*`-marked line as the ballot name; and explicitly drops the 3
+ * lines below each candidate holding home address and phone number.
+ */
 export function extractStLouisPdfEntries(lines: readonly string[]): readonly StLouisPdfEntry[] {
+  const normalized = lines.map((raw) => raw.replace(/\s+/gu, ' ').trim()).filter((l) => l !== '');
   const entries: StLouisPdfEntry[] = [];
   let currentHeading = '';
-  for (const rawLine of lines) {
-    const line = rawLine.replace(/\s+/gu, ' ').trim();
-    if (line === '') continue;
-    if (OFFICE_HEADING_RE.test(line)) {
+
+  for (let i = 0; i < normalized.length; i += 1) {
+    const line = normalized[i] ?? '';
+    if (isOfficeHeadingLine(line)) {
       currentHeading = line;
       continue;
     }
-    if (currentHeading === '') continue;
+    if (currentHeading === '' || HEADER_OR_DATE_NOISE_RE.test(line)) continue;
+
     const match = CANDIDATE_LINE_RE.exec(line);
     if (match === null) continue;
+
+    let candidateName = (match[2] ?? '').trim();
+    const filedOn = match[4] ?? '';
+    let hasStar = match[1] === '*';
+
+    // The next line marked with a star (`*`) carries the official ballot name: use it.
+    const nextLine = normalized[i + 1];
+    if (
+      nextLine !== undefined &&
+      nextLine.startsWith('*') &&
+      !CANDIDATE_LINE_RE.test(nextLine) &&
+      !isOfficeHeadingLine(nextLine)
+    ) {
+      const ballotName = nextLine.replace(/^\*\s*/u, '').trim();
+      if (ballotName !== '') {
+        candidateName = ballotName;
+        hasStar = true;
+      }
+      i += 1;
+    }
+
+    // Explicitly drop up to 3 lines below each candidate holding home address and phone number.
+    let dropped = 0;
+    while (dropped < PERSONAL_DROP_LINES && i + 1 < normalized.length) {
+      const lookahead = normalized[i + 1] ?? '';
+      if (isOfficeHeadingLine(lookahead) || CANDIDATE_LINE_RE.test(lookahead)) break;
+      i += 1;
+      dropped += 1;
+    }
+
     entries.push({
       officeHeading: currentHeading,
-      candidateName: (match[2] ?? '').trim(),
-      filedOn: match[3] ?? '',
-      ...(match[1] === '*' ? { starMarkerChar: '*', starMarkerX: 53 } : {}),
+      candidateName,
+      filedOn,
+      ...(hasStar ? { starMarkerChar: '*', starMarkerX: 53 } : {}),
     });
   }
   return entries;
@@ -81,18 +136,24 @@ async function pdfBytesToLines(bytes: Uint8Array): Promise<readonly string[]> {
     const page = await doc.getPage(p);
     const content = await page.getTextContent();
     let currentY: number | null = null;
-    let buf: string[] = [];
+    let buf: { readonly x: number; readonly str: string }[] = [];
+    const flushRow = () => {
+      if (buf.length === 0) return;
+      buf.sort((a, b) => a.x - b.x);
+      lines.push(buf.map((item) => item.str).join(' '));
+      buf = [];
+    };
     for (const item of content.items) {
       if (!('str' in item)) continue;
       const y = Math.round(Number(item.transform[5] ?? 0));
+      const x = Number(item.transform[4] ?? 0);
       if (currentY !== null && Math.abs(y - currentY) > 3) {
-        if (buf.length > 0) lines.push(buf.join(' '));
-        buf = [];
+        flushRow();
       }
       currentY = y;
-      if (item.str.trim() !== '') buf.push(item.str);
+      if (item.str.trim() !== '') buf.push({ x, str: item.str });
     }
-    if (buf.length > 0) lines.push(buf.join(' '));
+    flushRow();
   }
   return lines;
 }

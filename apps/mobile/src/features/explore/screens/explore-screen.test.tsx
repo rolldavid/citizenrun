@@ -1598,11 +1598,14 @@ describe('ExploreScreenView', () => {
     expect(screen.getByRole('textbox')).toHaveProperty('value', 'School board');
     expect(screen.queryByTestId(school)).toBeNull();
     expect(onOpenOffice).not.toHaveBeenCalled();
-    draw(withSearch(fixtures.exploreSearchEmpty, { status: 'idle' }));
-    // The field says what it finds; the line under it, what it also answers.
-    expect(screen.queryByText('Search for a place, office or account.')).toBeNull();
-    expect(screen.getByText(/You can also ask a question/)).toBeTruthy();
-    expect(screen.queryByTestId(school)).toBeNull();
+    // Before anything is typed the same searches stand there, a question among them.
+    onQueryChange.mockClear();
+    draw(withSearch(fixtures.exploreSearchEmpty, { status: 'idle', onQueryChange }));
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchEmpty)).toBeNull();
+    expect(screen.getByTestId(school)).toBeTruthy();
+    fireEvent.click(screen.getByTestId(`${EXPLORE_TEST_IDS.searchExample}-rates`));
+    expect(onQueryChange).toHaveBeenCalledExactlyOnceWith('Who sets electric rates?');
+    expect(screen.getByRole('textbox')).toHaveProperty('value', 'Who sets electric rates?');
   });
 
   it('draws a search with nothing found, and one still running', () => {
@@ -1843,7 +1846,7 @@ describe('ExploreScreenView', () => {
       expect(screen.queryByTestId('explore.filter-level-county')).toBeNull();
       // It still says the level in force, which its count holds.
       expect(screen.getByTestId(EXPLORE_TEST_IDS.filterLevelNote).textContent).toBe(
-        'Level: County. The buttons on the map change it.',
+        'Level: County',
       );
       draw(fixtures.exploreFiltersOpen, viewport);
       expect(screen.queryByTestId(EXPLORE_TEST_IDS.filterLevelNote)).toBeNull();

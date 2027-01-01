@@ -5,6 +5,13 @@ import { readFile } from 'node:fs/promises';
 import { isAbsolute, join, relative } from 'node:path';
 import { IsoDateSchema, SourceKeySchema, StateCodeSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  isForbiddenDiscoveredHost,
+  isOfficialDiscoveredEntry,
+  loadDiscoveredMeetingPortals,
+  loadDiscoveredMeetingPortalsSync,
+  type DiscoveredMeetingPortal,
+} from './exa-discovered.ts';
 import { dataDir, repoRoot } from './paths.ts';
 import { parseYamlWith } from './yaml.ts';
 
@@ -124,4 +131,80 @@ export function renderLegistarDiscovery(file: LegistarDiscovery): string {
     }
   }
   return `${lines.join('\n')}\n`;
+}
+
+export type DiscoveredLegistarClient = {
+  readonly client: string;
+  readonly state: string | null;
+  readonly host: string;
+  readonly portalUrl: string;
+  readonly apiUrl: string;
+};
+
+const LEGISTAR_GENERIC_SLUGS: ReadonlySet<string> = new Set([
+  'www',
+  'webapi',
+  'api',
+  'legistar',
+  'webservices',
+  'support',
+  'help',
+  'demo',
+  'test',
+]);
+
+function extractDiscoveredLegistarClients(
+  entries: readonly DiscoveredMeetingPortal[],
+  existingClients: ReadonlySet<string>,
+): readonly DiscoveredLegistarClient[] {
+  const byClient = new Map<string, DiscoveredLegistarClient>();
+  for (const entry of entries) {
+    if (entry.platform !== 'legistar') continue;
+    if (!isOfficialDiscoveredEntry(entry)) continue;
+    const host = entry.host.toLowerCase();
+    if (!host.endsWith('.legistar.com') || isForbiddenDiscoveredHost(host)) continue;
+    const rawSlug = (entry.slug ?? host.slice(0, -'.legistar.com'.length)).toLowerCase();
+    if (
+      !LEGISTAR_CLIENT_NAME.test(rawSlug) ||
+      LEGISTAR_GENERIC_SLUGS.has(rawSlug) ||
+      existingClients.has(rawSlug) ||
+      byClient.has(rawSlug)
+    ) {
+      continue;
+    }
+    byClient.set(rawSlug, {
+      client: rawSlug,
+      state: entry.state,
+      host,
+      portalUrl: `https://${host}/`,
+      apiUrl: `https://webapi.legistar.com/v1/${rawSlug}/`,
+    });
+  }
+  return [...byClient.values()].sort((a, b) => a.client.localeCompare(b.client));
+}
+
+/**
+ * Loads net-new verified US Legistar clients from `data/discovered/exa-vendor-mirrors-and-portals.json`
+ * (excluding generic/non-client hosts and clients already listed in `data/legistar-discovery.yaml`).
+ */
+export async function loadDiscoveredLegistarClients(
+  opts: { readonly dir?: string; readonly discoveredDir?: string } = {},
+): Promise<readonly DiscoveredLegistarClient[]> {
+  const [discovery, portals] = await Promise.all([
+    loadLegistarDiscovery(opts.dir),
+    loadDiscoveredMeetingPortals(opts.discoveredDir),
+  ]);
+  const existing = new Set(discovery.clients.map((c) => c.client.toLowerCase()));
+  return extractDiscoveredLegistarClients(portals, existing);
+}
+
+/** Sync variant filtering discovered Legistar portals against an explicit set of known client names. */
+export function loadDiscoveredLegistarClientsSync(
+  existingClients: ReadonlySet<string> = new Set(),
+  discoveredDirPath?: string,
+): readonly DiscoveredLegistarClient[] {
+  return extractDiscoveredLegistarClients(
+    loadDiscoveredMeetingPortalsSync(discoveredDirPath),
+    existingClients,
+  );
 }

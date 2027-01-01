@@ -368,7 +368,7 @@ async function subjectPage(
   const topic = record.topics.find((item) => item.issueId === view.issueId) ?? null;
   const path = `/c/${gate.slug}${recordRest(view)}`;
   const line =
-    topic === null
+    topic === null || topic.listedCount === 0
       ? null
       : topicRecordLine({ count: topic.listedCount, topic: topic.topicName }, input.t);
   return {

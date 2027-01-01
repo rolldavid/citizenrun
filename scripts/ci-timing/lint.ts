@@ -28,6 +28,7 @@ export const SOLO_HEAP = '--max-old-space-size=10240';
 export const SOLO_SLUGS: ReadonlySet<string> = new Set([
   'root',
   'pipeline',
+  'pipeline-stages',
   'apps-api-apps-worker',
 ]);
 
@@ -55,6 +56,33 @@ export type PrettierStep = {
 };
 
 export type LintStep = EslintStep | PrettierStep;
+
+export type LintScope = 'full' | 'data' | 'app';
+
+/** ESLint bucket slugs skipped when a branch changes only data/pipeline files. */
+const APP_ONLY_LINT_SLUGS: ReadonlySet<string> = new Set(['apps-mobile', 'apps-api-apps-worker']);
+
+/** Parses `--scope <full|data|app>`, defaulting to `full`. */
+export function parseLintScope(value: string | undefined): LintScope {
+  if (value === 'data' || value === 'app') {
+    return value;
+  }
+  return 'full';
+}
+
+/** Filters parsed lint steps for a scoped branch run while always keeping Prettier. */
+export function filterStepsForScope(steps: readonly LintStep[], scope: LintScope): LintStep[] {
+  if (scope === 'full') {
+    return [...steps];
+  }
+  if (scope === 'data') {
+    return steps.filter((step) => step.kind === 'prettier' || !APP_ONLY_LINT_SLUGS.has(step.slug));
+  }
+  return steps.filter(
+    (step) =>
+      step.kind === 'prettier' || (step.slug !== 'pipeline' && !step.slug.startsWith('pipeline-')),
+  );
+}
 
 /** Tokenizes one shell command segment without running a shell; returns null on unsupported syntax. */
 export function tokenizeCommand(segment: string): string[] | null {
@@ -574,15 +602,25 @@ async function main(argv: readonly string[]): Promise<number> {
   const at = argv.indexOf('--cache');
   const cacheArg = at < 0 ? undefined : argv[at + 1];
   if (cacheArg === undefined || cacheArg === '') {
-    console.error('usage: tsx scripts/ci-timing/lint.ts --cache <folder>');
+    console.error(
+      'usage: tsx scripts/ci-timing/lint.ts --cache <folder> [--scope <full|data|app>]',
+    );
     return 2;
   }
+  const scopeAt = argv.indexOf('--scope');
+  const scope = parseLintScope(scopeAt < 0 ? undefined : argv[scopeAt + 1]);
   const root = repoRoot();
   const cacheDir = resolve(process.cwd(), cacheArg);
-  const steps = lintSteps(root);
-  if (steps === null) {
+  const allSteps = lintSteps(root);
+  if (allSteps === null) {
     console.log('lint: package.json lint script has another form; running pnpm lint');
     return (await run('pnpm', ['lint'], { cwd: root, inherit: true })).code;
+  }
+  const steps = filterStepsForScope(allSteps, scope);
+  if (scope !== 'full') {
+    console.log(
+      `lint: scope ${scope} (${String(steps.length)}/${String(allSteps.length)} lint steps)`,
+    );
   }
   mkdirSync(cacheDir, { recursive: true });
 
@@ -611,7 +649,7 @@ async function main(argv: readonly string[]): Promise<number> {
   }
 
   const code = await runLintSteps({ steps, cacheDir, root, env: process.env });
-  if (code === 0) {
+  if (code === 0 && scope === 'full') {
     try {
       const headSha = git(['rev-parse', 'HEAD']).trim();
       if (/^[0-9a-f]{7,40}$/i.test(headSha)) {

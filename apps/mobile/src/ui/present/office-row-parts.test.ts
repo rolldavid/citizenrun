@@ -7,7 +7,7 @@ import {
   officeRowClosing,
   officeRowLine,
   officeRowPlace,
-} from './office-row-parts';
+} from '@citizenrun/shared/pages/office-row';
 import { FIXTURE_NOW, OFFICE_DEPTH_FIXTURES, OFFICE_FIXTURES } from './office-summary.fixtures';
 
 // The closing text is pure; the parts that draw it load modules only a page or a phone can.

@@ -92,3 +92,23 @@ entries:
       citation: 'M.G.L. c. 12, § 15'
     hours_per_week: null
     note: null
+  - key: ma-housing-authority-member-daily-limit
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_pattern: '\bhousing\s+authority\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 4000
+      period: day
+      annual_cap_cents: null
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section7
+      quote: 'Such compensation shall not exceed fifty dollars a day for the chairman and forty dollars a day for a member other than the chairman'
+      citation: 'M.G.L. c. 121B, § 7'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Massachusetts housing authority member cap ($40/day; chair $50/day), applicable only for work on projects initiated before July 1, 1965.'

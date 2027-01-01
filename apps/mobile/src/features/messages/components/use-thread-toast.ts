@@ -16,7 +16,11 @@ type Said = { kind: 'info' | 'warning' | 'error'; text: string };
 function toastOf(toast: RoomToast, t: TFunction): Said {
   switch (toast.kind) {
     case 'door':
-      return { kind: 'info', text: wayOf(toast.state, false, t).sentence };
+      // A press on Join was answered with a discussion that nobody came into: it is told, never silent.
+      return {
+        kind: 'info',
+        text: wayOf(toast.state, false, t).sentence ?? t('messages:outside.unavailable'),
+      };
     case 'copied':
       return { kind: 'info', text: t('messages:room.copied') };
     case 'attachment':

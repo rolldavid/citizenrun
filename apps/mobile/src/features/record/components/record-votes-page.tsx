@@ -41,7 +41,7 @@ const END: ViewStyle = { ...IN_LIST, paddingTop: space.x4, paddingBottom: space.
  */
 export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
   const { t } = useRecordWords();
-  const { person, votes, fromVote, newestHref, onRefresh } = vm.data;
+  const { person, votes, olderUnlisted, fromVote, newestHref, onRefresh } = vm.data;
   const listed = useListedVotes({
     rows: votes.items,
     focused: fromVote,
@@ -75,6 +75,11 @@ export function RecordVotesPage({ vm }: { vm: ReadyVotes }): JSX.Element {
 
   const end = (
     <View style={END}>
+      {olderUnlisted && votes.status === 'end' ? (
+        <Text role="caption" tone="secondary" testID={VOTES_TEST_IDS.older}>
+          {t('record:ui.allVotes.older')}
+        </Text>
+      ) : null}
       {listed.dropped > 0 ? (
         <Text role="caption" tone="secondary" testID={VOTES_TEST_IDS.newerLines}>
           {t('record:ui.newerLines')}

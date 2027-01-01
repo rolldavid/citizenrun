@@ -220,7 +220,7 @@ describe('OfficeRow', () => {
     expect(STATES.withAction.action).not.toBeNull();
     expect(STATES.noDeadline.deadline).toBeNull();
     expect(STATES.runningPrivate).toMatchObject({
-      line: 'Only you can see this',
+      line: 'Private',
       deadline: 'Closes Sat, Dec 5',
       flag: null,
       href: '/office/fixture-county-treasurer/run',
@@ -591,7 +591,7 @@ describe('OfficeRow', () => {
   it('running states read as one sentence', () => {
     // The title, who can see the run, then the flag before the closing date.
     expect(draw(STATES.runningPrivate).getAttribute('aria-label')).toBe(
-      'County Treasurer. Only you can see this. Closes Sat, Dec 5',
+      'County Treasurer. Private. Closes Sat, Dec 5',
     );
     expect(draw(STATES.runningPublic).getAttribute('aria-label')).toBe(
       'County Treasurer. Public · listed as not verified. 5 days to file. Closes Fri, Nov 20',
@@ -651,7 +651,7 @@ describe('OfficeRow', () => {
     const title = within(frame).getByText(STATES.runningLongTitle.title);
     // Two lines at most, then an ellipsis; the line and the date stay under it.
     expect(title.style.webkitLineClamp).toBe('2');
-    expect(within(frame).getByText('Only you can see this')).toBeDefined();
+    expect(within(frame).getByText('Private')).toBeDefined();
     expect(within(frame).getByText('Closes Fri, Nov 27')).toBeDefined();
   });
 });
