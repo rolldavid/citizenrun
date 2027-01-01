@@ -19887,7 +19887,8 @@
   column_split: false
   name_order: first_last
   max_bytes: 25000000
-  notes: 'Lycoming County PA Borough and Township Officials PDF (April 22, 2026); corroborates statewide DCED entries with county term end years, excludes Williamsport and County Treasurer tax-collector placeholders, strips home addresses, and emits explicit vacant seats.'
+  enabled: false
+  notes: "Disabled pending name-first PDF parser repair; the Lycoming County PA Borough and Township Officials PDF prints name, term year, then office, so the current office-first parser misassigns people to the preceding person's office."
 - directory: pa-indiana-tax-collectors
   state: PA
   county: Indiana
