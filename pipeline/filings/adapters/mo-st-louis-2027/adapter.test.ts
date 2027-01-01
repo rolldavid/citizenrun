@@ -15,6 +15,7 @@ import {
 } from './parse.ts';
 import {
   MO_ST_LOUIS_2027_SOURCE_ID,
+  countDistinctStLouisContests,
   extractStLouisPdfEntries,
   fetchMoStLouis2027,
   moStLouis2027,
@@ -213,5 +214,130 @@ describe('mo-st-louis-2027 adapter', () => {
     expect(seenStreamUrls).toContain(resolved.school.url);
     expect(seenStreamUrls).toContain(MO_STL_PRIMARY_PDF_URL);
     expect(seenStreamUrls).toContain(MO_STL_SCHOOL_PDF_URL);
+  });
+
+  it('parses live tab-separated IND candidate lines with optional drawn numbers, starred ballot names, Ward 3 unexpired term, repeated office lines, and drops all 3 address/phone lines', () => {
+    const primaryLines = [
+      'BOARD OF ELECTION COMMISSIONERS FOR THE CITY OF ST. LOUIS',
+      'List of Candidates - March 2, 2027 Primary Election',
+      'Printed 12/30/2026 4:15 PM',
+      // Repeated office heading per candidate with first-day drawn number + starred ballot name + 3 PII lines
+      'PRESIDENT OF THE BOARD OF ALDERMEN',
+      'IND\tALEXANDER SAMPLE\t1\t12/08/2026\t8:00 AM',
+      '* Alex "Al" Sample',
+      '1234 Oak Hollow Street',
+      'St. Louis, MO 63101',
+      '(314) 555-0101',
+      'PRESIDENT OF THE BOARD OF ALDERMEN',
+      'IND\tJORDAN EXAMPLE\t12/15/2026\t2:35 PM',
+      '* Jordan Q. Example',
+      '5678 Cedar Ridge Avenue',
+      'St. Louis, MO 63103',
+      '314-555-0199',
+      // Ward 3 unexpired rest-of-term (even without explicit parenthetical suffix)
+      'ALDERPERSON, WARD 3',
+      'IND\tCASEY FIXTURE\t12\t12/08/2026\t8:00 AM',
+      '* Casey Fixture',
+      '901 Maple Park Boulevard',
+      'St. Louis, MO 63107',
+      '(314) 555-0142',
+      'ALDERPERSON, WARD 3',
+      'IND\tMORGAN PLACEHOLDER\t12/22/2026\t11:05 AM',
+      '* Morgan Placeholder',
+      '202 Pine Court',
+      'St. Louis, MO 63107',
+      '314-555-0177',
+    ];
+    const schoolLines = [
+      'BOARD OF ELECTION COMMISSIONERS FOR THE CITY OF ST. LOUIS',
+      'ST. LOUIS PUBLIC SCHOOLS BOARD OF EDUCATION',
+      'IND\tTAYLOR SCHOOL\t3\t12/08/2026\t8:00 AM',
+      '* Taylor M. School',
+      '300 Elm Terrace',
+      'St. Louis, MO 63108',
+      '(314) 555-0188',
+      'ST. LOUIS PUBLIC SCHOOLS BOARD OF EDUCATION',
+      'IND\tRILEY TRUSTEE\t12/28/2026\t3:40 PM',
+      '* Riley Trustee',
+      '404 Birch Lane',
+      'St. Louis, MO 63110',
+      '314-555-0166',
+    ];
+
+    const primaryEntries = extractStLouisPdfEntries(primaryLines);
+    const schoolEntries = extractStLouisPdfEntries(schoolLines);
+
+    expect(primaryEntries).toHaveLength(4);
+    expect(schoolEntries).toHaveLength(2);
+    // Repeated office headings per candidate must NOT inflate distinct contest count.
+    expect(countDistinctStLouisContests(primaryEntries)).toBe(2);
+    expect(countDistinctStLouisContests(schoolEntries)).toBe(1);
+
+    const envelopeBytes = new TextEncoder().encode(
+      JSON.stringify({
+        kind: 'combined',
+        primary: { headerDate: '2026-12-30', entries: primaryEntries },
+        school: { headerDate: '2026-12-30', entries: schoolEntries },
+      }),
+    );
+    const envelopeText = new TextDecoder().decode(envelopeBytes);
+    // Strictly zero fake home addresses or phone numbers in the extracted JSON snapshot.
+    for (const pii of [
+      '1234 Oak Hollow',
+      '5678 Cedar Ridge',
+      '901 Maple Park',
+      '202 Pine Court',
+      '300 Elm Terrace',
+      '404 Birch Lane',
+      '63101',
+      '555-0101',
+      '555-0199',
+      '555-0142',
+      '555-0188',
+    ]) {
+      expect(envelopeText).not.toContain(pii);
+    }
+
+    const parsed = parseMoStLouis2027(envelopeBytes);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(6);
+    expectNoPersonalData(parsed.rows);
+    expect(
+      parsed.rows.map((r) => [r.row.name, r.row.filed_on, r.officeHint, r.electionKind]),
+    ).toEqual([
+      [
+        'Alex "Al" Sample',
+        '2026-12-08',
+        'mo-st-louis-city-st-louis-president-of-the-board-of-aldermen',
+        'primary',
+      ],
+      [
+        'Jordan Q. Example',
+        '2026-12-15',
+        'mo-st-louis-city-st-louis-president-of-the-board-of-aldermen',
+        'primary',
+      ],
+      ['Casey Fixture', '2026-12-08', 'mo-st-louis-city-st-louis-alderperson-ward-3', 'primary'],
+      [
+        'Morgan Placeholder',
+        '2026-12-22',
+        'mo-st-louis-city-st-louis-alderperson-ward-3',
+        'primary',
+      ],
+      ['Taylor M. School', '2026-12-08', null, 'general'],
+      ['Riley Trustee', '2026-12-28', null, 'general'],
+    ]);
+
+    // Verify Ward 3 is counted as unexpired rest-of-term even without parenthetical text.
+    const primaryOnly = parseMoStLouis2027(
+      new TextEncoder().encode(
+        JSON.stringify({
+          kind: 'primary',
+          headerDate: '2026-12-30',
+          entries: primaryEntries,
+        }),
+      ),
+    );
+    expect('unexpiredPrimaryCount' in primaryOnly && primaryOnly.unexpiredPrimaryCount).toBe(2);
   });
 });

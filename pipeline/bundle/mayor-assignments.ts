@@ -47,8 +47,8 @@ function supports(proof: FieldMetaRow | undefined, today: string) {
   );
 }
 
-/** A first day is proven by its source, or by the certified vote whose winner a list names. */
-function supportsStart(proof: FieldMetaRow | undefined, today: string) {
+/** A first or last day is proven by its source, or by the certified vote whose winner a list names. */
+function supportsTermDate(proof: FieldMetaRow | undefined, today: string) {
   if (proof?.derived?.rule !== 'result_winner') return supports(proof, today);
   const { derived, ...result } = proof;
   return derived.inputs.length === 1 && supports(result, today);
@@ -131,6 +131,11 @@ function isLocal(h: BOfficeholder) {
   );
 }
 
+function isDerivedFlag(h: BOfficeholder, field: 'not_running' | 'term_limited'): boolean {
+  const proof = h.field_meta[field];
+  return h[field] !== null && proof?.derived !== undefined && !proof.conflict?.length;
+}
+
 function hasExtraFacts(h: BOfficeholder, referenced: ReadonlySet<string>): boolean {
   if (
     referenced.has(h.source_key) ||
@@ -138,13 +143,19 @@ function hasExtraFacts(h: BOfficeholder, referenced: ReadonlySet<string>): boole
     h.cash_as_of !== null ||
     h.cash_source_url !== null ||
     h.seat_up_next !== null ||
-    h.not_running !== null ||
-    h.term_limited !== null
+    (h.not_running !== null && !isDerivedFlag(h, 'not_running')) ||
+    (h.term_limited !== null && !isDerivedFlag(h, 'term_limited'))
   ) {
     return true;
   }
   return Object.keys(h.field_meta).some(
-    (key) => key !== 'person' && key !== 'since' && key !== 'term_end' && key !== 'term_ended_on',
+    (key) =>
+      key !== 'person' &&
+      key !== 'since' &&
+      key !== 'term_end' &&
+      key !== 'term_ended_on' &&
+      !(key === 'not_running' && isDerivedFlag(h, 'not_running')) &&
+      !(key === 'term_limited' && isDerivedFlag(h, 'term_limited')),
   );
 }
 
@@ -178,38 +189,147 @@ function combine(
     !term.term_end ||
     term.term_end < today ||
     term.field_meta['person'] ||
-    !supports(term.field_meta['term_end'], today) ||
+    !supportsTermDate(term.field_meta['term_end'], today) ||
     !supports(local.field_meta['person'], today) ||
     (local.since === null && local.field_meta['since']) ||
     (local.term_end === null && local.field_meta['term_end']) ||
     [term, local].some(
       (h) =>
         h.seat_label !== null ||
-        (h.since !== null && (h.since > today || !supportsStart(h.field_meta['since'], today))) ||
+        (h.since !== null &&
+          (h.since > today || !supportsTermDate(h.field_meta['since'], today))) ||
         Object.values(h.field_meta).some((m) => m.conflict?.length),
     )
   )
     return 'proof';
   // Leave links carrying other facts separate. No cash, ballot or derived
-  // evidence may be lost or reassigned to a different person key.
+  // evidence may be lost or reassigned to a different person key; derived
+  // `not_running` / `term_limited` flags from stage 10 that agree with `term`
+  // (or fill null on `term`) carry over intact.
+  const canMergeNotRunning =
+    local.not_running === null ||
+    (isDerivedFlag(local, 'not_running') &&
+      (term.not_running === null || term.not_running === local.not_running));
+  const canMergeTermLimited =
+    local.term_limited === null ||
+    (isDerivedFlag(local, 'term_limited') &&
+      (term.term_limited === null || term.term_limited === local.term_limited));
   if (
     referenced.has(local.source_key) ||
     local.cash_on_hand_cents !== null ||
     local.cash_as_of !== null ||
     local.cash_source_url !== null ||
     local.seat_up_next !== null ||
-    local.not_running !== null ||
-    local.term_limited !== null
+    !canMergeNotRunning ||
+    !canMergeTermLimited
   )
     return 'other_facts';
   const meta = { ...term.field_meta };
   for (const [key, proof] of Object.entries(local.field_meta)) {
+    if (key === 'not_running' || key === 'term_limited') {
+      if (!isDerivedFlag(local, key)) return 'other_facts';
+      if (!meta[key]) meta[key] = proof;
+      continue;
+    }
     if (key !== 'person' && key !== 'since' && key !== 'term_end') return 'other_facts';
-    if (!(key === 'since' ? supportsStart : supports)(proof, today)) return 'proof';
+    if (!(key === 'since' || key === 'term_end' ? supportsTermDate : supports)(proof, today))
+      return 'proof';
     // Each source has its own proof of one day; the first row keeps its day with its own proof.
     if (!meta[key]) meta[key] = proof;
   }
-  return { ...term, since: term.since ?? local.since, field_meta: meta };
+  return {
+    ...term,
+    since: term.since ?? local.since,
+    not_running: term.not_running ?? local.not_running,
+    term_limited: term.term_limited ?? local.term_limited,
+    field_meta: meta,
+  };
+}
+
+/** Merges two local rows (e.g. `wikidata:`/`legistar:` and `roster:`) naming the same mayor. */
+function combineLocalPair(
+  kept: BOfficeholder,
+  gone: BOfficeholder,
+  referenced: ReadonlySet<string>,
+  today: string,
+): BOfficeholder | NotJoined {
+  if (!near(kept.since, gone.since, DAYS_APART) || !near(kept.term_end, gone.term_end, DAYS_APART))
+    return 'days_apart';
+  if (
+    (kept.since === null &&
+      gone.since !== null &&
+      !near(today, gone.since, MAX_UNCORROBORATED_TENURE_DAYS)) ||
+    (gone.since === null &&
+      kept.since !== null &&
+      !near(today, kept.since, MAX_UNCORROBORATED_TENURE_DAYS))
+  )
+    return 'days_apart';
+  if (
+    (kept.person_key.startsWith('wikidata:') &&
+      kept.since === null &&
+      (gone.since !== null ||
+        (gone.term_end !== null && gone.term_end <= addDays(today, TRANSITION_HOLD_DAYS)))) ||
+    (gone.person_key.startsWith('wikidata:') &&
+      gone.since === null &&
+      (kept.since !== null ||
+        (kept.term_end !== null && kept.term_end <= addDays(today, TRANSITION_HOLD_DAYS))))
+  )
+    return 'days_apart';
+  if (
+    !supports(kept.field_meta['person'], today) ||
+    !supports(gone.field_meta['person'], today) ||
+    (kept.term_ended_on ?? null) !== null ||
+    (gone.term_ended_on ?? null) !== null ||
+    (gone.since === null && gone.field_meta['since']) ||
+    (gone.term_end === null && gone.field_meta['term_end']) ||
+    [kept, gone].some(
+      (h) =>
+        h.seat_label !== null ||
+        (h.since !== null &&
+          (h.since > today || !supportsTermDate(h.field_meta['since'], today))) ||
+        (h.term_end !== null && !supportsTermDate(h.field_meta['term_end'], today)) ||
+        Object.values(h.field_meta).some((m) => m.conflict?.length),
+    )
+  )
+    return 'proof';
+  const canMergeNotRunning =
+    gone.not_running === null ||
+    (isDerivedFlag(gone, 'not_running') &&
+      (kept.not_running === null || kept.not_running === gone.not_running));
+  const canMergeTermLimited =
+    gone.term_limited === null ||
+    (isDerivedFlag(gone, 'term_limited') &&
+      (kept.term_limited === null || kept.term_limited === gone.term_limited));
+  if (
+    referenced.has(gone.source_key) ||
+    gone.cash_on_hand_cents !== null ||
+    gone.cash_as_of !== null ||
+    gone.cash_source_url !== null ||
+    gone.seat_up_next !== null ||
+    !canMergeNotRunning ||
+    !canMergeTermLimited
+  )
+    return 'other_facts';
+  const meta = { ...kept.field_meta };
+  for (const [key, proof] of Object.entries(gone.field_meta)) {
+    if (key === 'not_running' || key === 'term_limited') {
+      if (!isDerivedFlag(gone, key)) return 'other_facts';
+      if (!meta[key]) meta[key] = proof;
+      continue;
+    }
+    if (key !== 'person' && key !== 'since' && key !== 'term_end') return 'other_facts';
+    if (!(key === 'since' || key === 'term_end' ? supportsTermDate : supports)(proof, today))
+      return 'proof';
+    if (!meta[key]) meta[key] = proof;
+  }
+  return {
+    ...kept,
+    since: kept.since ?? gone.since,
+    term_end: kept.term_end ?? gone.term_end,
+    not_running: kept.not_running ?? gone.not_running,
+    term_limited: kept.term_limited ?? gone.term_limited,
+    field_meta: meta,
+  };
 }
 
 /**
@@ -236,8 +356,8 @@ function pickRowToWithhold(
     term.since !== local.since &&
     term.since <= today &&
     local.since <= today &&
-    supportsStart(term.field_meta['since'], today) &&
-    supportsStart(local.field_meta['since'], today)
+    supportsTermDate(term.field_meta['since'], today) &&
+    supportsTermDate(local.field_meta['since'], today)
   ) {
     const older = term.since > local.since ? local : term;
     return !hasExtraFacts(older, referenced) ? older : null;
@@ -248,7 +368,7 @@ function pickRowToWithhold(
   if (
     term.term_end !== null &&
     term.term_end > addDays(today, NEAR_END_DAYS) &&
-    supports(term.field_meta['term_end'], today) &&
+    supportsTermDate(term.field_meta['term_end'], today) &&
     !hasExtraFacts(local, referenced)
   ) {
     return local;
@@ -325,7 +445,50 @@ export function mayorAssignments(input: {
     const current = group.filter((h) => h.until === null);
     const term = current.find(isCanonicalMayor);
     const canonical = term && people.get(term.person_key);
-    if (!term || !canonical || joined.has(term.person_key)) continue;
+    if (!term || !canonical || joined.has(term.person_key)) {
+      if (!term && current.length === 2) {
+        const [a, b] = current;
+        if (
+          a !== undefined &&
+          b !== undefined &&
+          a.person_key !== b.person_key &&
+          isLocal(a) &&
+          isLocal(b) &&
+          !joined.has(a.person_key) &&
+          !joined.has(b.person_key)
+        ) {
+          const rank = (h: BOfficeholder): number =>
+            h.person_key.startsWith('wikidata:')
+              ? 3
+              : h.person_key.startsWith('legistar:')
+                ? 2
+                : h.person_key.startsWith('result:')
+                  ? 1
+                  : 0;
+          const [primary, secondary] = rank(a) >= rank(b) ? [a, b] : [b, a];
+          const primaryPerson = people.get(primary.person_key);
+          const secondaryPerson = people.get(secondary.person_key);
+          if (
+            primaryPerson !== undefined &&
+            secondaryPerson !== undefined &&
+            differentPeople(primaryPerson, secondaryPerson) === null
+          ) {
+            const combined = combineLocalPair(primary, secondary, input.referenced, input.today);
+            if (
+              typeof combined !== 'string' &&
+              !(ofPerson.get(secondary.person_key) ?? []).some((h) =>
+                input.referenced.has(h.source_key),
+              )
+            ) {
+              move(secondary.person_key, primary.person_key, secondary);
+              replacements.set(primary, combined);
+              omitted.add(secondary);
+            }
+          }
+        }
+      }
+      continue;
+    }
     const others = (ended: boolean) =>
       (ended ? group.filter((h) => h.until !== null) : current).filter(
         (h) => h !== term && isLocal(h) && !joined.has(h.person_key),
@@ -374,8 +537,65 @@ export function mayorAssignments(input: {
       }
       continue;
     }
-    const [local] = others(false);
+    const localOthers = others(false);
+    const [local] = localOthers;
     if (current.length < 2) continue;
+    if (
+      current.length > 2 &&
+      localOthers.length === current.length - 1 &&
+      new Set(current.map((h) => h.person_key)).size === current.length
+    ) {
+      let mergedRow: BOfficeholder = term;
+      let allMergeable = true;
+      for (const candidate of localOthers) {
+        const candidatePerson = people.get(candidate.person_key);
+        if (
+          candidatePerson === undefined ||
+          differentPeople(canonical, candidatePerson) !== null ||
+          (ofPerson.get(candidate.person_key) ?? []).some((h) => input.referenced.has(h.source_key))
+        ) {
+          allMergeable = false;
+          break;
+        }
+        const nextRow = combine(term, candidate, input.referenced, input.today);
+        if (typeof nextRow === 'string') {
+          allMergeable = false;
+          break;
+        }
+        if (
+          !near(mergedRow.since, nextRow.since, DAYS_APART) ||
+          !near(mergedRow.term_end, nextRow.term_end, DAYS_APART) ||
+          (mergedRow.not_running !== null &&
+            nextRow.not_running !== null &&
+            mergedRow.not_running !== nextRow.not_running) ||
+          (mergedRow.term_limited !== null &&
+            nextRow.term_limited !== null &&
+            mergedRow.term_limited !== nextRow.term_limited)
+        ) {
+          allMergeable = false;
+          break;
+        }
+        const nextMeta = { ...mergedRow.field_meta };
+        for (const [k, v] of Object.entries(nextRow.field_meta)) {
+          if (!nextMeta[k]) nextMeta[k] = v;
+        }
+        mergedRow = {
+          ...mergedRow,
+          since: mergedRow.since ?? nextRow.since,
+          not_running: mergedRow.not_running ?? nextRow.not_running,
+          term_limited: mergedRow.term_limited ?? nextRow.term_limited,
+          field_meta: nextMeta,
+        };
+      }
+      if (allMergeable) {
+        for (const candidate of localOthers) {
+          move(candidate.person_key, term.person_key, candidate);
+          omitted.add(candidate);
+        }
+        replacements.set(term, mergedRow);
+        continue;
+      }
+    }
     const second = local && people.get(local.person_key);
     if (current.length !== 2 || !local || !second) {
       kept.push({ office, reason: 'other_name' });

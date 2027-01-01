@@ -10,4 +10,5 @@ export interface PersonVoteRowPage {
    * @nullable
    */
   nextCursor: string | null;
+  olderUnlisted?: boolean;
 }

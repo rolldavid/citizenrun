@@ -102,6 +102,20 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     ).toBe(true);
     expect(caOrders?.recipe.follow).toBe('wp-content/uploads/.*\\.pdf(?:\\?|$)');
     expect(byEntry.get('mo-lewis-results')?.recipe.follow).toContain('wpdmdl=');
+
+    // Missouri April 2027 online county filing pages are wired into loadYearEndSaves() via toYearEndSaveEntries().
+    expect(byEntry.has('mo-laclede-filing-list')).toBe(true);
+    expect(byEntry.has('mo-jefferson-filing-list')).toBe(true);
+    expect(byEntry.get('mo-jefferson-filing-list')?.holds_home_addresses).toBe(true);
+    expect(byEntry.has('mo-stlouis-city-filing-list')).toBe(true);
+    expect(byEntry.get('mo-stlouis-city-filing-list')?.holds_home_addresses).toBe(true);
+    expect(byEntry.has('mo-county-candidate-pages-april-2027')).toBe(true);
+    expect(
+      byEntry.get('mo-county-candidate-pages-april-2027')?.recipe.urls.length,
+    ).toBeGreaterThanOrEqual(25);
+    // Offline clerk-only entries remain excluded from automated HTTP recipes.
+    expect(byEntry.has('mo-raymore-april-2027-filing')).toBe(false);
+    expect(byEntry.has('mo-springfield-april-2027-filing')).toBe(false);
   });
 
   it('rewrites Google Drive viewer links to direct download URLs and extracts JSON-escaped WordPress upload PDFs', () => {

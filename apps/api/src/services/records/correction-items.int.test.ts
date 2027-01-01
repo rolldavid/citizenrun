@@ -586,6 +586,15 @@ describe('record change-log items', () => {
     expect(await correctionItems(db, RECORD_ON, [source])).toHaveLength(1);
   });
 
+  it('a legislature with no label in the edition has no topic in its log either', async () => {
+    const source = await measureChange('2026-10-02');
+    expect(await correctionItems(db, RECORD_ON, [source])).toHaveLength(1);
+    await db.execute(sql`delete from position_claims`);
+    await db.execute(sql`delete from measure_labels`);
+    expect(await correctionItems(db, RECORD_ON, [source])).toEqual([]);
+    expect(await measureCorrectionItems(db, RECORD_ON, measure(0).id)).toEqual([]);
+  });
+
   it("a measure's own log is newest first", async () => {
     const m = measure(0);
     const older = await measureChange('2026-09-01', 'advances');

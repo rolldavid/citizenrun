@@ -1320,4 +1320,30 @@ Nays: Priya Ramaswamy.
     expect(failedRun.kind).toBe('failed');
     expect(failedRun.snapshot).toEqual(firstRun.snapshot);
   });
+
+  it('loads net-new verified U.S. PrimeGov and eScribe clients and excludes demo and Canadian portals', async () => {
+    const clients = await loadPlatformClients();
+    expect(clients.primegov).toEqual(
+      expect.arrayContaining([
+        'epcounty',
+        'grandrapidscity',
+        'moorheadschools',
+        'philasd',
+        'redlandsusd',
+        'townoffrisco',
+      ]),
+    );
+    expect(clients.primegov).not.toContain('scdemo');
+    expect(clients.escribe).toEqual(
+      expect.arrayContaining([
+        'beavercreekcityschools',
+        'cmsd',
+        'countyofmchenry',
+        'horrycountyschools',
+        'santacruzcoe',
+      ]),
+    );
+    expect(clients.escribe).not.toContain('sd35');
+    expect(clients.escribe).not.toContain('saskatoon');
+  });
 });

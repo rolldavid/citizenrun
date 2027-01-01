@@ -9,6 +9,13 @@
 import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  isForbiddenDiscoveredHost,
+  isOfficialDiscoveredEntry,
+  loadDiscoveredMeetingPortals,
+  loadDiscoveredMeetingPortalsSync,
+  type DiscoveredMeetingPortal,
+} from '../lib/exa-discovered.ts';
 import { cleanRows, directoryRow, holderName, words } from './state-local-rosters/types.ts';
 import type { DirectoryRow, DirectoryUnit } from './state-local-rosters/types.ts';
 
@@ -256,4 +263,86 @@ export function parseCivicWebMembersHtml(
     rows: cleaned.rows,
     droppedContact: cleaned.droppedContact,
   };
+}
+
+export type DiscoveredCivicWebHost = {
+  readonly host: string;
+  readonly state: string | null;
+  readonly origin: string;
+  readonly meetingTypeListUrl: string;
+  readonly meetingsServiceUrl: string;
+  readonly seedUrls: readonly string[];
+};
+
+/** Confirmed non-U.S. (Canadian) CivicWeb hosts excluded from U.S. civic sweeps. */
+const EXCLUDED_NON_US_CIVICWEB_HOSTS: ReadonlySet<string> = new Set([
+  'plympton-wyoming.civicweb.net',
+  'warwicktownship.civicweb.net',
+  'warwick-on.civicweb.net',
+  'cornwall-on.civicweb.net',
+  'chester-ns.civicweb.net',
+]);
+
+function extractDiscoveredCivicWebHosts(
+  entries: readonly DiscoveredMeetingPortal[],
+  excludedHosts?: ReadonlySet<string>,
+): readonly DiscoveredCivicWebHost[] {
+  const byHost = new Map<string, { state: string | null; seedUrls: Set<string> }>();
+  for (const entry of entries) {
+    if (entry.platform !== 'civicweb') continue;
+    if (!isOfficialDiscoveredEntry(entry)) continue;
+    const host = entry.host.toLowerCase();
+    if (
+      !host.endsWith('.civicweb.net') ||
+      host.endsWith('.ca') ||
+      EXCLUDED_NON_US_CIVICWEB_HOSTS.has(host) ||
+      excludedHosts?.has(host) === true ||
+      isForbiddenDiscoveredHost(host)
+    ) {
+      continue;
+    }
+    let rec = byHost.get(host);
+    if (rec === undefined) {
+      rec = { state: entry.state, seedUrls: new Set<string>() };
+      byHost.set(host, rec);
+    }
+    rec.seedUrls.add(entry.url);
+  }
+  return [...byHost.entries()]
+    .map(([host, rec]): DiscoveredCivicWebHost => {
+      const origin = `https://${host}`;
+      return {
+        host,
+        state: rec.state,
+        origin,
+        meetingTypeListUrl: `${origin}/Portal/MeetingTypeList.aspx`,
+        meetingsServiceUrl: `${origin}/Services/MeetingsService.svc/meetings`,
+        seedUrls: [...rec.seedUrls].sort(),
+      };
+    })
+    .sort((a, b) => a.host.localeCompare(b.host));
+}
+
+/**
+ * Loads verified U.S. CivicWeb portal hosts from `data/discovered/exa-vendor-mirrors-and-portals.json`
+ * (excluding non-U.S./Canadian, non-official, and forbidden hosts), normalized to their
+ * `/Portal/MeetingTypeList.aspx` and `/Services/MeetingsService.svc/meetings` endpoints.
+ */
+export function loadDiscoveredCivicWebHostsSync(
+  opts: { readonly dir?: string; readonly excludedHosts?: ReadonlySet<string> } = {},
+): readonly DiscoveredCivicWebHost[] {
+  return extractDiscoveredCivicWebHosts(
+    loadDiscoveredMeetingPortalsSync(opts.dir),
+    opts.excludedHosts,
+  );
+}
+
+/** Async variant of `loadDiscoveredCivicWebHostsSync`. */
+export async function loadDiscoveredCivicWebHosts(
+  opts: { readonly dir?: string; readonly excludedHosts?: ReadonlySet<string> } = {},
+): Promise<readonly DiscoveredCivicWebHost[]> {
+  return extractDiscoveredCivicWebHosts(
+    await loadDiscoveredMeetingPortals(opts.dir),
+    opts.excludedHosts,
+  );
 }

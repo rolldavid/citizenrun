@@ -52,6 +52,7 @@ import {
   type CountyDocWalkOutcome,
   type HeldCountySite,
 } from '../../sources/county-doc-center-walker.ts';
+import { loadDiscoveredCivicWebHostsSync } from '../../sources/icompass-civicweb.ts';
 import {
   routeOtherLaneUrls,
   type RoutedOtherLanesByDestination,
@@ -855,6 +856,7 @@ export function heldDiscoverySweepTargets(
   options: {
     readonly state?: string;
     readonly includeRssFeeds?: boolean;
+    readonly includeCivicWebPortals?: boolean;
     readonly index?: HeldDiscoveriesIndex;
   } = {},
 ): readonly WeeklySweepTarget[] {
@@ -984,6 +986,23 @@ export function heldDiscoverySweepTargets(
         openSeats: 0,
         hostInCode: false,
         requiresSiteCheck: false,
+      });
+    }
+  }
+
+  if (options.includeCivicWebPortals === true) {
+    for (const portal of loadDiscoveredCivicWebHostsSync()) {
+      if (portal.state === null) continue;
+      push({
+        url: portal.meetingTypeListUrl,
+        addressClass: 'vendor',
+        turn: 2,
+        unitKey: null,
+        state: portal.state,
+        openSeats: 0,
+        hostInCode: false,
+        newAddressKind: 'board or meeting page',
+        requiresSiteCheck: true,
       });
     }
   }
