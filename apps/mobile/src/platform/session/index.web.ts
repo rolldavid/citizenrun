@@ -195,9 +195,9 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
 /**
  * The server refuses a session and says why. One that somebody closed from another device takes the
  * private chats of its person out of this browser: that is what is done for a computer that was lost.
- * Any other leaves them, closed, for the same person. So does the end that this browser itself asked
- * for: it notes that before it asks, for the answer to another request may be here first, and its own
- * may never come.
+ * Any other leaves them, closed, for the same person, as one that went with a way to sign in does: that
+ * says nothing of a lost computer (D-1264). So does the end that this browser itself asked for: it notes
+ * that before it asks, for the answer to another request may be here first, and its own may never come.
  */
 function refused(code: ErrorCode): void {
   const isSame = holdSession();
@@ -222,7 +222,7 @@ function endRefused(code: ErrorCode): void {
   } catch {
     // dropped
   }
-  letGo(person, isClosed);
+  letGo(person, isClosed && code !== 'session_closed_way_removed');
 }
 
 /** The other tabs of this browser start again, so that none of them holds on to what is gone. */

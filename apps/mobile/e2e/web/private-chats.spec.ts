@@ -12,6 +12,7 @@ import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
 import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
+import { authenticator } from './helpers/authenticator.ts';
 import { t } from './helpers/catalog.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
@@ -465,6 +466,61 @@ async function sessions(browser: Browser): Promise<void> {
     await other.close();
   });
   for (const { context } of [a, b, c]) await context.close();
+}
+
+/** A way to sign in goes in one browser, and the other one is logged out with it. */
+async function wayRemoved(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  await reachable(b.page);
+  await reachable(a.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats');
+  await seen(b.page, messages.row).click();
+  await seen(b.page, messages.requestAccept).click();
+  await say(b.page, ANSWER);
+  await expect(bubble(a.page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+  const kept = await leftIn(a.page);
+  expect(kept.databases).toEqual([`private-chats/${a.id}`]);
+  const other = await browser.newContext();
+  const there = await other.newPage();
+
+  await test.step('a passkey is added and removed in another browser', async () => {
+    await authenticator(there);
+    await signIn(there, a.email, '/settings/account');
+    await there.getByTestId(settings.accountAddPasskey).click();
+    await expect(there.getByTestId(settings.accountPasskey)).toBeVisible();
+    await there.getByTestId(settings.accountRemovePasskey).click();
+    await there.getByTestId(auth.reauthEmail).click();
+    await expect(there.getByTestId(auth.codeField)).toBeVisible();
+    await there.getByTestId(auth.codeField).fill(await readCode(there.request, a.email));
+    await expect(there.getByTestId(settings.accountPasskey)).toHaveCount(0);
+  });
+
+  await test.step('this one is logged out, says why, and keeps the chats, closed', async () => {
+    await expect(a.page).toHaveURL(/\/sign-in/u, { timeout: LIVE_MS });
+    await expect(a.page.getByText(t('errors:session_closed_way_removed'))).toBeVisible();
+    await expect(a.page.getByText(ANSWER)).toHaveCount(0);
+    expect(await leftIn(a.page)).toEqual(kept);
+    await say(b.page, WHILE_AWAY);
+  });
+
+  await test.step('the same person signs in: all of it is there, the new text too, and both write on', async () => {
+    await signIn(a.page, a.email);
+    const row = seen(a.page, messages.row);
+    await expect(row).toContainText(WHILE_AWAY, { timeout: OPENED_MS });
+    await expect(seen(a.page, sealed.card)).toHaveCount(0);
+    await row.click();
+    for (const word of [HELLO, ANSWER, WHILE_AWAY]) {
+      await expect(bubble(a.page, word)).toBeVisible({ timeout: OPENED_MS });
+    }
+    await say(a.page, AGAIN);
+    await expect(bubble(b.page, AGAIN)).toBeVisible({ timeout: LIVE_MS });
+    await say(b.page, CLOSED);
+    await expect(bubble(a.page, CLOSED)).toBeVisible({ timeout: LIVE_MS });
+  });
+  for (const context of [a.context, b.context, other]) await context.close();
 }
 
 /** What is written with the arrow, and where the keyboard is then; in the end somebody is reported. */
@@ -1363,6 +1419,11 @@ test('private chats stay with the person whose session ran out, and go with one 
 }) => {
   test.setTimeout(JOURNEY_MS);
   await sessions(browser);
+});
+
+test('private chats stay where a way to sign in was removed', async ({ browser }) => {
+  test.setTimeout(JOURNEY_MS);
+  await wayRemoved(browser);
 });
 
 test('who has no other device any more starts fresh, and everybody is told', async ({
