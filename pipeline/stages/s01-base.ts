@@ -30,6 +30,7 @@ import {
   loadPrecinctRollout,
   loadRegistries,
   loadUnitOverrides,
+  loadWholeUnitDistricts,
   precinctMapForState,
 } from '../lib/data-files.ts';
 import type {
@@ -39,6 +40,7 @@ import type {
   PrecinctRolloutRow,
   RegistryEntry,
   UnitOverride,
+  WholeUnitDistrictEntry,
 } from '../lib/data-files.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -239,6 +241,14 @@ import {
   wardUnitFromKey,
 } from './base/wards.ts';
 import type { StoredWardDistrict, WardDistrict } from './base/wards.ts';
+import {
+  loadDiscoveredArcGisBoundaryCatalog,
+  resolveDiscoveredArcGisBoundarySources,
+} from './base/discovered-arcgis-boundaries.ts';
+import type {
+  DiscoveredArcGisCatalog,
+  DiscoveredArcGisUnitContext,
+} from './base/discovered-arcgis-boundaries.ts';
 import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
 import type { DiscoveredSite, DiscoveryUnit } from './base/websites.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
@@ -326,6 +336,8 @@ type RunInputs = {
   overrides?: Promise<readonly UnitOverride[]>;
   addedUnits?: Promise<readonly NonCensusUnitEntry[]>;
   boundaries?: Promise<readonly BoundarySource[]>;
+  wholeUnitDistricts?: Promise<readonly WholeUnitDistrictEntry[]>;
+  discoveredArcGis?: Promise<DiscoveredArcGisCatalog>;
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
   rollout?: Promise<readonly PrecinctRolloutRow[]>;
@@ -901,6 +913,10 @@ export async function runState(
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
   const addedUnits = await once(ctx, 'addedUnits', () => loadNonCensusUnits());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
+  const wholeUnitDistricts = await once(ctx, 'wholeUnitDistricts', () => loadWholeUnitDistricts());
+  const discoveredArcGis = await once(ctx, 'discoveredArcGis', () =>
+    loadDiscoveredArcGisBoundaryCatalog(),
+  );
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
   const aspep = await readAspep(ctx);
   const comptroller = await readComptroller(ctx, state);
@@ -1203,23 +1219,70 @@ export async function runState(
     keys: geometry.unclippedDisplay.slice(0, UNCLIPPED_LOG_KEYS),
   });
 
-  // Wards and sub-districts of the registered layers.
+  // Wards and sub-districts of the registered and verified discovered ArcGIS layers.
   const placeOwners = new Map<string, string>();
   const countyOwners = new Map<string, string>();
   const schoolOwners = new Map<string, string>();
+  const discoveredUnitContexts: DiscoveredArcGisUnitContext[] = [];
+  const unitByPid6 = new Map(units.map((u) => [u.row.pid6, u]));
   for (const [pid6, ref] of joined.joins) {
     if (joined.owners.get(featureId(ref)) !== pid6) continue;
+    const jKey = unitKey(pid6);
+    const unit = unitByPid6.get(pid6);
     if (ref.layer === 'place' || ref.layer === 'concity') {
-      placeOwners.set(ref.geoid, unitKey(pid6));
+      placeOwners.set(ref.geoid, jKey);
+      if (unit !== undefined) {
+        discoveredUnitContexts.push({
+          jurisdictionKey: jKey,
+          kind: 'city',
+          name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
+          geoid: ref.geoid,
+          website: unit.row.web_address,
+        });
+      }
     } else if (ref.layer === 'county') {
-      countyOwners.set(ref.geoid, unitKey(pid6));
+      countyOwners.set(ref.geoid, jKey);
+      if (unit !== undefined) {
+        discoveredUnitContexts.push({
+          jurisdictionKey: jKey,
+          kind: 'county',
+          name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
+          geoid: ref.geoid,
+          website: unit.row.web_address,
+        });
+      }
     } else if (ref.layer === 'unsd' || ref.layer === 'elsd' || ref.layer === 'scsd') {
-      schoolOwners.set(ref.geoid, unitKey(pid6));
+      schoolOwners.set(ref.geoid, jKey);
+      if (unit !== undefined) {
+        discoveredUnitContexts.push({
+          jurisdictionKey: jKey,
+          kind: 'school_district',
+          name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
+          geoid: ref.geoid,
+          website: unit.row.web_address,
+        });
+      }
     }
+  }
+  const resolvedDiscovered = resolveDiscoveredArcGisBoundarySources({
+    state,
+    stateFips: fips,
+    candidates: discoveredArcGis.candidates,
+    units: discoveredUnitContexts,
+    existingBoundarySources: boundaries,
+    wholeUnitDistricts,
+    verifiedOn: discoveredArcGis.verifiedOn,
+  });
+  if (resolvedDiscovered.entries.length > 0) {
+    ctx.log.info('wards.discovered_arcgis', {
+      state,
+      resolved: resolvedDiscovered.entries.length,
+      skipped: resolvedDiscovered.skipped,
+    });
   }
   const previousWards = await loadPreviousWards(ctx, state);
   const wards = await buildWardDistricts(ctx, {
-    entries: boundaries,
+    entries: [...boundaries, ...resolvedDiscovered.entries],
     stateFips: fips,
     placeOwners,
     countyOwners,
@@ -2642,9 +2705,14 @@ export async function refreshWards(
     throw new WardRefreshError(`${state} has no complete stage 1 output`);
   }
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
-  const stateEntries = wardEntriesForState(boundaries, fips);
+  const wholeUnitDistricts = await once(ctx, 'wholeUnitDistricts', () => loadWholeUnitDistricts());
+  const discoveredArcGis = await once(ctx, 'discoveredArcGis', () =>
+    loadDiscoveredArcGisBoundaryCatalog(),
+  );
+  const staticStateEntries = wardEntriesForState(boundaries, fips);
+  const hasStateDiscovered = discoveredArcGis.candidates.some((c) => c.state === state);
   const previousWards = await loadPreviousWards(ctx, state);
-  if (stateEntries.length === 0 && previousWards.byUnit.size === 0) {
+  if (staticStateEntries.length === 0 && !hasStateDiscovered && previousWards.byUnit.size === 0) {
     const files: StageResult['files'][number][] = [];
     for (const file of meta.files) {
       files.push(
@@ -2657,9 +2725,23 @@ export async function refreshWards(
     return { files, checks: meta.checks, datasets: meta.datasets };
   }
 
+  const jurisdictionsByKey = new Map<string, BJurisdiction>();
+  if (hasStateDiscovered && meta.files.some((file) => file.name === 'jurisdictions')) {
+    for await (const row of readStageRows(
+      ctx.bucket,
+      's01-base',
+      state,
+      'jurisdictions',
+      BJurisdictionSchema,
+    )) {
+      jurisdictionsByKey.set(row.source_key, row);
+    }
+  }
+
   const placeOwners = new Map<string, string>();
   const countyOwners = new Map<string, string>();
   const schoolOwners = new Map<string, string>();
+  const discoveredUnitContexts: DiscoveredArcGisUnitContext[] = [];
   const keptDistricts: BDistrict[] = [];
   for await (const row of readStageRows(
     ctx.bucket,
@@ -2674,13 +2756,66 @@ export async function refreshWards(
     const match = TIGER_KEY.exec(row.source_key);
     if (match === null || row.geometry_quality !== 'exact') continue;
     const [, layer = '', geoid = ''] = match;
+    const jurisdiction = jurisdictionsByKey.get(row.jurisdiction_key);
     if (layer === 'place' || layer === 'concity') {
       placeOwners.set(geoid, row.jurisdiction_key);
+      if (jurisdiction !== undefined) {
+        discoveredUnitContexts.push({
+          jurisdictionKey: row.jurisdiction_key,
+          kind: 'city',
+          name: jurisdiction.name,
+          geoid,
+          website: jurisdiction.website,
+        });
+      }
     } else if (layer === 'county') {
       countyOwners.set(geoid, row.jurisdiction_key);
+      if (jurisdiction !== undefined) {
+        discoveredUnitContexts.push({
+          jurisdictionKey: row.jurisdiction_key,
+          kind: 'county',
+          name: jurisdiction.name,
+          geoid,
+          website: jurisdiction.website,
+        });
+      }
     } else if (SCHOOL_LAYERS.has(layer)) {
       schoolOwners.set(geoid, row.jurisdiction_key);
+      if (jurisdiction !== undefined) {
+        discoveredUnitContexts.push({
+          jurisdictionKey: row.jurisdiction_key,
+          kind: 'school_district',
+          name: jurisdiction.name,
+          geoid,
+          website: jurisdiction.website,
+        });
+      }
     }
+  }
+
+  const resolvedDiscovered = hasStateDiscovered
+    ? resolveDiscoveredArcGisBoundarySources({
+        state,
+        stateFips: fips,
+        candidates: discoveredArcGis.candidates,
+        units: discoveredUnitContexts,
+        existingBoundarySources: boundaries,
+        wholeUnitDistricts,
+        verifiedOn: discoveredArcGis.verifiedOn,
+      })
+    : { entries: [], skipped: {} };
+  const stateEntries = [...staticStateEntries, ...resolvedDiscovered.entries];
+  if (stateEntries.length === 0 && previousWards.byUnit.size === 0) {
+    const files: StageResult['files'][number][] = [];
+    for (const file of meta.files) {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          readStageRows(ctx.bucket, 's01-base', state, file.name, StoredRowSchema),
+        ),
+      );
+    }
+    return { files, checks: meta.checks, datasets: meta.datasets };
   }
 
   const maskKey = await ensureMaskFile(ctx);
