@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { useOwnPlaces } from '@/features/sealed';
 import type { PlacesReady } from '@/features/sealed';
 import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
+import { clearRemoveParam, replaceWith } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { usePrivateChats } from '@/lib/protected-chats';
 import { useIsSigningInFirst } from '@/lib/sign-in-first';
@@ -14,10 +15,22 @@ import type { SettingsPrivateChatsViewModel } from './settings-private-chats.typ
 type Leaving = NonNullable<PlacesReady['leaving']>;
 
 /** The question before the chats leave this place, and keeping them with a passkey instead. */
-function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk: () => void } {
+function useLeaving(
+  way: ChatsPasskey | null,
+  isAsked: boolean,
+): { leaving: Leaving | null; onAsk: () => void } {
   const { canMake } = usePasskeyStanding(way);
   const isSigningIn = useIsSigningInFirst();
-  const [state, setState] = useState<Leaving['state'] | null>(null);
+  const [state, setState] = useState<Leaving['state'] | null>(isAsked ? 'resting' : null);
+  // The address asks anew where the page is open already.
+  const [wasAsked, setWasAsked] = useState(isAsked);
+  if (isAsked !== wasAsked) {
+    setWasAsked(isAsked);
+    if (isAsked) setState('resting');
+  }
+  useEffect(() => {
+    if (isAsked) way?.prepare();
+  }, [isAsked, way]);
   const [isBehind, setIsBehind] = useState(false);
   const onAsk = useCallback(() => {
     way?.prepare();
@@ -31,6 +44,7 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
       isBehind,
       onCancel: () => {
         setState(null);
+        if (isAsked) clearRemoveParam();
       },
       onKeep: !canMake
         ? null
@@ -38,6 +52,7 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
             setState('keeping');
             way.make().then(
               (answer) => {
+                if (answer === 'made' && isAsked) clearRemoveParam();
                 setState(answer === 'made' ? null : answer === 'closed' ? 'resting' : answer);
               },
               () => {
@@ -58,16 +73,26 @@ function useLeaving(way: ChatsPasskey | null): { leaving: Leaving | null; onAsk:
         );
       },
     };
-  }, [canMake, isBehind, isSigningIn, state, way]);
+  }, [canMake, isAsked, isBehind, isSigningIn, state, way]);
   return { leaving, onAsk };
 }
 
 /** The settings page of private chats: the places, the passkeys, and taking one off. */
-export function useSettingsPrivateChatsViewModel(): SettingsPrivateChatsViewModel {
+export function useSettingsPrivateChatsViewModel(
+  asksToLeave = false,
+): SettingsPrivateChatsViewModel {
   const chats = usePrivateChats();
   const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
   const { places, passkeys, keys, removing, onAskRemove } = useOwnPlaces(way);
-  const { leaving, onAsk } = useLeaving(way);
+  const { leaving, onAsk } = useLeaving(way, asksToLeave);
+  const { hasPasskey } = usePasskeyStanding(way);
+  // This place is not one of them, or no longer: there is nothing here to show or to change.
+  const isAbsent =
+    chats.status === 'closed' ||
+    (chats.status === 'open' && (way === null || (keys?.own == null && hasPasskey !== null)));
+  useEffect(() => {
+    if (isAbsent) replaceWith('/settings');
+  }, [isAbsent]);
   const isOnline = useIsOnline();
   const only = keys?.only ?? null;
   const until = only === null || only.isThis ? null : only.until;

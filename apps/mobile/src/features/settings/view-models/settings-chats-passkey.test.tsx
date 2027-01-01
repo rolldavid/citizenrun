@@ -15,7 +15,7 @@ import { chatsPasskey, listedKey } from '@/test/chats-passkey';
 import { sessionFake } from '@/test/platform/session';
 import { privateChats } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import { useSettingsAccountViewModel } from './use-settings-account-view-model';
 import { useSettingsPrivateChatsViewModel } from './use-settings-private-chats-view-model';
@@ -197,12 +197,53 @@ describe('the page of the places', () => {
     isUnsure: false,
     only: null,
   };
-  async function page(way: ReturnType<typeof chatsPasskey>) {
+  async function page(way: ReturnType<typeof chatsPasskey>, asksToLeave = false) {
     opened(way);
-    const hook = renderHookWithClient(() => useSettingsPrivateChatsViewModel());
+    const hook = renderHookWithClient(() => useSettingsPrivateChatsViewModel(asksToLeave));
     await flush();
     return { ...hook, data: () => dataOf(hook.result.current) };
   }
+
+  it('asks at once where the address asks, and not again after an answer', async () => {
+    const setParams = vi.spyOn(routerModule.router, 'setParams');
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data } = await page(way, true);
+    expect(data().leaving?.state).toBe('resting');
+    expect(way.prepare).toHaveBeenCalled();
+    expect(way.leave).not.toHaveBeenCalled();
+    act(() => data().leaving?.onCancel());
+    expect(data().leaving).toBeNull();
+    expect(setParams.mock.calls).toEqual([[{ remove: undefined }]]);
+  });
+
+  it('leads back to the settings once this browser is not one of the places', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data, result } = await page(way, true);
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(way.leave).toHaveBeenCalledWith(false);
+    act(() => {
+      way.become({ keys: null, hasPasskey: null });
+    });
+    // Not known yet: it waits.
+    expect([result.current.status, routerCalls]).toEqual(['loading', []]);
+    act(() => {
+      way.become({ hasPasskey: true });
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/settings' }]);
+  });
+
+  it('is offered in the list only where this browser is one of them', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    opened(way);
+    const hook = renderHookWithClient(() => useSettingsViewModel());
+    await flush();
+    expect(dataOf(hook.result.current).isChatsPlace).toBe(true);
+    act(() => {
+      way.become({ keys: { ...keys, own: null } });
+    });
+    expect(dataOf(hook.result.current).isChatsPlace).toBe(false);
+  });
 
   it('has this place first, and says of each passkey where it was made while that is known', async () => {
     const { data } = await page(chatsPasskey({ hasPasskey: true, keys }));

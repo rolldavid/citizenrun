@@ -189,6 +189,17 @@ describe('SettingsScreenView', () => {
     expect(onRemoveChats).toHaveBeenCalledOnce();
   });
 
+  it('leads to the page of the private chats where this browser is one of their places', () => {
+    draw(withData({ onRemoveChats: vi.fn(), isChatsPlace: true }));
+    const row = (id: string) => screen.getByTestId(id).getAttribute('href');
+    expect(row('settings.row-private-chats')).toBe('/settings/devices');
+    expect(row('settings.remove-chats')).toBe('/settings/devices?remove=1');
+    cleanup();
+    draw(withData({ onRemoveChats: vi.fn() }));
+    expect(screen.queryByTestId('settings.row-private-chats')).toBeNull();
+    expect(row('settings.remove-chats')).toBeNull();
+  });
+
   it('asks who has no passkey to keep the private chats, in place of the plain question', async () => {
     const closed = { open: false, busy: null, isFailed: false } as const;
     const ways = { onClose: vi.fn(), onKeep: vi.fn(), onLeave: vi.fn() };

@@ -9,17 +9,22 @@ import type { SettingsPrivateChatsViewModel } from '@/features/settings/view-mod
 import { useSettingsPrivateChatsViewModel } from '@/features/settings/view-models/use-settings-private-chats-view-model';
 
 /** SCR-settings-private-chats, connected. */
-export function SettingsPrivateChatsScreen(): JSX.Element {
+export function SettingsPrivateChatsScreen({
+  asksToLeave,
+}: {
+  /** The address asks whether the chats shall leave this place. */
+  asksToLeave: boolean;
+}): JSX.Element {
   return (
     <>
-      <SettingsPrivateChatsScreenView vm={useSettingsPrivateChatsViewModel()} />
+      <SettingsPrivateChatsScreenView vm={useSettingsPrivateChatsViewModel(asksToLeave)} />
       {/* Taking something off the list may want a new sign-in. */}
       <SignInFirstLayer />
     </>
   );
 }
 
-/** The settings page of private chats. No address leads to it while they are not open. */
+/** The settings page of private chats. */
 export function SettingsPrivateChatsScreenView({
   vm,
 }: {
