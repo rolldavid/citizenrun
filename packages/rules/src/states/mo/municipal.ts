@@ -15,6 +15,7 @@
 import { localDeclarationPlan, LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import { MO_WRITE_IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { cycleOf, inCycle as inDerivedCycle } from '../../cycles.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -34,6 +35,7 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  DerivedCycle,
   FeeRule,
   IsoDate,
   LocalTime,
@@ -68,6 +70,24 @@ const SPRINGFIELD_NEWSFLASH = 'https://www.springfieldmo.gov/m/newsflash/home/de
 export const MO_CITY_RAYMORE = 'census:168838';
 export const MO_CITY_KANSAS_CITY = 'census:186236';
 export const MO_CITY_SPRINGFIELD = 'census:168896';
+
+/** Census jurisdiction keys for Missouri cities with verified April 6, 2027 mayoral notices. */
+export const MO_CITY_BLACK_JACK = 'census:169158';
+export const MO_CITY_JACKSON = 'census:168822';
+export const MO_CITY_CHILLICOTHE = 'census:194587';
+export const MO_CITY_ELLISVILLE = 'census:208644';
+export const MO_CITY_FERGUSON = 'census:204835';
+
+/**
+ * Election years in which a city's official election notice proves the single-seat mayor is on the
+ * April general municipal ballot. Cities absent from this map require a verified `derivedCycle`
+ * (from a city notice or certified prior April result) before an April mayoral contest is emitted.
+ */
+const VERIFIED_MAYOR_ELECTION_YEARS: Readonly<Record<string, readonly number[]>> = {
+  [MO_CITY_BLACK_JACK]: [2027],
+  [MO_CITY_JACKSON]: [2027],
+  [MO_CITY_CHILLICOTHE]: [2027],
+};
 
 /** Quadrennial municipal election cycle for Kansas City (primary in April, general 11 weeks later). */
 const KC_CYCLE = { first: 2023, every: 4 } as const;
@@ -140,6 +160,56 @@ const GENERAL_MUNICIPAL = cite(
   revisor('115.121'),
   'The election day for the election of political subdivision and special district officers shall be the first Tuesday after the first Monday in April each year, and shall be known as the general municipal election day.',
 );
+/** Statutory two- or four-year term basis for Missouri city mayors (RSMo 77.040, 79.050). */
+export const MO_MAYOR_TERM_STATUTE = cite(
+  'RSMo 77.040; RSMo 79.050',
+  revisor('79.050'),
+  'A mayor and two aldermen from each ward shall be elected for a term of two years, or four years where authorized by ordinance or charter.',
+);
+
+/**
+ * Clerk-check note for a single-seat Missouri city mayor whose election year is not yet proven by
+ * an official city notice or certified prior April result.
+ */
+export function moMayorUnknownYearNote(year?: number): string {
+  return year === undefined
+    ? 'The mayor is up every two or four years; ask the city clerk which April is the election year.'
+    : `The mayor is up every two or four years; ask the city clerk whether ${String(year)} is the year.`;
+}
+
+/**
+ * Builds a `DerivedCycle` for a single-seat Missouri city mayor from a certified April municipal
+ * election result or official city election notice proving the election year and 2- or 4-year term.
+ */
+export function moMayorCycleFromCertifiedVote(input: {
+  readonly electionDate: IsoDate;
+  readonly termYears: 2 | 4;
+  readonly sourceUrl: string;
+  readonly citation?: string;
+  readonly quote?: string;
+}): DerivedCycle | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(input.sourceUrl);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+  const year = yearOf(input.electionDate);
+  if (!Number.isInteger(year) || year < 2021 || year > 2100) return null;
+  if (input.electionDate !== generalMunicipalElectionDay(year)) return null;
+  return {
+    first: year,
+    every: input.termYears,
+    citation: cite(
+      input.citation ?? `Certified April ${String(year)} municipal election result; RSMo 115.121`,
+      input.sourceUrl,
+      input.quote ??
+        `Mayor elected on ${input.electionDate} for a ${String(input.termYears)}-year term.`,
+      input.electionDate,
+    ),
+  };
+}
 const TOWNSHIP_YEARS = cite(
   'RSMo 65.110; RSMo 115.121',
   TEXAS_COUNTY_TOWNSHIPS,
@@ -263,23 +333,36 @@ function contests(input: {
       if (office.jurisdictionKey === MO_CITY_KANSAS_CITY) {
         return inCycle(year, KC_CYCLE) ? kansasCityContests(year) : [];
       }
-      // Raymore's 2027 municipal ballot elects City Council only (the mayor's term runs to 2028).
-      if (
-        office.jurisdictionKey === MO_CITY_RAYMORE &&
-        office.officeTypeId === 'mayor' &&
-        year === 2027
-      ) {
-        return [];
-      }
-      // Springfield voters approved a charter amendment in April 2024 extending the mayor's term
-      // to four years beginning with the April 2025 election (next election April 2029); the
-      // April 6, 2027 municipal ballot elects four City Council seats only.
-      if (
-        office.jurisdictionKey === MO_CITY_SPRINGFIELD &&
-        office.officeTypeId === 'mayor' &&
-        year >= 2025 &&
-        (year - 2025) % 4 !== 0
-      ) {
+      if (office.officeTypeId === 'mayor') {
+        // Raymore's 2027 municipal ballot elects City Council only (the mayor's term runs to 2028).
+        if (office.jurisdictionKey === MO_CITY_RAYMORE && year === 2027) {
+          return [];
+        }
+        // Springfield voters approved a charter amendment in April 2024 extending the mayor's term
+        // to four years beginning with the April 2025 election (next election April 2029); the
+        // April 6, 2027 municipal ballot elects four City Council seats only.
+        if (office.jurisdictionKey === MO_CITY_SPRINGFIELD) {
+          return year >= 2025 && (year - 2025) % 4 === 0
+            ? [general(generalMunicipalElectionDay(year), GENERAL_MUNICIPAL)]
+            : [];
+        }
+        // A single-seat city mayor serves a two- or four-year term (RSMo 77.040, 79.050, or
+        // charter), unlike staggered multi-seat councils that elect some seats each April. Emit an
+        // April contest only when a verified prior result/notice cycle (`derivedCycle`) or an
+        // official city election notice proves that `year` is an election year.
+        const cycle = cycleOf(office, undefined);
+        if (cycle !== undefined) {
+          return inDerivedCycle(cycle, year)
+            ? [general(generalMunicipalElectionDay(year), GENERAL_MUNICIPAL)]
+            : [];
+        }
+        const verifiedYears =
+          office.jurisdictionKey != null
+            ? VERIFIED_MAYOR_ELECTION_YEARS[office.jurisdictionKey]
+            : undefined;
+        if (verifiedYears !== undefined && verifiedYears.includes(year)) {
+          return [general(generalMunicipalElectionDay(year), GENERAL_MUNICIPAL)];
+        }
         return [];
       }
       return [general(generalMunicipalElectionDay(year), GENERAL_MUNICIPAL)];

@@ -1,3 +1,4 @@
+import { WI_SPRING_NOTICE_ROUTES } from '@citizenrun/rules/states/wi/municipal';
 import { looksPersonal, parseSafeUrl } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
@@ -420,5 +421,26 @@ describe('wi-spring-notices registry and parser', () => {
       matchedToIncumbent: false,
       party: null,
     });
+  });
+
+  it('keeps @citizenrun/rules WI_SPRING_NOTICE_ROUTES synchronized with data/wi-spring-notices.json', async () => {
+    const sites = await loadWiSpringNoticeSites();
+    const expected = sites
+      .filter(
+        (site) =>
+          (site.unitKind === 'town' || site.unitKind === 'village') &&
+          (site.nominationRoute === 'caucus' || site.nominationRoute === 'nomination_papers'),
+      )
+      .sort((a, b) => (a.censusKey < b.censusKey ? -1 : a.censusKey > b.censusKey ? 1 : 0))
+      .map((site) => ({
+        censusKey: site.censusKey,
+        unitKind: site.unitKind,
+        unitName: site.unitName,
+        noticeUrl: site.noticeUrl,
+        nominationRoute: site.nominationRoute,
+        ...(site.caucusDate !== undefined ? { caucusDate: site.caucusDate } : {}),
+        ...(site.caucusTime !== undefined ? { caucusTime: site.caucusTime } : {}),
+      }));
+    expect(WI_SPRING_NOTICE_ROUTES).toEqual(expected);
   });
 });

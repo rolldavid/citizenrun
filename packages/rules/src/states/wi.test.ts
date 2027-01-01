@@ -460,19 +460,31 @@ describe('Wisconsin composed rules', () => {
     });
   });
 
-  it('a town exposes both caucus and nomination papers routes', async () => {
+  it('a town follows its verified spring notice route without emitting a premature Jan 5 cutoff when unknown', async () => {
     await eachZone(() => {
       // Towns elect in odd years (60.30(1)(a)) and nominate by caucus (Jan 2–21, 8.05(1)(a))
       // or nomination papers due 5 p.m. on the first Tuesday in January (8.05(3)(a), 8.10(2)(a)).
       expect(contestRows(townBoard, 2026)).toEqual([]);
       expect(contestRows(townBoard, 2027)).toEqual([['2027-04-06', 'general', null, false]]);
-      const tracks = wiRules.filingTracks({
-        office: townBoard,
-        contest: { date: '2027-04-06', kind: 'general', party: null },
+      const spring2027 = { date: '2027-04-06', kind: 'general' as const, party: null };
+      // Route unknown: no hard Jan 5 closing track.
+      expect(wiRules.filingTracks({ office: townBoard, contest: spring2027 })).toEqual([]);
+      // Papers-confirmed town (Bristol, census:115165): keeps Jan 5, 17:00.
+      const papersTracks = wiRules.filingTracks({
+        office: { ...townBoard, jurisdictionKey: 'census:115165' },
+        contest: spring2027,
       });
-      expect(tracks.map((t) => [t.track, t.closesOn.value, t.closesTime?.value])).toEqual([
+      expect(papersTracks.map((t) => [t.track, t.closesOn.value, t.closesTime?.value])).toEqual([
         ['nonpartisan', '2027-01-05', '17:00'],
       ]);
+      // Caucus-confirmed town (Richmond, census:115270): shows Jan 2-21 caucus window, not Jan 5.
+      const caucusTracks = wiRules.filingTracks({
+        office: { ...townBoard, jurisdictionKey: 'census:115270' },
+        contest: spring2027,
+      });
+      expect(
+        caucusTracks.map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.closesTime]),
+      ).toEqual([['nonpartisan', '2027-01-02', '2027-01-21', null]]);
     });
   });
 

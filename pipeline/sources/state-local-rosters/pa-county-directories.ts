@@ -38,6 +38,7 @@ import {
 import {
   directoryRow,
   holderName,
+  isNonPersonDirectoryPhrase,
   isTermEndBeyondReaderFloor,
   readFailure,
   rowCarriesContact,
@@ -56,6 +57,14 @@ export type PaCountyParseContext = {
   readonly asOf: string | null;
 };
 
+const PA_FULL_ADDRESS_TO_ZIP_RE =
+  /,?\s*(?:\d{1,5}\s+[A-Za-z0-9.'#-]+(?:\s+[A-Za-z0-9.'#-]+){0,6}|P\.?\s*O\.?\s*Box\s+[A-Za-z0-9-]+|R\.?\s*[DR]\.?\s*#?\d+(?:\s*,?\s*Box\s+[A-Za-z0-9-]+)?)(?:\s*,\s*[A-Za-z0-9.'# -]{1,35}){0,2}\s*,?\s*\bPA\s+\d{5}(?:-\d{4})?\b/giu;
+
+const PA_STREET_WITH_TOWN_RE =
+  /,?\s*(?:\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy|Loop|Hollow|Hill|Ridge|Creek|View)\b\.?|P\.?\s*O\.?\s*Box\s+[A-Za-z0-9-]+|R\.?\s*[DR]\.?\s*#?\d+(?:\s*,?\s*Box\s+[A-Za-z0-9-]+)?)(?:\s*,\s*[A-Za-z.' -]{2,30}(?:\s*,\s*(?:PA(?:\s+\d{5}(?:-\d{4})?)?)?)?)?/giu;
+
+const PA_COMMA_TOWN_STATE_ZIP_RE = /,\s*[A-Za-z.' -]{2,30},\s*PA\s+\d{5}(?:-\d{4})?\b/giu;
+
 const PA_CONTACT_RE =
   /(?:\S+@\S+|\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\bPA\s+\d{5}(?:-\d{4})?\b|\bP\.?\s*O\.?\s*Box\b|\bR\.?\s*D\.?\s*#?\d|\bR\.?\s*R\.?\s*#?\d|\b\d{1,5}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Dr|Drive|Ln|Lane|Ct|Court|Cir|Circle|Way|Blvd|Boulevard|Hwy|Highway|Pike|Terrace|Ter|Trail|Trl|Ext|Pl|Place|Alley|Run|Parkway|Pkwy)\b\.?)/giu;
 
@@ -69,20 +78,31 @@ const PA_COUNTY_TREASURER_RE =
   /\b(?:county\s+treasurer|lycoming\s+county\s+treasurer|indiana\s+county\s+treasurer|treasurer'?s?\s+office|collected\s+by\s+county|county\s+tax\s+claim|berkheimer|keystone\s+collections|jordan\s+tax|municipal\s+tax\s+bureau)\b/iu;
 
 const PA_NON_ELECTED_OFFICE_RE =
-  /\b(?:authority|water\s+authority|sewer\s+authority|municipal\s+authority|sanitary\s+authority|planning\s+commission|zoning(?:\s+hearing|\s+board|\s+officer)?|solicitor|engineer|secretary|manager|administrator|clerk|police\s+chief|fire\s+chief|code\s+enforcement|building\s+inspector|emergency\s+management|emc\b|roadmaster|sewage\s+enforcement|seo\b|recreation|parks?\s+board|library\s+board|shade\s+tree|civil\s+service|vacancy\s+board|right[- ]to[- ]know|open\s+records|appointed\s+auditor|cpa\s+firm)\b/iu;
+  /\b(?:authority|water\s+authority|sewer\s+authority|municipal\s+authority|sanitary\s+authority|planning\s+commission|zoning(?:\s+hearing|\s+board|\s+officer)?|solicitor|engineer|secretary|manager|administrator|clerk|police\s+chief|fire\s+chief|code\s+enforcement|building\s+inspector|emergency\s+management|emc\b|roadmaster|sewage\s+enforcement|seo\b|recreation|parks?\s+board|library\s+board|shade\s+tree|civil\s+service|vacancy\s+board|right[- ]to[- ]know|open\s+records|appointed\s+auditor|cpa\s+firm|deputy\s+(?:constables?|sheriffs?|clerks?|treasurers?|auditors?|tax\s+collectors?|mayors?))\b/iu;
+
+const PA_BOILERPLATE_NAME_RE =
+  /\b(?:year\s+to\s+be(?:\s+elected)?|deputy\s+constables?|term\s+expires?|elected\s+officials?|municipal\s+officials?|borough\s+officials?|township\s+officials?|name\s+address|election\s+year)\b/iu;
 
 function stripPaContact(raw: string): string {
   return words(
     raw
       .replace(/(?:\u200b|\u200c|\u200d|\ufeff)/gu, '')
       .replace(/\u00a0/gu, ' ')
+      .replace(PA_FULL_ADDRESS_TO_ZIP_RE, ' ')
+      .replace(PA_STREET_WITH_TOWN_RE, ' ')
+      .replace(PA_COMMA_TOWN_STATE_ZIP_RE, ' ')
       .replace(PA_CONTACT_RE, ' ')
       .replace(/\b\d{5}(?:-\d{4})?\b/gu, ' '),
   );
 }
 
 function stripLeaderDots(raw: string): string {
-  return words(raw.replace(/\.{2,}/gu, ' ').replace(/_{2,}/gu, ' '));
+  return words(
+    raw
+      .replace(/[.\u2026]{2,}/gu, ' ')
+      .replace(/\u2026+/gu, ' ')
+      .replace(/_{2,}/gu, ' '),
+  );
 }
 
 /** Parses a PA person name while rejecting firms/CPAs, county-treasurer labels, vacancies, and PII. */
@@ -111,7 +131,13 @@ export function parsePaCountyPerson(raw: string): HolderName | null {
   ) {
     return null;
   }
-  if (PA_NON_ELECTED_OFFICE_RE.test(text)) return null;
+  if (
+    PA_NON_ELECTED_OFFICE_RE.test(text) ||
+    PA_BOILERPLATE_NAME_RE.test(text) ||
+    isNonPersonDirectoryPhrase(text)
+  ) {
+    return null;
+  }
   if (/\d|@|https?:\/\/|www\.|\//iu.test(text) || looksPersonal(text)) return null;
 
   // Handle "LAST, FIRST [M.]" format when no generational suffix follows the comma.
@@ -196,6 +222,7 @@ export function normalizePaMunicipalOffice(
   unitKind: DirectoryUnitKind,
 ): { readonly officeTitle: string; readonly bodyName: string | null } | null {
   const cleaned = stripLeaderDots(raw)
+    .replace(/\s*\((?:[^)]*(?:ward|district|precinct|seat|at[- ]large|year|yr)[^)]*)\)\s*$/iu, '')
     .replace(/[:–—-]+$/u, '')
     .trim();
   if (cleaned === '' || PA_NON_ELECTED_OFFICE_RE.test(cleaned)) return null;
@@ -287,9 +314,30 @@ function normalizePartyCode(raw: string | null | undefined): string | null {
   return null;
 }
 
+const ORDINAL_WARD_MAP: Readonly<Record<string, string>> = {
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+};
+
 function extractSeatOrWard(raw: string): string | null {
-  const ward = /\bWard\s+(\d+|[A-Z])\b/iu.exec(raw);
-  if (ward?.[1]) return `Ward ${ward[1].toUpperCase()}`;
+  const wardAfter = /\bWard\s+(\d+|[A-Z])\b/iu.exec(raw);
+  if (wardAfter?.[1]) return `Ward ${wardAfter[1].toUpperCase()}`;
+  const wardOrdinal = /\b(\d+)(?:st|nd|rd|th)?\s+Ward\b/iu.exec(raw);
+  if (wardOrdinal?.[1]) return `Ward ${wardOrdinal[1]}`;
+  const wardWord =
+    /\b(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth)\s+Ward\b/iu.exec(raw);
+  if (wardWord?.[1]) {
+    const num = ORDINAL_WARD_MAP[wardWord[1].toLowerCase()];
+    if (num !== undefined) return `Ward ${num}`;
+  }
   const dist = /\b(?:District|Precinct|Pct\.?)\s+(\d+(?:-\d+)?|[A-Z])\b/iu.exec(raw);
   if (dist?.[1]) return `Precinct ${dist[1].toUpperCase()}`;
   const seat = /\b(?:Seat|Pos(?:ition)?)\s+#?(\d+)\b/iu.exec(raw);
@@ -368,7 +416,7 @@ function pushPaRow(
   rows.push(row);
 }
 
-function pdfPagesToTextLines(pages: readonly (readonly PdfLine[])[]): string[] {
+export function pdfPagesToTextLines(pages: readonly (readonly PdfLine[])[]): string[] {
   const out: string[] = [];
   for (const page of pages) {
     for (const line of page) {
@@ -624,7 +672,15 @@ export function parsePaSomersetDirectoryLines(
 
   for (const rawLine of lines) {
     const line = words(rawLine);
-    if (line === '' || /^Page\s+\d/iu.test(line)) continue;
+    if (
+      line === '' ||
+      /^Page\s+\d/iu.test(line) ||
+      /^(?:YEAR\s+TO\s+BE(?:\s+ELECTED)?|TERM\s+EXPIRES?|NAME\s+ADDRESS|SOMERSET\s+COUNTY|VOTER\s+REGISTRATION|ELECTED\s+OFFICIALS?|MUNICIPAL\s+OFFICIALS?)$/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
 
     // Skip pure street/city/phone contact continuation lines immediately.
     if (
@@ -659,11 +715,27 @@ export function parsePaSomersetDirectoryLines(
       continue;
     }
 
-    // Check Somerset nameless vacant pattern first: "A - 2027", "S - 2029-2027", "Auditor - 2027", "- 2027"
+    const headingOffice = normalizePaMunicipalOffice(line, currentUnit.kind);
+    if (headingOffice !== null && !/\b20\d{2}\b/u.test(line)) {
+      currentOffice = headingOffice;
+      inExcluded = false;
+      continue;
+    }
+
+    if (inExcluded) continue;
+
+    // Single-letter "A" is only read as Auditor inside the Auditors section; in other sections it
+    // marks non-auditor rows and previously produced false vacant auditor seats.
+    const somersetCodeOffice = (code: string) => {
+      if (code === 'A' && currentOffice?.officeTitle !== 'Auditor') return undefined;
+      return SOMERSET_CODE_OFFICE[code];
+    };
+
+    // Check Somerset nameless vacant pattern first: "A - 2027" (only under Auditors), "S - 2029-2027"
     const codeVacant =
       /^([A-Z]{1,3})\s*[-–—]\s*((?:20\d{2})(?:\s*[-–/]\s*20\d{2})?)(?:\s+([RDI]))?$/u.exec(line);
     if (codeVacant?.[1] && codeVacant[2]) {
-      const mapped = SOMERSET_CODE_OFFICE[codeVacant[1]];
+      const mapped = somersetCodeOffice(codeVacant[1]);
       const spec = parseSomersetTermSpec(codeVacant[2]);
       if (mapped !== undefined && spec !== null) {
         pushPaRow(rows, seen, ctx, {
@@ -680,16 +752,8 @@ export function parsePaSomersetDirectoryLines(
         });
         continue;
       }
+      if (codeVacant[1] === 'A') continue;
     }
-
-    const headingOffice = normalizePaMunicipalOffice(line, currentUnit.kind);
-    if (headingOffice !== null && !/\b20\d{2}\b/u.test(line)) {
-      currentOffice = headingOffice;
-      inExcluded = false;
-      continue;
-    }
-
-    if (inExcluded) continue;
 
     // Label + empty/dash + year: "Auditor - 2027" or "Supervisor - 2029-2027" or "Vacant - 2027"
     const labelVacant =
@@ -718,13 +782,15 @@ export function parsePaSomersetDirectoryLines(
       }
     }
 
-    // Inline code + person + term: "A - Jane Sample 2029-2027 R" or "S Jane Sample 2029-2027"
+    // Inline code + person + term: "A - Jane Sample 2029-2027 R" or "S - Jane Sample 2029-2027"
     let lineOffice = currentOffice;
     let body = line;
     const inlineCode = /^([A-Z]{1,3})\s*[-–—]\s*(.+)$/u.exec(line);
-    if (inlineCode?.[1] && inlineCode[2] && SOMERSET_CODE_OFFICE[inlineCode[1]] !== undefined) {
-      lineOffice = SOMERSET_CODE_OFFICE[inlineCode[1]] ?? null;
+    if (inlineCode?.[1] && inlineCode[2] && somersetCodeOffice(inlineCode[1]) !== undefined) {
+      lineOffice = somersetCodeOffice(inlineCode[1]) ?? null;
       body = inlineCode[2].trim();
+    } else if (inlineCode?.[1] === 'A') {
+      continue;
     } else {
       const inlineOffice = /^([A-Za-z ]+?)\s*:\s*(.+)$/u.exec(line);
       if (inlineOffice?.[1] && inlineOffice[2]) {
@@ -738,7 +804,7 @@ export function parsePaSomersetDirectoryLines(
 
     if (lineOffice === null) continue;
 
-    // Extract term spec and optional trailing party code, then strip any trailing address/phone.
+    // Extract term spec and optional trailing party code, then strip any trailing address/town/phone.
     const spec = parseSomersetTermSpec(body);
     let party: string | null = null;
     const partyMatch = /\s+\(?([RDI]|Rep|Dem|Ind)\)?\s*$/iu.exec(body);
@@ -746,10 +812,11 @@ export function parsePaSomersetDirectoryLines(
       party = normalizePartyCode(partyMatch[1]);
       body = body.slice(0, partyMatch.index).trim();
     }
-    const namePart = stripPaContact(
-      body
-        .replace(/\b20\d{2}\s*[-–/]\s*20\d{2}\b/gu, ' ')
-        .replace(/\b20\d{2}\b/gu, ' ')
+    const namePart = words(
+      stripPaContact(
+        body.replace(/\b20\d{2}\s*[-–/]\s*20\d{2}\b/gu, ' ').replace(/\b20\d{2}\b/gu, ' '),
+      )
+        .replace(/^[-–—,:;]+/u, '')
         .replace(/[-–—,:;]+$/u, ''),
     );
 
@@ -818,7 +885,9 @@ export function parsePaHuntingdonDirectoryLines(
     const line = words(rawLine);
     if (line === '' || /^Page\s+\d/iu.test(line)) continue;
 
-    // A new municipality heading resets authority stop state.
+    // A new municipality heading resets authority stop state. Huntingdon prints combined headings
+    // such as "Alexandria Borough Council" or "Barree Township Supervisors" as well as bare unit
+    // headings ("Alexandria Borough").
     if (!/\bAuthority\b/iu.test(line)) {
       const unitHeading = parsePaMunicipalityHeading(line);
       if (unitHeading !== null) {
@@ -826,6 +895,31 @@ export function parsePaHuntingdonDirectoryLines(
         currentOffice = null;
         stoppedAtAuthority = false;
         continue;
+      }
+      const combined =
+        /^([A-Za-z][A-Za-z.' -]{1,50}?\s+(?:Borough|Boro\.?|Township|Twp\.?|City))\s+(.+)$/iu.exec(
+          line,
+        );
+      if (combined?.[1] && combined[2]) {
+        const combinedUnit = parsePaMunicipalityHeading(combined[1]);
+        const suffix = words(combined[2]);
+        if (combinedUnit !== null && !PA_NON_ELECTED_OFFICE_RE.test(suffix)) {
+          const combinedOffice = normalizePaMunicipalOffice(suffix, combinedUnit.kind);
+          if (combinedOffice !== null) {
+            currentUnit = combinedUnit;
+            currentOffice = combinedOffice;
+            stoppedAtAuthority = false;
+            continue;
+          }
+          if (
+            /^(?:Officials?|Directory|Contacts?|Government|Municipal\s+Officials?)$/iu.test(suffix)
+          ) {
+            currentUnit = combinedUnit;
+            currentOffice = null;
+            stoppedAtAuthority = false;
+            continue;
+          }
+        }
       }
     }
 
@@ -915,6 +1009,10 @@ export function parsePaHuntingdonDirectoryLines(
 /**
  * Parses Lycoming County's one-municipality-per-page officials PDF
  * (`BoroughTownshipOfficials.pdf`, April 22, 2026).
+ * - Prints each official **name-first**: person name (or Vacant / County Treasurer), then term
+ *   end year, then the office line (including warded titles like `Council (2nd Ward)`). Buffers
+ *   the pending name/vacancy and closes it when its trailing office line arrives so no person is
+ *   ever assigned to the previous official's office.
  * - Covers boards of supervisors, councils, mayors, auditors, and tax collectors of 51 units.
  * - Excludes Williamsport (city absent from the borough/township list).
  * - Excludes County Treasurer tax-collector placeholders (25 municipalities).
@@ -928,15 +1026,87 @@ export function parsePaLycomingDirectoryLines(
   const rows: DirectoryRow[] = [];
   const seen = new Set<string>();
   let currentUnit: { readonly name: string; readonly kind: DirectoryUnitKind } | null = null;
-  let currentOffice: { readonly officeTitle: string; readonly bodyName: string | null } | null =
-    null;
-  let inExcluded = false;
+  type PendingEntry = {
+    readonly rawName: string;
+    readonly vacant: boolean;
+    readonly excludedName: boolean;
+    termEnd: string | null;
+    electionYears: readonly number[];
+  };
+  let pending: PendingEntry | null = null;
+
+  const emitPendingForOffice = (
+    unit: { readonly name: string; readonly kind: DirectoryUnitKind },
+    entry: PendingEntry,
+    office: { readonly officeTitle: string; readonly bodyName: string | null },
+    officeRaw: string,
+    extraYears: readonly number[] = [],
+  ): void => {
+    if (entry.excludedName) return;
+    const termEnd = entry.termEnd ?? (extraYears[0] !== undefined ? String(extraYears[0]) : null);
+    const electionYears =
+      entry.electionYears.length > 0
+        ? entry.electionYears
+        : extraYears[1] !== undefined
+          ? [extraYears[1]]
+          : [];
+    const seat = extractSeatOrWard(officeRaw);
+    if (entry.vacant) {
+      pushPaRow(rows, seen, ctx, {
+        unitName: unit.name,
+        unitKind: unit.kind,
+        officeTitle: office.officeTitle,
+        bodyName: office.bodyName,
+        seat,
+        holder: null,
+        vacant: true,
+        termEnd,
+        electionYears,
+        quote: `${unit.name} ${unit.kind} | ${office.officeTitle} | Vacant${termEnd ? ` | ${termEnd}` : ''}`,
+      });
+      return;
+    }
+    const holder = parsePaCountyPerson(entry.rawName);
+    if (holder === null) return;
+    pushPaRow(rows, seen, ctx, {
+      unitName: unit.name,
+      unitKind: unit.kind,
+      officeTitle: office.officeTitle,
+      bodyName: office.bodyName,
+      seat,
+      holder,
+      termEnd,
+      electionYears,
+      quote: `${unit.name} ${unit.kind} | ${office.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
+    });
+  };
+
+  const buildPending = (raw: string, years: readonly number[]): PendingEntry | null => {
+    const termEnd = years[0] !== undefined ? String(years[0]) : null;
+    const electionYears = years[1] !== undefined ? [years[1]] : [];
+    if (PA_COUNTY_TREASURER_RE.test(raw) || PA_FIRM_OR_CPA_RE.test(raw)) {
+      return { rawName: '', vacant: false, excludedName: true, termEnd, electionYears };
+    }
+    const cleanName = stripPaContact(raw.replace(/\b20\d{2}\b/gu, '').replace(/[()]/gu, ''));
+    if (PA_VACANT_RE.test(cleanName)) {
+      return { rawName: '', vacant: true, excludedName: false, termEnd, electionYears };
+    }
+    if (cleanName === '' || parsePaCountyPerson(cleanName) === null) return null;
+    return { rawName: cleanName, vacant: false, excludedName: false, termEnd, electionYears };
+  };
 
   for (const rawLine of lines) {
     const line = words(rawLine);
-    if (line === '' || /^(?:Page\s+\d|Lycoming\s+County|Voter\s+Services)/iu.test(line)) continue;
+    if (
+      line === '' ||
+      /^(?:Page\s+\d|Lycoming\s+County|Voter\s+Services|Borough\s*(?:&|and)\s*Township\s+Officials|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d{2}|As\s+of\b|Updated\b)/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
 
-    // Skip street/city/phone lines.
+    // Skip street/city/phone lines without disturbing a buffered pending person.
     if (
       /^(?:\d{1,5}\s+[A-Za-z]|P\.?\s*O\.?\s*Box\b|R\.?\s*D\.?\s*#?\d|R\.?\s*R\.?\s*#?\d|\(?\d{3}\)?[\s.-]?\d{3}|[A-Za-z .'-]+,\s*PA\s+\d{5})/iu.test(
         line,
@@ -947,176 +1117,177 @@ export function parsePaLycomingDirectoryLines(
 
     const unitHeading = parsePaMunicipalityHeading(line);
     if (unitHeading !== null) {
+      pending = null;
       // Williamsport is a city and is not part of the Lycoming borough/township roster.
       if (unitHeading.kind === 'city' || /^williamsport$/iu.test(unitHeading.name)) {
         currentUnit = null;
-        currentOffice = null;
         continue;
       }
       currentUnit = unitHeading;
-      currentOffice = null;
-      inExcluded = false;
       continue;
     }
 
     if (currentUnit === null) continue;
 
-    if (PA_NON_ELECTED_OFFICE_RE.test(line)) {
-      inExcluded = true;
-      currentOffice = null;
-      continue;
-    }
-
-    // Tabular or multi-space row: "Office | Name (or Vacant) | TermEnd [| NextBallot]"
+    // 1. Tabular / multi-space single-line row: supports both name-first ("Name\t2029\tOffice")
+    //    and explicit self-contained office-first ("Office\tName\t2029") without ever carrying an
+    //    office forward onto subsequent lines.
     const cols = rawLine
       .split(/\t|\s{2,}/u)
       .map((c) => words(c))
       .filter((c) => c !== '');
-
     if (cols.length >= 2) {
-      const col0Office = normalizePaMunicipalOffice(cols[0] ?? '', currentUnit.kind);
-      if (col0Office !== null) {
-        currentOffice = col0Office;
-        inExcluded = false;
+      const lastCol = cols[cols.length - 1] ?? '';
+      const lastNonElected = PA_NON_ELECTED_OFFICE_RE.test(lastCol);
+      const lastOffice = lastNonElected
+        ? null
+        : normalizePaMunicipalOffice(lastCol, currentUnit.kind);
+      if (lastNonElected) {
+        pending = null;
+        continue;
       }
-      if (inExcluded || currentOffice === null) continue;
-
-      const startIdx = col0Office !== null ? 1 : 0;
-      const nameCell = cols[startIdx] ?? '';
-      const tail = cols.slice(startIdx + 1).join(' ');
-      const years = [...`${nameCell} ${tail}`.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
-      const termEnd = years[0] !== undefined ? String(years[0]) : null;
-      const electionYears = years[1] !== undefined ? [years[1]] : [];
-
-      if (PA_COUNTY_TREASURER_RE.test(nameCell) || PA_FIRM_OR_CPA_RE.test(nameCell)) continue;
-
-      const cleanName = stripPaContact(nameCell.replace(/\b20\d{2}\b/gu, ''));
-      if (cleanName === '' || PA_VACANT_RE.test(cleanName)) {
-        pushPaRow(rows, seen, ctx, {
-          unitName: currentUnit.name,
-          unitKind: currentUnit.kind,
-          officeTitle: currentOffice.officeTitle,
-          bodyName: currentOffice.bodyName,
-          seat: extractSeatOrWard(cols[0] ?? ''),
-          holder: null,
-          vacant: true,
-          termEnd,
-          electionYears,
-          quote: `${currentUnit.name} ${currentUnit.kind} | ${currentOffice.officeTitle} | Vacant${termEnd ? ` | ${termEnd}` : ''}`,
-        });
+      if (lastOffice !== null) {
+        const leftText = cols.slice(0, -1).join(' ');
+        const years = [...leftText.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+        const entry = buildPending(cols[0] ?? '', years);
+        if (entry !== null) {
+          emitPendingForOffice(currentUnit, entry, lastOffice, lastCol, years);
+        } else if (pending !== null) {
+          emitPendingForOffice(currentUnit, pending, lastOffice, lastCol, years);
+        }
+        pending = null;
         continue;
       }
 
-      const holder = parsePaCountyPerson(cleanName);
-      if (holder === null) continue;
-      pushPaRow(rows, seen, ctx, {
-        unitName: currentUnit.name,
-        unitKind: currentUnit.kind,
-        officeTitle: currentOffice.officeTitle,
-        bodyName: currentOffice.bodyName,
-        seat: extractSeatOrWard(cols[0] ?? ''),
-        holder,
-        termEnd,
-        electionYears,
-        quote: `${currentUnit.name} ${currentUnit.kind} | ${currentOffice.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
-      });
+      const firstCol = cols[0] ?? '';
+      if (PA_NON_ELECTED_OFFICE_RE.test(firstCol)) {
+        pending = null;
+        continue;
+      }
+      const firstOffice = normalizePaMunicipalOffice(firstCol, currentUnit.kind);
+      if (firstOffice !== null) {
+        const rest = cols.slice(1).join(' ');
+        const years = [...rest.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+        const entry = buildPending(cols[1] ?? '', years);
+        if (entry !== null) {
+          emitPendingForOffice(currentUnit, entry, firstOffice, firstCol, years);
+        }
+        pending = null;
+        continue;
+      }
+    }
+
+    // 2. Self-contained single-line "Name 2029 Office" (including "Council (2nd Ward)").
+    const inlineNameTermOffice = /^(.+?)\s+(20\d{2})(?:\s+(20\d{2}))?\s+(.+)$/u.exec(line);
+    if (inlineNameTermOffice?.[1] && inlineNameTermOffice[2] && inlineNameTermOffice[4]) {
+      const rightOfficeRaw = words(inlineNameTermOffice[4]);
+      if (PA_NON_ELECTED_OFFICE_RE.test(rightOfficeRaw)) {
+        pending = null;
+        continue;
+      }
+      const rightOffice = normalizePaMunicipalOffice(rightOfficeRaw, currentUnit.kind);
+      if (rightOffice !== null) {
+        const years = [
+          Number(inlineNameTermOffice[2]),
+          ...(inlineNameTermOffice[3] ? [Number(inlineNameTermOffice[3])] : []),
+        ];
+        const entry = buildPending(inlineNameTermOffice[1], years);
+        if (entry !== null) {
+          emitPendingForOffice(currentUnit, entry, rightOffice, rightOfficeRaw, years);
+        }
+        pending = null;
+        continue;
+      }
+    }
+
+    // 3. Term + office on one line closing a buffered pending person: "2029 Council (2nd Ward)".
+    const termThenOffice = /^(?:Term\s+Ends?\s*:?\s*)?(20\d{2})(?:\s+(20\d{2}))?\s+(.+)$/iu.exec(
+      line,
+    );
+    if (termThenOffice?.[1] && termThenOffice[3]) {
+      const rightOfficeRaw = words(termThenOffice[3]);
+      if (PA_NON_ELECTED_OFFICE_RE.test(rightOfficeRaw)) {
+        pending = null;
+        continue;
+      }
+      const rightOffice = normalizePaMunicipalOffice(rightOfficeRaw, currentUnit.kind);
+      if (rightOffice !== null) {
+        const years = [
+          Number(termThenOffice[1]),
+          ...(termThenOffice[2] ? [Number(termThenOffice[2])] : []),
+        ];
+        if (pending !== null) {
+          emitPendingForOffice(currentUnit, pending, rightOffice, rightOfficeRaw, years);
+        }
+        pending = null;
+        continue;
+      }
+    }
+
+    // 4. Bare term-year line attached to the currently pending person (e.g. "2029" or "Term: 2029").
+    const bareYear =
+      /^(?:(?:Term(?:\s+Ends?)?|Expires?)\s*:?\s*)?(20\d{2})(?:\s*[-–/]\s*(20\d{2}))?$/iu.exec(
+        line,
+      );
+    if (bareYear?.[1]) {
+      if (pending !== null) {
+        pending.termEnd = bareYear[1];
+        if (bareYear[2] !== undefined) {
+          pending.electionYears = [Number(bareYear[2])];
+        }
+      }
       continue;
     }
 
-    // Single-column heading or inline "Office: Name (2029)"
-    const colon = /^([A-Za-z /&-]+?)\s*:\s*(.*)$/u.exec(line);
-    if (colon?.[1]) {
+    // 5. Non-elected office line discards any pending person (e.g. Secretary, Solicitor, Manager).
+    if (PA_NON_ELECTED_OFFICE_RE.test(line)) {
+      pending = null;
+      continue;
+    }
+
+    // 6. Elected office line closes the pending person and NEVER becomes a sticky heading.
+    const officeWithoutTrailingYear = words(
+      line.replace(/\s+\b20\d{2}\b(?:\s+\b20\d{2}\b)?$/u, ''),
+    );
+    const closingOffice = normalizePaMunicipalOffice(officeWithoutTrailingYear, currentUnit.kind);
+    if (closingOffice !== null) {
+      if (pending !== null) {
+        const trailingYears = [...line.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+        emitPendingForOffice(
+          currentUnit,
+          pending,
+          closingOffice,
+          officeWithoutTrailingYear,
+          trailingYears,
+        );
+      }
+      pending = null;
+      continue;
+    }
+
+    // 7. Single-line "Office: Name (2029)" does not bleed onto following lines.
+    const colon = /^([A-Za-z0-9 ()/&-]+?)\s*:\s*(.+)$/u.exec(line);
+    if (colon?.[1] && colon[2]) {
       const mapped = normalizePaMunicipalOffice(colon[1], currentUnit.kind);
       if (mapped !== null) {
-        currentOffice = mapped;
-        inExcluded = false;
-        const rhs = words(colon[2] ?? '');
-        if (rhs !== '') {
-          if (PA_COUNTY_TREASURER_RE.test(rhs) || PA_FIRM_OR_CPA_RE.test(rhs)) continue;
-          const years = [...rhs.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
-          const termEnd = years[0] !== undefined ? String(years[0]) : null;
-          const electionYears = years[1] !== undefined ? [years[1]] : [];
-          const cleanName = stripPaContact(rhs.replace(/\b20\d{2}\b/gu, '').replace(/[()]/gu, ''));
-          if (cleanName === '' || PA_VACANT_RE.test(cleanName)) {
-            pushPaRow(rows, seen, ctx, {
-              unitName: currentUnit.name,
-              unitKind: currentUnit.kind,
-              officeTitle: mapped.officeTitle,
-              bodyName: mapped.bodyName,
-              seat: extractSeatOrWard(colon[1]),
-              holder: null,
-              vacant: true,
-              termEnd,
-              electionYears,
-              quote: `${currentUnit.name} ${currentUnit.kind} | ${mapped.officeTitle} | Vacant${termEnd ? ` | ${termEnd}` : ''}`,
-            });
-          } else {
-            const holder = parsePaCountyPerson(cleanName);
-            if (holder !== null) {
-              pushPaRow(rows, seen, ctx, {
-                unitName: currentUnit.name,
-                unitKind: currentUnit.kind,
-                officeTitle: mapped.officeTitle,
-                bodyName: mapped.bodyName,
-                seat: extractSeatOrWard(colon[1]),
-                holder,
-                termEnd,
-                electionYears,
-                quote: `${currentUnit.name} ${currentUnit.kind} | ${mapped.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
-              });
-            }
-          }
+        const rhs = words(colon[2]);
+        const years = [...rhs.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+        const entry = buildPending(rhs, years);
+        if (entry !== null) {
+          emitPendingForOffice(currentUnit, entry, mapped, colon[1], years);
         }
+        pending = null;
         continue;
       }
     }
 
-    const headingOffice = normalizePaMunicipalOffice(line, currentUnit.kind);
-    if (headingOffice !== null) {
-      currentOffice = headingOffice;
-      inExcluded = false;
-      continue;
+    // 8. Otherwise, buffer this line as the pending person / Vacant / County Treasurer awaiting
+    //    its term year and trailing office line.
+    const lineYears = [...line.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
+    const nextPending = buildPending(line, lineYears);
+    if (nextPending !== null) {
+      pending = nextPending;
     }
-
-    if (inExcluded || currentOffice === null) continue;
-    if (PA_COUNTY_TREASURER_RE.test(line) || PA_FIRM_OR_CPA_RE.test(line)) continue;
-
-    const years = [...line.matchAll(/\b(20\d{2})\b/gu)].map((m) => Number(m[1]));
-    const termEnd = years[0] !== undefined ? String(years[0]) : null;
-    const electionYears = years[1] !== undefined ? [years[1]] : [];
-    const cleanName = stripPaContact(line.replace(/\b20\d{2}\b/gu, '').replace(/[()]/gu, ''));
-
-    if (cleanName === '' || PA_VACANT_RE.test(cleanName)) {
-      if (PA_VACANT_RE.test(cleanName) || termEnd !== null) {
-        pushPaRow(rows, seen, ctx, {
-          unitName: currentUnit.name,
-          unitKind: currentUnit.kind,
-          officeTitle: currentOffice.officeTitle,
-          bodyName: currentOffice.bodyName,
-          seat: null,
-          holder: null,
-          vacant: true,
-          termEnd,
-          electionYears,
-          quote: `${currentUnit.name} ${currentUnit.kind} | ${currentOffice.officeTitle} | Vacant${termEnd ? ` | ${termEnd}` : ''}`,
-        });
-      }
-      continue;
-    }
-
-    const holder = parsePaCountyPerson(cleanName);
-    if (holder === null) continue;
-    pushPaRow(rows, seen, ctx, {
-      unitName: currentUnit.name,
-      unitKind: currentUnit.kind,
-      officeTitle: currentOffice.officeTitle,
-      bodyName: currentOffice.bodyName,
-      seat: null,
-      holder,
-      termEnd,
-      electionYears,
-      quote: `${currentUnit.name} ${currentUnit.kind} | ${currentOffice.officeTitle} | ${holder.full}${termEnd ? ` | ${termEnd}` : ''}`,
-    });
   }
 
   return rows;
@@ -1244,7 +1415,9 @@ export function parsePaCentreAuditorsLines(
     const line = words(rawLine);
     if (line === '' || /^Page\s+\d/iu.test(line)) continue;
 
-    const unitHeading = parsePaMunicipalityHeading(line);
+    const unitHeading = parsePaMunicipalityHeading(
+      line.replace(/\s+(?:COUNCIL|SUPERVISORS?)$/iu, ''),
+    );
     if (unitHeading !== null) {
       currentUnit = unitHeading;
       inAuditors = false;
@@ -1330,7 +1503,9 @@ export function parsePaDottedAuditorsLines(
     const line = words(rawLine);
     if (line === '' || /^Page\s+\d/iu.test(line)) continue;
 
-    const unitHeading = parsePaMunicipalityHeading(line);
+    const unitHeading = parsePaMunicipalityHeading(
+      line.replace(/\s+(?:COUNCIL|SUPERVISORS?)$/iu, ''),
+    );
     if (unitHeading !== null) {
       currentUnit = unitHeading;
       inAuditors = false;
@@ -1369,11 +1544,17 @@ export function parsePaDottedAuditorsLines(
       continue;
     }
 
-    const stripped = stripLeaderDots(line);
-    if (PA_FIRM_OR_CPA_RE.test(stripped)) continue;
-
-    const yearMatch = /\b(20\d{2})\b/u.exec(stripped);
+    // Extract any term year before cutting everything after dot/ellipsis leaders (where Lebanon
+    // and Beaver place private addresses and phone numbers).
+    const lineWithoutZip = line.replace(/\bPA\s+\d{5}(?:-\d{4})?\b/giu, ' ');
+    const yearMatch = /\b(20\d{2})\b/u.exec(lineWithoutZip);
     const termEnd = yearMatch?.[1] ?? null;
+    const beforeDots = words(
+      lineWithoutZip.replace(/[.\u2026]{2,}.*$/u, '').replace(/\u2026+.*$/u, ''),
+    );
+    const stripped = beforeDots !== '' ? beforeDots : stripLeaderDots(lineWithoutZip);
+    if (PA_FIRM_OR_CPA_RE.test(stripped) || PA_FIRM_OR_CPA_RE.test(line)) continue;
+
     const withoutYear = stripPaContact(
       stripped
         .replace(/\b(?:Term\s+Ends?|Exp(?:ires?)?)\b[:\s]*/giu, '')

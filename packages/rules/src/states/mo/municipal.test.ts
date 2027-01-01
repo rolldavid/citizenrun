@@ -21,6 +21,11 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  MO_CITY_BLACK_JACK,
+  MO_CITY_CHILLICOTHE,
+  MO_CITY_ELLISVILLE,
+  MO_CITY_FERGUSON,
+  MO_CITY_JACKSON,
   MO_CITY_KANSAS_CITY,
   MO_CITY_RAYMORE,
   MO_CITY_SPRINGFIELD,
@@ -32,6 +37,8 @@ import {
   MO_MUNI_STL_PRESIDENT,
   MO_MUNI_TOWNSHIP,
   generalMunicipalElectionDay,
+  moMayorCycleFromCertifiedVote,
+  moMayorUnknownYearNote,
   moMunicipalPart,
   secondFridayBefore,
   tuesdayBefore,
@@ -247,16 +254,129 @@ describe('Missouri municipal family', () => {
     expect(writeIn?.closesOn.citation.citation).toBe('RSMo 115.453(4)');
   });
 
-  it('cities and villages elect every April; townships in odd years', () => {
-    for (const target of [VILLAGE, COUNCIL, MAYOR]) {
+  it('multi-seat councils and villages elect every April; townships in odd years; unanchored mayors emit no fabricated race', () => {
+    for (const target of [VILLAGE, COUNCIL]) {
       expect(contestsOf(target, 2026)).toEqual([['2026-04-07', 'general', null]]);
+      expect(contestsOf(target, 2027)).toEqual([['2027-04-06', 'general', null]]);
       expect(contestsOf(target, 2028)).toEqual([['2028-04-04', 'general', null]]);
     }
+    // Single-seat city mayors without a verified notice or prior-vote cycle do not emit fabricated
+    // annual April elections.
+    expect(contestsOf(MAYOR, 2026)).toEqual([]);
+    expect(contestsOf(MAYOR, 2027)).toEqual([]);
+    expect(contestsOf(MAYOR, 2028)).toEqual([]);
+    expect(moMayorUnknownYearNote(2027)).toContain('every two or four years');
+    expect(moMayorUnknownYearNote(2027)).toContain('ask the city clerk whether 2027 is the year');
+
     for (const target of [TRUSTEE, CLERK, BOARD]) {
       expect(contestsOf(target, 2025)).toEqual([['2025-04-08', 'general', null]]);
       expect(contestsOf(target, 2026)).toEqual([]);
       expect(contestsOf(target, 2029)).toEqual([['2029-04-03', 'general', null]]);
     }
+  });
+
+  it('single-seat city mayors emit April 2027 and Jan 5 17:00 only when proven by a city notice or certified prior vote', () => {
+    // Verified 2027 city notices: Black Jack, Jackson, Chillicothe have a mayor race on April 6, 2027
+    // with the statutory Jan 5, 2027 17:00 closing deadline preserved.
+    for (const [label, key] of [
+      ['Black Jack', MO_CITY_BLACK_JACK],
+      ['Jackson', MO_CITY_JACKSON],
+      ['Chillicothe', MO_CITY_CHILLICOTHE],
+    ] as const) {
+      const mayor = office({ ...MUNICIPAL_OFFICES.cityMayor, jurisdictionKey: key });
+      const contests2027 = rules.contests({ office: mayor, year: 2027 });
+      expect(
+        contests2027.map((c) => [c.date, c.kind, c.party]),
+        label,
+      ).toEqual([['2027-04-06', 'general', null]]);
+      const [declaration] = tracksOf(mayor, april('2027-04-06'));
+      expect(
+        [declaration?.opensOn?.value, declaration?.closesOn.value, declaration?.closesTime?.value],
+        label,
+      ).toEqual(['2026-12-15', '2027-01-05', '17:00']);
+      // Off-years without a derived cycle stay empty.
+      expect(contestsOf(mayor, 2028), label).toEqual([]);
+    }
+
+    // Cities whose mayor is NOT on the April 2027 ballot (Gladstone, Ellisville, Ferguson) emit no
+    // April 2027 mayor contest.
+    for (const [label, key] of [
+      ['Gladstone', 'census:168821'],
+      ['Ellisville', MO_CITY_ELLISVILLE],
+      ['Ferguson', MO_CITY_FERGUSON],
+    ] as const) {
+      const mayor = office({ ...MUNICIPAL_OFFICES.cityMayor, jurisdictionKey: key });
+      expect(contestsOf(mayor, 2027), label).toEqual([]);
+      // Their multi-seat staggered councils still elect in April 2027.
+      const council = office({ ...MUNICIPAL_OFFICES.cityCouncil, jurisdictionKey: key });
+      expect(contestsOf(council, 2027), `${label} council`).toEqual([
+        ['2027-04-06', 'general', null],
+      ]);
+    }
+
+    // Certified April 2025 result with a 2-year term proves April 6, 2027 (and Jan 5 17:00 close).
+    const twoYearFrom2025 = moMayorCycleFromCertifiedVote({
+      electionDate: '2025-04-08',
+      termYears: 2,
+      sourceUrl: 'https://www.sos.mo.gov/elections/2025-certified-results',
+    });
+    expect(twoYearFrom2025).not.toBeNull();
+    const mayor2Yr = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      derivedCycle: twoYearFrom2025,
+    });
+    expect(contestsOf(mayor2Yr, 2026)).toEqual([]);
+    expect(contestsOf(mayor2Yr, 2027)).toEqual([['2027-04-06', 'general', null]]);
+    expect(contestsOf(mayor2Yr, 2028)).toEqual([]);
+    expect(contestsOf(mayor2Yr, 2029)).toEqual([['2029-04-03', 'general', null]]);
+    const [mayor2YrTrack] = tracksOf(mayor2Yr, april('2027-04-06'));
+    expect([mayor2YrTrack?.closesOn.value, mayor2YrTrack?.closesTime?.value]).toEqual([
+      '2027-01-05',
+      '17:00',
+    ]);
+
+    // Certified April 2025 result with a 4-year term skips 2027 and emits 2029.
+    const fourYearFrom2025 = moMayorCycleFromCertifiedVote({
+      electionDate: '2025-04-08',
+      termYears: 4,
+      sourceUrl: 'https://www.sos.mo.gov/elections/2025-certified-results',
+    });
+    const mayor4Yr = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      derivedCycle: fourYearFrom2025,
+    });
+    expect(contestsOf(mayor4Yr, 2027)).toEqual([]);
+    expect(contestsOf(mayor4Yr, 2029)).toEqual([['2029-04-03', 'general', null]]);
+
+    // Certified April 2026 result with a 2-year term skips 2027 and emits 2028.
+    const twoYearFrom2026 = moMayorCycleFromCertifiedVote({
+      electionDate: '2026-04-07',
+      termYears: 2,
+      sourceUrl: 'https://www.sos.mo.gov/elections/2026-certified-results',
+    });
+    const mayorEven = office({
+      ...MUNICIPAL_OFFICES.cityMayor,
+      derivedCycle: twoYearFrom2026,
+    });
+    expect(contestsOf(mayorEven, 2026)).toEqual([['2026-04-07', 'general', null]]);
+    expect(contestsOf(mayorEven, 2027)).toEqual([]);
+    expect(contestsOf(mayorEven, 2028)).toEqual([['2028-04-04', 'general', null]]);
+
+    // Rejects non-April-election dates or non-HTTPS URLs.
+    expect(
+      moMayorCycleFromCertifiedVote({
+        electionDate: '2025-04-01',
+        termYears: 2,
+        sourceUrl: 'https://www.sos.mo.gov/elections/2025-certified-results',
+      }),
+    ).toBeNull();
+    expect(
+      moMayorCycleFromCertifiedVote({
+        electionDate: '2025-04-08',
+        termYears: 2,
+        sourceUrl: 'http://www.sos.mo.gov/elections/2025-certified-results',
+      }),
+    ).toBeNull();
   });
 
   it('the City of St. Louis elects after a March primary, every fourth odd year', () => {

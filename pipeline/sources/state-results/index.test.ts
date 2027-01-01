@@ -33,6 +33,7 @@ import {
   certifiedOf,
   dueUntilCertified,
   isArchivedDate,
+  latestArchivedBallotCertificationDate,
   runStateResults,
   stillUncertified,
   yearCounts,
@@ -910,6 +911,309 @@ describe('certifiedOf', () => {
         state: 'CO',
       }),
     ).toBe(true);
+  });
+
+  it('borrows archivedCertification from other same-ballot offices of the same kind for schedule-less offices, excluding primaries and no-borrow states', () => {
+    const mayorContest = {
+      officeSlug: 'nc-sample-town-mayor',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    const councilContest = {
+      officeSlug: 'nc-sample-town-council',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    const boardContest = {
+      officeSlug: 'nc-sample-county-board',
+      kind: 'general' as const,
+      party: null,
+      electionKey: null,
+    };
+    const archivedCert = (c: { readonly officeSlug: string; readonly kind: string }) => {
+      if (c.kind !== 'general') return null;
+      if (c.officeSlug === councilContest.officeSlug) return '2025-11-14';
+      if (c.officeSlug === boardContest.officeSlug) return '2025-11-18';
+      return null;
+    };
+    const ballot = [mayorContest, councilContest, boardContest];
+    expect(
+      latestArchivedBallotCertificationDate('2025-11-04', 'general', ballot, archivedCert),
+    ).toBe('2025-11-18');
+    expect(
+      latestArchivedBallotCertificationDate('2025-11-04', 'general_runoff', ballot, archivedCert),
+    ).toBeNull();
+    expect(
+      latestArchivedBallotCertificationDate('2025-11-04', 'primary', ballot, archivedCert),
+    ).toBeNull();
+
+    // Before the latest archived same-ballot certification day (2025-11-18): NOT certified.
+    expect(
+      certifiedOf({
+        today: '2027-01-01',
+        contest: mayorContest,
+        date: '2025-11-04',
+        fetchedAt: '2025-11-15T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: archivedCert,
+        state: 'NC',
+        sameBallotContests: ballot,
+      }),
+    ).toBe(false);
+
+    // After the latest archived same-ballot certification day (2025-11-18): certified even with an
+    // empty stage-4 certification map (> 400 days old).
+    expect(
+      certifiedOf({
+        today: '2027-01-01',
+        contest: mayorContest,
+        date: '2025-11-04',
+        fetchedAt: '2025-12-01T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map(),
+        archivedCertification: archivedCert,
+        state: 'NC',
+        sameBallotContests: ballot,
+      }),
+    ).toBe(true);
+
+    // Primaries stay out of same-ballot borrowing even if another contest on the date has a date.
+    expect(
+      certifiedOf({
+        today: '2027-01-01',
+        contest: {
+          officeSlug: 'nc-sample-town-mayor',
+          kind: 'primary',
+          party: 'Democratic',
+          electionKey: null,
+        },
+        date: '2025-11-04',
+        fetchedAt: '2025-12-01T12:00:00.000Z',
+        certifiedStated: false,
+        certification: new Map([['nc-sample-town-council|2025-11-04|general|', '2025-11-14']]),
+        archivedCertification: archivedCert,
+        state: 'NC',
+        sameBallotContests: ballot,
+      }),
+    ).toBe(false);
+
+    // The five no-borrow states stay uncertified without a direct statutory certification date.
+    for (const excluded of ['AK', 'AR', 'CO', 'CT', 'ID']) {
+      expect(
+        certifiedOf({
+          today: '2027-01-01',
+          contest: {
+            officeSlug: `${excluded.toLowerCase()}-unscheduled-mayor`,
+            kind: 'general',
+            party: null,
+            electionKey: null,
+          },
+          date: '2025-11-04',
+          fetchedAt: '2025-12-01T12:00:00.000Z',
+          certifiedStated: false,
+          certification: new Map(),
+          archivedCertification: (c) =>
+            c.officeSlug === `${excluded.toLowerCase()}-scheduled-council` ? '2025-11-14' : null,
+          state: excluded,
+          sameBallotContests: [
+            {
+              officeSlug: `${excluded.toLowerCase()}-scheduled-council`,
+              kind: 'general',
+              party: null,
+            },
+          ],
+        }),
+        excluded,
+      ).toBe(false);
+    }
+  });
+
+  it('certifies unscheduled NC mayors on an archived 2025-11-04 export via same-ballot scheduled councils while keeping uncertified copies unseated', async () => {
+    const unitKey = 'census:110034';
+    const districtKey = 'tiger:place:3730260';
+    const mayorSlug = 'nc-sample-town-mayor';
+    const councilSlug = 'nc-sample-town-council';
+
+    const ncInventory: InventoryResolveContext = {
+      rules: [
+        {
+          state: 'NC',
+          source: 'nc-enrs',
+          office_pattern: '^(?<unit>.+) TOWN MAYOR$',
+          office_type_id: 'mayor',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['town'],
+          district_from: 'none',
+          title: 'Mayor',
+        },
+        {
+          state: 'NC',
+          source: 'nc-enrs',
+          office_pattern: '^(?<unit>.+) TOWN COUNCIL$',
+          office_type_id: 'city-council',
+          unit_kind: 'city',
+          unit_from: 'unit',
+          strip_words: ['town'],
+          district_from: 'none',
+          title: 'Town Council',
+        },
+      ],
+      units: [
+        {
+          key: unitKey,
+          kind: 'city',
+          name: 'Sample town',
+          folded: foldUnitName('Sample town', []),
+          countyGeoids: ['37001'],
+          active: true,
+        },
+      ],
+      offices: [
+        {
+          slug: mayorSlug,
+          identity: `${unitKey}|mayor|${districtKey}`,
+          jurisdiction_key: unitKey,
+          office_type_id: 'mayor',
+          district_key: districtKey,
+          title: 'Mayor',
+        },
+        {
+          slug: councilSlug,
+          identity: `${unitKey}|city-council|${districtKey}`,
+          jurisdiction_key: unitKey,
+          office_type_id: 'city-council',
+          district_key: districtKey,
+          title: 'Town Council',
+        },
+      ],
+    };
+
+    const runWith = async (unofficial: boolean, fetchedAt = '2025-12-01T12:00:00.000Z') => {
+      const bucket = createMemoryBucket();
+      const ctx = createRunContext({
+        env: ENV,
+        now: new Date('2027-01-01T12:00:00.000Z'),
+        bucket,
+        fetcher: NO_FETCHER,
+        log: captureLogger().log,
+      });
+      const objectKey = exportKey(
+        { id: 'nc-enrs', state: 'NC' },
+        '2025-11-04',
+        fetchedAt.slice(0, 10),
+        'results.csv',
+      );
+      const payload = Buffer.from('placeholder', 'utf8');
+      const written = await bucket.putBytes(objectKey, payload, 'text/csv');
+      await bucket.putJson(
+        `${objectKey}.json`,
+        {
+          url: 'https://example.test/nc/2025-11-04.csv',
+          fetched_at: fetchedAt,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+
+      const sourceItem: StateResultsSource = {
+        id: 'nc-enrs',
+        state: 'NC',
+        status: 'export',
+        resolver: 'inventory',
+        parserVersion: 1,
+        ...(unofficial ? { unofficial: true } : {}),
+        listDates: () => Promise.resolve(['2025-11-04']),
+        fetchDate: () => Promise.resolve(null),
+        parse: () =>
+          Promise.resolve([
+            {
+              contestName: 'SAMPLE TOWN MAYOR',
+              jurisdictionText: 'Sample',
+              districtText: null,
+              partyText: null,
+              electionLabel: '2025 Municipal General',
+              magnitude: 1,
+              writeInTotal: 0,
+              candidates: [
+                { name: 'ALEX SAMPLE', partyText: null, votes: 420, writeIn: false },
+                { name: 'JORDAN EXAMPLE', partyText: null, votes: 310, writeIn: false },
+              ],
+            },
+            {
+              contestName: 'SAMPLE TOWN COUNCIL',
+              jurisdictionText: 'Sample',
+              districtText: null,
+              partyText: null,
+              electionLabel: '2025 Municipal General',
+              magnitude: 1,
+              writeInTotal: 0,
+              candidates: [
+                { name: 'MORGAN FICTION', partyText: null, votes: 410, writeIn: false },
+                { name: 'CASEY PLACEHOLDER', partyText: null, votes: 295, writeIn: false },
+              ],
+            },
+          ]),
+      };
+
+      return runStateResults(ctx, 'NC', {
+        parseContext: {
+          state: 'NC',
+          today: ctx.today,
+          checkedAt: ctx.now.toISOString(),
+          jurisdictions: [],
+          districts: [],
+          offices: [
+            {
+              slug: mayorSlug,
+              title: 'Mayor',
+              jurisdictionKey: unitKey,
+              districtKey,
+              officeTypeId: 'mayor',
+              seats: 1,
+              placeholder: false,
+            },
+            {
+              slug: councilSlug,
+              title: 'Town Council',
+              jurisdictionKey: unitKey,
+              districtKey,
+              officeTypeId: 'city-council',
+              seats: 1,
+              placeholder: false,
+            },
+          ],
+          elections: [],
+          tracks: [],
+          officeholders: [],
+        },
+        certificationByElectionKey: new Map(),
+        inventory: ncInventory,
+        sources: [sourceItem],
+        history: { fromYear: 2025 },
+        archivedCertification: (c) => (c.officeSlug === councilSlug ? '2025-11-14' : null),
+      });
+    };
+
+    const certifiedRun = await runWith(false);
+    const byOffice = new Map(certifiedRun.rows.map((r) => [r.office_key, r]));
+    expect(byOffice.get(councilSlug)?.certified).toBe(true);
+    expect(byOffice.get(mayorSlug)?.certified).toBe(true);
+    expect(byOffice.get(mayorSlug)?.candidates?.find((c) => c.winner)?.name).toBe('ALEX SAMPLE');
+
+    // Pre-canvass fetch stays uncertified even when today > canvass day.
+    const preCanvass = await runWith(false, '2025-11-10T12:00:00.000Z');
+    expect(preCanvass.rows.find((r) => r.office_key === mayorSlug)?.certified).toBe(false);
+
+    // Unofficial source never certifies.
+    const unofficial = await runWith(true);
+    expect(unofficial.rows.find((r) => r.office_key === mayorSlug)?.certified).toBe(false);
   });
 });
 

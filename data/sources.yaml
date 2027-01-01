@@ -4425,7 +4425,7 @@
   notes: 'HTTP 503 from a local run on 2026-12-09 ("The service is unavailable.", no challenge page, robots.txt answered the same); not tried from CI yet. The site notice of clerk.house.gov could not be read for the same reason; the terms given are those of www.house.gov, which say government-produced materials on that site are not copyright protected.'
   fetch_class: adapter
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
   mode: http
   mode_reason: server_error
 
@@ -4459,7 +4459,7 @@
     - roll_call_vote/tie_breaker/by_whom
     - roll_call_vote/tie_breaker/tie_breaker_vote
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: senate-list
   kind: dataset
@@ -4483,7 +4483,7 @@
     - vote_summary/votes/vote/vote_number
     - vote_summary/votes/vote/vote_date
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: federal-register-eo
   kind: dataset
@@ -4624,7 +4624,7 @@
     - billStatus/bill/latestAction/actionDate
     - billStatus/bill/latestAction/text
   cadence: intraday
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: govinfo-bills
   kind: dataset
@@ -4642,7 +4642,7 @@
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   cadence: daily
-  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1,7,13,19 * * *' }
 
 - id: openstates-dump
   kind: dataset

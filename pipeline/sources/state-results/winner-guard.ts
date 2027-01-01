@@ -6,6 +6,7 @@
 export const REPEATED_WINNER_THRESHOLD = 3;
 
 const DIGIT_RE = /\d/u;
+const LETTER_RE = /\p{L}/u;
 const HASH_RE = /#/u;
 const PRECINCT_WORD_RE = /\bprecincts?\b/iu;
 const DECLINED_OR_RESIGNED_RE = /\b(?:declined|resigned)\b/iu;
@@ -14,7 +15,7 @@ const PAGE_FURNITURE_RE =
   /^(?:contest\s+totals?|total\s+votes(?:\s+cast)?|cast\s+votes|summary\s+results?\s+report|election\s+summary(?:\s+report)?|official\s+(?:results?|canvass|summary|final|election\s+results?)|certified\s+(?:official|final|canvass|results?)|statement\s+of\s+votes\s+cast|page\s+\d+(?:\s+of\s+\d+)?|run\s+(?:date|time).*|printed\s+on.*|report\s+generated.*|registered\s+voters|ballots?\s+cast|times\s+(?:cast|counted|blanked)|voter\s+turnout|turnout|precincts?\s+(?:reported|reporting|counted)|electionware|dominion\s+voting.*|hart\s+intercivic.*|verity\b.*|statistics\b.*)$/iu;
 
 export type SuspiciousWinnerReason =
-  'digit' | 'hash' | 'precinct' | 'page_furniture' | 'declined_or_resigned';
+  'digit' | 'hash' | 'precinct' | 'page_furniture' | 'declined_or_resigned' | 'no_letters';
 
 /** Normalizes a candidate name for cross-contest repetition checks within one file. */
 export function normalizeWinnerKey(name: string): string {
@@ -30,7 +31,7 @@ export function isPageFurnitureName(name: string): boolean {
 /**
  * Returns why a winning candidate name must be refused, or `null` when it passes name-level checks.
  * Refuses any name containing a digit, `#`, the word `precinct` (case-insensitive), `declined` or
- * `resigned` status markers, or report furniture.
+ * `resigned` status markers, report furniture, or zero letters.
  */
 export function suspiciousWinnerReason(name: string): SuspiciousWinnerReason | null {
   const cleaned = name.trim().replace(/\s+/gu, ' ');
@@ -40,6 +41,7 @@ export function suspiciousWinnerReason(name: string): SuspiciousWinnerReason | n
   if (DIGIT_RE.test(cleaned)) return 'digit';
   if (DECLINED_OR_RESIGNED_RE.test(cleaned)) return 'declined_or_resigned';
   if (PAGE_FURNITURE_RE.test(cleaned)) return 'page_furniture';
+  if (!LETTER_RE.test(cleaned)) return 'no_letters';
   return null;
 }
 

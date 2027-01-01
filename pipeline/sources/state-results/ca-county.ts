@@ -13,6 +13,7 @@ import type {
   ResolvedResultContest,
   ResultContestSource,
 } from './contest.ts';
+import { isCanvassCertificateSentence } from './read.ts';
 import type { ContestTally } from './types.ts';
 
 const JOINT_OR_PORTION = /\b(?:joint|jt\.?|portion only|rcv|short term|unexpired|recall)\b/iu;
@@ -178,7 +179,7 @@ export function classifyCaCountyTitle(
     readonly electionDate?: string | null | undefined;
   },
 ): CaCountyTitleClassification {
-  if (JOINT_OR_PORTION.test(contestName)) {
+  if (JOINT_OR_PORTION.test(contestName) || isCanvassCertificateSentence(contestName)) {
     return { posts: [], rejected: 'not_county' };
   }
   // Strip repeated PDF page headers (e.g. "STANISLAUS COUNTY, CALIFORNIA ... OFFICIAL RESULTS")
@@ -793,7 +794,9 @@ export function resolveCaCountyContests(
     !CA_COUNTY_SOURCE_IDS.has(source.id) ||
     !isNonpartisanPartyText(tally.partyText) ||
     tally.districtText !== null ||
-    JOINT_OR_PORTION.test(tally.contestName)
+    JOINT_OR_PORTION.test(tally.contestName) ||
+    isCanvassCertificateSentence(tally.contestName) ||
+    (tally.candidates.length > 0 && tally.candidates.some((cand) => !/\p{L}/u.test(cand.name)))
   ) {
     return [];
   }
