@@ -71,6 +71,12 @@ export class TestPhone {
     return new TestPhone(testApp, row, await signIn(testApp.deps.db, row, 'bearer'));
   }
 
+  /** The same person in a session that is there already. */
+  withToken(token: string): TestPhone {
+    const row = { id: this.account, handle: this.handle };
+    return new TestPhone(this.testApp, row, { ...this.auth, token });
+  }
+
   get(path: string, options: TestRequestOptions = {}): Promise<TestResponse> {
     return this.testApp.request.get(`/v1${path}`, { ...options, auth: this.auth });
   }

@@ -3,7 +3,7 @@ import { chatStoreKeys, holdLiveSession, sessions, users } from '@citizenrun/db'
 import { givePart, openStore, readStoresAside } from '@citizenrun/messaging/server/protected';
 import type { GivenPart, PartKeys, StoreAside } from '@citizenrun/messaging/server/protected';
 import { ApiError } from '@citizenrun/shared';
-import { eq, inArray } from 'drizzle-orm';
+import { desc, eq, inArray } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { BrowserName } from '../../lib/browser-name.ts';
@@ -21,6 +21,18 @@ const partKeysOf = ({ env: { chatStoreKeys } }: Deps): PartKeys | null =>
         newest: chatStoreKeys.length,
         keyOf: (version) => chatStoreKeys[version - 1] ?? null,
       };
+
+/** The version of a key that browsers were sealed with, while the server has none under that number. */
+async function missingKey(deps: Deps, asked: number | null): Promise<number | null> {
+  // index: chat_store_keys_pkey
+  const [row] = await deps.db
+    .select({ version: chatStoreKeys.version })
+    .from(chatStoreKeys)
+    .where(asked === null ? undefined : eq(chatStoreKeys.version, asked))
+    .orderBy(desc(chatStoreKeys.version))
+    .limit(1);
+  return row?.version ?? null;
+}
 
 const TELL_ONCE_SECONDS = 6 * 60 * 60;
 
@@ -42,6 +54,11 @@ async function requireSameKey(deps: Deps, version: number, key: Uint8Array): Pro
   if (known !== undefined && timingSafeEqual(Buffer.from(known.proof), proof)) {
     return;
   }
+  return refuseKey(deps, version);
+}
+
+/** The browsers under this key wait, and an email says so, once in a while. */
+async function refuseKey(deps: Deps, version: number): Promise<never> {
   deps.logger.error('protected.store_key_changed', { version });
   await enqueueOf(deps)(
     'ops.alert',
@@ -66,13 +83,11 @@ export async function partOfStore(
   browser: BrowserName | null,
 ): Promise<GivenPart> {
   const keys = partKeysOf(deps);
-  if (keys === null) {
-    return { state: 'none' };
-  }
-  const asked = version ?? keys.newest;
-  const key = keys.keyOf(asked);
-  if (key === null) {
-    return { state: 'none' };
+  const asked = version ?? keys?.newest ?? null;
+  const key = asked === null ? null : (keys?.keyOf(asked) ?? null);
+  if (keys === null || asked === null || key === null) {
+    const missing = await missingKey(deps, asked);
+    return missing === null ? { state: 'none' } : refuseKey(deps, missing);
   }
   await requireSameKey(deps, asked, key);
   const now = deps.clock.now();

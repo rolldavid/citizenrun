@@ -76,14 +76,19 @@ export async function createSession(
  * Replace and End one (L-session): deletes one session row and, when it existed, sends
  * `session_ended` to the row's own user, who may not be the one signing in (E-15). True when a
  * row was deleted. `isClosed`: it was ended from another device, and the one that has its token is to
- * learn it (T-closed_sessions).
+ * learn it (T-closed_sessions). `isLeft`: its own person ends it there.
  */
 export async function deleteSession(
   tx: Tx,
   sessionId: string,
-  { isClosed = false, enqueue }: { isClosed?: boolean; enqueue: Enqueue },
+  {
+    isClosed = false,
+    isLeft = false,
+    enqueue,
+  }: { isClosed?: boolean; isLeft?: boolean; enqueue: Enqueue },
 ): Promise<boolean> {
-  const deleted = await endSessions(tx, { sessionId }, { isClosed, enqueue });
+  const leftBy = isLeft ? sessionId : null;
+  const deleted = await endSessions(tx, { sessionId }, { isClosed, leftBy, enqueue });
   for (const row of deleted) {
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
   }
@@ -94,7 +99,7 @@ export async function deleteSession(
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
  * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
  * of a session does, so a session restored at the same moment is either seen here or refused there.
- * `isClosed`: as with one session, and `keptStore` is the browser that asked for it.
+ * `isClosed`: as with one session, and `keptStore` is the browser that asked for it, in the session `leftBy`.
  */
 export async function deleteAllSessions(
   tx: Tx,
@@ -102,11 +107,17 @@ export async function deleteAllSessions(
   {
     isClosed = false,
     keptStore = null,
+    leftBy = null,
     enqueue,
-  }: { isClosed?: boolean; keptStore?: string | null; enqueue: Enqueue },
+  }: {
+    isClosed?: boolean;
+    keptStore?: string | null;
+    leftBy?: string | null;
+    enqueue: Enqueue;
+  },
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
-  const deleted = await endSessions(tx, { userId, keptStore }, { isClosed, enqueue });
+  const deleted = await endSessions(tx, { userId, keptStore }, { isClosed, leftBy, enqueue });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
 }

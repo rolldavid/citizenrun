@@ -25,22 +25,23 @@ export async function logout(
         .delete(pushTokens)
         .where(and(eq(pushTokens.token, pushToken), eq(pushTokens.userId, session.userId)));
     }
-    await deleteSession(tx, session.sessionId, { enqueue });
+    await deleteSession(tx, session.sessionId, { isLeft: true, enqueue });
   });
 }
 
 /**
  * E-AUTH-10, L-session End all: deletes every session of the user in one transaction; their push
  * tokens and those tokens' tickets cascade (CTL-18). Each device learns with its next request that its
- * session was closed. `keptStore`: the store of private chats of the browser that asks, which stays as it is.
+ * session was closed. `sessionId` is the one that asks, and `keptStore` the store of private chats of its browser,
+ * which stays as it is.
  * Returns how many sessions ended.
  */
 export function logoutAll(
   db: Db,
-  { userId, keptStore }: { userId: string; keptStore: string | null },
+  { userId, sessionId, keptStore }: { userId: string; sessionId: string; keptStore: string | null },
   enqueue: Enqueue,
 ): Promise<number> {
   return db.transaction((tx) =>
-    deleteAllSessions(tx, userId, { isClosed: true, keptStore, enqueue }),
+    deleteAllSessions(tx, userId, { isClosed: true, keptStore, leftBy: sessionId, enqueue }),
   );
 }

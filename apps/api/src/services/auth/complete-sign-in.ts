@@ -1,5 +1,7 @@
 import type { Context } from 'hono';
+import { holdStoresOfYes } from '@citizenrun/db';
 import type { Enqueue, Tx } from '@citizenrun/db';
+import { carryStores } from '@citizenrun/messaging/server/protected';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
@@ -34,8 +36,12 @@ export async function finishSignIn(
     userId: input.userId,
     adminEmails: input.adminEmails,
   });
-  if (input.carriedSessionId !== null) {
-    await deleteSession(tx, input.carriedSessionId, { enqueue: input.enqueue });
+  const from = input.carriedSessionId;
+  const had = from === null ? null : await holdStoresOfYes(tx, from);
+  const isSame = had?.accountId === input.userId;
+  if (from !== null) {
+    // Somebody else who signs in over it has signed the first one out there.
+    await deleteSession(tx, from, { isLeft: !isSame, enqueue: input.enqueue });
   }
   const session = await createSession(tx, {
     userId: input.userId,
@@ -43,6 +49,9 @@ export async function finishSignIn(
     now: input.now,
     enqueue: input.enqueue,
   });
+  if (from !== null && had !== null && isSame) {
+    await carryStores(tx, { ...had, from, to: session.sessionId, now: input.now });
+  }
   return { session, promoted };
 }
 

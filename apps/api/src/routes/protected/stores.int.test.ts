@@ -6,6 +6,7 @@ import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { enqueueOf } from '../../deps.ts';
 import type { ProtectedStorePart, ProtectedStoresAside } from '../../services/protected/wire.ts';
+import { finishSignIn } from '../../services/auth/complete-sign-in.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
@@ -391,6 +392,58 @@ describe('a key of the server that was changed under its number', () => {
   });
 });
 
+describe('a key of the server that is gone', () => {
+  const all = [1, 2].map((fill) => Buffer.alloc(32, fill).toString('base64'));
+  const withKeys = (count: number) =>
+    createTestApp({
+      env:
+        count === 0
+          ? {}
+          : {
+              CHAT_STORE_KEYS: all
+                .slice(0, count)
+                .map((key, n) => `${String(n + 1)}:${key}`)
+                .join(),
+            },
+    });
+  const told = async () => (await queuedJobs(testApp.deps.db, 'ops.alert')).map(({ data }) => data);
+
+  it.each([0, 1])('is told once when a browser needs it, with %i left', async (left) => {
+    testApp = await withKeys(2);
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    const before = await asks(ann, store, { isFirst: true });
+
+    testApp = await withKeys(left);
+    const again = await ann.another(testApp);
+    for (let n = 0; n < 2; n += 1) {
+      const body = { store, version: 2, isFirst: false };
+      await refused(await again.post('/protected-stores/part', body), 'protected_paused');
+    }
+    expect(await told()).toEqual([{ kind: 'store_key_changed', values: { version: 2 } }]);
+    // No browser was ever sealed with this one.
+    expect(await asks(again, randomUUID(), { version: 3 })).toEqual({ state: 'none' });
+    expect(await told()).toHaveLength(1);
+
+    testApp = await withKeys(2);
+    expect(await asks(await ann.another(testApp), store, { version: 2 })).toEqual(before);
+  });
+
+  it('is told to a new browser too where none is left, and to nobody where there never was one', async () => {
+    testApp = await withKeys(0);
+    const ann = await TestPhone.ready(testApp);
+    expect(await asks(ann, randomUUID(), { isFirst: true })).toEqual({ state: 'none' });
+    expect(await told()).toEqual([]);
+    testApp = await withKeys(2);
+    await asks(await ann.another(testApp), randomUUID(), { isFirst: true });
+    testApp = await withKeys(0);
+    const body = { store: randomUUID(), version: null, isFirst: true };
+    const again = await ann.another(testApp);
+    await refused(await again.post('/protected-stores/part', body), 'protected_paused');
+    expect(await told()).toEqual([{ kind: 'store_key_changed', values: { version: 2 } }]);
+  });
+});
+
 describe('many new numbers', () => {
   it('are twenty a day, also when several sessions ask at once', async () => {
     const ann = await TestPhone.ready(testApp);
@@ -451,6 +504,118 @@ describe('more stores than one entry of the log takes', () => {
     const gone = await testApp.request.delete('/v1/me', { auth: ben.auth });
     expect(gone.status).toBeLessThan(300);
     expect(await getTestDb().$count(sessions)).toBe(0);
+  });
+});
+
+describe('a browser that a yes let in', () => {
+  /** The browser of `store` was set aside, and its next sign-in got the yes of the phone. */
+  const letIn = async (ann: TestPhone, store: string): Promise<TestPhone> => {
+    await asks(await ann.another(), store);
+    await signsOutEverywhere(ann, randomUUID());
+    const phone = await comesBack(ann);
+    const browser = await ann.another();
+    expect(await asks(browser, store)).toEqual({ state: 'aside' });
+    expect((await saysYes(phone, store, browser)).status).toBe(204);
+    expect(await asks(browser, store)).toMatchObject({ state: 'open' });
+    return browser;
+  };
+
+  it('opens again after its own person logged out there', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    const browser = await letIn(ann, store);
+    expect((await browser.post('/auth/logout', {})).status).toBe(204);
+    expect(await rowOf(store)).toMatchObject({ asideAt: null, openedAt: null });
+    expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
+  });
+
+  it('opens again after that person logged out everywhere from it, whatever store it named', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const [store, other] = [randomUUID(), randomUUID()];
+    const browser = await letIn(ann, store);
+    await asks(await ann.another(), other);
+    const before = (await setAside()).length;
+    await signsOutEverywhere(browser);
+    expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
+    expect(await asks(await ann.another(), other)).toEqual({ state: 'aside' });
+    const logged = (await setAside()).slice(before);
+    expect(JSON.stringify(logged)).not.toContain(store);
+    expect(JSON.stringify(logged)).toContain(other);
+  });
+
+  /** A sign-in in the same browser, which had this session, as each way to sign in ends. */
+  const signsInOver = async (browser: TestPhone, as: TestPhone): Promise<TestPhone> => {
+    const carriedSessionId = await sessionOf(browser);
+    const { session } = await testApp.deps.db.transaction((tx) =>
+      finishSignIn(tx, {
+        ...{ userId: as.account, carriedSessionId, platform: 'web', now: testApp.deps.clock.now() },
+        ...{ adminEmails: new Set<string>(), enqueue: enqueueOf(testApp.deps) },
+      }),
+    );
+    return as.withToken(session.token);
+  };
+
+  it('stays that of the same person who signs in over that session, and of no other sign-in', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    const next = await signsInOver(await letIn(ann, store), ann);
+    expect(await asks(next, store)).toMatchObject({ state: 'open' });
+    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+  });
+
+  it('is closed with the session that took the place of its own, before its page has asked again', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    const browser = await ann.another();
+    await asks(browser, store);
+    const sessionId = await sessionOf(await signsInOver(browser, ann));
+    await testApp.deps.db.transaction((tx) =>
+      endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
+    );
+    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+  });
+
+  it('is open to the next sign-in of its person after somebody else signed in over that session', async () => {
+    const [ann, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
+    const store = randomUUID();
+    await signsInOver(await letIn(ann, store), ben);
+    expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
+  });
+
+  it('stays closed after a logout of it from another device', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    const browser = await letIn(ann, store);
+    const sessionId = await sessionOf(browser);
+    await testApp.deps.db.transaction((tx) =>
+      endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
+    );
+    expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+  });
+});
+
+describe('what a stranger used up', () => {
+  it('is free again once its person logged out everywhere', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    await asks(await ann.another(), store);
+    await signsOutEverywhere(ann, randomUUID());
+    const phone = await comesBack(ann);
+    const thief = await ann.another();
+    for (let n = 0; n < 20; n += 1) await asks(thief, randomUUID());
+    expect(await asks(phone, randomUUID())).toEqual({ state: 'none' });
+    for (let n = 0; n < 10; n += 1) await asks(await ann.another(), store);
+    expect(await waiting(phone)).toHaveLength(10);
+
+    await signsOutEverywhere(phone, randomUUID());
+    const back = await comesBack(ann);
+    expect(await questions(back)).toEqual([]);
+    for (let n = 0; n < 20; n += 1) {
+      expect(await asks(back, randomUUID())).toMatchObject({ state: 'open' });
+    }
+    const browser = await ann.another();
+    expect(await asks(browser, store)).toEqual({ state: 'aside' });
+    expect(await waiting(back)).toEqual([store]);
   });
 });
 

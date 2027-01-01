@@ -47,9 +47,9 @@ type LogoutAllInput = {
 /** The handler of E-AUTH-10. No token is ever logged. */
 export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutAllInput> {
   return async (c) => {
-    const { userId, platform } = signedInOf(c);
+    const { userId, sessionId, platform } = signedInOf(c);
     const keptStore = c.req.valid('json').store ?? null;
-    await logoutAll(deps.db, { userId, keptStore }, enqueueOf(deps));
+    await logoutAll(deps.db, { userId, sessionId, keptStore }, enqueueOf(deps));
     if (platform === 'web') {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }

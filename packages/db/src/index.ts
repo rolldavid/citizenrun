@@ -64,6 +64,7 @@ export {
 } from './admin-actions.ts';
 export {
   endSessions,
+  holdStoresOfYes,
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,

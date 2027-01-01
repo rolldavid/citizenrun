@@ -1,4 +1,4 @@
-import { setStoresAside } from '@citizenrun/messaging/server/protected';
+import { leaveStores, setStoresAside, storesOfYes } from '@citizenrun/messaging/server/protected';
 import { STORES_PER_ENTRY } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -17,12 +17,20 @@ export type EndedSession = { id: string; userId: string };
  * The browser of a session that was closed keeps its private chats, and the part of the server for their key is
  * set aside (D-1232): for one session that of the browser it was in, and for all of them that of every
  * browser but `keptStore`.
+ *
+ * `leftBy`: the session in which its own person signs out. A store that a yes opened for it is
+ * open for the next sign-in there too (D-1259), for they may have no other device that could say the next yes.
  */
 export async function endSessions(
   tx: Tx,
   which: { sessionId: string } | { userId: string; keptStore?: string | null },
-  { isClosed, enqueue }: { isClosed: boolean; enqueue: Enqueue },
+  {
+    isClosed,
+    leftBy = null,
+    enqueue,
+  }: { isClosed: boolean; leftBy?: string | null; enqueue: Enqueue },
 ): Promise<EndedSession[]> {
+  const left = leftBy === null ? null : await holdStoresOfYes(tx, leftBy);
   const mine =
     'sessionId' in which
       ? sql`id = ${which.sessionId}::uuid`
@@ -42,11 +50,14 @@ export async function endSessions(
   for (const { tokenHash } of ended) {
     await enqueue('replay.log', { kind: 'session_ended', tokenHash, isClosed }, { tx });
   }
+  if (left !== null) {
+    await leaveStores(tx, left);
+  }
   const [first] = ended;
   if (isClosed && first !== undefined) {
     const { stores, identity } = await setStoresAside(tx, {
       accountId: first.userId,
-      which: 'sessionId' in which ? which : { keep: which.keptStore ?? null },
+      which: 'sessionId' in which ? which : { keep: keptStores(which.keptStore, left?.stores) },
       now: new Date(first.at),
     });
     const list = identity === null ? null : Buffer.from(identity).toString('hex');
@@ -58,6 +69,26 @@ export async function endSessions(
     }
   }
   return ended.map(({ id, userId }) => ({ id, userId }));
+}
+
+const keptStores = (named: string | null = null, left: readonly string[] = []): string[] => [
+  ...(named === null ? [] : [named]),
+  ...left,
+];
+
+/** Holds the session, so that no yes comes for it any more, and gives the stores that one has opened. */
+export async function holdStoresOfYes(
+  tx: Tx,
+  sessionId: string,
+): Promise<{ accountId: string; stores: string[] } | null> {
+  // index: sessions_pkey
+  const [row] = await tx.execute<{ accountId: string }>(
+    sql`select user_id as "accountId" from sessions where id = ${sessionId}::uuid for update`,
+    'objects',
+  );
+  return row === undefined
+    ? null
+    : { ...row, stores: await storesOfYes(tx, { ...row, sessionId }) };
 }
 
 /**
