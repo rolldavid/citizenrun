@@ -44,7 +44,7 @@ function buildApp({
     '/v1/*',
     largeBody(deps, index, {
       isOpen: () => Promise.resolve(isOpen),
-      count: (_userId, bytes) => {
+      count: (_viewer, bytes) => {
         seen.counted.push(bytes);
         const sum = seen.counted.reduce((all, each) => all + each, 0);
         return sum > aDay ? Promise.reject(new ApiError('daily_limit_reached')) : Promise.resolve();

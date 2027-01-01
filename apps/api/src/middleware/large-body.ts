@@ -7,6 +7,7 @@ import { groupsOpen } from '../services/protected/host.ts';
 import { countLargeBody } from '../services/protected/limits.ts';
 import { DEFAULT_BODY_LIMIT_BYTES, holdBodyTo, saidLength } from './body-limit.ts';
 import type { RouteMetaIndex } from './route-meta.ts';
+import type { Viewer } from './session.ts';
 
 /** Large bodies of one person that this process takes at once. */
 export const LARGE_BODIES_OF_ONE = 2;
@@ -77,7 +78,7 @@ async function bodyOf(
 /** What the tests put in place of the switch, the counter of the day and the time a body may take. */
 type Parts = {
   isOpen: () => Promise<boolean>;
-  count: (userId: string, bytes: number) => Promise<void>;
+  count: (viewer: Viewer, bytes: number) => Promise<void>;
   arrivesWithin: (bytes: number) => number;
 };
 
@@ -101,7 +102,7 @@ export function largeBody(
     arrivesWithin: within,
   }: Parts = {
     isOpen: () => groupsOpen(deps),
-    count: (userId, bytes) => countLargeBody(deps.db, userId, bytes, deps.clock.now()),
+    count: (viewer, bytes) => countLargeBody(deps.db, viewer, bytes, deps.clock.now()),
     arrivesWithin,
     ...parts,
   };
@@ -149,7 +150,7 @@ export function largeBody(
           place.isHeld = true;
         }
         place.counted = said ?? Math.ceil(bytes / usual) * usual;
-        await count(userId, place.counted - counted);
+        await count(viewer, place.counted - counted);
       }
       return since + within(bytes) - performance.now();
     };

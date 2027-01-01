@@ -25,6 +25,7 @@ import {
   KEPT_PART,
   REMOVALS_PER_DAY,
   RETURNS_PER_DAY,
+  WRITTEN_KB_PER_DAY,
 } from '../../services/protected/limits.ts';
 import { onPasskeyRemoved } from '../../services/protected/on-passkey-removed.ts';
 import type { ProtectedCopies, ProtectedCopyPieces } from '../../services/protected/wire.ts';
@@ -757,6 +758,34 @@ describe('what a day allows', () => {
     await phone.took(await adds(phone));
     await count('device', 1);
     await refused(await adds(phone), 'daily_limit_reached');
+  });
+
+  it('leaves each device a part also of the large bodies of a day', async () => {
+    const { ann: stolen, list, passkey } = await withCopy();
+    const tablet = await letsIn(stolen, list, passkey);
+    testApp.deps.clock.advance(DAY);
+    const before = await letsIn(stolen, list, passkey);
+    const last = await letsIn(stolen, list, passkey);
+    await getTestDb().execute(
+      sql`update app_flags set enabled = true where key = 'protected_groups'`,
+    );
+    flagsOf(testApp.deps).invalidate();
+    /** A body as only a large group needs it. What is in it is looked at after it has counted. */
+    const sends = (by: TestPhone) =>
+      by.post('/protected-chats', { start: 'x'.repeat(3 * 1024 * 1024) });
+    const counted = (part: number, whose: string) =>
+      getTestDb().execute(
+        sql`update rate_limits set count = ${Math.ceil(WRITTEN_KB_PER_DAY * part)}
+            where key like ${`u:${stolen.account}:protected\\_body\\_kb${whose}`}`,
+      );
+    await refused(await sends(stolen), 'invalid_request');
+    await counted(1, ':%');
+    await refused(await sends(tablet), 'invalid_request');
+    // Of the new ones the last that came back with the passkey has the whole day, and no other any of it.
+    await refused(await sends(before), 'daily_limit_reached');
+    await refused(await sends(last), 'invalid_request');
+    await counted(KEPT_PART, '\\_%');
+    await refused(await sends(tablet), 'daily_limit_reached');
   });
 
   it('keeps no text in the copy that a person deletes', async () => {
