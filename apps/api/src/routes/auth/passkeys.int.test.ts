@@ -265,7 +265,8 @@ describe('DELETE /v1/me/sign-in-methods/{method}', () => {
     const { userId, auth, email } = await emailAccount('google');
     const { db, clock } = testApp.deps;
     const ago = (ms: number) => new Date(clock.now().getTime() - ms);
-    await db.update(authIdentities).set({ createdAt: ago(30 * DAY_MS) });
+    const long = ago(30 * DAY_MS);
+    await db.update(authIdentities).set({ createdAt: long, agesFrom: long });
     const key = newKey();
     await expectStatus(await touchToAdd(testApp, auth, key), 204);
     const off = (as: TestAuth, method: string) =>

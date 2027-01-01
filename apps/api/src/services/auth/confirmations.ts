@@ -2,7 +2,8 @@ import { authIdentities, passkeys, sessions } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, SENSITIVE_RECENT_SIGNIN_MS, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import type { Confirms, SignInIntent } from '@citizenrun/shared';
-import { and, eq, gt, isNull, max, min, or } from 'drizzle-orm';
+import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 
 // The way a sign-in used and since when the account has it, and a sign-in made for one thing: taking a
 // way in off, or deleting the account (D-1235, D-1241).
@@ -15,18 +16,32 @@ export type UsedWay =
 
 const MS_PER_SECOND = 1000;
 
+// A way whose email the provider has not taken yet is of this moment: its seven days have not begun.
+type Column = typeof authIdentities.agesFrom | typeof passkeys.agesFrom;
+const pick = (which: SQL, column: Column, now: Date): SQL<Date | null> =>
+  sql<Date | null>`${which}(coalesce(${column}, ${now.toISOString()}::timestamptz))`.mapWith(
+    column,
+  );
+
+/**
+ * When the seven days of a new way begin: null, until the email about it was taken, where the account has
+ * an address that email can reach; else now (D-1251).
+ */
+export const agesFromOf = (reachable: string | null, now: Date): Date | null =>
+  reachable === null ? now : null;
+
 /**
  * Since when the account has had this address: since the oldest way that brought it. An address that came
  * with Google is as old as Google is there. Null where no way that is left did.
  */
 export async function addressSince(
   db: Db | Tx,
-  userId: string,
-  address: string,
+  input: { userId: string; address: string; now: Date },
 ): Promise<Date | null> {
+  const { userId, address, now } = input;
   // index: auth_identities_user
   const [row] = await db
-    .select({ since: min(authIdentities.createdAt) })
+    .select({ since: pick(sql`min`, authIdentities.agesFrom, now) })
     .from(authIdentities)
     .where(
       and(
@@ -38,25 +53,31 @@ export async function addressSince(
   return row?.since ?? null;
 }
 
-async function passkeySince(db: Db | Tx, credentialId: string): Promise<Date | null> {
+async function passkeySince(db: Db | Tx, credentialId: string, now: Date): Promise<Date | null> {
   // index: passkeys_pkey
   const [row] = await db
-    .select({ since: passkeys.createdAt })
+    .select({ since: passkeys.agesFrom })
     .from(passkeys)
     .where(eq(passkeys.credentialId, credentialId));
-  return row?.since ?? null;
+  return row === undefined ? null : (row.since ?? now);
 }
 
-async function usedSince(db: Db | Tx, userId: string, way: UsedWay): Promise<Date | null> {
+// `which`: of one provider, should the account have two of it.
+async function since(
+  db: Db | Tx,
+  input: { userId: string; way: UsedWay; now: Date },
+  which: 'min' | 'max',
+): Promise<Date | null> {
+  const { userId, way, now } = input;
   if (way.kind === 'passkey') {
-    return passkeySince(db, way.credentialId);
+    return passkeySince(db, way.credentialId, now);
   }
   if (way.kind === 'email') {
-    return addressSince(db, userId, way.address);
+    return addressSince(db, { userId, address: way.address, now });
   }
-  // index: auth_identities_user. The newest, should the account have two of one provider.
+  // index: auth_identities_user
   const [row] = await db
-    .select({ since: max(authIdentities.createdAt) })
+    .select({ since: pick(which === 'min' ? sql`min` : sql`max`, authIdentities.agesFrom, now) })
     .from(authIdentities)
     .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, way.kind)));
   return row?.since ?? null;
@@ -73,10 +94,10 @@ export function madeFor(input: {
 /** Notes in the session of a sign-in since when the account has the way it used, and what it was made for. */
 export async function noteWay(
   tx: Tx,
-  input: { userId: string; sessionId: string; confirms: Confirms | null; way: UsedWay },
+  input: { userId: string; sessionId: string; confirms: Confirms | null; way: UsedWay; now: Date },
 ): Promise<void> {
   // A way that was taken off while this sign-in waited for the account's row opens nothing.
-  const waySince = await usedSince(tx, input.userId, input.way);
+  const waySince = await since(tx, input, 'max');
   if (waySince === null) {
     throw new ApiError(input.way.kind === 'email' ? 'code_expired' : 'identity_token_invalid');
   }
@@ -88,46 +109,36 @@ export async function noteWay(
 }
 
 /** Since when the account has had the way that is to go. */
-export async function waySinceOf(
+export function waySinceOf(
   db: Db | Tx,
-  input: { userId: string; way: UsedWay },
+  input: { userId: string; way: UsedWay; now: Date },
 ): Promise<Date | null> {
-  const { userId, way } = input;
-  if (way.kind === 'passkey') {
-    return passkeySince(db, way.credentialId);
-  }
-  if (way.kind === 'email') {
-    return addressSince(db, userId, way.address);
-  }
-  // index: auth_identities_user
-  const [row] = await db
-    .select({ since: min(authIdentities.createdAt) })
-    .from(authIdentities)
-    .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, way.kind)));
-  return row?.since ?? null;
+  return since(db, input, 'min');
 }
 
 /** Since when the account has had its oldest way in. */
-export async function oldestWaySince(db: Db | Tx, userId: string): Promise<Date | null> {
+export async function oldestWaySince(db: Db | Tx, userId: string, now: Date): Promise<Date | null> {
   // index: auth_identities_user
   const [identity] = await db
-    .select({ since: min(authIdentities.createdAt) })
+    .select({ since: pick(sql`min`, authIdentities.agesFrom, now) })
     .from(authIdentities)
     .where(eq(authIdentities.userId, userId));
   // index: passkeys_user
   const [passkey] = await db
-    .select({ since: min(passkeys.createdAt) })
+    .select({ since: pick(sql`min`, passkeys.agesFrom, now) })
     .from(passkeys)
     .where(and(eq(passkeys.userId, userId), isNull(passkeys.removedAt)));
-  const all = [identity?.since, passkey?.since].filter((since) => since instanceof Date);
-  return all.length === 0 ? null : new Date(Math.min(...all.map((since) => since.getTime())));
+  const all = [identity?.since, passkey?.since].filter((at) => at instanceof Date);
+  return all.length === 0 ? null : new Date(Math.min(...all.map((at) => at.getTime())));
 }
 
 // How long until a way that the account has `since` is old enough by itself.
-const waitOf = (since: Date, now: Date): number => since.getTime() + WAY_IN_WAIT_MS - now.getTime();
+const waitOf = (from: Date, now: Date): number => from.getTime() + WAY_IN_WAIT_MS - now.getTime();
 
-const isYounger = (since: Date, than: Date | null): boolean =>
-  than === null || since.getTime() > than.getTime();
+const isYounger = (from: Date, than: Date | null): boolean =>
+  than === null || from.getTime() > than.getTime();
+
+const secondsOf = (waitMs: number): number => Math.ceil(waitMs / MS_PER_SECOND);
 
 /**
  * Refuses unless this session's sign-in was made for `confirms` a moment ago, with a way at least as old
@@ -155,7 +166,7 @@ export async function requireConfirmation(
   }
   const waitMs = waitOf(row.since, now);
   if (waitMs > 0 && isYounger(row.since, goes)) {
-    throw new ApiError('way_in_too_new', { retryAfterSeconds: Math.ceil(waitMs / MS_PER_SECOND) });
+    throw new ApiError('way_in_too_new', { retryAfterSeconds: secondsOf(waitMs) });
   }
 }
 
@@ -178,7 +189,8 @@ export async function spendConfirmation(
 
 /**
  * Refuses to add a way in unless this session was opened a moment ago with a way that is old enough by
- * itself or is the oldest one: one added a minute ago adds no other (D-1235).
+ * itself or is the oldest one: one added a minute ago adds no other (D-1235). The refusal of one that is
+ * too new says how long until it will do.
  */
 export async function requireOlderWay(
   db: Db | Tx,
@@ -198,7 +210,28 @@ export async function requireOlderWay(
   if (row === undefined || row.since === null) {
     throw new ApiError('recent_sign_in_required');
   }
-  if (waitOf(row.since, now) > 0 && isYounger(row.since, await oldestWaySince(db, userId))) {
-    throw new ApiError('older_way_in_required');
+  const waitMs = waitOf(row.since, now);
+  if (waitMs > 0 && isYounger(row.since, await oldestWaySince(db, userId, now))) {
+    throw new ApiError('older_way_in_required', { retryAfterSeconds: secondsOf(waitMs) });
   }
+}
+
+/**
+ * Whether this session was opened with a way at least as old as the account's address, or old enough by
+ * itself. Only such a session has a count of its own for the codes of the address (D-1251).
+ */
+export async function isOwnersSession(
+  db: Db | Tx,
+  input: { userId: string; sessionId: string; address: string; now: Date },
+): Promise<boolean> {
+  // index: sessions_pkey
+  const [row] = await db
+    .select({ since: sessions.waySince })
+    .from(sessions)
+    .where(eq(sessions.id, input.sessionId));
+  const from = row?.since ?? null;
+  return (
+    from !== null &&
+    (waitOf(from, input.now) <= 0 || !isYounger(from, await addressSince(db, input)))
+  );
 }

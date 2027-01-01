@@ -280,7 +280,7 @@
           },
           "confirms": {
             "type": "string",
-            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
+            "pattern": "^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -4474,6 +4474,7 @@
                   "signature_invalid",
                   "unauthenticated",
                   "session_closed",
+                  "session_closed_way_removed",
                   "forbidden",
                   "origin_rejected",
                   "account_suspended",
@@ -4496,6 +4497,7 @@
                   "reauth_mismatch",
                   "email_already_set",
                   "email_in_use",
+                  "provider_not_linked",
                   "passkey_unknown",
                   "passkey_removed",
                   "passkey_limit_reached",
@@ -8194,7 +8196,12 @@
       },
       "LogoutAllBody": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "keepThis": {
+            "type": "boolean",
+            "default": false
+          }
+        }
       },
       "LogoutBody": {
         "type": "object",
@@ -28036,7 +28043,7 @@
           },
           "confirms": {
             "type": "string",
-            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
+            "pattern": "^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -28070,7 +28077,7 @@
           },
           "confirms": {
             "type": "string",
-            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
+            "pattern": "^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -28098,7 +28105,7 @@
           },
           "confirms": {
             "type": "string",
-            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
+            "pattern": "^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -29998,7 +30005,7 @@
           },
           "confirms": {
             "type": "string",
-            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
+            "pattern": "^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -31260,6 +31267,7 @@
           "unavailable_in_state",
           "age_signal_required",
           "reauth_mismatch",
+          "provider_not_linked",
           "identity_token_invalid",
           "nonce_invalid",
           "signup_details_required",
@@ -31873,6 +31881,7 @@
           "unavailable_in_state",
           "age_signal_required",
           "reauth_mismatch",
+          "provider_not_linked",
           "identity_token_invalid",
           "nonce_invalid",
           "signup_details_required",
@@ -32093,6 +32102,8 @@
           "invalid_request",
           "unauthenticated",
           "origin_rejected",
+          "recent_sign_in_required",
+          "way_in_too_new",
           "rate_limited"
         ],
         "security": [
@@ -32115,7 +32126,7 @@
         },
         "responses": {
           "204": {
-            "description": "Every session ended; on the web the session cookie is cleared."
+            "description": "Every session ended, and on the web the session cookie is cleared; with keepThis every other one."
           },
           "400": {
             "description": "The request is not valid.",
@@ -32138,7 +32149,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed.",
+            "description": "The request-forgery check failed, or the sign-in was not made for it where a passkey is the only way in.",
             "content": {
               "application/json": {
                 "schema": {

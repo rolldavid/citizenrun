@@ -397,11 +397,11 @@ export const session: Session = {
       getAuthorization: () => (token === null ? null : 'Bearer ' + token),
       credentials: 'omit',
       sessionGeneration,
-      onUnauthorized: () => {
+      onUnauthorized: (code) => {
         const isSame = holdSession();
         // A sign-in under way takes the place of the session that was refused.
         afterSignIn(() => {
-          if (isSame()) callbacks?.onUnauthorized();
+          if (isSame()) callbacks?.onUnauthorized(code);
         });
       },
       onUpgradeRequired: () => {

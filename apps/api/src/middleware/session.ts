@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
-import { isSessionClosed, sessions, users } from '@citizenrun/db';
+import { closedSession, sessions, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { ApiError, OnboardingStepSchema, SESSION_ABSOLUTE_MAX_MS } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
@@ -149,18 +149,24 @@ export async function resolveSession(db: Db, token: string, now: Date): Promise<
   return (await lookupSession(db, token, now))?.viewer ?? null;
 }
 
-/** Why a token without a session is refused: `session_closed` where somebody ended it on purpose. */
+/**
+ * Why a token without a session is refused: `session_closed` where somebody ended it on purpose, and
+ * `session_closed_way_removed` where a way to sign in went with it (D-1251).
+ */
 export async function refusalOf(
   db: Db,
   token: string,
   now: Date,
   { tellsClosed }: { tellsClosed?: true },
-): Promise<'session_closed' | 'unauthenticated'> {
-  return tellsClosed === true &&
-    SESSION_TOKEN_PATTERN.test(token) &&
-    (await isSessionClosed(db, sha256Hex(token), now))
-    ? 'session_closed'
-    : 'unauthenticated';
+): Promise<'session_closed' | 'session_closed_way_removed' | 'unauthenticated'> {
+  const closed =
+    tellsClosed === true && SESSION_TOKEN_PATTERN.test(token)
+      ? await closedSession(db, sha256Hex(token), now)
+      : null;
+  if (closed === null) {
+    return 'unauthenticated';
+  }
+  return closed.reason === null ? 'session_closed' : 'session_closed_way_removed';
 }
 
 /**
@@ -171,7 +177,7 @@ export async function refusalOf(
  * the session at most once a day and its last-seen time at most once an hour in one statement. A
  * route of level `none`, and a request no route's metadata matches, reads no session.
  *
- * The token of a session that was ended on purpose is refused with `session_closed`, so that the app
+ * The token of a session that was ended on purpose is refused with a code that says so, so that the app
  * removes what it kept for that session. A route that would answer without a viewer does so, and
  * leaves the cookie: it is cleared only with the answer that carries the code. The memory is asked only
  * after no session was found, and the answer is the same for a deleted account.
@@ -214,7 +220,7 @@ export function sessionMiddleware(
         if (resolved === null) {
           const refusal = await refusalOf(deps.db, cookie, now, sessionOptions);
           const isRefused = meta.staleSession === 'refuse';
-          if (refusal === 'session_closed') {
+          if (refusal !== 'unauthenticated') {
             if (isRefused || meta.auth !== 'optional') {
               clearSessionCookie(c, sessionOptions);
               throw new ApiError(refusal);

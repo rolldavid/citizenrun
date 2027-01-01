@@ -258,6 +258,8 @@ export const RATE_LIMIT_POLICIES = {
   web_unsub_post: [
     { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
   ], // E-WEB-13
+  // The link "This wasn't me": only requests without a valid one count (D-1251).
+  web_not_me: [{ subject: 'ip', action: 'web_not_me', limit: 60, window: '1m', store: 'memory' }],
   web_wellknown: [
     { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
   ], // E-WEB-20 to E-WEB-23

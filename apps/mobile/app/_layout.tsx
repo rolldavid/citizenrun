@@ -27,6 +27,7 @@ import {
   SuspendedBanner,
   SuspendedScreenView,
   SystemUpdateScreen,
+  WayRemovedNotice,
   useAgreementsGate,
   useNavigationGuard,
   useRootViewModel,
@@ -113,6 +114,7 @@ export default function RootLayout() {
                       <SignUpHost />
                       <FollowNotices />
                       <RetiredPageNotice />
+                      <WayRemovedNotice />
                       <ShareHost />
                       <FinishedActionSlot />
                       {vm.system === null ? <WayInRequestedSlot /> : null}

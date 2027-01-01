@@ -106,6 +106,41 @@ describe('useLogoutEverywhere', () => {
     expect(hook.result.current).toMatchObject({ status: 'sending', errorCode: null });
   });
 
+  it('asks for the passkey first where the server wants it, and goes on after it', async () => {
+    answer(apiError(403, 'recent_sign_in_required'));
+    const onSignInFirst = vi.fn<(again: () => void) => void>();
+    const hook = renderHook(() => useLogoutEverywhere(onSignInFirst));
+    act(() => {
+      hook.result.current.run();
+    });
+    await waitFor(() => {
+      expect(onSignInFirst).toHaveBeenCalledTimes(1);
+    });
+    expect(hook.result.current).toMatchObject({ status: 'idle', errorCode: null });
+    expect(endLocalCalls()).toEqual([]);
+    answer({ kind: 'empty', status: 204 });
+    act(() => {
+      onSignInFirst.mock.lastCall?.[0]();
+    });
+    await waitFor(() => {
+      expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout_all' }]);
+    });
+  });
+
+  it('logs the other devices out, and this one goes on', async () => {
+    answer({ kind: 'empty', status: 204 });
+    const hook = renderHook(() => useLogoutEverywhere());
+    act(() => {
+      hook.result.current.runOthers();
+    });
+    await waitFor(() => {
+      expect(hook.result.current).toMatchObject({ status: 'idle', othersOut: true });
+    });
+    expect(stub.requests.map(({ body }) => body)).toEqual([{ keepThis: true }]);
+    expect(endLocalCalls()).toEqual([]);
+    expect(routerCalls).toEqual([]);
+  });
+
   it('ignores a second press while sending', async () => {
     answer({ kind: 'empty', status: 204 });
     const hook = renderHook(() => useLogoutEverywhere());
@@ -138,7 +173,7 @@ describe('useLogoutEverywhere', () => {
     expect(stub.requests).toEqual([]);
   });
 
-  it.each(['unauthenticated', 'session_closed'] as const)(
+  it.each(['unauthenticated', 'session_closed', 'session_closed_way_removed'] as const)(
     "a 401 is left to the app's 401 path (%s)",
     async (code) => {
       const onUnauthorized = vi.fn();

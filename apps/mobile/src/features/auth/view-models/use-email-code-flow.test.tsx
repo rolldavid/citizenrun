@@ -142,9 +142,9 @@ describe('useEmailCodeFlow', () => {
 
   it.each([
     ['recent_sign_in_required', null],
-    ['older_way_in_required', 'older_way_in_required'],
+    ['older_way_in_required', { code: 'older_way_in_required', retryAfterSeconds: 86_400 }],
   ] as const)('hands back the code that needs a new sign-in: %s', async (code, refusal) => {
-    answerVerify(apiError(403, code));
+    answerVerify(apiError(403, code, { retryAfterSeconds: 86_400 }));
     const onSignInFirst = vi.fn<OnSignInFirst>();
     const hook = renderHook(() =>
       useEmailCodeFlow({ intent: 'add_email', onVerified, onSignInFirst }),

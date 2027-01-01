@@ -41,6 +41,19 @@ export const reauthPasskeyOnly = {
   appleButton: null,
 } satisfies ReauthViewModel;
 
+/** The passkey is asked for before every device is logged out (D-1251). */
+export const reauthLogoutAll = {
+  ...reauthPasskeyOnly,
+  confirms: 'sessions',
+  onLogoutOthers: noop,
+} satisfies ReauthViewModel;
+
+/** The way that signed in was too new; the day is some days after the picture. */
+export const reauthOlderWay = {
+  ...reauthMethods,
+  notice: { code: 'older_way_in_required', retryAfterSeconds: 3 * 86_400 },
+} satisfies ReauthViewModel;
+
 const LOST = {
   stage: 'choose',
   onPasskey: noop,

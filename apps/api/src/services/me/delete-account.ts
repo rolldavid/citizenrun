@@ -47,7 +47,7 @@ export async function requestAccountDeletion(
   const { userId, sessionId, now } = input;
   const enqueue = enqueueOf(deps);
   return deps.db.transaction(async (tx) => {
-    const goes = await oldestWaySince(tx, userId);
+    const goes = await oldestWaySince(tx, userId, now);
     await spendConfirmation(tx, { sessionId, confirms: 'account', goes, now });
     return startAccountDeletion(tx, enqueue, { userId, skipDeferral: false, isByOwner: true });
   });

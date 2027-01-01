@@ -20,6 +20,7 @@ import {
   passkeyIp,
   postAs,
   touchToAdd,
+  touchToConfirm,
   touchToProve,
   touchToSignIn,
 } from '../../testing/passkeys.ts';
@@ -179,8 +180,11 @@ describe('what ends a new way in that waits', () => {
   > = {
     'a sign-in with the passkey on another device': ({ key }) => touchToSignIn(testApp, key),
     'a touch of the passkey': ({ auth, key }) => touchToProve(testApp, auth, key),
-    'logging out everywhere': ({ auth }) =>
-      testApp.request.post('/v1/auth/logout-all', { auth, ip: passkeyIp() }),
+    'logging out everywhere': async ({ auth, key }) =>
+      testApp.request.post('/v1/auth/logout-all', {
+        auth: await touchToConfirm(testApp, auth, key, 'sessions'),
+        ip: passkeyIp(),
+      }),
     'taking it back': ({ auth }) => cancel(auth),
   };
 

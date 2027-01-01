@@ -184,6 +184,7 @@ export const notifications = {
     removingEmail:
       'This email address is being removed from your {{appName}} account. This was asked for on {{date}}.',
     notYou: "If this wasn't you, email {{supportEmail}} right away.",
+    notMe: "This wasn't me",
   },
   emailChatsFreshStart: {
     subject: 'Your private chats were started fresh',

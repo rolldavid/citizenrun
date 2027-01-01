@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { signInFirst } from '@/lib/sign-in-first';
+import type { SignInRefusal } from '@/lib/sign-in-first';
 
 import type { ReauthViewModel } from './reauth.types';
 import { useLentReauth } from './use-lent-reauth';
@@ -17,8 +18,8 @@ function lend() {
   const hook = renderHook(({ open }) => useLentReauth(reauthWith(open)), {
     initialProps: { open: false },
   });
-  const ask = (): Promise<boolean> => {
-    const asked = signInFirst();
+  const ask = (refusal: SignInRefusal | null = null): Promise<boolean> => {
+    const asked = signInFirst(refusal);
     hook.rerender({ open: true });
     return asked;
   };
@@ -34,6 +35,13 @@ describe('the sign-in sheet that a page lends', () => {
     });
     rerender({ open: false });
     await expect(asked).resolves.toBe(true);
+  });
+
+  it('hands on why another way is wanted, with the wait its sentence names', () => {
+    const { ask, openFor } = lend();
+    const refusal: SignInRefusal = { code: 'older_way_in_required', retryAfterSeconds: 86_400 };
+    void ask(refusal);
+    expect(openFor.mock.calls[0]?.[1]).toEqual({ refusal });
   });
 
   it('says no where the person closes it, and where it leads them to another page', async () => {

@@ -1,4 +1,5 @@
 import { routeClassOf } from '@citizenrun/shared';
+import type { ErrorCode } from '@citizenrun/shared';
 
 import {
   clearRememberedNext,
@@ -13,7 +14,7 @@ import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { links } from '@/platform/links';
 import { session } from '@/platform/session';
 
-import { setUpgradeBlocked } from './system-state';
+import { setUpgradeBlocked, setWayRemoved } from './system-state';
 
 let running: { done: Promise<void>; isSameSession: () => boolean } | null = null;
 
@@ -45,9 +46,11 @@ async function endSession(): Promise<void> {
 /**
  * Rule N4: ends the session on this device (when one was seen) and opens sign-in unless a visitor may
  * stay on the route (a public, sign-in or record page) or it is a dev route. Once for each session,
- * however many of its requests are refused.
+ * however many of its requests are refused. One that ended because a way to sign in was taken off says
+ * so (D-1251).
  */
-export function handleUnauthorized(): Promise<void> {
+export function handleUnauthorized(code?: ErrorCode): Promise<void> {
+  if (code === 'session_closed_way_removed') setWayRemoved(true);
   if (running?.isSameSession() === true) return running.done;
   const done = endSession().finally(() => {
     if (running?.done === done) running = null;

@@ -1,7 +1,7 @@
 import { authIdentities, bannedIdentities, passkeys, users, waitingWaysIn } from '@citizenrun/db';
 import { getTestDb, insertPasskey, insertUser } from '@citizenrun/db/testing';
 import { WAY_IN_WAIT_MS } from '@citizenrun/shared';
-import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { keyedHash, loadKeyRing, wayRef } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -60,12 +60,22 @@ describe('a new way in that has waited', () => {
       [lost.credentialId, KEY.credentialId].sort(),
     );
     const added = own.find((row) => row.credentialId === KEY.credentialId);
-    expect(added).toMatchObject({ ...KEY, removedAt: null, createdAt: startsAt });
+    expect(added).toMatchObject({
+      ...KEY,
+      removedAt: null,
+      createdAt: startsAt,
+      agesFrom: startsAt,
+    });
     expect(await noticesFor(userId)).toEqual([
       expect.objectContaining({ event: 'account_notice', kind: 'way_in_added' }),
     ]);
     expect((await peekQueue('notify.email')).map((job) => job.data)).toEqual([
-      { template: 'signin_method_added', userId, provider: 'passkey' },
+      {
+        template: 'signin_method_added',
+        userId,
+        provider: 'passkey',
+        passkeyRef: wayRef(KEY.credentialId),
+      },
     ]);
     // A second run finds nothing to do.
     await run(clock);

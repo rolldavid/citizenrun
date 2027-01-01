@@ -62,6 +62,8 @@ export const users = pgTable(
     feedRevision: integer('feed_revision').notNull().default(0),
     handleChangedAt: timestamp('handle_changed_at', { withTimezone: true, mode: 'date' }),
     calendarTokenHash: text('calendar_token_hash'),
+    /** Whether Google or Apple join the account by its address alone; not after "This wasn't me" (D-1251). */
+    linksProviders: boolean('links_providers').notNull().default(true),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -138,6 +140,8 @@ export const authIdentities = pgTable(
     isPrivateEmail: boolean('is_private_email'),
     email: citext('email'),
     emailVerified: boolean('email_verified'),
+    /** When its seven days began; null until the email about it was taken (D-1251). */
+    agesFrom: timestamp('ages_from', { withTimezone: true, mode: 'date' }).defaultNow(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -149,6 +153,9 @@ export const authIdentities = pgTable(
     }).onDelete('cascade'),
     check('auth_identities_provider_check', sql`${table.provider} in ('email', 'apple', 'google')`),
     index('auth_identities_user').on(table.userId),
+    index('auth_identities_untold')
+      .on(table.createdAt)
+      .where(sql`${table.agesFrom} is null`),
   ],
 );
 
@@ -200,6 +207,8 @@ export const passkeys = pgTable(
     givesSecret: boolean('gives_secret'),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true, mode: 'date' }),
     removedAt: timestamp('removed_at', { withTimezone: true, mode: 'date' }),
+    /** When its seven days began; null until the email about it was taken (D-1251). */
+    agesFrom: timestamp('ages_from', { withTimezone: true, mode: 'date' }).defaultNow(),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -211,6 +220,9 @@ export const passkeys = pgTable(
     check('passkeys_algorithm_check', sql`${table.algorithm} in (-7, -257)`),
     check('passkeys_counter_check', sql`${table.counter} >= 0`),
     index('passkeys_user').on(table.userId),
+    index('passkeys_untold')
+      .on(table.createdAt)
+      .where(sql`${table.agesFrom} is null`),
     index('passkeys_removed')
       .on(table.removedAt)
       .where(sql`${table.removedAt} is not null`),
@@ -324,8 +336,13 @@ export const closedSessions = pgTable(
   {
     tokenHash: text('token_hash').primaryKey(),
     expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+    /** Why it was ended, where the person is to read it on the device (D-1251). */
+    reason: text('reason'),
   },
-  (table) => [index('closed_sessions_expires').on(table.expiresAt)],
+  (table) => [
+    index('closed_sessions_expires').on(table.expiresAt),
+    check('closed_sessions_reason_check', sql`${table.reason} in ('way_in_removed')`),
+  ],
 );
 
 export type SessionRow = typeof sessions.$inferSelect;
@@ -386,7 +403,7 @@ export const authChallenges = pgTable(
     unique('auth_challenges_secret_hash_key').on(table.secretHash),
     check(
       'auth_challenges_kind_check',
-      sql`${table.kind} in ('nonce', 'apple_handoff', 'ws_ticket', 'passkey_sign_in', 'passkey_sign_up', 'passkey_add', 'passkey_prove')`,
+      sql`${table.kind} in ('nonce', 'apple_handoff', 'ws_ticket', 'passkey_sign_in', 'passkey_sign_up', 'passkey_add', 'passkey_prove', 'not_me')`,
     ),
     check('auth_challenges_platform_check', sql`${table.platform} in ('ios', 'android', 'web')`),
     check(

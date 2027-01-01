@@ -46,7 +46,8 @@ import type { Platform, Viewer } from '../../middleware/session.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
 import { sendCodeAfterAnswer, sendCodeEmail } from './code-email.ts';
 import { finishSignIn } from './complete-sign-in.ts';
-import { madeFor, requireOlderWay } from './confirmations.ts';
+import { isOwnersSession, madeFor, requireOlderWay } from './confirmations.ts';
+import { pressedLinkOf } from './not-me.ts';
 import {
   applyExistingIdentity,
   emailIdentityOf,
@@ -91,14 +92,21 @@ function addMs(at: Date, ms: number): Date {
 export async function startEmailSignIn(
   deps: Deps,
   env: ApiEnv,
-  input: { email: string; pendingToken: string | null; viewer: Viewer | null; now: Date },
+  input: {
+    email: string;
+    pendingToken: string | null;
+    viewer: Viewer | null;
+    /** The link "This wasn't me" that was pressed in this browser. */
+    pressed: string | null;
+    now: Date;
+  },
 ): Promise<EmailStartResult> {
   const { db, keyRing } = deps;
   const { email, viewer, now } = input;
 
   // index: users_email_key
   const [user] = await db
-    .select({ emailStatus: users.emailStatus, locale: users.locale })
+    .select({ id: users.id, emailStatus: users.emailStatus, locale: users.locale })
     .from(users)
     .where(eq(users.email, email));
   if (user !== undefined && user.emailStatus !== 'ok') {
@@ -132,10 +140,23 @@ export async function startEmailSignIn(
   const emailHash = keyedHash(keyRing, { kind: 'email', email });
   // The limits live in rate_limits, so a deleted challenge never resets them (D-400). Who is signed in
   // and asks for a code to the account's own address has a count that nobody else can use up.
-  const isOwn = viewer !== null && viewer.email?.toLowerCase() === email;
-  const codesKey = isOwn
+  const isOwn =
+    viewer !== null &&
+    viewer.email?.toLowerCase() === email &&
+    (await isOwnersSession(db, { ...viewer, address: email, now }));
+  // So has who pressed "This wasn't me" within the hour (D-1251).
+  const pressed =
+    user === undefined
+      ? null
+      : await pressedLinkOf(deps, { token: input.pressed, userId: user.id, email, now });
+  let codesKey = isOwn
     ? userKey(viewer.userId, `own_code_${viewer.sessionId}`, '1h')
     : emailCodeKey(emailHash);
+  let keptKey = keptCodeKey(emailHash);
+  if (pressed !== null && user !== undefined) {
+    codesKey = userKey(user.id, `not_me_${pressed}`, '1h');
+    keptKey = userKey(user.id, `not_me_${pressed}`, '1d');
+  }
   const sends = await countWindow(db, codesKey, '1h', now);
   if (sends > EMAIL_CODES_PER_EMAIL_PER_HOUR) {
     throw new ApiError('rate_limited', { retryAfterSeconds: retryAfterSeconds('1h', now) });
@@ -153,7 +174,7 @@ export async function startEmailSignIn(
     let today = await take(SIGNIN_EMAIL_OPEN_CEILING);
     if (!today.taken && today.count < SIGNIN_EMAIL_DAILY_CEILING) {
       // Every address runs the same statements here; only an account's can take one of the rest.
-      const kept = await countWindow(db, keptCodeKey(emailHash), '1d', now);
+      const kept = await countWindow(db, keptKey, '1d', now);
       const mayTake = user !== undefined && kept <= SIGNIN_EMAILS_KEPT_PER_EMAIL_PER_DAY;
       today = await take(mayTake ? SIGNIN_EMAIL_DAILY_CEILING : SIGNIN_EMAIL_OPEN_CEILING);
     }
@@ -406,6 +427,8 @@ async function addEmail(
       subject: email,
       email,
       emailVerified: true,
+      createdAt: now,
+      agesFrom: now,
     })
     .onConflictDoNothing({ target: [authIdentities.provider, authIdentities.subject] });
   try {
@@ -539,6 +562,7 @@ export async function verifyEmailSignIn(
           clientId: null,
           refreshTokenEnc: null,
           enqueue: enqueueOf(deps),
+          now,
         });
         userId = resolution.userId;
       } else {

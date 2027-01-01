@@ -127,7 +127,7 @@ describe('ReauthSheet', () => {
   });
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(10);
+    expect(Object.keys(FIXTURES)).toHaveLength(12);
     for (const [width, height] of [
       [360, 740],
       [430, 932],
@@ -208,6 +208,15 @@ describe('ReauthSheet', () => {
         .compareDocumentPosition(within(sheet).getByTestId('auth.reauth-email')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+  });
+
+  it('"Log out my other devices" stands only where every device is to be logged out', () => {
+    const plain = draw(fixtures.reauthPasskeyOnly);
+    expect(within(plain).queryByTestId('auth.reauth-logout-others')).toBeNull();
+    const onLogoutOthers = vi.fn<() => void>();
+    const sheet = draw({ ...fixtures.reauthLogoutAll, onLogoutOthers });
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Log out my other devices' }));
+    expect(onLogoutOthers).toHaveBeenCalledTimes(1);
   });
 
   it('"I lost my passkey" stands only where there is no other way in, and leads to a new one', () => {

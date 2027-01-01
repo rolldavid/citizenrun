@@ -7,7 +7,10 @@ import type { StepT } from './step-translation';
  * the step that knows the date words it itself.
  */
 export function errorText(code: ErrorCode, t: StepT): string {
-  return code === 'handle_change_too_soon' || code === 'way_in_too_new' || code === 'way_in_waiting'
+  return code === 'handle_change_too_soon' ||
+    code === 'way_in_too_new' ||
+    code === 'way_in_waiting' ||
+    code === 'older_way_in_required'
     ? t('errors:generic')
     : t(`errors:${code}`);
 }

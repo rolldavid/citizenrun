@@ -1,4 +1,9 @@
+import type { SignInRefusal } from '@/lib/sign-in-first';
+
 import type { SignInViewModel } from './sign-in.types';
+
+/** Why another way is wanted, and for how long this one will not do. */
+export type OlderWayRefusal = SignInRefusal;
 
 /** What a person without their passkey asks for in its place (D-1235). */
 export type LostPasskeyViewModel = Pick<SignInViewModel, 'email' | 'code' | 'notice'> & {
@@ -24,6 +29,8 @@ export type ReauthViewModel = Pick<
   confirms: string | null;
   /** "I lost my passkey"; null where the account has another way in. */
   onLost: (() => void) | null;
+  /** "Log out my other devices", where the sign-in is for logging out of every one (D-1251). */
+  onLogoutOthers?: (() => void) | null;
   /** Stands in place of the ways to sign in once it was pressed. */
   lost: LostPasskeyViewModel | null;
   onClose: () => void;

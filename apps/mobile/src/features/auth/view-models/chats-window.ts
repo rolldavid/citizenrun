@@ -1,12 +1,14 @@
-import type { ErrorCode, Me, PasskeyChallenge } from '@citizenrun/shared';
+import type { Me, PasskeyChallenge } from '@citizenrun/shared';
 
 import type { NoSecret } from '@/lib/chats-passkey';
 import { notePasskeyOwner } from '@/lib/passkey-name';
+import type { SignInRefusal } from '@/lib/sign-in-first';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { failureCode } from '@/lib/view-models/query';
 import { passkey } from '@/platform/passkey';
 import type { ChatsSecret } from '@/platform/passkey';
 
+import { retryAfterOf } from '../data/sign-in-requests';
 import { postAddedPasskey, postTouch } from '../data/way-requests';
 
 import { createChallengeKeeper } from './passkey-challenge';
@@ -20,7 +22,7 @@ export type ChatsTouch =
   | { kind: NoSecret }
   /** A new passkey needs a sign-in of the last minutes. `refusal`: what is said beside it, where the one
    *  they had was made with a way that is too new. */
-  | { kind: 'signInFirst'; refusal: ErrorCode | null };
+  | { kind: 'signInFirst'; refusal: SignInRefusal | null };
 
 export type ChatsWindow = {
   /** Asks the server ahead of the press: a browser opens its window only for a press that is fresh. */
@@ -42,8 +44,8 @@ function refused(failure: ApiFailure): Error {
 function signInFor(failure: ApiFailure): ChatsTouch | null {
   const code = failureCode(failure);
   if (code === 'recent_sign_in_required') return { kind: 'signInFirst', refusal: null };
-  if (code === 'older_way_in_required') return { kind: 'signInFirst', refusal: code };
-  return null;
+  if (code !== 'older_way_in_required') return null;
+  return { kind: 'signInFirst', refusal: { code, retryAfterSeconds: retryAfterOf(failure) } };
 }
 
 function valueOf<T>(outcome: Outcome<T>): T {

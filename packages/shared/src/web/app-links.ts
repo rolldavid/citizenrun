@@ -26,6 +26,7 @@ const EXCLUDED_PATHS: readonly string[] = [
   '/support',
   '/credits',
   '/unsubscribe',
+  '/not-me',
   '/r/*',
 ];
 

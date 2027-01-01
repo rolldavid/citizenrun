@@ -13,6 +13,7 @@ const DISALLOWED_PATHS: readonly string[] = [
   '/dev/',
   '/r/',
   '/unsubscribe',
+  '/not-me',
   '/m/',
   '/tiles/',
   '/map/',

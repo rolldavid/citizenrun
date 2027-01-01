@@ -12,8 +12,15 @@ const state: {
   boot: BootState;
   upgradeBlocked: boolean;
   minorEnded: boolean;
+  wayRemoved: boolean;
   storageHydrated: boolean;
-} = { boot: 'starting', upgradeBlocked: false, minorEnded: false, storageHydrated: false };
+} = {
+  boot: 'starting',
+  upgradeBlocked: false,
+  minorEnded: false,
+  wayRemoved: false,
+  storageHydrated: false,
+};
 
 function notify(): void {
   for (const listener of [...listeners]) {
@@ -21,7 +28,7 @@ function notify(): void {
   }
 }
 
-/** Calls listener after any change to the boot state, the two flags or the theme; answers the unsubscribe. */
+/** Calls listener after any change to the boot state, the flags or the theme; answers the unsubscribe. */
 export function subscribeSystemState(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
@@ -73,6 +80,21 @@ export function useMinorEnded(): boolean {
   return useSyncExternalStore(subscribeSystemState, isMinorEnded, isMinorEnded);
 }
 
+/** The session ended because a way to sign in was taken off, and nobody was told yet (D-1251). */
+export function isWayRemoved(): boolean {
+  return state.wayRemoved;
+}
+
+export function setWayRemoved(removed: boolean): void {
+  if (state.wayRemoved === removed) return;
+  state.wayRemoved = removed;
+  notify();
+}
+
+export function useWayRemoved(): boolean {
+  return useSyncExternalStore(subscribeSystemState, isWayRemoved, isWayRemoved);
+}
+
 /** storage.hydrate() has resolved, so storage.get may be called (PM-storage). */
 export function markStorageHydrated(): void {
   if (state.storageHydrated) return;
@@ -99,6 +121,7 @@ export function resetSystemState(): void {
   state.boot = 'starting';
   state.upgradeBlocked = false;
   state.minorEnded = false;
+  state.wayRemoved = false;
   state.storageHydrated = false;
   notify();
 }

@@ -583,6 +583,7 @@ describe('POST /v1/auth/email/start', () => {
       email,
       pendingToken: null,
       viewer: null,
+      pressed: null,
       now: deps.clock.now(),
     });
     expect(asked).toEqual([]);

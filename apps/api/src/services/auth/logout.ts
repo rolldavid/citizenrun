@@ -1,7 +1,9 @@
-import { pushTokens } from '@citizenrun/db';
+import { passkeys, pushTokens } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { and, eq } from 'drizzle-orm';
-import { deleteAllSessions, deleteSession } from './sessions.ts';
+import { spendConfirmation } from './confirmations.ts';
+import { identitiesOf, lockAccount, ofUser } from './passkeys.ts';
+import { deleteAllSessions, deleteOtherSessions, deleteSession } from './sessions.ts';
 
 /**
  * E-AUTH-09, L-session End one: with a session, in one transaction, deletes this device's push token
@@ -31,8 +33,28 @@ export async function logout(
 /**
  * E-AUTH-10, L-session End all: deletes every session of the user in one transaction; their push
  * tokens and those tokens' tickets cascade (CTL-18). Each device learns with its next request that its
- * session was closed. Returns how many sessions ended.
+ * session was closed. Where a passkey is the only way back in, it needs a sign-in made for it, which shows
+ * that the person has one (D-1251). `keepThis`: all but the one at hand, which needs nothing, and a new
+ * way in that waits goes on.
  */
-export function logoutAll(db: Db, userId: string): Promise<number> {
-  return db.transaction((tx) => deleteAllSessions(tx, userId, { isClosed: true }));
+export function logoutAll(
+  db: Db,
+  input: { userId: string; sessionId: string; keepThis: boolean; now: Date },
+): Promise<void> {
+  const { userId, sessionId, keepThis, now } = input;
+  return db.transaction(async (tx) => {
+    const { email } = await lockAccount(tx, userId);
+    if (keepThis) {
+      await deleteOtherSessions(tx, { userId, keptSessionId: sessionId, reason: null });
+      return;
+    }
+    const others = await identitiesOf(tx, userId);
+    others.delete('email');
+    const hasPasskey = (await tx.$count(passkeys, ofUser(userId))) > 0;
+    if (email === null && others.size === 0 && hasPasskey) {
+      // Any passkey of the account will do, however new.
+      await spendConfirmation(tx, { sessionId, confirms: 'sessions', goes: now, now });
+    }
+    await deleteAllSessions(tx, userId, { isClosed: true });
+  });
 }

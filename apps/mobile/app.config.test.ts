@@ -581,6 +581,7 @@ describe('buildConfig', () => {
       '/report-intimate-image',
       '/credits',
       '/unsubscribe',
+      '/not-me',
       '/v1/me',
       '/og/office/x.png',
       '/m/posts/x/y/1080.jpg',

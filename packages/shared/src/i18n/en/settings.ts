@@ -91,6 +91,7 @@ export const settings = {
     logoutAllBodyPasskey:
       'Every phone and browser signed in to this account is logged out, this one too. Your other devices need your passkey to open private chats again.',
     logoutAllConfirm: 'Log out everywhere',
+    othersOut: 'Your other devices were logged out.',
   },
   notifications: {
     groupDevice: 'This device',

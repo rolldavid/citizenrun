@@ -32,6 +32,8 @@ export type EmailContacts = { supportEmail: string | null; postalAddress: string
 export type EmailTemplateData = {
   signin_method_added: {
     provider: 'email' | 'apple' | 'google' | 'passkey';
+    /** The link "This wasn't me" of a way that is not the address itself. */
+    notMeUrl: string | null;
     date: string;
     locale: string;
     contacts: EmailContacts;

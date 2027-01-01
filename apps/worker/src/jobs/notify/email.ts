@@ -1,4 +1,11 @@
-import { AdminAlertTargetSchema, notifications, reminderClosed, users } from '@citizenrun/db';
+import {
+  AdminAlertTargetSchema,
+  authIdentities,
+  notifications,
+  passkeys,
+  reminderClosed,
+  users,
+} from '@citizenrun/db';
 import {
   BRAND,
   LIMITS,
@@ -9,7 +16,8 @@ import {
   usesGenericAlert,
 } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
-import { eq, sql } from 'drizzle-orm';
+import { NOT_ME_PATH, signNotMe, wayRef } from '@citizenrun/shared/crypto';
+import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { JobContext } from '../../context.ts';
 import { adminAlertPath } from '../../lib/email/admin-alert.ts';
@@ -138,12 +146,80 @@ async function deliverCounted(
   recipient: { userId: string; to: string },
   contacts: EmailContacts,
   now: Date,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    await deliver(ctx, template, rendered, recipient.to, contacts);
+    return await deliver(ctx, template, rendered, recipient.to, contacts);
   } catch (error) {
     await uncountUserEmail(ctx.db, recipient.userId, now);
     throw error;
+  }
+}
+
+type ToldWay = { way: string; addedAt: Date };
+
+// The way in the notice is about, and when the account got it; null where it has it no more.
+async function toldWayOf(ctx: JobContext, payload: SigninMethodAdded): Promise<ToldWay | null> {
+  const { userId, provider, passkeyRef } = payload;
+  if (provider !== 'passkey') {
+    // index: auth_identities_user
+    const [row] = await ctx.db
+      .select({ addedAt: authIdentities.createdAt })
+      .from(authIdentities)
+      .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, provider)))
+      .orderBy(desc(authIdentities.createdAt))
+      .limit(1);
+    return row === undefined ? null : { way: provider, addedAt: row.addedAt };
+  }
+  // index: passkeys_user
+  const own = await ctx.db
+    .select({ way: passkeys.credentialId, addedAt: passkeys.createdAt })
+    .from(passkeys)
+    .where(eq(passkeys.userId, userId));
+  return own.find(({ way }) => wayRef(way) === passkeyRef) ?? null;
+}
+
+// The link "This wasn't me", of a way that is not the address itself (D-1251). It is made from the time of
+// the job, so that a second try sends the same email. The secret is in no job and no log.
+async function notMeUrlOf(
+  ctx: JobContext,
+  payload: SigninMethodAdded,
+  address: string,
+): Promise<string | null> {
+  const { userId, provider } = payload;
+  if (provider === 'email') {
+    return null;
+  }
+  const { createdOn } = ctx.job;
+  const told = await toldWayOf(ctx, payload);
+  const { way, addedAt } = told ?? { way: provider, addedAt: createdOn };
+  const secret = signNotMe(ctx.keys, { userId, way, address, addedAt }, createdOn);
+  return `${ctx.env.PUBLIC_URL}${NOT_ME_PATH}#${secret}`;
+}
+
+// The seven days of the way begin: its email was taken, or none can reach the account (D-1251).
+async function startDays(ctx: JobContext, payload: SigninMethodAdded, now: Date): Promise<void> {
+  const { userId, provider } = payload;
+  if (provider !== 'passkey') {
+    // index: auth_identities_user
+    await ctx.db
+      .update(authIdentities)
+      .set({ agesFrom: now })
+      .where(
+        and(
+          eq(authIdentities.userId, userId),
+          eq(authIdentities.provider, provider),
+          isNull(authIdentities.agesFrom),
+        ),
+      );
+    return;
+  }
+  const told = await toldWayOf(ctx, payload);
+  if (told !== null) {
+    // index: passkeys_pkey
+    await ctx.db
+      .update(passkeys)
+      .set({ agesFrom: now })
+      .where(and(eq(passkeys.credentialId, told.way), isNull(passkeys.agesFrom)));
   }
 }
 
@@ -159,6 +235,10 @@ async function sendSecurityNotice(
   const recipient = await loadRecipient(ctx, payload.userId);
   if (recipient.skip !== null) {
     ctx.log.info('email.skipped', { template, reason: recipient.skip });
+    const isUnreachable = recipient.skip === 'no_address' || recipient.skip === 'email_status';
+    if (payload.template === 'signin_method_added' && isUnreachable) {
+      await startDays(ctx, payload, ctx.now());
+    }
     return;
   }
 
@@ -175,7 +255,13 @@ async function sendSecurityNotice(
     case 'signin_method_added':
       rendered = renderEmail(
         'signin_method_added',
-        { provider: payload.provider, date, locale, contacts },
+        {
+          provider: payload.provider,
+          notMeUrl: await notMeUrlOf(ctx, payload, recipient.to),
+          date,
+          locale,
+          contacts,
+        },
         t,
       );
       break;
@@ -195,6 +281,10 @@ async function sendSecurityNotice(
       break;
   }
   await deliverCounted(ctx, template, rendered, recipient, contacts, now);
+  // Taken, or refused for good: an address the provider never sends to cannot hold the days up.
+  if (payload.template === 'signin_method_added') {
+    await startDays(ctx, payload, now);
+  }
 }
 
 /** The checks before a deadline email is counted: a skip reason, or the whole days left. */

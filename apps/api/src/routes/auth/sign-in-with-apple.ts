@@ -71,6 +71,7 @@ export const signInWithAppleRoute = defineRoute({
     'unavailable_in_state',
     'age_signal_required',
     'reauth_mismatch',
+    'provider_not_linked',
     'identity_token_invalid',
     'nonce_invalid',
     'signup_details_required',
