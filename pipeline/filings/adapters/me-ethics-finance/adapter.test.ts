@@ -394,4 +394,45 @@ describe('me-ethics-finance adapter (CR-60)', () => {
     expect(byName.get('Quinn Sample')?.row.election_date).toBe('2030-11-05');
     expect(byName.get('Quinn Sample')?.officeHint).toBe('me-governor');
   });
+
+  it('follows Atlassian Confluence attachment redirects to api.media.atlassian.com while refusing untrusted hosts', async () => {
+    const csvUrl =
+      'https://maplight.atlassian.net/wiki/rest/api/content/2763390977/child/attachment/att999/download';
+    const mediaCdnUrl =
+      'https://api.media.atlassian.com/file/00000000-0000-0000-0000-000000000001/binary?name=All_Active_Filers.csv';
+    const listJson = JSON.stringify({
+      results: [
+        {
+          id: 'att999',
+          title: 'All Active Filers with Created Date 12302026 1200PM.csv',
+          extensions: { fileSize: 512 },
+          _links: { download: '/rest/api/content/2763390977/child/attachment/att999/download' },
+          version: { when: '2026-12-30T17:11:31.115Z' },
+        },
+      ],
+    });
+    const csv = [
+      'Filer ID,First Name,Last Name,Filer Type,Filer Status,Office,District Number,Political Party,Election Year,Created Date',
+      'f_cdn01,Alex,Rivera,Candidate,active,Governor,,Democratic,2028,2026-12-30 12:00:00 PM EST',
+    ].join('\n');
+
+    const bucket = createMemoryBucket();
+    const parse = buildParseContext();
+    const fetcher = fakeMapFetcher(
+      { [ME_ATTACHMENTS_URL]: listJson, [csvUrl]: csv },
+      { [csvUrl]: mediaCdnUrl },
+    );
+    const run = fixtureContext({ bucket, fetcher, now: new Date(parse.checkedAt) });
+    const adapter = createMeEthicsFinance({ fetcher });
+
+    const snap = await adapter.fetch({ run, parse, previous: null });
+    expect(snap).not.toBeNull();
+    const raw = snap ? await bucket.getBytes(snap.bodyKey) : null;
+    expect(raw).not.toBeNull();
+    if (raw === null) return;
+    const parsed = adapter.parse(raw, parse);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row.name).toBe('Alex Rivera');
+  });
 });

@@ -9,7 +9,7 @@ import { bucketKeys } from '../../../lib/bucket.ts';
 import type { DataBucket } from '../../../lib/bucket.ts';
 import type { FinalRows } from '../../../records/bundle-assemble.ts';
 import { recordsPointerKey } from '../../../records/bundle-inputs.ts';
-import { encodeRecordsFiles, rowParts } from '../../../records/bundle-write.ts';
+import { bodiesWithFiles, encodeRecordsFiles, rowParts } from '../../../records/bundle-write.ts';
 import { FM1, FM2, FM3 } from '../../../records/__fixtures__/bundle/zz-world.ts';
 import { person } from '../../testing/rows.ts';
 import { writeBaseFolder } from './zz-build.ts';
@@ -55,7 +55,7 @@ export async function publishHandRecords(
     created_at: '2026-12-05T09:00:00.000Z',
     git_sha: '3'.repeat(40),
     scopes: i.scopes,
-    bodies: i.bodies,
+    bodies: bodiesWithFiles(encoded, i.bodies),
     rule_version: 'r1',
     rubric_version: '2026.1',
     files: encoded.map((file) => ({

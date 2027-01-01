@@ -32,10 +32,10 @@ export const CO_TRACER_SEARCH_URL =
 const TRACER_CSV_MAX_BYTES = 20_000_000;
 /** Extended pre-answer headers timeout for TRACER's slow ASP.NET search and CSV export endpoints. */
 export const CO_TRACER_HEADERS_TIMEOUT_MS = 60_000;
-/** TRACER status values queried separately (`1` = Active, `2` = Terminated) to avoid timeouts. */
-const TRACER_STATUS_CODES: readonly { readonly code: string; readonly label: string }[] = [
+/** Default TRACER status values queried separately (`1` = Active, `4` = Terminated) when absent from HTML. */
+const DEFAULT_TRACER_STATUS_CODES: readonly { readonly code: string; readonly label: string }[] = [
   { code: '1', label: 'active' },
-  { code: '2', label: 'terminated' },
+  { code: '4', label: 'terminated' },
 ];
 
 /** The export's column headings, in file order. */
@@ -350,6 +350,25 @@ export function extractTracerYears(html: string, minYear: number, maxYear: numbe
   return [...years].sort((a, b) => a - b);
 }
 
+/** Extracts Active and Terminated option codes from TRACER's `ddlStatus` select element. */
+export function extractTracerStatuses(
+  html: string,
+): readonly { readonly code: string; readonly label: string }[] {
+  const $ = load(html);
+  const found: { readonly code: string; readonly label: string }[] = [];
+  const seen = new Set<string>();
+  for (const el of $('select[name*="ddlStatus"] option').toArray()) {
+    const code = ($(el).attr('value') ?? '').trim();
+    const text = clean($(el).text()).toLowerCase();
+    if (!/^\d+$/u.test(code) || seen.has(code)) continue;
+    if (text === 'active' || text === 'terminated') {
+      seen.add(code);
+      found.push({ code, label: text });
+    }
+  }
+  return found.length > 0 ? found : DEFAULT_TRACER_STATUS_CODES;
+}
+
 /**
  * Queries TRACER CandidateSearch.aspx per election year and status (Active and Terminated
  * separately to avoid server timeouts), posts the CSV export control, combines all CSV parts,
@@ -373,19 +392,33 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
   }
   const landingHtml = Buffer.from(landing.bytes).toString('utf8');
   const currentYear = ctx.run.now.getUTCFullYear();
-  const discoveredYears = extractTracerYears(landingHtml, currentYear, currentYear + 2);
-  const years = discoveredYears.length > 0 ? discoveredYears : [currentYear, currentYear + 1];
+  const todayIso = ctx.run.now.toISOString().slice(0, 10);
+  // Once the current year's November general election has passed, advance minYear so we query
+  // upcoming cycles instead of timing out on the finished prior-year general table.
+  const minYear = todayIso > novemberElectionDay(currentYear) ? currentYear + 1 : currentYear;
+  const discoveredYears = extractTracerYears(landingHtml, minYear, minYear + 2);
+  const years = discoveredYears.length > 0 ? discoveredYears : [minYear, minYear + 1];
+  const statuses = extractTracerStatuses(landingHtml);
   const hiddenLanding = extractAspnetHidden(landingHtml);
   const yearField = findControlName(landingHtml, 'lstElectionYear');
   const statusField = findControlName(landingHtml, 'ddlStatus');
   const searchField = findControlName(landingHtml, 'btnSearch');
+  const partyField = findControlName(landingHtml, 'ucddlParty');
+  const jurisdictionField = findControlName(landingHtml, 'ddlJurisdiction');
 
   const parts: RawPart[] = [];
+  let lastError: FilingFetchError | null = null;
   for (const year of years) {
-    for (const status of TRACER_STATUS_CODES) {
+    for (const status of statuses) {
       const searchParams = new URLSearchParams();
       for (const [k, v] of hiddenLanding) {
         searchParams.set(k, v);
+      }
+      if (landingHtml.includes(partyField)) {
+        searchParams.set(partyField, '-1');
+      }
+      if (landingHtml.includes(jurisdictionField)) {
+        searchParams.set(jurisdictionField, 'Select all jurisdictions...');
       }
       searchParams.set(yearField, String(year));
       searchParams.set(statusField, status.code);
@@ -405,7 +438,12 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
         PAGE_MAX_BYTES,
       );
       if (searchAnswer.kind !== 'read') {
-        throw mapTracerRefusal(searchAnswer);
+        const refusal = mapTracerRefusal(searchAnswer);
+        if (refusal.reason === 'challenge' || refusal.reason === 'disallowed') {
+          throw refusal;
+        }
+        lastError = refusal;
+        continue;
       }
       const resultsHtml = Buffer.from(searchAnswer.bytes).toString('utf8');
       const exportControl = findControlName(resultsHtml, 'ibtnCSV');
@@ -434,7 +472,12 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
         TRACER_CSV_MAX_BYTES,
       );
       if (exportAnswer.kind !== 'read') {
-        throw mapTracerRefusal(exportAnswer);
+        const refusal = mapTracerRefusal(exportAnswer);
+        if (refusal.reason === 'challenge' || refusal.reason === 'disallowed') {
+          throw refusal;
+        }
+        lastError = refusal;
+        continue;
       }
       const text = decode(exportAnswer.bytes).trim();
       if (text === '' || text.startsWith('<')) {
@@ -449,7 +492,9 @@ export async function fetchCoTracerLists(ctx: AdapterContext): Promise<RawSnapsh
     }
   }
   if (parts.length === 0) {
-    throw new FilingFetchError('fetch_failed', 'TRACER returned no exportable CSV parts');
+    throw (
+      lastError ?? new FilingFetchError('fetch_failed', 'TRACER returned no exportable CSV parts')
+    );
   }
   let body: Uint8Array;
   try {

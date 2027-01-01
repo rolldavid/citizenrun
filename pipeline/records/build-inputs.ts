@@ -56,6 +56,8 @@ export type RecordsBuildInputs = {
    * `fixtureRoot`'s data folder when absent.
    */
   readonly minutesAudits?: ReadonlyMap<string, MinutesAuditsFile>;
+  /** The published votes a body needs to show; PUBLISHED_VOTES_MIN when absent. */
+  readonly publishedVotesMin?: number | undefined;
 };
 
 /** The repository's own files under `data/`. */

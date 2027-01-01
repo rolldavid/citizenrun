@@ -422,8 +422,51 @@ function extractDates(text: string): {
 }
 
 function isPageFurniture(text: string): boolean {
-  return /^(?:page\s+\d+(?:\s+of\s+\d+)?|onondaga\s+county\s+board\s+of\s+elections|designating\s+petitions?\s+report|ultimate\s+petition\s+report|objection\s+report|petition\s+#\s+party\s+office)/iu.test(
+  return /^(?:page\s+\d+(?:\s+of\s+\d+)?|onondaga\s+county\s+board\s+of\s+elections|designating\s+petitions?\s+report|ultimate\s+petition\s+report|objection\s+report|petition\s+standard\s+report|user\s+id\s*:|selection\s+criteria\s*:|order\s+by\s*:|only\s+non-committee\s+offices|disposition\s*:|petition\s+party,\s*disposition|petition\s+#\s+party\s+office|petition\s+id\s+petition\s+(?:name|party))/iu.test(
     text,
+  );
+}
+
+type TabularObjectionColumns = {
+  readonly candMinX: number;
+  readonly objMinX: number;
+  readonly statusMinX: number;
+  readonly officeTypeMinX: number;
+  readonly officeDescMinX: number;
+  readonly sigMinX: number;
+};
+
+function detectTabularObjectionHeader(row: VisualRow): TabularObjectionColumns | null {
+  if (
+    !/\bpetition\s+id\b/iu.test(row.text) ||
+    !/\bcandidate\s+name\b/iu.test(row.text) ||
+    !/\bobjector\s+name\b/iu.test(row.text)
+  ) {
+    return null;
+  }
+  const findX = (re: RegExp, fallback: number): number => {
+    const hit = row.items.find((it) => re.test(it.str));
+    return hit !== undefined ? hit.x - 5 : fallback;
+  };
+  const candMinX = findX(/\bcandidate\s+name\b/iu, 137);
+  const objMinX = findX(/\bobjector\s+name\b/iu, 189);
+  const statusMinX = findX(/\bcandidate\s+status\b/iu, 241);
+  const officeTypeMinX = findX(/\boffice\s+type\b/iu, 292);
+  const sigMinX = findX(/\bsignatures?\s+req/iu, 395);
+  const officeDescItem = row.items.find((it) => /\boffice\s+description\b/iu.test(it.str));
+  const officeDescMinX =
+    officeDescItem !== undefined && officeDescItem.x > officeTypeMinX + 10
+      ? officeDescItem.x - 5
+      : Math.round((officeTypeMinX + sigMinX) / 2);
+  return { candMinX, objMinX, statusMinX, officeTypeMinX, officeDescMinX, sigMinX };
+}
+
+function isStandardPetitionSummaryHeader(row: VisualRow): boolean {
+  return (
+    /\bpetition\s+id\b/iu.test(row.text) &&
+    /\bpetition\s+name\b/iu.test(row.text) &&
+    /\bdisposition\b/iu.test(row.text) &&
+    !/\bcandidate\s+name\b/iu.test(row.text)
   );
 }
 
@@ -500,6 +543,200 @@ export function parseOnondagaPetitionPdfPages(
   let preBreakDates: string[] = [];
   let preBreakTimestamp: string | null = null;
   let excludedNonCandidateLines = 0;
+
+  // Detect live Onondaga single-row tabular reports before running the multi-line petition parser:
+  // 1. "Petition Standard Report" (valid-petition summary with coded Petition Name slugs and no
+  //    candidate full-name column) -> return empty candidate rows without emitting page furniture.
+  // 2. Tabular "Objection Report" (Petition ID | Candidate Name | Objector Name | Candidate Status
+  //    | Office Type | Office Description | Signatures Req. | Dates/Rulings on each single row).
+  const groupedPages = pages.map((page) => groupPageRows(page));
+  let tabularObjectionCols: TabularObjectionColumns | null = null;
+  let isStandardSummaryReport = false;
+  for (const pageRows of groupedPages) {
+    for (const row of pageRows) {
+      const detected = detectTabularObjectionHeader(row);
+      if (detected !== null) {
+        tabularObjectionCols = detected;
+        break;
+      }
+      if (isStandardPetitionSummaryHeader(row)) {
+        isStandardSummaryReport = true;
+      }
+    }
+    if (tabularObjectionCols !== null) break;
+  }
+
+  if (isStandardSummaryReport && tabularObjectionCols === null) {
+    return {
+      rows: [],
+      civic: [],
+      judicialDelegates: [],
+      stateCommittee: [],
+      partyCommittee: [],
+      excludedNonCandidateLines: 0,
+    };
+  }
+
+  if (tabularObjectionCols !== null) {
+    const cols = tabularObjectionCols;
+    const knownObjectors = new Set<string>();
+    for (const pageRows of groupedPages) {
+      for (const row of pageRows) {
+        if (isPageFurniture(row.text)) continue;
+        const objText = clean(
+          row.items
+            .filter((it) => it.x >= cols.objMinX && it.x < cols.statusMinX)
+            .map((it) => it.str)
+            .join(' '),
+        ).replace(/\s+(?:VALID|INVALID|BLANK)$/iu, '');
+        if (objText !== '' && objText.split(/\s+/u).length >= 2) {
+          knownObjectors.add(objText.toUpperCase());
+        }
+      }
+    }
+    const sortedObjectors = [...knownObjectors].sort((a, b) => b.length - a.length);
+    const petitionLineCounts = new Map<string, number>();
+    const tabularRows: OnondagaPetitionRow[] = [];
+
+    for (const pageRows of groupedPages) {
+      for (const row of pageRows) {
+        if (isPageFurniture(row.text)) continue;
+        const leftText = clean(
+          row.items
+            .filter((it) => it.x < cols.candMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const petMatch = PETITION_ID_RE.exec(leftText);
+        if (petMatch?.[1] === undefined) continue;
+        const petitionId = petMatch[1];
+        const partyAfterPet = clean(leftText.slice(petMatch.index + petMatch[0].length))
+          .split(/\s+/u)[0]
+          ?.toUpperCase();
+        const petitionPartyCode =
+          partyAfterPet !== undefined && /^[A-Z0-9]{2,5}$/u.test(partyAfterPet)
+            ? partyAfterPet
+            : null;
+
+        let candidateName = clean(
+          row.items
+            .filter((it) => it.x >= cols.candMinX && it.x < cols.objMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const objectorCell = clean(
+          row.items
+            .filter((it) => it.x >= cols.objMinX && it.x < cols.statusMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        // When PDF layout merges Candidate + Objector into one span, strip the known objector tail.
+        if (objectorCell === '' && candidateName !== '') {
+          const upperCand = candidateName.toUpperCase();
+          for (const objName of sortedObjectors) {
+            if (upperCand.endsWith(` ${objName}`) && upperCand.length > objName.length + 3) {
+              candidateName = clean(candidateName.slice(0, candidateName.length - objName.length));
+              break;
+            }
+          }
+        }
+        if (candidateName === '' || looksPersonal(candidateName)) continue;
+
+        const statusCell = clean(
+          row.items
+            .filter((it) => it.x >= cols.statusMinX && it.x < cols.officeTypeMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const statusCombined = `${statusCell} ${objectorCell}`.toUpperCase();
+        const candidateStatus: OnondagaCandidateStatus = /\bINVALID\b/u.test(statusCombined)
+          ? 'invalid'
+          : /\bVALID\b/u.test(statusCombined)
+            ? 'valid'
+            : /\bBLANK\b/u.test(statusCombined)
+              ? 'blank'
+              : 'unknown';
+
+        const officeTypeText = clean(
+          row.items
+            .filter((it) => it.x >= cols.officeTypeMinX && it.x < cols.officeDescMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const officeDescText = clean(
+          row.items
+            .filter((it) => it.x >= cols.officeDescMinX && it.x < cols.sigMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const rawOffice = officeDescText !== '' ? officeDescText : officeTypeText;
+        const stripped = stripTrailingSignatureCount(rawOffice);
+        const sigCell = clean(
+          row.items
+            .filter((it) => it.x >= cols.sigMinX && it.x < cols.sigMinX + 55)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const sigMatch = /^(\d{1,5})\b/u.exec(sigCell);
+        const signaturesRequired =
+          stripped.signaturesRequired ?? (sigMatch?.[1] !== undefined ? Number(sigMatch[1]) : null);
+
+        const rightText = clean(
+          row.items
+            .filter((it) => it.x >= cols.sigMinX)
+            .map((it) => it.str)
+            .join(' '),
+        );
+        const { dates } = extractDates(rightText);
+        const objectionDisposition: OnondagaObjectionDisposition = /\bNOT\s+SUSTAINED\b/iu.test(
+          rightText,
+        )
+          ? 'not_sustained'
+          : /\bSUSTAINED\b/iu.test(rightText)
+            ? 'sustained'
+            : null;
+
+        const nextLine = (petitionLineCounts.get(petitionId) ?? 0) + 1;
+        petitionLineCounts.set(petitionId, nextLine);
+        const category = classifyOnondagaCategory(`${officeTypeText} ${stripped.officeText}`);
+
+        tabularRows.push({
+          county,
+          cycle,
+          edition,
+          petitionId,
+          line: nextLine,
+          category,
+          officeText: stripped.officeText,
+          signaturesRequired,
+          candidateName,
+          petitionPartyCode,
+          candidatePartyCode: null,
+          isIndependentBallotLine: isIndependentBallotLineCode(petitionPartyCode),
+          filedAt: dates[0] ?? null,
+          declined: false,
+          substituted: false,
+          accepted: false,
+          acceptanceDates: [],
+          authorizationDate: null,
+          petitionDisposition: 'unknown',
+          candidateStatus,
+          objectionDisposition,
+          reviewReasons: [],
+          sourceUrl,
+        });
+      }
+    }
+
+    return {
+      rows: tabularRows,
+      civic: tabularRows.filter((r) => r.category === 'civic'),
+      judicialDelegates: tabularRows.filter((r) => r.category === 'judicial_delegate'),
+      stateCommittee: tabularRows.filter((r) => r.category === 'state_committee'),
+      partyCommittee: tabularRows.filter((r) => r.category === 'party_committee'),
+      excludedNonCandidateLines: knownObjectors.size,
+    };
+  }
 
   const flushPending = (): void => {
     if (pendingCandidate !== null) {

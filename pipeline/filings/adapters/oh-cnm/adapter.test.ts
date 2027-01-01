@@ -306,4 +306,40 @@ describe('oh-cnm adapter', () => {
       ['Alex Mercer', '2027-11-02'],
     ]);
   });
+
+  it('strips email and phone glued onto office headings, skips ballot instructions/street-only lines, and merges cross-document duplicates', () => {
+    const noisyPdf = [
+      'Hancock County Board of Elections November 2, 2027 General Election',
+      'contact@example.invalid 419-555-0190 ELMWOOD LSD BOARD OF EDUCATION - FOUR YEAR TERM',
+      'ELECT TWO',
+      'Alex Mercer   412 Maple Street, Findlay, OH 45840',
+      '150 Brookpark',
+      'Jordan Vance',
+    ].join('\n');
+    const parsedPdf = parseOhCandidatePdfText(noisyPdf, {
+      county: 'Hancock County',
+      sourceUrl: 'https://hancockcountyohioelections.gov/wp-content/uploads/2027/08/CAND27G.pdf',
+    });
+    expect(parsedPdf.records).toHaveLength(2);
+    const firstRec = parsedPdf.records[0];
+    expect(firstRec).toBeDefined();
+    if (firstRec === undefined) return;
+    const certRecord: OhCnmRawRecord = {
+      ...firstRec,
+      sourceUrl:
+        'https://hancockcountyohioelections.gov/wp-content/uploads/2027/09/CAND27G-cert.pdf',
+      status: 'on_ballot',
+    };
+    const csv = combineOhCnmRecords([...parsedPdf.records, certRecord]);
+    const rawCsv = new TextDecoder().decode(csv);
+    expect(rawCsv).not.toContain('contact@example.invalid');
+    expect(rawCsv).not.toContain('419-555-0190');
+
+    const parsed = parseOhCnm(csv);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(2);
+    expectNoPersonalData(parsed.rows);
+    expect(parsed.rows.find((r) => r.row.name === 'Alex Mercer')?.row.status).toBe('on_ballot');
+    expect(parsed.rows[0]?.row.office_text).toBe('ELMWOOD LSD BOARD OF EDUCATION - FOUR YEAR TERM');
+  });
 });

@@ -65,6 +65,7 @@ import {
   loadSources,
 } from '../lib/data-files.ts';
 import type { BundleWithhold, PartiesFile } from '../lib/data-files.ts';
+import type { PartyAliases } from '../lib/party.ts';
 import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
 import { filterContactPoints } from '../contacts/filter.ts';
 import { readPublished, rowsSha256, writePublished } from '../filings/state-files.ts';
@@ -92,13 +93,19 @@ import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
 import { defaultTemplatesDir, listTemplateFiles } from '../templates/load.ts';
 import {
   FULL_FILES,
-  assemble,
   combineRows,
+  createBundleAssembler,
   partyKeys,
   partyRows,
   statePartyLabels,
 } from './assemble.ts';
-import type { AssembledRows, AssembledState, DatedPartyLabel, FullFileName } from './assemble.ts';
+import type {
+  AssembledRows,
+  AssembledState,
+  DatedPartyLabel,
+  FullFileName,
+  OriginIndex,
+} from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
   clashFields,
@@ -164,15 +171,31 @@ import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
-import { planGeometryAsync } from './geometry.ts';
 import { incompleteSources } from './incomplete-sources.ts';
 import { fullArtifactKeys, writeArtifact } from './promote-artifact.ts';
 import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
+import { readFieldReportState } from '../extract/field-reports.ts';
 import type { DirectoryFunnelRow } from './directory-funnel.ts';
 import type { BoundarySource } from '../lib/data-files.ts';
-import { baseStates, readInputs } from './inputs.ts';
-import type { AssetRow, BundleInputs, StageFileHeld, StateInputs } from './inputs.ts';
+import {
+  baseStates,
+  mergeRecordActivityScopes,
+  readBlockedHostsByState,
+  readBundleNationalTables,
+  readBundleStaticInputs,
+  readNation,
+  readOneState,
+  readRecordActivityScope,
+} from './inputs.ts';
+import type {
+  AssetRow,
+  BundleInputs,
+  NationInputs,
+  StageFailure,
+  StageFileHeld,
+  StateInputs,
+} from './inputs.ts';
 import {
   applyDeadlineNotices,
   applyPlausibility,
@@ -186,10 +209,12 @@ import {
   mergedValueOf,
   previousPrecincts,
   previousStateHolderCounts,
-  readFieldReportMerge,
+  splitFieldReportMerge,
   stateHolderDropAlarmChecks,
   summarizeBundleDirectoryFunnel,
 } from './merge.ts';
+import { RECORD_ACTIVITY_ON } from './record-activity.ts';
+import { BundleSpillStore } from './spill.ts';
 import type { PreviousPrecincts } from './merge.ts';
 import {
   detectUnexplainedHolderDropFallbacks,
@@ -753,30 +778,6 @@ export function stripStateInputsForCoverage(state: StateInputs): StateInputs {
   };
 }
 
-function stripInputsForCoverage(inputs: BundleInputs): BundleInputs {
-  const nation = inputs.nation ?? null;
-  return {
-    states: inputs.states.map(stripStateInputsForCoverage),
-    missing: inputs.missing,
-    zipCentroids: [],
-    zipMeta: inputs.zipMeta,
-    givenNameAliases: [],
-    givenNameMeta: inputs.givenNameMeta,
-    listingWebsites: inputs.listingWebsites,
-    boundarySources: [],
-    ...(inputs.aiStopped !== undefined ? { aiStopped: inputs.aiStopped } : {}),
-    ...(nation !== null
-      ? {
-          nation: {
-            ...stripStateInputsForCoverage(nation),
-            electorContests: [],
-            electorResults: { meta: nation.electorResults.meta, rows: [] },
-          },
-        }
-      : { nation }),
-  };
-}
-
 /** `rows` without what refers to a row of `dropped`, the rows that went with one counted in `cuts`. */
 function withoutDropped(
   rows: AssembledRows,
@@ -817,18 +818,75 @@ function sharedPeople(states: readonly (AssembledState | undefined)[]): Set<stri
   return shared;
 }
 
+type PartyRegister = PartyAliases & Pick<PartiesFile, 'names'>;
+
 type AssemblyMetadata = {
-  readonly missingHistoryStates: readonly string[];
+  readonly missingHistoryStates: string[];
   readonly expandFinishedByState: Map<string, string>;
   readonly noticesByState: Map<string, readonly NoticeRow[]>;
   readonly hasResultsMeta: Set<string>;
-  readonly nationStateCode: string | undefined;
+  nationStateCode: string | undefined;
   readonly directoryFunnelByState: Map<string, readonly DirectoryFunnelRow[]>;
   readonly jurisdictionKeysByState: Map<string, readonly string[]>;
-  readonly partyRegister: Pick<PartiesFile, 'names'>;
+  readonly partyRegister: PartyRegister;
   datedPartyLabels: DatedPartyLabel[];
   readonly boundarySources: readonly BoundarySource[];
 };
+
+function createAssemblyMetadata(
+  partyRegister: PartyRegister,
+  boundarySources: readonly BoundarySource[],
+  nationStateCode?: string,
+): AssemblyMetadata {
+  return {
+    missingHistoryStates: [],
+    expandFinishedByState: new Map(),
+    noticesByState: new Map(),
+    hasResultsMeta: new Set(),
+    nationStateCode,
+    directoryFunnelByState: new Map(),
+    jurisdictionKeysByState: new Map(),
+    partyRegister,
+    datedPartyLabels: [],
+    boundarySources,
+  };
+}
+
+function collectStateAssemblyMetadata(
+  meta: AssemblyMetadata,
+  state: StateInputs,
+  opts: { readonly full: boolean; readonly withParties: boolean },
+): void {
+  if (state.expand.office_pay_years === undefined) {
+    meta.missingHistoryStates.push(state.state);
+  }
+  const finished = state.expand.meta?.finished_at;
+  if (finished !== undefined) {
+    meta.expandFinishedByState.set(state.state, finished);
+  }
+  if ((state.notices?.length ?? 0) > 0 && state.notices !== undefined) {
+    meta.noticesByState.set(state.state, state.notices);
+  }
+  if (state.results?.meta !== null && state.results?.meta !== undefined) {
+    meta.hasResultsMeta.add(state.state);
+  }
+  if (opts.full) {
+    const funnel = state.local?.directory_funnel;
+    if (funnel !== undefined && funnel.length > 0) {
+      meta.directoryFunnelByState.set(state.state, funnel);
+    }
+    meta.jurisdictionKeysByState.set(state.state, [
+      ...state.base.jurisdictions.map((j) => j.source_key),
+      ...state.coops.jurisdictions.map((j) => j.source_key),
+      ...state.expand.jurisdictions.map((j) => j.source_key),
+    ]);
+  }
+  if (opts.withParties) {
+    for (const label of statePartyLabels(state, meta.partyRegister)) {
+      meta.datedPartyLabels.push(label);
+    }
+  }
+}
 
 /**
  * Extracts the lightweight per-state metadata and party labels needed after `assemble()` so the
@@ -838,59 +896,51 @@ export function extractAssemblyMetadata(
   inputs: BundleInputs,
   opts: { readonly full: boolean; readonly withParties: boolean },
 ): AssemblyMetadata {
-  const missingHistoryStates: string[] = [];
-  const expandFinishedByState = new Map<string, string>();
-  const noticesByState = new Map<string, readonly NoticeRow[]>();
-  const hasResultsMeta = new Set<string>();
-  const directoryFunnelByState = new Map<string, readonly DirectoryFunnelRow[]>();
-  const jurisdictionKeysByState = new Map<string, readonly string[]>();
-  const partyRegister = inputs.parties ?? NO_PARTIES;
-  const datedPartyLabels: DatedPartyLabel[] = [];
-
+  const meta = createAssemblyMetadata(
+    inputs.parties ?? NO_PARTIES,
+    inputs.boundarySources,
+    inputs.nation?.state,
+  );
   for (const state of inputs.states) {
-    if (state.expand.office_pay_years === undefined) {
-      missingHistoryStates.push(state.state);
-    }
-    const finished = state.expand.meta?.finished_at;
-    if (finished !== undefined) {
-      expandFinishedByState.set(state.state, finished);
-    }
-    if ((state.notices?.length ?? 0) > 0 && state.notices !== undefined) {
-      noticesByState.set(state.state, state.notices);
-    }
-    if (state.results?.meta !== null && state.results?.meta !== undefined) {
-      hasResultsMeta.add(state.state);
-    }
-    if (opts.full) {
-      const funnel = state.local?.directory_funnel;
-      if (funnel !== undefined && funnel.length > 0) {
-        directoryFunnelByState.set(state.state, funnel);
-      }
-      jurisdictionKeysByState.set(state.state, [
-        ...state.base.jurisdictions.map((j) => j.source_key),
-        ...state.coops.jurisdictions.map((j) => j.source_key),
-        ...state.expand.jurisdictions.map((j) => j.source_key),
-      ]);
-    }
-    if (opts.withParties) {
-      for (const label of statePartyLabels(state, partyRegister)) {
-        datedPartyLabels.push(label);
-      }
+    collectStateAssemblyMetadata(meta, state, opts);
+  }
+  return meta;
+}
+
+const ORIGIN_META_TABLES: ReadonlySet<string> = new Set([
+  'jurisdictions',
+  'districts',
+  'offices',
+  'elections',
+  'filing_tracks',
+]);
+
+/**
+ * Retains only the `origins` entries that `mergeFacts` can ever consult (meta tables with at least
+ * one fact, placeholder offices, and offices targeted by a field report), releasing millions of
+ * unused `origins` map entries before holding states across precinct ramp.
+ */
+function pruneOriginsForMerge(
+  state: AssembledState,
+  fieldReportOfficeKeys: ReadonlySet<string>,
+): OriginIndex {
+  const needed = new Set<string>();
+  for (const fact of state.facts) {
+    if (ORIGIN_META_TABLES.has(fact.table)) {
+      needed.add(`${fact.table}|${fact.key}`);
     }
   }
-
-  return {
-    missingHistoryStates,
-    expandFinishedByState,
-    noticesByState,
-    hasResultsMeta,
-    nationStateCode: inputs.nation?.state,
-    directoryFunnelByState,
-    jurisdictionKeysByState,
-    partyRegister,
-    datedPartyLabels,
-    boundarySources: inputs.boundarySources,
-  };
+  for (const office of state.rows.offices) {
+    if (office.placeholder || fieldReportOfficeKeys.has(office.source_key)) {
+      needed.add(`offices|${office.source_key}`);
+    }
+  }
+  const pruned = new Map<string, { readonly origin: StageId; readonly finishedAt: string }>();
+  for (const key of needed) {
+    const entry = state.origins.get(key);
+    if (entry !== undefined) pruned.set(key, entry);
+  }
+  return pruned;
 }
 
 /**
@@ -919,29 +969,49 @@ function trimStateRowsForCoverage(
   };
 }
 
+export type BundleRunOptions = {
+  readonly kind: 'full' | 'geometry';
+  readonly dryRun: boolean;
+  readonly states: readonly string[] | 'all';
+  /** The folder a published full bundle's promotion artifact is written to; default none. */
+  readonly artifactDir?: string | null;
+  /** The complete artifact in place of the incremental one; default false. */
+  readonly artifactAll?: boolean;
+  /** Explicit leaf files to withhold from the full manifest in addition to active committed config. */
+  readonly withhold?: readonly WithholdableFile[];
+  /** `<stage>:<ST>` pairs that did not complete in the matrix run and should fall back per state. */
+  readonly failedStages?: readonly string[];
+  /** States with a planned turnover/change list that should not trigger holder-drop fallback. */
+  readonly expectedTurnoverStates?: ReadonlySet<string>;
+  /** Override the calendar switch for unexplained holder-drop fallback (defaults to active from Feb 1). */
+  readonly enforceHolderDropFallback?: boolean;
+  /** Explicit readiness overrides for optional replacement files; unready or failed files are omitted. */
+  readonly replacementStates?: Partial<Record<ReplacementFileName, ReplacementReadiness>>;
+};
+
 /** Runs stage 10; see PIPE-bundle-writer for the order of its steps. */
 export async function runBundle(
   ctx: RunContext,
-  opts: {
-    readonly kind: 'full' | 'geometry';
-    readonly dryRun: boolean;
-    readonly states: readonly string[] | 'all';
-    /** The folder a published full bundle's promotion artifact is written to; default none. */
-    readonly artifactDir?: string | null;
-    /** The complete artifact in place of the incremental one; default false. */
-    readonly artifactAll?: boolean;
-    /** Explicit leaf files to withhold from the full manifest in addition to active committed config. */
-    readonly withhold?: readonly WithholdableFile[];
-    /** `<stage>:<ST>` pairs that did not complete in the matrix run and should fall back per state. */
-    readonly failedStages?: readonly string[];
-    /** States with a planned turnover/change list that should not trigger holder-drop fallback. */
-    readonly expectedTurnoverStates?: ReadonlySet<string>;
-    /** Override the calendar switch for unexplained holder-drop fallback (defaults to active from Feb 1). */
-    readonly enforceHolderDropFallback?: boolean;
-    /** Explicit readiness overrides for optional replacement files; unready or failed files are omitted. */
-    readonly replacementStates?: Partial<Record<ReplacementFileName, ReplacementReadiness>>;
-  },
+  opts: BundleRunOptions,
   deps: BundleDeps,
+): Promise<BundleRunResult> {
+  const spillHolder: { current: BundleSpillStore | null } = { current: null };
+  const getSpill = (): BundleSpillStore => {
+    spillHolder.current ??= new BundleSpillStore();
+    return spillHolder.current;
+  };
+  try {
+    return await runBundleWithSpill(ctx, opts, deps, getSpill);
+  } finally {
+    await spillHolder.current?.cleanup();
+  }
+}
+
+async function runBundleWithSpill(
+  ctx: RunContext,
+  opts: BundleRunOptions,
+  deps: BundleDeps,
+  getSpill: () => BundleSpillStore,
 ): Promise<BundleRunResult> {
   const stamp = versionStamp(ctx.now);
   const fullVersion = `${stamp}-full`;
@@ -1116,7 +1186,10 @@ export async function runBundle(
       return stop('checks_failed', flattenStateFailures());
     }
   }
-  let read: BundleInputs | null = await readInputs(ctx, baseScopes);
+  // 4. Stream one state at a time through stage loading, filings, assembly, and disk spilling so
+  // the V8 heap never holds more than one state's raw stage outputs or uncompressed WKB geometry.
+  enter('assembly');
+  const spill = getSpill();
   const nationFailures: string[] = [];
   const addNationFailure = (reason: string): void => {
     if (!nationFailures.includes(reason)) nationFailures.push(reason);
@@ -1142,104 +1215,182 @@ export async function runBundle(
       }
     }
   };
-  recordHeldStageFiles(read.heldStageFiles);
-  if (opts.kind !== 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
-    return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
-  }
-  // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
-  if (opts.kind === 'full') {
-    const newlyStale: { state: string; reasons: string[] }[] = [];
-    for (const entry of read.states) {
-      if (stateFailures.has(entry.state)) continue;
-      const reasons = staleCalendar({
-        known: entry.known.meta,
-        templates: entry.templates.meta,
-        expand: entry.expand.meta,
-        deadlines: entry.deadlines.meta,
-      });
-      if (reasons.length === 0) continue;
-      if (recoveryAttempted.has(entry.state)) {
-        for (const reason of reasons) {
-          addStateFailure(entry.state, `calendar_stale:${entry.state}:${reason}`);
-        }
-      } else {
-        newlyStale.push({ state: entry.state, reasons });
+  // Stage 8's carried sources, only at a revision whose files include filings.
+  const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
+  // From revision 8, one parties row per key the people, results and filings name (B-parties).
+  const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
+  // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
+  const withResolutions =
+    opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
+
+  const blockedByState = await readBlockedHostsByState(ctx);
+  const staticInputs = await readBundleStaticInputs(ctx);
+  let nationRecordScope = await readRecordActivityScope(ctx, 'US');
+  const preloadedFieldReportState = withResolutions ? await readFieldReportState(ctx.bucket) : null;
+  const fieldReportOfficeKeys = new Set<string>();
+  if (preloadedFieldReportState !== null) {
+    for (const record of Object.values(preloadedFieldReportState.reports)) {
+      for (const entry of record.evidence) {
+        if (entry.table === 'offices') fieldReportOfficeKeys.add(entry.key);
       }
     }
-    if (newlyStale.length > 0) {
-      const recoveredStates: string[] = [];
-      const recoveryFailedByState = new Map<string, readonly string[]>();
-      for (const item of newlyStale) {
-        recoveryAttempted.add(item.state);
-        recoveryFailedByState.set(item.state, await recoverStateCalendar(item.state, item.reasons));
-        recoveredStates.push(item.state);
+  }
+
+  // What is taken out of a row, or left out, before the upload: counts only (D-084).
+  const cuts: RowCuts = new Map();
+  const assemblyMeta = createAssemblyMetadata(staticInputs.parties, staticInputs.boundarySources);
+  const assembler = createBundleAssembler(ctx.today, {
+    retainStates: false,
+    retainGeometry: false,
+  });
+  const streamedStates: AssembledState[] = [];
+  const geometrySummaries = new Map<string, readonly BGeometry[]>();
+  const strippedStates: StateInputs[] = [];
+  const missing: { state: string; failure: StageFailure }[] = [];
+  const editions = new Set<string>();
+  const carriedSources: (CarriedSource & { readonly listed: number })[] = [];
+
+  for (const state of [...new Set(baseScopes)].sort(byteOrder)) {
+    const stateBlocked = blockedByState.get(state) ?? new Set<string>();
+    const one = await readOneState(ctx, state, stateBlocked);
+    recordHeldStageFiles(one.held);
+    if (one.input === null) {
+      if (one.held.length === 0 && one.failure !== null) {
+        missing.push({ state: one.state, failure: one.failure });
       }
-      const reread = await readInputs(ctx, recoveredStates);
-      recordHeldStageFiles(reread.heldStageFiles);
-      const rereadByState = new Map(reread.states.map((s) => [s.state, s]));
-      read = {
-        ...read,
-        states: read.states.map((entry) => rereadByState.get(entry.state) ?? entry),
-      };
-      for (const item of newlyStale) {
-        const updated = rereadByState.get(item.state);
-        const remaining =
-          updated === undefined
-            ? item.reasons
-            : staleCalendar({
-                known: updated.known.meta,
-                templates: updated.templates.meta,
-                expand: updated.expand.meta,
-                deadlines: updated.deadlines.meta,
-              });
-        const recoveryFailed = recoveryFailedByState.get(item.state) ?? [];
-        if (remaining.length === 0 && recoveryFailed.length === 0) {
-          ctx.log.info('bundle.state_calendar_recovered', {
-            state: item.state,
-            reasons: item.reasons,
-          });
-          checks.push({
-            name: `calendar_recovered:${item.state}`,
-            passed: true,
-            detail: item.reasons.join(','),
-          });
+      continue;
+    }
+    let stateInput: StateInputs = one.input;
+    // The known offices can refresh while the stage matrix runs. Recover or fall back per state.
+    if (opts.kind === 'full' && !stateFailures.has(stateInput.state)) {
+      const reasons = staleCalendar({
+        known: stateInput.known.meta,
+        templates: stateInput.templates.meta,
+        expand: stateInput.expand.meta,
+        deadlines: stateInput.deadlines.meta,
+      });
+      if (reasons.length > 0) {
+        if (recoveryAttempted.has(stateInput.state)) {
+          for (const reason of reasons) {
+            addStateFailure(stateInput.state, `calendar_stale:${stateInput.state}:${reason}`);
+          }
         } else {
-          for (const name of recoveryFailed) addStateFailure(item.state, name);
-          for (const reason of remaining) {
-            addStateFailure(item.state, `calendar_stale:${item.state}:${reason}`);
+          recoveryAttempted.add(stateInput.state);
+          const recoveryFailed = await recoverStateCalendar(stateInput.state, reasons);
+          const reread = await readOneState(ctx, stateInput.state, stateBlocked);
+          recordHeldStageFiles(reread.held);
+          const updated = reread.input;
+          if (updated !== null) {
+            stateInput = updated;
+          }
+          const remaining =
+            updated === null
+              ? reasons
+              : staleCalendar({
+                  known: updated.known.meta,
+                  templates: updated.templates.meta,
+                  expand: updated.expand.meta,
+                  deadlines: updated.deadlines.meta,
+                });
+          if (remaining.length === 0 && recoveryFailed.length === 0) {
+            ctx.log.info('bundle.state_calendar_recovered', {
+              state: stateInput.state,
+              reasons,
+            });
+            checks.push({
+              name: `calendar_recovered:${stateInput.state}`,
+              passed: true,
+              detail: reasons.join(','),
+            });
+          } else {
+            for (const name of recoveryFailed) addStateFailure(stateInput.state, name);
+            for (const reason of remaining) {
+              addStateFailure(stateInput.state, `calendar_stale:${stateInput.state}:${reason}`);
+            }
           }
         }
       }
     }
-  }
-  // Stage 8's carried sources, only at a revision whose files include filings.
-  const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
-  let inputs: BundleInputs = withFilings
-    ? {
-        ...read,
-        states: await Promise.all(
-          read.states.map(async (state) => ({
-            ...state,
-            filings: await readStateFilings(ctx, state.state),
-          })),
-        ),
+    const edition = stateInput.base.meta.datasets[LISTING_DATASET]?.edition;
+    if (edition !== undefined) {
+      editions.add(edition);
+    }
+    if (withFilings) {
+      const stateFilings = await readStateFilings(ctx, stateInput.state);
+      // A row left out of a source's list is not a withdrawal: such a source is written as not read
+      // in full, so nothing is inferred from what it lacks (D-328).
+      for (const source of stateFilings.sources) {
+        carriedSources.push({
+          ...source,
+          listed: source.rows.length,
+          rows: soundRows('filings', source.rows, cuts),
+        });
       }
-    : read;
-  read = null;
-  // What is taken out of a row, or left out, before the upload: counts only (D-084).
-  const cuts: RowCuts = new Map();
-  // A row left out of a source's list is not a withdrawal: such a source is written as not read in
-  // full, so nothing is inferred from what it lacks (D-328).
-  const carriedSources: (CarriedSource & { readonly listed: number })[] = inputs.states.flatMap(
-    (state) =>
-      withFilings
-        ? (state.filings?.sources ?? []).map((source) => ({
-            ...source,
-            listed: source.rows.length,
-            rows: soundRows('filings', source.rows, cuts),
-          }))
-        : [],
-  );
+      // Raw filing rows are held in `carriedSources`; clear duplicate copies from per-state inputs
+      // while preserving source snapshots and facts needed by metadata extraction and assembly.
+      stateInput = {
+        ...stateInput,
+        filings: {
+          sources: stateFilings.sources.map((source) => ({ ...source, rows: [] })),
+          facts: stateFilings.facts,
+          failures: stateFilings.failures,
+        },
+      };
+    }
+    collectStateAssemblyMetadata(assemblyMeta, stateInput, {
+      full: opts.kind === 'full',
+      withParties,
+    });
+    const stateRecordScope = await readRecordActivityScope(ctx, stateInput.state);
+    const mergedRecords = mergeRecordActivityScopes(ctx.today, [
+      nationRecordScope,
+      stateRecordScope,
+    ]);
+    const stateActivity =
+      RECORD_ACTIVITY_ON && mergedRecords !== null
+        ? { records: mergedRecords, powers: staticInputs.powers }
+        : null;
+    const built = assembler.addState(stateInput, stateActivity);
+    const prunedOrigins = pruneOriginsForMerge(built.state, fieldReportOfficeKeys);
+    await spill.spillFacts(stateInput.state, built.state.facts);
+    const summaryGeometry = await spill.spillGeometry(stateInput.state, built.geometry);
+    geometrySummaries.set(stateInput.state, summaryGeometry);
+    streamedStates.push({ ...built.state, facts: [], origins: prunedOrigins });
+    strippedStates.push(stripStateInputsForCoverage(stateInput));
+  }
+
+  let strippedNation: NationInputs | null = null;
+  {
+    const nationInput = await readNation(ctx, (entry) => {
+      recordHeldStageFiles([entry]);
+    });
+    if (nationInput !== null) {
+      assemblyMeta.nationStateCode = nationInput.state;
+      const nationRecords = mergeRecordActivityScopes(ctx.today, [nationRecordScope]);
+      const nationActivity =
+        RECORD_ACTIVITY_ON && nationRecords !== null
+          ? { records: nationRecords, powers: staticInputs.powers }
+          : null;
+      const builtNation = assembler.addNation(nationInput, nationActivity);
+      const prunedOrigins = pruneOriginsForMerge(builtNation.state, fieldReportOfficeKeys);
+      await spill.spillFacts(nationInput.state, builtNation.state.facts);
+      const summaryGeometry = await spill.spillGeometry(nationInput.state, builtNation.geometry);
+      geometrySummaries.set(nationInput.state, summaryGeometry);
+      streamedStates.push({ ...builtNation.state, facts: [], origins: prunedOrigins });
+      strippedNation = {
+        ...stripStateInputsForCoverage(nationInput),
+        electorContests: [],
+        electorResults: { meta: nationInput.electorResults.meta, rows: [] },
+      };
+    }
+  }
+  nationRecordScope = null;
+  fieldReportOfficeKeys.clear();
+
+  if (opts.kind !== 'full' && (stateFailures.size > 0 || nationFailures.length > 0)) {
+    return stop('checks_failed', [...flattenStateFailures(), ...nationFailures]);
+  }
+
   carriedSources.sort(
     (a, b) =>
       byteOrder(a.snapshot.source, b.snapshot.source) ||
@@ -1254,75 +1405,47 @@ export async function runBundle(
     rowsCount: source.rows.length,
   }));
   carriedSources.length = 0;
-  if (withFilings) {
-    // Raw filing rows are now held in `filingRows`; clear duplicate copies from per-state inputs
-    // while preserving source snapshots and facts needed by metadata extraction and assembly.
-    inputs = {
-      ...inputs,
-      states: inputs.states.map((state) =>
-        state.filings === undefined
-          ? state
-          : {
-              ...state,
-              filings: {
-                ...state.filings,
-                sources: state.filings.sources.map((source) => ({ ...source, rows: [] })),
-              },
-            },
-      ),
-    };
-  }
 
-  // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
-  // and plausibility, per state.
-  enter('assembly');
-  // From revision 8, one parties row per key the people, results and filings name (B-parties).
-  const withParties = opts.kind === 'full' && FILE_FIRST_REVISION.parties <= deps.writerRevision;
-  const assemblyMeta = extractAssemblyMetadata(inputs, {
-    full: opts.kind === 'full',
-    withParties,
+  const nationalTables = await readBundleNationalTables(ctx, editions);
+  let preRamp: ReturnType<typeof assembler.finish> | null = assembler.finish({
+    givenNameAliases: nationalTables.givenNameAliases,
+    powerPhrases: staticInputs.powerPhrases,
+    searchSynonyms: staticInputs.searchSynonyms,
+    zipCentroids: nationalTables.zipCentroids,
+    states: streamedStates,
+    geometry: geometrySummaries,
   });
-  // Release each state's heavy raw stage inputs immediately after assembling that state so V8 GC
-  // never holds all 52 states' raw stage tables and assembled tables simultaneously.
-  const mutableStates: StateInputs[] = [...inputs.states];
-  let mutableInputs: BundleInputs = { ...inputs, states: mutableStates };
-  inputs = mutableInputs;
-  let preRamp: ReturnType<typeof assemble> | null = assemble(mutableInputs, ctx.today, {
-    onStateAssembled: (index) => {
-      const raw = mutableStates[index];
-      if (raw !== undefined) {
-        mutableStates[index] = stripStateInputsForCoverage(raw);
-      }
-    },
-    onNationAssembled: () => {
-      const nation = mutableInputs.nation ?? null;
-      if (nation !== null) {
-        mutableInputs = {
-          ...mutableInputs,
-          nation: {
-            ...stripStateInputsForCoverage(nation),
-            electorContests: [],
-            electorResults: { meta: nation.electorResults.meta, rows: [] },
-          },
-        };
-      }
-    },
-  });
-  // Release remaining top-level raw arrays (zipCentroids, givenNameAliases, records, powers,
-  // powerPhrases, searchSynonyms, parties, boundarySources) before loading prior precinct inputs.
-  inputs = stripInputsForCoverage(mutableInputs);
-  mutableInputs = inputs;
+  streamedStates.length = 0;
+  const inputs: BundleInputs = {
+    states: strippedStates,
+    missing,
+    zipCentroids: [],
+    zipMeta: nationalTables.zipMeta,
+    givenNameAliases: [],
+    givenNameMeta: nationalTables.givenNameMeta,
+    listingWebsites: nationalTables.listingWebsites,
+    boundarySources: [],
+    aiStopped: staticInputs.aiStopped,
+    nation: strippedNation,
+  };
   let precinctRollout: string[] = (await loadPrecinctRollout()).map((row) => row.state);
   let prevPrecincts: PreviousPrecincts | null = await previousPrecincts(ctx);
   let precinctMaps: Awaited<ReturnType<typeof loadPrecinctMaps>> = await loadPrecinctMaps();
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
+  const rampGoneByState = new Map<string, Readonly<Record<string, ReadonlySet<string>>>>();
   let ramped: ReturnType<typeof applyPrecinctRamp> | null = applyPrecinctRamp(
     preRamp,
     precinctRollout,
     prevPrecincts,
     undefined,
     precinctMaps,
-    { holdFailedMaps: opts.kind === 'full', consumeAssembled: true },
+    {
+      holdFailedMaps: opts.kind === 'full',
+      consumeAssembled: true,
+      onStateDroppedKeys: (state, gone) => {
+        rampGoneByState.set(state, gone);
+      },
+    },
   );
   preRamp = null;
   precinctRollout = [];
@@ -1338,6 +1461,12 @@ export async function runBundle(
   const assembledPersonMergeCandidates = ramped.assembled.personMergeCandidates ?? [];
   let assembledElectorContests = ramped.assembled.electorContests;
   const geometryByState = new Map<string, readonly BGeometry[]>(ramped.assembled.geometry);
+  for (const [state, summaryRows] of geometryByState) {
+    const spilled = spill.geometryMeta(state);
+    if (spilled !== undefined && summaryRows.length < spilled.rows) {
+      await spill.filterGeometry(state, new Set(summaryRows.map((row) => row.source_key)));
+    }
+  }
   let zipCentroids: readonly BZipCentroid[] = ramped.assembled.zipCentroids;
   let bundleAssets = [...ramped.assembled.assets];
   let bundleOfficeRefs = new Map(ramped.assembled.officeRefs);
@@ -1366,11 +1495,8 @@ export async function runBundle(
     opts.kind === 'full' && FILE_FIRST_REVISION.contact_points <= deps.writerRevision;
   const wantsPersonMerges =
     opts.kind === 'full' && FILE_FIRST_REVISION.person_merges <= deps.writerRevision;
-  // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
-  const withResolutions =
-    opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
   let reports = withResolutions
-    ? await readFieldReportMerge(ctx.bucket, assembledStates as AssembledState[])
+    ? splitFieldReportMerge(preloadedFieldReportState, assembledStates as AssembledState[])
     : null;
   const withoutOffice = new Map<string, number>();
   const nationState = assemblyMeta.nationStateCode;
@@ -1412,8 +1538,14 @@ export async function runBundle(
       ctx.now,
       new Map(finished === undefined ? [] : [[state.state, finished]]),
     );
+    let stateFacts = await spill.takeFacts(state.state);
+    const rampGone = rampGoneByState.get(state.state);
+    rampGoneByState.delete(state.state);
+    if (rampGone !== undefined && stateFacts.length > 0) {
+      stateFacts = stateFacts.filter((fact) => rampGone[fact.table]?.has(fact.key) !== true);
+    }
     const reportFacts = reports?.facts.get(state.state) ?? [];
-    const facts = reportFacts.length === 0 ? state.facts : [...state.facts, ...reportFacts];
+    const facts = reportFacts.length === 0 ? stateFacts : [...stateFacts, ...reportFacts];
     const merged = mergeFacts(noticed.rows, facts, state.origins, ctx.now);
     const fresh = freshenRows(merged.rows, facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
@@ -1557,10 +1689,11 @@ export async function runBundle(
       const at = states.findIndex((entry) => entry.state === state);
       const entry = states[at];
       if (entry === undefined) continue;
+      const freshGeometry = await spill.readGeometry(state);
       const back =
         loaded?.ok === true
           ? restoreHeldMaps(
-              { rows: entry.rows, geometry: geometryByState.get(state) ?? [] },
+              { rows: entry.rows, geometry: freshGeometry },
               loaded.edition,
               own.map((held) => held.map),
               people,
@@ -1580,7 +1713,7 @@ export async function runBundle(
       dropped.push(...back.dropped);
       states[at] = { ...entry, rows: back.rows };
       for (const person of back.rows.people) people.add(person.source_key);
-      geometryByState.set(state, back.geometry);
+      geometryByState.set(state, await spill.spillGeometry(state, back.geometry));
       restoredMaps.push(...own);
       for (const [map, lost] of back.people) unseatedOfMaps.set(map, lost);
     }
@@ -1828,7 +1961,9 @@ export async function runBundle(
     rows = applyStateFallbacks(rows, accepted.rows, fallbackScopes);
     for (const scope of fallbackScopes) {
       const geom = loaded.edition.geometry.get(scope);
-      if (geom !== undefined) geometryByState.set(scope, geom);
+      if (geom !== undefined) {
+        geometryByState.set(scope, await spill.spillGeometry(scope, geom));
+      }
     }
     if (withFilings && failedSet.size > 0) {
       filingRows = [
@@ -1990,6 +2125,7 @@ export async function runBundle(
       rampDroppedOffices,
       previousHolders,
       termEndedDroppedByState,
+      ...(fallenBackStates.size > 0 ? { excludedStates: fallenBackStates } : {}),
       ...(opts.expectedTurnoverStates !== undefined
         ? { expectedTurnoverStates: opts.expectedTurnoverStates }
         : {}),
@@ -2246,10 +2382,8 @@ export async function runBundle(
   let geometryWritten = false;
   {
     const current = await currentManifest(ctx, 'geometry');
-    const geometryStates = [...geometryByState.keys()].sort(byteOrder);
-    const plan = await planGeometryAsync(geometryByState, zipCentroids, current, {
-      consume: true,
-    });
+    const geometryStates = spill.geometryStates();
+    const plan = await spill.planGeometry(zipCentroids, current);
     zipCentroids = [];
     geometryVersion = current?.version ?? null;
     if (plan.changed) {
@@ -2288,6 +2422,12 @@ export async function runBundle(
       for (const file of plan.files) {
         if (file.data !== null) {
           await write(bucketKeys.bundleFile(newGeometryVersion, file.path), file.data, GZIP_TYPE);
+        } else if (file.filePath !== null) {
+          await write(
+            bucketKeys.bundleFile(newGeometryVersion, file.path),
+            await spill.readSpilledBytes(file.filePath),
+            GZIP_TYPE,
+          );
         }
       }
       await write(
@@ -2311,6 +2451,7 @@ export async function runBundle(
   }
   geometryByState.clear();
   zipCentroids = [];
+  await spill.cleanup();
 
   // 8 and 9. The full bundle's files, ATTRIBUTION.md, coverage, then its manifest.
   enter('files');

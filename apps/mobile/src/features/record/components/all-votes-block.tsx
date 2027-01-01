@@ -67,7 +67,7 @@ function RecentRows({ rows, href }: { rows: readonly PersonVoteRow[]; href: Href
 }
 
 /**
- * "All votes" on the Record section: the newest votes with or without a topic, and the way to the
+ * "Votes" on the Record section: the newest votes with or without a topic, and the way to the
  * whole list. It counts nothing. A person with no vote to list has no such group.
  */
 export function AllVotesBlock({ votes }: { votes: NonNullable<RecentVotes> }): JSX.Element {

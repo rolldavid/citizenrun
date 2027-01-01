@@ -21,6 +21,8 @@ import type { PhotoTermsEntry } from './photo-terms.ts';
 
 export type RosterInput = {
   readonly state: string;
+  /** Optional run date (`YYYY-MM-DD`); drops roster rows whose `term_end` has already passed. */
+  readonly today?: string;
   /** stage-out/s06-extract/<ST>/holders */
   readonly holderRows: readonly HolderRow[];
   /** Stages 2 and 4. */
@@ -171,6 +173,13 @@ export function rosterHolders(input: RosterInput): {
       bump('holder_scanned');
       continue;
     }
+    if (
+      input.today !== undefined &&
+      row.term_end !== undefined &&
+      row.term_end < input.today.slice(0, row.term_end.length)
+    ) {
+      continue;
+    }
     const name = collapse(row.name);
     if (looksPersonal(name)) {
       bump('holder_personal');
@@ -183,17 +192,47 @@ export function rosterHolders(input: RosterInput): {
       bump('holder_unnamed');
       continue;
     }
+    const readings = nameKeyReadings(parts);
     const roster = rosters.get(row.office_key) ?? new Map<string, Found>();
-    if (!roster.has(key)) {
+    let matchedKey: string | null = roster.has(key) ? key : null;
+    if (matchedKey === null) {
+      for (const [existingKey, existingFound] of roster) {
+        if (readings.some((reading) => existingFound.readings.includes(reading))) {
+          matchedKey = existingKey;
+          break;
+        }
+      }
+    }
+    if (matchedKey === null) {
       roster.set(key, {
         idKey,
-        readings: nameKeyReadings(parts),
+        readings,
         name,
         first: parts.first,
         middle: parts.middle,
         last: parts.last,
         suffix: parts.suffix,
       });
+    } else {
+      const existing = roster.get(matchedKey);
+      if (existing !== undefined) {
+        const mergedReadings = [...new Set([...existing.readings, ...readings])];
+        const preferNew = !existing.name.includes('-') && name.includes('-');
+        roster.set(
+          matchedKey,
+          preferNew
+            ? {
+                idKey,
+                readings: mergedReadings,
+                name,
+                first: parts.first,
+                middle: parts.middle,
+                last: parts.last,
+                suffix: parts.suffix,
+              }
+            : { ...existing, readings: mergedReadings },
+        );
+      }
     }
     rosters.set(row.office_key, roster);
   }

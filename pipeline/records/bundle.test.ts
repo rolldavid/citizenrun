@@ -48,10 +48,12 @@ import {
 import { DOCUMENTS_STAGE } from './documents.ts';
 import { FULL_VERSION } from './own-words.fixtures.ts';
 import {
+  bodiesWithFiles,
   encodeRecordsFiles,
   localMeasurePart,
   localMeasureParts,
   readSourcesFile,
+  recordsManifest,
   renderRecordsAttribution,
   rowParts,
 } from './bundle-write.ts';
@@ -255,7 +257,7 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
       path: 'measures/legistar_fixture-city.ndjson.gz',
       rows: 2,
     });
-    expect(file('measures', 'ZZ')?.rows).toBe(0);
+    expect(file('measures', 'ZZ')).toBeUndefined();
     expect(file('measure_labels', CITY)?.rows).toBe(1);
     expect(file('roll_calls', CITY)).toMatchObject({
       path: 'roll_calls/legistar_fixture-city.ndjson.gz',
@@ -265,29 +267,138 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
     expect(rowParts(rows, new Map(), new Set()).unknown.length).toBeGreaterThan(0);
   });
 
-  it('an empty body part is written', () => {
+  it('a body is written with all its files or with none, and so is a measure part', () => {
+    const rows: FinalRows = {
+      ...emptyRows(),
+      measures: [...fixtureScopeRows().NC.measures],
+      record_body_members: fixtureScopeRows().NC.record_body_members.filter(
+        (row) => row.body_key === 'nc-house',
+      ),
+    };
+    expect(rows.measures.length).toBeGreaterThan(0);
+    expect(rows.record_body_members.length).toBeGreaterThan(0);
     const localParts = [CITY];
+    const files = encodeRecordsFiles(rows, {
+      scopes: ['US', 'NC'],
+      bodies: ['nc-senate', 'nc-house', CITY],
+      partOf: rowParts(rows, new Map(), new Set(localParts)).partOf,
+      localParts,
+    });
+    const partsWithFile = (name: string) =>
+      files.filter((entry) => entry.name === name).map((entry) => entry.part);
+    for (const name of [...BODY_PART_FILES, 'member_attendance']) {
+      expect(partsWithFile(name), name).toEqual(['nc-house']);
+    }
+    for (const name of MEASURE_PART_FILES) {
+      expect(partsWithFile(name), name).toEqual(['NC']);
+    }
+    const members = files.find((entry) => entry.name === 'record_body_members');
+    expect(members?.rows).toBe(rows.record_body_members.length);
+    expect(files.find((entry) => entry.name === 'roll_calls')?.rows).toBe(0);
+  });
+
+  it('attendance alone brings a body its files', () => {
+    const rows = emptyRows();
+    const files = encodeRecordsFiles(rows, {
+      scopes: ['NC'],
+      bodies: ['nc-senate', 'nc-house'],
+      partOf: rowParts(rows, new Map()).partOf,
+      service: {
+        record_committees: [],
+        committee_seats: [],
+        committeeScopes: [],
+        member_attendance: [
+          {
+            source_key: `nc-house|${FM1}|term`,
+            body_key: 'nc-house',
+            person_key: FM1,
+            period_key: 'term',
+            period_kind: 'term',
+            period_from: '2025-01-06',
+            period_to: '2025-03-05',
+            roll_calls_held: 5,
+            recorded: 5,
+            present: 5,
+            missed: 0,
+            excused: 0,
+            complete: true,
+            source_url: 'https://fixture.example.test/data',
+            as_of: '2025-03-05',
+          },
+        ],
+      },
+    });
+    const parted = files.filter((entry) => entry.part !== '');
+    expect(parted.map((entry) => [entry.name, entry.part, entry.rows])).toEqual([
+      ...BODY_PART_FILES.map((name) => [name, 'nc-house', 0]),
+      ['member_attendance', 'nc-house', 1],
+    ]);
+  });
+
+  it('a bundle with no row of any body still names its first body', () => {
     const files = encodeRecordsFiles(emptyRows(), {
       scopes: ['NC'],
       bodies: ['nc-house', CITY],
-      partOf: rowParts(emptyRows(), new Map(), new Set(localParts)).partOf,
-      localParts,
+      partOf: rowParts(emptyRows(), new Map(), new Set([CITY])).partOf,
+      localParts: [CITY],
     });
-    for (const name of BODY_PART_FILES) {
-      for (const body of ['nc-house', CITY]) {
-        const found = files.find((entry) => entry.name === name && entry.part === body);
-        expect(found, `${name} ${body}`).toMatchObject({
-          path: `${name}/${body.replaceAll(':', '_')}.ndjson.gz`,
-          rows: 0,
-        });
-      }
+    for (const name of [...BODY_PART_FILES, 'member_attendance']) {
+      const found = files.filter((entry) => entry.name === name);
+      expect(
+        found.map((entry) => [entry.part, entry.rows]),
+        name,
+      ).toEqual([['nc-house', 0]]);
     }
-    for (const name of MEASURE_PART_FILES) {
-      for (const part of ['NC', CITY]) {
-        const found = files.find((entry) => entry.name === name && entry.part === part);
-        expect(found?.rows, `${name} ${part}`).toBe(0);
-      }
-    }
+    expect(files.some((entry) => MEASURE_PART_FILES.includes(entry.name))).toBe(false);
+    expect(bodiesWithFiles(files, ['nc-house', CITY])).toEqual(['nc-house']);
+  });
+
+  it('six thousand bodies without a row cost the manifest nothing but their place in the body file', () => {
+    const quiet = Array.from({ length: 6000 }, (_, n) => `legistar:minutes-fixture-${String(n)}`);
+    const rows: FinalRows = {
+      ...emptyRows(),
+      record_body_members: [...fixtureScopeRows().NC.record_body_members],
+    };
+    const bodies = ['nc-house', ...quiet];
+    const encoded = encodeRecordsFiles(rows, {
+      scopes: ['US', 'NC'],
+      bodies,
+      partOf: rowParts(rows, new Map(), new Set(quiet)).partOf,
+      localParts: quiet,
+    });
+    const manifest = recordsManifest({
+      version: '20261208T120000Z-records',
+      createdAt: NOW,
+      gitSha: 'a'.repeat(40),
+      scopes: ['US', 'NC'],
+      bodies,
+      families: [],
+      files: encoded,
+      datasets: {},
+      checks: [],
+    });
+    expect(manifest.bodies).toEqual(['nc-house']);
+    expect(manifest.files).toHaveLength(11);
+    expect(Buffer.byteLength(JSON.stringify(manifest))).toBeLessThan(10_000);
+  });
+
+  it('each row is asked for its part once, however many bodies there are', () => {
+    const rows: FinalRows = { ...emptyRows(), roll_calls: [...fixtureScopeRows().US.roll_calls] };
+    const { partOf } = rowParts(rows, new Map());
+    let asked = 0;
+    encodeRecordsFiles(rows, {
+      scopes: ['US'],
+      bodies: [
+        'us-house',
+        'us-senate',
+        ...Array.from({ length: 50 }, (_, n) => `zz-body-${'a'.repeat(n + 1)}`),
+      ],
+      partOf: (file, row) => {
+        asked += 1;
+        return partOf(file, row);
+      },
+    });
+    expect(asked).toBe(rows.roll_calls.length);
   });
 
   it('queues are copied before the gates and merged across scopes', async () => {

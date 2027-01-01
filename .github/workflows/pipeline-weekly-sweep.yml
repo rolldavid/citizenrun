@@ -1,0 +1,90 @@
+name: pipeline-weekly-sweep
+
+on:
+  schedule:
+    - cron: '23 6 * * *' # daily 1/7th shard of held-board addresses and due county document centers
+  workflow_dispatch:
+    inputs:
+      states:
+        description: State codes separated by commas, or all
+        type: string
+        default: all
+      shard:
+        description: Optional shard index (0-6); defaults to UTC day of week
+        type: string
+        default: ''
+      limit:
+        description: Maximum live fetches per job
+        type: string
+        default: '400'
+      mode:
+        description: Which sweep job to run
+        type: choice
+        default: all
+        options:
+          - all
+          - discovered
+          - county-docs
+      catch_up:
+        description: Leave empty. The engine valve names the timer that was missed
+        default: ''
+      missed_since:
+        description: Leave empty. The engine valve says since when it was missed
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-weekly-sweep
+  cancel-in-progress: false
+
+env:
+  MISSED_SINCE: ${{ inputs.missed_since }}
+
+jobs:
+  held-boards:
+    if: (github.event.schedule == '23 6 * * *' || inputs.catch_up == '23 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.mode == 'all' || inputs.mode == 'discovered'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PIPELINE_HOST_DAILY_CAP: '0'
+      STATES: ${{ inputs.states || 'all' }}
+      SHARD: ${{ inputs.shard || '' }}
+      LIMIT: ${{ inputs.limit || '400' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Sweep held-board and watched-board shard
+        run: |
+          args=(--discovered --execute --limit "$LIMIT")
+          if [ "$STATES" != "all" ] && [ -n "$STATES" ]; then
+            args+=(--state "$STATES")
+          fi
+          if [ -n "$SHARD" ]; then
+            args+=(--shard "$SHARD")
+          fi
+          pnpm run pipeline weekly-sweep "${args[@]}"
+
+  county-docs:
+    if: (github.event.schedule == '23 6 * * *' || inputs.catch_up == '23 6 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && (inputs.mode == 'all' || inputs.mode == 'county-docs'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      PIPELINE_HOST_DAILY_CAP: '0'
+      STATES: ${{ inputs.states || 'all' }}
+      SHARD: ${{ inputs.shard || '' }}
+      LIMIT: ${{ inputs.limit || '400' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Walk due county document centers for shard
+        run: |
+          args=(--county-docs --execute --limit "$LIMIT")
+          if [ "$STATES" != "all" ] && [ -n "$STATES" ]; then
+            args+=(--state "$STATES")
+          fi
+          if [ -n "$SHARD" ]; then
+            args+=(--shard "$SHARD")
+          fi
+          pnpm run pipeline weekly-sweep "${args[@]}"

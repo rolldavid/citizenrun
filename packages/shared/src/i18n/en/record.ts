@@ -156,7 +156,7 @@ export const record = {
   ui: {
     stage: {
       off: 'Not shown yet',
-      listed: 'Votes, tags and quotes',
+      listed: 'Votes and quotes',
       directed: 'Votes and counts',
     },
     bodyCoverage: {
@@ -267,11 +267,12 @@ export const record = {
       none: 'No listed votes on this topic.',
     },
     allVotes: {
-      title: 'All votes',
-      pageTitle: 'All votes of {{name}}',
-      all: 'See all votes',
+      title: 'Votes',
+      pageTitle: 'Votes by {{name}}',
+      all: 'See more votes',
       topic: 'Topic: {{topic}}',
       empty: 'No votes are listed for this person yet.',
+      older: 'Older votes are not all listed yet.',
       fromVote: 'This list starts at the vote the link names.',
       newest: 'Start at the newest vote',
     },

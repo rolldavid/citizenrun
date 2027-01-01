@@ -285,7 +285,6 @@ describe('the committee and attendance files of records-bundle', () => {
       [MEMBER_ATTENDANCE_FILE, 'us-house', 2],
       [MEMBER_ATTENDANCE_FILE, 'us-senate', 0],
       [MEMBER_ATTENDANCE_FILE, 'nc-house', 1],
-      [MEMBER_ATTENDANCE_FILE, 'nc-senate', 0],
     ]);
     expect(files.map((file) => file.path)).toContain('member_attendance/us-house.ndjson.gz');
     expect(files.map((file) => file.path)).toContain('record_committees/US.ndjson.gz');
@@ -489,7 +488,7 @@ describe('the committee and attendance files of records-bundle', () => {
     expect(gate?.detail).toContain(`member_attendance us-senate|${FM1}|c119 member`);
   });
 
-  it('an output written before the committee files reads as none and still carries an empty attendance part per body', async () => {
+  it('an output written before the committee files reads as none and still carries an empty attendance part for each body with another row', async () => {
     const bucket = createMemoryBucket();
     await writeHome(bucket);
     const outcome = await runBundle(bucket);
@@ -502,7 +501,6 @@ describe('the committee and attendance files of records-bundle', () => {
       [MEMBER_ATTENDANCE_FILE, 'us-house', 0],
       [MEMBER_ATTENDANCE_FILE, 'us-senate', 0],
       [MEMBER_ATTENDANCE_FILE, 'nc-house', 0],
-      [MEMBER_ATTENDANCE_FILE, 'nc-senate', 0],
     ]);
   });
 });
