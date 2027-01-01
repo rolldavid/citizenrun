@@ -418,6 +418,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   chat_copy_pieces: { rules: ['H14'] },
   chat_passkey_keys: { rules: ['H14'] },
   chat_stores: 'until_account_deleted',
+  chat_store_asks: { none: 'goes with the session that asked, or with the account' },
+  chat_store_keys: { none: 'one small row for each key of the server' },
 };
 
 /** An open discussion of an office no other row names. */

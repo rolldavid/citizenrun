@@ -33,6 +33,7 @@ export type ProtectedQueuePage = z.infer<typeof wire.ProtectedQueuePageSchema>;
 export type ProtectedResetBody = z.infer<typeof wire.ProtectedResetBodySchema>;
 export type ProtectedStorePart = z.infer<typeof wire.ProtectedStorePartSchema>;
 export type ProtectedStorePartBody = z.infer<typeof wire.ProtectedStorePartBodySchema>;
+export type ProtectedStoreOpenBody = z.infer<typeof wire.ProtectedStoreOpenBodySchema>;
 export type ProtectedStoresAside = z.infer<typeof wire.ProtectedStoresAsideSchema>;
 export type ProtectedStartBody = z.infer<typeof wire.ProtectedStartBodySchema>;
 export type ProtectedTreesBody = z.infer<typeof wire.ProtectedTreesBodySchema>;

@@ -12,6 +12,7 @@ import {
   chatCopyKeys,
   chatCopyPieces,
   chatPasskeyKeys,
+  chatStoreAsks,
   chatStores,
   claims,
   comments,
@@ -63,6 +64,7 @@ import {
   insertPostMedia,
   insertReport,
   insertRepost,
+  insertSessionRow,
   insertUser,
   listTestKeys,
   makeReport,
@@ -203,6 +205,7 @@ const COVERED: readonly string[] = [
   'chat_copy_pieces',
   'chat_passkey_keys',
   'chat_stores',
+  'chat_store_asks',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -259,6 +262,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   client_errors: 'error reports stored with no user id',
   worker_heartbeats: "the worker's health row",
   restore_mark: 'how far this database got, one row',
+  chat_store_keys: 'by which the server knows its own keys again',
   spatial_ref_sys: 'PostGIS reference table',
   search_synonyms: 'search words loaded from the published civic data',
   search_log: 'search queries stored with no user id',
@@ -3586,7 +3590,11 @@ describe('J-account.delete', () => {
     await insertChatCopy(db, { userId: user.id, objectKey: `copies/${newId()}`, asideAt, now });
     const kept = await insertChatCopy(db, { userId: other.id, objectKey: 'copies/kept', now });
     for (const accountId of [user.id, other.id]) {
-      await db.insert(chatStores).values({ accountId, id: randomUUID() });
+      const store = { accountId, id: randomUUID() };
+      await db.insert(chatStores).values(store);
+      const session = await insertSessionRow(db, { userId: accountId });
+      const ask = { accountId, storeId: store.id, sessionId: session.id, askedAt: now };
+      await db.insert(chatStoreAsks).values(ask);
     }
     await markDeleting(user.id);
     const payload = { userId: user.id, skipDeferral: false };
@@ -3595,6 +3603,7 @@ describe('J-account.delete', () => {
     expect(await db.$count(chatCopyKeys)).toBe(1);
     expect(await db.$count(chatPasskeyKeys)).toBe(1);
     expect(await db.$count(chatStores)).toBe(1);
+    expect(await db.$count(chatStoreAsks)).toBe(1);
     // Two objects of them wait for the clean-up of the hour, under nobody's name.
     expect(await db.$count(chatCopyPieces, isNull(chatCopyPieces.copyId))).toBe(4);
   });

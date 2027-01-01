@@ -185,6 +185,11 @@ export interface ReconcileStore {
    */
   setStoresAside(entry: StoresAside, apply: boolean): Promise<number>;
   /**
+   * Thirty days from now for every store that was aside in the backup and not over: a yes that was given
+   * since is lost, and the person gets the time to say it again. How many.
+   */
+  renewStoresAside(since: Date, apply: boolean): Promise<number>;
+  /**
    * Puts back what one account's lists of devices lost, oldest first, all or nothing. Each entry's
    * signature is checked again. It ends no session.
    */
@@ -252,8 +257,8 @@ export type ReconcileReport = {
     postsRemoved: number;
   };
   sessions: { entries: number; applied: number; unchanged: number };
-  /** `aside`: how many stores the entries set aside. */
-  stores: { entries: number; aside: number };
+  /** `renewed`: how many were aside in the backup. `aside`: how many more the entries set aside. */
+  stores: { entries: number; renewed: number; aside: number };
   deviceLists: { entries: number } & ReplayedLists;
   /** False: the restore point is older than what is kept of ended sessions and of lists of devices. */
   shortLogComplete: boolean;
@@ -498,7 +503,7 @@ function emptyReport(options: ReconcileOptions): ReconcileReport {
       postsRemoved: 0,
     },
     sessions: { entries: 0, applied: 0, unchanged: 0 },
-    stores: { entries: 0, aside: 0 },
+    stores: { entries: 0, renewed: 0, aside: 0 },
     deviceLists: { entries: 0, ...noLists() },
     shortLogComplete: true,
     chats: null,
@@ -691,7 +696,7 @@ async function endSessionsAgain(
   const { shortLogComplete, stores } = report;
   deps.log.info('reconcile.step', {
     ...{ step: 5, ...counts, invalid: invalid + invalidStores, shortLogComplete },
-    ...{ storeEntries: stores.entries, storesAside: stores.aside },
+    ...{ storeEntries: stores.entries, storesRenewed: stores.renewed, storesAside: stores.aside },
   });
 }
 
@@ -716,6 +721,7 @@ async function setStoresAsideAgain(
   report.invalidEntries += invalid;
   // The last one says under which list a store was set aside, if there is more than one of it.
   kept.sort((a, b) => b.at - a.at);
+  counts.renewed = await deps.store.renewStoresAside(options.since, options.apply);
   for (const { entry } of kept) {
     counts.aside += await deps.store.setStoresAside(entry, options.apply);
   }

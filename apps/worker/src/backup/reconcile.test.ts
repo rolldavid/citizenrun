@@ -149,6 +149,10 @@ function harness(world: World, ring: KeyRing = RING, lastCounted: Date | null = 
       record('setStoresAside', entry, apply);
       return Promise.resolve(entry.stores.length);
     },
+    renewStoresAside(since, apply) {
+      record('renewStoresAside', since, apply);
+      return Promise.resolve(7);
+    },
     replayDeviceLists(entries, apply) {
       record('replayDeviceLists', entries, apply);
       return Promise.resolve({ ...noLists(), applied: entries.length });
@@ -466,7 +470,7 @@ describe('runReconcile', () => {
       [{ accountId: USER_A, stores: [one, two], identity: null }, true],
       [{ accountId: USER_A, stores: [one] }, true],
     ]);
-    expect(report.stores).toEqual({ entries: 2, aside: 3 });
+    expect(report.stores).toEqual({ entries: 2, renewed: 7, aside: 3 });
     expect(report.invalidEntries).toBe(1);
     const said = [...lines, JSON.stringify(report)].join('\n');
     for (const secret of [USER_A, one]) {

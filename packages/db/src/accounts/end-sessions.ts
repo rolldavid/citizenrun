@@ -1,4 +1,5 @@
 import { setStoresAside } from '@citizenrun/messaging/server/protected';
+import { STORES_PER_ENTRY } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
@@ -48,15 +49,12 @@ export async function endSessions(
       which: 'sessionId' in which ? which : { keep: which.keptStore ?? null },
       now: new Date(first.at),
     });
-    if (stores.length > 0) {
-      const list = identity === null ? null : Buffer.from(identity).toString('hex');
-      const entry = {
-        kind: 'stores_aside',
-        accountId: first.userId,
-        stores,
-        identity: list,
-      } as const;
-      await enqueue('replay.log', entry, { tx });
+    const list = identity === null ? null : Buffer.from(identity).toString('hex');
+    // In groups: however many there are, nothing may keep somebody from signing out.
+    for (let from = 0; from < stores.length; from += STORES_PER_ENTRY) {
+      const some = stores.slice(from, from + STORES_PER_ENTRY);
+      const entry = { kind: 'stores_aside', accountId: first.userId, stores: some } as const;
+      await enqueue('replay.log', { ...entry, identity: list }, { tx });
     }
   }
   return ended.map(({ id, userId }) => ({ id, userId }));

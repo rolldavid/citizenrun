@@ -22489,6 +22489,19 @@
         ],
         "additionalProperties": false
       },
+      "ProtectedStoreOpenBody": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "additionalProperties": false
+      },
       "ProtectedStorePart": {
         "oneOf": [
           {
@@ -22603,12 +22616,45 @@
                 "askedAt": {
                   "type": "string",
                   "format": "date-time"
+                },
+                "session": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "isMine": {
+                  "type": "boolean"
+                },
+                "signedInAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "browser": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "system": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "system"
+                  ]
                 }
               },
               "required": [
                 "store",
                 "asideAt",
-                "askedAt"
+                "askedAt",
+                "session",
+                "isMine",
+                "signedInAt",
+                "browser"
               ]
             }
           }
@@ -54238,7 +54284,8 @@
         ],
         "x-route": {
           "auth": "onboarded",
-          "rateLimit": "protected.stores"
+          "rateLimit": "protected.stores",
+          "bodyLimitBytes": 1024
         },
         "x-errors": [
           "invalid_request",
@@ -54272,6 +54319,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProtectedStoreOpenBody"
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "It gets its part again."

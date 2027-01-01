@@ -18,7 +18,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { users } from './accounts.ts';
+import { sessions, users } from './accounts.ts';
 import { conversations } from './messages.ts';
 import { rooms } from './rooms.ts';
 
@@ -817,8 +817,10 @@ export const chatStores = pgTable(
     asideAt: timestamp('aside_at', { withTimezone: true, mode: 'date' }),
     /** The list of devices of then: a device of that list may give it back. */
     asideIdentity: bytea('aside_identity'),
-    /** When it asked last while it was set aside. */
-    askedAt: timestamp('asked_at', { withTimezone: true, mode: 'date' }),
+    /** When a yes was last given since then: it has no end from then on. */
+    openedAt: timestamp('opened_at', { withTimezone: true, mode: 'date' }),
+    /** When the account brought its number in. Null: it came from the log beside the backups. */
+    knownAt: timestamp('known_at', { withTimezone: true, mode: 'date' }),
   },
   (table) => [
     foreignKey({
@@ -829,7 +831,52 @@ export const chatStores = pgTable(
     primaryKey({ name: 'chat_stores_pkey', columns: [table.accountId, table.id] }),
     check(
       'chat_stores_aside_check',
-      sql`${table.asideAt} is not null or (${table.asideIdentity} is null and ${table.askedAt} is null)`,
+      sql`${table.asideAt} is not null or (${table.asideIdentity} is null and ${table.openedAt} is null)`,
     ),
   ],
 );
+
+/**
+ * The sessions that asked for the part of a store while it was set aside, and which of them got a yes
+ * (T-chat_store_asks). A row goes with its store and with its session.
+ */
+export const chatStoreAsks = pgTable(
+  'chat_store_asks',
+  {
+    accountId: uuid('account_id').notNull(),
+    storeId: uuid('store_id').notNull(),
+    sessionId: uuid('session_id').notNull(),
+    askedAt: timestamp('asked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    /** One word each from a list of the server's own, for the question on the screen. */
+    browser: text('browser'),
+    system: text('system'),
+    openedAt: timestamp('opened_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    primaryKey({
+      name: 'chat_store_asks_pkey',
+      columns: [table.accountId, table.storeId, table.sessionId],
+    }),
+    foreignKey({
+      name: 'chat_store_asks_store_fkey',
+      columns: [table.accountId, table.storeId],
+      foreignColumns: [chatStores.accountId, chatStores.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'chat_store_asks_session_id_fkey',
+      columns: [table.sessionId],
+      foreignColumns: [sessions.id],
+    }).onDelete('cascade'),
+    index('chat_store_asks_session').on(table.sessionId),
+  ],
+);
+
+/**
+ * By which the server knows that a key of the stores is the one it always had under this number
+ * (T-chat_store_keys). It gives nothing of the key away.
+ */
+export const chatStoreKeys = pgTable('chat_store_keys', {
+  version: smallint('version').primaryKey(),
+  proof: bytea('proof').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});

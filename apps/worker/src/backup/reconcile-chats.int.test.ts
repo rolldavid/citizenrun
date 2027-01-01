@@ -455,10 +455,10 @@ describe('the browsers that were set aside', () => {
     }
     await db.delete(users).where(eq(users.id, gone));
 
-    expect((await reconcile(false)).stores).toEqual({ entries: 2, aside: 2 });
+    expect((await reconcile(false)).stores).toEqual({ entries: 2, renewed: 0, aside: 2 });
     expect(await storesOf()).toEqual(new Map([here, there].map((id) => [id, null])));
     expect(asideAsChatsOpened).toBeNull();
-    expect((await reconcile()).stores).toEqual({ entries: 2, aside: 2 });
+    expect((await reconcile()).stores).toEqual({ entries: 2, renewed: 0, aside: 2 });
     // The server gives nobody a part before this.
     expect(asideAsChatsOpened?.sort()).toEqual([there, lost].sort());
     const after = new Map([
@@ -467,8 +467,31 @@ describe('the browsers that were set aside', () => {
       [lost, ann.identity()],
     ]);
     expect(await storesOf()).toEqual(after);
-    expect((await reconcile()).stores).toEqual({ entries: 2, aside: 0 });
+    expect((await reconcile()).stores).toEqual({ entries: 2, renewed: 2, aside: 0 });
     expect(await storesOf()).toEqual(after);
+  });
+
+  it('have thirty new days where they were aside in the backup, and stay over where they were over', async () => {
+    const db = getTestDb();
+    const { id: accountId } = await insertUser(db);
+    const days = (count: number) => new Date(since.getTime() - count * 86_400_000);
+    const [late, over, open] = [randomUUID(), randomUUID(), randomUUID()];
+    await db.insert(chatStores).values([
+      { accountId, id: late, asideAt: days(29) },
+      { accountId, id: over, asideAt: days(31) },
+      { accountId, id: open },
+    ]);
+    const asideOf = async (id: string) => {
+      const [row] = await db.select().from(chatStores).where(eq(chatStores.id, id));
+      return row?.asideAt ?? null;
+    };
+    expect((await reconcile(false)).stores).toEqual({ entries: 0, renewed: 1, aside: 0 });
+    expect(await asideOf(late)).toEqual(days(29));
+    const before = new Date();
+    expect((await reconcile()).stores).toEqual({ entries: 0, renewed: 1, aside: 0 });
+    expect((await asideOf(late))?.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    expect(await asideOf(over)).toEqual(days(31));
+    expect(await asideOf(open)).toBeNull();
   });
 
   it('get nothing for an account that was deleted after the backup', async () => {
@@ -481,7 +504,7 @@ describe('the browsers that were set aside', () => {
       db.transaction(async (tx) =>
         (await holdLiveSession(tx, { sessionId, userId: accountId }))
           ? givePart(tx, keys, {
-              ...{ accountId, sessionId, store, version: 1, isFirst: false },
+              ...{ accountId, sessionId, store, version: 1, isFirst: false, browser: null },
               now: new Date(),
             })
           : null,

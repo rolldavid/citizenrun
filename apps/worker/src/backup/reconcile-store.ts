@@ -14,7 +14,8 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
-import { replayStoresAside } from '@citizenrun/messaging/server/protected';
+import { PROTECTED_LIMITS } from '@citizenrun/messaging/protected';
+import { renewStoresAside, replayStoresAside } from '@citizenrun/messaging/server/protected';
 import type { SignatureChecks } from '@citizenrun/messaging/server/protected';
 import { SESSION_TTL_MS } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
@@ -611,6 +612,12 @@ export function createReconcileStore(deps: {
               ...{ accountId, stores, now: now() },
               identity: identity === null ? null : Buffer.from(identity, 'hex'),
             });
+      }),
+
+    renewStoresAside: (since, apply) =>
+      inTransaction(apply, (tx) => {
+        const asideAfter = new Date(since.getTime() - PROTECTED_LIMITS.storeAsideSeconds * 1000);
+        return renewStoresAside(tx, { asideAfter, now: now() });
       }),
 
     replayDeviceLists: (entries, apply) =>

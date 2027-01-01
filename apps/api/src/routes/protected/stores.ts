@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv, ApiRoute } from '../../router.ts';
+import { browserNameOf } from '../../lib/browser-name.ts';
 import { giveStoreBack, partOfStore, storesAside } from '../../services/protected/stores.ts';
 import { openTo, protectedRoute } from '../protected-route.ts';
 
@@ -30,7 +31,8 @@ const giveStorePartHandler =
   > =>
   async (c) => {
     const viewer = await openTo(deps, c);
-    const given = await partOfStore(deps, viewer, c.req.valid('json'));
+    const browser = browserNameOf(c.req.header('user-agent'));
+    const given = await partOfStore(deps, viewer, c.req.valid('json'), browser);
     return respond(
       c,
       wire.ProtectedStorePartSchema,
@@ -40,7 +42,7 @@ const giveStorePartHandler =
     );
   };
 
-/** `GET /v1/protected-stores/aside`: the browsers that were signed out from elsewhere and ask again. */
+/** `GET /v1/protected-stores/aside`: the sessions in which closed browsers ask again. */
 const listStoresAsideRoute = protectedRoute({
   method: 'get',
   path: '/protected-stores/aside',
@@ -57,20 +59,23 @@ const listStoresAsideHandler =
     const viewer = await openTo(deps, c);
     const stores = await storesAside(deps, viewer);
     return respond(c, wire.ProtectedStoresAsideSchema, {
-      stores: stores.map(({ store, asideAt, askedAt }) => ({
-        ...{ store, asideAt: asideAt.toISOString(), askedAt: askedAt.toISOString() },
+      stores: stores.map(({ asideAt, askedAt, signedInAt, ...one }) => ({
+        ...{ ...one, asideAt: asideAt.toISOString(), askedAt: askedAt.toISOString() },
+        signedInAt: signedInAt.toISOString(),
       })),
     });
   };
 
-/** `POST /v1/protected-stores/{id}/open`: a device on the list lets one of them have its part again. */
+/** `POST /v1/protected-stores/{id}/open`: a device on the list lets one session have the part again. */
 const openStoreRoute = protectedRoute({
   method: 'post',
   path: '/protected-stores/{id}/open',
   operationId: 'openStore',
   says: 'It gets its part again.',
   rateLimit: 'protected.stores',
+  bodyLimitBytes: 1024,
   params: wire.ProtectedIdParamsSchema,
+  body: wire.ProtectedStoreOpenBodySchema,
   errors: ['not_found', 'device_not_active'],
 });
 
@@ -80,11 +85,17 @@ const openStoreHandler =
   ): Handler<
     RouterEnv,
     string,
-    { in: { param: { id: string } }; out: { param: z.infer<typeof wire.ProtectedIdParamsSchema> } }
+    {
+      in: { param: { id: string }; json: unknown };
+      out: {
+        param: z.infer<typeof wire.ProtectedIdParamsSchema>;
+        json: z.infer<typeof wire.ProtectedStoreOpenBodySchema>;
+      };
+    }
   > =>
   async (c) => {
     const viewer = await openTo(deps, c);
-    await giveStoreBack(deps, viewer, c.req.valid('param').id);
+    await giveStoreBack(deps, viewer, c.req.valid('param').id, c.req.valid('json'));
     return c.body(null, 204);
   };
 

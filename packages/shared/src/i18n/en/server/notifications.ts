@@ -462,5 +462,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] The database started again while the worker was away',
       body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. Nothing was closed. If it was put back from a backup meanwhile, nobody would know: then close private chats, and run reconcile.js with --since no later than that time, as the runbook for a restore says. If it only started again, there is nothing to do.',
     },
+    storeKeyChanged: {
+      subject: '[{{appName}} {{env}}] A key of the private chats in browsers was changed',
+      body: 'In CHAT_STORE_KEYS the key with the number {{version}} is not the one the server had before. Browsers that keep private chats under it get no answer until the former key is back; nothing in them is deleted. Put the former key back. A new key always gets a number of its own, after the others.',
+    },
   },
 } as const;

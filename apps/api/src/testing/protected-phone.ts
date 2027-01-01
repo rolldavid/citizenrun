@@ -66,9 +66,9 @@ export class TestPhone {
   }
 
   /** The same person on another phone, which is on no list yet. */
-  async another(): Promise<TestPhone> {
+  async another(testApp = this.testApp): Promise<TestPhone> {
     const row = { id: this.account, handle: this.handle };
-    return new TestPhone(this.testApp, row, await signIn(this.testApp.deps.db, row, 'bearer'));
+    return new TestPhone(testApp, row, await signIn(testApp.deps.db, row, 'bearer'));
   }
 
   get(path: string, options: TestRequestOptions = {}): Promise<TestResponse> {

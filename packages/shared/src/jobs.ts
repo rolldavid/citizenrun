@@ -206,6 +206,7 @@ export const OpsAlertKindSchema = z.enum([
   'database_put_back',
   'restore_mark_stuck',
   'worker_away_at_start',
+  'store_key_changed',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 
@@ -657,6 +658,9 @@ const ModerationReplaySchema = z
   })
   .strict();
 
+/** One more begins another entry. So large, an entry is some 52 KB, and a reader of the log takes 64. */
+export const STORES_PER_ENTRY = 1_000;
+
 export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
   ModerationReplaySchema,
   // A session that ended before its time, by the hash its token had. `isClosed`: the person asked for it
@@ -683,7 +687,7 @@ export const ReplayLogPayloadSchema = z.discriminatedUnion('kind', [
     .object({
       kind: z.literal('stores_aside'),
       accountId: Id,
-      stores: z.array(Id).min(1).max(1_000),
+      stores: z.array(Id).min(1).max(STORES_PER_ENTRY),
       identity: z
         .string()
         .regex(/^[0-9a-f]{96}$/)

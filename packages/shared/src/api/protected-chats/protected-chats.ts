@@ -82,6 +82,7 @@ import type {
   ProtectedReportTaken,
   ProtectedResetBody,
   ProtectedStartBody,
+  ProtectedStoreOpenBody,
   ProtectedStorePart,
   ProtectedStorePartBody,
   ProtectedStoresAside,
@@ -4475,11 +4476,14 @@ export const getOpenStoreUrl = (id: string) => {
 
 export const openStore = async (
   id: string,
+  protectedStoreOpenBody: ProtectedStoreOpenBody,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<void> => {
   return apiFetch<void>(getOpenStoreUrl(id), {
     ...options,
     method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(protectedStoreOpenBody),
   });
 };
 
@@ -4513,18 +4517,18 @@ export const getOpenStoreMutationOptions = <
     Awaited<ReturnType<typeof openStore>>,
     OpenStoreMutationVariables
   > = (props) => {
-    const { id } = props ?? {};
+    const { id, data } = props ?? {};
 
-    return openStore(id, requestOptions);
+    return openStore(id, data, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
 export type OpenStoreMutationResult = NonNullable<Awaited<ReturnType<typeof openStore>>>;
-
+export type OpenStoreMutationBody = ProtectedStoreOpenBody;
 export type OpenStoreMutationError = ErrorType<ErrorEnvelope>;
-export type OpenStoreMutationVariables = { id: string };
+export type OpenStoreMutationVariables = { id: string; data: ProtectedStoreOpenBody };
 
 export const useOpenStore = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
   options?: {
