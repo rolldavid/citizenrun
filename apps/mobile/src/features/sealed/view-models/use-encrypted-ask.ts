@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { noteReminder } from '@/lib/reminder-rhythm';
+import { useIsSigningInFirst } from '@/lib/sign-in-first';
 
 import type { EncryptedAsk, UnlockState } from './unlock.types';
 
@@ -26,6 +27,7 @@ export function useEncryptedAsk(
 ): { vm: EncryptedAsk | null; onFirst: (first: FirstChat) => void } {
   const { hasPasskey, canMake } = usePasskeyStanding(way);
   const isNeeded = way !== null && hasPasskey === false && canMake;
+  const isSigningIn = useIsSigningInFirst();
   const waiting = useRef<FirstChat | null>(null);
   // Asked once on a page, also where the text could not be sent and goes again.
   const [isAnswered, setIsAnswered] = useState(false);
@@ -44,10 +46,11 @@ export function useEncryptedAsk(
         return;
       }
       waiting.current = first;
+      way.prepare();
       setName(first.name);
       setStage('resting');
     },
-    [isAnswered, isNeeded],
+    [isAnswered, isNeeded, way],
   );
   const goOn = useCallback(() => {
     const first = waiting.current;
@@ -90,7 +93,7 @@ export function useEncryptedAsk(
     stage === 'unasked'
       ? null
       : {
-          open: stage !== 'closed',
+          open: stage !== 'closed' && !isSigningIn,
           name,
           state: stage === 'closed' ? ('resting' as const) : stage,
           onContinue,

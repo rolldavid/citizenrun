@@ -180,6 +180,7 @@ export const over = {
     sync: null,
   },
   recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
+  startsOver: { arriving: false, card: null, startsAt: '2026-11-16T17:42:00.000Z', sync: null },
   missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },
   arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
@@ -218,7 +219,13 @@ const PLACES: PlacesReady = {
   onAskRemove: noop,
   onAskLeave: noop,
 };
-const LEAVING = { state: 'resting', onCancel: noop, onKeep: noop, onConfirm: noop } as const;
+const LEAVING = {
+  state: 'resting',
+  isBehind: false,
+  onCancel: noop,
+  onKeep: noop,
+  onConfirm: noop,
+} as const;
 
 type Page = ViewState<PlacesReady>;
 
@@ -258,6 +265,7 @@ export const pages = {
   placesRemovingFailed: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'failed' } }),
   placesLeaving: page({ leaving: LEAVING }),
   placesLeavingFailed: page({ leaving: { ...LEAVING, state: 'failed' } }),
+  placesLeavingBehind: page({ leaving: { ...LEAVING, isBehind: true } }),
   placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
   placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),
   placesLeavingUnkeptFailed: page({ passkeys: [], leaving: { ...LEAVING, state: 'failed' } }),

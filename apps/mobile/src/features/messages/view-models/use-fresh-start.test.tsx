@@ -1,0 +1,95 @@
+import { act } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { privateChats } from '@/test/private-chats';
+import { askedError } from '@/test/passkey-questions';
+import { renderHookWithClient } from '@/test/render-hook';
+
+import { useFreshStart } from './use-fresh-start';
+
+/** The sheet of a new sign-in: what was asked of it, and its answer. */
+const sheet = vi.hoisted(() => ({ signInFirst: vi.fn<() => Promise<boolean>>() }));
+vi.mock('@/lib/sign-in-first', () => ({ signInFirst: sheet.signInFirst }));
+vi.mock('@/features/auth', () => ({
+  useReauth: () => ({
+    vm: { open: false },
+    run: (_: unknown, go: () => void) => {
+      go();
+    },
+    openFor: vi.fn(),
+  }),
+  useLentReauth: ({ vm }: { vm: unknown }) => vm,
+}));
+vi.mock('@/features/system', () => ({ useMe: () => ({ me: null }) }));
+
+async function flush(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0);
+    });
+  });
+}
+const refused = (detail: string): Error => askedError('refused', detail);
+
+function start() {
+  const open = privateChats('an-account');
+  const { result } = renderHookWithClient(() => useFreshStart(open));
+  const press = async (): Promise<string> => {
+    act(() => {
+      result.current.starting.onStart();
+    });
+    expect(result.current.starting.state).toBe('busy');
+    await flush();
+    return result.current.starting.state;
+  };
+  return { startFresh: open.chats.startFresh, result, press };
+}
+
+beforeEach(() => {
+  sheet.signInFirst.mockReset().mockResolvedValue(true);
+});
+
+describe('beginning private chats with one press', () => {
+  it('goes at once, and says that it failed', async () => {
+    const { startFresh, press } = start();
+    startFresh.mockRejectedValueOnce(askedError('offline'));
+    expect(await press()).toBe('failed');
+    expect(await press()).toBe('resting');
+    expect(sheet.signInFirst).not.toHaveBeenCalled();
+  });
+
+  it('goes on by itself after a new sign-in where the server wants one, and asks for no second', async () => {
+    const { startFresh, press } = start();
+    startFresh.mockRejectedValueOnce(refused('recent_sign_in_required'));
+    expect(await press()).toBe('resting');
+    expect(startFresh).toHaveBeenCalledTimes(2);
+    startFresh.mockClear().mockRejectedValue(refused('recent_sign_in_required'));
+    expect(await press()).toBe('failed');
+    expect(startFresh).toHaveBeenCalledTimes(2);
+  });
+
+  it('does nothing where the person closes that sheet, or where it waits for its hour', async () => {
+    const { startFresh, press } = start();
+    sheet.signInFirst.mockResolvedValueOnce(false);
+    startFresh.mockRejectedValueOnce(refused('recent_sign_in_required'));
+    expect(await press()).toBe('resting');
+    expect(startFresh).toHaveBeenCalledTimes(1);
+    startFresh.mockRejectedValueOnce(refused('wait_after_return'));
+    expect(await press()).toBe('resting');
+  });
+});
+
+describe('starting over after the question', () => {
+  it('closes the question where it waits for its hour: the page says when', async () => {
+    const { startFresh, result } = start();
+    act(() => {
+      result.current.onSync(false);
+    });
+    startFresh.mockRejectedValueOnce(refused('wait_after_return'));
+    act(() => {
+      result.current.sync?.onFresh();
+    });
+    await flush();
+    expect(result.current.sync).toMatchObject({ open: false, isBroken: false });
+  });
+});

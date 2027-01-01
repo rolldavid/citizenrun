@@ -12,6 +12,7 @@ import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
 import { usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
+import { withoutChats } from '@/lib/chats-questions';
 import { useOpening } from '@/lib/chats-unlock';
 import { wakeReminder } from '@/lib/reminder-rhythm';
 import { heldPrivately, isSomebodyElse, privateStandingOf } from '@/lib/protected-chats';
@@ -86,6 +87,7 @@ import {
 } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 import type { FilesNotice } from './use-chat-files';
+import type { Starting } from './use-fresh-start';
 import { useOldMessages } from './use-old-messages';
 
 /** So many of the newest lines tell whether something came in. */
@@ -262,7 +264,12 @@ function useConfirmed(
 }
 
 /** The passkey that keeps the chats, and what comes before the first one somebody starts or accepts. */
-type Keeping = { way: ChatsPasskey | null; onFirst: (first: FirstChat) => void };
+type Keeping = {
+  way: ChatsPasskey | null;
+  onFirst: (first: FirstChat) => void;
+  /** Begins the chats of an account that never had any. */
+  starting?: Starting;
+};
 const WITHOUT_PASSKEY: Keeping = {
   way: null,
   onFirst: ({ go }) => {
@@ -275,7 +282,7 @@ export function useSealedThreadViewModel(
   routeId: string,
   open: OpenChats,
   onSync: (isHere: boolean) => void,
-  { way, onFirst }: Keeping = WITHOUT_PASSKEY,
+  { way, onFirst, starting }: Keeping = WITHOUT_PASSKEY,
 ): ThreadViewModel {
   const { chats, place } = open;
   const route = useMemo(() => parseThreadRoute(routeId), [routeId]);
@@ -608,9 +615,11 @@ export function useSealedThreadViewModel(
       shut === null
         ? null
         : shut === 'notLinked'
-          ? hasPasskey === true
-            ? { reason: 'locked', state: opening.state, onOpen: opening.onOpen }
-            : { reason: shut, onSync: onFresh }
+          ? starting !== undefined && withoutChats(device.data) === 'first'
+            ? { reason: 'locked', isFirst: true, state: starting.state, onOpen: starting.onStart }
+            : hasPasskey === true
+              ? { reason: 'locked', state: opening.state, onOpen: opening.onOpen }
+              : { reason: shut, onSync: onFresh }
           : { reason: shut },
     onDetails,
     report,

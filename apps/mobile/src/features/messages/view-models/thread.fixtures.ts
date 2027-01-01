@@ -990,6 +990,12 @@ export const threadSealedLocked: ThreadViewModel = ready({
   ...SEALED_DATA,
   seal: sealedFixtures.sealIn({ shut: { reason: 'locked', state: 'resting', onOpen: noop } }),
 });
+export const threadSealedFirst: ThreadViewModel = ready({
+  ...SEALED_DATA,
+  seal: sealedFixtures.sealIn({
+    shut: { reason: 'locked', isFirst: true, state: 'resting', onOpen: noop },
+  }),
+});
 export const threadSealedStopped: ThreadViewModel = ready({
   ...SEALED_DATA,
   seal: sealedFixtures.sealIn({ shut: { reason: 'stopped' } }),

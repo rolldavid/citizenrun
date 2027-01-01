@@ -42,6 +42,12 @@ export function KeepChatsPart({
   );
 }
 
+/** Lends the page a sign-in sheet, for what wants a new sign-in. Its code comes once the page is there. */
+export function SignInFirstPart(): JSX.Element | null {
+  const { parts } = code.useParts();
+  return parts === null ? null : <parts.SignInFirstLayer />;
+}
+
 /** The part of the export that this device makes itself. */
 export function OwnExportPart(props: ComponentProps<Parts['ExportBlock']>): JSX.Element | null {
   const { parts } = code.useParts();

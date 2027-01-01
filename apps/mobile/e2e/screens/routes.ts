@@ -4388,6 +4388,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-private-chats-places-leaving-behind',
+    path: '/dev/screens/settings-private-chats/placesLeavingBehind',
+    auth: 'none',
+  },
+  {
     id: 'settings-private-chats-places-leaving-unkept',
     path: '/dev/screens/settings-private-chats/placesLeavingUnkept',
     auth: 'none',
@@ -7853,6 +7858,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-inbox-seal-starts-over',
+    path: '/dev/screens/messages/inboxSealStartsOver',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-missing',
     path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
@@ -8466,6 +8476,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'chats-locked-first',
+    path: '/dev/screens/chats-locked/lockedFirst',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-starts-over',
+    path: '/dev/screens/chats-locked/lockedStartsOver',
+    auth: 'none',
+  },
+  {
     id: 'chats-locked-start-over',
     path: '/dev/screens/chats-locked/lockedStartOver',
     auth: 'none',
@@ -8609,6 +8629,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-sealed-not-linked',
     path: '/dev/screens/messages-id/threadSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-first',
+    path: '/dev/screens/messages-id/threadSealedFirst',
     auth: 'none',
   },
   {

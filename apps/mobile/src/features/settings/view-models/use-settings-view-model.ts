@@ -55,7 +55,7 @@ export function useSettingsViewModel(): SettingsViewModel {
   // Whoever has private chats here and nothing that brings them back is asked before they go.
   const chats = usePrivateChats();
   const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
-  const { hasPasskey } = usePasskeyStanding(way);
+  const { hasPasskey, keys } = usePasskeyStanding(way);
   const leaving = useKeepFirst(way, leave);
   const removing = useKeepFirst(way, onRemoveChats ?? nothing);
   const hasChats = onRemoveChats !== null;
@@ -81,6 +81,7 @@ export function useSettingsViewModel(): SettingsViewModel {
         logoutStatus: logout.status,
         onLogout: (hasChats ? leaving.onAsk : null) ?? leave,
         onRemoveChats,
+        isChatsPlace: keys !== null && keys.own !== null,
         keepFirst: {
           signOut: leaving.vm,
           remove: removing.vm,

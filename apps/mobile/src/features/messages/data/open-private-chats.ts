@@ -20,9 +20,15 @@ import {
 } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 
+import { createChatsWindow } from '@/features/auth';
 import { sayBlocked } from '@/lib/block-words';
+import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
+import { asksPasskeys } from '@/lib/chats-questions';
+import { takeForChats } from '@/lib/chats-secret';
+import { openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
+import { isMadeHere } from '@/lib/made-here';
 import {
   heldPrivately,
   isPrivateOnly,
@@ -32,7 +38,7 @@ import {
   showPrivateChats,
 } from '@/lib/protected-chats';
 import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
-import { noteOpen, noteSettled } from '@/lib/private-chats-note';
+import { hasOnlyLooked, noteOnlyLooked, noteOpen, noteSettled } from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { liveRooms } from '@/lib/realtime/live-rooms';
@@ -43,9 +49,12 @@ import { refreshConversation, refreshConversationLists } from '@/lib/realtime/re
 import { onSessionEnd, sessionOwner } from '@/lib/session-generation';
 import { privateCore } from '@/platform/private-core';
 import type { PrivateParts } from '@/platform/private-core';
+import { passkey as passkeys } from '@/platform/passkey';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 
+import { createPrivatePasskey } from './private-passkey';
 import { readAtMost } from './read-at-most';
 import { tryWaiting } from './try-waiting';
 
@@ -67,6 +76,14 @@ function heardPaused(): void {
   const client = queryClient.get();
   const me = client.getQueryData<Me>(liveKeys.me());
   if (me !== undefined && privateStandingOf(me) === 'open') readAgain(client, liveKeys.me());
+}
+
+/** Passkeys keep chats now, and this browser can use one. */
+function mayKeepWithPasskey(): boolean {
+  const me = queryClient.get().getQueryData<Me>(liveKeys.me());
+  const flags: Partial<Me['flags']> & { protectedRecovery?: { enabled: boolean } } =
+    me?.flags ?? {};
+  return flags.protectedRecovery?.enabled === true && passkeys.isSupported();
 }
 
 /** `device`: from which it comes. The server refuses it in the session of another one. */
@@ -238,6 +255,16 @@ function stop(): void {
   end = null;
 }
 
+/** It needs no device: the server is told who it is, and has them blocked as well. */
+function reportWithoutChats(account: string): ProtectedChats['report'] {
+  const onlyHere = onlyWhile(() => sessionOwner() === account && !storage.isSessionElsewhere());
+  return async ({ id, person }) => {
+    await onlyHere(reportFromProtectedChat)({ id, person });
+    await onlyHere(blockUser)(person);
+    return null;
+  };
+}
+
 /** Chats this device has none of: every screen of them says why, and nothing is sent. */
 function chatsElsewhere(
   account: string,
@@ -245,7 +272,6 @@ function chatsElsewhere(
   startFresh: () => Promise<null>,
 ): ProtectedChats {
   const refuse = (): Promise<never> => Promise.reject(new AskedError('device_not_active'));
-  const onlyHere = onlyWhile(() => sessionOwner() === account && !storage.isSessionElsewhere());
   return {
     device: () =>
       Promise.resolve({
@@ -275,12 +301,7 @@ function chatsElsewhere(
     deleteChat: refuse,
     accept: refuse,
     block: refuse,
-    // It needs no device: the server is told who it is, and has them blocked as well.
-    report: async ({ id, person }) => {
-      await onlyHere(reportFromProtectedChat)({ id, person });
-      await onlyHere(blockUser)(person);
-      return null;
-    },
+    report: reportWithoutChats(account),
     heardBlock: refuse,
     beforeBlocked: refuse,
     setBlocked: refuse,
@@ -315,19 +336,28 @@ export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
   }
 }
 
+/** The client says it once nothing of the chats is left on this device. */
+const isLeft = (news: { type: string }): boolean => news.type === 'left';
+
 /** What such chats have beside their answers: no news, and nobody to hide. */
 const NOTHING_HERE = {
   onNews: (): (() => void) => () => undefined,
   readBlocked: () => Promise.resolve(),
 } as const;
 
-/** Opens them on this device, as a new one of the account where it is none yet. */
-function run(account: string, isFresh: boolean): void {
+/**
+ * Opens them on this device. `begins`: 'kept' where it has them, 'new' as a new device of the account, and
+ * 'looks' where the account may have them elsewhere: then it holds none until the person opens them.
+ */
+function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void {
   // A press from an earlier session: nothing begins, and nothing is noted.
   if (sessionOwner() !== account) return;
   stop();
   showPrivateChats({ status: 'opening' });
   noteOpen(account);
+  // Before anything is stored for it: what is stored then is no chats.
+  if (begins === 'looks') noteOnlyLooked(account, true);
+  const isFresh = begins === 'fresh';
   const parts = privateCore.parts(account);
   const listeners = new Set<() => void>();
   let isOver = false;
@@ -337,7 +367,7 @@ function run(account: string, isFresh: boolean): void {
   const onlyHere = onlyWhile(isStillHere);
 
   const pages = oneOfMany({
-    host: { locks: parts.locks, openChannel: parts.openChannel, newId },
+    host: { locks: parts.locks, openChannel: parts.openChannel, newId, ...{ later } },
     name: parts.name,
     ...(parts.shared === undefined ? {} : { shared: parts.shared }),
     open: async (tell) => {
@@ -367,7 +397,22 @@ function run(account: string, isFresh: boolean): void {
               reportStaticCode(null, 'private_core.unforeseen');
             },
           },
-          { account, deviceClass: parts.deviceClass, onNews: tell },
+          {
+            account,
+            deviceClass: parts.deviceClass,
+            onNews: (news) => {
+              tell(news);
+              // This place is off the list, and the client has emptied its store. Whoever pressed hears
+              // the answer first. The page that runs them ends them for the others here as well.
+              if (isLeft(news)) {
+                later(0, () => {
+                  if (isStillHere()) session.removePrivateChats();
+                });
+              }
+            },
+            // A server can say of any account that it has no list yet, and nobody can check that.
+            ...{ mayBegin: isMadeHere(account) },
+          },
         );
         return askedEngine(engine);
       } catch (error) {
@@ -381,7 +426,7 @@ function run(account: string, isFresh: boolean): void {
       }
     },
     onNews: () => {
-      void showOnceKnown();
+      void heardNews();
       waiting.look();
       for (const listener of [...listeners]) listener();
     },
@@ -396,9 +441,19 @@ function run(account: string, isFresh: boolean): void {
     },
     report: (word) => {
       sayBlocked(word.person);
-      return asked.report(word);
+      return open.place === 'here' ? asked.report(word) : reportWithoutChats(account)(word);
     },
   };
+  const passkey =
+    CHATS_PASSKEY_OPEN && asksPasskeys(chats)
+      ? createPrivatePasskey({
+          chats,
+          window: createChatsWindow(),
+          readMe: () => queryClient.get().getQueryData<Me>(liveKeys.me()) ?? null,
+          mayKeep: mayKeepWithPasskey,
+          isStillHere,
+        })
+      : null;
   const waiting = tryWaiting(account, chats, () => {
     refreshConversationLists(queryClient.get(), null);
   });
@@ -407,9 +462,10 @@ function run(account: string, isFresh: boolean): void {
     const asked = await chats.beforeBlocked(null);
     await chats.setBlocked({ asked, people: await blockedPeople(onlyHere) });
   };
-  const open: OpenChats = {
+  let open: OpenChats = {
     chats,
-    place: 'here',
+    place: begins === 'looks' ? 'elsewhere' : 'here',
+    ...(passkey === null ? {} : { passkey }),
     readBlocked,
     onNews: (listener) => {
       listeners.add(listener);
@@ -423,11 +479,22 @@ function run(account: string, isFresh: boolean): void {
     isShown = true;
     showPrivateChats({ status: 'open', open });
   };
-  // What is stored here is drawn before the server has answered.
-  const showOnceKnown = async (): Promise<void> => {
-    if (isShown || isFresh) return;
+  /** They are here now, or are not any more. */
+  const placeIs = ({ state }: ThisDevice): void => {
+    const place = state === 'new' ? 'elsewhere' : 'here';
+    if (isOver || begins !== 'looks' || open.place === place) return;
+    open = { ...open, place };
+    noteOnlyLooked(account, place === 'elsewhere');
+    if (isShown) showPrivateChats({ status: 'open', open });
+  };
+  const heardNews = async (): Promise<void> => {
+    passkey?.read().catch(nothing);
+    if (begins !== 'looks' && (isShown || isFresh)) return;
     const device = await chats.device(null).catch(nothing);
-    if (device !== null && device.state !== 'new') show();
+    if (device === null) return;
+    placeIs(device);
+    // What is stored here is drawn before the server has answered.
+    if (device.state !== 'new') show();
   };
   const sync = (): void => {
     fetching(() => chats.sync(null)).catch(nothing);
@@ -462,10 +529,30 @@ function run(account: string, isFresh: boolean): void {
     await chats.sync(null).catch(nothing);
     if (isFresh) await chats.startFresh(null).catch(nothing);
     const device = await chats.device(null).catch(nothing);
-    // The server knows this browser as a device of the account, in this session.
-    if (isStillHere() && device?.round === 'ready' && device.state !== 'new') noteSettled(account);
+    const secret = takeForChats(account);
+    if (!isStillHere()) {
+      secret?.drop();
+      return;
+    }
+    const isNew = device === null || device.state === 'new';
+    if (begins === 'looks' && isNew && device?.round !== 'ready') {
+      // It is not known whether the account has any, so nothing is said of them.
+      secret?.drop();
+      stop();
+      showFailed(() => {
+        openPrivateChats(account);
+      });
+      return;
+    }
+    if (device !== null) placeIs(device);
+    // The server knows this browser as a device of the account in this session, or they are elsewhere.
+    if (device?.round === 'ready' && (!isNew || begins === 'looks')) noteSettled(account);
+    await passkey?.read().catch(nothing);
     waiting.look();
     show();
+    if (secret !== null && passkey !== null && isNew && device?.hasOthers === true) {
+      openWithSignIn(passkey, account, () => passkey.openWith(secret));
+    } else secret?.drop();
     sync();
   })();
 }
@@ -473,7 +560,7 @@ function run(account: string, isFresh: boolean): void {
 /** The account has them on other devices: from here one can only start fresh. */
 function showElsewhere(account: string): void {
   const startFresh = (): Promise<null> => {
-    run(account, true);
+    run(account, 'fresh');
     return Promise.resolve(null);
   };
   showPrivateChats({
@@ -493,6 +580,11 @@ function showNowhere(account: string): void {
   showPrivateChats({ status: 'open', open: { chats, ...NOTHING_HERE, place: 'nowhere' } });
 }
 
+/** Whether this browser keeps chats of that person, and not only what it takes to look for them. */
+async function hasThem(account: string): Promise<boolean> {
+  return !hasOnlyLooked(account) && (await privateCore.kept(account));
+}
+
 /** Opens the private chats of who is signed in, or shows what stands in the way. */
 export function openPrivateChats(account: string, isPaused = false): void {
   stop();
@@ -510,9 +602,9 @@ export function openPrivateChats(account: string, isPaused = false): void {
   showPrivateChats({ status: 'opening' });
   const look = async (): Promise<void> => {
     // What this browser keeps for somebody opens for nobody else, whoever the server names.
-    const isKept = !isStranger(account) && (await privateCore.kept(account));
+    const isKept = !isStranger(account) && (await hasThem(account));
     if (isKept) {
-      if (isHere()) run(account, false);
+      if (isHere()) run(account, 'kept');
       return;
     }
     if (isPaused || isStranger(account)) {
@@ -520,12 +612,17 @@ export function openPrivateChats(account: string, isPaused = false): void {
       if (isHere()) showNowhere(account);
       return;
     }
+    if (CHATS_PASSKEY_OPEN) {
+      // A passkey opens them here, and for that the encryption has to run.
+      if (isHere()) run(account, 'looks');
+      return;
+    }
     const onlyHere = onlyWhile(() => isHere() && !storage.isSessionElsewhere());
     // Another tab may have made this browser a device in between.
-    const isElsewhere = (await onlyHere(hasOwnDevices)()) && !(await privateCore.kept(account));
+    const isElsewhere = (await onlyHere(hasOwnDevices)()) && !(await hasThem(account));
     if (!isHere()) return;
     if (!isElsewhere) {
-      run(account, false);
+      run(account, 'new');
       return;
     }
     noteSettled(account);

@@ -3,6 +3,7 @@ import type { ErrorCode, MessageView, SharedItem } from '@citizenrun/shared';
 
 import { outgoingOf, shutOf } from '@/features/sealed';
 import type { ChatNote, SendStanding } from '@/features/sealed';
+import { withoutChats } from '@/lib/chats-questions';
 import type {
   ChatView,
   LineView,
@@ -430,7 +431,7 @@ export function shutHere({
 }): ReturnType<typeof shutOf> {
   if (device === undefined) return null;
   // The first round with the server makes it a device; nothing is in the way of writing.
-  const isFirst = device.state === 'new' && !device.hasOthers;
+  const isFirst = device.state === 'new' && withoutChats(device) === null;
   const shut = shutOf({
     device: isFirst ? 'active' : device.state,
     chat,

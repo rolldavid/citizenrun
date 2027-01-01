@@ -37,7 +37,7 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
   const shown = asked ?? last;
   if (shown === null) return null;
   const { title, hasPasskey } = shown;
-  const { state, onCancel, onKeep, onConfirm } = shown.leaving;
+  const { state, isBehind, onCancel, onKeep, onConfirm } = shown.leaving;
   const isOpen = asked !== null;
   if (!hasPasskey && onKeep !== null) {
     return (
@@ -60,7 +60,11 @@ function LeaveDialog({ asked }: { asked: Leaving | null }): JSX.Element | null {
       onClose={onCancel}
       size="sm"
       title={title}
-      {...(hasPasskey ? {} : { body: t('sealed:card.gone') })}
+      {...(!hasPasskey
+        ? { body: t('sealed:card.gone') }
+        : isBehind
+          ? { body: t('places:behind') }
+          : {})}
       dismissible={!isBusy}
       actions={[
         {

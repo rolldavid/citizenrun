@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 
 import { usePasskeyStanding } from './chats-passkey';
 import type { ChatsPasskey, NoSecret } from './chats-passkey';
+import { useIsSigningInFirst } from './sign-in-first';
 
 type State = {
   open: boolean;
@@ -25,10 +26,12 @@ export function useKeepFirst(
   leave: () => void | Promise<void>,
 ): { vm: KeepFirst; onAsk: (() => void) | null } {
   const { hasPasskey, canMake } = usePasskeyStanding(way);
+  const isSigningIn = useIsSigningInFirst();
   const [state, setState] = useState(SHUT);
   const onAsk = useCallback(() => {
+    way?.prepare();
     setState(ASKED);
-  }, []);
+  }, [way]);
   const onClose = useCallback(() => {
     setState((now) => (now.busy === null ? SHUT : now));
   }, []);
@@ -61,5 +64,8 @@ export function useKeepFirst(
       );
   }, [leave]);
   const isAsked = way !== null && hasPasskey === false && canMake;
-  return { vm: { ...state, onClose, onKeep, onLeave }, onAsk: isAsked ? onAsk : null };
+  return {
+    vm: { ...state, open: state.open && !isSigningIn, onClose, onKeep, onLeave },
+    onAsk: isAsked ? onAsk : null,
+  };
 }

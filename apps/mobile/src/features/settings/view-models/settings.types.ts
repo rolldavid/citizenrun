@@ -13,6 +13,8 @@ export type SettingsViewModel = ViewState<{
   onLogout: () => void;
   /** Takes the private chats off this device, for good; null where it has none. */
   onRemoveChats: (() => void) | null;
+  /** This device is on the list of those that hold them: the page of that list takes it off. */
+  isChatsPlace?: boolean;
   /** The questions of somebody whose private chats nothing brings back; left out where none is asked. */
   keepFirst?: {
     signOut: KeepFirst;

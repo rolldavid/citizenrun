@@ -6,12 +6,14 @@ import { takeForChats } from '@/lib/chats-secret';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import type * as PasskeyWeb from '@/platform/passkey/index.web';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { ChatsSecret } from '@/platform/passkey/chats-secret';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { storageFake } from '@/test/platform/storage';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock } from '@/test/router-mock';
 
+import { usePasskey } from './use-passkey';
 import { useSignInViewModel } from './use-sign-in-view-model';
 
 // D-1232: the secret of a passkey never leaves the device. Here everything is the app's own but the
@@ -89,6 +91,7 @@ const WAYS = [
   ],
 ] as const;
 
+const get = vi.fn<(options: CredentialRequestOptions) => Promise<Credential>>();
 const LOGS = ['log', 'info', 'warn', 'error', 'debug'] as const;
 
 let stub: ApiStub;
@@ -96,12 +99,10 @@ let logged: unknown[];
 
 beforeEach(() => {
   vi.stubGlobal('PublicKeyCredential', Credential);
+  get.mockReset().mockImplementation(() => Promise.resolve(new Credential()));
   vi.stubGlobal('navigator', {
     onLine: true,
-    credentials: {
-      create: () => Promise.resolve(new Credential()),
-      get: () => Promise.resolve(new Credential()),
-    },
+    credentials: { create: () => Promise.resolve(new Credential()), get },
   });
   chats.isOpen = false;
   logged = [];
@@ -183,4 +184,82 @@ describe('the secret of a passkey', () => {
       expect(takeForChats(fixtureSessionInfo().me.id)).toBeNull();
     },
   );
+
+  const ways = (intent: 'sign_in' | 'reauth') => {
+    const onAttempt = vi.fn();
+    const hook = renderHookWithClient(() =>
+      usePasskey({
+        ...{ intent, enabled: true, onAttempt },
+        onStart: () => undefined,
+        onEnded: () => undefined,
+        onChoose: () => undefined,
+      }),
+    );
+    return { hook, onAttempt };
+  };
+  const pressed = async (hook: ReturnType<typeof ways>['hook']): Promise<void> => {
+    act(() => {
+      hook.result.current.signIn();
+    });
+    await waitFor(() => {
+      expect(get).toHaveBeenCalledTimes(1);
+    });
+  };
+
+  it('is not asked for where somebody only proves again who they are', async () => {
+    chats.isOpen = true;
+    const { hook, onAttempt } = ways('reauth');
+    await pressed(hook);
+    await waitFor(() => {
+      expect(onAttempt).toHaveBeenCalledTimes(1);
+    });
+    expect(get.mock.calls[0]?.[0].publicKey).not.toHaveProperty('extensions');
+    expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({ secret: null }));
+  });
+
+  it('is dropped where the server refuses the passkey', async () => {
+    chats.isOpen = true;
+    stub.use([
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/challenge',
+        reply: json(200, {
+          ...{ challenge: 'Y2hhbGxlbmdl', rpId: 'app.example.test', userHandle: null },
+          ...{ passkeys: [], expiresAt: '2027-01-15T12:05:00.000Z' },
+        }),
+      },
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/sign-in',
+        reply: apiError(401, 'identity_token_invalid'),
+      },
+    ]);
+    const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
+    const { hook, onAttempt } = ways('sign_in');
+    await pressed(hook);
+    await waitFor(() => {
+      expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({ kind: 'refused' }));
+    });
+    expect(drop).toHaveBeenCalledTimes(1);
+  });
+
+  it('is dropped where the person has left the page before the touch', async () => {
+    chats.isOpen = true;
+    let touch: (credential: Credential) => void = () => undefined;
+    get.mockReturnValueOnce(
+      new Promise((resolve) => {
+        touch = resolve;
+      }),
+    );
+    const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
+    const { hook, onAttempt } = ways('sign_in');
+    await pressed(hook);
+    hook.unmount();
+    touch(new Credential());
+    await waitFor(() => {
+      expect(drop).toHaveBeenCalledTimes(1);
+    });
+    expect(onAttempt).not.toHaveBeenCalled();
+    expect(stub.requests.some(({ path }) => path === '/v1/auth/passkey/sign-in')).toBe(false);
+  });
 });

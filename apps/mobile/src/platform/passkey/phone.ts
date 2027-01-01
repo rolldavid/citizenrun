@@ -12,16 +12,25 @@ import type {
   TouchedPasskey,
 } from './types';
 
-// Passkeys of the phone apps. The encryption's module opens the system's windows: it asks for the secret of
-// the private chats by itself, keeps the bytes, and gives a name for them. They never come through here.
+// Passkeys of the phone apps. The encryption's module opens the system's windows: where it is for
+// the private chats it asks for their secret as well, keeps the bytes, and gives a name for them. They
+// never come through here.
 
 /** `answer` is what the passkey says for signing in, as JSON. */
 type Given = { answer: string; secret: { type: 'asked'; id: string } | null };
 
-/** The two windows of the module. `options` is the request as JSON, without what is asked for the chats. */
+/**
+ * The two windows of the module. `options` is the request as JSON, without what is asked for the chats. Only
+ * with `isForChats` a secret is made.
+ */
 export type PhoneWindows = {
-  askPasskey: (options: string) => Promise<Given>;
-  makePasskey: (options: string) => Promise<Given & { canGiveSecret: boolean }>;
+  askPasskey: (options: string, isForChats: boolean) => Promise<Given>;
+  makePasskey: (
+    options: string,
+    isForChats: boolean,
+  ) => Promise<Given & { canGiveSecret: boolean }>;
+  /** Wipes the secret of that name. One that is gone is no error. */
+  forgetPasskey: (id: string) => Promise<void>;
 };
 
 const Shared = { id: z.string(), type: z.literal('public-key') };
@@ -55,13 +64,20 @@ function codeOf(error: unknown): unknown {
   return typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
 }
 
-const secretOf = ({ secret }: Given): ChatsSecret | null =>
-  secret === null ? null : new ChatsSecret({ type: 'asked', id: secret.id });
+function secretOf(windows: PhoneWindows, { secret }: Given): ChatsSecret | null {
+  if (secret === null) return null;
+  const { id } = secret;
+  return new ChatsSecret({ type: 'asked', id }, () => {
+    // Where it fails the module wipes it after its two minutes.
+    windows.forgetPasskey(id).catch(() => undefined);
+  });
+}
 
 async function makeWith(
   windows: PhoneWindows | null,
   { challenge, rpId, userHandle, passkeys }: PasskeyRequest,
   username: string | null,
+  isForChats: boolean,
 ): Promise<MadeForChats> {
   if (windows === null || userHandle === null) return { kind: 'failed' };
   const name = username ?? BRAND.displayName;
@@ -78,13 +94,15 @@ async function makeWith(
     attestation: 'none',
     excludeCredentials: known(passkeys),
   };
+  let secret: ChatsSecret | null = null;
   try {
-    const given = await windows.makePasskey(JSON.stringify(options));
+    const given = await windows.makePasskey(JSON.stringify(options), isForChats);
+    secret = secretOf(windows, given);
     const credential = Made.parse(JSON.parse(given.answer));
-    const secret = secretOf(given);
     // False also where the system says nothing, so it is no answer yet.
     return { kind: 'made', credential, givesSecret: given.canGiveSecret || null, secret };
   } catch (error) {
+    secret?.drop();
     const code = codeOf(error);
     if (code === 'passkey_exists') return { kind: 'here' };
     return { kind: code === 'passkey_cancelled' ? 'closed' : 'failed' };
@@ -95,6 +113,7 @@ async function touchWith(
   windows: PhoneWindows | null,
   { challenge, rpId, passkeys }: PasskeyRequest,
   quietly: boolean,
+  isForChats: boolean,
 ): Promise<TouchedForChats> {
   // The system cannot look without opening its window.
   if (quietly) return { kind: 'closed' };
@@ -105,16 +124,19 @@ async function touchWith(
     userVerification: 'required',
     ...(passkeys.length === 0 ? {} : { allowCredentials: known(passkeys) }),
   };
+  let secret: ChatsSecret | null = null;
   try {
-    const given = await windows.askPasskey(JSON.stringify(options));
+    const given = await windows.askPasskey(JSON.stringify(options), isForChats);
+    secret = secretOf(windows, given);
     const credential = Touched.parse(JSON.parse(given.answer));
-    return { kind: 'touched', credential, secret: secretOf(given) };
+    return { kind: 'touched', credential, secret };
   } catch (error) {
+    secret?.drop();
     return { kind: codeOf(error) === 'passkey_cancelled' ? 'closed' : 'failed' };
   }
 }
 
-/** The module keeps the bytes for two minutes at most, and nobody has a name for them any more. */
+/** None was asked for. Should there be one, it goes at once. */
 function withoutSecret(answer: MadeForChats): MadePasskey;
 function withoutSecret(answer: TouchedForChats): TouchedPasskey;
 function withoutSecret(answer: MadeForChats | TouchedForChats): MadePasskey | TouchedPasskey {
@@ -130,11 +152,13 @@ export function phonePasskey(windows: PhoneWindows | null): Passkey {
     isSupported: () => windows !== null,
     prepare: () => Promise.resolve(),
     looksQuietly: () => false,
-    make: async (request, username) => withoutSecret(await makeWith(windows, request, username)),
+    make: async (request, username) =>
+      withoutSecret(await makeWith(windows, request, username, false)),
     touch: async (request, { quietly = false } = {}) =>
-      withoutSecret(await touchWith(windows, request, quietly)),
-    makeForChats: (request, username) => makeWith(windows, request, username),
-    touchForChats: (request, { quietly = false } = {}) => touchWith(windows, request, quietly),
+      withoutSecret(await touchWith(windows, request, quietly, false)),
+    makeForChats: (request, username) => makeWith(windows, request, username, true),
+    touchForChats: (request, { quietly = false } = {}) =>
+      touchWith(windows, request, quietly, true),
     forget: () => undefined,
     nameIs: () => undefined,
   };

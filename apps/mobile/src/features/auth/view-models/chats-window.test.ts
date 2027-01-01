@@ -16,6 +16,9 @@ const SOON = new Date(Date.now() + 600_000).toISOString();
 let passkeys: string[];
 /** What the server says to a touch. */
 let proof: StubReply;
+/** What it refuses a challenge with, and a new passkey. */
+let challenge: StubReply | null;
+let addition: StubReply | null;
 let stub: ApiStub;
 
 const meUntil = (sensitiveActionsUntil: string) => {
@@ -32,12 +35,15 @@ const sentTo = (path: string): unknown[] =>
 beforeEach(() => {
   passkeys = [OWN];
   proof = { kind: 'empty', status: 204 };
+  challenge = null;
+  addition = null;
   passkeyFake.support();
   stub = installApiStub([
     {
       method: 'POST',
       path: '/v1/auth/passkey/challenge',
       reply: () =>
+        challenge ??
         json(200, {
           challenge: 'Y2hhbGxlbmdl',
           rpId: 'app.example.test',
@@ -51,6 +57,7 @@ beforeEach(() => {
       method: 'POST',
       path: '/v1/me/passkeys',
       reply: () => {
+        if (addition !== null) return addition;
         passkeys = [...passkeys, MADE.credential.id];
         return { kind: 'empty', status: 204 };
       },
@@ -151,7 +158,27 @@ describe('keeping the chats with a press', () => {
     passkeys = [];
     expect(await createChatsWindow().keep(meUntil('2020-01-01T00:00:00.000Z'))).toEqual({
       kind: 'signInFirst',
+      refusal: null,
     });
     expect(touches()).toEqual([]);
+  });
+
+  it('asks for a sign-in with an older way where the one at hand may add none, and hands nothing on', async () => {
+    const first = { kind: 'signInFirst', refusal: 'older_way_in_required' };
+    passkeys = [];
+    challenge = apiError(403, 'older_way_in_required');
+    const chats = createChatsWindow();
+    expect(await chats.keep(meUntil(SOON))).toEqual(first);
+    expect(touches()).toEqual([]);
+    // The server may see it only as the new one is added.
+    challenge = null;
+    addition = apiError(403, 'older_way_in_required');
+    passkeyFake.scriptMadeSecret(aSecret());
+    const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
+    expect(await chats.keep(meUntil(SOON))).toEqual(first);
+    expect(drop).toHaveBeenCalledOnce();
+    addition = null;
+    passkeyFake.scriptMadeSecret(aSecret());
+    expect(await chats.keep(meUntil(SOON))).toMatchObject({ kind: 'given' });
   });
 });
