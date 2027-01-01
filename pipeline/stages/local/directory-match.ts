@@ -3886,13 +3886,6 @@ function partyGenderTag(text: string): 'male' | 'female' | 'neutral' {
   return 'neutral';
 }
 
-function partyGenderCompatible(rowText: string, officeTitle: string): boolean {
-  const rowGender = partyGenderTag(rowText);
-  const officeGender = partyGenderTag(officeTitle);
-  if (rowGender === 'neutral' || officeGender === 'neutral') return true;
-  return rowGender === officeGender;
-}
-
 const PRECINCT_PARTY_BOILERPLATE =
   /\b(?:member\s+of\s+(?:the\s+)?county\s+central\s+committee|county\s+central\s+committee|precinct\s+central\s+committee|central\s+committee|precinct\s+committee(?:man|woman|person|officer|member)?|republican|democratic|democrat|libertarian|constitution)\b/giu;
 
@@ -4475,6 +4468,70 @@ function precinctVtdResult(
   return { slug: office.slug, seat: seat ?? office.label };
 }
 
+type ParsedVtdRecordMeta = {
+  readonly title: string;
+  readonly districtKey: string | undefined;
+  readonly vtdLabel: string;
+  readonly t1: string;
+  readonly t2: string;
+  readonly t3: string;
+  readonly placeClass: MunicipalPlaceClass | null;
+  readonly base: string;
+  readonly hasWard: boolean;
+  readonly hasDistrict: boolean;
+  readonly gender: 'male' | 'female' | 'neutral';
+  readonly isLegacy2020: boolean;
+  readonly romanPrefix: string | null;
+  readonly strippedRomanPrefix: string | null;
+};
+
+const PARSED_VTD_RECORD_CACHE = new WeakMap<DirectoryOfficeRecord, ParsedVtdRecordMeta | null>();
+
+function getParsedVtdRecordMeta(rec: DirectoryOfficeRecord): ParsedVtdRecordMeta | null {
+  const cached = PARSED_VTD_RECORD_CACHE.get(rec);
+  if (
+    cached !== undefined &&
+    (cached === null || (cached.title === rec.title && cached.districtKey === rec.district_key))
+  ) {
+    return cached;
+  }
+  const vtdLabel = extractVtdPrecinctLabel(rec.title);
+  if (vtdLabel === null) {
+    PARSED_VTD_RECORD_CACHE.set(rec, null);
+    return null;
+  }
+  const t1 = precinctLabelTier1(vtdLabel);
+  if (t1 === '') {
+    PARSED_VTD_RECORD_CACHE.set(rec, null);
+    return null;
+  }
+  const t2 = precinctLabelTier2(t1);
+  const t3 = precinctLabelStripClass(t2);
+  const romanPair = /^(.+?)\s+ii$/u.exec(t2);
+  const romanPrefix = romanPair?.[1] ?? null;
+  const strippedRomanPrefix =
+    romanPrefix !== null ? precinctLabelStripClass(romanPrefix) || null : null;
+  const hasWard = /\bward\b/u.test(t1);
+  const meta: ParsedVtdRecordMeta = {
+    title: rec.title,
+    districtKey: rec.district_key,
+    vtdLabel,
+    t1,
+    t2,
+    t3,
+    placeClass: extractMunicipalClass(t2),
+    base: municipalBasePlaceName(vtdLabel),
+    hasWard,
+    hasDistrict: /\bdistrict\b/u.test(t1) && !hasWard,
+    gender: partyGenderTag(rec.title),
+    isLegacy2020: is2020VtdDistrict(rec.district_key),
+    romanPrefix,
+    strippedRomanPrefix,
+  };
+  PARSED_VTD_RECORD_CACHE.set(rec, meta);
+  return meta;
+}
+
 function matchPrecinctVtdOffice(input: {
   readonly rawTitle: string;
   readonly seat: string | null;
@@ -4486,7 +4543,7 @@ function matchPrecinctVtdOffice(input: {
 }): PartyOfficePlacement {
   const rowLabel = extractRowPrecinctLabel(input.rawTitle, input.seat);
   if (rowLabel === null) return { listed: 'seat_unknown' };
-  const rowGenderText = `${input.rawTitle} ${input.seat ?? ''}`;
+  const rowGender = partyGenderTag(`${input.rawTitle} ${input.seat ?? ''}`);
 
   const rowT1 = precinctLabelTier1(rowLabel);
   if (rowT1 === '') return { listed: 'seat_unknown' };
@@ -4500,6 +4557,7 @@ function matchPrecinctVtdOffice(input: {
     readonly vtdLabel: string;
     readonly t1: string;
     readonly t2: string;
+    readonly t3: string;
     readonly placeClass: MunicipalPlaceClass | null;
     readonly base: string;
     readonly hasWard: boolean;
@@ -4515,50 +4573,42 @@ function matchPrecinctVtdOffice(input: {
   for (const office of input.vtdOffices) {
     const rec = input.records.get(office.slug);
     if (rec === undefined) continue;
-    const vtdLabel = extractVtdPrecinctLabel(rec.title);
-    if (vtdLabel === null) continue;
-    const t1 = precinctLabelTier1(vtdLabel);
-    if (t1 === '') continue;
-    const t2 = precinctLabelTier2(t1);
-    const romanPair = /^(.+?)\s+ii$/u.exec(t2);
-    if (romanPair?.[1] !== undefined) {
-      romanPrefixes.add(romanPair[1]);
-      const strippedPrefix = precinctLabelStripClass(romanPair[1]);
-      if (strippedPrefix !== '') romanPrefixes.add(strippedPrefix);
+    const meta = getParsedVtdRecordMeta(rec);
+    if (meta === null) continue;
+    if (meta.romanPrefix !== null) {
+      romanPrefixes.add(meta.romanPrefix);
+      if (meta.strippedRomanPrefix !== null) romanPrefixes.add(meta.strippedRomanPrefix);
     }
-    const placeClass = extractMunicipalClass(t2);
-    const base = municipalBasePlaceName(vtdLabel);
-    const hasWard = /\bward\b/u.test(t1);
-    const hasDistrict = /\bdistrict\b/u.test(t1) && !hasWard;
-    if (base !== '') {
-      if (placeClass !== null) {
-        let set = vtdClassesByBase.get(base);
+    if (meta.base !== '') {
+      if (meta.placeClass !== null) {
+        let set = vtdClassesByBase.get(meta.base);
         if (set === undefined) {
           set = new Set<MunicipalPlaceClass>();
-          vtdClassesByBase.set(base, set);
+          vtdClassesByBase.set(meta.base, set);
         }
-        set.add(placeClass);
+        set.add(meta.placeClass);
       } else {
-        const style = classlessStylesByBase.get(base) ?? { ward: false, district: false };
-        if (hasWard) style.ward = true;
-        if (hasDistrict) style.district = true;
-        classlessStylesByBase.set(base, style);
+        const style = classlessStylesByBase.get(meta.base) ?? { ward: false, district: false };
+        if (meta.hasWard) style.ward = true;
+        if (meta.hasDistrict) style.district = true;
+        classlessStylesByBase.set(meta.base, style);
       }
     }
-    if (!partyGenderCompatible(rowGenderText, rec.title)) continue;
+    if (rowGender !== 'neutral' && meta.gender !== 'neutral' && rowGender !== meta.gender) continue;
     // Two different known municipal classes (e.g. borough vs township) never match at any tier.
-    if (rowClass !== null && placeClass !== null && rowClass !== placeClass) continue;
+    if (rowClass !== null && meta.placeClass !== null && rowClass !== meta.placeClass) continue;
     allCandidates.push({
       office,
       rec,
-      vtdLabel,
-      t1,
-      t2,
-      placeClass,
-      base,
-      hasWard,
-      hasDistrict,
-      isLegacy2020: is2020VtdDistrict(rec.district_key),
+      vtdLabel: meta.vtdLabel,
+      t1: meta.t1,
+      t2: meta.t2,
+      t3: meta.t3,
+      placeClass: meta.placeClass,
+      base: meta.base,
+      hasWard: meta.hasWard,
+      hasDistrict: meta.hasDistrict,
+      isLegacy2020: meta.isLegacy2020,
     });
   }
   if (allCandidates.length === 0) return { listed: 'seat_unknown' };
@@ -4682,7 +4732,7 @@ function matchPrecinctVtdOffice(input: {
           (rowClass === null || c.placeClass === null || rowClass === c.placeClass) &&
           !placeHasMultipleClasses(c.base),
       );
-      const tier3Matches = tier3Compatible.filter((c) => precinctLabelStripClass(c.t2) === rowT3);
+      const tier3Matches = tier3Compatible.filter((c) => c.t3 === rowT3);
       if (tier3Matches.length === 1 && tier3Matches[0] !== undefined) {
         return precinctVtdResult(tier3Matches[0].office, tier3Matches[0].rec, input.seat);
       }
@@ -4691,7 +4741,7 @@ function matchPrecinctVtdOffice(input: {
       const rowT3Ward = precinctLabelSingleWard(rowT3);
       if (rowT3Ward !== '') {
         const wardMatches = tier3Compatible.filter(
-          (c) => precinctLabelSingleWard(precinctLabelStripClass(c.t2)) === rowT3Ward,
+          (c) => precinctLabelSingleWard(c.t3) === rowT3Ward,
         );
         if (wardMatches.length === 1 && wardMatches[0] !== undefined) {
           return precinctVtdResult(wardMatches[0].office, wardMatches[0].rec, input.seat);
@@ -4699,9 +4749,7 @@ function matchPrecinctVtdOffice(input: {
         if (wardMatches.length > 1) return 'ambiguous';
       }
 
-      const tier3Dropped = uniqueOneSidedWardMatch(rowT3, tier3Compatible, (c) =>
-        precinctLabelStripClass(c.t2),
-      );
+      const tier3Dropped = uniqueOneSidedWardMatch(rowT3, tier3Compatible, (c) => c.t3);
       if (tier3Dropped === 'ambiguous') return 'ambiguous';
       if (tier3Dropped !== null) {
         return precinctVtdResult(tier3Dropped.office, tier3Dropped.rec, input.seat);
@@ -4710,7 +4758,7 @@ function matchPrecinctVtdOffice(input: {
       const rowT3WardOnly = precinctLabelWardOnly(rowT3);
       if (rowT3WardOnly !== null) {
         const singlePctInWard = tier3Compatible.filter(
-          (c) => precinctLabelWardPrefix(precinctLabelStripClass(c.t2)) === rowT3WardOnly,
+          (c) => precinctLabelWardPrefix(c.t3) === rowT3WardOnly,
         );
         if (singlePctInWard.length === 1 && singlePctInWard[0] !== undefined) {
           return precinctVtdResult(singlePctInWard[0].office, singlePctInWard[0].rec, input.seat);
@@ -4721,8 +4769,7 @@ function matchPrecinctVtdOffice(input: {
       // multi-letter Roman numerals always convert; trailing `I` converts only when a sibling `II` exists.
       const rowRoman = precinctLabelRomanToArabic(rowT3, romanPrefixes);
       const romanMatches = tier3Compatible.filter(
-        (c) =>
-          precinctLabelRomanToArabic(precinctLabelStripClass(c.t2), romanPrefixes) === rowRoman,
+        (c) => precinctLabelRomanToArabic(c.t3, romanPrefixes) === rowRoman,
       );
       if (romanMatches.length === 1 && romanMatches[0] !== undefined) {
         return precinctVtdResult(romanMatches[0].office, romanMatches[0].rec, input.seat);
@@ -4789,9 +4836,8 @@ function matchPrecinctVtdOffice(input: {
       if (rowWords !== '') {
         if (rowNums === '') {
           const prefixMatches = tier3Compatible.filter((c) => {
-            const c3 = precinctLabelStripClass(c.t2);
-            if (precinctNumbers(c3) !== '') return false;
-            const cWords = precinctWordPart(c3);
+            if (precinctNumbers(c.t3) !== '') return false;
+            const cWords = precinctWordPart(c.t3);
             return (
               cWords.length >= 4 &&
               rowWords.length >= 4 &&
@@ -4804,9 +4850,8 @@ function matchPrecinctVtdOffice(input: {
         }
 
         const namePartMatches = tier3Compatible.filter((c) => {
-          const c3 = precinctLabelStripClass(c.t2);
-          const cNums = precinctNumbers(c3);
-          const cWords = precinctWordPart(c3);
+          const cNums = precinctNumbers(c.t3);
+          const cWords = precinctWordPart(c.t3);
           if (cWords === '') return false;
           if (rowNums !== '' && cNums !== '' && rowNums !== cNums) return false;
           if (rowNums !== '' && cNums === '') return false;
@@ -4938,6 +4983,70 @@ function isStatePartyChairRow(rawTitle: string): boolean {
     return false;
   }
   return /^(?:(?:state\s+)?(?:party\s+)?(?:co-?)?chair(?:man|woman|person)?)$/iu.test(cleaned);
+}
+
+type PartyTitleIndex = {
+  readonly byExact: ReadonlyMap<string, readonly BodyOffice[]>;
+  readonly byNormExact: ReadonlyMap<string, readonly BodyOffice[]>;
+  readonly byWardCompact: ReadonlyMap<string, readonly BodyOffice[]>;
+  readonly byCollapsed: ReadonlyMap<string, readonly BodyOffice[]>;
+};
+
+const PARTY_TITLE_INDEX_CACHE = new WeakMap<
+  ReadonlyMap<string, DirectoryOfficeRecord>,
+  WeakMap<readonly BodyOffice[], PartyTitleIndex>
+>();
+
+const COMBINED_COMMITTEE_RE = /\bcommitteeman\s+(?:or|and)\s+committeewoman\b/gu;
+const WARD_PRECINCT_COMPACT_RE = /\bward\s+(\d+)\s+precinct\s+(\d+)\b/gu;
+const COMMITTEE_GENDER_COLLAPSE_RE = /\bcommittee(?:man|woman|person)\b/gu;
+
+function pushIndex(map: Map<string, BodyOffice[]>, key: string, office: BodyOffice): void {
+  if (key === '') return;
+  let list = map.get(key);
+  if (list === undefined) {
+    list = [];
+    map.set(key, list);
+  }
+  list.push(office);
+}
+
+function getPartyTitleIndex(
+  unitOffices: readonly BodyOffice[],
+  partyOffices: readonly BodyOffice[],
+  records: ReadonlyMap<string, DirectoryOfficeRecord>,
+): PartyTitleIndex {
+  let byUnit = PARTY_TITLE_INDEX_CACHE.get(records);
+  if (byUnit === undefined) {
+    byUnit = new WeakMap();
+    PARTY_TITLE_INDEX_CACHE.set(records, byUnit);
+  }
+  const cached = byUnit.get(unitOffices);
+  if (cached !== undefined) return cached;
+
+  const byExact = new Map<string, BodyOffice[]>();
+  const byNormExact = new Map<string, BodyOffice[]>();
+  const byWardCompact = new Map<string, BodyOffice[]>();
+  const byCollapsed = new Map<string, BodyOffice[]>();
+
+  for (const o of partyOffices) {
+    const rec = records.get(o.slug);
+    if (rec === undefined) continue;
+    if (rec.placeholder && o.officeTypeId !== 'party-precinct-committee') continue;
+    pushIndex(byExact, rec.title, o);
+    pushIndex(byNormExact, normalizeExactTitle(rec.title), o);
+    const wardCompact = normalizePartyTitle(rec.title).replace(WARD_PRECINCT_COMPACT_RE, '$1-$2');
+    pushIndex(byWardCompact, wardCompact, o);
+    if (COMBINED_COMMITTEE_RE.test(wardCompact)) {
+      COMBINED_COMMITTEE_RE.lastIndex = 0;
+      pushIndex(byCollapsed, wardCompact.replace(COMBINED_COMMITTEE_RE, 'committeeperson'), o);
+    }
+    COMBINED_COMMITTEE_RE.lastIndex = 0;
+  }
+
+  const index: PartyTitleIndex = { byExact, byNormExact, byWardCompact, byCollapsed };
+  byUnit.set(unitOffices, index);
+  return index;
 }
 
 /**
@@ -5203,45 +5312,63 @@ export function matchPartyOffice(input: {
   }
   candidateTargets.push(rawTitle);
 
+  const titleIndex = getPartyTitleIndex(input.unitOffices, partyOffices, input.records);
+  const rawTitleIsChair = isPartyChairTitle(rawTitle);
+
   for (const target of candidateTargets) {
     const normTarget = normalizeExactTitle(target);
-    const exactMatches = partyOffices.filter((o) => {
-      const rec = input.records?.get(o.slug);
-      if (rec === undefined) return false;
-      if (rec.placeholder && o.officeTypeId !== 'party-precinct-committee') return false;
-      if (
-        o.officeTypeId === 'party-committee' &&
-        isPartyChairOfficeTitle(rec.title) &&
-        !isPartyChairTitle(rawTitle)
-      ) {
-        return false;
+    const wardCompactTarget = normalizePartyTitle(target).replace(
+      WARD_PRECINCT_COMPACT_RE,
+      '$1-$2',
+    );
+    const collapsedTarget = wardCompactTarget.replace(
+      COMMITTEE_GENDER_COLLAPSE_RE,
+      'committeeperson',
+    );
+    const matchedSet = new Set<BodyOffice>();
+    const addEligible = (bucket: readonly BodyOffice[] | undefined): void => {
+      if (bucket === undefined) return;
+      for (const o of bucket) {
+        if (matchedSet.has(o)) continue;
+        const rec = input.records?.get(o.slug);
+        if (rec === undefined) continue;
+        if (
+          o.officeTypeId === 'party-committee' &&
+          isPartyChairOfficeTitle(rec.title) &&
+          !rawTitleIsChair
+        ) {
+          continue;
+        }
+        if (
+          hasVtdPrecinctOffices &&
+          o.officeTypeId === 'party-precinct-committee' &&
+          !isPerPrecinctPartyOffice(rec)
+        ) {
+          continue;
+        }
+        matchedSet.add(o);
       }
-      if (
-        hasVtdPrecinctOffices &&
-        o.officeTypeId === 'party-precinct-committee' &&
-        !isPerPrecinctPartyOffice(rec)
-      ) {
-        return false;
+    };
+    addEligible(titleIndex.byExact.get(target));
+    if (normTarget !== '') addEligible(titleIndex.byNormExact.get(normTarget));
+    addEligible(titleIndex.byWardCompact.get(wardCompactTarget));
+    addEligible(titleIndex.byCollapsed.get(collapsedTarget));
+
+    if (matchedSet.size === 1) {
+      const matched = matchedSet.values().next().value;
+      if (matched !== undefined) {
+        const matchedRec = input.records.get(matched.slug);
+        if (matchedRec?.placeholder === true && is2020VtdDistrict(matchedRec.district_key)) {
+          return { listed: 'precinct_vtd_unverified', matchedSlug: matched.slug };
+        }
+        return {
+          slug: matched.slug,
+          seat:
+            matched.officeTypeId === 'party-precinct-committee'
+              ? (input.seat ?? matched.label)
+              : (matched.label ?? input.seat),
+        };
       }
-      return (
-        rec.title === target ||
-        (normTarget !== '' && normalizeExactTitle(rec.title) === normTarget) ||
-        matchesCombinedPartyOfficeTitle(target, rec.title)
-      );
-    });
-    if (exactMatches.length === 1 && exactMatches[0] !== undefined) {
-      const matched = exactMatches[0];
-      const matchedRec = input.records.get(matched.slug);
-      if (matchedRec?.placeholder === true && is2020VtdDistrict(matchedRec.district_key)) {
-        return { listed: 'precinct_vtd_unverified', matchedSlug: matched.slug };
-      }
-      return {
-        slug: matched.slug,
-        seat:
-          matched.officeTypeId === 'party-precinct-committee'
-            ? (input.seat ?? matched.label)
-            : (matched.label ?? input.seat),
-      };
     }
   }
 

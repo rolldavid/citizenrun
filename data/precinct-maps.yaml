@@ -178,3 +178,68 @@
     Sedgwick County GIS Election Precincts layer (541 precincts in Sedgwick County, edited December
     18, 2026). Replaces 2020 Census VTDs in Sedgwick County (20173) cleanly while the remaining 104
     Kansas counties retain their 2020 Census VTD boundaries.
+
+- state: AZ
+  state_fips: '04'
+  dataset: az-nyt-2024-precincts
+  edition: '2024-11-05'
+  map_year: 2024
+  format: geojson_gz
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/AZ-precincts-with-results.geojson.gz
+  source_url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/AZ-precincts-with-results.geojson.gz
+  key_field: GEOID
+  county_field: GEOID
+  county_fips_mode: prefix5
+  label_field: GEOID
+  geoid_label_delimiter: '-'
+  expected_count: 1694
+  expected_counties: 15
+  replaces_2020_vtd: true
+  checked_on: '2026-12-31'
+  notes: >-
+    2024 national precinct compilation for Arizona (1,694 polygon precincts across all 15 counties,
+    zero null geometries). Replaces 2020 Census VTDs in Arizona so Maricopa, Pima, Pinal, Cochise,
+    Yuma, Gila, La Paz, and Greenlee precinct committeemen match current precinct boundaries.
+
+- state: NJ
+  state_fips: '34'
+  dataset: nj-nyt-2024-precincts
+  edition: '2024-11-05'
+  map_year: 2024
+  format: geojson_gz
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/NJ-precincts-with-results.geojson.gz
+  source_url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/NJ-precincts-with-results.geojson.gz
+  key_field: GEOID
+  county_field: GEOID
+  county_fips_mode: prefix5
+  label_field: GEOID
+  geoid_label_delimiter: '-'
+  expected_count: 6266
+  expected_counties: 20
+  counties:
+    - '34001'
+    - '34003'
+    - '34005'
+    - '34007'
+    - '34009'
+    - '34011'
+    - '34013'
+    - '34015'
+    - '34017'
+    - '34019'
+    - '34021'
+    - '34023'
+    - '34025'
+    - '34027'
+    - '34029'
+    - '34031'
+    - '34033'
+    - '34035'
+    - '34039'
+    - '34041'
+  replaces_2020_vtd: true
+  checked_on: '2026-12-31'
+  notes: >-
+    2024 national precinct compilation for 20 New Jersey counties (6,266 polygon election districts,
+    zero null geometries). Replaces 2020 Census VTDs across those 20 counties while Sussex County
+    (34037) retains its reviewed 119-district clerk quota on its existing VTD map.
