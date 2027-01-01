@@ -65,6 +65,7 @@ export {
 export {
   endSessions,
   holdStoresOfYes,
+  keptStores,
   heldIdentity,
   isHeldIdentity,
   isHeldIdentitySql,

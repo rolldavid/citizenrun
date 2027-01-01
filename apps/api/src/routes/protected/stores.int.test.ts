@@ -75,6 +75,17 @@ const codeOf = async (response: { json: () => Promise<unknown> }): Promise<unkno
 const signsOutEverywhere = async (phone: TestPhone, store?: string): Promise<void> => {
   expect((await phone.post('/auth/logout-all', { store })).status).toBe(204);
 };
+/** A sign-in in the same browser, which had this session, as each way to sign in ends. */
+const signsInOver = async (browser: TestPhone, as: TestPhone): Promise<TestPhone> => {
+  const carriedSessionId = await sessionOf(browser);
+  const { session } = await testApp.deps.db.transaction((tx) =>
+    finishSignIn(tx, {
+      ...{ userId: as.account, carriedSessionId, platform: 'web', now: testApp.deps.clock.now() },
+      ...{ adminEmails: new Set<string>(), enqueue: enqueueOf(testApp.deps) },
+    }),
+  );
+  return as.withToken(session.token);
+};
 
 describe('the part of the server', () => {
   it('is the same for a browser each time, and another one for every other', async () => {
@@ -210,7 +221,7 @@ describe('what the part hangs on', () => {
   it('says nothing about the browser of somebody else', async () => {
     const [ann, ben] = [await TestPhone.ready(testApp), await TestPhone.ready(testApp)];
     const [hers, nobodys] = [randomUUID(), randomUUID()];
-    const part = await asks(ann, hers);
+    const part = await asks(await ann.another(), hers);
     await signsOutEverywhere(ann);
     const answers = [];
     for (const store of [hers, nobodys]) {
@@ -262,7 +273,7 @@ describe('"Log out everywhere"', () => {
   it('is asked about with the sign-in and the browser of each session, and nothing that opens it', async () => {
     const ann = await TestPhone.ready(testApp);
     const store = randomUUID();
-    await asks(ann, store);
+    await asks(await ann.another(), store);
     await signsOutEverywhere(ann);
     const back = await comesBack(ann);
     testApp.deps.clock.advance(60_000);
@@ -301,7 +312,7 @@ describe('"Log out everywhere"', () => {
   it('is asked about no more, and opened no more, for a session that has ended', async () => {
     const ann = await TestPhone.ready(testApp);
     const store = randomUUID();
-    await asks(ann, store);
+    await asks(await ann.another(), store);
     await signsOutEverywhere(ann);
     const [back, laptop] = [await comesBack(ann), await ann.another()];
     await asks(laptop, store);
@@ -319,7 +330,7 @@ describe('"Log out everywhere"', () => {
   it('is not undone by whoever begins anew with a sign-in alone, and is over after thirty days', async () => {
     const ann = await TestPhone.ready(testApp);
     const store = randomUUID();
-    await asks(ann, store);
+    await asks(await ann.another(), store);
     await signsOutEverywhere(ann);
     const thief = await ann.another();
     const entry = thief.entry({ identity: hashOfText(some()) });
@@ -543,18 +554,6 @@ describe('a browser that a yes let in', () => {
     expect(JSON.stringify(logged)).toContain(other);
   });
 
-  /** A sign-in in the same browser, which had this session, as each way to sign in ends. */
-  const signsInOver = async (browser: TestPhone, as: TestPhone): Promise<TestPhone> => {
-    const carriedSessionId = await sessionOf(browser);
-    const { session } = await testApp.deps.db.transaction((tx) =>
-      finishSignIn(tx, {
-        ...{ userId: as.account, carriedSessionId, platform: 'web', now: testApp.deps.clock.now() },
-        ...{ adminEmails: new Set<string>(), enqueue: enqueueOf(testApp.deps) },
-      }),
-    );
-    return as.withToken(session.token);
-  };
-
   it('stays that of the same person who signs in over that session, and of no other sign-in', async () => {
     const ann = await TestPhone.ready(testApp);
     const store = randomUUID();
@@ -582,6 +581,14 @@ describe('a browser that a yes let in', () => {
     expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
   });
 
+  it('stays open where its person signs in over that session and then logs out everywhere', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const store = randomUUID();
+    // Nobody names a store, and the page has not asked for its part since.
+    await signsOutEverywhere(await signsInOver(await letIn(ann, store), ann));
+    expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
+  });
+
   it('stays closed after a logout of it from another device', async () => {
     const ann = await TestPhone.ready(testApp);
     const store = randomUUID();
@@ -591,6 +598,35 @@ describe('a browser that a yes let in', () => {
       endSessions(tx, { sessionId }, { isClosed: true, enqueue: enqueueOf(testApp.deps) }),
     );
     expect(await asks(await ann.another(), store)).toEqual({ state: 'aside' });
+  });
+});
+
+describe('"Log out everywhere" of a page that names no store', () => {
+  it('keeps the one of the browser it is in, and sets the others aside', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const [mine, other] = [randomUUID(), randomUUID()];
+    await asks(await ann.another(), other);
+    await asks(ann, mine);
+    await signsOutEverywhere(ann);
+    expect(await setAside()).toMatchObject([{ stores: [other] }]);
+    expect(await asks(await ann.another(), mine)).toMatchObject({ state: 'open' });
+    expect(await asks(await ann.another(), other)).toEqual({ state: 'aside' });
+  });
+
+  it('keeps it too after a sign-in over its session, before the page has asked again', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const store = randomUUID();
+    await asks(ann, store);
+    await signsOutEverywhere(await signsInOver(ann, ann));
+    expect(await asks(await ann.another(), store)).toMatchObject({ state: 'open' });
+  });
+
+  it('keeps the named one alone where it names one', async () => {
+    const ann = await TestPhone.signedIn(testApp);
+    const [mine, named] = [randomUUID(), randomUUID()];
+    for (const store of [mine, named]) await asks(ann, store);
+    await signsOutEverywhere(ann, named);
+    expect(await setAside()).toMatchObject([{ stores: [mine] }]);
   });
 });
 
