@@ -36,6 +36,17 @@ export async function readRestoreMark(
   return { mark: mark === null ? null : Number(mark), hasLists: row?.has ?? false };
 }
 
+/** Whether the mark was last counted more than 15 minutes ago, or never. By the clock of the database alone. */
+export async function isRestoreMarkStuck(db: Db | Tx): Promise<boolean> {
+  // One row.
+  const [row] = await db.execute<{ is: boolean }>(
+    sql`select not exists (
+          select 1 from restore_mark where updated_at > now() - interval '15 minutes') as "is"`,
+    'objects',
+  );
+  return row?.is === true;
+}
+
 /** Writes the mark, never a lower one, and that it was compared since this start of the database. */
 export async function writeRestoreMark(db: Db | Tx, mark: number): Promise<void> {
   await db

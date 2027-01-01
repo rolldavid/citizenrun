@@ -1,3 +1,4 @@
+import { S3Client } from '@aws-sdk/client-s3';
 import { createFlagReader, readRestoreMark } from '@citizenrun/db';
 import { getTestBucket, getTestDb, insertChatDevice, insertUser } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -115,6 +116,97 @@ describe('private chats after a start of the database', () => {
     await runJob(opsHeartbeatJob, {});
     expect(await open()).toEqual([...SWITCHES]);
     expect((await readRestoreMark(getTestDb())).mark).toBe(901);
+  });
+});
+
+describe('private chats while a helper is away', () => {
+  const beats = () => runJob(opsHeartbeatJob, {});
+  const alerts = async () => (await peekQueue('ops.alert')).map(({ data }) => data);
+  const lastCounted = (ago: string) =>
+    getTestDb().execute(sql`update restore_mark set updated_at = now() - ${ago}::interval`);
+
+  it('stay open without a worker for an hour, and it goes on where it was', async () => {
+    await beats();
+    await lastCounted('1 hour');
+    expect(await open()).toEqual([...SWITCHES]);
+    await beats();
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await outside()).toEqual({ v: 1, mark: 2 });
+    expect(await alerts()).toEqual([]);
+  });
+
+  it('stay open while the bucket cannot be reached, and after a while one alert says so', async () => {
+    await beats();
+    const client = new S3Client({});
+    client.send = () => Promise.reject(new Error('connect ECONNREFUSED'));
+    const gone = { ...(await backups()), client };
+    const blind = () => runJob(opsHeartbeatJob, {}, { storage: { backups: gone } });
+    expect((await blind()).outcome).toBe('completed');
+    expect(await alerts()).toEqual([]);
+    await lastCounted('1 hour');
+    for (let beat = 0; beat < 3; beat += 1) {
+      const { outcome, logs } = await blind();
+      expect(outcome).toBe('completed');
+      expect(logs.some(({ parsed }) => parsed.event === 'restore.mark_failed')).toBe(true);
+    }
+    expect(await open()).toEqual([...SWITCHES]);
+    expect(await alerts()).toEqual([{ kind: 'restore_mark_stuck', values: {} }]);
+    await beats();
+    expect(await outside()).toEqual({ v: 1, mark: 2 });
+    expect(await open()).toEqual([...SWITCHES]);
+  });
+
+  it('stay open while the worker starts again and again', async () => {
+    for (let start = 0; start < 5; start += 1) {
+      await beats();
+      expect(await open()).toEqual([...SWITCHES]);
+    }
+    expect(await alerts()).toEqual([]);
+  });
+
+  it('stay open while two workers count, also where one is overtaken twice', async () => {
+    const [db, bucket] = [getTestDb(), await backups()];
+    await beats();
+    // The other one counts twice right after this one has read the mark of the database.
+    let isOvertaken = false;
+    const slow = new Proxy(db, {
+      get(target, name) {
+        const own: unknown = Reflect.get(target, name);
+        if (typeof own !== 'function') return own;
+        if (name !== 'execute') return own.bind(target) as unknown;
+        return async (...given: Parameters<typeof db.execute>) => {
+          const rows = await target.execute(...given);
+          if (!isOvertaken) {
+            isOvertaken = true;
+            for (let n = 0; n < 2; n += 1) await countRestoreMark(target, bucket);
+          }
+          return rows;
+        };
+      },
+    });
+    expect(await countRestoreMark(slow, bucket)).toBe(true);
+    expect(isOvertaken).toBe(true);
+    for (let turn = 0; turn < 5; turn += 1) {
+      const counted = await Promise.all(
+        Array.from({ length: 6 }, () => countRestoreMark(db, bucket)),
+      );
+      expect(counted).not.toContain(false);
+    }
+    expect(await open()).toEqual([...SWITCHES]);
+    await beats();
+    expect(await alerts()).toEqual([]);
+  });
+
+  it('stay open whatever the clock of a machine says', async () => {
+    for (const at of [
+      '2027-03-05T09:50:00.000Z',
+      '2020-01-01T00:00:00.000Z',
+      '2040-01-01T00:00:00.000Z',
+    ]) {
+      await runJob(opsHeartbeatJob, {}, { clock: new FakeClock(at) });
+      expect(await open()).toEqual([...SWITCHES]);
+    }
+    expect(await alerts()).toEqual([]);
   });
 });
 

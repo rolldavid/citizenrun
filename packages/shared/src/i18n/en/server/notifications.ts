@@ -454,5 +454,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Private chats are closed: the database is an older one',
       body: 'The database is older than the mark beside the backups, as after a restore. Private chats stay closed until reconcile.js has run with --apply, and nothing on a device is deleted for it. The runbook for a restore has the steps.',
     },
+    restoreMarkStuck: {
+      subject: '[{{appName}} {{env}}] A restored database would not be noticed',
+      body: 'For more than 15 minutes the worker could not compare the database with restore/mark.json in the bucket of the backups. Private chats that are open stay open. If the database starts again meanwhile, they are closed until the two are compared. Look at restore.mark_failed in the logs of the worker, and whether the bucket answers.',
+    },
   },
 } as const;
