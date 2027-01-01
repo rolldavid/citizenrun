@@ -16,6 +16,7 @@ import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { chatsWithPasskeys } from '@/test/passkey-questions';
 import { privateCoreFake } from '@/test/platform/private-core';
+import { sessionFake } from '@/test/platform/session';
 
 import { openPrivateChats } from './open-private-chats';
 
@@ -37,7 +38,7 @@ type Stand = {
   chats: unknown;
   tell: () => void;
   open: (() => Promise<unknown>) | null;
-  given: { mayBegin?: boolean } | null;
+  given: { mayBegin?: boolean; onNews?: (news: { type: string }) => void } | null;
 };
 const engine = vi.hoisted((): Stand => ({
   chats: null,
@@ -50,7 +51,7 @@ vi.mock('@citizenrun/messaging/protected/client', async (importActual) => {
   return {
     ...actual,
     Engine: {
-      open: (_host: unknown, given: { mayBegin?: boolean }) => {
+      open: (_host: unknown, given: NonNullable<Stand['given']>) => {
         engine.given = given;
         return Promise.resolve({});
       },
@@ -89,6 +90,7 @@ const secretOf = (): ChatsSecret =>
 
 beforeEach(() => {
   privateCoreFake.reset();
+  sessionFake.reset();
   stub = installApiStub([
     { method: 'GET', path: '/v1/me/blocks', reply: json(200, { items: [], nextCursor: null }) },
   ]);
@@ -103,6 +105,24 @@ afterEach(() => {
   });
   readSessionPersonWith(() => null);
   vi.unstubAllGlobals();
+});
+
+describe('leaving', () => {
+  it('takes the chats away in every tab once the client says that nothing is left', async () => {
+    client({ device: { state: 'active' } });
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    await engine.open?.();
+    engine.given?.onNews?.({ type: 'devices' });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 5);
+    });
+    expect(sessionFake.calls).toEqual([]);
+    engine.given?.onNews?.({ type: 'left' });
+    await vi.waitFor(() => {
+      expect(sessionFake.calls).toEqual([{ op: 'removePrivateChats' }]);
+    });
+  });
 });
 
 describe('opening in a browser without the chats', () => {

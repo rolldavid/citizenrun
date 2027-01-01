@@ -22,17 +22,15 @@ async function passkeyOf(start: Parameters<typeof chatsWithPasskeys>[1] = {}) {
     keep: vi.fn<ChatsWindow['keep']>(given),
   };
   const state = { isHere: true, mayKeep: true };
-  const onLeft = vi.fn();
   const way = createPrivatePasskey({
     chats: client.chats,
     window,
     readMe: () => fixtureMe(),
     mayKeep: () => state.mayKeep,
     isStillHere: () => state.isHere,
-    onLeft,
   });
   await way.read();
-  return { ...client, window, state, onLeft, way };
+  return { ...client, window, state, way };
 }
 
 /** No bytes of any touch are left with whoever asked. */
@@ -315,15 +313,20 @@ describe('taking something off the list', () => {
     expect(way.now().keys?.leaving).toEqual(['other']);
   });
 
-  it('removes the chats of this place only once the list is without it', async () => {
-    const { way, chats, onLeft } = await passkeyOf(two);
+  it('leaves, says what the copy lacks, and that it is under way where the connection is not there', async () => {
+    const { way, now, chats } = await passkeyOf(two);
     chats.leave.mockRejectedValueOnce(askedError('offline'));
     await expect(way.leave(false)).rejects.toMatchObject({ code: 'offline' });
     chats.leave.mockRejectedValueOnce(askedError('copy_behind'));
     await expect(way.leave(false)).resolves.toBe('behind');
-    expect(onLeft).not.toHaveBeenCalled();
     await expect(way.leave(true)).resolves.toBe('left');
     expect(chats.leave.mock.calls.map(([ask]) => ask.withoutCopy)).toEqual([false, false, true]);
-    expect(onLeft).toHaveBeenCalledTimes(1);
+    // It goes by itself once there is a connection, and the list says so meanwhile.
+    chats.leave.mockImplementationOnce(() => {
+      now.devices = now.devices.map((one) => ({ ...one, isLeaving: one.isThis }));
+      return Promise.reject(askedError('offline'));
+    });
+    await expect(way.leave(true)).resolves.toBe('left');
+    expect(way.now().keys?.leaving).toEqual([way.now().keys?.own]);
   });
 });

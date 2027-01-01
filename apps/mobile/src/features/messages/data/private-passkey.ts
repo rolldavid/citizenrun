@@ -96,7 +96,6 @@ export function createPrivatePasskey({
   readMe,
   mayKeep,
   isStillHere,
-  onLeft,
 }: {
   chats: ChatsOfPasskeys;
   window: ChatsWindow;
@@ -104,8 +103,6 @@ export function createPrivatePasskey({
   mayKeep: () => boolean;
   /** Whether the person who pressed is still the one who is signed in. */
   isStillHere: () => boolean;
-  /** This place is off the list: nothing of the chats stays here. */
-  onLeft: () => void;
 }): PrivatePasskey {
   const listeners = new Set<() => void>();
   /** Those the client would not take off without a touch: the next press asks for it at once. */
@@ -279,9 +276,11 @@ export function createPrivatePasskey({
         await chats.leave({ withoutCopy: isSure });
       } catch (error) {
         if (codeOf(error) === 'copy_behind') return 'behind';
-        throw error;
+        // Without a connection it waits and goes by itself. The list says that it is under way.
+        await read().catch(() => undefined);
+        const own = standing.keys?.own ?? null;
+        if (own === null || !isGoing(own)) throw error;
       }
-      onLeft();
       return 'left';
     },
     settle: () => {

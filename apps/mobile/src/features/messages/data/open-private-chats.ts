@@ -336,6 +336,9 @@ export function deviceNameOf(runsIn: PrivateParts['runsIn']): string {
   }
 }
 
+/** The client says it once nothing of the chats is left on this device. */
+const isLeft = (news: { type: string }): boolean => news.type === 'left';
+
 /** What such chats have beside their answers: no news, and nobody to hide. */
 const NOTHING_HERE = {
   onNews: (): (() => void) => () => undefined,
@@ -397,7 +400,16 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
           {
             account,
             deviceClass: parts.deviceClass,
-            onNews: tell,
+            onNews: (news) => {
+              tell(news);
+              // This place is off the list, and the client has emptied its store. Whoever pressed hears
+              // the answer first. The page that runs them ends them for the others here as well.
+              if (isLeft(news)) {
+                later(0, () => {
+                  if (isStillHere()) session.removePrivateChats();
+                });
+              }
+            },
             // A server can say of any account that it has no list yet, and nobody can check that.
             ...{ mayBegin: isMadeHere(account) },
           },
@@ -440,9 +452,6 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
           readMe: () => queryClient.get().getQueryData<Me>(liveKeys.me()) ?? null,
           mayKeep: mayKeepWithPasskey,
           isStillHere,
-          onLeft: () => {
-            session.removePrivateChats();
-          },
         })
       : null;
   const waiting = tryWaiting(account, chats, () => {
