@@ -74,6 +74,7 @@ import {
   sealedLines,
   seenText,
   standingNotes,
+  undrawnIn,
   withOld,
 } from './sealed-thread.build';
 import type { SealedBinders } from './sealed-thread.build';
@@ -86,6 +87,9 @@ import {
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 import type { FilesNotice } from './use-chat-files';
 import { useOldMessages } from './use-old-messages';
+
+/** So many of the newest lines tell whether something came in. */
+const NEWEST = 20;
 
 /** What this screen keeps of one chat; a route with another id draws it anew. */
 type Local = {
@@ -288,6 +292,8 @@ export function useSealedThreadViewModel(
   const [local, setLocal] = useState<Local>(FRESH);
   // What the callbacks read, written after each render.
   const latest = useRef<Latest>(NOT_YET);
+  /** The texts that a deletion has waited for. */
+  const heldBack = useRef<ReadonlySet<string>>(new Set());
 
   useSealedNews(open);
   const device = useSealedDevice(open);
@@ -887,9 +893,23 @@ export function useSealedThreadViewModel(
   }, [muted, setMuted, showFailure]);
   const onDeleteConversation = useCallback(() => {
     const remove = async (): Promise<void> => {
-      const own = latest.current.chat;
-      // With the texts goes the server's conversation of the same two people.
-      if (listed !== null) await chats.deleteChat({ chat: listed });
+      const { chat: own, lines: drawn } = latest.current;
+      if (listed !== null) {
+        // What came in since the page was drawn is not taken away unseen: it is drawn first. Each text holds
+        // a deletion back once, whether the page then draws it or not.
+        const now = await chats
+          .thread({ chat: listed, before: null, limit: NEWEST })
+          .catch(nothing);
+        const isNew = (key: string): boolean => !heldBack.current.has(key);
+        const undrawn = undrawnIn(now?.lines ?? [], drawn);
+        if (undrawn.some(isNew)) {
+          heldBack.current = new Set([...heldBack.current, ...undrawn]);
+          await refreshSealed(client);
+          return;
+        }
+        // With the texts goes the server's conversation of the same two people.
+        await chats.deleteChat({ chat: listed });
+      }
       // A chat that was only begun here does not know of the ordinary one.
       if (own === null || (own.conversation === null && conversationId !== null)) {
         await deleteConversation();
@@ -898,7 +918,7 @@ export function useSealedThreadViewModel(
       leave();
     };
     remove().catch(onFailed);
-  }, [chats, conversationId, deleteConversation, leave, listed, onDraftChange, onFailed]);
+  }, [chats, client, conversationId, deleteConversation, leave, listed, onDraftChange, onFailed]);
 
   const onRefresh = useCallback(() => {
     void (conversationId === null ? refetchLookup() : refetchConversation());

@@ -12,6 +12,7 @@ import {
   START_PATH,
 } from '@citizenrun/shared';
 import type { LandingOpen, LandingStepId, TFunction } from '@citizenrun/shared';
+import { keepEnd } from '@citizenrun/shared/pages/keep-end';
 import { brandMark } from '../brand-header.ts';
 import { EARLY_PRESS } from '../early-press.ts';
 import { escapeHtml } from '../escape.ts';
@@ -67,7 +68,7 @@ export function landingView(input: { open: LandingOpen; card: string }, ctx: Pag
     `<a href="/sign-in">${words('landing:nav.signIn')}</a><a class="os-landing__up" href="/welcome">${words('landing:nav.signUp')}</a>` +
     `<a class="os-landing__in" href="${START_PATH}">${words('landing:nav.explore')}</a></nav></div>` +
     `<div class="os-landing__words"><h1>${words('landing:hero.title')}</h1>` +
-    `<p class="os-landing__claim">${escapeHtml(t('landing:hero.line', { appName: BRAND.displayName }))}</p>${explore}` +
+    `<p class="os-landing__claim">${escapeHtml(keepEnd(t('landing:hero.line', { appName: BRAND.displayName })))}</p>${explore}` +
     `<p class="os-landing__or">${words('landing:hero.zip')}</p>${zipOf(t)}</div>` +
     `${input.card}</div>${steps}` +
     `<section class="os-landing__sky os-landing__end"><h2>${words('landing:close.title')}</h2>${explore}</section></div>`

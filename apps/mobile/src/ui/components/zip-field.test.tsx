@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { color, rule } from '@/ui/tokens';
+import { color, rule, wordsFrom } from '@/ui/tokens';
 
 import { ZipField } from './zip-field';
 import type { ZipFieldProps } from './zip-field';
@@ -79,6 +79,17 @@ describe('ZipField', () => {
     cleanup();
     draw(STATES.empty, 1.3);
     expect(beside()).toBe(false);
+    // A page enlarged in a browser says so by its window alone.
+    for (const [width, stands] of [
+      [wordsFrom.zipButton, true],
+      [wordsFrom.zipButton - 1, false],
+      [276, false],
+    ] as const) {
+      cleanup();
+      setViewport(width, 600);
+      renderWithProviders(<ZipField {...STATES.empty} testID="specimen.zip" />);
+      expect(beside(), String(width)).toBe(stands);
+    }
   });
 
   it('moves neither the digits nor the button when an error draws its line', () => {

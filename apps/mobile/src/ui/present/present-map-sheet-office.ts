@@ -2,11 +2,11 @@ import { filledAt } from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
+import { officeRowClosing, officeRowLine } from '@citizenrun/shared/pages/office-row';
 
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 
 import { issueShortName } from './issue-short-name';
-import { officeRowClosing, officeRowLine } from './office-row-parts';
 import { officeRowWinLine } from './office-win-line';
 
 /** One office of C-MapSheet's list. */

@@ -198,7 +198,7 @@ export const settings = {
     districtsLabel: 'Districts',
     districts_one: '{{count}} district',
     districts_other: '{{count}} districts',
-    none: 'No location set. Explore covers the whole country.',
+    none: 'No location set.',
     confirm: 'District lines changed near you. Set your location again to keep your offices right.',
     change: 'Change it',
     saved: 'Your districts are updated.',

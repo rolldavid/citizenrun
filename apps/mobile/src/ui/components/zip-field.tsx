@@ -8,7 +8,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { fieldFocusStyle } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, textScale } from '@/ui/tokens';
+import { radius, rule, size, space, textScale, wordsFrom } from '@/ui/tokens';
 
 import { Button } from './button';
 import { useFieldTextStyle } from './field-frame';
@@ -89,7 +89,9 @@ export function ZipField({
   const scale = Math.max(layout.fontScale, theme.textScale);
   const compact = layout.breakpoint === 'compact';
   const beside = form === 'beside';
-  const stacked = !beside && compact && scale >= textScale.tightFrom;
+  // A browser that enlarges its page says so by its window alone.
+  const larger = scale >= textScale.tightFrom || layout.width < wordsFrom.zipButton;
+  const stacked = !beside && compact && larger;
   const corner = beside ? radius.control : radius.row;
   const submit = (): void => {
     onSubmit();

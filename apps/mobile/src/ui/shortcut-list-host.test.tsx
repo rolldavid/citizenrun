@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import type { JSX } from 'react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
@@ -58,6 +58,12 @@ vi.mock('@/lib/on-demand', async (importOriginal) => {
       return { useParts: () => source.useParts() };
     },
   };
+});
+
+// The file itself is read once, before the first case: an answer that comes is then there at once,
+// whichever case is the first to ask for it.
+beforeAll(async () => {
+  await import('./shortcut-list-dialog');
 });
 
 beforeEach(() => {

@@ -25,17 +25,6 @@ export const auth = {
   methods: {
     title: 'Sign up or sign in',
     chatTitle: 'Sign in to chat',
-    reason: {
-      campaigns: 'Sign in to see your campaigns.',
-      chats: 'Sign in to see your chats.',
-      activity: 'Sign in to see your activity.',
-      profile: 'Sign in to see your profile.',
-      settings: 'Sign in to see your settings.',
-      discussion: 'Anyone signed in can join this discussion.',
-      seeDiscussion: 'Sign in to see this discussion.',
-      discuss:
-        'Anyone signed in can join. Other members will see your name when you send a message.',
-    },
     documentTitle: 'Sign up or sign in',
     passkey: 'Continue with passkey',
     email: 'Continue with email',

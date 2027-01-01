@@ -20,6 +20,8 @@ export type ChatEntry = {
   isHidden?: boolean;
   /** This device cannot open the chat, and holds no text of it. */
   isNotOpened?: boolean;
+  /** Something came to it that this version of the app cannot read, and there is no other text. */
+  isTooOld?: boolean;
   /** A private chat this device has no word of, or not yet: nothing is said about its texts. */
   isSilent?: boolean;
   /** The newest text is an own one that has not left: it waits, or it goes no more until it is asked for. */
@@ -50,8 +52,6 @@ export type InboxViewModel = ViewState<{
   askers: readonly UserSummary[];
   /** The invitations over the chats. Null where the screen reads them itself, once there are any. */
   invitations: InvitationsViewModel | null;
-  /** Discussions came to the list from what the person follows, and nobody has said so yet. */
-  added: { onClose: () => void } | null;
   /** What private chats add to the list; without it nothing is said of them. */
   seal?: ChatsSeal;
   /**

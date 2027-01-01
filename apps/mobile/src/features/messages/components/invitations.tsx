@@ -75,9 +75,6 @@ function Invitation({
           </Link>
         </View>
       </View>
-      <Text role="caption" tone="secondary">
-        {t('messages:invitation.audience')}
-      </Text>
       <View style={ANSWERS}>
         <Button
           variant="primary"

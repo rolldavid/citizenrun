@@ -117,7 +117,6 @@ export type StorageEntries = {
   'appBar.closedAt': string; // ISO instant
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
-  'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
   'privateChats.places': PlacesNote; // whose other places are to be asked about, and what was told of them
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once

@@ -163,20 +163,6 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
           </Text>
         </View>
       ) : null}
-      {data.added === null ? null : (
-        <View style={[cell, UNDER_BANNER]}>
-          <Notice
-            kind="info"
-            text={t('messages:inbox.added')}
-            action={{
-              label: t('common:ok'),
-              onPress: data.added.onClose,
-              testID: 'messages.added-close',
-            }}
-            testID="messages.added"
-          />
-        </View>
-      )}
       {data.seal?.missing == null ? null : (
         <View style={[cell, UNDER_BANNER]}>
           <Notice

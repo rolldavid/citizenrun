@@ -10,7 +10,14 @@ import { STATES } from './account-menu.fixtures';
 import type * as MenuModule from './menu';
 import { ToastHost } from './toast';
 
-const code = vi.hoisted(() => ({ asked: 0, fails: 0, gate: Promise.resolve() }));
+type MenuCode = OnDemand.OnDemand<typeof MenuModule>;
+const code = vi.hoisted(() => ({
+  asked: 0,
+  fails: 0,
+  gate: Promise.resolve(),
+  /** Takes away what an earlier test loaded. */
+  startAnew: (): void => undefined,
+}));
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('react-native-safe-area-context', () =>
@@ -26,21 +33,33 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 vi.mock('./account-menu-loader', async () => {
   const { onDemand } = await vi.importActual<typeof OnDemand>('@/lib/on-demand');
   const menu = await vi.importActual<typeof MenuModule>('./menu');
-  const loaded = onDemand(async () => {
-    code.asked += 1;
-    await code.gate;
-    if (code.fails > 0) {
-      code.fails -= 1;
-      throw new Error('Loading module failed.');
-    }
-    return menu;
-  });
-  return { menuCode: { ...loaded, useAhead: () => undefined } };
+  const notLoaded = (): MenuCode =>
+    onDemand(async () => {
+      code.asked += 1;
+      await code.gate;
+      if (code.fails > 0) {
+        code.fails -= 1;
+        throw new Error('Loading module failed.');
+      }
+      return menu;
+    });
+  let held = notLoaded();
+  code.startAnew = () => {
+    held = notLoaded();
+  };
+  const menuCode: MenuCode = {
+    load: () => held.load(),
+    useParts: (wanted) => held.useParts(wanted),
+    useAhead: () => undefined,
+  };
+  return { menuCode };
 });
 
 beforeEach(() => {
   resetRouterMock();
+  code.startAnew();
   code.asked = 0;
+  code.fails = 0;
   code.gate = Promise.resolve();
   setViewport(1440, 900);
 });
@@ -69,7 +88,6 @@ function slowLine(): () => Promise<void> {
     });
 }
 
-// These two come first: once the file is here, no later press waits for it.
 it('a press on a page that was left opens nothing over the next one, nor on the way back', async () => {
   const arrive = slowLine();
   const button = press();
