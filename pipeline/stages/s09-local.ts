@@ -624,6 +624,7 @@ import {
 } from './local/wa-elected.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
 import { savedOhioOfficials } from '../sources/state-local-rosters/oh-officials-save.ts';
+import { loadHeldEmptySeatsFromBucket } from '../sources/state-local-rosters/midwest-held-seats-save.ts';
 import {
   ohioBoeOfficerTitle,
   ohioBoeUnit,
@@ -14723,6 +14724,38 @@ async function runRosters(
       counts['wa_seat_reconcile_site_check'] = waReconciled.needsSiteCheck;
     }
     mergeHoldings = [...waReconciled.holdings];
+  }
+
+  if (state === 'OH' || state === 'IL' || state === 'MN') {
+    const heldOffices = new Map(
+      input.officeRows
+        .filter((office) => !office.placeholder)
+        .map((office) => [
+          office.slug,
+          { slug: office.slug, seats: seats.get(office.slug) ?? office.seats },
+        ]),
+    );
+    const heldPeopleByKey = new Map(people.map((person) => [person.source_key, person]));
+    const heldLoaded = await loadHeldEmptySeatsFromBucket(ctx, {
+      state,
+      offices: heldOffices,
+      existingHoldings: mergeHoldings,
+      existingOfficeholders: officeholders,
+      existingPeople: heldPeopleByKey,
+    });
+    if (!heldLoaded.stats.missingBucketObject) {
+      counts['held_empty_seats_offered'] = heldLoaded.stats.offered;
+      counts['held_empty_seats_filled'] = heldLoaded.stats.filled;
+      counts['held_empty_seats_skipped_occupied'] = heldLoaded.stats.skippedOccupied;
+      counts['held_empty_seats_skipped_expired'] = heldLoaded.stats.skippedExpired;
+      ctx.log.info('local.held_empty_seats_loaded', {
+        state,
+        ...heldLoaded.stats,
+      });
+      if (heldLoaded.holdings.length > 0) {
+        mergeHoldings = [...mergeHoldings, ...heldLoaded.holdings];
+      }
+    }
   }
 
   const directoryKeyChanges: WaPdcPersonKeyChange[] = Object.values(
