@@ -15,12 +15,14 @@ import type {
   AttachmentAccess,
   ChatAttachment,
   ChatAttachmentKind,
+  MessageFile,
   ThreadMessage,
 } from '../view-models/thread.types';
 
 import {
   attachmentActions,
   blockedText,
+  fileProblemText,
   fileSaid,
   pictureName,
   problemText,
@@ -45,6 +47,8 @@ export type BubbleCtx = {
   /** Blocks the other member: offered on a hidden message. */
   onBlock: () => void;
   onSaveFile: AttachmentAccess['onSaveFile'];
+  /** The pictures of private photos that are open, by `<attachment id>:full`. */
+  links?: AttachmentAccess['links'];
   drawAttachment: (
     message: ThreadMessage,
     attachment: ChatAttachment,
@@ -54,7 +58,7 @@ export type BubbleCtx = {
 
 type BubbleState = MessageBubbleProps['state'];
 
-/** The video or the file of a message; its photo is a field of its own. */
+/** The video or the file of a message; the photo of an ordinary one is a field of its own. */
 function attachmentOf({ message }: ThreadMessage): ChatAttachment | null {
   return message.attachment ?? null;
 }
@@ -102,6 +106,40 @@ export function failedText(
       ? t('errors:generic')
       : t(`errors:${code}`);
   return `${notSent} ${why}`;
+}
+
+const PER_CENT = 100;
+
+/** How the file of a private message stands, under it; null where its standing says the same. */
+function fileText(
+  file: MessageFile | undefined,
+  kind: ChatAttachmentKind | null,
+  t: TFunction,
+): string | null {
+  if (file === undefined) return null;
+  switch (file.state) {
+    case 'waiting':
+      return t('sealed:sending.waiting');
+    case 'preparing':
+      return t('messages:attachment.preparingShare', { n: percentOf(file.share) });
+    case 'sending':
+      return t('messages:attachment.uploadingShare', { n: percentOf(file.share) });
+    case 'opening':
+      // A photo is there in a moment, and its place is drawn already.
+      return kind === 'photo' ? null : t('sealed:file.loading', { n: percentOf(file.share) });
+    case 'failed':
+      return fileProblemText(file.problem, kind ?? 'file', t);
+    case 'gone':
+      return t('sealed:file.gone');
+    case 'damaged':
+      return t('sealed:file.damaged');
+    case 'unreached':
+      return t('sealed:file.unreached');
+  }
+}
+
+function percentOf(share: number): number {
+  return Math.round(Math.min(Math.max(share, 0), 1) * PER_CENT);
 }
 
 /** A state whose content is drawn: the text, the photo and the shared item. */
@@ -178,11 +216,15 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
   const post = card !== null && message.shared?.type === 'post' ? message.shared.post : null;
   const shared = post === null ? null : sharedOf(post);
   const thing = shared === null ? null : (ctx.sharedWords?.alt(shared) ?? null);
-  const statusText = sealed?.text ?? statusTextOf(m, state, t);
+  const ofFile = whole ? fileText(m.file, kindOf(m), t) : null;
+  const statusText = ofFile ?? sealed?.text ?? statusTextOf(m, state, t);
 
   const time = formatInstant(message.createdAt, ctx.zone, ctx.locale, 'time');
   const kind = kindOf(m);
-  const attachment = whole ? attachmentOf(m) : null;
+  const held = whole ? attachmentOf(m) : null;
+  // Nothing is left to draw of a picture that cannot be had; a file keeps its name.
+  const isLost = m.file?.state === 'gone' || m.file?.state === 'damaged';
+  const attachment = isLost && held?.kind !== 'file' ? null : held;
   const from = message.isOwn ? null : ctx.otherName;
   const drawnPicture =
     kind === null || kind === 'file'
@@ -215,25 +257,42 @@ export function presentMessage(m: ThreadMessage, ctx: BubbleCtx): MessageBubbleP
     state,
     text,
     photo:
-      full === null
-        ? null
-        : {
-            key: full.key,
-            url: full.url,
-            width: full.width,
-            height: full.height,
-            blurhash: full.blurhash,
-            alt: pictureName({ kind: 'photo', durationMs: null }, from, t),
-          },
+      attachment?.kind === 'photo'
+        ? {
+            key: attachment.id,
+            url: m.localAttachment?.uri ?? ctx.links?.[`${attachment.id}:full`] ?? '',
+            width: attachment.width,
+            height: attachment.height,
+            blurhash: null,
+            alt: pictureName(attachment, from, t),
+            // Nothing of it stays on the device.
+            isPrivate: true,
+          }
+        : full === null
+          ? null
+          : {
+              key: full.key,
+              url: full.url,
+              width: full.width,
+              height: full.height,
+              blurhash: full.blurhash,
+              alt: pictureName({ kind: 'photo', durationMs: null }, from, t),
+            },
     shared: card === null ? null : createElement(SharedItemCard, card),
-    attachment: attachment === null ? null : ctx.drawAttachment(m, attachment, drawnPicture ?? ''),
+    attachment:
+      attachment === null || attachment.kind === 'photo'
+        ? null
+        : ctx.drawAttachment(m, attachment, drawnPicture ?? ''),
     attachmentShape:
       attachment?.kind === 'video' ? mediaShape(attachment.width, attachment.height) : null,
-    inside: attachmentActions(message.id, attachment, m.local === null, ctx),
+    inside: attachmentActions(message.id, attachment, m.local === null && !isLost, ctx),
     linksClickable: ctx.linksAllowed,
     statusText,
     ...(m.onRetry === null ? {} : { onRetry: m.onRetry }),
-    ...(state === 'sent' && m.onRetry !== null ? { retryLabel: t('sealed:sending.again') } : {}),
+    ...(state === 'sent' && m.onRetry !== null && m.file === undefined
+      ? { retryLabel: t('sealed:sending.again') }
+      : {}),
+    ...(m.file !== undefined && state !== 'failed' ? { discardLabel: t('common:cancel') } : {}),
     ...(m.onDiscard !== null
       ? { onDiscard: m.onDiscard }
       : state === 'blocked' && m.onRemove !== null

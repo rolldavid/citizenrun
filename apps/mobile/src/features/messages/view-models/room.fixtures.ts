@@ -20,11 +20,15 @@ import {
 } from './__fixtures__/attachments';
 import { edgeOf, replyOf } from './room.build';
 import type {
+  GroupChanges,
+  GroupSomebody,
   RoomComposer,
   RoomEntry,
+  RoomInvited,
   RoomMember,
   RoomMessageView,
   RoomOutside,
+  RoomQuestion,
   RoomReady,
   RoomViewModel,
 } from './room.types';
@@ -232,7 +236,7 @@ const roomMember: RoomMember = {
 };
 
 function ready(
-  data: RoomMember | RoomOutside,
+  data: RoomMember | RoomOutside | RoomInvited,
   more: Partial<Pick<RoomReady, 'toast'>> & { stale?: boolean } = {},
 ): RoomViewModel {
   const { stale = false, toast = null } = more;
@@ -539,3 +543,157 @@ export const roomSealedReport = member({
   ...SEALED_GROUP,
   seal: sealedFixtures.sealIn({ report: sealedFixtures.reports.group }),
 });
+
+const NO_CHANGES: GroupChanges = {
+  comeIn: [],
+  admins: [],
+  noAdmins: [],
+  gone: [],
+  back: [],
+};
+
+/** A question in the place of the message bar. */
+function asked(
+  changes: Partial<GroupChanges>,
+  lead: RoomQuestion['lead'] = null,
+  answering: RoomQuestion['answering'] = null,
+): RoomViewModel {
+  return member({
+    ...SEALED_GROUP,
+    room: { ...GROUP, role: 'member' },
+    onHandOver: null,
+    seal: sealedFixtures.sealIn({}),
+    question: {
+      key: 'question',
+      viewer: person(0, 'test_viewer', 'Morgan Fixture'),
+      lead,
+      changes: { ...NO_CHANGES, ...changes },
+      answering,
+      onYes: noop,
+      onNo: noop,
+    },
+  });
+}
+const SAM = person(5, 'sam.reed', 'Sam Reed');
+const CAROL = person(6, 'carol.wynn', 'Carol Wynn');
+const DANA = person(7, 'dana.okafor', 'Dana Okafor');
+const RIVER = person(8, 'test_river', null);
+const TO_CAROL = { now: DANA, next: CAROL } as const;
+
+export const roomAskComesIn = asked({ comeIn: [SAM] });
+export const roomAskComesInHandle = asked({ comeIn: [RIVER] });
+export const roomAskComesInLong = asked({ comeIn: [LONG_PERSON] });
+export const roomAskAnswering = asked({ comeIn: [SAM] }, null, 'yes');
+export const roomAskComeIn = asked({ comeIn: [SAM, RIVER, LONG_PERSON] });
+export const roomAskComeInAndRole = asked({ comeIn: [SAM, RIVER, LEE], admins: [SAM] });
+/** So many that the list is searched by scrolling: it draws what is in view. */
+export const roomAskComeInMany = asked({
+  comeIn: Array.from({ length: 240 }, (_, n) =>
+    person(1_000 + n, `test_${String(n + 1)}`, `Fixture ${String(n + 1)}`),
+  ),
+});
+export const roomAskAdmin = asked({ admins: [SAM] });
+export const roomAskAdminYou = asked({ admins: ['viewer'] });
+export const roomAskNoAdmin = asked({ noAdmins: [SAM] });
+export const roomAskRoles = asked({ admins: [SAM], noAdmins: [LEE] });
+export const roomAskGoes = asked({ gone: [SAM] });
+export const roomAskLeads = asked({}, TO_CAROL);
+export const roomAskLeadsFromYou = asked({}, { now: 'viewer', next: CAROL });
+export const roomAskLeadsYou = asked({}, { now: DANA, next: 'viewer' });
+/** The yes takes somebody in as well, so the question says it. */
+export const roomAskLeadsAndIn = asked({ comeIn: [SAM] }, TO_CAROL);
+export const roomAskLeadsAndMore = asked(
+  { comeIn: [SAM, JO, LEE], admins: [DANA, 'viewer'], noAdmins: [LONG_PERSON], gone: [null] },
+  TO_CAROL,
+);
+const backOf = (...people: UserSummary[]): Partial<GroupChanges> => ({
+  back: people.map((somebody) => ({ somebody, devices: [null] })),
+});
+export const roomAskBack = asked(backOf(SAM));
+export const roomAskBackLong = asked(backOf(LONG_PERSON));
+export const roomAskBackSeveral = asked(backOf(SAM, RIVER, LONG_PERSON));
+/** The own devices have names here. */
+export const roomAskBackYou = asked({
+  back: [{ somebody: 'viewer', devices: ['Old iPhone', 'Library computer'] }],
+});
+const missingOf = (...people: GroupSomebody[]): GroupChanges['back'] =>
+  people.map((somebody) => ({ somebody, devices: [] }));
+export const roomAskMissing = asked({ back: missingOf(SAM) });
+export const roomAskMissingYou = asked({ back: missingOf('viewer') });
+export const roomAskMissingSeveral = asked({ back: missingOf(SAM, RIVER, LONG_PERSON) });
+/** The graver one of the two makes the sentence. */
+export const roomAskBackAndMissing = asked({
+  back: [...missingOf(RIVER, 'viewer'), { somebody: SAM, devices: [null] }],
+});
+/** A yes would change nothing that can be said: nothing is asked. */
+export const roomAskNothing = asked({});
+export const roomAskLeadsAndBack = asked(backOf(SAM), TO_CAROL);
+/** After a no to who leads. */
+export const roomUndecided = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'undecided', onAsk: noop } }),
+});
+
+export const roomSealedLeaving = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  leaving: true,
+});
+/** Out of the group; the devices of the others have not all taken it in. */
+export const roomSealedLeft = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'leaving' } }),
+});
+export const roomSealedNoRoom = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({ shut: { reason: 'noRoom' } }),
+});
+/** The newest held here stand at once; what came since is read in behind them, a page at a time. */
+export const roomSealedReadingOn = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  newer: 'loading',
+  atEnd: false,
+});
+export const roomSealedOlder = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  older: 'loading',
+});
+/** What is answered is not on this device, or is not what the answer says it is: both read the same. */
+export const roomSealedReplyGone = member({
+  ...SEALED_GROUP,
+  seal: sealedFixtures.sealIn({}),
+  entries: [
+    ...roomMember.entries,
+    entry(
+      message(9, '15:41', LEE, 'Yes, that one works for me.', {
+        replyTo: {
+          ...replyOf(QUESTIONS),
+          position: null,
+          author: null,
+          text: null,
+          attachment: null,
+        },
+      }),
+    ),
+  ],
+});
+
+function invitedTo(more: Partial<RoomInvited> = {}): RoomViewModel {
+  return ready({
+    access: 'invited',
+    name: GROUP.title,
+    inviter: DANA,
+    people: 12,
+    isFull: false,
+    answering: null,
+    onJoin: noop,
+    onNotNow: noop,
+    ...more,
+  });
+}
+export const roomInvited = invitedTo();
+export const roomInvitedJoining = invitedTo({ answering: 'join' });
+export const roomInvitedFull = invitedTo({ people: 1_000, isFull: true });
+export const roomInvitedLong = invitedTo({ name: LONG_TEXT.officeTitle, inviter: LONG_PERSON });

@@ -13,7 +13,6 @@ export { KeepChatsDialog, SaveFileDialog } from './components/questions';
 export { KeepCardRow } from './components/keep-card';
 export { EncryptedLayer, LockedChatsLayer, loadUnlockParts } from './components/unlock-layers';
 export { ReportDialog } from './components/report-dialog';
-export { asksBeforeSaving, shownFileName } from './files';
 export { useChatDetails } from './view-models/use-chat-details';
 export { useEncryptedAsk } from './view-models/use-encrypted-ask';
 export type { FirstChat } from './view-models/use-encrypted-ask';

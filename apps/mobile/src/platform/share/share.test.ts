@@ -21,6 +21,7 @@ const lib = vi.hoisted(() => ({
   deleted: [] as string[],
   download: (): Promise<void> => Promise.resolve(),
   share: (): Promise<void> => Promise.resolve(),
+  move: (): Promise<void> => Promise.resolve(),
 }));
 
 vi.mock('react-native', () => ({
@@ -70,7 +71,11 @@ vi.mock('expo-file-system', () => {
   class File {
     readonly name: string;
     readonly uri: string;
-    constructor(directory: string | Directory, name: string) {
+    constructor(directory: string | Directory, name?: string) {
+      if (name === undefined) {
+        this.uri = this.name = typeof directory === 'string' ? directory : directory.uri;
+        return;
+      }
       const path = typeof directory === 'string' ? directory : directory.uri;
       this.name = typeof directory === 'string' ? name : `${path}/${name}`;
       this.uri = `${path}/${name}`;
@@ -81,6 +86,12 @@ vi.mock('expo-file-system', () => {
     delete(): void {
       lib.deleted.push(this.name);
       lib.files.delete(this.name);
+    }
+    move(to: File): Promise<void> {
+      return lib.move().then(() => {
+        lib.files.delete(this.name);
+        lib.files.add(to.name);
+      });
     }
     static downloadFileAsync(url: string, file: File, options?: unknown): Promise<File> {
       lib.downloads.push({ url, name: file.name, options });
@@ -131,6 +142,7 @@ beforeEach(() => {
   lib.deleted = [];
   lib.download = () => Promise.resolve();
   lib.share = () => Promise.resolve();
+  lib.move = () => Promise.resolve();
   fetchSpy.mockReset();
   vi.stubGlobal('fetch', fetchSpy);
 });
@@ -184,6 +196,7 @@ describe('both files', () => {
       'prepare',
       'release',
       'saveFile',
+      'saveOpened',
       'shareImage',
       'shareLink',
     ]);
@@ -679,5 +692,69 @@ describe('a file from a chat', () => {
     lib.downloads = [];
     await expect(share.saveFile({ ...FILE, url: 'javascript:alert(1)' })).resolves.toBe('failed');
     expect(lib.downloads).toEqual([]);
+  });
+});
+
+describe('saving a file that this device has opened', () => {
+  const OPENED = 'fixture-cache/opened/1';
+  const opened = () => ({
+    uri: OPENED,
+    fileName: 'Agenda.pdf',
+    mimeType: 'application/pdf',
+    release: vi.fn(),
+  });
+
+  it('there is one readable copy at any time, and none after the sheet of an iPhone', async () => {
+    const share = await native('ios');
+    lib.files.add(OPENED);
+    const file = opened();
+    lib.share = () => {
+      expect([...lib.files]).toEqual([
+        expect.stringMatching(/chat-files\/.*\/Agenda\.pdf$/) as string,
+      ]);
+      expect(file.release).toHaveBeenCalledOnce();
+      return Promise.resolve();
+    };
+    await expect(share.saveOpened(file)).resolves.toBe('saved');
+    expect(lib.shares).toHaveLength(1);
+    expect(lib.files.size).toBe(0);
+    expect(file.release).toHaveBeenCalledOnce();
+    expect(lib.downloads).toEqual([]);
+  });
+
+  it('releases it once where it could not be handed over', async () => {
+    const share = await native('android');
+    lib.files.add(OPENED);
+    lib.move = () => Promise.reject(new Error('fixture'));
+    const file = opened();
+    await expect(share.saveOpened(file)).resolves.toBe('failed');
+    expect(file.release).toHaveBeenCalledOnce();
+    expect(lib.shares).toEqual([]);
+  });
+
+  it('what an ended process left goes as the app starts', async () => {
+    lib.files.add('fixture-cache/chat-files/before/Agenda.pdf');
+    await native('android');
+    expect(lib.files.size).toBe(0);
+  });
+
+  it('in a browser stays until the download has read it, and is nothing but a file of the page', async () => {
+    vi.useFakeTimers();
+    try {
+      const { clicked } = stubDocument();
+      const share = await web();
+      const file = { ...opened(), uri: 'blob:fixture' };
+      await expect(share.saveOpened(file)).resolves.toBe('saved');
+      expect(clicked).toEqual([{ href: 'blob:fixture', download: 'Agenda.pdf', rel: 'noopener' }]);
+      expect(file.release).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(file.release).toHaveBeenCalledOnce();
+      const other = { ...opened(), uri: 'https://example.test/a' };
+      await expect(share.saveOpened(other)).resolves.toBe('failed');
+      expect(other.release).toHaveBeenCalledOnce();
+      expect(clicked).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -7933,6 +7933,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxInvitedLongText',
     auth: 'none',
   },
+  {
+    id: 'messages-inbox-invited-private',
+    path: '/dev/screens/messages/inboxInvitedPrivate',
+    auth: 'none',
+  },
   // A thread, each state of it; on a wide screen beside the list of conversations.
   {
     id: 'messages-id-thread-loading',
@@ -8286,6 +8291,172 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-room/roomSealedReport',
     auth: 'none',
   },
+  {
+    id: 'messages-room-ask-comes-in',
+    path: '/dev/screens/messages-room/roomAskComesIn',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-comes-in-handle',
+    path: '/dev/screens/messages-room/roomAskComesInHandle',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-comes-in-long',
+    path: '/dev/screens/messages-room/roomAskComesInLong',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-answering',
+    path: '/dev/screens/messages-room/roomAskAnswering',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-come-in',
+    path: '/dev/screens/messages-room/roomAskComeIn',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-come-in-and-role',
+    path: '/dev/screens/messages-room/roomAskComeInAndRole',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-come-in-many',
+    path: '/dev/screens/messages-room/roomAskComeInMany',
+    auth: 'none',
+  },
+  { id: 'messages-room-ask-admin', path: '/dev/screens/messages-room/roomAskAdmin', auth: 'none' },
+  {
+    id: 'messages-room-ask-admin-you',
+    path: '/dev/screens/messages-room/roomAskAdminYou',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-no-admin',
+    path: '/dev/screens/messages-room/roomAskNoAdmin',
+    auth: 'none',
+  },
+  { id: 'messages-room-ask-roles', path: '/dev/screens/messages-room/roomAskRoles', auth: 'none' },
+  { id: 'messages-room-ask-goes', path: '/dev/screens/messages-room/roomAskGoes', auth: 'none' },
+  { id: 'messages-room-ask-leads', path: '/dev/screens/messages-room/roomAskLeads', auth: 'none' },
+  {
+    id: 'messages-room-ask-leads-from-you',
+    path: '/dev/screens/messages-room/roomAskLeadsFromYou',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-leads-you',
+    path: '/dev/screens/messages-room/roomAskLeadsYou',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-leads-and-in',
+    path: '/dev/screens/messages-room/roomAskLeadsAndIn',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-leads-and-more',
+    path: '/dev/screens/messages-room/roomAskLeadsAndMore',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-back',
+    path: '/dev/screens/messages-room/roomAskBack',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-back-long',
+    path: '/dev/screens/messages-room/roomAskBackLong',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-back-several',
+    path: '/dev/screens/messages-room/roomAskBackSeveral',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-back-you',
+    path: '/dev/screens/messages-room/roomAskBackYou',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-missing',
+    path: '/dev/screens/messages-room/roomAskMissing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-missing-you',
+    path: '/dev/screens/messages-room/roomAskMissingYou',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-missing-several',
+    path: '/dev/screens/messages-room/roomAskMissingSeveral',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-back-and-missing',
+    path: '/dev/screens/messages-room/roomAskBackAndMissing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-nothing',
+    path: '/dev/screens/messages-room/roomAskNothing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-ask-leads-and-back',
+    path: '/dev/screens/messages-room/roomAskLeadsAndBack',
+    auth: 'none',
+  },
+  { id: 'messages-room-undecided', path: '/dev/screens/messages-room/roomUndecided', auth: 'none' },
+  {
+    id: 'messages-room-sealed-leaving',
+    path: '/dev/screens/messages-room/roomSealedLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-left',
+    path: '/dev/screens/messages-room/roomSealedLeft',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-no-room',
+    path: '/dev/screens/messages-room/roomSealedNoRoom',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-reading-on',
+    path: '/dev/screens/messages-room/roomSealedReadingOn',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-older',
+    path: '/dev/screens/messages-room/roomSealedOlder',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-sealed-reply-gone',
+    path: '/dev/screens/messages-room/roomSealedReplyGone',
+    auth: 'none',
+  },
+  { id: 'messages-room-invited', path: '/dev/screens/messages-room/roomInvited', auth: 'none' },
+  {
+    id: 'messages-room-invited-joining',
+    path: '/dev/screens/messages-room/roomInvitedJoining',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-invited-full',
+    path: '/dev/screens/messages-room/roomInvitedFull',
+    auth: 'none',
+  },
+  {
+    id: 'messages-room-invited-long',
+    path: '/dev/screens/messages-room/roomInvitedLong',
+    auth: 'none',
+  },
   { id: 'messages-new-new-chat', path: '/dev/screens/messages-new/newChat', auth: 'none' },
   {
     id: 'messages-new-new-chat-alone',
@@ -8386,6 +8557,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-group-sealed-person',
     path: '/dev/screens/messages-group/groupSealedPerson',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-sealed-leaving',
+    path: '/dev/screens/messages-group/groupSealedLeaving',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-sealed-member',
+    path: '/dev/screens/messages-group/groupSealedMember',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-sealed-day-full',
+    path: '/dev/screens/messages-group/groupSealedDayFull',
     auth: 'none',
   },
   {
@@ -8594,6 +8780,36 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'chats-still-five-x130',
     path: '/dev/screens/chats-still/stillFive?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files',
+    path: '/dev/screens/messages-id/threadSealedFiles',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-sending',
+    path: '/dev/screens/messages-id/threadSealedFilesSending',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-failed',
+    path: '/dev/screens/messages-id/threadSealedFilesFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-not-plain',
+    path: '/dev/screens/messages-id/threadSealedFilesNotPlain',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-opening',
+    path: '/dev/screens/messages-id/threadSealedFilesOpening',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-files-ask',
+    path: '/dev/screens/messages-id/threadSealedFilesAsk',
     auth: 'none',
   },
   { id: 'messages-id-thread-sealed', path: '/dev/screens/messages-id/threadSealed', auth: 'none' },

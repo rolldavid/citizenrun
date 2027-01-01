@@ -79,6 +79,7 @@ describe('the inbox fixtures', () => {
         'inboxInvitedLoading',
         'inboxInvitedFailed',
         'inboxInvitedLongText',
+        'inboxInvitedPrivate',
       ].sort(),
     );
   });

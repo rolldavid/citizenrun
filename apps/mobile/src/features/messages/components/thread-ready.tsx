@@ -5,7 +5,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useSharedWords } from '@/features/share';
 import { SafetyOverlays } from '@/features/safety';
-import { DetailsLayer, ReportDialog } from '@/features/sealed';
+import { DetailsLayer, ReportDialog, SaveFileDialog } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { hasFinePointer } from '@/lib/pointer';
 import { sharedOf } from '@/lib/shared-of';
@@ -170,13 +170,14 @@ export function ReadyThread({
         openBlock({ userId: otherId, handle: otherHandle });
       },
       onSaveFile: attachments.onSaveFile,
-      drawAttachment: ({ message, local, localAttachment }, attachment, name) => (
+      links: attachments.links,
+      drawAttachment: ({ message, local, localAttachment, file }, attachment, name) => (
         <MessageAttachment
           messageKey={message.id}
           attachment={attachment}
           local={localAttachment}
           isOwn={message.isOwn}
-          isSent={local === null}
+          isSent={local === null && file?.state !== 'gone' && file?.state !== 'damaged'}
           name={name}
           access={attachments}
         />
@@ -358,6 +359,18 @@ export function ReadyThread({
       />
       {seal?.details == null ? null : <DetailsLayer vm={seal.details} />}
       {seal == null ? null : <ReportDialog report={seal.report} />}
+      {seal?.saving === undefined ? null : (
+        <SaveFileDialog
+          open={seal.saving !== null}
+          name={seal.saving?.name ?? ''}
+          onCancel={() => {
+            seal.saving?.onClose();
+          }}
+          onConfirm={() => {
+            seal.saving?.onConfirm();
+          }}
+        />
+      )}
       <SafetyOverlays report={data.report} block={block} />
     </>
   );

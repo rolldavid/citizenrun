@@ -21,6 +21,8 @@ export type GroupPerson = {
   user: UserSummary | null;
   role: GroupMember['role'];
   isViewer: boolean;
+  /** They have left, and the others' devices have not all taken it in. In a private group alone. */
+  isLeaving?: boolean;
   can: { setRole: boolean; makeOwner: boolean; remove: boolean };
 };
 

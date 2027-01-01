@@ -70,6 +70,42 @@ export type RoomComposer = {
   onSend: (text: string) => void;
 };
 
+/** Somebody of a group: the person of this device, or somebody else; null for somebody who is hidden. */
+export type GroupSomebody = 'viewer' | UserSummary | null;
+
+/**
+ * What a yes changes in a private group, all of it: nobody agrees to what is not named here. The names of
+ * devices are known of the own ones alone: nobody else is told them.
+ */
+export type GroupChanges = {
+  comeIn: readonly (UserSummary | null)[];
+  /** They become admins; somebody who comes in as one stands in both. */
+  admins: readonly GroupSomebody[];
+  noAdmins: readonly GroupSomebody[];
+  gone: readonly (UserSummary | null)[];
+  /**
+   * Less is known of the devices of these people than the group went by: those named here, which they may
+   * have taken off, come in again (null: one without a name here). None: one of theirs may be missing.
+   */
+  back: readonly { somebody: GroupSomebody; devices: readonly (string | null)[] }[];
+};
+
+/** What only the person of this device can say about a private group. One at a time. */
+export type RoomQuestion = {
+  /** Another one as soon as anything of what is asked is another: an answer is for this one alone. */
+  key: string;
+  /** The person of this device, for the line that is about them. */
+  viewer: UserSummary;
+  /** This device knows one lead, and is told another; null where the lead stays. */
+  lead: { now: GroupSomebody; next: GroupSomebody } | null;
+  /** Besides the lead. What the old lead does from then on stands here too. */
+  changes: GroupChanges;
+  answering: 'yes' | 'no' | null;
+  /** Both take the key of what was on the screen. */
+  onYes: (key: string) => void;
+  onNo: (key: string) => void;
+};
+
 /** The sheet of a group over its chat; a new `seq` is a new sheet. */
 export type GroupPanel = {
   seq: number;
@@ -108,6 +144,8 @@ export type RoomMember = {
   atEnd: boolean;
   /** What a private group adds. A discussion has none, and nothing is said of it. */
   seal?: ChatSeal;
+  /** Stands in the place of the message bar until it is answered. In a private group alone. */
+  question?: RoomQuestion | null;
   attachments: AttachmentAccess;
   onNewest: () => void;
   /** The profile of somebody who wrote here. */
@@ -151,7 +189,19 @@ export type RoomOutside = {
   onJoin: () => void;
 };
 
-export type RoomReady = (RoomMember | RoomOutside) & {
+/** A private group as somebody sees it who is invited: nothing that is written in it is here. */
+export type RoomInvited = {
+  access: 'invited';
+  name: string;
+  inviter: UserSummary | null;
+  people: number;
+  isFull: boolean;
+  answering: 'join' | 'notNow' | null;
+  onJoin: () => void;
+  onNotNow: () => void;
+};
+
+export type RoomReady = (RoomMember | RoomOutside | RoomInvited) & {
   zone: string;
   toast: RoomToast | null;
   onRefresh: () => void;

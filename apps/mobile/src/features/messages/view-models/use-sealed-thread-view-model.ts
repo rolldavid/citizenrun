@@ -1,7 +1,7 @@
 import { MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
 import type { ConversationView, ErrorCode, SharedItem, UserSummary } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
@@ -25,6 +25,7 @@ import type {
 } from '@/lib/protected-chats';
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
+import { PRIVATE_FILES_OPEN } from '@/lib/private-files';
 import { useNow } from '@/lib/now';
 import { dropAnswer, dropYes, noteYes } from '@/lib/private-chats-note';
 import { liveThread } from '@/lib/realtime';
@@ -42,7 +43,9 @@ import {
 import type { QuerySource } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
+import type { ChatAttachmentKind } from '../data/chat-types';
 import { keepPrivateDraft, privateDraft } from '../data/private-drafts';
+import { noteRead } from '../data/private-sent-files';
 import { dropDraft, storedDraft } from '../data/use-draft';
 import {
   invalidateConversationLists,
@@ -87,9 +90,11 @@ import {
   unverifiedCandidateOf,
 } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
+import { useChatFiles } from './use-chat-files';
 import type { FilesNotice } from './use-chat-files';
 import type { Starting } from './use-fresh-start';
 import { useOldMessages } from './use-old-messages';
+import { usePrivateFiles } from './use-private-files';
 
 /** So many of the newest lines tell whether something came in. */
 const NEWEST = 20;
@@ -151,6 +156,8 @@ const NOT_YET: Latest = {
 };
 
 const nothing = (): void => undefined;
+const EVERY_KIND: readonly ChatAttachmentKind[] = ['photo', 'video', 'file'];
+const NO_KIND: readonly ChatAttachmentKind[] = [];
 
 /** What a question to the chats failed with, in the app's own codes. */
 function codeOf(error: unknown): ErrorCode {
@@ -549,6 +556,18 @@ export function useSealedThreadViewModel(
     }));
   }
 
+  const files =
+    PRIVATE_FILES_OPEN && me?.flags.protectedFiles.enabled === true ? (open.files ?? null) : null;
+  const held = usePrivateFiles({
+    client: files,
+    chat: opened,
+    lines,
+    sentHere: local.sentHere,
+    old: old.attachments,
+    onNotice: showToast,
+    onSomebodyElse,
+  });
+  const { drawn: heldFiles } = held;
   const drawn = useMemo(
     () =>
       sealedLines({
@@ -558,8 +577,19 @@ export function useSealedThreadViewModel(
         sentHere: local.sentHere,
         bind,
         other: otherId === null ? null : { id: otherId, name: otherName, onCompare },
+        files: heldFiles,
       }),
-    [lines, conversationId, openedWith, local.sentHere, bind, otherId, otherName, onCompare],
+    [
+      lines,
+      conversationId,
+      openedWith,
+      local.sentHere,
+      bind,
+      otherId,
+      otherName,
+      onCompare,
+      heldFiles,
+    ],
   );
   const shut = isPaused
     ? 'paused'
@@ -579,8 +609,7 @@ export function useSealedThreadViewModel(
   const startMode = conversation === null ? (lookup.data?.startMode ?? null) : null;
   const plain = composerState({
     suspended: me?.status === 'suspended',
-    // Photos, videos and files of private chats come with a later step.
-    uploadsOpen: false,
+    uploadsOpen: files !== null,
     conversation,
     startMode,
     refusal: refusedFor(lines),
@@ -608,6 +637,7 @@ export function useSealedThreadViewModel(
             },
             onClose: onRemovingClose,
           },
+    saving: held.saving,
     standing: drawn.standing,
     shut:
       shut === null
@@ -624,6 +654,9 @@ export function useSealedThreadViewModel(
     onReport,
     details,
   };
+
+  // Nobody is sent a file before they have said yes to the chat.
+  const canAttach = composer.canAttach && shut === null && !asks;
 
   const toConfirm = isLost ? null : (opened?.chat ?? null);
   const isConfirmed = useConfirmed(appFocused, toConfirm, thread);
@@ -743,12 +776,87 @@ export function useSealedThreadViewModel(
   );
   const unsent = useRef<Unsent | null>(null);
   const keysSince = person?.changedAt ?? null;
+  const isScreenInFront = useIsFocused();
+  const {
+    chosen,
+    dragging,
+    onAttach,
+    onRetry: onRetryAttachment,
+    onTakeOff,
+    handOver,
+    giveBack,
+  } = useChatFiles({
+    way: 'private',
+    kinds: canAttach ? EVERY_KIND : NO_KIND,
+    inFront: files !== null && isScreenInFront,
+    onChoose: onDropShare,
+    onNotice: showToast,
+  });
+
   const canSend = mode === 'open' && shut === null;
   const onSend = useCallback(
     (text: string) => {
       const body = text.trim();
       if (!canSend || otherId === null) return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
+      const isHere = holdSession();
+      const shared = sharing === null ? null : { person: otherId, item: sharing };
+      // Whatever it was: the words stand in the bar again, before what was typed since.
+      const bringBack = (): void => {
+        // Of a session that is over nothing is kept.
+        if (!isHere()) return;
+        const typed = privateDraft(otherId);
+        keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
+        setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
+      };
+      const inLine = (send: () => Promise<void>, onLost: () => void): void => {
+        const sent = line.current.then(send);
+        line.current = sent.catch(nothing);
+        sent.catch((error: unknown) => {
+          if (!isHere()) return;
+          onLost();
+          bringBack();
+          if ((error as { code?: unknown }).code === 'content_invalid') {
+            showToast({ kind: 'unsendable' });
+          } else onFailed(error);
+        });
+      };
+      if (files !== null && chosen !== null) {
+        const message = newId();
+        const local = handOver(message);
+        if (local === null) return;
+        setLocal((now) => ({ ...now, sentHere: new Set([...now.sentHere, message]) }));
+        const { size: bytes, still, ...file } = local;
+        const sendFile = async (): Promise<void> => {
+          await files.send({
+            chat: opened ?? (await chats.chatWith({ person: otherId })),
+            message,
+            body: body === '' ? null : body,
+            file: {
+              ...file,
+              bytes,
+              small: still === undefined ? null : { uri: still.uri, bytes: still.size },
+              release: () => {
+                noteRead(message);
+              },
+            },
+          });
+          void refreshSealed(client);
+        };
+        const takeBack = (): void => {
+          giveBack(message);
+        };
+        beforeChat(
+          () => {
+            inLine(sendFile, takeBack);
+          },
+          () => {
+            takeBack();
+            bringBack();
+          },
+        );
+        return;
+      }
       // The same id again changes nothing: what was stored after all does not go out twice.
       const { current: last } = unsent;
       const isLast = last?.person === otherId && last.body === body && last.sharing === sharing;
@@ -758,9 +866,7 @@ export function useSealedThreadViewModel(
             (content) => ({ message: newId(), content }),
           );
       if (parts.length === 0) return;
-      const isHere = holdSession();
       const ids = parts.map(({ message }) => message);
-      const shared = sharing === null ? null : { person: otherId, item: sharing };
       setLocal((now) => ({
         ...now,
         sentHere: new Set([...now.sentHere, ...ids]),
@@ -787,26 +893,12 @@ export function useSealedThreadViewModel(
         // It is said again by itself where it does not arrive now.
         if (asking !== null) sayYes(asking).catch(onFailed);
       };
-      // Whatever it was: the words stand in the bar again, before what was typed since.
-      const bringBack = (): void => {
-        // Of a session that is over nothing is kept.
-        if (!isHere()) return;
-        const typed = privateDraft(otherId);
-        keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
-        setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
+      const onLost = (): void => {
+        unsent.current = { person: otherId, body, sharing, parts };
+        if (account !== null) for (const message of ids) dropAnswer(account, message);
       };
       beforeChat(() => {
-        const sent = line.current.then(send);
-        line.current = sent.catch(nothing);
-        sent.catch((error: unknown) => {
-          if (!isHere()) return;
-          const isUnsendable = (error as { code?: unknown }).code === 'content_invalid';
-          unsent.current = { person: otherId, body, sharing, parts };
-          if (account !== null) for (const message of ids) dropAnswer(account, message);
-          bringBack();
-          if (isUnsendable) showToast({ kind: 'unsendable' });
-          else onFailed(error);
-        });
+        inLine(send, onLost);
       }, bringBack);
     },
     [
@@ -816,7 +908,11 @@ export function useSealedThreadViewModel(
       beforeChat,
       canSend,
       chats,
+      chosen,
       client,
+      files,
+      giveBack,
+      handOver,
       keysSince,
       onFailed,
       opened,
@@ -858,13 +954,15 @@ export function useSealedThreadViewModel(
     maybeMark();
   }, [lines, chat, appFocused, isConfirmed, maybeMark]);
   const { onVisibleChange: showOld } = old;
+  const { onVisible: showFiles } = held;
   const onVisibleChange = useCallback(
     (ids: readonly string[]) => {
       visible.current = new Set(ids);
       maybeMark();
       showOld(ids);
+      showFiles(ids);
     },
-    [maybeMark, showOld],
+    [maybeMark, showFiles, showOld],
   );
   useFocusEffect(
     useCallback(() => {
@@ -1018,19 +1116,20 @@ export function useSealedThreadViewModel(
       onEndReached,
       onRetryMore,
     },
-    attachments: old.attachments,
+    attachments: held.access,
     seenMessageId: seenText(lines),
     composer: {
       ...composer,
+      canAttach,
       linksAllowed: composer.linksAllowed && mayLearn,
       readDraft,
-      attachment: null,
-      dragging: false,
+      attachment: chosen,
+      dragging,
       sharing,
       onDraftChange,
-      onAttach: nothing,
-      onRetryAttachment: nothing,
-      onRemoveAttachment: onDropShare,
+      onAttach,
+      onRetryAttachment,
+      onRemoveAttachment: chosen === null ? onDropShare : onTakeOff,
       onSend,
       returned: local.returned,
       ...(otherId === null ? {} : { writesTo: otherId }),

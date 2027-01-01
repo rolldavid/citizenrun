@@ -341,11 +341,19 @@ function inboxBeside(thread: ThreadFixture): InboxFixture {
 
 type RoomViewModel = ComponentProps<typeof RoomScreenPreview>['vm'];
 
-/** The list beside a room, with the room's row marked. */
-function roomsInbox(): InboxFixture {
+/** The list beside a room, with the room's row marked where the list holds it. */
+function roomsInbox(room: RoomViewModel): InboxFixture {
   const list = inboxFixtures.inboxReady;
   if (list.status !== 'ready') return list;
-  const row = list.data.chats.list.items.find(({ thread: { kind } }) => kind === 'discussion');
+  const title =
+    room.status !== 'ready'
+      ? null
+      : room.data.access === 'member'
+        ? room.data.room.title
+        : room.data.access === 'invited'
+          ? room.data.name
+          : room.data.subject.name;
+  const row = list.data.chats.list.items.find(({ thread }) => thread.title === title);
   return { ...list, data: { ...list.data, selectedId: row?.thread.id ?? null } };
 }
 
@@ -646,7 +654,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'messages-room': definePairedScreen<RoomViewModel, ComponentProps<typeof RoomScreenPreview>>(
     RoomScreenPreview,
     roomFixtures,
-    (vm) => ({ vm, list: roomsInbox() }),
+    (vm) => ({ vm, list: roomsInbox(vm) }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,
   ),
@@ -662,7 +670,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'messages-group': definePairedScreen(
     GroupPreview,
     groupFixtures,
-    (vm) => ({ vm, room: roomFixtures.roomGroup, list: roomsInbox() }),
+    (vm) => ({ vm, room: roomFixtures.roomGroup, list: roomsInbox(roomFixtures.roomGroup) }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,
   ),

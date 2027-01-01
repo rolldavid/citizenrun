@@ -310,6 +310,18 @@ const INVITED_DATA: InboxReady = { ...READY_DATA, invited: 2, invitations: INVIT
 
 export const inboxInvited: InboxViewModel = ready(INVITED_DATA);
 
+/** Two private groups, one of them with no room at the moment. */
+export const inboxInvitedPrivate: InboxViewModel = ready({
+  ...INVITED_DATA,
+  invitations: {
+    ...INVITED,
+    items: INVITED.items.map((item, at) => ({
+      ...item,
+      seal: { people: at === 0 ? 12 : 1_000, isFull: at === 1 },
+    })),
+  },
+});
+
 export const inboxInvitedAnswering: InboxViewModel = ready({
   ...INVITED_DATA,
   chats: inbox([], 'group'),

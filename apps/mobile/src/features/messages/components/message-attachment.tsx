@@ -42,11 +42,12 @@ const UNDER: ViewStyle = { gap: space.x1 };
 /** A file in a message: its name, what it is and how large. A press saves it; nothing opens here. */
 function FileCard({
   file,
-  isOwn,
+  hasNote,
   onSave,
 }: {
   file: ChatAttachment;
-  isOwn: boolean;
+  /** Says what was checked of it: nothing, where nobody could. */
+  hasNote: boolean;
   /** Null while it is on its way: the device that sends it holds it already. */
   onSave: AttachmentAccess['onSaveFile'] | null;
 }): JSX.Element {
@@ -92,7 +93,7 @@ function FileCard({
       {card}
     </Pressable>
   );
-  if (isOwn) return button;
+  if (!hasNote) return button;
   return (
     <View style={UNDER}>
       {button}
@@ -126,7 +127,7 @@ export function MessageAttachment({
       <FileCard
         key={messageKey}
         file={attachment}
-        isOwn={isOwn}
+        hasNote={!isOwn && access.isPrivate?.(attachment.id) !== true}
         onSave={isSent ? access.onSaveFile : null}
       />
     );
@@ -138,7 +139,7 @@ export function MessageAttachment({
       clipKey={messageKey}
       attachment={attachment}
       local={local}
-      posterUrl={access.links[`${attachment.id}:poster`] ?? null}
+      posterUrl={local?.still?.uri ?? access.links[`${attachment.id}:poster`] ?? null}
       name={name}
       onAskVideo={access.onAskVideo}
       onBrokenPoster={() => {

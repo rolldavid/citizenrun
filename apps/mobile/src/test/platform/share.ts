@@ -1,5 +1,6 @@
 import type {
   IssuedFile,
+  OpenedFile,
   PreparedShare,
   ShareModule,
   ShareOutcome,
@@ -45,6 +46,8 @@ const state: {
   copies: boolean;
   /** The files handed to the person. */
   saved: IssuedFile[];
+  /** Those this device had opened itself. */
+  opened: OpenedFile[];
   saves: boolean;
   /** Office prepares waiting for resolvePending, oldest first. */
   pending: ((hasImage: boolean) => void)[];
@@ -56,6 +59,7 @@ const state: {
   copied: [],
   copies: true,
   saved: [],
+  opened: [],
   saves: true,
   pending: [],
 };
@@ -109,6 +113,11 @@ export const share: ShareModule = {
     state.saved.push(file);
     return Promise.resolve(state.saves ? 'saved' : 'failed');
   },
+  saveOpened: (file) => {
+    state.opened.push(file);
+    file.release();
+    return Promise.resolve(state.saves ? 'saved' : 'failed');
+  },
   release: (prepared) => {
     record('release', prepared.request);
   },
@@ -122,6 +131,7 @@ export const shareFake = {
     state.copies = copies;
   },
   saved: (): readonly IssuedFile[] => state.saved,
+  opened: (): readonly OpenedFile[] => state.opened,
   /** Whether the next files reach the person. */
   scriptSave: (saves: boolean): void => {
     state.saves = saves;
@@ -149,6 +159,7 @@ export const shareFake = {
     state.copied = [];
     state.copies = true;
     state.saved = [];
+    state.opened = [];
     state.saves = true;
     state.pending = [];
   },

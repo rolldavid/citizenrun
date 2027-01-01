@@ -10,7 +10,7 @@ import { queryClientFake } from '@/test/platform/query-client';
 import { uploadFake } from '@/test/platform/upload';
 
 import { createAttachmentUpload, fileTypeOf } from './attachment-upload';
-import type { AttachmentNotice, AttachmentUpload } from './attachment-upload';
+import type { AttachmentNotice, AttachmentUpload, AttachmentWay } from './attachment-upload';
 import { localFileOf, noteSent, releaseLocalFile } from './local-files';
 
 const UPLOADS = '/v1/uploads';
@@ -63,8 +63,8 @@ const releases = (): number =>
   uploadFake.calls.filter((call) => 'op' in call && call.op === 'release').length;
 const settle = (ms = 0): Promise<unknown> => vi.advanceTimersByTimeAsync(ms);
 
-function bar(isRoom = true): AttachmentUpload {
-  const attachment = createAttachmentUpload(isRoom);
+function bar(way: AttachmentWay = 'room'): AttachmentUpload {
+  const attachment = createAttachmentUpload(way);
   attachment.tell((notice) => {
     notices.push(notice);
   });
@@ -127,7 +127,7 @@ describe('what is chosen goes up while it stands in the bar', () => {
   });
 
   it('a photo between two people keeps its own kind of upload, a file does not', async () => {
-    const attachment = bar(false);
+    const attachment = bar('direct');
     attachment.take(photos(PHOTO));
     await settle();
     attachment.take(file());
@@ -325,5 +325,109 @@ describe('stopping, sending and leaving', () => {
     expect(attachment.get()).toBeNull();
     expect(releases()).toBe(1);
     expect(asked()).toEqual([]);
+  });
+});
+
+describe('what is chosen for a private chat', () => {
+  it('is made ready, and nothing of it is asked or sent', async () => {
+    const attachment = bar('private');
+    attachment.take(photos(PHOTO));
+    await settle();
+    // Written anew, as every photo is: without its place and its camera.
+    expect(uploadFake.calls.some((call) => 'op' in call && call.op === 'preparePhoto')).toBe(true);
+    expect(attachment.get()).toMatchObject({ kind: 'photo', status: 'ready', size: 2_000 });
+    expect(attachment.handOff('m1')).toBeNull();
+    expect(attachment.handOver('m1')).toMatchObject({ kind: 'photo', contentType: 'image/jpeg' });
+    expect(attachment.get()).toBeNull();
+    expect(stub.requests).toEqual([]);
+  });
+
+  it('may be a file of any type, also of one without a name for it', async () => {
+    const attachment = bar('private');
+    uploadFake.scriptPickFile(file({ name: 'setup.exe', mimeType: null }));
+    attachment.pick('file');
+    await settle();
+    expect(attachment.get()).toMatchObject({
+      status: 'ready',
+      contentType: 'application/octet-stream',
+    });
+    attachment.take(file({ name: 'plan.dwg', mimeType: 'image/vnd.dwg' }));
+    await settle();
+    expect(attachment.handOver('m2')).toMatchObject({ contentType: 'image/vnd.dwg' });
+    expect(stub.requests).toEqual([]);
+  });
+
+  it('is refused where it is too large, and waits for no connection', async () => {
+    queryClientFake.setOnline(false);
+    const attachment = bar('private');
+    attachment.take(file({ fileSize: 26 * 1024 * 1024 }));
+    await settle();
+    expect(attachment.get()).toMatchObject({ status: 'refused', problem: 'tooLarge' });
+    expect(attachment.handOver('m3')).toBeNull();
+    attachment.take(file());
+    await settle();
+    expect(attachment.get()).toMatchObject({ status: 'ready' });
+  });
+
+  it('has a name only where it is a file: that of a photo or a video tells its day', async () => {
+    const attachment = bar('private');
+    attachment.take(photos(PHOTO));
+    await settle();
+    expect(attachment.handOver('m4')).toMatchObject({ kind: 'photo', name: null });
+    attachment.take(photos(VIDEO));
+    await settle();
+    expect(attachment.handOver('m5')).toMatchObject({ kind: 'video', name: null });
+    attachment.take(file());
+    await settle();
+    expect(attachment.handOver('m6')).toMatchObject({ name: 'Meeting agenda.pdf' });
+  });
+
+  it('a video is emptied of what it tells, and has a still made here', async () => {
+    uploadFake.scriptStill({
+      kind: 'photo',
+      contentType: 'image/jpeg',
+      size: 900,
+      width: 320,
+      height: 180,
+      durationMs: null,
+      previewUri: 'fixture://still',
+    });
+    const attachment = bar('private');
+    attachment.take(photos(VIDEO));
+    await settle();
+    expect(uploadFake.calls).toContainEqual({ op: 'plainVideo', kind: 'video', size: null });
+    expect(attachment.handOver('m7')?.still).toEqual({ uri: 'fixture://still', size: 900 });
+    // An ordinary one is the server's to look at.
+    const other = bar('room');
+    const before = uploadFake.calls.length;
+    other.take(photos(VIDEO));
+    await settle();
+    const ops = uploadFake.calls.slice(before).map((call) => ('op' in call ? call.op : null));
+    expect(ops).not.toContain('plainVideo');
+    expect(ops).not.toContain('stillOf');
+  });
+
+  it('one that cannot be emptied is not sent as a video', async () => {
+    uploadFake.scriptVideoRejection('not_plain');
+    const attachment = bar('private');
+    attachment.take(photos(VIDEO));
+    await settle();
+    expect(attachment.get()).toMatchObject({ status: 'refused', problem: 'notPlain' });
+    expect(attachment.handOver('m8')).toBeNull();
+  });
+
+  it('leaves no copy of the picker behind, which an ordinary one does not touch', async () => {
+    const attachment = bar('private');
+    attachment.take(photos(PHOTO));
+    await settle();
+    attachment.takeOff();
+    const source = { previewUri: PHOTO.previewUri, withPicked: true };
+    expect(uploadFake.released()).toContainEqual(source);
+    const before = uploadFake.released().length;
+    const other = bar('room');
+    other.take(photos(PHOTO));
+    await settle();
+    other.takeOff();
+    expect(uploadFake.released().slice(before)).toContainEqual({ ...source, withPicked: false });
   });
 });

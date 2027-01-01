@@ -4,7 +4,7 @@ import type { NoSecret } from '@/lib/chats-passkey';
 import { Dialog } from '@/ui/components/dialog';
 import { Notice } from '@/ui/components/notice';
 
-import { shownFileName } from '../files';
+import { shownFileName } from '@/lib/private-files';
 
 import { NoSecretNotice } from './no-secret-notice';
 import { useSealedT } from './use-sealed-t';

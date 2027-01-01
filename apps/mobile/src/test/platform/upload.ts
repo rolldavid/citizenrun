@@ -10,6 +10,7 @@ import type {
   PickedPhoto,
   PickedVideo,
   PrepareOutcome,
+  PreparedFile,
   SendOutcome,
   SendProgress,
   UploadModule,
@@ -23,6 +24,8 @@ type UploadOp =
   | 'getCameraPermission'
   | 'requestCameraPermission'
   | 'prepareVideo'
+  | 'plainVideo'
+  | 'stillOf'
   | 'pickVideo'
   | 'pickFile';
 
@@ -57,7 +60,9 @@ const filePicks: PickFileOutcome[] = [];
 const sends: SendOutcome[] = [];
 const state: {
   prepare: PrepareOutcome | null;
+  still: PreparedFile | null;
   videoRejection: VideoRejection | null;
+  released: { previewUri: string; withPicked?: boolean }[];
   progress: readonly SendProgress[] | null;
   capabilities: UploadCapabilities;
   cameraPermission: PermissionState;
@@ -66,6 +71,8 @@ const state: {
   drop: FileDropOptions | null;
 } = {
   prepare: null,
+  still: null,
+  released: [],
   videoRejection: null,
   progress: null,
   capabilities: { ...DEFAULT_CAPABILITIES },
@@ -164,8 +171,9 @@ export const upload: UploadModule = {
     }
     return Promise.resolve(sends.shift() ?? { kind: 'sent', key: ticket.key });
   },
-  release: () => {
+  release: (items) => {
     calls.push({ op: 'release', kind: null, size: null });
+    state.released.push(...items);
   },
   get dropSupported() {
     return state.capabilities.dropSupported;
@@ -190,7 +198,12 @@ export const upload: UploadModule = {
     state.cameraPermission = state.cameraRequest;
     return Promise.resolve(state.cameraRequest);
   },
-  prepareVideo: (item, { onProgress, signal }) => {
+  stillOf: () => {
+    calls.push({ op: 'stillOf', kind: 'video', size: null });
+    return Promise.resolve(state.still);
+  },
+  prepareVideo: (item, { onProgress, signal, plain }) => {
+    if (plain === true) calls.push({ op: 'plainVideo', kind: item.kind, size: null });
     if (signal.aborted) {
       calls.push({ op: 'prepareVideo', kind: item.kind, size: null });
       return Promise.resolve({ kind: 'cancelled' });
@@ -212,6 +225,11 @@ export const upload: UploadModule = {
 
 export const uploadFake = {
   calls: calls as readonly UploadFakeCall[],
+  released: () => state.released as readonly { previewUri: string; withPicked?: boolean }[],
+  /** The still of every video until reset. */
+  scriptStill: (still: PreparedFile | null): void => {
+    state.still = still;
+  },
   /** Queues the answer of the next avatar pick; an empty queue answers cancelled. */
   scriptPick: (outcome: PickOutcome): void => {
     picks.push(outcome);
@@ -280,6 +298,8 @@ export const uploadFake = {
     filePicks.length = 0;
     sends.length = 0;
     state.prepare = null;
+    state.still = null;
+    state.released = [];
     state.videoRejection = null;
     state.progress = null;
     state.capabilities = { ...DEFAULT_CAPABILITIES };

@@ -261,6 +261,16 @@ describe('a room', () => {
     expect(screen.queryByTestId('messages.record')).toBeNull();
   });
 
+  it.each([fixtures.roomGroup, fixtures.roomSealed])(
+    'has no line on who reads a group under its title, case %#',
+    async (vm) => {
+      await draw(vm);
+      expect(screen.getByTestId('messages.room-title')).toBeTruthy();
+      expect(screen.queryByTestId('messages.audience')).toBeNull();
+      expect(screen.queryByTestId('messages.record')).toBeNull();
+    },
+  );
+
   it('draws red on nothing but what is destructive, and no word Send', async () => {
     const reds = new Set(
       [color.light, color.dark].flatMap(({ accent, danger, highlight }) =>

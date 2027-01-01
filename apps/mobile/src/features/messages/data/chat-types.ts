@@ -32,6 +32,8 @@ export type LocalAttachment = {
   width: number | null;
   height: number | null;
   durationMs: number | null;
+  /** Of a private video: made here, and drawn until it plays. */
+  still?: { uri: string; size: number };
 };
 
 /** `full`: the thing itself. `thumb` a smaller photo, `poster` the still of a video. */

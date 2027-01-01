@@ -14,7 +14,7 @@ import type * as threadList from '../components/thread-list';
 import * as groups from '../view-models/group.fixtures';
 import * as inboxes from '../view-models/inbox.fixtures';
 import * as rooms from '../view-models/room.fixtures';
-import type { RoomMember, RoomViewModel } from '../view-models/room.types';
+import type { RoomMember, RoomQuestion, RoomViewModel } from '../view-models/room.types';
 import * as threads from '../view-models/thread.fixtures';
 import type { ThreadReady, ThreadViewModel } from '../view-models/thread.types';
 
@@ -48,17 +48,22 @@ vi.mock('expo-image', () => ({ Image: (): ReactElement => <div /> }));
 
 const NOW = new Date('2026-11-16T17:00:00.000Z');
 
-async function draw(view: ReactElement): Promise<void> {
+const under = (view: ReactElement): ReactElement => (
+  <NowOverrideContext.Provider value={NOW}>{view}</NowOverrideContext.Provider>
+);
+/** Answers what draws something else in the same place. */
+async function draw(view: ReactElement): Promise<(next: ReactElement) => void> {
   cleanup();
   setViewport(390, 844);
-  renderWithProviders(
-    <NowOverrideContext.Provider value={NOW}>{view}</NowOverrideContext.Provider>,
-  );
+  const { rerender } = renderWithProviders(under(view));
   await act(async () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 50);
     });
   });
+  return (next) => {
+    rerender(under(next));
+  };
 }
 const text = (): string => document.body.textContent;
 const press = (id: string): void => {
@@ -358,6 +363,319 @@ describe('a private group', () => {
     await draw(<RoomScreenView vm={rooms.roomSealedReport} />);
     expect(text()).toContain('Report Neighbors for Cedar Bend?');
     expect(screen.getByTestId('sealed.report-confirm').textContent).toBe('Report and leave');
+  });
+
+  const asking = (question: Partial<RoomQuestion>, vm = rooms.roomAskComesIn): RoomViewModel => {
+    if (vm.status !== 'ready' || vm.data.access !== 'member' || !vm.data.question) {
+      throw new Error('asks nothing');
+    }
+    return { ...vm, data: { ...vm.data, question: { ...vm.data.question, ...question } } };
+  };
+  const said = (): (string | null)[] =>
+    ['asked', 'means', 'see', 'yes', 'no'].map(
+      (part) => screen.queryByTestId(`messages.question-${part}`)?.textContent ?? null,
+    );
+
+  it.each([
+    [
+      rooms.roomAskComesIn,
+      ['Let Sam Reed (@sam.reed) into this group?', 'They can read new messages.', null, 'Let in'],
+    ],
+    [
+      rooms.roomAskComeIn,
+      ['Let 3 people into this group?', 'They can read new messages.', 'See who', 'Let in'],
+    ],
+    [
+      rooms.roomAskComeInAndRole,
+      [
+        'Let 3 people into this group?',
+        'They can read new messages. Sam Reed (@sam.reed) becomes an admin as well.',
+        'See who',
+        'Let in',
+      ],
+    ],
+    [
+      rooms.roomAskAdmin,
+      [
+        'Make Sam Reed (@sam.reed) an admin?',
+        'Admins can invite and remove people.',
+        null,
+        'Make admin',
+      ],
+    ],
+    [
+      rooms.roomAskNoAdmin,
+      [
+        'Remove Sam Reed (@sam.reed) as admin?',
+        'They can no longer invite or remove people.',
+        null,
+        'Remove',
+      ],
+    ],
+    [
+      rooms.roomAskRoles,
+      [
+        'Change 2 roles in this group?',
+        'Admins can invite and remove people.',
+        'See who',
+        'Change',
+      ],
+    ],
+    [
+      rooms.roomAskGoes,
+      [
+        'Remove Sam Reed (@sam.reed) from this group?',
+        "They can't read new messages.",
+        null,
+        'Remove',
+      ],
+    ],
+  ])('asks about people and roles in the place of the field, case %#', async (vm, words) => {
+    await draw(<RoomScreenView vm={vm} />);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(said()).toEqual([...words, "Don't"]);
+  });
+
+  it.each([
+    [
+      rooms.roomAskLeads,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it.',
+      null,
+    ],
+    [
+      rooms.roomAskLeadsAndIn,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. Sam Reed (@sam.reed) comes in as well.',
+      null,
+    ],
+    [
+      rooms.roomAskLeadsAndMore,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. 3 more people come in. 3 roles change. 1 person is no longer in it.',
+      'See who',
+    ],
+    [
+      rooms.roomAskLeadsYou,
+      'Should you lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, you decide who is in it.',
+      null,
+    ],
+  ])('asks who leads, case %#', async (vm, question, means, see) => {
+    await draw(<RoomScreenView vm={vm} />);
+    expect(said()).toEqual([question, means, see, 'Yes', 'No']);
+  });
+
+  it.each([
+    [
+      rooms.roomAskBack,
+      'Go on, even if a device Sam Reed (@sam.reed) removed could read along again?',
+      null,
+      null,
+    ],
+    [
+      rooms.roomAskBackSeveral,
+      'Go on, even if devices 3 people removed could read along again?',
+      null,
+      'See who',
+    ],
+    [
+      rooms.roomAskBackYou,
+      'Go on, even if a device you removed could read along again?',
+      null,
+      'See which',
+    ],
+    [
+      rooms.roomAskMissing,
+      'Go on, even if a device of Sam Reed (@sam.reed) may be missing?',
+      null,
+      null,
+    ],
+    [rooms.roomAskMissingYou, 'Go on, even if one of your devices may be missing?', null, null],
+    [
+      rooms.roomAskMissingSeveral,
+      'Go on, even if devices of 3 people may be missing?',
+      null,
+      'See who',
+    ],
+    [
+      rooms.roomAskBackAndMissing,
+      'Go on, even if a device Sam Reed (@sam.reed) removed could read along again?',
+      null,
+      'See who',
+    ],
+    [
+      rooms.roomAskLeadsAndBack,
+      'Should Carol Wynn (@carol.wynn) lead this group?',
+      'Dana Okafor (@dana.okafor) leads it now. If you say yes, Carol Wynn decides who is in it. A device Sam Reed (@sam.reed) removed could read along again.',
+      null,
+    ],
+  ])(
+    'says that the devices of somebody are not as the group knew them, case %#',
+    async (vm, question, means, see) => {
+      await draw(<RoomScreenView vm={vm} />);
+      expect(said()).toEqual([question, means, see, 'Yes', 'No']);
+    },
+  );
+
+  it.each([
+    [rooms.roomAskMissingSeveral, [], ['@sam.reed', '@test_river', '@test_maximiliana_abc']],
+    [
+      rooms.roomAskBackAndMissing,
+      ['Removed devices', 'Devices may be missing'],
+      ['@sam.reed', '@test_river', '@test_viewer'],
+    ],
+  ])('lists the people whose devices are meant, case %#', async (vm, headings, handles) => {
+    await draw(<RoomScreenView vm={vm} />);
+    press('messages.question-see');
+    await vi.waitFor(() => {
+      expect(screen.getAllByTestId('messages.question-person')).toHaveLength(handles.length);
+    });
+    const textsOf = (id: string): (string | null)[] =>
+      screen.queryAllByTestId(id).map((one) => one.textContent);
+    expect(textsOf('messages.question-group')).toEqual(headings);
+    expect(textsOf('messages.question-device')).toEqual([]);
+    for (const [at, handle] of handles.entries()) {
+      expect(textsOf('messages.question-person')[at]).toContain(handle);
+    }
+  });
+
+  it('asks nothing where it cannot say what a yes would change', async () => {
+    await draw(<RoomScreenView vm={rooms.roomAskNothing} />);
+    expect(said()).toEqual([null, null, null, null, null]);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.getByTestId('messages.composer-closed').textContent).toBe(
+      "This chat can't be opened right now.",
+    );
+  });
+
+  it('names the devices that this device has names for', async () => {
+    await draw(<RoomScreenView vm={rooms.roomAskBackYou} />);
+    press('messages.question-see');
+    await vi.waitFor(() => {
+      expect(screen.getByTestId('messages.question-group').textContent).toBe('Removed devices');
+    });
+    expect(screen.getAllByTestId('messages.question-device').map((one) => one.textContent)).toEqual(
+      ['Old iPhone', 'Library computer'],
+    );
+  });
+
+  it('shows everybody a yes is about, group by group', async () => {
+    await draw(<RoomScreenView vm={rooms.roomAskLeadsAndMore} />);
+    press('messages.question-see');
+    await vi.waitFor(() => {
+      expect(
+        screen.getAllByTestId('messages.question-group').map((one) => one.textContent),
+      ).toEqual(['Come in', 'Admins', 'No longer admins', 'No longer in the group']);
+    });
+    const people = screen.getAllByTestId('messages.question-person').map((one) => one.textContent);
+    expect(people).toHaveLength(7);
+    expect(people[0]).toContain('@sam.reed');
+    expect(people[4]).toContain('Morgan Fixture');
+    expect(people[4]).toContain('@test_viewer · You');
+    expect(people[6]).toContain('Hidden person');
+  });
+
+  it('takes no press meant for the field, and answers what was on the screen', async () => {
+    const [onYes, onNo] = [vi.fn(), vi.fn()];
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    const later = (ms: number): void => {
+      vi.setSystemTime(Date.now() + ms);
+    };
+    try {
+      const drawNext = await draw(
+        <RoomScreenView vm={asking({ key: 'one', onYes, onNo }, rooms.roomAskComeIn)} />,
+      );
+      press('messages.question-yes');
+      expect(onYes).not.toHaveBeenCalled();
+      later(700);
+      press('messages.question-yes');
+      expect(onYes.mock.calls).toEqual([['one']]);
+      // Somebody more is to come in while the question is read: it begins again.
+      drawNext(
+        <RoomScreenView vm={asking({ key: 'two', onYes, onNo }, rooms.roomAskComeInMany)} />,
+      );
+      press('messages.question-yes');
+      press('messages.question-no');
+      expect(onYes).toHaveBeenCalledTimes(1);
+      expect(onNo).not.toHaveBeenCalled();
+      later(700);
+      press('messages.question-no');
+      expect(onNo.mock.calls).toEqual([['two']]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('leads back to the question after a no to who leads', async () => {
+    await draw(<RoomScreenView vm={rooms.roomUndecided} />);
+    expect(text()).toContain('New messages wait for your answer.');
+    expect(screen.getByTestId('messages.answer').textContent).toBe('Answer');
+  });
+
+  it.each([
+    [rooms.roomSealedLeaving, 'You are leaving this group.'],
+    [rooms.roomSealedLeft, 'You are leaving this group.'],
+    [
+      rooms.roomSealedNoRoom,
+      'This group has no room for this device right now. It opens here once there is.',
+    ],
+  ])('closes the field and says why, case %#', async (vm, words) => {
+    await draw(<RoomScreenView vm={vm} />);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.getByTestId('messages.composer-closed').textContent).toBe(words);
+  });
+
+  it('offers no second "Leave group" to somebody who has left', async () => {
+    await draw(<RoomScreenView vm={rooms.roomSealedLeft} />);
+    press('messages.menu');
+    expect(screen.queryByRole('menuitem', { name: 'Leave' })).toBeNull();
+    expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(0);
+  });
+
+  it('names nobody for an answered message that is not here', async () => {
+    await draw(<RoomScreenView vm={rooms.roomSealedReplyGone} />);
+    expect(text()).toContain('This message is not available.');
+  });
+
+  it('shows nothing of itself before the yes but its name, who invites and how many', async () => {
+    const onNotNow = vi.fn();
+    const { roomInvited: vm } = rooms;
+    if (vm.status !== 'ready' || vm.data.access !== 'invited') throw new Error('not invited');
+    await draw(<RoomScreenView vm={{ ...vm, data: { ...vm.data, onNotNow } }} />);
+    const words = screen.getByTestId('messages.invited-room').textContent;
+    for (const part of [
+      'Neighbors for Cedar Bend',
+      'Private group · 12 people',
+      'Invited by Dana Okafor (@dana.okafor)',
+      'You see new messages once you join.',
+    ]) {
+      expect(words).toContain(part);
+    }
+    expect(screen.getByTestId('messages.invited-join').textContent).toBe('Join');
+    press('messages.invited-not-now');
+    expect(onNotNow).toHaveBeenCalledTimes(1);
+    await draw(<RoomScreenView vm={rooms.roomInvitedFull} />);
+    expect(text()).toContain('This group is full right now.');
+  });
+
+  it('says who wants to leave, and shows the invited to those who lead alone', async () => {
+    await draw(<GroupSheet vm={groups.groupSealedLeaving} />);
+    expect(text()).toContain('Wants to leave');
+    expect(screen.queryAllByTestId('messages.sent-invitation').length).toBeGreaterThan(0);
+  });
+
+  it('shows a member nobody who is only invited', async () => {
+    await draw(<GroupSheet vm={groups.groupSealedMember} />);
+    expect(text()).toContain('Wants to leave');
+    expect(screen.queryByTestId('messages.sent-invitation')).toBeNull();
+  });
+
+  it('says when nobody new can be invited before tomorrow', async () => {
+    await draw(<GroupSheet vm={groups.groupSealedDayFull} />);
+    expect(screen.getByTestId('messages.day-full').textContent).toBe(
+      'You can invite 50 new people a day. Invite more tomorrow.',
+    );
   });
 
   it('offers to report one member, and only where the group is private', async () => {

@@ -23,6 +23,8 @@ export type ChosenPeople = {
   isFull: boolean;
   /** With them the group has as many people as it can. */
   groupIsFull?: boolean;
+  /** Nobody new can be invited before tomorrow. In a private group alone. */
+  dayIsFull?: boolean;
   onToggle: (userId: string) => void;
   /** Leaves out everybody who may not be invited. */
   onDropRefused: () => void;

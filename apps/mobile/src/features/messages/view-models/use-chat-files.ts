@@ -6,8 +6,9 @@ import type { PickFileOutcome, PickOutcome } from '@/platform/upload';
 
 import type {
   AttachmentNotice,
+  AttachmentWay,
   ChosenAttachment,
-  TakenAttachment,
+  AttachmentUpload,
 } from '../data/attachment-upload';
 import type { AttachmentLinkInput, ChatAttachmentKind } from '../data/chat-types';
 import { linkOf, saveAttachment, useAttachmentLinks } from '../data/use-attachment-links';
@@ -60,7 +61,7 @@ export function useChatPictures(onNotice: (notice: FilesNotice) => void): {
  * paste, and those of its messages.
  */
 export function useChatFiles(input: {
-  isRoom: boolean;
+  way: AttachmentWay;
   /** What may be sent here now. */
   kinds: readonly ChatAttachmentKind[];
   /** The chat is the page in front: it alone hears of files dropped on the window. */
@@ -75,18 +76,20 @@ export function useChatFiles(input: {
   onRetry: () => void;
   /** Stops what is on its way, or takes it off. */
   onTakeOff: () => void;
-  handOff: (messageKey: string) => TakenAttachment | null;
+  handOff: AttachmentUpload['handOff'];
+  handOver: AttachmentUpload['handOver'];
+  giveBack: AttachmentUpload['giveBack'];
   /** The messages on screen, whose pictures are needed. */
   onSeen: (entries: SeenEntries, visible: ReadonlySet<string>) => void;
   access: AttachmentAccess;
 } {
-  const { isRoom, kinds, inFront, onChoose, onNotice } = input;
+  const { way, kinds, inFront, onChoose, onNotice } = input;
   const latest = useRef({ kinds, onChoose });
   useEffect(() => {
     latest.current = { kinds, onChoose };
   });
   const { chosen, attachment } = useChatAttachment(
-    isRoom,
+    way,
     useCallback(
       (notice: AttachmentNotice) => {
         onNotice({ kind: 'attachment', notice });
@@ -142,6 +145,8 @@ export function useChatFiles(input: {
     onRetry: attachment.retry,
     onTakeOff: attachment.takeOff,
     handOff: attachment.handOff,
+    handOver: attachment.handOver,
+    giveBack: attachment.giveBack,
     onSeen,
     access,
   };

@@ -13,10 +13,13 @@ import type {
   ThisDevice,
   ThreadView,
 } from '@/lib/protected-chats';
+import type { FileOpening, FileView } from '@/lib/private-files';
 import type { Href } from '@/lib/view-models/common.types';
 
+import { withFile } from './sealed-files.build';
+import type { FileBinders } from './sealed-files.build';
 import { sharedHrefFor } from './thread.build';
-import type { ThreadMessage } from './thread.types';
+import type { LocalAttachment, ThreadMessage } from './thread.types';
 
 // SCR-messages-id for a private chat: the pure rules from the lines of this device to the thread.
 // No React, no clock, no wording, no router.
@@ -164,6 +167,16 @@ export type SealedBinders = {
   remove: (message: string) => void;
 };
 
+export type SealedFiles = {
+  /** Null for a message without one, and for one with several, which nothing here can draw. */
+  of: (message: string) => {
+    file: FileView;
+    opening: FileOpening;
+    local: LocalAttachment | null;
+  } | null;
+  bind: Pick<FileBinders, 'open' | 'stop'>;
+};
+
 type Input = {
   lines: readonly LineView[];
   conversationId: string;
@@ -174,6 +187,8 @@ type Input = {
   bind: SealedBinders;
   /** The other one of the two, by the name on the screen. */
   other: { id: string; name: string; onCompare: () => void } | null;
+  /** Null while photos and files are not part of private chats here. */
+  files?: SealedFiles | null;
 };
 
 function viewOf(
@@ -222,9 +237,11 @@ function textEntry(
   const { bind } = input;
   // Taken away by its author: here at once, elsewhere as soon as the server has the word of it.
   const removed = state === 'removed' || content === null || removal === 'waiting';
-  const body = removed ? null : wordsOf(content);
+  const file = removed ? null : (input.files?.of(message) ?? null);
+  const words = content?.t === 'text' && file !== null ? content.body : wordsOf(content);
+  const body = removed ? null : words;
   const page = !removed && content.t === 'shared' ? content : null;
-  const isUnreadable = !removed && body === null && page === null;
+  const isUnreadable = !removed && body === null && page === null && file === null;
   const isOutgoing = isOwn && !removed && state !== 'read' && state !== 'blocked';
   const sent = isOutgoing ? outgoingOf(state) : { local: null, standing: null };
   // Refused, or it goes no more by itself: the person sends it again or drops it.
@@ -233,37 +250,42 @@ function textEntry(
   // Nothing makes these words whole: they can only be dropped.
   const isBroken = state === 'refused' && line.refusal === 'malformed';
   const isNew = isOwn ? input.sentHere.has(message) : place !== null && hasJustCome;
-  return {
-    entry: {
-      ...NOTHING_TO_DO,
-      message: viewOf(line, input, body, removed),
-      ...(page === null
-        ? {}
-        : {
-            sharedPage: { kind: page.kind, id: page.id, title: page.title, slug: page.slug },
-            sharedHref: pageHref(page),
-          }),
-      local: sent.local === 'sending' ? 'pending' : sent.local,
-      failureCode: hasFailed ? refusalCode(line.refusal) : null,
-      enter: isNew && !hasFailed ? (isOwn ? 'sent' : 'incoming') : null,
-      onRetry:
-        (hasFailed && !isBroken) || mayBeUnread
-          ? () => {
-              bind.retry(message);
-            }
-          : null,
-      onDiscard: hasFailed
+  const entry: ThreadMessage = {
+    ...NOTHING_TO_DO,
+    message: viewOf(line, input, body, removed),
+    ...(page === null
+      ? {}
+      : {
+          sharedPage: { kind: page.kind, id: page.id, title: page.title, slug: page.slug },
+          sharedHref: pageHref(page),
+        }),
+    local: sent.local === 'sending' ? 'pending' : sent.local,
+    failureCode: hasFailed ? refusalCode(line.refusal) : null,
+    enter: isNew && !hasFailed ? (isOwn ? 'sent' : 'incoming') : null,
+    onRetry:
+      (hasFailed && !isBroken) || mayBeUnread
         ? () => {
-            bind.discard(message);
+            bind.retry(message);
           }
         : null,
-      onRemove:
-        isOwn && (place !== null || mayBeUnread) && !removed
-          ? () => {
-              bind.remove(message);
-            }
-          : null,
-    },
+    onDiscard: hasFailed
+      ? () => {
+          bind.discard(message);
+        }
+      : null,
+    onRemove:
+      isOwn && (place !== null || mayBeUnread) && !removed
+        ? () => {
+            bind.remove(message);
+          }
+        : null,
+  };
+  const { files } = input;
+  return {
+    entry:
+      file === null || files == null
+        ? entry
+        : withFile(entry, file.file, file.opening, file.local, { ...bind, ...files.bind }),
     standing: isUnreadable ? 'unreadable' : mayBeUnread ? 'maybeUnread' : sent.standing,
   };
 }

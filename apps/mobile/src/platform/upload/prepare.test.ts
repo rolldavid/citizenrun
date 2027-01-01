@@ -20,6 +20,8 @@ const lab = vi.hoisted(() => ({
   sizes: [] as number[],
   sizeOf: new Map<string, number>(),
   deleted: [] as string[],
+  bytesOf: new Map<string, Uint8Array>(),
+  closed: 0,
   released: [] as string[],
 }));
 
@@ -83,6 +85,23 @@ vi.mock('expo-file-system', () => {
     delete(): void {
       lab.deleted.push(this.uri);
     }
+    open() {
+      const bytes = lab.bytesOf.get(this.uri) ?? new Uint8Array(0);
+      let offset = 0;
+      return {
+        set offset(at: number) {
+          offset = at;
+        },
+        readBytes: (length: number) => Promise.resolve(bytes.slice(offset, offset + length)),
+        writeBytes: (part: Uint8Array) => {
+          bytes.set(part, offset);
+          return Promise.resolve();
+        },
+        close: () => {
+          lab.closed += 1;
+        },
+      };
+    }
   }
   return { File };
 });
@@ -116,6 +135,10 @@ vi.mock('react-native-compressor', () => ({
       comp.cancelled.push(id);
     },
   },
+  createVideoThumbnail: (uri: string): Promise<unknown> =>
+    uri === 'file:///cache/fixture-compressed.mp4'
+      ? Promise.resolve({ path: 'file:///cache/fixture-frame.jpeg', width: 720, height: 1280 })
+      : Promise.reject(new Error('fixture: no frame')),
   getVideoMetaData: (uri: string): Promise<unknown> => {
     const meta = comp.metaOf.get(uri);
     if (comp.metaFails || meta === undefined) {
@@ -125,7 +148,11 @@ vi.mock('react-native-compressor', () => ({
   },
 }));
 
-vi.mock('./web-media', () => ({ readVideoMetadata: vi.fn(), measureImage: vi.fn() }));
+vi.mock('./web-media', () => ({
+  readVideoMetadata: vi.fn(),
+  measureImage: vi.fn(),
+  drawFrame: vi.fn(() => Promise.resolve(null)),
+}));
 
 vi.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: vi.fn(),
@@ -185,6 +212,8 @@ beforeEach(() => {
   lab.sizes = [];
   lab.sizeOf.clear();
   lab.deleted = [];
+  lab.bytesOf.clear();
+  lab.closed = 0;
   lab.released = [];
 });
 
@@ -578,6 +607,75 @@ describe('preparePhoto on the web', () => {
   });
 });
 
+/** The smallest that can be read: one track of a picture, with a place beside it. */
+function toldVideo(): Uint8Array<ArrayBuffer> {
+  const box = (type: string, ...parts: number[][]): number[] => {
+    const body = parts.flat();
+    const length = body.length + 8;
+    return [0, 0, Math.floor(length / 256), length % 256, ...lettersOf(type), ...body];
+  };
+  const none = (count: number): number[] => Array.from({ length: count }, () => 0);
+  const table = box('stbl', box('stsd', none(8)));
+  const media = box('mdia', box('hdlr', none(8), lettersOf('vide'), none(12)), box('minf', table));
+  return new Uint8Array([
+    ...box('ftyp', lettersOf('isom')),
+    ...box('mdat', lettersOf('picture')),
+    ...box('moov', box('trak', media), box('udta', lettersOf(PLACE))),
+  ]);
+}
+const PLACE = '+40.7128-074.0060/';
+const lettersOf = (text: string): number[] => Array.from(text, (letter) => letter.charCodeAt(0));
+const wordsIn = (bytes: Uint8Array): string => String.fromCharCode(...bytes);
+
+describe('a video that no server will see', () => {
+  it('on phones what the compressor wrote is emptied in its place', async () => {
+    compressedAs(19_000_000);
+    const bytes = toldVideo();
+    lab.sizeOf.set(COMPRESSED, bytes.length);
+    lab.bytesOf.set(COMPRESSED, bytes);
+    const upload = await nativeUpload();
+    expect(wordsIn(bytes)).toContain(PLACE);
+    await expect(
+      upload.prepareVideo(CLIP, { ...videoOptions(), plain: true }),
+    ).resolves.toMatchObject({ kind: 'ready' });
+    expect(wordsIn(bytes)).not.toContain(PLACE);
+    expect(wordsIn(bytes)).toContain('picture');
+    expect(lab.closed).toBe(1);
+  });
+
+  it('on phones one that cannot be read is deleted and refused', async () => {
+    compressedAs(19_000_000);
+    lab.sizeOf.set(COMPRESSED, 40);
+    lab.bytesOf.set(COMPRESSED, new Uint8Array(40).fill(7));
+    const upload = await nativeUpload();
+    await expect(upload.prepareVideo(CLIP, { ...videoOptions(), plain: true })).resolves.toEqual({
+      kind: 'rejected',
+      reason: 'not_plain',
+    });
+    expect(lab.deleted).toEqual([COMPRESSED]);
+    expect(lab.closed).toBe(1);
+  });
+
+  it('on phones the picker’s copy goes where it is asked for, and nothing else of the person', async () => {
+    const upload = await nativeUpload();
+    const copy = 'file:///cache/ImagePicker/1.mov';
+    const own = 'file:///library/1.mov';
+    upload.release([{ previewUri: copy }, { previewUri: own, withPicked: true }]);
+    expect(lab.deleted).toEqual([]);
+    upload.release([{ previewUri: copy, withPicked: true }]);
+    expect(lab.deleted).toEqual([copy]);
+  });
+
+  it('on phones its still is drawn once more, and the first drawing goes', async () => {
+    const upload = await nativeUpload();
+    const still = await upload.stillOf({ previewUri: COMPRESSED });
+    expect(still).toMatchObject({ kind: 'photo', contentType: 'image/jpeg' });
+    expect(lab.deleted).toContain('file:///cache/fixture-frame.jpeg');
+    expect(still?.previewUri).not.toBe('file:///cache/fixture-frame.jpeg');
+    await expect(upload.stillOf({ previewUri: 'file:///cache/other.mp4' })).resolves.toBeNull();
+  });
+});
+
 describe('prepareVideo on phones', () => {
   it('a long clip is refused before compression', async () => {
     const upload = await nativeUpload();
@@ -764,6 +862,34 @@ describe('prepareVideo on the web', () => {
     expect(options.progress).toEqual([1]);
     expect(comp.compressCalls).toEqual([]);
     expect(webSource).not.toContain('react-native-compressor');
+  });
+
+  it('web: one that no server will see is another file of the same length', async () => {
+    const bytes = toldVideo();
+    const file = new File([bytes], 'IMG_20261230.mov', { type: 'video/quicktime' });
+    const upload = await webWith(file, WEB_CLIP.previewUri);
+    const made: Blob[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+      made.push(blob as Blob);
+      return 'blob:fixture/plain';
+    });
+    const plain = { ...videoOptions(), plain: true };
+    await expect(upload.prepareVideo(WEB_CLIP, plain)).resolves.toMatchObject({
+      kind: 'ready',
+      file: { previewUri: 'blob:fixture/plain', size: bytes.length, contentType: file.type },
+    });
+    const [blob] = made;
+    if (blob === undefined) throw new Error('no file was made');
+    expect(blob).not.toBeInstanceOf(File);
+    const after = new Uint8Array(await blob.arrayBuffer());
+    expect(after).toHaveLength(bytes.length);
+    expect(wordsIn(after)).not.toContain(PLACE);
+    expect(wordsIn(after)).toContain('picture');
+
+    const other = await webWith(new File(['nothing'], 'x', { type: 'video/mp4' }), 'blob:x');
+    await expect(other.prepareVideo({ ...WEB_CLIP, previewUri: 'blob:x' }, plain)).resolves.toEqual(
+      { kind: 'rejected', reason: 'not_plain' },
+    );
   });
 
   it('web limits', async () => {
