@@ -55,6 +55,11 @@ describe('the public documents', () => {
     }
   });
 
+  it('the privacy text names the setting for earlier activity as the app does', () => {
+    const text = DOCUMENTS.find(({ file }) => file === 'privacy.md')?.text;
+    expect(text).toContain(`Turn "${settings.privacy.personalize}" on or off.`);
+  });
+
   it('the privacy text says that a file was looked at by its kind, not that it is safe', () => {
     const text = DOCUMENTS.find(({ file }) => file === 'privacy.md')?.text;
     expect(text).toContain('It does not tell whether a file is safe to open');

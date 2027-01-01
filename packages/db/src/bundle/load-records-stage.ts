@@ -41,6 +41,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError } from './errors.ts';
 import { executiveActionKeyMatches } from './load-records-executive.ts';
+import { measurePartOf } from './load-records-effective.ts';
 import { localRecordsKeyMatches } from './load-records-local.ts';
 import type { KindBundleReader } from './reader.ts';
 
@@ -271,7 +272,8 @@ export type RecordsPartChoice = {
 /**
  * Step 2: the stats.files of the records bundle loaded last (by loaded_at, so the bundle a reload
  * undo made current is the reference; D-587). A parted file whose SHA-256 equals the one loaded is
- * skipped; every unparted file is staged.
+ * skipped; every unparted file is staged. A body or measure part that has live rows and that the
+ * manifest does not list is emptied: it counts as staged with no row and has no file to read.
  */
 export async function chooseRecordsParts(
   db: Db,
@@ -322,7 +324,45 @@ export async function chooseRecordsParts(
       }
     }
   }
+  const listed = new Set(manifest.files.map((file) => fileKey(file.name, file.part)));
+  for (const { name, part } of await liveRecordsParts(db)) {
+    const key = fileKey(name, part);
+    if (listed.has(key) || !recordsFilesOf(manifest.schema_revision).includes(name)) {
+      continue;
+    }
+    stagedParts.add(key);
+    (RECORDS_FILE_PART[name] === 'body' ? loadedBodies : loadedMeasureParts).add(part);
+  }
   return { files, stagedParts, loadedBodies, loadedMeasureParts };
+}
+
+/** The body and measure parts with a live row, per file; a retired measure is none. */
+async function liveRecordsParts(
+  db: Db,
+): Promise<{ readonly name: RecordsLoadFileName; readonly part: string }[]> {
+  const body = (name: RecordsLoadFileName) => sql`
+    select ${name}::text as name, b.source_key as part from record_bodies b
+    where exists (select 1 from ${sql.identifier(name)} x where x.body_id = b.id)`;
+  const measure = (name: RecordsLoadFileName) => sql`
+    select distinct ${name}::text, ${measurePartOf('m')} from ${sql.identifier(name)} x
+    join measures m on m.id = x.measure_id`;
+  // index: roll_calls_body, member_votes_roll_call, record_body_members_body, position_claims_body
+  return db.execute<{ name: RecordsLoadFileName; part: string }>(
+    sql`${body('roll_calls')}
+        union all
+        select 'member_votes', b.source_key from record_bodies b
+        where exists (select 1 from roll_calls r join member_votes v on v.roll_call_id = r.id
+                      where r.body_id = b.id)
+        union all ${body('record_body_members')}
+        union all ${body('position_claims')}
+        union all ${body('member_attendance')}
+        union all select distinct 'measures', ${measurePartOf('m')} from measures m
+                  where m.retired_at is null
+        union all ${measure('measure_versions')}
+        union all ${measure('measure_labels')}
+        union all ${measure('measure_sponsors')}`,
+    'objects',
+  );
 }
 
 export type RecordsStageReport = {

@@ -2,10 +2,10 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { isValidElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { officeRowClosing, officeRowLine } from '@citizenrun/shared/pages/office-row';
 
 import { OfficeTile } from '@/ui/components/office-tile';
 
-import { officeRowClosing, officeRowLine } from './office-row-parts';
 import { FIXTURE_NOW, OFFICE_FIXTURES } from './office-summary.fixtures';
 import { presentRowCard } from './present-row-card';
 

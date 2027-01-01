@@ -18,7 +18,7 @@ import { bytesOf, changeIn, idOf, textOf } from './bytes.ts';
 import { protectedOf } from './host.ts';
 import { countEntry } from './limits.ts';
 import type { Signed } from './limits.ts';
-import { deviceIdOf } from './own-device.ts';
+import { deviceIdOf, isNamed } from './own-device.ts';
 import { refused, refusedInChat, writeProtected } from './refusals.ts';
 import type {
   ProtectedDeviceList,
@@ -38,7 +38,7 @@ const personOf = (viewer: Viewer) => ({ accountId: viewer.userId, sessionId: vie
 /** The device this session belongs to, held; 403 device_not_active when there is none. */
 export async function requireDevice(tx: Tx, viewer: Viewer): Promise<ActiveDevice> {
   const device = await holdDeviceOfSession(tx, personOf(viewer));
-  if (device === null) {
+  if (device === null || !isNamed(viewer, device.id)) {
     throw new ApiError('device_not_active');
   }
   return device;
@@ -64,14 +64,15 @@ export async function readOwnDevices(deps: Deps, viewer: Viewer): Promise<Protec
     throw new ApiError('not_found');
   }
   const devices = await readDevices(deps.db, personOf(viewer));
-  const own = devices.find(({ isThis }) => isThis);
+  const isOwn = (device: string, isThis: boolean): boolean => isThis && isNamed(viewer, device);
+  const own = devices.find(({ device, isThis }) => isOwn(device, isThis));
   return {
     ...listAnswer(list),
     devices: devices.map(({ device, deviceClass, lastSeenOn, isThis }) => ({
       device,
       deviceClass,
       lastSeenOn,
-      isThis,
+      isThis: isOwn(device, isThis),
     })),
     packagesLeft:
       own === undefined ? 0 : await countPackages(deps.db, own.device, deps.clock.now()),

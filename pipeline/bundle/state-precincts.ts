@@ -3,6 +3,7 @@
 // VTDs once admitted, and mixed 2020/current keys within any county.
 import type { PrecinctMapEntry } from '../lib/data-files-precinct-maps.ts';
 import {
+  AZ_MAP,
   completeStatePrecinctMap,
   FL_BROWARD_MAP,
   ID_MAP,
@@ -10,6 +11,7 @@ import {
   KS_SEDGWICK_MAP,
   MI_MAP,
   MT_MAP,
+  NJ_MAP,
   OH_MAP,
   parseStatePrecinctKey,
   precinctMapLabel,
@@ -91,6 +93,22 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly StatePrecinctMapCheckSpec[] =
     expected_count: KS_SEDGWICK_MAP.count,
     expected_counties: KS_SEDGWICK_MAP.expectedCounties,
     counties: [...KS_SEDGWICK_MAP.counties],
+    replaces_2020_vtd: true,
+  },
+  {
+    state: AZ_MAP.state,
+    state_fips: AZ_MAP.stateFips,
+    expected_count: AZ_MAP.count,
+    expected_counties: AZ_MAP.counties,
+    replaces_2020_vtd: true,
+    parties: AZ_MAP.parties,
+  },
+  {
+    state: NJ_MAP.state,
+    state_fips: NJ_MAP.stateFips,
+    expected_count: NJ_MAP.count,
+    expected_counties: NJ_MAP.expectedCounties,
+    counties: [...NJ_MAP.counties],
     replaces_2020_vtd: true,
   },
 ];

@@ -10,11 +10,15 @@ import {
 } from '@citizenrun/shared';
 import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
+import { officeClosing } from '@citizenrun/shared/pages/office-closing';
+import {
+  officePayMaximum,
+  officeRowClosing,
+  officeRowPlace,
+} from '@citizenrun/shared/pages/office-row';
 
 import { closingPartText, closingRowText } from '@/ui/components/deadline-line';
 
-import { officeClosing } from './office-closing';
-import { officePayMaximum, officeRowClosing, officeRowPlace } from './office-row-parts';
 import { presentMapSheetOffice } from './present-map-sheet-office';
 import type { MapSheetOffice } from './present-map-sheet-office';
 

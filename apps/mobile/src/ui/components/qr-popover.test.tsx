@@ -9,7 +9,6 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { color, radius, size, space } from '@/ui/tokens';
-import { typography } from '@/ui/typography';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { QrPopover } from './qr-popover';
@@ -113,9 +112,13 @@ function draw(props: QrPopoverProps, options: RenderWithProvidersOptions = {}): 
   return screen.getByTestId(props.testID);
 }
 
-/** The column the popover holds: the code, the badges and the line. */
+/** The column the popover holds: the code, or what stands for it, and the badges. */
 function columnOf(surface: HTMLElement): HTMLElement {
-  const column = within(surface).getByText(STATES.open.text).parentElement;
+  const code =
+    within(surface).queryByTestId('probe.code') ??
+    within(surface).queryByRole('img') ??
+    within(surface).getByRole('progressbar');
+  const column = code.parentElement;
   if (column === null) {
     throw new Error('the popover holds no column');
   }
@@ -140,12 +143,9 @@ describe('QrPopover', () => {
         const column = columnOf(surface);
         expect(column.parentElement?.style.padding, name).toBe(`${String(space.x6)}px`);
         expect(column.style.alignItems, name).toBe('center');
-        expect(column.style.gap, name).toBe(`${String(space.x3)}px`);
-        // One line in the caption role, centered under the rest.
-        const line = within(surface).getByText(props.text);
-        expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
-        expect(line.style.textAlign, name).toBe('center');
-        expect(line.style.color, name).toBe(written(color[theme].text));
+        expect(column.style.gap, name).toBe(`${String(space.x4)}px`);
+        // What to do with a code is said to a screen reader alone.
+        expect(surface.textContent, name).not.toContain(props.label);
         // Under its button, their left edges in line, the gap of a popover between them.
         expect(surface.style.top, name).toBe(`${String(MIDDLE.y + MIDDLE.height + space.x2)}px`);
         expect(surface.style.left, name).toBe(`${String(MIDDLE.x)}px`);
@@ -164,7 +164,7 @@ describe('QrPopover', () => {
       expect(ALL[state].testID, state).toBe(`gallery.qr-popover-${state}`);
       expect(ALL[state].testID, state).toMatch(TEST_ID);
       expect(ALL[state].open, state).toBe(true);
-      expect(ALL[state].text, state).toBe(STATES.open.text);
+      expect(ALL[state].label, state).toBe(STATES.open.label);
     }
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -173,8 +173,8 @@ describe('QrPopover', () => {
   it('has a label and a role', () => {
     for (const state of STATE_NAMES) {
       const surface = draw(ALL[state]);
-      // A dialog named by its line.
-      expect(screen.getByRole('dialog', { name: ALL[state].text }), state).toBe(surface);
+      // A dialog named by what to do with the code.
+      expect(screen.getByRole('dialog', { name: ALL[state].label }), state).toBe(surface);
       expect(surface.getAttribute('data-testid'), state).toBe(ALL[state].testID);
       expect(screen.getByTestId(`${ALL[state].testID}-backdrop`), state).toBeDefined();
     }
@@ -195,7 +195,7 @@ describe('QrPopover', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('holds the code, the badges and the caption in order', () => {
+  it('holds the code and the badges in order', () => {
     const surface = draw({
       ...STATES.open,
       qr: <View testID="probe.code" />,
@@ -204,23 +204,12 @@ describe('QrPopover', () => {
     const column = columnOf(surface);
     const code = within(surface).getByTestId('probe.code');
     const badges = within(surface).getByTestId('probe.badges');
-    const line = within(surface).getByText(STATES.open.text);
-    expect([...column.children].map((child) => child.contains(code))).toEqual([true, false, false]);
-    expect(column.children[1]).toBe(badges);
-    expect(column.children[2]).toBe(line);
-    // The code stands 16 above the badges: 4 of its own and the column's 12. The line is 12 under them.
-    const holder = column.children[0];
-    expect(holder instanceof HTMLElement && holder.style.marginBottom).toBe(
-      `${String(space.x1)}px`,
-    );
-    expect(space.x1 + space.x3).toBe(space.x4);
+    expect([...column.children]).toEqual([code, badges]);
 
-    // Badges that draw nothing leave no place: the line stands 16 under the code.
+    // Badges that draw nothing leave no place under the code.
     const bare = draw(STATES.open);
     const bareColumn = columnOf(bare);
-    expect(bareColumn.children).toHaveLength(2);
-    expect(bareColumn.children[0]?.contains(within(bare).getByRole('img'))).toBe(true);
-    expect(bareColumn.children[1]).toBe(within(bare).getByText(STATES.open.text));
+    expect([...bareColumn.children]).toEqual([within(bare).getByRole('img')]);
     expect(within(bare).queryByRole('link')).toBeNull();
   });
 
@@ -242,10 +231,9 @@ describe('QrPopover', () => {
     const block = waiting.querySelector<HTMLElement>('[style*="height"]');
     expect(block?.style.height).toBe(`${String(size.qrCode)}px`);
     expect(block?.style.backgroundColor).toBe(written(color.light.skeleton));
-    // No code yet, and the line is already there.
+    // No code yet.
     expect(within(surface).queryByRole('img')).toBeNull();
     expect(surface.querySelector('svg')).toBeNull();
-    expect(within(surface).getByText(STATES.loading.text)).toBeDefined();
     expect(columnOf(surface).children[0]?.contains(waiting)).toBe(true);
   });
 

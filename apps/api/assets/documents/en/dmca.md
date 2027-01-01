@@ -1,5 +1,5 @@
 ---
-version: 2026-12-21
+version: 2026-12-31
 title: Copyright and DMCA notices
 description: How to send a copyright notice or a counter-notice, and what happens to accounts that infringe again and again.
 ---
@@ -21,7 +21,7 @@ Under 17 U.S.C. 512(c)(3), a notice must include:
 
 1. A physical or electronic signature of the copyright owner or of a person authorized to act for them.
 2. Identification of the copyrighted work claimed to be infringed.
-3. Identification of the material claimed to be infringing, with enough to locate it, such as the link to the post.
+3. Identification of the material claimed to be infringing, with enough to locate it, such as the link to the page it is on, or the chat it is in and when it was sent.
 4. Your contact information: your address, your telephone number and, if you have one, your email address.
 5. A statement that you believe in good faith that the use of the material is not authorized by the copyright owner, its agent or the law.
 6. A statement that the information in the notice is accurate and, under penalty of perjury, that you are authorized to act for the copyright owner.

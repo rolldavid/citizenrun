@@ -1,8 +1,7 @@
 // What a visitor's press is about, as the sign-up prompt words it.
 import type { CardContext } from '@citizenrun/cards';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
-
-import { officeRowClosing, officeRowPlace } from '@/ui/present/office-row-parts';
+import { officeRowClosing, officeRowPlace } from '@citizenrun/shared/pages/office-row';
 
 const BETWEEN = ' · ';
 

@@ -7,6 +7,7 @@
 
 export type PaCountyFormat =
   | 'electionware-summary'
+  | 'verity-cumulative'
   | 'dominion-summary'
   | 'gems-two-column'
   | 'clearvote-sovc'
@@ -607,6 +608,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     format: 'electionware-summary',
     url: 'https://www.beavercountypa.gov/getmedia/322131e1-9ca6-4bf7-9df5-e9034b59d5c1/Municipal-Election-Summary-Results-2025-11-26-25_Official_Final.pdf',
     host: 'www.beavercountypa.gov',
+    declaredWinners: true,
     supplement: {
       format: 'beaver-casting-of-lots',
       url: 'https://www.beavercountypa.gov/getmedia/a17df00b-77b8-488c-84e9-c5c4d173974a/2025-Municipal-Election-Casting-of-Lots-Results-Municipal-Offices-and-Judges-of-Election.pdf',
@@ -630,6 +632,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     format: 'electionware-summary',
     url: 'https://www.berkspa.gov/getmedia/5dff5091-5559-4134-959e-fb98c0fbce64/Official-Summary-11-4-2025.pdf',
     host: 'www.berkspa.gov',
+    declaredWinners: true,
     liveFetchEnabled: true,
   },
   {
@@ -754,10 +757,9 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     countyGeoid: '42045',
     countyName: 'Delaware',
     publisher: 'Delaware County Bureau of Elections',
-    format: 'clarity-json',
-    url: 'https://results.enr.clarityelections.com/PA/Delaware/125145/',
-    host: 'results.enr.clarityelections.com',
-    clarityElectionId: '125145',
+    format: 'verity-cumulative',
+    url: 'https://delcopa.gov/sites/default/files/2025-11/M2025-Write-in-votes-as-of-11-13-2025.pdf',
+    host: 'delcopa.gov',
     liveFetchEnabled: true,
   },
   {
@@ -868,6 +870,7 @@ export const PA_COUNTY_RESULT_SPECS: readonly PaCountySourceSpec[] = [
     format: 'electionware-summary',
     url: 'https://lebanoncountypa.gov/getmedia/47ec2638-d93c-411d-8b83-b1b2dd104db2/Election-Summary-V8.pdf',
     host: 'lebanoncountypa.gov',
+    declaredWinners: true,
     liveFetchEnabled: true,
   },
   {

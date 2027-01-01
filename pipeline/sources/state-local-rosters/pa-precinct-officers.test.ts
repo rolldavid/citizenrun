@@ -24,6 +24,7 @@ import {
   mergeLotsIntoContests,
   mergePaPrecinctOfficerRows,
   mergeWriteInContests,
+  municipalityKind,
   normalizeCountyPrecinctLabel,
   normalizeOfficerName,
   officersToDirectoryRows,
@@ -49,6 +50,7 @@ import {
   parsePhiladelphiaBoardWorkbook,
   parseSchuylkillWriteInWinnersLines,
   parseSullivanOcrText,
+  parseVerityCumulativeLines,
   parseWyomingTotalsLines,
   readLancasterBoardAgenda,
   readPaPrecinctOfficers,
@@ -338,7 +340,7 @@ describe('Five binding safety rules', () => {
 
     const res = resolvePaPrecinctContests(contests);
     expect(res.seated.map((s) => [s.precinctName, s.position, s.holder.full])).toEqual([
-      ['ALBANY', 'Majority Inspector', 'Morgan First'],
+      ['ALBANY ~T', 'Majority Inspector', 'Morgan First'],
       ['AMITY 1', 'Majority Inspector', 'Pat Ballot'],
     ]);
     expect(res.held.filter((h) => h.reason === 'tie')).toHaveLength(2);
@@ -608,8 +610,8 @@ describe('County and city format parsers', () => {
         s.holder.full,
       ]),
     ).toEqual([
-      ['BLAIN', 'Minority Inspector', 'Andrea Sample'],
-      ['HOWE', 'Judge of Elections', 'Pamela Sample'],
+      ['BLAIN ~B', 'Minority Inspector', 'Andrea Sample'],
+      ['HOWE ~T', 'Judge of Elections', 'Pamela Sample'],
     ]);
 
     const forestXlsx = await buildXlsxBuffer([
@@ -626,7 +628,7 @@ describe('County and city format parsers', () => {
       resolvePaPrecinctContests(forestContests).seated.map((s) => [s.precinctName, s.holder.full]),
     ).toEqual([
       ['BARNETT', 'Scott Sample'],
-      ['TIONESTA', 'Mona Sample'],
+      ['TIONESTA ~B', 'Mona Sample'],
     ]);
   });
 
@@ -991,22 +993,22 @@ describe('Live readers and s09-local placement', () => {
   });
 
   it('holds named write-in winners when unnamed write-in votes equal or exceed their tally', () => {
-    const berksSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Berks');
-    expect(berksSpec).toBeDefined();
-    if (berksSpec === undefined) return;
+    const adamsSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Adams');
+    expect(adamsSpec).toBeDefined();
+    if (adamsSpec === undefined) return;
     const contests = parseElectionwareSummaryLines(
       [
         'Summary Results Report',
         'OFFICIAL RESULTS',
         'November 4, 2025',
-        'Judge of Elections Albany Township',
+        'Judge of Elections Abbottstown Borough',
         'Vote For 1',
         'Write-In: Alex Sample 2 2 0 0',
         'Write-In Totals 42 42 0 0',
         'Not Assigned 40 40 0 0',
         'Contest Totals 42 42 0 0',
       ],
-      berksSpec,
+      adamsSpec,
     );
     expect(contests).toHaveLength(1);
     expect(contests[0]?.unresolvedWriteInVotes).toBe(40);
@@ -1025,5 +1027,437 @@ describe('Live readers and s09-local placement', () => {
     const freshYork = { unit_name: 'York County', name: 'New York Sample' };
     const merged = mergePaPrecinctOfficerRows([prevBerks, prevYork], [freshYork], [berksSpec.url]);
     expect(merged).toEqual([freshYork, prevBerks]);
+  });
+
+  it('accepts mixed-case Rep/Dem party marks without putting them into names and keeps write-in party null', () => {
+    const washSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Washington');
+    expect(washSpec).toBeDefined();
+    if (washSpec === undefined) return;
+
+    const contests = parseElectionwareSummaryLines(
+      [
+        'Summary Results Report',
+        'November 4, 2025',
+        'Judge of Elections Canton Township 1',
+        'Vote For 1',
+        'Rep Morgan Example 115 90 25 0',
+        'Dem Riley Example 84 60 24 0',
+        'Contest Totals 199 150 49 0',
+        'Inspector of Elections Canton Township 1',
+        'Vote For 1',
+        'Rep Write-In: Casey Fixture 6 6 0 0',
+        'Write-In: Dem Avery Fixture 4 4 0 0',
+        'Write-In: SCAT 9 9 0 0',
+        'Write-In Totals 19 19 0 0',
+        'Contest Totals 19 19 0 0',
+      ],
+      washSpec,
+    );
+    expect(contests).toHaveLength(2);
+    // Scattered votes do not count as unresolved unnamed write-ins.
+    expect(contests[1]?.unresolvedWriteInVotes).toBe(0);
+
+    const resolved = resolvePaPrecinctContests(contests);
+    expect(resolved.seated.map((s) => [s.role, s.holder.full, s.party, s.isWriteIn])).toEqual([
+      ['judge', 'Morgan Example', 'republican', false],
+      ['inspector', 'Casey Fixture', null, true],
+      ['inspector', 'Avery Fixture', null, true],
+    ]);
+    for (const s of resolved.seated) {
+      expect(s.holder.full).not.toMatch(/^(?:Rep|Dem)\s/u);
+    }
+    expect(normalizeOfficerName('Rep Jordan Sample')?.full).toBe('Jordan Sample');
+    expect(normalizeOfficerName('Dem Taylor Sample')?.full).toBe('Taylor Sample');
+  });
+
+  it('treats "General November 4, 2025" page header as noise without seating it or splitting contests', () => {
+    const tiogaSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Tioga');
+    expect(tiogaSpec).toBeDefined();
+    if (tiogaSpec === undefined) return;
+
+    const contests = parseElectionwareSummaryLines(
+      [
+        'General November 4, 2025',
+        'Judge of Elections Bloss Township',
+        'Vote For 1',
+        'General November 4, 2025 100 100 0 0',
+        'REP Quinn Sample 72 60 12 0',
+        'General November 4, 2025',
+        'Vote For 1',
+        'Write-In: Jordan Sample 3 3 0 0',
+        'Contest Totals 75 63 12 0',
+      ],
+      tiogaSpec,
+    );
+    expect(contests).toHaveLength(1);
+    const resolved = resolvePaPrecinctContests(contests);
+    expect(resolved.seated.map((s) => s.holder.full)).toEqual(['Quinn Sample']);
+  });
+
+  it('repairs Dauphin, Lycoming, Carbon, Clarion/Indiana/Montour, Bradford headings, broken write-ins, declaredWinners, and Delaware Verity format', () => {
+    expect(
+      parseBoardContestHeading(
+        'Judge of Elections Harrisburg 1-1 Click here for precincts results',
+      ),
+    ).toEqual({ role: 'judge', rawPrecinct: 'Harrisburg 1-1', precinctCode: null });
+
+    expect(
+      parseBoardContestHeading(
+        'Anthony Judge of Elections (Vote for 1), 649 registered voters turnout',
+      ),
+    ).toEqual({ role: 'judge', rawPrecinct: 'Anthony', precinctCode: null });
+
+    expect(parseBoardContestHeading('Lehighton Borough Judge of Elections (Vote for')).toEqual({
+      role: 'judge',
+      rawPrecinct: 'Lehighton Borough',
+      precinctCode: null,
+    });
+
+    // Word boundary after for/of/in preserves leading letters of Indiana, Forward, and Forest Hills.
+    expect(parseBoardContestHeading('Judge of Elections Indiana Borough 1')).toEqual({
+      role: 'judge',
+      rawPrecinct: 'Indiana Borough 1',
+      precinctCode: null,
+    });
+    expect(parseBoardContestHeading('Judge of Elections Forward Township')).toEqual({
+      role: 'judge',
+      rawPrecinct: 'Forward Township',
+      precinctCode: null,
+    });
+    expect(parseBoardContestHeading('Inspector of Elections Forest Hills 2')).toEqual({
+      role: 'inspector',
+      rawPrecinct: 'Forest Hills 2',
+      precinctCode: null,
+    });
+
+    // Bradford lone "4" leftover from "4 Year Term".
+    expect(parseBoardContestHeading('Athens Borough Judge of Elections 4')).toEqual({
+      role: 'judge',
+      rawPrecinct: 'Athens Borough',
+      precinctCode: null,
+    });
+
+    // Mercer broken multi-line write-in name + SCATTERED exclusion.
+    const mercerContests = parseElectionwareSummaryLines(
+      [
+        'Summary Results Report',
+        'November 4, 2025',
+        'Judge of Elections Hempfield Township',
+        'Vote For 1',
+        'Write-In: SAMANTHA 5 5 0 0',
+        'SAMPLETON',
+        'Write-In: SCATTERED 12 12 0 0',
+        'Write-In Totals 17 17 0 0',
+      ],
+      {
+        countyGeoid: '42085',
+        countyName: 'Mercer',
+        url: 'https://www.mercercountypa.gov/test.pdf',
+      },
+    );
+    expect(mercerContests[0]?.unresolvedWriteInVotes).toBe(0);
+    expect(resolvePaPrecinctContests(mercerContests).seated.map((s) => s.holder.full)).toEqual([
+      'Samantha Sampleton',
+    ]);
+
+    // Berks/Beaver/Lebanon declaredWinners: single write-in winner seats when fitting open seats,
+    // and reverts to standard floor when more write-ins appear than open seats.
+    const berksSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Berks');
+    const beaverSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Beaver');
+    const lebanonSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyName === 'Lebanon');
+    expect(berksSpec?.declaredWinners).toBe(true);
+    expect(beaverSpec?.declaredWinners).toBe(true);
+    expect(lebanonSpec?.declaredWinners).toBe(true);
+    if (berksSpec === undefined) return;
+
+    const berksFits = parseElectionwareSummaryLines(
+      [
+        'Judge of Elections Albany Township',
+        'Vote For 1',
+        'Write-In: Morgan Declared 1 1 0 0',
+        'Write-In Totals 8 8 0 0',
+        'Not Assigned 7 7 0 0',
+      ],
+      berksSpec,
+    );
+    expect(berksFits[0]?.declaredWinnersOnly).toBe(true);
+    expect(resolvePaPrecinctContests(berksFits).seated.map((s) => s.holder.full)).toEqual([
+      'Morgan Declared',
+    ]);
+
+    const berksOverflow = parseElectionwareSummaryLines(
+      [
+        'Judge of Elections Albany Township',
+        'Vote For 1',
+        'Write-In: Alpha Candidate 1 1 0 0',
+        'Write-In: Beta Candidate 1 1 0 0',
+      ],
+      berksSpec,
+    );
+    expect(berksOverflow[0]?.declaredWinnersOnly).toBe(false);
+    expect(resolvePaPrecinctContests(berksOverflow).seated).toHaveLength(0);
+
+    // Delaware County Hart Verity Cumulative Results with Aliases: ballot party kept, write-in `(W)` party dropped.
+    const delSpec = PA_COUNTY_RESULT_SPECS.find((s) => s.countyGeoid === '42045');
+    expect(delSpec?.format).toBe('verity-cumulative');
+    expect(delSpec?.host).toBe('delcopa.gov');
+    if (delSpec === undefined) return;
+    const verityContests = parseVerityCumulativeLines(
+      [
+        'Darby Bor 1-1 Judge of Elections - (Vote for 1)',
+        'Avery Ballot DEM 100 50.00% 40 20.00% 0 0.00% 140 70.00%',
+        '(1) Taylor Writein REP (W) 3 1.50% 1 0.50% 0 0.00% 4 2.00%',
+        'Cast Votes: 144 100.00% 41 100.00% 0 0.00% 185 100.00%',
+        'Unresolved write-in votes: 0',
+        'Darby Bor 1-1 Inspector of Elections - (Vote for 1)',
+        '(1) Jordan Writein DEM (W) 5 60.00% 2 40.00% 0 0.00% 7 100.00%',
+        'Unresolved write-in votes: 2',
+      ],
+      delSpec,
+    );
+    const verityResolved = resolvePaPrecinctContests(verityContests);
+    expect(verityResolved.seated.map((s) => [s.role, s.holder.full, s.party, s.isWriteIn])).toEqual(
+      [
+        ['judge', 'Avery Ballot', 'democratic', false],
+        ['inspector', 'Jordan Writein', null, true],
+      ],
+    );
+  });
+
+  it('enforces placement rules: municipality kind, ordinals, equal numbers, county label cleanup, and never two labels on one precinct', () => {
+    expect(municipalityKind('Butler Borough 1')).toBe('B');
+    expect(municipalityKind('Butler Township 1')).toBe('T');
+    expect(municipalityKind('Butler City 1')).toBe('C');
+    expect(municipalityKind('Butler 1')).toBeNull();
+
+    const units: BJurisdiction[] = [
+      {
+        source_key: 'tiger:county:42019',
+        state: 'PA',
+        name: 'Butler County',
+        kind: 'county',
+        parent_key: 'state:PA',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'tiger:county:42045',
+        state: 'PA',
+        name: 'Delaware County',
+        kind: 'county',
+        parent_key: 'state:PA',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'tiger:county:42075',
+        state: 'PA',
+        name: 'Lebanon County',
+        kind: 'county',
+        parent_key: 'state:PA',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+      {
+        source_key: 'tiger:county:42007',
+        state: 'PA',
+        name: 'Beaver County',
+        kind: 'county',
+        parent_key: 'state:PA',
+        census_active: true,
+        field_meta: {},
+      } as BJurisdiction,
+    ];
+
+    const mkRef = (
+      slug: string,
+      countyGeoid: string,
+      districtKey: string,
+      seats: number,
+    ): OfficeRefRow =>
+      ({
+        slug,
+        jurisdiction_key: `tiger:county:${countyGeoid}`,
+        jurisdiction_kind: 'county',
+        county_geoid: countyGeoid,
+        district_key: districtKey,
+        office_type_id: 'county-clerk',
+        seats,
+        origin: 's04-expand',
+      }) as OfficeRefRow;
+
+    const refs: OfficeRefRow[] = [
+      mkRef('pa-butler-judge-boro', '42019', 'precinct:PA:42019:000010', 1),
+      mkRef('pa-butler-judge-twp', '42019', 'precinct:PA:42019:000020', 1),
+      mkRef('pa-butler-judge-w3', '42019', 'precinct:PA:42019:000030', 1),
+      mkRef('pa-butler-judge-w4', '42019', 'precinct:PA:42019:000040', 1),
+      mkRef('pa-butler-judge-collide', '42019', 'precinct:PA:42019:000050', 1),
+      mkRef('pa-delaware-judge-darby-boro', '42045', 'precinct:PA:42045:000100', 1),
+      mkRef('pa-delaware-judge-darby-twp', '42045', 'precinct:PA:42045:000101', 1),
+      mkRef('pa-lebanon-judge-w3', '42075', 'precinct:PA:42075:000200', 1),
+      mkRef('pa-beaver-judge-ambridge-1', '42007', 'precinct:PA:42007:000300', 1),
+    ];
+
+    const records = new Map<
+      string,
+      Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key' | 'partisan'>>
+    >([
+      [
+        'pa-butler-judge-boro',
+        {
+          title: 'Butler County Judge of Elections, Precinct SLIPPERY ROCK (Borough)',
+          placeholder: false,
+          district_key: 'precinct:PA:42019:000010',
+        },
+      ],
+      [
+        'pa-butler-judge-twp',
+        {
+          title: 'Butler County Judge of Elections, Precinct SLIPPERY ROCK (Township)',
+          placeholder: false,
+          district_key: 'precinct:PA:42019:000020',
+        },
+      ],
+      [
+        'pa-butler-judge-w3',
+        {
+          title: 'Butler County Judge of Elections, Precinct BUTLER W 3 NORTH',
+          placeholder: false,
+          district_key: 'precinct:PA:42019:000030',
+        },
+      ],
+      [
+        'pa-butler-judge-w4',
+        {
+          title: 'Butler County Judge of Elections, Precinct BUTLER W 4',
+          placeholder: false,
+          district_key: 'precinct:PA:42019:000040',
+        },
+      ],
+      [
+        'pa-butler-judge-collide',
+        {
+          title: 'Butler County Judge of Elections, Precinct CENTER EASTERN',
+          placeholder: false,
+          district_key: 'precinct:PA:42019:000050',
+        },
+      ],
+      [
+        'pa-delaware-judge-darby-boro',
+        {
+          title: 'Delaware County Judge of Elections, Precinct DARBY (Borough) W 1 P 1',
+          placeholder: false,
+          district_key: 'precinct:PA:42045:000100',
+        },
+      ],
+      [
+        'pa-delaware-judge-darby-twp',
+        {
+          title: 'Delaware County Judge of Elections, Precinct DARBY (Township) W 1 P 1',
+          placeholder: false,
+          district_key: 'precinct:PA:42045:000101',
+        },
+      ],
+      [
+        'pa-lebanon-judge-w3',
+        {
+          title: 'Lebanon County Judge of Elections, Precinct LEBANON W 3',
+          placeholder: false,
+          district_key: 'precinct:PA:42075:000200',
+        },
+      ],
+      [
+        'pa-beaver-judge-ambridge-1',
+        {
+          title: 'Beaver County Judge of Elections, Precinct AMBRIDGE P 1',
+          placeholder: false,
+          district_key: 'precinct:PA:42007:000300',
+        },
+      ],
+    ]);
+
+    const mkHolder = (
+      unitName: string,
+      county: string,
+      seat: string,
+      first: string,
+      last: string,
+    ): DirectoryHolder =>
+      ({
+        directory: PA_PRECINCT_OFFICERS.key,
+        unit_name: unitName,
+        unit_kind: 'county',
+        unit_county: county,
+        office_title: 'Judge of Elections',
+        seat,
+        name: `${first} ${last}`,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        role: 'Judge of Elections',
+        roster_party: null,
+        read_on: '2026-12-31',
+        as_of: '2025-11-04',
+        source_url: 'https://example.gov/results.pdf',
+        quote: `${unitName} | Judge of Elections`,
+      }) as unknown as DirectoryHolder;
+
+    // 1. Municipality kind keeps Borough vs Township of same name apart.
+    const boroHolder = mkHolder('Butler County', 'Butler', 'SLIPPERY ROCK ~B', 'Alex', 'Boro');
+    const twpHolder = mkHolder('Butler County', 'Butler', 'SLIPPERY ROCK ~T', 'Blake', 'Twp');
+    // 2. Ordinals + direction abbreviations (`THIRD`, `NO` -> `3`, `NORTH`).
+    const ordHolder = mkHolder('Butler County', 'Butler', 'BUTLER THIRD WARD NO', 'Casey', 'Ord');
+    // 3. Equal numbers: `BUTLER WARD 5` must NOT match `BUTLER W 4`!
+    const wrongNumHolder = mkHolder('Butler County', 'Butler', 'BUTLER WARD 5', 'Drew', 'Wrongnum');
+    // 4. Two distinct labels (`CENTER EAST` and `CENTER`) both resolving to `CENTER EASTERN` must NEVER place either!
+    const collideA = mkHolder('Butler County', 'Butler', 'CENTER EAST', 'Ellis', 'CollideA');
+    const collideB = mkHolder('Butler County', 'Butler', 'CENTER', 'Finley', 'CollideB');
+    // 5. Delaware `BOR` -> borough `'B'`, separating Darby Borough from Darby Township.
+    const delawareHolder = mkHolder(
+      'Delaware County',
+      'Delaware',
+      'DARBY BOR 1 1',
+      'Gray',
+      'Delco',
+    );
+    // 6. Lebanon trailing precinct code (`LEBANON 3 WARD 03` -> `LEBANON 3`).
+    const lebanonHolder = mkHolder(
+      'Lebanon County',
+      'Lebanon',
+      'LEBANON 3RD WARD 03',
+      'Harper',
+      'Leb',
+    );
+    // 7. Beaver municipality number (`AMBRIDGE 2 1` -> `AMBRIDGE 1`).
+    const beaverHolder = mkHolder('Beaver County', 'Beaver', 'AMBRIDGE 2 1', 'Indigo', 'Beav');
+
+    const placed = paPrecinctBoardSeats({
+      rows: [
+        boroHolder,
+        twpHolder,
+        ordHolder,
+        wrongNumHolder,
+        collideA,
+        collideB,
+        delawareHolder,
+        lebanonHolder,
+        beaverHolder,
+      ],
+      units,
+      refs,
+      records,
+      today: '2026-12-31',
+    });
+
+    expect(placed.get(boroHolder)?.slug).toBe('pa-butler-judge-boro');
+    expect(placed.get(twpHolder)?.slug).toBe('pa-butler-judge-twp');
+    expect(placed.get(ordHolder)?.slug).toBe('pa-butler-judge-w3');
+    expect(placed.has(wrongNumHolder)).toBe(false);
+    expect(placed.has(collideA)).toBe(false);
+    expect(placed.has(collideB)).toBe(false);
+    expect(placed.get(delawareHolder)?.slug).toBe('pa-delaware-judge-darby-boro');
+    expect(placed.get(lebanonHolder)?.slug).toBe('pa-lebanon-judge-w3');
+    expect(placed.get(beaverHolder)?.slug).toBe('pa-beaver-judge-ambridge-1');
   });
 });

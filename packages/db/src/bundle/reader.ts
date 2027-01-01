@@ -6,7 +6,7 @@ import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
 import { BundleManifestSchema } from '@citizenrun/shared';
-import { KindManifestSchema } from '@citizenrun/shared/kinds';
+import { KIND_MANIFEST_MAX_BYTES, KindManifestSchema } from '@citizenrun/shared/kinds';
 import type { BundleManifest } from '@citizenrun/shared';
 import type { KindManifest } from '@citizenrun/shared/kinds';
 import {
@@ -43,7 +43,7 @@ export type KindBundleReader = BundleReader & {
 };
 
 export const MANIFEST_MAX_BYTES = 10_000_000; // PIPE-loader
-export const KIND_MANIFEST_MAX_BYTES = 1_000_000; // PIPE-money-loader, PIPE-records-loader
+export { KIND_MANIFEST_MAX_BYTES };
 
 /** Opens the object or file at a path relative to the root manifest's folder. */
 type Opener = (path: string) => Promise<NodeJS.ReadableStream>;
