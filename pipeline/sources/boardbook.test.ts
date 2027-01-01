@@ -7,6 +7,7 @@ import {
   BOARDBOOK_KEY,
   BOARDBOOK_PUBLIC_URL,
   BOARDBOOK_SOURCE,
+  DEFAULT_BOARDBOOK_MAX_BOARDS,
   KEYSTONE_AGENDA_KEY,
   KEYSTONE_AGENDA_ORIGIN,
   KEYSTONE_AGENDA_PUBLIC_URL,
@@ -14,23 +15,29 @@ import {
   SOURCE_IDS,
   boardBookBoardsForState,
   boardBookDownloadPdfUrl,
+  boardBookOrgIdOfUrl,
   boardBookOrgUrl,
   disambiguateBoardBookBoard,
   extractBoardBookBoardMembers,
   extractBoardBookDocumentViewerId,
+  extractBoardBookInlineMinutesText,
   extractBoardBookRegularMeetingSchedule,
   extractBoardBookVotes,
   extractKeystoneOathAndVacancySignals,
   isAllowedPortalUrl,
   isBlankMinutesVoteForm,
+  isBoardBookMaintenanceWindow,
   keystoneDownloadPdfUrl,
   keystoneOrgUrl,
   loadBoardBookBoards,
   loadKeystonePaBoards,
+  mergeBoardBookRows,
+  normalizeBoardBookMinutesText,
   parseBoardBookMeetingList,
   parseBoardBookOrganizationList,
   readBoardBookStateRosters,
   readKeystonePaSchoolBoards,
+  selectBoardBookRotatingSlice,
   type BoardBookBoard,
   type KeystonePaBoard,
 } from './boardbook.ts';
@@ -501,6 +508,473 @@ describe('boardbook public school board meeting portal reader', () => {
       expect(read.directory).toBe(KEYSTONE_AGENDA_KEY);
       expect(read.rows).toHaveLength(5);
       expect(read.rows.every((r) => r.directory === KEYSTONE_AGENDA_KEY)).toBe(true);
+    }
+  });
+
+  it('advances deterministic 60-board rotating slices across consecutive days and wraps cleanly', () => {
+    expect(DEFAULT_BOARDBOOK_MAX_BOARDS).toBe(60);
+
+    // 150 boards with maxBoards=60: day 0 -> 0..59, day 1 -> 60..119, day 2 -> 120..149 + 0..29.
+    const boards150 = Array.from({ length: 150 }, (_, idx) => idx);
+    const day0 = selectBoardBookRotatingSlice(boards150, 60, '1970-01-01');
+    const day1 = selectBoardBookRotatingSlice(boards150, 60, '1970-01-02');
+    const day2 = selectBoardBookRotatingSlice(boards150, 60, '1970-01-03');
+    const day3 = selectBoardBookRotatingSlice(boards150, 60, '1970-01-04');
+
+    expect(day0).toEqual(Array.from({ length: 60 }, (_, idx) => idx));
+    expect(day1).toEqual(Array.from({ length: 60 }, (_, idx) => 60 + idx));
+    expect(day2).toEqual([
+      ...Array.from({ length: 30 }, (_, idx) => 120 + idx),
+      ...Array.from({ length: 30 }, (_, idx) => idx),
+    ]);
+    expect(day3).toEqual(Array.from({ length: 60 }, (_, idx) => 30 + idx));
+
+    // Full Texas sweep (698 boards at 60/night): every single board is visited within 12 consecutive nights.
+    const txIndices = Array.from({ length: 698 }, (_, idx) => idx);
+    const visited = new Set<number>();
+    for (let day = 0; day < 12; day += 1) {
+      const date = new Date(Date.UTC(2026, 11, 31 + day)).toISOString().slice(0, 10);
+      const slice = selectBoardBookRotatingSlice(txIndices, 60, date);
+      expect(slice).toHaveLength(60);
+      for (const idx of slice) visited.add(idx);
+    }
+    expect(visited.size).toBe(698);
+
+    // Small states (<= 60 boards) return all boards without truncation.
+    const small = Array.from({ length: 14 }, (_, idx) => idx);
+    expect(selectBoardBookRotatingSlice(small, 60, '2026-12-31')).toEqual(small);
+  });
+
+  it('merges a partial rotated BoardBook slice with prior rows without dropping unvisited boards', async () => {
+    expect(
+      boardBookOrgIdOfUrl('https://meetings.boardbook.org/Documents/DownloadPDF/555?org=2001'),
+    ).toBe('2001');
+    expect(
+      boardBookOrgIdOfUrl('https://meetings.boardbook.org/Public/DownloadMinutes/2002?meeting=9'),
+    ).toBe('2002');
+
+    const boards: readonly BoardBookBoard[] = [
+      {
+        orgId: '2001',
+        portalName: 'Cedar Creek ISD',
+        state: 'TX',
+        unitKey: 'census:480001',
+        unitName: 'Cedar Creek Independent School District',
+        seats: 5,
+      },
+      {
+        orgId: '2002',
+        portalName: 'Oak Ridge ISD',
+        state: 'TX',
+        unitKey: 'census:480002',
+        unitName: 'Oak Ridge Independent School District',
+        seats: 5,
+      },
+      {
+        orgId: '2003',
+        portalName: 'Pine Valley ISD',
+        state: 'TX',
+        unitKey: 'census:480003',
+        unitName: 'Pine Valley Independent School District',
+        seats: 5,
+      },
+    ];
+
+    const routes: Record<string, { readonly body: string }> = {};
+    const textByPdf = new Map<string, string>();
+    const makeBoardFixture = (orgId: string, docId: string, district: string, members: string) => {
+      const orgUrl = boardBookOrgUrl(orgId);
+      const minUrl = `https://meetings.boardbook.org/Public/Minutes/${orgId}?meeting=100`;
+      const pdfUrl = boardBookDownloadPdfUrl(docId, orgId);
+      routes[orgUrl] = {
+        body: `<table><tr><td>November 18, 2026 Regular Meeting</td><td><a href="${minUrl}">Minutes</a></td></tr></table>`,
+      };
+      routes[minUrl] = {
+        body: `<input type="hidden" name="DocumentViewerDocumentID" value="${docId}" />`,
+      };
+      routes[pdfUrl] = { body: pdfUrl };
+      textByPdf.set(
+        pdfUrl,
+        `${district} Board of Trustees\nMinutes of November 18, 2026\nPresent: ${members}`,
+      );
+    };
+
+    makeBoardFixture(
+      '2001',
+      '1001',
+      'Cedar Creek Independent School District',
+      'Avery Vance, Jordan Mercer',
+    );
+    makeBoardFixture(
+      '2002',
+      '1002',
+      'Oak Ridge Independent School District',
+      'Elena Brooks, Devon Caldwell',
+    );
+    makeBoardFixture(
+      '2003',
+      '1003',
+      'Pine Valley Independent School District',
+      'Nadia Okafor, Casey Lin',
+    );
+
+    const bucket = createMemoryBucket();
+    const fetchedUrls: string[] = [];
+    const baseFetcher = makeStreamingFetcher(bucket, routes);
+    const fetcher: Fetcher = {
+      ...baseFetcher,
+      stream(req, consume) {
+        fetchedUrls.push(req.url);
+        return baseFetcher.stream(req, consume);
+      },
+    };
+
+    // Day 0 (epochDay=0): maxBoards=2 -> visits boards 0 and 1 (2001 and 2002).
+    const ctxDay0 = fixtureContext({ bucket, fetcher, now: new Date('1970-01-01T12:00:00Z') });
+    const day0Read = await readBoardBookStateRosters(
+      ctxDay0,
+      'TX',
+      boards.map((b) => ({ source_key: b.unitKey, state: 'TX', name: b.unitName })),
+      {
+        boards,
+        maxBoards: 2,
+        paceMs: 0,
+        extractPdfText: (bytes) =>
+          Promise.resolve(textByPdf.get(Buffer.from(bytes).toString('utf8')) ?? ''),
+      },
+    );
+    expect(day0Read?.kind).toBe('ok');
+    const day0Rows = day0Read?.kind === 'ok' ? day0Read.rows : [];
+    expect(day0Rows.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`).sort()).toEqual([
+      'Cedar Creek Independent School District:Avery Vance',
+      'Cedar Creek Independent School District:Jordan Mercer',
+      'Oak Ridge Independent School District:Devon Caldwell',
+      'Oak Ridge Independent School District:Elena Brooks',
+    ]);
+
+    // Update board 2001's trustee list before Day 1.
+    // Day 1 (epochDay=1): offset = (1 * 2) % 3 = 2 -> wraps cleanly to boards 2 (2003) and 0 (2001).
+    // Board 2002 is NOT visited on Day 1 and MUST retain its prior officeholders!
+    textByPdf.set(
+      boardBookDownloadPdfUrl('1001', '2001'),
+      `Cedar Creek Independent School District Board of Trustees\nMinutes of December 16, 2026\nPresent: Avery Vance, Morgan Ellis`,
+    );
+    fetchedUrls.length = 0;
+    const ctxDay1 = fixtureContext({ bucket, fetcher, now: new Date('1970-01-02T12:00:00Z') });
+    const day1Read = await readBoardBookStateRosters(
+      ctxDay1,
+      'TX',
+      boards.map((b) => ({ source_key: b.unitKey, state: 'TX', name: b.unitName })),
+      {
+        boards,
+        maxBoards: 2,
+        priorRows: day0Rows,
+        paceMs: 0,
+        extractPdfText: (bytes) =>
+          Promise.resolve(textByPdf.get(Buffer.from(bytes).toString('utf8')) ?? ''),
+      },
+    );
+
+    // Day 1 must only fetch orgs 2003 and 2001 — never 2002.
+    expect(fetchedUrls.some((u) => u.includes('/2003'))).toBe(true);
+    expect(fetchedUrls.some((u) => u.includes('/2001'))).toBe(true);
+    expect(fetchedUrls.some((u) => u.includes('/2002'))).toBe(false);
+
+    expect(day1Read?.kind).toBe('ok');
+    const day1Rows = day1Read?.kind === 'ok' ? day1Read.rows : [];
+    expect(day1Rows.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`).sort()).toEqual([
+      // Board 2001 updated: Jordan Mercer replaced by Morgan Ellis.
+      'Cedar Creek Independent School District:Avery Vance',
+      'Cedar Creek Independent School District:Morgan Ellis',
+      // Board 2002 unvisited: preserved completely intact!
+      'Oak Ridge Independent School District:Devon Caldwell',
+      'Oak Ridge Independent School District:Elena Brooks',
+      // Board 2003 newly visited: added!
+      'Pine Valley Independent School District:Casey Lin',
+      'Pine Valley Independent School District:Nadia Okafor',
+    ]);
+
+    // Pure merge helper preserves prior rows when freshRows is empty.
+    expect(mergeBoardBookRows(day1Rows, [])).toHaveLength(6);
+  });
+
+  it('extracts NewDocumentViewerDocumentID (id/name), parses Present/Absent while excluding staff, and reads inline HTML text minutes', async () => {
+    // Live BoardBook viewer markup uses id="NewDocumentViewerDocumentID".
+    expect(
+      extractBoardBookDocumentViewerId(
+        '<div class="viewer"><input type="hidden" id="NewDocumentViewerDocumentID" value="942105" /></div>',
+      ),
+    ).toBe('942105');
+    expect(
+      extractBoardBookDocumentViewerId(
+        '<input value="778899" type="hidden" id="NewDocumentViewerDocumentID">',
+      ),
+    ).toBe('778899');
+    expect(
+      extractBoardBookDocumentViewerId(
+        '<input type="hidden" name="NewDocumentViewerDocumentID" value="334455" />',
+      ),
+    ).toBe('334455');
+    expect(
+      extractBoardBookDocumentViewerId(
+        '<script>var NewDocumentViewerDocumentID = "661122";</script>',
+      ),
+    ).toBe('661122');
+
+    // Present/Absent lines that mix staff (Superintendent, Board Attorney, Recording Secretary)
+    // must seat only trustees (both present and absent) and exclude all staff.
+    const mixedRollCallText = [
+      'Sample Prairie Independent School District — Board of Trustees',
+      'Minutes of November 18, 2026',
+      'Present:',
+      'Avery Vance, President',
+      'Jordan Mercer, Vice President',
+      'Elena Brooks, Secretary',
+      'Devon Caldwell, Member',
+      'Samira Patel, Superintendent',
+      'Liam Hargrove, Board Attorney',
+      'Tessa Whitfield, Recording Secretary',
+      '',
+      'Absent:',
+      'Nadia Okafor',
+    ].join('\n');
+
+    const normalized = normalizeBoardBookMinutesText(mixedRollCallText);
+    expect(normalized).not.toContain('Samira Patel');
+    expect(normalized).not.toContain('Liam Hargrove');
+    expect(normalized).not.toContain('Tessa Whitfield');
+
+    const board: BoardBookBoard = {
+      orgId: '3101',
+      portalName: 'Sample Prairie ISD',
+      state: 'TX',
+      unitKey: 'census:483101',
+      unitName: 'Sample Prairie Independent School District',
+      seats: 5,
+    };
+
+    const bucket = createMemoryBucket();
+    const orgUrl = boardBookOrgUrl('3101');
+    const minUrl = 'https://meetings.boardbook.org/Public/Minutes/3101?meeting=9001';
+    const pdfUrl = boardBookDownloadPdfUrl('942105', '3101');
+
+    const fetcher = makeStreamingFetcher(bucket, {
+      [orgUrl]: {
+        body: `<table><tr><td>November 18, 2026 Regular Board Meeting</td><td><a href="${minUrl}">Minutes</a></td></tr></table>`,
+      },
+      [minUrl]: {
+        body: `<html><body><input type="hidden" id="NewDocumentViewerDocumentID" value="942105"></body></html>`,
+      },
+      [pdfUrl]: { body: 'PDF_PLACEHOLDER' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-30T12:00:00Z') });
+    const pdfRead = await readBoardBookStateRosters(
+      ctx,
+      'TX',
+      [{ source_key: board.unitKey, state: 'TX', name: board.unitName }],
+      {
+        boards: [board],
+        paceMs: 0,
+        extractPdfText: () => Promise.resolve(mixedRollCallText),
+      },
+    );
+    expect(pdfRead?.kind).toBe('ok');
+    if (pdfRead?.kind === 'ok') {
+      expect(pdfRead.rows.map((r) => r.holder?.full).sort()).toEqual([
+        'Avery Vance',
+        'Devon Caldwell',
+        'Elena Brooks',
+        'Jordan Mercer',
+        'Nadia Okafor',
+      ]);
+      expect(pdfRead.rows.some((r) => r.holder?.full === 'Samira Patel')).toBe(false);
+      expect(pdfRead.rows.some((r) => r.holder?.full === 'Liam Hargrove')).toBe(false);
+      expect(pdfRead.rows.some((r) => r.holder?.full === 'Tessa Whitfield')).toBe(false);
+    }
+
+    // Inline HTML text minutes fallback (no DocumentViewerDocumentID / no separate PDF file).
+    const inlineHtml = `
+      <html>
+        <body>
+          <nav>BoardBook Navigation Menu</nav>
+          <div class="minutes-content">
+            <h2>Sample Inline Independent School District Board of Trustees</h2>
+            <p>Regular Meeting Minutes — November 18, 2026</p>
+            <p>Present: Morgan Ellis, President; Casey Lin, Vice President; Taylor Brooks; Riley Quinn, Superintendent</p>
+            <p>Absent: Harper Shaw</p>
+          </div>
+        </body>
+      </html>
+    `;
+    const extractedInline = extractBoardBookInlineMinutesText(inlineHtml);
+    expect(extractedInline).not.toBeNull();
+    expect(extractedInline).toContain('Morgan Ellis');
+
+    const inlineBoard: BoardBookBoard = {
+      orgId: '3102',
+      portalName: 'Sample Inline ISD',
+      state: 'TX',
+      unitKey: 'census:483102',
+      unitName: 'Sample Inline Independent School District',
+      seats: 5,
+    };
+    const inlineOrgUrl = boardBookOrgUrl('3102');
+    const inlineMinUrl = 'https://meetings.boardbook.org/Public/Minutes/3102?meeting=9002';
+    const inlineFetcher = makeStreamingFetcher(bucket, {
+      [inlineOrgUrl]: {
+        body: `<table><tr><td>November 18, 2026 Regular Meeting</td><td><a href="${inlineMinUrl}">Minutes</a></td></tr></table>`,
+      },
+      [inlineMinUrl]: { body: inlineHtml },
+    });
+    const inlineCtx = fixtureContext({
+      bucket,
+      fetcher: inlineFetcher,
+      now: new Date('2026-12-30T12:00:00Z'),
+    });
+    const inlineRead = await readBoardBookStateRosters(
+      inlineCtx,
+      'TX',
+      [{ source_key: inlineBoard.unitKey, state: 'TX', name: inlineBoard.unitName }],
+      { boards: [inlineBoard], paceMs: 0 },
+    );
+    expect(inlineRead?.kind).toBe('ok');
+    if (inlineRead?.kind === 'ok') {
+      expect(inlineRead.rows.map((r) => r.holder?.full).sort()).toEqual([
+        'Casey Lin',
+        'Harper Shaw',
+        'Morgan Ellis',
+        'Taylor Brooks',
+      ]);
+      expect(inlineRead.rows.some((r) => r.holder?.full === 'Riley Quinn')).toBe(false);
+    }
+  });
+
+  it('skips BoardBook fetches during 06:00-11:00 UTC maintenance window preserving stored rows and alarms on >50 zero-extraction minutes pages', async () => {
+    expect(isBoardBookMaintenanceWindow(new Date('2026-12-31T05:59:59Z'))).toBe(false);
+    expect(isBoardBookMaintenanceWindow(new Date('2026-12-31T06:00:00Z'))).toBe(true);
+    expect(isBoardBookMaintenanceWindow(new Date('2026-12-31T08:30:00Z'))).toBe(true);
+    expect(isBoardBookMaintenanceWindow(new Date('2026-12-31T10:59:59Z'))).toBe(true);
+    expect(isBoardBookMaintenanceWindow(new Date('2026-12-31T11:00:00Z'))).toBe(false);
+
+    const bucket = createMemoryBucket();
+    const fetchedDuringMaintenance: string[] = [];
+    const baseFetcher = makeStreamingFetcher(bucket, {});
+    const maintenanceFetcher: Fetcher = {
+      ...baseFetcher,
+      stream(req, consume) {
+        fetchedDuringMaintenance.push(req.url);
+        return baseFetcher.stream(req, consume);
+      },
+    };
+    const priorRow = {
+      directory: BOARDBOOK_KEY,
+      unit: {
+        state: 'TX',
+        kind: 'school_district' as const,
+        name: 'Cedar Creek Independent School District',
+        county: null,
+      },
+      officeTitle: 'Board of Education Member',
+      bodyName: 'Board of Education',
+      seat: null,
+      holder: {
+        full: 'Avery Vance',
+        first: 'Avery',
+        middle: null,
+        last: 'Vance',
+        suffix: null,
+        nickname: null,
+      },
+      role: 'President',
+      party: null,
+      termStart: null,
+      termEnd: null,
+      termYears: null,
+      staggered: null,
+      selection: 'elected' as const,
+      electionMonth: null,
+      electionYears: [],
+      seatsByYear: null,
+      electionMethod: null,
+      electedFrom: null,
+      formOfGovernment: null,
+      bodySize: null,
+      meetingSchedule: null,
+      unitSite: null,
+      bodyPage: null,
+      officePage: null,
+      sourceUrl: boardBookDownloadPdfUrl('1001', '2001'),
+      quote: 'Present: Avery Vance',
+      readOn: '2026-12-30',
+      asOf: '2026-11-18',
+    };
+
+    const maintCtx = fixtureContext({
+      bucket,
+      fetcher: maintenanceFetcher,
+      now: new Date('2026-12-31T08:30:00Z'),
+    });
+    const maintRead = await readBoardBookStateRosters(
+      maintCtx,
+      'TX',
+      [
+        {
+          source_key: 'census:480001',
+          state: 'TX',
+          name: 'Cedar Creek Independent School District',
+        },
+      ],
+      { priorRows: [priorRow], paceMs: 0 },
+    );
+    expect(fetchedDuringMaintenance).toEqual([]);
+    expect(maintRead?.kind).toBe('ok');
+    if (maintRead?.kind === 'ok') {
+      expect(maintRead.rows.map((r) => r.holder?.full)).toEqual(['Avery Vance']);
+    }
+
+    // Zero-extraction alarm: opening 51 minutes pages with 0 document/text extractions emits warning & unreadLines alarm.
+    const routes: Record<string, { readonly body: string }> = {};
+    const boards51: BoardBookBoard[] = [];
+    for (let i = 1; i <= 51; i += 1) {
+      const orgId = String(5000 + i);
+      const minUrl = `https://meetings.boardbook.org/Public/Minutes/${orgId}?meeting=${String(i)}`;
+      routes[boardBookOrgUrl(orgId)] = {
+        body: `<table><tr><td>November 18, 2026 Regular Meeting</td><td><a href="${minUrl}">Minutes</a></td></tr></table>`,
+      };
+      // Empty shell page with neither DocumentViewerDocumentID nor inline minutes text.
+      routes[minUrl] = { body: '<html><body><div id="loading">Loading...</div></body></html>' };
+      boards51.push({
+        orgId,
+        portalName: `Sample District ${String(i)}`,
+        state: 'TX',
+        unitKey: `census:${String(485000 + i)}`,
+        unitName: `Sample District ${String(i)} Independent School District`,
+        seats: 5,
+      });
+    }
+    const warnings: string[] = [];
+    const alarmCtx = fixtureContext({
+      bucket,
+      fetcher: makeStreamingFetcher(bucket, routes),
+      now: new Date('2026-12-31T12:00:00Z'),
+    });
+    const origWarn = alarmCtx.log.warn.bind(alarmCtx.log);
+    alarmCtx.log.warn = (event, fields) => {
+      warnings.push(event);
+      origWarn(event, fields);
+    };
+    const alarmRead = await readBoardBookStateRosters(
+      alarmCtx,
+      'TX',
+      boards51.map((b) => ({ source_key: b.unitKey, state: 'TX', name: b.unitName })),
+      { boards: boards51, maxBoards: 60, paceMs: 0 },
+    );
+    expect(warnings).toContain('boardbook.zero_document_extractions_alarm');
+    expect(alarmRead?.kind).toBe('ok');
+    if (alarmRead?.kind === 'ok') {
+      expect(alarmRead.unreadLines.some((l) => l.includes('opened 51 minutes pages with 0'))).toBe(
+        true,
+      );
     }
   });
 });

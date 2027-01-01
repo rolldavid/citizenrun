@@ -28,6 +28,7 @@ export const SOLO_HEAP = '--max-old-space-size=10240';
 export const SOLO_SLUGS: ReadonlySet<string> = new Set([
   'root',
   'pipeline',
+  'pipeline-stages',
   'apps-api-apps-worker',
   'pipeline-stages',
 ]);

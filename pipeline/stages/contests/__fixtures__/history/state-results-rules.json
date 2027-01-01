@@ -6018,6 +6018,900 @@
       "jurisdiction_text": "Alameda County",
       "county_fips": "06001",
       "key": "CA|census:123083|county-commission|3"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Auditor Bellevue",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny",
+      "key": "PA|census:194868|city-officer|all|auditor"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Mayor Aspinwall",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny",
+      "key": "PA|census:133461|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Member of Council Aspinwall",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny",
+      "key": "PA|census:133461|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "School Director Allegheny Valley",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny",
+      "key": "PA|census:210869|school-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Supervisor Fawn",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny",
+      "key": "PA|census:174194|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector Aspinwall",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny",
+      "key": "PA|census:133461|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover Township Tax Collector 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover Township Auditor 6 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover Township Supervisor 6 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion Borough Mayor 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion Borough Council 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion Borough Tax Collector 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Township Supervisor (6 Year) - Bullskin Twp",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940022|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Township Auditor (6 Year) - Bullskin Twp",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940022|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Township Tax Collector (4 Year) - Bullskin Twp",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940022|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Borough Mayor (4 Year) - Masontown Boro",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940023|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Borough Council (4 Year) - Masontown Boro",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940023|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Borough Tax Collector (4 Year) - Masontown Boro",
+      "district_text": null,
+      "jurisdiction_text": "Fayette",
+      "county_fips": "42051",
+      "key": "PA|census:940023|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "School Director - Red Lion Area School District (Region 1) 4 Year Term",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940024|school-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2023,
+      "office_text": "Township Supervisor 6yr for Dover Township",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2023,
+      "office_text": "Township Auditor 6yr for Dover Township",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2023,
+      "office_text": "Borough Council 4yr for Red Lion Borough",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Members of Council Red Lion Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Members of Council Dover Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Commissioner Dover Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|2"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Member of County Council District 1",
+      "district_text": null,
+      "jurisdiction_text": "Allegheny County",
+      "county_fips": "42003",
+      "key": "PA|census:961101|county-commission|district-1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "School Directors Red Lion Area Region 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940024|school-board|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "MAYOR - RED LION",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Twp Tax Collector At-Large",
+      "district_text": "Dover Township",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Boro Tax Collector At-Large",
+      "district_text": "Red Lion Borough",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector 4yr Dover Township Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Twp Tax Collector for Ward 1 - Dover",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Twp Auditor At-Large",
+      "district_text": "Dover Township",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Boro Auditor At-Large",
+      "district_text": "Red Lion Borough",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|all|auditor"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Auditor 6yr Dover Township Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover Township - Auditor Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Twp Auditor for Ward 1 - Dover",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Auditor 4yr Red Lion Borough Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|1|auditor"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Twp Board of Supervisors At-Large",
+      "district_text": "Dover Township",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Board of Supervisors 6yr Dover Township Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover Township - Board of Supervisors Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Boro Member of Council At-Large",
+      "district_text": "Red Lion Borough",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Councilman 4yr Red Lion Borough Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion Borough - Member of Council Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Boro Mayor At-Large",
+      "district_text": "Red Lion Borough",
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion Borough - Mayor Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Boro Mayor for Ward 1 - Red Lion",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector - Dover",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover - Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "TAX COLLECTOR - RED LION",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion - Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Auditor - Dover",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover - Auditor",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Dover - Supervisors",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940020|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Red Lion - Mayor",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "COUNCIL - RED LION",
+      "district_text": null,
+      "jurisdiction_text": "York",
+      "county_fips": "42133",
+      "key": "PA|census:940021|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Member of Council Etna Ward 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture589 County",
+      "county_fips": "42740",
+      "key": "PA|census:950048|city-council|2"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Member of Council Hampton",
+      "district_text": null,
+      "jurisdiction_text": "Fixture590 County",
+      "county_fips": "42741",
+      "key": "PA|census:950049|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Commissioner Leet",
+      "district_text": null,
+      "jurisdiction_text": "Fixture591 County",
+      "county_fips": "42742",
+      "key": "PA|census:950050|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Member of County Council At-Large",
+      "district_text": null,
+      "jurisdiction_text": "Fixture592 County",
+      "county_fips": "42743",
+      "key": "PA|census:950051|county-commission|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "School Director Clairton District 2",
+      "district_text": null,
+      "jurisdiction_text": "Fixture593 County",
+      "county_fips": "42744",
+      "key": "PA|census:950052|school-board|2"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "MAYOR Armagh Borough",
+      "district_text": null,
+      "jurisdiction_text": "Fixture594 County",
+      "county_fips": "42745",
+      "key": "PA|census:950053|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector",
+      "district_text": "Fixture685 Township",
+      "jurisdiction_text": "Fixture685 County",
+      "county_fips": "42836",
+      "key": "PA|census:950135|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector",
+      "district_text": "Fixture686 Borough",
+      "jurisdiction_text": "Fixture686 County",
+      "county_fips": "42837",
+      "key": "PA|census:950136|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector Elizabeth Township",
+      "district_text": null,
+      "jurisdiction_text": "Fixture687 County",
+      "county_fips": "42838",
+      "key": "PA|census:950137|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Township Tax Collector Allegheny",
+      "district_text": null,
+      "jurisdiction_text": "Fixture688 County",
+      "county_fips": "42839",
+      "key": "PA|census:950138|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Township Auditor",
+      "district_text": "Fixture689 Township",
+      "jurisdiction_text": "Fixture689 County",
+      "county_fips": "42840",
+      "key": "PA|census:950139|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Auditor",
+      "district_text": "Fixture690 Borough",
+      "jurisdiction_text": "Fixture690 County",
+      "county_fips": "42841",
+      "key": "PA|census:950140|city-officer|all|auditor"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "TOWNSHIP AUDITOR - OREGON TOWNSHIP",
+      "district_text": null,
+      "jurisdiction_text": "Fixture691 County",
+      "county_fips": "42842",
+      "key": "PA|census:950141|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "FAYETTE TOWNSHIP AUDITOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture692 County",
+      "county_fips": "42843",
+      "key": "PA|census:950142|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Township Auditor T6 Clinton",
+      "district_text": null,
+      "jurisdiction_text": "Fixture693 County",
+      "county_fips": "42844",
+      "key": "PA|census:950143|township-officer|6"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "BOROUGH AUDITOR 4 YEAR TERM - STARRUCCA BOROUGH",
+      "district_text": null,
+      "jurisdiction_text": "Fixture694 County",
+      "county_fips": "42845",
+      "key": "PA|census:950144|city-officer|all|auditor"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Supervisor",
+      "district_text": "Fixture695 Township",
+      "jurisdiction_text": "Fixture695 County",
+      "county_fips": "42846",
+      "key": "PA|census:950145|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "SUPERVISOR - TEXAS TOWNSHIP",
+      "district_text": null,
+      "jurisdiction_text": "Fixture696 County",
+      "county_fips": "42847",
+      "key": "PA|census:950146|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "PIKE TOWNSHIP SUPERVISOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture697 County",
+      "county_fips": "42848",
+      "key": "PA|census:950147|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Borough Council",
+      "district_text": "Fixture698 Borough",
+      "jurisdiction_text": "Fixture698 County",
+      "county_fips": "42849",
+      "key": "PA|census:950148|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "BOROUGH COUNCIL 4 YR Jennerstown Borough",
+      "district_text": null,
+      "jurisdiction_text": "Fixture699 County",
+      "county_fips": "42850",
+      "key": "PA|census:950149|city-council|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Ambler Borough Council Ward 1",
+      "district_text": null,
+      "jurisdiction_text": "Fixture700 County",
+      "county_fips": "42851",
+      "key": "PA|census:950150|city-council|1"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Mayor",
+      "district_text": "Fixture701 Borough",
+      "jurisdiction_text": "Fixture701 County",
+      "county_fips": "42852",
+      "key": "PA|census:950151|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "NEW ALBANY BOROUGH MAYOR",
+      "district_text": null,
+      "jurisdiction_text": "Fixture702 County",
+      "county_fips": "42853",
+      "key": "PA|census:950152|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Borough Mayor Pleasantville",
+      "district_text": null,
+      "jurisdiction_text": "Fixture703 County",
+      "county_fips": "42854",
+      "key": "PA|census:950153|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "TAX COLLECTOR ROARING BROOK",
+      "district_text": null,
+      "jurisdiction_text": "Fixture704 County",
+      "county_fips": "42855",
+      "key": "PA|census:950154|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Armstrong Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Fixture705 County",
+      "county_fips": "42856",
+      "key": "PA|census:950155|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Tax Collector Monroeville",
+      "district_text": null,
+      "jurisdiction_text": "Fixture706 County",
+      "county_fips": "42857",
+      "key": "PA|census:950156|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Montgomery Tax Collector",
+      "district_text": null,
+      "jurisdiction_text": "Fixture707 County",
+      "county_fips": "42858",
+      "key": "PA|census:950157|city-officer|all|tax-collector"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "AUDITOR CLIFFORD",
+      "district_text": "2 YEAR",
+      "jurisdiction_text": "Fixture708 County",
+      "county_fips": "42859",
+      "key": "PA|census:950158|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "Porter Auditor (2yr)",
+      "district_text": null,
+      "jurisdiction_text": "Fixture709 County",
+      "county_fips": "42860",
+      "key": "PA|census:950159|township-officer|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "McHenry Supervisor",
+      "district_text": null,
+      "jurisdiction_text": "Fixture710 County",
+      "county_fips": "42861",
+      "key": "PA|census:950160|township-board|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "WESLEYVILLE MAYOR 4 YEAR TERM",
+      "district_text": null,
+      "jurisdiction_text": "Fixture711 County",
+      "county_fips": "42862",
+      "key": "PA|census:950161|mayor|all"
+    },
+    {
+      "state": "PA",
+      "source": "pa-county-results",
+      "year": 2025,
+      "office_text": "COUNCIL MEMBER FOREST CITY",
+      "district_text": null,
+      "jurisdiction_text": "Fixture712 County",
+      "county_fips": "42863",
+      "key": "PA|census:950162|city-council|all"
     }
   ],
   "unplaced": [

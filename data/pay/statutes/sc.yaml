@@ -22,3 +22,23 @@ entries:
       citation: 'S.C. Code § 1-7-325'
     hours_per_week: null
     note: null
+  - key: sc-soil-water-commissioner-unpaid
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.scstatehouse.gov/code/t48c009.php
+      quote: 'A commissioner shall receive no compensation for his services, but he shall be entitled to expenses, including travel expenses, necessarily incurred in the discharge of his duties.'
+      citation: 'S.C. Code § 48-9-1240'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'South Carolina soil and water conservation district commissioners serve without compensation; reimbursement of necessary travel expenses applies.'

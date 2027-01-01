@@ -23,6 +23,7 @@ import {
   IN_2024_GENERAL_DATE,
   IN_2024_GENERAL_SETTINGS_URL,
   IN_COUNTY_DECLARED_NOTE,
+  IN_LIVE_CSV_URL,
   IN_LIVE_SETTINGS_URL,
   IN_UNOPPOSED_PRIMARY_NOTE,
   SOURCE,
@@ -1365,6 +1366,80 @@ describe('Indiana 2022, 2023, and 2024 certified general archive feeds', () => {
 
     // Uncertified 2026 General (`Certified: "F"`) must NOT be downloaded or stored.
     expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
+  });
+
+  it('stores post-canvass Certified=F 2026 General exports for county-declared local contests while keeping state contests strictly gated', async () => {
+    const postCanvassSettings = Buffer.from(
+      JSON.stringify({
+        Root: {
+          WriteTime: '2026-12-11T14:22:00.000',
+          CurrentElection: '11/03/2026',
+          ElectionType: 'G',
+          Certified: 'F',
+          ...(IN_2024_GENERAL_SETTINGS.Root?.PolParties === undefined
+            ? {}
+            : { PolParties: IN_2024_GENERAL_SETTINGS.Root.PolParties }),
+        },
+      }),
+      'utf8',
+    );
+    const electionNightSettings = Buffer.from(
+      JSON.stringify({
+        Root: {
+          WriteTime: '2026-11-04T02:15:00.000',
+          CurrentElection: '11/03/2026',
+          ElectionType: 'G',
+          Certified: 'F',
+        },
+      }),
+      'utf8',
+    );
+    const mixedCsv = Buffer.from(
+      [
+        '"Election","JurisdictionName","ReportingCountyName","DataEntryJurisdictionName","DataEntryLevelName","Office","OfficeCategory","BallotOrder","NameonBallot","PoliticalParty","Winner","NumberofOfficeSeats","TotalVotes"',
+        '"2026 General Election","District 4","Allen","Allen","County","United States Representative, 4th District","US Representative","1","Alex Harbor","Republican","Yes","1","145000"',
+        '"2026 General Election","District 12","Allen","Allen","County","Indiana State Senator, District 12","State Senator","1","Taylor Quinlan","Republican","Yes","1","42000"',
+        '"2026 General Election","38th Circuit","Allen","Allen","County","Prosecuting Attorney Of Allen County, 38th Judicial Circuit","Prosecuting Attorney","1","Jordan Mercer","Republican","Yes","1","98000"',
+        '"2026 General Election","District 2","Allen","Allen","County","Allen County Council, District 2","County Council Member","1","Casey Rowan","Republican","Yes","1","21500"',
+        '"2026 General Election","Allen","Allen","Allen","County","Allen County Clerk of the Circuit Court","Clerk Of The Circuit Court","1","Riley Sutton","Republican","Yes","1","89000"',
+      ].join('\n'),
+      'utf8',
+    );
+
+    // Pre-canvass election-night Certified=F is still refused and not stored.
+    const { ctx: nightCtx } = makeTestRunContext(
+      new Map([
+        [IN_LIVE_SETTINGS_URL, { bytes: electionNightSettings }],
+        [IN_LIVE_CSV_URL, { bytes: mixedCsv }],
+      ]),
+    );
+    expect(await SOURCE.fetchDate(nightCtx, '2026-11-03', null)).toBeNull();
+
+    // Post-canvass Certified=F is stored and parses ONLY county-declared local contests.
+    const { ctx: canvassCtx } = makeTestRunContext(
+      new Map([
+        [IN_LIVE_SETTINGS_URL, { bytes: postCanvassSettings }],
+        [IN_LIVE_CSV_URL, { bytes: mixedCsv, etag: '"in-2026-local"' }],
+      ]),
+    );
+    const stored = await SOURCE.fetchDate(canvassCtx, '2026-11-03', null);
+    expect(stored).not.toBeNull();
+    if (stored === null) throw new Error('expected stored post-canvass export');
+    const raw = await canvassCtx.bucket.getBytes(stored.objectKey);
+    expect(raw).not.toBeNull();
+    if (raw === null) throw new Error('expected stored bytes for 2026-11-03');
+
+    // Daily re-checks must continue until Certified flips to 'T'.
+    expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(false);
+
+    const tallies = await SOURCE.parse(raw, '2026-11-03');
+    expect(tallies.map((t) => t.contestName)).toEqual([
+      'Allen County Clerk of the Circuit Court',
+      'Allen County Council, District 2',
+    ]);
+    for (const tally of tallies) {
+      expect(tally.certificationNote).toBe(IN_COUNTY_DECLARED_NOTE);
+    }
   });
 
   it('enforces the statutory term-end guard: no 2022 4-year winner sits actively after 2027-01-01 while 2022 6-year judges, 2023 municipal, and 2024 winners stay seated', async () => {

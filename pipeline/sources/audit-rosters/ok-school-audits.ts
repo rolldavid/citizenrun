@@ -37,6 +37,7 @@ import {
   hasUnsafeComma,
   holderName,
   rowCarriesContact,
+  selectRotatingSlice,
   words,
 } from '../state-local-rosters/types.ts';
 import type {
@@ -53,6 +54,11 @@ export const SOURCE_IDS = ['ok-school-audits'] as const;
 export const OK_SCHOOL_AUDITS_KEY = 'ok-school-audits';
 export const OK_SAI_SCHOOL_AUDITS_BASE = 'https://www.sai.ok.gov/audit-reports/?type=106&rpp=500';
 export const OK_SAI_SCHOOL_AUDIT_YEARS = [2026, 2025] as const;
+/**
+ * Default nightly PDF budget for `ok-school-audits`, coordinated with
+ * `DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS` (25) for a combined 60 reports/night on `www.sai.ok.gov`.
+ */
+export const DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS = 35;
 
 export const OK_SCHOOL_AUDITS: DirectorySource = {
   key: OK_SCHOOL_AUDITS_KEY,
@@ -540,10 +546,103 @@ async function extractOkAuditPages(
   return ocr.length > 0 ? ocr : pages;
 }
 
+export type OkSchoolAuditMergeRow =
+  | {
+      readonly unit: { readonly name: string; readonly county: string | null };
+      readonly sourceUrl: string;
+    }
+  | {
+      readonly unit_name: string;
+      readonly unit_county?: string | null | undefined;
+      readonly source_url: string;
+    };
+
+function okSchoolAuditRowDistrictKey(row: OkSchoolAuditMergeRow): string {
+  const name = 'unit' in row ? row.unit.name : row.unit_name;
+  const codeMatch = DISTRICT_CODE_RE.exec(name);
+  const code = codeMatch?.[1] ? codeMatch[1].toUpperCase().replace(/\s+/gu, '-') : '';
+  const county = ('unit' in row ? row.unit.county : row.unit_county) ?? '';
+  return `${normalizeOkSchoolDistrictKey(name)}|${code.toLowerCase()}|${county.trim().toLowerCase()}`;
+}
+
+function okSchoolAuditRowUrl(row: OkSchoolAuditMergeRow): string {
+  return 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+}
+
+/**
+ * Merges freshly read Oklahoma school audit rows into previously stored rows: replaces only
+ * districts updated in `freshRows` (by district key or exact PDF URL) and preserves every stored
+ * row for skipped or unvisited districts.
+ */
+export function mergeOkSchoolAuditRows<T extends OkSchoolAuditMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+): T[] {
+  const replacedDistricts = new Set<string>();
+  const replacedUrls = new Set<string>();
+  for (const row of freshRows) {
+    replacedDistricts.add(okSchoolAuditRowDistrictKey(row));
+    replacedUrls.add(okSchoolAuditRowUrl(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (
+      replacedDistricts.has(okSchoolAuditRowDistrictKey(row)) ||
+      replacedUrls.has(okSchoolAuditRowUrl(row))
+    ) {
+      continue;
+    }
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
+/**
+ * Filters out report URLs already read in stored state and selects a deterministic daily rotating
+ * slice of up to `maxReports` unread school audit PDFs.
+ */
+export function selectOkSchoolAuditsBatch(
+  entries: readonly OkSchoolAuditIndexEntry[],
+  options: {
+    readonly maxReports?: number;
+    readonly today: string;
+    readonly skipReportUrls?: ReadonlySet<string>;
+    readonly rotateByDay?: boolean;
+  },
+): {
+  readonly batch: readonly OkSchoolAuditIndexEntry[];
+  readonly skippedCount: number;
+  readonly unreadCount: number;
+} {
+  const skip = options.skipReportUrls;
+  const unread =
+    skip !== undefined && skip.size > 0
+      ? entries.filter((entry) => !skip.has(entry.pdfUrl))
+      : entries;
+  const skippedCount = entries.length - unread.length;
+  const limit = options.maxReports ?? DEFAULT_OK_SCHOOL_AUDITS_MAX_REPORTS;
+  const batch =
+    options.rotateByDay === false
+      ? unread.slice(0, Math.max(0, limit))
+      : selectRotatingSlice(unread, limit, options.today);
+  return { batch, skippedCount, unreadCount: unread.length };
+}
+
 export type ReadOkSchoolAuditsOptions = {
   readonly years?: readonly number[];
   readonly entries?: readonly OkSchoolAuditIndexEntry[];
   readonly maxReports?: number;
+  /** Report PDF URLs already read in stored state; skipped without re-downloading. */
+  readonly skipReportUrls?: ReadonlySet<string>;
+  /** Optional previously retained rows to carry forward and merge with newly read reports. */
+  readonly priorRows?: readonly DirectoryRow[];
+  /** When true (default), rotates unread reports deterministically across UTC days. */
+  readonly rotateByDay?: boolean;
+  /** Called after each PDF is fetched cleanly so callers can record already-read report URLs. */
+  readonly onReportRead?: (pdfUrl: string) => void;
   readonly extractPages?: (bytes: Uint8Array) => Promise<readonly string[]>;
   readonly contests?: readonly OkSchoolContest[];
   readonly unopposed2026?: readonly OkUnopposedOfficial[];
@@ -551,8 +650,9 @@ export type ReadOkSchoolAuditsOptions = {
 
 /**
  * Fetches FY 2026 and FY 2025 Oklahoma school district audit indexes (`type=106`), selects the
- * newest audit per district, streams each PDF transiently in memory, extracts `School District
- * Officials` (pages 2–4 with OCR fallback), and reconciles against SEB filings.
+ * newest audit per district, skips already-read PDFs, streams a rotating nightly slice of unread
+ * PDFs transiently in memory, extracts `School District Officials` (pages 2–4 with OCR fallback),
+ * reconciles against SEB filings, and merges into any `priorRows`.
  */
 export async function readOkSchoolAudits(
   ctx: RunContext,
@@ -588,11 +688,21 @@ export async function readOkSchoolAudits(
   }
 
   const newest = selectNewestOkSchoolAudits(collected);
-  const limit = options.maxReports ?? newest.length;
-  const allRows: DirectoryRow[] = [];
+  const skipUrls = new Set<string>(options.skipReportUrls ?? []);
+  for (const row of options.priorRows ?? []) {
+    skipUrls.add(row.sourceUrl);
+  }
+  const { batch } = selectOkSchoolAuditsBatch(newest, {
+    ...(options.maxReports !== undefined ? { maxReports: options.maxReports } : {}),
+    today: ctx.today,
+    skipReportUrls: skipUrls,
+    ...(options.rotateByDay !== undefined ? { rotateByDay: options.rotateByDay } : {}),
+  });
+
+  const freshRows: DirectoryRow[] = [];
   let documents = 0;
 
-  for (const entry of newest.slice(0, Math.max(0, limit))) {
+  for (const entry of batch) {
     const pdfRes = await streamOkBytes(ctx, entry.pdfUrl, MAX_PDF_BYTES);
     if (pdfRes.kind === 'deferred') break;
     if (pdfRes.kind === 'refused') {
@@ -605,6 +715,7 @@ export async function readOkSchoolAudits(
     }
 
     documents += 1;
+    options.onReportRead?.(entry.pdfUrl);
     const pages = await extractPages(pdfRes.bytes);
     const parsed = parseOkSchoolAuditOfficialsPages(pages, entry.fiscalYear);
     if (parsed.status !== 'ok') {
@@ -621,10 +732,15 @@ export async function readOkSchoolAudits(
       ...(options.contests !== undefined ? { contests: options.contests } : {}),
       ...(options.unopposed2026 !== undefined ? { unopposed2026: options.unopposed2026 } : {}),
     });
-    allRows.push(...reconciled.rows);
+    freshRows.push(...reconciled.rows);
   }
 
-  if (allRows.length === 0 && refused.length > 0 && failed.length === 0) {
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeOkSchoolAuditRows(options.priorRows, freshRows)
+      : freshRows;
+
+  if (mergedRows.length === 0 && refused.length > 0 && failed.length === 0) {
     return {
       kind: 'refused',
       directory,
@@ -633,7 +749,7 @@ export async function readOkSchoolAudits(
     };
   }
 
-  const cleaned = cleanRows(allRows);
+  const cleaned = cleanRows(mergedRows);
   return {
     kind: 'ok',
     directory,
