@@ -157,7 +157,7 @@ export async function appleHandoff(
         completed = true;
       }
     }
-    const signedIn = await finishSignIn(tx, {
+    const signedIn = await finishSignIn(deps, tx, {
       userId: consumedBy,
       carriedSessionId: input.session?.id ?? null,
       platform: ANDROID,

@@ -27,6 +27,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { hasOldOtherWay } from '../auth/confirmations.ts';
 import { waitingWayInOf } from '../auth/waiting-way-in.ts';
 import { readableState } from '../messages/readable.ts';
 import { noticeReaderOf } from '../notifications/reader.ts';
@@ -223,6 +224,7 @@ export async function loadMe(
   const handleChangeAvailableAt =
     user.handleChangedAt === null ? null : addMs(user.handleChangedAt, HANDLE_CHANGE_DAYS * DAY_MS);
 
+  const waitingWayIn = await waitingWayInOf(db, { userId, sessionId });
   return MeSchema.parse({
     id: user.id,
     handle: user.handle,
@@ -236,7 +238,9 @@ export async function loadMe(
     emailStatus: user.emailStatus,
     signInMethods: methods.map((row) => row.provider),
     passkeyCount,
-    waitingWayIn: await waitingWayInOf(db, { userId, sessionId }),
+    waitingWayIn,
+    mayAskForWayIn:
+      passkeyCount > 0 && waitingWayIn === null && !(await hasOldOtherWay(db, { userId, now })),
     role: user.role,
     status: user.status,
     suspension:

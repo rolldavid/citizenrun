@@ -9,7 +9,9 @@ import {
   newId,
 } from '@citizenrun/shared';
 import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
-import { and, desc, eq, ne, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
+import { enqueueOf } from '../../deps.ts';
+import type { Deps } from '../../deps.ts';
 import type { Platform } from '../../middleware/session.ts';
 import { endWaitingWayIn } from './waiting-way-in.ts';
 
@@ -67,34 +69,58 @@ export async function createSession(
 }
 
 /**
+ * How a session ends. `isClosed`: on purpose, so that the device that has its token learns it
+ * (T-closed_sessions), with the reason where there is one; `tell`: and by push, where another device did it
+ * (D-1257).
+ */
+type Ending =
+  { isClosed?: false } | { isClosed: true; reason?: ClosedReason | null; tell: Deps | null };
+
+// Has the worker send the pushes that endSessions has left in closed_sessions.
+async function tellSignedOut(
+  tx: Tx,
+  tell: Deps | null,
+  ended: readonly { isTold: boolean }[],
+): Promise<void> {
+  if (tell !== null && ended.some(({ isTold }) => isTold)) {
+    await enqueueOf(tell)('notify.push', { kind: 'signed_out' }, { tx });
+  }
+}
+
+/**
  * Replace and End one (L-session): deletes one session row and, when it existed, sends
  * `session_ended` to the row's own user, who may not be the one signing in (E-15). True when a
- * row was deleted. `isClosed`: it was ended from another device, and the one that has its token is to
- * learn it (T-closed_sessions), with the reason where there is one.
+ * row was deleted.
  */
 export async function deleteSession(
   tx: Tx,
   sessionId: string,
-  { isClosed = false, reason = null }: { isClosed?: boolean; reason?: ClosedReason | null } = {},
+  ending: Ending = {},
 ): Promise<boolean> {
-  const deleted = await endSessions(tx, { sessionId }, { isClosed, reason });
+  const { reason = null, tell } = ending.isClosed === true ? ending : { reason: null, tell: null };
+  const isClosed = ending.isClosed === true;
+  const deleted = await endSessions(tx, { sessionId }, { isClosed, reason, tells: tell !== null });
   for (const row of deleted) {
     await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
   }
+  await tellSignedOut(tx, tell, deleted);
   return deleted.length > 0;
 }
 
 /**
- * Who shows an older way in has not lost it: ends the new one that waits, and the session that asked for
- * it unless it is `sessionId`, the one at hand (D-1248).
+ * Who shows a way in that was old already has not lost it: ends the new one that waits, and the session that
+ * asked for it unless it is `sessionId`, the one at hand (D-1248). `since`: when the days of the way that was
+ * shown began; a young one ends nothing (D-1257).
  */
 export async function answerWaitingWayIn(
+  deps: Deps,
   tx: Tx,
-  { userId, sessionId }: { userId: string; sessionId: string },
+  input: { userId: string; sessionId: string; since: Date; now: Date },
 ): Promise<void> {
-  const askedBy = await endWaitingWayIn(tx, userId);
-  if (askedBy !== null && askedBy !== sessionId) {
-    await deleteSession(tx, askedBy, { isClosed: true });
+  const ended = await endWaitingWayIn(tx, input);
+  const askedBy = ended?.askedBy ?? null;
+  if (askedBy !== null && askedBy !== input.sessionId) {
+    await deleteSession(tx, askedBy, { isClosed: true, tell: deps });
   }
 }
 
@@ -104,35 +130,45 @@ export async function answerWaitingWayIn(
  * row, for which a sign-in under way waits.
  */
 export async function deleteOtherSessions(
+  deps: Deps,
   tx: Tx,
   input: { userId: string; keptSessionId: string; reason: ClosedReason | null },
 ): Promise<void> {
   const { userId, keptSessionId, reason } = input;
-  // index: sessions_user
-  const others = await tx
-    .select({ id: sessions.id })
-    .from(sessions)
-    .where(and(eq(sessions.userId, userId), ne(sessions.id, keptSessionId)));
-  for (const { id } of others) {
-    await deleteSession(tx, id, { isClosed: true, reason });
+  const ending = { isClosed: true, reason, tells: true };
+  const ended = await endSessions(tx, { userId, keptSessionId }, ending);
+  for (const { id } of ended) {
+    await emitEvent(tx, { u: userId, t: 'session_ended', s: id });
   }
+  await tellSignedOut(tx, deps, ended);
 }
 
 /**
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
  * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
  * of a session does, so a session restored at the same moment is either seen here or refused there.
- * `isClosed`: as with one session. A new way in that waits ends with them (D-1235).
+ * `actingSessionId`: the one that does it, whose device needs no push. A new way in that waits goes on: who
+ * may end it ends it (D-1257).
  */
 export async function deleteAllSessions(
   tx: Tx,
   userId: string,
-  { isClosed = false, reason = null }: { isClosed?: boolean; reason?: ClosedReason | null } = {},
+  ending: Ending & { actingSessionId?: string } = {},
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
-  await endWaitingWayIn(tx, userId);
-  const deleted = await endSessions(tx, { userId }, { isClosed, reason });
+  const { reason = null, tell } = ending.isClosed === true ? ending : { reason: null, tell: null };
+  const deleted = await endSessions(
+    tx,
+    { userId },
+    {
+      isClosed: ending.isClosed === true,
+      reason,
+      tells: tell !== null,
+      actingSessionId: ending.actingSessionId ?? null,
+    },
+  );
   await emitEvent(tx, { u: userId, t: 'session_ended' });
+  await tellSignedOut(tx, tell, deleted);
   return deleted.length;
 }
 

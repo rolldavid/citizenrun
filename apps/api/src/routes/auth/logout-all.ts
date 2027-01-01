@@ -61,7 +61,7 @@ export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutA
   return async (c) => {
     const { userId, sessionId, platform } = signedInOf(c);
     const { keepThis } = c.req.valid('json');
-    await logoutAll(deps.db, { userId, sessionId, keepThis, now: deps.clock.now() });
+    await logoutAll(deps, { userId, sessionId, keepThis, now: deps.clock.now() });
     if (platform === 'web' && !keepThis) {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }

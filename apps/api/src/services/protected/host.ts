@@ -99,7 +99,7 @@ function hostOf(deps: Deps, by?: string, heard?: (list: CheckedList) => void): P
     },
     endSessions: async (tx, sessionIds) => {
       for (const id of sessionIds) {
-        await deleteSession(tx, id, { isClosed: true });
+        await deleteSession(tx, id, { isClosed: true, tell: deps });
       }
     },
     store: {

@@ -20,11 +20,12 @@ import type { NewSession } from './sessions.ts';
 /**
  * The session part of every sign-in, inside its transaction: admin elevation (L-admin-elevation),
  * then Replace (the session the request carried is deleted) and Create (L-session). It ends a new way
- * in that waits, and the session that asked for it: who signs in has not lost the old one (D-1248).
+ * in that waits, and the session that asked for it: who signs in with an old one has not lost it (D-1248).
  * `way`: what it signed in with;
  * `confirms`: the one thing it was made for.
  */
 export async function finishSignIn(
+  deps: Deps,
   tx: Tx,
   input: {
     userId: string;
@@ -48,9 +49,10 @@ export async function finishSignIn(
     platform: input.platform,
     now: input.now,
   });
-  await answerWaitingWayIn(tx, { userId: input.userId, sessionId: session.sessionId });
   const { userId, way, confirms, now } = input;
-  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms, now });
+  const { sessionId } = session;
+  const since = await noteWay(tx, { userId, sessionId, way, confirms, now });
+  await answerWaitingWayIn(deps, tx, { userId, sessionId, since, now });
   return { session, promoted };
 }
 

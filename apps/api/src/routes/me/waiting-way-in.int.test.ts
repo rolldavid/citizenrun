@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
-import { insertEmailCode } from '../../testing/factories.ts';
+import { insertEmailCode, insertIdentity } from '../../testing/factories.ts';
 import { FakePasskey } from '../../testing/fakes/passkey.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import {
@@ -41,7 +41,7 @@ const newKey = () => new FakePasskey(testApp.deps.env.PUBLIC_URL);
 
 /** Asks for `key` as a new way in. */
 async function askWithKey(auth: TestAuth, key: FakePasskey): Promise<TestResponse> {
-  const asked = await passkeyChallenge(testApp, 'add', auth);
+  const asked = await passkeyChallenge(testApp, 'wait', auth);
   return postAs(testApp, PATH, auth, {
     challenge: asked.challenge,
     credential: key.create(asked),
@@ -174,6 +174,52 @@ describe('POST /v1/me/waiting-way-in', () => {
   });
 });
 
+describe('a challenge for a passkey that is to wait', () => {
+  async function made(purpose: 'wait' | 'add', auth: TestAuth) {
+    const asked = await passkeyChallenge(testApp, purpose, auth);
+    return {
+      challenge: asked.challenge,
+      credential: newKey().create(asked),
+      givesSecret: true,
+    };
+  }
+
+  it('adds no passkey that signs in at once, also for who may add one', async () => {
+    const { userId, auth } = await passkeyAccount(testApp);
+    const body = await made('wait', auth);
+    await expectError(await postAs(testApp, '/v1/me/passkeys', auth, body), 'nonce_invalid');
+    expect(await testApp.deps.db.$count(passkeys, eq(passkeys.userId, userId))).toBe(1);
+    // It is not used up by that, and good for the waiting alone, once.
+    await expectStatus(await postAs(testApp, PATH, auth, body), 204);
+    await expectError(await postAs(testApp, PATH, auth, body), 'nonce_invalid');
+  });
+
+  it('is good in the session that asked alone', async () => {
+    const { userId, auth } = await passkeyAccount(testApp);
+    const { db, clock } = testApp.deps;
+    const other = await signIn(db, { id: userId }, 'cookie', { authenticatedAt: clock.now() });
+    const body = await made('wait', auth);
+    await expectError(await postAs(testApp, PATH, other, body), 'nonce_invalid');
+    const stranger = await passkeyAccount(testApp);
+    await expectError(await postAs(testApp, PATH, stranger.auth, body), 'nonce_invalid');
+    expect(await rows()).toEqual([]);
+  });
+
+  it('says nothing that one for adding does not say', async () => {
+    const { auth } = await passkeyAccount(testApp);
+    const one = await passkeyChallenge(testApp, 'wait', auth);
+    const other = await passkeyChallenge(testApp, 'add', auth);
+    const { challenge, expiresAt } = other;
+    expect({ ...one, challenge, expiresAt }).toEqual(other);
+  });
+
+  it('may be one for adding, as a page from before asks for it', async () => {
+    const { auth } = await passkeyAccount(testApp);
+    await expectStatus(await postAs(testApp, PATH, auth, await made('add', auth)), 204);
+    expect(await rows()).toHaveLength(1);
+  });
+});
+
 describe('what ends a new way in that waits', () => {
   const ENDINGS: Readonly<
     Record<string, (is: { auth: TestAuth; key: FakePasskey }) => Promise<TestResponse>>
@@ -240,5 +286,93 @@ describe('what ends a new way in that waits', () => {
     const { db, clock } = testApp.deps;
     const other = await signIn(db, { id: userId }, 'bearer', { authenticatedAt: clock.now() });
     expect(await waitingOf(other)).toMatchObject({ kind: 'passkey', askedHere: false });
+  });
+});
+
+describe('with a way in that somebody added of late', () => {
+  const mayAsk = async (auth: TestAuth) =>
+    (await (await testApp.request.get('/v1/me', { auth, ip: passkeyIp() })).json<Me>())
+      .mayAskForWayIn;
+
+  /** An old passkey, and an address whose seven days began `days` ago. */
+  async function withAddress(days: number) {
+    const account = await passkeyAccount(testApp);
+    const { db, clock } = testApp.deps;
+    clock.advance(30 * DAY_MS);
+    const { userId } = account;
+    const email = `${userId}@example.test`;
+    const agesFrom = new Date(clock.now().getTime() - days * DAY_MS);
+    await db.update(users).set({ email }).where(eq(users.id, userId));
+    await insertIdentity(db, {
+      userId,
+      provider: 'email',
+      subject: email,
+      email,
+      emailVerified: true,
+      createdAt: agesFrom,
+      agesFrom,
+    });
+    const byEmail = async (): Promise<TestAuth> => {
+      const answer = await postAs(testApp, '/v1/auth/email/verify', null, await codeFor(email));
+      await expectStatus(answer, 200);
+      return { kind: 'bearer', token: (await answer.json<SessionInfo>()).token ?? '' };
+    };
+    return { ...account, email, byEmail };
+  }
+
+  it('stays open, until that way is seven days old', async () => {
+    const young = await withAddress(6);
+    expect(await mayAsk(young.auth)).toBe(true);
+    await expectError(await askWithAddress(young.auth), 'email_already_set');
+    await expectStatus(await askWithKey(young.auth, newKey()), 204);
+    expect(await mayAsk(young.auth)).toBe(false);
+    const old = await withAddress(7);
+    expect(await mayAsk(old.auth)).toBe(false);
+    await expectError(await askWithKey(old.auth, newKey()), 'recent_sign_in_required');
+  });
+
+  it('is no way of somebody without a passkey', async () => {
+    const { auth } = await addressAccount(testApp);
+    expect(await mayAsk(auth)).toBe(false);
+    await expectError(await askWithKey(auth, newKey()), 'recent_sign_in_required');
+  });
+
+  it('is not ended by it, neither by a sign-in nor by what that one does', async () => {
+    const { auth, byEmail, key } = await withAddress(3);
+    await expectStatus(await askWithKey(auth, newKey()), 204);
+    const young = await byEmail();
+    expect(await rows()).toHaveLength(1);
+    await expectStatus(await testApp.request.get('/v1/me', { auth, ip: passkeyIp() }), 200);
+    const refused = await cancel(young);
+    await expectError(refused, 'older_way_in_required');
+    expect(refused.headers.get('retry-after')).toBe(String(WAY_IN_WAIT_MS / 1000));
+    await expectStatus(await postAs(testApp, '/v1/auth/logout-all', young, {}), 204);
+    expect(await rows()).toHaveLength(1);
+    // Nor once it is old: it was not when the other one was asked for.
+    testApp.deps.clock.advance(5 * DAY_MS);
+    const older = await byEmail();
+    await expectError(await cancel(older), 'older_way_in_required');
+    const added = await touchToAdd(testApp, older, newKey());
+    await expectError(added, 'older_way_in_required');
+    expect(added.headers.get('retry-after')).toBe(String((2 * DAY_MS) / 1000));
+    // The passkey that was not lost after all ends it.
+    await expectStatus(await touchToSignIn(testApp, key), 200);
+    expect(await rows()).toEqual([]);
+  });
+
+  it('is ended by the oldest way, however new the account is', async () => {
+    const { auth, key } = await passkeyAccount(testApp);
+    testApp.deps.clock.advance(DAY_MS);
+    await expectStatus(await askWithKey(auth, newKey()), 204);
+    await expectStatus(await touchToSignIn(testApp, key), 200);
+    expect(await rows()).toEqual([]);
+  });
+
+  it('is taken back by the device that asked, whatever it signed in with', async () => {
+    const { byEmail } = await withAddress(3);
+    const young = await byEmail();
+    await expectStatus(await askWithKey(young, newKey()), 204);
+    await expectStatus(await cancel(young), 204);
+    expect(await rows()).toEqual([]);
   });
 });

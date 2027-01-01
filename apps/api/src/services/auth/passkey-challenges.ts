@@ -3,21 +3,24 @@ import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PASSKEY_CHALLENGE_TTL_MS, newId } from '@citizenrun/shared';
 import type { PasskeyPurpose } from '@citizenrun/shared';
 import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull } from 'drizzle-orm';
 import type { Platform } from '../../middleware/session.ts';
 
 const kindOf = (purpose: PasskeyPurpose): string => `passkey_${purpose}`;
 
-// A challenge that can still be answered: of this purpose and, where it is bound to one, this session.
-function usable(input: {
+type Answered = {
   challenge: string;
-  purpose: PasskeyPurpose;
+  /** Several where any of them will do. */
+  purpose: PasskeyPurpose | readonly PasskeyPurpose[];
   sessionId: string | null;
   now: Date;
-}) {
+};
+
+// A challenge that can still be answered: of this purpose and, where it is bound to one, this session.
+function usable(input: Answered) {
   return and(
     eq(authChallenges.secretHash, sha256Hex(input.challenge)),
-    eq(authChallenges.kind, kindOf(input.purpose)),
+    inArray(authChallenges.kind, [input.purpose].flat().map(kindOf)),
     input.sessionId === null
       ? isNull(authChallenges.sessionId)
       : eq(authChallenges.sessionId, input.sessionId),
@@ -52,10 +55,7 @@ export async function issuePasskeyChallenge(
 }
 
 /** Throws `nonce_invalid` unless the challenge can still be answered; reads only. */
-export async function requirePasskeyChallenge(
-  db: Db | Tx,
-  input: { challenge: string; purpose: PasskeyPurpose; sessionId: string | null; now: Date },
-): Promise<void> {
+export async function requirePasskeyChallenge(db: Db | Tx, input: Answered): Promise<void> {
   // index: auth_challenges_secret_hash_key
   const [row] = await db
     .select({ id: authChallenges.id })
@@ -70,10 +70,7 @@ export async function requirePasskeyChallenge(
  * Consumes the challenge in one statement, so that two answers never pass a read-then-update race, and
  * returns the handle it holds. Throws `nonce_invalid` when it cannot be answered any more.
  */
-export async function consumePasskeyChallenge(
-  tx: Tx,
-  input: { challenge: string; purpose: PasskeyPurpose; sessionId: string | null; now: Date },
-): Promise<Uint8Array | null> {
+export async function consumePasskeyChallenge(tx: Tx, input: Answered): Promise<Uint8Array | null> {
   // index: auth_challenges_secret_hash_key
   const [row] = await tx
     .update(authChallenges)

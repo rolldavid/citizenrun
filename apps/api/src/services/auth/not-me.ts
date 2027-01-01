@@ -3,11 +3,13 @@ import type { Db, Tx } from '@citizenrun/db';
 import { WAY_IN_WAIT_MS, newId } from '@citizenrun/shared';
 import { addressRef, readNotMe, wayRef } from '@citizenrun/shared/crypto';
 import type { KeyRing, NotMeLink } from '@citizenrun/shared/crypto';
-import { and, eq, inArray, min, ne, or } from 'drizzle-orm';
+import { and, eq, inArray, min, ne, or, sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { onPasskeyRemoved } from '../protected/on-passkey-removed.ts';
+import { addressSince } from './confirmations.ts';
 import { ofUser } from './passkeys.ts';
 import { deleteAllSessions } from './sessions.ts';
+import { endWaitingWayIn } from './waiting-way-in.ts';
 
 // The link "This wasn't me" in the email about a new way in (D-1251): its button takes off every way
 // that is new, and ends every session. Who reads the mailbox of the account may do that without a sign-in.
@@ -18,14 +20,17 @@ export const NOT_ME_CODES_MS = 60 * 60 * 1000;
 // Kept for longer than any link works, so that none works twice.
 const USED_KEPT_MS = 10 * 24 * 60 * 60 * 1000;
 
-export type NewWay = { kind: 'passkey' | 'google' | 'apple'; createdAt: Date };
-type Going = NewWay & { id: string };
+export type Way = { kind: 'passkey' | 'google' | 'apple' | 'email'; createdAt: Date };
+type HeldWay = Way & { id: string };
 
-/** What the page shows: what the button takes off, that it is done, or that the link is over. */
-export type NotMeView = { state: 'ask'; ways: NewWay[] } | { state: 'done' } | { state: 'gone' };
+/**
+ * What the page shows: what the button takes off, that it is done, or that the link is over. `stays`: every
+ * way that signs in after the press (D-1257).
+ */
+export type NotMeView =
+  { state: 'ask'; ways: Way[]; stays: Way[] } | { state: 'done'; stays: Way[] } | { state: 'gone' };
 
 const GONE = { state: 'gone' } as const;
-const DONE = { state: 'done' } as const;
 
 /**
  * What a link is about, or null. For an hour longer where it was used, so that the page keeps its word
@@ -74,11 +79,15 @@ function isItsAccount(
   );
 }
 
-// Every way that came after the address and whose seven days are not over, and the one of the link.
-async function goingWays(
+const shown = (ways: readonly HeldWay[]): Way[] =>
+  ways.map(({ kind, createdAt }) => ({ kind, createdAt }));
+
+// The ways of the account, oldest first. `going`: every one that came after the address and whose seven days
+// are not over, and the one of the link; `stays`: the others.
+async function waysOf(
   db: Db | Tx,
   input: { link: NotMeLink; email: string; now: Date },
-): Promise<Going[]> {
+): Promise<{ going: HeldWay[]; stays: HeldWay[] }> {
   const { link, email, now } = input;
   const { userId } = link;
   // index: auth_identities_user
@@ -92,8 +101,9 @@ async function goingWays(
         or(eq(authIdentities.provider, 'email'), eq(authIdentities.emailVerified, true)),
       ),
     );
+  const since = address?.at ?? null;
   const isNew = (way: { createdAt: Date; agesFrom: Date | null; ref: string }): boolean =>
-    way.createdAt.getTime() > (address?.at?.getTime() ?? 0) &&
+    way.createdAt.getTime() > (since?.getTime() ?? 0) &&
     (way.agesFrom === null ||
       way.agesFrom.getTime() > now.getTime() - WAY_IN_WAIT_MS ||
       way.ref === link.way);
@@ -124,10 +134,29 @@ async function goingWays(
       ref: wayRef(row.kind),
     })),
   ];
-  return all
-    .filter(isNew)
-    .sort((one, other) => one.createdAt.getTime() - other.createdAt.getTime())
-    .map(({ kind, id, createdAt }) => ({ kind, id, createdAt }));
+  const inOrder = (ways: readonly HeldWay[]): HeldWay[] =>
+    ways
+      .map(({ kind, id, createdAt }) => ({ kind, id, createdAt }))
+      .sort((one, other) => one.createdAt.getTime() - other.createdAt.getTime());
+  const own = since === null ? [] : [{ kind: 'email' as const, id: email, createdAt: since }];
+  return {
+    going: inOrder(all.filter(isNew)),
+    stays: inOrder([...own, ...all.filter((way) => !isNew(way))]),
+  };
+}
+
+// That the button was pressed, with what signs in since. Nothing is new any more, so all that is left stays.
+async function doneWith(
+  db: Db | Tx,
+  link: NotMeLink,
+  own: { email: string | null; status: string } | undefined,
+  now: Date,
+): Promise<Extract<NotMeView, { state: 'done' }>> {
+  if (!isItsAccount(link, own)) {
+    return { state: 'done', stays: [] };
+  }
+  const { going, stays } = await waysOf(db, { link, email: own.email, now });
+  return { state: 'done', stays: shown([...stays, ...going]) };
 }
 
 /** What the page of a link shows. Changes nothing: mail programs open links by themselves. */
@@ -142,27 +171,27 @@ export async function viewNotMe(
   }
   const { link, isOver } = read;
   const used = await usedAt(deps.db, link);
-  if (used !== null) {
-    return isFresh(used, now) ? DONE : GONE;
-  }
   // index: users_pkey
   const [own] = await deps.db
     .select({ email: users.email, status: users.status })
     .from(users)
     .where(eq(users.id, link.userId));
+  if (used !== null) {
+    return isFresh(used, now) ? doneWith(deps.db, link, own, now) : GONE;
+  }
   if (isOver || !isItsAccount(link, own)) {
     return GONE;
   }
-  const ways = await goingWays(deps.db, { link, email: own.email, now });
-  return { state: 'ask', ways: ways.map(({ kind, createdAt }) => ({ kind, createdAt })) };
+  const { going, stays } = await waysOf(deps.db, { link, email: own.email, now });
+  return { state: 'ask', ways: shown(going), stays: shown(stays) };
 }
 
 /**
  * The button of the page, all of it in one transaction that holds the account's row first: takes off the
- * new ways, ends every session and a way that waits, and lets email reach the address again, which the
- * press has just shown. From then on Google and Apple join the account only when its owner, signed in,
- * connects them. The address stays, so a way in is always left. Good once: a press that fails has used
- * nothing up.
+ * new ways, ends every session, and a way that waits where the address was old when that was asked for
+ * (D-1257), and lets codes reach an address that had bounced, which the press has just shown to be read.
+ * From then on Google and Apple join the account only when its owner, signed in, connects them. The address
+ * stays, so a way in is always left. Good once: a press that fails has used nothing up.
  */
 export async function pressNotMe(
   deps: Deps,
@@ -184,7 +213,7 @@ export async function pressNotMe(
       .for('update');
     const used = await usedAt(tx, link);
     if (used !== null) {
-      return isFresh(used, now) ? DONE : GONE;
+      return isFresh(used, now) ? doneWith(tx, link, own, now) : GONE;
     }
     if (isOver || !isItsAccount(link, own)) {
       return GONE;
@@ -198,7 +227,9 @@ export async function pressNotMe(
       expiresAt: new Date(now.getTime() + USED_KEPT_MS),
       createdAt: now,
     });
-    const going = await goingWays(tx, { link, email: own.email, now });
+    const since = await addressSince(tx, { userId, address: own.email, now });
+    await endWaitingWayIn(tx, { userId, since, now });
+    const { going } = await waysOf(tx, { link, email: own.email, now });
     const keys = going.filter(({ kind }) => kind === 'passkey').map(({ id }) => id);
     if (keys.length > 0) {
       // index: passkeys_pkey
@@ -218,14 +249,18 @@ export async function pressNotMe(
     // index: users_pkey
     await tx
       .update(users)
-      .set({ emailStatus: 'ok', linksProviders: false })
+      .set({
+        emailStatus: sql`case ${users.emailStatus} when 'complained' then 'complained' else 'ok' end`,
+        linksProviders: false,
+      })
       .where(eq(users.id, userId));
-    await deleteAllSessions(tx, userId, { isClosed: true, reason: 'way_in_removed' });
-    return { ...DONE, removed: going.length };
+    await deleteAllSessions(tx, userId, { isClosed: true, reason: 'way_in_removed', tell: deps });
+    return { ...(await doneWith(tx, link, own, now)), removed: going.length };
   });
   if ('removed' in result) {
-    deps.logger.info('auth.not_me', { userId, removed: result.removed });
-    return DONE;
+    const { removed, ...done } = result;
+    deps.logger.info('auth.not_me', { userId, removed });
+    return done;
   }
   return result;
 }

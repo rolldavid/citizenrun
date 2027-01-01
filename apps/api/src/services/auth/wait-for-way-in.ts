@@ -1,4 +1,4 @@
-import { users, waitingWaysIn } from '@citizenrun/db';
+import { passkeys, users, waitingWaysIn } from '@citizenrun/db';
 import type { NewWaitingWayInRow, Tx } from '@citizenrun/db';
 import { ApiError, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import type { ErrorCode, WaitForWayInBody } from '@citizenrun/shared';
@@ -6,10 +6,11 @@ import { eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { hasOldOtherWay } from './confirmations.ts';
 import { deleteChallenge, proveCode, requireFreeAddress } from './email-codes.ts';
 import { consumePasskeyChallenge, requirePasskeyChallenge } from './passkey-challenges.ts';
 import { checkRegistration } from './passkey-check.ts';
-import { identitiesOf, lockAccount } from './passkeys.ts';
+import { lockAccount, ofUser } from './passkeys.ts';
 import { emailIdentityOf, isBanned, lockIdentity } from './resolve-identity.ts';
 import { tellDevices } from './tell-devices.ts';
 import { stillWaiting } from './waiting-way-in.ts';
@@ -17,8 +18,8 @@ import { stillWaiting } from './waiting-way-in.ts';
 type Way = Omit<NewWaitingWayInRow, 'userId' | 'sessionId' | 'startsAt' | 'createdAt'>;
 
 /**
- * Writes the new way in down, to work in seven days, and tells every device. Whoever has another way
- * signs in with it instead, and one new way waits at a time.
+ * Writes the new way in down, to work in seven days, and tells every device. Whoever has another way that is
+ * old enough signs in with it instead, and one new way waits at a time.
  */
 async function store(
   deps: Deps,
@@ -27,10 +28,9 @@ async function store(
 ): Promise<void> {
   const { viewer, way, now } = input;
   const { userId, sessionId } = viewer;
-  const { email } = await lockAccount(tx, userId);
-  const others = await identitiesOf(tx, userId);
-  others.delete('email');
-  if (email !== null || others.size > 0) {
+  await lockAccount(tx, userId);
+  const hasPasskey = (await tx.$count(passkeys, ofUser(userId))) > 0;
+  if (!hasPasskey || (await hasOldOtherWay(tx, { userId, now }))) {
     throw new ApiError('recent_sign_in_required');
   }
   // index: waiting_ways_in_pkey
@@ -60,7 +60,8 @@ export async function waitForWayIn(
   if ('credential' in body) {
     const { challenge, credential, givesSecret } = body;
     const { sessionId } = viewer;
-    const answered = { challenge, purpose: 'add', sessionId, now } as const;
+    // `add`: what a page from before `wait` asks for.
+    const answered = { challenge, purpose: ['wait', 'add'], sessionId, now } as const;
     await requirePasskeyChallenge(deps.db, answered);
     const made = await checkRegistration(env, credential, challenge);
     await deps.db.transaction(async (tx) => {

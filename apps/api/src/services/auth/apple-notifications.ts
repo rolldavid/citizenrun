@@ -103,7 +103,7 @@ export async function receiveAppleNotification(
           .limit(1);
         // No way in is left, so the account is deleted (CTL-15), and its sessions were closed for good.
         const isGone = deleteAccount && left === undefined;
-        await deleteAllSessions(tx, userId, { isClosed: isGone });
+        await deleteAllSessions(tx, userId, isGone ? { isClosed: true, tell: null } : {});
         if (!isGone) {
           return;
         }
