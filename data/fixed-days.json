@@ -3817,6 +3817,14 @@
       "state": "NY",
       "status": "law",
       "notes": "New York Public Officers Law s. 4(1) January 1, 2027 term handover boundary following Great Neck Park District's December 8, 2026 election; holds pre-2027-01-01 snapshots for re-read."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-15",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "ME",
+      "status": "expected",
+      "notes": "Towns of Clifton and Brownville, ME published 2027-01-15 nomination paper return deadlines."
     }
   ]
 }
