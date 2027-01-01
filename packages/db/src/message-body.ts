@@ -600,6 +600,39 @@ export async function readReportedProfile(
   return row == null || row.context === null ? null : ReportedProfileSchema.parse(row.context);
 }
 
+/** A profile as one report on it has it, in the form a legal hold keeps. */
+export type HeldReportedProfile = {
+  report_id: string;
+  reported_at: string;
+  reason: string;
+  /** As the report has it: a hold never fails because of what somebody wrote. */
+  profile: unknown;
+};
+
+/**
+ * J-legal.hold: the copies of this account's profile in the reports on it, the oldest first. Each is
+ * the evidence of its report, which loses it 90 days after the decision or with the account.
+ */
+export async function selectReportedProfilesForLegalHold(
+  db: Db | Tx,
+  userId: string,
+): Promise<HeldReportedProfile[]> {
+  // index: reports_target
+  const rows = await db.execute<{ id: string; created_at: Date; reason: string; context: unknown }>(
+    sql`select id, created_at, reason, context from reports
+        where target_type = 'user' and target_id = ${userId}::uuid
+          and context is not null and context_cleared_at is null
+        order by id`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    report_id: row.id,
+    reported_at: new Date(row.created_at).toISOString(),
+    reason: row.reason,
+    profile: row.context,
+  }));
+}
+
 /** SQL: a legal hold on the account `userId` is asked for, and no copy is made yet. */
 function holdAwaited(userId: SQL): SQL {
   return sql`exists (select 1 from (${unmadeLegalHoldTargets()}) asked where asked.id = ${userId}::text)`;
