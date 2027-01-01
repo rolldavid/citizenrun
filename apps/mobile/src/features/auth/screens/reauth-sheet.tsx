@@ -23,12 +23,6 @@ const CONTROL: ViewStyle = { marginTop: space.x2 };
 const NOTICE: ViewStyle = { marginBottom: space.x4 };
 const LOST: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 
-const LOST_DEVICE = {
-  plain: 'auth:reauth.lostDevice',
-  removed: 'auth:reauth.lostDeviceChats',
-  needPasskey: 'auth:reauth.lostDevicePasskey',
-} as const;
-
 /**
  * The digits typed so far. A code that turned out wrong is typed again from the first box, and
  * nothing typed outlives the code it was typed for.
@@ -118,7 +112,11 @@ export function ReauthSheet({ vm, title }: { vm: ReauthViewModel; title?: string
           <View style={LOST}>
             {lostDevice === null || onLogoutOthers === null ? null : (
               <Text role="body" tone="secondary">
-                {t(LOST_DEVICE[lostDevice])}
+                {lostDevice === 'plain'
+                  ? t('auth:reauth.lostDevice')
+                  : lostDevice === 'removed'
+                    ? t('auth:reauth.lostDeviceChats')
+                    : t('auth:reauth.lostDevicePasskey')}
               </Text>
             )}
             {onLogoutOthers === null ? null : (
