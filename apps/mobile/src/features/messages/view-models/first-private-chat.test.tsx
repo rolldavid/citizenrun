@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEncryptedAsk } from '@/features/sealed';
 import { writeMeToCache } from '@/features/system';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
+import type { DeviceNow } from '@/lib/chats-questions';
 import { remindersOf } from '@/lib/reminder-rhythm';
 import { endSession } from '@/lib/session-generation';
 import { resetShareHandoff } from '@/lib/share-handoff';
@@ -19,6 +20,7 @@ import { resetRouterMock } from '@/test/router-mock';
 
 import { privateDraft } from '../data/private-drafts';
 
+import type { Starting } from './use-fresh-start';
 import { useSealedThreadViewModel } from './use-sealed-thread-view-model';
 
 vi.mock('react-native-safe-area-context', () =>
@@ -73,7 +75,7 @@ async function run(action: () => void): Promise<void> {
   await flush();
 }
 
-async function page(way: ChatsPasskey | null, chats = [theirs]) {
+async function page(way: ChatsPasskey | null, chats = [theirs], starting?: Starting) {
   writeMeToCache(queryClient.get(), fixtureMe());
   const open = privateChats(FIXTURE_USER_ID, {
     chats,
@@ -83,7 +85,11 @@ async function page(way: ChatsPasskey | null, chats = [theirs]) {
     const ask = useEncryptedAsk(way, FIXTURE_USER_ID);
     return {
       ask: ask.vm,
-      vm: useSealedThreadViewModel(ID, open, vi.fn(), { way, onFirst: ask.onFirst }),
+      vm: useSealedThreadViewModel(ID, open, vi.fn(), {
+        way,
+        onFirst: ask.onFirst,
+        ...(starting === undefined ? {} : { starting }),
+      }),
     };
   });
   await flush();
@@ -236,6 +242,21 @@ describe('the first private chat of somebody without a passkey', () => {
       three.composer().onSend('Hi Dana');
     });
     expect(remindersOf(FIXTURE_USER_ID).wokenAt).toBeUndefined();
+  });
+});
+
+describe('a chat of an account that never had any', () => {
+  it('has the button that begins them in place of the field', async () => {
+    const onStart = vi.fn();
+    const { seal, open } = await page(chatsPasskey(), [], { state: 'resting', onStart });
+    const device: DeviceNow = { ...open.now.device, state: 'new', hasNoList: true };
+    open.now.device = device;
+    await run(open.tell);
+    const shut = seal()?.shut;
+    if (shut?.reason !== 'locked') throw new Error(`expected locked, got ${String(shut?.reason)}`);
+    expect(shut.isFirst).toBe(true);
+    shut.onOpen();
+    expect(onStart).toHaveBeenCalledTimes(1);
   });
 });
 

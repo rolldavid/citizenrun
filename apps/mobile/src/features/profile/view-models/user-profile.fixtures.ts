@@ -7,6 +7,7 @@ import {
   FIXTURE_BELL_ID,
   fixtureBlockFlow,
   fixtureItemMenu,
+  fixtureReportFlow,
   fixtureShareMenu,
   fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
@@ -56,7 +57,7 @@ const BELL: UserProfile = {
 const BLOCK_TARGET = { userId: FIXTURE_BELL_ID, handle: 'test_bell' };
 
 /** Every menu item a signed-in viewer gets on another account's profile. */
-const OTHER_MENU = fixtureItemMenu({ onShare: noop, onBlock: noop });
+const OTHER_MENU = fixtureItemMenu({ onShare: noop, onReport: noop, onBlock: noop });
 const SHARE_ONLY_MENU = fixtureItemMenu({ onShare: noop });
 
 function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
@@ -76,6 +77,7 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     share: noop,
     shareMenu: fixtureShareMenu(),
     menu: OTHER_MENU,
+    report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     publicPage: null,
     onRefresh: noop,

@@ -302,10 +302,8 @@ describe('SafetyOverlays', () => {
         screen.getAllByLabelText('Close').map((part) => part.getAttribute('data-testid')),
         String(width),
       ).toEqual([`${SHEET}-scrim`]);
-      // The whole form stands in the dialog: the reasons, the details and Send.
-      expect(within(dialog).getAllByRole('radio'), String(width)).toHaveLength(
-        REPORT_REASONS.length,
-      );
+      // The whole form stands in the dialog: an account's twelve reasons, the details and Send.
+      expect(within(dialog).getAllByRole('radio'), String(width)).toHaveLength(12);
       expect(dialog.contains(detail()), String(width)).toBe(true);
       expect(dialog.contains(send()), String(width)).toBe(true);
       // The block dialog stays closed beside it.

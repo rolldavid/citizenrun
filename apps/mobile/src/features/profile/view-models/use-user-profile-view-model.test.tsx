@@ -151,6 +151,30 @@ describe('useUserProfileViewModel', () => {
     expect(hook.result.current).toMatchObject({ status: 'error', code: 'not_found' });
   });
 
+  it('a report from the menu names the account, and leaves the page as it is', async () => {
+    stub.use([
+      { method: 'POST', path: '/v1/reports', reply: json(201, { id: FIXTURE_BELL_ID }) },
+      { method: 'GET', path: PROFILE_PATH, reply: json(200, BELL) },
+    ]);
+    const hook = await mount();
+    act(() => {
+      dataOf(hook.result.current).menu.onReport?.();
+    });
+    expect(dataOf(hook.result.current).report.target).toEqual({
+      type: 'user',
+      id: FIXTURE_BELL_ID,
+    });
+    act(() => {
+      dataOf(hook.result.current).report.onSubmit({ reason: 'impersonation', note: null });
+    });
+    await settle();
+    expect(requestsTo('/v1/reports', 'POST').map((request) => request.body)).toEqual([
+      { targetType: 'user', targetId: FIXTURE_BELL_ID, reason: 'impersonation', note: null },
+    ]);
+    expect(dataOf(hook.result.current).report.status).toBe('sent');
+    expect(dataOf(hook.result.current).blockedByViewer).toBe(false);
+  });
+
   it('blocking shows the blocked state, not the 404', async () => {
     stub.use([
       { method: 'POST', path: BLOCK_PATH, reply: json(200, { blocked: true }) },

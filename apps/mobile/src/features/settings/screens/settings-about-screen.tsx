@@ -100,6 +100,8 @@ function linkRow(link: AboutLink, t: SettingsT, method: { t: MethodT } | null): 
       );
     case 'credits':
       return outside(t('settings:about.links.credits'), 'settings.about-credits');
+    case 'notices':
+      return outside(t('settings:about.links.notices'), 'settings.about-notices');
     default:
       return assertNever(link.id);
   }

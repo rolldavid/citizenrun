@@ -26,13 +26,15 @@ export function chatsPasskey(standing: Partial<PasskeyStanding> = {}) {
         listeners.delete(listener);
       };
     },
+    prepare: vi.fn<ChatsPasskey['prepare']>(),
     make: vi.fn<ChatsPasskey['make']>(() => {
       become({ hasPasskey: true });
       return Promise.resolve('made');
     }),
     open: vi.fn<ChatsPasskey['open']>(() => Promise.resolve({ opens: true, passkey: 'used' })),
-    remove: vi.fn<ChatsPasskey['remove']>(() => Promise.resolve()),
-    leave: vi.fn<ChatsPasskey['leave']>(() => Promise.resolve()),
+    remove: vi.fn<ChatsPasskey['remove']>(() => Promise.resolve('removed')),
+    leave: vi.fn<ChatsPasskey['leave']>(() => Promise.resolve('left')),
+    settle: vi.fn<ChatsPasskey['settle']>(),
     become,
   } satisfies ChatsPasskey & { become: typeof become };
 }

@@ -6,6 +6,7 @@ import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { showPrivateChats } from '@/lib/protected-chats';
 import { endSession } from '@/lib/session-generation';
+import { lendSignIn, signInFirst } from '@/lib/sign-in-first';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
 import { queryClient } from '@/platform/query-client';
@@ -14,7 +15,7 @@ import { chatsPasskey, listedKey } from '@/test/chats-passkey';
 import { sessionFake } from '@/test/platform/session';
 import { privateChats } from '@/test/private-chats';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import { useSettingsAccountViewModel } from './use-settings-account-view-model';
 import { useSettingsPrivateChatsViewModel } from './use-settings-private-chats-view-model';
@@ -196,12 +197,53 @@ describe('the page of the places', () => {
     isUnsure: false,
     only: null,
   };
-  async function page(way: ReturnType<typeof chatsPasskey>) {
+  async function page(way: ReturnType<typeof chatsPasskey>, asksToLeave = false) {
     opened(way);
-    const hook = renderHookWithClient(() => useSettingsPrivateChatsViewModel());
+    const hook = renderHookWithClient(() => useSettingsPrivateChatsViewModel(asksToLeave));
     await flush();
     return { ...hook, data: () => dataOf(hook.result.current) };
   }
+
+  it('asks at once where the address asks, and not again after an answer', async () => {
+    const setParams = vi.spyOn(routerModule.router, 'setParams');
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data } = await page(way, true);
+    expect(data().leaving?.state).toBe('resting');
+    expect(way.prepare).toHaveBeenCalled();
+    expect(way.leave).not.toHaveBeenCalled();
+    act(() => data().leaving?.onCancel());
+    expect(data().leaving).toBeNull();
+    expect(setParams.mock.calls).toEqual([[{ remove: undefined }]]);
+  });
+
+  it('leads back to the settings once this browser is not one of the places', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data, result } = await page(way, true);
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(way.leave).toHaveBeenCalledWith(false);
+    act(() => {
+      way.become({ keys: null, hasPasskey: null });
+    });
+    // Not known yet: it waits.
+    expect([result.current.status, routerCalls]).toEqual(['loading', []]);
+    act(() => {
+      way.become({ hasPasskey: true });
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/settings' }]);
+  });
+
+  it('is offered in the list only where this browser is one of them', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    opened(way);
+    const hook = renderHookWithClient(() => useSettingsViewModel());
+    await flush();
+    expect(dataOf(hook.result.current).isChatsPlace).toBe(true);
+    act(() => {
+      way.become({ keys: { ...keys, own: null } });
+    });
+    expect(dataOf(hook.result.current).isChatsPlace).toBe(false);
+  });
 
   it('has this place first, and says of each passkey where it was made while that is known', async () => {
     const { data } = await page(chatsPasskey({ hasPasskey: true, keys }));
@@ -234,6 +276,48 @@ describe('the page of the places', () => {
     expect(data().places[1]).toMatchObject({ id: 'phone', isLeaving: true });
   });
 
+  it('keeps the question where the touch for it is not given, or is of another passkey', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data } = await page(way);
+    act(() => {
+      data().onAskRemove('mine');
+    });
+    expect(way.prepare).toHaveBeenCalled();
+    way.remove.mockResolvedValueOnce('closed').mockResolvedValueOnce('cannotThis');
+    act(() => data().removing?.onConfirm([]));
+    await flush();
+    expect(data().removing?.state).toBe('resting');
+    act(() => data().removing?.onConfirm([]));
+    await flush();
+    expect(data().removing?.state).toBe('cannotThis');
+    expect(data().passkeys.every(({ isLeaving }) => !isLeaving)).toBe(true);
+  });
+
+  it('says of one that is being removed by the word of the encryption alone', async () => {
+    const { data } = await page(chatsPasskey({ keys: { ...keys, leaving: ['mine'] } }));
+    expect(data().passkeys.find(({ id }) => id === 'mine')?.isLeaving).toBe(true);
+  });
+
+  it('stands aside while the person signs in again', async () => {
+    const { data } = await page(chatsPasskey({ keys }));
+    act(() => {
+      data().onAskLeave();
+    });
+    let end: (isSignedIn: boolean) => void = () => undefined;
+    const giveBack = lendSignIn((done) => {
+      end = done;
+    });
+    act(() => {
+      void signInFirst();
+    });
+    expect(data().leaving).toBeNull();
+    act(() => {
+      end(true);
+    });
+    expect(data().leaving).not.toBeNull();
+    giveBack();
+  });
+
   it('waits while another place alone may change the list', async () => {
     const until = '2999-01-01T00:00:00.000Z';
     const away = { ...keys, only: { until, isThis: false } };
@@ -262,6 +346,23 @@ describe('the page of the places', () => {
     act(() => data().leaving?.onConfirm());
     await flush();
     expect(way.leave).toHaveBeenCalledOnce();
+    expect(data().leaving).toBeNull();
+  });
+
+  it('asks once more where the newest messages would be lost, and goes only then', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    way.leave.mockResolvedValueOnce('behind');
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    expect(data().leaving?.isBehind).toBe(false);
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(data().leaving).toMatchObject({ isBehind: true, state: 'resting' });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(way.leave.mock.calls).toEqual([[false], [true]]);
     expect(data().leaving).toBeNull();
   });
 

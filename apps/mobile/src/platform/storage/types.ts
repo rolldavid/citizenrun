@@ -57,6 +57,11 @@ export type PrivateChatsNote = {
   until: string | null;
   /** In this session it is settled where they are: on this device, or on others alone. */
   isSettled?: true;
+  /**
+   * This device has only looked whether it can open their chats, and has none of them. What the encryption
+   * stored for that is no chats.
+   */
+  hasLooked?: true;
   /** A text of theirs has not left this device yet. */
   hasWaiting?: true;
   /** In this session the end of every session was asked for in this browser. */

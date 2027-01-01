@@ -491,6 +491,11 @@ export function clearProfileListParam(): void {
   router.setParams({ list: undefined });
 }
 
+/** The question that the address asked was answered: a reload does not ask it again. */
+export function clearRemoveParam(): void {
+  router.setParams({ remove: undefined });
+}
+
 // SCR-onboarding-reveal. Memory only.
 let revealShowing = false;
 const revealListeners = new Set<() => void>();

@@ -17,6 +17,7 @@ import { ChatsOnTheWay } from './chats-on-the-way';
 import { LockMark } from './lock-mark';
 import { NoSecretNotice } from './no-secret-notice';
 import { StartOverPress } from './start-over-press';
+import { StartsOverLine } from './starts-over-line';
 import { useFocusBack } from './use-focus-back';
 import { useUnlockT } from './use-unlock-t';
 
@@ -38,7 +39,11 @@ function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JS
   const label = t('unlock:startOver');
   return (
     <View style={LAST}>
-      <StartOverPress isHeld={isHeld} onPress={way.onAsk} />
+      {way.startsAt == null ? (
+        <StartOverPress isHeld={isHeld} onPress={way.onAsk} />
+      ) : (
+        <StartsOverLine at={way.startsAt} />
+      )}
       <Dialog
         open={way.isAsking}
         onClose={way.onCancel}
@@ -77,7 +82,7 @@ function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JS
  */
 export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   const t = useUnlockT();
-  const { state, scan, startOver } = vm;
+  const { state, scan, startOver, isFirst = false } = vm;
   const isBusy = state === 'busy';
   const button = useFocusBack(isBusy, vm.led);
 
@@ -88,11 +93,13 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   return (
     <View style={PART} testID="unlock.locked">
       <LockMark />
-      <View style={TITLE}>
-        <Text role="title" heading={2} align="center">
-          {keepTogether(t('unlock:locked'))}
-        </Text>
-      </View>
+      {isFirst ? null : (
+        <View style={TITLE}>
+          <Text role="title" heading={2} align="center">
+            {keepTogether(t('unlock:locked'))}
+          </Text>
+        </View>
+      )}
       <View style={PRESS}>
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />
@@ -103,7 +110,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
           variant="primary"
           size="lg"
           fullWidth={true}
-          label={t('unlock:open')}
+          label={isFirst ? t('unlock:start') : t('unlock:open')}
           busy={isBusy}
           onPress={vm.onOpen}
           testID="unlock.open"

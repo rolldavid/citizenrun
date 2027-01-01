@@ -9,6 +9,7 @@ import type {
   OfficeEntry,
   Paged,
   PersonEntry,
+  ReportFlow,
   ShareMenuViewModel,
   UserEntry,
 } from '@/lib/view-models/common.types';
@@ -49,6 +50,7 @@ export type UserProfileViewModel = ViewState<{
   share: () => void;
   shareMenu: ShareMenuViewModel; // SCR-u-handle: the share menu (PM-share)
   menu: ItemMenu;
+  report: ReportFlow;
   block: BlockFlow;
   publicPage: PublicPageChrome | null; // not null for a web visitor with no session
   onRefresh: () => void;

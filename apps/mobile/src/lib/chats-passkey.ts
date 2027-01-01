@@ -25,6 +25,8 @@ export type OwnKeys = {
   names: Readonly<Record<string, string | null>>;
   /** When each was last used, where that is known. */
   used: Readonly<Record<string, string | null>>;
+  /** Taken off here, and that is not yet confirmed. */
+  leaving?: readonly string[];
   /** The list cannot be relied on now. */
   isUnsure: boolean;
   /** The time after a passkey opened the chats in which one place alone may change the list. */
@@ -56,13 +58,23 @@ export type ChatsPasskey = {
   /** The same answer until something of it changed. */
   now: () => PasskeyStanding;
   onChange: (listener: () => void) => () => void;
+  /** Asks the server ahead of a press: a browser opens its window only for a press that is fresh. */
+  prepare: () => void;
   make: () => Promise<'made' | 'closed' | NoSecret>;
   /** Opens the chats here. `passkey`: the entry of the one that was used, where it is known. */
   open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed' | NoSecret>;
-  /** Takes these places and passkeys off the list. */
-  remove: (devices: readonly string[]) => Promise<void>;
-  /** Takes this place off the list, and the chats with it. */
-  leave: () => Promise<void>;
+  /**
+   * Takes these places and passkeys off the list. Some go only with a touch, one for each; where one is not
+   * given, those before it are gone, and the next press goes on with the rest.
+   */
+  remove: (devices: readonly string[]) => Promise<'removed' | 'closed' | NoSecret>;
+  /**
+   * Takes this place off the list, and the chats with it. 'behind': the newest texts are in no copy yet, and
+   * nothing happened; `isSure` takes them along all the same.
+   */
+  leave: (isSure: boolean) => Promise<'left' | 'behind'>;
+  /** The person has looked at the other places after they opened the chats here. */
+  settle: () => void;
 };
 
 /** The passkey of these chats; null where the app offers none. */

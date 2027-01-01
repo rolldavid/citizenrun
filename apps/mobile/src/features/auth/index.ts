@@ -1,5 +1,6 @@
 export { useReauth } from './view-models/use-reauth';
 export type { Reauth } from './view-models/use-reauth';
+export { useLentReauth } from './view-models/use-lent-reauth';
 export { useWaysIn } from './view-models/use-ways-in';
 export { createChatsWindow } from './view-models/chats-window';
 export type { ChatsTouch, ChatsWindow } from './view-models/chats-window';
@@ -19,6 +20,7 @@ export { GoogleReturnScreen } from './screens/google-return-screen';
 export { ReauthSheet } from './screens/reauth-sheet';
 export { WayInRequestedView } from './screens/way-in-requested';
 export { AddEmailLayer, loadAuthSheets, ReauthLayer } from './components/late-sheets';
+export { SignInFirstLayer } from './components/sign-in-first-layer';
 export { AuthHalves } from './screens/auth-halves';
 export { AuthScreen, WholeWindow } from './components/auth-screen';
 export type { AuthAction, AuthNotice, AuthScreenProps } from './components/auth-screen';

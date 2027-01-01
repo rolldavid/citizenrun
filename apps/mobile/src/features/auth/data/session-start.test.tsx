@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adoptMe, readMeFromCache } from '@/features/system';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
+import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { PlatformError } from '@/platform/shared';
 import { session } from '@/platform/session';
 import { queryClient } from '@/platform/query-client';
@@ -106,7 +107,10 @@ describe('startSession', () => {
     setSessionPresence('absent');
     const client = queryClient.get();
 
-    await expect(startSession(fixtureSessionInfo(), client)).resolves.toBe('store_failed');
+    const secret = new ChatsSecret({ type: 'asked', id: 'a name' });
+    await expect(startSession(fixtureSessionInfo(), client, secret)).resolves.toBe('store_failed');
+    // Nobody is signed in whose chats it could open.
+    expect(secret.take()).toBeNull();
 
     expect(readMeFromCache(client)).toBeNull();
     expect(getSessionPresence()).toBe('absent');

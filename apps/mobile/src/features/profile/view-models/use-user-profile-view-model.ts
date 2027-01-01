@@ -2,7 +2,7 @@ import type { UserProfile } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
-import { useBlockFlow, useUnblockUser } from '@/features/safety';
+import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { publicPageUrl, replaceWith } from '@/lib/navigation';
 import { useEarlyToggle, useIsHere } from '@/lib/early-toggle';
@@ -67,6 +67,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
     [handle],
   );
   const block = useBlockFlow({ onBlocked });
+  const report = useReportFlow();
   const kept = blocked !== null && blocked.handle === handle ? blocked.profile : null;
 
   const onUnblock = useCallback(() => {
@@ -178,6 +179,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
         onUnblock,
         share,
         shareMenu: shareMenu.vm,
+        report,
         block,
         followList: lists.followList,
         onOpenFollowers: lists.onOpenFollowers,

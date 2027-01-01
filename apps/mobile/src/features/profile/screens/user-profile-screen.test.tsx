@@ -8,6 +8,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import { FIXTURE_BELL_ID, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
 import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -430,19 +431,36 @@ describe('UserProfileScreenView', () => {
 
   it('the menu offers Share, Report and Block @test_bell', () => {
     const onShare = vi.fn<() => void>();
+    const onReport = vi.fn<() => void>();
     const onBlock = vi.fn<() => void>();
     const { menu } = fixtures.userDefault.data;
-    draw(withData(fixtures.userDefault, { menu: { ...menu, onShare, onBlock } }));
+    draw(withData(fixtures.userDefault, { menu: { ...menu, onShare, onReport, onBlock } }));
     expect(screen.queryByRole('menu')).toBeNull();
     const items = within(openMenu()).getAllByRole('menuitem');
     expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
       'profile.menu-share',
+      'profile.menu-report',
       'profile.menu-block',
     ]);
-    expect(items.map(nameOf)).toEqual(['Share', 'Block @test_bell']);
+    expect(items.map(nameOf)).toEqual(['Share', 'Report', 'Block @test_bell']);
+    fireEvent.click(screen.getByTestId('profile.menu-report'));
+    expect(onReport).toHaveBeenCalledTimes(1);
+    expect(onBlock).not.toHaveBeenCalled();
+    openMenu();
     fireEvent.click(screen.getByTestId('profile.menu-block'));
     expect(onBlock).toHaveBeenCalledTimes(1);
     expect(onShare).not.toHaveBeenCalled();
+  });
+
+  it('the report window opens over the profile, and nothing on the page names a report', () => {
+    draw(fixtures.userDefault);
+    expect(screen.queryByText(/report/i)).toBeNull();
+    draw(
+      withData(fixtures.userDefault, {
+        report: fixtureReportFlow({ target: { type: 'user', id: FIXTURE_BELL_ID } }),
+      }),
+    );
+    expect(screen.getByText('Report this account')).toBeTruthy();
   });
 
   it('the block dialog and the share menu open over the profile', () => {

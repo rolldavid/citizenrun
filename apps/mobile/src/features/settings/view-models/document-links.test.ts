@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('document links', () => {
-  it('nine documents in the footer order', () => {
+  it('nine documents in the footer order, then the notices', () => {
     expect(DOCUMENT_ORDER).toEqual([
       'privacy',
       'terms',
@@ -21,6 +21,7 @@ describe('document links', () => {
       'support',
       'reportIntimateImage',
       'credits',
+      'notices',
     ]);
     expect(DOCUMENT_ORDER.map((id) => DOCUMENT_PATHS[id])).toEqual([
       '/privacy',
@@ -32,6 +33,7 @@ describe('document links', () => {
       '/support',
       '/report-intimate-image',
       '/credits',
+      '/notices.txt',
     ]);
   });
 
@@ -49,6 +51,15 @@ describe('document links', () => {
     openDocument('/support');
     expect(linksFake.calls).toEqual([{ op: 'followAppTarget', href: '/support' }]);
     expect(linksFake.calls.some((call) => call.op === 'openExternal')).toBe(false);
+  });
+
+  it('the notices open as every other document does', () => {
+    openDocument(documentUrl('notices', ''));
+    openDocument(documentUrl('notices', 'https://api.example.test'));
+    expect(linksFake.calls).toEqual([
+      { op: 'followAppTarget', href: '/notices.txt' },
+      { op: 'openExternal', url: 'https://api.example.test/notices.txt' },
+    ]);
   });
 
   it('an absolute URL opens outside', () => {

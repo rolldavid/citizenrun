@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { CHATS_PATH } from '@/lib/chat-paths';
-import { ChatsCardRow, ChatsSealLayer, LockedChatsLayer } from '@/features/sealed';
+import { ChatsCardRow, StartsOverLine, ChatsSealLayer, LockedChatsLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
 import { Button } from '@/ui/components/button';
@@ -175,6 +175,11 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
             }}
             testID="messages.missing"
           />
+        </View>
+      )}
+      {data.seal?.startsAt == null ? null : (
+        <View style={[cell, UNDER_BANNER]}>
+          <StartsOverLine at={data.seal.startsAt} isCard={true} />
         </View>
       )}
       {data.seal?.arriving !== true || chats.list.items.length === 0 ? null : (
