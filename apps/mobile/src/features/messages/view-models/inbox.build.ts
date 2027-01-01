@@ -70,15 +70,39 @@ export function askingEntries(pages: readonly ConversationPage[] | undefined): {
         personId: other.id,
       },
       href: chatPath('dm', id),
+      asks: true,
       ...(last?.hidden === true && !last.removed ? { isHidden: true } : {}),
     };
   });
   return { rows, askers: [...all.values()].map(({ other }) => other) };
 }
 
+/** The rows that a person has at once, before older ones are read. */
+const FIRST_PAGE = 20;
+/** Those who ask take no more of them than half, however many there are. */
+const ASKING_MOST = FIRST_PAGE / 2;
+
+/**
+ * Whoever asks stands by the time of their words, and never below the first page: nothing else leads to
+ * them. The newest come first, and the next one follows once somebody was answered.
+ */
+export function withAskingNear(rows: readonly ChatEntry[]): readonly ChatEntry[] {
+  const top = rows.slice(0, FIRST_PAGE);
+  const room = Math.max(0, ASKING_MOST - top.filter(({ asks }) => asks === true).length);
+  const lifted = rows
+    .slice(FIRST_PAGE)
+    .filter(({ asks }) => asks === true)
+    .slice(0, room);
+  if (lifted.length === 0) return rows;
+  const rest = rows.filter((row) => !lifted.includes(row));
+  const at = FIRST_PAGE - lifted.length;
+  return [...rest.slice(0, at), ...lifted, ...rest.slice(at)];
+}
+
 /**
  * The chats with those who ask among them, by when each last moved. While older chats are still to be
- * read, whoever asked before the oldest one read waits for them, so no row comes in over another.
+ * read, whoever asked before the oldest one read and has no place on the first page waits for them, so
+ * no row comes in over another.
  */
 export function withAsking(
   chats: readonly ChatEntry[],
@@ -87,16 +111,18 @@ export function withAsking(
 ): readonly ChatEntry[] {
   const known = new Set(chats.map(({ thread }) => thread.id));
   const oldest = chats.at(-1)?.thread.activityAt ?? '';
-  const more = asking.filter(
-    ({ thread }) => !known.has(thread.id) && (!hasOlderChats || thread.activityAt >= oldest),
-  );
+  const more = asking.filter(({ thread }) => !known.has(thread.id));
   if (more.length === 0) return chats;
-  return [...more, ...chats].sort((a, b) =>
+  const sorted = [...more, ...chats].sort((a, b) =>
     a.thread.activityAt === b.thread.activityAt
       ? 0
       : a.thread.activityAt < b.thread.activityAt
         ? 1
         : -1,
+  );
+  return withAskingNear(sorted).filter(
+    ({ asks, thread }, index) =>
+      asks !== true || !hasOlderChats || index < FIRST_PAGE || thread.activityAt >= oldest,
   );
 }
 

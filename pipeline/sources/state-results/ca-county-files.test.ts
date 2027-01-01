@@ -24,8 +24,11 @@ import {
   listCaMissingJune2026Counties,
   listCaNovember2026Counties,
   parseCaCountyFile,
+  sanitizeCaCountyTallies,
   selectCaArchiveFile,
 } from './ca-county-files.ts';
+import { classifyCaCountyTitle, resolveCaCountyContests } from './ca-county.ts';
+import { parseCountyCanvassLines } from './county-canvass-pdf.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { runStateResults } from './index.ts';
 import { ExportSidecarSchema, exportKey } from './store.ts';
@@ -833,5 +836,125 @@ describe('caCountyFilesSource end-to-end with runStateResults', () => {
     expect(requests.some((r) => r.url.includes('Lassen'))).toBe(true);
     expect(requests.some((r) => r.url.includes('Plumas'))).toBe(true);
     expect(requests.some((r) => r.url.includes('San%20Diego'))).toBe(true);
+  });
+
+  it('refuses Butte County certificate-page lines and no-letter candidates so ca-butte-county-clerk gets 0 false contests', () => {
+    // Synthetic Statement of Vote layout modeled on Butte County's November 3, 2026 certified PDF:
+    // page 1 is the County Clerk-Recorder certificate of canvass with a punctuation-only line next
+    // to a 2,002 figure, followed by a genuine ballot contest on page 2.
+    const butteCertificateAndBallot = [
+      'STATE OF CALIFORNIA',
+      'COUNTY OF BUTTE',
+      'CERTIFICATE OF COUNTY CLERK TO RESULTS OF THE CANVASS',
+      'I, Jane Sample, County Clerk-Recorder / Registrar of Voters of the County of Butte, State of California, do hereby certify that in pursuance of the provisions of Elections Code Section 15300 et seq., I did canvass the returns of the votes cast in the General Election held on November 3, 2026.',
+      'That the statement of votes cast, to which this certificate is attached, shows the whole number of votes cast in said County.',
+      'IN WITNESS WHEREOF, I have hereunto set my hand and affixed my official seal this 1st day of December, 2026.',
+      '_____ 2,002',
+      '--- 2,002 100.00%',
+      'Total Votes 2,002',
+      'County Clerk-Recorder / Registrar of Voters, County of Butte, State of California',
+      'OFFICIAL FINAL RESULTS - NOVEMBER 3, 2026 GENERAL ELECTION',
+      'Supervisor, District 2',
+      'Vote For 1',
+      'Peter Durfee 14,210 56.84%',
+      'Alex Rivera 10,790 43.16%',
+      'Total Votes 25,000',
+    ];
+
+    const parsed = parseCountyCanvassLines(butteCertificateAndBallot, {
+      sourceId: 'ca-county-files',
+      jurisdictionText: 'Butte County',
+      electionLabel: 'November 3, 2026 Statewide General Election',
+      requireExplicitCertification: false,
+      requirePrintedTotal: false,
+      skipBallotQuestions: true,
+    });
+    const sanitized = sanitizeCaCountyTallies(parsed.tallies);
+
+    // Only the genuine Supervisor District 2 contest survives; zero certificate-page contests.
+    expect(sanitized.map((t) => t.contestName)).toEqual(['Supervisor, District 2']);
+
+    // Direct defense-in-depth checks on ca-county-files sanitizer and ca-county classifier/resolver:
+    // even if a malformed tally with a certificate heading or no-letter candidate (2,002 votes)
+    // is constructed directly, it is refused and never mapped to ca-butte-county-clerk.
+    const butteUnit = makeUnit('06007', 'Butte County');
+    const butteClerkOffice: ContestOffice = {
+      slug: 'ca-butte-county-clerk',
+      title: 'Butte County Clerk-Recorder',
+      officeTypeId: 'county-clerk',
+      jurisdictionKey: butteUnit.key,
+      districtKey: 'tiger:county:06007',
+      placeholder: false,
+      seats: 1,
+    };
+    const parse: ParseContext = {
+      state: 'CA',
+      today: '2026-12-26',
+      checkedAt: '2026-12-26T00:00:00Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [butteClerkOffice],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const inventory: InventoryResolveContext = { rules: [], units: [butteUnit], offices: [] };
+    const sourceMeta = { id: 'ca-county-files', severalPerDate: true } as const;
+
+    const fakeCertHeadingTally = {
+      contestName: 'CERTIFICATE OF COUNTY CLERK TO RESULTS OF THE CANVASS',
+      jurisdictionText: 'Butte County',
+      districtText: null,
+      partyText: null,
+      electionLabel: 'November 3, 2026 Statewide General Election',
+      magnitude: 1,
+      candidates: [{ name: '—', partyText: null, votes: 2002, writeIn: false }],
+      writeInTotal: 0,
+    };
+    const fakeNoLetterOnValidTitle = {
+      contestName: 'County Clerk-Recorder',
+      jurisdictionText: 'Butte County',
+      districtText: null,
+      partyText: null,
+      electionLabel: 'November 3, 2026 Statewide General Election',
+      magnitude: 1,
+      candidates: [{ name: '---', partyText: null, votes: 2002, writeIn: false }],
+      writeInTotal: 0,
+    };
+
+    expect(sanitizeCaCountyTallies([fakeCertHeadingTally, fakeNoLetterOnValidTitle])).toEqual([]);
+    expect(
+      classifyCaCountyTitle(fakeCertHeadingTally.contestName, {
+        countyFips: '06007',
+        countyName: 'Butte County',
+        electionDate: CA_NOVEMBER_2026_DATE,
+      }).posts,
+    ).toEqual([]);
+    expect(
+      resolveCaCountyContests(
+        fakeCertHeadingTally,
+        CA_NOVEMBER_2026_DATE,
+        parse,
+        sourceMeta,
+        inventory,
+      ),
+    ).toEqual([]);
+    expect(
+      resolveCaCountyContests(
+        fakeNoLetterOnValidTitle,
+        CA_NOVEMBER_2026_DATE,
+        parse,
+        sourceMeta,
+        inventory,
+      ),
+    ).toEqual([]);
+    // Genuine County Clerk-Recorder ballot title with a real candidate still classifies and resolves.
+    expect(
+      classifyCaCountyTitle('County Clerk-Recorder', {
+        countyFips: '06007',
+        countyName: 'Butte County',
+        electionDate: CA_NOVEMBER_2026_DATE,
+      }).posts.map((p) => p.kind),
+    ).toEqual(['recorder', 'clerk']);
   });
 });

@@ -1,5 +1,6 @@
 import { typeRoles } from '@citizenrun/shared';
 import { landingWide } from '@citizenrun/shared/landing';
+import { keepEnd } from '@citizenrun/shared/pages/keep-end';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -9,7 +10,6 @@ import { Text } from '@/ui/components/text';
 import { TextGrow } from '@/ui/components/text-grow';
 import { space } from '@/ui/tokens';
 
-import { keepEnd } from '../../components/keep-end';
 import { STEP_ICONS, useStepWords } from '../../components/landing-step';
 import { sizeOn } from '../../components/stage';
 import type { Stage } from '../../components/stage';

@@ -58,7 +58,7 @@ function declarationOf(shape: Shape, office: OfficeSummary = TREASURER): Declara
 
 describe('runningLine', () => {
   it('the four lines', () => {
-    expect(runningLine(declarationOf(PRIVATE), t)).toBe('Only you can see this');
+    expect(runningLine(declarationOf(PRIVATE), t)).toBe('Private');
     expect(
       runningLine(declarationOf({ isPublic: true, publicListed: true, candidacyId: null }), t),
     ).toBe('Public · listed as not verified');
@@ -84,7 +84,7 @@ describe('presentRunningRow', () => {
     expect(far.title).toBe('Fixture County Treasurer');
     expect(far.illustration).toBe('county-treasurer');
     // Who can see the run stands where a list writes the place and the pay.
-    expect(far.line).toBe('Only you can see this');
+    expect(far.line).toBe('Private');
     expect(far.deadline).toBe('Closes Fri, Mar 5');
     expect(far.deadline).toMatch(WEEKDAY_AND_DATE);
     expect(far.flag).toBeNull();

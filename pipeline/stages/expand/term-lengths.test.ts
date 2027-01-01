@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { buildElections } from './elections.ts';
-import { applyVerifiedTermLengths, loadVerifiedTermLengths } from './term-lengths.ts';
+import {
+  applyVerifiedTermLengths,
+  loadVerifiedTermLengths,
+  parseVerifiedTermLengthsFile,
+} from './term-lengths.ts';
 
 const CHECKED_AT = '2026-12-27T00:00:00.000Z';
 
@@ -357,5 +361,77 @@ describe('verified local term lengths (NC)', () => {
     const empty = await loadVerifiedTermLengths('ZZ');
     expect(empty.byUnitType.size).toBe(0);
     expect(empty.bySeat.size).toBe(0);
+  });
+
+  it('schedules unscheduled mayor offices when schedule, track_set, and cycle are provided, and rejects schedules without track_set', () => {
+    const yaml = `
+schema_version: 1
+state: NC
+sources:
+  - url: https://example.test/nc-candidates-2025.csv
+    year: 2025
+terms:
+  - unit_key: census:131775
+    office_type_id: mayor
+    term_years: 4
+    source: 0
+    quote: TOWN OF CARY MAYOR; term=4
+    as_of: 2025
+    schedule: nc_municipal_runoff
+    track_set: nc_municipal
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
+`;
+    const parsed = parseVerifiedTermLengthsFile(yaml, 'NC', 'test-nc-mayor.yaml');
+    const mayorOffice = ncOffice({
+      source_key: 'nc-cary-mayor',
+      slug: 'nc-cary-mayor',
+      office_type_id: 'mayor',
+      title: 'Cary Mayor',
+      seats: 1,
+      body_size: 1,
+    });
+    const mayorRef = ncRef({
+      slug: 'nc-cary-mayor',
+      identity: 'census:131775|mayor|tiger:place:3710740',
+      office_type_id: 'mayor',
+      seats: 1,
+      body_size: 1,
+    });
+    const applied = applyVerifiedTermLengths({
+      data: parsed,
+      offices: [mayorOffice],
+      officeRefs: [mayorRef],
+      checkedAt: CHECKED_AT,
+    });
+    expect(applied.termed).toBe(1);
+    expect(applied.scheduled).toBe(1);
+    expect(applied.officeRefs[0]?.schedule).toBe('nc_municipal_runoff');
+    expect(applied.officeRefs[0]?.track_set).toBe('nc_municipal');
+    expect(applied.officeRefs[0]?.derived_cycle?.first).toBe(2025);
+    expect(applied.officeRefs[0]?.derived_cycle?.every).toBe(4);
+
+    const missingTrackSet = `
+schema_version: 1
+state: NC
+sources:
+  - url: https://example.test/nc-candidates-2025.csv
+    year: 2025
+terms:
+  - unit_key: census:131775
+    office_type_id: mayor
+    term_years: 4
+    source: 0
+    quote: TOWN OF CARY MAYOR; term=4
+    as_of: 2025
+    schedule: nc_municipal_runoff
+    cycle_first: 2025
+    cycle_every: 4
+    valid_from: 2025-11-04
+`;
+    expect(() =>
+      parseVerifiedTermLengthsFile(missingTrackSet, 'NC', 'test-missing-track-set.yaml'),
+    ).toThrow(/track_set/u);
   });
 });

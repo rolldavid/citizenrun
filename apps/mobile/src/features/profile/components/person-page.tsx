@@ -177,7 +177,13 @@ function WholePerson({
   });
   const notes =
     owner?.photoPending === true
-      ? [{ text: t('profile:own.photoPending'), testID: PERSON_TEST_IDS.photoPending }]
+      ? [
+          {
+            label: t('profile:own.avatarPending'),
+            said: t('profile:own.avatarPendingSaid'),
+            testID: PERSON_TEST_IDS.photoPending,
+          },
+        ]
       : [];
 
   // Sharing is all the page's bar offers: a person is no account to block, and only a message is

@@ -14,6 +14,8 @@ export type TagProps = {
   /** With `variant="unknown"` the label defaults to "not known yet". */
   label?: string;
   variant: 'outline' | 'solid' | 'unknown';
+  /** What a screen reader says in place of the label, where one word alone does not tell its meaning. */
+  said?: string;
 };
 
 // Every tag keeps the room of the unknown tag's outline, in its own fill, so the three are one size.
@@ -34,7 +36,7 @@ const BOX: ViewStyle = {
  * where it says that a value is not known, words wider than the room they have wrap in the pill, so
  * none is cut.
  */
-export function Tag({ label, variant }: TagProps): JSX.Element {
+export function Tag({ label, variant, said }: TagProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const wraps = useLargerText() || variant === 'unknown';
@@ -50,7 +52,12 @@ export function Tag({ label, variant }: TagProps): JSX.Element {
       ? { borderColor: theme.color.rule, borderStyle: 'dashed' }
       : { borderColor: theme.color.well, backgroundColor: theme.color.well };
   return (
-    <View style={[BOX, look]}>
+    <View
+      style={[BOX, look]}
+      {...(said === undefined
+        ? {}
+        : { accessible: true, role: 'img' as const, 'aria-label': said })}
+    >
       <Text role="eyebrow" tone={solid ? 'onTintBlue' : 'primary'} {...oneLine}>
         {words}
       </Text>

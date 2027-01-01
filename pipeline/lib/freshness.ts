@@ -153,8 +153,8 @@ const PERIOD_DAYS: readonly [CronPeriod, number][] = [
   ['day', 1],
 ];
 
-/** An `intraday` source is fresh while its last fetch is at most this old (D-945). */
-export const INTRADAY_WINDOW_HOURS = 3;
+/** An `intraday` source is fresh while its last fetch is at most this old (6h slot + 1h buffer). */
+export const INTRADAY_WINDOW_HOURS = 7;
 
 /** How often a schedule must fire for a cadence. */
 function neededPeriod(cadence: Cadence, everyDays: number | null): CronPeriod {

@@ -562,7 +562,7 @@ describe('RunPlanScreenView', () => {
     expect(onChooseBallotLine).toHaveBeenCalledTimes(1);
     expect(onChooseBallotLine).toHaveBeenCalledWith('independent');
     const group = screen.getByTestId('run.ballot-line');
-    const note = screen.getByText('Only you can see this choice.');
+    const note = screen.getByRole('img', { name: 'Private: only you can see this choice' });
     expect(precedes(group, note)).toBe(true);
     expect(screen.getByRole('heading', { level: 2, name: 'Ballot line' })).toBeTruthy();
 

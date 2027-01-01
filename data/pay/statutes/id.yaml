@@ -90,3 +90,44 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The board pays monthly. The statute limits the meeting rate without specifying the local amount or an annual total.'
+  - key: id-fire-protection-district-daily-limit
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: day
+      annual_cap_cents: null
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1421/
+      quote: 'Compensation for performing district business shall not exceed one hundred dollars ($100) per day.'
+      citation: 'Idaho Code § 31-1421(1)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Idaho fire protection district boards fix commissioner compensation for the fiscal year up to $100 per day for district business.'
+  - key: id-cemetery-maintenance-district-daily-limit
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['03 - CEMETERIES']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 2500
+      period: day
+      annual_cap_cents: 100000
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-119/
+      quote: 'The cemetery maintenance board commissioners may receive compensation of not more than twenty-five dollars ($25.00) per day for each day spent engaged in meetings or on district business authorized by the board; provided that no commissioner shall receive per diem payments totaling more than one thousand dollars ($1,000) during any fiscal year'
+      citation: 'Idaho Code § 27-119'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Idaho cemetery maintenance district commissioners may receive up to $25/day and no more than $1,000 per fiscal year.'

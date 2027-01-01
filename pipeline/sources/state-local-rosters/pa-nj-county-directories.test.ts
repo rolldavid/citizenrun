@@ -1029,4 +1029,112 @@ describe('New Jersey fallback municipal and school directory parsers', () => {
     expect(entry.enabled).toBe(false);
     expect(entry.notes).toMatch(/second source only/iu);
   });
+
+  it('merges township auditors (and Beaver explicit vacancies) into Centre, Lebanon, and Beaver readers while keeping existing offices and zero PII', () => {
+    const centre = parsePaCentreDirectoryPages(
+      [
+        [
+          [{ str: 'BELLEFONTE BOROUGH COUNCIL', x: 76, y: 720, width: 10 }],
+          [{ str: 'Auditors: Maher Duessel CPA', x: 76, y: 700, width: 10 }],
+          [{ str: 'BENNER TOWNSHIP SUPERVISORS', x: 76, y: 660, width: 10 }],
+          [
+            { str: 'Robin Sample, Tax Collector', x: 76, y: 640, width: 10 },
+            { str: '100 Main St, Bellefonte, PA 16823', x: 220, y: 640, width: 10 },
+          ],
+          [
+            {
+              str: 'Auditors: Jane Example, John Fixture, Pat Placeholder',
+              x: 76,
+              y: 620,
+              width: 10,
+            },
+          ],
+          [{ str: 'Secretary: Ignored Clerk', x: 76, y: 600, width: 10 }],
+        ],
+      ],
+      entryFor('pa-centre-local-directory'),
+      'https://centrecountypa.gov/centre.pdf',
+      '2026-12-27',
+    );
+    expect(centre.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Benner', 'Tax Collector', 'Robin Sample'],
+      ['Benner', 'Auditor', 'Jane Example'],
+      ['Benner', 'Auditor', 'John Fixture'],
+      ['Benner', 'Auditor', 'Pat Placeholder'],
+    ]);
+    assertNoPii(centre);
+
+    const lebanon = parsePaLebanonDirectoryPages(
+      [
+        [
+          [{ str: 'BETHEL TOWNSHIP', x: 233, y: 720, width: 10 }],
+          [{ str: 'Supervisors:', x: 72, y: 700, width: 10 }],
+          [
+            {
+              str: 'Jordan Sample…………...100 Oak St, Fredericksburg, PA 17026',
+              x: 72,
+              y: 685,
+              width: 10,
+            },
+          ],
+          [{ str: 'Elected Auditors:', x: 72, y: 660, width: 10 }],
+          [{ str: 'Alex Example…………...717-555-0101', x: 72, y: 645, width: 10 }],
+          [{ str: 'Morgan Fixture…………...2029', x: 72, y: 630, width: 10 }],
+          [{ str: 'Brown Schultz Sheridan & Fritz CPA……...', x: 72, y: 615, width: 10 }],
+        ],
+      ],
+      entryFor('pa-lebanon-local-directory'),
+      'https://www.lebanoncountypa.gov/lebanon.pdf',
+      '2026-12-27',
+    );
+    expect(lebanon.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Bethel', 'Supervisor', 'Jordan Sample'],
+      ['Bethel', 'Auditor', 'Alex Example'],
+      ['Bethel', 'Auditor', 'Morgan Fixture'],
+    ]);
+    assertNoPii(lebanon);
+
+    const beaver = parsePaBeaverDirectoryPages(
+      [
+        [
+          [{ str: 'Brighton Township', x: 128, y: 720, width: 10 }],
+          [{ str: 'Supervisors:', x: 36, y: 700, width: 10 }],
+          [
+            { str: 'Drew Sample', x: 36, y: 685, width: 10 },
+            { str: '123 Main St', x: 144, y: 685, width: 10 },
+            { str: '724-555-0100', x: 250, y: 685, width: 10 },
+            { str: 'R', x: 303, y: 685, width: 10 },
+            { str: '2029', x: 336, y: 685, width: 10 },
+          ],
+          [{ str: 'Elected Auditors:', x: 36, y: 660, width: 10 }],
+          [
+            { str: 'Casey Fiction', x: 36, y: 645, width: 10 },
+            { str: '456 Oak Rd', x: 144, y: 645, width: 10 },
+            { str: '724-555-0199', x: 250, y: 645, width: 10 },
+            { str: 'R', x: 303, y: 645, width: 10 },
+            { str: '2029', x: 336, y: 645, width: 10 },
+          ],
+          [
+            { str: 'Maher Duessel CPA', x: 36, y: 630, width: 10 },
+            { str: '2027', x: 336, y: 630, width: 10 },
+          ],
+          [
+            { str: 'Vacant', x: 36, y: 615, width: 10 },
+            { str: '2027', x: 336, y: 615, width: 10 },
+          ],
+        ],
+      ],
+      entryFor('pa-beaver-local-directory'),
+      'https://www.beavercountypa.gov/beaver.pdf',
+      '2026-12-27',
+    );
+    expect(
+      beaver.map((r) => [r.unit.name, r.officeTitle, r.holder?.full ?? null, r.vacant ?? false]),
+    ).toEqual([
+      ['Brighton', 'Supervisor', 'Drew Sample', false],
+      ['Brighton', 'Auditor', 'Casey Fiction', false],
+      ['Brighton', 'Auditor', null, true],
+    ]);
+    assertNoPii(beaver);
+  });
 });

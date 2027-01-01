@@ -33,6 +33,8 @@ import {
   cleanCell,
   decodeText,
   fetchPage,
+  isCanvassCertificateSentence,
+  isCanvassTitleNoiseLine,
   parseJsonPayload,
   prepareXmlPayload,
   sortTallies,
@@ -1102,15 +1104,23 @@ function stripInlineContact(raw: string): string {
     .trim();
 }
 
-/** Strips embedded email/phone tokens and drops any candidate or contest carrying personal PII. */
+/** Strips embedded email/phone tokens and drops certificate-page boilerplate, no-letter candidates, and PII. */
 export function sanitizeCaCountyTallies(tallies: readonly ContestTally[]): readonly ContestTally[] {
   const out: ContestTally[] = [];
   for (const tally of tallies) {
     const contestName = stripInlineContact(tally.contestName);
-    if (contestName === '' || looksPersonal(contestName)) continue;
+    if (
+      contestName === '' ||
+      looksPersonal(contestName) ||
+      isCanvassCertificateSentence(tally.contestName) ||
+      isCanvassCertificateSentence(contestName) ||
+      isCanvassTitleNoiseLine(contestName)
+    ) {
+      continue;
+    }
     const candidates = tally.candidates
       .map((cand) => ({ ...cand, name: stripInlineContact(cand.name) }))
-      .filter((cand) => cand.name !== '' && !looksPersonal(cand.name));
+      .filter((cand) => cand.name !== '' && /\p{L}/u.test(cand.name) && !looksPersonal(cand.name));
     if (candidates.length === 0 && tally.writeInTotal === 0) continue;
     out.push({
       ...tally,

@@ -28,8 +28,6 @@ export type SignInViewModel = {
   stage: SignInStage;
   /** What a visitor asked for that needs an account; null where they came to sign in. */
   reason: SignInReason | null;
-  /** Whether a discussion can be joined today; null while nobody has said so. Read for a chat alone. */
-  joinsOpen: boolean | null;
   signingUp: boolean; // true from 'checkingAge' on
   /** The way in chosen in the sign-up prompt: it begins by itself, or has the focus where only a press
    *  on a provider's own button may begin it. Null: none was. */

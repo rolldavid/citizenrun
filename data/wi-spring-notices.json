@@ -47,7 +47,8 @@
     "unitName": "Bristol",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/316/2026/11/2027%20Spring%20Type%20A.Nom%20Papers.Town.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "nomination_papers"
   },
   {
     "censusKey": "census:115172",
@@ -137,7 +138,8 @@
     "unitName": "Richmond",
     "format": "html",
     "noticeUrl": "https://townofrichmondwi.gov/news-and-notices/town-of-richmond-notice-of-caucus-3/",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:115307",
@@ -367,7 +369,8 @@
     "unitName": "Herman",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/502/2026/12/Type%20A.Caucus.%20.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:136653",
@@ -477,7 +480,8 @@
     "unitName": "Avon",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/208/2026/11/Type%20A%20Caucus%20Notice.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:136766",
@@ -577,7 +581,8 @@
     "unitName": "Marshall",
     "format": "pdf",
     "noticeUrl": "https://www.marshall-wi.com/vertical/sites/%7B498F1B85-D11A-471F-B2FD-985DC8706117%7D/uploads/Type_A.Nom_Papers.Village_spring.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "nomination_papers"
   },
   {
     "censusKey": "census:177150",
@@ -787,7 +792,8 @@
     "unitName": "Rubicon",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/398/2026/11/Caucus%202027%20postiing%20and%20election%201.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:177408",
@@ -807,7 +813,8 @@
     "unitName": "New Haven",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/485/2026/11/2027-04-06%20Type%20A%20Notice%20of%20Spring%20Election%20&%20Caucus.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:177425",
@@ -847,7 +854,8 @@
     "unitName": "Waupun",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/626/2026/11/Type%20A_%20NOTICE%20OF%20SPRING%20ELECTION-Caucus.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:177467",
@@ -887,7 +895,8 @@
     "unitName": "Kingston",
     "format": "html",
     "noticeUrl": "https://www.townofkingstongreenlakecountywi.gov/notice-of-spring-election-caucus/",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:177487",
@@ -997,7 +1006,8 @@
     "unitName": "Greenfield",
     "format": "pdf",
     "noticeUrl": "https://img1.wsimg.com/blobby/go/ca77a704-57e3-4819-8e73-2f7efed73b25/Type%20A%20Caucus%20462027.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:177615",
@@ -1107,7 +1117,8 @@
     "unitName": "Poy Sippi",
     "format": "pdf",
     "noticeUrl": "https://tn.poysippi.wi.gov/CMS/files/NOTICE%20OF%20TOWN%20CAUCUS.pdf",
-    "mentionsNoncandidacy": true
+    "mentionsNoncandidacy": true,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:177818",
@@ -1207,7 +1218,8 @@
     "unitName": "Albany",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/163/2026/11/Type%20A%20Village%20Caucus%20April%202027%2018pt.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:184070",
@@ -1587,7 +1599,8 @@
     "unitName": "New Glarus",
     "format": "pdf",
     "noticeUrl": "https://storage.googleapis.com/juniper-media-library/296/2026/11/Type%20A.Nom%20Papers.Town%20Spring%202027%20FINAL.pdf",
-    "mentionsNoncandidacy": false
+    "mentionsNoncandidacy": false,
+    "nominationRoute": "nomination_papers"
   },
   {
     "censusKey": "census:209905",
@@ -1727,7 +1740,8 @@
     "unitName": "Colfax",
     "format": "html",
     "noticeUrl": "https://www.townofcolfax.com/events/ZYQ27GTE09/notice-of-caucus",
-    "mentionsNoncandidacy": true
+    "mentionsNoncandidacy": true,
+    "nominationRoute": "caucus"
   },
   {
     "censusKey": "census:212787",

@@ -1,6 +1,6 @@
 import { AnswerTooLarge, Engine, httpPost } from '@citizenrun/messaging/protected/client';
 import type * as clientPackage from '@citizenrun/messaging/protected/client';
-import { newId } from '@citizenrun/shared';
+import { CHAT_DEVICE_HEADER, newId } from '@citizenrun/shared';
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,7 +21,7 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { privateCoreFake } from '@/test/platform/private-core';
 import { privateChats } from '@/test/private-chats';
 
-import { openPrivateChats } from './open-private-chats';
+import { deviceNameOf, openPrivateChats } from './open-private-chats';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -147,7 +147,8 @@ describe('opening the private chats', () => {
       const { chats } = await opened();
       const pass = async (minutes: number): Promise<void> => {
         vi.advanceTimersByTime(minutes * 60_000);
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        // Asked after whatever the clock has asked, and so answered after it.
+        await chats.list(null);
       };
       await pass(5);
       expect(lookFor).not.toHaveBeenCalled();
@@ -160,7 +161,9 @@ describe('opening the private chats', () => {
       });
       tryAll.mockClear();
       await pass(2);
-      expect(lookFor.mock.calls).toEqual(Array(4).fill([chat.chat]));
+      await vi.waitFor(() => {
+        expect(lookFor.mock.calls).toEqual(Array(4).fill([chat.chat]));
+      });
       // Each round of everything would use up one of the few tries a day for the keys of a new device.
       expect(tryAll).not.toHaveBeenCalled();
       await chats.discard({ message });
@@ -429,6 +432,25 @@ describe('opening the private chats', () => {
     await expect(host.block(OTHER_ID, true)).resolves.not.toThrow();
   });
 
+  it('names its device in every request, and in no other of the app', async () => {
+    answer(devices([]));
+    const asked = vi.spyOn(globalThis, 'fetch');
+    openPrivateChats(FIXTURE_USER_ID);
+    await opened();
+    const [, thisDevice] = vi.mocked(httpPost).mock.lastCall ?? [];
+    const own = thisDevice?.().device;
+    expect(own).toBeTypeOf('string');
+    const namedIn = (isOfChats: boolean) =>
+      asked.mock.calls
+        .filter(([url]) => /\/v1\/(chat-|protected-)/.test(url as string) === isOfChats)
+        .map(([, init]) => new Headers(init?.headers).get(CHAT_DEVICE_HEADER));
+    // The first question of all is asked before there is a device here.
+    const [before, ...named] = namedIn(true);
+    expect(before).toBeNull();
+    expect(new Set(named)).toEqual(new Set([own]));
+    expect(new Set(namedIn(false))).toEqual(new Set([null]));
+  });
+
   it('reads no more of an answer than the client allows', async () => {
     privateCoreFake.keep(FIXTURE_USER_ID);
     openPrivateChats(FIXTURE_USER_ID);
@@ -465,5 +487,16 @@ describe('opening the private chats', () => {
     readSessionPersonWith(() => null);
     openPrivateChats(FIXTURE_USER_ID);
     expect(privateChatsNow().status).toBe('closed');
+  });
+});
+
+describe('what a browser calls itself to the own others', () => {
+  it.each([
+    [{ browser: 'Chrome', system: 'Mac' }, 'Chrome on a Mac'],
+    [{ browser: 'Safari', system: 'iPad' }, 'Safari on an iPad'],
+    [{ browser: 'Edge', system: 'Windows' }, 'Edge on Windows'],
+    [null, 'Browser'],
+  ])('%o reads as part of a sentence', (runsIn, name) => {
+    expect(deviceNameOf(runsIn)).toBe(name);
   });
 });
