@@ -30,6 +30,7 @@ import {
   pushTickets,
   pushTokens,
   rateLimits,
+  readReportedProfile,
   reports,
   reservedHandles,
   restoreCredentials,
@@ -65,6 +66,7 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import { HANDLE_HOLD_DAYS, JOB_PAYLOADS, ReportReasonSchema, newId } from '@citizenrun/shared';
+import { avatarKeys } from '@citizenrun/shared/storage';
 import { keyedHash, keyedHashCandidates, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
@@ -2049,6 +2051,85 @@ describe('J-account.delete', () => {
     expect(await userCount(kind.user.id)).toBe(0);
     expect(await objectsOf(kind.user.id)).toEqual([]);
     expect(await rowsHolding('moderation_flags', 'id', bioFlag.id)).toBe(0);
+  });
+
+  describe('the copies of a reported profile', () => {
+    /** Somebody whose reported photo is not the one they show now, with a report on each of the two. */
+    async function reportedTwice(clock: FakeClock) {
+      const kind = await scenario(clock);
+      const userId = kind.user.id;
+      const [row] = await getTestDb().select().from(users).where(eq(users.id, userId));
+      const old = avatarKeys(userId, newId());
+      for (const key of [old.small, old.large]) {
+        await putTestObject('media', key, new Uint8Array([1]), 'image/jpeg');
+      }
+      const reportOf = async (key: string | null): Promise<string> => {
+        const copy = { name: 'Fixture Name', handle: null, bio: null, link: null, avatar_key: key };
+        const said = { reason: 'impersonation', context: copy };
+        const about = { targetType: 'user', targetId: userId };
+        return (await insertReport(getTestDb(), { ...about, ...said })).id;
+      };
+      const reportIds = {
+        old: await reportOf(old.small),
+        now: await reportOf(row?.avatarKey ?? null),
+      };
+      return { userId, old: [old.small, old.large].sort(), shown: row?.avatarKey, reportIds };
+    }
+
+    it('stay with both photos while each report is open, and go with its decision', async () => {
+      const clock = new FakeClock();
+      const { userId, old, shown, reportIds } = await reportedTwice(clock);
+      await markDeleting(userId);
+
+      await run(userId, clock);
+      expect(await objectsOf(userId)).toEqual(expect.arrayContaining([...old, shown]));
+      expect(await readReportedProfile(getTestDb(), reportIds.old)).toMatchObject({
+        avatar_key: old.at(-1),
+      });
+
+      await decide(reportIds.old, 'dismissed');
+      await run(userId, clock);
+      expect(await objectsOf(userId)).not.toEqual(expect.arrayContaining([old[0]]));
+      expect(await objectsOf(userId)).toContain(shown);
+      expect(await readReportedProfile(getTestDb(), reportIds.old)).toBeNull();
+      expect(await readReportedProfile(getTestDb(), reportIds.now)).not.toBeNull();
+
+      await decide(reportIds.now, 'actioned');
+      await run(userId, clock);
+      expect(await userCount(userId)).toBe(0);
+      expect(await objectsOf(userId)).toEqual([]);
+      expect(await readReportedProfile(getTestDb(), reportIds.now)).toBeNull();
+    });
+
+    it('go at 30 days when nobody has decided', async () => {
+      const clock = new FakeClock();
+      const { userId, reportIds } = await reportedTwice(clock);
+      await markDeleting(userId);
+      await setRequestedAt(userId, clock.now());
+      await run(userId, clock);
+      expect(await readReportedProfile(getTestDb(), reportIds.old)).not.toBeNull();
+
+      clock.advance(REPORT_HOLD_MAX_DAYS * DAY_MS);
+      await run(userId, clock);
+
+      expect(await userCount(userId)).toBe(0);
+      expect(await objectsOf(userId)).toEqual([]);
+      for (const id of Object.values(reportIds)) {
+        expect(await readReportedProfile(getTestDb(), id)).toBeNull();
+        expect(await rowsHolding('reports', 'id', id)).toBe(1);
+      }
+    });
+
+    it('go at once with an account that keeps nothing', async () => {
+      const clock = new FakeClock();
+      const { userId, reportIds } = await reportedTwice(clock);
+      await markDeleting(userId);
+
+      await run(userId, clock, true);
+
+      expect(await objectsOf(userId)).toEqual([]);
+      expect(await readReportedProfile(getTestDb(), reportIds.old)).toBeNull();
+    });
   });
 
   it('an open report on a declaration keeps it with the name it is made in', async () => {

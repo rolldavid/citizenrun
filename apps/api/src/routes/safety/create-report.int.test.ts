@@ -4,9 +4,13 @@ import {
   eraseComment,
   moderationFlags,
   posts,
+  readReportedProfile,
   reports,
+  users,
 } from '@citizenrun/db';
+import type { ReportedProfile } from '@citizenrun/db';
 import {
+  captureLogs,
   getTestDb,
   insertBlock,
   insertCandidacy,
@@ -39,6 +43,7 @@ import {
   newId,
 } from '@citizenrun/shared';
 import type { ErrorCode, ReportReason } from '@citizenrun/shared';
+import { avatarKeys } from '@citizenrun/shared/storage';
 import { slideDesign } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -858,6 +863,93 @@ describe('POST /v1/reports', () => {
       ]);
     },
   );
+
+  describe('the copy of a reported profile', () => {
+    const photoOf = (userId: string): string => avatarKeys(userId, newId()).small;
+
+    async function copiesOn(userId: string): Promise<(ReportedProfile | null)[]> {
+      const rows = await testApp.deps.db
+        .select({ id: reports.id })
+        .from(reports)
+        .where(eq(reports.targetId, userId))
+        .orderBy(reports.id);
+      return Promise.all(rows.map(({ id }) => readReportedProfile(testApp.deps.db, id)));
+    }
+
+    it('holds what the reporter was shown, and the next report holds what it is by then', async () => {
+      const id = newId();
+      const shown = {
+        name: 'Fixture Before',
+        handle: 'fixture_before',
+        bio: 'Fixture bio before',
+        link: 'https://before.example/',
+        avatarKey: photoOf(id),
+      };
+      await insertUser(testApp.deps.db, { id, ...shown });
+      const body = { targetType: 'user', targetId: id, reason: 'harassment' };
+      const [first, second] = [await member(), await member()];
+      const response = await report(body, { auth: first.auth });
+      expect(response.status).toBe(201);
+      const answered = await response.text();
+
+      const change = { bio: null, link: null, name: 'Fixture After', avatarKey: null };
+      await testApp.deps.db.update(users).set(change).where(eq(users.id, id));
+      // Again by the same person: the first one counts.
+      expect((await report(body, { auth: first.auth })).status).toBe(200);
+      await created(await report(body, { auth: second.auth }));
+
+      const { avatarKey, ...texts } = shown;
+      expect(await copiesOn(id)).toEqual([
+        { ...texts, avatar_key: avatarKey },
+        { name: 'Fixture After', handle: shown.handle, bio: null, link: null, avatar_key: null },
+      ]);
+      const logged = JSON.stringify(captureLogs().lines.map((line) => line.parsed));
+      for (const text of Object.values(shown)) {
+        expect(answered).not.toContain(text);
+        expect(logged).not.toContain(text);
+      }
+    });
+
+    it('leaves out a bio and a photo that wait for review', async () => {
+      const viewer = await member();
+      const id = newId();
+      const waiting = { bio: 'Fixture bio', bioHeld: true, avatarPendingKey: photoOf(id) };
+      const held = await insertUser(testApp.deps.db, { id, ...waiting });
+      const body = { targetType: 'user', targetId: id, reason: 'spam' };
+      await created(await report(body, { auth: viewer.auth }));
+      expect(await copiesOn(id)).toEqual([
+        { name: held.name, handle: held.handle, bio: null, link: null, avatar_key: null },
+      ]);
+    });
+
+    it('is of the photo that a change under way puts there', async () => {
+      const viewer = await member();
+      const id = newId();
+      await insertUser(testApp.deps.db, { id, avatarKey: photoOf(id) });
+      const next = photoOf(id);
+      const response = await duringChange(
+        async (tx) => {
+          await tx.execute(sql`select 1 from users where id = ${id}::uuid for update`);
+          await tx.update(users).set({ avatarKey: next }).where(eq(users.id, id));
+        },
+        () => report({ targetType: 'user', targetId: id, reason: 'spam' }, { auth: viewer.auth }),
+      );
+      expect(response.status).toBe(201);
+      expect((await copiesOn(id)).map((copy) => copy?.avatar_key)).toEqual([next]);
+    });
+
+    it('a report on an account that is deleted meanwhile is 404 and leaves nothing', async () => {
+      const viewer = await member();
+      const gone = await insertUser(testApp.deps.db);
+      const response = await duringChange(
+        (tx) => tx.delete(users).where(eq(users.id, gone.id)),
+        () =>
+          report({ targetType: 'user', targetId: gone.id, reason: 'spam' }, { auth: viewer.auth }),
+      );
+      await expectEnvelope(response, 'not_found');
+      expect(await reportRows(viewer.id)).toHaveLength(0);
+    });
+  });
 
   it('a reported held bio and a reported person enqueue no screen', async () => {
     const viewer = await member();
