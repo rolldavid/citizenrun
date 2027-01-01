@@ -19,7 +19,7 @@ import {
   resetStorage,
   sha256Hex,
 } from '@citizenrun/db/testing';
-import { newId } from '@citizenrun/shared';
+import { idTime, newId } from '@citizenrun/shared';
 import { avatarUploadPrefix, postMediaKeys, postPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
@@ -371,6 +371,31 @@ describe('J-uploads.cleanup and a reported photo', () => {
     expect(await keysOf(a)).toEqual([]);
     expect(await listTestKeys('media', 'trash/')).toEqual([]);
     expect(await readReportedProfile(getTestDb(), id)).not.toHaveProperty('avatar_key');
+  });
+
+  it.each([
+    ['stays when an earlier photo was the one removed', -1, 2],
+    ['goes when the removal came after it was put up', 1, 0],
+  ])('without an upload row: %s', async (_what, hours, left) => {
+    const clock = new FakeClock();
+    const { a } = await replaced(clock);
+    await reported(a, { reason: 'child_safety' });
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'user',
+      targetId: a.user.id,
+      field: 'avatar',
+      source: 'reports',
+      label: 'intimate_image',
+      resolution: 'removed',
+      resolvedAt: new Date(idTime(a.upload.id) + hours * 3_600_000),
+    });
+    // Its row is swept a week after the upload, and its hash with it.
+    await getTestDb().delete(uploads).where(eq(uploads.id, a.upload.id));
+
+    await clean(a, clock);
+
+    expect(await keysOf(a)).toHaveLength(left);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
   });
 
   it('stays when it was another photo that was removed as an intimate image', async () => {

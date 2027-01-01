@@ -93,6 +93,7 @@ export {
   selectMessagesByIds,
   selectOpenReportPhotos,
   selectPhotosOfDecidedReports,
+  selectReportedProfilesForLegalHold,
   selectPurgeableRemovedMessages,
   selectPushPreview,
   selectReportedMessages,
@@ -102,6 +103,7 @@ export {
 } from './message-body.ts';
 export type {
   ExportMessage,
+  HeldReportedProfile,
   MessageMediaJson,
   MessageRow,
   ReportContext,

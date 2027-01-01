@@ -505,6 +505,9 @@ describe('J-legal.hold', () => {
       targetId: user.id,
       context: { ...profile, avatar_key: old.small },
     });
+    // One without a copy, and one of which the time of keeping it is over.
+    await insertReport(db, { targetType: 'user', targetId: user.id });
+    await insertReport(db, { targetType: 'user', targetId: user.id, contextClearedAt: NOW });
     const payload = hold('user', user.id, { reason: 'preservation_request' });
 
     expect((await run(payload)).outcome).toBe('completed');
@@ -525,7 +528,17 @@ describe('J-legal.hold', () => {
     expect(stored?.status).toBe('suspended');
     expect(stored?.suspendedReason).toBe('legal');
     const snapshot = (await holdRow(payload.holdId))?.userSnapshot ?? {};
-    expect(snapshot['content']).toEqual({ bio: `Fixture bio ${marker()}` });
+    expect(snapshot['content']).toEqual({
+      bio: `Fixture bio ${marker()}`,
+      reported: [
+        {
+          report_id: report.id,
+          reported_at: report.createdAt.toISOString(),
+          reason: report.reason,
+          profile: { ...profile, avatar_key: old.small },
+        },
+      ],
+    });
     expect((snapshot['uploads'] as { id: string }[]).map((upload) => upload.id)).toEqual([
       pending.id,
     ]);
