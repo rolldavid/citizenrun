@@ -324,7 +324,7 @@ async function insertSeatWorld(db: Db): Promise<void> {
       await insertOfficeholder(db, {
         officeId: office.id,
         personId: past.id,
-        until: new Date('2026-01-01T00:00:00.000Z'),
+        until: '2026-01-01',
       });
       const candidate = await insertPerson(db);
       const election = await insertElection(db, { officeId: office.id });

@@ -58,7 +58,10 @@ const NEW_PAGES = [
   ['/dmca', 'December 31, 2026'],
   ['/credits', 'December 21, 2026'],
 ] as const;
-const FORM_PAGES = ['/support', '/report-intimate-image'] as const;
+const FORM_PAGES = [
+  ['/support', 'December 21, 2026'],
+  ['/report-intimate-image', 'December 31, 2026'],
+] as const;
 const FOOTER_HREFS = LEGAL_PAGES.map((page) => page.path);
 // A Friday, 15:00 in New York (EST).
 const FRIDAY_3PM = '2027-01-15T20:00:00.000Z';
@@ -227,12 +230,12 @@ describe('the information pages', () => {
       expect(head.text, path).toBe('');
       expect(head.headers.get('content-length'), path).toBe(get.headers.get('content-length'));
     }
-    for (const path of FORM_PAGES) {
+    for (const [path, effective] of FORM_PAGES) {
       const get = await send(testApp, 'GET', path);
       expect(get.status, path).toBe(200);
       expect(get.headers.get('content-type'), path).toBe('text/html; charset=utf-8');
       expect(get.headers.get('cache-control'), path).toBe('no-store');
-      expect(get.text, path).toContain('<p>Effective date: December 21, 2026</p>');
+      expect(get.text, path).toContain(`<p>Effective date: ${effective}</p>`);
       expect(get.text, path).toContain(`<form method="post" action="${path}">`);
       // The answer to a submission opens at the block under the document, not at the page's top.
       expect(get.text, path).toContain(`formaction="${path}#request"`);
@@ -293,7 +296,7 @@ describe('the public forms', () => {
 
   it('the forms work without scripts', async () => {
     const testApp = await createTestApp();
-    for (const path of FORM_PAGES) {
+    for (const [path] of FORM_PAGES) {
       const page = await send(testApp, 'GET', path);
       expect(page.text, path).not.toContain('<script');
     }
@@ -392,7 +395,7 @@ describe('the public forms', () => {
 
   it('a filled honeypot stores nothing', async () => {
     const testApp = await createTestApp();
-    for (const path of FORM_PAGES) {
+    for (const [path] of FORM_PAGES) {
       const token = await openForm(testApp, path);
       const fields = path === '/support' ? supportFields(token) : imageFields(token);
       const response = await postForm(testApp, path, { ...fields, website: 'x' });
