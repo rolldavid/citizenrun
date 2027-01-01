@@ -52,6 +52,7 @@ const state: {
   appSettingsSupported: boolean;
   routeSheet: RouteSheetPresentation;
   storeListingSupported: boolean;
+  loadAgainSupported: boolean;
   appPromotionSupported: boolean;
   appOffered: boolean | null;
   open: OpenOutcome;
@@ -70,6 +71,7 @@ const state: {
   appSettingsSupported: true,
   routeSheet: 'formSheet',
   storeListingSupported: false,
+  loadAgainSupported: false,
   appPromotionSupported: false,
   appOffered: null,
   open: 'opened',
@@ -132,7 +134,10 @@ export const links: Links = {
   // As the phones answer; a test of the website mocks it.
   loadAgain: (path) => {
     calls.push({ op: 'loadAgain', path });
-    return false;
+    return state.loadAgainSupported;
+  },
+  get loadAgainSupported() {
+    return state.loadAgainSupported;
   },
   hasFinePointer: () => state.finePointer,
   get keysSupported() {
@@ -257,6 +262,10 @@ export const linksFake = {
   setStoreListingSupported: (value: boolean): void => {
     state.storeListingSupported = value;
   },
+  /** False by default (the phone apps); a test of the website sets it to true. */
+  setLoadAgainSupported: (value: boolean): void => {
+    state.loadAgainSupported = value;
+  },
   /** False by default (the phone apps); a test of a web path sets it to true. */
   get appPromotionSupported(): boolean {
     return state.appPromotionSupported;
@@ -327,6 +336,7 @@ export const linksFake = {
     state.appSettingsSupported = true;
     state.routeSheet = 'formSheet';
     state.storeListingSupported = false;
+    state.loadAgainSupported = false;
     state.finePointer = true;
     state.keysSupported = true;
     state.appPromotionSupported = false;

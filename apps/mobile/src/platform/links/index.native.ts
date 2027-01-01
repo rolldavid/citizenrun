@@ -81,6 +81,7 @@ export const links: Links = {
   },
   reloadOnce: () => false,
   loadAgain: () => false,
+  loadAgainSupported: false,
   hasFinePointer: () => false,
   keysSupported: false,
   subscribeKeyDown: () => () => undefined,

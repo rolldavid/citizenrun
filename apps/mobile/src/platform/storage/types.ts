@@ -114,7 +114,7 @@ export type EndingSession = {
 export type StorageEntries = {
   theme: ThemeChoice;
   'reload.chunkReloaded': true; // visit scope (D-163)
-  'reload.upgradeReloaded': true; // visit scope
+  'reload.upgradeReloaded': string; // visit scope; the version of the app that loaded the page anew
   'reload.personReloaded': true; // visit scope
   'draft:post': DraftText; // user data
   'emoji.recent': readonly string[]; // user data; the emojis chosen last, the newest first
