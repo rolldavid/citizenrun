@@ -424,6 +424,8 @@ function fixtureData(screen: string, fixture: string): Set<string> {
         }).format(new Date(`${day}T12:00:00.000Z`)),
       );
       data.add(formatDate(day, pseudoInstance.language, 'short'));
+      // A day of an earlier year is drawn with its year.
+      data.add(formatDate(day, pseudoInstance.language, 'medium'));
     }
   }
   // The shell drawn round a screen names the person of its own fixture.
