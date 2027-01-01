@@ -15,29 +15,43 @@ export const CHATS_INPUT = 'protected-chat recovery v1';
 /** A secret is here for as long as the encryption holds one. */
 export const SECRET_KEPT_MS = 120_000;
 
-/** The secret of one touch, for the encryption and for nobody else. Given once; written out it is empty. */
+/**
+ * The secret of one touch, for the encryption and for nobody else. Given once; written out it is empty.
+ * Whoever took it calls `drop` after use.
+ */
 export class ChatsSecret {
-  #secret: PasskeySecret | null;
+  readonly #secret: PasskeySecret;
+  #isThere = true;
+  readonly #forget: () => void;
+  readonly #madeAt = Date.now();
   readonly #timer: ReturnType<typeof setTimeout>;
 
-  constructor(secret: PasskeySecret) {
+  /** `forget`: tells the module of a phone that nobody needs the bytes it keeps. */
+  constructor(secret: PasskeySecret, forget: () => void = () => undefined) {
     this.#secret = secret;
+    this.#forget = forget;
     this.#timer = setTimeout(() => {
       this.drop();
     }, SECRET_KEPT_MS);
   }
 
-  /** The first who asks gets it, and wipes it after use. Null: it was given, dropped, or is too old. */
+  /** The first who asks gets it. Null: it was given, dropped, or is too old. */
   take(): PasskeySecret | null {
+    const age = Date.now() - this.#madeAt;
+    // The timer stands still while the page does, and a clock that was set back says nothing.
+    if (age < 0 || age >= SECRET_KEPT_MS) this.drop();
     clearTimeout(this.#timer);
-    const secret = this.#secret;
-    this.#secret = null;
-    return secret;
+    if (!this.#isThere) return null;
+    this.#isThere = false;
+    return this.#secret;
   }
 
-  /** Nobody is to have it any more. */
+  /** Nobody is to have it any more, and nothing of it is left: also of what was taken. */
   drop(): void {
-    const secret = this.take();
-    if (secret?.type === 'prf') secret.output.fill(0);
+    clearTimeout(this.#timer);
+    this.#isThere = false;
+    const secret = this.#secret;
+    if (secret.type === 'prf') secret.output.fill(0);
+    else this.#forget();
   }
 }

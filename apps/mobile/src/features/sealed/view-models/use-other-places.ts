@@ -63,9 +63,10 @@ export function useOtherPlaces(
   const onAsked = useCallback(() => {
     if (person === null) return;
     notePlacesAsked(person);
+    way?.settle();
     // They have just seen every one there is.
     if (newest !== null) notePlacesTold(person, newest);
-  }, [newest, person]);
+  }, [newest, person, way]);
   // Nothing is left to ask about, or there never was.
   const isDone = isAsking && others === null;
   useEffect(() => {

@@ -18,6 +18,7 @@ export const GENERATED_PATHS: readonly string[] = [
   'apps/api/assets/map/',
   'apps/mobile/public/crawl-policy.txt',
   'apps/mobile/public/notices.txt',
+  'vendor/messaging-notices.txt',
 ];
 
 /**

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
+import type { DeviceNow } from '@/lib/chats-questions';
 import { lockedChats } from '@/lib/chats-unlock';
 import type { DeviceState } from '@/lib/protected-chats';
 import { resetShareHandoff } from '@/lib/share-handoff';
@@ -55,7 +56,8 @@ const INBOX: InboxRouteInput = {
   share: false,
 };
 const onSync = vi.fn();
-const FRESH = { sync: null, onSync };
+const onStart = vi.fn();
+const FRESH = { sync: null, onSync, starting: { state: 'resting', onStart } } as const;
 const KNOWN = privateChat({ chat: 'c', conversation: CHAT_ID, other: OTHER_ID });
 
 function said(body: string) {
@@ -414,6 +416,60 @@ describe('chats that are locked here', () => {
     expect(await state()).toBe('failed');
     way.open.mockResolvedValueOnce('cannotThis').mockResolvedValueOnce('cannotHere');
     expect([await state(), await state()]).toEqual(['cannotThis', 'cannotHere']);
+  });
+
+  it('are begun with one press where the account never had any', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    const device: DeviceNow = { ...open.now.device, state: 'new', hasNoList: true };
+    open.now.device = device;
+    const data = await render(open, INBOX, chatsPasskey({ hasPasskey: false }));
+    expect(data().seal).toMatchObject({ card: null, locked: { isFirst: true, startOver: null } });
+    onStart.mockClear();
+    act(() => data().seal?.locked?.onOpen());
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(onSync).not.toHaveBeenCalled();
+  });
+
+  it('are taken for old ones where the server knows a passkey and no list', async () => {
+    const open = privateChats(FIXTURE_USER_ID);
+    const device: DeviceNow = {
+      ...open.now.device,
+      ...{ state: 'new', hasNoList: true, hasPasskey: true },
+    };
+    open.now.device = device;
+    const data = await render(open, INBOX, chatsPasskey({ hasPasskey: true }));
+    expect(data().seal?.locked?.isFirst).toBeUndefined();
+    expect(data().seal?.locked?.startOver).not.toBeNull();
+  });
+
+  it('say when they start over while that waits, and ask nothing twice after it', async () => {
+    const open = locked();
+    const waits = (fields: Partial<DeviceNow>): void => {
+      const device: DeviceNow = { ...open.now.device, ...fields };
+      open.now.device = device;
+      act(() => {
+        open.tell();
+      });
+    };
+    const data = await render(open, INBOX, chatsPasskey({ hasPasskey: true }));
+    expect(data().seal?.locked?.startOver?.startsAt).toBeNull();
+    waits({ freshFrom: 1_795_000_000 });
+    await flush();
+    expect(data().seal?.locked?.startOver?.startsAt).toBe('2026-11-18T11:06:40.000Z');
+    onStart.mockClear();
+    waits({ freshFrom: null, wantsSignIn: true });
+    await flush();
+    act(() => data().seal?.locked?.startOver?.onAsk());
+    expect(onStart).toHaveBeenCalledTimes(1);
+    expect(onSync).not.toHaveBeenCalled();
+  });
+
+  it('say so over the list where no passkey opens them', async () => {
+    const open = locked();
+    const device: DeviceNow = { ...open.now.device, freshFrom: 1_795_000_000 };
+    open.now.device = device;
+    const data = await render(open);
+    expect(data().seal).toMatchObject({ card: null, startsAt: '2026-11-18T11:06:40.000Z' });
   });
 
   it('can be left behind, after a question', async () => {

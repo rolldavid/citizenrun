@@ -2,11 +2,13 @@ import type { Me, PasskeyChallenge } from '@citizenrun/shared';
 
 import type { NoSecret } from '@/lib/chats-passkey';
 import { notePasskeyOwner } from '@/lib/passkey-name';
+import type { SignInRefusal } from '@/lib/sign-in-first';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
 import { failureCode } from '@/lib/view-models/query';
 import { passkey } from '@/platform/passkey';
 import type { ChatsSecret } from '@/platform/passkey';
 
+import { retryAfterOf } from '../data/sign-in-requests';
 import { postAddedPasskey, postTouch } from '../data/way-requests';
 
 import { createChallengeKeeper } from './passkey-challenge';
@@ -18,8 +20,9 @@ export type ChatsTouch =
   | { kind: 'given'; secret: ChatsSecret }
   | { kind: 'closed' }
   | { kind: NoSecret }
-  /** A new passkey needs a sign-in of the last minutes. No window was opened. */
-  | { kind: 'signInFirst' };
+  /** A new passkey needs a sign-in of the last minutes. `refusal`: what is said beside it, where the one
+   *  they had was made with a way that is too new. */
+  | { kind: 'signInFirst'; refusal: SignInRefusal | null };
 
 export type ChatsWindow = {
   /** Asks the server ahead of the press: a browser opens its window only for a press that is fresh. */
@@ -35,6 +38,14 @@ type Known = PasskeyChallenge['passkeys'];
 
 function refused(failure: ApiFailure): Error {
   return new Error(failureCode(failure));
+}
+
+/** Null where a new sign-in does not help. */
+function signInFor(failure: ApiFailure): ChatsTouch | null {
+  const code = failureCode(failure);
+  if (code === 'recent_sign_in_required') return { kind: 'signInFirst', refusal: null };
+  if (code !== 'older_way_in_required') return null;
+  return { kind: 'signInFirst', refusal: { code, retryAfterSeconds: retryAfterOf(failure) } };
 }
 
 function valueOf<T>(outcome: Outcome<T>): T {
@@ -90,6 +101,8 @@ export function createChatsWindow(): ChatsWindow {
     const added = await postAddedPasskey({ challenge, credential, givesSecret });
     if (!added.ok) {
       secret?.drop();
+      const first = signInFor(added.failure);
+      if (first !== null) return first;
       throw refused(added.failure);
     }
     notePasskeyUsed();
@@ -117,7 +130,10 @@ export function createChatsWindow(): ChatsWindow {
         return able.length > 0 ? able : known;
       }),
     keep: async (me) => {
-      const asked = valueOf(await additions.take());
+      const answered = await additions.take();
+      const first = answered.ok ? null : signInFor(answered.failure);
+      if (first !== null) return first;
+      const asked = valueOf(answered);
       // One that was taken off may still open what was sealed to it, and keeps nothing new.
       const able = new Set(mayGive(asked.passkeys).map(({ id }) => id));
       if (able.size > 0) {
@@ -127,7 +143,7 @@ export function createChatsWindow(): ChatsWindow {
       }
       if (isHopeless) return { kind: 'cannotHere' };
       if (Date.parse(me.session.sensitiveActionsUntil) <= Date.now()) {
-        return { kind: 'signInFirst' };
+        return { kind: 'signInFirst', refusal: null };
       }
       return make(asked, me);
     },

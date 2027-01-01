@@ -230,6 +230,7 @@ export const settings = {
       support: 'Contact support',
       reportIntimateImage: 'Report an intimate image',
       credits: 'Data sources and credits',
+      notices: 'Open source notices',
     },
   },
 } as const;

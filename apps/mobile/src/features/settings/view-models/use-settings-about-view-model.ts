@@ -8,7 +8,7 @@ import { DOCUMENT_ORDER, documentUrl, openDocument } from './document-links';
 import { aboutLinks } from './settings-about.build';
 import type { SettingsAboutViewModel } from './settings-about.types';
 
-/** SCR-settings-about: the nine server pages (L-legal-docs), then the method pages once their probe answers. */
+/** SCR-settings-about: the nine server pages (L-legal-docs) and the notices, then the method pages once their probe answers. */
 export function useSettingsAboutViewModel(): SettingsAboutViewModel {
   const probe = useCorrectionsProbe();
   // Absolute on phones, '' on the web; read here, never at module scope (PM-session).

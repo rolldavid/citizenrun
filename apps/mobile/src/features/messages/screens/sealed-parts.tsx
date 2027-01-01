@@ -22,7 +22,11 @@ export function SealedThread({ routeId, open }: { routeId: string; open: OpenCha
   const { me } = useMe();
   const way = passkeyOf(open);
   const ask = useEncryptedAsk(way, me?.id ?? null);
-  const vm = useSealedThreadViewModel(routeId, open, fresh.onSync, { way, onFirst: ask.onFirst });
+  const vm = useSealedThreadViewModel(routeId, open, fresh.onSync, {
+    way,
+    onFirst: ask.onFirst,
+    starting: fresh.starting,
+  });
   return (
     <>
       <ThreadScreenView vm={vm} />

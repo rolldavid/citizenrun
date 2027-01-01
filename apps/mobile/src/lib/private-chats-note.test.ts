@@ -6,11 +6,13 @@ import { storageFake } from '@/test/platform/storage';
 import {
   dropAnswer,
   dropYes,
+  hasOnlyLooked,
   hasWaiting,
   isEndAsked,
   isSettled,
   noteEndAsked,
   noteOnlyHere,
+  noteOnlyLooked,
   noteOpen,
   noteRunOut,
   noteSettled,
@@ -25,6 +27,22 @@ const BEN = '01890000-0000-7000-8000-000000004102';
 
 beforeEach(() => {
   storageFake.reset();
+});
+
+it('knows through every session that this device has only looked, until the chats are here', () => {
+  // Without a note nothing has begun for them.
+  noteOnlyLooked(ADA, true);
+  expect(hasOnlyLooked(ADA)).toBe(false);
+  noteOpen(ADA);
+  noteOnlyLooked(ADA, true);
+  noteSettled(ADA);
+  noteWaiting(ADA, true);
+  noteRunOut(ADA);
+  noteSignedIn(ADA);
+  expect(hasOnlyLooked(ADA)).toBe(true);
+  noteOnlyLooked(ADA, false);
+  expect(hasOnlyLooked(ADA)).toBe(false);
+  expect(storage.privateChatsNotes()).toEqual([{ person: ADA, until: null }]);
 });
 
 it('is settled for one session: the next sign-in looks again', () => {

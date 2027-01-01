@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
 import {
+  hasOnlyLooked,
   hasRunOut,
   isEndAsked,
   noteLeaving,
@@ -284,7 +285,8 @@ export const session: Session = {
   },
   adopt,
   endLocal,
-  hasPrivateChats: async (person) => (await keptAccounts()).includes(person),
+  hasPrivateChats: async (person) =>
+    !hasOnlyLooked(person) && (await keptAccounts()).includes(person),
   removePrivateChats,
   unconfirmedEnds,
   openRealtimeSocket,

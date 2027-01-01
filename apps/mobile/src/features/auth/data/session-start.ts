@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { adoptMe, readMeFromCache, renewRestoreKey } from '@/features/system';
 import { holdForChats } from '@/lib/chats-secret';
+import { noteMadeHere } from '@/lib/made-here';
 import { duringSignIn } from '@/lib/session-generation';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { VIEWER_LISTS } from '@/lib/viewer-lists';
@@ -44,6 +45,7 @@ async function takeOver(
     return 'store_failed';
   }
   holdForChats(info.me.id, secret);
+  if (info.created) noteMadeHere(info.me.id);
   if (wasUnknown) {
     // The app never learned who was here, so what it had loaded may be theirs.
     void client.resetQueries();

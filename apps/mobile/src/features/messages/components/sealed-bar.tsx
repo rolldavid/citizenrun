@@ -36,9 +36,15 @@ export function SealedBar({
     return (
       <ClosedBar
         // Not that they are locked, under some that can be read.
-        text={shut.state === 'failed' ? t('errors:generic') : hasMessages ? '' : t('unlock:locked')}
+        text={
+          shut.state === 'failed'
+            ? t('errors:generic')
+            : hasMessages || shut.isFirst === true
+              ? ''
+              : t('unlock:locked')
+        }
         action={{
-          label: t('unlock:open'),
+          label: shut.isFirst === true ? t('unlock:start') : t('unlock:open'),
           onPress: shut.onOpen,
           busy: shut.state === 'busy' || shut.state === 'opening',
           testID: 'messages.unlock',

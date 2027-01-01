@@ -48,6 +48,7 @@ const ALLOW_WHEN_SUSPENDED = [
   'signInWithGoogle',
   'signInWithPasskey',
   'signUpWithPasskey',
+  'startEmailSignIn',
   'startPasskey',
   'updateNotificationSettings',
   'verifyEmailSignIn',

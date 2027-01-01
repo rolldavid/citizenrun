@@ -1,9 +1,9 @@
-import type { ErrorCode } from '@citizenrun/shared';
+import type { SignInRefusal } from '@/lib/sign-in-first';
 
 import type { SignInViewModel } from './sign-in.types';
 
 /** Why another way is wanted, and for how long this one will not do. */
-export type OlderWayRefusal = { code: ErrorCode; retryAfterSeconds: number | null };
+export type OlderWayRefusal = SignInRefusal;
 
 /** What a person without their passkey asks for in its place (D-1235). */
 export type LostPasskeyViewModel = Pick<SignInViewModel, 'email' | 'code' | 'notice'> & {

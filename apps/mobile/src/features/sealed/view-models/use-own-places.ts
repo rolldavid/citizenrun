@@ -1,19 +1,23 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { usePasskeyStanding } from '@/lib/chats-passkey';
-import type { ChatsPasskey, OwnKeys } from '@/lib/chats-passkey';
+import type { ChatsPasskey, NoSecret, OwnKeys } from '@/lib/chats-passkey';
 
 import { passkeysOf, placesOf } from './from-core';
 import type { OwnPasskey, OwnPlace, PressState, RemovingPlace } from './places.types';
 
 type Rows = { places: readonly OwnPlace[]; passkeys: readonly OwnPasskey[] };
-type Asked = { id: string; state: PressState } & Pick<RemovingPlace, 'name' | 'passkeys'>;
+type Asked = { id: string; state: PressState | NoSecret } & Pick<
+  RemovingPlace,
+  'name' | 'passkeys'
+>;
 
 const NOTHING: Rows = { places: [], passkeys: [] };
 const NONE: ReadonlySet<string> = new Set();
 
-function rowsOf(keys: OwnKeys, leaving: ReadonlySet<string>): Rows {
+function rowsOf(keys: OwnKeys, pressed: ReadonlySet<string>): Rows {
   const { list, own, names, used } = keys;
+  const leaving = new Set([...pressed, ...(keys.leaving ?? [])]);
   const places = placesOf({ list, own: own ?? '', names, used, leaving });
   // A place that is not on the list any more has no name left.
   const nameOf = new Map(places.map(({ id, name }) => [id, name]));
@@ -42,6 +46,7 @@ export function useOwnPlaces(
   const { places, passkeys } = rows;
   const onAskRemove = useCallback(
     (id: string) => {
+      way?.prepare();
       const place = places.find((one) => one.id === id);
       const passkey = passkeys.find((one) => one.id === id);
       const madeThere = keys?.list.filter(({ addedBy }) => addedBy === id) ?? [];
@@ -57,7 +62,7 @@ export function useOwnPlaces(
         setAsked({ id, state: 'resting', name, passkeys: [] });
       }
     },
-    [keys, passkeys, places],
+    [keys, passkeys, places, way],
   );
   const onCancel = useCallback(() => {
     setAsked(null);
@@ -67,12 +72,16 @@ export function useOwnPlaces(
     (with_: readonly string[]) => {
       if (way === null || id === null) return;
       const ids = [id, ...with_];
-      const stateIs = (state: PressState): void => {
+      const stateIs = (state: PressState | NoSecret): void => {
         setAsked((now) => (now?.id === id ? { ...now, state } : now));
       };
       stateIs('busy');
       way.remove(ids).then(
-        () => {
+        (answer) => {
+          if (answer !== 'removed') {
+            stateIs(answer === 'closed' ? 'resting' : answer);
+            return;
+          }
           // Off the list as soon as the server's answer comes; until then the rows say so.
           setLeaving((now) => new Set([...now, ...ids]));
           setAsked((now) => (now?.id === id ? null : now));

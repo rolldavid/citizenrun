@@ -11,6 +11,7 @@ import { space } from '@/ui/tokens';
 
 import type { RemovingPlace } from '../view-models/places.types';
 
+import { NoSecretNotice } from './no-secret-notice';
 import { keepName, placeText } from './present-places';
 import { useSealedCtx } from './use-sealed-ctx';
 
@@ -37,6 +38,7 @@ export function RemoveDialog({ removing }: { removing: RemovingPlace | null }): 
   }
   if (asked === null) return null;
   const isBusy = removing?.state === 'busy';
+  const cannot = asked.state === 'cannotThis' || asked.state === 'cannotHere' ? asked.state : null;
   return (
     <Dialog
       open={removing !== null}
@@ -68,11 +70,12 @@ export function RemoveDialog({ removing }: { removing: RemovingPlace | null }): 
       ]}
       testID="sealed.remove-dialog"
     >
-      {asked.passkeys.length === 0 && asked.state !== 'failed' ? null : (
+      {asked.passkeys.length === 0 && asked.state !== 'failed' && cannot === null ? null : (
         <View style={CONTENT}>
           {asked.state === 'failed' ? (
             <Notice kind="error" text={t('errors:generic')} testID="sealed.remove-failed" />
           ) : null}
+          <NoSecretNotice of={cannot} />
           {asked.passkeys.map(({ id, addedAt }) => {
             const label = t('places:passkeyToo', { day: dayText(addedAt, ctx) });
             return (

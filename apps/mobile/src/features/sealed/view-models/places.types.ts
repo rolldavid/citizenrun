@@ -39,7 +39,8 @@ export type RemovingPlace = {
   name: PlaceName | { kind: 'passkey'; addedAt: string };
   /** Those that were made on a place: whether each goes too is asked beside it, and is no by itself. */
   passkeys: readonly OwnPasskey[];
-  state: PressState;
+  /** 'cannotThis': the passkey that was touched is none of those that keep the chats. */
+  state: PressState | NoSecret;
   onCancel: () => void;
   /** With the passkeys that go too. */
   onConfirm: (passkeys: readonly string[]) => void;
@@ -49,6 +50,8 @@ export type RemovingPlace = {
 export type LeavingHere = {
   /** 'keeping': the passkey is being made instead. */
   state: PressState | 'keeping' | NoSecret;
+  /** The newest messages are kept nowhere else yet: known after the first answer, and asked about once more. */
+  isBehind: boolean;
   onCancel: () => void;
   /** Makes the passkey; the chats stay. Null where none can be made. Asked for only where there is none. */
   onKeep: (() => void) | null;

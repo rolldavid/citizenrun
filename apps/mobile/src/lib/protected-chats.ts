@@ -56,10 +56,10 @@ export type PrivateChats =
   | { status: 'failed'; onRetry: () => void }
   | { status: 'open'; open: OpenChats };
 
-/** Whether the page of the connected devices is offered. */
-export const SEALED_OPEN: boolean = false;
-/** Its address. */
+/** The settings page of the places where somebody's private chats are open. */
 export const PRIVATE_CHATS_PATH = '/settings/devices';
+/** The same, with the question whether the chats shall leave this place. */
+export const LEAVE_CHATS_PATH = `${PRIVATE_CHATS_PATH}?remove=1`;
 
 /**
  * How private chats stand for a person. This app writes to one other person in private chats alone, so

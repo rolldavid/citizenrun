@@ -40,6 +40,9 @@ class Credential {
   }
 }
 
+/** The page, as far as the module hears of it. */
+let page: EventTarget;
+
 const create = vi.fn<(options: CredentialCreationOptions) => Promise<Credential | null>>();
 const get =
   vi.fn<(options: CredentialRequestOptions & { uiMode?: string }) => Promise<Credential | null>>();
@@ -83,7 +86,8 @@ beforeEach(() => {
   delete Credential.getClientCapabilities;
   delete Credential.signalUnknownCredential;
   delete Credential.signalCurrentUserDetails;
-  vi.stubGlobal('window', { PublicKeyCredential: Credential });
+  page = Object.assign(new EventTarget(), { PublicKeyCredential: Credential });
+  vi.stubGlobal('window', page);
   vi.stubGlobal('PublicKeyCredential', Credential);
   vi.stubGlobal('navigator', { credentials: { create, get } });
 });
@@ -330,6 +334,68 @@ describe('the secret of the private chats', () => {
         kind: 'made',
         secret: null,
       });
+    },
+  );
+
+  it('is null where the password manager fails to say what it gave, and signing in works', async () => {
+    const odd = (credential: Credential): Credential =>
+      Object.assign(credential, {
+        getClientExtensionResults: () => {
+          throw refusal('NotReadableError');
+        },
+      });
+    get.mockResolvedValue(odd(touched(null)));
+    create.mockResolvedValue(odd(made()));
+    const passkey = await load();
+    expect(await passkey.touchForChats(REQUEST)).toMatchObject({ kind: 'touched', secret: null });
+    const none = { kind: 'made', givesSecret: null };
+    expect(await passkey.makeForChats(REQUEST, null)).toMatchObject({ ...none, secret: null });
+    expect(await passkey.make(REQUEST, null)).toMatchObject(none);
+  });
+
+  it('is too old for a page that stood still, whose clocks for it did not run', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      get.mockImplementation(() => Promise.resolve(touched(null, giving(given()))));
+      const passkey = await load();
+      const now = Date.now();
+      const taken = [];
+      for (const later of [SECRET_KEPT_MS - 1, SECRET_KEPT_MS, -1]) {
+        vi.setSystemTime(now);
+        const answer = await passkey.touchForChats(REQUEST);
+        vi.setSystemTime(now + later);
+        taken.push(answer.kind === 'touched' && answer.secret?.take() !== null);
+      }
+      expect(taken).toEqual([true, false, false]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('is dropped as the page goes, also where the browser keeps the page', async () => {
+    get.mockResolvedValue(touched(null, giving(given())));
+    const answer = await (await load()).touchForChats(REQUEST);
+    page.dispatchEvent(new Event('pagehide'));
+    expect(answer.kind === 'touched' && answer.secret?.take()).toBeNull();
+  });
+
+  it.each(['clientDataJSON', 'authenticatorData', 'signature', 'userHandle'])(
+    'sends nothing where the passkey wrote it into %s as well',
+    async (field) => {
+      const answer = touched(bytes('handle'), giving(given()));
+      answer.response[field] = Uint8Array.from([1, 2, ...given(), 3]).buffer;
+      get.mockResolvedValue(answer);
+      expect(await (await load()).touchForChats(REQUEST)).toEqual({ kind: 'failed' });
+    },
+  );
+
+  it.each(['clientDataJSON', 'attestationObject'])(
+    'sends nothing of a new passkey that wrote it into %s as well',
+    async (field) => {
+      const answer = made(giving(given()));
+      answer.response[field] = Uint8Array.from([...given()]).buffer;
+      create.mockResolvedValue(answer);
+      expect(await (await load()).makeForChats(REQUEST, null)).toEqual({ kind: 'failed' });
     },
   );
 

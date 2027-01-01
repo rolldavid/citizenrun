@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { AddEmailLayer, ReauthLayer } from '@/features/auth';
+import { AddEmailLayer, ReauthLayer, SignInFirstLayer } from '@/features/auth';
 import { errorText } from '@/features/settings/components/error-text';
 import { KeepChatsPart } from '@/features/settings/components/private-chats-late';
 import { SettingsFrame, SettingsGroup } from '@/features/settings/components/settings-frame';
@@ -16,6 +16,7 @@ import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsAccountViewModel } from '@/features/settings/view-models/settings-account.types';
 import { useSettingsAccountViewModel } from '@/features/settings/view-models/use-settings-account-view-model';
 import { localDateOf } from '@/features/settings/components/instant-text';
+import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
 import { dayOf } from '@/lib/day-after';
 import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
@@ -357,6 +358,7 @@ export function SettingsAccountScreen(): JSX.Element {
     <>
       <head.Title>{t('common:documentTitle', { title: t('settings:row.account') })}</head.Title>
       <SettingsAccountScreenView vm={vm} />
+      {CHATS_PASSKEY_OPEN ? <SignInFirstLayer /> : null}
     </>
   );
 }
