@@ -3,6 +3,7 @@ import type { MeasureDetail } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { PartyTalliesProps } from '@/ui/components/party-tallies';
+import type { VoteTag } from '@/ui/components/vote-tags';
 
 import { presentLine } from './present-line';
 import { presentRollCall } from './present-record';
@@ -25,6 +26,8 @@ export type MeasureRollCallPresentation = {
   plainWords: string | null;
   tally: string | null;
   partyTallies: PartyTalliesProps | null;
+  /** The kinds of vote it was. */
+  tags: readonly VoteTag[];
   markers: readonly string[];
   onVersion: string | null;
   link: { label: string; url: string } | null;
@@ -102,6 +105,7 @@ export function presentMeasure(detail: MeasureDetail, t: RecordT): MeasurePresen
       plainWords: words.plainWords,
       tally: words.tally,
       partyTallies: words.partyTallies,
+      tags: words.tags,
       markers: words.markers,
       onVersion:
         roll.versionCode === null

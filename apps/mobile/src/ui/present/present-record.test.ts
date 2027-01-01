@@ -54,6 +54,15 @@ const { t } = createI18n();
 const EFFECT = 'expand fixture program A';
 const REVERSE = 'end fixture program A';
 const OUTCOME = 'fixture program A';
+// The kinds of vote, each as the tag shown and the words read out in its place.
+const PROCEDURAL = {
+  label: 'Procedural vote',
+  said: 'A vote on procedure, not on the measure itself.',
+};
+const LOPSIDED = {
+  label: 'Lopsided vote',
+  said: 'Lopsided vote: fewer than 10% voted on the losing side.',
+};
 const MEASURE_HREF = '/measures/zz-2025-zz-101-0a1b2c3d';
 
 const LABEL = {
@@ -232,6 +241,7 @@ describe('presentVoteRow', () => {
       vote: 'Voted yes',
       tally: '31 yes, 18 no. Result: Passed.',
       partyTallies: { text: 'Fixture Party A 12 yes, 194 no; Fixture Party B 214 yes, 2 no' },
+      tags: [],
       markers: [],
       effect: 'A measure that would expand fixture program A.',
       outsideCount: null,
@@ -779,7 +789,8 @@ describe('the lines of the record', () => {
       expect(made?.plainWords).toBe(MARKER);
       expect(made?.tally).toBe(MARKER);
       expect(made?.partyTallies?.text).toBe(`${MARKER}; ${MARKER}`);
-      expect(made?.markers).toEqual([MARKER, MARKER]);
+      expect(made?.tags.map((tag) => tag.label)).toEqual([MARKER]);
+      expect(made?.markers).toEqual([MARKER]);
       expect(made?.effect).toBe(MARKER);
       // The labels around them come from the interface's own keys and hold no sentence.
       for (const label of [

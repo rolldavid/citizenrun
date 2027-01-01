@@ -63,7 +63,7 @@ export const STATES = {
     tags: [
       {
         label: 'Lopsided vote',
-        spoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
+        said: 'Lopsided vote: fewer than 10% voted on the losing side.',
       },
     ],
     outsideCount: 'Listed, not counted: fewer than 10% voted on the losing side.',
@@ -75,10 +75,10 @@ export const STATES = {
     measure: 'ZZ 106 "Fixture Bridges Act"',
     motion: 'Motion: On the motion to proceed',
     tags: [
-      { label: 'Procedural vote', spoken: 'A vote on procedure, not on the measure itself.' },
+      { label: 'Procedural vote', said: 'A vote on procedure, not on the measure itself.' },
       {
         label: 'Lopsided vote',
-        spoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
+        said: 'Lopsided vote: fewer than 10% voted on the losing side.',
       },
     ],
     tally: '46 yes, 3 no. Result: Agreed to.',

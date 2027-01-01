@@ -5968,6 +5968,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-votes-record-votes-kinds',
+    path: '/dev/screens/c-slug-record-votes/recordVotesKinds',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-votes-record-votes-logged-out',
     path: '/dev/screens/c-slug-record-votes/recordVotesLoggedOut',
     auth: 'none',
@@ -6152,6 +6157,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'measures-slug-measure-listed',
     path: '/dev/screens/measures-slug/measureListed',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-vote-kinds',
+    path: '/dev/screens/measures-slug/measureVoteKinds',
     auth: 'none',
   },
   {

@@ -245,7 +245,7 @@ describe('presentMeasure', () => {
         tags: [
           {
             label: 'Lopsided vote',
-            spoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
+            said: 'Lopsided vote: fewer than 10% voted on the losing side.',
           },
         ],
         markers: ['The text changed after this vote.'],

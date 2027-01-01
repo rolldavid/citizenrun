@@ -100,7 +100,7 @@ function follows(before: Element, after: Element): boolean {
 }
 
 /** What a row says or shows, in the order it is read, the receipt row's label left out. */
-function said(props: VoteRowProps, as: 'spoken' | 'label' = 'spoken'): string[] {
+function said(props: VoteRowProps, as: 'said' | 'label' = 'said'): string[] {
   return [
     props.measure,
     props.meta,
@@ -221,7 +221,7 @@ describe('VoteRow', () => {
   it('what kind of vote it was is a tag under the motion, read out with its meaning', () => {
     const row = draw(STATES.kinds);
     for (const tag of STATES.kinds.tags) {
-      const read = within(row).getByRole('img', { name: tag.spoken });
+      const read = within(row).getByRole('img', { name: tag.said });
       expect(read.textContent).toBe(tag.label);
       expect(follows(screen.getByText(STATES.kinds.motion), read)).toBe(true);
       expect(follows(read, screen.getByText(STATES.kinds.vote))).toBe(true);
