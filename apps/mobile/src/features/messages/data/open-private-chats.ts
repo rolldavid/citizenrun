@@ -411,8 +411,9 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
                 });
               }
             },
-            // A server can say of any account that it has no list yet, and nobody can check that.
-            ...{ mayBegin: isMadeHere(account) },
+            // A server can say of any account that it has no list yet, and nobody can check that. While
+            // passkeys are closed there is no page that lets somebody begin, so they begin by themselves.
+            ...{ mayBegin: !CHATS_PASSKEY_OPEN || isMadeHere(account) },
           },
         );
         return askedEngine(engine);
