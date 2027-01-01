@@ -199,7 +199,8 @@ describe('a fresh start', () => {
     const ann = await TestPhone.ready(testApp);
     const phone = await ann.another();
     await phone.took(await startsFresh(phone));
-    await refused(await ann.get('/chat-devices'), 'session_closed');
+    // Logged out, and not told to delete what it holds (D-1265).
+    await refused(await ann.get('/chat-devices'), 'unauthenticated');
     expect(await told()).toEqual([mailTo(ann)]);
   });
 
