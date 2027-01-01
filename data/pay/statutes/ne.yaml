@@ -112,3 +112,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: ne-school-board-unpaid
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=79-546
+      quote: 'Except as provided in section 79-1217, all members of a school board, board of education, or other governing board created pursuant to Chapter 79 shall not receive a per diem.'
+      citation: 'Neb. Rev. Stat. § 79-546'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Nebraska local school board members receive no per diem compensation; reimbursement of actual duties-related expenses and mileage is permitted.'

@@ -274,3 +274,23 @@ entries:
       citation: 'SDCL 3-8-1'
     hours_per_week: null
     note: null
+  - key: sd-watershed-district-manager-maximum
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 6000
+      period: day
+      annual_cap_cents: null
+      source_url: https://sdlegislature.gov/api/Statutes/46A-14-42.html
+      quote: 'In addition, per diem, not to exceed sixty dollars per day, may be paid each member for each day of actual service for attending meetings, hearings, or investigations of the watershed district board.'
+      citation: 'SDCL § 46A-14-42'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'South Dakota watershed district board members may receive up to $60/day per diem for actual service plus travel and subsistence expenses.'

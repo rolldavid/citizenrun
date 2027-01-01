@@ -946,7 +946,13 @@ export function parseManateeOfficialsHtml(html: string, ctx: FlParseContext): Di
   let skipCurrentOffice = false;
 
   const flush = (termEnd: string | null): void => {
-    if (pendingHolder !== null && unitName !== null && unitKind !== null && !skipCurrentOffice) {
+    if (
+      termEnd !== null &&
+      pendingHolder !== null &&
+      unitName !== null &&
+      unitKind !== null &&
+      !skipCurrentOffice
+    ) {
       const isMayor = /^mayor$/iu.test(officeTitle);
       const row = makeFlRow({
         ctx,
@@ -1087,7 +1093,14 @@ export function parseManateeOfficialsHtml(html: string, ctx: FlParseContext): Di
       continue;
     }
 
-    const holder = parseFlPerson(line);
+    // Strip inline email addresses printed on the same line as a person's name (e.g. Palmetto).
+    const nameCandidate = stripZeroWidth(
+      line
+        .replace(/(?:\s*[-–—|,:(\s]\s*)(?:e-?mail\s*:?\s*)?\S+@\S+.*$/iu, '')
+        .replace(/^\s*\S+@\S+.*$/u, '')
+        .replace(/(?:\s*[-–—|,:]\s*|\s+)e-?mail\s*:?\s*$/iu, ''),
+    );
+    const holder = parseFlPerson(nameCandidate);
     if (holder !== null) {
       if (pendingHolder !== null) flush(null);
       pendingHolder = holder;
@@ -1306,7 +1319,13 @@ export function parseEscambiaOfficialsHtml(html: string, ctx: FlParseContext): D
   let skipSection = true;
 
   const flush = (termEnd: string | null): void => {
-    if (pendingHolder !== null && unitName !== null && unitKind !== null && !skipSection) {
+    if (
+      termEnd !== null &&
+      pendingHolder !== null &&
+      unitName !== null &&
+      unitKind !== null &&
+      !skipSection
+    ) {
       const isMayor = /^mayor$/iu.test(officeTitle);
       const row = makeFlRow({
         ctx,
