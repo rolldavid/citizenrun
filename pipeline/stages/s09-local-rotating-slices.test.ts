@@ -60,7 +60,8 @@ function emptyRosters(): LocalRosterDeps {
     charters: () =>
       Promise.resolve({
         records: [],
-        counts: { checked: 0, unchanged: 0, read: 0, fetched: 0, skipped: 0 },
+        counts: { due: 0, read: 0, hydrated: 0, no_charter: 0, skipped_failed: 0, calls: 0 },
+        stopped: null,
       }),
     elections: () => Promise.resolve([]),
     refreshDays: ROSTER_REFRESH_DAYS,
@@ -373,16 +374,21 @@ describe('s09-local rotating nightly slices, incremental merge, and per-reader c
     // Night 1 (2026-12-30): verify Phase 1 checkpoint happens BEFORE ok-sai-town-budgets,
     // and ok-sai-town-budgets checkpoint happens BEFORE ok-school-audits!
     const night1Log: string[] = [];
-    let checkpointBeforeTowns: Record<string, string> | null = null;
-    let checkpointBeforeAudits: {
-      readonly outcomes: Record<string, string>;
-      readonly townRows: number;
-    } | null = null;
+    const checkpoints: {
+      beforeTowns: Record<string, string> | null;
+      beforeAudits: {
+        readonly outcomes: Record<string, string>;
+        readonly townRows: number;
+      } | null;
+    } = {
+      beforeTowns: null,
+      beforeAudits: null,
+    };
 
     const ctxNight1 = s09Context(
       bucket,
       makeOkFetcher(night1Log, async (url) => {
-        if (url === `${OK_SAI_BUDGET_INDEX_URL}&pg=1` && checkpointBeforeTowns === null) {
+        if (url === `${OK_SAI_BUDGET_INDEX_URL}&pg=1` && checkpoints.beforeTowns === null) {
           const saved = await readRosterState(
             s09Context(
               bucket,
@@ -392,9 +398,9 @@ describe('s09-local rotating nightly slices, incremental merge, and per-reader c
             'directories',
             StoredDirectoriesSchema,
           );
-          checkpointBeforeTowns = saved ? { ...saved.payload.outcomes } : null;
+          checkpoints.beforeTowns = saved ? { ...saved.payload.outcomes } : null;
         }
-        if (url === okSchoolAuditsIndexUrl(2026) && checkpointBeforeAudits === null) {
+        if (url === okSchoolAuditsIndexUrl(2026) && checkpoints.beforeAudits === null) {
           const saved = await readRosterState(
             s09Context(
               bucket,
@@ -404,7 +410,7 @@ describe('s09-local rotating nightly slices, incremental merge, and per-reader c
             'directories',
             StoredDirectoriesSchema,
           );
-          checkpointBeforeAudits =
+          checkpoints.beforeAudits =
             saved === null
               ? null
               : {
@@ -429,13 +435,13 @@ describe('s09-local rotating nightly slices, incremental merge, and per-reader c
     expect((await runStage(stageNight1, ctxNight1, ['OK'], { dryRun: false })).exitCode).toBe(0);
 
     // Phase 1 checkpoint existed before ok-sai-town-budgets started (and did NOT yet have SAI keys).
-    expect(checkpointBeforeTowns).not.toBeNull();
-    expect(checkpointBeforeTowns?.[OK_SAI_TOWN_BUDGETS.key]).toBeUndefined();
-    expect(checkpointBeforeTowns?.[OK_SCHOOL_AUDITS.key]).toBeUndefined();
+    expect(checkpoints.beforeTowns).not.toBeNull();
+    expect(checkpoints.beforeTowns?.[OK_SAI_TOWN_BUDGETS.key]).toBeUndefined();
+    expect(checkpoints.beforeTowns?.[OK_SCHOOL_AUDITS.key]).toBeUndefined();
 
     // ok-sai-town-budgets was checkpointed to S3 BEFORE ok-school-audits started!
-    expect(checkpointBeforeAudits?.outcomes[OK_SAI_TOWN_BUDGETS.key]).toBe('ok');
-    expect(checkpointBeforeAudits?.townRows).toBe(2);
+    expect(checkpoints.beforeAudits?.outcomes[OK_SAI_TOWN_BUDGETS.key]).toBe('ok');
+    expect(checkpoints.beforeAudits?.townRows).toBe(2);
 
     const afterNight1 = await readRosterState(
       ctxNight1,
