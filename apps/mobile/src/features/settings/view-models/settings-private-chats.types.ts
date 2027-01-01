@@ -1,5 +1,5 @@
-import type { DevicesReady } from '@/features/sealed';
+import type { PlacesReady } from '@/features/sealed';
 import type { ViewState } from '@/lib/view-state';
 
-/** The page of private chats: the devices they are on, and the way back when the phone changes. */
-export type SettingsPrivateChatsViewModel = ViewState<DevicesReady>;
+/** The page of private chats: where they are open, and the passkeys that open them. */
+export type SettingsPrivateChatsViewModel = ViewState<PlacesReady>;

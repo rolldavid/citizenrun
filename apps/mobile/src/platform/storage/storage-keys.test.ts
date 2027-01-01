@@ -42,7 +42,6 @@ describe('storage keys', () => {
     expect([...STORAGE_KEY_PATTERNS].sort()).toEqual([
       'action.pending',
       'appBar.closedAt',
-      'chats.addedSeen',
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
@@ -54,6 +53,7 @@ describe('storage keys', () => {
       'reload.chunkReloaded',
       'reload.personReloaded',
       'reload.upgradeReloaded',
+      'reminders.seen',
       'session.ending',
       'session.epoch',
       'theme',
@@ -70,8 +70,8 @@ describe('storage keys', () => {
       | `nudge:dismissed:${NudgeId}`
       | `privateChats:of:${string}`
       | 'appBar.closedAt'
-      | 'chats.addedSeen'
       | 'privateChats.listSeen'
+      | 'reminders.seen'
       | 'passkey.used'
       | 'google.redirect'
       | 'session.epoch'
@@ -132,6 +132,31 @@ describe('storage keys', () => {
     expect(APP_BAR_RETURN_DAYS).toBe(14);
   });
 
+  it('what was closed of the reminders stays after a sign-out, for the same person', () => {
+    const { isValid, scope, userData } = STORAGE_KEY_RULES['reminders.seen'];
+    expect([scope, userData]).toEqual(['persistent', false]);
+    const [person, lastAt] = [CONVERSATION_ID, NOW.toISOString()];
+    for (const value of [
+      { person },
+      { person, chats: { count: 1, lastAt } },
+      { person, email: { count: 4, lastAt }, shown: { kind: 'email', at: lastAt } },
+    ]) {
+      expect(isValid(value)).toBe(true);
+    }
+    for (const value of [
+      {},
+      { person: 'x' },
+      { person, chats: { count: 0, lastAt } },
+      { person, chats: { count: 1.5, lastAt } },
+      { person, email: { count: 1, lastAt: 'today' } },
+      { person, shown: { kind: 'post', at: lastAt } },
+      { person, shown: { kind: 'chats' } },
+      null,
+    ]) {
+      expect(isValid(value)).toBe(false);
+    }
+  });
+
   it('a sign-in at Google is kept for this tab, for as long as its nonce is good', () => {
     const rule = STORAGE_KEY_RULES['google.redirect'];
     const record = {
@@ -156,14 +181,6 @@ describe('storage keys', () => {
     }
     expect(rule.isExpired(record, NOW)).toBe(false);
     expect(rule.isExpired({ ...record, startedAt: '2027-03-10T11:49:59.000Z' }, NOW)).toBe(true);
-  });
-
-  it('what was told of the filling of Chats goes with the person', () => {
-    const rule = STORAGE_KEY_RULES['chats.addedSeen'];
-    expect(rule).toMatchObject({ scope: 'persistent', userData: true });
-    expect(rule.isValid('2027-03-10T12:00:00.000Z')).toBe(true);
-    expect(rule.isValid('2027-03-10')).toBe(false);
-    expect(rule.isExpired()).toBe(false);
   });
 
   it('what was told of the own devices goes with the person', () => {
@@ -232,7 +249,6 @@ describe('storage keys', () => {
       'draft:post',
       'emoji.recent',
       'action.pending',
-      'chats.addedSeen',
       'privateChats.listSeen',
     ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');

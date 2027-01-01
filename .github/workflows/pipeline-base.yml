@@ -329,11 +329,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # The schedule fires daily for the holder jobs; local-cycles checks weekly on Mondays (UTC weekday 1).
-      - id: day
-        run: echo "weekday=$(pnpm -s run engine:look-back weekday 1)" >> "$GITHUB_OUTPUT"
-      - if: ${{ (github.event_name == 'workflow_dispatch' && !inputs.catch_up) || steps.day.outputs.weekday == '1' }}
-        run: pnpm run pipeline local-cycles --check --state "$STATES"
+      - run: pnpm run pipeline local-cycles --check --state "$STATES"
 
   contacts:
     if: vars.RAILWAY_STAGING_READY == 'true' && ((github.event.schedule == '41 5 * * *' || inputs.catch_up == '41 5 * * *') || ((github.event_name == 'workflow_dispatch' && !inputs.catch_up) && inputs.command == 'contacts'))

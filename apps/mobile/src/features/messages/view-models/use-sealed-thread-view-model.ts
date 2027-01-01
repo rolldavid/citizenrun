@@ -11,7 +11,13 @@ import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
 import { CHATS_PATH, dmPath } from '@/lib/chat-paths';
 import { heldPrivately, isSomebodyElse, privateStandingOf } from '@/lib/protected-chats';
-import type { ChatOnScreen, ChatView, LineView, OpenChats } from '@/lib/protected-chats';
+import type {
+  ChatOnScreen,
+  ChatView,
+  LineView,
+  OpenChats,
+  ProtectedContent,
+} from '@/lib/protected-chats';
 import { publicPageUrl } from '@/lib/navigation';
 import type { PublicPagePath } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
@@ -19,6 +25,7 @@ import { dropAnswer, dropYes, noteYes } from '@/lib/private-chats-note';
 import { liveThread } from '@/lib/realtime';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { assertRouterPath } from '@/lib/router-path';
+import { holdSession } from '@/lib/session-generation';
 import { recipientFor, takePendingShare } from '@/lib/share-handoff';
 import {
   failureCode,
@@ -63,6 +70,7 @@ import {
   sealedLines,
   seenText,
   standingNotes,
+  undrawnIn,
   withOld,
 } from './sealed-thread.build';
 import type { SealedBinders } from './sealed-thread.build';
@@ -75,6 +83,9 @@ import {
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
 import type { FilesNotice } from './use-chat-files';
 import { useOldMessages } from './use-old-messages';
+
+/** So many of the newest lines tell whether something came in. */
+const NEWEST = 20;
 
 /** What this screen keeps of one chat; a route with another id draws it anew. */
 type Local = {
@@ -147,6 +158,14 @@ function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
   assertRouterPath(path);
   router.replace(path);
 }
+
+/** Words that could not be stored for sure, and the texts they became: sent again, they are the same. */
+type Unsent = {
+  person: string;
+  body: string;
+  sharing: SharedItem | null;
+  parts: readonly { message: string; content: ProtectedContent }[];
+};
 
 /** So long after nothing could be confirmed the person is told to ask the other one. */
 const ASK_AFTER_MS = 3_600_000;
@@ -259,6 +278,8 @@ export function useSealedThreadViewModel(
   const [local, setLocal] = useState<Local>(FRESH);
   // What the callbacks read, written after each render.
   const latest = useRef<Latest>(NOT_YET);
+  /** The texts that a deletion has waited for. */
+  const heldBack = useRef<ReadonlySet<string>>(new Set());
 
   useSealedNews(open);
   const device = useSealedDevice(open);
@@ -634,42 +655,68 @@ export function useSealedThreadViewModel(
   }, []);
 
   const { accept: acceptOld, setMuted, deleteConversation } = actions;
-  const acceptAsker = useCallback(async (): Promise<void> => {
-    // Somebody who asked with ordinary words, before chats were private, has no private chat yet.
-    await (listed === null ? acceptOld() : chats.accept({ chat: listed }));
-    if (listed !== null && account !== null) dropYes(account, listed.chat);
-    invalidateConversationLists(client);
-    if (conversationId === null) return;
-    void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
-  }, [account, acceptOld, chats, client, conversationId, listed]);
+  // The private chat of whoever asks. The server may name one that this device has not read yet: then it
+  // reads first. Null: they asked with ordinary words, before chats were private, or for keys that this
+  // person had before, and what they wrote does not come here.
+  const isUnread = listed === null && conversation !== null && conversation.lastMessage === null;
+  const serverId = conversation?.id ?? null;
+  const askerChat = useCallback(async (): Promise<ChatOnScreen | null> => {
+    if (!isUnread) return listed;
+    await chats.sync(null);
+    const now = chatFor(await chats.list(null), { id: serverId, person: otherId });
+    if (now.isUnsure) throw new Error('unsure whose chat it is');
+    if (now.chat !== null) return now.chat.onScreen;
+    if ((await chats.device(null)).round === 'offline') throw new Error('not read yet');
+    return null;
+  }, [chats, isUnread, listed, otherId, serverId]);
+  const acceptAsker = useCallback(
+    async (to: ChatOnScreen | null): Promise<void> => {
+      await (to === null ? acceptOld() : chats.accept({ chat: to }));
+      if (to !== null && account !== null) dropYes(account, to.chat);
+      invalidateConversationLists(client);
+      if (conversationId === null) return;
+      void client.invalidateQueries({ queryKey: liveKeys.conversation(conversationId) });
+    },
+    [account, acceptOld, chats, client, conversationId],
+  );
   // One yes for all that is pressed while it is on its way, and until the chat asks no more.
   const yes = useRef<{ to: string; said: Promise<void> } | null>(null);
-  const sayYes = useCallback((): Promise<void> => {
-    const to = `${listed?.chat ?? conversationId ?? ''} ${otherId ?? ''}`;
-    if (yes.current?.to === to) return yes.current.said;
-    const said = acceptAsker();
-    yes.current = { to, said };
-    said.catch(() => {
-      if (yes.current?.said === said) yes.current = null;
-    });
-    return said;
-  }, [acceptAsker, conversationId, listed, otherId]);
+  const sayYes = useCallback(
+    (asker: ChatOnScreen | null): Promise<void> => {
+      const to = `${asker?.chat ?? conversationId ?? ''} ${otherId ?? ''}`;
+      if (yes.current?.to === to) return yes.current.said;
+      const said = acceptAsker(asker);
+      yes.current = { to, said };
+      said.catch(() => {
+        if (yes.current?.said === said) yes.current = null;
+      });
+      return said;
+    },
+    [acceptAsker, conversationId, otherId],
+  );
   useEffect(() => {
     if (!asks) yes.current = null;
   }, [asks]);
   // What is sent here goes one after the other, in the order of the presses.
   const line = useRef<Promise<void>>(Promise.resolve());
+  const unsent = useRef<Unsent | null>(null);
+  const keysSince = person?.changedAt ?? null;
   const canSend = mode === 'open' && shut === null;
   const onSend = useCallback(
     (text: string) => {
       const body = text.trim();
       if (!canSend || otherId === null) return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
-      // Once for a press: the same id again changes nothing.
-      const parts = contentsOf(body, sharing, (href) => publicPageUrl(href as PublicPagePath)).map(
-        (content) => ({ message: newId(), content }),
-      );
+      // The same id again changes nothing: what was stored after all does not go out twice.
+      const { current: last } = unsent;
+      const isLast = last?.person === otherId && last.body === body && last.sharing === sharing;
+      const parts = isLast
+        ? last.parts
+        : contentsOf(body, sharing, (href) => publicPageUrl(href as PublicPagePath)).map(
+            (content) => ({ message: newId(), content }),
+          );
       if (parts.length === 0) return;
+      const isHere = holdSession();
       const ids = parts.map(({ message }) => message);
       const shared = sharing === null ? null : { person: otherId, item: sharing };
       setLocal((now) => ({
@@ -680,71 +727,66 @@ export function useSealedThreadViewModel(
       // An answer to somebody who asks is stored first, where it waits by itself and outlasts this page.
       // Then the yes is said, and with it the answer goes. One that asked with ordinary words, before
       // chats were private, has no private chat that could hold it back: there the yes comes first.
-      const asking = asks ? listed : null;
-      let isRefused = false;
       const send = async (): Promise<void> => {
-        if (asks && asking === null) {
-          await sayYes().catch((error: unknown) => {
-            isRefused = true;
-            throw error;
-          });
-        }
-        const into = opened ?? (await chats.chatWith({ person: otherId }));
+        const asking = asks ? await askerChat() : null;
+        if (asks && asking === null) await sayYes(null);
+        const into = asking ?? opened ?? (await chats.chatWith({ person: otherId }));
         for (const part of parts) {
           if (asking !== null && account !== null) {
-            noteYes(account, { chat: asking.chat, message: part.message });
+            noteYes(account, {
+              chat: asking.chat,
+              message: part.message,
+              ...(keysSince === null ? {} : { keysSince }),
+            });
           }
           await chats.send({ chat: into, ...part, replyTo: null });
         }
         void refreshSealed(client);
         // It is said again by itself where it does not arrive now.
-        if (asking !== null) sayYes().catch(onFailed);
+        if (asking !== null) sayYes(asking).catch(onFailed);
       };
       const sent = line.current.then(send);
       line.current = sent.catch(nothing);
       sent.catch((error: unknown) => {
-        const isElsewhere = isSomebodyElse(error);
+        // Of a session that is over nothing is kept.
+        if (!isHere()) return;
         const isUnsendable = (error as { code?: unknown }).code === 'content_invalid';
-        if (!isElsewhere && !isUnsendable && !isRefused) {
-          showFailure(error);
-          return;
-        }
-        // Nothing was stored: the words stand in the bar again, before what was typed since.
+        // Whatever it was: the words stand in the bar again, before what was typed since.
+        unsent.current = { person: otherId, body, sharing, parts };
         if (account !== null) for (const message of ids) dropAnswer(account, message);
         const typed = privateDraft(otherId);
         keepPrivateDraft(otherId, typed === '' ? text : `${text}\n${typed}`);
         setLocal((now) => ({ ...now, sharing: shared, returned: now.returned + 1 }));
-        if (isElsewhere) onSomebodyElse();
-        else if (isUnsendable) showToast({ kind: 'unsendable' });
-        else showFailure(error);
+        if (isUnsendable) showToast({ kind: 'unsendable' });
+        else onFailed(error);
       });
     },
     [
       account,
+      askerChat,
       asks,
       canSend,
       chats,
       client,
-      listed,
+      keysSince,
       onFailed,
-      onSomebodyElse,
       opened,
       otherId,
       sayYes,
       sharing,
-      showFailure,
       showToast,
     ],
   );
 
   const onAccept = useCallback(() => {
     setLocal((now) => ({ ...now, answering: 'accept' }));
-    sayYes()
+    askerChat()
+      .then(sayYes)
       .catch(onFailed)
       .finally(() => {
         setLocal((now) => ({ ...now, answering: null }));
       });
-  }, [onFailed, sayYes]);
+  }, [askerChat, onFailed, sayYes]);
 
   // Reading: the furthest message on screen, while the app and this chat are in front.
   const visible = useRef<ReadonlySet<string>>(new Set());
@@ -807,9 +849,23 @@ export function useSealedThreadViewModel(
   }, [muted, setMuted, showFailure]);
   const onDeleteConversation = useCallback(() => {
     const remove = async (): Promise<void> => {
-      const own = latest.current.chat;
-      // With the texts goes the server's conversation of the same two people.
-      if (listed !== null) await chats.deleteChat({ chat: listed });
+      const { chat: own, lines: drawn } = latest.current;
+      if (listed !== null) {
+        // What came in since the page was drawn is not taken away unseen: it is drawn first. Each text holds
+        // a deletion back once, whether the page then draws it or not.
+        const now = await chats
+          .thread({ chat: listed, before: null, limit: NEWEST })
+          .catch(nothing);
+        const isNew = (key: string): boolean => !heldBack.current.has(key);
+        const undrawn = undrawnIn(now?.lines ?? [], drawn);
+        if (undrawn.some(isNew)) {
+          heldBack.current = new Set([...heldBack.current, ...undrawn]);
+          await refreshSealed(client);
+          return;
+        }
+        // With the texts goes the server's conversation of the same two people.
+        await chats.deleteChat({ chat: listed });
+      }
       // A chat that was only begun here does not know of the ordinary one.
       if (own === null || (own.conversation === null && conversationId !== null)) {
         await deleteConversation();
@@ -818,7 +874,7 @@ export function useSealedThreadViewModel(
       leave();
     };
     remove().catch(onFailed);
-  }, [chats, conversationId, deleteConversation, leave, listed, onDraftChange, onFailed]);
+  }, [chats, client, conversationId, deleteConversation, leave, listed, onDraftChange, onFailed]);
 
   const onRefresh = useCallback(() => {
     void (conversationId === null ? refetchLookup() : refetchConversation());

@@ -1,24 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
+import { AppState } from 'react-native';
 
 import { SEALED } from '@/lib/private-chats';
+import { links } from '@/platform/links';
 import { scan } from '@/platform/scan';
 import type { ScanSurfaceProps } from '@/platform/scan';
 import { upload } from '@/platform/upload';
 
-import type { AddViewModel } from './sealed.types';
-
-export type CameraState = Extract<AddViewModel['step'], { kind: 'camera' }>['state'];
+import type { CameraState } from './places.types';
 
 /** Whether the camera may be used; asks for it once where the person has not answered yet. */
-async function mayUseCamera(): Promise<boolean> {
+async function leaveToUse(): Promise<CameraState> {
+  if (!scan.supported) return 'off';
   try {
     const known = await upload.getCameraPermission();
     const state =
       known === 'undetermined' || known === 'denied'
         ? await upload.requestCameraPermission()
         : known;
-    return state === 'granted';
+    return state === 'granted' ? 'on' : state === 'unsupported' ? 'off' : 'blocked';
+  } catch {
+    return 'off';
+  }
+}
+
+/** The same after the person was away, perhaps in the system's settings; asks for nothing. */
+async function hasLeaveNow(): Promise<boolean> {
+  try {
+    return (await upload.getCameraPermission()) === 'granted';
   } catch {
     return false;
   }
@@ -33,6 +43,8 @@ export function useCamera(
   Surface: ComponentType<ScanSurfaceProps>;
   onSeen: (text: string) => void;
   onFailed: () => void;
+  /** Null where the system's settings cannot be opened from here. */
+  onOpenSettings: (() => void) | null;
 } {
   const [state, setState] = useState<CameraState>('asking');
   const told = useRef<{ text: string; at: number } | null>(null);
@@ -42,12 +54,20 @@ export function useCamera(
     let isGone = false;
     told.current = null;
     const settle = async (): Promise<void> => {
-      const may = scan.supported && (await mayUseCamera());
-      if (!isGone) setState(may ? 'on' : 'off');
+      const leave = await leaveToUse();
+      if (!isGone) setState(leave);
+    };
+    const settleAgain = async (): Promise<void> => {
+      const isGiven = scan.supported && (await hasLeaveNow());
+      if (!isGone && isGiven) setState((was) => (was === 'blocked' ? 'on' : was));
     };
     void settle();
+    const coming = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void settleAgain();
+    });
     return () => {
       isGone = true;
+      coming.remove();
       setState('asking');
     };
   }, [isReading]);
@@ -66,5 +86,14 @@ export function useCamera(
   const onFailed = useCallback((): void => {
     setState('off');
   }, []);
-  return { state, Surface: scan.Surface, onSeen, onFailed };
+  const onOpenSettings = useCallback((): void => {
+    void links.openAppSettings();
+  }, []);
+  return {
+    state,
+    Surface: scan.Surface,
+    onSeen,
+    onFailed,
+    onOpenSettings: links.appSettingsSupported ? onOpenSettings : null,
+  };
 }

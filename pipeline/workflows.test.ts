@@ -330,7 +330,6 @@ describe('pipeline-base.yml', () => {
     ]);
     expect(runs(base, 'housekeeping')).toEqual([WEEKDAY_STEP, 'pnpm run pipeline housekeeping']);
     expect(runs(base, 'local-cycles')).toEqual([
-      WEEKDAY_STEP,
       'pnpm run pipeline local-cycles --check --state "$STATES"',
     ]);
     expect(runs(base, 'contacts')).toEqual(['pnpm run pipeline contacts --state "$STATES"']);
@@ -611,7 +610,7 @@ describe('pipeline-base.yml', () => {
     }
   });
 
-  it('the holder and contact jobs run daily while housekeeping and local-cycles keep their Monday', () => {
+  it('the holder, contact, and local-cycles jobs run daily while housekeeping keeps its Monday', () => {
     for (const id of ['known', 'people', 'housekeeping', 'local-cycles', 'contacts']) {
       expect(holds(job(base, id).if, { schedule: DAILY, name: 'schedule', command: '' }), id).toBe(
         true,
@@ -619,7 +618,6 @@ describe('pipeline-base.yml', () => {
     }
     const mondayCommands: readonly [string, string][] = [
       ['housekeeping', 'pnpm run pipeline housekeeping'],
-      ['local-cycles', 'pnpm run pipeline local-cycles --check --state "$STATES"'],
     ];
     for (const [id, cmd] of mondayCommands) {
       const steps = job(base, id).steps;
@@ -631,9 +629,9 @@ describe('pipeline-base.yml', () => {
       );
       expect(steps.indexOf(day ?? {}), id).toBeLessThan(steps.indexOf(command ?? {}));
     }
-    // Only housekeeping and local-cycles are gated by the weekday.
+    // Only housekeeping is gated by the weekday.
     for (const [id, entry] of Object.entries(base.jobs)) {
-      if (id === 'housekeeping' || id === 'local-cycles') continue;
+      if (id === 'housekeeping') continue;
       expect(JSON.stringify(entry), id).not.toContain('steps.day');
     }
   });
@@ -1397,11 +1395,9 @@ describe('both pipeline workflows', () => {
           }
           expect(step.uses, `${file} ${id}`).toBeUndefined();
           const run = step.run?.trim() ?? '';
-          // The Monday-gated jobs' weekday step is the one other command: it keeps them on Mondays.
+          // The Monday-gated housekeeping job's weekday step is the one other command.
           const weekday =
-            file === 'pipeline-base.yml' &&
-            (id === 'housekeeping' || id === 'local-cycles') &&
-            run === WEEKDAY_STEP;
+            file === 'pipeline-base.yml' && id === 'housekeeping' && run === WEEKDAY_STEP;
           if (!(PG_CLIENT as readonly string[]).includes(run) && !weekday) {
             expect(step.run, `${file} ${id}`).toMatch(
               id === 'bundle' || id === PROMOTE ? /^(pnpm |args=)/ : /^pnpm /,
@@ -2903,7 +2899,7 @@ describe('pipeline-results.yml', () => {
       const minutes = entry['timeout-minutes'];
       expect(Number.isInteger(minutes) && minutes > 0 && minutes <= 360, id).toBe(true);
     }
-    expect(job(results, 'plan')['timeout-minutes']).toBe(15);
+    expect(job(results, 'plan')['timeout-minutes']).toBe(45);
     expect(job(results, 'results')['timeout-minutes']).toBe(360);
     expect(job(results, 'history')['timeout-minutes']).toBe(360);
     expect(job(results, 'browser-exports')['timeout-minutes']).toBe(120);

@@ -1,20 +1,19 @@
-import {
-  assertNever,
-  filledAt,
-  formatDate,
-  formatMoney,
-  formatWholeMoney,
-  isAbout,
-  payMinimum,
-  sentOrNull,
-} from '@citizenrun/shared';
-import type { OfficeSummary, PayMinimum, TFunction } from '@citizenrun/shared';
-import type { CardContext } from '@citizenrun/cards';
+import { assertNever } from '../errors.ts';
+import { formatDate } from '../i18n/format/date.ts';
+import { formatMoney, formatWholeMoney } from '../i18n/format/money.ts';
+import type { TFunction } from '../i18n/format/t-function.ts';
+import type { OfficeSummary } from '../schemas/index.ts';
+import { isAbout } from '../text/about.ts';
+import { filledAt } from '../text/filled-at.ts';
+import { payMinimum } from '../text/pay-minimum.ts';
+import type { PayMinimum } from '../text/pay-minimum.ts';
+import { sentOrNull } from '../text/sent-or-null.ts';
+import { closingPartText, closingRowText } from './closing-words.ts';
+import type { ClosingInput } from './closing-words.ts';
+import { officeClosing } from './office-closing.ts';
+import type { PageCtx } from './words.ts';
 
-import { closingPartText, closingRowText } from '@/ui/components/deadline-line';
-import type { ClosingInput } from '@/ui/components/deadline-line';
-
-import { officeClosing } from './office-closing';
+// What a row says of an office: its place, its pay, and when filing closes.
 
 /** The place of an office as a row writes it: the jurisdiction's name for a state, else "Name, ST". */
 export function officeRowPlace(office: OfficeSummary, t: TFunction): string {
@@ -48,12 +47,7 @@ export function officePayMaximum(office: OfficeSummary): OfficePayMaximum | null
 }
 
 /** The row line of a pay known only as its maximum: "up to" stands before the amount, where "about" stands. */
-function payMaximumLine(
-  place: string,
-  max: OfficePayMaximum,
-  t: TFunction,
-  ctx: CardContext,
-): string {
+function payMaximumLine(place: string, max: OfficePayMaximum, t: TFunction, ctx: PageCtx): string {
   const amount = [t('cards:figure.payUpTo'), formatMoney(max.cents, ctx.locale)].join(' ');
   // One literal call per key, so the catalog check can read every one.
   switch (max.period) {
@@ -71,7 +65,7 @@ function payMaximumLine(
 }
 
 /** The row line of a pay known only as the least the law allows: the law's, never the office's (D-1111). */
-function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardContext): string {
+function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: PageCtx): string {
   const amount = formatMoney(min.cents, ctx.locale);
   switch (min.period) {
     case 'year':
@@ -94,7 +88,7 @@ function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardC
  * least" the least it allows. The place alone when no amount is known, and once the government has
  * ended.
  */
-export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: PageCtx): string {
   const place = officeRowPlace(office, t);
   // An office whose government has ended pays nobody (D-1111).
   if (sentOrNull(office.endedOn) !== null) {
@@ -160,7 +154,7 @@ function filledAtText(office: OfficeSummary, t: TFunction, inLine: boolean): str
 export function officeRowClosing(
   office: OfficeSummary,
   t: TFunction,
-  ctx: CardContext,
+  ctx: PageCtx,
   inLine = false,
 ): { state: ClosingInput['state']; text: string; flagLabel: string | null } {
   const endedOn = sentOrNull(office.endedOn);
@@ -191,4 +185,23 @@ export function officeRowClosing(
     text: (inLine ? closingPartText : closingRowText)(input, t),
     flagLabel,
   };
+}
+
+/**
+ * The lines under an office's title on a row card. A card says what is known: with no deadline and no
+ * election on file it has no second line, and the office's page says what is not known yet.
+ */
+export function officeCardLines(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: PageCtx,
+  /** The vote its filing day is for, where the caller says another vote beside it. */
+  filedVote: string | null = null,
+): string[] {
+  const { state, text } = officeRowClosing(office, t, ctx);
+  const isKnown = state !== 'unknown' && text !== t('common:ui.closingRow.none');
+  return [
+    officeRowLine(office, t, ctx),
+    ...(isKnown ? [filedVote === null ? text : `${text} · ${filedVote}`] : []),
+  ];
 }

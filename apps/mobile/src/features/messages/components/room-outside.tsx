@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { Button } from '@/ui/components/button';
 import { ChatPictureView } from '@/ui/components/chat-row';
 import { Screen } from '@/ui/components/screen';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 
@@ -20,6 +21,14 @@ const BODY: ViewStyle = {
   paddingVertical: space.x8,
   gap: space.x2,
 };
+// The tag stands beside the kind, and under it where the two have no room on one line.
+const KIND: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: space.x2,
+};
 const WORDS: ViewStyle = { maxWidth: size.emptyLine, marginTop: space.x4, gap: space.x2 };
 const BUTTONS: ViewStyle = {
   flexDirection: 'row',
@@ -30,7 +39,7 @@ const BUTTONS: ViewStyle = {
 };
 
 /**
- * A discussion as somebody sees it who is not in it: what it is about, who reads it, and the way in.
+ * A discussion as somebody sees it who is not in it: what it is about, that it is public, and the way in.
  * None of its messages is here.
  */
 export function OutsideRoom({
@@ -62,19 +71,23 @@ export function OutsideRoom({
         <Text role="heading" heading={1} align="center" testID="messages.room-title">
           {head.title}
         </Text>
-        <Text role="caption" tone="secondary" align="center">
-          {head.detail}
-        </Text>
-        <View style={WORDS}>
-          <Text role="body" align="center" testID="messages.outside-sentence">
-            {way.sentence}
+        <View style={KIND}>
+          <Text role="caption" tone="secondary" align="center">
+            {head.detail}
           </Text>
-          {action === 'join' || action === 'rejoin' ? (
-            <Text role="caption" tone="secondary" align="center">
-              {t('messages:outside.seen')}
-            </Text>
-          ) : null}
+          <Tag
+            variant="outline"
+            label={t('messages:room.public')}
+            said={t('messages:room.publicSaid')}
+          />
         </View>
+        {way.sentence === null ? null : (
+          <View style={WORDS}>
+            <Text role="body" align="center" testID="messages.outside-sentence">
+              {way.sentence}
+            </Text>
+          </View>
+        )}
         <View style={BUTTONS}>
           {action === null ? null : (
             <Button

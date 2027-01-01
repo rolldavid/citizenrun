@@ -479,8 +479,6 @@ export const common = {
       help: 'Create an account to help {{name}}',
       // Following an office or a person while discussions can be joined.
       followChatBody: 'We also add the discussion to your chats.',
-      discussBody:
-        'Anyone signed in can join. Other members will see your name when you send a message.',
       helpBody: 'We tell them that you want to help.',
       haveAccount: 'Have an account?',
     },
@@ -504,13 +502,13 @@ export const common = {
       helpPlain: 'Offer to help this person',
     },
     finished: {
-      run: 'Run plan started for {{office}}. Only you can see it.',
-      runPlain: 'Run plan started. Only you can see it.',
+      run: 'Run plan started for {{office}}.',
+      runPlain: 'Run plan started.',
       follow: 'You follow {{name}}.',
       followOfficePlain: 'You follow this office.',
       followPersonPlain: 'You follow this person.',
       save: 'Saved to your bookmarks.',
-      saveIssue: 'Issue saved. Its offices come first now.',
+      saveIssue: 'Issue saved.',
       help: 'You offered to help {{name}}.',
       helpPlain: 'You offered to help this person.',
       gone: 'That is no longer listed, so nothing was done.',

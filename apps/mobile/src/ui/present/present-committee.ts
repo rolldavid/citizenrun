@@ -265,7 +265,7 @@ export function presentCommittee(
     return rows;
   };
 
-  const reach: MethodTableProps & { note: string } = {
+  const reach: MethodTableProps = {
     // The catalog's types read a value the money formatter takes as text; a default value opens
     // the call to the cents it needs. The key exists, so the default is never drawn.
     caption: t('funding:ui.committee.reachCaption', {
@@ -282,7 +282,6 @@ export function presentCommittee(
       house: count(entry.house),
       senate: count(entry.senate),
     })),
-    note: t('funding:ui.committee.reachNote'),
     testID: TOTALS_IDS.reach,
   };
 

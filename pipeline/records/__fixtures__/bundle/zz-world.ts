@@ -185,7 +185,7 @@ const BODY_ENTRIES = RecordsBodiesFileSchema.parse([
     stage_target: 'listed',
     window_from: '2025-01-03',
     minutes_url: null,
-    official_hosts: ['www.senate.gov'],
+    official_hosts: ['www.senate.gov', 'clerk.house.gov'],
     sort: 2,
   },
   {
@@ -205,7 +205,7 @@ const BODY_ENTRIES = RecordsBodiesFileSchema.parse([
     stage_target: 'listed',
     window_from: '2025-01-01',
     minutes_url: null,
-    official_hosts: ['www.ncleg.gov'],
+    official_hosts: ['www.ncleg.gov', 'clerk.house.gov'],
     sort: 10,
   },
   {
@@ -225,7 +225,7 @@ const BODY_ENTRIES = RecordsBodiesFileSchema.parse([
     stage_target: 'listed',
     window_from: '2025-01-01',
     minutes_url: null,
-    official_hosts: ['www.ncleg.gov'],
+    official_hosts: ['www.ncleg.gov', 'clerk.house.gov'],
     sort: 11,
   },
 ]);
@@ -748,13 +748,36 @@ export function fixtureInputs(change: Partial<RecordsBundleInputs> = {}): Record
       },
     ],
   });
+  // Every body has a passed recall check, so its topics show.
+  const recalled = (body: string, runs: (typeof audits)['runs'] = []) =>
+    RecordsAuditsFileSchema.parse({
+      body,
+      runs: [
+        ...runs,
+        {
+          run_id: uid(902),
+          drawn_on: '2026-11-08',
+          rubric_version: '2026.1',
+          recall_by: 'agent',
+          labels: [],
+          lines: [],
+          recall: [],
+          composition_signed_on: null,
+          result: 'in_progress',
+          monthly: [],
+        },
+      ],
+    });
   return {
     bodies: BODY_ENTRIES,
     rubric: fixtureRubric(),
     labelOverrides: [],
     corrections: [],
     fairness: fixtureFairness(),
-    audits: new Map([['us-house', audits]]),
+    audits: new Map([
+      ['us-house', recalled('us-house', audits.runs)],
+      ...['us-senate', 'nc-house', 'nc-senate'].map((key) => [key, recalled(key)] as const),
+    ]),
     issues: ['medicare-for-all', 'defund-israel'],
     ...change,
   };

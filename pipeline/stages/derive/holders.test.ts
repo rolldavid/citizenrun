@@ -6857,4 +6857,89 @@ describe('derived holders', () => {
     );
     expect(expired.officeholders).toEqual([]);
   });
+
+  it('skips expired-unknown-holder term_ended_on marks for pre-baseline terms while still marking post-baseline handovers', () => {
+    const slug = 'zz-baseline-expired-unknown-clerk';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const targetOffice = office(slug, { seats: 1, term_years: 4 });
+    const termStarts = new Map<string, TermStartRule>([[slug, jan1]]);
+    const sittingPerson = person('roster:zz:taylor-sitting', {
+      name: 'Taylor Sitting',
+      first_name: 'Taylor',
+      last_name: 'Sitting',
+    });
+    const sittingHolder = holder(slug, sittingPerson.source_key, {
+      since: null,
+      term_end: null,
+      field_meta: { person: proof({ checked_at: '2026-12-30T05:00:00.000Z' }) },
+    });
+    const generalElection = (date: string) => ({
+      source_key: `${slug}|${date}|general|`,
+      office_key: slug,
+      election_date: date,
+      kind: 'general' as const,
+      party: null,
+      turnout_class: 'midterm_general' as const,
+      deadline_conflict: null,
+      elects_outright: false,
+      field_meta: {},
+    });
+
+    // Pre-baseline 2024 election (termEndedOn 2025-01-01 <= 2025-12-31 default cutoff on 2026-12-31)
+    // must not mark sitting holders from undated directories as term_ended_on.
+    const preBaseline2026 = deriveHolders(
+      input({
+        today: '2026-12-31',
+        offices: [targetOffice],
+        elections: [generalElection('2024-11-05')],
+        results: [],
+        termStarts,
+        holders: [sittingHolder],
+        people: peopleOf(sittingPerson),
+      }),
+    );
+    expect(preBaseline2026.termEndedFacts).toEqual([]);
+    expect(preBaseline2026.expiredUnknownHolderOffices).toEqual([]);
+
+    // Pre-baseline 2025 election (termEndedOn 2026-01-01 <= 2026-12-31 baseline cutoff)
+    // must also skip marking sitting holders both with explicit baselinePeriod and on 2027-01-02.
+    const preBaselineExplicit = deriveHolders(
+      input({
+        today: '2026-12-31',
+        baselinePeriod: '2026-12-31',
+        offices: [targetOffice],
+        elections: [generalElection('2025-11-04')],
+        results: [],
+        termStarts,
+        holders: [sittingHolder],
+        people: peopleOf(sittingPerson),
+      }),
+    );
+    expect(preBaselineExplicit.termEndedFacts).toEqual([]);
+    expect(preBaselineExplicit.expiredUnknownHolderOffices).toEqual([]);
+
+    // Post-baseline 2026 election (termEndedOn 2027-01-01 > 2026-12-31 cutoff on 2027-01-02)
+    // still emits term_ended_on and expiredUnknownHolderOffices when no result is on file.
+    const postBaseline = deriveHolders(
+      input({
+        today: '2027-01-02',
+        offices: [targetOffice],
+        elections: [generalElection('2026-11-03')],
+        results: [],
+        termStarts,
+        holders: [sittingHolder],
+        people: peopleOf(sittingPerson),
+      }),
+    );
+    expect(postBaseline.termEndedFacts).toHaveLength(1);
+    expect(postBaseline.termEndedFacts[0]?.value).toBe('2027-01-01');
+    expect(postBaseline.expiredUnknownHolderOffices).toEqual([
+      expect.objectContaining({
+        officeKey: slug,
+        electionDate: '2026-11-03',
+        termEndedOn: '2027-01-01',
+        status: 'term_ended_new_holder_unknown',
+      }),
+    ]);
+  });
 });

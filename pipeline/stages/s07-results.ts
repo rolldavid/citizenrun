@@ -249,18 +249,24 @@ export type S07ResultsDeps = {
 export const RESULTS_HISTORY_CHECK = 'results_history';
 
 /**
- * Reads the newest stored export's tallies (the cache, or a fresh parse); a ResultsFormatError on
- * that date is the state part's failure. For multi-file county sources (`severalPerDate`), each
- * unreadable county file is logged with its county identifier and held cleanly so readable counties
- * still pass.
+ * Reads the newest stored export's tallies (the cache, or a fresh parse). Unreadable county files
+ * and unreadable individual sources are logged and held so readable sources for the same state
+ * still publish; a ResultsFormatError fails the state only when none of its stored sources can be
+ * read.
  */
 export async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
+  let readableSources = 0;
+  let failedSources = 0;
+  let firstFailure: ResultsFormatError | null = null;
+  let anyExportFound = false;
+
   for (const source of STATE_RESULTS_SOURCES[state] ?? []) {
     const sorted = [...(await listReadableExports(ctx, source))].sort((a, b) =>
       byteOrder(b.date, a.date),
     );
     const newest = sorted[0];
     if (newest === undefined) continue;
+    anyExportFound = true;
     if (source.severalPerDate === true) {
       const sameDate = sorted.filter((item) => item.date === newest.date);
       const { read, failed } = await readDateTallies(ctx, source, newest.date, sameDate, false);
@@ -276,13 +282,43 @@ export async function readNewestExport(ctx: RunContext, state: ResultsState): Pr
           detail: problem.error.message,
         });
       }
-      if (read.length === 0 && failed.length > 0 && source.id !== 'wi-county-canvass') {
+      if (read.length > 0 || source.id === 'wi-county-canvass') {
+        readableSources += 1;
+      } else if (failed.length > 0) {
+        failedSources += 1;
         const [first] = failed;
-        if (first !== undefined) throw first.error;
+        if (first !== undefined && firstFailure === null) {
+          firstFailure = first.error;
+        }
+        ctx.log.warn('results_export.source_held', {
+          state,
+          source: source.id,
+          date: newest.date,
+          detail: first?.error.message ?? 'no county files readable',
+        });
       }
       continue;
     }
-    await readTallies(ctx, source, newest);
+    try {
+      await readTallies(ctx, source, newest);
+      readableSources += 1;
+    } catch (error) {
+      if (!(error instanceof ResultsFormatError)) throw error;
+      failedSources += 1;
+      if (firstFailure === null) firstFailure = error;
+      const file = newest.objectKey.split('/').at(-1) ?? newest.objectKey;
+      ctx.log.warn('results_export.source_held', {
+        state,
+        source: source.id,
+        date: newest.date,
+        file,
+        detail: error.message,
+      });
+    }
+  }
+
+  if (anyExportFound && readableSources === 0 && failedSources > 0 && firstFailure !== null) {
+    throw firstFailure;
   }
 }
 

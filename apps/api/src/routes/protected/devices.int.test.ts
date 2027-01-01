@@ -129,6 +129,41 @@ describe('devices', () => {
     expect((await post('/chat-devices/packages', ann.packages(1))).status).toBe(200);
   });
 
+  it('that a request names must be the one of its session; without a name it is served as before', async () => {
+    const { ann, ben } = await two(testApp);
+    for (const phone of [ann, ann.naming()]) {
+      await phone.took(await phone.get('/chat-queues'));
+      await phone.took(await phone.post('/chat-devices/packages', phone.packages(1)));
+    }
+    // Another tab of the browser has signed Ann in where the chats of Ben are still open.
+    ann.naming(ben.device);
+    await refused(await ann.get('/chat-queues'), 'device_not_active');
+    await refused(await ann.post('/chat-devices/packages', ann.packages(1)), 'device_not_active');
+    await refused(await ann.post('/protected-chats', ann.chatWith(ben).chat), 'device_not_active');
+  });
+
+  it('named by a session of another own device is told so, and can sign in', async () => {
+    const ann = await TestPhone.ready(testApp);
+    const { tablet, path, answer } = await asking(ann);
+    await ann.took(await ann.post(path, answer));
+    type Own = { devices: { device: string; isThis: boolean }[] };
+    const isThis = async (): Promise<string[]> => {
+      const { devices } = await tablet.took<Own>(await tablet.get('/chat-devices'));
+      return devices.filter((one) => one.isThis).map(({ device }) => device);
+    };
+    expect(await isThis()).toEqual([tablet.device]);
+    tablet.naming(ann.device);
+    expect(await isThis()).toEqual([]);
+    const { value, session } = await tablet.took<{ value: string; session: string }>(
+      await tablet.post('/chat-devices/proofs'),
+    );
+    const signature = wire(fakeProof(ann.device, session, value));
+    const proof = { device: ann.device, value, signature };
+    await tablet.took(await tablet.post('/chat-devices/proofs/answer', proof));
+    expect(await isThis()).toEqual([ann.device]);
+    await tablet.took(await tablet.get('/chat-queues'));
+  });
+
   it('are shown to who may see the person, and to nobody who is blocked', async () => {
     const { ann, ben } = await two(testApp);
     const ask = (phone: TestPhone, account: string) =>

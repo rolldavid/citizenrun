@@ -10,11 +10,14 @@ import {
   detectCivicClerkTurnoverEvents,
   extractCivicClerkSittingRoster,
   loadCivicClerkTenants,
+  loadDiscoveredCivicClerkPortals,
 } from '../civicclerk.ts';
 import type {
   CivicClerkPacerOptions,
   CivicClerkTenant,
   CivicClerkTurnoverEvent,
+  CivicClerkUnitKind,
+  DiscoveredCivicClerkPortal,
 } from '../civicclerk.ts';
 import { cleanRows, countsOf } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnit } from './types.ts';
@@ -120,9 +123,94 @@ export type CivicClerkStateUnit = {
   readonly kind: DirectoryUnit['kind'];
 };
 
+function compactUnitSlugTokens(unit: CivicClerkStateUnit): readonly string[] {
+  const st = unit.state.toLowerCase();
+  const base = unit.name
+    .toLowerCase()
+    .replace(
+      /\b(?:city|town|village|borough|township|charter\s+township|county|parish|municipality|of|the)\b/gu,
+      ' ',
+    )
+    .replace(/[^a-z0-9]+/gu, '');
+  if (base.length < 3) return [];
+  const tokens = new Set<string>([`${base}${st}`]);
+  if (unit.kind === 'county') {
+    tokens.add(`${base}co${st}`);
+    tokens.add(`${base}county${st}`);
+  } else if (unit.kind === 'city') {
+    tokens.add(`cityof${base}${st}`);
+    tokens.add(`${base}city${st}`);
+  } else if (unit.kind === 'township') {
+    tokens.add(`${base}twp${st}`);
+    tokens.add(`${base}township${st}`);
+  }
+  return [...tokens];
+}
+
+function toCivicClerkUnitKind(kind: DirectoryUnit['kind']): CivicClerkUnitKind {
+  if (kind === 'county') return 'county';
+  if (kind === 'township') return 'township';
+  return 'municipal';
+}
+
+function defaultPrimaryBody(unit: CivicClerkStateUnit): string {
+  if (unit.kind === 'county') return `${unit.name} Board`;
+  if (unit.kind === 'township') return `${unit.name} Board`;
+  return `${unit.name} Council`;
+}
+
+/**
+ * Unambiguously matches net-new discovered CivicClerk slugs in `state` to Census-PID units whose
+ * PID is not already covered by `data/civicclerk-tenants.json`. Only 1-to-1 exact normalized
+ * `<place><st>` / `<county>co<st>` matches are accepted (zero guessing).
+ */
+export function matchDiscoveredCivicClerkPortalsToUnits(
+  state: string,
+  units: readonly CivicClerkStateUnit[],
+  discoveredPortals: readonly DiscoveredCivicClerkPortal[],
+  alreadyCoveredPids: ReadonlySet<string>,
+): readonly { readonly tenant: CivicClerkTenant; readonly unit: CivicClerkStateUnit }[] {
+  const byToken = new Map<string, CivicClerkStateUnit[]>();
+  for (const unit of units) {
+    if (unit.state !== state) continue;
+    const pidMatch = /^census:(\d{6})$/u.exec(unit.source_key);
+    if (pidMatch?.[1] === undefined || alreadyCoveredPids.has(pidMatch[1])) continue;
+    for (const token of compactUnitSlugTokens(unit)) {
+      const list = byToken.get(token) ?? [];
+      list.push(unit);
+      byToken.set(token, list);
+    }
+  }
+  const matched: { readonly tenant: CivicClerkTenant; readonly unit: CivicClerkStateUnit }[] = [];
+  const usedPids = new Set<string>(alreadyCoveredPids);
+  for (const portal of discoveredPortals) {
+    if (portal.state !== state) continue;
+    const candidates = byToken.get(portal.slug);
+    if (candidates === undefined || candidates.length !== 1) continue;
+    const unit = candidates[0];
+    if (unit === undefined) continue;
+    const pid = unit.source_key.slice('census:'.length);
+    if (usedPids.has(pid)) continue;
+    usedPids.add(pid);
+    matched.push({
+      unit,
+      tenant: {
+        slug: portal.slug,
+        jurisdiction: unit.name,
+        state: unit.state,
+        unitKind: toCivicClerkUnitKind(unit.kind),
+        primaryBody: defaultPrimaryBody(unit),
+        censusPid6: pid,
+      },
+    });
+  }
+  return matched;
+}
+
 /**
  * Reads sitting rosters for all verified CivicClerk tenants in `state` that match a unit in
- * `units` by exact Census PID (`census:<censusPid6>`).
+ * `units` by exact Census PID (`census:<censusPid6>`), plus unambiguous 1-to-1 matches from
+ * net-new discovered CivicClerk portals in `data/discovered/exa-vendor-mirrors-and-portals.json`.
  */
 export async function readCivicClerkStateRosters(
   ctx: RunContext,
@@ -130,15 +218,30 @@ export async function readCivicClerkStateRosters(
   units: readonly CivicClerkStateUnit[],
   options?: CivicClerkPacerOptions & {
     readonly tenants?: readonly CivicClerkTenant[];
+    readonly discoveredPortals?: readonly DiscoveredCivicClerkPortal[];
     readonly lookbackDays?: number;
     readonly maxMeetings?: number;
   },
 ): Promise<DirectoryRead | null> {
   const byPid = new Map(units.map((u) => [u.source_key, u]));
   const tenants = options?.tenants ?? (await loadCivicClerkTenants());
-  const matched = tenants.filter(
+  const pidMatched = tenants.filter(
     (tenant) => tenant.state === state && byPid.has(`census:${tenant.censusPid6}`),
   );
+  const coveredPids = new Set(pidMatched.map((t) => t.censusPid6));
+  const discoveredPortals =
+    options?.discoveredPortals ??
+    (options?.tenants !== undefined ? [] : await loadDiscoveredCivicClerkPortals());
+  const extraMatched = matchDiscoveredCivicClerkPortalsToUnits(
+    state,
+    units,
+    discoveredPortals,
+    coveredPids,
+  );
+  const matched: readonly CivicClerkTenant[] = [
+    ...pidMatched,
+    ...extraMatched.map((m) => m.tenant),
+  ];
   if (matched.length === 0) return null;
 
   const allRows: DirectoryRow[] = [];

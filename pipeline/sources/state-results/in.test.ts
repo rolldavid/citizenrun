@@ -1364,19 +1364,21 @@ describe('Indiana 2022, 2023, and 2024 certified general archive feeds', () => {
       expect(await SOURCE.fetchDate(ctx, date, stored)).toBeNull();
     }
 
-    // Uncertified 2026 General (`Certified: "F"` without a post-canvass WriteTime) must NOT be downloaded or stored.
+    // Uncertified 2026 General (`Certified: "F"`) must NOT be downloaded or stored.
     expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
   });
 
-  it('fetches and stores post-canvass Certified=F 2026 General exports for county-declared local winners while keeping state contests gated', async () => {
+  it('stores post-canvass Certified=F 2026 General exports for county-declared local contests while keeping state contests strictly gated', async () => {
     const postCanvassSettings = Buffer.from(
       JSON.stringify({
         Root: {
+          WriteTime: '2026-12-11T14:22:00.000',
           CurrentElection: '11/03/2026',
           ElectionType: 'G',
           Certified: 'F',
-          WriteTime: '2026-12-11T20:03:08.07',
-          PolParties: IN_2024_GENERAL_SETTINGS.Root?.PolParties,
+          ...(IN_2024_GENERAL_SETTINGS.Root?.PolParties === undefined
+            ? {}
+            : { PolParties: IN_2024_GENERAL_SETTINGS.Root.PolParties }),
         },
       }),
       'utf8',
@@ -1384,71 +1386,60 @@ describe('Indiana 2022, 2023, and 2024 certified general archive feeds', () => {
     const electionNightSettings = Buffer.from(
       JSON.stringify({
         Root: {
+          WriteTime: '2026-11-04T02:15:00.000',
           CurrentElection: '11/03/2026',
           ElectionType: 'G',
           Certified: 'F',
-          WriteTime: '2026-11-04T02:15:00.00',
-          PolParties: IN_2024_GENERAL_SETTINGS.Root?.PolParties,
         },
       }),
       'utf8',
     );
-    const csv2026 = Buffer.from(
+    const mixedCsv = Buffer.from(
       [
-        'JurisdictionName,ReportingCountyName,Office,OfficeCategory,NameonBallot,PoliticalParty,Winner,NumberofOfficeSeats,TotalVotes',
-        'Statewide,Marion,Secretary of State,Secretary of State,Candidate StateA,R,Yes,1,120000',
-        'Statewide,Marion,Secretary of State,Secretary of State,Candidate StateB,D,No,1,95000',
-        'District 12,Allen,State Senator District 12,State Senator,Candidate SenA,R,Yes,1,32000',
-        'Allen,Allen,Judge of the Allen Circuit Court,"Judge, Circuit Court",Candidate JudgeA,R,Yes,1,45000',
-        'Allen,Allen,Prosecuting Attorney of Allen County,Prosecuting Attorney,Candidate ProsA,R,Yes,1,44000',
-        'Allen,Allen,Allen County Council District 2,County Council Member,Candidate LocalA,R,Yes,1,18400',
-        'Allen,Allen,Allen County Council District 2,County Council Member,Candidate LocalB,D,No,1,14200',
-        'Wayne Township,Allen,Wayne Township Trustee,Township Trustee,Candidate TwpA,D,Yes,1,9800',
-        'Fort Wayne Community Schools,Allen,Fort Wayne Community Schools Board District 2,School Board Member,Candidate SchA,NP,Yes,1,11500',
+        '"Election","JurisdictionName","ReportingCountyName","DataEntryJurisdictionName","DataEntryLevelName","Office","OfficeCategory","BallotOrder","NameonBallot","PoliticalParty","Winner","NumberofOfficeSeats","TotalVotes"',
+        '"2026 General Election","District 4","Allen","Allen","County","United States Representative, 4th District","US Representative","1","Alex Harbor","Republican","Yes","1","145000"',
+        '"2026 General Election","District 12","Allen","Allen","County","Indiana State Senator, District 12","State Senator","1","Taylor Quinlan","Republican","Yes","1","42000"',
+        '"2026 General Election","38th Circuit","Allen","Allen","County","Prosecuting Attorney Of Allen County, 38th Judicial Circuit","Prosecuting Attorney","1","Jordan Mercer","Republican","Yes","1","98000"',
+        '"2026 General Election","District 2","Allen","Allen","County","Allen County Council, District 2","County Council Member","1","Casey Rowan","Republican","Yes","1","21500"',
+        '"2026 General Election","Allen","Allen","Allen","County","Allen County Clerk of the Circuit Court","Clerk Of The Circuit Court","1","Riley Sutton","Republican","Yes","1","89000"',
       ].join('\n'),
       'utf8',
     );
 
-    // Election-night Certified=F (WriteTime before 13-day county canvass window) is still refused.
-    const nightRun = makeTestRunContext(
+    // Pre-canvass election-night Certified=F is still refused and not stored.
+    const { ctx: nightCtx } = makeTestRunContext(
       new Map([
         [IN_LIVE_SETTINGS_URL, { bytes: electionNightSettings }],
-        [IN_LIVE_CSV_URL, { bytes: csv2026 }],
+        [IN_LIVE_CSV_URL, { bytes: mixedCsv }],
       ]),
     );
-    expect(await SOURCE.fetchDate(nightRun.ctx, '2026-11-03', null)).toBeNull();
+    expect(await SOURCE.fetchDate(nightCtx, '2026-11-03', null)).toBeNull();
 
-    // Post-canvass Certified=F (WriteTime 2026-12-11) stores the ZIP and emits ONLY local contests.
-    const postCanvassRun = makeTestRunContext(
+    // Post-canvass Certified=F is stored and parses ONLY county-declared local contests.
+    const { ctx: canvassCtx } = makeTestRunContext(
       new Map([
         [IN_LIVE_SETTINGS_URL, { bytes: postCanvassSettings }],
-        [IN_LIVE_CSV_URL, { bytes: csv2026, etag: '"in-2026-dec11"' }],
+        [IN_LIVE_CSV_URL, { bytes: mixedCsv, etag: '"in-2026-local"' }],
       ]),
     );
-    const stored = await SOURCE.fetchDate(postCanvassRun.ctx, '2026-11-03', null);
+    const stored = await SOURCE.fetchDate(canvassCtx, '2026-11-03', null);
     expect(stored).not.toBeNull();
-    if (stored === null) throw new Error('expected stored export for post-canvass 2026-11-03');
-    const raw = await postCanvassRun.ctx.bucket.getBytes(stored.objectKey);
-    if (raw === null) throw new Error('expected stored ZIP bytes');
+    if (stored === null) throw new Error('expected stored post-canvass export');
+    const raw = await canvassCtx.bucket.getBytes(stored.objectKey);
+    expect(raw).not.toBeNull();
+    if (raw === null) throw new Error('expected stored bytes for 2026-11-03');
 
-    // certifiedStored stays false while Certified === 'F' so daily checks keep running until 'T'.
+    // Daily re-checks must continue until Certified flips to 'T'.
     expect(await SOURCE.certifiedStored?.(stored, raw)).toBe(false);
 
     const tallies = await SOURCE.parse(raw, '2026-11-03');
     expect(tallies.map((t) => t.contestName)).toEqual([
-      'Allen County Council District 2',
-      'Fort Wayne Community Schools Board District 2',
-      'Wayne Township Trustee',
+      'Allen County Clerk of the Circuit Court',
+      'Allen County Council, District 2',
     ]);
     for (const tally of tallies) {
       expect(tally.certificationNote).toBe(IN_COUNTY_DECLARED_NOTE);
     }
-    // State-certified offices (statewide, legislative, judicial, prosecutor) stay strictly excluded.
-    expect(
-      tallies.some((t) =>
-        /secretary of state|state senator|circuit court|prosecuting attorney/iu.test(t.contestName),
-      ),
-    ).toBe(false);
   });
 
   it('enforces the statutory term-end guard: no 2022 4-year winner sits actively after 2027-01-01 while 2022 6-year judges, 2023 municipal, and 2024 winners stay seated', async () => {

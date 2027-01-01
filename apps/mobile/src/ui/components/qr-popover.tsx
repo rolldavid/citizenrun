@@ -5,7 +5,6 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import { size, space } from '@/ui/tokens';
 
 import { Popover } from './popover';
-import { Text } from './text';
 
 export type QrPopoverProps = {
   open: boolean;
@@ -16,18 +15,16 @@ export type QrPopoverProps = {
   qr: ReactElement;
   /** The store badges, one above the other. They may draw nothing. */
   badges: ReactElement;
-  /** One line, translated: what to do with the code. It is the popover's name too. */
-  text: string;
+  /** The popover's name, for a screen reader: what to do with the code. */
+  label: string;
   testID: string;
 };
 
-const COLUMN: ViewStyle = { alignItems: 'center', gap: space.x3 };
-// With the column's own gap, the code stands `space.x4` above what follows it.
-const CODE: ViewStyle = { marginBottom: space.x1 };
+const COLUMN: ViewStyle = { alignItems: 'center', gap: space.x4 };
 
 /**
- * C-QrPopover: what "Get the app" opens on a desktop. A popover with the code, the two store
- * badges as the stores draw them and one line under them. It opens under its button, or over it
+ * C-QrPopover: what "Get the app" opens on a desktop. A popover with the code and the two store
+ * badges as the stores draw them. It opens under its button, or over it
  * where the window ends; it has no arrow and no scrim.
  */
 export function QrPopover({
@@ -36,7 +33,7 @@ export function QrPopover({
   anchor,
   qr,
   badges,
-  text,
+  label,
   testID,
 }: QrPopoverProps): JSX.Element {
   return (
@@ -47,15 +44,12 @@ export function QrPopover({
       placement="below-start"
       width={size.qrPopover}
       padded={true}
-      label={text}
+      label={label}
       testID={testID}
     >
       <View style={COLUMN}>
-        <View style={CODE}>{qr}</View>
+        {qr}
         {badges}
-        <Text role="caption" align="center">
-          {text}
-        </Text>
       </View>
     </Popover>
   );

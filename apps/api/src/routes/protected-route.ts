@@ -1,5 +1,5 @@
 import type { RouteConfig } from '@hono/zod-openapi';
-import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
+import { CHAT_DEVICE_HEADER, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import type { Context } from 'hono';
 import type { z } from 'zod';
@@ -106,5 +106,6 @@ export async function openTo(deps: Deps, c: Context<RouterEnv>): Promise<Viewer>
     throw new Error('The middleware chain set no viewer.');
   }
   await requireProtected(deps);
-  return viewer;
+  const namedDevice = c.req.header(CHAT_DEVICE_HEADER);
+  return namedDevice === undefined ? viewer : { ...viewer, namedDevice };
 }

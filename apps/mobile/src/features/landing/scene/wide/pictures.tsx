@@ -12,6 +12,7 @@ import { Avatar } from '@/ui/components/avatar';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { Icon } from '@/ui/components/icon';
 import { OfficeTile } from '@/ui/components/office-tile';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { TextGrow } from '@/ui/components/text-grow';
 import { elevationStyle } from '@/ui/elevation';
@@ -554,9 +555,7 @@ export function WideRoom({
           ]}
         >
           <View style={GROW}>
-            <Text role="caption" tone="secondary">
-              {t('example.joinRule')}
-            </Text>
+            <Tag variant="outline" label={t('example.public')} />
           </View>
           <Text role="captionStrong" tone="brand">
             {t('example.viewRecord')}

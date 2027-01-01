@@ -1353,9 +1353,9 @@ export const SOURCE: StateResultsSource = {
       const settingsPage = await fetchPage(ctx, SOURCE, feed.settingsUrl);
       if (settingsPage === null) continue;
 
-      // Allow county-declared local contests after county canvass (IC 3-12-4-9) when
-      // `Certified === 'F'` with a post-canvass `WriteTime`, while keeping state-certified
-      // offices (IC 3-12-5) strictly gated behind `Certified === 'T'` in the parser.
+      // Accept Certified === 'T', or Certified === 'F' after county canvass (IC 3-12-4-9) so
+      // county-declared local contests can be stored while state-certified offices (IC 3-12-5)
+      // stay strictly gated during parsing and certifiedStored stays false for daily re-checks.
       try {
         validateInSettings(settingsPage.bytes, date, { allowCountyDeclaredLocal: true });
       } catch (error) {

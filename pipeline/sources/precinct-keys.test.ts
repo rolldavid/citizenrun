@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { district } from '../bundle/testing/rows.ts';
 import { vtdCounty, vtdName20 } from '../stages/expand/precincts.ts';
 import {
+  AZ_MAP,
   KS_SEDGWICK_MAP,
   MT_MAP,
+  NJ_MAP,
+  arizonaPrecinct,
   completeStatePrecinctMap,
   FL_BROWARD_MAP,
   floridaBrowardPrecinct,
@@ -13,6 +16,7 @@ import {
   kansasPrecinct,
   michiganPrecinct,
   montanaPrecinct,
+  newJerseyPrecinct,
   ohioPrecinct,
   parseStatePrecinctKey,
   precinctDistrictKey,
@@ -212,6 +216,53 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     expect(kansasPrecinct('precinct:KS:20174:101')).toBeNull();
     expect(kansasPrecinct('precinct:KS:20211:101')).toBeNull();
     expect(statePrecinctKey('KS', '20174', '101')).toBeNull();
+
+    // Validates Arizona 2024 precinct keys across all 15 counties (including even 04012 La Paz).
+    expect(AZ_MAP.count).toBe(1694);
+    expect(AZ_MAP.counties).toBe(15);
+    expect(AZ_MAP.parties).toEqual([
+      'democratic',
+      'green',
+      'libertarian',
+      'no_labels',
+      'republican',
+    ]);
+    expect(statePrecinctKey('AZ', '04013', '0159')).toBe('precinct:AZ:04013:0159');
+    expect(statePrecinctKey('AZ', '04012', '52')).toBe('precinct:AZ:04012:52');
+    expect(arizonaPrecinct('precinct:AZ:04012:52')).toEqual({
+      state: 'AZ',
+      county: '04012',
+      code: '52',
+    });
+    expect(parseStatePrecinctKey('precinct:AZ:04019:184')).toEqual({
+      state: 'AZ',
+      county: '04019',
+      code: '184',
+    });
+    expect(arizonaPrecinct('precinct:AZ:04002:01')).toBeNull();
+    expect(arizonaPrecinct('precinct:AZ:04029:01')).toBeNull();
+    expect(statePrecinctKey('AZ', '04002', '01')).toBeNull();
+
+    // Validates New Jersey 2024 precinct keys across the 20 non-Sussex counties (odd FIPS 34001..34041).
+    expect(NJ_MAP.count).toBe(6266);
+    expect(NJ_MAP.expectedCounties).toBe(20);
+    expect(NJ_MAP.counties).not.toContain('34037');
+    expect(statePrecinctKey('NJ', '34001', 'Egg_Harbor_Township_Ward_00_District_22')).toBe(
+      'precinct:NJ:34001:Egg_Harbor_Township_Ward_00_District_22',
+    );
+    expect(newJerseyPrecinct('precinct:NJ:34003:Paramus_Borough_District_01')).toEqual({
+      state: 'NJ',
+      county: '34003',
+      code: 'Paramus_Borough_District_01',
+    });
+    expect(parseStatePrecinctKey('precinct:NJ:34027:Morris_Township_District_04')).toEqual({
+      state: 'NJ',
+      county: '34027',
+      code: 'Morris_Township_District_04',
+    });
+    expect(newJerseyPrecinct('precinct:NJ:34002:District_1')).toBeNull();
+    expect(newJerseyPrecinct('precinct:NJ:34043:District_1')).toBeNull();
+    expect(statePrecinctKey('NJ', '34002', 'District_1')).toBeNull();
   });
 
   it('formats and extracts precinct map labels across map years', () => {

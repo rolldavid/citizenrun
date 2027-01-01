@@ -16,6 +16,9 @@ import {
   RubricVersionSchema,
 } from './kinds-common.ts';
 
+/** The largest money or records manifest the loader reads; the writers refuse to publish a larger one. */
+export const KIND_MANIFEST_MAX_BYTES = 10_000_000; // PIPE-money-loader, PIPE-records-loader
+
 export const KindFileNameSchema = z.enum([
   'entity_groups',
   'donor_entities',
@@ -77,7 +80,7 @@ export const KindManifestSchema = z.strictObject({
   created_at: IsoInstantSchema,
   git_sha: z.string().regex(/^[0-9a-f]{40}$/),
   scopes: z.array(z.string().regex(/^(federal|US|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/)).min(1), // money: money scopes; records: record scopes
-  bodies: z.array(BodyKeySchema), // records: every body; money: []
+  bodies: z.array(BodyKeySchema), // records: the bodies with files, every body is a record_bodies row; money: []
   rule_version: z
     .string()
     .regex(/^r\d+$/)

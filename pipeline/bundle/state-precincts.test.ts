@@ -579,4 +579,118 @@ describe('state-precincts bundle cutover guard', () => {
     bundle.states[0]?.rows.districts.push(district('tiger:vtd:20173000001'));
     expect(() => checkStatePrecinctMap(bundle, ksSpec, false)).toThrow(/Mixed 2020 VTD/);
   });
+
+  it('enforces five-party replacement for Arizona and county-scoped replacement for New Jersey (keeping Sussex 34037 on 2020 VTD)', () => {
+    const azKey = 'precinct:AZ:04013:0159';
+    const azSpec: StatePrecinctMapCheckSpec = {
+      state: 'AZ',
+      state_fips: '04',
+      expected_count: 1,
+      expected_counties: 1,
+      replaces_2020_vtd: true,
+      parties: ['democratic', 'green', 'libertarian', 'no_labels', 'republican'],
+    };
+    const azRows = emptyRows();
+    azRows.districts = [
+      district(azKey, {
+        name: precinctMapDistrictName('0159', 2024),
+        jurisdiction_key: 'state:AZ',
+        level: 'special',
+      }),
+    ];
+    const azRefs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'green', 'libertarian', 'no_labels', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:AZ:04013:${party}`;
+        const slug = county ? `az-${party}-county` : `az-${party}-0159`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : azKey,
+          seats: 1,
+          partisan: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        azRows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Maricopa County ${party} Precinct Committeeman`
+              : `Maricopa County ${party} Precinct Committeeman, Precinct 0159`,
+          }),
+        );
+        azRefs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const azBundle: Assembled = {
+      states: [{ state: 'AZ', rows: azRows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: azRefs,
+      geometry: new Map([['AZ', [geometry(azKey)]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+      nationPeople: new Map(),
+    };
+    expect(checkStatePrecinctMap(azBundle, azSpec, false)).toBe(true);
+
+    const njKey = 'precinct:NJ:34001:Egg_Harbor_Township_Ward_00_District_22';
+    const njSpec: StatePrecinctMapCheckSpec = {
+      state: 'NJ',
+      state_fips: '34',
+      expected_count: 1,
+      expected_counties: 1,
+      counties: ['34001'],
+      replaces_2020_vtd: true,
+    };
+    const njRows = emptyRows();
+    // Atlantic (34001) uses precinct:NJ: while Sussex (34037) keeps its reviewed 2020 VTD.
+    njRows.districts = [
+      district(njKey, {
+        name: precinctMapDistrictName('Egg Harbor Township Ward 00 District 22', 2024),
+        jurisdiction_key: 'state:NJ',
+        level: 'special',
+      }),
+      district('tiger:vtd:34037000001'),
+    ];
+    const njRefs = new Map<string, ReturnType<typeof officeRef>>();
+    for (const party of ['democratic', 'republican']) {
+      for (const county of [false, true]) {
+        const unit = `party:NJ:34001:${party}`;
+        const slug = county ? `nj-${party}-county` : `nj-${party}-eht-22`;
+        const common = {
+          jurisdiction_key: unit,
+          district_key: county ? `county_approx:${unit}` : njKey,
+          seats: 1,
+          partisan: true,
+          office_type_id: 'party-precinct-committee',
+        };
+        njRows.offices.push(
+          office(slug, {
+            ...common,
+            title: county
+              ? `Atlantic County ${party} County Committee Member`
+              : `Atlantic County ${party} County Committee Member, Precinct Egg Harbor Township Ward 00 District 22`,
+          }),
+        );
+        njRefs.set(slug, officeRef(slug, { ...common, ramp: county ? 'county' : 'precinct' }));
+      }
+    }
+    const njBundle: Assembled = {
+      states: [{ state: 'NJ', rows: njRows, facts: [], origins: new Map(), counts: {} }],
+      officeRefs: njRefs,
+      geometry: new Map([['NJ', [geometry(njKey), geometry('tiger:vtd:34037000001')]]]),
+      assets: [],
+      electorContests: [],
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      zipCentroids: [],
+      nationPeople: new Map(),
+    };
+    expect(checkStatePrecinctMap(njBundle, njSpec, false)).toBe(true);
+    njBundle.states[0]?.rows.districts.push(district('tiger:vtd:34001000001'));
+    expect(() => checkStatePrecinctMap(njBundle, njSpec, false)).toThrow(/Mixed 2020 VTD/);
+  });
 });

@@ -34,6 +34,7 @@ import {
   directoryRow,
   failureOf,
   rowCarriesContact,
+  selectRotatingSlice,
   words,
 } from './state-local-rosters/types.ts';
 import type {
@@ -111,6 +112,8 @@ const MAX_HTML_BYTES = 5_000_000;
 const MAX_PDF_BYTES = 25_000_000;
 const DEFAULT_MAX_MEETINGS = 3;
 const DEFAULT_PACE_MS = 1_500;
+/** Default nightly rotating slice per state for BoardBook and Keystone Agenda portals. */
+export const DEFAULT_BOARDBOOK_MAX_BOARDS = 60;
 const ORG_ID_RE = /^[A-Za-z0-9_-]{1,40}$/u;
 const DOC_ID_RE = /^\d{1,12}$/u;
 
@@ -586,14 +589,15 @@ export function parseBoardBookMeetingList(
 }
 
 /**
- * Extracts `DocumentViewerDocumentID` from a BoardBook minutes viewer HTML page and builds the
- * official PDF download URL `/Documents/DownloadPDF/<documentId>?org=<orgId>`.
+ * Extracts `DocumentViewerDocumentID` or `NewDocumentViewerDocumentID` (by `id=` or `name=`
+ * attribute or script assignment) from a BoardBook / Keystone Agenda minutes viewer HTML page
+ * so callers can download `/Documents/DownloadPDF/<documentId>?org=<orgId>`.
  */
 export function extractBoardBookDocumentViewerId(html: string): string | null {
   const patterns: readonly RegExp[] = [
-    /DocumentViewerDocumentID\s*[:=]\s*['"]?(\d{1,12})['"]?/iu,
-    /name=["']DocumentViewerDocumentID["'][^>]*value=["'](\d{1,12})["']/iu,
-    /value=["'](\d{1,12})["'][^>]*name=["']DocumentViewerDocumentID["']/iu,
+    /(?:New)?DocumentViewerDocumentID\s*[:=]\s*['"]?(\d{1,12})['"]?/iu,
+    /(?:name|id)=["'](?:New)?DocumentViewerDocumentID["'][^>]*value=["'](\d{1,12})["']/iu,
+    /value=["'](\d{1,12})["'][^>]*(?:name|id)=["'](?:New)?DocumentViewerDocumentID["']/iu,
     /data-document-viewer-id=["'](\d{1,12})["']/iu,
     /\/Documents\/DownloadPDF\/(\d{1,12})\b/iu,
   ];
@@ -606,6 +610,50 @@ export function extractBoardBookDocumentViewerId(html: string): string | null {
   return null;
 }
 
+const INLINE_MINUTES_CUE_RE =
+  /\b(?:present|absent|roll\s+call|minutes|board\s+of\s+(?:trustees|education|school\s+directors))\b/iu;
+
+/**
+ * Extracts inline HTML minutes text directly from a BoardBook / Keystone Agenda meeting minutes
+ * page when the district publishes minutes as inline HTML text instead of a separate PDF document.
+ * Strips navigation, scripts, forms, and style elements while preserving line boundaries.
+ */
+export function extractBoardBookInlineMinutesText(html: string): string | null {
+  const $ = load(html);
+  $('script, style, noscript, nav, header, footer, form, select, option, button, input').remove();
+  const container = $(
+    '.minutes-content, .minutes-body, #minutes, #minutesContent, .meeting-minutes, .agenda-minutes, .minutes-text, main, article, #content',
+  ).first();
+  const root = container.length > 0 ? container : $('body');
+  if (root.length === 0) return null;
+
+  root.find('br').replaceWith('\n');
+  root.find('p, div, li, tr, h1, h2, h3, h4, h5, h6').each((_idx, el) => {
+    $(el).prepend('\n');
+    $(el).append('\n');
+  });
+
+  const lines = root
+    .text()
+    .split(/\r?\n/u)
+    .map((line) => words(line))
+    .filter((line) => line !== '');
+  const text = lines.join('\n');
+  if (text.length < 40 || !INLINE_MINUTES_CUE_RE.test(text)) {
+    return null;
+  }
+  return text;
+}
+
+/**
+ * BoardBook schedules nightly maintenance from midnight to 5:00 AM Central (`06:00` to `11:00 UTC`).
+ * Returns true when `now` falls inside `[06:00, 11:00) UTC`.
+ */
+export function isBoardBookMaintenanceWindow(now: Date): boolean {
+  const utcHour = now.getUTCHours();
+  return utcHour >= 6 && utcHour < 11;
+}
+
 const MUNICIPAL_COUNCIL_RE =
   /\b(?:city\s+council|town\s+council|village\s+board|village\s+council|borough\s+council|board\s+of\s+aldermen|common\s+council|mayor\s+and\s+council|county\s+commissioners?)\b/iu;
 
@@ -613,7 +661,118 @@ const SCHOOL_BOARD_CONTEXT_RE =
   /\b(?:school\s+board|board\s+of\s+(?:education|trustees|school\s+directors|directors)|independent\s+school\s+district|\bisd\b|\bcisd\b|\bcusd\b|\busd\b|school\s+district|public\s+schools?|community\s+schools?|superintendent)\b/iu;
 
 const SCHOOL_STAFF_TITLE_RE =
-  /\b(?:superintendent|assistant\s+superintendent|associate\s+superintendent|deputy\s+superintendent|principal|assistant\s+principal|business\s+manager|chief\s+financial\s+officer|\bcfo\b|recording\s+secretary|board\s+secretary|minutes\s+clerk|district\s+clerk|attorney|legal\s+counsel|athletic\s+director|student\s+representative|visitor|guest)\b/iu;
+  /\b(?:superintendent|assistant\s+superintendent|associate\s+superintendent|deputy\s+superintendent|principal|assistant\s+principal|business\s+manager|chief\s+financial\s+officer|\bcfo\b|recording\s+secretary|executive\s+secretary|administrative\s+secretary|board\s+secretary|minutes\s+clerk|district\s+clerk|attorney|legal\s+counsel|athletic\s+director|student\s+representative|visitor|guest)\b/iu;
+
+const BOARD_OFFICER_ROLE_LABEL_RE =
+  /^(?:Board\s+)?(President|Vice\s*[- ]?President|Chair(?:man|woman|person)?|Vice\s*[- ]?Chair(?:man|woman|person)?|Secretary|Treasurer|Trustee|Member|Director)$/iu;
+
+const ROLL_CALL_BLOCK_HEADER_RE =
+  /^\s*(?:(?:Board\s+)?(?:Members?|Trustees?|Directors?)\s+)?(Present|Absent|Excused)\s*:\s*$/iu;
+
+const ROLL_CALL_INLINE_HEADER_RE =
+  /^\s*(?:(?:Roll\s+Call\s*[:-]?\s*)?(?:(?:Board\s+)?(?:Members?|Trustees?|Directors?)\s+)?)(Present|Absent|Excused)\s*[:-]\s*(.+)$/iu;
+
+const INLINE_STAFF_SUFFIX_RE =
+  /^[A-Z][A-Za-z.'-]+(?:\s+[A-Z][A-Za-z.'-]+){1,3}(?:\s+(?:Jr\.?|Sr\.?|II|III|IV))?\s*,\s*(?:Board\s+|District\s+|School\s+)?(?:Assistant\s+|Associate\s+|Deputy\s+)?(?:Superintendent|Principal|Business\s+Manager|Chief\s+Financial\s+Officer|CFO|Recording\s+Secretary|Executive\s+Secretary|Administrative\s+Secretary|Board\s+Secretary|Minutes\s+Clerk|District\s+Clerk|Attorney|Legal\s+Counsel|Athletic\s+Director|Student\s+Representative|Visitor|Guest)\b.*$/iu;
+
+function normalizeRollCallSegment(segment: string): string {
+  const parts = segment
+    .split(/\s*;\s*/u)
+    .map((p) => words(p))
+    .filter(Boolean);
+  const kept: string[] = [];
+
+  for (const part of parts) {
+    if (INLINE_STAFF_SUFFIX_RE.test(part)) continue;
+    // Handle comma-separated "Name, Role" entries (e.g. "Avery Vance, President" or "Samira Patel, Superintendent")
+    const commaTokens = part.split(/\s*,\s*/u).map((t) => words(t));
+    const rebuilt: string[] = [];
+    for (let i = 0; i < commaTokens.length; i += 1) {
+      const token = commaTokens[i] ?? '';
+      if (token === '') continue;
+      const next = commaTokens[i + 1];
+      if (next !== undefined && SCHOOL_STAFF_TITLE_RE.test(next)) {
+        // Drop both the staff member's name and their staff title.
+        i += 1;
+        continue;
+      }
+      if (next !== undefined && BOARD_OFFICER_ROLE_LABEL_RE.test(next)) {
+        rebuilt.push(`${token} (${next})`);
+        i += 1;
+        continue;
+      }
+      if (SCHOOL_STAFF_TITLE_RE.test(token)) continue;
+      rebuilt.push(token);
+    }
+    if (rebuilt.length > 0) {
+      kept.push(rebuilt.join(', '));
+    }
+  }
+  return kept.join('; ');
+}
+
+/**
+ * Normalizes BoardBook meeting minutes text before roll-call extraction:
+ * - Collapses multi-line `Present:` / `Absent:` blocks into semicolon-separated clauses.
+ * - Drops `"Name, StaffTitle"` entries (Superintendent, Attorney, Recording Secretary, Principal, etc.)
+ *   before comma splitting so staff listed inside a `"Present:"` line are never seated as trustees.
+ * - Converts `"Name, BoardOfficerRole"` pairs into `"Name (Role)"` so officer titles stay attached.
+ */
+export function normalizeBoardBookMinutesText(rawText: string): string {
+  const rawLines = rawText.split(/\r?\n/u);
+  const out: string[] = [];
+
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const line = words(rawLines[i] ?? '');
+    if (line === '') {
+      out.push('');
+      continue;
+    }
+
+    const blockHeader = ROLL_CALL_BLOCK_HEADER_RE.exec(line);
+    if (blockHeader?.[1] !== undefined) {
+      const label = blockHeader[1];
+      const blockItems: string[] = [];
+      let j = i + 1;
+      for (; j < rawLines.length; j += 1) {
+        const nextLine = words(rawLines[j] ?? '');
+        if (nextLine === '') break;
+        if (
+          ROLL_CALL_BLOCK_HEADER_RE.test(nextLine) ||
+          ROLL_CALL_INLINE_HEADER_RE.test(nextLine) ||
+          /^(?:Also\s+Present|Staff\s+Present|Guests?|Visitors?|Call\s+to\s+Order|Motion|Agenda|Item\s+\d|Approval\s+of)/iu.test(
+            nextLine,
+          )
+        ) {
+          break;
+        }
+        if (nextLine.length > 100) break;
+        blockItems.push(nextLine);
+      }
+      if (blockItems.length > 0) {
+        const normalized = normalizeRollCallSegment(blockItems.join('; '));
+        if (normalized !== '') {
+          out.push(`${label}: ${normalized}`);
+        }
+        i = j - 1;
+        continue;
+      }
+    }
+
+    const inlineMatch = ROLL_CALL_INLINE_HEADER_RE.exec(line);
+    if (inlineMatch?.[1] !== undefined && inlineMatch[2] !== undefined) {
+      const normalized = normalizeRollCallSegment(inlineMatch[2]);
+      if (normalized !== '') {
+        out.push(`${inlineMatch[1]}: ${normalized}`);
+      }
+      continue;
+    }
+
+    out.push(line);
+  }
+
+  return out.join('\n');
+}
 
 export type BoardBookVoteSummary = {
   readonly motion: string;
@@ -994,7 +1153,7 @@ export function extractBoardBookBoardMembers(
 
   for (const doc of ordered.slice(0, DEFAULT_MAX_MEETINGS)) {
     allVotes.push(...extractBoardBookVotes(doc.text));
-    const roll = extractMinutesRollCall(doc.text);
+    const roll = extractMinutesRollCall(normalizeBoardBookMinutesText(doc.text));
     if (roll.isHandwrittenOrGarbled || roll.isGeneralAttendanceList) continue;
     if (roll.members.length === 0) continue;
 
@@ -1161,9 +1320,82 @@ export type BoardBookStateUnit = {
   readonly name: string;
 };
 
+export type BoardBookMergeRow =
+  | { readonly unit: { readonly name: string }; readonly sourceUrl: string }
+  | { readonly unit_name: string; readonly source_url: string };
+
+/** Extracts the BoardBook / Keystone Agenda organization ID from a portal URL, when present. */
+export function boardBookOrgIdOfUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const orgParam = parsed.searchParams.get('org')?.trim();
+    if (orgParam && ORG_ID_RE.test(orgParam)) return orgParam;
+    const match =
+      /^\/Public\/(?:Organization|Minutes|DownloadMinutes|Agenda|DownloadAgenda)\/([A-Za-z0-9_-]{1,40})\/?$/iu.exec(
+        parsed.pathname,
+      );
+    if (match?.[1] && ORG_ID_RE.test(match[1])) return match[1];
+  } catch {
+    // Fall through to unit-name key.
+  }
+  return null;
+}
+
+/** Stable per-board merge key for a BoardBook or Keystone Agenda row. */
+export function boardBookRowBoardKey(row: BoardBookMergeRow): string {
+  const url = 'sourceUrl' in row ? row.sourceUrl : row.source_url;
+  const orgId = boardBookOrgIdOfUrl(url);
+  if (orgId !== null) return `org:${orgId.toLowerCase()}`;
+  const unitName = 'unit' in row ? row.unit.name : row.unit_name;
+  return `unit:${words(unitName).toLowerCase()}`;
+}
+
+/**
+ * Selects a deterministic daily rotating slice of up to `maxBoards` (default 60) from `boards`,
+ * advancing by `maxBoards` each UTC day and wrapping cleanly around `boards.length`.
+ */
+export function selectBoardBookRotatingSlice<T>(
+  boards: readonly T[],
+  maxBoards: number = DEFAULT_BOARDBOOK_MAX_BOARDS,
+  today: string = new Date().toISOString().slice(0, 10),
+): readonly T[] {
+  return selectRotatingSlice(boards, maxBoards, today);
+}
+
+/**
+ * Merges freshly fetched BoardBook / Keystone Agenda slice rows with previously stored rows:
+ * replaces only boards present in `freshRows` (or explicitly listed in `replacedBoardKeys`)
+ * and preserves all stored rows for unvisited boards so officeholders are never dropped.
+ */
+export function mergeBoardBookRows<T extends BoardBookMergeRow>(
+  priorRows: readonly T[],
+  freshRows: readonly T[],
+  replacedBoardKeys?: ReadonlySet<string>,
+): T[] {
+  const replaced = new Set<string>(replacedBoardKeys ?? []);
+  for (const row of freshRows) {
+    replaced.add(boardBookRowBoardKey(row));
+  }
+  const merged: T[] = [];
+  for (const row of priorRows) {
+    if (replaced.has(boardBookRowBoardKey(row))) continue;
+    merged.push(row);
+  }
+  for (const row of freshRows) {
+    merged.push(row);
+  }
+  return merged;
+}
+
 export type ReadBoardBookOptions = {
   readonly boards?: readonly BoardBookBoard[];
   readonly maxBoards?: number;
+  /** When true (default), rotates `maxBoards` across UTC days when `matchedBoards.length > maxBoards`. */
+  readonly rotateByDay?: boolean;
+  /** Optional previously retained rows to merge with tonight's slice so unvisited boards are preserved. */
+  readonly priorRows?: readonly DirectoryRow[];
+  /** Bypass the 06:00–11:00 UTC BoardBook nightly maintenance window guard (tests only). */
+  readonly ignoreMaintenanceWindow?: boolean;
   readonly maxMeetingsPerBoard?: number;
   readonly paceMs?: number;
   readonly sleep?: (ms: number) => Promise<void>;
@@ -1192,18 +1424,25 @@ async function readPortalBoards(
 ): Promise<DirectoryRead | null> {
   if (matchedBoards.length === 0) return null;
 
-  const limit = options.maxBoards ?? matchedBoards.length;
+  const limit = options.maxBoards ?? DEFAULT_BOARDBOOK_MAX_BOARDS;
   const maxMeetings = options.maxMeetingsPerBoard ?? DEFAULT_MAX_MEETINGS;
   const paceMs = options.paceMs ?? DEFAULT_PACE_MS;
   const sleep = options.sleep ?? defaultSleep;
   const readPdf =
     options.extractPdfText ?? ((bytes: Uint8Array) => extractPdfTextWithOcrFallback(bytes));
 
+  const slice =
+    options.rotateByDay === false
+      ? matchedBoards.slice(0, Math.max(0, limit))
+      : selectBoardBookRotatingSlice(matchedBoards, limit, ctx.today);
+
   const rows: DirectoryRow[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
   const unreadLines: string[] = [];
   let documents = 0;
+  let minutesPagesOpened = 0;
+  let minutesDocumentsExtracted = 0;
   let droppedPii = 0;
   let requestCount = 0;
   let consecutiveNetworkErrors = 0;
@@ -1214,7 +1453,7 @@ async function readPortalBoards(
     requestCount += 1;
   };
 
-  for (const board of matchedBoards.slice(0, Math.max(0, limit))) {
+  for (const board of slice) {
     await pace();
     const orgUrl = boardBookOrgUrl(board.orgId, portal);
     const orgRes = await streamBoardBookBytes(ctx, code, orgUrl, MAX_HTML_BYTES, portal);
@@ -1271,9 +1510,23 @@ async function readPortalBoards(
           failed.push(meeting.minutesPageUrl);
           continue;
         }
+        minutesPagesOpened += 1;
         const viewerHtml = Buffer.from(viewerRes.bytes).toString('utf8');
         const docId = extractBoardBookDocumentViewerId(viewerHtml);
-        if (docId === null) continue;
+        if (docId === null) {
+          const inlineText = extractBoardBookInlineMinutesText(viewerHtml);
+          if (inlineText !== null) {
+            documents += 1;
+            minutesDocumentsExtracted += 1;
+            meetingDocs.push({
+              meetingId: meeting.meetingId,
+              date: meeting.date,
+              sourceUrl: meeting.minutesPageUrl,
+              text: inlineText,
+            });
+          }
+          continue;
+        }
         pdfUrl = boardBookDownloadPdfUrl(docId, board.orgId, portal);
       }
 
@@ -1294,6 +1547,7 @@ async function readPortalBoards(
         continue;
       }
       documents += 1;
+      minutesDocumentsExtracted += 1;
       const text = await readPdf(pdfRes.bytes);
       meetingDocs.push({
         meetingId: meeting.meetingId,
@@ -1314,7 +1568,24 @@ async function readPortalBoards(
     }
   }
 
-  if (rows.length === 0 && refused.length > 0 && failed.length === 0) {
+  if (minutesPagesOpened > 50 && minutesDocumentsExtracted === 0) {
+    ctx.log.warn('boardbook.zero_document_extractions_alarm', {
+      directory: directoryKey,
+      state: code,
+      minutesPagesOpened,
+      minutesDocumentsExtracted,
+    });
+    unreadLines.push(
+      `${directoryKey} ${code}: alarm — opened ${String(minutesPagesOpened)} minutes pages with 0 document or inline-text extractions`,
+    );
+  }
+
+  if (
+    rows.length === 0 &&
+    (options.priorRows?.length ?? 0) === 0 &&
+    refused.length > 0 &&
+    failed.length === 0
+  ) {
     return {
       kind: 'refused',
       directory: directoryKey,
@@ -1323,7 +1594,11 @@ async function readPortalBoards(
     };
   }
 
-  const cleaned = cleanRows(rows);
+  const mergedRows =
+    options.priorRows !== undefined && options.priorRows.length > 0
+      ? mergeBoardBookRows(options.priorRows, rows)
+      : rows;
+  const cleaned = cleanRows(mergedRows);
   return {
     kind: 'ok',
     directory: directoryKey,
@@ -1353,6 +1628,23 @@ export async function readBoardBookStateRosters(
   options: ReadBoardBookOptions = {},
 ): Promise<DirectoryRead | null> {
   const code = state.trim().toUpperCase();
+  if (options.ignoreMaintenanceWindow !== true && isBoardBookMaintenanceWindow(ctx.now)) {
+    ctx.log.info('boardbook.maintenance_window_skip', {
+      directory: BOARDBOOK_KEY,
+      state: code,
+      utcHour: ctx.now.getUTCHours(),
+    });
+    const preserved = cleanRows(options.priorRows ?? []);
+    return {
+      kind: 'ok',
+      directory: BOARDBOOK_KEY,
+      rows: preserved.rows,
+      counts: countsOf(preserved.rows, 0, preserved.droppedContact, 0),
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+  }
   const unitKeys = new Set(units.filter((u) => u.state === code).map((u) => u.source_key));
   const allBoards = options.boards ?? (await boardBookBoardsForState(code));
   const matchedBoards = allBoards.filter(
