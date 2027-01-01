@@ -29,7 +29,7 @@ export class ChatsSecret {
 
   /**
    * `forget`: tells the module of a phone that nobody needs the bytes it keeps. `isFromElsewhere`: the
-   * passkey is on another device than this one.
+   * passkey is not known to be on this device.
    */
   constructor(
     secret: PasskeySecret,

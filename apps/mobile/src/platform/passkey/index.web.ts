@@ -109,7 +109,7 @@ function secretOf(
   const secret = new ChatsSecret(
     { type: 'prf', credential: credential.id, output },
     undefined,
-    credential.authenticatorAttachment === 'cross-platform',
+    credential.authenticatorAttachment !== 'platform',
   );
   const drop = (): void => {
     secret.drop();
