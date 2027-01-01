@@ -418,8 +418,11 @@ describe('DE statewide part', () => {
     }
   });
 
-  it('results have no computable certification day', () => {
-    expect(rules.certificationDate({ office: HOUSE, contest: general('2026-11-03') })).toBeNull();
+  it('returns the verified 2026 general official results date and null for other elections', () => {
+    const cert2026 = rules.certificationDate({ office: HOUSE, contest: general('2026-11-03') });
+    expect(cert2026?.value).toBe('2026-11-10');
+    expect(cert2026?.citation.sourceUrl).toContain('Election_StatewideResults_ID_GE2026.json');
+    expect(rules.certificationDate({ office: HOUSE, contest: general('2028-11-07') })).toBeNull();
   });
 
   it('run plans pass the shared check', () => {

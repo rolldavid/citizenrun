@@ -270,6 +270,12 @@ describe('de-sos-results archive and downloads', () => {
         return { kind: 'body', contentType: 'text/csv', body: general.bytes };
       if (url === 'https://elections.delaware.gov/results/enr/GE2026.html')
         return { kind: 'body', contentType: 'text/html', body: ge2026Page };
+      if (url === 'https://elections.delaware.gov/results/enr/Election_VoterTurnout_ID_GE2026.json')
+        return {
+          kind: 'body',
+          contentType: 'application/json',
+          body: '[{"Election Id":"GE2026","Election Name":"2026 General Election","Results Type":"OFFICIAL RESULTS"}]',
+        };
       if (url === expectedOpenDataUrl)
         return { kind: 'body', contentType: 'text/csv', body: openDataCsv };
       return undefined;
@@ -321,11 +327,12 @@ describe('de-sos-results archive and downloads', () => {
       ['New Castle', 'New Castle County Sheriff'],
       ['Sussex', 'Sussex County Council District 1'],
     ]);
-    // Open data CSV carries no official mark itself; certifiedPageSeen verifies the report page.
+    // Open data CSV carries no official mark itself; certifiedPageSeen verifies the ENR JSON status endpoint.
     expect(await SOURCE.certifiedStored?.(stored2026, raw2026)).toBe(false);
     expect(deCertifiedReportUrl(stored2026)).toBe(
-      'https://elections.delaware.gov/results/enr/GE2026.html',
+      'https://elections.delaware.gov/results/enr/Election_VoterTurnout_ID_GE2026.json',
     );
+    expect(DE_CERTIFIED_LABEL).toBe('OFFICIAL RESULTS');
     expect(await certifiedPageSeen(ctx, SOURCE, stored2026)).toBe(true);
   });
 

@@ -505,9 +505,27 @@ function filingTracks(ctx: FilingContext): readonly PartialWhereTrack[] {
 
 // ---------------------------------------------------------------------------------------------
 // Certification (D-322): 1-10-105(1) has the Secretary of State certify the statewide results
-// after the county abstracts and mandatory recounts, on no day the section fixes, so none is given.
+// after the county abstracts and mandatory recounts, on no day the section fixes; verified
+// official certification dates are returned where published.
 
-function certificationDate(): Computed<IsoDate> | null {
+const CO_2026_GENERAL_CERTIFICATION: Citation = {
+  citation:
+    'Colorado Secretary of State, 2026 General Election Statewide Certification Press Release (November 27, 2026)',
+  sourceUrl:
+    'https://www.sos.state.co.us/pubs/newsRoom/pressReleases/2026/PR20261127GeneralCertified.html',
+  quote:
+    'Denver, November 27, 2026 — Secretary of State today certified the statewide 2026 General Election, making the results of the election official and final.',
+  validFrom: '2026-11-03',
+  validTo: '2026-11-03',
+};
+
+export function coStatewideCertificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (
+    contest.date === '2026-11-03' &&
+    (contest.kind === 'general' || contest.kind === 'retention')
+  ) {
+    return computed('2026-11-27', CO_2026_GENERAL_CERTIFICATION);
+  }
   return null;
 }
 
@@ -625,6 +643,6 @@ export const coStatewidePart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) =>
     withPartisanOffice(office, contest, filingTracks({ office, contest, holidays })),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => coStatewideCertificationDate(contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

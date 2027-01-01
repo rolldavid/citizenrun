@@ -127,6 +127,8 @@ function cleanHeading(raw: string): string {
     .replace(/,\s*/gu, ' ')
     .replace(/:\s*/gu, ' ')
     .replace(/\s*\/\s*/gu, '/')
+    .replace(/(?<=[a-z0-9])(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .replace(/\s+(?:-|\u2013|\u2014)(?=[a-z0-9])/gu, ' ')
     .replace(VOTE_FOR_PAREN, ' ')
     .replace(/\s*\(\s*((?:town|village|city)\s+of\s+[a-z .'-]+)\s*\)/gu, ' $1 ')
     .replace(TERM_OR_VACANCY_PAREN, ' ')
@@ -797,7 +799,7 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
   {
     id: 'county-legislature',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?:(?:member of (?:the )?)?(?:county )?(?:legislature|legislator|board of legislators|board of representatives|representative))(?: (?<ord>\d{1,2})(?:st|nd|rd|th)(?: legislative| county)?(?: district| dist)| (?:legislative |county |representative )?(?:district|dist) (?<n>\d{1,2})| d(?<d>\d{1,2})| (?<bare>\d{1,2}))?|(?:(?<county2>[a-z .]+?) )?(?:county )?legislative district (?<ld>\d{1,2})`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?:(?:member of (?:the )?)?(?:county )?(?:legislature|legislator|board of legislators|board of representatives|representative))(?: (?:for|of))?(?: (?<ord>\d{1,2})(?:st|nd|rd|th)(?: legislative| county)?(?: district| dist)| (?:county )?(?:legislative |county |representative )?(?:district|dist) (?<n>\d{1,2})| d(?<d>\d{1,2})| (?<bare>\d{1,2}))?|(?:(?<county2>[a-z .]+?) )?(?:county )?legislative district (?<ld>\d{1,2})`,
     ),
     resolve: (m, row, parse) => {
       const county = nyCounty(m.groups?.['county'] || m.groups?.['county2'] || '', row, parse);

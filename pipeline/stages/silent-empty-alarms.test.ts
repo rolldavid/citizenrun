@@ -160,12 +160,23 @@ describe('silent-empty green-job alarms', () => {
       }),
     ).toBeNull();
 
-    // Flips an otherwise-green export check to failed with clear detail.
+    // Flips an otherwise-green export check to failed with clear detail and preserves unplaced reasons.
     const checked = evaluateResultsExportChecksForSilentZeroPlaced('IL', [
       {
         name: 'results_export:IL:il-sbe',
         passed: true,
-        detail: JSON.stringify({ contests: 75, mapped: 0 }),
+        detail: JSON.stringify({
+          contests: 75,
+          mapped: 0,
+          reasons: {
+            empty: 2,
+            writeInOnly: 1,
+            unresolved: 68,
+            magnitude: 0,
+            turnout: 4,
+            sharedKey: 0,
+          },
+        }),
       },
       {
         name: 'results_export:IL:il-cook',
@@ -173,7 +184,22 @@ describe('silent-empty green-job alarms', () => {
         detail: JSON.stringify({ contests: 120, mapped: 118 }),
       },
     ]);
-    expect(checked.alarms).toEqual([{ sourceId: 'il-sbe', state: 'IL', contests: 75, placed: 0 }]);
+    expect(checked.alarms).toEqual([
+      {
+        sourceId: 'il-sbe',
+        state: 'IL',
+        contests: 75,
+        placed: 0,
+        reasons: {
+          empty: 2,
+          writeInOnly: 1,
+          unresolved: 68,
+          magnitude: 0,
+          turnout: 4,
+          sharedKey: 0,
+        },
+      },
+    ]);
     expect(checked.checks[0]?.passed).toBe(false);
     expect(checked.checks[1]?.passed).toBe(true);
   });

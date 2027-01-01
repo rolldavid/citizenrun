@@ -316,8 +316,16 @@ describe('Alaska courts part', () => {
     // Division printed unmoved.
     expect(withdrawalDue('2022-11-08').value).toBe('2022-09-05');
     expect(holidays(2022).holidays.some((h) => h.date === '2022-09-05')).toBe(true);
-    // The canvass closes on no fixed day (D-322).
-    expect(rules.certificationDate({ office: appeals, contest: GENERAL_2026 })).toBeNull();
+    // Official 2026 general certification date is returned; other elections stay null.
+    expect(rules.certificationDate({ office: appeals, contest: GENERAL_2026 })?.value).toBe(
+      '2026-11-23',
+    );
+    expect(
+      rules.certificationDate({
+        office: appeals,
+        contest: { date: '2028-11-07', kind: 'retention', party: null },
+      }),
+    ).toBeNull();
   });
 
   it('a contest before the texts read, or another schedule or track set, gets nothing', () => {
