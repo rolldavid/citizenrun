@@ -13,7 +13,7 @@ beforeAll(async () => {
   const file = await loadStatutePayFile('MT');
   if (!file) throw new Error('Missing Montana salary schedule');
   rows = file.entries
-    .filter((r) => r.pay !== null)
+    .filter((r) => r.pay !== null && r.pay.kind === 'salary')
     .map((entry) => ({
       ...entry,
       state: 'MT',
