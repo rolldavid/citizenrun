@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import type { ChatsPasskey, NoSecret } from './chats-passkey';
-import { notePlacesAsk } from './chats-places-note';
+import { noteChatsBack } from './chats-places-note';
 import type { ChatsSecret } from '@/platform/passkey';
 
 // Opening the private chats in a browser that does not have them. The list of chats and an open chat both
@@ -103,8 +103,7 @@ function openChats(
       else if (typeof answer === 'string') tell(press, answer);
       else if (!answer.opens) tell(press, failed);
       else {
-        // Asked once the chats are here, and also after a reload.
-        notePlacesAsk(person, answer.passkey);
+        noteChatsBack(person);
         tell(press, 'opening');
       }
     },

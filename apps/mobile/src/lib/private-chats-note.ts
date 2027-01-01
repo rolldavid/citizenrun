@@ -27,7 +27,8 @@ function noteOf(person: string): (PrivateChatsNote & { person: string }) | null 
 /** What stays through a sign-out as well, with the chats: among it the answers that wait for their yes. */
 const ofTheChats = (
   note: PrivateChatsNote | null,
-): Pick<PrivateChatsNote, 'saidYes' | 'hasLooked'> => ({
+): Pick<PrivateChatsNote, 'saidYes' | 'hasLooked' | 'isLeaving'> => ({
+  ...(note?.isLeaving === true ? { isLeaving: true } : {}),
   ...(note?.saidYes === undefined || note.saidYes.length === 0 ? {} : { saidYes: note.saidYes }),
   ...(note?.hasLooked === true ? { hasLooked: true } : {}),
 });
@@ -35,7 +36,7 @@ const ofTheChats = (
 /** What of a note outlasts all that is written in the same session. */
 const lasting = (
   note: PrivateChatsNote | null,
-): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting' | 'saidYes' | 'hasLooked'> => ({
+): Pick<PrivateChatsNote, 'isEndAsked' | 'hasWaiting' | 'saidYes' | 'hasLooked' | 'isLeaving'> => ({
   ...ofTheChats(note),
   ...(note?.isEndAsked === true ? { isEndAsked: true } : {}),
   ...(note?.hasWaiting === true ? { hasWaiting: true } : {}),
@@ -109,6 +110,20 @@ export function noteOnlyLooked(person: string, hasLooked: boolean): void {
   if (goes(note.until) || (note.hasLooked === true) === hasLooked) return;
   const { person: _whose, hasLooked: _before, ...rest } = note;
   storage.set(keyOf(person), { ...rest, ...(hasLooked ? { hasLooked: true } : {}) });
+}
+
+/** Whether that person has taken them off this device, and the server has not taken that yet. */
+export function isRemoving(person: string): boolean {
+  return noteOf(person)?.isLeaving === true;
+}
+
+/** As above, as the chats say it. */
+export function noteRemoving(person: string, isGoing: boolean): void {
+  const note = noteOf(person);
+  if (storage.isSessionElsewhere() || note === null) return;
+  if (goes(note.until) || (note.isLeaving === true) === isGoing) return;
+  const { person: _whose, isLeaving: _before, ...rest } = note;
+  storage.set(keyOf(person), { ...rest, ...(isGoing ? { isLeaving: true } : {}) });
 }
 
 /**

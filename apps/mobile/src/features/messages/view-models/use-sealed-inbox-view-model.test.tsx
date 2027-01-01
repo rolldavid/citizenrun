@@ -549,6 +549,14 @@ describe('the other places of the chats', () => {
     hasPasskey: true,
     keys: { own: 'here', list, names: {}, used: {}, isUnsure: false, only: null },
   });
+  /** As the chats say it until the person has answered. */
+  const backKeys = (...list: ReturnType<typeof listedKey>[]) => {
+    const { keys, ...rest } = keysOf(...list);
+    return {
+      ...rest,
+      keys: { ...keys, returned: { until: '2027-03-10T13:00:00.000Z', passkey: 'used' } },
+    };
+  };
   /** A browser that a passkey has just opened the chats in. */
   const opened = async (standing: Parameters<typeof chatsPasskey>[0]) => {
     const open = privateChats(FIXTURE_USER_ID);
@@ -570,7 +578,7 @@ describe('the other places of the chats', () => {
   });
 
   it('are asked about once, right after a passkey opened the chats here', async () => {
-    const { still, open, way } = await opened(keysOf(HERE, PHONE, USED));
+    const { still, open, way } = await opened(backKeys(HERE, PHONE, USED));
     expect(still()).toMatchObject({ open: true, places: [{ id: 'phone' }], passkeys: [] });
     act(() => still()?.onClose());
     expect(still()?.open).toBe(false);
@@ -580,7 +588,7 @@ describe('the other places of the chats', () => {
 
   it('close the question with the last of them, and take the passkey made there too where it was chosen', async () => {
     const mine = listedKey('mine', { deviceClass: 'recovery', addedBy: 'here' });
-    const { still, way } = await opened(keysOf(HERE, PHONE, USED, mine));
+    const { still, way } = await opened(backKeys(HERE, PHONE, USED, mine));
     expect(still()?.passkeys.map(({ id }) => id)).toEqual(['mine']);
     act(() => still()?.onAskRemove('mine'));
     expect(still()?.removing?.name).toMatchObject({ kind: 'passkey' });
@@ -593,14 +601,14 @@ describe('the other places of the chats', () => {
     await flush();
     expect(way.remove.mock.calls).toEqual([[['mine']], [['phone', 'used']]]);
     act(() => {
-      way.become(keysOf(HERE));
+      way.become(backKeys(HERE));
     });
     await flush();
     expect(still()?.open).toBe(false);
   });
 
   it('wait with the question while the list cannot be relied on', async () => {
-    const standing = keysOf(HERE, PHONE, USED);
+    const standing = backKeys(HERE, PHONE, USED);
     const { still, way } = await opened({
       ...standing,
       keys: { ...standing.keys, isUnsure: true },

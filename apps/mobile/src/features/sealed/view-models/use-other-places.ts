@@ -46,12 +46,15 @@ export function useOtherPlaces(
   const { places, passkeys, keys, removing, onAskRemove } = useOwnPlaces(way, onRemoved);
   // What is kept changes by the answers given here, and by the passkey that opened the chats.
   const turn = `${String(usePlacesWrites())} ${String(isHere)}`;
-  const { asks, toldUntil } = useMemo(() => heldAt(person, turn), [person, turn]);
+  const { answeredFor, toldUntil } = useMemo(() => heldAt(person, turn), [person, turn]);
   const [shown, setShown] = useState<Others | null>(null);
 
   const isKnown = isHere && keys !== null && !keys.isUnsure;
-  const usedPasskey = asks?.passkey ?? null;
-  const isAsking = asks !== undefined && isKnown;
+  // The chats say that there is something to ask, whatever became of the page that opened them.
+  const returned = keys?.returned ?? null;
+  const returnOf = returned?.until ?? null;
+  const usedPasskey = returned?.passkey ?? null;
+  const isAsking = isKnown && returnOf !== null && returnOf !== answeredFor;
   const others = useMemo(
     () => (isAsking ? othersOf({ places, passkeys, usedPasskey, isUnsure: false }) : null),
     [isAsking, passkeys, places, usedPasskey],
@@ -61,12 +64,12 @@ export function useOtherPlaces(
 
   const newest = newestOf(places);
   const onAsked = useCallback(() => {
-    if (person === null) return;
-    notePlacesAsked(person);
+    if (person === null || returnOf === null) return;
+    notePlacesAsked(person, returnOf);
     way?.settle();
     // They have just seen every one there is.
     if (newest !== null) notePlacesTold(person, newest);
-  }, [newest, person, way]);
+  }, [newest, person, returnOf, way]);
   // Nothing is left to ask about, or there never was.
   const isDone = isAsking && others === null;
   useEffect(() => {
@@ -91,7 +94,7 @@ export function useOtherPlaces(
   const own = places.find(({ isThis }) => isThis) ?? null;
   const from = toldUntil ?? own?.addedAt ?? null;
   const next = useMemo(() => {
-    if (!isKnown || asks !== undefined || from === null) return null;
+    if (!isKnown || isAsking || from === null) return null;
     const addedHere = new Set(
       keys.list.filter(({ addedBy }) => addedBy === keys.own).map(({ device }) => device),
     );
@@ -104,7 +107,7 @@ export function useOtherPlaces(
         )
         .sort((a, b) => (a.addedAt < b.addedAt ? -1 : 1))[0] ?? null
     );
-  }, [asks, from, isKnown, keys, places]);
+  }, [from, isAsking, isKnown, keys, places]);
   const onTold = useCallback(
     (place: OwnPlace) => {
       if (person !== null) notePlacesTold(person, place.addedAt);

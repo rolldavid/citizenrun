@@ -7,6 +7,7 @@ import {
   hasOnlyLooked,
   hasRunOut,
   isEndAsked,
+  isRemoving,
   noteLeaving,
   noteRunOut,
   noteSignedIn,
@@ -90,7 +91,8 @@ function whoIsHere(): string | null {
 /** The session of that person is over. Their private chats stay, closed, or go for good. */
 function letGo(person: string | null, isForGood: boolean): void {
   if (person === null) return;
-  if (isForGood) takeAway(person);
+  // Whoever has removed them here was not told that they are still there.
+  if (isForGood || isRemoving(person)) takeAway(person);
   else noteRunOut(person);
 }
 

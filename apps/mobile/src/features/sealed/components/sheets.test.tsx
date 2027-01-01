@@ -308,6 +308,17 @@ describe('PlacesPage', () => {
     );
   });
 
+  it('offers to take the chats off here alone where the list cannot be changed now', async () => {
+    const onHere = vi.fn();
+    const leaving = { ...must(dataOf('placesLeavingHere').leaving), onHere };
+    await draw(pageOf('placesLeavingHere', { leaving }));
+    expect(screen.getByTestId('sealed.here-dialog').textContent).toBe(
+      "Remove private chats from this browser?This place can't be taken off your list right now. You can still remove your chats here.CancelRemove here",
+    );
+    press('sealed.here-confirm');
+    expect(onHere).toHaveBeenCalledTimes(1);
+  });
+
   it('says that the newest messages would be lost', async () => {
     await draw(pageOf('placesLeavingBehind', {}));
     expect(screen.getByTestId('sealed.leave-dialog').textContent).toBe(

@@ -31,6 +31,11 @@ export type OwnKeys = {
   isUnsure: boolean;
   /** The time after a passkey opened the chats in which one place alone may change the list. */
   only: { until: string; isThis: boolean } | null;
+  /**
+   * A passkey opened the chats in this place, and the person has not said since which of the others are
+   * theirs. `passkey`: the entry of the one that was used.
+   */
+  returned?: { until: string; passkey: string | null } | null;
 };
 
 export type PasskeyStanding = {
@@ -70,9 +75,10 @@ export type ChatsPasskey = {
   remove: (devices: readonly string[]) => Promise<'removed' | 'closed' | NoSecret>;
   /**
    * Takes this place off the list, and the chats with it. 'behind': the newest texts are in no copy yet, and
-   * nothing happened; `isSure` takes them along all the same.
+   * nothing happened; `isSure` takes them along all the same. 'waits': the server does not take it now, and it
+   * goes by itself later.
    */
-  leave: (isSure: boolean) => Promise<'left' | 'behind'>;
+  leave: (isSure: boolean) => Promise<'left' | 'waits' | 'behind'>;
   /** The person has looked at the other places after they opened the chats here. */
   settle: () => void;
 };
