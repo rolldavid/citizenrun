@@ -11,6 +11,7 @@ import {
   ContestAccumulator,
   cleanCanvassContestTitle as cleanSharedCanvassContestTitle,
   cleanCell,
+  isCanvassCertificateSentence,
   isCanvassTitleNoiseLine,
   sortTallies,
 } from './read.ts';
@@ -2007,7 +2008,7 @@ function parseNumericRow(
     .join(' ')
     .replace(/:$/u, '')
     .trim();
-  if (label === '' || /^\d+$/u.test(label)) return null;
+  if (label === '' || !/\p{L}/u.test(label)) return null;
 
   let totalVote: number;
   let ambiguousColumns = false;
@@ -4290,7 +4291,12 @@ export function parseCountyCanvassLines(
       cleanCanvassContestTitle(strippedVoteFor) || strippedVoteFor,
     );
     const { contestName, partyText: contestParty } = extractContestPrimaryParty(cleanedTitle);
-    if (contestName === '' || isCanvassTitleNoiseLine(contestName)) {
+    if (
+      contestName === '' ||
+      isCanvassTitleNoiseLine(contestName) ||
+      isCanvassCertificateSentence(current.rawTitle) ||
+      isCanvassCertificateSentence(contestName)
+    ) {
       return;
     }
     const flags = extractContestFlags(current.rawTitle);
