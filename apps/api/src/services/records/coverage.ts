@@ -5,7 +5,8 @@ import { BRecordBodySchema } from '@citizenrun/shared/kinds';
 import { bodyStageShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 
-// E-REC-07: every body with its stage as shown, `off` included, so coverage by state is honest; the
+// E-REC-07: every chamber with its stage as shown, `off` included, so coverage by state is honest,
+// and the local bodies that are shown (the ones that are not are thousands); the
 // composition and asymmetry numbers as the bundle stores them, renamed for the API (D-584).
 
 type CoverageBody = RecordCoverage['bodies'][number];
@@ -57,8 +58,11 @@ export async function buildRecordCoverage(
   }
   const bodies = await recordBodies(tx, { scope });
   return {
-    bodies: bodies.map((body) => {
+    bodies: bodies.flatMap((body) => {
       const stage = bodyStageShown(ctx, body);
+      if (stage === 'off' && body.tier === 'local') {
+        return [];
+      }
       const shown = stage !== 'off';
       return {
         bodyKey: body.sourceKey,

@@ -8,7 +8,13 @@ import {
   insertRecordHold,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
-import { RecordPageDataSchema, brandVariant, newId } from '@citizenrun/shared';
+import {
+  PersonRecordSchema,
+  PersonVoteRowPageSchema,
+  RecordPageDataSchema,
+  brandVariant,
+  newId,
+} from '@citizenrun/shared';
 import type { RecordPageData } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -444,6 +450,30 @@ describe('GET /c/:slug/record, /c/:slug/record/:issueId and /measures/:slug', ()
     await switchRecordsOff();
     for (const path of paths()) {
       await notFoundPage(await get(path));
+    }
+  });
+
+  it('with no label in the edition the votes are listed and nothing is said by topic', async () => {
+    await app.deps.db.execute(sql`delete from position_claims`);
+    await app.deps.db.execute(sql`delete from measure_labels`);
+    await recordsOn();
+    const base = `/c/${f.member.slug}`;
+    const pages = [base, `${base}/record`, `${base}/record/${f.issueId}`, `${base}/record/votes`];
+    for (const path of pages) {
+      const html = await okPage(await get(path));
+      expect(html, path).not.toMatch(/recorded votes? on |listed by topic|no listed votes/iu);
+    }
+    const votes = await app.request.get(`/v1/people/${f.member.id}/record/votes`);
+    const { items } = PersonVoteRowPageSchema.parse(await votes.json());
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((row) => row.topic === null && row.label === null)).toBe(true);
+    const record = await app.request.get(`/v1/people/${f.member.id}/record`);
+    const { topics } = PersonRecordSchema.parse(await record.json());
+    // What is left under a topic is there for the person's own words.
+    expect(topics.length).toBeGreaterThan(0);
+    for (const topic of topics) {
+      expect(topic).toMatchObject({ listedCount: 0, largerCount: 0 });
+      expect(topic.ownWords).not.toBeNull();
     }
   });
 

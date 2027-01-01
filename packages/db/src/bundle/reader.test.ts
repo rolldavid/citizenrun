@@ -10,7 +10,7 @@ import {
   BundleObjectMissingError,
   BundlePathError,
 } from './errors.ts';
-import { KIND_MANIFEST_MAX_BYTES, diskReader } from './reader.ts';
+import { KIND_MANIFEST_MAX_BYTES, MANIFEST_MAX_BYTES, diskReader } from './reader.ts';
 import type { KindBundleReader } from './reader.ts';
 
 // The disk reader on a temporary folder laid out like B-sample: full/, geometry/ and assets/.
@@ -89,6 +89,11 @@ afterAll(async () => {
 });
 
 describe('the disk reader', () => {
+  it('a money or records manifest may be as large as a full one, ten million bytes', () => {
+    expect(KIND_MANIFEST_MAX_BYTES).toBe(10_000_000);
+    expect(KIND_MANIFEST_MAX_BYTES).toBe(MANIFEST_MAX_BYTES);
+  });
+
   it('disk reader verifies sha256 and bytes', async () => {
     expect(await collect(reader.lines('offices.ndjson.gz', EXPECT))).toEqual(LINES);
     expect(await collect(reader.lines('../geometry/geometry/ZZ.ndjson.gz', EXPECT))).toHaveLength(

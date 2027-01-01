@@ -25,7 +25,7 @@ export const CHANGES_PER_DAY = 200;
 export const OFFERED_KB_PER_DAY = KB;
 
 export type Written = {
-  viewer: Pick<Viewer, 'userId' | 'sessionId'>;
+  viewer: Pick<Viewer, 'userId' | 'sessionId' | 'namedDevice'>;
   body: unknown;
   /** Whose number it takes from. A session without a device has one of its own. */
   of?: 'account' | 'session';

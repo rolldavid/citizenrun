@@ -7,11 +7,17 @@ import {
   buildOfficeThumb,
   canvasColorsFrom,
   foldForCanvas,
+  illustrationFor,
   newFilingAltText,
   runAgainstAltText,
 } from '@citizenrun/cards';
 import type { CanvasColors, CardContext } from '@citizenrun/cards';
-import { issueShortLabel, renderIssueTile, renderTiles } from '@citizenrun/cards/server';
+import {
+  issueShortLabel,
+  renderIssueTile,
+  renderOfficeGlyph,
+  renderTiles,
+} from '@citizenrun/cards/server';
 import type { GridTile } from '@citizenrun/cards/server';
 import {
   color,
@@ -25,6 +31,8 @@ import {
   isIssueId,
   issue,
   LEVEL_IDS,
+  OFFICE_FAMILY_TINT,
+  OFFICE_ILLUSTRATION_FAMILY,
   openSeatCertainty,
   radius,
   size,
@@ -33,8 +41,12 @@ import {
 } from '@citizenrun/shared';
 import type { ColorToken, ExplorePhase, Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { landingScene } from '@citizenrun/shared/landing';
+import { candidateCardLines } from '@citizenrun/shared/pages/candidacy-line';
+import { avatarInitials } from '@citizenrun/shared/pages/initials';
+import { keepTogether } from '@citizenrun/shared/pages/keep-dates';
+import { officeCardLines } from '@citizenrun/shared/pages/office-row';
 import { EARLY_PRESS } from '../early-press.ts';
-import { escapeHtml } from '../escape.ts';
+import { escapeHtml, isSafeHref } from '../escape.ts';
 import { SIGNED_OUT } from '../signed-out.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem, ExploreFirstPage } from './explore-first.ts';
@@ -104,6 +116,49 @@ function linked(drawing: string | undefined, href: string, alt: string): string 
   return `${drawing ?? ''}<a href="${escapeHtml(href)}" aria-label="${escapeHtml(alt)}"></a>`;
 }
 
+/** The lines a row keeps room for, as in the app's grid. */
+const ROW_LINES = 2;
+
+/** What a row begins with: the office's sign on its tint, or the person's picture or initials. */
+function leadOf(item: ExploreFirstItem): string {
+  const lead = (look: string, inside: string): string =>
+    `<i class="os-explore__lead${look}" aria-hidden="true">${inside}</i>`;
+  if (item.kind === 'candidate') {
+    const { person } = item.candidacy;
+    const src = person.photo === null ? null : `/m/${person.photo.key}`;
+    return lead(
+      ' os-explore__lead--person',
+      // A picture nobody is shown is not fetched.
+      src !== null && isSafeHref(src)
+        ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async">`
+        : escapeHtml(avatarInitials(person.name, null)),
+    );
+  }
+  const illustration = illustrationFor(item.office.officeTypeId);
+  const family = OFFICE_ILLUSTRATION_FAMILY[illustration];
+  const isViolet = family !== undefined && OFFICE_FAMILY_TINT[family] === 'tintViolet';
+  return lead(
+    isViolet ? ' os-explore__lead--violet' : '',
+    renderOfficeGlyph({ id: illustration, size: size.officeGlyph.lg, fill: 'currentColor' }),
+  );
+}
+
+/** The same cell as the row the app draws where a tile would be too narrow. The stylesheet shows one of the two. */
+function rowOf(item: ExploreFirstItem, href: string, t: TFunction, ctx: CardContext): string {
+  const isOffice = item.kind === 'office';
+  const title = isOffice ? item.office.title : item.candidacy.person.name;
+  const lines = isOffice
+    ? officeCardLines(item.office, t, ctx)
+    : candidateCardLines(item.candidacy, t, ctx);
+  const shown = lines.map((line) => escapeHtml(isOffice ? keepTogether(line) : line));
+  while (shown.length < ROW_LINES) shown.push('&nbsp;');
+  return (
+    `<a class="os-explore__row" href="${escapeHtml(href)}" aria-label="${escapeHtml([title, ...lines].join('. '))}">${leadOf(item)}` +
+    `<div class="os-explore__said"><b>${escapeHtml(title)}</b>${shown.map((line) => `<span>${line}</span>`).join('')}</div>` +
+    `${serverIcon('chevronRight', size.icon.medium)}</a>`
+  );
+}
+
 // The cells of a kept list, drawn once and written into every page until the list is read again.
 const kept = new WeakMap<readonly ExploreFirstItem[], string>();
 
@@ -162,9 +217,11 @@ export function exploreCells(
   if (before !== undefined) {
     return before;
   }
-  const tiles = items
-    .slice(0, EXPLORE_VIEW_TILES)
-    .map((item) => tileOf(item, t, { locale: 'en', now }));
+  const ctx: CardContext = { locale: 'en', now };
+  const tiles = items.slice(0, EXPLORE_VIEW_TILES).map((item) => {
+    const tile = tileOf(item, t, ctx);
+    return { ...tile, row: rowOf(item, tile.href, t, ctx) };
+  });
   const drawn = renderTiles(
     tiles.map(({ model }) => model),
     exploreTileColors(),
@@ -172,8 +229,8 @@ export function exploreCells(
   );
   const cells = tiles
     .map(
-      ({ href, alt }, index) =>
-        `${partHeading(headings[index] ?? null)}<li class="os-explore__cell">${linked(drawn[index], href, alt)}</li>`,
+      ({ href, alt, row }, index) =>
+        `${partHeading(headings[index] ?? null)}<li class="os-explore__cell">${linked(drawn[index], href, alt)}${row}</li>`,
     )
     .join('');
   kept.set(items, cells);
@@ -333,16 +390,16 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       'view',
       'grid',
       'mode',
-      null,
-      `${serverIcon('grid', SMALL)}${words('explore:mode.grid')}`,
+      words('explore:mode.grid'),
+      `${serverIcon('grid', SMALL)}<span>${words('explore:mode.grid')}</span>`,
       ' aria-pressed="true"',
     ) +
     button(
       'view',
       'map',
       'mode',
-      null,
-      `${serverIcon('map', SMALL)}${words('explore:mode.map')}`,
+      words('explore:mode.map'),
+      `${serverIcon('map', SMALL)}<span>${words('explore:mode.map')}</span>`,
       ' aria-pressed="false"',
     ) +
     '</div>';

@@ -491,7 +491,7 @@ describe('presentCoverage', () => {
     });
     expect(texts(groups[0]?.table ?? DIRECTED_TABLE, 'shows')).toEqual([
       'Votes and counts',
-      'Votes, tags and quotes',
+      'Votes and quotes',
     ]);
     expect(groups[1]?.table.rows[0]?.cells.coverage).toEqual({
       text: 'No vote data yet',

@@ -32,6 +32,7 @@ import {
   shadow,
   size,
   space,
+  wordsFrom,
 } from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
 import { FONT_STACKS } from './type.ts';
@@ -499,6 +500,77 @@ describe('server CSS from tokens', () => {
     // Its place in the text is after the topics: without one of its own it would take a third row.
     expect(rules).toMatch(/\.os-explore__issues-all\{[^}]*grid-area:1\/2[;}]/);
     expect(rules).toMatch(/\.os-explore__topics\{[^}]*grid-column:1\/-1/);
+  });
+
+  it('sets each row of tiles on the whole pixel the app sets it on', () => {
+    const gaps = [
+      ...EXPLORE_HERO_CSS.matchAll(
+        /row-gap:calc\(round\(62\.5vw - ([\d.]+)px \+ (\d+)px,1px\) - 62\.5vw \+ \1px\)/g,
+      ),
+    ].map(([, taken, between]) => [Number(taken), Number(between)] as const);
+    expect(gaps).toHaveLength(2);
+    // Edge to edge two pixels apart, then in the gutters.
+    for (const [index, [side, between]] of (
+      [
+        [0, space.pip],
+        [gutter.regular, space.x2],
+      ] as const
+    ).entries()) {
+      for (const width of [360, 375, 390, 393, 412, 430, 599]) {
+        const tile = ((width - 2 * side - between) / 2) * (5 / 4);
+        const [taken = NaN, gap = NaN] = gaps[index] ?? [];
+        expect(gap).toBe(between);
+        expect(0.625 * width - taken, String(width)).toBeCloseTo(tile, 6);
+      }
+    }
+  });
+
+  it('has no more words side by side on a phone than the app has in the same window', () => {
+    const under = (width: number, rules: string): string =>
+      `@media not all and (min-width:${px(width)}){${rules}`;
+    expect(EXPLORE_HERO_CSS).toContain(
+      under(wordsFrom.visitorName, '.os-frame__bar .os-frame__name{display:none}'),
+    );
+    expect(EXPLORE_HERO_CSS).toContain(
+      under(wordsFrom.exploreModes, '.os-explore__view span{display:none}'),
+    );
+    expect(EXPLORE_HERO_CSS).toContain(
+      under(wordsFrom.exploreHeading, '.os-explore__issues-name{position:absolute;'),
+    );
+    // The bar over the page keeps its line for readers, and its tabs take the smaller step of their words.
+    for (const sheet of [EXPLORE_HERO_CSS, PAGE_HERO_CSS, OFFICE_HERO_CSS]) {
+      expect(sheet).toContain(
+        under(
+          wordsFrom.appBarLine,
+          `.os-app-bar__line{position:absolute;width:${px(rule.hairline)};`,
+        ),
+      );
+    }
+    expect(EXPLORE_HERO_CSS).toContain(
+      under(wordsFrom.tabWords, '.os-frame__tabs{padding-left:0;'),
+    );
+    // Why nobody can run, then Run itself, stand over the other two buttons of an office's bar.
+    expect(OFFICE_HERO_CSS).toMatch(
+      new RegExp(
+        `min-width:${px(wordsFrom.wholeLabels)}\\)\\{[^\n]*bar3--line\\{flex-wrap:wrap\\}`,
+      ),
+    );
+    expect(OFFICE_HERO_CSS).toContain(
+      under(wordsFrom.officeRun, '.os-page__bar3:has(.os-page__follow){flex-wrap:wrap}'),
+    );
+    // The landing's button goes under its field, and its headings step down before a word breaks.
+    expect(LANDING_HERO_CSS).toContain(
+      under(wordsFrom.zipButton, '.os-landing__zip{flex-direction:column;'),
+    );
+    for (const heading of ['.os-landing__words h1', '.os-landing__step h2']) {
+      expect(LANDING_HERO_CSS).toContain(under(wordsFrom.heroHeadline, `${heading}{font:`));
+    }
+    // A label never breaks in two lines, and a place gives way to its neighbors.
+    for (const block of ['.os-frame__ways a', '.os-explore__issues-all', '.os-frame__tabs span']) {
+      const line = EXPLORE_HERO_CSS.split('\n').find((one) => one.startsWith(`${block}{`));
+      expect(line, block).toContain('white-space:nowrap');
+    }
+    expect(EXPLORE_HERO_CSS).toMatch(/\.os-frame__tabs a\{[^}]*min-width:0;/);
   });
 
   it('a link over a drawing takes the whole card, and its ring is one the card does not cut off', () => {

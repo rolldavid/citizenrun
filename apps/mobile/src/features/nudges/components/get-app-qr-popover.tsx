@@ -47,7 +47,7 @@ export function GetAppQrPopover({
       onClose={state.onClose}
       anchor={anchor}
       testID={testID}
-      text={t('qr.text')}
+      label={t('qr.text')}
       qr={
         state.matrix === null ? (
           <CodeSkeleton />

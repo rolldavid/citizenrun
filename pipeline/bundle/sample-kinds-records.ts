@@ -36,7 +36,12 @@ import { checkRecordsGates, personalDataCheck } from '../records/bundle-gates.ts
 import { recordsPointerKey } from '../records/bundle-inputs.ts';
 import { readScopeOutput } from '../records/bundle-rows.ts';
 import { directedMeasures } from '../records/bundle-visibility.ts';
-import { encodeRecordsFiles, filePath, rowParts } from '../records/bundle-write.ts';
+import {
+  bodiesWithFiles,
+  encodeRecordsFiles,
+  filePath,
+  rowParts,
+} from '../records/bundle-write.ts';
 import { buildVoteClaims } from '../records/claims.ts';
 import type { ClaimRows } from '../records/claims.ts';
 import { issueFamilyRows } from '../records/rubric.ts';
@@ -485,7 +490,7 @@ async function writeRecords(
     created_at: meta.now.toISOString(),
     git_sha: meta.gitSha,
     scopes: meta.scopes,
-    bodies: meta.bodies,
+    bodies: bodiesWithFiles(encoded, meta.bodies),
     rule_version: s.rule_version,
     rubric_version: s.rubric_version,
     files: encoded.map((file) => ({

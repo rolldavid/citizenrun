@@ -192,7 +192,12 @@ describe('ProfileHeader', () => {
         expect(title.style.color, name).toBe(written(color[theme].text));
         // The photo adds nothing to what is read: the name is printed beside it.
         expect(avatarOf(header).closest('[aria-hidden="true"]'), name).not.toBeNull();
-        expect(header.querySelectorAll('[role="img"]'), name).toHaveLength(0);
+        // Only the tags of what is in review are read as one name each.
+        const tags = [...header.querySelectorAll('[role="img"]')];
+        expect(
+          tags.map((tag) => tag.getAttribute('aria-label')),
+          name,
+        ).toEqual((fixture.notes ?? []).map(({ said }) => said));
       }
     }
     expect(errors).not.toHaveBeenCalled();
@@ -374,9 +379,9 @@ describe('ProfileHeader', () => {
     const more = draw({
       ...STATES.userFull,
       notice: 'You blocked this account.',
-      note: 'Your new photo is being checked.',
+      notes: STATES.ownProfileAvatarPending.notes,
     });
-    expect(within(more).queryByText('Your new photo is being checked.')).toBeNull();
+    expect(within(more).queryByText('Photo in review')).toBeNull();
     expect(within(more).queryByTestId(`${STATES.userFull.testID}-running`)).toBeNull();
   });
 
@@ -430,22 +435,24 @@ describe('ProfileHeader', () => {
     }
   });
 
-  it('the note', () => {
+  it('the tags of what is in review', () => {
     for (const viewport of VIEWPORTS) {
       setViewport(viewport[0], viewport[1]);
       const pending = draw(STATES.ownProfileAvatarPending);
-      const note = within(pending).getByText('Your new photo is being checked.');
+      const note = within(pending).getByRole('img', {
+        name: "Your new photo is in review. Others can't see it yet.",
+      });
       expect(precedes(within(pending).getByText('Alder. Night shift, day questions.'), note)).toBe(
         true,
       );
-      expect(note.style.fontFamily).toBe(typography.caption.style.fontFamily);
-      expect(note.style.color).toBe(written(color.light.textSecondary));
+      expect(note.textContent).toBe('Photo in review');
       const held = draw(STATES.ownProfileBioHeld);
       expect(
-        within(held).getByText("Your bio is being reviewed. Others can't see it yet."),
-      ).toBeDefined();
-      // No note, no line for one.
-      expect(within(draw(STATES.ownProfile)).queryByText(/being checked/)).toBeNull();
+        within(held).getByRole('img', { name: "Your bio is in review. Others can't see it yet." })
+          .textContent,
+      ).toBe('Bio in review');
+      // Nothing in review, no tag for it.
+      expect(within(draw(STATES.ownProfile)).queryByText(/in review/)).toBeNull();
     }
   });
 

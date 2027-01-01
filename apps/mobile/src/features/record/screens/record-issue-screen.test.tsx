@@ -87,6 +87,14 @@ function frame(
   );
 }
 
+/** The list is loaded, holds no vote, and says nothing of it: the topic has no larger bill either. */
+function expectEmptyList(): void {
+  expect(screen.getByTestId('record.issue-list')).toBeDefined();
+  expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  expect(screen.queryByTestId('record.vote-0')).toBeNull();
+  expect(screen.queryByTestId('record.issue-none')).toBeNull();
+}
+
 /** Run the live view-model with the test client and draw each answer with the screen providers. */
 function drawLinkedIssue(input: Parameters<typeof useRecordIssueScreenModel>[0]) {
   let show: (vm: RecordIssueViewModel) => void;
@@ -400,10 +408,10 @@ describe('RecordIssueScreenView', () => {
   });
 
   it('empty group and more failed', () => {
-    draw(fixtures.recordIssueEmptyGroup);
-    expect(screen.getByTestId('record.issue-none').textContent).toBe(
-      'No listed votes on this topic.',
-    );
+    // A topic the person has only words on: the page never says that they have no vote on it.
+    const root = draw(fixtures.recordIssueEmptyGroup);
+    expect(screen.queryByTestId('record.issue-none')).toBeNull();
+    expect(root.textContent).not.toMatch(/no listed votes/iu);
 
     const onRetryMore = vi.fn<() => void>();
     const failed = readyOf(fixtures.recordIssueMoreFailed);
@@ -1079,7 +1087,7 @@ describe('RecordIssueScreenView', () => {
         expect(screen.getByTestId('record.issue-body-zz-house').getAttribute('aria-checked')).toBe(
           'true',
         );
-        expect(screen.getByTestId('record.issue-none')).toBeTruthy();
+        expectEmptyList();
       });
       expect(screen.queryByTestId('record.issue-tabs-larger')).toBeNull();
       expect(
@@ -1649,7 +1657,7 @@ describe('RecordIssueScreenView', () => {
         ...input,
         focus: { param: 'vote', value: voteRow({ n: 110 }).rollCallKey },
       });
-      await screen.findByTestId('record.issue-none');
+      await waitFor(expectEmptyList);
       release();
       // The unscoped page already covered the cached office's ordinary votes.
       await waitFor(() => {

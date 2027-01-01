@@ -9180,4 +9180,113 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     expect(canonicalRowOfficerFamily('Borough Clerk')).toBe('county_clerk');
     expect(canonicalRowOfficerFamily('Borough Treasurer')).toBe('treasurer');
   });
+
+  it('matches Arizona 2024 numbered precincts (Maricopa/Pima) and New Jersey 2024 Ward-00 election districts', () => {
+    const azMaricopaOffices = [
+      {
+        slug: 'az-maricopa-rep-0159',
+        jurisdictionKey: 'party:AZ:04013:republican',
+        officeTypeId: 'party-precinct-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'az-maricopa-rep-0374',
+        jurisdictionKey: 'party:AZ:04013:republican',
+        officeTypeId: 'party-precinct-committee',
+        seats: 1,
+        label: null,
+      },
+    ];
+    const azMaricopaRecords = new Map([
+      [
+        'az-maricopa-rep-0159',
+        {
+          title: 'Maricopa County Republican Party Precinct Committeeman, Precinct 0159',
+          district_key: 'precinct:AZ:04013:0159',
+          seats: 1,
+          body_size: null,
+          placeholder: true,
+        },
+      ],
+      [
+        'az-maricopa-rep-0374',
+        {
+          title: 'Maricopa County Republican Party Precinct Committeeman, Precinct 0374',
+          district_key: 'precinct:AZ:04013:0374',
+          seats: 1,
+          body_size: null,
+          placeholder: true,
+        },
+      ],
+    ]);
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: '0159: ACACIA',
+        unitName: 'Maricopa County Republican Party',
+        unitOffices: azMaricopaOffices,
+        records: azMaricopaRecords,
+      }),
+    ).toEqual({ slug: 'az-maricopa-rep-0159', seat: '0159: ACACIA' });
+
+    const njAtlanticOffices = [
+      {
+        slug: 'nj-atlantic-dem-eht-22',
+        jurisdictionKey: 'party:NJ:34001:democratic',
+        officeTypeId: 'party-precinct-committee',
+        seats: 1,
+        label: null,
+      },
+      {
+        slug: 'nj-atlantic-dem-sp-1-2',
+        jurisdictionKey: 'party:NJ:34001:democratic',
+        officeTypeId: 'party-precinct-committee',
+        seats: 1,
+        label: null,
+      },
+    ];
+    const njAtlanticRecords = new Map([
+      [
+        'nj-atlantic-dem-eht-22',
+        {
+          title:
+            'Atlantic County Democratic Party County Committee Member, Precinct Egg Harbor Township Ward 00 District 22',
+          district_key: 'precinct:NJ:34001:Egg_Harbor_Township_Ward_00_District_22',
+          seats: 1,
+          body_size: null,
+          placeholder: true,
+        },
+      ],
+      [
+        'nj-atlantic-dem-sp-1-2',
+        {
+          title:
+            'Atlantic County Democratic Party County Committee Member, Precinct Somers Point City Ward 01 District 02',
+          district_key: 'precinct:NJ:34001:Somers_Point_City_Ward_01_District_02',
+          seats: 1,
+          body_size: null,
+          placeholder: true,
+        },
+      ],
+    ]);
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Committee Member',
+        seat: 'Egg Harbor Township District 22',
+        unitName: 'Atlantic County Democratic Party',
+        unitOffices: njAtlanticOffices,
+        records: njAtlanticRecords,
+      }),
+    ).toEqual({ slug: 'nj-atlantic-dem-eht-22', seat: 'Egg Harbor Township District 22' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'County Committee Member',
+        seat: 'Somers Point Ward 1 District 2',
+        unitName: 'Atlantic County Democratic Party',
+        unitOffices: njAtlanticOffices,
+        records: njAtlanticRecords,
+      }),
+    ).toEqual({ slug: 'nj-atlantic-dem-sp-1-2', seat: 'Somers Point Ward 1 District 2' });
+  });
 });

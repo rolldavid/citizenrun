@@ -5,8 +5,10 @@ import type { PrecinctMapEntry } from '../../lib/data-files-precinct-maps.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import type { VotingDistrictLayer } from '../s01-base.ts';
 import { featuresFromGeoJson, lookupProducts } from './geometry.ts';
+import type { MultiPolygonCoords } from './geometry.ts';
 import {
   arcgisPrecinctQueryUrl,
+  buildPrecinctMapLayer,
   extractPrecinctIdentifier,
   replaceCountyVtds,
   resolvePrecinctCountyGeoid,
@@ -469,5 +471,106 @@ describe('precinct-maps base reader helpers', () => {
       label: '101',
     });
     expect(extractPrecinctIdentifier(ksEntry, { Precinct: '   ' })).toBeNull();
+  });
+
+  it('extracts Arizona identifiers (including La Paz 04012) and filters county-scoped New Jersey layers excluding Sussex 34037', async () => {
+    const azEntry: PrecinctMapEntry = {
+      state: 'AZ',
+      state_fips: '04',
+      dataset: 'az-nyt-2024-precincts',
+      edition: '2024-11-05',
+      map_year: 2024,
+      format: 'geojson_gz',
+      url: 'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/AZ-precincts-with-results.geojson.gz',
+      source_url:
+        'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/AZ-precincts-with-results.geojson.gz',
+      key_field: 'GEOID',
+      county_field: 'GEOID',
+      county_fips_mode: 'prefix5',
+      label_field: 'GEOID',
+      geoid_label_delimiter: '-',
+      expected_count: 1694,
+      expected_counties: 15,
+      replaces_2020_vtd: true,
+      checked_on: '2026-12-31',
+    };
+    expect(extractPrecinctIdentifier(azEntry, { GEOID: '04013-0159' })).toEqual({
+      key: 'precinct:AZ:04013:0159',
+      county: '04013',
+      code: '0159',
+      label: '0159',
+    });
+    expect(extractPrecinctIdentifier(azEntry, { GEOID: '04012-52' })).toEqual({
+      key: 'precinct:AZ:04012:52',
+      county: '04012',
+      code: '52',
+      label: '52',
+    });
+    expect(extractPrecinctIdentifier(azEntry, { GEOID: '04002-01' })).toBeNull();
+
+    const njEntry: PrecinctMapEntry = {
+      state: 'NJ',
+      state_fips: '34',
+      dataset: 'nj-nyt-2024-precincts',
+      edition: '2024-11-05',
+      map_year: 2024,
+      format: 'geojson_gz',
+      url: 'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/NJ-precincts-with-results.geojson.gz',
+      source_url:
+        'https://int.nyt.com/newsgraphics/elections/map-data/2024/national/NJ-precincts-with-results.geojson.gz',
+      key_field: 'GEOID',
+      county_field: 'GEOID',
+      county_fips_mode: 'prefix5',
+      label_field: 'GEOID',
+      geoid_label_delimiter: '-',
+      expected_count: 1,
+      expected_counties: 1,
+      counties: ['34001'],
+      replaces_2020_vtd: true,
+      checked_on: '2026-12-31',
+    };
+    const poly = (x: number, y: number) => ({
+      type: 'Polygon',
+      coordinates: [
+        [
+          [x, y],
+          [x + 0.05, y],
+          [x + 0.05, y + 0.05],
+          [x, y + 0.05],
+          [x, y],
+        ],
+      ],
+    });
+    const njMask: MultiPolygonCoords = [
+      [
+        [
+          [-75.6, 38.9],
+          [-73.9, 38.9],
+          [-73.9, 41.4],
+          [-75.6, 41.4],
+          [-75.6, 38.9],
+        ],
+      ],
+    ];
+    const collection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { GEOID: '34001-Egg Harbor Township Ward 00 District 22' },
+          geometry: poly(-74.6, 39.4),
+        },
+        {
+          type: 'Feature',
+          properties: { GEOID: '34037-Andover Township District 01' },
+          geometry: poly(-74.7, 41.0),
+        },
+      ],
+    };
+    const layer = await buildPrecinctMapLayer(njEntry, [collection], njMask);
+    expect(layer.districts.map((d) => d.source_key)).toEqual([
+      'precinct:NJ:34001:Egg_Harbor_Township_Ward_00_District_22',
+    ]);
+    expect(layer.counties).toEqual([{ county_geoid: '34001', actual: 1, pseudo: 0 }]);
   });
 });

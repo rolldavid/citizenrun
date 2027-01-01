@@ -8,7 +8,7 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, rule, size, space, wordsFrom } from '@/ui/tokens';
 
 import { useBottomChromeHeight, useReportBottomChrome } from './bottom-chrome';
 import { subscribeReselect } from './reselect';
@@ -143,6 +143,8 @@ function Covered(): JSX.Element {
 let clock = Date.UTC(2026, 0, 1);
 
 beforeEach(() => {
+  // The phone the bar is drawn on, unless a case has another.
+  setViewport(390, 844);
   vi.useFakeTimers({ toFake: ['Date'] });
   clock += 60_000;
   vi.setSystemTime(clock);
@@ -314,6 +316,37 @@ describe('TabBar', () => {
     setViewport(390, 844);
     drawState('campaignsActive');
     expect(basis()).toBe('0%');
+  });
+
+  it('takes the smaller step of its words, and less room round its icons, in a window narrower than they need', () => {
+    const word = (item: (typeof TABS)[number]): string | undefined =>
+      tab(item).querySelector<HTMLElement>('[style*="font-size"]')?.style.fontSize;
+    const bar = (): HTMLElement => screen.getByRole('navigation');
+    const pill = (): HTMLElement | null | undefined =>
+      tab('activity').querySelector('svg')?.closest<HTMLElement>('[style*="border-radius"]');
+    setViewport(wordsFrom.tabWords, 740);
+    drawState('activityUnreadOne');
+    const whole = word('campaigns');
+    expect(bar().style.paddingLeft).toBe(`${String(space.x2)}px`);
+    expect(pill()?.style.paddingLeft).toBe(`${String(space.x4)}px`);
+    // What a page enlarged to 130 and to 150 percent leaves of a phone 360 points wide.
+    for (const width of [276, 240]) {
+      setViewport(width, 600);
+      drawState('activityUnreadOne');
+      for (const item of TABS) {
+        expect(Number.parseFloat(word(item) ?? ''), item).toBeLessThan(
+          Number.parseFloat(whole ?? ''),
+        );
+      }
+      expect(bar().style.paddingLeft).toBe('0px');
+      expect(pill()?.style.paddingLeft).toBe(`${String(space.x2)}px`);
+      // The badge keeps its place on the icon: the pill's edge is as much nearer.
+      const corner = within(cellOf(tab('activity')))
+        .getByText('1')
+        .closest<HTMLElement>('[style*="position: absolute"]');
+      expect(corner?.style.right).toBe('0px');
+      expect(corner?.parentElement?.style.paddingLeft).toBe(`${String(space.x2)}px`);
+    }
   });
 
   it('says that something is new in Chats where there is no number', () => {

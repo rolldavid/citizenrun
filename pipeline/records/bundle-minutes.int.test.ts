@@ -79,6 +79,8 @@ beforeAll(async () => {
   const audits = new Map([
     [SENATE, senateAudits()],
     [CITY, cityAudits()],
+    // The body's topics show only after a recall check, as every body's do.
+    [MINUTES_BODY, { ...cityAudits(), body: MINUTES_BODY }],
   ]);
   const buildInputs: RecordsBuildInputs = {
     ...base,

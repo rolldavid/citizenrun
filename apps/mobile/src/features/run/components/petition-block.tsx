@@ -107,7 +107,6 @@ export function PetitionBlock({
           label={t('run:petition.field')}
           value={draft ?? ''}
           onChangeText={setDraft}
-          helper={t('run:petition.helper')}
           {...(typed === 'invalid'
             ? { status: 'error' as const, statusText: t('run:petition.invalid') }
             : {})}

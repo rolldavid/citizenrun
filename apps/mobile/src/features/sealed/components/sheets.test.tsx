@@ -1,25 +1,27 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
+import { AppState } from 'react-native';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { SEALED } from '@/lib/private-chats';
 import { resetPlatformFakes } from '@/test/platform';
+import { linksFake } from '@/test/platform/links';
 import { scanFake } from '@/test/platform/scan';
 import { uploadFake } from '@/test/platform/upload';
 import { renderWithProviders, setViewport } from '@/test/render';
 
 import * as fixtures from '../view-models/__fixtures__/sealed';
 
-import { AddSheet } from './add-sheet';
 import { ChatsCardRow } from './chats-card';
 import { DetailsSheet } from './details-sheet';
-import { DevicesPage } from './devices-page';
 import { ExportBlock } from './export-block';
+import { FreshSheet } from './fresh-sheet';
 import { loadSealedParts } from './layers';
-import { SaveFileDialog } from './questions';
+import { PlacesPage } from './places-page';
+import { KeepChatsDialog, SaveFileDialog } from './questions';
 import { ScanningSheet } from './scanning-sheet';
-import { SyncSheet } from './sync-sheet';
+import { StillYoursSheet } from './still-yours-sheet';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -40,7 +42,10 @@ const WINDOWS = [
 const NOW = new Date('2026-11-16T17:00:00.000Z');
 
 /** Words that stand on no screen: they say how it is made, not what it does. */
-const NEVER = /\b(keys?|epoch|MLS|device lists?|quantum|audited|reviewed)\b/i;
+const NEVER =
+  /\b(keys?|cop(?:y|ies)|servers?|recovery|sync|epoch|MLS|device lists?|quantum|audited|reviewed)\b/i;
+/** Words for Settings alone. */
+const SETTINGS_ONLY = /\b(devices?|passkeys?)\b/i;
 
 function at(element: ReactElement): ReactElement {
   return <NowOverrideContext.Provider value={NOW}>{element}</NowOverrideContext.Provider>;
@@ -51,6 +56,12 @@ async function draw(element: ReactElement): Promise<void> {
   await act(async () => Promise.resolve());
 }
 const text = (): string => document.body.textContent;
+/** The words without the breaks that only a line needs. */
+const plain = (words: string): string => words.replace(/[\u00a0\u202f]/g, ' ');
+function must<T>(value: T | null): T {
+  if (value === null) throw new Error('nothing there');
+  return value;
+}
 const press = (id: string): void => {
   fireEvent.click(screen.getByTestId(id));
 };
@@ -64,15 +75,21 @@ afterEach(() => {
 });
 
 const SHEETS: readonly (readonly [string, ReactElement])[] = [
+  ...Object.entries(fixtures.still).map(
+    ([name, vm]) => [`still ${name}`, <StillYoursSheet key={name} vm={vm} />] as const,
+  ),
   ...Object.entries(fixtures.details).map(
     ([name, vm]) => [`details ${name}`, <DetailsSheet key={name} vm={vm} />] as const,
   ),
-  ...Object.entries(fixtures.sync).map(
-    ([name, vm]) => [`sync ${name}`, <SyncSheet key={name} vm={vm} />] as const,
+  ...Object.entries(fixtures.fresh).map(
+    ([name, vm]) => [`fresh ${name}`, <FreshSheet key={name} vm={vm} />] as const,
+  ),
+  ...Object.entries(fixtures.over).flatMap(({ 0: name, 1: { card } }) =>
+    card === null ? [] : [[`card ${name}`, <ChatsCardRow key={name} card={card} />] as const],
   ),
   ...Object.entries(fixtures.pages).flatMap(([name, vm]) =>
     vm.status === 'ready'
-      ? [[`page ${name}`, <DevicesPage key={name} data={vm.data} stale={vm.stale} />] as const]
+      ? [[`page ${name}`, <PlacesPage key={name} data={vm.data} stale={vm.stale} />] as const]
       : [],
   ),
 ];
@@ -140,89 +157,261 @@ describe('DetailsSheet', () => {
   });
 });
 
-describe('linking', () => {
-  it('offers the passkey where there is one, and says where the code is scanned', async () => {
-    const onPasskey = vi.fn();
-    await draw(<SyncSheet vm={{ ...fixtures.sync.codePasskey, onPasskey }} />);
-    press('sealed.passkey');
-    expect(onPasskey).toHaveBeenCalledTimes(1);
-    cleanup();
-    await draw(<SyncSheet vm={fixtures.sync.code} />);
-    expect(screen.queryByTestId('sealed.passkey')).toBeNull();
-    expect(text()).toMatch(/On a phone or tablet you already use, open Settings/);
-  });
-
-  it('asks the device in use before it unlocks', async () => {
-    const page = fixtures.pages.addFound;
-    if (page.status !== 'ready' || page.data.add === null) throw new Error('no sheet');
-    const onConnect = vi.fn();
-    await draw(<AddSheet vm={{ ...page.data.add, onConnect }} />);
-    expect(text()).toContain('Browser, just now');
-    press('sealed.connect');
-    expect(onConnect).toHaveBeenCalledTimes(1);
-  });
-
-  it('puts staying before starting fresh', async () => {
+describe('starting fresh', () => {
+  it('puts staying first', async () => {
     const onFresh = vi.fn();
-    const onBack = vi.fn();
-    await draw(<SyncSheet vm={{ ...fixtures.sync.fresh, onFresh, onBack }} />);
+    const onClose = vi.fn();
+    await draw(<FreshSheet vm={{ ...fixtures.fresh.asked, onFresh, onClose }} />);
     const follows = screen
       .getByTestId('sealed.fresh-back')
       .compareDocumentPosition(screen.getByTestId('sealed.fresh'));
     expect(follows & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     press('sealed.fresh-back');
-    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(onFresh).not.toHaveBeenCalled();
   });
 });
 
-describe('DevicesPage', () => {
-  const drawPage = async (name: keyof typeof fixtures.pages, more: object = {}): Promise<void> => {
-    const page = fixtures.pages[name];
-    if (page.status !== 'ready') throw new Error('not a page');
-    await draw(<DevicesPage data={{ ...page.data, ...more }} stale={page.stale} />);
-  };
+type PageName = keyof typeof fixtures.pages;
+type Data = Parameters<typeof PlacesPage>[0]['data'];
 
-  it('offers to remove every device but this one', async () => {
+function pageOf(name: PageName, more: Partial<Data> = {}): ReactElement {
+  const page = fixtures.pages[name];
+  if (page.status !== 'ready') throw new Error('not a page');
+  return <PlacesPage data={{ ...page.data, ...more }} stale={page.stale} />;
+}
+function dataOf(name: PageName): Data {
+  const page = fixtures.pages[name];
+  if (page.status !== 'ready') throw new Error('not a page');
+  return page.data;
+}
+const rows = (): string[] =>
+  screen.getAllByTestId('sealed.place').map((row) => plain(row.textContent));
+const isOff = (id: string): boolean =>
+  screen.getAllByTestId(id).every((button) => button.getAttribute('aria-disabled') === 'true');
+
+describe('PlacesPage', () => {
+  it('names this place first, and offers to take off every other', async () => {
     const onAskRemove = vi.fn();
-    await drawPage('devicesTwo', { onAskRemove });
-    expect(screen.getAllByTestId('sealed.device')).toHaveLength(2);
-    press('sealed.remove');
-    expect(onAskRemove).toHaveBeenCalledWith('a-browser');
-    expect(screen.getByTestId('sealed.remove').getAttribute('aria-label')).toBe(
-      'Remove Chrome on Mac',
-    );
+    await draw(pageOf('places', { onAskRemove }));
+    expect(rows()).toEqual([
+      expect.stringMatching(/^This browser.*Used today$/),
+      expect.stringMatching(/^iPhone.*Last used Nov 2.*Remove$/),
+    ]);
+    const button = screen.getByTestId('sealed.remove');
+    expect(button.getAttribute('aria-label')).toBe('Remove iPhone');
+    fireEvent.click(button);
+    expect(onAskRemove).toHaveBeenCalledWith('a-phone');
   });
 
-  it('says from when on a new device can remove others, and offers nothing before', async () => {
-    await drawPage('devicesTooNew');
-    expect(screen.queryByTestId('sealed.remove')).toBeNull();
-    expect(text()).toContain('This device can remove others from Nov 20.');
+  it('says when a place that nobody has seen since was added, and that one is on its way out', async () => {
+    await draw(pageOf('placesFive'));
+    expect(rows()[1]).toMatch(/^Android.*Added Dec 20, 2025.*Remove$/);
+    expect(rows()[4]).toMatch(/^Browser.*Being removed$/);
   });
 
-  it('gives way to a line where no more devices fit', async () => {
-    await drawPage('devicesFull');
+  it('lists the passkeys with their day, and leads to where they are changed', async () => {
+    await draw(pageOf('placesFive'));
+    const passkeys = screen.getAllByTestId('sealed.passkey');
+    expect(passkeys.map((row) => plain(row.textContent))).toEqual([
+      expect.stringContaining('Added Dec 20, 2025'),
+      expect.stringContaining('Added May 3'),
+    ]);
+    expect(passkeys[0]?.getAttribute('href')).toBe('/settings/account');
+    cleanup();
+    await draw(pageOf('placesOne'));
+    expect(text()).not.toContain('Passkey');
+  });
+
+  it('offers the camera only where there is one', async () => {
+    const onScan = vi.fn();
+    await draw(pageOf('placesPhone', { onScan }));
+    press('sealed.add');
+    expect(onScan).toHaveBeenCalledTimes(1);
+    cleanup();
+    await draw(pageOf('places'));
     expect(screen.queryByTestId('sealed.add')).toBeNull();
-    expect(text()).toContain('You can use 5 devices.');
-    expect(text()).toContain('Being removed');
   });
 
-  it('does not count the way back as a device', async () => {
-    await drawPage('devicesReady');
-    expect(screen.getByTestId('sealed.add')).toBeTruthy();
-    expect(text()).toContain('For recovery · added May 4');
-    expect(screen.queryByTestId('sealed.protect')).toBeNull();
+  it('waits after somebody came back elsewhere, and still lets this place go', async () => {
+    const [onAskRemove, onScan, onAskLeave] = [vi.fn(), vi.fn(), vi.fn()];
+    await draw(pageOf('placesWaiting', { onAskRemove, onScan, onAskLeave }));
+    expect(plain(text())).toMatch(/You can change this again at \d{1,2}:42 [AP]M\./);
+    expect(isOff('sealed.remove')).toBe(true);
+    expect(isOff('sealed.add')).toBe(true);
+    press('sealed.remove');
+    press('sealed.add');
+    expect(onAskRemove).not.toHaveBeenCalled();
+    expect(onScan).not.toHaveBeenCalled();
+    press('sealed.leave');
+    expect(onAskLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks whether a passkey goes too, and takes no as the answer nobody gave', async () => {
+    const onConfirm = vi.fn();
+    const removing = { ...must(dataOf('placesRemovingPasskey').removing), onConfirm };
+    await draw(pageOf('placesRemovingPasskey', { removing }));
+    expect(text()).toContain('Remove iPhone?');
+    const box = screen.getByRole('checkbox', { name: 'Also remove the passkey from May 3' });
+    expect(box.getAttribute('aria-checked')).toBe('false');
+    press('sealed.remove-confirm');
+    fireEvent.click(box);
+    press('sealed.remove-confirm');
+    fireEvent.click(box);
+    press('sealed.remove-confirm');
+    expect(onConfirm.mock.calls).toEqual([[[]], [['a-passkey']], [[]]]);
+  });
+
+  it('forgets what was chosen once the question is closed', () => {
+    const onConfirm = vi.fn();
+    const removing = { ...must(dataOf('placesRemovingPasskey').removing), onConfirm };
+    const view = renderWithProviders(at(pageOf('places', { removing })));
+    fireEvent.click(screen.getByRole('checkbox'));
+    view.rerender(at(pageOf('places', { removing: null })));
+    view.rerender(at(pageOf('places', { removing: { ...removing } })));
+    press('sealed.remove-confirm');
+    expect(onConfirm).toHaveBeenCalledWith([]);
+  });
+
+  it('asks before the chats leave this place', async () => {
+    const [onConfirm, onKeep] = [vi.fn(), vi.fn()];
+    const leaving = { ...must(dataOf('placesLeaving').leaving), onConfirm, onKeep };
+    await draw(pageOf('placesLeaving', { leaving }));
+    expect(text()).toContain('Remove private chats from this browser?');
+    expect(screen.queryByTestId('sealed.keep-dialog')).toBeNull();
+    press('sealed.leave-confirm');
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    cleanup();
+    await draw(pageOf('placesLeavingUnkept', { leaving }));
+    expect(text()).toContain("Don't lose your chats");
+    press('sealed.keep-chats');
+    expect(onKeep).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['placesLeavingFailed', 'sealed.leave-failed', 'sealed.leave-confirm'],
+    ['placesLeavingUnkeptFailed', 'sealed.keep-failed', 'sealed.keep-leave'],
+  ] as const)('%s says so, and can be pressed again', async (name, notice, again) => {
+    const onConfirm = vi.fn();
+    const leaving = { ...must(dataOf(name).leaving), onConfirm };
+    await draw(pageOf(name, { leaving }));
+    expect(screen.getByTestId(notice)).toBeTruthy();
+    press(again);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 });
 
+describe('which of the others are still theirs', () => {
+  const lines = (id: string): string[] =>
+    screen.getAllByTestId(id).map((row) => plain(row.textContent));
+
+  it('lists the others with one button each, and asks before one goes', async () => {
+    const onAskRemove = vi.fn();
+    await draw(<StillYoursSheet vm={{ ...fixtures.still.five, onAskRemove }} />);
+    expect(text()).toContain('Are these still yours?');
+    expect(lines('sealed.place')).toHaveLength(5);
+    expect(lines('sealed.place')[1]).toMatch(/^iPhone.*Last used Nov 2.*Remove$/);
+    expect(lines('sealed.passkey')).toEqual([
+      expect.stringMatching(/^Passkey.*Added Dec 20, 2025.*Remove$/),
+      expect.stringMatching(/^Passkey.*Added May 3 on an iPhone.*Remove$/),
+    ]);
+    expect(screen.queryByTestId('sealed.remove-dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove iPhone' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the passkey from May 3' }));
+    expect(onAskRemove.mock.calls).toEqual([['a-phone'], ['a-passkey']]);
+  });
+
+  it('asks about the passkey of a place, and by its day about a passkey alone', async () => {
+    await draw(<StillYoursSheet vm={fixtures.still.removing} />);
+    expect(text()).toContain('Remove iPhone?');
+    expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('false');
+    cleanup();
+    await draw(<StillYoursSheet vm={fixtures.still.removingPasskey} />);
+    expect(text()).toContain('Remove the passkey from May 3?');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('removes nothing by itself: done and escape are the same', async () => {
+    const [onClose, onAskRemove] = [vi.fn(), vi.fn()];
+    await draw(<StillYoursSheet vm={{ ...fixtures.still.one, onClose, onAskRemove }} />);
+    expect(text()).toContain('Is this still yours?');
+    press('sealed.still-done');
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onAskRemove).not.toHaveBeenCalled();
+  });
+
+  it('waits without a connection, and says the hour only as long as it lasts', async () => {
+    const line = (): HTMLElement => screen.getByTestId('sealed.still-line');
+    await draw(<StillYoursSheet vm={fixtures.still.five} />);
+    expect(plain(line().textContent)).toBe('Only you can change this for the next hour.');
+    expect(line().getAttribute('aria-hidden')).not.toBe('true');
+    cleanup();
+    await draw(<StillYoursSheet vm={fixtures.still.hourOver} />);
+    expect(line().getAttribute('aria-hidden')).toBe('true');
+    expect(isOff('sealed.remove')).toBe(false);
+    cleanup();
+    await draw(<StillYoursSheet vm={fixtures.still.offline} />);
+    expect(line().textContent).toBe('No connection.');
+    expect(line().getAttribute('aria-hidden')).not.toBe('true');
+    expect(isOff('sealed.remove')).toBe(true);
+    expect(isOff('sealed.still-done')).toBe(false);
+  });
+});
+
+describe('a new place, on the others', () => {
+  const cardOf = (name: 'added' | 'addedPhone' | 'addedRemoving' | 'addedRemoved') =>
+    fixtures.over[name].card;
+
+  it('asks once more before no takes anything away', async () => {
+    const [onGo, onNo] = [vi.fn(), vi.fn()];
+    const card = must(cardOf('added'));
+    await draw(<ChatsCardRow card={{ ...card, onGo, onNo } as typeof card} />);
+    expect(plain(text())).toContain('Your chats were opened in Chrome on a Mac. Was it you?');
+    press('sealed.card-no');
+    expect(onNo).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('sealed.remove-dialog')).toBeNull();
+    press('sealed.card-yes');
+    expect(onGo).toHaveBeenCalledTimes(1);
+    cleanup();
+    await draw(<ChatsCardRow card={must(cardOf('addedRemoving'))} />);
+    expect(plain(text())).toContain('Remove Chrome on a Mac?');
+  });
+
+  it('says on what it was opened, and that it is gone', async () => {
+    await draw(<ChatsCardRow card={must(cardOf('addedPhone'))} />);
+    expect(plain(text())).toContain('Your chats were opened on an iPhone. Was it you?');
+    cleanup();
+    const onClose = vi.fn();
+    const card = must(cardOf('addedRemoved'));
+    await draw(<ChatsCardRow card={{ ...card, onClose }} />);
+    expect(plain(text())).toContain('Chrome on a Mac was removed.');
+    expect(screen.queryByTestId('sealed.card-no')).toBeNull();
+    press('sealed.card-close');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(Object.entries(fixtures.over))(
+    '%s has no word that is for Settings',
+    async (_n, over) => {
+      if (over.card === null) return;
+      await draw(<ChatsCardRow card={over.card} />);
+      expect(text()).not.toMatch(SETTINGS_ONLY);
+    },
+  );
+});
+
 describe('the small parts', () => {
-  const cards = Object.values(fixtures.over).flatMap(({ card }) => (card === null ? [] : [card]));
+  const cards = Object.values(fixtures.over).flatMap(({ card }) =>
+    card === null || card.kind === 'added' ? [] : [card],
+  );
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
     const onGo = vi.fn();
     const onClose = vi.fn();
     await draw(<ChatsCardRow card={{ ...card, onGo, onClose }} />);
-    const buttons = within(screen.getByTestId('sealed.card')).getAllByRole('button');
+    const buttons = within(document.body).getAllByRole('button');
     for (const button of buttons) fireEvent.click(button);
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -243,17 +432,62 @@ describe('the small parts', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['signOut', 'Log out'],
+    ['remove', 'Remove'],
+  ] as const)('asks before %s, and does only what was pressed', async (before, leave) => {
+    const [onClose, onKeep, onLeave] = [vi.fn(), vi.fn(), vi.fn()];
+    await draw(<KeepChatsDialog open={true} {...{ before, onClose, onKeep, onLeave }} />);
+    expect(text()).toContain("Don't lose your chats");
+    expect(screen.getByTestId('sealed.keep-leave').textContent).toBe(leave);
+    press('sealed.keep-chats');
+    expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 0, 0]);
+    press('sealed.keep-leave');
+    expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 1, 0]);
+  });
+
   it('says how far the file of an export is', async () => {
     await draw(<ExportBlock vm={fixtures.ownExports.making} />);
     expect(text()).toContain('Making the file, 40%');
   });
 });
 
+describe('the code of another place', () => {
+  const scanOf = (name: PageName): Parameters<typeof ScanningSheet>[0]['vm'] =>
+    must(dataOf(name).scan);
+
+  it('asks for the place by its name before anything opens there', async () => {
+    const [onConnect, onClose] = [vi.fn(), vi.fn()];
+    await draw(<ScanningSheet vm={{ ...scanOf('scanQuestion'), onConnect, onClose }} />);
+    expect(plain(text())).toContain('Open your chats in Chrome on a Mac?');
+    press('sealed.connect');
+    expect(onConnect).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    press('sealed.connect-cancel');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that it is done', async () => {
+    await draw(<ScanningSheet vm={scanOf('scanDone')} />);
+    expect(plain(text())).toContain('Your chats are open in Chrome on a Mac.');
+    expect(screen.getByTestId('sealed.scan-done')).toBeTruthy();
+  });
+
+  it.each([
+    ['scanCamera', 'Open Chats on your other device.'],
+    ['scanOld', 'That code is too old. Scan the new one.'],
+    ['scanOther', "That isn't a code for your chats."],
+    ['scanFailed', "That didn't work. Scan it again."],
+  ] as const)('%s keeps the camera and one line under it', async (name, line) => {
+    await draw(<ScanningSheet vm={scanOf(name)} />);
+    expect(screen.getByTestId('sealed.camera')).toBeTruthy();
+    expect(plain(screen.getByTestId('sealed.scan-line').textContent)).toBe(line);
+  });
+});
+
 describe('the camera', () => {
-  const page = fixtures.pages.addCamera;
   const scanning = async (onCode: (text: string) => void): Promise<void> => {
-    if (page.status !== 'ready' || page.data.add === null) throw new Error('no sheet');
-    await draw(<ScanningSheet vm={{ ...page.data.add, onCode }} />);
+    await draw(<ScanningSheet vm={{ ...must(dataOf('scanCamera').scan), onCode }} />);
   };
   beforeEach(() => {
     resetPlatformFakes();
@@ -280,17 +514,27 @@ describe('the camera', () => {
     expect(onCode).toHaveBeenCalledTimes(3);
   });
 
-  it('says where to go on when there is no camera to use', async () => {
+  it('leads to the settings of the system without the leave, and reads once it is given', async () => {
     uploadFake.scriptCameraPermission('blocked');
+    const heard = vi.spyOn(AppState, 'addEventListener');
     await scanning(vi.fn());
     expect(screen.queryByTestId('sealed.scan')).toBeNull();
-    expect(screen.getByTestId('sealed.add-sheet').textContent).toMatch(/can't be used here/);
+    expect(plain(text())).toContain('Allow the camera to scan the code.');
+    press('sealed.scan-settings');
+    expect(linksFake.calls).toContainEqual({ op: 'openAppSettings' });
+    uploadFake.scriptCameraPermission('granted');
+    await act(async () => {
+      for (const [, onChange] of heard.mock.calls) onChange('active');
+      await Promise.resolve();
+    });
+    expect(screen.getByTestId('sealed.scan')).toBeTruthy();
   });
 
   it('never opens a camera in a browser', async () => {
     scanFake.setSupported(false);
     await scanning(vi.fn());
-    expect(screen.queryByTestId('sealed.scan')).toBeNull();
+    expect(plain(text())).toContain("The camera can't be used right now.");
+    expect(screen.queryByTestId('sealed.scan-settings')).toBeNull();
     expect(uploadFake.calls).toEqual([]);
   });
 
