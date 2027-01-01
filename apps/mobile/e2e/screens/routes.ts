@@ -3030,6 +3030,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthSheetAtRest,
   },
   {
+    id: 'sign-in-reauth-reauth-remove-passkey',
+    path: '/dev/screens/sign-in-reauth/reauthRemovePasskey',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-remove-passkey-chats',
+    path: '/dev/screens/sign-in-reauth/reauthRemovePasskeyChats',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
     id: 'sign-in-reauth-reauth-older-way',
     path: '/dev/screens/sign-in-reauth/reauthOlderWay',
     auth: 'none',

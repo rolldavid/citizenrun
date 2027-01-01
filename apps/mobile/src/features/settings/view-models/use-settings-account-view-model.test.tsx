@@ -577,7 +577,9 @@ describe('the ways in', () => {
       expect(dataOf(hook.result.current).reauth).toMatchObject({
         open: true,
         confirms: `passkey:${PASSKEY.id}`,
+        lostDevice: 'plain',
       });
+      expect(dataOf(hook.result.current).reauth.onLogoutOthers).not.toBeNull();
       expect(requestsTo('DELETE', `/v1/me/passkeys/${PASSKEY.id}`)).toEqual([]);
       await signInAgain(hook);
       await waitFor(() => {
@@ -595,6 +597,12 @@ describe('the ways in', () => {
       const hook = await openReady(ME, []);
       act(() => {
         dataOf(hook.result.current).ways.onRemoveEmail?.();
+      });
+      // An address says nothing of a lost device.
+      expect(dataOf(hook.result.current).reauth).toMatchObject({
+        open: true,
+        lostDevice: null,
+        onLogoutOthers: null,
       });
       act(() => {
         dataOf(hook.result.current).reauth.onClose();

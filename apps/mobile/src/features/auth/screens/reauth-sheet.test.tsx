@@ -127,7 +127,7 @@ describe('ReauthSheet', () => {
   });
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(12);
+    expect(Object.keys(FIXTURES)).toHaveLength(14);
     for (const [width, height] of [
       [360, 740],
       [430, 932],
@@ -217,6 +217,22 @@ describe('ReauthSheet', () => {
     const sheet = draw({ ...fixtures.reauthLogoutAll, onLogoutOthers });
     fireEvent.click(within(sheet).getByRole('button', { name: 'Log out my other devices' }));
     expect(onLogoutOthers).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks about a lost device where a passkey is taken off, and says what becomes of chats there', () => {
+    expect(within(draw(fixtures.reauthLogoutAll)).queryByText(/^Lost a phone/)).toBeNull();
+    const onLogoutOthers = vi.fn<() => void>();
+    const plain = draw({ ...fixtures.reauthRemovePasskey, onLogoutOthers });
+    expect(within(plain).getByText('Lost a phone or computer?')).toBeTruthy();
+    fireEvent.click(within(plain).getByRole('button', { name: 'Log out my other devices' }));
+    expect(onLogoutOthers).toHaveBeenCalledTimes(1);
+    for (const [lostDevice, said] of [
+      ['removed', /removes the private chats there\.$/],
+      ['needPasskey', /need your passkey to open private chats again\.$/],
+    ] as const) {
+      const sheet = draw({ ...fixtures.reauthRemovePasskey, lostDevice });
+      expect(within(sheet).getByText(said)).toBeTruthy();
+    }
   });
 
   it('"I lost my passkey" stands only where there is no other way in, and leads to a new one', () => {

@@ -1,7 +1,13 @@
 import type { Me, SessionInfo } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 
-import { useEmailCodeFlow, useLogoutEverywhere, useReauth, useWaysIn } from '@/features/auth';
+import {
+  removalOf,
+  useEmailCodeFlow,
+  useLogoutEverywhere,
+  useReauth,
+  useWaysIn,
+} from '@/features/auth';
 import type { WaysIn } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
 import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
@@ -86,6 +92,9 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
   const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
   const waysIn = useWaysIn(me, reauth);
+  const isLogoutAll = reauth.vm.confirms === LOGOUT_ALL;
+  // A passkey is often taken off because the device it was made on is gone (D-1265).
+  const isPasskeyOff = removalOf(reauth.vm.confirms)?.kind === 'passkey';
 
   useEffect(() => {
     closeFlow.current = flow.close;
@@ -116,8 +125,9 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: {
               ...reauth.vm,
+              lostDevice: isPasskeyOff ? (isElsewhere ? leaving : 'plain') : null,
               onLogoutOthers:
-                reauth.vm.confirms === LOGOUT_ALL
+                isLogoutAll || isPasskeyOff
                   ? () => {
                       reauth.vm.onClose();
                       logoutAll.runOthers();

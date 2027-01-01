@@ -95,6 +95,11 @@ export const auth = {
     sendCode: 'Email me a code',
     lost: 'I lost my passkey',
     logoutOthers: 'Log out my other devices',
+    lostDevice: 'Lost a phone or computer?',
+    lostDeviceChats:
+      'Lost a phone or computer? Logging out your other devices removes the private chats there.',
+    lostDevicePasskey:
+      'Lost a phone or computer? Once logged out, your other devices need your passkey to open private chats again.',
   },
   lost: {
     title: 'New way to sign in',

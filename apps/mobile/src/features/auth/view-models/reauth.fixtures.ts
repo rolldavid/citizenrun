@@ -48,6 +48,21 @@ export const reauthLogoutAll = {
   onLogoutOthers: noop,
 } satisfies ReauthViewModel;
 
+/** A passkey is taken off: a device may be lost with it (D-1265). */
+export const reauthRemovePasskey = {
+  ...reauthMethods,
+  onPasskey: noop,
+  confirms: 'passkey:fixture',
+  onLogoutOthers: noop,
+  lostDevice: 'plain',
+} satisfies ReauthViewModel;
+
+/** The same of a person with private chats on other devices. */
+export const reauthRemovePasskeyChats = {
+  ...reauthRemovePasskey,
+  lostDevice: 'removed',
+} satisfies ReauthViewModel;
+
 /** The way that signed in was too new; the day is some days after the picture. */
 export const reauthOlderWay = {
   ...reauthMethods,
