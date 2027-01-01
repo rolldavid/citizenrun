@@ -9,7 +9,7 @@ import { createWorkerBuckets } from '../lib/storage.ts';
 import { KEY_LOG_USAGE, keyLogRequestOf, runKeyLogCommand } from './key-log-command.ts';
 
 // The key log for the person on duty, bundled to dist/key-log.js and run inside the worker's container:
-//   node apps/worker/dist/key-log.js [--accept-lost-journal]
+//   node apps/worker/dist/key-log.js [--accept-lost-journal | --public-keys]
 // It ends with 0, with 1 when it failed or did not accept, and with 2 when it was not asked rightly.
 
 async function main(): Promise<number> {
@@ -42,6 +42,9 @@ async function main(): Promise<number> {
         backups: buckets.backups,
         print: (line) => {
           process.stdout.write(`${line}\n`);
+        },
+        complain: (line) => {
+          process.stderr.write(`key-log: ${line}\n`);
         },
       },
       request,

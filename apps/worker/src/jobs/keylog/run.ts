@@ -1,12 +1,12 @@
 import { chatLogSeen } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { KeyLog, LogError, runLog } from '@citizenrun/key-log';
+import { checkLookup, KeyLog, LogError, publicKeyOf, runLog } from '@citizenrun/key-log';
 import type { LogRun } from '@citizenrun/key-log';
 import type { OpsAlertKind } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { openKeyLog } from '../../lib/key-log.ts';
-import { wantChanged } from '../../lib/key-log-source.ts';
+import { someLogged, wantChanged } from '../../lib/key-log-source.ts';
 import type { WorkerKeyLog } from '../../lib/key-log.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
@@ -20,12 +20,16 @@ const MINUTE = 60;
 const AGAIN_AT = 4 * 60 + 17;
 /** Three days, so that a day on which that minute was missed is made good on the next. */
 const AGAIN_MS = 3 * 86_400_000;
+/** The minute after it, in which so many names are looked at as a device does it. */
+const LOOK_AT = AGAIN_AT + 1;
+const LOOKED_AT_A_DAY = 50;
 // The first two repeat while the fault stands, the others once a day.
 const THROTTLE_SECONDS = {
   key_log_stopped: 6 * 3600,
   key_log_late: 6 * 3600,
   key_log_unset: 86_400,
   key_log_refused: 86_400,
+  key_log_damaged: 86_400,
 } as const satisfies Partial<Record<OpsAlertKind, number>>;
 
 type Kind = keyof typeof THROTTLE_SECONDS;
@@ -106,6 +110,41 @@ async function tellIfLate(
 }
 
 /**
+ * How many of some names have no proof that a device takes. Such a name is no fault of the log as a whole,
+ * which goes on, but the chats with whoever it is stop after a day (D-1256).
+ */
+async function countDamaged(
+  db: Db,
+  { pool, names, signer, olderSigners = [] }: WorkerKeyLog,
+): Promise<{ looked: number; damaged: number }> {
+  const log = new KeyLog({ pool, names });
+  const first = await log.state(0);
+  const looked = first === null ? [] : await someLogged(db, LOOKED_AT_A_DAY);
+  if (first === null || looked.length === 0) {
+    return { looked: 0, damaged: 0 };
+  }
+  const signers = [signer.publicKey, ...olderSigners];
+  const keys = { vrf: await publicKeyOf(names), first: first.state, signers };
+  let damaged = 0;
+  for (const name of looked) {
+    try {
+      const proof = await log.lookup(name);
+      if (proof === null) {
+        damaged += 1;
+      } else {
+        await checkLookup(keys, name, proof);
+      }
+    } catch (error) {
+      if (!(error instanceof LogError)) {
+        throw error;
+      }
+      damaged += 1;
+    }
+  }
+  return { looked: looked.length, damaged };
+}
+
+/**
  * J-keylog.run, every minute: puts what changed in the lists of devices and in handles into the key log
  * (contracts/04). It keeps no state of its own: what is not logged yet stands in `chat_log_names`.
  */
@@ -121,14 +160,15 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
       await alert(ctx, 'key_log_unset', {});
       return;
     }
+    const now = ctx.now();
+    const minute = now.getUTCHours() * 60 + now.getUTCMinutes();
     let run: LogRun;
     try {
       const writer = await openKeyLog(ctx.keyLog, {
         ...{ db: ctx.db, backups: ctx.storage.backups },
         now: () => ctx.now(),
       });
-      const now = ctx.now();
-      if (now.getUTCHours() * 60 + now.getUTCMinutes() === AGAIN_AT) {
+      if (minute === AGAIN_AT) {
         await wantChanged(ctx.db, new Date(now.getTime() - AGAIN_MS));
       }
       run = await runLog(writer);
@@ -156,5 +196,12 @@ export const keyLogRun: JobDefinition<'keylog.run'> = {
     }
     const { end, epochs, entries, caughtUp } = run;
     ctx.log.info('keylog.done', { end, epochs, entries, caughtUp, waiting, refused });
+    if (minute === LOOK_AT) {
+      const { looked, damaged } = await countDamaged(ctx.db, ctx.keyLog);
+      if (damaged > 0) {
+        ctx.log.error('keylog.damaged', { looked, damaged });
+        await alert(ctx, 'key_log_damaged', {});
+      }
+    }
   },
 };

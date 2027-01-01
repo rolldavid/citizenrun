@@ -12,6 +12,7 @@ export {
   KEY_LOG_DATABASE,
   KEY_LOG_PASSWORD_PATTERN,
   KEY_LOG_SECRET_PATTERN,
+  KEY_LOG_SIGNER_PATTERN,
   KEY_LOG_WRITER,
   keyLogDatabaseUrl,
 } from './key-log.ts';

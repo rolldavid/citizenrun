@@ -432,15 +432,15 @@ export const notifications = {
     },
     keyLogUnset: {
       subject: '[{{appName}} {{env}}] The key log is switched on without its secrets',
-      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY and KEY_LOG_DB_PASSWORD, the API the same KEY_LOG_NAME_SECRET. Until they are set nobody can begin a private chat with somebody new; the chats that stand go on. Take them from the password manager and never make new ones. Turning the switch off does not help.',
+      body: 'The switch protected_key_log is on, but the worker or the API does not have its secrets: the worker needs KEY_LOG_NAME_SECRET, KEY_LOG_SIGNING_KEY and KEY_LOG_DB_PASSWORD, the API the same KEY_LOG_NAME_SECRET. Until they are set all chats go on, and no phone can compare a list of devices with the log. Take them from the password manager and never make new ones. Turning the switch off does not help.',
     },
     keyLogStopped: {
       subject: '[{{appName}} {{env}}] The key log stands still ({{why}})',
-      body: 'The key log stopped and gives out nothing ({{why}}). A person has to look at it; except for a split it goes on by itself once what is wrong is put right. Until it runs again nobody can begin a private chat with somebody new; the chats that stand go on. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
+      body: 'The key log stopped and gives out nothing ({{why}}). A person has to look at it; except for a split it goes on by itself once what is wrong is put right. Until it runs again all chats go on, and no phone can compare a list of devices with the log. Nothing is lost, the changes wait. Do not make new secrets and do not empty its database: read the runbook of the key log first.',
     },
     keyLogLate: {
       subject: '[{{appName}} {{env}}] The key log is behind',
-      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After six hours phones no longer take that state as new, and then nobody can begin a private chat with somebody new. Look at the job keylog.run in the logs of the worker.',
+      body: '{{waiting}} names wait for the key log, the oldest for {{minutes}} minutes, and its newest state was signed {{signedMinutes}} minutes ago. After six hours phones no longer take that state as new. All chats go on, and no phone can compare a list of devices with the log. Look at the job keylog.run in the logs of the worker.',
     },
     keyLogRefused: {
       subject: '[{{appName}} {{env}}] The key log knows more than the database',
@@ -461,6 +461,10 @@ export const notifications = {
     workerAwayAtStart: {
       subject: '[{{appName}} {{env}}] The database started again while the worker was away',
       body: 'The worker last counted the mark of the database at {{lastCounted}}, and the database has started again since. If it was put back from a backup, private chats may be open all the same: close them, and run reconcile.js with --since no later than that time, as the runbook for a restore says. If it only started again, there is nothing to do.',
+    },
+    keyLogDamaged: {
+      subject: '[{{appName}} {{env}}] The key log cannot prove some of its names',
+      body: 'For at least one name the key log gives no proof, or one that no phone takes, while the log as a whole goes on. After a day the private chats with that person are paused. Its rows were changed or lost: look for keylog.damaged in the logs of the worker and keylog.unavailable with damaged in those of the API, and put the database of the log back from its newest dump, as the runbook of the key log says.',
     },
   },
 } as const;
