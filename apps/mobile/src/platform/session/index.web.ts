@@ -6,6 +6,7 @@ import { wsOrigin } from '@/lib/env';
 import {
   hasOnlyLooked,
   hasRunOut,
+  isClosedElsewhere,
   isEndAsked,
   isRemoving,
   noteLeaving,
@@ -31,7 +32,12 @@ import {
 import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { links } from '@/platform/links';
-import { dropTabKey, forgetPrivateChats, keptAccounts } from '@/platform/private-core/kept-here';
+import {
+  dropTabKey,
+  forgetPrivateChats,
+  keptAccounts,
+  needsServerToOpen,
+} from '@/platform/private-core/kept-here';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
@@ -88,11 +94,24 @@ function whoIsHere(): string | null {
   return namedPerson() ?? (storage.isSessionElsewhere() ? null : notedHere()) ?? sessionOwner();
 }
 
-/** The session of that person is over. Their private chats stay, closed, or go for good. */
-function letGo(person: string | null, isForGood: boolean): void {
+/**
+ * Somebody closed the session from another device. What can be opened here with this browser alone goes; the
+ * rest stays closed, until the person opens it with a passkey or says yes on another device.
+ */
+function takeAwayOpen(person: string, isAlone = true): void {
+  const settle = noteLeaving(person, true);
+  void needsServerToOpen(person).then((isLocked) => {
+    if (isLocked) settle(true);
+    else takeAway(person, isAlone);
+  });
+}
+
+/** The session of that person is over. Their private chats stay, closed, or go. */
+function letGo(person: string | null, how: 'stays' | 'closed' | 'forGood'): void {
   if (person === null) return;
   // Whoever has removed them here was not told that they are still there.
-  if (isForGood || isRemoving(person)) takeAway(person);
+  if (how === 'forGood' || isRemoving(person)) takeAway(person);
+  else if (how === 'closed') takeAwayOpen(person);
   else noteRunOut(person);
 }
 
@@ -137,7 +156,7 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   }
   // The private chats stay sealed for the same person, and go with their account. After the other tabs
   // have been told: one that takes the chats over sees that the session is not its own any more.
-  letGo(here, reason === 'account_deleted' || reason === 'account_minor');
+  letGo(here, reason === 'account_deleted' || reason === 'account_minor' ? 'forGood' : 'stays');
   try {
     queryClient.clear();
   } catch {
@@ -187,7 +206,8 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
 
 /**
  * The server refuses a session and says why. One that somebody closed from another device takes the
- * private chats of its person out of this browser: that is what is done for a computer that was lost.
+ * private chats of its person out of this browser, but for those that do not open without the server: that
+ * is what is done for a computer that was lost.
  * Any other leaves them, closed, for the same person. So does the end that this browser itself asked
  * for: it notes that before it asks, for the answer to another request may be here first, and its own
  * may never come.
@@ -215,7 +235,7 @@ function endRefused(code: ErrorCode): void {
   } catch {
     // dropped
   }
-  letGo(person, isClosed);
+  letGo(person, isClosed ? 'closed' : 'stays');
 }
 
 /** The other tabs of this browser start again, so that none of them holds on to what is gone. */
@@ -279,7 +299,10 @@ export const session: Session = {
   // and where nobody can be here
   hydrate: () => {
     const here = notedHere();
-    for (const person of notedToGo()) takeAway(person, here === null);
+    for (const person of notedToGo()) {
+      if (isClosedElsewhere(person)) takeAwayOpen(person, here === null);
+      else takeAway(person, here === null);
+    }
     void noteWhatIsHere();
     if (isEnding() || isNobodyHere()) return Promise.resolve('absent');
     resumeSession(storage.signedInPerson());

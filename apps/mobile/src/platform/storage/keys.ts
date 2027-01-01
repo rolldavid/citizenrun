@@ -259,6 +259,7 @@ function isPrivateChatsNote(value: unknown): value is PrivateChatsNote {
     (!('hasLooked' in value) || value.hasLooked === true) &&
     (!('hasWaiting' in value) || value.hasWaiting === true) &&
     (!('isLeaving' in value) || value.isLeaving === true) &&
+    (!('isClosed' in value) || value.isClosed === true) &&
     (!('isEndAsked' in value) || value.isEndAsked === true) &&
     (!('saidYes' in value) || (Array.isArray(value.saidYes) && value.saidYes.every(isSaidYes)))
   );

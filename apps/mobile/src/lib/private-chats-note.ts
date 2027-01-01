@@ -225,13 +225,30 @@ export function noteFound(person: string): void {
   if (noteOf(person) === null) storage.set(keyOf(person), { until: STAYS });
 }
 
-/** They are to go now. Whoever takes them away calls the answer once nothing is left. */
-export function noteLeaving(person: string): () => void {
-  if (noteOf(person) !== null) storage.set(keyOf(person), { until: GOES });
-  return () => {
+/**
+ * They are to go now. Whoever takes them away calls the answer once nothing is left, or with `true` where
+ * they stay. `isClosed`: the session was closed from elsewhere, and it is not known yet which of the two.
+ */
+export function noteLeaving(person: string, isClosed = false): (stays?: boolean) => void {
+  const note = noteOf(person);
+  if (note !== null) {
+    storage.set(keyOf(person), {
+      until: GOES,
+      ...(isClosed ? { isClosed: true, ...ofTheChats(note) } : {}),
+    });
+  }
+  return (stays = false) => {
+    const now = noteOf(person);
     // The same person may have begun anew meanwhile.
-    if (goes(noteOf(person)?.until)) storage.remove(keyOf(person));
+    if (!goes(now?.until)) return;
+    if (stays) storage.set(keyOf(person), { until: STAYS, ...ofTheChats(now) });
+    else storage.remove(keyOf(person));
   };
+}
+
+/** Whether what is to go goes only where somebody could open it without the server. */
+export function isClosedElsewhere(person: string): boolean {
+  return noteOf(person)?.isClosed === true;
 }
 
 /** Whose are to go: a deletion was cut short. */

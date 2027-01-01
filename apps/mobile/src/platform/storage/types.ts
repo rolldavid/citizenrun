@@ -69,6 +69,11 @@ export type PrivateChatsNote = {
    * the session, whether it has or not.
    */
   isLeaving?: true;
+  /**
+   * With `until` of chats that go: the session was closed from elsewhere, so they stay where nobody can open
+   * them without the server.
+   */
+  isClosed?: true;
   /** In this session the end of every session was asked for in this browser. */
   isEndAsked?: true;
   /**
