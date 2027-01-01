@@ -57,9 +57,10 @@ export type Paged<T> = {
   onRetryMore: () => void;
 };
 
-/** What the three-dot menu of a page or a profile may offer. A report starts at a message alone. */
+/** What the three-dot menu of a page or a profile may offer. */
 export type ItemMenu = {
   onShare: (() => void) | null;
+  onReport: (() => void) | null; // another user's profile
   onBlock: (() => void) | null; // another user's profile
 };
 

@@ -11,13 +11,14 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 
 const NOTHING: ItemMenu = {
   onShare: null,
+  onReport: null,
   onBlock: null,
 };
 
 const AMES = { handle: 'test_ames' } as const;
 
 describe('presentItemMenu', () => {
-  it("the menu's order is share, block", () => {
+  it("the menu's order is share, report, block", () => {
     const calls: string[] = [];
     const say = (name: string) => () => {
       calls.push(name);
@@ -27,6 +28,7 @@ describe('presentItemMenu', () => {
         ...NOTHING,
         // Given out of order: the menu's order is its own.
         onBlock: say('block'),
+        onReport: say('report'),
         onShare: say('share'),
       },
       t,
@@ -34,6 +36,7 @@ describe('presentItemMenu', () => {
     );
     expect(items.map((item) => [item.id, item.label, item.icon])).toEqual([
       ['share', 'Share', 'share'],
+      ['report', 'Report', 'report'],
       ['block', 'Block @test_ames', 'block'],
     ]);
     expect(items.some((item) => item.destructive === true)).toBe(false);
@@ -41,7 +44,7 @@ describe('presentItemMenu', () => {
     for (const item of items) {
       item.onSelect();
     }
-    expect(calls).toEqual(['share', 'block']);
+    expect(calls).toEqual(['share', 'report', 'block']);
   });
 
   it('null callbacks give no item', () => {
