@@ -318,7 +318,7 @@ describe('SettingsAccountScreenView', () => {
       within(draw(withMe(fixtures.accountWithEmail, { emailStatus: 'complained' }))).getByRole(
         'alert',
       ).textContent,
-    ).toBe('Email to this address was marked as spam. Add another address or contact support.');
+    ).toBe('Email to this address was marked as spam. It now gets only emails about signing in.');
     expect(
       within(draw(withMe(fixtures.accountWithEmail, { emailStatus: 'disabled' }))).getByRole(
         'alert',

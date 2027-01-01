@@ -239,6 +239,8 @@ describe('ReauthSheet', () => {
     expect(lost.onEmail).toHaveBeenCalledTimes(1);
     const without = draw({ ...fixtures.reauthLost, lost: { ...lost, onPasskey: null } });
     expect(within(without).queryByRole('button', { name: 'New passkey' })).toBeNull();
+    const withAddress = draw({ ...fixtures.reauthLost, lost: { ...lost, onEmail: null } });
+    expect(within(withAddress).queryByRole('button', { name: 'Email' })).toBeNull();
   });
 
   it('the new way in by email takes an address, then its code', () => {
