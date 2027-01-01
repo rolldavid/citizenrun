@@ -510,9 +510,11 @@ export async function parseDutchessSummaryPdf(
       ...writeIns,
     ].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
-    const meta = parseNyContestMeta(tally.contestName, electionDate);
+    const contestName = tally.contestName.replace(/([a-z])(Member\s+of\b)/gu, '$1 $2');
+    const meta = parseNyContestMeta(contestName, electionDate);
     return {
       ...tally,
+      contestName,
       jurisdictionText: COUNTY_NAME,
       districtText: tally.districtText ?? meta.wardOrDistrict,
       magnitude: tally.magnitude ?? meta.voteFor,

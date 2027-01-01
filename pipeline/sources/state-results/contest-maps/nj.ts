@@ -581,13 +581,48 @@ function njSchoolDistrict(
       .replace(/^(?:city|borough|town|township) of /u, '')
       .replace(/ (?:public )?school(?:s| district)?$/u, '')
       .replace(/ board of education$/u, '')
+      .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, '-')
+      .replace(/\s+/gu, ' ')
       .trim();
-  const wanted = clean(named !== '' ? named : (row.jurisdiction_text ?? ''));
+  const rawInput = named !== '' ? named : (row.district_text ?? row.jurisdiction_text ?? '');
+  const wanted = clean(rawInput);
   if (wanted === '') return null;
-  const found = parse.jurisdictions.filter(
-    (unit) => unit.kind === 'school_district' && clean(unit.name) === wanted,
+
+  const scopeCounty = njCounty('', row, parse);
+  const narrowByCounty = (
+    units: readonly ContestJurisdiction[],
+  ): readonly ContestJurisdiction[] => {
+    if (units.length <= 1 || scopeCounty === null) return units;
+    const inCounty = units.filter((unit) => unit.parentKey === scopeCounty.key);
+    return inCounty.length > 0 ? inCounty : units;
+  };
+
+  const candidates = new Set<string>([wanted, wanted.replace(/-/gu, ' ')]);
+  // Handle NJ regional school district constituent-municipality splits such as
+  // `CLEARVIEW REGIONAL - HARRISON` or `GATEWAY REGIONAL - WESTVILLE`.
+  const regionalSplit = /^(.+?\bregional)\s*(?:-|\u2013|\u2014)\s*.+$/iu.exec(
+    normaliseOfficeText(rawInput),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (regionalSplit?.[1] !== undefined) {
+    const regBase = clean(regionalSplit[1]);
+    if (regBase !== '') {
+      candidates.add(regBase);
+      candidates.add(`${regBase} high`);
+    }
+  }
+
+  const schoolUnits = parse.jurisdictions.filter((unit) => unit.kind === 'school_district');
+  const exact = narrowByCounty(
+    schoolUnits.filter((unit) => {
+      const unitClean = clean(unit.name);
+      return (
+        candidates.has(unitClean) ||
+        candidates.has(unitClean.replace(/-/gu, ' ')) ||
+        candidates.has(unitClean.replace(/ (?:township|borough|city|town)$/u, ''))
+      );
+    }),
+  );
+  return exact.length === 1 ? (exact[0] ?? null) : null;
 }
 
 function seatMatches(
@@ -749,7 +784,11 @@ export const NJ_RESULTS_CONTEST_RULES: readonly NjResultsContestRule[] = [
     id: 'city-mayor',
     test: /\bmayor\b/u,
     resolve: (_m, row, parse) => {
-      const parsed = parseNjMunicipalHeading(row.office_text);
+      const parsed =
+        parseNjMunicipalHeading(row.office_text) ??
+        (row.district_text !== null && row.district_text.trim() !== ''
+          ? parseNjMunicipalHeading(`${row.office_text} - ${row.district_text}`)
+          : null);
       if (parsed === null || parsed.role !== 'mayor') return null;
       const muni = njMunicipality(parsed.municipality, row, parse, parsed.classHint);
       if (muni === null) return null;
@@ -769,7 +808,11 @@ export const NJ_RESULTS_CONTEST_RULES: readonly NjResultsContestRule[] = [
     id: 'township-committee',
     test: /\b(?:township )?committee\b/u,
     resolve: (_m, row, parse) => {
-      const parsed = parseNjMunicipalHeading(row.office_text);
+      const parsed =
+        parseNjMunicipalHeading(row.office_text) ??
+        (row.district_text !== null && row.district_text.trim() !== ''
+          ? parseNjMunicipalHeading(`${row.office_text} - ${row.district_text}`)
+          : null);
       if (parsed === null || parsed.role !== 'township-committee') return null;
       const muni = njMunicipality(parsed.municipality, row, parse, parsed.classHint ?? 'township');
       if (muni === null) return null;
@@ -787,7 +830,11 @@ export const NJ_RESULTS_CONTEST_RULES: readonly NjResultsContestRule[] = [
     id: 'municipal-council',
     test: /\bcouncil/u,
     resolve: (_m, row, parse) => {
-      const parsed = parseNjMunicipalHeading(row.office_text);
+      const parsed =
+        parseNjMunicipalHeading(row.office_text) ??
+        (row.district_text !== null && row.district_text.trim() !== ''
+          ? parseNjMunicipalHeading(`${row.office_text} - ${row.district_text}`)
+          : null);
       if (parsed === null || parsed.role !== 'municipal-council') return null;
       const muni = njMunicipality(parsed.municipality, row, parse, parsed.classHint);
       if (muni === null) return null;
@@ -829,12 +876,19 @@ export const NJ_RESULTS_CONTEST_RULES: readonly NjResultsContestRule[] = [
     id: 'fire-district',
     test: rx(String.raw`(?:(?<dist>[a-z0-9 .'-]+?) )?(?:board of )?fire commissioners?`),
     resolve: (m, row, parse) => {
-      const wanted = normaliseOfficeText(m.groups?.['dist'] || row.jurisdiction_text || '').trim();
+      const wanted = normaliseOfficeText(
+        m.groups?.['dist'] || row.district_text || row.jurisdiction_text || '',
+      ).trim();
       if (wanted === '') return null;
-      const units = parse.jurisdictions.filter(
+      const scopeCounty = njCounty('', row, parse);
+      let units = parse.jurisdictions.filter(
         (unit) =>
           unit.kind === 'special_district' && normaliseOfficeText(unit.name).includes(wanted),
       );
+      if (units.length > 1 && scopeCounty !== null) {
+        const inCounty = units.filter((u) => u.parentKey === scopeCounty.key);
+        if (inCounty.length > 0) units = inCounty;
+      }
       const [unit] = units;
       if (units.length !== 1 || unit === undefined) return null;
       return pickOne(

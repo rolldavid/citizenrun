@@ -1656,12 +1656,46 @@ async function mergeParts(
 /** Minimum contest count parsed with zero canonical placements before flagging a reader alarm. */
 export const RESULTS_ZERO_PLACED_CONTEST_THRESHOLD = 50;
 
+export type ResultsUnplacedReasons = {
+  readonly empty: number;
+  readonly writeInOnly: number;
+  readonly unresolved: number;
+  readonly magnitude: number;
+  readonly turnout: number;
+  readonly sharedKey: number;
+};
+
 export type ResultsZeroPlacedAlarm = {
   readonly sourceId: string;
   readonly state: string;
   readonly contests: number;
   readonly placed: number;
+  readonly reasons?: ResultsUnplacedReasons | undefined;
 };
+
+function parseUnplacedReasons(raw: unknown): ResultsUnplacedReasons | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined;
+  const r = raw as Record<string, unknown>;
+  const num = (key: string): number => (typeof r[key] === 'number' ? r[key] : 0);
+  if (
+    typeof r['unresolved'] !== 'number' &&
+    typeof r['sharedKey'] !== 'number' &&
+    typeof r['turnout'] !== 'number' &&
+    typeof r['empty'] !== 'number' &&
+    typeof r['writeInOnly'] !== 'number' &&
+    typeof r['magnitude'] !== 'number'
+  ) {
+    return undefined;
+  }
+  return {
+    empty: num('empty'),
+    writeInOnly: num('writeInOnly'),
+    unresolved: num('unresolved'),
+    magnitude: num('magnitude'),
+    turnout: num('turnout'),
+    sharedKey: num('sharedKey'),
+  };
+}
 
 /**
  * Flags a results reader that parsed more than `RESULTS_ZERO_PLACED_CONTEST_THRESHOLD` contests
@@ -1672,6 +1706,7 @@ export function evaluateResultsZeroPlacedAlarm(input: {
   readonly state: string;
   readonly contests: number;
   readonly placed: number;
+  readonly reasons?: ResultsUnplacedReasons | undefined;
   readonly knownReasons?: Readonly<Record<string, string>>;
 }): ResultsZeroPlacedAlarm | null {
   if (input.contests <= RESULTS_ZERO_PLACED_CONTEST_THRESHOLD || input.placed > 0) {
@@ -1685,6 +1720,7 @@ export function evaluateResultsZeroPlacedAlarm(input: {
     state: input.state,
     contests: input.contests,
     placed: input.placed,
+    ...(input.reasons === undefined ? {} : { reasons: input.reasons }),
   };
 }
 
@@ -1715,11 +1751,13 @@ export function evaluateResultsExportChecksForSilentZeroPlaced(
     const contests = typeof record['contests'] === 'number' ? record['contests'] : 0;
     const mapped = typeof record['mapped'] === 'number' ? record['mapped'] : 0;
     const sourceId = typeof record['source'] === 'string' ? record['source'] : suffix;
+    const reasons = parseUnplacedReasons(record['reasons']);
     const alarm = evaluateResultsZeroPlacedAlarm({
       sourceId,
       state,
       contests,
       placed: mapped,
+      ...(reasons === undefined ? {} : { reasons }),
       ...(knownReasons === undefined ? {} : { knownReasons }),
     });
     if (alarm === null) return check;
@@ -1806,6 +1844,16 @@ async function statePart(
         source: alarm.sourceId,
         contests: alarm.contests,
         placed: alarm.placed,
+        ...(alarm.reasons === undefined
+          ? {}
+          : {
+              unresolved: alarm.reasons.unresolved,
+              shared_key: alarm.reasons.sharedKey,
+              turnout: alarm.reasons.turnout,
+              empty: alarm.reasons.empty,
+              write_in_only: alarm.reasons.writeInOnly,
+              magnitude: alarm.reasons.magnitude,
+            }),
       });
     }
     const overallCheck =

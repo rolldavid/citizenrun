@@ -5,6 +5,7 @@
 // (D-329); in Maui and Kauai the primary only narrows the field. Which even years an office is elected in follows from its template's
 // stagger group (PIPE-expand step 8). No write-in track: Hawaii counts no write-in vote.
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { hiCertificationDate } from './statewide.ts';
 import {
   SATURDAY,
   TUESDAY,
@@ -462,8 +463,8 @@ export const hiCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: HI_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // HRS § 11-155 certifies the results only after the time for bringing an election contest has
-  // run, which no fixed date marks (D-322).
-  certificationDate: () => null,
+  // HRS § 11-155 certifies results after the contest window closes; return verified official
+  // certification dates where published and null otherwise.
+  certificationDate: ({ contest }) => hiCertificationDate(contest),
   runPlan,
 };
