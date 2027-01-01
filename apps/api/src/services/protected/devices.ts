@@ -408,7 +408,7 @@ export async function answerPairing(
         const input = { queueId, device, change: { ...change, lists }, now };
         const stored = await store.storeChange(tx, input);
         if (!stored.ok) {
-          throw refusedInChat(stored.code, now);
+          throw refusedInChat(stored, now);
         }
         return stored.place;
       };

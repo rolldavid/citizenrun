@@ -202,7 +202,7 @@ const listChatPeopleRoute = protectedRoute({
   method: 'get',
   path: '/chat-queues/{id}/people',
   operationId: 'listChatPeople',
-  says: 'Who is in the chat; null when nothing moved since `known`.',
+  says: 'Who is in the chat, or of a group only who moved; null when nothing moved since `known`.',
   rateLimit: 'protected.chatRead',
   params: wire.ProtectedIdParamsSchema,
   query: wire.ProtectedPeopleQuerySchema,
@@ -224,8 +224,8 @@ const listChatPeopleHandler =
   async (c) => {
     const viewer = await openTo(deps, c);
     const { id } = c.req.valid('param');
-    const { known } = c.req.valid('query');
-    return respond(c, wire.ProtectedPeopleSchema, await readChatPeople(deps, viewer, id, known));
+    const people = await readChatPeople(deps, viewer, id, c.req.valid('query'));
+    return respond(c, wire.ProtectedPeopleSchema, people);
   };
 
 /** `POST /v1/chat-queues/{id}/texts`: an encrypted text. */
@@ -256,6 +256,7 @@ const sendChatTextRoute = protectedRoute({
     'request_text_only',
     'uploads_paused',
     'daily_limit_reached',
+    'later',
   ],
 });
 

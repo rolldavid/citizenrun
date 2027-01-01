@@ -174,7 +174,7 @@ async function whoMayBeAdded(
   // Keys are for who may write there: neither for somebody blocked nor for who was not answered.
   const may = await protectedOf(deps).mayWriteInto(tx, { queueId, accountId: viewerId, now });
   if (!may.ok) {
-    throw refusedInChat(may.code, now);
+    throw refusedInChat(may, now);
   }
   const among = new Set(await peopleAmong(tx, { queueId, people }));
   // index: chat_queues_pkey

@@ -269,6 +269,9 @@ export const chatQueues = pgTable(
     renewals: integer('renewals').notNull().default(0),
     changesHour: timestamp('changes_hour', { withTimezone: true, mode: 'date' }),
     changes: integer('changes').notNull().default(0),
+    /** Of a group: until a new period has begun, and for two minutes, this device alone writes there. */
+    heldFor: uuid('held_for'),
+    heldSince: timestamp('held_since', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
   },
   (table) => [
@@ -419,6 +422,8 @@ export const chatPeople = pgTable(
     renewalsSince: timestamp('renewals_since', { withTimezone: true, mode: 'date' }),
     changes: integer('changes').notNull().default(0),
     changesSince: timestamp('changes_since', { withTimezone: true, mode: 'date' }),
+    /** In a group: with which number of `lists` something of this person moved last. Null: not known. */
+    moved: bigint('moved', { mode: 'number' }),
   },
   (table) => [
     foreignKey({

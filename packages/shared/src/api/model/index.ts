@@ -343,6 +343,7 @@ export * from './likePostResponse.ts';
 export * from './listChatCopyFrontsParams.ts';
 export * from './listChatCopyKeysParams.ts';
 export * from './listChatCopyPiecesParams.ts';
+export * from './listChatPeopleOnly.ts';
 export * from './listChatPeopleParams.ts';
 export * from './listChatQueuesParams.ts';
 export * from './listChatsFilter.ts';
