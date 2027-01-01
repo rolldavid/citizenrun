@@ -313,7 +313,7 @@ describe('PlacesPage', () => {
     const leaving = { ...must(dataOf('placesLeavingHere').leaving), onHere };
     await draw(pageOf('placesLeavingHere', { leaving }));
     expect(screen.getByTestId('sealed.here-dialog').textContent).toBe(
-      "Remove private chats from this browser?This place can't be taken off your list right now. You can still remove your chats here.CancelRemove here",
+      "Remove private chats from this browser?We can't update your list of devices right now. You can still remove your chats here.CancelRemove here",
     );
     press('sealed.here-confirm');
     expect(onHere).toHaveBeenCalledTimes(1);
