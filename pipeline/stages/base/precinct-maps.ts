@@ -66,8 +66,8 @@ export function arcgisPrecinctQueryUrl(
   return `${base}/query?${params.toString()}`;
 }
 
-/** Extracts a five-digit county GEOID from a raw feature property according to `entry.county_fips_mode`. */
-export function resolvePrecinctCountyGeoid(
+/** Extracts a five-digit county GEOID from a raw feature property without applying `entry.counties` filtering. */
+function parsePrecinctCountyGeoidUnfiltered(
   entry: PrecinctMapEntry,
   rawCounty: string | number | null | undefined,
 ): string | null {
@@ -101,6 +101,16 @@ export function resolvePrecinctCountyGeoid(
     return null;
   }
   if (!geoid.startsWith(entry.state_fips) || geoid.endsWith('000')) return null;
+  return geoid;
+}
+
+/** Extracts a five-digit county GEOID from a raw feature property according to `entry.county_fips_mode`. */
+export function resolvePrecinctCountyGeoid(
+  entry: PrecinctMapEntry,
+  rawCounty: string | number | null | undefined,
+): string | null {
+  const geoid = parsePrecinctCountyGeoidUnfiltered(entry, rawCounty);
+  if (geoid === null) return null;
   if (entry.counties !== undefined && !entry.counties.includes(geoid)) return null;
   return geoid;
 }
@@ -169,6 +179,10 @@ export async function buildPrecinctMapLayer(
   const mergedFeatures: unknown[] = [];
   let nullGeometries = 0;
   const allowedNulls = entry.allow_null_geometries ?? 0;
+  const countyScope =
+    entry.counties !== undefined && entry.county_fips_mode !== 'fixed'
+      ? new Set(entry.counties)
+      : null;
   for (const collection of collections) {
     if (
       typeof collection !== 'object' ||
@@ -178,6 +192,18 @@ export async function buildPrecinctMapLayer(
       throw new Error(`Invalid ${entry.state} precinct GeoJSON page`);
     }
     for (const feature of (collection as Record<string, unknown>)['features'] as unknown[]) {
+      if (countyScope !== null && typeof feature === 'object' && feature !== null) {
+        const props = (feature as Record<string, unknown>)['properties'];
+        if (typeof props === 'object' && props !== null && entry.county_field !== undefined) {
+          const rawCounty = (props as Record<string, string | number | null | undefined>)[
+            entry.county_field
+          ];
+          const featureCounty = parsePrecinctCountyGeoidUnfiltered(entry, rawCounty);
+          if (featureCounty !== null && !countyScope.has(featureCounty)) {
+            continue;
+          }
+        }
+      }
       if (
         allowedNulls > 0 &&
         typeof feature === 'object' &&
