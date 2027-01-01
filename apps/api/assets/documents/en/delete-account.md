@@ -24,7 +24,7 @@ A few records stay after your account is deleted, because the law or the safety 
 
 - Material under a legal hold, until the hold ends.
 - Reports you made, with your account unlinked from them.
-- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
+- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. If it is about your profile, so does the copy taken for the report, with its photo. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
 - An empty place where each message was that you wrote in a discussion or a group, without your name and without a word of it.
 - Copies of messages taken when a message in a discussion or group, or a group, was reported, until 90 days after the report is decided.

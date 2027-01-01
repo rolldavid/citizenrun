@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { DerivedKey, KeyRing } from './keys.ts';
 
 export type SignedPurpose =
-  'search' | 'unsubscribe' | 'apple_state' | 'public_form' | 'visitor_cursor';
+  'search' | 'unsubscribe' | 'apple_state' | 'public_form' | 'visitor_cursor' | 'not_me';
 
 type TokenData = Readonly<Record<string, string | number>>;
 

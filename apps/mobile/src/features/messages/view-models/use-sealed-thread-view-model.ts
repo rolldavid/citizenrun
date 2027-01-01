@@ -74,6 +74,7 @@ import {
   shutHere,
   sealedLines,
   seenText,
+  seenTo,
   standingNotes,
   undrawnIn,
   withOld,
@@ -916,8 +917,9 @@ export function useSealedThreadViewModel(
           await refreshSealed(client);
           return;
         }
-        // With the texts goes the server's conversation of the same two people.
-        await chats.deleteChat({ chat: listed });
+        // With the texts goes the server's conversation of the same two people. A text that comes in from
+        // here on was seen by nobody, and stays.
+        await chats.deleteChat({ chat: listed, upTo: seenTo(drawn) });
       }
       // A chat that was only begun here does not know of the ordinary one.
       if (own === null || (own.conversation === null && conversationId !== null)) {

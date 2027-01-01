@@ -87,12 +87,12 @@ export const StartEmailSignInBodySchema = z
 export type StartEmailSignInBody = z.infer<typeof StartEmailSignInBodySchema>;
 
 /**
- * The one thing a sign-in is made for: deleting the account, or taking off its address, Google or the
- * passkey of this id. It is used up by it (D-1235, D-1241).
+ * The one thing a sign-in is made for: deleting the account, ending every session, or taking off its
+ * address, Google or the passkey of this id. It is used up by it (D-1235, D-1241, D-1251).
  */
 export const ConfirmsSchema = z
   .string()
-  .regex(/^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$/);
+  .regex(/^(?:account|sessions|email|google|passkey:[A-Za-z0-9_-]{1,1364})$/);
 
 export type Confirms = z.infer<typeof ConfirmsSchema>;
 
@@ -260,8 +260,10 @@ export const LogoutResultSchema = z
 
 export type LogoutResult = z.infer<typeof LogoutResultSchema>;
 
-/** The body of `POST /v1/auth/logout-all` (E-AUTH-10): empty. */
-export const LogoutAllBodySchema = z.object({}).meta({ id: 'LogoutAllBody' });
+/** The body of `POST /v1/auth/logout-all` (E-AUTH-10). `keepThis`: the session at hand goes on (D-1251). */
+export const LogoutAllBodySchema = z
+  .object({ keepThis: z.boolean().default(false) })
+  .meta({ id: 'LogoutAllBody' });
 
 export type LogoutAllBody = z.infer<typeof LogoutAllBodySchema>;
 

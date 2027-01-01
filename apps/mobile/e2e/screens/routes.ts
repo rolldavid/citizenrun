@@ -2526,6 +2526,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'system-update-update-on-web',
+    path: '/dev/screens/system-update/updateOnWeb',
+    auth: 'none',
+  },
+  {
     id: 'system-error-system-error',
     path: '/dev/screens/system-error/systemError',
     auth: 'none',
@@ -3015,6 +3020,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-reauth-reauth-passkey-only',
     path: '/dev/screens/sign-in-reauth/reauthPasskeyOnly',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-logout-all',
+    path: '/dev/screens/sign-in-reauth/reauthLogoutAll',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-older-way',
+    path: '/dev/screens/sign-in-reauth/reauthOlderWay',
     auth: 'none',
     prepare: reauthSheetAtRest,
   },
@@ -8696,6 +8713,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'doc-report-intimate-image', path: '/report-intimate-image', auth: 'none' },
   { id: 'doc-credits', path: '/credits', auth: 'none' },
   { id: 'doc-unsubscribe-invalid', path: '/unsubscribe?token=invalid', auth: 'none' },
+  { id: 'doc-not-me-invalid', path: '/not-me', auth: 'none' },
   // The public pages' summaries, as a visitor sees them before the app takes over.
   heroEntry('public-hero-office', 'office', () => `/office/${readSeedFacts().officeWithDeadline}`),
   heroEntry(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MessageMediaJsonSchema, ReportContextSchema } from './stored.ts';
+import { MessageMediaJsonSchema, ReportContextSchema, ReportedProfileSchema } from './stored.ts';
 
 const CONVERSATION = '01890a5d-ac96-774b-bcce-b302099a8057';
 const MESSAGE = '01890a5d-ac96-774b-bcce-b302099a8058';
@@ -91,5 +91,26 @@ describe('ReportContextSchema', () => {
       reported_message_id: MESSAGE,
     };
     expect(ReportContextSchema.parse(value)).toEqual(value);
+  });
+});
+
+describe('ReportedProfileSchema', () => {
+  const profile = {
+    name: 'Fixture Name',
+    handle: 'fixture_handle',
+    bio: null,
+    link: null,
+    avatar_key: `avatars/${CONVERSATION}/${MESSAGE}/320.jpg`,
+  };
+
+  it('accepts a profile with a photo, without one, and with one that is deleted since', () => {
+    const without = { name: null, handle: null, bio: null, link: null };
+    for (const value of [profile, { ...profile, avatar_key: null }, without]) {
+      expect(ReportedProfileSchema.parse(value)).toEqual(value);
+    }
+  });
+
+  it('refuses anything more', () => {
+    expect(ReportedProfileSchema.safeParse({ ...profile, email: null }).success).toBe(false);
   });
 });

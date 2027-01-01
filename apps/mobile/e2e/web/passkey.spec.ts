@@ -134,7 +134,9 @@ test('a way in goes with a sign-in by an older one alone', async ({ context, pag
 
   // Nor does it add another.
   await page.getByTestId(settings.accountAddPasskey).click();
-  await expect(page.getByTestId(auth.reauthSheet)).toContainText(t('errors:older_way_in_required'));
+  await expect(page.getByTestId(auth.reauthSheet)).toContainText(
+    /Sign in with an older way, or wait until \w+/,
+  );
   await page.keyboard.press('Escape');
   await expect(page.getByTestId(auth.reauthSheet)).toBeHidden();
 

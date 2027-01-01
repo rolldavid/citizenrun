@@ -91,7 +91,8 @@ export async function providerSignIn(
   }
 
   // 2. A refusal or a reauth mismatch consumes the nonce in its own transaction.
-  const first = await resolveIdentity(deps.db, identity, deps.keyRing);
+  const signedInAs = intent === 'reauth' ? (viewer?.userId ?? null) : null;
+  const first = await resolveIdentity(deps.db, identity, deps.keyRing, signedInAs);
   const refused = refusalOf(first, intent, viewer);
   if (refused !== null) {
     await deps.db.transaction((tx) => consumeNonce(tx, usable.secretHash));
@@ -125,7 +126,7 @@ export async function providerSignIn(
     }
     let checked = first.kind === 'new';
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-      const resolution = await resolveIdentityForWrite(tx, identity, deps.keyRing);
+      const resolution = await resolveIdentityForWrite(tx, identity, deps.keyRing, signedInAs);
       const refusal = refusalOf(resolution, intent, viewer);
       if (refusal !== null) {
         return { refuse: refusal };
@@ -137,6 +138,7 @@ export async function providerSignIn(
           clientId: input.clientId,
           refreshTokenEnc,
           enqueue: enqueueOf(deps),
+          now,
         });
         userId = resolution.userId;
       } else {

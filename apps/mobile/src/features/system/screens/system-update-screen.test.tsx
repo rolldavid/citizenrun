@@ -30,6 +30,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const FIXTURES = {
   updateWithStore: fixtures.updateWithStore,
   updateNoStore: fixtures.updateNoStore,
+  updateOnWeb: fixtures.updateOnWeb,
 } satisfies Record<string, SystemUpdateViewModel>;
 const DRAWN: readonly SystemUpdateViewModel[] = Object.values(FIXTURES);
 
@@ -91,7 +92,7 @@ describe('SystemUpdateScreenView', () => {
   it('with a store it offers Update', () => {
     sized(COMPACT);
     const onOpenStore = vi.fn<() => void>();
-    const root = draw({ storeSupported: true, onOpenStore });
+    const root = draw({ storeSupported: true, onOpenStore, onLoadAgain: null });
     // The title and the button are all it says.
     expect(within(root).queryByText(/too old/)).toBeNull();
     const action = screen.getByTestId('system.update-action');
@@ -104,13 +105,25 @@ describe('SystemUpdateScreenView', () => {
   it('without a store it says to reopen the app and offers nothing', () => {
     sized(COMPACT);
     const onOpenStore = vi.fn<() => void>();
-    const root = draw({ storeSupported: false, onOpenStore });
+    const root = draw({ storeSupported: false, onOpenStore, onLoadAgain: null });
     const body = getI18n().t('system:update.bodyNoStore');
     expect(body).toMatch(/^Close .+ and open it again in a few minutes\.$/);
     expect(within(root).getByText(body)).toBeTruthy();
     expect(screen.queryByTestId('system.update-action')).toBeNull();
     expect(controlsOf(root)).toEqual([]);
     expect(onOpenStore).not.toHaveBeenCalled();
+  });
+
+  it('on the web it offers Update, which loads the page anew', () => {
+    sized(COMPACT);
+    const onLoadAgain = vi.fn<() => void>();
+    const root = draw({ ...fixtures.updateOnWeb, onLoadAgain });
+    const action = screen.getByTestId('system.update-action');
+    expect(action.textContent).toBe('Update');
+    expect(controlsOf(root)).toEqual([action]);
+    expect(within(root).getByText(getI18n().t('system:update.bodyWeb'))).toBeTruthy();
+    fireEvent.click(action);
+    expect(onLoadAgain).toHaveBeenCalledTimes(1);
   });
 
   it('has a level 1 title and no dismiss control', () => {
@@ -124,7 +137,7 @@ describe('SystemUpdateScreenView', () => {
       expect(document.activeElement).toBe(titles[0]);
       // Nothing closes the screen: the one control, where there is one, is Update.
       expect(controlsOf(root).map((control) => control.getAttribute('data-testid'))).toEqual(
-        vm.storeSupported ? ['system.update-action'] : [],
+        vm === fixtures.updateNoStore ? [] : ['system.update-action'],
       );
       expect(within(root).queryByLabelText('Close')).toBeNull();
     }

@@ -1,7 +1,8 @@
 // SCR-settings-about
 export type SettingsAboutViewModel = {
   appVersion: string;
-  sources: readonly { name: string; url: string | null }[];
+  /** Null while they load: what stands below them waits, so that nothing moves. */
+  sources: readonly { name: string; url: string | null }[] | null;
   links: readonly {
     id:
       | 'privacy'
@@ -10,6 +11,7 @@ export type SettingsAboutViewModel = {
       | 'childSafety'
       | 'dmca'
       | 'credits'
+      | 'notices'
       | 'support'
       | 'deleteAccount'
       | 'reportIntimateImage'

@@ -14,6 +14,7 @@ import {
   readMessageOriginals,
   selectLeftOriginals,
   selectOrphanedChatKeys,
+  selectPhotosOfDecidedReports,
   selectPurgeableRemovedMessages,
   selectPurgeableRoomMessages,
   selectStillPurgeable,
@@ -35,6 +36,7 @@ import {
   uuidFloor,
 } from '@citizenrun/shared';
 import type { SweepAllowance, SweepPlace } from '@citizenrun/shared';
+import { wayRef } from '@citizenrun/shared/crypto';
 import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import {
@@ -42,6 +44,7 @@ import {
   INCOMING_PREFIX,
   exportKey,
   postPrefix,
+  uploadIdOfAvatarKey,
 } from '@citizenrun/shared/storage';
 import {
   dropExpired,
@@ -208,6 +211,7 @@ export type RetentionRuleId =
   | 'H13'
   | 'H14'
   | 'H15'
+  | 'H16'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -627,6 +631,58 @@ const H15: RetentionRule = {
       }
       return started;
     }, ctx),
+};
+
+// T-passkeys, T-auth_identities: a new way in whose email the provider has not taken yet gets another one
+// an hour later, as its seven days begin with it. Where no email can reach the account they begin (D-1251).
+const H16: RetentionRule = {
+  id: 'H16',
+  scope: 'hourly',
+  tables: ['passkeys', 'auth_identities'],
+  run: async (ctx, now) => {
+    const cutoff = before(now, HOUR_MS);
+    const unreachable = sql`select 1 from users u where u.id = user_id
+                              and (u.email is null or u.email_status <> 'ok')`;
+    // index: passkeys_untold
+    const keys = await changed(
+      ctx,
+      sql`update passkeys set ages_from = ${instant(now)}
+          where ages_from is null and created_at < ${cutoff} and exists (${unreachable})`,
+    );
+    // index: auth_identities_untold
+    const providers = await changed(
+      ctx,
+      sql`update auth_identities set ages_from = ${instant(now)}
+          where ages_from is null and created_at < ${cutoff} and exists (${unreachable})`,
+    );
+    // index: passkeys_untold, auth_identities_untold
+    const untold = await ctx.db.execute<{
+      userId: string;
+      provider: 'passkey' | 'apple' | 'google' | 'email';
+      credentialId: string | null;
+    }>(
+      sql`select way.user_id::text as "userId", way.provider, way.credential_id as "credentialId"
+          from (
+            select user_id, 'passkey' as provider, credential_id, created_at from passkeys
+              where ages_from is null and removed_at is null and created_at < ${cutoff}
+            union all
+            select user_id, provider, null, created_at from auth_identities
+              where ages_from is null and created_at < ${cutoff}
+          ) way
+          join users u on u.id = way.user_id and u.status = 'active'
+          order by way.created_at limit ${RETENTION_BATCH_MAX}`,
+      'objects',
+    );
+    for (const { userId, provider, credentialId } of untold) {
+      await ctx.enqueue('notify.email', {
+        template: 'signin_method_added',
+        userId,
+        provider,
+        ...(credentialId === null ? {} : { passkeyRef: wayRef(credentialId) }),
+      });
+    }
+    return keys + providers + untold.length;
+  },
 };
 
 const N1: RetentionRule = {
@@ -1335,8 +1391,41 @@ const N18: RetentionRule = {
   },
 };
 
+/** N19 hands over this many photos at once. */
+const N19_PHOTOS_PER_BATCH = 500;
+
+// Hands each photo that no open report names any more, and that its account no longer shows, to the job
+// that deletes it. Returns how many.
+async function cleanPhotosOfDecidedReports(ctx: JobContext): Promise<number> {
+  let after = '';
+  let total = 0;
+  for (;;) {
+    if (ctx.signal.aborted) {
+      throw new RetryableJobError('shutdown');
+    }
+    const photos = await selectPhotosOfDecidedReports(ctx.db, {
+      after,
+      limit: N19_PHOTOS_PER_BATCH,
+    });
+    for (const { userId, key } of photos) {
+      const uploadId = uploadIdOfAvatarKey(key);
+      if (uploadId !== null) {
+        await ctx.enqueue('uploads.cleanup', { scope: 'avatar', userId, uploadId });
+        total += 1;
+      }
+    }
+    await ctx.touch();
+    const last = photos.at(-1);
+    if (last === undefined) {
+      return total;
+    }
+    after = last.key;
+  }
+}
+
 // J-cleanup.retention N19: decided reports a year after the decision; message
-// copies in `context` ninety days after it; the reporter's address hash once decided.
+// and profile copies in `context` ninety days after it; the reporter's address hash once decided, and a
+// profile photo that only a report kept.
 const N19: RetentionRule = {
   id: 'N19',
   scope: 'nightly',
@@ -1373,7 +1462,7 @@ const N19: RetentionRule = {
         ),
       ctx,
     );
-    return deleted + contexts + addresses;
+    return deleted + contexts + addresses + (await cleanPhotosOfDecidedReports(ctx));
   },
 };
 
@@ -2477,6 +2566,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H13,
   H14,
   H15,
+  H16,
   // Last of the hour: it throws when the store refused a file, and holds up no other rule.
   H11,
   N1,

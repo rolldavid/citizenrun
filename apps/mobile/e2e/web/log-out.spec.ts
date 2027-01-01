@@ -212,7 +212,7 @@ test('the next person stands in no screen of the one before', async ({
     sentLater.push(decodeURIComponent(`${request.url()} ${request.postData() ?? ''}`));
   });
   const told = page.waitForResponse(LOGOUT);
-  if (isWide) await page.getByRole('menuitem', { name: t('settings:logout') }).click();
+  if (isWide) await page.getByRole('menuitem', { name: t('common:logOut') }).click();
   else await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
   await expect(page).toHaveURL((url) => url.pathname === '/');

@@ -58,7 +58,7 @@ export {
   isHeldIdentity,
   isHeldIdentitySql,
   isLateBan,
-  isSessionClosed,
+  closedSession,
   lockIdentityHashes,
   markAccountDeleting,
   outlastsAgeFinding,
@@ -68,11 +68,14 @@ export {
 export {
   ReportTargetGoneError,
   attachReportContext,
+  attachReportedProfile,
   clearBlockedMessageMedia,
   clearRefusedAttachments,
   clearRemovedMessageContent,
   clearReportContexts,
+  clearReportedProfiles,
   clearSharedUserMessages,
+  forgetReportedPhotos,
   insertMessage,
   lockConversationsWith,
   markMessageBlocked,
@@ -80,12 +83,17 @@ export {
   messageReportIsAbout,
   readMessageForLegalHold,
   readReportContext,
+  readReportedPhoto,
+  readReportedProfile,
   reassignConversations,
   removeMessage,
   restoreMessage,
   selectExportMessages,
   selectLastPreviews,
   selectMessagesByIds,
+  selectOpenReportPhotos,
+  selectPhotosOfDecidedReports,
+  selectReportedProfilesForLegalHold,
   selectPurgeableRemovedMessages,
   selectPushPreview,
   selectReportedMessages,
@@ -95,9 +103,11 @@ export {
 } from './message-body.ts';
 export type {
   ExportMessage,
+  HeldReportedProfile,
   MessageMediaJson,
   MessageRow,
   ReportContext,
+  ReportedProfile,
   StoredMessageStatus,
 } from './message-body.ts';
 export { READ_PAGE_ROWS, readInPages } from './sql/read-in-pages.ts';
@@ -134,7 +144,7 @@ export type {
 } from './data-ops.ts';
 export { countsAsMissed, engineQuiet, readDataEngine, saveDataEngineState } from './data-engine.ts';
 export type { DataEngine } from './data-engine.ts';
-export type { EndedSession, MarkDeletingResult } from './accounts/index.ts';
+export type { ClosedReason, EndedSession, MarkDeletingResult } from './accounts/index.ts';
 export { allowSweep } from './allow-sweep.ts';
 export { SLOW_FILES_PER_DAY, areFilesStopped, countSlowFile } from './slow-files.ts';
 export * from './notifications/index.ts';

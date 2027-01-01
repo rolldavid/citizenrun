@@ -20,6 +20,7 @@ import {
 
 import { createChallengeKeeper } from './passkey-challenge';
 import { notePasskeyUsed } from './use-passkey';
+import type { OlderWayRefusal } from './reauth.types';
 import type { Reauth } from './use-reauth';
 
 /** Why nothing was changed; `passkey_here`: this device has a passkey of the account already. */
@@ -61,7 +62,7 @@ export type WaysIn = {
 type Removal = Exclude<WayChange, { kind: 'adding' } | { kind: 'cancelling' }>;
 
 /** Null once it is done, and where the person closed the window. */
-type Ending = WayError | { signInFirst: true; refusal: ErrorCode | null } | null;
+type Ending = WayError | { signInFirst: true; refusal: OlderWayRefusal | null } | null;
 
 const NONE: readonly PasskeyView[] = [];
 
@@ -70,8 +71,10 @@ const ACCOUNT_PATH = '/settings/account';
 function endingOf(failure: ApiFailure): Ending {
   const code = failureCode(failure);
   if (code === 'recent_sign_in_required') return { signInFirst: true, refusal: null };
-  if (code === 'older_way_in_required') return { signInFirst: true, refusal: code };
-  return { code, retryAfterSeconds: retryAfterOf(failure) };
+  const retryAfterSeconds = retryAfterOf(failure);
+  return code === 'older_way_in_required'
+    ? { signInFirst: true, refusal: { code, retryAfterSeconds } }
+    : { code, retryAfterSeconds };
 }
 
 function errorOf(code: WayError['code']): WayError {

@@ -56,6 +56,7 @@ import {
   uploads,
   usageCounters,
   users,
+  readReportedProfile,
 } from '@citizenrun/db';
 import {
   insertChatDevice,
@@ -112,7 +113,8 @@ import {
 import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
-import { exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
+import { wayRef } from '@citizenrun/shared/crypto';
+import { avatarKeys, exportAttemptKey, exportKey, sealedFileKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -146,6 +148,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H9: 'H9 unfinished sign-ups are deleted',
   H13: 'H13 what came to the address of an original after it was dealt with',
   H15: 'H15 a new way in works from the day it has waited for',
+  H16: 'H16 a new way in is told of again until the email was taken, and ages where none can come',
   H14: 'H14 what every device of a protected chat has fetched, and what has run out there',
   N1: 'N1 expired sessions and sessions past a year, and closed ones once they would have expired',
   N2: 'N2 released handles after their hold',
@@ -209,7 +212,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   closed_sessions: { rules: ['N1'] },
   restore_credentials: { none: 'ends with its session' },
   // Otherwise kept until the account is deleted.
-  passkeys: { rules: ['N45'] },
+  passkeys: { rules: ['H16', 'N45'] },
   waiting_ways_in: { rules: ['H15'] },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
@@ -221,7 +224,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   data_exports: { rules: ['H5', 'N4'] },
   data_export_attempts: { rules: ['H11'] },
   client_errors: { rules: ['N5'] },
-  auth_identities: 'until_account_deleted',
+  // Its rows stay until the account is deleted; the rule only begins their seven days.
+  auth_identities: { rules: ['H16'] },
   user_consents: 'until_account_deleted',
   user_issues: 'until_account_deleted',
   user_districts: 'until_account_deleted',
@@ -1470,6 +1474,41 @@ describe('J-cleanup.retention', () => {
     const [user] = await db.select().from(users).where(eq(users.id, due.id));
     expect(user?.email).toBe('due@example.test');
     expect(ruleRows()['H15']).toBe(1);
+  });
+
+  it(RULE_CASES.H16, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const told = await insertUser(db);
+    const bounced = await insertUser(db, { emailStatus: 'bounced' });
+    const way = { createdAt: shift(now, -HOUR_MS - 1), agesFrom: null };
+    const untold = await insertPasskey(db, { userId: told.id, ...way });
+    await insertPasskey(db, { userId: told.id, createdAt: now, agesFrom: null });
+    await insertPasskey(db, { userId: told.id, ...way, agesFrom: now });
+    await insertPasskey(db, { userId: told.id, ...way, removedAt: now });
+    const alone = await insertPasskey(db, { userId: bounced.id, ...way });
+    await db
+      .insert(authIdentities)
+      .values({ userId: told.id, provider: 'google', subject: 'google-subject', ...way });
+    await runScope('hourly', clock);
+    expect((await peekQueue('notify.email')).map((job) => job.data)).toEqual(
+      expect.arrayContaining([
+        {
+          template: 'signin_method_added',
+          userId: told.id,
+          provider: 'passkey',
+          passkeyRef: wayRef(untold.credentialId),
+        },
+        { template: 'signin_method_added', userId: told.id, provider: 'google' },
+      ]),
+    );
+    const [aged] = await db
+      .select()
+      .from(passkeys)
+      .where(eq(passkeys.credentialId, alone.credentialId));
+    expect(aged?.agesFrom).toEqual(now);
+    expect(ruleRows()['H16']).toBe(3);
   });
 
   it(RULE_CASES.N1, async () => {
@@ -2725,6 +2764,66 @@ describe('J-cleanup.retention', () => {
     expect(byId.get(decided.id)).toBeNull();
     expect(byId.get(open.id)).toBe(open.reporterAddrHash);
     expect(ruleRows()['N19']).toBe(1);
+  });
+
+  it('N19 hands over the photos that only decided reports kept', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    const decided = { status: 'dismissed', decidedAt: shift(clock.now(), -MINUTE_MS) } as const;
+    type Shown = { avatarKey?: string; avatarPendingKey?: string };
+    /** A person with a reported photo, and the reports on them. */
+    const reported = async (
+      said: readonly Parameters<typeof insertReport>[1][],
+      shows: (key: string) => Shown = () => ({}),
+    ): Promise<{ userId: string; uploadId: string }> => {
+      const [userId, uploadId] = [newId(), newId()];
+      const key = avatarKeys(userId, uploadId).small;
+      await insertUser(db, { id: userId, ...shows(key) });
+      const context = { name: null, handle: null, bio: null, link: null, avatar_key: key };
+      for (const one of said) {
+        await insertReport(db, { targetType: 'user', targetId: userId, context, ...one });
+      }
+      return { userId, uploadId };
+    };
+    const due = [
+      await reported([decided]),
+      // Two that name the same one: once.
+      await reported([decided, decided]),
+    ];
+    await reported([{}]);
+    await reported([decided, {}]);
+    await reported([decided], (avatarKey) => ({ avatarKey }));
+    await reported([decided], (avatarPendingKey) => ({ avatarPendingKey }));
+    const held = await reported([decided]);
+    await queueLegalHold(held.userId);
+
+    await runScope('nightly', clock);
+
+    const handed = (await peekQueue('uploads.cleanup')).map((job) => job.data);
+    const byUser = (a: { userId: string }, b: { userId: string }): number =>
+      a.userId.localeCompare(b.userId);
+    expect((handed as { userId: string }[]).sort(byUser)).toEqual(
+      due.map((one) => ({ scope: 'avatar', ...one })).sort(byUser),
+    );
+    expect(ruleRows()['N19']).toBe(due.length);
+  });
+
+  it('N19 clears the copy of a profile 90 days after the decision', async () => {
+    const clock = new FakeClock();
+    const user = await insertUser(getTestDb());
+    const context = { name: 'Fixture Name', handle: null, bio: null, link: null, avatar_key: null };
+    const copies = async (days: number): Promise<string> => {
+      const decidedAt = shift(clock.now(), -days * DAY_MS);
+      const said = { status: 'actioned', decidedAt, context } as const;
+      return (await insertReport(getTestDb(), { targetType: 'user', targetId: user.id, ...said }))
+        .id;
+    };
+    const [cleared, kept] = [await copies(91), await copies(89)];
+
+    await runScope('nightly', clock);
+
+    expect(await readReportedProfile(getTestDb(), cleared)).toBeNull();
+    expect(await readReportedProfile(getTestDb(), kept)).toEqual(context);
   });
 
   it(RULE_CASES.N20, async () => {
@@ -4154,6 +4253,10 @@ describe('J-cleanup.retention', () => {
     await insertChallenge(shift(now, -2 * DAY_MS));
     await insertChallenge(shift(now, MINUTE_MS));
     await insertEmailCode(shift(now, -2 * DAY_MS));
+    const unreachable = await insertUser(getTestDb(), { emailStatus: 'bounced' });
+    for (const createdAt of [shift(now, -2 * HOUR_MS), now]) {
+      await insertPasskey(getTestDb(), { userId: unreachable.id, createdAt, agesFrom: null });
+    }
     await insertEmailCode(now);
     const staleUpload = await insertUpload(getTestDb(), { createdAt: shift(now, -2 * DAY_MS) });
     await putObject(staleUpload.key);
@@ -4476,6 +4579,7 @@ describe('J-cleanup.retention', () => {
       'H13',
       'H14',
       'H15',
+      'H16',
       'H11',
     ]);
     captureLogs().clear();

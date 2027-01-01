@@ -214,6 +214,7 @@ const DOCUMENT_ENTRIES: readonly RouteEntry[] = [
   { id: 'doc-report-intimate-image', path: '/report-intimate-image' },
   { id: 'doc-credits', path: '/credits' },
   { id: 'doc-unsubscribe-invalid', path: '/unsubscribe?token=invalid' },
+  { id: 'doc-not-me-invalid', path: '/not-me' },
 ];
 
 /** The public pages as the server writes them, before the app takes over. */

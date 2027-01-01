@@ -24,7 +24,6 @@ export const settings = {
     blocked: 'Blocked accounts',
     privateChats: 'Private chats',
   },
-  logout: 'Log out',
   version: 'Version {{version}}',
   chats: {
     remove: 'Remove private chats from this browser',
@@ -91,6 +90,7 @@ export const settings = {
     logoutAllBodyPasskey:
       'Every phone and browser signed in to this account is logged out, this one too. Your other devices need your passkey to open private chats again.',
     logoutAllConfirm: 'Log out everywhere',
+    othersOut: 'Your other devices were logged out.',
   },
   notifications: {
     groupDevice: 'This device',
@@ -229,6 +229,7 @@ export const settings = {
       support: 'Contact support',
       reportIntimateImage: 'Report an intimate image',
       credits: 'Data sources and credits',
+      notices: 'Open source notices',
     },
   },
 } as const;

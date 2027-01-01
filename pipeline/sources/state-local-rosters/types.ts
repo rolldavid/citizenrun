@@ -170,6 +170,37 @@ export function words(value: string): string {
   return value.replace(/\s+/gu, ' ').trim();
 }
 
+const ROTATION_DAY_MS = 86_400_000;
+
+/** Whole UTC epoch day number for an ISO date (`YYYY-MM-DD`). */
+export function utcEpochDay(isoDate: string): number {
+  const ms = Date.parse(`${isoDate.slice(0, 10)}T00:00:00.000Z`);
+  return Number.isFinite(ms) ? Math.floor(ms / ROTATION_DAY_MS) : 0;
+}
+
+/**
+ * Selects a deterministic daily rotating window of up to `maxItems` from `items`
+ * (`offset = (epochDay * maxItems) % items.length`), wrapping cleanly around the end of `items`.
+ * Returns `items` unchanged when `items.length <= maxItems`.
+ */
+export function selectRotatingSlice<T>(
+  items: readonly T[],
+  maxItems: number,
+  today: string,
+): readonly T[] {
+  const limit = Math.max(0, Math.floor(maxItems));
+  if (limit === 0 || items.length === 0) return [];
+  if (items.length <= limit) return items;
+  const total = items.length;
+  const epochDay = utcEpochDay(today);
+  const offset = (((epochDay * limit) % total) + total) % total;
+  const end = offset + limit;
+  if (end <= total) {
+    return items.slice(offset, end);
+  }
+  return [...items.slice(offset), ...items.slice(0, end - total)];
+}
+
 /**
  * Returns the ISO date one calendar year before `readOn` (`YYYY-MM-DD`), clamping Feb 29 to Feb 28.
  */

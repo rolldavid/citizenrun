@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { ChatsPageSchema, ConversationViewSchema, MeSchema } from '@citizenrun/shared';
+import { ApiError, ChatsPageSchema, ConversationViewSchema, MeSchema } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
@@ -21,7 +21,8 @@ import { readSeedFacts } from './helpers/seed-facts.ts';
 // server. They are switched on for the whole stack, so this is a project of its own
 // (playwright.config.ts). Everybody here is new.
 
-const { auth, messages, office, profile, safety, sealed, settings, share, shell } = SELECTORS;
+const { auth, messages, office, profile, safety, sealed, settings, share, shell, system } =
+  SELECTORS;
 
 const ROOT = resolve(import.meta.dirname, '../../../..');
 /** The build of the encryption the app ships, as its package is named. */
@@ -311,6 +312,8 @@ async function journey(browser: Browser): Promise<void> {
       await expect(bubble(page, SHARED)).toBeVisible({ timeout: LIVE_MS });
       const card = seen(page, messages.shared);
       await expect(card).toContainText(t('messages:sharedPage.office'));
+      // It has its name from the message; without one it says what a press does.
+      await expect(card).not.toContainText(t('messages:sharedPage.open'));
       const href = (await card.getAttribute('href')) ?? '';
       expect(href).toMatch(/^\/office\/[0-9a-f-]{36}$/u);
       // Which office it is was in no request.
@@ -824,6 +827,8 @@ async function mixedUp(browser: Browser): Promise<void> {
   await expect(seen(page, messages.row)).toContainText(HELLO, { timeout: OPENED_MS });
   await seen(page, messages.row).click();
   await expect(bubble(page, HELLO)).toBeVisible();
+  // The page of a chat that has just begun is named after the person until the server has named it.
+  await expect(page).toHaveURL(/\/chats\/dm\/[0-9a-f-]{36}$/u, { timeout: LIVE_MS });
   const chat = new URL(page.url()).pathname;
   const id = chat.split('/').at(-1) ?? '';
 
@@ -1142,6 +1147,113 @@ async function declined(browser: Browser): Promise<void> {
   for (const { context } of [a, b]) await context.close();
 }
 
+/** What the server answers an app that is older than the smallest version it takes. */
+function refusedAsTooOld() {
+  const { code, status, message } = new ApiError('upgrade_required');
+  return { status, json: { error: { code, message, fields: {} } } };
+}
+
+/**
+ * The server refuses the app of these pages as too old, until each has loaded anew. What a page asks
+ * for the first time after that is the app the server takes. Answers how often each of them did.
+ */
+async function refuseUntilLoadedAnew(
+  context: BrowserContext,
+  pages: readonly Page[],
+): Promise<(page: Page) => number> {
+  const loads = new Map(pages.map((page) => [page, 0]));
+  context.on('request', (request) => {
+    if (!request.isNavigationRequest()) return;
+    const page = request.frame().page();
+    const count = loads.get(page);
+    if (count !== undefined) loads.set(page, count + 1);
+  });
+  await context.route('**/v1/**', async (route) => {
+    if (loads.get(route.request().frame().page()) !== 0) {
+      await route.continue();
+      return;
+    }
+    await route.fulfill(refusedAsTooOld());
+  });
+  return (page) => loads.get(page) ?? 0;
+}
+
+/** A page of before stays open while a new version of the app comes, alone and as one of two tabs. */
+async function newVersion(browser: Browser): Promise<void> {
+  const a = await somebody(browser, []);
+  const b = await somebody(browser, []);
+  const waits = t('sealed:sending.waiting');
+  await reachable(b.page);
+  await reachable(a.page);
+  await writeTo(a.page, b);
+  await say(a.page, HELLO);
+  await b.page.goto('/chats');
+  await seen(b.page, messages.row).click();
+  await seen(b.page, messages.requestAccept).click();
+  await say(b.page, ANSWER);
+  await expect(bubble(a.page, ANSWER)).toBeVisible({ timeout: LIVE_MS });
+  const chat = a.page.url();
+
+  await test.step('a page the server refuses loads anew by itself, once, and what waits in it leaves', async () => {
+    await b.context.setOffline(true);
+    await say(b.page, OFFLINE);
+    await expect(bubble(b.page, OFFLINE).getByText(waits)).toBeVisible({ timeout: LIVE_MS });
+    const loadsOf = await refuseUntilLoadedAnew(b.context, [b.page]);
+    await b.context.setOffline(false);
+    await expect.poll(() => loadsOf(b.page), { timeout: LEAVES_MS }).toBe(1);
+    for (const { page } of [a, b]) {
+      for (const word of [HELLO, ANSWER, OFFLINE]) {
+        await expect(bubble(page, word)).toBeVisible({ timeout: LEAVES_MS });
+      }
+    }
+    await expect(b.page.getByText(waits)).toHaveCount(0, { timeout: LEAVES_MS });
+    expect(loadsOf(b.page)).toBe(1);
+  });
+
+  await test.step('a page that has loaded anew already is not sent round: it waits for a press', async () => {
+    const mine = '**/v1/**';
+    await b.page.route(mine, (route) => route.fulfill(refusedAsTooOld()));
+    let loads = 0;
+    b.page.on('request', (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
+    await b.page.reload();
+    const update = seen(b.page, system.updateAction);
+    await expect(update).toBeVisible({ timeout: OPENED_MS });
+    await expectNoA11yViolations(b.page);
+    await b.page.waitForTimeout(SLOW_MS);
+    expect(loads).toBe(1);
+    await b.page.unroute(mine);
+    await update.click();
+    await expect(bubble(b.page, OFFLINE)).toBeVisible({ timeout: OPENED_MS });
+    expect(loads).toBe(2);
+  });
+
+  const second = await a.context.newPage();
+  await test.step('a second tab reads and writes as the first does', async () => {
+    await second.goto(chat);
+    await expect(bubble(second, OFFLINE)).toBeVisible({ timeout: OPENED_MS });
+    await say(second, WHILE_AWAY);
+    for (const page of [a.page, b.page]) {
+      await expect(bubble(page, WHILE_AWAY)).toBeVisible({ timeout: LIVE_MS });
+    }
+  });
+
+  await test.step('the first tab goes while the server refuses the app: the second has all of it again', async () => {
+    const loadsOf = await refuseUntilLoadedAnew(a.context, [second]);
+    await a.page.close();
+    await say(b.page, ELSEWHERE);
+    await expect.poll(() => loadsOf(second), { timeout: LEAVES_MS }).toBe(1);
+    for (const word of [HELLO, ANSWER, OFFLINE, WHILE_AWAY, ELSEWHERE]) {
+      await expect(bubble(second, word)).toBeVisible({ timeout: LEAVES_MS });
+    }
+    await say(second, CLOSED);
+    await expect(bubble(b.page, CLOSED)).toBeVisible({ timeout: LIVE_MS });
+    expect(await inOrder(second)).toEqual(await inOrder(b.page));
+  });
+  for (const { context } of [a, b]) await context.close();
+}
+
 /** The switch goes off while private chats exist. Runs last: it switches for the whole stack. */
 async function pause(browser: Browser): Promise<void> {
   const sent: string[] = [];
@@ -1320,6 +1432,13 @@ for (const [when, isHasty] of [
 test('who turned a request away can write later, and nobody is told', async ({ browser }) => {
   test.setTimeout(JOURNEY_MS);
   await declined(browser);
+});
+
+test('a page of the version before loads anew and loses nothing, alone and beside another tab', async ({
+  browser,
+}) => {
+  test.setTimeout(JOURNEY_MS);
+  await newVersion(browser);
 });
 
 test('paused private chats stay readable and never turn into ordinary ones', async ({

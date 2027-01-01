@@ -23,6 +23,7 @@ const PRODUCTION_DISALLOWS = [
   'Disallow: /dev/',
   'Disallow: /r/',
   'Disallow: /unsubscribe',
+  'Disallow: /not-me',
   'Disallow: /m/',
   'Disallow: /tiles/',
   'Disallow: /map/',
@@ -58,7 +59,7 @@ async function robots(testApp: TestApp, ip = '203.0.113.31'): Promise<TestRespon
 }
 
 describe('robots and indexing', () => {
-  it('production serves the twelve Disallow lines', async () => {
+  it('production serves the thirteen Disallow lines', async () => {
     const testApp = await deployedApp('production');
     const response = await robots(testApp);
     expect(response.status).toBe(200);
@@ -66,7 +67,7 @@ describe('robots and indexing', () => {
     expect(response.headers.get('cache-control')).toBe('public, max-age=3600');
     const text = await response.text();
     expect(text).toBe(productionRobots(testApp.deps.env.PUBLIC_URL));
-    expect(text.split('\n').filter((line) => line.startsWith('Disallow: '))).toHaveLength(12);
+    expect(text.split('\n').filter((line) => line.startsWith('Disallow: '))).toHaveLength(13);
     expect(text).not.toContain('Disallow: /\n');
     expect(response.headers.get('x-robots-tag')).toBeNull();
     for (const [path, each] of await routeClassResponses(testApp)) {
@@ -165,8 +166,8 @@ describe('the robots sitemap line', () => {
     const testApp = await deployedApp('production');
     const text = await (await robots(testApp, '203.0.113.35')).text();
     const lines = text.split('\n');
-    expect(lines.slice(0, 13)).toEqual(PRODUCTION_DISALLOWS.split('\n').slice(0, 13));
-    expect(lines.slice(13)).toEqual([
+    expect(lines.slice(0, 14)).toEqual(PRODUCTION_DISALLOWS.split('\n').slice(0, 14));
+    expect(lines.slice(14)).toEqual([
       '',
       `Sitemap: ${testApp.deps.env.PUBLIC_URL}/sitemap.xml`,
       '',

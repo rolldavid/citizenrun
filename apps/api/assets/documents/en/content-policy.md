@@ -62,11 +62,11 @@ Posting someone else's work without permission where the law does not allow it. 
 
 ## Child safety
 
-We have zero tolerance for child sexual abuse and exploitation. We remove it, close the accounts involved and report it to NCMEC, as the law requires. To report it, use Report in the chat it is in. You can also email {{supportEmail}}. [Child safety](/child-safety) has the full standards.
+We have zero tolerance for child sexual abuse and exploitation. We remove it, close the accounts involved and report it to NCMEC, as the law requires. To report it, use Report in the chat or on the profile it is in. You can also email {{supportEmail}}. [Child safety](/child-safety) has the full standards.
 
 ## Intimate images
 
-We remove intimate images shared without consent within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, or report it in the chat it is in.
+We remove intimate images shared without consent within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, or report it in the chat or on the profile it is in.
 
 ## Copyright
 

@@ -380,6 +380,9 @@ function fixtureData(screen: string, fixture: string): Set<string> {
         data.add(avatarInitials(winner, null));
       }
     }
+    // A shared account has its handle as the part of an address.
+    const slug = Object.hasOwn(value, 'slug') ? value['slug'] : null;
+    if (value['kind'] === 'user' && typeof slug === 'string') data.add(`@${slug}`);
     // A tag of a user draws its avatar from its label and its handle.
     const label = value['label'];
     if (typeof label === 'string' && (typeof handle === 'string' || handle === null)) {

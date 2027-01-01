@@ -37,7 +37,7 @@ import type { WriteOutcome } from './store.ts';
 
 const DAY_MS = 86_400_000;
 /** The Monday run's state jobs hold their states this long (its plan and results jobs). */
-const MONDAY_MINUTES = 375;
+const MONDAY_MINUTES = 405;
 
 export type ReplayScopeOptions = {
   readonly states: readonly string[];

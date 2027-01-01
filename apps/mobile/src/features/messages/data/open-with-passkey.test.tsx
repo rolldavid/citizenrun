@@ -3,6 +3,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import { withoutChats } from '@/lib/chats-questions';
 import { holdForChats, takeForChats } from '@/lib/chats-secret';
 import { noteMadeHere } from '@/lib/made-here';
 import { hasOnlyLooked, isSettled, noteOpen } from '@/lib/private-chats-note';
@@ -12,7 +13,7 @@ import { endSession, readSessionPersonWith } from '@/lib/session-generation';
 import { fixtureMe, FIXTURE_USER_ID } from '@/lib/view-models/__fixtures__/common';
 import { ChatsSecret } from '@/platform/passkey/chats-secret';
 import { queryClient } from '@/platform/query-client';
-import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { chatsWithPasskeys } from '@/test/passkey-questions';
 import { privateCoreFake } from '@/test/platform/private-core';
@@ -20,7 +21,12 @@ import { sessionFake } from '@/test/platform/session';
 
 import { openPrivateChats } from './open-private-chats';
 
-vi.mock('@/lib/chats-passkey-open', () => ({ CHATS_PASSKEY_OPEN: true }));
+const passkeys = vi.hoisted(() => ({ areOpen: true }));
+vi.mock('@/lib/chats-passkey-open', () => ({
+  get CHATS_PASSKEY_OPEN() {
+    return passkeys.areOpen;
+  },
+}));
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
@@ -66,6 +72,7 @@ vi.mock('@citizenrun/messaging/protected/client', async (importActual) => {
   };
 });
 
+const NO_DEVICES = apiError(404, 'not_found');
 const AWAY = { state: 'new', hasOthers: true, hasPasskey: true } as const;
 let stub: ApiStub;
 
@@ -217,6 +224,37 @@ describe('beginning the list of an account', () => {
     endSession();
     readSessionPersonWith(() => ({ id: FIXTURE_USER_ID, signedInAt: '2026-11-16T12:00:00.000Z' }));
     expect(await given()).toBe(false);
+  });
+});
+
+describe('a client that lets nobody begin who was not told to', () => {
+  /** How the chats stand for somebody whose account was made long ago and never had any. */
+  const standing = async () => {
+    const { chats, now } = client({ device: { state: 'new', hasNoList: true } });
+    chats.sync.mockImplementation(async () => {
+      if (now.device.state !== 'new') return null;
+      await engine.open?.();
+      if (engine.given?.mayBegin === true) {
+        now.device = { ...now.device, state: 'active', hasNoList: false };
+      }
+      return null;
+    });
+    openPrivateChats(FIXTURE_USER_ID);
+    const open = await opened();
+    return [open.place, withoutChats(await open.chats.device(null))];
+  };
+  afterEach(() => {
+    passkeys.areOpen = true;
+  });
+
+  it('begins by itself, as ever, while passkeys are closed', async () => {
+    passkeys.areOpen = false;
+    stub.use([{ method: 'GET', path: '/v1/chat-devices', reply: NO_DEVICES }]);
+    expect(await standing()).toEqual(['here', null]);
+  });
+
+  it('asks the person once they are open', async () => {
+    expect(await standing()).toEqual(['elsewhere', 'first']);
   });
 });
 

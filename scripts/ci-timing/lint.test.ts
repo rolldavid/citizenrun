@@ -9,8 +9,10 @@ import {
   bucketOwnsPath,
   cacheFileFor,
   eslintWorkerEnv,
+  filterStepsForScope,
   invalidatedBuckets,
   lintSteps,
+  parseLintScope,
   parseLintScript,
   readCacheSha,
   resolveChangedFiles,
@@ -375,6 +377,26 @@ describe('cached parallel lint runner', () => {
         writeStderr: () => undefined,
       });
       expect(code).toBe(0);
+    });
+
+    it('filters ESLint buckets for data and app scopes while always keeping prettier', () => {
+      const steps = lintSteps(ROOT) ?? [];
+      expect(parseLintScope('data')).toBe('data');
+      expect(parseLintScope('app')).toBe('app');
+      expect(parseLintScope('other')).toBe('full');
+      const dataSlugs = filterStepsForScope(steps, 'data').map((step) => step.slug);
+      expect(dataSlugs).toContain('prettier');
+      expect(dataSlugs).toContain('pipeline-stages');
+      expect(dataSlugs).not.toContain('apps-mobile');
+      expect(dataSlugs).not.toContain('apps-api-apps-worker');
+      const appSlugs = filterStepsForScope(steps, 'app').map((step) => step.slug);
+      expect(appSlugs).toContain('prettier');
+      expect(appSlugs).toContain('apps-mobile');
+      expect(appSlugs).toContain('apps-api-apps-worker');
+      expect(appSlugs.some((slug) => slug === 'pipeline' || slug.startsWith('pipeline-'))).toBe(
+        false,
+      );
+      expect(filterStepsForScope(steps, 'full')).toHaveLength(steps.length);
     });
   });
 });

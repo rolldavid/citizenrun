@@ -30,6 +30,14 @@ The font files in `packages/cards/assets/slide-fonts/` are subset copies of five
 - Licence: SIL Open Font License 1.1, text in `packages/shared/src/forms/OFL-NotoSans.txt`
 - Files: `packages/shared/src/forms/noto-sans.ts`, which holds the font's bytes as base64; used to fill official forms with names outside WinAnsi
 
+## Encryption of private chats
+
+The files that encrypt private chats are compiled from Rust. They contain libraries of other people, among them OpenMLS, `hpke-rs` and `akd`.
+
+- Files: `vendor/protected-core-web/`, which the website serves, and the packages `citizenrun-messaging-checks` and `citizenrun-key-log` in `vendor/`, which run on the server
+- Every library with its version, licence and source: text in `vendor/messaging-notices.txt`
+- Three of them, `hpke-rs`, `hpke-rs-crypto` and `hpke-rs-rust-crypto`, are under the Mozilla Public License 2.0. They are used as published, with no change. The same text says where anybody gets the source of exactly these versions.
+
 ## Base map
 
 The app draws its base map from vector tiles and label glyphs that it fetches at run time from OpenFreeMap (https://openfreemap.org). It does not redistribute them: no tile, glyph or OpenStreetMap data is stored in this repository, the database or the data bundles.

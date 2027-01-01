@@ -46,7 +46,7 @@ function useDigits(status: Code['status'] | null): [string, (value: string) => v
  */
 export function ReauthSheet({ vm, title }: { vm: ReauthViewModel; title?: string }): JSX.Element {
   const { t, i18n } = useTranslation(AUTH_NAMESPACES);
-  const { lost, onLost } = vm;
+  const { lost, onLost, onLogoutOthers = null } = vm;
   const { code, notice: said } = lost ?? vm;
   const [digits, setDigits] = useDigits(vm.open && code !== null ? code.status : null);
   const address = useLostPasskeyAddress(lost);
@@ -107,15 +107,26 @@ export function ReauthSheet({ vm, title }: { vm: ReauthViewModel; title?: string
             busy={vm.providersBusy}
           />
         )}
-        {lost !== null || onLost === null ? null : (
+        {lost !== null || (onLost === null && onLogoutOthers === null) ? null : (
           <View style={LOST}>
-            <Button
-              variant="quiet"
-              label={t('auth:reauth.lost')}
-              onPress={onLost}
-              disabled={vm.providersBusy}
-              testID="auth.reauth-lost"
-            />
+            {onLogoutOthers === null ? null : (
+              <Button
+                variant="quiet"
+                label={t('auth:reauth.logoutOthers')}
+                onPress={onLogoutOthers}
+                disabled={vm.providersBusy}
+                testID="auth.reauth-logout-others"
+              />
+            )}
+            {onLost === null ? null : (
+              <Button
+                variant="quiet"
+                label={t('auth:reauth.lost')}
+                onPress={onLost}
+                disabled={vm.providersBusy}
+                testID="auth.reauth-lost"
+              />
+            )}
           </View>
         )}
       </View>

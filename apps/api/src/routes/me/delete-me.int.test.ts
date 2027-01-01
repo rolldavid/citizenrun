@@ -218,7 +218,8 @@ describe('DELETE /v1/me', () => {
   it('lets a new account go with the way it was made with', async () => {
     const { db } = testApp.deps;
     const user = await insertUser(db);
-    await db.update(authIdentities).set({ createdAt: ago(MINUTE_MS) });
+    const added = ago(MINUTE_MS);
+    await db.update(authIdentities).set({ createdAt: added, agesFrom: added });
     await insertPasskey(db, { userId: user.id, createdAt: ago(MINUTE_MS) });
     const auth = await signIn(db, user, 'bearer', { authenticatedAt: now() });
     await confirmAs(db, auth, 'account', ago(MINUTE_MS));

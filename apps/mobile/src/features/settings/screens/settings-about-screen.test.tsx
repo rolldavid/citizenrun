@@ -31,8 +31,8 @@ const FIXTURES: Readonly<Record<string, SettingsAboutViewModel>> = fixtures;
 
 const ROWS = ['settings.about-privacy', 'settings.about-terms', 'settings.about-content-policy'];
 const METHOD_ROWS = ['settings.about-how-we-count', 'settings.about-corrections'];
-/** The nine information pages in the order of the server pages' footer, each with its row's name. */
-const NINE = [
+/** The information pages in the order of the server pages' footer, then the notices, with their rows' names. */
+const DOCUMENTS = [
   ['settings.about-privacy', 'Privacy policy', '/privacy'],
   ['settings.about-terms', 'Terms', '/terms'],
   ['settings.about-content-policy', 'Content policy', '/content-policy'],
@@ -42,6 +42,7 @@ const NINE = [
   ['settings.about-support', 'Contact support', '/support'],
   ['settings.about-report-intimate-image', 'Report an intimate image', '/report-intimate-image'],
   ['settings.about-credits', 'Data sources and credits', '/credits'],
+  ['settings.about-notices', 'Open source notices', '/notices.txt'],
 ] as const;
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
@@ -243,6 +244,13 @@ describe('SettingsAboutScreenView', () => {
     expect(links[0]?.getAttribute('href')).toBe('https://example.test/records');
   });
 
+  it('draws nothing that would move while the sources are on their way', () => {
+    const root = draw({ ...fixtures.aboutM9, sources: null });
+    expect(root.textContent).toContain('not affiliated');
+    expect(root.textContent).not.toContain('Privacy policy');
+    expect(pressed(root)).toEqual([]);
+  });
+
   it('has no sources section without sources', () => {
     const root = draw(fixtures.aboutM1);
     expect(root.textContent).not.toContain('Where the data comes from');
@@ -295,11 +303,11 @@ describe('SettingsAboutScreenView', () => {
     }
   });
 
-  it('nine links in the footer order', () => {
+  it('nine links in the footer order, then the notices', () => {
     const root = draw(fixtures.aboutM9);
-    const ids: readonly string[] = NINE.map(([id]) => id);
+    const ids: readonly string[] = DOCUMENTS.map(([id]) => id);
     expect(pressed(root)).toEqual(ids);
-    for (const [id, name] of NINE) {
+    for (const [id, name] of DOCUMENTS) {
       const row = screen.getByTestId(id);
       expect(row.textContent, id).toBe(name);
       expect(within(root).getByRole('button', { name })).toBe(row);
@@ -326,11 +334,11 @@ describe('SettingsAboutScreenView', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(onOpen).toHaveBeenLastCalledWith('/dmca');
     // Every row hands the opener the address it was given.
-    for (const [id, , url] of NINE) {
+    for (const [id, , url] of DOCUMENTS) {
       fireEvent.click(screen.getByTestId(id));
       expect(onOpen, id).toHaveBeenLastCalledWith(url);
     }
-    expect(onOpen).toHaveBeenCalledTimes(1 + NINE.length);
+    expect(onOpen).toHaveBeenCalledTimes(1 + DOCUMENTS.length);
   });
 
   it('the non-affiliation sentence and the sources are on the screen', () => {

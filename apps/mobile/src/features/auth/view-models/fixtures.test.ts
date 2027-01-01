@@ -122,6 +122,8 @@ describe('the auth fixtures', () => {
         'reauthMismatch',
         'reauthBusy',
         'reauthPasskeyOnly',
+        'reauthLogoutAll',
+        'reauthOlderWay',
         'reauthLost',
         'reauthLostEmail',
         'reauthLostCode',

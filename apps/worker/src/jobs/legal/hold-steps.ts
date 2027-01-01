@@ -5,6 +5,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  forgetReportedPhotos,
   applyRepostCounter,
   authIdentities,
   AUTOMATIC_ADMIN_ID,
@@ -18,12 +19,13 @@ import {
   readRoomMessageForLegalHold,
   recordSystemAdminAction,
   removeMessage,
+  selectReportedProfilesForLegalHold,
   slidesOf,
   uploads,
   users,
   takeAwayRoomMessage,
 } from '@citizenrun/db';
-import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import type { Db, Enqueue, HeldReportedProfile, Tx } from '@citizenrun/db';
 import { VIDEO_MAX_BYTES_WEB, assertNever } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { avatarUserPrefix, postPrefix } from '@citizenrun/shared/storage';
@@ -92,7 +94,7 @@ export type LegalHoldSnapshot = {
   content:
     | { caption: string | null; slides: unknown[] }
     | { body: string | null; file_name?: string }
-    | { bio: string | null }
+    | { bio: string | null; reported?: HeldReportedProfile[] }
     | null;
 };
 
@@ -505,7 +507,12 @@ async function targetText(db: Db, target: HoldTarget): Promise<LegalHoldSnapshot
     }
     case 'user': {
       const [user] = await db.select({ bio: users.bio }).from(users).where(eq(users.id, target.id));
-      return user === undefined ? null : { bio: user.bio };
+      if (user === undefined) {
+        return null;
+      }
+      // The words people reported, which the account may have changed since.
+      const reported = await selectReportedProfilesForLegalHold(db, target.id);
+      return { bio: user.bio, ...(reported.length === 0 ? {} : { reported }) };
     }
     default:
       return assertNever(target.type);
@@ -514,7 +521,8 @@ async function targetText(db: Db, target: HoldTarget): Promise<LegalHoldSnapshot
 
 /**
  * Step 5: the account and upload metadata as it stands, and the target's text (a post's caption
- * and its slides' designs, a comment's body, a user's bio). It goes into `legal_holds.user_snapshot` and nowhere else.
+ * and its slides' designs, a comment's body, a user's bio with the profile as each report on it has
+ * it). It goes into `legal_holds.user_snapshot` and nowhere else.
  */
 export async function buildUserSnapshot(
   db: Db,
@@ -668,6 +676,10 @@ export async function recordHold(
         ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
       })
       .where(eq(users.id, userId));
+  }
+  if (target.type === 'user') {
+    // Every photo of the account left `media` with the copies of step 4.
+    await forgetReportedPhotos(tx, { userId: target.id, prefix: avatarUserPrefix(target.id) });
   }
   const adminActionId = await recordSystemAdminAction(tx, {
     adminId: payload.adminId ?? NIL_ADMIN_ID,

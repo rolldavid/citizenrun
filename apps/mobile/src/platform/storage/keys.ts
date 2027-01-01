@@ -44,6 +44,11 @@ function isTrue(value: unknown): boolean {
   return value === true;
 }
 
+/** MAJOR.MINOR.PATCH, as an app tells its version. */
+function isVersion(value: unknown): boolean {
+  return typeof value === 'string' && /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(value);
+}
+
 function neverExpires(): boolean {
   return false;
 }
@@ -369,7 +374,7 @@ export const STORAGE_KEY_RULES = {
   'reload.upgradeReloaded': {
     scope: 'visit',
     userData: false,
-    isValid: isTrue,
+    isValid: isVersion,
     isExpired: neverExpires,
     normalize: asIs,
   },

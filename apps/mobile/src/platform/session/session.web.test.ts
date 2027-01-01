@@ -170,6 +170,8 @@ describe('session on the web', () => {
       refuse('session_closed');
       expect(deleteDatabase).not.toHaveBeenCalled();
       expect(onUnauthorized).toHaveBeenCalledTimes(4);
+      refuse('session_closed_way_removed');
+      expect(onUnauthorized.mock.lastCall).toEqual(['session_closed_way_removed']);
     } finally {
       vi.unstubAllGlobals();
     }

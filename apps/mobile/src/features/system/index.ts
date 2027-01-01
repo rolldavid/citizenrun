@@ -31,6 +31,7 @@ export { RootTabBar } from './screens/root-tab-bar';
 export { OverTabBar } from './screens/over-tab-bar';
 export { FollowNotices } from './screens/follow-notices';
 export { RetiredPageNotice } from './screens/retired-page-notice';
+export { WayRemovedNotice } from './screens/way-removed-notice';
 export { SignUpHost } from './screens/sign-up-host';
 export { useTabsBack } from './screens/use-tabs-back';
 export { NotFoundScreen, NotFoundScreenView } from './screens/not-found-screen';

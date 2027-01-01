@@ -28,6 +28,7 @@ import {
   listTestKeys,
   noJobs,
   resetStorage,
+  insertReport,
 } from '@citizenrun/db/testing';
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -273,6 +274,32 @@ describe('J-account.export', () => {
     for (const key of ['threshold', 'closes_on', 'dedupe', 'office_id', 'declaration_id']) {
       expect(text).not.toContain(key);
     }
+  });
+
+  it('holds no copy of a reported profile, for neither of the two', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const copied = { name: 'Copied name', handle: null, bio: 'Copied bio', link: null };
+    for (const [reporterId, targetId] of [
+      [kind.user.id, kind.other.id],
+      [kind.other.id, kind.user.id],
+    ]) {
+      await insertReport(getTestDb(), {
+        reporterId: reporterId ?? '',
+        targetType: 'user',
+        targetId: targetId ?? '',
+        context: { ...copied, avatar_key: null },
+      });
+    }
+    const exportId = await queuedExport(kind.user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await exportedText(exportId)) ?? '';
+    const filed = ExportFileSchema.parse(JSON.parse(text)).reportsFiled;
+    expect(filed.map((one) => one.targetId)).toContain(kind.other.id);
+    expect(filed.map((one) => one.targetId)).not.toContain(kind.user.id);
+    expect(text).not.toContain('Copied');
   });
 
   it('holds every exported row', async () => {

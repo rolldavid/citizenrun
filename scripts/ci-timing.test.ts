@@ -22,19 +22,30 @@ import {
   testIdentity,
 } from './ci-timing/partition.ts';
 import {
+  ALL_E2E_PROJECTS,
+  APP_INTEGRATION_PROJECTS,
+  APP_UNIT_PROJECTS,
+  DATA_INTEGRATION_PROJECTS,
+  DATA_UNIT_PROJECTS,
+  PR_E2E_PROJECTS,
   changedFiles,
   decide,
   findReusableRun,
   imagesOf,
+  isAppOnlyPath,
   isImagePath,
   isScopedPath,
   scopeOf,
+  testScopeOf,
 } from './ci-timing/plan.ts';
 import type { PlanInput } from './ci-timing/plan.ts';
 import { isPlanRecord, isResultRecord } from './ci-timing/records.ts';
 import type { PlanRecord, ResultRecord } from './ci-timing/records.ts';
 import {
   buildInfoName,
+  filterTypecheckSteps,
+  orderTypecheckSteps,
+  parseTypecheckScope,
   stepEnv,
   tscConfigs,
   tscHeap,
@@ -452,29 +463,81 @@ describe('the plan: scope by changed paths and reuse of a green run', () => {
     expect(scopeOf(null)).toBe('full');
   });
 
-  it('decides scope and mode for a branch run', () => {
-    expect(decide(base)).toMatchObject({ scope: 'scoped', mode: 'split', reuse: '' });
-    expect(decide({ ...base, changed: ['pipeline/a.ts', 'packages/db/src/x.ts'] }).scope).toBe(
-      'full',
-    );
-    expect(decide({ ...base, changed: null }).scope).toBe('full');
-    expect(decide({ ...base, inputs: { ...base.inputs, full: true } }).scope).toBe('full');
+  it('decides scope, test scope, shard counts and mode for a branch run', () => {
+    expect(decide(base)).toMatchObject({
+      scope: 'scoped',
+      testScope: 'data',
+      mode: 'split',
+      reuse: '',
+      unitShards: [1, 2],
+      unitProjects: DATA_UNIT_PROJECTS,
+      integrationShards: [1],
+      integrationProjects: DATA_INTEGRATION_PROJECTS,
+      e2eProjects: PR_E2E_PROJECTS,
+    });
+    expect(decide({ ...base, changed: ['apps/mobile/src/a.tsx'] })).toMatchObject({
+      scope: 'full',
+      testScope: 'app',
+      images: 'skip',
+      unitShards: [1, 2],
+      unitProjects: APP_UNIT_PROJECTS,
+      integrationShards: [1, 2],
+      integrationProjects: APP_INTEGRATION_PROJECTS,
+      e2eProjects: PR_E2E_PROJECTS,
+    });
+    expect(isAppOnlyPath('apps/mobile/src/a.tsx')).toBe(true);
+    expect(isAppOnlyPath('apps/api/src/a.ts')).toBe(true);
+    expect(isAppOnlyPath('apps/worker/src/a.ts')).toBe(true);
+    expect(isAppOnlyPath('packages/db/src/a.ts')).toBe(true);
+    expect(isAppOnlyPath('packages/cards/src/a.ts')).toBe(true);
+    expect(isAppOnlyPath('packages/shared/src/a.ts')).toBe(false);
+    expect(isAppOnlyPath('pipeline/a.ts')).toBe(false);
+    expect(testScopeOf(['apps/mobile/src/a.tsx', 'apps/api/src/b.ts'])).toBe('app');
+    expect(testScopeOf(['apps/mobile/src/a.tsx', 'pipeline/a.ts'])).toBe('full');
+    expect(decide({ ...base, changed: ['pipeline/a.ts', 'packages/db/src/x.ts'] })).toMatchObject({
+      scope: 'full',
+      testScope: 'full',
+      unitShards: [1, 2, 3, 4],
+      unitProjects: '',
+      integrationShards: [1, 2, 3],
+      integrationProjects: '',
+      e2eProjects: PR_E2E_PROJECTS,
+    });
+    expect(decide({ ...base, changed: null })).toMatchObject({
+      scope: 'full',
+      testScope: 'full',
+      e2eProjects: ALL_E2E_PROJECTS,
+    });
+    expect(decide({ ...base, inputs: { ...base.inputs, full: true } })).toMatchObject({
+      scope: 'full',
+      testScope: 'full',
+      e2eProjects: ALL_E2E_PROJECTS,
+    });
     expect(decide({ ...base, inputs: { ...base.inputs, split: false } }).mode).toBe('unsplit');
     expect(decide({ ...base, inputs: { ...base.inputs, parity: true } }).mode).toBe('parity');
-    expect(decide({ ...base, event: 'pull_request', branch: '12/merge' }).scope).toBe('scoped');
+    expect(decide({ ...base, event: 'pull_request', branch: '12/merge' })).toMatchObject({
+      scope: 'scoped',
+      testScope: 'data',
+    });
   });
 
   it('main, staging and production always run in full, and a push reuses a green run', () => {
     expect(decide({ ...base, event: 'push', branch: 'main' })).toMatchObject({
       scope: 'full',
+      testScope: 'full',
       images: 'run',
       mode: 'split',
+      unitShards: [1, 2, 3, 4],
+      integrationShards: [1, 2, 3],
+      e2eProjects: ALL_E2E_PROJECTS,
     });
     expect(decide({ ...base, event: 'push', branch: 'staging', reuseRun: 77 })).toMatchObject({
       scope: 'full',
+      testScope: 'full',
       images: 'run',
       mode: 'reuse',
       reuse: '77',
+      e2eProjects: ALL_E2E_PROJECTS,
     });
     expect(decide({ ...base, event: 'workflow_dispatch', branch: 'main', reuseRun: 77 }).mode).toBe(
       'split',
@@ -1084,18 +1147,21 @@ describe('ci.yml', () => {
     expect(String(lintCache?.with?.key)).toContain('.prettierrc.json');
     const lintStep = staticSteps.find((step) => step.run?.includes('scripts/ci-timing/lint.ts'));
     expect(lintStep?.run).toBe(
-      'pnpm exec tsx scripts/ci-timing/lint.ts --cache "$RUNNER_TEMP/lint-cache"',
+      'pnpm exec tsx scripts/ci-timing/lint.ts --cache "$RUNNER_TEMP/lint-cache" --scope "$TEST_SCOPE"',
     );
     expect(lintStep?.env).toEqual({
       PR_BASE_SHA: '${{ github.event.pull_request.base.sha }}',
       EVENT_NAME: '${{ github.event_name }}',
+      TEST_SCOPE: '${{ needs.plan.outputs.test_scope }}',
     });
   });
 
   it('runs images on the plan images output, and web and e2e on its scope', () => {
     expect(workflow.jobs.plan?.outputs).toMatchObject({
       scope: '${{ steps.plan.outputs.scope }}',
+      test_scope: '${{ steps.plan.outputs.test_scope }}',
       images: '${{ steps.plan.outputs.images }}',
+      e2e_projects: '${{ steps.plan.outputs.e2e_projects }}',
     });
     expect(workflow.jobs.images?.if).toBe(
       "needs.plan.outputs.reuse == '' && needs.plan.outputs.images == 'run'",
@@ -1112,15 +1178,17 @@ describe('ci.yml', () => {
     const config = readFileSync(join(ROOT, 'apps/mobile/playwright.config.ts'), 'utf8');
     const projects = [...config.matchAll(/\{ name: '([\w-]+)', use: /g)].map((match) => match[1]);
     expect(projects.length).toBeGreaterThan(0);
+    expect(ALL_E2E_PROJECTS).toEqual(projects);
+    expect(PR_E2E_PROJECTS.every((project) => projects.includes(project))).toBe(true);
     const strategy = workflow.jobs['e2e-shard']?.strategy as
       { matrix?: { project?: unknown } } | undefined;
-    expect(strategy?.matrix?.project).toEqual(projects);
+    expect(strategy?.matrix?.project).toBe('${{ fromJSON(needs.plan.outputs.e2e_projects) }}');
     expect(steps('e2e-shard')).toContain('pnpm e2e:web --project="$PROJECT"');
     expect(workflow.jobs.e2e?.needs).toEqual(['plan', 'e2e-shard']);
     expect(steps('e2e').at(-1)).toContain('test "$SHARDS_RESULT" = success');
   });
 
-  it('runs the suites through their package scripts, with one shard per matrix entry', () => {
+  it('runs the suites through their package scripts or scoped projects, with dynamic shard counts', () => {
     const scripts = (
       JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
         scripts: Record<string, string>;
@@ -1129,18 +1197,22 @@ describe('ci.yml', () => {
     expect(scripts.test).toBe("vitest run --project 'unit:*' --project 'dom:*'");
     expect(scripts['test:integration']).toBe("vitest run --project 'int:*'");
     const config = '--config scripts/ci-timing/vitest.shard.config.ts';
-    expect(steps('unit-shard')).toEqual([
-      `pnpm test ${config} --shard="$SHARD/4" --passWithNoTests`,
-    ]);
-    expect(steps('unit-full')).toEqual([`pnpm test ${config}`]);
-    expect(matrix('unit-shard')).toEqual([1, 2, 3, 4]);
-    expect(steps('unit').at(-1)).toContain('--suite unit --count 4');
-    expect(steps('integration-shard').at(-1)).toBe(
-      `pnpm test:integration ${config} --shard="$SHARD/3" --passWithNoTests`,
+    expect(steps('unit-shard')[0]).toContain(
+      `pnpm test ${config} --shard="$SHARD/$UNIT_COUNT" --passWithNoTests`,
     );
-    expect(steps('integration-full').at(-1)).toBe(`pnpm test:integration ${config}`);
-    expect(matrix('integration-shard')).toEqual([1, 2, 3]);
-    expect(steps('integration').at(-1)).toContain('--suite integration --count 3');
+    expect(steps('unit-full')[0]).toContain(`pnpm test ${config}`);
+    expect(matrix('unit-shard')).toBe('${{ fromJSON(needs.plan.outputs.unit_shards) }}');
+    expect(steps('unit').at(-1)).toContain('--suite unit --count "$UNIT_COUNT"');
+    expect(steps('integration-shard').at(-1)).toContain(
+      `pnpm test:integration ${config} --shard="$SHARD/$INTEGRATION_COUNT" --passWithNoTests`,
+    );
+    expect(steps('integration-full').at(-1)).toContain(`pnpm test:integration ${config}`);
+    expect(matrix('integration-shard')).toBe(
+      '${{ fromJSON(needs.plan.outputs.integration_shards) }}',
+    );
+    expect(steps('integration').at(-1)).toContain(
+      '--suite integration --count "$INTEGRATION_COUNT"',
+    );
     for (const name of ['integration-shard', 'integration-full']) {
       expect(Object.keys(workflow.jobs[name]?.services ?? {})).toEqual(['postgres', 'seaweedfs']);
     }
@@ -1340,5 +1412,14 @@ describe('the cached typecheck', () => {
     ]);
     const names = list.map(buildInfoName);
     expect(new Set(names).size).toBe(names.length);
+    const ordered = orderTypecheckSteps(list);
+    expect(ordered[0]?.dir).toBe('pipeline');
+    expect(parseTypecheckScope('data')).toBe('data');
+    expect(parseTypecheckScope('app')).toBe('app');
+    expect(parseTypecheckScope('unknown')).toBe('full');
+    expect(filterTypecheckSteps(list, 'data').some((step) => step.dir.startsWith('apps/'))).toBe(
+      false,
+    );
+    expect(filterTypecheckSteps(list, 'app').some((step) => step.dir === 'pipeline')).toBe(false);
   });
 });

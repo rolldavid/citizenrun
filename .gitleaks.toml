@@ -131,3 +131,13 @@ regexTarget = "match"
 condition = "AND"
 regexes = ['''^Password(?:s| Manager)',\s+'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'$''']
 paths = ['''^(?:apps/api/src/services/auth/passkey-managers|packages/shared/src/constants/passkey)\.ts$''']
+
+[[allowlists]]
+description = "The library after libcrux-secrets in the licence notices of the encryption"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexes = ['''^libcrux-sha3$''']
+paths = [
+  '''^vendor/messaging-notices\.txt$''',
+  '''(^|/)apps/mobile/(?:public|dist)/notices\.txt$''',
+]

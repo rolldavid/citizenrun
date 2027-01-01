@@ -139,6 +139,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
     'Copies of messages from discussions and groups taken for a report:',
     '90 days after the decision',
   ],
+  ['A copy of your profile, taken when somebody reports it:', '90 days after the decision'],
   ['Reports you file:', '1 year after the decision'],
   ['Moderation flags and automatic verdicts:', '1 year'],
   ['Offers to help a candidate:', 'until either account is deleted'],
@@ -947,7 +948,7 @@ describe('required content', () => {
     expect(messages).not.toContain('from someone you do not follow waits');
   });
 
-  it('sends nobody to a list of requests, or to a report of anything but a chat', () => {
+  it('sends nobody to a list of requests, or to a report the app does not have', () => {
     expect(section(draft('content-policy.md'), 'Messages')).toContain(
       'Until then it stands in your list of chats.',
     );
@@ -958,6 +959,17 @@ describe('required content', () => {
       expect(draft(page.file), page.file).not.toMatch(
         /under a request|among your requests|report the image in the app|use Report in the app/i,
       );
+    }
+  });
+
+  it('each document that names the ways to report names the menu of a profile', () => {
+    expect(section(draft('child-safety.md'), 'How to report')).toContain(
+      'use Report in the menu of that profile',
+    );
+    expect(draft('terms.md')).toContain("and another person's profile.");
+    for (const file of ['content-policy.md', 'terms.md']) {
+      expect(draft(file), file).toContain('report it in the chat or on the profile it is in');
+      expect(draft(file), file).not.toContain('in the chat it is in');
     }
   });
 

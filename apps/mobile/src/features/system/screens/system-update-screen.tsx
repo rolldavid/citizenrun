@@ -7,29 +7,28 @@ import { SystemScreen } from '@/ui/components/system-screen';
 
 /**
  * SCR-system-update: this version can no longer talk to the service. Nothing closes the screen;
- * "Update" is offered only where a store can deliver one.
+ * "Update" is offered where a store can deliver one, and on the web, whose page loads the new version.
  */
 export function SystemUpdateScreenView({ vm }: { vm: SystemUpdateViewModel }): JSX.Element {
   const { t } = useTranslation(['system']);
-  if (!vm.storeSupported) {
-    return (
-      <SystemScreen
-        testID="system.update"
-        title={t('system:update.title')}
-        body={t('system:update.bodyNoStore')}
-      />
-    );
-  }
+  const onPress = vm.storeSupported ? vm.onOpenStore : vm.onLoadAgain;
+  // A press that did not help is no fault of the person's: the new version is on its way.
+  const body = onPress === null ? t('system:update.bodyNoStore') : t('system:update.bodyWeb');
   return (
     <SystemScreen
       testID="system.update"
       title={t('system:update.title')}
-      action={{
-        label: t('system:update.action'),
-        onPress: vm.onOpenStore,
-        variant: 'primary',
-        testID: 'system.update-action',
-      }}
+      {...(vm.storeSupported ? {} : { body })}
+      {...(onPress === null
+        ? {}
+        : {
+            action: {
+              label: t('system:update.action'),
+              onPress,
+              variant: 'primary' as const,
+              testID: 'system.update-action',
+            },
+          })}
     />
   );
 }

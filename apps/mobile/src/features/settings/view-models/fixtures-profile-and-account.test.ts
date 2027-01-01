@@ -179,11 +179,13 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(dataOf(accountFixtures.accountWithEmail).logoutAll).toEqual({
       status: 'idle',
       errorCode: null,
+      othersOut: false,
     });
     expect(dataOf(accountFixtures.accountLoggingOutAll).logoutAll.status).toBe('sending');
     expect(dataOf(accountFixtures.accountLogoutAllFailed).logoutAll).toEqual({
       status: 'idle',
       errorCode: 'unavailable',
+      othersOut: false,
     });
   });
 

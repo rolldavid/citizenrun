@@ -14,6 +14,9 @@ import { useChatsElsewhere } from '../data/chats-elsewhere';
 import type { SettingsAccountViewModel } from './settings-account.types';
 import { removableWays } from './ways-in.build';
 
+/** What the sign-in before logging out of every device is made for (D-1251). */
+const LOGOUT_ALL = 'sessions';
+
 type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'];
 
 function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
@@ -72,7 +75,9 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
       reauth.openFor(again, { refusal });
     },
   });
-  const logoutAll = useLogoutEverywhere();
+  const logoutAll = useLogoutEverywhere((again) => {
+    reauth.openFor(again, { confirms: LOGOUT_ALL });
+  });
   // With a passkey the other devices open their private chats again; without one they lose them.
   const isElsewhere = useChatsElsewhere(me);
   const chats = usePrivateChats();
@@ -109,8 +114,21 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
               email: flow.email,
               code: flow.code,
             },
-            reauth: reauth.vm,
-            logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
+            reauth: {
+              ...reauth.vm,
+              onLogoutOthers:
+                reauth.vm.confirms === LOGOUT_ALL
+                  ? () => {
+                      reauth.vm.onClose();
+                      logoutAll.runOthers();
+                    }
+                  : null,
+            },
+            logoutAll: {
+              status: logoutAll.status,
+              errorCode: logoutAll.errorCode,
+              othersOut: logoutAll.othersOut,
+            },
             chatsElsewhere: isElsewhere ? leaving : null,
             keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,
             // Signed in anew before the address is typed, as nobody should be sent a code for nothing.

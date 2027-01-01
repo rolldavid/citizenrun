@@ -22,8 +22,10 @@ function signin(
   provider: 'email' | 'apple' | 'google' | 'passkey',
   contacts: EmailContacts = NO_CONTACTS,
   locale = 'en',
+  notMeUrl: string | null = null,
 ): ReturnType<typeof renderEmail> {
-  return renderEmail('signin_method_added', { provider, date: '2027-03-05', locale, contacts }, t);
+  const date = '2027-03-05';
+  return renderEmail('signin_method_added', { provider, notMeUrl, date, locale, contacts }, t);
 }
 
 function deleted(contacts: EmailContacts = NO_CONTACTS): ReturnType<typeof renderEmail> {
@@ -76,6 +78,21 @@ describe('user emails', () => {
         expect(part).not.toContain('{{');
       }
     }
+  });
+
+  it('has one button for whoever did not add the method, in place of the support address', () => {
+    const url = 'https://app.example.test/not-me#the-secret';
+    const email = signin('passkey', FIXTURE_CONTACTS, 'en', url);
+    expect(email.text).toBe(
+      [
+        email.subject,
+        'A passkey was added to your account on March 5, 2027.',
+        `This wasn't me\n${url}`,
+        ADDRESS_LINE,
+      ].join('\n\n') + '\n',
+    );
+    expect(email.html.split(url)).toHaveLength(2);
+    expect(email.html).not.toContain('<img');
   });
 
   it('says when a sign-in method was removed, and what to do if it was somebody else', () => {
