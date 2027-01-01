@@ -65,6 +65,7 @@ const NAMES = [
   'threadSealedComparing',
   'threadSealedDiffers',
   'threadSealedNotLinked',
+  'threadSealedLocked',
   'threadSealedStopped',
   'threadSealedNotInChat',
   'threadSealedOutdated',

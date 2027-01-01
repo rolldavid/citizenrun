@@ -286,6 +286,40 @@ describe('checkRecordsGates', () => {
     expect(detail(0, 'no_vote_data')).toBe('no body part compared');
     expect(gates(finalRows())[9]?.detail).toBe('no body part compared');
   });
+
+  it('10: a body that would hold is named first, so a long line never cuts it off', () => {
+    const keys = Array.from(
+      { length: 120 },
+      (_, n) => `legistar:fixture-city-council-${String(n).padStart(3, '0')}`,
+    );
+    const last = keys.at(-1) ?? '';
+    const base = previousWithRollCalls('nc-senate', 100);
+    const file = base.manifest.files.find((f) => f.name === 'roll_calls');
+    const body = finalRows().record_bodies[0];
+    const rollCall = finalRows().roll_calls[0];
+    if (file === undefined || body === undefined || rollCall === undefined) {
+      throw new Error('the fixture has no roll call');
+    }
+    const previous = {
+      ...base,
+      manifest: {
+        ...base.manifest,
+        files: keys.map((part) => ({ ...file, part, rows: part === last ? 100 : 1 })),
+      },
+    };
+    const rows = {
+      ...finalRows(),
+      record_bodies: keys.map((key) => ({ ...body, source_key: key, coverage: 'votes' as const })),
+      roll_calls: keys.map((key, n) => ({
+        ...rollCall,
+        source_key: `${key}:${String(n)}`,
+        body_key: key,
+      })),
+    };
+    const detail = gates(rows, previous)[9]?.detail ?? '';
+    expect(detail.length).toBe(2000);
+    expect(detail.startsWith(`${last}: staged 1, live 100, hold_expected true; `)).toBe(true);
+  });
 });
 
 describe('the other checks of the manifest', () => {
@@ -293,7 +327,7 @@ describe('the other checks of the manifest', () => {
     const first = 'az-' + 'a'.repeat(76) + 'b';
     const second = first.slice(0, -1) + 'c';
     const written = bodyCheckLines(first, 'off', 'ok', 4);
-    const found = perBodyChecks([first, second], written);
+    const found = perBodyChecks([first, second], written, new Set());
     expect(found.slice(0, 3)).toEqual(written);
     expect(found[2]?.detail).toBe('4');
     expect(found.slice(3).every((line) => !line.passed)).toBe(true);
@@ -308,13 +342,51 @@ describe('the other checks of the manifest', () => {
   });
 
   it('per-body checks are copied, and one the outputs lack fails', () => {
-    const checks = perBodyChecks(['us-house', 'nc-house'], fixtureChecks('US'));
+    const checks = perBodyChecks(['us-house', 'nc-house'], fixtureChecks('US'), new Set());
     expect(checks.slice(0, 3)).toEqual([
       { name: 'motion_rules:us-house', passed: true, detail: 'stage=directed; reason=ok' },
       { name: 'recall:us-house', passed: true, detail: 'stage=directed; reason=ok' },
       { name: 'people_missing:us-house', passed: true, detail: '1' },
     ]);
     expect(checks.slice(3).every((check) => !check.passed)).toBe(true);
+  });
+
+  it('the local bodies without a vote are one counted line, and a failed or missing line stays its own', () => {
+    const quiet = Array.from({ length: 6000 }, (_, n) => `legistar:minutes-fixture-${String(n)}`);
+    const voting = 'legistar:fixture-city';
+    const broken = 'legistar:fixture-broken';
+    const lost = 'legistar:fixture-lost';
+    const written = [
+      ...bodyCheckLines(voting, 'listed', 'ok', 2),
+      ...quiet.flatMap((key, n) =>
+        bodyCheckLines(key, 'off', n < 4000 ? 'few_votes' : 'coverage', 0),
+      ),
+      ...bodyCheckLines(broken, 'off', 'few_votes', 0).map((line) =>
+        line.name.startsWith('recall:') ? { ...line, passed: false, detail: 'broken' } : line,
+      ),
+      ...bodyCheckLines('nc-house', 'off', 'few_votes', 0),
+    ];
+    const found = perBodyChecks(
+      [voting, ...quiet, broken, lost, 'nc-house'],
+      written,
+      new Set([voting]),
+    );
+    expect(found.map((line) => [line.name, line.passed])).toEqual([
+      [`motion_rules:${voting}`, true],
+      [`recall:${voting}`, true],
+      [`people_missing:${voting}`, true],
+      [`recall:${broken}`, false],
+      [`motion_rules:${lost}`, false],
+      [`recall:${lost}`, false],
+      [`people_missing:${lost}`, false],
+      ['motion_rules:nc-house', true],
+      ['recall:nc-house', true],
+      ['people_missing:nc-house', true],
+      ['bodies_without_votes', true],
+    ]);
+    expect(found.at(-1)?.detail).toBe(
+      '6001 local bodies with no vote: stage=off; reason=coverage (2000), stage=off; reason=few_votes (4001)',
+    );
   });
 
   it('rubric_phrases names the family, field and rule; a clean rubric passes', () => {

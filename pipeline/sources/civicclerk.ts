@@ -16,6 +16,13 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  isForbiddenDiscoveredHost,
+  isOfficialDiscoveredEntry,
+  loadDiscoveredMeetingPortals,
+  loadDiscoveredMeetingPortalsSync,
+  type DiscoveredMeetingPortal,
+} from '../lib/exa-discovered.ts';
 import { dataDir } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { digitsId } from './legistar-model.ts';
@@ -98,10 +105,101 @@ export function civicClerkTenantBySlug(slug: string): CivicClerkTenant | null {
   return loadCivicClerkTenantsSync().find((t) => t.slug === normalized) ?? null;
 }
 
+export type DiscoveredCivicClerkPortal = {
+  readonly slug: string;
+  readonly state: string | null;
+  readonly host: string;
+  readonly portalUrl: string;
+  readonly apiUrl: string;
+};
+
+const CIVICCLERK_NON_PROD_SLUG_RE = /^(?:demo|test|staging|sandbox|dev|qa|train|www|api|portal)$/u;
+
+function extractDiscoveredCivicClerkPortals(
+  entries: readonly DiscoveredMeetingPortal[],
+  existingSlugs: ReadonlySet<string>,
+): readonly DiscoveredCivicClerkPortal[] {
+  const bySlug = new Map<string, DiscoveredCivicClerkPortal>();
+  for (const entry of entries) {
+    if (entry.platform !== 'civicclerk') continue;
+    if (!isOfficialDiscoveredEntry(entry)) continue;
+    const host = entry.host.toLowerCase();
+    if (!host.endsWith('.portal.civicclerk.com')) continue;
+    if (isForbiddenDiscoveredHost(host, { allowCivicClerk: true })) continue;
+    const rawSlug = (entry.slug ?? host.slice(0, -'.portal.civicclerk.com'.length)).toLowerCase();
+    if (
+      !TENANT.test(rawSlug) ||
+      CIVICCLERK_NON_PROD_SLUG_RE.test(rawSlug) ||
+      existingSlugs.has(rawSlug) ||
+      bySlug.has(rawSlug)
+    ) {
+      continue;
+    }
+    bySlug.set(rawSlug, {
+      slug: rawSlug,
+      state: entry.state,
+      host,
+      portalUrl: `https://${host}/`,
+      apiUrl: `https://${rawSlug}.api.civicclerk.com/v1/`,
+    });
+  }
+  return [...bySlug.values()].sort((a, b) => a.slug.localeCompare(b.slug));
+}
+
+let cachedDiscoveredPortals: readonly DiscoveredCivicClerkPortal[] | null = null;
+
+/**
+ * Loads net-new verified CivicClerk portal slugs from `data/discovered/exa-vendor-mirrors-and-portals.json`
+ * (deduplicated against `data/civicclerk-tenants.json`, strictly non-forbidden, sorted by slug).
+ */
+export function loadDiscoveredCivicClerkPortalsSync(
+  dir?: string,
+): readonly DiscoveredCivicClerkPortal[] {
+  if (dir === undefined && cachedDiscoveredPortals !== null) {
+    return cachedDiscoveredPortals;
+  }
+  const existing = new Set(loadCivicClerkTenantsSync().map((t) => t.slug));
+  const portals = extractDiscoveredCivicClerkPortals(
+    loadDiscoveredMeetingPortalsSync(dir),
+    existing,
+  );
+  if (dir === undefined) {
+    cachedDiscoveredPortals = Object.freeze(portals);
+    return cachedDiscoveredPortals;
+  }
+  return portals;
+}
+
+/** Async variant of `loadDiscoveredCivicClerkPortalsSync`. */
+export async function loadDiscoveredCivicClerkPortals(
+  dir?: string,
+): Promise<readonly DiscoveredCivicClerkPortal[]> {
+  if (dir === undefined && cachedDiscoveredPortals !== null) {
+    return cachedDiscoveredPortals;
+  }
+  const [tenants, entries] = await Promise.all([
+    loadCivicClerkTenants(),
+    loadDiscoveredMeetingPortals(dir),
+  ]);
+  const existing = new Set(tenants.map((t) => t.slug));
+  const portals = extractDiscoveredCivicClerkPortals(entries, existing);
+  if (dir === undefined) {
+    cachedDiscoveredPortals = Object.freeze(portals);
+    return cachedDiscoveredPortals;
+  }
+  return portals;
+}
+
 function buildCivicClerkTenantsMap(): Readonly<Record<string, string>> {
   const map: Record<string, string> = { ...LEGACY_TENANT_ALIASES };
   for (const tenant of loadCivicClerkTenantsSync()) {
     map[`civicclerk-${tenant.slug}`] = tenant.slug;
+  }
+  for (const portal of loadDiscoveredCivicClerkPortalsSync()) {
+    const key = `civicclerk-${portal.slug}`;
+    if (!(key in map)) {
+      map[key] = portal.slug;
+    }
   }
   return Object.freeze(map);
 }

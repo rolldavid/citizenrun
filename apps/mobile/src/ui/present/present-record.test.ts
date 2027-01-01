@@ -54,6 +54,15 @@ const { t } = createI18n();
 const EFFECT = 'expand fixture program A';
 const REVERSE = 'end fixture program A';
 const OUTCOME = 'fixture program A';
+// The kinds of vote, each as the tag shown and the words read out in its place.
+const PROCEDURAL = {
+  label: 'Procedural vote',
+  said: 'A vote on procedure, not on the measure itself.',
+};
+const LOPSIDED = {
+  label: 'Lopsided vote',
+  said: 'Lopsided vote: fewer than 10% voted on the losing side.',
+};
 const MEASURE_HREF = '/measures/zz-2025-zz-101-0a1b2c3d';
 
 const LABEL = {
@@ -232,6 +241,7 @@ describe('presentVoteRow', () => {
       vote: 'Voted yes',
       tally: '31 yes, 18 no. Result: Passed.',
       partyTallies: { text: 'Fixture Party A 12 yes, 194 no; Fixture Party B 214 yes, 2 no' },
+      tags: [],
       markers: [],
       effect: 'A measure that would expand fixture program A.',
       outsideCount: null,
@@ -292,14 +302,60 @@ describe('presentVoteRow', () => {
     ).toBeNull();
   });
 
-  it('lopsided and text-changed markers in that order', () => {
+  it('what kind of vote it was is a tag, said in full', () => {
+    const shown = (over: Partial<RecordVoteRow>) => {
+      const { props, dropped } = presentVoteRow(voteRow(over), t, rowBind());
+      expect(dropped).toBe(0);
+      return { tags: props?.tags, plainWords: props?.plainWords, markers: props?.markers };
+    };
+    const onProcedure = line('record.procedural_vote', {});
+    expect(shown({ plainWords: onProcedure })).toEqual({
+      tags: [PROCEDURAL],
+      plainWords: null,
+      markers: [],
+    });
+    expect(shown({ contest: 'lopsided' })).toEqual({
+      tags: [LOPSIDED],
+      plainWords: null,
+      markers: [],
+    });
+    expect(shown({ plainWords: onProcedure, contest: 'lopsided' }).tags).toEqual([
+      PROCEDURAL,
+      LOPSIDED,
+    ]);
+    // A local body's own line says the same once.
+    expect(shown({ plainWords: onProcedure, localLine: onProcedure })).toEqual({
+      tags: [PROCEDURAL],
+      plainWords: null,
+      markers: [],
+    });
+    // What a yes did is no kind: it stays a sentence.
+    expect(shown({ plainWords: line('record.yes_stopped_measure', {}) })).toEqual({
+      tags: [],
+      plainWords: 'A yes vote stopped this measure.',
+      markers: [],
+    });
+    expect(shown({})).toEqual({ tags: [], plainWords: null, markers: [] });
+  });
+
+  it('a result reads in one form of words, whatever the source calls it', () => {
+    const tally = (over: Partial<RecordVoteRow>): string | null | undefined =>
+      presentVoteRow(voteRow(over), t, rowBind()).props?.tally;
+    expect(tally({ result: 'pass' })).toBe('31 yes, 18 no. Result: Passed.');
+    expect(tally({ result: 'fail' })).toBe('31 yes, 18 no. Result: Failed.');
+    expect(tally({ result: 'Agreed to' })).toBe('31 yes, 18 no. Result: Agreed to.');
+    expect(tally({ result: 'Motion carried 31-18.' })).toBe(
+      '31 yes, 18 no. Result: Motion carried 31-18.',
+    );
+    expect(tally({ result: 'pass', tallyBasis: 'tally_derived' })).toBe('Result: Passed.');
+  });
+
+  it('a changed text is said under the roll call', () => {
     const markers = (over: Partial<RecordVoteRow>): readonly string[] | undefined =>
       presentVoteRow(voteRow(over), t, rowBind()).props?.markers;
     expect(markers({ contest: 'lopsided', textChanged: true })).toEqual([
-      'Lopsided vote',
       'The text changed after this vote.',
     ]);
-    expect(markers({ contest: 'lopsided' })).toEqual(['Lopsided vote']);
     expect(markers({ textChanged: true })).toEqual(['The text changed after this vote.']);
     expect(markers({})).toEqual([]);
     // A unanimous vote has no marker of its own.
@@ -432,12 +488,10 @@ describe('presentVoteRow', () => {
     expect(dropped).toBe(0);
     expect(props).toEqual({
       ...presentVoteRow(row, t, bind).props,
-      markers: ['Lopsided vote', 'The text changed after this vote.', 'Approved 7-0.'],
+      markers: ['The text changed after this vote.', 'Approved 7-0.'],
     });
     const other = voteRow({ localLine: line('record.procedural_vote', {}) });
-    expect(presentVoteRow(other, t, bind).props?.markers).toEqual([
-      'A vote on procedure, not on the measure itself.',
-    ]);
+    expect(presentVoteRow(other, t, bind).props).toMatchObject({ tags: [PROCEDURAL], markers: [] });
   });
 
   it('an unknown local line is dropped and counted', () => {
@@ -498,13 +552,14 @@ describe('presentVoteRow', () => {
       tally: 'Result: Motion carried unanimously.',
       partyTallies: null,
       markers: [],
+      tags: [],
     });
     expect(presentVoteRow({ ...row, result: null }, t, rowBind()).props).toMatchObject({
       tally: null,
     });
     expect(presentVoteRow({ ...row, tallyBasis: 'named' }, t, rowBind()).props).toMatchObject({
       tally: expect.stringMatching(/^10 yes, 1 no\. /u) as unknown,
-      markers: ['Lopsided vote'],
+      tags: [LOPSIDED],
     });
   });
 
@@ -734,7 +789,8 @@ describe('the lines of the record', () => {
       expect(made?.plainWords).toBe(MARKER);
       expect(made?.tally).toBe(MARKER);
       expect(made?.partyTallies?.text).toBe(`${MARKER}; ${MARKER}`);
-      expect(made?.markers).toEqual([MARKER, MARKER]);
+      expect(made?.tags.map((tag) => tag.label)).toEqual([MARKER]);
+      expect(made?.markers).toEqual([MARKER]);
       expect(made?.effect).toBe(MARKER);
       // The labels around them come from the interface's own keys and hold no sentence.
       for (const label of [

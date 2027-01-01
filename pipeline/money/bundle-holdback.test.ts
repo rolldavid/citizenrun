@@ -1,6 +1,6 @@
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
-import { KindManifestSchema } from '@citizenrun/shared/kinds';
+import { KIND_MANIFEST_MAX_BYTES, KindManifestSchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { NO_FETCHER, createRunContext, runStage } from '../lib/runner.ts';
@@ -17,7 +17,13 @@ import {
 } from './bundle-state.ts';
 import { writeCategoryInputs } from './bundle-categories-testing.ts';
 import { CATEGORY_PARTIALS_PREFIX } from './categories/partials.ts';
-import { buildFiles, fundingFiles, writeBundleInputs } from './bundle-testing.ts';
+import {
+  BULK_DATASETS,
+  buildFiles,
+  fundingFiles,
+  writeBundleInputs,
+  writeStageOutput,
+} from './bundle-testing.ts';
 import { runMoneyBundle } from './bundle.ts';
 import { loadStateDonorTable } from './state/inputs.ts';
 import {
@@ -156,6 +162,60 @@ async function writeBrokenStateScope(
   const result = await runStage(module, ctx, [state], { dryRun: false });
   if (result.exitCode !== 0) throw new Error('broken state scope failed to write');
 }
+
+describe('a money manifest above what the reader takes', { timeout: 60_000 }, () => {
+  it('is refused before anything of the bundle is written', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const ctx = createRunContext({
+      env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-manifest-size' },
+      now: new Date('2026-12-20T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+    await writeBundleInputs(bucket);
+    await writeFakeNicknames(ctx);
+    // One dataset whose name alone is longer than the limit.
+    await writeStageOutput(
+      bucket,
+      's07-money-bulk',
+      {},
+      {
+        datasets: {
+          ...BULK_DATASETS,
+          [`openfec-bulk@${'a'.repeat(KIND_MANIFEST_MAX_BYTES)}`]: {
+            edition: 'fixture',
+            downloaded_on: '2026-12-01',
+            source_url: 'https://fixture.example.test/data',
+          },
+        },
+      },
+    );
+    const outcome = await runMoneyBundle(ctx, {
+      exportsDir: null,
+      artifactDir: null,
+      files: fundingFiles(),
+      repoRoot: fakeLocalRepo(),
+    });
+    expect(outcome.published).toBeNull();
+    expect(outcome.result.checks.filter((check) => !check.passed)).toEqual([
+      {
+        name: 'manifest_too_large',
+        passed: false,
+        detail: expect.stringMatching(/^\d+ bytes; the loader reads 10000000$/) as string,
+      },
+    ]);
+    expect(
+      lines
+        .map((line) => line.parsed)
+        .find((entry) => entry['event'] === 'money.manifest_too_large'),
+    ).toMatchObject({ level: 'error', limit: KIND_MANIFEST_MAX_BYTES });
+    const written: string[] = [];
+    for await (const info of bucket.list('bundles/')) written.push(info.key);
+    expect(written.filter((key) => key.includes('money'))).toEqual([]);
+  });
+});
 
 describe('money bundle per-scope state holdback', { timeout: 60_000 }, () => {
   it('holds back a failing state scope on money_gate_03 while publishing federal and clean scopes', async () => {

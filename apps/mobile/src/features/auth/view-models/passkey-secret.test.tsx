@@ -2,6 +2,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { takeForChats } from '@/lib/chats-secret';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import type * as PasskeyWeb from '@/platform/passkey/index.web';
@@ -32,6 +33,14 @@ vi.mock('@/platform/passkey', () =>
   vi.importActual<typeof PasskeyWeb>('../../../platform/passkey/index.web'),
 );
 
+// The very ways that ask for the secret of the private chats: whoever signs in gets it beside the answer.
+const chats = vi.hoisted(() => ({ isOpen: false }));
+vi.mock('@/lib/chats-passkey-open', () => ({
+  get CHATS_PASSKEY_OPEN() {
+    return chats.isOpen;
+  },
+}));
+
 const SECRET = Uint8Array.from({ length: 32 }, (_, index) => 200 + (index % 50));
 /** Every way the bytes could be written into a request or a line of the log. */
 const WRITTEN = [
@@ -45,7 +54,10 @@ const WRITTEN = [
 ];
 
 const bytes = (text: string): ArrayBuffer => new TextEncoder().encode(text).buffer;
-const extensions = { prf: { enabled: true, results: { first: SECRET.buffer, second: SECRET } } };
+/** New each time, as the app wipes what it was given. */
+const extensions = (): object => ({
+  prf: { enabled: true, results: { first: SECRET.slice().buffer, second: SECRET.slice() } },
+});
 
 /** A browser's credential with a secret in it, also in what it says of itself as JSON. */
 class Credential {
@@ -61,12 +73,21 @@ class Credential {
     getTransports: () => ['internal'],
   };
   getClientExtensionResults(): unknown {
-    return extensions;
+    return extensions();
   }
   toJSON(): unknown {
     return { id: this.id, clientExtensionResults: { prf: { results: { first: WRITTEN[1] } } } };
   }
 }
+
+const WAYS = [
+  ['onCreate', '/v1/auth/passkey/sign-up', ['clientDataJSON', 'attestationObject', 'transports']],
+  [
+    'onSignIn',
+    '/v1/auth/passkey/sign-in',
+    ['clientDataJSON', 'authenticatorData', 'signature', 'userHandle'],
+  ],
+] as const;
 
 const LOGS = ['log', 'info', 'warn', 'error', 'debug'] as const;
 
@@ -82,6 +103,7 @@ beforeEach(() => {
       get: () => Promise.resolve(new Credential()),
     },
   });
+  chats.isOpen = false;
   logged = [];
   for (const level of LOGS) {
     vi.spyOn(console, level).mockImplementation((...line: unknown[]) => {
@@ -116,16 +138,10 @@ afterEach(() => {
 });
 
 describe('the secret of a passkey', () => {
-  it.each([
-    ['onCreate', '/v1/auth/passkey/sign-up', ['clientDataJSON', 'attestationObject', 'transports']],
-    [
-      'onSignIn',
-      '/v1/auth/passkey/sign-in',
-      ['clientDataJSON', 'authenticatorData', 'signature', 'userHandle'],
-    ],
-  ] as const)(
-    'is in no request, no line of the log, no store and no address after %s',
-    async (way, path, members) => {
+  it.each([false, true].flatMap((isOpen) => WAYS.map(([...way]) => [isOpen, ...way] as const)))(
+    'with private chats %s is in no request, no line of the log, no store and no address after %s',
+    async (isOpen, way, path, members) => {
+      chats.isOpen = isOpen;
       const hook = renderHookWithClient(() => useSignInViewModel({ next: null }));
       act(() => {
         hook.result.current.passkey?.onPress();
@@ -158,6 +174,13 @@ describe('the secret of a passkey', () => {
       ]);
       expect(everything).not.toMatch(/prf|clientExtensionResults/i);
       for (const written of WRITTEN) expect(everything).not.toContain(written);
+
+      // The chats alone have it, once, and only where they are open.
+      const given = takeForChats(fixtureSessionInfo().me.id)?.take() ?? null;
+      expect(given).toEqual(
+        isOpen ? { type: 'prf', credential: 'cGFzc2tleQ', output: SECRET } : null,
+      );
+      expect(takeForChats(fixtureSessionInfo().me.id)).toBeNull();
     },
   );
 });

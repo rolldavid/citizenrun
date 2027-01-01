@@ -65,6 +65,80 @@ describe('parseLegislator', () => {
   it('a file that does not parse or match is null', () => {
     expect(parseLegislator('id: [unclosed\n', 'zz')).toBeNull();
     expect(parseLegislator('id: not-an-ocd-id\nroles: []\n', 'zz')).toBeNull();
+    expect(
+      parseLegislator(
+        [
+          'id: ocd-person/00000000-0000-4000-8000-000000000099',
+          'roles:',
+          '  - type: lower',
+          '    district: "1"',
+          '    end_date: "2020-13"',
+        ].join('\n'),
+        'zz',
+      ),
+    ).toBeNull();
+    expect(
+      parseLegislator(
+        [
+          'id: ocd-person/00000000-0000-4000-8000-000000000099',
+          'roles:',
+          '  - type: lower',
+          '    district: "1"',
+          '    end_date: "2020-02-30"',
+        ].join('\n'),
+        'zz',
+      ),
+    ).toBeNull();
+  });
+
+  it('accepts OpenStates partial YYYY-MM and YYYY role dates without treating past resigned roles as current', () => {
+    const yaml = [
+      'id: ocd-person/00000000-0000-4000-8000-000000000077',
+      'roles:',
+      '  - type: upper',
+      '    district: "22"',
+      '    start_date: "2023-01-02"',
+      '  - type: lower',
+      '    district: "45"',
+      '    start_date: "2019-01-07"',
+      '    end_date: "2020-09"',
+      '  - type: mayor',
+      '    start_date: "2016-05"',
+      '    end_date: 2018',
+    ].join('\n');
+    const parsed = parseLegislator(yaml, 'mt');
+    expect(parsed).toEqual({
+      id: 'ocd-person/00000000-0000-4000-8000-000000000077',
+      state: 'MT',
+      roles: [
+        { type: 'upper', district: '22', startDate: '2023-01-02', endDate: null },
+        {
+          type: 'lower',
+          district: '45',
+          startDate: '2019-01-07',
+          endDate: null,
+          partialEndDate: '2020-09',
+        },
+        {
+          type: 'mayor',
+          district: null,
+          startDate: null,
+          endDate: null,
+          partialStartDate: '2016-05',
+          partialEndDate: '2018',
+        },
+      ],
+      otherNames: [],
+      links: [],
+    });
+    if (parsed === null) throw new Error('expected parsed');
+    // Current upper role is found; historical partial-end-date lower role is strictly NOT current.
+    expect(legislatorTerms(parsed, 'upper', '22', TODAY)).toEqual({
+      since: '2023-01-02',
+      termEnd: null,
+      currentStart: '2023-01-02',
+    });
+    expect(legislatorTerms(parsed, 'lower', '45', TODAY)).toBeNull();
   });
 });
 

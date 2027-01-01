@@ -34,7 +34,6 @@ const ALLOWED_UNCALLED_SOURCES: Readonly<Record<string, string>> = {
   'sources/fl-local-election-calendar.ts':
     'Florida local election calendar parser awaiting scheduled calendar hook',
   'sources/foia-generic.ts': 'generic FOIA YAML mapping parser',
-  'sources/icompass-civicweb.ts': 'iCompass CivicWeb parser awaiting meetings runner',
   'sources/ipeds-hd.ts': 'NCES IPEDS directory loader for college board matching',
   'sources/legislature-start-years.ts': 'legislature member start-year lookup helper',
   'sources/municode-peak.ts': 'Municode/Granicus Peak meeting platform reader',

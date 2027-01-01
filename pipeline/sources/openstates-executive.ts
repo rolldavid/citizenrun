@@ -461,13 +461,35 @@ export const EXECUTIVE_HOLD_DAYS = 60;
 
 /** A role is current when it has not ended before `today` and has started by `today`. */
 export function isCurrentRole(
-  role: { startDate: string | null; endDate: string | null },
+  role: {
+    startDate: string | null;
+    endDate: string | null;
+    partialStartDate?: string | null;
+    partialEndDate?: string | null;
+  },
   today: string,
 ): boolean {
-  return (
-    (role.endDate === null || role.endDate >= today) &&
-    (role.startDate === null || role.startDate <= today)
-  );
+  if (role.endDate !== null && role.endDate < today) {
+    return false;
+  }
+  if (
+    role.partialEndDate !== undefined &&
+    role.partialEndDate !== null &&
+    role.partialEndDate < today.slice(0, role.partialEndDate.length)
+  ) {
+    return false;
+  }
+  if (role.startDate !== null && role.startDate > today) {
+    return false;
+  }
+  if (
+    role.partialStartDate !== undefined &&
+    role.partialStartDate !== null &&
+    role.partialStartDate > today.slice(0, role.partialStartDate.length)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**

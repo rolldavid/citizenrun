@@ -860,8 +860,8 @@
   name_pattern: ^(tx/)?(civix-[a-z0-9-]+|elections-20[0-9]{2})\.(json|xlsx)$
   seed:
     kind: none
-  consumer: null
-  closed: true
+  consumer: { workflow: pipeline-filings.yml, job: filings }
+  closed: false
 - id: tx-tec-campaign-finance-export
   state: TX
   title: 'Texas Ethics Commission: the campaign finance export'

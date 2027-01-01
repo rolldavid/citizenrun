@@ -6,7 +6,6 @@ import { Button } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
 import { keepTogether } from '@/ui/components/keep-together';
 import { Notice } from '@/ui/components/notice';
-import { Pressable } from '@/ui/components/pressable';
 import { QR_LARGE, QrCode } from '@/ui/components/qr-code';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -16,6 +15,8 @@ import type { LockedChats, StartOver } from '../view-models/unlock.types';
 
 import { ChatsOnTheWay } from './chats-on-the-way';
 import { LockMark } from './lock-mark';
+import { NoSecretNotice } from './no-secret-notice';
+import { StartOverPress } from './start-over-press';
 import { useFocusBack } from './use-focus-back';
 import { useUnlockT } from './use-unlock-t';
 
@@ -30,33 +31,14 @@ const TITLE: ViewStyle = { marginTop: space.x4 };
 const PRESS: ViewStyle = { alignSelf: 'stretch', gap: space.x3, marginTop: space.x6 };
 const SCAN: ViewStyle = { alignItems: 'center', gap: space.x3, marginTop: space.x4 };
 const LAST: ViewStyle = { marginTop: space.x4 };
-const LAST_WORDS: ViewStyle = {
-  minHeight: size.target,
-  justifyContent: 'center',
-  paddingHorizontal: space.x4,
-};
+
 /** The quiet way on without the old chats, and the one question before it. */
 function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JSX.Element {
   const t = useUnlockT();
   const label = t('unlock:startOver');
   return (
     <View style={LAST}>
-      <Pressable
-        role="button"
-        label={label}
-        feedback="fill"
-        hover="fill"
-        onPress={() => {
-          if (!isHeld) way.onAsk();
-        }}
-        testID="unlock.start-over"
-      >
-        <View style={LAST_WORDS}>
-          <Text role="label" tone="secondary" align="center">
-            {label}
-          </Text>
-        </View>
-      </Pressable>
+      <StartOverPress isHeld={isHeld} onPress={way.onAsk} />
       <Dialog
         open={way.isAsking}
         onClose={way.onCancel}
@@ -79,7 +61,11 @@ function StartOverPart({ way, isHeld }: { way: StartOver; isHeld: boolean }): JS
           },
         ]}
         testID="unlock.start-over-dialog"
-      />
+      >
+        {way.isFailed === true ? (
+          <Notice kind="error" text={t('errors:generic')} testID="unlock.start-over-failed" />
+        ) : null}
+      </Dialog>
     </View>
   );
 }
@@ -93,7 +79,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
   const t = useUnlockT();
   const { state, scan, startOver } = vm;
   const isBusy = state === 'busy';
-  const button = useFocusBack(isBusy);
+  const button = useFocusBack(isBusy, vm.led);
 
   if (state === 'opening') {
     return <ChatsOnTheWay />;
@@ -111,6 +97,7 @@ export function LockedChatsPart({ vm }: { vm: LockedChats }): JSX.Element {
         {state === 'failed' ? (
           <Notice kind="error" text={t('errors:generic')} testID="unlock.open-failed" />
         ) : null}
+        <NoSecretNotice of={state} />
         <Button
           ref={button}
           variant="primary"

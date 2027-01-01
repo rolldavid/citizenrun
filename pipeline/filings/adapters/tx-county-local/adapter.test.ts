@@ -224,4 +224,46 @@ describe('tx-county-local adapter', () => {
     );
     expect(snap2).toBeNull();
   });
+
+  it('ignores sample ballots and merges cross-document candidate/unopposed duplicates without parse errors', () => {
+    expect(
+      classifyTxDocument(
+        'Precinct 1 Sample Ballot',
+        'https://www.vanzandtcounty.org/upload/page/12440/1a_style8_sample_ballot.pdf',
+      ),
+    ).toBe('ignored_notice');
+    expect(
+      classifyTxDocument(
+        'Contributions by Candidate',
+        'https://angelinacounty.net/elections/contributions-by-candidate.pdf',
+      ),
+    ).toBe('ignored_notice');
+
+    const noisyText = ['mayor@example.invalid 936-555-0199 Mayor', 'Alex Mercer'].join('\n');
+    const recs1 = parseTxLocalDocumentText(noisyText, {
+      county: 'Angelina County',
+      entity: 'City of Lufkin',
+      sourceUrl: 'https://angelinacounty.net/files/pdf/elections/pdf/2027/050127/candidates.pdf',
+      electionDate: '2027-05-01',
+      docKind: 'candidate_list',
+    });
+    const recs2 = parseTxLocalDocumentText('Mayor: Alex Mercer', {
+      county: 'Angelina County',
+      entity: 'City of Lufkin',
+      sourceUrl: 'https://angelinacounty.net/files/pdf/elections/pdf/2027/050127/unopposed.pdf',
+      electionDate: '2027-05-01',
+      docKind: 'unopposed_certificate',
+    });
+    const csv = combineTxCountyLocalRecords([...recs1, ...recs2]);
+    const decoded = new TextDecoder().decode(csv);
+    expect(decoded).not.toContain('mayor@example.invalid');
+    expect(decoded).not.toContain('936-555-0199');
+
+    const parsed = parseTxCountyLocal(csv);
+    expect(parsed.errors).toBe(0);
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.rows[0]?.row.status).toBe('qualified');
+    expect(parsed.rows[0]?.row.office_text).toBe('City of Lufkin — Mayor');
+    expectNoPersonalData(parsed.rows);
+  });
 });

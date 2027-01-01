@@ -12,6 +12,8 @@ import { FigureCard } from './figure-head';
 import { PartyTallies } from './party-tallies';
 import type { PartyTalliesProps } from './party-tallies';
 import { Text } from './text';
+import { VoteTags } from './vote-tags';
+import type { VoteTag } from './vote-tags';
 
 export type VoteRowProps = {
   /** The measure's identifier and its title in quotation marks. */
@@ -20,7 +22,9 @@ export type VoteRowProps = {
   meta: string;
   /** The motion as the clerk wrote it, with its label. */
   motion: string;
-  /** What a procedural motion means, where one is sent. */
+  /** The kinds of vote it was, each a tag under the motion. */
+  tags: readonly VoteTag[];
+  /** What a yes on the motion did, where that is sent. */
   plainWords: string | null;
   /** The recorded vote in words ("Voted yes"). */
   vote: string;
@@ -79,15 +83,17 @@ function Context({ text, quiet }: { text: string; quiet: boolean }): JSX.Element
 
 /**
  * C-VoteRow: one recorded vote on one roll call. What was voted on comes first: the measure, the
- * date and the body, the motion as the clerk wrote it, and what a procedural motion means. Then
+ * date and the body, the motion as the clerk wrote it, and the kinds of vote it was as tags. Then
  * the vote in words, at one weight for every option, the counts and the result, how each party
  * voted, and what the measure would do. The last line opens the detail, and is the row's only
- * target but for a `foot` the caller gives it. A vote has no color, no mark and no tag.
+ * target but for a `foot` the caller gives it. The vote itself has no color, no mark and
+ * no tag.
  */
 export function VoteRow({
   measure,
   meta,
   motion,
+  tags,
   plainWords,
   vote,
   tally,
@@ -108,6 +114,7 @@ export function VoteRow({
     measure,
     meta,
     motion,
+    ...tags.map((tag) => tag.said),
     plainWords,
     vote,
     tally,
@@ -127,6 +134,7 @@ export function VoteRow({
       </Text>
       <Context text={meta} quiet={true} />
       <Context text={motion} quiet={false} />
+      <VoteTags tags={tags} />
       {plainWords === null ? null : (
         <View style={UNDER}>
           <Text role="body" selectable={true}>

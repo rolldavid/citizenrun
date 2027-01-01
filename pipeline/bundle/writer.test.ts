@@ -52,10 +52,21 @@ import {
   zzContext,
   zzTemplatesDir,
 } from './testing/zz-outputs.ts';
-import { assemble } from './assemble.ts';
+import { assemble, createBundleAssembler } from './assemble.ts';
 import { DIRECTORY_FUNNEL_FILE } from './directory-funnel.ts';
 import { planGeometry, planGeometryAsync } from './geometry.ts';
-import { PARTY_LABELS_FILE, readInputs } from './inputs.ts';
+import {
+  PARTY_LABELS_FILE,
+  mergeRecordActivityScopes,
+  readBlockedHostsByState,
+  readBundleNationalTables,
+  readBundleStaticInputs,
+  readInputs,
+  readNation,
+  readOneState,
+  readRecordActivityScope,
+} from './inputs.ts';
+import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { applyPrecinctRamp } from './merge.ts';
 import { extractAssemblyMetadata, runBundle, stripStateInputsForCoverage } from './writer.ts';
 
@@ -2513,5 +2524,58 @@ describe('bundle writer lightweight metadata extraction and early memory release
       (consumableInput.states as readonly unknown[]).every((entry) => entry === undefined),
     ).toBe(true);
     expect(consumableInput.geometry.size).toBe(0);
+  }, 60_000);
+
+  it('streams one state at a time through readOneState + createBundleAssembler with 100% parity against in-memory readInputs + assemble', async () => {
+    const { bucket } = await setupRevision1Bucket();
+    await writeMinimalState(bucket, 'YY', '98', 'YY Governor', '2026-12-21T17:00:00.000Z');
+    const seedCtx = await zzContext(bucket, new Date('2026-12-21T17:30:00.000Z'), 'stream-parity');
+    const baselineInputs = await readInputs(seedCtx, ['YY', 'ZZ']);
+    const baseline = assemble(baselineInputs, '2026-12-21');
+
+    // Stream one state at a time without ever holding two raw StateInputs simultaneously.
+    const blocked = await readBlockedHostsByState(seedCtx);
+    const staticInputs = await readBundleStaticInputs(seedCtx);
+    const nationRecordScope = await readRecordActivityScope(seedCtx, 'US');
+    const assembler = createBundleAssembler('2026-12-21');
+    const editions = new Set<string>();
+    let liveRawStates = 0;
+    let peakRawStates = 0;
+
+    for (const state of ['YY', 'ZZ']) {
+      const loaded = await readOneState(seedCtx, state, blocked.get(state) ?? new Set());
+      if (loaded.input === null) throw new Error(`expected state input for ${state}`);
+      liveRawStates += 1;
+      peakRawStates = Math.max(peakRawStates, liveRawStates);
+      const edition = loaded.input.base.meta.datasets[LISTING_DATASET]?.edition;
+      if (edition !== undefined) editions.add(edition);
+      const stateScope = await readRecordActivityScope(seedCtx, state);
+      const records = mergeRecordActivityScopes(seedCtx.today, [nationRecordScope, stateScope]);
+      assembler.addState(
+        loaded.input,
+        records === null ? null : { records, powers: staticInputs.powers },
+      );
+      liveRawStates -= 1;
+    }
+
+    const nation = await readNation(seedCtx);
+    if (nation !== null) {
+      const nationRecords = mergeRecordActivityScopes(seedCtx.today, [nationRecordScope]);
+      assembler.addNation(
+        nation,
+        nationRecords === null ? null : { records: nationRecords, powers: staticInputs.powers },
+      );
+    }
+
+    const nationalTables = await readBundleNationalTables(seedCtx, editions);
+    const streamed = assembler.finish({
+      givenNameAliases: nationalTables.givenNameAliases,
+      powerPhrases: staticInputs.powerPhrases,
+      searchSynonyms: staticInputs.searchSynonyms,
+      zipCentroids: nationalTables.zipCentroids,
+    });
+
+    expect(peakRawStates).toBe(1);
+    expect(streamed).toEqual(baseline);
   }, 60_000);
 });

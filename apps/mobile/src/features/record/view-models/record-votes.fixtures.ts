@@ -9,6 +9,7 @@ import { allVotesHref } from './record-section.build';
 import {
   COUNCIL_VOTES,
   HELD_VOTE,
+  KINDS_OF_VOTES,
   NEWER_VOTE,
   SENATOR_VOTES,
   WORKED_OUT_VOTES,
@@ -35,6 +36,7 @@ function ready(
         recordHref: `/c/${person.slug}/record`,
       },
       votes: { items, status, onEndReached: noop, onRetryMore: noop },
+      olderUnlisted: false,
       fromVote: null,
       newestHref: allVotesHref(person.slug),
       onRefresh: noop,
@@ -49,6 +51,17 @@ export const recordVotesLoading: RecordVotesViewModel = { status: 'loading' };
 
 // A senator: votes with a topic and without one, and an earlier office's.
 export const recordVotesReady: RecordVotesViewModel = ready(DANA, SENATOR_VOTES);
+
+// The same senator where the record holds older votes than the list, and no vote has a topic yet.
+export const recordVotesOlder: RecordVotesViewModel = ready(
+  DANA,
+  SENATOR_VOTES.map((vote) => ({ ...vote, topic: null, label: null, counted: null })),
+  'end',
+  { olderUnlisted: true },
+);
+
+// Votes on procedure and lopsided ones: their kind is a tag.
+export const recordVotesKinds: RecordVotesViewModel = ready(DANA, KINDS_OF_VOTES);
 
 // A town council member: no vote has a topic.
 export const recordVotesCouncil: RecordVotesViewModel = ready(LEE, COUNCIL_VOTES);

@@ -3,6 +3,8 @@ export const common = {
   dateUnavailable: 'Date unavailable',
   /** Said of a holder whose term ended by law while no successor is on file (D-1111). */
   termEnded: 'Term ended',
+  /** A plain pass or fail, in one form whatever the source of the vote writes. */
+  voteResult: { passed: 'Passed', failed: 'Failed' },
   about: 'about',
   aboutValue: 'about {{value}}',
   documentTitle: '{{title}} · {{appName}}',

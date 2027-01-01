@@ -274,11 +274,40 @@ export function recordsBuildCases(make: MakeBucket): void {
     expect(house?.audited_on).toBe(auditState(file).auditedOn);
   });
 
-  it('a body with fixtures passing and no agent recall run is off with no_recall_run', async () => {
+  it('a body with fixtures passing and no agent recall run is listed, and the reason stays', async () => {
     const { bucket, inputs } = await home();
     const result = await runRecordsBuild(buildContext(bucket), 'US', { inputs });
-    expect(detailOf(result, 'recall:us-house')).toBe('stage=off; reason=no_recall_run');
-    expect(detailOf(result, 'motion_rules:us-senate')).toBe('stage=off; reason=no_recall_run');
+    expect(detailOf(result, 'recall:us-house')).toBe('stage=listed; reason=no_recall_run');
+    expect(detailOf(result, 'motion_rules:us-senate')).toBe('stage=listed; reason=no_recall_run');
+  });
+
+  it('a body under 20 published votes is off with few_votes, and its votes still go out', async () => {
+    const { bucket, inputs } = await home({ publishedVotesMin: undefined });
+    const result = await runRecordsBuild(buildContext(bucket), 'US', { inputs });
+    expect(detailOf(result, 'recall:us-house')).toBe('stage=off; reason=few_votes');
+    expect(detailOf(result, 'motion_rules:us-house')).toBe('stage=off; reason=few_votes');
+    expect(detailOf(result, 'people_missing:us-house')).toMatch(/^\d+$/);
+    const rows = await scopeRows(bucket, 'US');
+    const sent = rows.roll_calls.filter((row) => row.body_key === 'us-house');
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.length).toBeLessThan(20);
+    expect(rows.record_bodies.every((row) => row.stage === 'off' && row.listed_on === null)).toBe(
+      true,
+    );
+  });
+
+  it('a vote whose link is on no official host of its body does not go out', async () => {
+    const { bucket, inputs } = await home();
+    await runRecordsBuild(buildContext(bucket), 'US', { inputs });
+    expect((await scopeRows(bucket, 'US')).roll_calls.length).toBeGreaterThan(0);
+    const bodies = inputs.bodies.map((body) =>
+      body.key === 'us-house' ? { ...body, official_hosts: ['clerk.house.gov'] } : body,
+    );
+    await runRecordsBuild(buildContext(bucket), 'US', { inputs: { ...inputs, bodies } });
+    const rows = await scopeRows(bucket, 'US');
+    expect(rows.roll_calls.map((row) => row.body_key)).not.toContain('us-house');
+    expect(rows.member_votes.some((row) => row.source_key.startsWith('house:'))).toBe(false);
+    expect(rows.record_bodies.find((row) => row.source_key === 'us-house')?.stage).toBe('off');
   });
 
   it('with a passing agent run and most members complete it is listed', async () => {

@@ -15,7 +15,9 @@ const RESTS_DAYS = [1, 7, 30] as const;
 const ORDER = ['chats', 'email'] as const satisfies readonly ReminderKind[];
 
 type Seen = Partial<Record<ReminderKind, ReminderSeen>>;
-type Shown = RemindersSeen['shown'];
+type Shown = NonNullable<RemindersSeen['shown']>;
+/** What this device knows of the reminders of one person. */
+type Held = { seen: Seen; shown?: Shown; wokenAt?: string };
 
 /** Whether that moment is less than a day away. The time a page shows may be a little behind the clock. */
 function isWithinDay(now: Date, at: string): boolean {
@@ -32,6 +34,7 @@ function hasRested(now: Date, { count, lastAt }: ReminderSeen): boolean {
 /**
  * The reminder to show now, if any. `due` are those that this person still needs, `since` the moment from
  * which each may stand. One that was shown and not closed stays for its day, and no other comes in it.
+ * What happened at `wokenAt` ends the rest of the one for the chats, though never within its day.
  */
 export function nextReminder({
   now,
@@ -39,13 +42,12 @@ export function nextReminder({
   seen,
   since,
   shown,
+  wokenAt,
 }: {
   now: Date;
   due: readonly ReminderKind[];
-  seen: Seen;
   since: Partial<Record<ReminderKind, string>>;
-  shown?: Shown;
-}): ReminderKind | null {
+} & Held): ReminderKind | null {
   if (ORDER.some((kind) => seen[kind] !== undefined && isWithinDay(now, seen[kind].lastAt))) {
     return null;
   }
@@ -53,7 +55,8 @@ export function nextReminder({
     const [from, closed] = [since[kind], seen[kind]];
     if (!due.includes(kind)) return false;
     if (from !== undefined && Date.parse(from) > now.getTime()) return false;
-    return closed === undefined || hasRested(now, closed);
+    if (closed === undefined || hasRested(now, closed)) return true;
+    return kind === 'chats' && wokenAt !== undefined && wokenAt > closed.lastAt;
   };
   if (shown !== undefined && isWithinDay(now, shown.at)) {
     return isReady(shown.kind) ? shown.kind : null;
@@ -62,21 +65,27 @@ export function nextReminder({
 }
 
 /** What this device knows of the reminders of that person. */
-export function remindersOf(person: string): { seen: Seen; shown?: Shown } {
+export function remindersOf(person: string): Held {
   const held = storage.get('reminders.seen');
   if (held?.person !== person) return { seen: {} };
-  const { chats, email, shown } = held;
+  const { chats, email, shown, wokenAt } = held;
   return {
     seen: { ...(chats === undefined ? {} : { chats }), ...(email === undefined ? {} : { email }) },
     ...(shown === undefined ? {} : { shown }),
+    ...(wokenAt === undefined ? {} : { wokenAt }),
   };
 }
 
 /** It stands on the screen. Said more than once in its day, the first time counts. */
 export function noteReminderShown(person: string, kind: ReminderKind, now: Date): void {
-  const { seen, shown } = remindersOf(person);
+  const { seen, shown, ...rest } = remindersOf(person);
   if (shown?.kind === kind && isWithinDay(now, shown.at)) return;
-  storage.set('reminders.seen', { person, ...seen, shown: { kind, at: now.toISOString() } });
+  storage.set('reminders.seen', {
+    person,
+    ...seen,
+    ...rest,
+    shown: { kind, at: now.toISOString() },
+  });
 }
 
 /** It was closed, or its button was pressed. */
@@ -84,4 +93,12 @@ export function noteReminder(person: string, kind: ReminderKind, now: Date): voi
   const { seen } = remindersOf(person);
   const count = (seen[kind]?.count ?? 0) + 1;
   storage.set('reminders.seen', { person, ...seen, [kind]: { count, lastAt: now.toISOString() } });
+}
+
+/** A second chat begins, or the chats stand in a second place: there is more to lose now. */
+export function wakeReminder(person: string, at: Date): void {
+  const { seen, ...rest } = remindersOf(person);
+  const wokenAt = at.toISOString();
+  if (rest.wokenAt !== undefined && rest.wokenAt >= wokenAt) return;
+  storage.set('reminders.seen', { person, ...seen, ...rest, wokenAt });
 }

@@ -686,13 +686,35 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     }
     const nonScanned = items.filter((item) => item.row.evidence_kind !== 'scanned');
     const rosterItems = nonScanned.filter((item) => item.pageKind === 'roster');
+    const siteItems = nonScanned.filter((item) => item.pageKind === 'site');
     const hasNotice = nonScanned.some((item) => item.pageKind === 'notice');
+    const hasSite = siteItems.length > 0;
     if (
       seats !== null &&
       nonScanned.length > seats &&
-      hasNotice &&
+      (hasNotice || hasSite) &&
       rosterItems.length >= 1 &&
       rosterItems.length <= seats
+    ) {
+      for (const item of items) {
+        if (item.row.evidence_kind !== 'scanned' && item.pageKind !== 'roster') {
+          bump(
+            counts,
+            item.pageKind === 'notice' ? 'holder_notice_over_seats' : 'holder_site_over_seats',
+          );
+          continue;
+        }
+        holders.push(item.row);
+      }
+      continue;
+    }
+    if (
+      seats !== null &&
+      nonScanned.length > seats &&
+      rosterItems.length === 0 &&
+      hasNotice &&
+      siteItems.length >= 1 &&
+      siteItems.length <= seats
     ) {
       for (const item of items) {
         if (item.pageKind === 'notice' && item.row.evidence_kind !== 'scanned') {

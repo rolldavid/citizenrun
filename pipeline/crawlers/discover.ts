@@ -1,6 +1,7 @@
 // Page discovery on a unit's validated website (PIPE-page-selection steps 1 and 2; P8-40): the home
 // page, then same-domain links to depth 2, at most 30 requests a jurisdiction a run. Every request
 // is a crawl-class call on the run's fetcher (D-331): no form is submitted and no cookie is sent.
+import { createHash } from 'node:crypto';
 import { load } from 'cheerio';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
@@ -10,6 +11,7 @@ import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { fetchAndHydrateNinjaTables, hasEmptyNinjaTable } from './parsers/bodies/ninja-tables.ts';
 import { pageScore } from './select.ts';
 import { decodeHtml } from './text-decode.ts';
 import { SOURCE_IDS as WEBSITE_SOURCE_IDS } from './website-validate.ts';
@@ -253,14 +255,28 @@ export async function fetchPage(
       return { page: null, html: null };
     }
     const bytes = kind === 'html' ? await ctx.bucket.getBytes(result.cacheKey) : null;
-    const html = bytes === null ? null : decodeHtml(bytes, result.contentType);
+    let html = bytes === null ? null : decodeHtml(bytes, result.contentType);
+    let bodyKey = result.cacheKey;
+    let rawSha256 = result.sha256;
+    if (kind === 'html' && html !== null && hasEmptyNinjaTable(html)) {
+      const hydrated = await fetchAndHydrateNinjaTables(ctx, html, result.finalUrl, req.state);
+      if (hydrated.hydratedRows > 0) {
+        const hydratedBytes = new TextEncoder().encode(hydrated.html);
+        const hydratedSha = createHash('sha256').update(hydratedBytes).digest('hex');
+        const hydratedKey = bucketKeys.rawCache(hydratedSha, 'html');
+        await ctx.bucket.putBytes(hydratedKey, hydratedBytes, 'text/html; charset=utf-8');
+        html = hydrated.html;
+        bodyKey = hydratedKey;
+        rawSha256 = hydratedSha;
+      }
+    }
     return {
       page: {
         ...base,
         kind,
         title: html === null ? null : pageTitle(html),
-        bodyKey: result.cacheKey,
-        rawSha256: result.sha256,
+        bodyKey,
+        rawSha256,
         etag: result.etag,
         lastModified: result.lastModified,
       },

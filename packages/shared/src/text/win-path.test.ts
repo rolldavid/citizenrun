@@ -306,6 +306,20 @@ describe('recordTopicSentences', () => {
     ]);
   });
 
+  it('says no number where no vote is under the topic: the rest stands alone', () => {
+    const ownWords = {
+      quote: 'Rents are too high.',
+      sourceUrl: 'https://example.test/fixture-quote',
+      sourceDomain: 'example.test',
+      pageDate: '2026-02-01',
+    };
+    const topic: WinRecordTopic = { ...TOPIC, listedCount: 0, latest: [], ownWords };
+    const said = recordTopicSentences('Fixture Holder', topic, t, LOCALE);
+    expect(said).toHaveLength(1);
+    expect(said[0]).toContain('Rents are too high.');
+    expect(said.join(' ')).not.toMatch(/recorded vote/u);
+  });
+
   it('a sponsored bill, executive and local rows, and own words quoted verbatim', () => {
     const topic: WinRecordTopic = {
       ...TOPIC,

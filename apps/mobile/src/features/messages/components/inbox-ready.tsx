@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { CHATS_PATH } from '@/lib/chat-paths';
-import { ChatsCardRow, ChatsSealLayer } from '@/features/sealed';
+import { ChatsCardRow, ChatsSealLayer, LockedChatsLayer } from '@/features/sealed';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
 import { Button } from '@/ui/components/button';
@@ -84,16 +84,6 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
         <Text role="body" tone="secondary" align="center" testID="messages.arriving">
           {t('sealed:card.arriving')}
         </Text>
-        {startsHere ? (
-          <Button
-            variant="quiet"
-            label={t('messages:new')}
-            onPress={() => {
-              startNewChat();
-            }}
-            testID="messages.empty-new"
-          />
-        ) : null}
       </View>
     );
   }
@@ -140,6 +130,9 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
   // Once it is there it stays until the page goes, so the answer to the last one can still be said.
   const [wasInvited, setWasInvited] = useState(false);
   if (invited > 0 && !wasInvited) setWasInvited(true);
+  // They stand where the chats of two people would.
+  const locked =
+    chats.filter === 'all' || chats.filter === 'dm' ? (data.seal?.locked ?? null) : null;
   const takesGroups = chats.filter === 'all' || chats.filter === 'group';
 
   const ctx = useMemo<RowCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
@@ -170,6 +163,20 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
           </Text>
         </View>
       ) : null}
+      {data.seal?.missing == null ? null : (
+        <View style={[cell, UNDER_BANNER]}>
+          <Notice
+            kind="info"
+            text={t('sealed:card.missing')}
+            action={{
+              label: t('common:ok'),
+              onPress: data.seal.missing.onClose,
+              testID: 'messages.missing-close',
+            }}
+            testID="messages.missing"
+          />
+        </View>
+      )}
       {data.seal?.arriving !== true || chats.list.items.length === 0 ? null : (
         <View style={[cell, UNDER_BANNER]} role="status" aria-live="polite">
           <Text role="caption" tone="secondary" testID="messages.arriving">
@@ -180,6 +187,11 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
       {chats.filter !== 'all' || data.seal?.card == null ? null : (
         <View style={[cell, OVER_ROWS]}>
           <ChatsCardRow card={data.seal.card} />
+        </View>
+      )}
+      {locked === null ? null : (
+        <View style={cell}>
+          <LockedChatsLayer vm={locked} />
         </View>
       )}
       {takesGroups && (invitations !== null || invited > 0 || wasInvited) ? (
@@ -236,9 +248,11 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
           empty={
             <View>
               {top}
-              <View style={cell}>
-                <NoChats data={data} pane={pane} />
-              </View>
+              {locked === null ? (
+                <View style={cell}>
+                  <NoChats data={data} pane={pane} />
+                </View>
+              ) : null}
             </View>
           }
           onEndReached={chats.list.onEndReached}

@@ -156,7 +156,7 @@ export const record = {
   ui: {
     stage: {
       off: 'Not shown yet',
-      listed: 'Votes, tags and quotes',
+      listed: 'Votes and quotes',
       directed: 'Votes and counts',
     },
     bodyCoverage: {
@@ -267,11 +267,12 @@ export const record = {
       none: 'No listed votes on this topic.',
     },
     allVotes: {
-      title: 'All votes',
-      pageTitle: 'All votes of {{name}}',
-      all: 'See all votes',
+      title: 'Votes',
+      pageTitle: 'Votes by {{name}}',
+      all: 'See more votes',
       topic: 'Topic: {{topic}}',
       empty: 'No votes are listed for this person yet.',
+      older: 'Older votes are not all listed yet.',
       fromVote: 'This list starts at the vote the link names.',
       newest: 'Start at the newest vote',
     },
@@ -279,6 +280,9 @@ export const record = {
       measure: '{{identifier}} "{{title}}"',
       meta: '{{date, date}} · {{body}}',
       motion: 'Motion: {{motion}}',
+      // The kind of a vote in a tag; read out in full, the first one with `record.procedural_vote`.
+      proceduralKind: 'Procedural vote',
+      lopsidedSpoken: 'Lopsided vote: fewer than 10% voted on the losing side.',
       // Names the share of one vote among others about the same bill: "Share HR 1234, On passage, ...".
       shareName: '{{identifier}}, {{motion}}, {{date, date}}',
       more: 'More about this vote',

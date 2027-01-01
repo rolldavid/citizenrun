@@ -24,6 +24,7 @@ describe('localOnlySources', () => {
     expect(local).toContain('ks-sos');
     expect(local).toContain('ok-filings');
     expect(local).toContain('tn-sos');
+    expect(local).toContain('tx-sos');
     // Public government filing registries read over HTTP or through the browser in CI.
     expect(local).not.toContain('co-tracer-candidates');
     expect(local).not.toContain('ne-sos');

@@ -4,6 +4,7 @@ import type { Me } from '@citizenrun/shared';
 import { useSyncExternalStore } from 'react';
 
 import { hasRunOut, isNoted, notedHere, noteOnlyHere, noteOpen } from '@/lib/private-chats-note';
+import type { ChatsPasskey } from '@/lib/chats-passkey';
 import { chatsMark } from '@/lib/realtime/chats-mark';
 import { hasSignedIn, nameSession, namedPerson, onSessionEnd } from '@/lib/session-generation';
 import { links } from '@/platform/links';
@@ -44,6 +45,8 @@ export type OpenChats = {
    * 'nowhere': this device has none, and while they are paused nothing can be asked of it.
    */
   place: 'here' | 'elsewhere' | 'nextVersion' | 'nowhere';
+  /** The passkey that keeps them, where this version of the app can use one. Read with `passkeyOf`. */
+  passkey?: ChatsPasskey;
 };
 
 export type PrivateChats =

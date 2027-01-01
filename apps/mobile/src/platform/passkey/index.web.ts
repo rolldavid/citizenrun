@@ -1,6 +1,16 @@
 import { BRAND, PASSKEY_ALGORITHMS } from '@citizenrun/shared';
 
-import type { MadePasskey, Passkey, PasskeyRequest, TouchedPasskey } from './types';
+import { CHATS_INPUT, ChatsSecret } from './chats-secret';
+import type {
+  MadeForChats,
+  MadePasskey,
+  Passkey,
+  PasskeyRequest,
+  TouchedForChats,
+  TouchedPasskey,
+} from './types';
+
+const SECRET_BYTES = 32;
 
 /** The browser's request with the silent look some browsers have. */
 type QuietRequest = CredentialRequestOptions & { uiMode?: 'immediate' };
@@ -55,7 +65,31 @@ async function askCapabilities(): Promise<void> {
   }
 }
 
-async function make(request: PasskeyRequest, username: string | null): Promise<MadePasskey> {
+const forChats = (): AuthenticationExtensionsClientInputs => ({
+  prf: { eval: { first: new TextEncoder().encode(CHATS_INPUT) } },
+});
+
+/** Takes the secret out of what the browser answered, and wipes what is left of it there. */
+function secretOf(credential: PublicKeyCredential): ChatsSecret | null {
+  const first = credential.getClientExtensionResults().prf?.results?.first;
+  if (first === undefined) return null;
+  const given = ArrayBuffer.isView(first)
+    ? new Uint8Array(first.buffer, first.byteOffset, first.byteLength)
+    : new Uint8Array(first);
+  const output = Uint8Array.from(given);
+  given.fill(0);
+  if (output.length !== SECRET_BYTES) return null;
+  return new ChatsSecret({ type: 'prf', credential: credential.id, output });
+}
+
+type Refused = { kind: 'closed' | 'here' | 'failed' };
+
+/** `extensions`: what it is asked for beside the passkey itself. */
+async function create(
+  request: PasskeyRequest,
+  username: string | null,
+  extensions: AuthenticationExtensionsClientInputs,
+): Promise<PublicKeyCredential | Refused> {
   const { challenge, rpId, userHandle, passkeys } = request;
   if (!supported() || userHandle === null) return { kind: 'failed' };
   const name = username ?? BRAND.displayName;
@@ -74,17 +108,19 @@ async function make(request: PasskeyRequest, username: string | null): Promise<M
         },
         attestation: 'none',
         excludeCredentials: known(passkeys),
-        // Asks only whether this passkey could give a secret; none is made.
-        extensions: { prf: {} },
+        extensions,
       },
     });
   } catch (error) {
     if (nameOf(error) === 'InvalidStateError') return { kind: 'here' };
     return { kind: isClosed(error) ? 'closed' : 'failed' };
   }
-  if (!(made instanceof PublicKeyCredential)) return { kind: 'failed' };
+  return made instanceof PublicKeyCredential ? made : { kind: 'failed' };
+}
+
+/** Named member by member: what an extension answered is no part of it (D-1232). */
+function madeOf(made: PublicKeyCredential): Extract<MadePasskey, { kind: 'made' }> {
   const response = made.response as AuthenticatorAttestationResponse; // what create() answers with
-  // Named member by member: what an extension answered never leaves this function (D-1232).
   return {
     kind: 'made',
     credential: {
@@ -105,10 +141,28 @@ function transportsOf(response: AuthenticatorAttestationResponse): string[] {
   return getTransports === undefined ? [] : getTransports.call(response);
 }
 
-async function touch(
+async function make(request: PasskeyRequest, username: string | null): Promise<MadePasskey> {
+  // Asks only whether this passkey could give a secret; none is made.
+  const made = await create(request, username, { prf: {} });
+  return 'kind' in made ? made : madeOf(made);
+}
+
+async function makeForChats(
   request: PasskeyRequest,
-  { quietly = false }: { quietly?: boolean } = {},
-): Promise<TouchedPasskey> {
+  username: string | null,
+): Promise<MadeForChats> {
+  const made = await create(request, username, forChats());
+  if ('kind' in made) return made;
+  const secret = secretOf(made);
+  const answer = madeOf(made);
+  return { ...answer, givesSecret: secret === null ? answer.givesSecret : true, secret };
+}
+
+async function ask(
+  request: PasskeyRequest,
+  quietly: boolean,
+  extensions?: AuthenticationExtensionsClientInputs,
+): Promise<PublicKeyCredential | Exclude<TouchedPasskey, { kind: 'touched' }>> {
   const { challenge, rpId, passkeys } = request;
   if (!supported()) return { kind: 'failed' };
   const options: QuietRequest = {
@@ -117,6 +171,7 @@ async function touch(
       rpId,
       userVerification: 'required',
       ...(passkeys.length === 0 ? {} : { allowCredentials: known(passkeys) }),
+      ...(extensions === undefined ? {} : { extensions }),
     },
     ...(quietly ? { uiMode: 'immediate' } : {}),
   };
@@ -127,7 +182,12 @@ async function touch(
     // A quiet look that a browser refuses for any reason has found nothing.
     return { kind: quietly || isClosed(error) ? 'closed' : 'failed' };
   }
-  if (!(touched instanceof PublicKeyCredential)) return { kind: quietly ? 'closed' : 'failed' };
+  if (touched instanceof PublicKeyCredential) return touched;
+  return { kind: quietly ? 'closed' : 'failed' };
+}
+
+/** Named member by member, as above. */
+function touchedOf(touched: PublicKeyCredential): Extract<TouchedPasskey, { kind: 'touched' }> {
   const response = touched.response as AuthenticatorAssertionResponse; // what get() answers with
   const { userHandle } = response;
   return {
@@ -143,6 +203,22 @@ async function touch(
       },
     },
   };
+}
+
+async function touch(
+  request: PasskeyRequest,
+  { quietly = false }: { quietly?: boolean } = {},
+): Promise<TouchedPasskey> {
+  const touched = await ask(request, quietly);
+  return 'kind' in touched ? touched : touchedOf(touched);
+}
+
+async function touchForChats(
+  request: PasskeyRequest,
+  { quietly = false }: { quietly?: boolean } = {},
+): Promise<TouchedForChats> {
+  const touched = await ask(request, quietly, forChats());
+  return 'kind' in touched ? touched : { ...touchedOf(touched), secret: secretOf(touched) };
 }
 
 /** Tells the password manager something, where the browser can; what it answers is nobody's concern. */
@@ -163,6 +239,8 @@ export const passkey: Passkey = {
   looksQuietly: () => quiet,
   make,
   touch,
+  makeForChats,
+  touchForChats,
   forget: (rpId, id) => {
     signal(() => PublicKeyCredential.signalUnknownCredential({ rpId, credentialId: id }));
   },

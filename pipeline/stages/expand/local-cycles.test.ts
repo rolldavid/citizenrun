@@ -1485,4 +1485,67 @@ describe('mergeCycles', () => {
       expect(rows, state).toHaveLength(count);
     }
   });
+
+  it('treats whole-unit parent_fallback:*:all district keys as at-large seats so IL township rows match', () => {
+    const ref = supervisor({
+      slug: 'il-fixture-township-assessor',
+      identity: 'census:102889|township-assessor|parent_fallback:census:102889:all',
+      jurisdiction_key: 'census:102889',
+      jurisdiction_kind: 'township',
+      office_type_id: 'county-assessor',
+      district_key: 'parent_fallback:census:102889:all',
+      template_key: 'township-assessor',
+      schedule: 'il_township',
+      track_set: 'il_township_caucus',
+      seats: 1,
+      term_years: 4,
+      stagger: [],
+      stagger_group: null,
+      partisan: true,
+      party: null,
+    });
+    expect(seatKeyOf(ref)).toBeNull();
+    expect(seatKeyOf({ district_key: 'parent_fallback:census:102889:district-2' })).toBe(
+      'district-2',
+    );
+    const row: LocalCycleRow = {
+      state: 'IL',
+      unit_key: 'census:102889',
+      office_type_id: 'county-assessor',
+      seat_label: null,
+      first: 2029,
+      every: 4,
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm',
+      quote:
+        '(d) At the time of the regular township election provided in the general election law, there shall be elected by ballot one township or multi-township assessor, as the case may be, in the manner provided in the general election law.',
+      read_on: '2026-12-26',
+    };
+    const checks = {
+      schema_version: 1 as const,
+      state: 'IL' as const,
+      written_at: '2026-12-31T00:00:00.000Z',
+      rows: {
+        [localCycleKey(row)]: {
+          source_url: row.source_url,
+          quote_sha256: quoteSha256(row.quote),
+          grounded: true,
+          reason: 'grounded' as const,
+          checked_at: '2026-12-31T00:00:00.000Z',
+          text_sha256: 'b'.repeat(64),
+        },
+      },
+    };
+    const out = pageCycles({ refs: [ref], rows: [row], checks });
+    expect(out.counts.page_cycle_unmatched).toBe(0);
+    expect(out.counts.page_cycle_ungrounded).toBe(0);
+    expect(out.cycles.get('il-fixture-township-assessor')?.first).toBe(2029);
+  });
+
+  it('has no non-verbatim "law:" paraphrase quotes in AR, IL, NE, or UT local-cycles files', async () => {
+    for (const state of ['AR', 'IL', 'NE', 'UT']) {
+      const rows = await readLocalCycles(state);
+      const paraphrases = rows.filter((row) => /^law:/iu.test(row.quote.trim()));
+      expect(paraphrases, state).toHaveLength(0);
+    }
+  });
 });

@@ -99,7 +99,7 @@ describe('MeasureScreenView', () => {
   it('renders every fixture', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
-    expect(Object.keys(FIXTURES)).toHaveLength(15);
+    expect(Object.keys(FIXTURES)).toHaveLength(16);
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       for (const [name, vm] of Object.entries(FIXTURES)) {
@@ -179,6 +179,17 @@ describe('MeasureScreenView', () => {
     expect(screen.queryByTestId('measure.topic-0')).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Topics' })).toBeNull();
     expect(screen.getByTestId('measure.roll-call-0')).toBeTruthy();
+  });
+
+  it('the kind of a roll call is a tag, and a plain pass or fail reads in one form', () => {
+    draw(fixtures.measureVoteKinds);
+    expect(screen.getByText('Procedural vote')).not.toBeNull();
+    expect(screen.getAllByText('Lopsided vote')).toHaveLength(2);
+    expect(document.body.textContent).not.toContain('A vote on procedure');
+    expect(document.body.textContent.match(/Result: [^.]+\./gu)).toEqual([
+      'Result: Passed.',
+      'Result: Failed.',
+    ]);
   });
 
   it('listed', () => {

@@ -398,7 +398,9 @@ function hostOf(url: string): string | null {
   }
 }
 
-async function blockedHostsByState(ctx: RunContext): Promise<ReadonlyMap<string, Set<string>>> {
+export async function readBlockedHostsByState(
+  ctx: RunContext,
+): Promise<ReadonlyMap<string, Set<string>>> {
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
   const out = new Map<string, Set<string>>();
@@ -748,6 +750,95 @@ const LabelRefSchema = z.object({
   status: z.enum(['tagged', 'audited', 'withdrawn']),
 });
 
+/** One scope's body-level record activity data, keyed by roll-call source key for exact merging. */
+export type RecordActivityScope = {
+  readonly scope: string;
+  readonly bodies: readonly RecordBodyRef[];
+  readonly rollCallsByKey: ReadonlyMap<string, RecordActivityRollCall>;
+  readonly labels: readonly RecordActivityLabel[];
+};
+
+/**
+ * Reads one scope's record bodies, roll calls and measure labels, or null when absent/unreadable.
+ */
+export async function readRecordActivityScope(
+  ctx: RunContext,
+  scope: string,
+): Promise<RecordActivityScope | null> {
+  try {
+    const snapshot = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
+    if (snapshot === null) return null;
+    const scopeBodies = await loadStageRows(
+      ctx,
+      RECORDS_STAGE,
+      scope,
+      'record_bodies',
+      BodyRefSchema,
+      snapshot,
+    );
+    const scopeCalls = await loadStageRows(
+      ctx,
+      RECORDS_STAGE,
+      scope,
+      'roll_calls',
+      RollCallRefSchema,
+      snapshot,
+    );
+    const scopeLabels = await loadStageRows(
+      ctx,
+      RECORDS_STAGE,
+      scope,
+      'measure_labels',
+      LabelRefSchema,
+      snapshot,
+    );
+    if (scopeBodies === null || scopeCalls === null || scopeLabels === null) return null;
+    const rollCallsByKey = new Map<string, RecordActivityRollCall>();
+    for (const call of scopeCalls) {
+      rollCallsByKey.set(call.source_key, {
+        bodyKey: call.body_key,
+        date: call.vote_date,
+        measureKey: call.measure_key,
+      });
+    }
+    const labels: RecordActivityLabel[] = [];
+    for (const label of scopeLabels) {
+      labels.push({
+        measureKey: label.measure_key,
+        issueId: label.issue_id,
+        withdrawn: label.status === 'withdrawn',
+      });
+    }
+    return { scope, bodies: scopeBodies, rollCallsByKey, labels };
+  } catch (error) {
+    if (!(error instanceof StageFileInvalid)) throw error;
+    ctx.log.warn('bundle.record_activity_unreadable', { scope });
+    return null;
+  }
+}
+
+/** Merges one or more scopes' record activity into the exact shape `readRecordActivity` returns. */
+export function mergeRecordActivityScopes(
+  today: string,
+  scopes: readonly (RecordActivityScope | null)[],
+): RecordActivityRecords | null {
+  const present = scopes
+    .filter((entry): entry is RecordActivityScope => entry !== null)
+    .sort((a, b) => byteOrder(a.scope, b.scope));
+  if (present.length === 0) return null;
+  const bodies: RecordBodyRef[] = [];
+  const rollCalls = new Map<string, RecordActivityRollCall>();
+  const labels: RecordActivityLabel[] = [];
+  for (const entry of present) {
+    appendAll(bodies, entry.bodies);
+    for (const [key, value] of entry.rollCallsByKey) {
+      rollCalls.set(key, value);
+    }
+    appendAll(labels, entry.labels);
+  }
+  return { today, bodies, rollCalls: [...rollCalls.values()], labels };
+}
+
 /**
  * The record bodies, roll calls and measure labels of the newest complete records output of each
  * of `scopes`, as the body-level record count reads them (D-948), or null when no scope has one. A
@@ -758,62 +849,11 @@ export async function readRecordActivity(
   ctx: RunContext,
   scopes: readonly string[],
 ): Promise<RecordActivityRecords | null> {
-  const bodies: RecordBodyRef[] = [];
-  const rollCalls = new Map<string, RecordActivityRollCall>();
-  const labels: RecordActivityLabel[] = [];
-  let found = false;
+  const loaded: (RecordActivityScope | null)[] = [];
   for (const scope of [...new Set(scopes)].sort(byteOrder)) {
-    try {
-      const snapshot = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
-      if (snapshot === null) continue;
-      const scopeBodies = await loadStageRows(
-        ctx,
-        RECORDS_STAGE,
-        scope,
-        'record_bodies',
-        BodyRefSchema,
-        snapshot,
-      );
-      const scopeCalls = await loadStageRows(
-        ctx,
-        RECORDS_STAGE,
-        scope,
-        'roll_calls',
-        RollCallRefSchema,
-        snapshot,
-      );
-      const scopeLabels = await loadStageRows(
-        ctx,
-        RECORDS_STAGE,
-        scope,
-        'measure_labels',
-        LabelRefSchema,
-        snapshot,
-      );
-      if (scopeBodies === null || scopeCalls === null || scopeLabels === null) continue;
-      found = true;
-      appendAll(bodies, scopeBodies);
-      for (const call of scopeCalls) {
-        rollCalls.set(call.source_key, {
-          bodyKey: call.body_key,
-          date: call.vote_date,
-          measureKey: call.measure_key,
-        });
-      }
-      for (const label of scopeLabels) {
-        labels.push({
-          measureKey: label.measure_key,
-          issueId: label.issue_id,
-          withdrawn: label.status === 'withdrawn',
-        });
-      }
-    } catch (error) {
-      if (!(error instanceof StageFileInvalid)) throw error;
-      ctx.log.warn('bundle.record_activity_unreadable', { scope });
-    }
+    loaded.push(await readRecordActivityScope(ctx, scope));
   }
-  if (!found) return null;
-  return { today: ctx.today, bodies, rollCalls: [...rollCalls.values()], labels };
+  return mergeRecordActivityScopes(ctx.today, loaded);
 }
 
 /**
@@ -920,6 +960,81 @@ export async function readNation(
   }
 }
 
+/** Static reference lists and monthly flags shared across every state in a bundle run. */
+export type BundleStaticInputs = {
+  readonly boundarySources: readonly BoundarySource[];
+  readonly aiStopped: boolean;
+  readonly powerPhrases: readonly PowerPhrasesRow[];
+  readonly searchSynonyms: readonly SearchSynonymRow[];
+  readonly parties: PartiesFile;
+  readonly powers: readonly PowerIssues[];
+};
+
+/** Reads the lightweight static data files and monthly AI-stopped flag shared across all states. */
+export async function readBundleStaticInputs(ctx: RunContext): Promise<BundleStaticInputs> {
+  return {
+    boundarySources: await loadBoundarySources(),
+    aiStopped: (await readStopped(ctx.bucket, ledgerMonth(ctx.now))) !== null,
+    powerPhrases: await loadPowerPhrases(),
+    searchSynonyms: await loadSearchSynonyms(),
+    parties: await loadParties(),
+    powers: (await loadPowers()).map((power) => ({ id: power.id, issues: power.issues })),
+  };
+}
+
+/** National tables (`zip_centroids`, `given_name_aliases`, Census listing website counts). */
+export type BundleNationalTables = {
+  readonly zipCentroids: readonly BZipCentroid[];
+  readonly zipMeta: StageMeta | null;
+  readonly givenNameAliases: readonly BGivenNameAlias[];
+  readonly givenNameMeta: StageMeta | null;
+  readonly listingWebsites: ReadonlyMap<string, number>;
+};
+
+/** Reads the national `US` stage tables and Census listing website counts for `editions`. */
+export async function readBundleNationalTables(
+  ctx: RunContext,
+  editions: ReadonlySet<string>,
+): Promise<BundleNationalTables> {
+  const zip = await stageReader(ctx, 's01-base', 'US');
+  const given = await stageReader(ctx, 's09-people', 'US');
+  return {
+    zipCentroids: await zip.rows('zip_centroids', BZipCentroidSchema),
+    zipMeta: zip.meta,
+    givenNameAliases: await given.rows('given_name_aliases', BGivenNameAliasSchema),
+    givenNameMeta: given.meta,
+    listingWebsites: await listingWebsites(ctx, editions),
+  };
+}
+
+/** Result of loading a single state's stage outputs for streaming bundle assembly. */
+export type ReadOneStateResult = {
+  readonly state: string;
+  readonly failure: StageFailure | null;
+  readonly input: StateInputs | null;
+  readonly held: readonly StageFileHeld[];
+};
+
+/**
+ * Loads one state's complete stage outputs, or returns `input: null` when stage 1 has no complete
+ * output or a core stage file failed validation (`held` records diagnostics).
+ */
+export async function readOneState(
+  ctx: RunContext,
+  state: string,
+  blocked: ReadonlySet<string>,
+): Promise<ReadOneStateResult> {
+  const [failure, meta] = await Promise.all([
+    newestFailure(ctx, 's01-base', state),
+    verifiedStageMeta(ctx.bucket, 's01-base', state),
+  ]);
+  if (meta === null) {
+    return { state, failure, input: null, held: [] };
+  }
+  const res = await readState(ctx, state, meta, failure, blocked);
+  return { state, failure, input: res.input, held: res.held };
+}
+
 /**
  * The bundle's inputs for `states`: each state with a complete stage 1 output is read whole (a
  * missing output of a later stage reads as empty lists); a state with only a stage 1 failure
@@ -929,22 +1044,14 @@ export async function readInputs(
   ctx: RunContext,
   states: readonly string[],
 ): Promise<BundleInputs> {
-  const blocked = await blockedHostsByState(ctx);
+  const blocked = await readBlockedHostsByState(ctx);
   const read: StateInputs[] = [];
   const missing: { state: string; failure: StageFailure }[] = [];
   const heldStageFiles: StageFileHeld[] = [];
   const editions = new Set<string>();
-  const snapshots = await readInBatches([...new Set(states)].sort(byteOrder), async (state) => {
-    const [failure, meta] = await Promise.all([
-      newestFailure(ctx, 's01-base', state),
-      verifiedStageMeta(ctx.bucket, 's01-base', state),
-    ]);
-    if (meta === null) {
-      return { state, failure, input: null, held: [] as readonly StageFileHeld[] };
-    }
-    const res = await readState(ctx, state, meta, failure, blocked.get(state) ?? new Set());
-    return { state, failure, input: res.input, held: res.held };
-  });
+  const snapshots = await readInBatches([...new Set(states)].sort(byteOrder), (state) =>
+    readOneState(ctx, state, blocked.get(state) ?? new Set()),
+  );
   for (const { state, failure, input, held } of snapshots) {
     heldStageFiles.push(...held);
     if (input === null) {
@@ -959,24 +1066,24 @@ export async function readInputs(
     }
     read.push(input);
   }
-  const zip = await stageReader(ctx, 's01-base', 'US');
-  const given = await stageReader(ctx, 's09-people', 'US');
+  const national = await readBundleNationalTables(ctx, editions);
   const nation = await readNation(ctx, (entry) => heldStageFiles.push(entry));
+  const staticInputs = await readBundleStaticInputs(ctx);
   return {
     states: read,
     missing,
-    zipCentroids: await zip.rows('zip_centroids', BZipCentroidSchema),
-    zipMeta: zip.meta,
-    givenNameAliases: await given.rows('given_name_aliases', BGivenNameAliasSchema),
-    givenNameMeta: given.meta,
-    listingWebsites: await listingWebsites(ctx, editions),
-    boundarySources: await loadBoundarySources(),
-    aiStopped: (await readStopped(ctx.bucket, ledgerMonth(ctx.now))) !== null,
-    powerPhrases: await loadPowerPhrases(),
-    searchSynonyms: await loadSearchSynonyms(),
-    parties: await loadParties(),
+    zipCentroids: national.zipCentroids,
+    zipMeta: national.zipMeta,
+    givenNameAliases: national.givenNameAliases,
+    givenNameMeta: national.givenNameMeta,
+    listingWebsites: national.listingWebsites,
+    boundarySources: staticInputs.boundarySources,
+    aiStopped: staticInputs.aiStopped,
+    powerPhrases: staticInputs.powerPhrases,
+    searchSynonyms: staticInputs.searchSynonyms,
+    parties: staticInputs.parties,
     nation,
-    powers: (await loadPowers()).map((power) => ({ id: power.id, issues: power.issues })),
+    powers: staticInputs.powers,
     records: await readRecordActivity(ctx, [NATION, ...read.map((state) => state.state)]),
     ...(heldStageFiles.length > 0 ? { heldStageFiles } : {}),
   };

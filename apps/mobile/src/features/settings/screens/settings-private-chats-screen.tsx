@@ -5,6 +5,12 @@ import { PlacesPart } from '@/features/sealed';
 import { SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsPrivateChatsViewModel } from '@/features/settings/view-models/settings-private-chats.types';
+import { useSettingsPrivateChatsViewModel } from '@/features/settings/view-models/use-settings-private-chats-view-model';
+
+/** SCR-settings-private-chats, connected. */
+export function SettingsPrivateChatsScreen(): JSX.Element {
+  return <SettingsPrivateChatsScreenView vm={useSettingsPrivateChatsViewModel()} />;
+}
 
 /** The settings page of private chats. No address leads to it while they are not open. */
 export function SettingsPrivateChatsScreenView({

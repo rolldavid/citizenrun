@@ -451,4 +451,117 @@ describe('ny-onondaga-petitions adapter (CR-31)', () => {
       adapter.fetch({ run, parse: buildParseContext(), previous: null }),
     ).rejects.toThrow(FilingFetchError);
   });
+
+  it('skips Petition Standard Report furniture/slugs and parses tabular Objection Report rows without emitting objectors or party committees as civic rows', () => {
+    const standardSummaryPage: PositionedPdfItem[] = [
+      ...pdfLine(711, [
+        [18, 'Onondaga County Board of Elections'],
+        [562, 'Page 1'],
+      ]),
+      ...pdfLine(695, [
+        [18, 'Petition Standard Report'],
+        [509, '5/26/2026 5:05 PM'],
+      ]),
+      ...pdfLine(668, [
+        [18, 'Petition ID'],
+        [90, 'Petition Name'],
+        [306, 'Disposition'],
+        [378, 'Type'],
+        [421, 'Filed Date'],
+        [478, 'Party'],
+      ]),
+      ...pdfLine(649, [
+        [18, '26-000509'],
+        [90, 'DEW_TOWN SUPERVISOR_MERCER_DEM'],
+        [306, 'VALID'],
+        [378, 'CNOM'],
+        [421, '03/18/2026'],
+        [478, 'DEM'],
+      ]),
+      ...pdfLine(40, [[18, 'User ID: SAMPLE\\clerk01']]),
+    ];
+    const summaryParsed = parseOnondagaPetitionPdfPages([standardSummaryPage], {
+      county: 'Onondaga',
+      cycle: 2026,
+      edition: 'valid_petition',
+      sourceUrl: 'https://onondaga.gov/elections/wp-content/uploads/2026/05/052626-Filing.pdf',
+    });
+    expect(summaryParsed.rows).toEqual([]);
+
+    const objectionPage: PositionedPdfItem[] = [
+      ...pdfLine(546, [
+        [53, 'Petition ID Petition Party'],
+        [142, 'Candidate Name'],
+        [194, 'Objector Name'],
+        [246, 'Candidate Status'],
+        [297, 'Office Type Office Description'],
+        [400, 'Signatures Req.'],
+        [452, 'General File Date'],
+      ]),
+      ...pdfLine(531, [
+        [53, '26-000631 DEM'],
+        [142, 'ALEX MERCER'],
+        [194, 'TAYLOR OBJECTOR'],
+        [246, 'VALID'],
+        [297, 'COUNTY LEGISLATURE'],
+        [349, 'COUNTY LEGISLATIVE DISTRICT 11'],
+        [431, '320'],
+        [459, '4/9/2026 FILED'],
+        [556, '4/15/2026 NOT SUSTAINED'],
+      ]),
+      ...pdfLine(516, [
+        [53, '26-000632 DEM'],
+        [142, 'JORDAN VANCE TAYLOR OBJECTOR'],
+        [246, 'INVALID'],
+        [297, 'TOWN JUSTICE'],
+        [349, 'TOWN JUSTICE 103'],
+        [459, '4/9/2026 FILED'],
+      ]),
+      ...pdfLine(500, [
+        [53, '26-000601 REP'],
+        [142, 'CASEY QUINN'],
+        [194, 'MORGAN OBJECTOR'],
+        [246, 'VALID'],
+        [297, 'COUNTY COMMITTEE'],
+        [349, 'Pompey/000/001-CC-Republican'],
+        [437, '18'],
+        [459, '4/6/2026 FILED'],
+      ]),
+    ];
+
+    const objParsed = parseOnondagaPetitionPdfPages([objectionPage], {
+      county: 'Onondaga',
+      cycle: 2026,
+      edition: 'objection',
+      sourceUrl: 'https://onondaga.gov/elections/wp-content/uploads/2026/05/OBJECTIONREPORT.pdf',
+    });
+    expect(objParsed.civic).toHaveLength(2);
+    expect(objParsed.partyCommittee).toHaveLength(1);
+    expect(objParsed.civic[0]).toMatchObject({
+      petitionId: '26-000631',
+      petitionPartyCode: 'DEM',
+      candidateName: 'ALEX MERCER',
+      officeText: 'COUNTY LEGISLATIVE DISTRICT 11',
+      signaturesRequired: 320,
+      candidateStatus: 'valid',
+      objectionDisposition: 'not_sustained',
+      filedAt: '2026-04-09',
+    });
+    expect(objParsed.civic[1]).toMatchObject({
+      candidateName: 'JORDAN VANCE',
+      officeText: 'TOWN JUSTICE',
+      signaturesRequired: 103,
+      candidateStatus: 'invalid',
+    });
+
+    const snap = Buffer.from(
+      JSON.stringify({ version: 1, cycle: 2026, electionDate: '2026-06-23', rows: objParsed.rows }),
+      'utf8',
+    );
+    const finalRes = parseNyOnondagaPetitions(snap, buildParseContext());
+    expect(finalRes.errors).toBe(0);
+    expect(finalRes.rows).toHaveLength(2);
+    expect(finalRes.withheld).toBe(1);
+    expectNoPersonalData(finalRes.rows);
+  });
 });

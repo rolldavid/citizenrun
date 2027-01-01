@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react
 import type { ComponentProps, ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { loadSealedParts } from '@/features/sealed';
-import { sealedFixtures } from '@/features/sealed/fixtures';
+import { loadSealedParts, loadUnlockParts } from '@/features/sealed';
+import { keepCardFixtures, lockedChatsFixtures, sealedFixtures } from '@/features/sealed/fixtures';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 
@@ -21,6 +21,7 @@ import type { ThreadReady, ThreadViewModel } from '../view-models/thread.types';
 import { InboxScreenView } from './inbox-screen';
 import { RoomScreenView } from './room-screen';
 import { ThreadScreenView } from './thread-screen';
+import { KeepCardPreview, LockedChatsPreview } from './unlock-preview';
 
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
@@ -74,7 +75,7 @@ const thread = (vm: ThreadViewModel, more: Partial<ThreadReady> = {}): ReactElem
 );
 
 beforeAll(async () => {
-  await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts()]);
+  await Promise.all([loadChatParts(), loadInboxParts(), loadSealedParts(), loadUnlockParts()]);
 });
 
 describe('a private chat of two', () => {
@@ -236,11 +237,35 @@ describe('a private chat of two', () => {
     expect(items).toContain('Delete conversation');
   });
 
+  it('opens the chats from an open one, says that it is at it, and what went wrong', async () => {
+    const onOpen = vi.fn();
+    const shutBar = async (
+      state: 'resting' | 'opening' | 'failed',
+      more: Partial<ThreadReady> = {},
+    ) => {
+      const seal = sealedFixtures.sealIn({ shut: { reason: 'locked', state, onOpen } });
+      await draw(thread(threads.threadSealedLocked, { seal, ...more }));
+      return screen.getByTestId('messages.composer-closed').textContent;
+    };
+    const { messages } = threadData(threads.threadSealedLocked);
+    expect(await shutBar('resting', { messages: { ...messages, items: [] } })).toBe(
+      'Your chats are locked',
+    );
+    // Over it stand texts from before, which anybody can see are not locked.
+    expect(await shutBar('resting')).toBe('');
+    expect(screen.getByTestId('messages.unlock').textContent).toBe('Open my chats');
+    fireEvent.click(screen.getByTestId('messages.unlock'));
+    expect(onOpen).toHaveBeenCalledOnce();
+    await shutBar('opening');
+    expect(screen.getByTestId('messages.unlock').getAttribute('aria-busy')).toBe('true');
+    expect(await shutBar('failed')).toContain('Something went wrong. Try again.');
+  });
+
   it('gives way to a line where this device cannot take part', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedNotLinked} />);
     expect(screen.queryByTestId('messages.composer')).toBeNull();
     expect(text()).toContain("Your earlier chats can't be opened here.");
-    expect(screen.getByTestId('messages.sync').textContent).toBe('Start fresh');
+    expect(screen.getByTestId('messages.sync').textContent).toBe('Start over');
     await draw(<ThreadScreenView vm={threads.threadSealedStopped} />);
     expect(text()).toContain("Something is wrong with Dana Okafor's account. Ask them in person.");
     await draw(<ThreadScreenView vm={threads.threadSealedNotInChat} />);
@@ -374,31 +399,50 @@ describe('the list of chats', () => {
     ['sync', inboxes.inboxSealSync],
     ['added', inboxes.inboxSealAdded],
     ['replaced', inboxes.inboxSealReplaced],
-    ['recovery', inboxes.inboxSealRecovery, 'unlock.card'],
-  ])('has one line at a time for %s', async (_name, vm, id = 'sealed.card') => {
+    ['twoLists', inboxes.inboxSealTwoLists],
+  ])('has one line at a time for %s', async (_name, vm) => {
     await draw(<InboxScreenView vm={vm} />);
-    expect(screen.getAllByTestId(id)).toHaveLength(1);
+    expect(screen.getAllByTestId('sealed.card')).toHaveLength(1);
+  });
+
+  it('reminds of the passkey in the same place', async () => {
+    await draw(<KeepCardPreview vm={keepCardFixtures.keepChats} list={inboxes.inboxReady} />);
+    expect(screen.getAllByTestId('unlock.card')).toHaveLength(1);
+    expect(screen.queryByTestId('sealed.card')).toBeNull();
+    expect(text()).toContain("Don't lose your chats");
+  });
+
+  it('has the locked chats in the place of the rows, and nowhere that there are none', async () => {
+    await draw(
+      <LockedChatsPreview vm={lockedChatsFixtures.lockedChats} list={inboxes.inboxEmpty} />,
+    );
+    expect(screen.getByTestId('unlock.open')).toBeTruthy();
+    expect(text()).not.toMatch(/No chats/i);
+  });
+
+  it('says once that messages are missing', async () => {
+    await draw(<InboxScreenView vm={inboxes.inboxSealMissing} />);
+    expect(screen.getByTestId('messages.missing').textContent).toContain(
+      'Some of your messages may be missing.',
+    );
   });
 
   it('names no other device while none can be connected', async () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealSync} />);
     const card = screen.getByTestId('sealed.card').textContent;
     expect(card).toContain("Your earlier chats can't be opened here.");
-    expect(card).toContain('Start fresh');
+    expect(card).toContain('Start over');
     expect(text()).not.toMatch(/other device|Sync/);
   });
 
   it('says that the chats are on their way, and never that there are none', async () => {
     await draw(<InboxScreenView vm={inboxes.inboxSealArriving} />);
-    expect(screen.getByTestId('messages.arriving').textContent).toBe(
-      'Getting your chats from your other device',
-    );
+    expect(screen.getByTestId('messages.arriving').textContent).toBe('Getting your chats');
     await draw(<InboxScreenView vm={inboxes.inboxSealArrivingFirst} />);
-    expect(text()).toContain('Getting your chats from your other device');
+    expect(text()).toContain('Getting your chats');
     expect(text()).not.toMatch(/No chats/i);
-    // A line on the way, and no other way on beside writing to somebody.
     expect(screen.queryByTestId('messages.empty-explore')).toBeNull();
-    expect(screen.getByTestId('messages.empty-new')).toBeTruthy();
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     expect(screen.queryByRole('heading', { name: /Getting your chats/ })).toBeNull();
   });
 

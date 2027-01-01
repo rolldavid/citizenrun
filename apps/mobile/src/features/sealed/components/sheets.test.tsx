@@ -157,11 +157,14 @@ describe('DetailsSheet', () => {
   });
 });
 
-describe('starting fresh', () => {
-  it('puts staying first', async () => {
+describe('starting over', () => {
+  it('asks one question, and puts staying first', async () => {
     const onFresh = vi.fn();
     const onClose = vi.fn();
     await draw(<FreshSheet vm={{ ...fixtures.fresh.asked, onFresh, onClose }} />);
+    expect(text()).toContain('Start over without your old chats?');
+    expect(screen.getByTestId('sealed.fresh-back').textContent).toBe('Cancel');
+    expect(screen.getByTestId('sealed.fresh').textContent).toBe('Start over');
     const follows = screen
       .getByTestId('sealed.fresh-back')
       .compareDocumentPosition(screen.getByTestId('sealed.fresh'));
@@ -284,9 +287,18 @@ describe('PlacesPage', () => {
     cleanup();
     await draw(pageOf('placesLeavingUnkept', { leaving }));
     expect(text()).toContain("Don't lose your chats");
+    expect(text()).toContain("They can't be brought back.");
     press('sealed.keep-chats');
     expect(onKeep).toHaveBeenCalledTimes(1);
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('says what is lost where nothing can keep the chats, and leaves two answers', async () => {
+    const leaving = { ...must(dataOf('placesLeavingLost').leaving) };
+    await draw(pageOf('placesLeavingLost', { leaving }));
+    expect(screen.getByTestId('sealed.leave-dialog').textContent).toBe(
+      "Remove private chats from this browser?They can't be brought back.CancelRemove",
+    );
   });
 
   it.each([
@@ -404,7 +416,7 @@ describe('a new place, on the others', () => {
 
 describe('the small parts', () => {
   const cards = Object.values(fixtures.over).flatMap(({ card }) =>
-    card === null || card.kind === 'added' ? [] : [card],
+    card === null || ['added', 'replaced', 'twoLists'].includes(card.kind) ? [] : [card],
   );
 
   it.each(cards)('the line $kind leads on and goes', async (card) => {
@@ -415,6 +427,39 @@ describe('the small parts', () => {
     for (const button of buttons) fireEvent.click(button);
     expect(onGo).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['replaced', "Your chats can't be updated right now.", 'Try again'],
+    ['twoLists', 'Some people may not be able to write to you.', 'Open Account'],
+  ] as const)(
+    'has what may help first for %s, and starting over under it',
+    async (kind, line, go) => {
+      const card = { isBusy: false, onGo: vi.fn(), onStartOver: vi.fn(), onClose: vi.fn() };
+      await draw(<ChatsCardRow card={{ kind, ...card }} />);
+      expect(text()).toContain(line);
+      expect(text()).not.toMatch(/wrong with your account/);
+      const names = within(document.body)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label') ?? button.textContent);
+      expect(names).toEqual([go, 'Close', 'Start over']);
+      press('sealed.card-go');
+      expect(card.onGo).toHaveBeenCalledOnce();
+      expect(card.onStartOver).not.toHaveBeenCalled();
+      press('unlock.start-over');
+      expect(card.onStartOver).toHaveBeenCalledOnce();
+      press('sealed.card-close');
+      expect(card.onClose).toHaveBeenCalledOnce();
+    },
+  );
+
+  it('gives nothing up while the chats are asked for anew', async () => {
+    const onStartOver = vi.fn();
+    const asks = { onGo: vi.fn(), onStartOver, onClose: vi.fn() };
+    await draw(<ChatsCardRow card={{ kind: 'replaced', isBusy: true, ...asks }} />);
+    expect(screen.getByTestId('sealed.card-go').getAttribute('aria-busy')).toBe('true');
+    press('unlock.start-over');
+    expect(onStartOver).not.toHaveBeenCalled();
   });
 
   it('asks before a program is saved, by the name it really has', async () => {
@@ -444,6 +489,18 @@ describe('the small parts', () => {
     expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 0, 0]);
     press('sealed.keep-leave');
     expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([1, 1, 0]);
+  });
+
+  it('offers to stay instead where no passkey keeps them here', async () => {
+    const [onKeep, onLeave, onClose] = [vi.fn(), vi.fn(), vi.fn()];
+    const asked = { open: true, before: 'signOut', onClose, onKeep, onLeave } as const;
+    await draw(<KeepChatsDialog {...asked} cannot="cannotHere" />);
+    expect(screen.getByRole('alert').textContent).toBe(
+      "Passkeys don't work for private chats here. Try somewhere else.",
+    );
+    expect(screen.queryByTestId('sealed.keep-chats')).toBeNull();
+    press('sealed.keep-cancel');
+    expect([onKeep, onLeave, onClose].map((call) => call.mock.calls.length)).toEqual([0, 0, 1]);
   });
 
   it('says how far the file of an export is', async () => {

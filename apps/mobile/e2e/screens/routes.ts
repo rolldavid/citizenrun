@@ -3979,6 +3979,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-settings-keep-sign-out',
+    path: '/dev/screens/settings/settingsKeepSignOut',
+    auth: 'none',
+  },
+  {
+    id: 'settings-settings-keep-remove',
+    path: '/dev/screens/settings/settingsKeepRemove',
+    auth: 'none',
+  },
+  {
     id: 'settings-settings-support',
     path: '/dev/screens/settings/settingsSupport',
     auth: 'none',
@@ -4232,6 +4242,17 @@ export const SCREENS: ScreenEntry[] = [
     prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
   },
   {
+    id: 'settings-account-with-passkey',
+    path: '/dev/screens/settings-account/accountWithPasskey',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
+  },
+  {
+    id: 'settings-account-keep-first',
+    path: '/dev/screens/settings-account/accountKeepFirst',
+    auth: 'none',
+  },
+  {
     id: 'settings-account-logout-all-dialog',
     path: '/dev/screens/settings-account/accountWithEmail',
     auth: 'none',
@@ -4335,6 +4356,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-private-chats-places-leaving-unkept',
     path: '/dev/screens/settings-private-chats/placesLeavingUnkept',
+    auth: 'none',
+  },
+  {
+    id: 'settings-private-chats-places-leaving-lost',
+    path: '/dev/screens/settings-private-chats/placesLeavingLost',
     auth: 'none',
   },
   {
@@ -5963,6 +5989,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-votes-record-votes-older',
+    path: '/dev/screens/c-slug-record-votes/recordVotesOlder',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-votes-record-votes-kinds',
+    path: '/dev/screens/c-slug-record-votes/recordVotesKinds',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-votes-record-votes-logged-out',
     path: '/dev/screens/c-slug-record-votes/recordVotesLoggedOut',
     auth: 'none',
@@ -6147,6 +6183,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'measures-slug-measure-listed',
     path: '/dev/screens/measures-slug/measureListed',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-vote-kinds',
+    path: '/dev/screens/measures-slug/measureVoteKinds',
     auth: 'none',
   },
   {
@@ -7753,6 +7794,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-inbox-seal-two-lists',
+    path: '/dev/screens/messages/inboxSealTwoLists',
+    auth: 'none',
+  },
+  {
     id: 'messages-inbox-seal-arriving',
     path: '/dev/screens/messages/inboxSealArriving',
     auth: 'none',
@@ -7763,8 +7809,8 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'messages-inbox-seal-recovery',
-    path: '/dev/screens/messages/inboxSealRecovery',
+    id: 'messages-inbox-seal-missing',
+    path: '/dev/screens/messages/inboxSealMissing',
     auth: 'none',
   },
   { id: 'messages-inbox-fresh', path: '/dev/screens/messages/inboxFresh', auth: 'none' },
@@ -8311,6 +8357,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'chats-encrypted-cannot-this',
+    path: '/dev/screens/chats-encrypted/askCannotThis',
+    auth: 'none',
+  },
+  {
+    id: 'chats-encrypted-cannot-here',
+    path: '/dev/screens/chats-encrypted/askCannotHere',
+    auth: 'none',
+  },
+  {
     id: 'chats-encrypted-long-name',
     path: '/dev/screens/chats-encrypted/askLongName',
     auth: 'none',
@@ -8348,6 +8404,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'chats-locked-failed',
     path: '/dev/screens/chats-locked/lockedFailed',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-cannot-this',
+    path: '/dev/screens/chats-locked/lockedCannotThis',
+    auth: 'none',
+  },
+  {
+    id: 'chats-locked-cannot-here',
+    path: '/dev/screens/chats-locked/lockedCannotHere',
     auth: 'none',
   },
   {
@@ -8499,6 +8565,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-id-thread-sealed-not-linked',
     path: '/dev/screens/messages-id/threadSealedNotLinked',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sealed-locked',
+    path: '/dev/screens/messages-id/threadSealedLocked',
     auth: 'none',
   },
   {
