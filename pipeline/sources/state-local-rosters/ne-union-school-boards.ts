@@ -16,6 +16,13 @@
 //   addresses, emails, and private phone numbers in memory (including RSU 40 ME).
 import { load } from 'cheerio';
 import { z } from 'zod';
+import {
+  DEFAULT_NAME_LEXICON,
+  NAME_SUFFIXES,
+  NON_PERSON_WORDS,
+  PERSON_REJECT_WORDS,
+  normalizeNameToken,
+} from '../../crawlers/parsers/bodies/winner-key-names.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   cleanRows,
@@ -539,6 +546,53 @@ const EXCLUDED_MEMBER_RE =
 const STREET_ADDR_RE =
   /\b\d{1,5}\s+[A-Za-z0-9 .'-]+\s+(?:St(?:reet)?|Rd|Road|Ave(?:nue)?|Ln|Lane|Dr(?:ive)?|Way|Ct|Court|Blvd|Hwy|Route|Rte|Circle|Cir|Hill|Pond|Loop)\b.*$/iu;
 
+const EXTRA_SCHOOL_BOARD_REJECT_WORDS: ReadonlySet<string> = new Set([
+  'card',
+  'negotiations',
+  'reference',
+  'session',
+]);
+
+/**
+ * Checks that a parsed school board candidate looks like a real person name rather than a website
+ * navigation or policy line, without requiring strict given+surname co-occurrence.
+ */
+function passesNeSchoolBoardNameRule(fullName: string): boolean {
+  const rawTokens = fullName
+    .split(/\s+/u)
+    .map((part) => normalizeNameToken(part))
+    .filter((token) => token.length > 0);
+  if (rawTokens.length < 2) return false;
+
+  let end = rawTokens.length - 1;
+  while (end > 0 && NAME_SUFFIXES.has(rawTokens[end] ?? '')) {
+    end -= 1;
+  }
+  const tokens = rawTokens.slice(0, end + 1);
+  if (tokens.length < 2) return false;
+
+  let nonPersonCount = 0;
+  for (const token of tokens) {
+    if (PERSON_REJECT_WORDS.has(token) || EXTRA_SCHOOL_BOARD_REJECT_WORDS.has(token)) {
+      return false;
+    }
+    if (NON_PERSON_WORDS.has(token)) {
+      nonPersonCount += 1;
+    }
+  }
+  if (nonPersonCount >= 2) return false;
+
+  const first = tokens[0] ?? '';
+  const second = tokens[1] ?? '';
+  const last = tokens.at(-1) ?? '';
+  return (
+    DEFAULT_NAME_LEXICON.givenNames.has(first) ||
+    (tokens.length >= 3 && DEFAULT_NAME_LEXICON.givenNames.has(second)) ||
+    first.length <= 2 ||
+    DEFAULT_NAME_LEXICON.surnames.has(last)
+  );
+}
+
 /** Removes invisible soft hyphens/zero-width characters and repairs split years like `202 8`. */
 export function cleanNeSchoolText(raw: string): string {
   return words(
@@ -668,6 +722,9 @@ export function parseNeUnionSchoolBoardHtml(
       }
       return;
     }
+    if (!passesNeSchoolBoardNameRule(holder.full)) {
+      return;
+    }
     const key = holder.full.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
@@ -727,6 +784,10 @@ export function parseNeUnionSchoolBoardHtml(
     }
 
     pushName(line);
+  }
+
+  if (spec.seatsSeen !== null && rows.length > spec.seatsSeen) {
+    return { rows: [], unread };
   }
 
   return { rows, unread };
