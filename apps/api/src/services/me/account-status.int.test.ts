@@ -3,7 +3,7 @@ import { insertUser } from '@citizenrun/db/testing';
 import { LEGAL_VERSIONS } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { signIn } from '../../testing/auth.ts';
+import { confirmAs, signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestResponse } from '../../testing/request.ts';
@@ -87,6 +87,7 @@ describe('account status', () => {
   it('DELETE moves an active account to deleting', async () => {
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'bearer', { authenticatedAt: now() });
+    await confirmAs(testApp.deps.db, auth, 'account');
     expect((await testApp.request.delete('/v1/me', { auth })).status).toBe(202);
     const row = await userRow(user.id);
     expect(row.status).toBe('deleting');
@@ -101,6 +102,7 @@ describe('account status', () => {
       suspendedReason: 'spam',
     });
     const auth = await signIn(testApp.deps.db, user, 'bearer', { authenticatedAt: now() });
+    await confirmAs(testApp.deps.db, auth, 'account');
     expect((await testApp.request.delete('/v1/me', { auth })).status).toBe(202);
     const row = await userRow(user.id);
     expect(row.status).toBe('deleting');
@@ -126,6 +128,7 @@ describe('account status', () => {
   it('deleting is final: sign-in is refused', async () => {
     const user = await insertUser(testApp.deps.db, { email: 'fixture-final@example.test' });
     const auth = await signIn(testApp.deps.db, user, 'bearer', { authenticatedAt: now() });
+    await confirmAs(testApp.deps.db, auth, 'account');
     expect((await testApp.request.delete('/v1/me', { auth })).status).toBe(202);
     const refused = await emailSignIn('fixture-final@example.test');
     expect(refused.status).toBe(403);

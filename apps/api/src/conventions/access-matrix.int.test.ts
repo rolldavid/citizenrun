@@ -34,6 +34,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 // The writes a suspended account may still make (L-suspension) that exist so far.
 const ALLOW_WHEN_SUSPENDED = [
   'appleSignInHandoff',
+  'cancelWayIn',
   'createRestoreKey',
   'deleteMe',
   'logout',
@@ -47,6 +48,7 @@ const ALLOW_WHEN_SUSPENDED = [
   'signInWithGoogle',
   'signInWithPasskey',
   'signUpWithPasskey',
+  'startEmailSignIn',
   'startPasskey',
   'updateNotificationSettings',
   'verifyEmailSignIn',

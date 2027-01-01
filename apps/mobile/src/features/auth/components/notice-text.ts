@@ -1,6 +1,7 @@
 import type { ErrorCode } from '@citizenrun/shared';
 
 import type { SignInViewModel } from '@/features/auth/view-models/sign-in.types';
+import { dayAfter } from '@/lib/day-after';
 
 import type { AuthT } from './auth-translation';
 
@@ -8,10 +9,19 @@ import type { AuthT } from './auth-translation';
 export type SignInNoticeText = { kind: 'error' | 'info'; text: string };
 
 /**
- * The sentence of an error code. The one code whose sentence holds a date cannot arise while
- * signing in, and reads the generic sentence here.
+ * The sentence of an error code. One whose sentence names a day reads the generic one where the
+ * refusal came without its wait, or cannot arise while signing in.
  */
-export function errorSentence(code: ErrorCode, t: AuthT): string {
+export function errorSentence(
+  code: ErrorCode,
+  t: AuthT,
+  after: { seconds: number | null; locale: string } | null = null,
+): string {
+  if (code === 'way_in_too_new' || code === 'way_in_waiting') {
+    return after === null || after.seconds === null
+      ? t('errors:generic')
+      : t(`errors:${code}`, { date: dayAfter(after.seconds, after.locale) });
+  }
   return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
 }
 
@@ -19,8 +29,9 @@ export function errorSentence(code: ErrorCode, t: AuthT): string {
 export function signInNoticeText(
   notice: NonNullable<SignInViewModel['notice']>,
   t: AuthT,
+  locale: string,
 ): SignInNoticeText {
-  const { code } = notice;
+  const { code, retryAfterSeconds: seconds } = notice;
   if (code === 'provider_unavailable') {
     return { kind: 'error', text: t('common:device.auth.providerUnavailable') };
   }
@@ -31,5 +42,5 @@ export function signInNoticeText(
   if (code === 'generic') {
     return { kind: 'error', text: t('errors:generic') };
   }
-  return { kind: 'error', text: errorSentence(code, t) };
+  return { kind: 'error', text: errorSentence(code, t, { seconds, locale }) };
 }

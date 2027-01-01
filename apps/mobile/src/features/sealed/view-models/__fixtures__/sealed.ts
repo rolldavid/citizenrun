@@ -4,18 +4,18 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
 
 import type {
-  AddViewModel,
-  ChatSeal,
-  ChatsSeal,
-  DetailsViewModel,
-  DevicesReady,
-  OwnDevice,
-  OwnExport,
-  SyncViewModel,
-} from '../sealed.types';
+  NewPlace,
+  OwnPasskey,
+  OwnPlace,
+  PlacesReady,
+  RemovingPlace,
+  ScanViewModel,
+  StillYours,
+} from '../places.types';
+import type { ChatSeal, ChatsSeal, DetailsViewModel, FreshStart, OwnExport } from '../sealed.types';
 
-// Every state of private chats, with invented people, numbers and codes. `sealIn` and `sealOver` go
-// into the fixtures of the chats; the rest is the settings page's own.
+// Every state of private chats, with invented people, numbers and codes. `sealIn` and `over` go into
+// the fixtures of the chats; the rest is the settings page's own.
 
 const CODE = encodeQr(`example:${'a-code-that-links-nothing-'.repeat(5)}`);
 const GROUPS = '31416 27183 16180 14142 17320 22360 26457 30000 33166 36055 41231 43588'.split(' ');
@@ -79,166 +79,254 @@ export function sealIn(fields: Partial<ChatSeal> = {}): ChatSeal {
   return { ...SEAL, ...fields };
 }
 
-const ASKED = { kind: 'person', name: 'Dana Okafor' } as const;
+const REPORTED = { kind: 'person', name: 'Dana Okafor' } as const;
 
 export const reports = {
-  person: { ...SEAL.report, target: ASKED },
-  sending: { ...SEAL.report, target: ASKED, status: 'sending' },
-  failed: { ...SEAL.report, target: ASKED, status: 'error' },
+  person: { ...SEAL.report, target: REPORTED },
+  sending: { ...SEAL.report, target: REPORTED, status: 'sending' },
+  failed: { ...SEAL.report, target: REPORTED, status: 'error' },
   group: { ...SEAL.report, target: { kind: 'group', name: 'Neighbors for Cedar Bend' } },
 } satisfies Record<string, ChatSeal['report']>;
 
-const SYNC: SyncViewModel = {
+const FRESH: FreshStart = {
   open: true,
-  step: { kind: 'code', code: CODE },
-  problem: null,
-  onPasskey: null,
-  onNoOther: noop,
+  isBusy: false,
+  isHere: false,
+  isBroken: false,
   onFresh: noop,
-  onBack: noop,
   onClose: noop,
 };
 
-export const sync = {
-  code: SYNC,
-  codePasskey: { ...SYNC, onPasskey: noop },
-  codeMaking: { ...SYNC, step: { kind: 'code', code: null } },
-  refused: { ...SYNC, problem: 'refused' },
-  broken: { ...SYNC, problem: 'broken' },
-  connected: { ...SYNC, step: { kind: 'connected' } },
-  fresh: { ...SYNC, step: { kind: 'fresh', busy: false, isHere: false } },
-  freshBusy: { ...SYNC, step: { kind: 'fresh', busy: true, isHere: false } },
-} satisfies Record<string, SyncViewModel>;
+export const fresh = {
+  asked: FRESH,
+  busy: { ...FRESH, isBusy: true },
+  broken: { ...FRESH, isBroken: true },
+  here: { ...FRESH, isHere: true },
+} satisfies Record<string, FreshStart>;
+
+const LAPTOP: OwnPlace = {
+  id: 'a-browser',
+  name: { kind: 'browser', name: 'Chrome on a Mac' },
+  addedAt: '2026-05-04T10:00:00.000Z',
+  usedAt: '2026-11-16T15:00:00.000Z',
+  isThis: false,
+  isLeaving: false,
+};
+const PHONE: OwnPlace = {
+  id: 'a-phone',
+  name: { kind: 'iphone' },
+  addedAt: '2026-05-03T10:00:00.000Z',
+  usedAt: '2026-11-02T15:00:00.000Z',
+  isThis: false,
+  isLeaving: false,
+};
+const OLD_PHONE: OwnPlace = {
+  id: 'an-old-phone',
+  name: { kind: 'android' },
+  addedAt: '2025-12-20T10:00:00.000Z',
+  usedAt: null,
+  isThis: false,
+  isLeaving: false,
+};
+const PASSKEY: OwnPasskey = {
+  id: 'a-passkey',
+  addedAt: '2026-05-03T10:00:00.000Z',
+  place: PHONE.name,
+  isLeaving: false,
+};
+const OLD_PASSKEY: OwnPasskey = {
+  id: 'an-old-passkey',
+  addedAt: '2025-12-20T10:00:00.000Z',
+  place: null,
+  isLeaving: false,
+};
+
+const REMOVING: RemovingPlace = {
+  name: PHONE.name,
+  passkeys: [],
+  state: 'resting',
+  onCancel: noop,
+  onConfirm: noop,
+};
 
 const ON_CARD = { onGo: noop, onClose: noop };
+const NEW: NewPlace = {
+  place: LAPTOP.name,
+  state: 'new',
+  removing: null,
+  onGo: noop,
+  onNo: noop,
+  onClose: noop,
+};
+
+function withNew(fields: Partial<NewPlace>): ChatsSeal {
+  return { arriving: false, card: { kind: 'added', ...NEW, ...fields }, sync: null };
+}
 
 export const over = {
-  sync: { arriving: false, card: { kind: 'sync', ...ON_CARD }, sync: null, toast: null },
-  added: {
+  sync: { arriving: false, card: { kind: 'sync', ...ON_CARD }, sync: null },
+  added: withNew({}),
+  addedPhone: withNew({ place: { kind: 'iphone' } }),
+  addedRemoving: withNew({ removing: { ...REMOVING, name: NEW.place } }),
+  addedRemoved: withNew({ state: 'removed' }),
+  replaced: {
     arriving: false,
-    card: {
-      kind: 'added',
-      device: { kind: 'named', name: 'Chrome on Mac' },
-      ...ON_CARD,
-    },
+    card: { kind: 'replaced', isBusy: false, onStartOver: noop, ...ON_CARD },
     sync: null,
-    toast: null,
   },
-  replaced: { arriving: false, card: { kind: 'replaced', ...ON_CARD }, sync: null, toast: null },
-  recovery: { arriving: false, card: { kind: 'recovery', ...ON_CARD }, sync: null, toast: null },
-  arriving: { arriving: true, card: null, sync: null, toast: null },
+  twoLists: {
+    arriving: false,
+    card: { kind: 'twoLists', isBusy: false, onStartOver: noop, ...ON_CARD },
+    sync: null,
+  },
+  recovery: { arriving: false, card: { kind: 'chats', ...ON_CARD }, sync: null },
+  startsOver: { arriving: false, card: null, startsAt: '2026-11-16T17:42:00.000Z', sync: null },
+  missing: { arriving: false, missing: { onClose: noop }, card: null, sync: null },
+  arriving: { arriving: true, card: null, sync: null },
 } satisfies Record<string, ChatsSeal>;
 
-/** The list of chats with the sheet of a new device over it. */
-export function syncing(vm: SyncViewModel): ChatsSeal {
+/** The list of chats with the question before a fresh start over it. */
+export function asking(vm: FreshStart): ChatsSeal {
   return { ...over.sync, sync: vm };
 }
 
-const PHONE: OwnDevice = {
-  id: 'this-phone',
-  name: { kind: 'named', name: 'iPhone' },
-  addedAt: '2026-05-03T10:00:00.000Z',
-  seenAt: null,
-  isThis: true,
-  leaving: false,
-};
-const LAPTOP: OwnDevice = {
-  id: 'a-browser',
-  name: { kind: 'named', name: 'Chrome on Mac' },
-  addedAt: '2026-05-04T10:00:00.000Z',
-  seenAt: '2026-11-16T15:00:00.000Z',
-  isThis: false,
-  leaving: false,
-};
-const TABLET: OwnDevice = {
-  id: 'a-tablet',
-  name: { kind: 'apple' },
-  addedAt: '2025-12-20T10:00:00.000Z',
-  seenAt: '2026-11-02T15:00:00.000Z',
-  isThis: false,
-  leaving: false,
-};
-const PASSKEY: OwnDevice = {
-  id: 'a-passkey',
-  name: { kind: 'recovery' },
-  addedAt: '2026-05-04T10:00:00.000Z',
-  seenAt: null,
-  isThis: false,
-  leaving: false,
-};
-
-const ADD: AddViewModel = {
+const SCAN: ScanViewModel = {
   open: true,
-  step: { kind: 'camera', state: 'on' },
-  problem: null,
+  step: { kind: 'camera', state: 'on', problem: null },
+  onOpenSettings: noop,
   onConnect: noop,
   onClose: noop,
 };
+const ASKED = { kind: 'question', place: LAPTOP.name, isBusy: false } as const;
 
-const DEVICES: DevicesReady = {
-  devices: [PHONE, LAPTOP],
-  isUnsure: false,
-  recovery: 'off',
-  removesFrom: null,
-  removing: null,
-  add: null,
-  toast: null,
-  onAdd: noop,
-  onProtect: noop,
-  onAskRemove: noop,
-  onRemove: noop,
-  onKeepDevice: noop,
+const THIS_BROWSER = { ...LAPTOP, isThis: true };
+const THIS_PHONE = { ...PHONE, isThis: true };
+const ELSEWHERE: OwnPlace = {
+  ...LAPTOP,
+  id: 'another-browser',
+  name: { kind: 'browser', name: 'Safari on an iPad' },
 };
 
-type Page = ViewState<DevicesReady>;
+const PLACES: PlacesReady = {
+  places: [THIS_BROWSER, PHONE],
+  passkeys: [PASSKEY],
+  isUnsure: false,
+  waitsUntil: null,
+  removing: null,
+  leaving: null,
+  scan: null,
+  onScan: null,
+  onAskRemove: noop,
+  onAskLeave: noop,
+};
+const LEAVING = {
+  state: 'resting',
+  isBehind: false,
+  onCancel: noop,
+  onKeep: noop,
+  onConfirm: noop,
+} as const;
 
-function page(fields: Partial<DevicesReady> = {}, stale = false): Page {
-  return { status: 'ready', data: { ...DEVICES, ...fields }, refreshing: false, stale };
+type Page = ViewState<PlacesReady>;
+
+function page(fields: Partial<PlacesReady> = {}, stale = false): Page {
+  return { status: 'ready', data: { ...PLACES, ...fields }, refreshing: false, stale };
 }
-function adding(fields: Partial<AddViewModel>): Page {
-  return page({ add: { ...ADD, ...fields } });
+/** The page of a phone, which can scan a code. */
+function onPhone(fields: Partial<PlacesReady> = {}): Page {
+  return page({ places: [THIS_PHONE, LAPTOP], onScan: noop, ...fields });
+}
+function scanning(fields: Partial<ScanViewModel>): Page {
+  return onPhone({ scan: { ...SCAN, ...fields } });
+}
+function camera(fields: Partial<Extract<ScanViewModel['step'], { kind: 'camera' }>>): Page {
+  return scanning({ step: { kind: 'camera', state: 'on', problem: null, ...fields } });
 }
 
 export const pages = {
-  devicesTwo: page(),
-  devicesOne: page({ devices: [PHONE] }),
-  devicesReady: page({ devices: [PHONE, LAPTOP, PASSKEY], recovery: 'ready' }),
-  devicesStaleRecovery: page({ devices: [PHONE, LAPTOP, PASSKEY], recovery: 'stale' }),
-  devicesSaving: page({ recovery: 'saving' }),
-  devicesNoRecovery: page({ recovery: 'unavailable' }),
-  devicesBrowser: page({
-    devices: [
-      { ...LAPTOP, isThis: true },
-      { ...PHONE, isThis: false, seenAt: '2026-11-16T09:00:00.000Z' },
-    ],
-    recovery: 'unavailable',
-  }),
-  devicesFull: page({
-    devices: [
-      PHONE,
+  places: page(),
+  placesPhone: onPhone(),
+  placesOne: page({ places: [THIS_BROWSER], passkeys: [] }),
+  placesFive: onPhone({
+    places: [
+      THIS_PHONE,
+      OLD_PHONE,
       LAPTOP,
-      TABLET,
-      { ...TABLET, id: 'an-android', name: { kind: 'android' }, seenAt: null },
-      { ...LAPTOP, id: 'another-browser', name: { kind: 'web' }, leaving: true },
+      ELSEWHERE,
+      { ...LAPTOP, id: 'a-nameless-browser', name: { kind: 'browser', name: null }, isLeaving: true },
     ],
+    passkeys: [OLD_PASSKEY, PASSKEY],
   }),
-  devicesUnsure: page({ isUnsure: true }),
-  devicesTooNew: page({ removesFrom: '2026-11-20T10:00:00.000Z' }),
-  devicesRemoving: page({ removing: { device: LAPTOP, busy: false } }),
-  devicesRemovingBusy: page({ removing: { device: LAPTOP, busy: true } }),
-  addCamera: adding({}),
-  addCameraAsking: adding({ step: { kind: 'camera', state: 'asking' } }),
-  addNoCamera: adding({ step: { kind: 'camera', state: 'off' } }),
-  addFound: adding({ step: { kind: 'found', device: { kind: 'web' }, busy: false } }),
-  addFoundBusy: adding({ step: { kind: 'found', device: { kind: 'web' }, busy: true } }),
-  addConnected: adding({ step: { kind: 'connected' } }),
-  addRefused: adding({ problem: 'refused' }),
-  addBroken: adding({ problem: 'broken' }),
-  devicesLoading: { status: 'loading' },
-  devicesError: { status: 'error', code: 'internal', onRetry: noop },
-  devicesOffline: { status: 'offline', onRetry: noop },
-  devicesStale: page({}, true),
+  placesUnsure: page({ isUnsure: true }),
+  placesWaiting: onPhone({ waitsUntil: '2026-11-16T17:42:00.000Z' }),
+  placesRemoving: page({ removing: REMOVING }),
+  placesRemovingPasskey: page({ removing: { ...REMOVING, passkeys: [PASSKEY] } }),
+  placesRemovingBusy: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'busy' } }),
+  placesRemovingFailed: page({ removing: { ...REMOVING, passkeys: [PASSKEY], state: 'failed' } }),
+  placesLeaving: page({ leaving: LEAVING }),
+  placesLeavingFailed: page({ leaving: { ...LEAVING, state: 'failed' } }),
+  placesLeavingBehind: page({ leaving: { ...LEAVING, isBehind: true } }),
+  placesLeavingUnkept: page({ passkeys: [], leaving: LEAVING }),
+  placesLeavingLost: page({ passkeys: [], leaving: { ...LEAVING, onKeep: null } }),
+  placesLeavingUnkeptFailed: page({ passkeys: [], leaving: { ...LEAVING, state: 'failed' } }),
+  scanCamera: camera({}),
+  scanAsking: camera({ state: 'asking' }),
+  scanBlocked: camera({ state: 'blocked' }),
+  scanNoCamera: camera({ state: 'off' }),
+  scanOld: camera({ problem: 'old' }),
+  scanOther: camera({ problem: 'other' }),
+  scanFailed: camera({ problem: 'failed' }),
+  scanQuestion: scanning({ step: ASKED }),
+  scanQuestionBusy: scanning({ step: { ...ASKED, isBusy: true } }),
+  scanDone: scanning({ step: { kind: 'done', place: LAPTOP.name } }),
+  placesLoading: { status: 'loading' },
+  placesError: { status: 'error', code: 'internal', onRetry: noop },
+  placesOffline: { status: 'offline', onRetry: noop },
+  placesStale: page({}, true),
 } satisfies Record<string, Page>;
+
+const STILL: StillYours = {
+  open: true,
+  places: [PHONE],
+  passkeys: [],
+  isOnlyHere: true,
+  isOffline: false,
+  removing: null,
+  onAskRemove: noop,
+  onClose: noop,
+};
+const FIVE: StillYours = {
+  ...STILL,
+  places: [
+    OLD_PHONE,
+    PHONE,
+    LAPTOP,
+    ELSEWHERE,
+    { ...LAPTOP, id: 'a-nameless-browser', name: { kind: 'browser', name: null } },
+  ],
+  passkeys: [OLD_PASSKEY, PASSKEY],
+};
+const TAKING_OFF = { ...REMOVING, passkeys: [PASSKEY] };
+
+/** Which of the others are still theirs, over the chats that a passkey has just opened. */
+export const still = {
+  one: STILL,
+  five: FIVE,
+  removing: { ...FIVE, removing: TAKING_OFF },
+  removingPasskey: {
+    ...FIVE,
+    removing: { ...REMOVING, name: { kind: 'passkey', addedAt: PASSKEY.addedAt } },
+  },
+  removingBusy: { ...FIVE, removing: { ...TAKING_OFF, state: 'busy' } },
+  removingFailed: { ...FIVE, removing: { ...TAKING_OFF, state: 'failed' } },
+  leaving: {
+    ...FIVE,
+    places: FIVE.places.map((place) => ({ ...place, isLeaving: place.id === PHONE.id })),
+    passkeys: [OLD_PASSKEY, { ...PASSKEY, isLeaving: true }],
+  },
+  offline: { ...FIVE, isOffline: true },
+  hourOver: { ...FIVE, isOnlyHere: false },
+} satisfies Record<string, StillYours>;
 
 const EXPORT: OwnExport = { state: { kind: 'idle' }, onMake: noop, onSave: noop };
 

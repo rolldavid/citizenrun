@@ -277,6 +277,10 @@
           },
           "signup": {
             "$ref": "#/components/schemas/SignupDetails"
+          },
+          "confirms": {
+            "type": "string",
+            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -4497,6 +4501,9 @@
                   "passkey_limit_reached",
                   "passkey_touch_required",
                   "last_sign_in_method",
+                  "way_in_too_new",
+                  "older_way_in_required",
+                  "way_in_waiting",
                   "handle_taken",
                   "handle_reserved",
                   "handle_change_too_soon",
@@ -8665,6 +8672,9 @@
             "type": "integer",
             "minimum": 0
           },
+          "waitingWayIn": {
+            "$ref": "#/components/schemas/WaitingWayIn"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -8786,6 +8796,7 @@
           "emailStatus",
           "signInMethods",
           "passkeyCount",
+          "waitingWayIn",
           "role",
           "status",
           "suspension",
@@ -12462,7 +12473,9 @@
                   "chat_removed",
                   "chat_read_only",
                   "way_in_added",
-                  "way_in_removed"
+                  "way_in_requested",
+                  "way_in_removed",
+                  "way_in_not_added"
                 ]
               },
               "subjectType": {
@@ -12480,6 +12493,16 @@
               "subjectId": {
                 "type": "string",
                 "format": "uuid"
+              },
+              "room": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivityRoomRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -12493,7 +12516,8 @@
               "type",
               "notice",
               "subjectType",
-              "subjectId"
+              "subjectId",
+              "room"
             ]
           },
           {
@@ -28005,6 +28029,10 @@
           },
           "signup": {
             "$ref": "#/components/schemas/SignupDetails"
+          },
+          "confirms": {
+            "type": "string",
+            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -28035,6 +28063,10 @@
           },
           "signup": {
             "$ref": "#/components/schemas/SignupDetails"
+          },
+          "confirms": {
+            "type": "string",
+            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -28059,6 +28091,10 @@
               "reauth"
             ],
             "default": "sign_in"
+          },
+          "confirms": {
+            "type": "string",
+            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -29955,6 +29991,10 @@
           },
           "signup": {
             "$ref": "#/components/schemas/SignupDetails"
+          },
+          "confirms": {
+            "type": "string",
+            "pattern": "^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$"
           }
         },
         "required": [
@@ -30023,6 +30063,58 @@
           "approximate",
           "outline",
           "labelPoint"
+        ]
+      },
+      "WaitForWayInBody": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/AddPasskeyBody"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "pendingToken": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              },
+              "code": {
+                "type": "string",
+                "pattern": "^[0-9]{6}$"
+              }
+            },
+            "required": [
+              "pendingToken",
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "WaitingWayIn": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "passkey",
+              "email"
+            ]
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "askedHere": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "startsAt",
+          "askedHere"
         ]
       },
       "WinBallotPart": {
@@ -31519,18 +31611,29 @@
           "auth"
         ],
         "x-route": {
-          "auth": "none",
+          "auth": "optional",
           "rateLimit": "auth.emailStart",
-          "public": true
+          "public": true,
+          "allowWhenSuspended": true
         },
         "x-errors": [
           "invalid_request",
           "client_header_required",
+          "unauthenticated",
           "origin_rejected",
           "email_undeliverable",
           "rate_limited",
           "email_signin_paused",
           "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
         ],
         "requestBody": {
           "required": true,
@@ -31555,6 +31658,16 @@
           },
           "400": {
             "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The session named in the request is over.",
             "content": {
               "application/json": {
                 "schema": {
@@ -31623,6 +31736,7 @@
           "unauthenticated",
           "origin_rejected",
           "recent_sign_in_required",
+          "older_way_in_required",
           "account_deleting",
           "account_banned",
           "signups_closed",
@@ -31631,6 +31745,7 @@
           "reauth_mismatch",
           "email_already_set",
           "email_in_use",
+          "way_in_waiting",
           "code_expired",
           "code_invalid",
           "code_attempts_exhausted",
@@ -32127,6 +32242,8 @@
           "invalid_request",
           "unauthenticated",
           "origin_rejected",
+          "recent_sign_in_required",
+          "older_way_in_required",
           "rate_limited"
         ],
         "security": [
@@ -32180,7 +32297,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed.",
+            "description": "The request-forgery check failed, or the way that signed in is too new to add another.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32319,6 +32436,7 @@
           "nonce_invalid",
           "passkey_unknown",
           "passkey_removed",
+          "way_in_waiting",
           "rate_limited"
         ],
         "security": [
@@ -32382,7 +32500,7 @@
             }
           },
           "409": {
-            "description": "The passkey is of another account.",
+            "description": "The passkey is of another account, or does not work yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42175,6 +42293,7 @@
           "unauthenticated",
           "origin_rejected",
           "recent_sign_in_required",
+          "way_in_too_new",
           "rate_limited"
         ],
         "security": [
@@ -42207,7 +42326,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, or the sign-in is not recent enough.",
+            "description": "The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44449,7 +44568,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys",
+          "rateLimit": "me.addWayIn",
           "recentSignIn": "15m"
         },
         "x-errors": [
@@ -44457,6 +44576,7 @@
           "unauthenticated",
           "origin_rejected",
           "recent_sign_in_required",
+          "older_way_in_required",
           "account_suspended",
           "identity_token_invalid",
           "nonce_invalid",
@@ -44506,7 +44626,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, or the sign-in is not recent enough.",
+            "description": "The request-forgery check failed, or the sign-in is not recent enough or used a way that is too new.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44556,14 +44676,15 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys"
+          "rateLimit": "me.removeWayIn"
         },
         "x-errors": [
           "invalid_request",
           "unauthenticated",
           "origin_rejected",
           "account_suspended",
-          "passkey_touch_required",
+          "recent_sign_in_required",
+          "way_in_too_new",
           "not_found",
           "last_sign_in_method",
           "rate_limited"
@@ -44614,7 +44735,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, or no passkey was touched.",
+            "description": "The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44757,7 +44878,7 @@
         ],
         "x-route": {
           "auth": "user",
-          "rateLimit": "me.passkeys",
+          "rateLimit": "me.removeWayIn",
           "recentSignIn": "15m"
         },
         "x-errors": [
@@ -44765,6 +44886,7 @@
           "unauthenticated",
           "origin_rejected",
           "recent_sign_in_required",
+          "way_in_too_new",
           "account_suspended",
           "not_found",
           "last_sign_in_method",
@@ -44818,7 +44940,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, or the sign-in is not recent enough.",
+            "description": "The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.",
             "content": {
               "application/json": {
                 "schema": {
@@ -44859,6 +44981,177 @@
           },
           "503": {
             "description": "The address could not be told, and stays.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/waiting-way-in": {
+      "post": {
+        "operationId": "waitForWayIn",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.addWayIn"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "recent_sign_in_required",
+          "account_suspended",
+          "account_banned",
+          "email_already_set",
+          "email_in_use",
+          "way_in_waiting",
+          "identity_token_invalid",
+          "nonce_invalid",
+          "code_expired",
+          "code_invalid",
+          "code_attempts_exhausted",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WaitForWayInBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "It signs the user in after seven days, unless something ends it before."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, the address is refused, or the account has another way in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "One waits already, or the address belongs to an account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The challenge, the passkey or the code cannot be used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "cancelWayIn",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.removeWayIn",
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "unauthenticated",
+          "origin_rejected",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Nothing waits any more."
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
             "content": {
               "application/json": {
                 "schema": {

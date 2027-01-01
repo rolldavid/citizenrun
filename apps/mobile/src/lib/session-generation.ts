@@ -95,6 +95,40 @@ export function holdSession(): () => boolean {
   return () => own === generation;
 }
 
+// The sign-ins that are asked for or being taken over, and what waits until none is.
+const signIns = new Set<Promise<unknown>>();
+let afterSignIns: (() => void)[] = [];
+
+function signInOver(work: Promise<unknown>): void {
+  signIns.delete(work);
+  if (signIns.size > 0) return;
+  const waiting = afterSignIns;
+  afterSignIns = [];
+  for (const run of waiting) run();
+}
+
+/**
+ * Says that `work` signs somebody in. The server ends the session it takes the place of before its
+ * answer is here, so what is refused meanwhile says nothing about the new one.
+ */
+export function duringSignIn<T>(work: Promise<T>): Promise<T> {
+  signIns.add(work);
+  // One turn later: whoever waits for the answer takes the session over in this one.
+  const over = (): void => {
+    setTimeout(() => {
+      signInOver(work);
+    }, 0);
+  };
+  work.then(over, over);
+  return work;
+}
+
+/** Runs `then` now, or once no sign-in is under way. */
+export function afterSignIn(then: () => void): void {
+  if (signIns.size === 0) then();
+  else afterSignIns.push(then);
+}
+
 /** The person the server says is here, or null while nobody is or it is not known. */
 export function sessionPerson(): SessionPerson | null {
   return readPerson();

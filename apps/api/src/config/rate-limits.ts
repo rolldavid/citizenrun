@@ -96,7 +96,11 @@ export const RATE_LIMIT_POLICIES = {
   'auth.passkeyProve': [
     { subject: 'user', action: 'passkey_prove', limit: 60, window: '1h', store: 'db' },
   ],
-  'me.passkeys': [{ subject: 'user', action: 'me_passkeys', limit: 60, window: '1h', store: 'db' }],
+  'me.addWayIn': [{ subject: 'user', action: 'me_add_way', limit: 60, window: '1h', store: 'db' }],
+  // Of each session: who took one over cannot use up what the others take a way in off with (D-1235).
+  'me.removeWayIn': [
+    { subject: 'session', action: 'me_remove_way', limit: 60, window: '1h', store: 'db' },
+  ],
   'auth.appleCallback': [
     { subject: 'ip', action: 'apple_callback', limit: 30, window: '1h', store: 'db' },
   ], // E-AUTH-05
@@ -106,12 +110,12 @@ export const RATE_LIMIT_POLICIES = {
   'dev.mailbox': [
     { subject: 'ip', action: 'dev_mailbox', limit: 120, window: '1m', store: 'memory' },
   ], // E-AUTH-11
-  // E-AUTH-09, E-AUTH-10
+  // E-AUTH-09, E-AUTH-10. Of each session, as is what is read of one's own account below (D-1235).
   'auth.logout': [
-    { subject: 'user', action: 'logout', limit: 30, window: '1m', store: 'db' },
+    { subject: 'session', action: 'logout', limit: 30, window: '1m', store: 'db' },
     { subject: 'ip', action: 'logout', limit: 60, window: '1m', store: 'db' },
   ],
-  'me.read': [{ subject: 'user', action: 'me_read', limit: 120, window: '1m', store: 'db' }], // E-ME-01, E-ME-05, E-ME-18
+  'me.read': [{ subject: 'session', action: 'me_read', limit: 120, window: '1m', store: 'db' }], // E-ME-01, E-ME-05, E-ME-18
   'me.write': [{ subject: 'user', action: 'me_write', limit: 30, window: '1m', store: 'db' }], // E-ME-02, E-ME-09, E-ME-10, E-ME-11, E-ME-12, E-ME-16
   campaigns_read: [{ subject: 'user', action: 'campaigns', limit: 120, window: '1m', store: 'db' }], // queryCampaigns: a search asks once per pause in typing
   // A person who goes through every issue and changes their mind writes one heart after another.

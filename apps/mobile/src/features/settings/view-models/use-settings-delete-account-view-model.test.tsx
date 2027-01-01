@@ -3,6 +3,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import { handConfirmed } from '@/lib/google-answer';
 import {
   markNavigationReady,
   peekRememberedNext,
@@ -19,7 +20,7 @@ import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/co
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
-import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
+import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { sessionFake } from '@/test/platform/session';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -48,6 +49,7 @@ const DELETION = {
 };
 
 let stub: ApiStub;
+let signedInAgain: Me;
 
 function minutesFromNow(minutes: number): string {
   return new Date(Date.now() + minutes * 60_000).toISOString();
@@ -65,7 +67,7 @@ function meSignedIn(minutesLeft: number, overrides: Partial<Me> = {}): Me {
   });
 }
 
-function answerDelete(reply: StubReply): void {
+function answerDelete(reply: StubRoute['reply']): void {
   const routes: StubRoute[] = [
     { method: 'DELETE', path: '/v1/me', reply },
     {
@@ -91,10 +93,31 @@ function answerDelete(reply: StubReply): void {
     {
       method: 'POST',
       path: '/v1/auth/email/verify',
-      reply: json(200, fixtureSessionInfo({ me: meSignedIn(15) })),
+      reply: () => json(200, fixtureSessionInfo({ me: signedInAgain })),
     },
   ];
   stub.use(routes);
+}
+
+/** Confirms the question, then signs in again with the code: only then is anything deleted. */
+async function confirmAndSignIn(hook: ReturnType<typeof render>): Promise<void> {
+  act(() => {
+    readyData(hook.result.current).onAskDelete();
+  });
+  act(() => {
+    readyData(hook.result.current).onConfirm();
+  });
+  expect(readyData(hook.result.current).reauth).toMatchObject({ open: true, confirms: 'account' });
+  act(() => {
+    readyData(hook.result.current).reauth.onSendCode();
+  });
+  await waitFor(() => {
+    expect(readyData(hook.result.current).reauth.code).not.toBeNull();
+  });
+  expect(deletes()).toEqual([]);
+  act(() => {
+    readyData(hook.result.current).reauth.code?.onSubmit('123456');
+  });
 }
 
 /** The real endLocal empties the query cache (PM-session-tokens); the fake only records the call. */
@@ -107,6 +130,7 @@ function endLocalEmptiesTheCache(): void {
 }
 
 function render(me: Me) {
+  signedInAgain = me;
   writeMeToCache(queryClient.get(), me);
   setSessionPresence('present');
   return renderHookWithClient(() => useSettingsDeleteAccountViewModel());
@@ -128,6 +152,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  handConfirmed(null);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   resetRouterMock();
@@ -142,7 +167,10 @@ async function expectDeletedAndSignedOut(hook: ReturnType<typeof render>, me: Me
   expect(deletes().map(({ path, body }) => ({ path, body }))).toEqual([
     { path: '/v1/me', body: null },
   ]);
-  expect(sessionFake.calls).toEqual([{ op: 'endLocal', reason: 'account_deleted' }]);
+  expect(sessionFake.calls).toEqual([
+    { op: 'adopt', hasToken: true },
+    { op: 'endLocal', reason: 'account_deleted' },
+  ]);
   expect(getSessionPresence()).toBe('absent');
   expect(isSessionEnding()).toBe(false);
   expect(peekRememberedNext()).toBeNull();
@@ -171,91 +199,73 @@ describe('useSettingsDeleteAccountViewModel', () => {
     expect(deletes()).toEqual([]);
   });
 
-  it('deletes after a recent sign-in and ends the session with account_deleted', async () => {
-    answerDelete(json(202, DELETION));
+  it('deletes after a sign-in made for it, however late the last one was, and ends the session', async () => {
+    const whileDeleting: boolean[] = [];
+    answerDelete(() => {
+      whileDeleting.push(isSessionEnding());
+      return json(202, DELETION);
+    });
     endLocalEmptiesTheCache();
     rememberNext('/settings');
     const me = meSignedIn(1);
     const hook = render(me);
 
-    act(() => {
-      readyData(hook.result.current).onAskDelete();
-    });
-    act(() => {
-      readyData(hook.result.current).onConfirm();
-    });
-    expect(readyData(hook.result.current).status).toBe('deleting');
-    // The live socket's 4401 for this deletion is left to this flow.
-    expect(isSessionEnding()).toBe(true);
-
+    await confirmAndSignIn(hook);
     await expectDeletedAndSignedOut(hook, me);
+    // The live socket's 4401 for this deletion is left to this flow.
+    expect(whileDeleting).toEqual([true]);
   });
 
-  it('signs in again first after an old sign-in', async () => {
+  it("finishes what a sign-in on Google's own page was made for", async () => {
     answerDelete(json(202, DELETION));
-    const hook = render(meSignedIn(-1));
-
-    act(() => {
-      readyData(hook.result.current).onAskDelete();
-    });
-    act(() => {
-      readyData(hook.result.current).onConfirm();
-    });
-    expect(readyData(hook.result.current).reauth.open).toBe(true);
-    act(() => {
-      readyData(hook.result.current).reauth.onSendCode();
-    });
-    await waitFor(() => {
-      expect(readyData(hook.result.current).reauth.code).not.toBeNull();
-    });
-    expect(deletes()).toEqual([]);
-
-    act(() => {
-      readyData(hook.result.current).reauth.code?.onSubmit('123456');
-    });
+    endLocalEmptiesTheCache();
+    handConfirmed({ confirms: 'account', path: '/settings/delete-account' });
+    render(meSignedIn(15));
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/' }]);
     });
     expect(deletes()).toHaveLength(1);
-    expect(sessionFake.calls).toEqual([
-      { op: 'adopt', hasToken: true },
-      { op: 'endLocal', reason: 'account_deleted' },
-    ]);
   });
 
-  it('opens the sheet when the server asks', async () => {
+  it('says from when a way in that is too new can delete', async () => {
+    answerDelete(apiError(403, 'way_in_too_new', { retryAfterSeconds: 86_400 }));
+    const hook = render(meSignedIn(15));
+    await confirmAndSignIn(hook);
+    await waitFor(() => {
+      expect(readyData(hook.result.current).error).toEqual({
+        code: 'way_in_too_new',
+        retryAfterSeconds: 86_400,
+      });
+    });
+    expect(readyData(hook.result.current).status).toBe('idle');
+    expect(sessionFake.calls.filter(({ op }) => op === 'endLocal')).toEqual([]);
+  });
+
+  it('opens the sheet again when the server asks', async () => {
     answerDelete(apiError(403, 'recent_sign_in_required'));
     const hook = render(meSignedIn(1));
 
-    act(() => {
-      readyData(hook.result.current).onAskDelete();
-    });
-    act(() => {
-      readyData(hook.result.current).onConfirm();
+    await confirmAndSignIn(hook);
+    await waitFor(() => {
+      expect(deletes()).toHaveLength(1);
     });
     await waitFor(() => {
       expect(readyData(hook.result.current).reauth.open).toBe(true);
     });
-    expect(readyData(hook.result.current)).toMatchObject({ status: 'confirming', errorCode: null });
-    expect(deletes()).toHaveLength(1);
-    expect(sessionFake.calls).toEqual([]);
+    expect(readyData(hook.result.current)).toMatchObject({ status: 'confirming', error: null });
+    expect(sessionFake.calls.filter(({ op }) => op === 'endLocal')).toEqual([]);
   });
 
   it('keeps the account when the request fails', async () => {
     answerDelete(apiError(503, 'unavailable'));
     const hook = render(meSignedIn(1));
 
-    act(() => {
-      readyData(hook.result.current).onAskDelete();
-    });
-    act(() => {
-      readyData(hook.result.current).onConfirm();
-    });
+    await confirmAndSignIn(hook);
     await waitFor(() => {
-      expect(readyData(hook.result.current).status).toBe('idle');
+      expect(readyData(hook.result.current).error?.code).toBe('unavailable');
     });
-    expect(readyData(hook.result.current).errorCode).toBe('unavailable');
-    expect(sessionFake.calls).toEqual([]);
+    expect(readyData(hook.result.current).status).toBe('idle');
+    expect(sessionFake.calls.filter(({ op }) => op === 'endLocal')).toEqual([]);
     expect(getSessionPresence()).toBe('present');
     expect(isSessionEnding()).toBe(false);
     expect(routerCalls).toEqual([]);
@@ -263,7 +273,7 @@ describe('useSettingsDeleteAccountViewModel', () => {
     act(() => {
       readyData(hook.result.current).onAskDelete();
     });
-    expect(readyData(hook.result.current)).toMatchObject({ status: 'confirming', errorCode: null });
+    expect(readyData(hook.result.current)).toMatchObject({ status: 'confirming', error: null });
   });
 
   it('lets a suspended account delete', async () => {
@@ -275,12 +285,7 @@ describe('useSettingsDeleteAccountViewModel', () => {
     });
     const hook = render(me);
 
-    act(() => {
-      readyData(hook.result.current).onAskDelete();
-    });
-    act(() => {
-      readyData(hook.result.current).onConfirm();
-    });
+    await confirmAndSignIn(hook);
 
     await expectDeletedAndSignedOut(hook, me);
   });

@@ -2,6 +2,7 @@ import type { SharedItem } from '@citizenrun/shared';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
+import { lockedChats } from '@/lib/chats-unlock';
 import { EmptyState } from '@/ui/components/empty-state';
 import { showToast } from '@/ui/components/toast';
 
@@ -55,6 +56,12 @@ export function MessagesLayout({ children }: { children: ReactNode }): JSX.Eleme
   const panes = useMessagePanes();
   const [newChat, setNewChat] = useState<Opened>({ seq: 0, open: false, sharing: null });
   const start = useCallback((sharing?: SharedItem): void => {
+    // Nobody can be written to while the chats are locked: it leads to where they are opened.
+    const lead = sharing === undefined ? lockedChats.get() : null;
+    if (lead !== null) {
+      lead();
+      return;
+    }
     setNewChat(({ seq }) => ({ seq: seq + 1, open: true, sharing: sharing ?? null }));
   }, []);
   const close = useCallback((): void => {

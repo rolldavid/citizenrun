@@ -53,7 +53,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true'
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -189,6 +189,7 @@ jobs:
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - run: sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
       - name: Contest inventory
         if: matrix.mode != 'election_night' && matrix.state != 'US'
         run: pnpm run pipeline contests --state "$STATE"
@@ -263,6 +264,7 @@ jobs:
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - run: sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
       - name: Contest inventory from the year
         if: matrix.state != 'US'
         run: pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"
@@ -316,6 +318,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      - run: apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
       - name: State exports in the browser
         run: |
           # A history dispatch reads every archived election from the year; any other run, the

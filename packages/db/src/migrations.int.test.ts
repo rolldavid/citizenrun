@@ -505,6 +505,7 @@ const EXPECTED_OBJECTS = {
     'closed_sessions',
     'restore_credentials',
     'passkeys',
+    'waiting_ways_in',
     'auth_challenges',
     'user_consents',
     'reserved_handles',
@@ -652,6 +653,11 @@ const EXPECTED_OBJECTS = {
     'passkeys_pkey',
     'passkeys_user',
     'passkeys_removed',
+    'waiting_ways_in_pkey',
+    'waiting_ways_in_credential_id_key',
+    'waiting_ways_in_session',
+    'waiting_ways_in_email',
+    'waiting_ways_in_starts',
     'closed_sessions_pkey',
     'closed_sessions_expires',
     'restore_credentials_pkey',
@@ -994,6 +1000,8 @@ const EXPECTED_OBJECTS = {
     'users_location_precision_check',
     'auth_identities_provider_check',
     'sessions_platform_check',
+    'sessions_confirms_check',
+    'waiting_ways_in_kind_check',
     'auth_challenges_kind_check',
     'auth_challenges_platform_check',
     'auth_challenges_session_id_check',
@@ -1267,6 +1275,8 @@ const EXPECTED_OBJECTS = {
     'restore_credentials_pkey',
     'restore_credentials_session_id_key',
     'passkeys_pkey',
+    'waiting_ways_in_pkey',
+    'waiting_ways_in_credential_id_key',
     'auth_challenges_pkey',
     'auth_challenges_secret_hash_key',
     'user_consents_pkey',
@@ -1459,6 +1469,8 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   sessions_user_id_fkey: 'c',
   sessions_passkey_credential_id_fkey: 'n',
   passkeys_user_id_fkey: 'c',
+  waiting_ways_in_user_id_fkey: 'c',
+  waiting_ways_in_session_id_fkey: 'n',
   restore_credentials_session_id_fkey: 'c',
   auth_challenges_user_id_fkey: 'c',
   auth_challenges_session_id_fkey: 'c',
@@ -6087,6 +6099,75 @@ describe('the restore key migration', () => {
         expect(await keyCount()).toBe(1);
         await client.query('delete from sessions where user_id = $1::uuid', [userId]);
         expect(await keyCount()).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
+});
+
+describe('the migration of new ways in that wait', () => {
+  it(
+    'applies on a database with sessions in it, which the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_waiting_ways_in'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      const userId = newId();
+      // The previous code's session insert; it names neither of the new columns.
+      const insertSession = async (tokenHash: string): Promise<string> => {
+        const id = newId();
+        await client.query(
+          `insert into sessions (id, user_id, token_hash, platform, last_seen_at, expires_at)
+           values ($1::uuid, $2::uuid, $3, 'web', now(), now() + interval '90 days')`,
+          [id, userId, tokenHash],
+        );
+        return id;
+      };
+      try {
+        await client.query('insert into users (id) values ($1::uuid)', [userId]);
+        await insertSession('a'.repeat(64));
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        const session = await insertSession('b'.repeat(64));
+        await expect(
+          client.query(`update sessions set confirms = 'account' where id = $1::uuid`, [session]),
+        ).rejects.toMatchObject({ constraint: 'sessions_confirms_check' });
+        // Every sign-in notes the way it used, most of them for no one thing.
+        await client.query('update sessions set way_since = now() where id = $1::uuid', [session]);
+        // Neither an address nor a passkey, or half of one.
+        await expect(
+          client.query(
+            `insert into waiting_ways_in (user_id, credential_id, starts_at)
+             values ($1::uuid, 'a2V5LWE', now())`,
+            [userId],
+          ),
+        ).rejects.toMatchObject({ constraint: 'waiting_ways_in_kind_check' });
+        await client.query(
+          `insert into waiting_ways_in (user_id, session_id, email, starts_at)
+           values ($1::uuid, $2::uuid, 'waits@example.test', now())`,
+          [userId, session],
+        );
+        // It outlives the session that asked for it, and goes with the account.
+        await client.query('delete from sessions where id = $1::uuid', [session]);
+        const left = await client.query('select session_id from waiting_ways_in');
+        expect(left.rows).toEqual([{ session_id: null }]);
+        await client.query('delete from users where id = $1::uuid', [userId]);
+        expect((await client.query('select 1 from waiting_ways_in')).rowCount).toBe(0);
       } finally {
         await client.end();
       }

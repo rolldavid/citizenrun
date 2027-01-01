@@ -10,10 +10,11 @@ import { addressHashOf, networkHashOf } from '../../middleware/rate-limit.ts';
 import { codeEmailsSettled } from '../../services/auth/code-email.ts';
 import { startEmailSignIn } from '../../services/auth/email-codes.ts';
 import { createTestApp } from '../../testing/app.ts';
+import { signIn } from '../../testing/auth.ts';
 import { withWritesHeld } from '../../testing/held-writes.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
-import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
+import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
 // E-AUTH-01: TEST-api-AUTH, TEST-auth-email and the cases of CTL-12, CTL-21 and CTL-42.
 const START = '/v1/auth/email/start';
@@ -370,6 +371,29 @@ describe('POST /v1/auth/email/start', () => {
     expect(testApp.fakes.mailer.sent).toHaveLength(3);
   });
 
+  it('strangers and other sessions use up nothing of who is signed in', async () => {
+    const { db } = testApp.deps;
+    const email = 'of-somebody@example.test';
+    const user = await insertUser(db, { email });
+    const [mine, theirs] = [await signIn(db, user, 'cookie'), await signIn(db, user, 'bearer')];
+    const spend = async (auth: TestAuth | null) => {
+      for (let sent = 0; sent < 3; sent += 1) {
+        expect((await start(email, { auth })).status).toBe(200);
+      }
+      await expectError(await start(email, { auth }), 429, 'rate_limited');
+    };
+    await spend(null);
+    await spend(theirs);
+    await spend(mine);
+    // The address of somebody else counts as it does for everybody.
+    const other = 'of-another@example.test';
+    await insertUser(db, { email: other });
+    expect((await start(other, { auth: mine })).status).toBe(200);
+    expect((await start(other, { auth: theirs })).status).toBe(200);
+    expect((await start(other)).status).toBe(200);
+    await expectError(await start(other), 429, 'rate_limited');
+  });
+
   it('thirty an hour per address', async () => {
     for (let n = 1; n <= 30; n += 1) {
       const response = await start(`address${String(n)}@example.test`, { ip: '203.0.113.7' });
@@ -558,6 +582,7 @@ describe('POST /v1/auth/email/start', () => {
     const result = await startEmailSignIn(deps, deps.env, {
       email,
       pendingToken: null,
+      viewer: null,
       now: deps.clock.now(),
     });
     expect(asked).toEqual([]);

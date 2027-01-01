@@ -1,6 +1,10 @@
+import { sessions } from '@citizenrun/db';
 import type { Db, UserRow } from '@citizenrun/db';
 import { insertUser } from '@citizenrun/db/testing';
-import { insertSession } from './factories.ts';
+import type { Confirms } from '@citizenrun/shared';
+import { sha256Hex } from '@citizenrun/shared/crypto';
+import { eq } from 'drizzle-orm';
+import { WAY_OF_LONG_AGO, insertSession } from './factories.ts';
 import type { TestAuth } from './request.ts';
 
 // The fixture admin address of the test environment's ADMIN_EMAILS.
@@ -24,6 +28,32 @@ export async function signIn(
     ...(options.lastSeenAt === undefined ? {} : { lastSeenAt: options.lastSeenAt }),
   });
   return { kind, token };
+}
+
+/** The id of the session `auth` carries: a limit of a session has it in its key. */
+export async function sessionIdOf(db: Db, auth: TestAuth): Promise<string> {
+  const [row] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.tokenHash, sha256Hex(auth.token)));
+  if (row === undefined) {
+    throw new Error('The session is gone.');
+  }
+  return row.id;
+}
+
+/** Makes the sign-in of `auth` one that was made for `confirms`, with a way as old as `waySince`. */
+export async function confirmAs(
+  db: Db,
+  auth: TestAuth,
+  confirms: Confirms,
+  waySince: Date = WAY_OF_LONG_AGO,
+): Promise<TestAuth> {
+  await db
+    .update(sessions)
+    .set({ confirms, waySince })
+    .where(eq(sessions.tokenHash, sha256Hex(auth.token)));
+  return auth;
 }
 
 /**

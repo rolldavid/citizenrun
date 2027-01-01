@@ -13,6 +13,7 @@ import {
   governmentEndsRow,
   helpOfferRow,
   insertNotificationRows,
+  lastRemovedMessage,
   likeRow,
   officeTodaySql,
   publicDeclarationRow,
@@ -842,7 +843,9 @@ async function noticeHolds(
         ? null
         : 'gone';
     case 'way_in_added':
+    case 'way_in_requested':
     case 'way_in_removed':
+    case 'way_in_not_added':
     case 'profile_reset':
       return (await exists(sql`select 1 as one from users where id = ${userId}::uuid`))
         ? null
@@ -865,7 +868,12 @@ async function accountNoticeOfModeration(
   now: Date,
 ): Promise<void> {
   const { event, kind } = payload;
-  const reason = await noticeHolds(ctx, payload);
+  // Of a removed message only the room is named; the message itself tells one removal from the next.
+  const removed =
+    kind === 'content_removed' && payload.subjectType === 'room'
+      ? await lastRemovedMessage(ctx.db, { userId: payload.userId, roomId: payload.subjectId })
+      : null;
+  const reason = removed === null ? await noticeHolds(ctx, payload) : null;
   if (reason !== null) {
     drop(ctx, event, reason);
     return;
@@ -882,6 +890,7 @@ async function accountNoticeOfModeration(
     subjectType: payload.subjectType,
     subjectId: payload.subjectId,
     utcDate: utcDateOf(now),
+    ...(removed === null ? {} : { occasionId: removed }),
   });
   const emailed = kind === 'suspended' || kind === 'restored';
   const inserted = await writePlanned(
@@ -1174,7 +1183,9 @@ const NOTICE_TELLS_OF_A_POST: Record<AccountNoticeKind, boolean> = {
   chat_removed: false,
   chat_read_only: false,
   way_in_added: false,
+  way_in_requested: false,
   way_in_removed: false,
+  way_in_not_added: false,
 };
 
 /** Whether the event is told only while the feed is part of the app. */

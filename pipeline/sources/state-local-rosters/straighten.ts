@@ -1401,91 +1401,359 @@ export const PAGE_WORD_SET: ReadonlySet<string> = new Set([
  * person's name even when paired with a county or place name (e.g. "Susquehanna Juvenile Probation").
  */
 const STRONG_NON_PERSON_WORDS: ReadonlySet<string> = new Set([
+  'about',
+  'absence',
+  'academic',
+  'academy',
+  'access',
   'accessibility',
+  'accident',
   'administration',
   'administrative',
+  'adult',
   'advocacy',
   'agendas',
+  'agreements',
+  'alternate',
+  'alumni',
   'ambulance',
   'announced',
+  'annual',
+  'anonymous',
+  'application',
+  'archived',
+  'asbestos',
   'assignments',
   'assistance',
+  'association',
+  'athletics',
+  'audit',
+  'availability',
+  'ballots',
+  'bargaining',
   'behavioral',
   'biography',
   'brochure',
+  'budget',
+  'bullying',
   'calendar',
+  'candidate',
+  'capital',
+  'career',
+  'catalog',
+  'central',
   'certificates',
+  'childhood',
+  'claim',
+  'classified',
+  'clinic',
   'closures',
+  'club',
+  'collective',
+  'comment',
+  'comments',
   'committees',
   'communications',
+  'community',
+  'comparisons',
+  'competency',
+  'connect',
+  'connected',
   'conservation',
   'constituent',
+  'content',
   'cooperative',
   'copyright',
   'corrections',
+  'counseling',
   'courthouse',
+  'curriculum',
+  'dates',
+  'deliberative',
   'delinquent',
   'departments',
+  'descriptions',
+  'design',
   'designated',
+  'desk',
   'determined',
+  'development',
+  'digital',
+  'directories',
   'directory',
   'disclaimer',
+  'discrimination',
   'dispatch',
   'documents',
   'download',
+  'dual',
+  'education',
+  'educational',
+  'election',
   'elections',
+  'electronic',
+  'elementary',
+  'email',
+  'embedded',
+  'employee',
   'employment',
   'enforcement',
+  'enrollment',
+  'enter',
   'environmental',
+  'evaluation',
+  'event',
+  'events',
+  'executive',
+  'expand',
   'expires',
+  'extended',
   'extension',
   'facebook',
+  'facilities',
+  'families',
+  'family',
   'faq',
   'faqs',
+  'financial',
+  'find',
+  'fingerprinting',
+  'flexible',
+  'flyer',
+  'food',
   'foreclosure',
+  'form',
+  'forms',
+  'frequent',
+  'funding',
   'gallery',
+  'governance',
+  'groups',
+  'guide',
+  'guidelines',
+  'guides',
+  'handbook',
+  'handbooks',
+  'harassment',
+  'header',
+  'help',
+  'helpdesk',
+  'helping',
   'homepage',
+  'homework',
+  'impact',
+  'improvements',
+  'incident',
+  'ineligible',
+  'info',
+  'information',
+  'initiative',
   'inspector',
+  'instructional',
+  'insurance',
+  'integration',
+  'join',
   'juvenile',
   'landfill',
+  'leadership',
+  'learning',
+  'library',
   'licenses',
+  'loading',
   'login',
+  'logins',
   'lookup',
   'maintenance',
+  'management',
+  'meal',
+  'media',
+  'meeting',
   'meetings',
+  'members',
+  'membership',
   'memorial',
+  'mentoring',
+  'menu',
+  'middle',
   'minutes',
+  'modification',
+  'monthly',
+  'multilingual',
+  'navigate',
   'navigation',
+  'negotiations',
+  'news',
   'newsletter',
   'newspapers',
+  'notice',
   'notices',
+  'office',
+  'offices',
+  'open',
+  'openings',
   'opportunities',
+  'options',
   'ordinances',
+  'original',
+  'packet',
+  'parking',
+  'parties',
+  'pathways',
+  'paving',
   'payments',
+  'pdf',
   'permits',
+  'personnel',
+  'petitions',
+  'plan',
+  'planning',
+  'plans',
+  'policies',
+  'policy',
+  'political',
+  'popular',
   'portal',
+  'posting',
+  'postings',
+  'potential',
+  'preparation',
+  'preschool',
+  'prevention',
   'probation',
+  'procedures',
   'procurement',
+  'professional',
+  'proficiency',
+  'program',
+  'programs',
+  'project',
+  'property',
+  'proposed',
+  'pupil',
   'purchasing',
+  'questions',
+  'received',
+  'recordings',
   'recreation',
   'recycling',
   'redemption',
+  'reference',
+  'regional',
   'registrar',
   'registration',
   'releases',
+  'remote',
+  'renovation',
+  'report',
+  'reporting',
+  'reports',
+  'representative',
+  'representatives',
+  'required',
+  'requirements',
+  'residency',
+  'resource',
   'resources',
+  'safety',
   'sanitation',
   'scam',
+  'secondary',
+  'select',
+  'services',
+  'serving',
+  'sheet',
+  'site',
   'sitemap',
+  'social',
+  'something',
+  'special',
+  'specialized',
+  'standards',
+  'statements',
+  'statistical',
   'statistics',
+  'status',
+  'strategic',
+  'students',
   'subscribe',
+  'substance',
+  'support',
+  'systems',
+  'teacher',
+  'team',
+  'technology',
+  'title',
+  'together',
+  'tools',
+  'trainings',
   'translate',
+  'translation',
+  'transparency',
   'transportation',
+  'turnout',
   'twitter',
+  'unclaimed',
+  'update',
   'utilities',
   'veterans',
+  'view',
+  'violation',
+  'visual',
+  'volunteer',
+  'voted',
+  'voter',
+  'warrant',
   'website',
+  'wellness',
+  'workplace',
+  'youtube',
   'zoning',
+]);
+
+/**
+ * Menu/navigation words that also occur as real family names: rejected anywhere EXCEPT the final
+ * surname slot (after stripping generational suffixes like Jr./Sr./III).
+ */
+const NON_PERSON_EXCEPT_SURNAME_WORDS: ReadonlySet<string> = new Set([
+  'arts',
+  'breach',
+  'chamber',
+  'channel',
+  'close',
+  'current',
+  'data',
+  'files',
+  'joint',
+  'level',
+  'links',
+  'meals',
+  'nurse',
+  'plaza',
+  'public',
+  'quick',
+  'rail',
+  'roof',
+  'schools',
+  'search',
+  'service',
+  'session',
+  'space',
+  'stay',
+  'student',
+]);
+
+/**
+ * Leading menu/question/action words that never begin a real person's name (e.g. "Our Mission",
+ * "How To Apply", "Load More").
+ */
+const LEADING_MENU_WORDS: ReadonlySet<string> = new Set([
+  'how',
+  'load',
+  'our',
+  'what',
+  'where',
+  'who',
+  'why',
 ]);
 
 const SUFFIX_TOKENS: ReadonlySet<string> = new Set([
@@ -1505,7 +1773,28 @@ const SUFFIX_TOKENS: ReadonlySet<string> = new Set([
  * (e.g. "Jane Doe Chairperson", "John Smith Vice Chairperson", "Alice Brown, Chair").
  */
 const TRAILING_ROLE_RE =
-  /(?:(?:\s*[,–—-]\s*|\s*\(\s*|\s+)(?:(?:vice|deputy|assistant|acting|interim|co[\s-]?)\s+)?(?:chair(?:person|man|woman)?|president(?:\s+pro\s+tem(?:pore)?)?|mayor(?:\s+pro\s+tem(?:pore)?)?|secretary\s*[/&-]\s*treasurer|clerk\s*[/&-]\s*treasurer|secretary|treasurer|clerk|commissioner|council\s*member|councilmember|councilperson|councilman|councilwoman|trustee|supervisor|alder(?:man|woman|person)|select(?:man|woman|person)|member|pro\s+tem(?:pore)?)\s*\)?)+$/iu;
+  /(?:(?:\s*[,–—-]\s*|\s*\(\s*|\s+)(?:(?:vice|deputy|assistant|acting|interim|co[\s-]?)\s+)?(?:chair(?:person|man|woman)?|president(?:\s+pro\s+tem(?:pore)?)?|mayor(?:\s+pro\s+tem(?:pore)?)?|secretary\s*[/&-]\s*treasurer|clerk\s*[/&-]\s*treasurer|secretary|treasurer|clerk|commissioner|council\s*member|councilmember|councilperson|councilman|councilwoman|trustee|supervisor|alder(?:man|woman|person)|select(?:man|woman|person)|member|alternate|pro\s+tem(?:pore)?)\s*\)?)+$/iu;
+
+const LEADING_EMAIL_PREFIX_RE = /^email(?:\s*[:–—-]\s*|\s+)/iu;
+
+/**
+ * Strips a leading `"Email"` link prefix glued onto a real person's name (e.g. `"Email Jane Doe"`
+ * from a contact button) when at least two non-suffix name tokens remain. Leaves phrases like
+ * `"Email Us"` or `"Email Address"` intact so the name guard rejects them.
+ */
+export function stripLeadingEmailPrefix(fullName: string): string {
+  const normalized = normalizeText(fullName);
+  if (normalized === '') return normalized;
+  const match = LEADING_EMAIL_PREFIX_RE.exec(normalized);
+  if (match === null) return normalized;
+  const rest = normalizeText(normalized.slice(match[0].length));
+  const restTokens = nameTokens(rest);
+  let end = restTokens.length - 1;
+  while (end > 0 && SUFFIX_TOKENS.has(restTokens[end] ?? '')) {
+    end -= 1;
+  }
+  return end >= 1 ? rest : normalized;
+}
 
 /**
  * Strips a trailing office or board role suffix from a holder string (such as `"Chairperson"` or
@@ -1592,8 +1881,9 @@ function nameTokens(fullName: string): string[] {
  *   remains.
  */
 export function findOfficeWordInName(fullName: string, parsedLast?: string | null): string | null {
-  const stripped = stripTrailingOfficeRole(fullName);
-  const effectiveName = stripped.role !== null ? stripped.name : fullName;
+  const withoutEmail = stripLeadingEmailPrefix(fullName);
+  const stripped = stripTrailingOfficeRole(withoutEmail);
+  const effectiveName = stripped.role !== null ? stripped.name : withoutEmail;
   const effectiveLast = stripped.role !== null ? undefined : parsedLast;
   const tokens = nameTokens(effectiveName);
   if (tokens.length === 0) return null;
@@ -1612,9 +1902,21 @@ export function findOfficeWordInName(fullName: string, parsedLast?: string | nul
     return coreTokens.find((t) => OFFICE_WORD_SET.has(t)) ?? coreTokens[0] ?? null;
   }
 
-  // 2. Unambiguous non-person website/navigation/bureaucracy word anywhere in the name.
-  for (const token of coreTokens) {
+  // 2. Leading menu/question/action words never start a person's name.
+  const firstToken = coreTokens[0];
+  if (firstToken !== undefined && LEADING_MENU_WORDS.has(firstToken)) {
+    return firstToken;
+  }
+
+  // 3. Unambiguous non-person website/navigation/bureaucracy word anywhere in the name, or a
+  //    menu word that is also a real surname appearing outside the final surname slot.
+  for (let i = 0; i <= end; i += 1) {
+    const token = coreTokens[i];
+    if (token === undefined) continue;
     if (STRONG_NON_PERSON_WORDS.has(token)) {
+      return token;
+    }
+    if (i < end && NON_PERSON_EXCEPT_SURNAME_WORDS.has(token)) {
       return token;
     }
   }

@@ -5,10 +5,11 @@ import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import {
   fixtureBlockFlow,
+  fixtureReportFlow,
   fixtureShareMenu,
   fixtureUserProfile,
 } from '@/lib/view-models/__fixtures__/social';
-import type { BlockFlow } from '@/lib/view-models/common.types';
+import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
 
 import { buildUserProfile, redirectFor } from './user-profile.build';
 import type { UserProfileHandlers } from './user-profile.build';
@@ -24,6 +25,7 @@ function handlers(overrides: Partial<UserProfileHandlers> = {}): UserProfileHand
     onUnblock: noop,
     share: noop,
     shareMenu: fixtureShareMenu(),
+    report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     followList: null,
     onOpenFollowers: noop,
@@ -36,13 +38,14 @@ function handlers(overrides: Partial<UserProfileHandlers> = {}): UserProfileHand
 function build(input: {
   profile?: UserProfile;
   viewerId?: string | null;
+  blockedByViewer?: boolean;
   messageHref?: string | null;
   handlers?: UserProfileHandlers;
 }) {
   return buildUserProfile({
     profile: input.profile ?? PROFILE,
     viewerId: input.viewerId === undefined ? VIEWER_ID : input.viewerId,
-    blockedByViewer: false,
+    blockedByViewer: input.blockedByViewer ?? false,
     messageHref: input.messageHref ?? null,
     help: null,
     publicPage: null,
@@ -73,17 +76,25 @@ describe('buildUserProfile', () => {
 
   it('the menu offers report and block to another signed-in viewer', () => {
     const blockOpen = vi.fn<BlockFlow['onOpen']>();
+    const reportOpen = vi.fn<ReportFlow['onOpen']>();
     const share = vi.fn();
     const data = build({
       handlers: handlers({
         share,
+        report: fixtureReportFlow({ onOpen: reportOpen }),
         block: fixtureBlockFlow({ onOpen: blockOpen }),
       }),
     });
     expect(data.menu.onShare).toBe(share);
+    data.menu.onReport?.();
+    expect(reportOpen.mock.calls).toEqual([[{ type: 'user', id: PROFILE.id }]]);
     data.menu.onBlock?.();
     expect(blockOpen.mock.calls).toEqual([[{ userId: PROFILE.id, handle: 'test_ames' }]]);
     expect(data.onToggleFollow).not.toBeNull();
+  });
+
+  it('an account the viewer has just blocked is not reported from its page', () => {
+    expect(build({ blockedByViewer: true }).menu.onReport).toBeNull();
   });
 
   it('only share to a visitor, and Follow and Message ask for an account', () => {
@@ -95,6 +106,7 @@ describe('buildUserProfile', () => {
       handlers: handlers({ askToFollow, askToMessage, toggleFollow }),
     });
     expect(data.menu.onShare).not.toBeNull();
+    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     data.onToggleFollow?.();
     expect(askToFollow).toHaveBeenCalledTimes(1);
@@ -107,6 +119,7 @@ describe('buildUserProfile', () => {
   it("only share on one's own profile", () => {
     const data = build({ profile: { ...PROFILE, isSelf: true }, viewerId: PROFILE.id });
     expect(data.menu.onShare).not.toBeNull();
+    expect(data.menu.onReport).toBeNull();
     expect(data.menu.onBlock).toBeNull();
     expect(data.onToggleFollow).toBeNull();
   });

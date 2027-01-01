@@ -38,7 +38,10 @@ export const signInWithPasskeyRoute = defineRoute({
       description: 'The request-forgery check failed, or the account is being deleted.',
       content: ERROR_RESPONSE,
     },
-    409: { description: 'The passkey is of another account.', content: ERROR_RESPONSE },
+    409: {
+      description: 'The passkey is of another account, or does not work yet.',
+      content: ERROR_RESPONSE,
+    },
     422: { description: 'The challenge or the passkey cannot be used.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
@@ -53,6 +56,7 @@ export const signInWithPasskeyRoute = defineRoute({
     'nonce_invalid',
     'passkey_unknown',
     'passkey_removed',
+    'way_in_waiting',
     'rate_limited',
   ],
 });

@@ -134,7 +134,7 @@ export function ThreadComposer({
   onSent: () => void;
 }): JSX.Element {
   if (seal?.shut != null) {
-    return <SealedBar shut={seal.shut} otherName={otherName} />;
+    return <SealedBar shut={seal.shut} otherName={otherName} hasMessages={hasMessages} />;
   }
   if (seal === null || composer.mode !== 'open') {
     return <ClosedComposer composer={composer} hasMessages={hasMessages} />;

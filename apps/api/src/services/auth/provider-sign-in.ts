@@ -1,11 +1,12 @@
 import { ApiError } from '@citizenrun/shared';
-import type { ErrorCode, SignInIntent, SignupDetails } from '@citizenrun/shared';
+import type { Confirms, ErrorCode, SignInIntent, SignupDetails } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { finishSignIn } from './complete-sign-in.ts';
+import { madeFor } from './confirmations.ts';
 import { consumeNonce, findUsableNonce } from './nonces.ts';
 import {
   applyExistingIdentity,
@@ -70,6 +71,7 @@ export async function providerSignIn(
     nonceClaimOk: boolean;
     intent: SignInIntent;
     signup: SignupDetails | null;
+    confirms: Confirms | null;
     name: string | null;
     clientId: string | null;
     exchange: (() => Promise<Uint8Array | null>) | null; // Apple: exchanges the code and encrypts the refresh token
@@ -166,6 +168,8 @@ export async function providerSignIn(
         platform: input.platform,
         now,
         adminEmails,
+        way: { kind: input.method },
+        confirms: madeFor(input),
       });
       return {
         done: { userId, created, session: finished.session, promoted: finished.promoted },

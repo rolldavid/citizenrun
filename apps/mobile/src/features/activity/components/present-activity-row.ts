@@ -195,10 +195,19 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
           return sentence(() => t('notifications:accountNotice.removedComment'));
         case 'declaration':
           return sentence(() => t('notifications:accountNotice.removedDeclaration'));
+        case 'room': {
+          // A server from before the field sends none.
+          const place = n.room ?? null;
+          const room = place === null ? null : roomNameOf(place);
+          return room === null
+            ? sentence(() => t('notifications:accountNotice.removedMessageUnnamed'))
+            : sentence((name) =>
+                t('notifications:accountNotice.removedMessage', { room: name(room) }),
+              );
+        }
         case 'user':
         case 'export':
         case 'person':
-        case 'room':
           return null;
         default:
           return null;
@@ -225,8 +234,12 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
     }
     case 'way_in_added':
       return sentence(() => t('notifications:accountNotice.wayInAdded'));
+    case 'way_in_requested':
+      return sentence(() => t('notifications:accountNotice.wayInRequested'));
     case 'way_in_removed':
       return sentence(() => t('notifications:accountNotice.wayInRemoved'));
+    case 'way_in_not_added':
+      return sentence(() => t('notifications:accountNotice.wayInNotAdded'));
     // The row carries no person, so the two links sentences name none.
     case 'links_approved':
       return sentence(() => t('activity:links.approved'));

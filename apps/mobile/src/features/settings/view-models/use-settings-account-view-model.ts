@@ -4,9 +4,13 @@ import { useEffect, useRef } from 'react';
 import { useEmailCodeFlow, useLogoutEverywhere, useReauth, useWaysIn } from '@/features/auth';
 import type { WaysIn } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
+import { passkeyOf, usePasskeyStanding } from '@/lib/chats-passkey';
+import { usePrivateChats } from '@/lib/protected-chats';
+import { useKeepFirst } from '@/lib/use-keep-first';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
+import { useChatsElsewhere } from '../data/chats-elsewhere';
 import type { SettingsAccountViewModel } from './settings-account.types';
 import { removableWays } from './ways-in.build';
 
@@ -14,23 +18,20 @@ type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'
 
 function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
   const removable = removableWays(me);
-  const { offered, change, errorCode, addPasskey, prepareTouch, removePasskey, removeMethod } =
-    waysIn;
+  const { offered, change, error, removed, addPasskey, removePasskey, removeMethod } = waysIn;
+  const waiting = me.waitingWayIn;
   return {
     passkeys: waysIn.passkeys.map(({ id, manager, createdAt }) => ({
       id,
       manager,
       createdAt,
-      // It takes the touch of a passkey, which this browser may not have.
-      onRemove:
-        offered && removable.passkey
-          ? () => {
-              removePasskey(id);
-            }
-          : null,
+      onRemove: removable.passkey
+        ? () => {
+            removePasskey(id);
+          }
+        : null,
     })),
     onAddPasskey: offered ? addPasskey : null,
-    onAskRemovePasskey: prepareTouch,
     onRemoveEmail: removable.email
       ? () => {
           removeMethod('email');
@@ -42,7 +43,12 @@ function waysOf(me: Me, waysIn: WaysIn): AccountData['ways'] {
         }
       : null,
     change,
-    errorCode,
+    error,
+    removed,
+    waiting:
+      waiting === null
+        ? null
+        : { kind: waiting.kind, startsAt: waiting.startsAt, onCancel: waysIn.cancelWaiting },
   };
 }
 
@@ -62,9 +68,18 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const flow = useEmailCodeFlow({
     intent: 'add_email',
     onVerified,
-    onRecentSignInRequired: reauth.openFor,
+    onSignInFirst: (again, refusal) => {
+      reauth.openFor(again, { refusal });
+    },
   });
   const logoutAll = useLogoutEverywhere();
+  // With a passkey the other devices open their private chats again; without one they lose them.
+  const isElsewhere = useChatsElsewhere(me);
+  const chats = usePrivateChats();
+  const way = chats.status === 'open' ? passkeyOf(chats.open) : null;
+  const { hasPasskey } = usePasskeyStanding(way);
+  const leaving = hasPasskey === true ? 'needPasskey' : 'removed';
+  const { vm: keeping, onAsk } = useKeepFirst(way, logoutAll.run);
   const waysIn = useWaysIn(me, reauth);
 
   useEffect(() => {
@@ -96,6 +111,8 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
+            chatsElsewhere: isElsewhere ? leaving : null,
+            keepFirst: isElsewhere ? { vm: keeping, onAsk } : null,
             // Signed in anew before the address is typed, as nobody should be sent a code for nothing.
             onOpenAddEmail: () => {
               reauth.run(me.session.sensitiveActionsUntil, flow.open);

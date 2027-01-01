@@ -29,7 +29,7 @@ export const aboutMethodRows = {
   ],
 } satisfies SettingsAboutViewModel;
 
-/** The nine server pages in the footer order (L-legal-docs), as the web builds them (origin ''). */
+/** The nine server pages in the footer order (L-legal-docs) and the notices, as the web builds them (origin ''). */
 export const aboutM9 = {
   ...aboutM1,
   sources: SOURCE_CREDITS,
@@ -43,5 +43,6 @@ export const aboutM9 = {
     { id: 'support', url: '/support' },
     { id: 'reportIntimateImage', url: '/report-intimate-image' },
     { id: 'credits', url: '/credits' },
+    { id: 'notices', url: '/notices.txt' },
   ],
 } satisfies SettingsAboutViewModel;

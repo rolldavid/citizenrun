@@ -39,6 +39,7 @@ import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 function pageMenu(onShare: () => void): ItemMenu {
   return {
     onShare,
+    onReport: null,
     onBlock: null,
   };
 }

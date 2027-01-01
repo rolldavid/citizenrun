@@ -100,7 +100,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsDeleteAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(12);
+    expect(Object.keys(FIXTURES)).toHaveLength(13);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');

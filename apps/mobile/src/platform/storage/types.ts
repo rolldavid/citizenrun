@@ -44,6 +44,7 @@ export type GoogleRedirectRecord = {
   state: string;
   intent: 'sign_in' | 'reauth';
   back: string | null; // a path of the app
+  confirms?: string; // what a sign-in again is made for (D-1235)
   startedAt: string; // ISO 8601 UTC instant of the press
 };
 
@@ -56,6 +57,11 @@ export type PrivateChatsNote = {
   until: string | null;
   /** In this session it is settled where they are: on this device, or on others alone. */
   isSettled?: true;
+  /**
+   * This device has only looked whether it can open their chats, and has none of them. What the encryption
+   * stored for that is no chats.
+   */
+  hasLooked?: true;
   /** A text of theirs has not left this device yet. */
   hasWaiting?: true;
   /** In this session the end of every session was asked for in this browser. */
@@ -66,7 +72,38 @@ export type PrivateChatsNote = {
    */
   saidYes?: readonly SaidYes[];
 };
-export type SaidYes = { chat: string; message: string };
+export type SaidYes = {
+  chat: string;
+  message: string;
+  /** Since when the person had their keys at the press, in seconds; left out for the first ones known. */
+  keysSince?: number;
+};
+
+/** The two things the app reminds of above the list of chats. */
+export type ReminderKind = 'chats' | 'email';
+
+/** How often a reminder was closed or followed, and when last. */
+export type ReminderSeen = { count: number; lastAt: string };
+
+/** The reminders of the person who was here last. A person who comes after them has their own. */
+export type RemindersSeen = {
+  person: string;
+  /** The one that stood last, closed or not, and since when. */
+  shown?: { kind: ReminderKind; at: string };
+  /** When something happened that brings the one for the chats back before its time. */
+  wokenAt?: string;
+} & Partial<Record<ReminderKind, ReminderSeen>>;
+
+/** The questions about the other places of the private chats of the person who was here last. */
+export type PlacesNote = {
+  person: string;
+  /** A passkey opened the chats here, and they are to be asked which places are theirs. */
+  asks?: { passkey: string | null };
+  /** They were told of every place that was added up to then. */
+  toldUntil?: string;
+  /** They know that some of the messages are missing. */
+  knowsMissing?: true;
+};
 
 /** A session that ended on this device and that the server may still keep. */
 export type EndingSession = {
@@ -86,8 +123,10 @@ export type StorageEntries = {
   'appBar.closedAt': string; // ISO instant
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
-  'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
+  'privateChats.places': PlacesNote; // whose other places are to be asked about, and what was told of them
+  'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once
+  'wayIn.told': string; // user data; the new way in that this device has told of, by the instant it works from
   'google.redirect': GoogleRedirectRecord; // web; visit scope; taken as the page comes back
   'session.epoch': SessionEpoch; // who signed in here last; on the web, what the other tabs hear a change of the session by
   'session.ending': EndingSession; // web; until the server has said that the session is over

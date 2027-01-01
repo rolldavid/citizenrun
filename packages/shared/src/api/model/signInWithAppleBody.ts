@@ -22,4 +22,6 @@ export interface SignInWithAppleBody {
   name?: SignInWithAppleBodyName;
   intent?: SignInWithAppleBodyIntent;
   signup?: SignupDetails;
+  /** @pattern ^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$ */
+  confirms?: string;
 }

@@ -145,6 +145,7 @@ export function signInWithAppleHandler(
       nonceClaimOk: appleNonceMatches(claims, sha256Hex(body.nonce)),
       intent: body.intent,
       signup: body.signup ?? null,
+      confirms: body.confirms ?? null,
       name,
       clientId,
       exchange,

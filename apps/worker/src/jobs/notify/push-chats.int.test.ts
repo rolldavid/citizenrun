@@ -6,6 +6,7 @@ import {
   insertJurisdiction,
   insertOffice,
   insertRoomInvitation,
+  insertRoomMember,
   insertUser,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -33,7 +34,11 @@ async function scene(settings: unknown = {}) {
     loadChatNames(
       db(),
       me.id,
-      { roomIds: [group.id, discussion.id, newId()], invitationIds: [invitation.id] },
+      {
+        roomIds: [group.id, discussion.id, newId()],
+        noticeRoomIds: [group.id, discussion.id],
+        invitationIds: [invitation.id],
+      },
       NOW,
     );
   return { me, group, invitation, office, discussion, names };
@@ -52,16 +57,27 @@ describe('loadChatNames', () => {
 
   it('names nothing for a person who keeps the text of messages out of their notices', async () => {
     const { names } = await scene({ message_previews: false });
-    const { rooms, invitations } = await names();
+    const { rooms, noticeRooms, invitations } = await names();
     expect([...rooms.values()].map(({ name }) => name)).toEqual([null, null]);
+    expect(noticeRooms.size).toBe(0);
     expect(invitations.size).toBe(0);
+  });
+
+  it('a notice names a discussion to anybody, and a group only to who is in it', async () => {
+    const { me, group, discussion, names } = await scene();
+    expect([...(await names()).noticeRooms.keys()]).toEqual([discussion.id]);
+    await insertRoomMember(db(), group.id, me.id);
+    const { noticeRooms } = await names();
+    expect(noticeRooms.get(group.id)).toBe('Fixture canvassers');
+    expect(noticeRooms.get(discussion.id)).toContain('Fixture Seat');
   });
 
   it('never names the office of a run in private, and keeps the way to it out', async () => {
     const { me, office, group, discussion, names } = await scene();
     await insertDeclaration(db(), { userId: me.id, officeId: office.id, isPublic: false });
-    const { rooms } = await names();
+    const { rooms, noticeRooms } = await names();
     expect(rooms.get(discussion.id)).toMatchObject({ name: null, secret: true });
+    expect(noticeRooms.size).toBe(0);
     expect(rooms.get(group.id)?.secret).toBe(false);
   });
 });

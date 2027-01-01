@@ -45,6 +45,7 @@ import type {
   SkipOnboardingStepBody,
   UpdateMeBody,
   UpdateNotificationSettingsBody,
+  WaitForWayInBody,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -2038,4 +2039,129 @@ export const useRemoveSignInMethod = <TError = ErrorType<ErrorEnvelope>, TContex
   TContext
 > => {
   return useMutation(getRemoveSignInMethodMutationOptions(options), queryClient);
+};
+export const getWaitForWayInUrl = () => {
+  return `/v1/me/waiting-way-in`;
+};
+
+export const waitForWayIn = async (
+  waitForWayInBody: WaitForWayInBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getWaitForWayInUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(waitForWayInBody),
+  });
+};
+
+export const getWaitForWayInMutationKey = () => ['waitForWayIn'] as const;
+
+export const getWaitForWayInMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof waitForWayIn>>,
+    TError,
+    WaitForWayInMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof waitForWayIn>>,
+  TError,
+  WaitForWayInMutationVariables,
+  TContext
+> => {
+  const mutationKey = getWaitForWayInMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof waitForWayIn>>,
+    WaitForWayInMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return waitForWayIn(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type WaitForWayInMutationResult = NonNullable<Awaited<ReturnType<typeof waitForWayIn>>>;
+export type WaitForWayInMutationBody = WaitForWayInBody;
+export type WaitForWayInMutationError = ErrorType<ErrorEnvelope>;
+export type WaitForWayInMutationVariables = { data: WaitForWayInBody };
+
+export const useWaitForWayIn = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof waitForWayIn>>,
+      TError,
+      WaitForWayInMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof waitForWayIn>>,
+  TError,
+  WaitForWayInMutationVariables,
+  TContext
+> => {
+  return useMutation(getWaitForWayInMutationOptions(options), queryClient);
+};
+export const getCancelWayInUrl = () => {
+  return `/v1/me/waiting-way-in`;
+};
+
+export const cancelWayIn = async (options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
+  return apiFetch<void>(getCancelWayInUrl(), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getCancelWayInMutationKey = () => ['cancelWayIn'] as const;
+
+export const getCancelWayInMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<Awaited<ReturnType<typeof cancelWayIn>>, TError, void, TContext>;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<Awaited<ReturnType<typeof cancelWayIn>>, TError, void, TContext> => {
+  const mutationKey = getCancelWayInMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelWayIn>>, void> = () => {
+    return cancelWayIn(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CancelWayInMutationResult = NonNullable<Awaited<ReturnType<typeof cancelWayIn>>>;
+
+export type CancelWayInMutationError = ErrorType<ErrorEnvelope>;
+
+export const useCancelWayIn = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<Awaited<ReturnType<typeof cancelWayIn>>, TError, void, TContext>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof cancelWayIn>>, TError, void, TContext> => {
+  return useMutation(getCancelWayInMutationOptions(options), queryClient);
 };

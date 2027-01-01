@@ -49,54 +49,19 @@ function frameOf(vm: SignInViewModel): Pick<AuthScreenProps, 'step' | 'offline' 
   return { step: vm.signingUp ? 1 : null, offline: vm.offline, testID: TEST_ID };
 }
 
-/** The first stage's heading, and what was asked for that needs an account. */
-function wordsFor(
-  { reason, joinsOpen }: Pick<SignInViewModel, 'reason' | 'joinsOpen'>,
-  t: AuthT,
-): { title: string; body?: string } {
-  const title = t('auth:methods.title');
-  switch (reason) {
-    case null:
-      return { title };
-    case 'campaigns':
-      return { title, body: t('auth:methods.reason.campaigns') };
-    case 'chats':
-      return { title, body: t('auth:methods.reason.chats') };
-    case 'activity':
-      return { title, body: t('auth:methods.reason.activity') };
-    case 'profile':
-      return { title, body: t('auth:methods.reason.profile') };
-    case 'settings':
-      return { title, body: t('auth:methods.reason.settings') };
-    case 'discussion':
-      // An address says nothing of who may join, so the page promises it only where it is known.
-      return {
-        title: t('auth:methods.chatTitle'),
-        body:
-          joinsOpen === true
-            ? t('auth:methods.reason.discussion')
-            : t('auth:methods.reason.seeDiscussion'),
-      };
-    case 'discuss':
-      // A press on Discuss comes here only where joining was not known to be paused.
-      return {
-        title: t('auth:methods.chatTitle'),
-        body:
-          joinsOpen === false
-            ? t('auth:methods.reason.seeDiscussion')
-            : t('auth:methods.reason.discuss'),
-      };
-    default:
-      return assertNever(reason);
-  }
+/** The first stage's heading: a press on Discuss, or the address of a discussion, leads into a chat. */
+function titleFor({ reason }: Pick<SignInViewModel, 'reason'>, t: AuthT): string {
+  return reason === 'discussion' || reason === 'discuss'
+    ? t('auth:methods.chatTitle')
+    : t('auth:methods.title');
 }
 
 /** The heading and the way out of every screen a person can start on. */
-function startOf(vm: SignInViewModel, t: AuthT) {
+function startOf(vm: SignInViewModel, t: AuthT, locale: string) {
   return {
     ...frameOf(vm),
-    ...wordsFor(vm, t),
-    notice: vm.notice === null ? null : signInNoticeText(vm.notice, t),
+    title: titleFor(vm, t),
+    notice: vm.notice === null ? null : signInNoticeText(vm.notice, t, locale),
     // Without a connection one button says so in place of all the ways in.
     action: vm.offline
       ? { label: t('common:states.offlineAction'), disabled: true, testID: 'auth.offline' }
@@ -123,13 +88,13 @@ function Legal({ vm }: StageProps): JSX.Element {
  * only a press on its own button may begin it.
  */
 function MethodsStage({ vm }: StageProps): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
+  const { t, i18n } = useTranslation(AUTH_NAMESPACES);
   const { chosenMethod, passkey, providersBusy } = vm;
   const [isPasskeyPressed, setPasskeyPressed] = useState(chosenMethod === 'passkey');
   const chosen = chosenMethod === 'apple' || chosenMethod === 'google' ? chosenMethod : null;
   return (
     <AuthScreen
-      {...startOf(vm, t)}
+      {...startOf(vm, t, i18n.language)}
       first={true}
       onBack={vm.canLeave ? vm.onBack : null}
       controlTakesFocus={chosen !== null}
@@ -183,7 +148,7 @@ type PasskeyStageProps = StageProps & { passkey: NonNullable<SignInViewModel['pa
  * no passkey is ever made because none was found (D-1222).
  */
 function PasskeyStage({ vm, passkey }: PasskeyStageProps): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
+  const { t, i18n } = useTranslation(AUTH_NAMESPACES);
   const [pressed, setPressed] = useState<'create' | 'signIn' | null>(null);
   const stateOf = (way: 'create' | 'signIn'): { busy: boolean; disabled: boolean } => ({
     busy: vm.providersBusy && pressed === way,
@@ -191,7 +156,7 @@ function PasskeyStage({ vm, passkey }: PasskeyStageProps): JSX.Element {
   });
   return (
     <AuthScreen
-      {...startOf(vm, t)}
+      {...startOf(vm, t, i18n.language)}
       onBack={vm.onBack}
       otherWay={
         vm.offline ? null : (
@@ -237,7 +202,7 @@ type EmailStageProps = StageProps & {
 
 /** `email`: the address a code is sent to, typed without a press on its field. */
 function EmailStage({ vm, address, onChangeAddress }: EmailStageProps): JSX.Element {
-  const { t } = useTranslation(AUTH_NAMESPACES);
+  const { t, i18n } = useTranslation(AUTH_NAMESPACES);
   // Sent on as something that is no address, and not changed since.
   const [refused, setRefused] = useState(false);
   const { email } = vm;
@@ -254,7 +219,7 @@ function EmailStage({ vm, address, onChangeAddress }: EmailStageProps): JSX.Elem
   };
   return (
     <AuthScreen
-      {...startOf(vm, t)}
+      {...startOf(vm, t, i18n.language)}
       first={vm.passkey === null && vm.appleButton === null && vm.googleButton === null}
       onBack={vm.canLeaveEmail ? vm.onBack : null}
       controlTakesFocus={takesFocus}

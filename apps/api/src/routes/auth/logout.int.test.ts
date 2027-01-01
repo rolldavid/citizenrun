@@ -1,5 +1,10 @@
 import { pushTokens, sessions } from '@citizenrun/db';
-import { captureOsEvents, insertPushToken, insertUser } from '@citizenrun/db/testing';
+import {
+  captureOsEvents,
+  insertPushToken,
+  insertRateCounter,
+  insertUser,
+} from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, LogoutResultSchema, newId } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
@@ -17,8 +22,8 @@ const PATH = '/v1/auth/logout';
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-// auth.logout allows 30 a minute per user and 60 a minute per address.
-const PER_USER_MINUTE = 30;
+// auth.logout allows 30 a minute per session and 60 a minute per address.
+const PER_SESSION_MINUTE = 30;
 const PER_ADDRESS_MINUTE = 60;
 // The test environment's PUBLIC_URL is https, so the cookie carries the host prefix.
 const COOKIE_NAME = '__Host-os_session';
@@ -229,21 +234,21 @@ describe('POST /v1/auth/logout', () => {
   });
 
   it('logout is limited', async () => {
-    // The user rule: 30 a minute per user, each logout ending one of 31 sessions.
+    // The rule of a session: 30 a minute, and what one has used up holds up no other of the account.
     const user = await insertUser(testApp.deps.db);
-    const auths: TestAuth[] = [];
-    for (let n = 0; n <= PER_USER_MINUTE; n += 1) {
-      auths.push(await signIn(testApp.deps.db, user, 'bearer'));
-    }
-    for (const [index, auth] of auths.slice(0, PER_USER_MINUTE).entries()) {
-      expect((await logout({ auth })).status, `logout ${String(index + 1)}`).toBe(204);
-    }
-    const last = auths[PER_USER_MINUTE];
-    if (last === undefined) {
-      throw new Error('The last session was not made.');
-    }
-    await expectEnvelope(await logout({ auth: last }), 'rate_limited');
-    expect(await sessionRow(last)).not.toBeNull();
+    const [spent, other] = [
+      await signIn(testApp.deps.db, user, 'bearer'),
+      await signIn(testApp.deps.db, user, 'bearer'),
+    ];
+    const start = Math.floor(testApp.deps.clock.now().getTime() / MINUTE_MS) * MINUTE_MS;
+    await insertRateCounter(testApp.deps.db, {
+      key: `u:${user.id}:logout_${await sessionIdOf(spent)}:1m`,
+      windowStart: new Date(start),
+      count: PER_SESSION_MINUTE,
+    });
+    await expectEnvelope(await logout({ auth: spent }), 'rate_limited');
+    expect(await sessionRow(spent)).not.toBeNull();
+    expect((await logout({ auth: other })).status).toBe(204);
 
     // The address rule: 60 logged-out logouts a minute from one address.
     const ip = '203.0.113.60';

@@ -524,6 +524,29 @@ describe('New Jersey municipal family', () => {
       expect(novAll.has(key), key).toBe(true);
     }
   });
+
+  it('every NJ city custom council block matches its mayor schedule, track set, partisanship, and term start', () => {
+    const cityOffices = typeOf('city').offices;
+    const customCouncils = cityOffices.filter((o) => {
+      const pattern = o.applies_to?.name_pattern ?? '';
+      return o.office_type === 'city-council' && /^\^[A-Za-z ]+ city\$$/.test(pattern);
+    });
+    expect(customCouncils.length).toBeGreaterThanOrEqual(36);
+
+    for (const council of customCouncils) {
+      const pattern = council.applies_to?.name_pattern ?? '';
+      const cityName = pattern.slice(1, -1);
+      const mayors = cityOffices.filter((o) => o.office_type === 'mayor' && holds(o, cityName));
+      expect(mayors, `${council.key} mayor match for ${cityName}`).toHaveLength(1);
+      const [mayor] = mayors;
+      expect(council.schedule, `${council.key} schedule`).toBe(mayor?.schedule);
+      expect(council.track_set, `${council.key} track_set`).toBe(mayor?.track_set);
+      expect(council.partisan?.value, `${council.key} partisan`).toBe(mayor?.partisan?.value);
+      expect(council.term_start?.value, `${council.key} term_start`).toEqual(
+        mayor?.term_start?.value,
+      );
+    }
+  });
 });
 
 // The statute pass (D-942): the merged template, the folder data/templates/nj/, expanded with the

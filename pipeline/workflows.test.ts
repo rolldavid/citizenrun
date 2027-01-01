@@ -2899,7 +2899,7 @@ describe('pipeline-results.yml', () => {
       const minutes = entry['timeout-minutes'];
       expect(Number.isInteger(minutes) && minutes > 0 && minutes <= 360, id).toBe(true);
     }
-    expect(job(results, 'plan')['timeout-minutes']).toBe(15);
+    expect(job(results, 'plan')['timeout-minutes']).toBe(45);
     expect(job(results, 'results')['timeout-minutes']).toBe(360);
     expect(job(results, 'history')['timeout-minutes']).toBe(360);
     expect(job(results, 'browser-exports')['timeout-minutes']).toBe(120);
@@ -2990,6 +2990,9 @@ describe('pipeline-results.yml', () => {
     expect(job(results, 'money').services).toBeUndefined();
     expect(job(results, 'history').services).toEqual(services);
     expect(runs(results, 'results').slice(0, PG_CLIENT.length)).toEqual(PG_CLIENT);
+    expect(runs(results, 'results')[PG_CLIENT.length]).toBe(
+      'sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr',
+    );
     // The inventory first, in the canvass and weekly modes (PIPE-wf-results).
     const inventory = resultsStep('Contest inventory');
     expect(inventory['if']).toBe("matrix.mode != 'election_night' && matrix.state != 'US'");
@@ -3446,7 +3449,10 @@ describe('the browser-exports job of pipeline-results.yml (D-1005)', () => {
       CHECKOUT,
       './.github/actions/setup',
     ]);
-    expect(browser.steps).toHaveLength(3);
+    expect(browser.steps[2]?.run?.trim()).toBe(
+      'apt-get update && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr',
+    );
+    expect(browser.steps).toHaveLength(4);
     const run = (history: string): string[] => {
       const dir = mkdtempSync(join(tmpdir(), 'results-browser-'));
       const calls = join(dir, 'calls.txt');
@@ -3571,7 +3577,12 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
 
   it('builds the contest inventory from the year, then reads every results part from the year', () => {
     const steps = job(results, 'history').steps;
-    const setup = [CHECKOUT, './.github/actions/setup', ...PG_CLIENT];
+    const setup = [
+      CHECKOUT,
+      './.github/actions/setup',
+      ...PG_CLIENT,
+      'sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr',
+    ];
     expect(steps.slice(0, setup.length).map((step) => step.uses ?? step.run?.trim())).toEqual(
       setup,
     );

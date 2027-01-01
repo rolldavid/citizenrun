@@ -102,7 +102,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(10);
+    expect(Object.keys(FIXTURES)).toHaveLength(12);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -187,6 +187,54 @@ describe('SettingsScreenView', () => {
     fireEvent.click(screen.getByTestId('settings.remove-chats'));
     fireEvent.click(screen.getByTestId('settings.remove-chats-confirm'));
     expect(onRemoveChats).toHaveBeenCalledOnce();
+  });
+
+  it('leads to the page of the private chats where this browser is one of their places', () => {
+    draw(withData({ onRemoveChats: vi.fn(), isChatsPlace: true }));
+    const row = (id: string) => screen.getByTestId(id).getAttribute('href');
+    expect(row('settings.row-private-chats')).toBe('/settings/devices');
+    expect(row('settings.remove-chats')).toBe('/settings/devices?remove=1');
+    cleanup();
+    draw(withData({ onRemoveChats: vi.fn() }));
+    expect(screen.queryByTestId('settings.row-private-chats')).toBeNull();
+    expect(row('settings.remove-chats')).toBeNull();
+  });
+
+  it('asks who has no passkey to keep the private chats, in place of the plain question', async () => {
+    const closed = { open: false, busy: null, isFailed: false } as const;
+    const ways = { onClose: vi.fn(), onKeep: vi.fn(), onLeave: vi.fn() };
+    const onAskRemove = vi.fn();
+    const vm = (open: 'signOut' | null) =>
+      withData({
+        onRemoveChats: vi.fn(),
+        keepFirst: {
+          signOut: { ...closed, ...ways, open: open === 'signOut' },
+          remove: { ...closed, ...ways },
+          onAskRemove,
+          isKept: false,
+        },
+      });
+    draw(vm(null));
+    fireEvent.click(screen.getByTestId('settings.remove-chats'));
+    expect(onAskRemove).toHaveBeenCalledOnce();
+    expect(screen.queryByTestId('settings.remove-chats-dialog')).toBeNull();
+    cleanup();
+    draw(vm('signOut'));
+    fireEvent.click(await screen.findByTestId('sealed.keep-leave'));
+    expect(ways.onLeave).toHaveBeenCalledOnce();
+  });
+
+  it('says nothing of a loss where a passkey brings the private chats back', () => {
+    const shut = {
+      ...{ open: false, busy: null, isFailed: false },
+      ...{ onClose: vi.fn(), onKeep: vi.fn(), onLeave: vi.fn() },
+    } as const;
+    const keepFirst = { signOut: shut, remove: shut, onAskRemove: null, isKept: true };
+    draw(withData({ onRemoveChats: vi.fn(), keepFirst }));
+    fireEvent.click(screen.getByTestId('settings.remove-chats'));
+    expect(screen.getByTestId('settings.remove-chats-dialog').textContent).toBe(
+      'Remove your private chats?CancelRemove',
+    );
   });
 
   it('log out', () => {

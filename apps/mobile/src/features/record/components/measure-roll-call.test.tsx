@@ -24,6 +24,7 @@ const BASE: MeasureRollCallProps = {
   plainWords: null,
   tally: '54 yes, 46 no. Result: Passed.',
   partyTallies: { text: 'Democratic 44 yes, 6 no; Republican 10 yes, 40 no' },
+  tags: [],
   markers: [],
   onVersion: 'On version ih',
   link: { label: 'Official record', url: 'https://clerk.example.org/votes/101' },
@@ -35,7 +36,13 @@ const STATES = {
   procedural: {
     ...BASE,
     plainWords: 'A yes vote stopped this measure.',
-    markers: ['Lopsided vote', 'The text changed after this vote.'],
+    tags: [
+      {
+        label: 'Lopsided vote',
+        said: 'Lopsided vote: fewer than 10% voted on the losing side.',
+      },
+    ],
+    markers: ['The text changed after this vote.'],
   },
   noResult: {
     ...BASE,
@@ -98,6 +105,15 @@ describe('MeasureRollCall', () => {
   it('says nothing in the place of a result nobody has', () => {
     const root = draw(STATES.noResult);
     expect(root.textContent).toBe(`${BASE.meta}${BASE.motion}`);
+  });
+
+  it('says what kind of vote it was in a tag, read out with its meaning', () => {
+    const root = draw(STATES.procedural);
+    const tag = within(root).getByRole('img', {
+      name: 'Lopsided vote: fewer than 10% voted on the losing side.',
+    });
+    expect(tag.textContent).toBe('Lopsided vote');
+    expect(within(draw(BASE)).queryAllByRole('img')).toHaveLength(0);
   });
 
   it('draws no person or member vote option', () => {

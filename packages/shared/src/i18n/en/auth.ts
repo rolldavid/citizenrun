@@ -25,17 +25,6 @@ export const auth = {
   methods: {
     title: 'Sign up or sign in',
     chatTitle: 'Sign in to chat',
-    reason: {
-      campaigns: 'Sign in to see your campaigns.',
-      chats: 'Sign in to see your chats.',
-      activity: 'Sign in to see your activity.',
-      profile: 'Sign in to see your profile.',
-      settings: 'Sign in to see your settings.',
-      discussion: 'Anyone signed in can join this discussion.',
-      seeDiscussion: 'Sign in to see this discussion.',
-      discuss:
-        'Anyone signed in can join. Other members will see your name when you send a message.',
-    },
     documentTitle: 'Sign up or sign in',
     passkey: 'Continue with passkey',
     email: 'Continue with email',
@@ -43,10 +32,6 @@ export const auth = {
     google: 'Continue with Google',
     legal:
       'By continuing, you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.',
-  },
-  emailReminder: {
-    text: 'Add an email in case you lose your passkey.',
-    go: 'Add email',
   },
   passkey: {
     create: 'Create account',
@@ -108,6 +93,18 @@ export const auth = {
   reauth: {
     title: 'Sign in again to continue',
     sendCode: 'Email me a code',
+    lost: 'I lost my passkey',
+  },
+  lost: {
+    title: 'New way to sign in',
+    when: 'It works after 7 days.',
+    passkey: 'New passkey',
+    email: 'Email',
+  },
+  requested: {
+    title: 'A new way to sign in was requested.',
+    body: 'Not you? Sign in with your passkey.',
+    signIn: 'Sign in',
   },
   waiting: {
     tooOld:

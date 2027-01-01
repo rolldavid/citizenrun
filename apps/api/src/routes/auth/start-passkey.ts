@@ -32,7 +32,11 @@ export const startPasskeyRoute = defineRoute({
     },
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'The purpose needs a session.', content: ERROR_RESPONSE },
-    403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
+    403: {
+      description:
+        'The request-forgery check failed, or the way that signed in is too new to add another.',
+      content: ERROR_RESPONSE,
+    },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: {
@@ -41,7 +45,14 @@ export const startPasskeyRoute = defineRoute({
     public: true,
     allowWhenSuspended: true,
   },
-  errors: ['invalid_request', 'unauthenticated', 'origin_rejected', 'rate_limited'],
+  errors: [
+    'invalid_request',
+    'unauthenticated',
+    'origin_rejected',
+    'recent_sign_in_required',
+    'older_way_in_required',
+    'rate_limited',
+  ],
 });
 
 type StartPasskeyInput = { in: { json: unknown }; out: { json: StartPasskeyBody } };

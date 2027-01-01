@@ -1,7 +1,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { handedToSignIn, handToSignIn } from '@/lib/google-answer';
+import { handConfirmed, handedToSignIn, handToSignIn, takeConfirmed } from '@/lib/google-answer';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
@@ -41,7 +41,7 @@ function answer(reply: StubReply): void {
 }
 
 /** What was kept as the page was left for Google. */
-function left(intent: SignInIntent, back: string | null): void {
+function left(intent: SignInIntent, back: string | null, confirms?: string): void {
   storageFake.seed({
     'google.redirect': {
       nonce: NONCE,
@@ -49,6 +49,7 @@ function left(intent: SignInIntent, back: string | null): void {
       state: 'fixture-state',
       intent,
       back,
+      ...(confirms === undefined ? {} : { confirms }),
       startedAt: new Date().toISOString(),
     },
   });
@@ -63,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => {
   handToSignIn(null);
+  handConfirmed(null);
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -78,7 +80,7 @@ describe('keepGoogleRedirect', () => {
     ['//other.example', null],
     ['https://other.example', null],
   ])('goes on after %s at %s', (back, kept) => {
-    keepGoogleRedirect(KEPT, { intent: 'sign_in', back });
+    keepGoogleRedirect(KEPT, { intent: 'sign_in', back, confirms: null });
     expect(storage.get('google.redirect')).toMatchObject({ ...KEPT, back: kept });
   });
 });
@@ -91,6 +93,7 @@ describe('useGoogleReturn', () => {
     expect(handedToSignIn()).toEqual({
       intent: 'sign_in',
       back: '/office/one',
+      confirms: null,
       nonce: NONCE,
       result: TOKEN,
     });
@@ -118,6 +121,29 @@ describe('useGoogleReturn', () => {
       { idToken: 'fixture-id-token', nonce: NONCE, intent: 'reauth' },
     ]);
     expect(getSessionPresence()).toBe('present');
+  });
+
+  it('signs in for one thing, which the page that asked finishes', async () => {
+    left('reauth', '/settings/account', 'google');
+    authFake.scriptGoogleReturn(TOKEN);
+    renderHookWithClient(useGoogleReturn);
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/settings/account' }]);
+    });
+    const [sent] = stub.requests.filter(({ path }) => path === '/v1/auth/google');
+    expect(sent?.body).toMatchObject({ intent: 'reauth', confirms: 'google' });
+    expect(takeConfirmed('/settings/account')).toBe('google');
+  });
+
+  it('finishes nothing where signing in again failed', async () => {
+    left('reauth', '/settings/account', 'google');
+    answer(apiError(403, 'reauth_mismatch'));
+    authFake.scriptGoogleReturn(TOKEN);
+    const hook = renderHookWithClient(useGoogleReturn);
+    await waitFor(() => {
+      expect(hook.result.current.notice?.code).toBe('reauth_mismatch');
+    });
+    expect(takeConfirmed('/settings/account')).toBeNull();
   });
 
   it('says why signing in again failed, and leads back', async () => {

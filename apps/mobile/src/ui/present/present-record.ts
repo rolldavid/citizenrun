@@ -1,4 +1,4 @@
-import { SOURCE_URL_MAX, parseSafeUrl } from '@citizenrun/shared';
+import { SOURCE_URL_MAX, parseSafeUrl, voteResultWords } from '@citizenrun/shared';
 import type {
   AttendancePeriod,
   CommitteeSeatView,
@@ -28,6 +28,7 @@ import type { RecordTopicProps } from '@/ui/components/record-topic';
 import type { ReplyBlockProps } from '@/ui/components/reply-block';
 import type { TopicMoneyLineProps } from '@/ui/components/topic-money-line';
 import type { VoteRowProps } from '@/ui/components/vote-row';
+import type { VoteTag } from '@/ui/components/vote-tags';
 import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import { presentLine, presentLines } from './present-line';
@@ -57,6 +58,8 @@ export type RollCallWords = {
   /** Null where the roll call has no result. */
   tally: string | null;
   partyTallies: PartyTalliesProps | null;
+  /** The kinds of vote it was. */
+  tags: VoteTag[];
   markers: string[];
   /** Said of a vote that stands outside the count; null for one inside it. */
   outsideCount: string | null;
@@ -68,6 +71,7 @@ export type RollCallWords = {
 
 /** The line sent in place of a held item. The item is left out, and nothing is said of it. */
 const UNDER_REVIEW = 'record.under_review';
+const PROCEDURAL_LINE = 'record.procedural_vote';
 const SIDE_LINE = 'record.side_line';
 const ALL_FOR = 'record.all_for';
 const ALL_AGAINST = 'record.all_against';
@@ -105,11 +109,20 @@ const OWN_REASONS: ReadonlySet<NonNullable<RecordVoteRow['notCountedReason']>> =
 /** The length of a calendar date at the start of an instant. */
 const DATE_LENGTH = 'YYYY-MM-DD'.length;
 
+/** The tag of a vote on procedure, read out as the whole sentence. */
+function proceduralTag(t: RecordT): VoteTag {
+  return {
+    label: t('record:ui.vote.proceduralKind'),
+    said: t('record:record.procedural_vote'),
+  };
+}
+
 /**
  * The parts of a row that describe the roll call itself. The only lines filled here are those
  * tied one to one to a field: the tally and result, one segment per party in the order sent, the
- * lopsided marker and the changed-text marker, in that order. A roll call with no result has no
- * tally line. A roll call worked out from its result gives the
+ * lopsided tag and the changed-text marker. A line that says the vote was on procedure is a tag too,
+ * read out with its whole sentence. A roll call with no result has no tally line, and a plain pass or
+ * fail reads in one form. A roll call worked out from its result gives the
  * result alone: its counts are ours, and so is a margin read from them (D-1138). The counts of those
  * present and of those not voting are never printed.
  */
@@ -123,17 +136,25 @@ export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords 
     return text;
   };
 
-  const plainWords = roll.plainWords === null ? null : said(roll.plainWords);
+  const tags: VoteTag[] = [];
+  const onProcedure = roll.plainWords?.template === PROCEDURAL_LINE;
+  if (onProcedure) {
+    tags.push(proceduralTag(t));
+  }
+  const plainWords = roll.plainWords === null || onProcedure ? null : said(roll.plainWords);
   const countsRecorded = roll.tallyBasis !== 'tally_derived';
   const tally =
     roll.result === null
       ? null
       : !countsRecorded
-        ? // The result is often the minutes' own sentence, with its full stop.
-          t('record:ui.vote.resultOnly', { result: roll.result.replace(/\.$/u, '') })
+        ? t('record:ui.vote.resultOnly', { result: voteResultWords(roll.result, t) })
         : said({
             template: 'record.tally_result',
-            values: { yes: roll.tallies.yes, no: roll.tallies.no, result: roll.result },
+            values: {
+              yes: roll.tallies.yes,
+              no: roll.tallies.no,
+              result: voteResultWords(roll.result, t),
+            },
           });
   const segments =
     roll.partyTallies === null || !countsRecorded
@@ -149,7 +170,7 @@ export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords 
   if (roll.contest === 'lopsided' && countsRecorded) {
     const text = said({ template: 'record.lopsided', values: {} });
     if (text !== null) {
-      markers.push(text);
+      tags.push({ label: text, said: t('record:ui.vote.lopsidedSpoken') });
     }
   }
   if (roll.textChanged) {
@@ -170,6 +191,7 @@ export function presentRollCall(roll: RollCallShape, t: RecordT): RollCallWords 
     plainWords,
     tally,
     partyTallies: segments.length === 0 ? null : { text: segments.join('; ') },
+    tags,
     markers,
     outsideCount,
     link: official?.url ?? null,
@@ -193,7 +215,12 @@ export function presentVoteRow(
   const roll = presentRollCall(row, t);
   let { dropped } = roll;
 
-  if (row.localLine !== null) {
+  if (row.localLine?.template === PROCEDURAL_LINE) {
+    // The body's own line for what the roll call may already say.
+    if (row.plainWords?.template !== PROCEDURAL_LINE) {
+      roll.tags.unshift(proceduralTag(t));
+    }
+  } else if (row.localLine !== null) {
     const marker = presentLine(row.localLine, t);
     if (marker === null) {
       dropped += 1;
@@ -231,6 +258,7 @@ export function presentVoteRow(
           : t(`record:ui.option.${row.option}`),
       tally: roll.tally,
       partyTallies: roll.partyTallies,
+      tags: roll.tags,
       markers: roll.markers,
       effect,
       outsideCount: row.underReview ? null : roll.outsideCount,

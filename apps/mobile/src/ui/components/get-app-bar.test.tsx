@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, gutter, size, space } from '@/ui/tokens';
+import { color, gutter, rule, size, space, wordsFrom } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { GetAppBar } from './get-app-bar';
@@ -159,6 +159,24 @@ describe('GetAppBar', () => {
     setViewport(390, 844);
     expect(within(draw(props)).getByText('Get deadline alerts')).toBeDefined();
     expect(screen.queryByText(STATES.default.text)).toBeNull();
+  });
+
+  it('leaves a line that would be cut to screen readers, and its button stands alone', () => {
+    const props = { ...STATES.default, shortText: 'Get deadline alerts' };
+    const holder = (width: number): HTMLElement | null => {
+      setViewport(width, 740);
+      const bar = draw(props);
+      expect(within(bar).getByTestId(`${props.testID}-get-app`).textContent).toBe('Get the app');
+      return within(bar).getByText('Get deadline alerts').parentElement;
+    };
+    expect(holder(360)?.style.position).toBe('');
+    expect(holder(wordsFrom.appBarLine)?.style.position).toBe('');
+    for (const width of [wordsFrom.appBarLine - 1, 300, 276]) {
+      const line = holder(width);
+      expect(line?.style.position).toBe('absolute');
+      expect(line?.style.width).toBe(`${String(rule.hairline)}px`);
+      expect(line?.closest('[aria-hidden="true"]')).toBeNull();
+    }
   });
 
   it('takes the gutter of the window it is in', () => {

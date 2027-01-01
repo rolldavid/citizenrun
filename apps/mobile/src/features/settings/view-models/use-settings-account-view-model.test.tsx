@@ -3,6 +3,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache, writeMeToCache } from '@/features/system';
+import { handConfirmed } from '@/lib/google-answer';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import type { ViewState } from '@/lib/view-state';
@@ -63,6 +64,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  handConfirmed(null);
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -168,6 +170,57 @@ describe('useSettingsAccountViewModel', () => {
     expect(dataOf(hook.result.current).addEmail.stage).toBe('closed');
     await waitFor(() => {
       expect(dataOf(hook.result.current).me.email).toBe('fixture@example.test');
+    });
+  });
+
+  describe('of private chats on other devices', () => {
+    const DEVICES = '/v1/chat-devices';
+    const OPEN = fixtureMe({
+      flags: { ...fixtureMe().flags, protectedChats: { enabled: true, message: null } },
+    });
+    const listed = (...isThis: boolean[]) =>
+      json(200, {
+        ...{ account: 'a', identity: 'b', entries: [], proof: null, handleProof: null },
+        packagesLeft: 0,
+        devices: isThis.map((one, index) => ({
+          ...{ device: String(index), deviceClass: 'web', lastSeenOn: null, isThis: one },
+        })),
+      });
+    const open = (reply: StubReply, me = OPEN) => {
+      stub.use([{ method: 'GET', path: DEVICES, reply }]);
+      writeMeToCache(queryClient.get(), me);
+      return renderHookWithClient(() => useSettingsAccountViewModel());
+    };
+
+    it.each([
+      ['only this device has them', listed(true)],
+      ['no device ever had any', apiError(404, 'not_found')],
+    ])('says nothing where %s', async (_, reply) => {
+      const hook = open(reply);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).chatsElsewhere).toBeNull();
+      });
+    });
+
+    it('knows of another one', async () => {
+      const hook = open(listed(true, false));
+      await waitFor(() => {
+        expect(requestsTo('GET', DEVICES)).toHaveLength(1);
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(dataOf(hook.result.current).chatsElsewhere).toBe('removed');
+    });
+
+    it('counts them as there while the server does not answer', () => {
+      expect(dataOf(open({ kind: 'hang' }).result.current).chatsElsewhere).toBe('removed');
+    });
+
+    it('asks nothing where private chats are not open', () => {
+      const hook = open(listed(true, false), NO_EMAIL);
+      expect(dataOf(hook.result.current).chatsElsewhere).toBeNull();
+      expect(requestsTo('GET', DEVICES)).toHaveLength(0);
     });
   });
 
@@ -293,14 +346,14 @@ describe('the ways in', () => {
     await waitFor(() => {
       expect(dataOf(hook.result.current).ways.change).toBeNull();
     });
-    expect(dataOf(hook.result.current).ways.errorCode).toBeNull();
+    expect(dataOf(hook.result.current).ways.error).toBeNull();
   });
 
   it.each([
     ['closed', null],
     ['here', 'passkey_here'],
     ['failed', 'generic'],
-  ] as const)('adds nothing where the browser says %s', async (kind, errorCode) => {
+  ] as const)('adds nothing where the browser says %s', async (kind, code) => {
     const me = person({ signInMethods: ['email'] });
     const hook = open(me, me, []);
     passkeyFake.scriptMade({ kind });
@@ -310,7 +363,7 @@ describe('the ways in', () => {
     await waitFor(() => {
       expect(dataOf(hook.result.current).ways.change).toBeNull();
     });
-    expect(dataOf(hook.result.current).ways.errorCode).toBe(errorCode);
+    expect(dataOf(hook.result.current).ways.error?.code ?? null).toBe(code);
     expect(asked()).toEqual(['POST /v1/auth/passkey/challenge']);
   });
 
@@ -323,6 +376,27 @@ describe('the ways in', () => {
     expect(dataOf(hook.result.current).reauth.open).toBe(true);
     expect(passkeyFake.calls).toEqual([]);
     expect(requestsTo('POST', '/v1/auth/passkey/challenge')).toEqual([]);
+  });
+
+  it('makes no passkey after a sign-in with a way that is too new, and says so in the sheet', async () => {
+    const me = person({ signInMethods: ['email'] });
+    const hook = open(me, me, []);
+    stub.use([
+      {
+        method: 'POST',
+        path: '/v1/auth/passkey/challenge',
+        reply: apiError(403, 'older_way_in_required'),
+      },
+    ]);
+    act(() => {
+      dataOf(hook.result.current).ways.onAddPasskey?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).reauth.open).toBe(true);
+    });
+    expect(dataOf(hook.result.current).reauth.notice?.code).toBe('older_way_in_required');
+    expect(dataOf(hook.result.current).ways.error).toBeNull();
+    expect(passkeyFake.calls).toEqual([]);
   });
 
   describe('an email for an account with a passkey alone', () => {
@@ -384,13 +458,17 @@ describe('the ways in', () => {
       expect(requestsTo('POST', '/v1/auth/email/verify')).toHaveLength(1);
     });
 
-    it('sends the same code again after the touch, where the time ran out meanwhile', async () => {
-      const hook = await start(LATE, [apiError(403, 'recent_sign_in_required')]);
+    it.each([
+      ['the time ran out meanwhile', 'recent_sign_in_required', null],
+      ['the way that signed in was too new', 'older_way_in_required', 'older_way_in_required'],
+    ] as const)('sends the same code again after the touch, where %s', async (_why, code, said) => {
+      const hook = await start(LATE, [apiError(403, code)]);
       await toCode(hook);
       submitCode(hook);
       await waitFor(() => {
         expect(dataOf(hook.result.current).reauth.open).toBe(true);
       });
+      expect(dataOf(hook.result.current).reauth.notice?.code ?? null).toBe(said);
       stub.use([
         { method: 'POST', path: TOUCH, reply: answer(person(alone)) },
         { method: 'POST', path: '/v1/auth/passkey/challenge', reply: json(200, CHALLENGE) },
@@ -409,84 +487,235 @@ describe('the ways in', () => {
     });
   });
 
-  it('takes a passkey off after the touch of one', async () => {
-    const before = person({ signInMethods: ['email'], passkeyCount: 1 });
-    const hook = open(before, { ...before, passkeyCount: 0 }, [
-      { method: 'POST', path: '/v1/auth/passkey/prove', reply: done },
-      { method: 'DELETE', path: `/v1/me/passkeys/${PASSKEY.id}`, reply: done },
-    ]);
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+  describe('Remove', () => {
+    const ME = person({ signInMethods: ['email'], passkeyCount: 1 });
+    const CHECKED = json(200, fixtureSessionInfo({ token: null, me: ME }));
+    const CODE_ROUTES: Parameters<ApiStub['use']>[0] = [
+      { method: 'POST', path: '/v1/auth/email/start', reply: json(200, START) },
+      { method: 'POST', path: '/v1/auth/email/verify', reply: CHECKED },
+    ];
+
+    async function openReady(after: Me, routes: Parameters<ApiStub['use']>[0]): Promise<Hook> {
+      const hook = open(ME, after, [...CODE_ROUTES, ...routes]);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+      });
+      return hook;
+    }
+
+    /** Signs in again with the code sent to the account's address. */
+    async function signInAgain(hook: Hook): Promise<void> {
+      act(() => {
+        dataOf(hook.result.current).reauth.onSendCode();
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).reauth.code).not.toBeNull();
+      });
+      act(() => {
+        dataOf(hook.result.current).reauth.code?.onSubmit('123456');
+      });
+    }
+
+    const confirmed = () =>
+      requestsTo('POST', '/v1/auth/email/verify').map(
+        ({ body }) => (body as { confirms?: string }).confirms,
+      );
+
+    it('signs in for this one passkey, however late the last sign-in was, and takes it off', async () => {
+      const hook = await openReady({ ...ME, passkeyCount: 0 }, [
+        { method: 'DELETE', path: `/v1/me/passkeys/${PASSKEY.id}`, reply: done },
+      ]);
+      act(() => {
+        dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
+      });
+      expect(dataOf(hook.result.current).reauth).toMatchObject({
+        open: true,
+        confirms: `passkey:${PASSKEY.id}`,
+      });
+      expect(requestsTo('DELETE', `/v1/me/passkeys/${PASSKEY.id}`)).toEqual([]);
+      await signInAgain(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.passkeys).toEqual([]);
+      });
+      expect(confirmed()).toEqual([`passkey:${PASSKEY.id}`]);
+      expect(dataOf(hook.result.current).reauth.open).toBe(false);
+      expect(dataOf(hook.result.current).ways).toMatchObject({
+        error: null,
+        removed: { kind: 'passkey', manager: PASSKEY.manager },
+      });
     });
-    act(() => {
-      dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
+
+    it('takes nothing off where the sheet is closed', async () => {
+      const hook = await openReady(ME, []);
+      act(() => {
+        dataOf(hook.result.current).ways.onRemoveEmail?.();
+      });
+      act(() => {
+        dataOf(hook.result.current).reauth.onClose();
+      });
+      expect(dataOf(hook.result.current).reauth.open).toBe(false);
+      expect(dataOf(hook.result.current).ways).toMatchObject({ change: null, removed: null });
+      expect(stub.requests.filter(({ method }) => method === 'DELETE')).toEqual([]);
     });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).ways.passkeys).toEqual([]);
+
+    it('takes the address off, after which the passkey stays', async () => {
+      const hook = await openReady({ ...ME, email: null, signInMethods: [] }, [
+        { method: 'DELETE', path: '/v1/me/sign-in-methods/email', reply: done },
+      ]);
+      act(() => {
+        dataOf(hook.result.current).ways.onRemoveEmail?.();
+      });
+      await signInAgain(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).me.email).toBeNull();
+      });
+      expect(confirmed()).toEqual(['email']);
+      expect(dataOf(hook.result.current).ways.removed).toEqual({ kind: 'method', method: 'email' });
+      expect(dataOf(hook.result.current).ways.onRemoveEmail).toBeNull();
+      expect(dataOf(hook.result.current).ways.passkeys[0]?.onRemove).toBeNull();
     });
-    expect(asked().slice(1, 4)).toEqual([
-      'POST /v1/auth/passkey/challenge',
-      'POST /v1/auth/passkey/prove',
-      `DELETE /v1/me/passkeys/${PASSKEY.id}`,
-    ]);
-    expect(passkeyFake.calls).toMatchObject([{ op: 'touch', passkeys: [PASSKEY.id] }]);
+
+    it('says from when a way in that is too new can do it', async () => {
+      const hook = await openReady(ME, [
+        {
+          method: 'DELETE',
+          path: '/v1/me/sign-in-methods/email',
+          reply: apiError(403, 'way_in_too_new', { retryAfterSeconds: 86_400 }),
+        },
+      ]);
+      act(() => {
+        dataOf(hook.result.current).ways.onRemoveEmail?.();
+      });
+      await signInAgain(hook);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.error).toEqual({
+          code: 'way_in_too_new',
+          retryAfterSeconds: 86_400,
+        });
+      });
+      expect(dataOf(hook.result.current).ways.removed).toBeNull();
+    });
+
+    it("finishes what a sign-in on Google's own page was made for", async () => {
+      handConfirmed({ confirms: 'email', path: '/settings/account' });
+      const hook = await openReady({ ...ME, email: null, signInMethods: [] }, [
+        { method: 'DELETE', path: '/v1/me/sign-in-methods/email', reply: done },
+      ]);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.removed).toEqual({
+          kind: 'method',
+          method: 'email',
+        });
+      });
+      expect(requestsTo('DELETE', '/v1/me/sign-in-methods/email')).toHaveLength(1);
+      expect(dataOf(hook.result.current).reauth.open).toBe(false);
+    });
   });
 
-  it('takes nothing off where the window is closed', async () => {
-    const me = person({ signInMethods: ['email'], passkeyCount: 1 });
-    const hook = open(me, me, []);
-    passkeyFake.scriptTouches({ kind: 'closed' });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
-    });
-    act(() => {
-      dataOf(hook.result.current).ways.passkeys[0]?.onRemove?.();
-    });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).ways.change).toBeNull();
-    });
-    expect(dataOf(hook.result.current).ways.errorCode).toBeNull();
-    expect(asked().filter((request) => !request.endsWith('/challenge'))).toEqual([
-      'GET /v1/me/passkeys',
-    ]);
-  });
+  // D-1235
+  describe('a lost passkey', () => {
+    const PATH = '/v1/me/waiting-way-in';
+    const alone = person({ email: null, signInMethods: [], passkeyCount: 1 }, LONG_AGO);
+    const waitingWayIn = {
+      kind: 'passkey',
+      startsAt: '2027-01-22T12:00:00.000Z',
+      askedHere: true,
+    } as const;
 
-  it('takes the address off, and says why where the server does not', async () => {
-    const before = person({ signInMethods: ['email'], passkeyCount: 1 });
-    const hook = open(before, { ...before, email: null, signInMethods: [] }, [
-      { method: 'DELETE', path: '/v1/me/sign-in-methods/email', reply: done },
-    ]);
-    await waitFor(() => {
-      expect(hook.result.current.status).toBe('ready');
-    });
-    act(() => {
-      dataOf(hook.result.current).ways.onRemoveEmail?.();
-    });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).me.email).toBeNull();
-    });
-    // What is left cannot be taken off.
-    expect(dataOf(hook.result.current).ways.onRemoveEmail).toBeNull();
-    expect(dataOf(hook.result.current).ways.passkeys[0]?.onRemove).toBeNull();
-  });
+    async function begin(after: Me, routes: Parameters<ApiStub['use']>[0]): Promise<Hook> {
+      const hook = open(alone, after, routes);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.passkeys).toHaveLength(1);
+      });
+      act(() => {
+        dataOf(hook.result.current).onOpenAddEmail();
+      });
+      act(() => {
+        dataOf(hook.result.current).reauth.onLost?.();
+      });
+      expect(dataOf(hook.result.current).reauth.lost?.stage).toBe('choose');
+      return hook;
+    }
 
-  it('says why the server refused', async () => {
-    const me = person({ signInMethods: ['email'], passkeyCount: 1 });
-    const hook = open(me, me, [
-      {
-        method: 'DELETE',
-        path: '/v1/me/sign-in-methods/email',
-        reply: apiError(409, 'last_sign_in_method'),
-      },
-    ]);
-    await waitFor(() => {
-      expect(hook.result.current.status).toBe('ready');
+    it('asks for a new passkey, which the page then shows with its day', async () => {
+      const hook = await begin({ ...alone, waitingWayIn }, [
+        { method: 'POST', path: PATH, reply: done },
+        { method: 'DELETE', path: PATH, reply: done },
+      ]);
+      act(() => {
+        dataOf(hook.result.current).reauth.lost?.onPasskey?.();
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.waiting).toMatchObject({
+          kind: 'passkey',
+          startsAt: waitingWayIn.startsAt,
+        });
+      });
+      expect(requestsTo('POST', PATH).map(({ body }) => body)).toEqual([
+        { challenge: CHALLENGE.challenge, credential: MADE.credential, givesSecret: true },
+      ]);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).reauth.open).toBe(false);
+      });
+      // What the sign-in was opened for is not done.
+      expect(dataOf(hook.result.current).addEmail.stage).toBe('closed');
+      expect(dataOf(hook.result.current).reauth.onLost).toBeNull();
+      act(() => {
+        dataOf(hook.result.current).ways.waiting?.onCancel();
+      });
+      await waitFor(() => {
+        expect(requestsTo('DELETE', PATH)).toHaveLength(1);
+      });
     });
-    act(() => {
-      dataOf(hook.result.current).ways.onRemoveEmail?.();
+
+    it('asks with an address and its code', async () => {
+      const hook = await begin({ ...alone, waitingWayIn: { ...waitingWayIn, kind: 'email' } }, [
+        { method: 'POST', path: '/v1/auth/email/start', reply: json(200, START) },
+        { method: 'POST', path: PATH, reply: done },
+      ]);
+      act(() => {
+        dataOf(hook.result.current).reauth.lost?.onEmail();
+      });
+      act(() => {
+        dataOf(hook.result.current).reauth.lost?.email.onSubmit(NEW_EMAIL);
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).reauth.lost?.stage).toBe('code');
+      });
+      act(() => {
+        dataOf(hook.result.current).reauth.lost?.code?.onSubmit('123456');
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).ways.waiting?.kind).toBe('email');
+      });
+      expect(requestsTo('POST', PATH).map(({ body }) => body)).toEqual([
+        { pendingToken: START.pendingToken, code: '123456' },
+      ]);
+      expect(requestsTo('POST', '/v1/auth/email/verify')).toEqual([]);
     });
-    await waitFor(() => {
-      expect(dataOf(hook.result.current).ways.errorCode).toBe('last_sign_in_method');
+
+    it('stays open with the reason where it was refused or the window closed', async () => {
+      const hook = await begin(alone, [
+        { method: 'POST', path: PATH, reply: apiError(503, 'unavailable') },
+      ]);
+      act(() => {
+        dataOf(hook.result.current).reauth.lost?.onPasskey?.();
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).reauth.lost?.notice?.code).toBe('unavailable');
+      });
+      passkeyFake.scriptMade({ kind: 'closed' });
+      act(() => {
+        dataOf(hook.result.current).reauth.lost?.onPasskey?.();
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).reauth.lost).toMatchObject({
+          busy: false,
+          notice: null,
+        });
+      });
+      expect(dataOf(hook.result.current).reauth.open).toBe(true);
+      expect(requestsTo('POST', PATH)).toHaveLength(1);
     });
   });
 });

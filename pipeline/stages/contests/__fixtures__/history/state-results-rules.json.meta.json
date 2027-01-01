@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "84ce14f0db5056887efee21fbf74bbd2b958b261cbe69c189a99075c85b27778",
+  "sha256": "d26494ca7f75e17a96f26e96bb4cac128181db203e27521c2dfeacd0e4e9cf80",
   "contentType": "application/json",
   "description": "Local contest title samples across state results feeds (NC, WA, PA, IL, GA, UT, ID, LA, VA, CT, AL, and NM) paired with stage 1 units exercising data/local-contests.yaml placement rules.",
   "inputs": [
@@ -51,6 +51,10 @@
     {
       "dataset": "census-gus",
       "edition": "2026"
+    },
+    {
+      "dataset": "pa-county-results",
+      "edition": "2023-2025"
     }
   ],
   "tool": {

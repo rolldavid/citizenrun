@@ -170,7 +170,6 @@ const READY_DATA: InboxReady = {
   chats: inbox(CHAT_ROWS),
   askers: [],
   invitations: null,
-  added: null,
   rooms: 'open',
   invited: 0,
   zone: 'America/New_York',
@@ -262,8 +261,6 @@ export const inboxExpanded: InboxViewModel = ready({
   selectedId: CHAT_ROWS[1]?.thread.id ?? null,
 });
 
-export const inboxAdded: InboxViewModel = ready({ ...READY_DATA, added: { onClose: noop } });
-
 // Groups and discussions let nobody in yet, and there are none in the list.
 const DMS_ALONE = CHAT_ROWS.filter(({ thread: { kind } }) => kind === 'dm');
 export const inboxSoon: InboxViewModel = ready({
@@ -354,21 +351,19 @@ function withSeal(seal: InboxReady['seal']): InboxViewModel {
 }
 export const inboxSealSync = withSeal(sealedFixtures.over.sync);
 export const inboxSealAdded = withSeal(sealedFixtures.over.added);
+export const inboxSealAddedPhone = withSeal(sealedFixtures.over.addedPhone);
+export const inboxSealAddedRemoving = withSeal(sealedFixtures.over.addedRemoving);
+export const inboxSealAddedRemoved = withSeal(sealedFixtures.over.addedRemoved);
 export const inboxSealReplaced = withSeal(sealedFixtures.over.replaced);
+export const inboxSealTwoLists = withSeal(sealedFixtures.over.twoLists);
 export const inboxSealArriving = withSeal(sealedFixtures.over.arriving);
 export const inboxSealArrivingFirst = ready({
   ...READY_DATA,
   chats: inbox([], 'all'),
   seal: sealedFixtures.over.arriving,
 });
-export const inboxSealRecovery = withSeal(sealedFixtures.over.recovery);
-export const inboxSyncCode = withSeal(sealedFixtures.syncing(sealedFixtures.sync.code));
-export const inboxSyncCodePasskey = withSeal(
-  sealedFixtures.syncing(sealedFixtures.sync.codePasskey),
-);
-export const inboxSyncCodeMaking = withSeal(sealedFixtures.syncing(sealedFixtures.sync.codeMaking));
-export const inboxSyncRefused = withSeal(sealedFixtures.syncing(sealedFixtures.sync.refused));
-export const inboxSyncBroken = withSeal(sealedFixtures.syncing(sealedFixtures.sync.broken));
-export const inboxSyncConnected = withSeal(sealedFixtures.syncing(sealedFixtures.sync.connected));
-export const inboxSyncFresh = withSeal(sealedFixtures.syncing(sealedFixtures.sync.fresh));
-export const inboxSyncFreshBusy = withSeal(sealedFixtures.syncing(sealedFixtures.sync.freshBusy));
+export const inboxSealStartsOver = withSeal(sealedFixtures.over.startsOver);
+export const inboxSealMissing = withSeal(sealedFixtures.over.missing);
+export const inboxFresh = withSeal(sealedFixtures.asking(sealedFixtures.fresh.asked));
+export const inboxFreshBusy = withSeal(sealedFixtures.asking(sealedFixtures.fresh.busy));
+export const inboxFreshBroken = withSeal(sealedFixtures.asking(sealedFixtures.fresh.broken));

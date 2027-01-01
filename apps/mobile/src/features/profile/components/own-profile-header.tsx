@@ -38,21 +38,23 @@ export type OwnProfileHeaderProps = {
   onOpenFollowing: () => void;
 };
 
-/** What the owner alone is told under the bio: a photo or a bio that is still being checked. */
-function ownerNote(me: Me, t: TFunction): string | null {
-  const lines = [
-    me.avatarPending ? t('profile:own.avatarPending') : null,
-    me.bioHeld ? t('profile:own.bioHeld') : null,
-  ].filter((line) => line !== null);
-  // Whole sentences, one after the other.
-  return lines.length === 0 ? null : lines.join(' ');
+/** What the owner alone is told under the bio: a photo or a bio that is still in review. */
+function ownerNotes(me: Me, t: TFunction): { label: string; said: string }[] {
+  return [
+    ...(me.avatarPending
+      ? [{ label: t('profile:own.avatarPending'), said: t('profile:own.avatarPendingSaid') }]
+      : []),
+    ...(me.bioHeld
+      ? [{ label: t('profile:own.bioHeld'), said: t('profile:own.bioHeldSaid') }]
+      : []),
+  ];
 }
 
 /**
  * The viewer's own header (SCR-profile): C-ProfileHeader with the name as the screen's first
  * heading, the figures of the public profile, which open their lists, and what the viewer
  * runs for in public, with "Edit profile" and "Settings" as its buttons. The words are the
- * viewer's own record, so a bio or a photo still being checked is shown with its note. The status
+ * viewer's own record, so a bio or a photo still in review is shown with its tag. The status
  * of the viewer's own candidacy stands beside the name or the handle where no run says it.
  */
 export function OwnProfileHeader({
@@ -116,7 +118,7 @@ export function OwnProfileHeader({
         )
       }
       notice={null}
-      note={ownerNote(me, t)}
+      notes={ownerNotes(me, t)}
       testID={USER_HEADER_TEST_ID}
     />
   );
