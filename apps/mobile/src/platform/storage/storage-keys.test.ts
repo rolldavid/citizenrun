@@ -49,6 +49,7 @@ describe('storage keys', () => {
       'nudge:dismissed:<nudge id>',
       'passkey.used',
       'privateChats.listSeen',
+      'privateChats.ownList',
       'privateChats.places',
       'privateChats:of:<uuid>',
       'reload.chunkReloaded',
@@ -73,6 +74,7 @@ describe('storage keys', () => {
       | `privateChats:of:${string}`
       | 'appBar.closedAt'
       | 'privateChats.listSeen'
+      | 'privateChats.ownList'
       | 'privateChats.places'
       | 'reminders.seen'
       | 'passkey.used'
@@ -283,6 +285,23 @@ describe('storage keys', () => {
       'privateChats.listSeen',
     ]);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
+  });
+
+  it('which list of devices a browser knew is hashes alone, and outlasts a session', () => {
+    const rule = STORAGE_KEY_RULES['privateChats.ownList'];
+    expect(rule).toMatchObject({ scope: 'persistent', userData: false });
+    const note = { salt: 'a'.repeat(32), of: 'b'.repeat(64), lists: ['c'.repeat(64)] };
+    expect(rule.isValid(note)).toBe(true);
+    for (const wrong of [
+      null,
+      { ...note, salt: '' },
+      { ...note, of: 'a-person' },
+      { ...note, lists: [] },
+      { ...note, lists: ['an-entry'] },
+      { ...note, lists: Array(3).fill('c'.repeat(64)) },
+    ]) {
+      expect(rule.isValid(wrong)).toBe(false);
+    }
   });
 
   it('the emojis chosen last are a short list of short strings', () => {

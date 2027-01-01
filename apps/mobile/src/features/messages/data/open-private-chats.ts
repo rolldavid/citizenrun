@@ -29,6 +29,7 @@ import { openWithSignIn } from '@/lib/chats-unlock';
 import { reportStaticCode } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
 import { isMadeHere } from '@/lib/made-here';
+import { isAnotherList, noteOwnList, noteOwnStart } from '@/lib/own-list-note';
 import {
   heldPrivately,
   isPrivateOnly,
@@ -37,7 +38,7 @@ import {
   showFailed,
   showPrivateChats,
 } from '@/lib/protected-chats';
-import type { OpenChats, ProtectedChats, ThisDevice } from '@/lib/protected-chats';
+import type { OpenChats, ProtectedChats, StartedFresh, ThisDevice } from '@/lib/protected-chats';
 import { hasOnlyLooked, noteOnlyLooked, noteOpen, noteSettled } from '@/lib/private-chats-note';
 import { isCount, isId } from '@/lib/realtime/frame';
 import { chatsMark } from '@/lib/realtime/chats-mark';
@@ -186,16 +187,57 @@ async function blockedPeople(onlyHere: OnlyHere): Promise<string[]> {
 }
 
 const NO_LIST = 404;
+const OWN_LIST = '/chat-devices';
+const OWN_LIST_ENTRIES = `${OWN_LIST}/entries`;
+const OWN_LIST_RESET = `${OWN_LIST}/reset`;
 
-/** Whether the account has them on any device. The server knows no list before the first one. */
-async function hasOwnDevices(): Promise<boolean> {
+/** What the list of the account's devices starts with, null where there is none on any. */
+async function ownListStarts(): Promise<string | null> {
   try {
-    return (await listChatDevices()).entries.length > 0;
+    return (await listChatDevices()).entries[0] ?? null;
   } catch (error) {
-    if (error instanceof ApiError && error.status === NO_LIST) return false;
+    // The server knows no list before the first one.
+    if (error instanceof ApiError && error.status === NO_LIST) return null;
     if (isPrivateOnly(error)) heardPaused();
     throw error;
   }
+}
+
+/** What an answer or a request of the client holds under a name, where that is a list's first entry. */
+function startsIn(value: unknown, name: 'entries' | 'entry'): string | null {
+  const held = (value as Record<string, unknown> | null)?.[name];
+  const first: unknown = Array.isArray(held) ? held[0] : held;
+  return typeof first === 'string' ? first : null;
+}
+
+/** Hears of the own list as the client asks for it or begins one: what it starts with says which one it is. */
+function followOwnList(account: string): {
+  through: (host: HttpPostHost) => HttpPostHost;
+  starts: () => string | null;
+} {
+  let starts: string | null = null;
+  const beginsWith = ({ method, path, body }: PostRequest): string | null => {
+    const isFirst = path === OWN_LIST_ENTRIES && starts === null;
+    return method === 'POST' && (isFirst || path === OWN_LIST_RESET)
+      ? startsIn(body, 'entry')
+      : null;
+  };
+  return {
+    starts: () => starts,
+    through: (host) => ({
+      ...host,
+      request: async (asked) => {
+        const begun = beginsWith(asked);
+        if (begun !== null) await noteOwnStart({ account, starts: begun }).catch(nothing);
+        const answer = await host.request(asked);
+        if (begun !== null) starts = begun;
+        else if (asked.method === 'GET' && asked.path === OWN_LIST) {
+          starts = startsIn(answer, 'entries');
+        }
+        return answer;
+      },
+    }),
+  };
 }
 
 /** The server says with the same frame that a request was accepted: the one on screen is asked for again. */
@@ -363,10 +405,12 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   const listeners = new Set<() => void>();
   let isOver = false;
   let isShown = false;
+  let keptList: string | null = null;
   // This page may be the next to run them just as another one signs out: nothing is begun again then.
   const isStillHere = (): boolean => !isOver && !storage.isSessionElsewhere();
   const onlyHere = onlyWhile(isStillHere);
 
+  const ownList = followOwnList(account);
   const pages = oneOfMany({
     host: { locks: parts.locks, openChannel: parts.openChannel, newId, ...{ later } },
     name: parts.name,
@@ -385,7 +429,7 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
             store,
             openPost: (thisDevice) =>
               httpPost(
-                connectionOf(onlyHere, () => thisDevice().device),
+                ownList.through(connectionOf(onlyHere, () => thisDevice().device)),
                 thisDevice,
               ),
             now: seconds,
@@ -498,8 +542,19 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
     // What is stored here is drawn before the server has answered.
     if (device.state !== 'new') show();
   };
+  // After a whole round, and only where this device is on it: one that was begun anew elsewhere is another.
+  const keepOwnList = ({ state, round }: ThisDevice): void => {
+    const starts = ownList.starts();
+    if (starts === null || starts === keptList || state !== 'active' || round !== 'ready') return;
+    keptList = starts;
+    noteOwnList({ account, starts }).catch(nothing);
+  };
   const sync = (): void => {
-    fetching(() => chats.sync(null)).catch(nothing);
+    fetching(() => chats.sync(null))
+      .then(async () => {
+        keepOwnList(await chats.device(null));
+      })
+      .catch(nothing);
     readBlocked().catch(nothing);
   };
   const stopFocus = focusManager.subscribe((isFocused) => {
@@ -546,7 +601,18 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
       });
       return;
     }
-    if (device !== null) placeIs(device);
+    if (device !== null) {
+      placeIs(device);
+      keepOwnList(device);
+    }
+    const starts = ownList.starts();
+    if (begins === 'looks' && isNew && starts !== null) {
+      const startedFresh = await startedFreshOf(account, starts, () => {
+        open = { ...open, startedFresh: null };
+        if (isShown && !isOver) showPrivateChats({ status: 'open', open });
+      });
+      open = { ...open, startedFresh };
+    }
     // The server knows this browser as a device of the account in this session, or they are elsewhere.
     if (device?.round === 'ready' && (!isNew || begins === 'looks')) noteSettled(account);
     await passkey?.read().catch(nothing);
@@ -559,8 +625,24 @@ function run(account: string, begins: 'kept' | 'fresh' | 'new' | 'looks'): void 
   })();
 }
 
+/** Says once that another list stands in the place of the one this browser knew. */
+async function startedFreshOf(
+  account: string,
+  starts: string,
+  onTold: () => void,
+): Promise<StartedFresh | null> {
+  const list = { account, starts };
+  if (!(await isAnotherList(list).catch(() => false))) return null;
+  return {
+    onTold: () => {
+      noteOwnList(list).catch(nothing);
+      onTold();
+    },
+  };
+}
+
 /** The account has them on other devices: from here one can only start fresh. */
-function showElsewhere(account: string): void {
+function showElsewhere(account: string, startedFresh: StartedFresh | null): void {
   const startFresh = (): Promise<null> => {
     run(account, 'fresh');
     return Promise.resolve(null);
@@ -571,6 +653,7 @@ function showElsewhere(account: string): void {
       chats: chatsElsewhere(account, 'new', startFresh),
       ...NOTHING_HERE,
       place: 'elsewhere',
+      startedFresh,
     },
   });
 }
@@ -621,14 +704,19 @@ export function openPrivateChats(account: string, isPaused = false): void {
     }
     const onlyHere = onlyWhile(() => isHere() && !storage.isSessionElsewhere());
     // Another tab may have made this browser a device in between.
-    const isElsewhere = (await onlyHere(hasOwnDevices)()) && !(await hasThem(account));
+    const starts = await onlyHere(ownListStarts)();
+    const isElsewhere = starts !== null && !(await hasThem(account));
     if (!isHere()) return;
     if (!isElsewhere) {
       run(account, 'new');
       return;
     }
+    const startedFresh = await startedFreshOf(account, starts, () => {
+      if (isHere()) showElsewhere(account, null);
+    });
+    if (!isHere()) return;
     noteSettled(account);
-    showElsewhere(account);
+    showElsewhere(account, startedFresh);
   };
   look().catch(() => {
     if (!isHere()) return;
