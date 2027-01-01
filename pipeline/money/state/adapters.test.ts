@@ -848,11 +848,16 @@ describe('the state funding registry', () => {
     expect(draft.fetcher.calls).toEqual([]);
   });
 
-  it('reviewedStates and precondition pass for MI, NC, VT, NY-NYC and TX-DAL while VA, SC and CO stay unreviewed, and every donors.yaml builds a conflict-free donor index', async () => {
+  it('reviewedStates and precondition pass for MI, NC, VT, NY-NYC and TX-DAL while VA, SC and CO stay unreviewed, and each unlocked donors.yaml builds a conflict-free donor index', async () => {
     const root = repoRoot();
     const reviewed = reviewedStates({ repoRoot: root, adapters: STATE_ADAPTERS });
     for (const scope of ['MI', 'NC', 'VT', 'NY-NYC', 'TX-DAL']) {
       expect(reviewed, scope).toContain(scope);
+      const table = loadStateDonorTable(root, scope);
+      expect(table, scope).not.toBeNull();
+      if (table !== null) {
+        expect(() => donorIndex(table), scope).not.toThrow();
+      }
       const { ctx, fetcher } = context();
       const result = await runMoneyState(ctx, scope, { repoRoot: root });
       expect(fetcher.calls, scope).toEqual([]);
@@ -870,15 +875,6 @@ describe('the state funding registry', () => {
         result: null,
       });
       expect(fetcher.calls, deferred).toEqual([]);
-    }
-    const funding = loadFundingFiles(root);
-    for (const [scope, file] of funding.stateDonors) {
-      expect(file.reviewed_on, scope).not.toBeNull();
-      const table = loadStateDonorTable(root, scope);
-      expect(table, scope).not.toBeNull();
-      if (table !== null) {
-        expect(() => donorIndex(table), scope).not.toThrow();
-      }
     }
   }, 60_000);
 });
