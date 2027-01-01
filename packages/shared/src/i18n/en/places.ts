@@ -48,7 +48,7 @@ export const places = {
   },
   // The server does not take this place off the list now.
   notOffList:
-    "This place can't be taken off your list right now. You can still remove your chats here.",
+    "We can't update your list of devices right now. You can still remove your chats here.",
   removeHere: 'Remove here',
   behind: "Your newest messages can't be brought back.",
   scan: 'Scan the code',

@@ -313,10 +313,17 @@ describe('PlacesPage', () => {
     const leaving = { ...must(dataOf('placesLeavingHere').leaving), onHere };
     await draw(pageOf('placesLeavingHere', { leaving }));
     expect(screen.getByTestId('sealed.here-dialog').textContent).toBe(
-      "Remove private chats from this browser?This place can't be taken off your list right now. You can still remove your chats here.CancelRemove here",
+      "Remove private chats from this browser?We can't update your list of devices right now. You can still remove your chats here.CancelRemove here",
     );
     press('sealed.here-confirm');
     expect(onHere).toHaveBeenCalledTimes(1);
+  });
+
+  it('says that the newest messages would be lost before they go here alone', async () => {
+    await draw(pageOf('placesLeavingHereBehind', {}));
+    const said = screen.getByTestId('sealed.here-dialog').textContent;
+    expect(said).toContain("Your newest messages can't be brought back.");
+    expect(said).toContain('Remove here');
   });
 
   it('says that the newest messages would be lost', async () => {
@@ -398,8 +405,15 @@ describe('which of the others are still theirs', () => {
 });
 
 describe('a new place, on the others', () => {
-  const cardOf = (name: 'added' | 'addedPhone' | 'addedRemoving' | 'addedRemoved') =>
-    fixtures.over[name].card;
+  const cardOf = (
+    name:
+      | 'added'
+      | 'addedPhone'
+      | 'addedRemoving'
+      | 'addedRemoved'
+      | 'addedLeaving'
+      | 'addedLeavingHour',
+  ) => fixtures.over[name].card;
 
   it('asks once more before no takes anything away', async () => {
     const [onGo, onNo] = [vi.fn(), vi.fn()];
@@ -414,6 +428,17 @@ describe('a new place, on the others', () => {
     cleanup();
     await draw(<ChatsCardRow card={must(cardOf('addedRemoving'))} />);
     expect(plain(text())).toContain('Remove Chrome on a Mac?');
+  });
+
+  it('says that it is being removed for as long as it is on the list', async () => {
+    await draw(<ChatsCardRow card={must(cardOf('addedLeaving'))} />);
+    expect(plain(text())).toContain('Chrome on a MacBeing removed');
+    expect(text()).not.toContain('again at');
+    cleanup();
+    await draw(<ChatsCardRow card={must(cardOf('addedLeavingHour'))} />);
+    expect(plain(text())).toMatch(/Being removed.*You can change this again at/u);
+    expect(text()).not.toContain('was removed');
+    expect(screen.queryByTestId('sealed.card-no')).toBeNull();
   });
 
   it('says on what it was opened, and that it is gone', async () => {

@@ -161,8 +161,11 @@ export type ChatsSeal = {
   arriving: boolean;
   /** What stands in the place of the private chats while they are locked here. */
   locked?: LockedChats | null;
-  /** Some of the messages that came back are missing; said until it is closed. */
-  missing?: { onClose: () => void } | null;
+  /**
+   * Some of the messages that came back are missing; said until it is closed. `isAway`: nothing says so, but
+   * what was sent before the chats came back may have gone to a device that is lost.
+   */
+  missing?: { isAway?: boolean; onClose: () => void } | null;
   card: ChatsCard | null;
   /** Starting over was pressed, and goes by itself at that time. Not beside `locked`, which says so itself. */
   startsAt?: string | null;

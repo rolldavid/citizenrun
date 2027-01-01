@@ -39,9 +39,9 @@ export function useOtherPlaces(
 ): { stillYours: StillYours | null; added: NewPlace | null } {
   // The new place that the card asks about, for when it was taken off.
   const asked = useRef<OwnPlace | null>(null);
-  const [removed, setRemoved] = useState<PlaceName | null>(null);
+  const [removed, setRemoved] = useState<{ id: string; name: PlaceName } | null>(null);
   const onRemoved = useCallback((id: string) => {
-    if (asked.current?.id === id) setRemoved(asked.current.name);
+    if (asked.current?.id === id) setRemoved(asked.current);
   }, []);
   const { places, passkeys, keys, removing, onAskRemove } = useOwnPlaces(way, onRemoved);
   // What is kept changes by the answers given here, and by the passkey that opened the chats.
@@ -82,13 +82,15 @@ export function useOtherPlaces(
   }, [person, secondAt]);
 
   const only = keys?.only ?? null;
-  const until = only === null || !only.isThis ? null : Date.parse(only.until);
+  const until = only === null ? null : Date.parse(only.until);
   const nextChange = useCallback(
     (now: Date) => (until === null || until <= now.getTime() ? null : new Date(until)),
     [until],
   );
   const now = useNow(nextChange);
-  const isOnlyHere = until !== null && until > now.getTime();
+  const isHour = only !== null && Date.parse(only.until) > now.getTime();
+  const isOnlyHere = isHour && only.isThis;
+  const otherUntil = isHour && !only.isThis ? only.until : null;
   const isOffline = !useIsOnline();
 
   const own = places.find(({ isThis }) => isThis) ?? null;
@@ -118,9 +120,12 @@ export function useOtherPlaces(
   const added = useMemo((): NewPlace | null => {
     const none = (): void => undefined;
     if (removed !== null) {
+      // Until it is off the list it reads on, and the card says no more than that.
+      const isGone = keys?.list.some(({ device }) => device === removed.id) === false;
       return {
-        place: removed,
-        state: 'removed',
+        place: removed.name,
+        state: isGone ? 'removed' : 'leaving',
+        waitsUntil: isGone ? null : otherUntil,
         removing: null,
         onGo: none,
         onNo: none,
@@ -143,7 +148,7 @@ export function useOtherPlaces(
       },
       onClose: none,
     };
-  }, [next, onAskRemove, onTold, removed, removing]);
+  }, [keys, next, onAskRemove, onTold, otherUntil, removed, removing]);
 
   return {
     added,

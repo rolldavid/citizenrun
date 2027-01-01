@@ -366,6 +366,40 @@ describe('the page of the places', () => {
     expect(data().leaving).toBeNull();
   });
 
+  it.each([
+    ['behind', 'refused'],
+    ['behind', 'offline'],
+    ['behind', null],
+    ['refused', null],
+    [null, null],
+  ] as const)('says what is lost before they go here alone: %s, then %s', async (one, two) => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    for (const answer of [one, two]) {
+      if (answer === null) way.leave.mockRejectedValueOnce(new Error('no_answer'));
+      else way.leave.mockResolvedValueOnce(answer);
+      act(() => data().leaving?.onConfirm());
+      await flush();
+    }
+    expect(data().leaving?.isBehind).toBe(true);
+    expect(['refused', 'failed']).toContain(data().leaving?.state);
+  });
+
+  it('says nothing of the newest messages where every one is in the copy', async () => {
+    const way = chatsPasskey({ hasPasskey: true, keys });
+    way.leave.mockResolvedValueOnce('offline');
+    const { data } = await page(way);
+    act(() => {
+      data().onAskLeave();
+    });
+    act(() => data().leaving?.onConfirm());
+    await flush();
+    expect(data().leaving).toMatchObject({ state: 'refused', isBehind: false });
+  });
+
   it('asks all the same where nothing can keep them, and offers no way to', async () => {
     const { data } = await page(chatsPasskey({ canMake: false, keys }));
     act(() => {

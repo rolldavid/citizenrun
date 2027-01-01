@@ -153,7 +153,9 @@ export function ReadyBox({ data, variant, refreshing, stale }: ReadyProps): JSX.
         <View style={[cell, UNDER_BANNER]}>
           <Notice
             kind="info"
-            text={t('sealed:card.missing')}
+            text={
+              data.seal.missing.isAway === true ? t('sealed:card.away') : t('sealed:card.missing')
+            }
             action={{
               label: t('common:ok'),
               onPress: data.seal.missing.onClose,
