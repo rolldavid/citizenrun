@@ -9,8 +9,9 @@ import {
   newId,
 } from '@citizenrun/shared';
 import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
-import { and, desc, eq, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, ne, notInArray, sql } from 'drizzle-orm';
 import type { Platform } from '../../middleware/session.ts';
+import { endWaitingWayIn } from './waiting-way-in.ts';
 
 /** A session made by a sign-in: the raw token is returned once and never stored (L-session). */
 export type NewSession = {
@@ -84,10 +85,42 @@ export async function deleteSession(
 }
 
 /**
+ * Who shows an older way in has not lost it: ends the new one that waits, and the session that asked for
+ * it unless it is `sessionId`, the one at hand (D-1248).
+ */
+export async function answerWaitingWayIn(
+  tx: Tx,
+  { userId, sessionId }: { userId: string; sessionId: string },
+): Promise<void> {
+  const askedBy = await endWaitingWayIn(tx, userId);
+  if (askedBy !== null && askedBy !== sessionId) {
+    await deleteSession(tx, askedBy, { isClosed: true });
+  }
+}
+
+/**
+ * Ends every session of the user but the one at hand (D-1248): with a way in that is gone go those who
+ * came in by it. The caller holds the lock of the user's row, for which a sign-in under way waits.
+ */
+export async function deleteOtherSessions(
+  tx: Tx,
+  { userId, keptSessionId }: { userId: string; keptSessionId: string },
+): Promise<void> {
+  // index: sessions_user
+  const others = await tx
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(and(eq(sessions.userId, userId), ne(sessions.id, keptSessionId)));
+  for (const { id } of others) {
+    await deleteSession(tx, id, { isClosed: true });
+  }
+}
+
+/**
  * End all (L-session): deletes every session of the user and sends one `session_ended` with no
  * session id (E-16); returns how many sessions ended. The user's row is locked first, as the restore
  * of a session does, so a session restored at the same moment is either seen here or refused there.
- * `isClosed`: as with one session.
+ * `isClosed`: as with one session. A new way in that waits ends with them (D-1235).
  */
 export async function deleteAllSessions(
   tx: Tx,
@@ -95,6 +128,7 @@ export async function deleteAllSessions(
   { isClosed = false }: { isClosed?: boolean } = {},
 ): Promise<number> {
   await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
+  await endWaitingWayIn(tx, userId);
   const deleted = await endSessions(tx, { userId }, { isClosed });
   await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;

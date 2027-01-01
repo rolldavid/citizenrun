@@ -27,7 +27,7 @@ import {
   requestNonce,
   retryAfterOf,
 } from '../data/sign-in-requests';
-import type { SignInIntent } from '../data/sign-in-requests';
+import type { Confirms, SignInIntent } from '../data/sign-in-requests';
 
 import { createBoundButton } from './bound-button';
 import type { BoundButton, ScreenButtonProps } from './bound-button';
@@ -47,6 +47,8 @@ export type ProviderAttempt =
 
 type ProvidersOptions = {
   intent: SignInIntent;
+  /** What a sign-in again is made for. */
+  confirms?: Confirms;
   enabled: boolean;
   disabled: boolean;
   /** Where a sign-in on a page of Google's own leads on to. */
@@ -210,7 +212,11 @@ function createController(
         });
         return;
       }
-      keepGoogleRedirect(outcome.value, { intent: options.intent, back: options.back() });
+      keepGoogleRedirect(outcome.value, {
+        intent: options.intent,
+        back: options.back(),
+        confirms: options.confirms ?? null,
+      });
       openGoogle(outcome.value, () => {
         end(null);
       });
@@ -265,19 +271,26 @@ function createController(
   function onAppleResult(result: AppleSignInResult): void {
     const raw = takeAttempt();
     if (raw === null) return;
-    const { intent } = options;
+    const { intent, confirms = null } = options;
     switch (result.kind) {
       case 'token': {
         const { idToken, code, name } = result;
         void post(
           intent,
-          postAppleToken({ idToken, code, nonce: raw, intent, ...(name !== null ? { name } : {}) }),
+          postAppleToken({
+            idToken,
+            code,
+            nonce: raw,
+            intent,
+            confirms,
+            ...(name !== null ? { name } : {}),
+          }),
           { kind: 'apple', idToken, code, nonce: raw, name },
         );
         return;
       }
       case 'handoff':
-        void post(intent, postAppleHandoff({ code: result.code, nonce: raw, intent }), {
+        void post(intent, postAppleHandoff({ code: result.code, nonce: raw, intent, confirms }), {
           kind: 'apple_handoff',
           code: result.code,
           nonce: raw,
@@ -298,14 +311,18 @@ function createController(
   function onGoogleResult(result: GoogleSignInResult): void {
     const raw = takeAttempt();
     if (raw === null) return;
-    const { intent } = options;
+    const { intent, confirms = null } = options;
     switch (result.kind) {
       case 'token':
-        void post(intent, postGoogleToken({ idToken: result.idToken, nonce: raw, intent }), {
-          kind: 'google',
-          idToken: result.idToken,
-          nonce: raw,
-        });
+        void post(
+          intent,
+          postGoogleToken({ idToken: result.idToken, nonce: raw, intent, confirms }),
+          {
+            kind: 'google',
+            idToken: result.idToken,
+            nonce: raw,
+          },
+        );
         return;
       case 'cancelled':
         end(null);

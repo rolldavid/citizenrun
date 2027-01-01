@@ -71,19 +71,21 @@ export const addPasskeyRoute = defineRoute({
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or the sign-in is not recent enough.',
+      description:
+        'The request-forgery check failed, or the sign-in is not recent enough or used a way that is too new.',
       content: ERROR_RESPONSE,
     },
     409: { description: 'The account has the most it may have.', content: ERROR_RESPONSE },
     422: { description: 'The challenge or the passkey cannot be used.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys', recentSignIn: '15m' },
+  meta: { auth: 'user', rateLimit: 'me.addWayIn', recentSignIn: '15m' },
   errors: [
     'invalid_request',
     'unauthenticated',
     'origin_rejected',
     'recent_sign_in_required',
+    'older_way_in_required',
     'account_suspended',
     'identity_token_invalid',
     'nonce_invalid',
@@ -106,7 +108,7 @@ export function addPasskeyHandler(deps: Deps): Handler<RouterEnv, string, AddPas
   };
 }
 
-/** `DELETE /v1/me/passkeys/{id}`: takes a passkey off the account, after the touch of one. */
+/** `DELETE /v1/me/passkeys/{id}`: takes a passkey off the account, after a sign-in made for it. */
 export const removePasskeyRoute = defineRoute({
   method: 'delete',
   path: '/me/passkeys/{id}',
@@ -118,20 +120,22 @@ export const removePasskeyRoute = defineRoute({
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or no passkey was touched.',
+      description:
+        'The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.',
       content: ERROR_RESPONSE,
     },
     404: { description: 'The account has no such passkey.', content: ERROR_RESPONSE },
     409: { description: 'It is the last way to sign in.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys' },
+  meta: { auth: 'user', rateLimit: 'me.removeWayIn' },
   errors: [
     'invalid_request',
     'unauthenticated',
     'origin_rejected',
     'account_suspended',
-    'passkey_touch_required',
+    'recent_sign_in_required',
+    'way_in_too_new',
     'not_found',
     'last_sign_in_method',
     'rate_limited',
@@ -167,7 +171,8 @@ export const removeSignInMethodRoute = defineRoute({
     },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or the sign-in is not recent enough.',
+      description:
+        'The request-forgery check failed, or the sign-in was not made for this or with a way that is too new.',
       content: ERROR_RESPONSE,
     },
     404: { description: 'The account does not have it.', content: ERROR_RESPONSE },
@@ -178,12 +183,13 @@ export const removeSignInMethodRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
   },
-  meta: { auth: 'user', rateLimit: 'me.passkeys', recentSignIn: '15m' },
+  meta: { auth: 'user', rateLimit: 'me.removeWayIn', recentSignIn: '15m' },
   errors: [
     'invalid_request',
     'unauthenticated',
     'origin_rejected',
     'recent_sign_in_required',
+    'way_in_too_new',
     'account_suspended',
     'not_found',
     'last_sign_in_method',

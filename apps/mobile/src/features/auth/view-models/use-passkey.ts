@@ -8,7 +8,7 @@ import { passkey } from '@/platform/passkey';
 import { storage } from '@/platform/storage';
 
 import { postPasskey, retryAfterOf } from '../data/sign-in-requests';
-import type { SignInIntent } from '../data/sign-in-requests';
+import type { Confirms, SignInIntent } from '../data/sign-in-requests';
 
 import { createChallengeKeeper } from './passkey-challenge';
 import type { PendingCredential } from './sign-in.machine';
@@ -17,6 +17,8 @@ import type { ProviderAttempt } from './use-providers';
 
 type PasskeyOptions = {
   intent: SignInIntent;
+  /** What a sign-in again is made for. */
+  confirms?: Confirms;
   enabled: boolean;
   onStart: () => void;
   onEnded: () => void;
@@ -84,7 +86,7 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
     isOver: () => boolean,
     { quietly = false, only = null }: { quietly?: boolean; only?: MadePasskey | null } = {},
   ): Promise<() => void> {
-    const { intent } = options;
+    const { intent, confirms = null } = options;
     const asked = await signInChallenge.take();
     if (!asked.ok) return refusal(asked.failure);
     if (isOver()) return () => undefined;
@@ -112,7 +114,7 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
       return () => undefined;
     }
     isSent = true;
-    const outcome = await postPasskey({ challenge, credential, intent });
+    const outcome = await postPasskey({ challenge, credential, intent, confirms });
     if (outcome.ok) {
       const info = outcome.value;
       const { userHandle } = credential.response;

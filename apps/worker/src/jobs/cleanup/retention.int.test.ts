@@ -17,6 +17,8 @@ import {
   chatInvitations,
   chatTreePieces,
   passkeys,
+  waitingWaysIn,
+  authIdentities,
   closedSessions,
   createEnqueue,
   dataBundles,
@@ -99,6 +101,7 @@ import {
   insertUpload,
   insertUsageCounter,
   insertPasskey,
+  insertWaitingWayIn,
   insertUser,
   listTestKeys,
   monthPartitionName,
@@ -142,6 +145,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H8: 'H8 deletes blocked message photos after 24 hours',
   H9: 'H9 unfinished sign-ups are deleted',
   H13: 'H13 what came to the address of an original after it was dealt with',
+  H15: 'H15 a new way in works from the day it has waited for',
   H14: 'H14 what every device of a protected chat has fetched, and what has run out there',
   N1: 'N1 expired sessions and sessions past a year, and closed ones once they would have expired',
   N2: 'N2 released handles after their hold',
@@ -206,6 +210,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   restore_credentials: { none: 'ends with its session' },
   // Otherwise kept until the account is deleted.
   passkeys: { rules: ['N45'] },
+  waiting_ways_in: { rules: ['H15'] },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
   uploads: { rules: ['H4', 'H13', 'N3'] },
@@ -1446,6 +1451,25 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['H9']).toBe(1);
     // Rows are counted, never named.
     expect(captureLogs().lines.some((line) => line.raw.includes(unfinished))).toBe(false);
+  });
+
+  it(RULE_CASES.H15, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const [due, early] = [await insertUser(db), await insertUser(db)];
+    await db.update(users).set({ email: null });
+    await db.delete(authIdentities);
+    await db.insert(waitingWaysIn).values([
+      { userId: due.id, email: 'due@example.test', startsAt: now },
+      { userId: early.id, email: 'early@example.test', startsAt: shift(now, 1) },
+    ]);
+    await runScope('hourly', clock);
+    const waiting = await db.select({ id: waitingWaysIn.userId }).from(waitingWaysIn);
+    expect(waiting).toEqual([{ id: early.id }]);
+    const [user] = await db.select().from(users).where(eq(users.id, due.id));
+    expect(user?.email).toBe('due@example.test');
+    expect(ruleRows()['H15']).toBe(1);
   });
 
   it(RULE_CASES.N1, async () => {
@@ -4148,6 +4172,8 @@ describe('J-cleanup.retention', () => {
     await insertSession(userId, { expiresAt: shift(now, DAY_MS) });
     await insertPasskey(getTestDb(), { userId, removedAt: shift(now, -31 * DAY_MS) });
     await insertPasskey(getTestDb(), { userId, removedAt: now });
+    await insertWaitingWayIn(getTestDb(), { userId, startsAt: shift(now, -MINUTE_MS) });
+    await insertWaitingWayIn(getTestDb(), { startsAt: shift(now, DAY_MS) });
     await insertReservedHandle(shift(now, -MINUTE_MS));
     await insertReservedHandle(shift(now, DAY_MS));
     const sentAgainCreated = shift(now, -2 * HOUR_MS);
@@ -4449,6 +4475,7 @@ describe('J-cleanup.retention', () => {
       'H12',
       'H13',
       'H14',
+      'H15',
       'H11',
     ]);
     captureLogs().clear();

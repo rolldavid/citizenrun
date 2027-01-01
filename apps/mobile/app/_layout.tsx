@@ -11,7 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Fragment, useEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
-import { FinishedActionSlot } from '@/features/auth/root';
+import { FinishedActionSlot, WayInRequestedSlot } from '@/features/auth/root';
 import { GetAppBarSlot } from '@/features/nudges/root';
 import { ShareHost } from '@/features/share/root';
 // Opening the app only needs the presentation of an office's route, not the plan.
@@ -115,6 +115,7 @@ export default function RootLayout() {
                       <RetiredPageNotice />
                       <ShareHost />
                       <FinishedActionSlot />
+                      {vm.system === null ? <WayInRequestedSlot /> : null}
                     </RootLayoutScreenView>
                     {/* Beside the shell and not in it: the celebration stands over the rail too. */}
                     {vm.system === null ? <RunHost /> : null}

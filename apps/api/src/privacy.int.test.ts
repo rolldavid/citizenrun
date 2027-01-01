@@ -3069,6 +3069,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
     'A challenge the server made, public bytes a browser made, enumerated values and versions.',
   signInWithPasskey: 'A challenge the server made and a signature over it that is good once.',
   provePasskey: 'A challenge the server made and a signature over it that is good once.',
+  waitForWayIn:
+    'A challenge the server made, public bytes a browser made and a flag, or a token and a code of six digits.',
   addPasskey: 'A challenge the server made, public bytes a browser made and a flag.',
   listChats: 'An enumerated filter and an opaque cursor the server made.',
   addChatDeviceEntry: 'A signed entry with ids, public keys and times, and a number.',

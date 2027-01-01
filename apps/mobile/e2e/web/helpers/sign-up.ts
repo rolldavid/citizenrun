@@ -33,6 +33,16 @@ export async function signUpAfterPress(
   await onStep('code');
   await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
 
+  await finishSignUp(page, handle, onStep);
+}
+
+/** The steps after an account is made, from the photo to the place, each answered as shortly as it can be. */
+export async function finishSignUp(
+  page: Page,
+  handle: string,
+  onStep: (step: 'photo' | 'handle' | 'issues' | 'location') => Promise<void> = () =>
+    Promise.resolve(),
+): Promise<void> {
   await expect(page.getByTestId(onboarding.photoSkip)).toBeVisible();
   await onStep('photo');
   await page.getByTestId(onboarding.photoSkip).click();

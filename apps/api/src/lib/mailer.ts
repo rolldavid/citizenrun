@@ -73,8 +73,11 @@ export type ResendClient = {
   };
 };
 
-/** Spaces the starts of sends in one process. */
-export type RateGate = { acquire(): Promise<void> };
+/**
+ * Spaces the starts of sends in one process. `acquire` throws at once, and takes no turn, where the
+ * wait for it would last `maxWaitMs` or longer.
+ */
+export type RateGate = { acquire(maxWaitMs: number): Promise<void> };
 
 /** A copy of `message` as the capture mailer holds it. */
 export function toCapturedEmail(message: EmailMessage): CapturedEmail {
@@ -138,6 +141,14 @@ export function createCaptureMailer(keep: number = CAPTURE_KEEP): CaptureMailer 
   };
 }
 
+class ResendTimeoutError extends Error {
+  override readonly name = 'ResendTimeoutError';
+
+  constructor() {
+    super('The provider did not answer in time.');
+  }
+}
+
 /**
  * A gate that starts acquisitions at least `1000 / perSecond` milliseconds apart. Time is
  * `performance.now()` unless `now` is given; durations are its only use of a clock.
@@ -155,23 +166,18 @@ export function createRateGate(
     });
   let nextStart = Number.NEGATIVE_INFINITY;
   return {
-    acquire: async () => {
+    acquire: async (maxWaitMs) => {
       const at = now();
       const start = Math.max(at, nextStart);
+      if (start - at >= maxWaitMs) {
+        throw new ResendTimeoutError();
+      }
       nextStart = start + intervalMs;
       if (start > at) {
         await sleep(start - at);
       }
     },
   };
-}
-
-class ResendTimeoutError extends Error {
-  override readonly name = 'ResendTimeoutError';
-
-  constructor() {
-    super('The provider did not answer in time.');
-  }
 }
 
 function errorClassOf(name: unknown): string {
@@ -237,7 +243,8 @@ export function createResendMailer(input: {
         }, timeoutMs);
       });
       const inTurn = async (): Promise<ResendResult> => {
-        await gate.acquire();
+        // Half of the time is left for the send itself: a turn at the last moment helps nobody.
+        await gate.acquire(timeoutMs / 2);
         // Given up while it waited: its caller has said that nothing was sent.
         if (controller.signal.aborted) {
           throw new ResendTimeoutError();

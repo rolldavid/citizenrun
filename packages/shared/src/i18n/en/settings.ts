@@ -74,6 +74,8 @@ export const settings = {
     remove: 'Remove',
     removeNamed: 'Remove {{name}}',
     removeTitle: 'Remove {{name}}?',
+    removed: '{{name}} removed.',
+    worksFrom: 'Works from {{date}}',
     emailStatus: {
       bounced: 'Email to this address is bouncing. Add another address or contact support.',
       complained:

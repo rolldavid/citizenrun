@@ -24,11 +24,14 @@ export type SettingsAccountViewModel = ViewState<{
   ways: {
     passkeys: readonly PasskeyRow[];
     onAddPasskey: (() => void) | null;
-    onAskRemovePasskey: () => void;
     onRemoveEmail: (() => void) | null;
     onRemoveGoogle: (() => void) | null;
     change: WayChange | null;
-    errorCode: WaysIn['errorCode'];
+    error: WaysIn['error'];
+    /** What was taken off last: a short line says so. */
+    removed: WaysIn['removed'];
+    /** A new way in that does not work yet (D-1235). */
+    waiting: { kind: 'passkey' | 'email'; startsAt: string; onCancel: () => void } | null;
   };
   reauth: ReauthViewModel;
   logoutAll: { status: 'idle' | 'sending'; errorCode: ErrorCode | null };

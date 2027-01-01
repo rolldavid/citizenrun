@@ -7,7 +7,9 @@ import { Platform } from 'react-native';
 import { noteGone, noteOnlyHere, noteSignedIn } from '@/lib/private-chats-note';
 import {
   advanceSession,
+  afterSignIn,
   endSession,
+  holdSession,
   resumeSession,
   sessionGeneration,
 } from '@/lib/session-generation';
@@ -396,7 +398,11 @@ export const session: Session = {
       credentials: 'omit',
       sessionGeneration,
       onUnauthorized: () => {
-        callbacks?.onUnauthorized();
+        const isSame = holdSession();
+        // A sign-in under way takes the place of the session that was refused.
+        afterSignIn(() => {
+          if (isSame()) callbacks?.onUnauthorized();
+        });
       },
       onUpgradeRequired: () => {
         callbacks?.onUpgradeRequired();

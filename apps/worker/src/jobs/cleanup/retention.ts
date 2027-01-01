@@ -66,8 +66,10 @@ import { lockAttachment, refuseAttachment } from '../../lib/media/chat-attachmen
 import { markOriginalsDeleted } from '../../lib/media/originals.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { cleanLostAttempts } from '../account/export-attempts.ts';
+import { startWayIn } from '../account/start-way-in.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
+import { errorClassOf } from '../types.ts';
 import { RETENTION_BATCH_MAX, runBatches } from './retention-loop.ts';
 
 const MINUTE_MS = 60 * 1000;
@@ -205,6 +207,7 @@ export type RetentionRuleId =
   | 'H12'
   | 'H13'
   | 'H14'
+  | 'H15'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -596,6 +599,34 @@ const H9: RetentionRule = {
       return marked;
     }, ctx);
   },
+};
+
+// T-waiting_ways_in: a new way in on the day it has waited for (D-1235).
+const H15: RetentionRule = {
+  id: 'H15',
+  scope: 'hourly',
+  tables: ['waiting_ways_in'],
+  run: (ctx, now) =>
+    runBatches(async () => {
+      // index: waiting_ways_in_starts
+      const rows = await ctx.db.execute<{ id: string }>(
+        sql`select user_id::text as id from waiting_ways_in where starts_at <= ${instant(now)}
+            order by starts_at limit ${RETENTION_BATCH_MAX}`,
+        'objects',
+      );
+      let started = 0;
+      for (const { id } of rows) {
+        try {
+          if (await startWayIn(ctx, id, now)) {
+            started += 1;
+          }
+        } catch (error) {
+          // It stays for the next hour, and holds up nobody else's.
+          ctx.log.error('retention.way_in_failed', { errorClass: errorClassOf(error) });
+        }
+      }
+      return started;
+    }, ctx),
 };
 
 const N1: RetentionRule = {
@@ -2445,6 +2476,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H12,
   H13,
   H14,
+  H15,
   // Last of the hour: it throws when the store refused a file, and holds up no other rule.
   H11,
   N1,

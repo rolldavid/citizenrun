@@ -10,13 +10,14 @@ export type GoogleReturn = GoogleAnswer;
 /** Keeps what a sign-in at Google is checked against, as the page is left for it. */
 export function keepGoogleRedirect(
   { nonce, nonceHash, state }: Pick<NonceResult, 'nonce' | 'nonceHash' | 'state'>,
-  { intent, back }: Pick<GoogleReturn, 'intent' | 'back'>,
+  { intent, back, confirms }: Pick<GoogleReturn, 'intent' | 'back' | 'confirms'>,
 ): void {
   storage.set('google.redirect', {
     nonce,
     nonceHash,
     state,
     intent,
+    ...(confirms === null ? {} : { confirms }),
     // An address that leads nowhere here is left out: the person goes on to the start page.
     back: back !== null && safeInternalPath(back) === back ? back : null,
     startedAt: new Date().toISOString(),
@@ -32,6 +33,7 @@ export function takeGoogleReturn(): GoogleReturn | null {
   return {
     intent: sent?.intent ?? 'sign_in',
     back: sent?.back ?? null,
+    confirms: sent?.confirms ?? null,
     nonce: sent?.nonce ?? '',
     result,
   };

@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { Tx } from '@citizenrun/db';
 import { SessionInfoSchema } from '@citizenrun/shared';
-import type { SessionInfo } from '@citizenrun/shared';
+import type { Confirms, SessionInfo } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ClientValue } from '../../middleware/client-version.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
@@ -12,12 +12,17 @@ import { respond } from '../../respond.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { loadMe } from '../me/load-me.ts';
 import { applyAdminElevation } from './admin-elevation.ts';
-import { createSession, deleteSession } from './sessions.ts';
+import { noteWay } from './confirmations.ts';
+import type { UsedWay } from './confirmations.ts';
+import { answerWaitingWayIn, createSession, deleteSession } from './sessions.ts';
 import type { NewSession } from './sessions.ts';
 
 /**
  * The session part of every sign-in, inside its transaction: admin elevation (L-admin-elevation),
- * then Replace (the session the request carried is deleted) and Create (L-session).
+ * then Replace (the session the request carried is deleted) and Create (L-session). It ends a new way
+ * in that waits, and the session that asked for it: who signs in has not lost the old one (D-1248).
+ * `way`: what it signed in with;
+ * `confirms`: the one thing it was made for.
  */
 export async function finishSignIn(
   tx: Tx,
@@ -27,6 +32,8 @@ export async function finishSignIn(
     platform: Platform;
     now: Date;
     adminEmails: AdminEmails;
+    way: UsedWay;
+    confirms: Confirms | null;
   },
 ): Promise<{ session: NewSession; promoted: boolean }> {
   const promoted = await applyAdminElevation(tx, {
@@ -41,6 +48,9 @@ export async function finishSignIn(
     platform: input.platform,
     now: input.now,
   });
+  await answerWaitingWayIn(tx, { userId: input.userId, sessionId: session.sessionId });
+  const { userId, way, confirms } = input;
+  await noteWay(tx, { userId, sessionId: session.sessionId, way, confirms });
   return { session, promoted };
 }
 

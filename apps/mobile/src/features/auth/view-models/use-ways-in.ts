@@ -3,26 +3,42 @@ import { useListPasskeys } from '@citizenrun/shared/api';
 import { useEffect, useState } from 'react';
 
 import { useMe } from '@/features/system';
+import { takeConfirmed } from '@/lib/google-answer';
 import { notePasskeyOwner } from '@/lib/passkey-name';
 import { failureCode, querySource } from '@/lib/view-models/query';
 import type { ApiFailure, QuerySource } from '@/lib/view-models/query';
 import { passkey } from '@/platform/passkey';
 import { storage } from '@/platform/storage';
 
-import { deleteMethod, deletePasskey, postAddedPasskey, postTouch } from '../data/way-requests';
+import { retryAfterOf } from '../data/sign-in-requests';
+import {
+  deleteMethod,
+  deletePasskey,
+  deleteWaitingWay,
+  postAddedPasskey,
+} from '../data/way-requests';
 
 import { createChallengeKeeper } from './passkey-challenge';
 import { notePasskeyUsed } from './use-passkey';
 import type { Reauth } from './use-reauth';
 
 /** Why nothing was changed; `passkey_here`: this device has a passkey of the account already. */
-type WayError = ErrorCode | 'generic' | 'passkey_here';
+type WayError = {
+  code: ErrorCode | 'generic' | 'passkey_here';
+  /** The wait a refusal names. */
+  retryAfterSeconds: number | null;
+};
 
 /** What is under way: a new passkey, or one of the ways in by its id or its name. */
 export type WayChange =
   | { kind: 'adding' }
   | { kind: 'passkey'; id: string }
-  | { kind: 'method'; method: 'email' | 'google' };
+  | { kind: 'method'; method: 'email' | 'google' }
+  | { kind: 'cancelling' };
+
+/** What was taken off last, as the page names it. */
+export type RemovedWay =
+  { kind: 'passkey'; manager: string | null } | { kind: 'method'; method: 'email' | 'google' };
 
 export type WaysIn = {
   passkeys: readonly PasskeyView[];
@@ -31,25 +47,50 @@ export type WaysIn = {
   /** Whether this browser can make and touch passkeys. */
   offered: boolean;
   change: WayChange | null;
-  errorCode: WayError | null;
+  error: WayError | null;
+  /** Null until one was taken off, and while the next change is under way. */
+  removed: RemovedWay | null;
   addPasskey: () => void;
-  /** Called as the person is asked whether to take one off: a browser wants a press that is fresh. */
-  prepareTouch: () => void;
-  /** Takes a passkey off, after the touch of one. */
+  /** Takes one off after a sign-in made for it (D-1235); nothing else is asked. */
   removePasskey: (id: string) => void;
   removeMethod: (method: 'email' | 'google') => void;
+  /** Takes back a new way in that does not work yet. */
+  cancelWaiting: () => void;
 };
 
+type Removal = Exclude<WayChange, { kind: 'adding' } | { kind: 'cancelling' }>;
+
 /** Null once it is done, and where the person closed the window. */
-type Ending = WayError | { signInFirst: true } | null;
+type Ending = WayError | { signInFirst: true; refusal: ErrorCode | null } | null;
 
 const NONE: readonly PasskeyView[] = [];
 
-const SIGN_IN_FIRST: Ending = { signInFirst: true };
+const ACCOUNT_PATH = '/settings/account';
 
 function endingOf(failure: ApiFailure): Ending {
   const code = failureCode(failure);
-  return code === 'recent_sign_in_required' ? SIGN_IN_FIRST : code;
+  if (code === 'recent_sign_in_required') return { signInFirst: true, refusal: null };
+  if (code === 'older_way_in_required') return { signInFirst: true, refusal: code };
+  return { code, retryAfterSeconds: retryAfterOf(failure) };
+}
+
+function errorOf(code: WayError['code']): WayError {
+  return { code, retryAfterSeconds: null };
+}
+
+const PASSKEY_PREFIX = 'passkey:';
+
+/** A way in as the server is told what a sign-in is for. */
+function confirmsOf(change: Removal): string {
+  return change.kind === 'passkey' ? `${PASSKEY_PREFIX}${change.id}` : change.method;
+}
+
+/** The way in that a sign-in was made to take off; null where it was made for something else. */
+export function removalOf(confirms: string | null): Removal | null {
+  if (confirms === 'email' || confirms === 'google') return { kind: 'method', method: confirms };
+  return confirms?.startsWith(PASSKEY_PREFIX) === true
+    ? { kind: 'passkey', id: confirms.slice(PASSKEY_PREFIX.length) }
+    : null;
 }
 
 type FlowOptions = {
@@ -60,17 +101,19 @@ type FlowOptions = {
   readList: () => unknown;
   readMe: () => unknown;
   onChange: (change: WayChange | null) => void;
-  onEnded: (errorCode: WayError | null) => void;
+  onEnded: (error: WayError | null) => void;
+  onRemoved: (way: RemovedWay) => void;
 };
 
-type WaysFlow = Pick<WaysIn, 'addPasskey' | 'prepareTouch' | 'removePasskey' | 'removeMethod'> & {
+type WaysFlow = Pick<WaysIn, 'addPasskey' | 'removePasskey' | 'removeMethod' | 'cancelWaiting'> & {
   setOptions: (next: FlowOptions) => void;
+  /** Takes one off with the sign-in that was just made for it. */
+  remove: (way: Removal) => void;
 };
 
 function createWaysFlow(initial: FlowOptions): WaysFlow {
   let options = initial;
   let isBusy = false;
-  const touchChallenge = createChallengeKeeper('prove');
   const addChallenge = createChallengeKeeper('add');
 
   /** The list first: the page waits for one only where the account has a passkey. */
@@ -79,20 +122,23 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
     await options.readMe();
   }
 
-  function run(change: WayChange, attemptIt: () => Promise<Ending>): void {
+  function run(change: WayChange, attemptIt: () => Promise<Ending>, confirms?: string): void {
     if (isBusy) return;
     isBusy = true;
     options.onChange(change);
     void attemptIt().then((ending) => {
       isBusy = false;
       options.onChange(null);
-      if (ending === null || typeof ending === 'string') {
+      if (ending === null || 'code' in ending) {
         options.onEnded(ending);
         return;
       }
-      options.reauth.openFor(() => {
-        run(change, attemptIt);
-      });
+      options.reauth.openFor(
+        () => {
+          run(change, attemptIt, confirms);
+        },
+        { confirms, refusal: ending.refusal },
+      );
     });
   }
 
@@ -108,8 +154,8 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
     const { challenge, rpId, userHandle } = asked.value;
     const made = await passkey.make(asked.value, me.handle);
     if (made.kind === 'closed') return null;
-    if (made.kind === 'here') return 'passkey_here';
-    if (made.kind === 'failed') return 'generic';
+    if (made.kind === 'here') return errorOf('passkey_here');
+    if (made.kind === 'failed') return errorOf('generic');
     const { credential, givesSecret } = made;
     const added = await postAddedPasskey({ challenge, credential, givesSecret });
     if (!added.ok) return endingOf(added.failure);
@@ -119,29 +165,35 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
     return null;
   }
 
-  async function removeOne(id: string): Promise<Ending> {
-    const asked = await touchChallenge.take();
-    if (!asked.ok) return endingOf(asked.failure);
-    // One that was taken off still answers for what was sealed to it, but takes no other off (D-1232).
-    const { passkeys } = options;
-    const usable = asked.value.passkeys.filter((one) => passkeys.some(({ id }) => id === one.id));
-    const touched = await passkey.touch({ ...asked.value, passkeys: usable });
-    if (touched.kind !== 'touched') return touched.kind === 'closed' ? null : 'generic';
-    const { challenge } = asked.value;
-    const proved = await postTouch({ challenge, credential: touched.credential });
-    if (!proved.ok) return endingOf(proved.failure);
-    const removed = await deletePasskey(id);
-    if (!removed.ok) return endingOf(removed.failure);
+  async function takeOff(way: Removal): Promise<Ending> {
+    const answer =
+      way.kind === 'passkey' ? await deletePasskey(way.id) : await deleteMethod(way.method);
+    if (!answer.ok) return endingOf(answer.failure);
+    if (way.kind === 'method') {
+      options.onRemoved(way);
+      await options.readMe();
+      return null;
+    }
+    const manager = options.passkeys.find(({ id }) => id === way.id)?.manager ?? null;
+    options.onRemoved({ kind: 'passkey', manager });
     if (options.me?.passkeyCount === 1) storage.remove('passkey.used');
     await readAgain();
     return null;
   }
 
-  async function removeWay(method: 'email' | 'google'): Promise<Ending> {
-    const removed = await deleteMethod(method);
-    if (!removed.ok) return endingOf(removed.failure);
-    await options.readMe();
-    return null;
+  function remove(way: Removal): void {
+    run(way, () => takeOff(way), confirmsOf(way));
+  }
+
+  /** Signs in for this one thing, whenever the last sign-in was. */
+  function askToRemove(way: Removal): void {
+    if (isBusy) return;
+    options.reauth.openFor(
+      () => {
+        remove(way);
+      },
+      { confirms: confirmsOf(way) },
+    );
   }
 
   return {
@@ -153,13 +205,19 @@ function createWaysFlow(initial: FlowOptions): WaysFlow {
         run({ kind: 'adding' }, add);
       });
     },
-    prepareTouch: touchChallenge.prepare,
+    remove,
     removePasskey: (id) => {
-      run({ kind: 'passkey', id }, () => removeOne(id));
+      askToRemove({ kind: 'passkey', id });
     },
     removeMethod: (method) => {
-      whileSignedInOfLate(() => {
-        run({ kind: 'method', method }, () => removeWay(method));
+      askToRemove({ kind: 'method', method });
+    },
+    cancelWaiting: () => {
+      run({ kind: 'cancelling' }, async () => {
+        const answer = await deleteWaitingWay();
+        if (!answer.ok) return endingOf(answer.failure);
+        await options.readMe();
+        return null;
       });
     },
   };
@@ -172,7 +230,8 @@ export function useWaysIn(me: Me | null, reauth: Pick<Reauth, 'run' | 'openFor'>
   const list = useListPasskeys({ query: { enabled: hasPasskey } });
   const [offered] = useState(() => passkey.isSupported());
   const [change, setChange] = useState<WayChange | null>(null);
-  const [errorCode, setErrorCode] = useState<WayError | null>(null);
+  const [error, setError] = useState<WayError | null>(null);
+  const [removed, setRemoved] = useState<RemovedWay | null>(null);
 
   const passkeys = hasPasskey ? (list.data?.passkeys ?? NONE) : NONE;
   const options: FlowOptions = {
@@ -182,26 +241,39 @@ export function useWaysIn(me: Me | null, reauth: Pick<Reauth, 'run' | 'openFor'>
     readList: list.refetch,
     readMe: meSource.refetch,
     onChange: (next) => {
-      if (next !== null) setErrorCode(null);
+      if (next !== null) {
+        setError(null);
+        setRemoved(null);
+      }
       setChange(next);
     },
-    onEnded: setErrorCode,
+    onEnded: setError,
+    onRemoved: setRemoved,
   };
   const [flow] = useState(() => createWaysFlow(options));
   useEffect(() => {
     flow.setOptions(options);
   });
 
-  const { addPasskey, prepareTouch, removePasskey, removeMethod } = flow;
+  // A sign-in on Google's own page left this one: it is finished here.
+  const isHere = me !== null;
+  useEffect(() => {
+    if (!isHere) return;
+    const way = removalOf(takeConfirmed(ACCOUNT_PATH));
+    if (way !== null) flow.remove(way);
+  }, [flow, isHere]);
+
+  const { addPasskey, removePasskey, removeMethod, cancelWaiting } = flow;
   return {
     passkeys,
     source: hasPasskey ? querySource(list) : null,
     offered,
     change,
-    errorCode,
+    error,
+    removed,
     addPasskey,
-    prepareTouch,
     removePasskey,
     removeMethod,
+    cancelWaiting,
   };
 }

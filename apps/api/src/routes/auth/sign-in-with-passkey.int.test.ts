@@ -12,11 +12,10 @@ import {
   passkeyAccount,
   passkeyChallenge,
   postAs,
-  removePasskeyAs,
+  removeAfterTouch,
   touchToAdd,
   touchToSignIn,
 } from '../../testing/passkeys.ts';
-import type { TestAuth } from '../../testing/request.ts';
 
 const MINUTE_MS = 60 * 1000;
 const SIGN_IN = '/v1/auth/passkey/sign-in';
@@ -29,7 +28,6 @@ beforeEach(async () => {
 
 const newKey = (options?: ConstructorParameters<typeof FakePasskey>[1]) =>
   new FakePasskey(testApp.deps.env.PUBLIC_URL, options);
-const remove = (auth: TestAuth, id: string) => removePasskeyAs(testApp, auth, id);
 
 describe('POST /v1/auth/passkey/sign-in', () => {
   it('signs in the account of the passkey in a new session', async () => {
@@ -75,7 +73,7 @@ describe('POST /v1/auth/passkey/sign-in', () => {
   it('says that a passkey was removed only to who can touch it', async () => {
     const { auth, key } = await passkeyAccount(testApp);
     await expectStatus(await touchToAdd(testApp, auth, newKey()), 204);
-    await expectStatus(await remove(auth, key.id), 204);
+    await expectStatus((await removeAfterTouch(testApp, auth, key, key.id)).response, 204);
     await expectError(await touchToSignIn(testApp, key), 'passkey_removed');
     // Somebody who knows its id alone learns what they learn of one that is in use.
     const { challenge } = await passkeyChallenge(testApp, 'sign_in');

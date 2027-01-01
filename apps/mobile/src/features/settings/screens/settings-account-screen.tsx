@@ -17,6 +17,7 @@ import type { SettingsAccountViewModel } from '@/features/settings/view-models/s
 import { useSettingsAccountViewModel } from '@/features/settings/view-models/use-settings-account-view-model';
 import { localDateOf } from '@/features/settings/components/instant-text';
 import { CHATS_PASSKEY_OPEN } from '@/lib/chats-passkey-open';
+import { dayOf } from '@/lib/day-after';
 import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
@@ -26,9 +27,7 @@ import { Notice } from '@/ui/components/notice';
 import { SectionHeader } from '@/ui/components/section-header';
 import { space } from '@/ui/tokens';
 
-/** What the person is asked before it is taken off: its name, and what the yes does. */
-type Removal = { name: string; run: () => void };
-
+type Ways = Extract<SettingsAccountViewModel, { status: 'ready' }>['data']['ways'];
 type SignInMethod = Me['signInMethods'][number];
 
 const WARNING: ViewStyle = { marginTop: space.x3, marginBottom: space.x2 };
@@ -52,6 +51,29 @@ function methodRow(method: SignInMethod, t: SettingsT): { title: string; testID:
   }
 }
 
+/** A way in that was taken off, by the name its row had. */
+function removedName(removed: NonNullable<Ways['removed']>, t: SettingsT): string {
+  return removed.kind === 'passkey'
+    ? (removed.manager ?? t('settings:account.method.passkey'))
+    : removed.method === 'google'
+      ? methodRow('google', t).title
+      : t('settings:account.email');
+}
+
+/** What the sign-in again is for: the question that "Remove" asks (D-1235). */
+function sheetTitle(confirms: string | null, ways: Ways, t: SettingsT): { title?: string } {
+  const passkey = ways.passkeys.find(({ id }) => confirms === `passkey:${id}`);
+  const name =
+    passkey !== undefined
+      ? (passkey.manager ?? t('settings:account.method.passkey'))
+      : confirms === 'google'
+        ? methodRow('google', t).title
+        : confirms === 'email'
+          ? t('settings:account.email')
+          : null;
+  return name === null ? {} : { title: t('settings:account.removeTitle', { name }) };
+}
+
 /**
  * SCR-settings-account: the account's email, the ways it signs in, and the way to end every
  * session, which asks first. Only the server's yes ends this one, so a failure says so and the
@@ -60,8 +82,6 @@ function methodRow(method: SignInMethod, t: SettingsT): { title: string; testID:
 export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel }): JSX.Element {
   const { t, i18n } = useTranslation(SETTINGS_NAMESPACES);
   const [asking, setAsking] = useState(false);
-  const [removal, setRemoval] = useState<Removal | null>(null);
-  const [isRemovalOpen, setRemovalOpen] = useState(false);
   const logoutAllError = vm.status === 'ready' ? vm.data.logoutAll.errorCode : null;
 
   useToastOn(logoutAllError !== null, {
@@ -72,32 +92,33 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
   const ask = useCallback(() => {
     setAsking(true);
   }, []);
-  const wayError = vm.status === 'ready' ? vm.data.ways.errorCode : null;
+  const wayError = vm.status === 'ready' ? vm.data.ways.error : null;
   useToastOn(wayError !== null, {
     kind: 'error',
     text:
-      wayError === 'passkey_here'
+      wayError?.code === 'passkey_here'
         ? t('settings:account.passkeyHere')
-        : errorText(wayError ?? 'generic', t),
+        : errorText(wayError?.code ?? 'generic', t, {
+            seconds: wayError?.retryAfterSeconds ?? null,
+            locale: i18n.language,
+          }),
+  });
+
+  const removed = vm.status === 'ready' ? vm.data.ways.removed : null;
+  useToastOn(removed !== null, {
+    kind: 'success',
+    text: removed === null ? '' : t('settings:account.removed', { name: removedName(removed, t) }),
   });
 
   const close = (): void => {
     setAsking(false);
-  };
-  const closeRemoval = (): void => {
-    setRemovalOpen(false);
   };
 
   /** The Remove at the end of a row; nothing where the way in stays. */
   const removeButton = (
     name: string,
     run: (() => void) | null,
-    {
-      busy,
-      disabled,
-      testID,
-      onAsk,
-    }: { busy: boolean; disabled: boolean; testID: string; onAsk?: () => void },
+    { busy, disabled, testID }: { busy: boolean; disabled: boolean; testID: string },
   ): Pick<ListRowProps, 'trailing'> =>
     run === null
       ? {}
@@ -110,11 +131,7 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 size="sm"
                 label={t('settings:account.remove')}
                 accessibilityLabel={t('settings:account.removeNamed', { name })}
-                onPress={() => {
-                  onAsk?.();
-                  setRemoval({ name, run });
-                  setRemovalOpen(true);
-                }}
+                onPress={run}
                 busy={busy}
                 disabled={disabled}
                 testID={testID}
@@ -133,7 +150,7 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
     >
       {(data, stale) => {
         const { me, ways } = data;
-        const { change } = ways;
+        const { change, waiting } = ways;
         const isWaiting = stale || change !== null;
         return (
           <>
@@ -142,7 +159,7 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 <ListRow
                   title={me.email}
                   size="compact"
-                  {...removeButton(t('settings:account.method.email'), ways.onRemoveEmail, {
+                  {...removeButton(t('settings:account.email'), ways.onRemoveEmail, {
                     busy: change?.kind === 'method' && change.method === 'email',
                     disabled: isWaiting,
                     testID: 'settings.account-remove-email',
@@ -196,7 +213,6 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                       busy: change?.kind === 'passkey' && change.id === id,
                       disabled: isWaiting,
                       testID: 'settings.account-remove-passkey',
-                      onAsk: ways.onAskRemovePasskey,
                     })}
                     testID="settings.account-passkey"
                   />
@@ -221,6 +237,34 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                   />
                 );
               })}
+              {waiting === null ? null : (
+                <ListRow
+                  title={
+                    waiting.kind === 'passkey'
+                      ? t('settings:account.method.passkey')
+                      : t('settings:account.email')
+                  }
+                  subtitle={t('settings:account.worksFrom', {
+                    date: dayOf(new Date(waiting.startsAt), i18n.language),
+                  })}
+                  size="compact"
+                  trailing={{
+                    kind: 'action',
+                    node: (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        label={t('common:cancel')}
+                        onPress={waiting.onCancel}
+                        busy={change?.kind === 'cancelling'}
+                        disabled={isWaiting}
+                        testID="settings.account-waiting-cancel"
+                      />
+                    ),
+                  }}
+                  testID="settings.account-waiting"
+                />
+              )}
               {ways.onAddPasskey === null ? null : (
                 <ListRow
                   title={
@@ -288,29 +332,6 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 onMissing={ask}
               />
             )}
-            <Dialog
-              open={isRemovalOpen}
-              onClose={closeRemoval}
-              title={t('settings:account.removeTitle', { name: removal?.name ?? '' })}
-              actions={[
-                {
-                  label: t('common:cancel'),
-                  variant: 'quiet',
-                  onPress: closeRemoval,
-                  testID: 'settings.account-remove-cancel',
-                },
-                {
-                  label: t('settings:account.remove'),
-                  variant: 'destructive',
-                  onPress: () => {
-                    closeRemoval();
-                    removal?.run();
-                  },
-                  testID: 'settings.account-remove-confirm',
-                },
-              ]}
-              testID="settings.account-remove-dialog"
-            />
             <AddEmailLayer
               title={t('settings:account.addEmail')}
               stage={data.addEmail.stage}
@@ -318,7 +339,7 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               code={data.addEmail.code}
               onClose={data.onCloseAddEmail}
             />
-            <ReauthLayer vm={data.reauth} />
+            <ReauthLayer vm={data.reauth} {...sheetTitle(data.reauth.confirms, ways, t)} />
           </>
         );
       }}

@@ -1283,7 +1283,13 @@ describe('Google on a page of its own', () => {
 
   it('goes on with the answer the page came back with, and makes the account of a new person', async () => {
     answers({ google: newPerson() });
-    handToSignIn({ intent: 'sign_in', back: '/activity', nonce: 'n'.repeat(43), result: GOOGLE });
+    handToSignIn({
+      intent: 'sign_in',
+      back: '/activity',
+      confirms: null,
+      nonce: 'n'.repeat(43),
+      result: GOOGLE,
+    });
     const hook = render('/activity');
     // Nobody who comes back is shown the ways in again.
     expect(hook.result.current.stage).toBe('finishing');
@@ -1303,6 +1309,7 @@ describe('Google on a page of its own', () => {
     handToSignIn({
       intent: 'sign_in',
       back: null,
+      confirms: null,
       nonce: '',
       result: { kind: 'failed', code: 'auth.state_mismatch' },
     });
@@ -1312,7 +1319,13 @@ describe('Google on a page of its own', () => {
     });
     expect(failed.result.current.stage).toBe('methods');
     failed.unmount();
-    handToSignIn({ intent: 'sign_in', back: null, nonce: '', result: { kind: 'cancelled' } });
+    handToSignIn({
+      intent: 'sign_in',
+      back: null,
+      confirms: null,
+      nonce: '',
+      result: { kind: 'cancelled' },
+    });
     const cancelled = render();
     await waitFor(() => {
       expect(cancelled.result.current.stage).toBe('methods');

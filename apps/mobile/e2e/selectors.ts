@@ -38,6 +38,10 @@ export const SELECTORS = {
     stateContinue: 'auth.state-continue',
     reauthSheet: 'auth.reauth-sheet',
     reauthEmail: 'auth.reauth-email',
+    reauthLost: 'auth.reauth-lost',
+    lostEmail: 'auth.lost-email',
+    wayInRequested: 'auth.way-in-requested',
+    wayInRequestedSignIn: 'auth.way-in-requested-sign-in',
     addEmailSheet: 'auth.add-email-sheet',
   },
   onboarding: {
@@ -529,9 +533,8 @@ export const SELECTORS = {
     accountRemovePasskey: 'settings.account-remove-passkey',
     accountRemoveEmail: 'settings.account-remove-email',
     accountRemoveGoogle: 'settings.account-remove-google',
-    accountRemoveDialog: 'settings.account-remove-dialog',
-    accountRemoveCancel: 'settings.account-remove-cancel',
-    accountRemoveConfirm: 'settings.account-remove-confirm',
+    accountWaiting: 'settings.account-waiting',
+    accountWaitingCancel: 'settings.account-waiting-cancel',
     appearanceScreen: 'settings.appearance-screen',
     appearance: 'settings.appearance',
     appearanceOption: derived(

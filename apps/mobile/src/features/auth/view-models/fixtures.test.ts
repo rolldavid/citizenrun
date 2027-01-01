@@ -112,7 +112,7 @@ describe('the auth fixtures', () => {
     expect(welcomeFixtures).toHaveProperty('welcomeDefault', signInFixtures.signInMethods);
   });
 
-  it('re-authentication fixtures are its seven states', () => {
+  it('re-authentication fixtures are its ten states', () => {
     expect(Object.keys(reauthFixtures).sort()).toEqual(
       [
         'reauthMethods',
@@ -122,6 +122,9 @@ describe('the auth fixtures', () => {
         'reauthMismatch',
         'reauthBusy',
         'reauthPasskeyOnly',
+        'reauthLost',
+        'reauthLostEmail',
+        'reauthLostCode',
       ].sort(),
     );
     expect(reauthFixtures.reauthMethods).toMatchObject({

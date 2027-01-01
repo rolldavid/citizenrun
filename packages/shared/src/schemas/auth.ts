@@ -86,6 +86,16 @@ export const StartEmailSignInBodySchema = z
 
 export type StartEmailSignInBody = z.infer<typeof StartEmailSignInBodySchema>;
 
+/**
+ * The one thing a sign-in is made for: deleting the account, or taking off its address, Google or the
+ * passkey of this id. It is used up by it (D-1235, D-1241).
+ */
+export const ConfirmsSchema = z
+  .string()
+  .regex(/^(?:account|email|google|passkey:[A-Za-z0-9_-]{1,1364})$/);
+
+export type Confirms = z.infer<typeof ConfirmsSchema>;
+
 /** The body of `POST /v1/auth/email/verify` (E-AUTH-02); `intent` defaults to `sign_in`. */
 export const VerifyEmailSignInBodySchema = z
   .object({
@@ -93,6 +103,7 @@ export const VerifyEmailSignInBodySchema = z
     code: z.string().regex(/^[0-9]{6}$/),
     intent: z.enum(['sign_in', 'reauth', 'add_email']).default('sign_in'),
     signup: SignupDetailsSchema.optional(),
+    confirms: ConfirmsSchema.optional(),
   })
   .meta({ id: 'VerifyEmailSignInBody' });
 
@@ -117,6 +128,7 @@ export const SignInWithAppleBodySchema = z
       .optional(),
     intent: z.enum(['sign_in', 'reauth']).default('sign_in'),
     signup: SignupDetailsSchema.optional(),
+    confirms: ConfirmsSchema.optional(),
   })
   .meta({ id: 'SignInWithAppleBody' });
 
@@ -142,6 +154,7 @@ export const AppleHandoffBodySchema = z
     nonce: z.string().regex(TOKEN_PATTERN),
     intent: z.enum(['sign_in', 'reauth']).default('sign_in'),
     signup: SignupDetailsSchema.optional(),
+    confirms: ConfirmsSchema.optional(),
   })
   .meta({ id: 'AppleHandoffBody' });
 
@@ -170,6 +183,7 @@ export const SignInWithGoogleBodySchema = z
     nonce: z.string().regex(TOKEN_PATTERN),
     intent: z.enum(['sign_in', 'reauth']).default('sign_in'),
     signup: SignupDetailsSchema.optional(),
+    confirms: ConfirmsSchema.optional(),
   })
   .meta({ id: 'SignInWithGoogleBody' });
 

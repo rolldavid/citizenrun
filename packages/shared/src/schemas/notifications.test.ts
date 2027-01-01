@@ -126,6 +126,7 @@ const VIEWS: {
     notice: 'links_approved',
     subjectType: 'person',
     subjectId: FIXTURE_IDS.person,
+    room: null,
   },
   new_registration: {
     ...COMMON,

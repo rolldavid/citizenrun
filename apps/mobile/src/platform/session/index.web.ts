@@ -17,7 +17,9 @@ import {
 import { closePrivateChats } from '@/lib/protected-chats';
 import {
   advanceSession,
+  afterSignIn,
   endSession,
+  holdSession,
   isEndedHere,
   namedPerson,
   resumeSession,
@@ -189,6 +191,13 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
  * may never come.
  */
 function refused(code: ErrorCode): void {
+  const isSame = holdSession();
+  afterSignIn(() => {
+    if (isSame()) endRefused(code);
+  });
+}
+
+function endRefused(code: ErrorCode): void {
   if (storage.isSessionElsewhere()) {
     callbacks?.onUnauthorized();
     return;

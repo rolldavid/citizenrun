@@ -123,6 +123,37 @@ export const SENATOR_VOTES: readonly PersonVoteRow[] = [
   votedWithNoTopic({ n: 142, date: '2022-03-04', body: HOUSE }),
 ];
 
+/** Votes of the same senator that were of a special kind, with results as sources write them. */
+export const KINDS_OF_VOTES: readonly PersonVoteRow[] = [
+  votedWithNoTopic({
+    n: 149,
+    motion: 'Motion to table the amendment',
+    kind: 'procedure',
+    plainWords: line('record.procedural_vote'),
+    tallies: { yes: 46, no: 3, present: 0, notVoting: 1 },
+    partyTallies: null,
+    contest: 'lopsided',
+    result: 'pass',
+  }),
+  votedWithNoTopic({
+    n: 148,
+    date: dayBefore(2),
+    motion: 'Motion to proceed to consideration',
+    kind: 'procedure',
+    plainWords: line('record.procedural_vote'),
+    option: 'no',
+    result: 'fail',
+  }),
+  votedOnTopic({
+    n: 147,
+    date: dayBefore(5),
+    tallies: { yes: 47, no: 2, present: 0, notVoting: 1 },
+    partyTallies: null,
+    contest: 'lopsided',
+    result: 'PASSED',
+  }),
+];
+
 /** A vote held after a report: what it was on stays, the notice stands in the vote's place. */
 export const HELD_VOTE: PersonVoteRow = votedWithNoTopic({
   n: 145,

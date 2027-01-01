@@ -60,6 +60,8 @@ export async function* recordSitemapPaths(db: Db, now: Date): AsyncIterable<stri
   // donor_entities_major, officeholders_person, candidacies_person_election_key,
   // record_bodies_scope, record_body_members_person, member_votes_person, measure_labels_measure,
   // measures_slug_key, roll_calls_measure
+  // `offset 0` keeps the votes on the topics a step of their own, read once: the server cannot tell
+  // how many seats there are, and else pairs each person with each roll call of the body.
   const rows = await db.execute<PathRow>(
     sql`/* sitemap-record-paths */
         with shown as (
@@ -143,16 +145,24 @@ export async function* recordSitemapPaths(db: Db, now: Date): AsyncIterable<stri
           select pr.person_id, pr.body_id, pr.first_day, pr.last_day
           from priors pr
         ),
-        record_topics as (
-          select distinct rp.slug, ml.issue_id
-          from record_people rp
-          join vote_spans vs on vs.person_id = rp.id
-          join member_votes mv on mv.person_id = rp.id
-          join roll_calls rc on rc.id = mv.roll_call_id and rc.body_id = vs.body_id
-            and (vs.first_day is null or rc.vote_date between vs.first_day and vs.last_day)
-            and ${recordedVoteSql('mv', 'rc')}
+        topic_roll_calls as (
+          select rc.id, rc.body_id, rc.vote_date, rc.vote_basis, ml.issue_id
+          from roll_calls rc
           join measure_labels ml on ml.measure_id = rc.measure_id
             and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
+          where rc.body_id in (select id from shown_bodies)
+        ),
+        record_topics as (
+          select rp.slug, pt.issue_id
+          from (select distinct tv.person_id, tv.issue_id
+                from (select mv.person_id, rc.body_id, rc.vote_date, rc.issue_id
+                      from member_votes mv
+                      join topic_roll_calls rc on rc.id = mv.roll_call_id
+                        and ${recordedVoteSql('mv', 'rc')}
+                      offset 0) tv
+                join vote_spans vs on vs.person_id = tv.person_id and vs.body_id = tv.body_id
+                  and (vs.first_day is null or tv.vote_date between vs.first_day and vs.last_day)) pt
+          join record_people rp on rp.id = pt.person_id
         ),
         record_measures as (
           select m.slug

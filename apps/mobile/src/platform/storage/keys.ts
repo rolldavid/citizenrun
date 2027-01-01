@@ -315,11 +315,13 @@ function isEndingSession(value: unknown): value is EndingSession {
 
 function isGoogleRedirect(value: unknown): value is GoogleRedirectRecord {
   if (typeof value !== 'object' || value === null) return false;
-  const { nonce, nonceHash, state, intent, back, startedAt } = value as Record<string, unknown>; // an object
+  const record = value as Record<string, unknown>; // an object
+  const { nonce, nonceHash, state, intent, back, confirms, startedAt } = record;
   return (
     [nonce, nonceHash, state].every((one) => typeof one === 'string' && one !== '') &&
     (intent === 'sign_in' || intent === 'reauth') &&
     (back === null || (typeof back === 'string' && safeInternalPath(back) === back)) &&
+    (confirms === undefined || typeof confirms === 'string') &&
     isIsoInstant(startedAt)
   );
 }
@@ -393,6 +395,13 @@ export const STORAGE_KEY_RULES = {
     isValid: (value) => pendingRecordOf(value) !== null,
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
+  },
+  'wayIn.told': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isIsoInstant,
+    isExpired: neverExpires,
+    normalize: asIs,
   },
   'privateChats.listSeen': {
     scope: 'persistent',

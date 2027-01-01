@@ -3,8 +3,18 @@ import type { ComponentProps, ComponentType, ReactElement } from 'react';
 
 import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
-import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
-import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import {
+  ReauthSheet,
+  SignInScreenView,
+  WayInRequestedView,
+  WelcomeScreenView,
+} from '@/features/auth';
+import {
+  reauthFixtures,
+  signInFixtures,
+  wayInRequestedFixtures,
+  welcomeFixtures,
+} from '@/features/auth/fixtures';
 import { CampaignsScreenView } from '@/features/campaigns';
 import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { DistrictRevealPin, ExploreScreenView } from '@/features/explore';
@@ -503,6 +513,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'sign-in': defineScreen(SignInScreenView, signInFixtures, { mode: 'bare' }),
   // The re-authentication sheet is a view of its own, drawn over the route's ground.
   'sign-in-reauth': defineScreen(ReauthSheet, reauthFixtures, { mode: 'bare' }),
+  'way-in-requested': defineScreen(WayInRequestedView, wayInRequestedFixtures, { mode: 'bare' }),
   'onboarding-photo': defineScreen(OnboardingPhotoScreenView, photoFixtures, { mode: 'bare' }),
   'onboarding-handle': defineScreen(OnboardingHandleScreenView, handleFixtures, { mode: 'bare' }),
   'onboarding-issues': defineScreen(OnboardingIssuesScreenView, issuesFixtures, { mode: 'bare' }),

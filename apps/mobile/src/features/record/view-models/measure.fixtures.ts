@@ -113,6 +113,35 @@ export const measureListed: MeasureViewModel = ready(
   }),
 );
 
+// Two roll calls of a special kind, with results as sources write them: a tag for each kind.
+export const measureVoteKinds: MeasureViewModel = ready(
+  measureDetail({
+    n: 110,
+    rollCalls: [
+      rollCall({
+        n: 110,
+        motion: 'Motion to table the amendment',
+        kind: 'procedure',
+        plainWords: line('record.procedural_vote'),
+        tallies: { yes: 46, no: 3, present: 0, notVoting: 1 },
+        contest: 'lopsided',
+        result: 'pass',
+        counted: false,
+        notCountedReason: 'motion_kind',
+      }),
+      rollCall({
+        n: 111,
+        date: dayBefore(4),
+        tallies: { yes: 2, no: 47, present: 0, notVoting: 1 },
+        contest: 'lopsided',
+        result: 'fail',
+        counted: false,
+        notCountedReason: 'not_contested',
+      }),
+    ],
+  }),
+);
+
 // A held measure: every label in its place reads Under review, with no quote, family or effect.
 export const measureUnderReview: MeasureViewModel = ready(
   measureDetail({

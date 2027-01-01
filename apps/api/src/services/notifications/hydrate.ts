@@ -1197,12 +1197,18 @@ export async function hydrateGroups(
           invalid();
           break;
         }
+        const { notice, subject_type: subjectType, subject_id: subjectId } = parsed.data;
+        const room =
+          notice === 'content_removed' && chats.noticeRooms.has(subjectId)
+            ? (chats.rooms.get(subjectId) ?? null)
+            : null;
         views.push({
           ...common,
           type: 'account_notice',
-          notice: parsed.data.notice,
-          subjectType: parsed.data.subject_type,
-          subjectId: parsed.data.subject_id,
+          notice,
+          subjectType,
+          subjectId,
+          room,
         });
         break;
       }

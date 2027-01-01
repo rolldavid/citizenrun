@@ -120,7 +120,7 @@ describe('renders every fixture with named controls', () => {
 
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(17);
+    expect(Object.keys(FIXTURES)).toHaveLength(19);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -165,13 +165,11 @@ describe('SettingsAccountScreenView', () => {
 
   it('passkeys, each with the day it was added and a way off', () => {
     const onRemove = vi.fn();
-    const onAskRemovePasskey = vi.fn();
     const { ways } = fixtures.accountPasskeys.data;
     draw(
       withData(fixtures.accountPasskeys, {
         ways: {
           ...ways,
-          onAskRemovePasskey,
           passkeys: ways.passkeys.map((row, index) => (index === 0 ? { ...row, onRemove } : row)),
         },
       }),
@@ -185,27 +183,59 @@ describe('SettingsAccountScreenView', () => {
     expect(screen.getByTestId('settings.account-add-passkey').textContent).toBe(
       'Add another passkey',
     );
-    // The browser has a challenge by the time of the yes, and nothing is taken off before it.
+    // The press leads to the sign-in at once: nothing asks in between.
     fireEvent.click(screen.getByRole('button', { name: 'Remove Fixture Passwords' }));
-    expect(onAskRemovePasskey).toHaveBeenCalledTimes(1);
-    const dialog = screen.getByRole('alertdialog', { name: 'Remove Fixture Passwords?' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(onRemove).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Fixture Passwords' }));
-    fireEvent.click(screen.getByTestId('settings.account-remove-confirm'));
     expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
-  it('takes the address or Google off, each after a question', () => {
+  it('the sign-in is titled by what it takes off', () => {
+    draw(fixtures.accountRemoveSignIn);
+    const titleFor = (confirms: string | null): string | null => {
+      const { reauth } = fixtures.accountRemoveSignIn.data;
+      draw(withData(fixtures.accountRemoveSignIn, { reauth: { ...reauth, confirms } }));
+      const sheet = screen.getByTestId('auth.reauth-sheet');
+      return within(sheet).getByRole('heading', { level: 2 }).textContent;
+    };
+    expect(titleFor('google')).toBe('Remove Google?');
+    expect(titleFor('email')).toBe('Remove Email?');
+    expect(titleFor('passkey:Zmlyc3Q')).toBe('Remove Fixture Passwords?');
+    expect(titleFor(null)).toBe('Sign in again to continue');
+  });
+
+  it('a short line says what was removed', () => {
+    const { ways } = fixtures.accountPasskeys.data;
+    draw(
+      withData(fixtures.accountPasskeys, {
+        ways: { ...ways, removed: { kind: 'method', method: 'google' } },
+      }),
+    );
+    expect(toasts.show).toHaveBeenCalledWith({ kind: 'success', text: 'Google removed.' });
+  });
+
+  it('a new way in that waits shows its day, and can be taken back', () => {
+    const onCancel = vi.fn();
+    const { ways } = fixtures.accountWaiting.data;
+    const startsAt = '2027-01-22T12:00:00.000Z';
+    draw(
+      withData(fixtures.accountWaiting, {
+        ways: { ...ways, waiting: { kind: 'email', startsAt, onCancel } },
+      }),
+    );
+    const row = screen.getByTestId('settings.account-waiting');
+    expect(row.textContent).toMatch(/^Email Works from January 22/);
+    fireEvent.click(within(row).getByRole('button', { name: 'Cancel' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes the address or Google off', () => {
     const onRemoveEmail = vi.fn();
     const onRemoveGoogle = vi.fn();
     const base = withMe(fixtures.accountPasskeys, { signInMethods: ['google'] });
     draw(withData(base, { ways: { ...base.data.ways, onRemoveEmail, onRemoveGoogle } }));
     fireEvent.click(screen.getByTestId('settings.account-remove-email'));
-    fireEvent.click(screen.getByTestId('settings.account-remove-confirm'));
     expect(onRemoveEmail).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByTestId('settings.account-remove-google'));
-    fireEvent.click(screen.getByTestId('settings.account-remove-confirm'));
     expect(onRemoveGoogle).toHaveBeenCalledTimes(1);
   });
 
@@ -232,10 +262,28 @@ describe('SettingsAccountScreenView', () => {
 
   it('says why a way in was not changed', () => {
     const { ways } = fixtures.accountPasskeys.data;
-    draw(withData(fixtures.accountPasskeys, { ways: { ...ways, errorCode: 'passkey_here' } }));
-    expect(toasts.show).toHaveBeenCalledWith({
+    const say = (
+      code: NonNullable<typeof ways.error>['code'],
+      retryAfterSeconds: number | null,
+    ) => {
+      draw(
+        withData(fixtures.accountPasskeys, {
+          ways: { ...ways, error: { code, retryAfterSeconds } },
+        }),
+      );
+    };
+    say('passkey_here', null);
+    expect(toasts.show).toHaveBeenLastCalledWith({
       kind: 'error',
       text: 'This device already has your passkey.',
+    });
+    say('way_in_too_new', 3 * 86_400);
+    const day = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' }).format(
+      new Date(Date.now() + 3 * 86_400_000),
+    );
+    expect(toasts.show).toHaveBeenLastCalledWith({
+      kind: 'error',
+      text: `You can do this from ${day}.`,
     });
   });
 

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { LEGAL_VERSIONS, newId } from '@citizenrun/shared';
+import { LEGAL_VERSIONS, newId, WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import { exportKey } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
 import { asc, eq } from 'drizzle-orm';
@@ -10,6 +10,7 @@ import {
   pushTokens,
   passkeys,
   restoreCredentials,
+  waitingWaysIn,
   sessions,
   userConsents,
   userIssues,
@@ -19,6 +20,8 @@ import type {
   DataExportRow,
   NewDataExportRow,
   NewPasskeyRow,
+  NewWaitingWayInRow,
+  WaitingWayInRow,
   NewPushTokenRow,
   NewRestoreCredentialRow,
   NewUserConsentRow,
@@ -325,6 +328,44 @@ export async function insertPasskey(
     .returning();
   if (row === undefined) {
     throw new Error('The passkeys insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * A `waiting_ways_in` row of a user (a new one unless `userId` is given), which works a week from now: an
+ * address where one is given, else a passkey of random bytes.
+ */
+export async function insertWaitingWayIn(
+  db: Db,
+  overrides: Partial<NewWaitingWayInRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<WaitingWayInRow> {
+  const userId = overrides.userId ?? (await insertUser(db, {}, ctx)).id;
+  const passkey =
+    typeof overrides.email === 'string'
+      ? {}
+      : {
+          credentialId: randomBytes(32).toString('base64url'),
+          userHandle: new Uint8Array(randomBytes(32)),
+          publicKey: new Uint8Array(randomBytes(77)),
+          algorithm: -7,
+          counter: 0,
+          transports: ['internal'],
+          backupEligible: true,
+          backedUp: true,
+        };
+  const [row] = await db
+    .insert(waitingWaysIn)
+    .values({
+      startsAt: new Date(ctx.now.getTime() + WAY_IN_WAIT_MS),
+      ...passkey,
+      ...overrides,
+      userId,
+    })
+    .returning();
+  if (row === undefined) {
+    throw new Error('The waiting_ways_in insert returned no row.');
   }
   return row;
 }

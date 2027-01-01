@@ -3019,6 +3019,24 @@ export const SCREENS: ScreenEntry[] = [
     prepare: reauthSheetAtRest,
   },
   {
+    id: 'sign-in-reauth-reauth-lost',
+    path: '/dev/screens/sign-in-reauth/reauthLost',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-lost-email',
+    path: '/dev/screens/sign-in-reauth/reauthLostEmail',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-lost-code',
+    path: '/dev/screens/sign-in-reauth/reauthLostCode',
+    auth: 'none',
+    prepare: reauthCodeAtRest,
+  },
+  {
     id: 'system-adults-only-adults-only',
     path: '/dev/screens/system-adults-only/adultsOnly',
     auth: 'none',
@@ -4184,6 +4202,22 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'way-in-requested-way-in-requested',
+    path: '/dev/screens/way-in-requested/wayInRequested',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-remove-sign-in',
+    path: '/dev/screens/settings-account/accountRemoveSignIn',
+    auth: 'none',
+    prepare: reauthSheetAtRest,
+  },
+  {
+    id: 'settings-account-account-waiting',
+    path: '/dev/screens/settings-account/accountWaiting',
+    auth: 'none',
+  },
+  {
     id: 'settings-account-account-no-email',
     path: '/dev/screens/settings-account/accountNoEmail',
     auth: 'none',
@@ -4519,6 +4553,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-delete-account-delete-info',
     path: '/dev/screens/settings-delete-account/deleteInfo',
+    auth: 'none',
+  },
+  {
+    id: 'settings-delete-account-delete-too-new',
+    path: '/dev/screens/settings-delete-account/deleteTooNew',
     auth: 'none',
   },
   {
@@ -5999,6 +6038,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-votes-record-votes-kinds',
+    path: '/dev/screens/c-slug-record-votes/recordVotesKinds',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-votes-record-votes-logged-out',
     path: '/dev/screens/c-slug-record-votes/recordVotesLoggedOut',
     auth: 'none',
@@ -6183,6 +6227,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'measures-slug-measure-listed',
     path: '/dev/screens/measures-slug/measureListed',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-vote-kinds',
+    path: '/dev/screens/measures-slug/measureVoteKinds',
     auth: 'none',
   },
   {
@@ -6606,6 +6655,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/sign-in-reauth/reauthLongText?textScale=1.3',
     auth: 'none',
     prepare: reauthCodeAtRest,
+  },
+  {
+    id: 'way-in-requested-way-in-requested-x130',
+    path: '/dev/screens/way-in-requested/wayInRequested?textScale=1.3',
+    auth: 'none',
   },
   {
     id: 'settings-settings-default-x130',

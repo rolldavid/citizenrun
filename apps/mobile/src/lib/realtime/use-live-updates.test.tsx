@@ -10,6 +10,7 @@ import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { duringSignIn } from '@/lib/session-generation';
 import { resetSessionPresence, setSessionEnding } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -388,6 +389,53 @@ describe('useLiveUpdates', () => {
     expect(callsOf('me')).toBe(0);
     expect(sessionFake.sockets).toHaveLength(1);
   });
+
+  it('4401 asks for Me only once a sign-in under way has its answer', async () => {
+    await renderConnected();
+    let answer: () => void = () => undefined;
+    void duringSignIn(
+      new Promise<void>((resolve) => {
+        answer = resolve;
+      }),
+    );
+    await serverClose(socketAt(0), 4401);
+    await advance(1000);
+    expect(callsOf('me')).toBe(0);
+    answer();
+    await advance(1);
+    expect(callsOf('me')).toBe(1);
+    expect(sessionFake.sockets).toHaveLength(2);
+  });
+
+  it.each([
+    ['comes', 0, 1],
+    ['is refused', 1, 2],
+  ])(
+    '4401 during a sign-in leaves an end that it was made for alone, which %s',
+    async (how, asked, sockets) => {
+      await renderConnected();
+      let answer: () => void = () => undefined;
+      void duringSignIn(
+        new Promise<void>((resolve) => {
+          answer = resolve;
+        }),
+      );
+      await serverClose(socketAt(0), 4401);
+      answer();
+      setSessionEnding(true);
+      await advance(1000);
+      expect(callsOf('me')).toBe(0);
+      if (how === 'comes') {
+        act(() => {
+          client.removeQueries({ queryKey: liveKeys.me() });
+        });
+      }
+      setSessionEnding(false);
+      await advance(1);
+      expect(callsOf('me')).toBe(asked);
+      expect(sessionFake.sockets).toHaveLength(sockets);
+    },
+  );
 
   it('4401 opens no socket when Me fails', async () => {
     await renderConnected();

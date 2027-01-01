@@ -126,6 +126,9 @@ export const notifications = {
     removedPost: 'We removed your post because it broke the content policy.',
     removedComment: 'We removed your comment because it broke the content policy.',
     removedDeclaration: 'We hid your public declaration from the office page.',
+    removedMessage: 'We removed a message of yours in {{room}}.',
+    // For a group the person has left, and in a push that may not name the chat.
+    removedMessageUnnamed: 'We removed a message of yours in a chat.',
     exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
     profileReset:
       'We removed part of your profile because it broke the content policy. Check your profile.',
@@ -133,7 +136,9 @@ export const notifications = {
     chatRemovedAppeal:
       'You can no longer take part in one of your chats. To appeal, email {{supportEmail}}.',
     wayInAdded: 'A way to sign in was added to your account.',
+    wayInRequested: 'A new way to sign in was requested. Not you? Sign in with your passkey.',
     wayInRemoved: 'A way to sign in was removed from your account.',
+    wayInNotAdded: 'Your new way to sign in could not be added.',
     chatReadOnly: 'You can no longer write in one of your chats.',
     chatReadOnlyAppeal:
       'You can no longer write in one of your chats. To appeal, email {{supportEmail}}.',

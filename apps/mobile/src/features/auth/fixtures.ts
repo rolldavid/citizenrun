@@ -4,3 +4,4 @@
 export * as welcomeFixtures from './view-models/welcome.fixtures';
 export * as signInFixtures from './view-models/sign-in.fixtures';
 export * as reauthFixtures from './view-models/reauth.fixtures';
+export * as wayInRequestedFixtures from './view-models/way-in-requested.fixtures';

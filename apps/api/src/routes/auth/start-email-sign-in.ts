@@ -31,6 +31,7 @@ export const startEmailSignInRoute = defineRoute({
       content: { 'application/json': { schema: EmailStartResultSchema } },
     },
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
+    401: { description: 'The session named in the request is over.', content: ERROR_RESPONSE },
     403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
     422: { description: 'Email to this address is not deliverable.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
@@ -39,10 +40,11 @@ export const startEmailSignInRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
   },
-  meta: { auth: 'none', rateLimit: 'auth.emailStart', public: true },
+  meta: { auth: 'optional', rateLimit: 'auth.emailStart', public: true, allowWhenSuspended: true },
   errors: [
     'invalid_request',
     'client_header_required',
+    'unauthenticated',
     'origin_rejected',
     'email_undeliverable',
     'rate_limited',
@@ -65,6 +67,7 @@ export function startEmailSignInHandler(
     const result = await startEmailSignIn(deps, deps.env, {
       email: body.email,
       pendingToken: body.pendingToken ?? null,
+      viewer: c.get('viewer'),
       now: deps.clock.now(),
     });
     return respond(c, EmailStartResultSchema, result);

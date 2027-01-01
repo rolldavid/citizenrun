@@ -127,7 +127,7 @@ describe('ReauthSheet', () => {
   });
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(7);
+    expect(Object.keys(FIXTURES)).toHaveLength(10);
     for (const [width, height] of [
       [360, 740],
       [430, 932],
@@ -139,17 +139,19 @@ describe('ReauthSheet', () => {
         for (const theme of ['light', 'dark'] as const) {
           const sheet = draw(vm, { theme });
           // The sheet is a dialog named by its title, and its title is all it says.
-          expect(screen.getByRole('dialog', { name: TITLE }), name).toBe(sheet);
+          const title = vm.lost === null ? TITLE : 'New way to sign in';
+          expect(screen.getByRole('dialog', { name: title }), name).toBe(sheet);
           expect(sheet.textContent, name).not.toContain('keeps your account safe');
           expect(sheet.textContent, name).not.toContain('{{');
           expect(sheet.textContent, name).not.toContain('<');
           // The options and the code are never on screen together.
-          const options = ['auth.reauth-email', 'auth.passkey-button'].some(
+          const options = ['auth.reauth-email', 'auth.passkey-button', 'auth.lost-email'].some(
             (id) => within(sheet).queryByTestId(id) !== null,
           );
           const code = within(sheet).queryByTestId('auth.code-field') !== null;
-          expect(options, name).toBe(vm.code === null);
-          expect(code, name).toBe(vm.code !== null);
+          const stage = vm.lost?.stage ?? (vm.code === null ? 'choose' : 'code');
+          expect(options, name).toBe(stage === 'choose');
+          expect(code, name).toBe(stage === 'code');
           // A phone has the grabber; a window has the dialog's frame and none.
           expect(screen.queryByTestId(`${SHEET}-grabber`) !== null, name).toBe(width < 600);
         }
@@ -206,6 +208,47 @@ describe('ReauthSheet', () => {
         .compareDocumentPosition(within(sheet).getByTestId('auth.reauth-email')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
+  });
+
+  it('"I lost my passkey" stands only where there is no other way in, and leads to a new one', () => {
+    expect(within(draw(fixtures.reauthMethods)).queryByTestId('auth.reauth-lost')).toBeNull();
+    const onLost = vi.fn<() => void>();
+    const alone = draw({ ...fixtures.reauthPasskeyOnly, onLost });
+    fireEvent.click(within(alone).getByRole('button', { name: 'I lost my passkey' }));
+    expect(onLost).toHaveBeenCalledTimes(1);
+
+    const lost = { ...fixtures.reauthLost.lost, onPasskey: vi.fn(), onEmail: vi.fn() };
+    const choice = draw({ ...fixtures.reauthLost, lost });
+    expect(within(choice).getByRole('heading', { level: 2 }).textContent).toBe(
+      'New way to sign in',
+    );
+    expect(choice.textContent).toContain('It works after 7 days.');
+    expect(within(choice).queryByTestId('auth.passkey-button')).toBeNull();
+    fireEvent.click(within(choice).getByRole('button', { name: 'New passkey' }));
+    fireEvent.click(within(choice).getByRole('button', { name: 'Email' }));
+    expect(lost.onPasskey).toHaveBeenCalledTimes(1);
+    expect(lost.onEmail).toHaveBeenCalledTimes(1);
+    const without = draw({ ...fixtures.reauthLost, lost: { ...lost, onPasskey: null } });
+    expect(within(without).queryByRole('button', { name: 'New passkey' })).toBeNull();
+  });
+
+  it('the new way in by email takes an address, then its code', () => {
+    const onSubmit = vi.fn<(email: string) => void>();
+    const { lost } = fixtures.reauthLostEmail;
+    const sheet = draw({
+      ...fixtures.reauthLostEmail,
+      lost: { ...lost, email: { ...lost.email, onSubmit } },
+    });
+    const next = within(sheet).getByTestId('auth.email-continue');
+    expect(isDisabled(next)).toBe(true);
+    fireEvent.change(within(sheet).getByLabelText('Email'), {
+      target: { value: ' new@example.test ' },
+    });
+    fireEvent.click(next);
+    expect(onSubmit).toHaveBeenCalledWith('new@example.test');
+    const coded = draw(fixtures.reauthLostCode);
+    expect(within(coded).getByTestId('auth.code-verify')).toBeTruthy();
+    expect(within(coded).queryByTestId('auth.email-continue')).toBeNull();
   });
 
   it('an account with no address is offered no code', () => {
