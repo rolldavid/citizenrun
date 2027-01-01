@@ -406,6 +406,32 @@ describe('the North Carolina contest map', () => {
     ).toBe('whole-unit');
   });
 
+  it('matches county commissioner, bare county board, and bare school board ENRS variants via jurisdiction_text', () => {
+    expect(
+      resolveOffice(row('DURHAM COUNTY COMMISSIONERS', 'DURHAM', '2026-11-03'), ncParseContext),
+    ).toBe('nc-durham-county-board-of-commissioners');
+    expect(
+      resolveOffice(row('BOARD OF COMMISSIONERS', 'DURHAM', '2026-11-03'), ncParseContext),
+    ).toBe('nc-durham-county-board-of-commissioners');
+    expect(resolveOffice(row('COUNTY COMMISSIONER', 'DURHAM', '2026-11-03'), ncParseContext)).toBe(
+      'nc-durham-county-board-of-commissioners',
+    );
+    expect(resolveOffice(row('BOARD OF EDUCATION', 'DURHAM', '2026-03-03'), ncParseContext)).toBe(
+      'nc-durham-public-schools',
+    );
+    expect(
+      resolveOffice(row('DURHAM COUNTY SCHOOL BOARD', 'DURHAM', '2026-03-03'), ncParseContext),
+    ).toBe('nc-durham-public-schools');
+    expect(
+      resolveOffice(
+        row('DURHAM COUNTY CLERK SUPERIOR COURT', 'DURHAM', '2026-11-03'),
+        ncParseContext,
+      ),
+    ).toBe('nc-durham-county-clerk-of-superior-court');
+    expect(ruleOf('TOWN OF DALLAS BOARD OF ALDERMEN')).toBe('municipal');
+    expect(ruleOf('CITY OF CLAREMONT BOARD OF COUNCILMEN')).toBe('municipal');
+  });
+
   it.each(CASES)('$rule places $contest', (c) => {
     expect(ruleOf(c.contest)).toBe(c.rule);
     expect(resolveOffice(row(c.contest, c.county, c.date), ncParseContext)).toBe(c.slug);

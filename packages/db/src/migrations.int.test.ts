@@ -497,6 +497,7 @@ const EXPECTED_OBJECTS = {
   tables: [
     'client_errors',
     'worker_heartbeats',
+    'restore_mark',
     'issues',
     'users',
     'auth_identities',
@@ -628,6 +629,7 @@ const EXPECTED_OBJECTS = {
     'client_errors_created',
     'client_errors_pkey',
     'worker_heartbeats_pkey',
+    'restore_mark_pkey',
     'issues_pkey',
     'issues_sort_key',
     'users_pkey',
@@ -1252,6 +1254,7 @@ const EXPECTED_OBJECTS = {
   keys: [
     'client_errors_pkey',
     'worker_heartbeats_pkey',
+    'restore_mark_pkey',
     'issues_pkey',
     'issues_sort_key',
     'users_pkey',

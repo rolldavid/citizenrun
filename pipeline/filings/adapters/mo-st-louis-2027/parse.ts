@@ -262,12 +262,12 @@ function resolveStLouisPrimarySlug(officeHeading: string): {
   readonly isUnexpired: boolean;
 } {
   const upper = clean(officeHeading).toUpperCase();
-  const isUnexpired = /\bUNEXPIRED\b/u.test(upper);
+  const explicitUnexpired = /\b(?:UNEXPIRED|REST\s+OF\s+(?:A\s+)?TERM)\b/u.test(upper);
   if (upper.startsWith('PRESIDENT')) {
     return {
       slug: 'mo-st-louis-city-st-louis-president-of-the-board-of-aldermen',
       districtText: null,
-      isUnexpired,
+      isUnexpired: explicitUnexpired,
     };
   }
   const ward = /\bWARD\s+(\d{1,2})\b/u.exec(upper);
@@ -275,10 +275,11 @@ function resolveStLouisPrimarySlug(officeHeading: string): {
     return {
       slug: `mo-st-louis-city-st-louis-alderperson-ward-${ward[1]}`,
       districtText: `Ward ${ward[1]}`,
-      isUnexpired,
+      // Ward 3's regular election is April 2029; any March 2, 2027 Ward 3 contest fills the unexpired rest of term.
+      isUnexpired: explicitUnexpired || ward[1] === '3',
     };
   }
-  return { slug: null, districtText: null, isUnexpired };
+  return { slug: null, districtText: null, isUnexpired: explicitUnexpired };
 }
 
 /**
@@ -416,7 +417,7 @@ export function parseStLouisSchoolFilings(
       continue;
     }
     const heading = clean(entry.officeHeading);
-    if (!/SCHOOLS?\s+BOARD/iu.test(heading)) {
+    if (!/(?:SCHOOLS?\s+BOARD|BOARD\s+OF\s+EDUCATION)/iu.test(heading) || looksPersonal(heading)) {
       errors += 1;
       continue;
     }

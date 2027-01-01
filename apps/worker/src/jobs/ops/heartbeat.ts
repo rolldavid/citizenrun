@@ -3,6 +3,7 @@ import type { Db } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
+import { keepRestoreMark } from './restore-mark.ts';
 
 // The one row the worker keeps in worker_heartbeats (T-worker_heartbeats).
 const WORKER_ROW = 'worker';
@@ -38,7 +39,7 @@ export async function writeHeartbeat(
     });
 }
 
-/** J-ops.heartbeat: one beat a minute at the job clock's time (D-145). */
+/** J-ops.heartbeat: one beat a minute at the job clock's time (D-145), and the mark that tells a restored database. */
 export const opsHeartbeatJob: JobDefinition<'ops.heartbeat'> = {
   name: 'ops.heartbeat',
   queue: QUEUE_OPTIONS['ops.heartbeat'].queue,
@@ -49,5 +50,6 @@ export const opsHeartbeatJob: JobDefinition<'ops.heartbeat'> = {
       startedAt: processStartedAt(),
       version: ctx.env.RAILWAY_GIT_COMMIT_SHA,
     });
+    await keepRestoreMark(ctx);
   },
 };

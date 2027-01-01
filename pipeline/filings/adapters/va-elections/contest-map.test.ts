@@ -398,4 +398,11 @@ describe('the Virginia contest map', () => {
       ),
     ).toBe('va-king-william-county-public-schools');
   });
+
+  it('resolves school boards when historical results put the locality in district_text with null jurisdiction_text while keeping constitutional officers locality-scoped', () => {
+    expect(resolveOffice(row('School Board', 'Arlington County', null), vaParseContext)).toBe(
+      'va-arlington-county-public-schools',
+    );
+    expect(resolveOffice(row('Treasurer', 'Arlington County', null), vaParseContext)).toBeNull();
+  });
 });

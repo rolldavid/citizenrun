@@ -26,7 +26,7 @@ export type BodyEntry = Omit<RecordsBodyEntry, 'source'> & {
 /** One row of a body's published motion-rule table. */
 export type MotionRuleRow = NonNullable<BRecordBody['motion_rules']>[number];
 
-/** The recall check that opens step one: the latest run an agent recorded (D-579). */
+/** The recall check that opens a body's topics: the latest run an agent recorded (D-579, D-1238). */
 export type RecallState =
   | { readonly kind: 'none' }
   | {
@@ -87,6 +87,9 @@ export type BodyRowInput = {
 
 /** A recall run passes with fewer than this many measures that belong under a topic (D-579). */
 const RECALL_MISS_LIMIT = 2;
+
+/** A body with fewer published votes than this stays `off` (D-1238). */
+export const PUBLISHED_VOTES_MIN = 20;
 
 const STAGE_RANK: Readonly<Record<Stage, number>> = { off: 0, listed: 1, directed: 2 };
 
@@ -205,7 +208,10 @@ function membersComplete(members: BodyChecks['members']): boolean {
   return members.total > 0 && members.complete * 2 > members.total;
 }
 
-/** The stage: the lower of `stage_target` and what the checks allow, with every hold that applies. */
+/**
+ * The stage: the lower of `stage_target` and what the checks allow, with every hold that applies.
+ * A missing or failed recall check holds a body back from `directed` only (D-1238).
+ */
 export function bodyStage(
   entry: BodyEntry,
   checks: BodyChecks,
@@ -213,19 +219,17 @@ export function bodyStage(
   const holds: BodyHold[] = [];
   if (checks.coverage.coverage !== 'votes') holds.push('no_votes');
   if (!checks.motionRulesPass) holds.push('motion_rules');
-  if (checks.recall.kind === 'none') {
-    holds.push('recall_missing');
-  } else if (!checks.recall.passed) {
-    holds.push('recall_failed');
-  }
   if (!membersComplete(checks.members)) holds.push('members_incomplete');
+  const shown = holds.length === 0;
+  const recalled = checks.recall.kind === 'agent_run' && checks.recall.passed;
+  if (!recalled) holds.push(checks.recall.kind === 'none' ? 'recall_missing' : 'recall_failed');
 
   let allowed: Stage = 'off';
-  if (holds.length === 0) {
+  if (shown) {
     // records_gate_07: directed needs a passed owner audit with its date; a local body never.
     const audited = checks.audit.status === 'passed' && checks.audit.auditedOn !== null;
     if (!audited) holds.push('audit_not_passed');
-    allowed = audited && entry.tier !== 'local' ? 'directed' : 'listed';
+    allowed = recalled && audited && entry.tier !== 'local' ? 'directed' : 'listed';
   }
   if (STAGE_RANK[entry.stage_target] < STAGE_RANK[allowed]) {
     holds.push('target');
@@ -246,6 +250,17 @@ export function bodyAsOf(voteDates: Iterable<string>): string | null {
 /** The `record_bodies` row of one body, validated with BRecordBodySchema. */
 export function recordBodyRow(input: BodyRowInput): BRecordBody {
   return bodyRowAt(input, bodyStage(input.entry, input.checks).stage);
+}
+
+/** The row once its published votes are counted: under the minimum it goes back to `off` (D-1238). */
+export function atPublishedVotes(
+  row: BRecordBody,
+  published: number,
+  min: number = PUBLISHED_VOTES_MIN,
+): BRecordBody {
+  return row.stage === 'off' || published >= min
+    ? row
+    : { ...row, stage: 'off', listed_on: null, directed_on: null, composition: null };
 }
 
 /** The row at a stage already decided: the dates follow the stage. */

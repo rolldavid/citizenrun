@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { emitEvent, settleNewChat, visibleTo } from '@citizenrun/db';
+import { emitEvent, hasComparedMark, settleNewChat, visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   chatPoints,
@@ -200,9 +200,12 @@ export async function requirePart(
   }
 }
 
-/** 503 protected_paused until private messages are encrypted ones. */
+/**
+ * 503 protected_paused until private messages are encrypted ones. Every route of them begins here, and asks
+ * the database itself whether it was put back: the switches are kept for a while.
+ */
 export async function requireProtected(deps: Deps): Promise<void> {
-  if (!(await flagsOf(deps).isOn('protected_chats'))) {
+  if (!(await flagsOf(deps).isOn('protected_chats')) || !(await hasComparedMark(deps.db))) {
     throw new ApiError('protected_paused');
   }
 }

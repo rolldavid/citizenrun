@@ -57,7 +57,8 @@ type OpsAlertName =
   | 'keyLogStopped'
   | 'keyLogLate'
   | 'keyLogRefused'
-  | 'keyLogDumpStale';
+  | 'keyLogDumpStale'
+  | 'databasePutBack';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -278,6 +279,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.keyLogDumpStale.subject', options),
         body: t('notifications:opsAlert.keyLogDumpStale.body', options),
+      };
+    case 'database_put_back':
+      return {
+        subject: t('notifications:opsAlert.databasePutBack.subject', options),
+        body: t('notifications:opsAlert.databasePutBack.body', options),
       };
     default:
       return assertNever(kind);

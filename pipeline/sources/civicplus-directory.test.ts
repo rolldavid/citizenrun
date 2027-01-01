@@ -476,4 +476,60 @@ describe('CivicPlus /m/directory JSON parser and async reader', () => {
       role: 'Council President',
     });
   });
+
+  it('extracts seated governing-body titles (City Council - District N / At Large / City Council President), Sole Commissioner, and portfolio trustees in governing departments', () => {
+    const html = `<div id="nav-people"><ul>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=201">Nora Halvorsen</a>
+        <div class="d-sm-block d-none">City Council President</div>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=202">Darius Lind</a>
+        <div class="d-sm-block d-none">City Council - District 1</div>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=203">Tessa Kowalski</a>
+        <div class="d-sm-block d-none">City Council - At Large</div>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=204">Victor Alvarez</a>
+        <div class="d-sm-block d-none">Sole Commissioner</div>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=205">Simone Gallagher</a>
+        <div class="d-sm-block d-none">Finance Trustee 2025-2029</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=9">Board - Village President and Trustees</a></li></ul>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=206">Owen Whitaker</a>
+        <div class="d-sm-block d-none">Board Member; 9/24-8/31/28</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=10">Select Board</a></li></ul>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=207">Staff Person</a>
+        <div class="d-sm-block d-none">Tax Commissioner</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=11">Tax Commissioner's Office</a></li></ul>
+      </li>
+      <li class="list-group-item">
+        <a href="/m/directory/employee?eid=208">Building Person</a>
+        <div class="d-sm-block d-none">Building Commissioner</div>
+        <ul class="departments"><li><a href="/m/directory/department?did=12">Building Department</a></li></ul>
+      </li>
+    </ul></div>`;
+
+    const result = parseCivicPlusDirectoryHtml(html, {
+      sourceUrl: SOURCE_URL,
+      readOn: '2026-12-31',
+      unit: UNIT,
+    });
+    expectNoContactLeak(result);
+    expect(result.bodyRows.map((r) => [r.holder?.full, r.officeTitle, r.seat, r.role])).toEqual([
+      ['Nora Halvorsen', 'City Council President', null, 'City Council President'],
+      ['Darius Lind', 'Councilmember', 'District 1', null],
+      ['Tessa Kowalski', 'Councilmember', 'At Large', null],
+      ['Victor Alvarez', 'Sole Commissioner', null, null],
+      ['Simone Gallagher', 'Finance Trustee', null, null],
+      ['Owen Whitaker', 'Board Member', null, null],
+    ]);
+  });
 });

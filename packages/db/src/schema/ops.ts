@@ -11,6 +11,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uuid,
@@ -61,6 +62,25 @@ export const workerHeartbeats = pgTable('worker_heartbeats', {
 
 export type WorkerHeartbeatRow = typeof workerHeartbeats.$inferSelect;
 export type WorkerHeartbeatInsert = typeof workerHeartbeats.$inferInsert;
+
+/**
+ * One row: how far the worker has counted, here and beside the backups, and in which start of the database
+ * it last compared the two. So a database that came back from a backup is known as one.
+ */
+export const restoreMark = pgTable(
+  'restore_mark',
+  {
+    id: smallint('id').primaryKey(),
+    mark: bigint('mark', { mode: 'number' }).notNull(),
+    databaseStart: text('database_start').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [check('restore_mark_one_check', sql`${table.id} = 1 and ${table.mark} >= 0`)],
+);
+
+export type RestoreMarkRow = typeof restoreMark.$inferSelect;
+export type NewRestoreMarkRow = typeof restoreMark.$inferInsert;
 
 /**
  * Fixed-window rate-limit counters per user and per client address (T-rate_limits, D-240). The

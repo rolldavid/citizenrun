@@ -12,6 +12,7 @@ import {
   BUNDLE_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import {
+  KIND_MANIFEST_MAX_BYTES,
   KindManifestSchema,
   KindPointerSchema,
   MeasureLabelLabelValueSchema,
@@ -56,6 +57,8 @@ import {
   RC,
   bodyRow,
   corrections,
+  fixtureChecks,
+  fixtureDatasets,
   fixtureInputs,
   fixtureQuotes,
   fixtureReports,
@@ -104,6 +107,9 @@ function changeLabel(rows: Rows, key: string, change: Record<string, unknown>): 
     ),
   };
 }
+
+/** The fixture bodies with a row in a body part; `nc-senate` has none. */
+const BODIES_WITH_ROWS = ['us-house', 'us-senate', 'nc-house'] as const;
 
 const US = () => fixtureScopeRows().US;
 const NC = () => fixtureScopeRows().NC;
@@ -355,7 +361,7 @@ export function recordsBundleCases(make: MakeBucket): void {
     expect(await recordsBundleKeys(bucket)).toEqual([]);
   });
 
-  it('every part exists for every scope and body, empty when it has no row; an unchanged part keeps its SHA-256 from the last bundle', async () => {
+  it('a scope or body with a row has all its parts and one without has none; an unchanged part keeps its SHA-256 from the last bundle', async () => {
     const bucket = await make('a');
     await writeHome(bucket);
     const first = await readManifest(bucket, await publishedVersion(runBundle(bucket)));
@@ -378,12 +384,17 @@ export function recordsBundleCases(make: MakeBucket): void {
       }
       for (const name of ['roll_calls', 'member_votes', 'record_body_members', 'position_claims']) {
         expect(manifest.files.filter((f) => f.name === name).map((f) => f.part)).toEqual([
-          ...BODY_KEYS,
+          ...BODIES_WITH_ROWS,
         ]);
       }
+      expect(manifest.bodies).toEqual([...BODIES_WITH_ROWS]);
     }
-    const empty = second.files.find((f) => f.name === 'member_votes' && f.part === 'nc-senate');
+    const empty = second.files.find((f) => f.name === 'position_claims' && f.part === 'nc-house');
     expect(empty?.rows).toBe(0);
+    // The body itself is still in the bundle, as a row.
+    const version = second.version;
+    const bodies = await bundleRows(bucket, version, 'record_bodies');
+    expect(bodies.map((row) => row.source_key).sort()).toEqual([...BODY_KEYS].sort());
     const shaOf = (m: KindManifest, name: string, part: string) =>
       m.files.find((f) => f.name === name && f.part === part)?.sha256;
     for (const file of first.files.filter((f) => f.part !== '' && f.part !== 'nc-house')) {
@@ -392,6 +403,46 @@ export function recordsBundleCases(make: MakeBucket): void {
     expect(shaOf(second, 'member_votes', 'nc-house')).not.toBe(
       shaOf(first, 'member_votes', 'nc-house'),
     );
+  });
+
+  it('a manifest above what the reader takes is refused before anything of the bundle is written', async () => {
+    const bucket = await make('a');
+    await writeHome(bucket);
+    const live = await publishedVersion(runBundle(bucket));
+    const before = await recordsBundleKeys(bucket);
+    const pointer = await bucket.getBytes('bundles/index/records.json');
+    // Changed votes, so the run has something new to publish, and one dataset whose name alone is
+    // longer than the limit.
+    const nc = NC();
+    await writeScopeOutput(
+      bundleContext(bucket),
+      'NC',
+      { ...nc, member_votes: nc.member_votes.map((v) => ({ ...v, option: 'yes' as const })) },
+      fixtureReports('NC'),
+      fixtureChecks('NC'),
+      {
+        ...fixtureDatasets('NC'),
+        [`openstates-dump@${'a'.repeat(KIND_MANIFEST_MAX_BYTES)}`]: {
+          edition: 'fixture',
+          downloaded_on: '2026-12-01',
+          source_url: 'https://fixture.example.test/data',
+        },
+      },
+    );
+    const { log, lines } = captureLogger();
+    const outcome = await runBundle(bucket, { now: LATER, log });
+    expect(outcome.published).toBeNull();
+    expect(recordsBundleExitCode(outcome)).toBe(1);
+    expect(failedNames(outcome)).toEqual(['manifest_too_large']);
+    expect(outcome.result.checks.at(-1)?.detail).toMatch(/^\d+ bytes; the loader reads 10000000$/);
+    expect(
+      lines
+        .map((line) => line.parsed)
+        .find((entry) => entry['event'] === 'records.manifest_too_large'),
+    ).toMatchObject({ level: 'error', limit: KIND_MANIFEST_MAX_BYTES });
+    expect(await recordsBundleKeys(bucket)).toEqual(before);
+    expect(await bucket.getBytes('bundles/index/records.json')).toEqual(pointer);
+    expect(live).not.toBeNull();
   });
 
   it("a listed body's bundle rows carry no yes_means and no claim counts; the stage output keeps the direction", async () => {
@@ -413,6 +464,25 @@ export function recordsBundleCases(make: MakeBucket): void {
     expect(stage?.rows.measure_labels.find((row) => row.source_key === label.L6)?.yes_means).toBe(
       'advances',
     );
+  });
+
+  it('without a passed recall check the votes go out with no topic, and opening it later is no change of a label', async () => {
+    const bucket = await make('a');
+    await writeHome(bucket);
+    const closed = fixtureInputs({ audits: new Map() });
+    const version = await publishedVersion(runBundle(bucket, { inputs: closed }));
+    expect((await bundleRows(bucket, version, 'roll_calls')).length).toBeGreaterThan(0);
+    expect((await bundleRows(bucket, version, 'member_votes')).length).toBeGreaterThan(0);
+    expect(await bundleRows(bucket, version, 'measure_labels')).toEqual([]);
+    expect(await bundleRows(bucket, version, 'position_claims')).toEqual([]);
+    const bodies = await bundleRows(bucket, version, 'record_bodies');
+    expect(bodies.every((body) => body.asymmetry === null && body.composition === null)).toBe(true);
+    const stage = await readScopeOutput(bundleContext(bucket), 'US');
+    expect(stage?.rows.measure_labels.length).toBeGreaterThan(0);
+
+    const opened = await publishedVersion(runBundle(bucket, { now: LATER }));
+    expect((await bundleRows(bucket, opened, 'measure_labels')).length).toBeGreaterThan(0);
+    expect(await bundleRows(bucket, opened, 'label_changes')).toEqual([]);
   });
 
   it('the manifest carries motion_rules and recall for every body with the held stage in detail, people_missing for every body with the dropped count in detail, rubric_phrases and personal_data', async () => {
@@ -608,19 +678,20 @@ export function recordsBundleCases(make: MakeBucket): void {
     const names = manifest.files
       .map((f) => f.name)
       .filter((name, i, all) => i === 0 || all[i - 1] !== name);
-    // No committees output in the home: no committee scope part, an empty attendance part per body.
+    // No committees output in the home: no committee scope part, an empty attendance part for each
+    // body that has another row.
     // No summary findings in the home: the position_summaries file is carried empty (PIPE-ai-summary).
     expect(names).toEqual([...RECORDS_FILES_R16, 'member_attendance', 'position_summaries']);
     expect(manifest.files.find((f) => f.name === 'position_summaries')?.rows).toBe(0);
     expect(
       manifest.files.filter((f) => f.name === 'member_attendance').map((f) => [f.part, f.rows]),
-    ).toEqual(BODY_KEYS.map((body) => [body, 0]));
+    ).toEqual(BODIES_WITH_ROWS.map((body) => [body, 0]));
     expect(manifest.scopes).toEqual(['US', 'NC']);
     // No documents output in the home: the file is carried empty, with an empty block and list.
     expect(manifest.files.find((f) => f.name === 'person_documents')?.rows).toBe(0);
     expect(manifest.document_publishers).toEqual({});
     expect(manifest.document_texts).toEqual([]);
-    expect(manifest.bodies).toEqual([...BODY_KEYS]);
+    expect(manifest.bodies).toEqual([...BODIES_WITH_ROWS]);
     const expected = [
       ...Array.from({ length: 10 }, (_, i) => `records_gate_${String(i + 1).padStart(2, '0')}`),
       ...BODY_KEYS.flatMap((body) => [

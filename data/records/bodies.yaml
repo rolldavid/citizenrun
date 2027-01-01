@@ -87,7 +87,7 @@
   stage_target: listed
   window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov]
+  official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov, wslwebservices.leg.wa.gov]
   sort: 210
 - key: wa-senate
   name: Washington State Senate
@@ -105,7 +105,7 @@
   stage_target: listed
   window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov]
+  official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov, wslwebservices.leg.wa.gov]
   sort: 220
 - key: tx-house
   name: Texas House of Representatives
@@ -1062,7 +1062,7 @@
   stage_target: listed
   window_from: 2017-01-04
   minutes_url: null
-  official_hosts: [house.mo.gov, www.senate.mo.gov, senate.mo.gov]
+  official_hosts: [house.mo.gov, documents.house.mo.gov, www.senate.mo.gov, senate.mo.gov]
   sort: 2010
 - key: mo-senate
   name: Missouri Senate
