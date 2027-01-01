@@ -322,9 +322,17 @@ describe('Delaware counties family rules', () => {
     expect(rules.contests({ office: other, year: 2026 })).toEqual([]);
   });
 
-  it('no certification day is computed', () => {
+  it('returns the verified 2026 general official results date and null for other elections', () => {
+    const cert2026 = rules.certificationDate({
+      office: office(NCC_SHERIFF, 'cert'),
+      contest: GENERAL_2026,
+    });
+    expect(cert2026?.value).toBe('2026-11-10');
     expect(
-      rules.certificationDate({ office: office(NCC_SHERIFF, 'cert'), contest: GENERAL_2026 }),
+      rules.certificationDate({
+        office: office(NCC_SHERIFF, 'cert'),
+        contest: { date: '2028-11-07', kind: 'general', party: null },
+      }),
     ).toBeNull();
   });
 

@@ -8,6 +8,7 @@ import {
   applyPrMunicipalCorroboration,
   parsePrCeeGovernorXml,
   parsePrCeeMunicipalLegislatorsXml,
+  prCeeResults,
   prMunicipalitySpec,
 } from './pr-cee.ts';
 import type { PrCandidateVote } from './pr-cee.ts';
@@ -216,7 +217,7 @@ describe('Puerto Rico CEE results and Art. 1.022 municipal legislature allocatio
     }
   });
 
-  it('parses CEE Governor and Municipal Legislator XML payloads cleanly', () => {
+  it('parses CEE Governor and Municipal Legislator XML payloads cleanly', async () => {
     const govXml = `<?xml version="1.0" encoding="UTF-8"?>
       <contest name="Gobernador">
         <option name="Valeria Torres" party="PNP" votes="512,340" />
@@ -254,5 +255,24 @@ describe('Puerto Rico CEE results and Art. 1.022 municipal legislature allocatio
     if (!alloc.ok) return;
     expect(alloc.winners).toHaveLength(5);
     expect(alloc.winners[4]?.name).toBe('Clara Soto');
+
+    const govTallies = await prCeeResults.parse(
+      Buffer.from(
+        `<?xml version="1.0" encoding="UTF-8"?><results>
+          <option name="Avery Governor" party="PNP" votes="512340" />
+          <option name="Blair Challenger" party="PIP" votes="420100" />
+        </results>`,
+        'utf8',
+      ),
+      PR_2024_ELECTION_DATE,
+    );
+    expect(govTallies).toHaveLength(1);
+    expect(govTallies[0]?.contestName).toBe('Governor');
+    expect(govTallies[0]?.candidates[0]).toMatchObject({
+      name: 'Avery Governor',
+      partyText: 'PNP',
+      votes: 512340,
+      isWinner: true,
+    });
   });
 });

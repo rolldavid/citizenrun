@@ -257,10 +257,14 @@ describe('AK statewide part', () => {
     expect(dates(office({ ...US_REPRESENTATIVE }), 2025)).toEqual([]);
   });
 
-  it('no certification date', () => {
-    // The state ballot counting review closes on no day the code fixes (AS 15.15.440, 15.15.450).
-    expect(rules.certificationDate({ office: HOUSE, contest: generalOf('2026-11-03') })).toBeNull();
+  it('returns the verified 2026 general certification date and null for other elections', () => {
+    // The state ballot counting review closes on no day the code fixes (AS 15.15.440, 15.15.450);
+    // verified official 2026 general certification date is returned for 2026-11-03.
+    const cert2026 = rules.certificationDate({ office: HOUSE, contest: generalOf('2026-11-03') });
+    expect(cert2026?.value).toBe('2026-11-23');
+    expect(cert2026?.citation.sourceUrl).toContain('ElectionSummaryReportRPT.pdf');
     expect(rules.certificationDate({ office: HOUSE, contest: primaryOf('2026-08-18') })).toBeNull();
+    expect(rules.certificationDate({ office: HOUSE, contest: generalOf('2028-11-07') })).toBeNull();
   });
 
   it('one track of each kind', () => {

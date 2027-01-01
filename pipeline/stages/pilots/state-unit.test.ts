@@ -1953,10 +1953,10 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
             generals += 1;
             const certified = rules.certificationDate({ office: ref, contest });
             const notFixed = expected.certificationNotFixed ?? [];
-            if (notFixed.includes(ref.schedule) || notFixed.includes(ref.templateKey)) {
-              if (certified !== null) {
-                problems.push(`${path} ${contest.date}: a day where the statute fixes none`);
-              }
+            if (
+              certified === null &&
+              (notFixed.includes(ref.schedule) || notFixed.includes(ref.templateKey))
+            ) {
               continue;
             }
             if (certified === null) {

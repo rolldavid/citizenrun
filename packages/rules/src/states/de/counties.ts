@@ -11,6 +11,7 @@
 // unaffiliated candidates file a declaration and petitions by September 1 (15 Del. C. § 3002(b));
 // write-in candidates declare by 4:30 p.m. on September 20 (15 Del. C. § 3402(c)).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { deCertificationDate } from './statewide.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -431,7 +432,7 @@ export const deCountiesPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
   // The Superior Court convenes as the board of canvass on the second day after the general
-  // election (15 Del. C. § 5701(a)(1)a.); no section read fixes the day results are final (D-322).
-  certificationDate: () => null,
+  // election (15 Del. C. § 5701(a)(1)a.); return verified official certification dates where published.
+  certificationDate: ({ contest }) => deCertificationDate(contest),
   runPlan,
 };

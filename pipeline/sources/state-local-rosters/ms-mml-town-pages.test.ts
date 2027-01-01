@@ -5,8 +5,12 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   MS_MML_INDEX_URL,
+  MS_MML_MEMBERS_URL,
+  MS_MML_SEED_TOWN_URL,
   MS_MML_TOWN_PAGES,
+  buildMmlUrlsFromUnits,
   extractMmlMunicipalityUrls,
+  extractMmlSelectMunicipalityUrls,
   isNextElectionPast,
   mmlMunicipalitySlug,
   mmlMunicipalityUrl,
@@ -73,6 +77,11 @@ describe('Mississippi Municipal League town pages reader', () => {
     expect(mmlMunicipalitySlug('City of Starkville')).toBe('Starkville');
     expect(mmlMunicipalitySlug('City of Bay St. Louis')).toBe('Bay-St-Louis');
     expect(mmlMunicipalitySlug("D'Iberville")).toBe('DIberville');
+    expect(mmlMunicipalitySlug("D'Iberville city")).toBe('DIberville');
+    expect(mmlMunicipalitySlug("D'Lo town")).toBe('DLo');
+    expect(mmlMunicipalitySlug('Yazoo City city')).toBe('Yazoo-City');
+    expect(mmlMunicipalitySlug('Yazoo City')).toBe('Yazoo-City');
+    expect(mmlMunicipalitySlug('French Camp village')).toBe('French-Camp');
     expect(mmlMunicipalityUrl('Bay St. Louis')).toBe(
       'https://www.mmlonline.com/members/municipalities/Bay-St-Louis',
     );
@@ -261,5 +270,200 @@ describe('Mississippi Municipal League town pages reader', () => {
     const res = await readMsMmlTownPages(ctx, { urls });
     expect(res.kind).toBe('ok');
     expect(warnings).toContain('ms_mml.page_health_alarm');
+  });
+
+  it('falls back to the seed town select dropdown when the index returns 500 and /members/ has no links', async () => {
+    const bucket = createMemoryBucket();
+    const amoryHtml = `<!doctype html><html><body>
+      <select id="ddlMunicipality">
+        <option value="">Select a Municipality</option>
+        <option value="Amory">Amory</option>
+        <option value="D'Iberville">D'Iberville</option>
+        <option value="D'Lo">D'Lo</option>
+      </select>
+      <h1>City of Amory</h1>
+      <div>County: Monroe | Next Election Date: 06/2029</div>
+      <table class="ContactsTable">
+        <tr><th>Title</th><th>Name</th></tr>
+        <tr><td>Mayor</td><td>Alex Sample</td></tr>
+        <tr><td>Alderman Ward 1</td><td>Morgan Example</td></tr>
+        <tr><td>Alderman Ward 2</td><td>Jordan Fixture</td></tr>
+        <tr><td>City Clerk</td><td>Ignored Staff</td></tr>
+      </table>
+    </body></html>`;
+    const dibervilleHtml = `<!doctype html><html><body>
+      <h1>City of D'Iberville</h1>
+      <div>County: Harrison | Next Election Date: 06/2029</div>
+      <table class="ContactsTable">
+        <tr><th>Title</th><th>Name</th></tr>
+        <tr><td>Mayor</td><td>Casey Placeholder</td></tr>
+        <tr><td>Council Member Ward 1</td><td>Taylor Synthetic</td></tr>
+      </table>
+    </body></html>`;
+    const dloHtml = `<!doctype html><html><body>
+      <h1>Town of D'Lo</h1>
+      <div>County: Simpson | Next Election Date: 06/2029</div>
+      <table class="ContactsTable">
+        <tr><th>Title</th><th>Name</th></tr>
+        <tr><td>Mayor</td><td>Riley Mock</td></tr>
+        <tr><td>Alderman</td><td>Quinn Demo</td></tr>
+      </table>
+    </body></html>`;
+
+    expect(extractMmlSelectMunicipalityUrls(amoryHtml)).toEqual([
+      'https://www.mmlonline.com/members/municipalities/Amory',
+      'https://www.mmlonline.com/members/municipalities/DIberville',
+      'https://www.mmlonline.com/members/municipalities/DLo',
+    ]);
+
+    const requested: string[] = [];
+    const pages: Record<string, string> = {
+      [MS_MML_MEMBERS_URL]: '<!doctype html><html><body><p>Member Services</p></body></html>',
+      [MS_MML_SEED_TOWN_URL]: amoryHtml,
+      'https://www.mmlonline.com/members/municipalities/DIberville': dibervilleHtml,
+      'https://www.mmlonline.com/members/municipalities/DLo': dloHtml,
+    };
+
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        requested.push(req.url);
+        if (req.url === MS_MML_INDEX_URL) {
+          return { kind: 'error', status: 500, reason: 'http_status' };
+        }
+        const html = pages[req.url];
+        if (html === undefined) {
+          return { kind: 'error', status: 404, reason: 'http_status' };
+        }
+        const bytes = Buffer.from(html, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.length,
+          aborted: false,
+        };
+      },
+    };
+
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-26T12:00:00Z') });
+    const res = await readMsMmlTownPages(ctx);
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+
+    // Amory was fetched once as the seed page and reused without a duplicate HTTP request.
+    expect(requested.filter((u) => u === MS_MML_SEED_TOWN_URL)).toHaveLength(1);
+    expect(res.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ['Amory', 'Mayor', 'Alex Sample'],
+      ['Amory', 'Alderman', 'Jordan Fixture'],
+      ['Amory', 'Alderman', 'Morgan Example'],
+      ["D'Iberville", 'Mayor', 'Casey Placeholder'],
+      ["D'Iberville", 'Council Member', 'Taylor Synthetic'],
+      ["D'Lo", 'Mayor', 'Riley Mock'],
+      ["D'Lo", 'Alderman', 'Quinn Demo'],
+    ]);
+  });
+
+  it('falls back to MS city units via mmlMunicipalityUrl when index, /members/, and seed dropdown all fail', async () => {
+    const bucket = createMemoryBucket();
+    const units = [
+      { state: 'MS', kind: 'city' as const, name: "D'Iberville city" },
+      { state: 'MS', kind: 'city' as const, name: 'Yazoo City city' },
+      { state: 'MS', kind: 'county' as const, name: 'Harrison County' },
+      { state: 'AL', kind: 'city' as const, name: 'Mobile city' },
+    ];
+    expect(buildMmlUrlsFromUnits(units)).toEqual([
+      'https://www.mmlonline.com/members/municipalities/DIberville',
+      'https://www.mmlonline.com/members/municipalities/Yazoo-City',
+    ]);
+
+    const pages: Record<string, string> = {
+      'https://www.mmlonline.com/members/municipalities/DIberville': `<!doctype html><html><body>
+        <h1>City of D'Iberville</h1>
+        <div>Next Election Date: 06/2029</div>
+        <table class="ContactsTable">
+          <tr><td>Mayor</td><td>Avery Sample</td></tr>
+          <tr><td>Council Member</td><td>Blake Example</td></tr>
+        </table>
+      </body></html>`,
+      'https://www.mmlonline.com/members/municipalities/Yazoo-City': `<!doctype html><html><body>
+        <h1>City of Yazoo City</h1>
+        <div>Next Election Date: 06/2029</div>
+        <table class="ContactsTable">
+          <tr><td>Mayor</td><td>Drew Fixture</td></tr>
+          <tr><td>Alderman</td><td>Robin Placeholder</td></tr>
+        </table>
+      </body></html>`,
+    };
+
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        if (
+          req.url === MS_MML_INDEX_URL ||
+          req.url === MS_MML_MEMBERS_URL ||
+          req.url === MS_MML_SEED_TOWN_URL
+        ) {
+          return { kind: 'error', status: 500, reason: 'http_status' };
+        }
+        const html = pages[req.url];
+        if (html === undefined) return { kind: 'error', status: 404, reason: 'http_status' };
+        const bytes = Buffer.from(html, 'utf8');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: bytes.length,
+          aborted: false,
+        };
+      },
+    };
+
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-26T12:00:00Z') });
+    const res = await readMsMmlTownPages(ctx, { units });
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full])).toEqual([
+      ["D'Iberville", 'Mayor', 'Avery Sample'],
+      ["D'Iberville", 'Council Member', 'Blake Example'],
+      ['Yazoo City', 'Mayor', 'Drew Fixture'],
+      ['Yazoo City', 'Alderman', 'Robin Placeholder'],
+    ]);
+  });
+
+  it('stops immediately on 403 or 429 from the index page without attempting fallbacks', async () => {
+    for (const status of [403, 429] as const) {
+      const bucket = createMemoryBucket();
+      const requested: string[] = [];
+      const fetcher: Fetcher = {
+        ...fakeFetcher(bucket, {}),
+        stream(req) {
+          requested.push(req.url);
+          return Promise.resolve({ kind: 'error', status, reason: 'http_status' });
+        },
+      };
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-26T12:00:00Z') });
+      const res = await readMsMmlTownPages(ctx, {
+        units: [{ state: 'MS', kind: 'city', name: 'Amory city' }],
+      });
+      expect(res.kind, String(status)).toBe('refused');
+      expect(requested, String(status)).toEqual([MS_MML_INDEX_URL]);
+    }
   });
 });

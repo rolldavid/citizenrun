@@ -11,6 +11,7 @@
 // unknown (D-923).
 import { novemberElectionDay, roll } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { coStatewideCertificationDate } from './statewide.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
   Citation,
@@ -219,9 +220,9 @@ function filingTracks(
  * No computable date: the Secretary of State certifies the statewide results after the counties'
  * abstracts and every mandatory recount (1-10-105(1)), and no section read fixes the day (D-322).
  */
-function certificationDate(office: OfficeRef): Computed<IsoDate> | null {
+function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
   assertSchedule(office);
-  return null;
+  return coStatewideCertificationDate(contest);
 }
 
 function note(citation: Citation): NonNullable<RunPlanTemplate['steps'][number]['note']> {
@@ -325,6 +326,6 @@ export const coCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: CO_COURT_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  certificationDate: ({ office }) => certificationDate(office),
+  certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan,
 };

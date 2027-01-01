@@ -85,9 +85,19 @@ function pickOne(
   return dated.length === 1 && first !== undefined ? first.slug : null;
 }
 
+const ROMAN_WARD: Readonly<Record<string, number>> = {
+  i: 1,
+  ii: 2,
+  iii: 3,
+  iv: 4,
+  v: 5,
+  vi: 6,
+};
+
 function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): number | null {
-  const fromTitle = m.groups?.[name] ?? '';
+  const fromTitle = (m.groups?.[name] ?? '').trim().toLowerCase();
   if (fromTitle !== '') {
+    if (fromTitle in ROMAN_WARD) return ROMAN_WARD[fromTitle] ?? null;
     const n = Number(fromTitle);
     return Number.isSafeInteger(n) && n >= 1 ? n : null;
   }
@@ -475,7 +485,7 @@ export const NV_RESULTS_CONTEST_RULES: readonly NvResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:city of )?(?<city>[a-z ]+?) (?:city )?council(?: ?member|man)?(?: (?<kind>ward|seat) (?<n>[1-6]))?`,
+      String.raw`(?:city of )?(?<city>[a-z ]+?) (?:city )?council(?: ?member|man)?(?: (?<atlarge>at[- ]large)| (?<kind>ward|seat) (?<n>[1-6]|i{1,3}|iv|vi?))?`,
     ),
     resolve: (m, row, parse) => {
       const city = nvCity(m.groups?.['city'] ?? '', row, parse);
@@ -486,6 +496,16 @@ export const NV_RESULTS_CONTEST_RULES: readonly NvResultsContestRule[] = [
           office.jurisdictionKey === city.key &&
           office.officeTypeId === 'city-council',
       );
+      if (m.groups?.['atlarge'] || /at[- ]large/iu.test(row.district_text ?? '')) {
+        return resolveBoardSeat({
+          offices: seats,
+          matched: seats.filter((office) =>
+            /at[- ]large$/iu.test(normaliseOfficeText(office.title)),
+          ),
+          seat: { kind: 'at-large' },
+          pickOne: (candidates) => pickOne(candidates, row, parse),
+        });
+      }
       const n = readNumber(m, row);
       if (n !== null) {
         const kind = (
@@ -508,11 +528,11 @@ export const NV_RESULTS_CONTEST_RULES: readonly NvResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<school>[a-z ]+?) )?school (?:board|district)(?: of)? trustees?(?: district (?<letter>[a-g]))?`,
+      String.raw`(?:trustees? (?<school2>[a-z ]+?) school (?:board|district)(?: (?:district )?(?<letter2>[a-g]))?|(?:(?<school>[a-z ]+?) )?school (?:board|district)(?: of)? trustees?(?: (?:district )?(?<letter>[a-g]))?)`,
     ),
     resolve: (m, row, parse) => {
-      const school = nvSchool(m.groups?.['school'] ?? '', row, parse);
-      const letter = readLetter(m, row);
+      const school = nvSchool(m.groups?.['school'] || m.groups?.['school2'] || '', row, parse);
+      const letter = readLetter(m, row, m.groups?.['letter'] ? 'letter' : 'letter2');
       if (school === null || letter === null) return null;
       const seats = parse.offices.filter(
         (office) =>

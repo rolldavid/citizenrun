@@ -8,6 +8,7 @@
 // year a seat is up follows its judge's appointment, so the template gives no stagger and stage 4
 // counts the years unknown (D-923).
 import type { StateRulesPart } from '../../compose.ts';
+import { akStatewideCertificationDate } from './statewide.ts';
 import { openingNotSet } from '../../opening.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -252,9 +253,9 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
  * The state review board's review and the director's certification close on no day the code fixes
  * (AS 15.15.440 to 15.15.450, read by the statewide family): no computable date (D-322).
  */
-function certificationDate(office: OfficeRef): Computed<IsoDate> | null {
+function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
   assertSchedule(office);
-  return null;
+  return akStatewideCertificationDate(contest);
 }
 
 function note(citation: Citation): NonNullable<RunPlanTemplate['steps'][number]['note']> {
@@ -359,6 +360,6 @@ export const akCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: AK_COURT_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
-  certificationDate: ({ office }) => certificationDate(office),
+  certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan,
 };

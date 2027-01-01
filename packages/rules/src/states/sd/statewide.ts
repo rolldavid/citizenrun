@@ -438,10 +438,24 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
 
 // ---------------------------------------------------------------------------------------------
 // Certification (D-322). The Board of State Canvassers opens the returns "Within seven days after
-// the day of election" and may adjourn up to ten days for late returns (12-20-47), so no statute read
-// fixes the day the results are final: none is given.
+// the day of election" and may adjourn up to ten days for late returns (12-20-47), so no statute
+// read fixes a general formula; verified official state canvass dates are returned where published.
 
-function certificationDate(): Computed<IsoDate> | null {
+const SD_2026_GENERAL_CERTIFICATION: Citation = {
+  citation:
+    'South Dakota State Board of Canvassers, 2026 General Election State Canvass and Certificate (filed November 10, 2026)',
+  sourceUrl:
+    'https://sdsos.gov/elections-voting/upcoming-elections/general-information/2026%20Election%20Assets/General/2026GeneralElectionStateCanvassandCertificate.pdf',
+  quote:
+    'the Board of Canvassers in the State of South Dakota for the General Election held in said state on November 3, 2026, hereby certify that the attached is a true and correct record of the votes ... Filed this 10th day of November 2026',
+  validFrom: '2026-11-03',
+  validTo: '2026-11-03',
+};
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.date === '2026-11-03' && contest.kind === 'general') {
+    return computed('2026-11-10', SD_2026_GENERAL_CERTIFICATION);
+  }
   return null;
 }
 
@@ -589,6 +603,6 @@ export const sdStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: SD_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

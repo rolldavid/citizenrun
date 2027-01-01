@@ -1538,11 +1538,10 @@
   name: Northern city
   fips_state: '27'
   fips_county: '007'
-  fips_place: '46904'
   county_area_name: Beltrami
   effective_on: 2026-11-23
   source_url: https://www.northerntownship.com/
-  reason: City of Northern (Beltrami County, MN) incorporated effective November 23, 2026, succeeding Northern Township (PID6 208526) with a mayor and four-member council elected November 3, 2026.
+  reason: City of Northern (Beltrami County, MN) incorporated effective November 23, 2026, succeeding Northern Township (PID6 208526) with a mayor and four-member council elected November 3, 2026; omits fips_place until TIGER publishes its PLACE boundary so it falls back cleanly to Beltrami County.
 - pid6: '171797'
   exclude: true
   source_url: https://www.hettingercountynd.com/Commissioner%20MEETING%20March%202026.pdf?t=202609151441480
