@@ -229,6 +229,8 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
       return sentence(() => t('notifications:accountNotice.wayInRequested'));
     case 'way_in_removed':
       return sentence(() => t('notifications:accountNotice.wayInRemoved'));
+    case 'way_in_not_added':
+      return sentence(() => t('notifications:accountNotice.wayInNotAdded'));
     // The row carries no person, so the two links sentences name none.
     case 'links_approved':
       return sentence(() => t('activity:links.approved'));

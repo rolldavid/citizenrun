@@ -291,7 +291,8 @@ export type NotificationView =
         | 'chat_read_only'
         | 'way_in_added'
         | 'way_in_requested'
-        | 'way_in_removed';
+        | 'way_in_removed'
+        | 'way_in_not_added';
       subjectType: 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person' | 'room';
       subjectId: string;
     }

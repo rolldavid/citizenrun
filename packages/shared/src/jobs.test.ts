@@ -1190,6 +1190,7 @@ describe('the notification vocabularies', () => {
       'way_in_added',
       'way_in_requested',
       'way_in_removed',
+      'way_in_not_added',
     ]);
     expect(AdminAlertKindSchema.options).toEqual([
       'child_safety_report',

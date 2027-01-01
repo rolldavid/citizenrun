@@ -235,6 +235,7 @@ describe('notification storage builders', () => {
       'way_in_added',
       'way_in_requested',
       'way_in_removed',
+      'way_in_not_added',
     ] as const) {
       const row = accountNoticeRow({
         recipientId: RECIPIENT,

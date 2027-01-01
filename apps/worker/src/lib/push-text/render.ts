@@ -43,7 +43,8 @@ export type PushedNotice =
   | 'chat_read_only'
   | 'way_in_added'
   | 'way_in_requested'
-  | 'way_in_removed';
+  | 'way_in_removed'
+  | 'way_in_not_added';
 
 /** A person a push names, read from current rows when sending: its slug and its name. */
 export type PushPersonFacts = { slug: string; name: string };
@@ -990,6 +991,8 @@ function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
       return t('notifications:accountNotice.wayInRequested', PLAIN_TEXT);
     case 'way_in_removed':
       return t('notifications:accountNotice.wayInRemoved', PLAIN_TEXT);
+    case 'way_in_not_added':
+      return t('notifications:accountNotice.wayInNotAdded', PLAIN_TEXT);
     case 'links_approved':
       return t('notifications:accountNotice.linksApproved', {
         person: personOf(row).name,

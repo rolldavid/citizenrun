@@ -3,7 +3,7 @@ import { getTestDb, insertPasskey, insertUser } from '@citizenrun/db/testing';
 import { WAY_IN_WAIT_MS } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
@@ -89,7 +89,7 @@ describe('a new way in that has waited', () => {
     ]);
   });
 
-  it('gives it no address that another account has by now, or that is banned', async () => {
+  it('gives it no address that another account has by now, or that is banned, and says so', async () => {
     const first = await asked({ email: ADDRESS });
     const holder = await insertUser(getTestDb(), { email: ADDRESS });
     first.clock.advance(WAY_IN_WAIT_MS);
@@ -109,8 +109,32 @@ describe('a new way in that has waited', () => {
     expect(await waiting()).toEqual([]);
     const held = await getTestDb().select({ id: users.id, email: users.email }).from(users);
     expect(held.filter(({ email }) => email !== null)).toEqual([{ id: holder.id, email: ADDRESS }]);
-    expect(await noticesFor(first.userId)).toEqual([]);
-    expect(await noticesFor(second.userId)).toEqual([]);
+    for (const { userId } of [first, second]) {
+      expect(await noticesFor(userId)).toEqual([
+        expect.objectContaining({ event: 'account_notice', kind: 'way_in_not_added' }),
+      ]);
+    }
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('starts the others where one cannot be read', async () => {
+    const broken = await asked(KEY);
+    const other = await asked({ email: ADDRESS });
+    // The database refuses the passkey for as long as this check stands.
+    await getTestDb().execute(
+      sql`alter table passkeys add constraint fixture_check check (algorithm <> -7) not valid`,
+    );
+    try {
+      other.clock.advance(WAY_IN_WAIT_MS);
+      await run(other.clock);
+    } finally {
+      await getTestDb().execute(sql`alter table passkeys drop constraint fixture_check`);
+    }
+    expect((await waiting()).map(({ userId }) => userId)).toEqual([broken.userId]);
+    const [user] = await getTestDb().select().from(users).where(eq(users.id, other.userId));
+    expect(user?.email).toBe(ADDRESS);
+    await run(other.clock);
+    expect(await waiting()).toEqual([]);
   });
 
   it('changes nothing in an account that is being deleted', async () => {

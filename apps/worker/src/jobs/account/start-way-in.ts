@@ -92,8 +92,8 @@ function banHashes(ctx: JobContext, email: string): string[] {
 
 /**
  * Moves a new way in that has waited long enough to its account, whose devices and address are told as
- * of any other. Its age counts from now (D-1241). True when the row is gone; false where a sign-in or
- * a person ended it before.
+ * of any other. Where another account has it by now, the devices are told that. Its age counts from now
+ * (D-1241). True when the row is gone; false where a sign-in or a person ended it before.
  */
 export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<boolean> {
   return ctx.db.transaction(async (tx) => {
@@ -121,25 +121,26 @@ export function startWayIn(ctx: JobContext, userId: string, now: Date): Promise<
       return false;
     }
     const { email } = way;
-    if (
-      user.status === 'deleting' ||
-      !(email === null
-        ? await addPasskey(tx, way, now)
-        : await addAddress(tx, { userId, email, hashes, now }))
-    ) {
+    if (user.status === 'deleting') {
       return true;
     }
-    await ctx.enqueue(
-      'notify.email',
-      { template: 'signin_method_added', userId, provider: email === null ? 'passkey' : 'email' },
-      { tx },
-    );
+    const isAdded =
+      email === null
+        ? await addPasskey(tx, way, now)
+        : await addAddress(tx, { userId, email, hashes, now });
+    if (isAdded) {
+      await ctx.enqueue(
+        'notify.email',
+        { template: 'signin_method_added', userId, provider: email === null ? 'passkey' : 'email' },
+        { tx },
+      );
+    }
     await ctx.enqueue(
       'notify.event',
       {
         event: 'account_notice',
         userId,
-        kind: 'way_in_added',
+        kind: isAdded ? 'way_in_added' : 'way_in_not_added',
         subjectType: 'user',
         subjectId: newId(),
       },

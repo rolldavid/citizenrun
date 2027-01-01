@@ -135,6 +135,7 @@ export const notifications = {
     wayInAdded: 'A way to sign in was added to your account.',
     wayInRequested: 'A new way to sign in was requested. Not you? Sign in with your passkey.',
     wayInRemoved: 'A way to sign in was removed from your account.',
+    wayInNotAdded: 'Your new way to sign in could not be added.',
     chatReadOnly: 'You can no longer write in one of your chats.',
     chatReadOnlyAppeal:
       'You can no longer write in one of your chats. To appeal, email {{supportEmail}}.',

@@ -250,6 +250,7 @@ export const AccountNoticeKindSchema = z.enum([
   'way_in_added',
   'way_in_requested',
   'way_in_removed',
+  'way_in_not_added',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
 

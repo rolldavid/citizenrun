@@ -844,6 +844,7 @@ async function noticeHolds(
     case 'way_in_added':
     case 'way_in_requested':
     case 'way_in_removed':
+    case 'way_in_not_added':
     case 'profile_reset':
       return (await exists(sql`select 1 as one from users where id = ${userId}::uuid`))
         ? null
@@ -1177,6 +1178,7 @@ const NOTICE_TELLS_OF_A_POST: Record<AccountNoticeKind, boolean> = {
   way_in_added: false,
   way_in_requested: false,
   way_in_removed: false,
+  way_in_not_added: false,
 };
 
 /** Whether the event is told only while the feed is part of the app. */

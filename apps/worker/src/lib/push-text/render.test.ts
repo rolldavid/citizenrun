@@ -641,6 +641,7 @@ describe('renderPush, social types', () => {
     const cases = [
       ['way_in_added', 'A way to sign in was added to your account.'],
       ['way_in_removed', 'A way to sign in was removed from your account.'],
+      ['way_in_not_added', 'Your new way to sign in could not be added.'],
     ] as const;
     for (const [kind, sentence] of cases) {
       const row = notice(kind, 'user');

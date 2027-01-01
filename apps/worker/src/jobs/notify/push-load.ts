@@ -150,6 +150,7 @@ const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'way_in_added',
   'way_in_requested',
   'way_in_removed',
+  'way_in_not_added',
 ]);
 
 // The notices that name the address to write to, and so go nowhere without one.

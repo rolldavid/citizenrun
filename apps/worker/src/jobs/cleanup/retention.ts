@@ -69,6 +69,7 @@ import { cleanLostAttempts } from '../account/export-attempts.ts';
 import { startWayIn } from '../account/start-way-in.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
+import { errorClassOf } from '../types.ts';
 import { RETENTION_BATCH_MAX, runBatches } from './retention-loop.ts';
 
 const MINUTE_MS = 60 * 1000;
@@ -615,8 +616,13 @@ const H15: RetentionRule = {
       );
       let started = 0;
       for (const { id } of rows) {
-        if (await startWayIn(ctx, id, now)) {
-          started += 1;
+        try {
+          if (await startWayIn(ctx, id, now)) {
+            started += 1;
+          }
+        } catch (error) {
+          // It stays for the next hour, and holds up nobody else's.
+          ctx.log.error('retention.way_in_failed', { errorClass: errorClassOf(error) });
         }
       }
       return started;

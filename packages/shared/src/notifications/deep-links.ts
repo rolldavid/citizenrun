@@ -59,6 +59,7 @@ function accountNoticePath(notice: AccountNoticeKind, personSlug: string | null)
     case 'way_in_added':
     case 'way_in_requested':
     case 'way_in_removed':
+    case 'way_in_not_added':
       return '/settings/account';
     case 'content_removed':
     case 'post_failed':
