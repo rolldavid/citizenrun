@@ -39,6 +39,12 @@ import {
 } from '@/features/record/fixtures';
 import { runPlanFixtures } from '@/features/run/fixtures';
 import { safetyFixtures } from '@/features/safety/fixtures';
+import {
+  encryptedAskFixtures,
+  keepCardFixtures,
+  lockedChatsFixtures,
+  stillYoursFixtures,
+} from '@/features/sealed/fixtures';
 import { shareSheetFixtures } from '@/features/share/fixtures';
 import {
   handleFixtures,
@@ -48,7 +54,6 @@ import {
   revealFixtures,
 } from '@/features/onboarding/fixtures';
 import {
-  PRIVATE_CHATS_PAGES,
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -61,6 +66,7 @@ import {
   settingsLocationFixtures,
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
+  settingsPrivateChatsFixtures,
   settingsProfileFixtures,
 } from '@/features/settings/fixtures';
 import {
@@ -344,7 +350,7 @@ describe('the registry', () => {
       'settings-account': Object.keys(settingsAccountFixtures).sort(),
       'settings-appearance': Object.keys(settingsAppearanceFixtures).sort(),
       'settings-privacy': Object.keys(settingsPrivacyFixtures).sort(),
-      'settings-private-chats': Object.keys(PRIVATE_CHATS_PAGES).sort(),
+      'settings-private-chats': Object.keys(settingsPrivateChatsFixtures).sort(),
       'settings-export': Object.keys(settingsExportFixtures).sort(),
       'settings-delete-account': Object.keys(settingsDeleteAccountFixtures).sort(),
       'settings-about': Object.keys(settingsAboutFixtures).sort(),
@@ -379,6 +385,10 @@ describe('the registry', () => {
       'messages-new': Object.keys(newChatFixtures).sort(),
       'messages-group': Object.keys(groupFixtures).sort(),
       'messages-split': ['inboxExpanded'],
+      'chats-encrypted': Object.keys(encryptedAskFixtures).sort(),
+      'chats-locked': Object.keys(lockedChatsFixtures).sort(),
+      'chats-keep': Object.keys(keepCardFixtures).sort(),
+      'chats-still': Object.keys(stillYoursFixtures).sort(),
       nudges: Object.keys(nudgesFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {

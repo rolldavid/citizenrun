@@ -34,7 +34,7 @@ export function signUpWords(
       return { title: t('ui.signUp.followCandidate'), ...follows };
     case 'discuss_office':
     case 'discuss_person':
-      return { title: t('ui.signUp.discuss'), body: t('ui.signUp.discussBody') };
+      return { title: t('ui.signUp.discuss') };
     case 'follow_user':
       return { title: t('ui.signUp.followUser', { name }) };
     case 'message':

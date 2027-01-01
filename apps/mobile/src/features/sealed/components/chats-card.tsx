@@ -1,37 +1,35 @@
 import type { JSX } from 'react';
 
-import { SEALED_OPEN } from '@/lib/protected-chats';
 import { Nudge } from '@/ui/components/nudge';
 
 import type { ChatsCard, ChatsSeal } from '../view-models/sealed.types';
+import type { KeepCard } from '../view-models/unlock.types';
 
-import { SyncLayer } from './layers';
-import { deviceText } from './present-sealed';
+import { KeepCardRow } from './keep-card';
+import { FreshLayer } from './layers';
+import { NewPlaceCard } from './new-place-card';
 import { useSealedT } from './use-sealed-t';
-import { useSealedToast } from './use-sealed-toast';
 
-function wordsOf(card: ChatsCard, t: ReturnType<typeof useSealedT>['t']): [string, string] {
+type Line = Exclude<ChatsCard, { kind: 'added' | KeepCard['kind'] }>;
+
+function wordsOf(card: Line, t: ReturnType<typeof useSealedT>['t']): [string, string] {
   switch (card.kind) {
     case 'sync':
-      return SEALED_OPEN
-        ? [t('sealed:card.sync'), t('sealed:sync')]
-        : [t('sealed:card.notHere'), t('sealed:link.freshConfirm')];
-    case 'added':
-      return [t('sealed:card.added', { device: deviceText(card.device, t) }), t('sealed:card.see')];
+      return [t('sealed:card.notHere'), t('sealed:link.freshConfirm')];
     case 'replaced':
       return [t('sealed:card.replaced'), t('sealed:link.freshConfirm')];
     case 'twoLists':
       return [t('sealed:card.twoLists'), t('sealed:link.freshConfirm')];
     case 'wasReplaced':
       return [t('sealed:card.wasReplaced'), t('sealed:card.account')];
-    case 'recovery':
-      return [t('sealed:card.recovery'), t('sealed:card.protect')];
   }
 }
 
-/** The one line over the chats that private chats may add: what it says and one thing to do. */
+/** The one card over the chats that private chats may add: what it says and one thing to do. */
 export function ChatsCardRow({ card }: { card: ChatsCard }): JSX.Element {
   const { t } = useSealedT();
+  if (card.kind === 'added') return <NewPlaceCard card={card} />;
+  if (card.kind === 'chats' || card.kind === 'email') return <KeepCardRow card={card} />;
   const [text, label] = wordsOf(card, t);
   return (
     <Nudge
@@ -44,8 +42,7 @@ export function ChatsCardRow({ card }: { card: ChatsCard }): JSX.Element {
   );
 }
 
-/** What stands over the list: the sheet of a new device, and the word on recovery. */
+/** What stands over the list: the question before somebody begins again. */
 export function ChatsSealLayer({ seal }: { seal: ChatsSeal }): JSX.Element | null {
-  useSealedToast(seal.toast);
-  return seal.sync === null ? null : <SyncLayer vm={seal.sync} />;
+  return seal.sync === null ? null : <FreshLayer vm={seal.sync} />;
 }

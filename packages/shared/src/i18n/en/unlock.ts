@@ -1,0 +1,16 @@
+// The words round the way into private chats: at the first one, on a new device, and the reminder.
+export const unlock = {
+  person: 'Nobody but you and {{name}} can ever see this chat.',
+  group: 'Nobody but you and your group can ever see this chat.',
+  continue: 'Continue',
+  notNow: 'Not now',
+  locked: 'Your chats are locked',
+  open: 'Open my chats',
+  scan: 'or scan with your phone',
+  startOver: 'Start over',
+  startOverTitle: 'Start over without your old chats?',
+  keep: "Don't lose your chats",
+  keepThem: 'Keep them',
+  email: 'Add an email in case you lose your passkey',
+  addEmail: 'Add email',
+} as const;

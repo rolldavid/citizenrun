@@ -1,7 +1,7 @@
 // The frame round a page the server writes: a visitor's bar on a phone and the side navigation of a
 // wider window, drawn in the places the app draws them in (DS-css).
-import { cssFont, cssRole, px } from './css-values.ts';
-import { breakpoints, color, gutter, radius, rule, size, space } from './tokens.ts';
+import { cssFont, cssRole, px, under, UNSEEN } from './css-values.ts';
+import { breakpoints, color, gutter, radius, rule, size, space, wordsFrom } from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
 
 /** The one label button of a visitor's bar: small, round, and blue where it leads to an account. */
@@ -23,8 +23,9 @@ export function frameRules(): string[] {
     '.os-frame__lockup stop{stop-color:var(--gradient-mark-start)}',
     '.os-frame__lockup stop+stop{stop-color:var(--gradient-mark-end)}',
     `.os-frame__name{height:${px(size.wordmarkCap.appBar)};width:auto}`,
+    under(wordsFrom.visitorName, '.os-frame__bar .os-frame__name{display:none}'),
     `.os-frame__ways{display:flex;align-items:center;gap:${px(space.x1)}}`,
-    `.os-frame__ways a{${small}}`,
+    `.os-frame__ways a{white-space:nowrap;${small}}`,
     '#os-hero .os-frame__sign-in{color:var(--brand-text)}',
     `#os-hero .os-frame__sign-up{${primary};padding:0 ${px(space.x3 + rule.hairline)}}`,
     // The rail of a wider window.
@@ -58,12 +59,17 @@ export function frameTabRules(): string[] {
   return [
     // Over the tiles of a list that is longer than the window, which are placed too.
     `.os-frame__tabs{position:relative;display:flex;flex:none;padding:${px(space.x1)} ${px(space.x2)} 0;border-top:${hairline};min-height:${px(size.tabBar)};background:var(--tab-bar-bg);color:var(--text-secondary)}`,
-    '.os-frame__tabs a{display:flex;flex:1 1 auto;flex-direction:column;align-items:center;justify-content:center}',
+    '.os-frame__tabs a{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:center;justify-content:center}',
     `.os-frame__tabs i{padding:${px(space.pip)} ${px(space.x4)};border-radius:${px(radius.full)}}`,
-    `.os-frame__tabs span{font:${cssFont('caption')}}`,
+    `.os-frame__tabs span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:${cssFont('caption')}}`,
     '#os-hero .os-frame__tab--here{color:var(--brand-text)}',
     '.os-frame__tab--here i{background:var(--tint-blue)}',
     `.os-frame__tabs .os-frame__tab--here span{font:${cssFont('captionStrong')}}`,
+    // A window too narrow for the words at their size: the smaller step, and only the icon's own room.
+    under(
+      wordsFrom.tabWords,
+      `.os-frame__tabs{padding-left:0;padding-right:0}.os-frame__tabs i{margin:0 ${px(-space.x1)};padding-left:${px(space.x2)};padding-right:${px(space.x2)}}.os-frame__tabs span,.os-frame__tabs .os-frame__tab--here span{font:${cssFont('meta')}}`,
+    ),
     // Five equal places from the window that leaves each as wide as the longest word.
     `@media (min-width:${px(5 * (size.target + space.x6 + space.x1) + 2 * space.x2)}){.os-frame__tabs a{flex:1 1 0}}`,
     `@media (min-width:${px(breakpoints.medium)}){.os-frame__tabs{display:none}}`,
@@ -91,6 +97,8 @@ export function appBarRules({ states = false }: { states?: boolean } = {}): stri
     `.os-app-bar__middle{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:${px(space.x3)}}`,
     `.os-app-bar__line{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;${cssRole('caption')}}`,
     '.os-app-bar__line--long{display:none}',
+    // A line that would be cut says less than none: the button and the close button stand alone.
+    under(wordsFrom.appBarLine, `.os-app-bar__line{${UNSEEN}}`),
     `.os-app-bar button{appearance:none;box-sizing:border-box;display:flex;flex:none;align-items:center;justify-content:center;margin:0;min-height:${px(size.buttonSmall)};border-radius:${px(radius.full)};color:inherit;cursor:pointer}`,
     `.os-app-bar .os-app-bar__get{padding:0 ${px(space.x3)};border:${px(rule.hairline)} solid var(--rule-soft);background:var(--surface);box-shadow:var(--elevation-raised);white-space:nowrap;${cssRole('label')}}`,
     `.os-app-bar .os-app-bar__close{width:${px(size.buttonSmall)};padding:0;border:0;background:none}`,
