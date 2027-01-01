@@ -270,7 +270,7 @@ export function SettingsList({
             keys={keys}
             at={pages}
             icon="logOut"
-            label={t('settings:logout')}
+            label={t('common:logOut')}
             {...(data === null ? {} : { onPress: data.onLogout })}
             busy={data?.logoutStatus === 'sending'}
             disabled={data === null}

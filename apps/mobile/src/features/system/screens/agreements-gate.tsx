@@ -32,7 +32,7 @@ function NotHere({
   onRetry: () => void;
   onLogOut: () => void;
 }): JSX.Element {
-  const { t } = useTranslation(['common', 'errors', 'settings']);
+  const { t } = useTranslation(['common', 'errors']);
   return (
     <SystemScreen
       testID="system.agreements-gone"
@@ -45,7 +45,7 @@ function NotHere({
         testID: 'system.agreements-again',
       }}
       secondaryAction={{
-        label: t('settings:logout'),
+        label: t('common:logOut'),
         onPress: onLogOut,
         testID: 'system.agreements-log-out',
       }}

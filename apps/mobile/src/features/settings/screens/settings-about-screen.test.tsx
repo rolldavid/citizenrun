@@ -244,6 +244,13 @@ describe('SettingsAboutScreenView', () => {
     expect(links[0]?.getAttribute('href')).toBe('https://example.test/records');
   });
 
+  it('draws nothing that would move while the sources are on their way', () => {
+    const root = draw({ ...fixtures.aboutM9, sources: null });
+    expect(root.textContent).toContain('not affiliated');
+    expect(root.textContent).not.toContain('Privacy policy');
+    expect(pressed(root)).toEqual([]);
+  });
+
   it('has no sources section without sources', () => {
     const root = draw(fixtures.aboutM1);
     expect(root.textContent).not.toContain('Where the data comes from');

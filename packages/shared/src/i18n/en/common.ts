@@ -10,6 +10,7 @@ export const common = {
   documentTitle: '{{title}} · {{appName}}',
   date: '{{date, date}}',
   close: 'Close',
+  logOut: 'Log out',
   done: 'Done',
   ok: 'OK',
   save: 'Save',
