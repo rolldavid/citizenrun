@@ -1,8 +1,8 @@
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SignInFirstLayer } from '@/features/auth';
 import { PlacesPart } from '@/features/sealed';
+import { SignInFirstPart } from '@/features/settings/components/private-chats-late';
 import { SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsPrivateChatsViewModel } from '@/features/settings/view-models/settings-private-chats.types';
@@ -19,7 +19,7 @@ export function SettingsPrivateChatsScreen({
     <>
       <SettingsPrivateChatsScreenView vm={useSettingsPrivateChatsViewModel(asksToLeave)} />
       {/* Taking something off the list may want a new sign-in. */}
-      <SignInFirstLayer />
+      <SignInFirstPart />
     </>
   );
 }
