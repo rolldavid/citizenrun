@@ -178,10 +178,20 @@ describe('removing the chats from this browser', () => {
     return part;
   };
 
-  it('can be done here alone while the server does not take it, and is not forgotten', async () => {
+  it('does not happen later by itself once it was cancelled', async () => {
     const part = await leaving('later', true);
-    expect(part()?.state).toBe('waits');
-    expect(isRemoving(ME)).toBe(true);
+    expect(part()?.state).toBe('refused');
+    expect(isRemoving(ME)).toBe(false);
+    act(() => part()?.onCancel());
+    await flush();
+    expect(part()).toBeNull();
+    expect(isRemoving(ME)).toBe(false);
+    expect(removals()).toBe(0);
+    expect(privateChatsNow().status).toBe('open');
+  });
+
+  it('can be done here alone while the server does not take it', async () => {
+    const part = await leaving('later', true);
     expect(removals()).toBe(0);
     act(() => {
       part()?.onHere?.();
@@ -196,7 +206,7 @@ describe('removing the chats from this browser', () => {
 
   it('can be done here alone where the server says no', async () => {
     const part = await leaving('refused', false);
-    expect(part()?.state).toBe('failed');
+    expect(part()?.state).toBe('refused');
     expect(isRemoving(ME)).toBe(false);
     act(() => part()?.onHere?.());
     expect(removals()).toBe(1);

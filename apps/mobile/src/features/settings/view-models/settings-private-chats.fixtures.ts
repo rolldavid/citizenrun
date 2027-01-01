@@ -19,6 +19,7 @@ export const placesRemovingFailed: SettingsPrivateChatsViewModel = pages.placesR
 export const placesLeaving: SettingsPrivateChatsViewModel = pages.placesLeaving;
 export const placesLeavingFailed: SettingsPrivateChatsViewModel = pages.placesLeavingFailed;
 export const placesLeavingHere: SettingsPrivateChatsViewModel = pages.placesLeavingHere;
+export const placesLeavingHereBehind: SettingsPrivateChatsViewModel = pages.placesLeavingHereBehind;
 export const placesLeavingBehind: SettingsPrivateChatsViewModel = pages.placesLeavingBehind;
 export const placesLeavingUnkept: SettingsPrivateChatsViewModel = pages.placesLeavingUnkept;
 export const placesLeavingLost: SettingsPrivateChatsViewModel = pages.placesLeavingLost;

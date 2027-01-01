@@ -394,16 +394,19 @@ describe('the session of a browser over its tabs', () => {
         });
       });
 
-      it('stay closed after a session that was closed elsewhere, and open for the same person', async () => {
-        const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
-        await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
-        tab.api.onUnauthorized('session_closed');
-        await settled();
-        expect(databases).toEqual(new Set([nameOf(A)]));
-        expect(until(tab, A)).toBe('9999-12-31T00:00:00.000Z');
-        await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
-        expect(until(tab, A)).toBeNull();
-      });
+      it.each(['session_closed', 'session_closed_way_removed'] as const)(
+        'stay closed after a session that was closed elsewhere (%s), and open for the same person',
+        async (code) => {
+          const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+          await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+          tab.api.onUnauthorized(code);
+          await settled();
+          expect(databases).toEqual(new Set([nameOf(A)]));
+          expect(until(tab, A)).toBe('9999-12-31T00:00:00.000Z');
+          await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+          expect(until(tab, A)).toBeNull();
+        },
+      );
 
       it('stay as well where the page went before the browser had said how they are kept', async () => {
         const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
@@ -442,6 +445,39 @@ describe('the session of a browser over its tabs', () => {
         expect(databases.size).toBe(0);
         expect(until(tab, B)).toBeUndefined();
       });
+    });
+
+    it('which list of devices it was outlasts a session closed elsewhere alone, and for its person alone', async () => {
+      const ends = {
+        closed: (tab: Tab) => {
+          tab.api.onUnauthorized('session_closed');
+          return Promise.resolve();
+        },
+        'logged out': (tab: Tab) => tab.session.endLocal('logout'),
+        'logged out everywhere': (tab: Tab) => tab.session.endLocal('logout_all'),
+        'account gone': (tab: Tab) => tab.session.endLocal('account_deleted'),
+        'chats removed': (tab: Tab) => {
+          tab.session.removePrivateChats();
+          return Promise.resolve();
+        },
+      };
+      for (const [how, end] of Object.entries(ends)) {
+        const tab = await begin({ id: A, signedInAt: A_SIGNED_IN });
+        await signIn(tab, { id: A, signedInAt: A_SIGNED_IN });
+        const { noteOwnList } = await import('@/lib/own-list-note');
+        await noteOwnList({ account: A, starts: 'a-list' });
+        await end(tab);
+        await settled();
+        const held = () => tab.storage.get('privateChats.ownList');
+        expect(held() !== null, how).toBe(how === 'closed');
+        if (how !== 'closed') continue;
+        await signIn(tab, { id: A, signedInAt: B_SIGNED_IN });
+        await settled();
+        expect(held()).not.toBeNull();
+        await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
+        await settled();
+        expect(held()).toBeNull();
+      }
     });
 
     it('a day that an earlier version wrote takes nothing away once it has come', async () => {

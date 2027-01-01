@@ -310,7 +310,7 @@ describe('the secret of the private chats', () => {
       for (const [attachment, isFromElsewhere] of [
         ['cross-platform', true],
         ['platform', false],
-        [null, false],
+        [null, true],
       ] as const) {
         get.mockResolvedValue(
           Object.assign(touched(null, giving(given())), { authenticatorAttachment: attachment }),

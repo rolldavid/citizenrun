@@ -66,12 +66,12 @@ function codeOf(error: unknown): unknown {
   return typeof error === 'object' && error !== null && 'code' in error ? error.code : null;
 }
 
-/** Whether the system says that the passkey is on another device. */
+/** Whether the passkey may be on another device: the system does not say that it is on this one. */
 function isFromElsewhere(answer: string): boolean {
   try {
-    return Where.parse(JSON.parse(answer)).authenticatorAttachment === 'cross-platform';
+    return Where.parse(JSON.parse(answer)).authenticatorAttachment !== 'platform';
   } catch {
-    return false;
+    return true;
   }
 }
 

@@ -70,15 +70,19 @@ export type ChatsPasskey = {
   open: () => Promise<{ opens: boolean; passkey: string | null } | 'closed' | NoSecret>;
   /**
    * Takes these places and passkeys off the list. Some go only with a touch, one for each; where one is not
-   * given, those before it are gone, and the next press goes on with the rest.
+   * given, those before it are gone, and the next press goes on with the rest. 'waits': one of them is still
+   * on the list, and goes by itself once the server takes it.
    */
-  remove: (devices: readonly string[]) => Promise<'removed' | 'closed' | NoSecret>;
+  remove: (devices: readonly string[]) => Promise<'removed' | 'waits' | 'closed' | NoSecret>;
   /**
    * Takes this place off the list, and the chats with it. 'behind': the newest texts are in no copy yet, and
-   * nothing happened; `isSure` takes them along all the same. 'waits': the server does not take it now, and it
-   * goes by itself later.
+   * nothing happened; `isSure` takes them along all the same. Nothing happened either, and nothing will, with
+   * 'offline', where every text is in the copy, and with 'refused', where that is not known. 'goes': the
+   * server may have it already.
    */
-  leave: (isSure: boolean) => Promise<'left' | 'waits' | 'behind'>;
+  leave: (isSure: boolean) => Promise<'left' | 'goes' | 'behind' | 'offline' | 'refused'>;
+  /** The person does not want it any more. True where it may be too late for that. */
+  stay: () => Promise<boolean>;
   /** The person has looked at the other places after they opened the chats here. */
   settle: () => void;
 };

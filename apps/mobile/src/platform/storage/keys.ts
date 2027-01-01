@@ -12,6 +12,7 @@ import type {
   GoogleRedirectRecord,
   PendingAction,
   PendingActionRecord,
+  OwnListNote,
   PlacesNote,
   PrivateChatsNote,
   RemindersSeen,
@@ -300,11 +301,29 @@ function isRemindersSeen(value: unknown): value is RemindersSeen {
   );
 }
 
+const HASH = /^[0-9a-f]{64}$/;
+const SALT = /^[0-9a-f]{32}$/;
+const MOST_LISTS = 2;
+function isOwnListNote(value: unknown): value is OwnListNote {
+  if (typeof value !== 'object' || value === null) return false;
+  if (!('salt' in value) || !isMatch(value.salt, SALT)) return false;
+  if (!('of' in value) || !isMatch(value.of, HASH) || !('lists' in value)) return false;
+  const { lists } = value;
+  return (
+    Array.isArray(lists) &&
+    lists.length > 0 &&
+    lists.length <= MOST_LISTS &&
+    lists.every((one) => isMatch(one, HASH))
+  );
+}
+
 function isPlacesNote(value: unknown): value is PlacesNote {
   if (typeof value !== 'object' || value === null || !('person' in value)) return false;
   if (!isMatch(value.person, UUID)) return false;
   if ('toldUntil' in value && !isIsoInstant(value.toldUntil)) return false;
   if ('knowsMissing' in value && value.knowsMissing !== true) return false;
+  if ('backUntil' in value && !isIsoInstant(value.backUntil)) return false;
+  if ('awayTold' in value && !isIsoInstant(value.awayTold)) return false;
   return !('answeredFor' in value) || isIsoInstant(value.answeredFor);
 }
 
@@ -419,6 +438,13 @@ export const STORAGE_KEY_RULES = {
     userData: false,
     isValid: isIsoInstant,
     isExpired: expiresAfterDays(APP_BAR_RETURN_DAYS),
+    normalize: asIs,
+  },
+  'privateChats.ownList': {
+    scope: 'persistent',
+    userData: false,
+    isValid: isOwnListNote,
+    isExpired: neverExpires,
     normalize: asIs,
   },
   'privateChats.places': {

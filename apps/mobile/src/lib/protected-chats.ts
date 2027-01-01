@@ -34,6 +34,9 @@ export function isSomebodyElse(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === 'wrong_person';
 }
 
+/** Another list of devices stands in the place of the one this browser knew: said once. */
+export type StartedFresh = { onTold: () => void };
+
 /** The chats of one session, and a way to hear that something of them was stored. */
 export type OpenChats = {
   chats: ProtectedChats;
@@ -45,6 +48,7 @@ export type OpenChats = {
    * 'nowhere': this device has none, and while they are paused nothing can be asked of it.
    */
   place: 'here' | 'elsewhere' | 'nextVersion' | 'nowhere';
+  startedFresh?: StartedFresh | null;
   /** The passkey that keeps them, where this version of the app can use one. Read with `passkeyOf`. */
   passkey?: ChatsPasskey;
 };

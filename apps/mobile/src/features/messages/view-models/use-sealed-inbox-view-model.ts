@@ -7,7 +7,13 @@ import type { ChatsCard, ChatsSeal, LockedChats, StillYours } from '@/features/s
 import { useMe } from '@/features/system';
 import { usePasskeyStanding } from '@/lib/chats-passkey';
 import type { ChatsPasskey } from '@/lib/chats-passkey';
-import { noteMissingKnown, placesNoteOf } from '@/lib/chats-places-note';
+import {
+  noteAwayTold,
+  noteBack,
+  noteMissingKnown,
+  placesNoteOf,
+  usePlacesWrites,
+} from '@/lib/chats-places-note';
 import { withoutChats } from '@/lib/chats-questions';
 import type { DeviceNow } from '@/lib/chats-questions';
 import { lockedChats, useOpening } from '@/lib/chats-unlock';
@@ -36,6 +42,46 @@ const ACCOUNT_PATH = '/settings/account';
 const NO_CHATS = [] as const;
 const SECOND_MS = 1_000;
 
+/** Says once, after a return, that what was sent before it may be missing: nothing is known to be. */
+function useAway(
+  way: ChatsPasskey | null,
+  person: string | null,
+): NonNullable<ChatsSeal['missing']> | null {
+  const { keys } = usePasskeyStanding(way);
+  const writes = usePlacesWrites();
+  const until = keys?.returned?.until ?? null;
+  useEffect(() => {
+    if (person !== null && until !== null) noteBack(person, until);
+  }, [person, until]);
+  const isDue = useMemo(
+    () => isAwayDue(way === null ? null : person, until, writes),
+    [person, until, way, writes],
+  );
+  return useMemo(
+    () =>
+      !isDue || person === null
+        ? null
+        : {
+            isAway: true,
+            onClose: () => {
+              noteAwayTold(person);
+            },
+          },
+    [isDue, person],
+  );
+}
+
+/** Not before they have said which of their places are still theirs. */
+function isAwayDue(person: string | null, until: string | null, _writes: number): boolean {
+  if (person === null) return false;
+  const { backUntil, awayTold, answeredFor } = placesNoteOf(person);
+  return (
+    backUntil !== undefined &&
+    backUntil !== awayTold &&
+    (until === null || (until === backUntil && until === answeredFor))
+  );
+}
+
 /** Whether some of the chats that came back are missing and the person has not read so. */
 function useMissing(
   way: ChatsPasskey | null,
@@ -55,6 +101,8 @@ function useMissing(
         : {
             onClose: () => {
               noteMissingKnown(person);
+              // It says the same.
+              noteAwayTold(person);
               setClosedFor(person);
             },
           },
@@ -209,6 +257,7 @@ export function useSealedInboxViewModel(
   const { locked, onLed } = useLocked({ way, person, device, fresh });
   const { stillYours, added } = useOtherPlaces(way, person, state === 'active');
   const missing = useMissing(way, person);
+  const away = useAway(way, person);
   const { failures, onKeep } = useKeep(way);
   const { isBusy, onAgain } = useAgain(open);
   const [isClosed, setIsClosed] = useState(false);
@@ -216,9 +265,11 @@ export function useSealedInboxViewModel(
   const hasTwoLists = device?.isListForged === true;
   const listChangedAt =
     device?.listChangedAt == null ? null : new Date(device.listChangedAt * SECOND_MS).toISOString();
+  const startedFresh = open.startedFresh ?? null;
   // It is told once for each time it happened, and only when it is over.
   const isNews =
-    state === 'active' && listChangedAt !== null && (toldOf === null || toldOf < listChangedAt);
+    startedFresh !== null ||
+    (state === 'active' && listChangedAt !== null && (toldOf === null || toldOf < listChangedAt));
   const onGo = useCallback(() => {
     const path: string = ACCOUNT_PATH;
     assertRouterPath(path);
@@ -228,10 +279,11 @@ export function useSealedInboxViewModel(
     setIsClosed(true);
   }, []);
   const onTold = useCallback(() => {
+    startedFresh?.onTold();
     if (listChangedAt === null) return;
     storage.set('privateChats.listSeen', listChangedAt);
     setToldOf(listChangedAt);
-  }, [listChangedAt]);
+  }, [listChangedAt, startedFresh]);
   // Whoever has private messages and no passkey is reminded of it here, and not beside an open chat.
   const isUnkept =
     hasPasskey === false && canMake && state === 'active' && list.some(({ last }) => last !== null);
@@ -241,7 +293,7 @@ export function useSealedInboxViewModel(
     held !== undefined &&
     (way === null || hasPasskey !== null) &&
     locked === null;
-  const isAsked = isKnown && input.selectedKind === null;
+  const isAsked = isKnown && input.selectedKind === null && away === null;
   const needsEmail = useNeedsEmail();
   const due = useMemo<ReminderKind[]>(() => {
     if (!isAsked) return [];
@@ -284,12 +336,15 @@ export function useSealedInboxViewModel(
             onClose: reminder.onDone,
           };
     const other: ChatsCard | null = added === null ? null : { kind: 'added', ...added };
-    const card = (isClosed ? null : lasting) ?? other ?? news ?? reminding;
+    // What may have been somebody else comes before the way on.
+    const first = news ?? (isClosed ? null : lasting) ?? other;
+    const card = first ?? reminding;
+    const isAlone = first === null && state === 'active' && startsAt === null && locked === null;
     // The locked part holds the question before starting over itself.
     return {
       arriving: state === 'waiting',
       locked,
-      missing,
+      missing: missing ?? (isAlone ? away : null),
       card,
       startsAt: locked === null ? startsAt : null,
       sync: locked === null ? sync : null,
@@ -314,6 +369,7 @@ export function useSealedInboxViewModel(
     sync,
     locked,
     missing,
+    away,
     added,
   ]);
 
