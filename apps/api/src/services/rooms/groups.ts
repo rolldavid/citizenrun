@@ -1,6 +1,7 @@
 import {
   areGroupsPrivate,
   acceptInvitation,
+  areGroupsPrivate,
   countGroupsMade,
   countInvitationsSent,
   createGroup,
@@ -154,9 +155,11 @@ async function sentViews(
     rows.map((row) => row.inviteeId),
     now,
   );
+  const isPrivate = await areGroupsPrivate(deps.db);
   return rows.map(({ id, inviteeId, createdAt, expiresAt }) => ({
     id,
     invitee: people.get(inviteeId) ?? null,
+    account: isPrivate ? inviteeId : null,
     createdAt: new Date(createdAt).toISOString(),
     expiresAt,
   }));
@@ -356,10 +359,12 @@ export async function listGroupMembers(
     rows.flatMap((row) => (row.userId === null ? [] : [row.userId])),
     now,
   );
+  const isPrivate = await areGroupsPrivate(deps.db);
   return {
-    members: rows.map(({ ref, userId, role }) => ({
+    members: rows.map(({ ref, userId, account, role }) => ({
       ref,
       user: userId === null ? null : (people.get(userId) ?? null),
+      account: isPrivate ? account : null,
       role,
     })),
     nextCursor: last === undefined ? null : encodeCursor(MemberCursorSchema, { m: last.ref }),
@@ -482,6 +487,7 @@ export async function listInvitations(
     now,
   );
   const last = page.at(-1);
+  const isPrivate = await areGroupsPrivate(deps.db);
   return {
     invitations: page.flatMap((row) => {
       const inviter = people.get(row.inviterId);
@@ -492,6 +498,9 @@ export async function listInvitations(
               id: row.id,
               groupName: row.groupName,
               inviter,
+              roomId: isPrivate ? row.roomId : null,
+              people: isPrivate ? row.people : null,
+              isFull: isPrivate ? row.isFull : null,
               createdAt: new Date(row.createdAt).toISOString(),
               expiresAt: row.expiresAt,
             },

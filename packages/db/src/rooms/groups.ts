@@ -391,6 +391,8 @@ export type GroupMemberRow = {
   ref: string;
   /** Null for somebody the reader does not see. */
   userId: string | null;
+  /** Always. Told in a private group alone. */
+  account: string;
   role: GroupRole;
 };
 
@@ -412,7 +414,7 @@ export async function readGroupMembers(
   const shown = visibleUser(input.viewerId, u);
   // index: room_members_room, room_members_ref_key, users_pkey
   return db.execute<GroupMemberRow>(
-    sql`select m.ref, case when ${shown} then m.user_id end as "userId", m.role
+    sql`select m.ref, case when ${shown} then m.user_id end as "userId", m.user_id as account, m.role
         from room_members m join ${users} ${u} on u.id = m.user_id
         where m.room_id = ${input.roomId}::uuid and m.status = 'active'
           and (${input.runsGroup}::boolean or ${shown})

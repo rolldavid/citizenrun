@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { fakeBytes, fetchPresignedGet, getTestDb } from '@citizenrun/db/testing';
 import { noteAccountMoved } from '@citizenrun/messaging/server/protected';
-import { ChatsPageSchema } from '@citizenrun/shared';
+import {
+  ChatsPageSchema,
+  GroupMembersPageSchema,
+  InvitationsPageSchema,
+  SentInvitationsPageSchema,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { countWindow, userKey } from '../../middleware/rate-limit-store.ts';
@@ -14,9 +19,16 @@ import {
   TEXT_KB_IN_GROUP_PER_DAY,
   countInChat,
 } from '../../services/protected/limits.ts';
-import { accept, groupWith, invitationOf, tryGroup } from '../../services/rooms/testing/groups.ts';
+import {
+  accept,
+  groupOf,
+  groupWith,
+  invitationOf,
+  tryGroup,
+} from '../../services/rooms/testing/groups.ts';
 import {
   ask,
+  block,
   discussionOf,
   errorOf,
   pass,
@@ -151,6 +163,64 @@ describe('the switch of private groups', () => {
     // Its switch has opened it once, and closes nothing.
     expect(errorOf(await trySend(testApp, as(ben), room, words))).toEqual([409, 'chat_protected']);
     expect((await trySend(testApp, as(ben), roomId, words)).status).toBe(201);
+  });
+});
+
+describe('the lists of a private group', () => {
+  const asks = async <T>(phone: TestPhone, path: string): Promise<T> =>
+    phone.took<T>(await phone.get(path));
+  const sentTo = async (phone: TestPhone) => {
+    const page = InvitationsPageSchema.parse(await asks(phone, '/invitations'));
+    return page.invitations.map(({ roomId, people, isFull }) => ({ roomId, people, isFull }));
+  };
+  const askedIn = async (phone: TestPhone, room: string) =>
+    SentInvitationsPageSchema.parse(await asks(phone, `/rooms/${room}/invitations`)).invitations;
+  const membersIn = async (phone: TestPhone, room: string) =>
+    GroupMembersPageSchema.parse(await asks(phone, `/rooms/${room}/members`)).members;
+
+  it('tell whoever is invited which room it is, how many are in it and whether it is full', async () => {
+    const [ann, ben, cat, dan] = (await phones(4)) as [TestPhone, TestPhone, TestPhone, TestPhone];
+    const room = await groupWith(testApp, as(ann), [as(ben), as(cat)]);
+    // Somebody the invited person does not see is one of them too: the keys name everybody.
+    await block(testApp, as(dan), as(cat));
+    const invite = await testApp.request.post(`/v1/rooms/${room}/invitations`, {
+      auth: ann.auth,
+      body: { inviteeIds: [dan.account] },
+    });
+    expect(invite.status).toBeLessThan(300);
+    expect(await sentTo(dan)).toEqual([{ roomId: room, people: 3, isFull: false }]);
+    await testApp.deps.db.execute(
+      sql`update room_seats set member_limit = 3 where room_id = ${room}::uuid`,
+    );
+    expect(await sentTo(dan)).toEqual([{ roomId: room, people: 3, isFull: true }]);
+  });
+
+  it('name the account of each person, also of one who is hidden from the reader', async () => {
+    const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+    const begun = groupOf(await tryGroup(testApp, as(ann), [as(ben), as(cat)]));
+    expect(begun.invitations.map(({ account }) => account).sort()).toEqual(
+      [ben.account, cat.account].sort(),
+    );
+    const room = begun.room.id;
+    expect((await accept(testApp, as(ben), await invitationOf(testApp, as(ben)))).status).toBe(200);
+    await block(testApp, as(ann), as(ben));
+    expect(await membersIn(ann, room)).toMatchObject([
+      { account: ann.account, user: { id: ann.account }, role: 'owner' },
+      { account: ben.account, user: null, role: 'member' },
+    ]);
+    expect(await askedIn(ann, room)).toMatchObject([{ account: cat.account }]);
+  });
+
+  it('say nothing of it while groups are readable', async () => {
+    await turn(testApp, 'protected_groups', false);
+    const [ann, ben, cat] = (await phones(3)) as [TestPhone, TestPhone, TestPhone];
+    const begun = groupOf(await tryGroup(testApp, as(ann), [as(ben), as(cat)]));
+    expect(begun.invitations.map(({ account }) => account)).toEqual([null, null]);
+    const room = begun.room.id;
+    expect(await sentTo(ben)).toEqual([{ roomId: null, people: null, isFull: null }]);
+    expect((await accept(testApp, as(ben), await invitationOf(testApp, as(ben)))).status).toBe(200);
+    expect((await membersIn(ann, room)).map(({ account }) => account)).toEqual([null, null]);
+    expect((await askedIn(ann, room)).map(({ account }) => account)).toEqual([null]);
   });
 });
 

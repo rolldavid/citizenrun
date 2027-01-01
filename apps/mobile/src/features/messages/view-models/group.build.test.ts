@@ -7,7 +7,12 @@ import { canChange, groupPeople } from './group.build';
 
 function member(n: number, role: GroupMember['role'], hidden = false): GroupMember {
   const id = `01890000-0000-7000-8000-00000000480${String(n)}`;
-  return { ref: `ref-${String(n)}`, role, user: hidden ? null : fixtureUser({ id }) };
+  return {
+    ref: `ref-${String(n)}`,
+    role,
+    account: null,
+    user: hidden ? null : fixtureUser({ id }),
+  };
 }
 const idOf = (n: number): string => `01890000-0000-7000-8000-00000000480${String(n)}`;
 
