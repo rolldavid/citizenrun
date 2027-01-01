@@ -131,19 +131,62 @@ export function buildInfoName(step: TscStep): string {
   return `${slug}.tsbuildinfo`;
 }
 
+export type TypecheckScope = 'full' | 'data' | 'app';
+
+/** Parses `--scope <full|data|app>`, defaulting to `full`. */
+export function parseTypecheckScope(value: string | undefined): TypecheckScope {
+  if (value === 'data' || value === 'app') {
+    return value;
+  }
+  return 'full';
+}
+
+const STEP_PRIORITY: Readonly<Record<string, number>> = {
+  pipeline: 0,
+  'apps/mobile': 1,
+  'apps/api': 2,
+  'apps/worker': 3,
+};
+
+/** Orders slowest typecheck targets first so parallel workers do not stall on a late tail. */
+export function orderTypecheckSteps(steps: readonly TscStep[]): TscStep[] {
+  return [...steps].sort((a, b) => (STEP_PRIORITY[a.dir] ?? 10) - (STEP_PRIORITY[b.dir] ?? 10));
+}
+
+/** Filters typecheck steps for a scoped branch run while keeping shared packages and root. */
+export function filterTypecheckSteps(steps: readonly TscStep[], scope: TypecheckScope): TscStep[] {
+  if (scope === 'full') {
+    return [...steps];
+  }
+  if (scope === 'data') {
+    return steps.filter((step) => !step.dir.startsWith('apps/'));
+  }
+  return steps.filter((step) => step.dir !== 'pipeline');
+}
+
 async function main(argv: readonly string[]): Promise<number> {
   const at = argv.indexOf('--cache');
   const cacheArg = at < 0 ? undefined : argv[at + 1];
   if (cacheArg === undefined || cacheArg === '') {
-    console.error('usage: tsx scripts/ci-timing/typecheck.ts --cache <folder>');
+    console.error(
+      'usage: tsx scripts/ci-timing/typecheck.ts --cache <folder> [--scope <full|data|app>]',
+    );
     return 2;
   }
+  const scopeAt = argv.indexOf('--scope');
+  const scope = parseTypecheckScope(scopeAt < 0 ? undefined : argv[scopeAt + 1]);
   const root = repoRoot();
   const cache = resolve(process.cwd(), cacheArg);
-  const steps = typecheckSteps(root);
-  if (steps === null) {
+  const allSteps = typecheckSteps(root);
+  if (allSteps === null) {
     console.log('typecheck: a typecheck script has another form; running pnpm typecheck');
     return (await run('pnpm', ['typecheck'], { cwd: root, inherit: true })).code;
+  }
+  const steps = orderTypecheckSteps(filterTypecheckSteps(allSteps, scope));
+  if (scope !== 'full') {
+    console.log(
+      `typecheck: scope ${scope} (${String(steps.length)}/${String(allSteps.length)} configs)`,
+    );
   }
   mkdirSync(cache, { recursive: true });
   let failed = 0;
