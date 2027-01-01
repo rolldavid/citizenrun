@@ -282,6 +282,7 @@ function chatsElsewhere(
       return null;
     },
     heardBlock: refuse,
+    beforeBlock: refuse,
     beforeBlocked: refuse,
     setBlocked: refuse,
     numbers: refuse,

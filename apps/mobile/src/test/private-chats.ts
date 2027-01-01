@@ -161,6 +161,7 @@ export function privateChats(account: string, start: Partial<PrivateChatsStub['n
       else blocked.delete(person);
       return done();
     }),
+    beforeBlock: vi.fn<OpenChats['chats']['beforeBlock']>(() => Promise.resolve('pressed')),
     beforeBlocked: vi.fn<OpenChats['chats']['beforeBlocked']>(() => Promise.resolve('asked')),
     setBlocked: vi.fn<OpenChats['chats']['setBlocked']>(({ people }) => {
       blocked.clear();
