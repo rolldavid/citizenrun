@@ -37,10 +37,21 @@ export type AttachmentAccess = {
   onSaveFile: (attachment: ChatAttachment) => Promise<void>;
 };
 
+/**
+ * A page somebody shared in a private chat, with nothing asked of the server. The title is the sender's
+ * word for it, and null in a message of an earlier version, which has the name in its words.
+ */
+export type SharedPageRef = {
+  kind: 'office' | 'person' | 'user';
+  id: string;
+  title: string | null;
+  slug: string | null;
+};
+
 // SCR-messages-id
 export type ThreadMessage = {
   message: MessageView;
-  sharedPage?: { kind: 'office' | 'person'; id: string }; // a shared thing of a private chat: which page it is, with nothing asked of the server
+  sharedPage?: SharedPageRef; // a shared thing of a private chat
   localAttachment: LocalAttachment | null; // the photo, video or file as the device that sent it still holds it
   local: 'pending' | 'failed' | null; // an optimistic bubble not yet confirmed, or one whose send failed (L-optimistic-send)
   failureCode: ErrorCode | null;

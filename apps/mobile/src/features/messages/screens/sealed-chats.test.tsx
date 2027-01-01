@@ -134,13 +134,17 @@ describe('a private chat of two', () => {
     expect(await screen.findByTestId('messages.composer')).toBeTruthy();
   });
 
-  it('draws a shared page by its kind and its address, with the name in the words', async () => {
+  it('draws a shared page by its name and its address, and by its kind where it has no name', async () => {
     await draw(<ThreadScreenView vm={threads.threadSealedShares} />);
     const card = (name: string) =>
       screen.getAllByTestId('messages.shared').find((one) => one.textContent.includes(name));
-    expect(card('An office')?.getAttribute('href')).toMatch(/^\/office\/[0-9a-f-]{36}$/);
-    expect(card('A person')?.getAttribute('href')).toMatch(/^\/c\/[0-9a-f-]{36}$/);
-    expect(text()).toContain('City Council, Ward 3');
+    const office = card('City Council, Ward 3');
+    expect(office?.getAttribute('href')).toMatch(/^\/office\/[0-9a-f-]{36}$/);
+    expect(office?.textContent).toMatch(/An\soffice/);
+    expect(card('@carol.wynn')?.getAttribute('href')).toBe('/u/carol.wynn');
+    const unnamed = card('Open the page');
+    expect(unnamed?.getAttribute('href')).toMatch(/^\/c\/[0-9a-f-]{36}$/);
+    expect(unnamed?.textContent).toContain('A person');
   });
 
   it('leads from the line of a new device to comparing', async () => {

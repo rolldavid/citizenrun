@@ -311,6 +311,8 @@ async function journey(browser: Browser): Promise<void> {
       await expect(bubble(page, SHARED)).toBeVisible({ timeout: LIVE_MS });
       const card = seen(page, messages.shared);
       await expect(card).toContainText(t('messages:sharedPage.office'));
+      // It has its name from the message; without one it says what a press does.
+      await expect(card).not.toContainText(t('messages:sharedPage.open'));
       const href = (await card.getAttribute('href')) ?? '';
       expect(href).toMatch(/^\/office\/[0-9a-f-]{36}$/u);
       // Which office it is was in no request.

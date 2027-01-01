@@ -188,7 +188,7 @@ function texted(
   at: string,
   serial: number,
   from: UserSummary,
-  body: string,
+  body: string | null,
 ) {
   return message(conversationId, at, serial, from, { body });
 }
@@ -907,19 +907,40 @@ export const threadSealedOld: ThreadViewModel = ready({
   }),
 });
 
-/** An office and a person of a private chat: their names are in the words. */
+/**
+ * Pages of a private chat: an office, a person and an account with their names, and a person of a message
+ * from an earlier version, whose name is in the words.
+ */
+const SHARED_PAGES = [
+  {
+    page: { kind: 'office', id: WARD_3.id, title: WARD_3.title, slug: WARD_3.slug },
+    href: `/office/${WARD_3.id}`,
+  },
+  {
+    page: { kind: 'person', id: CRUZ.id, title: CRUZ.name, slug: CRUZ.slug },
+    href: `/c/${CRUZ.id}`,
+  },
+  {
+    page: { kind: 'user', id: CAROL.id, title: CAROL.name, slug: CAROL.handle },
+    href: `/u/${CAROL.handle}`,
+  },
+  { page: { kind: 'person', id: CRUZ.id, title: null, slug: null }, href: `/c/${CRUZ.id}` },
+] as const;
 export const threadSealedShares: ThreadViewModel = ready({
   ...ACTIVE_DATA,
   messages: {
     ...ACTIVE_DATA.messages,
     items: entries([
-      texted(ACTIVE_ID, '2026-11-16T16:14:00.000Z', 35, DANA, WARD_3.title),
-      texted(ACTIVE_ID, '2026-11-16T16:16:00.000Z', 36, JO, `Do you know her?\n${CRUZ.name}`),
-    ]).map((entry, at) => ({
-      ...entry,
-      sharedPage: at === 0 ? { kind: 'office', id: WARD_3.id } : { kind: 'person', id: CRUZ.id },
-      sharedHref: at === 0 ? `/office/${WARD_3.id}` : `/c/${CRUZ.id}`,
-    })),
+      texted(ACTIVE_ID, '2026-11-16T16:14:00.000Z', 35, DANA, null),
+      texted(ACTIVE_ID, '2026-11-16T16:16:00.000Z', 36, JO, 'Do you know her?'),
+      texted(ACTIVE_ID, '2026-11-16T16:17:00.000Z', 37, DANA, null),
+      texted(ACTIVE_ID, '2026-11-16T16:18:00.000Z', 38, DANA, CRUZ.name),
+    ]).map((entry, at) => {
+      const shared = SHARED_PAGES[at];
+      return shared === undefined
+        ? entry
+        : { ...entry, sharedPage: shared.page, sharedHref: shared.href };
+    }),
   },
 });
 

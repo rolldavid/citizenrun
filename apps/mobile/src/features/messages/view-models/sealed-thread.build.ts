@@ -5,6 +5,7 @@ import { outgoingOf, shutOf } from '@/features/sealed';
 import type { ChatNote, SendStanding } from '@/features/sealed';
 import type {
   ChatView,
+  LineStand,
   LineView,
   PersonView,
   ProtectedContent,
@@ -20,6 +21,7 @@ import type { ThreadMessage } from './thread.types';
 // No React, no clock, no wording, no router.
 
 type TextLine = Extract<LineView, { type: 'text' }>;
+type SharedPage = Extract<ProtectedContent, { t: 'shared' }>;
 
 function isoOf(seconds: number): string {
   return new Date(seconds * 1_000).toISOString();
@@ -65,23 +67,60 @@ export function wordsOf(content: ProtectedContent | null): string | null {
 /** As PROTECTED_LIMITS.textCharacters, which stays out of what the pages of chats load at first. */
 const TEXT_MOST = 2_000;
 
-/** What a shared thing is called, for whoever reads the message. */
-function nameOf(item: SharedItem): string | null {
+/** As PROTECTED_LIMITS.sharedTitleCharacters and .sharedSlugCharacters. */
+const [TITLE_MOST, SLUG_MOST] = [200, 200];
+/** Signs that change the direction of writing could show other words than are there. */
+const NOT_IN_A_TITLE = /[\s\p{Cc}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gu;
+
+/** Letters as Unicode counts them: an emoji is one, as in the client. */
+const lettersOf = (text: string): string[] => Array.from(text);
+
+/** One line that the client takes for a title; null where nothing is left of it. */
+function titleOf(name: string | null): string | null {
+  const line = (name ?? '').replace(NOT_IN_A_TITLE, ' ').trim();
+  return lettersOf(line).slice(0, TITLE_MOST).join('') || null;
+}
+
+/** A part of an address the client takes. Without it the page is known by its id. */
+function slugOf(part: string): string | null {
+  const isPart = /^[a-z0-9._-]+$/.test(part) && part !== '.' && part !== '..';
+  return isPart && part.length <= SLUG_MOST ? part : null;
+}
+
+/** A page as the chats name it; null where they have no form for it, or where it is gone. */
+function pageOf(item: SharedItem): Omit<SharedPage, 't' | 'body'> | null {
   switch (item.type) {
     case 'office':
-      return item.office?.title ?? null;
+      if (item.office === null) return null;
+      return {
+        kind: 'office',
+        id: item.office.id,
+        title: titleOf(item.office.title),
+        slug: slugOf(item.office.slug),
+      };
     case 'person':
-      return item.person?.name ?? null;
+      if (item.person === null) return null;
+      return {
+        kind: 'person',
+        id: item.person.id,
+        title: titleOf(item.person.name),
+        slug: slugOf(item.person.slug),
+      };
+    case 'user': {
+      // Their page is found by the handle alone.
+      const slug = item.user === null ? null : slugOf(item.user.handle);
+      if (item.user === null || slug === null) return null;
+      return { kind: 'user', id: item.user.id, title: titleOf(item.user.name), slug };
+    }
     case 'post':
-    case 'user':
       return null;
   }
 }
 
 /**
- * What a press on send says, as one message or two. An office and a person go as what they are, with
- * their name in the words: the other device reads it there and asks the server for nothing. What the
- * chats have no form for goes as the address of its page.
+ * What a press on send says, as one message or two. An office, a person and an account go as what they
+ * are, with their name beside the words: the other device reads it there and asks the server for nothing.
+ * What the chats have no form for goes as the address of its page.
  */
 export function contentsOf(
   words: string,
@@ -90,26 +129,13 @@ export function contentsOf(
 ): ProtectedContent[] {
   const said: ProtectedContent[] = words === '' ? [] : [{ t: 'text', body: words, files: [] }];
   if (item === null) return said;
-  const joined = (more: string | null): string | null => {
-    const all = [words, more ?? ''].filter((part) => part !== '').join('\n');
-    return all === '' ? null : all;
-  };
-  const ref =
-    item.type === 'office' && item.office !== null
-      ? ({ kind: 'office', id: item.office.id } as const)
-      : item.type === 'person' && item.person !== null
-        ? ({ kind: 'person', id: item.person.id } as const)
-        : null;
-  if (ref !== null) {
-    const body = joined(nameOf(item));
-    const isShort = body === null || body.length <= TEXT_MOST;
-    return [{ t: 'shared', ...ref, body: isShort ? body : words }];
-  }
+  const page = pageOf(item);
+  if (page !== null) return [{ t: 'shared', ...page, body: words === '' ? null : words }];
   const href = sharedHrefFor(item);
   if (href === null) return said;
   const address = addressOf(href);
-  const body = joined(address) ?? address;
-  return body.length <= TEXT_MOST
+  const body = words === '' ? address : `${words}\n${address}`;
+  return lettersOf(body).length <= TEXT_MOST
     ? [{ t: 'text', body, files: [] }]
     : [...said, { t: 'text', body: address, files: [] }];
 }
@@ -119,9 +145,16 @@ export function refusalCode(code: string | null): ErrorCode | null {
   return code !== null && Object.hasOwn(ERROR_STATUSES, code) ? (code as ErrorCode) : null;
 }
 
-/** Its page by its id: the name in the words is the sender's, and decides nothing. */
-function pageHref({ kind, id }: { kind: 'office' | 'person'; id: string }): Href {
-  return kind === 'office' ? `/office/${id}` : `/c/${id}`;
+/** Its page by its id: what the sender calls it decides nothing. An account has a page by its handle alone. */
+function pageHref({ kind, id, slug }: SharedPage): Href | null {
+  switch (kind) {
+    case 'office':
+      return `/office/${id}`;
+    case 'person':
+      return `/c/${id}`;
+    case 'user':
+      return slug === null ? null : `/u/${slug}`;
+  }
 }
 
 export type SealedBinders = {
@@ -206,7 +239,7 @@ function textEntry(
       ...(page === null
         ? {}
         : {
-            sharedPage: { kind: page.kind, id: page.id },
+            sharedPage: { kind: page.kind, id: page.id, title: page.title, slug: page.slug },
             sharedHref: pageHref(page),
           }),
       local: sent.local === 'sending' ? 'pending' : sent.local,
@@ -468,6 +501,16 @@ export function lineToMark(
   if (seen?.type !== 'text') return null;
   const before = marked === null ? -1 : lines.findIndex(({ key }) => key === marked);
   return at > before ? seen : null;
+}
+
+/**
+ * How far somebody has seen a chat who deletes it: the newest line of the page that the server has. What
+ * waits to be sent stands below all others. Null where there is none.
+ */
+export function seenTo(drawn: readonly LineView[]): LineStand | null {
+  const waiting = drawn.findIndex((line) => line.type === 'text' && line.place === null);
+  const placed = waiting === -1 ? drawn : drawn.slice(0, waiting);
+  return placed.at(-1)?.stands ?? null;
 }
 
 /** The texts of somebody else among these that are not among the lines a page has drawn. */
