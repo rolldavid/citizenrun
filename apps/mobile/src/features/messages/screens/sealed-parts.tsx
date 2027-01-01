@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 
 import { ReauthLayer } from '@/features/auth';
-import { SyncLayer } from '@/features/sealed';
+import { FreshLayer } from '@/features/sealed';
 import type { OpenChats } from '@/lib/protected-chats';
 
 import { InboxListPane } from '../components/inbox-list-pane';
@@ -21,7 +21,7 @@ export function SealedThread({ routeId, open }: { routeId: string; open: OpenCha
   return (
     <>
       <ThreadScreenView vm={vm} />
-      {fresh.sync === null ? null : <SyncLayer vm={fresh.sync} />}
+      {fresh.sync === null ? null : <FreshLayer vm={fresh.sync} />}
       <ReauthLayer vm={fresh.reauth} />
     </>
   );

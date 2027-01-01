@@ -22,6 +22,7 @@ import { extForContentType } from '../lib/fetch/cache.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { dataDir } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { loadMoFilingSaves, toYearEndSaveEntries } from './mo-filing-saves.ts';
 import { decodeHtml } from './text-decode.ts';
 
 export const YEAR_END_SAVES_FILE = 'year-end-saves.yaml';
@@ -144,10 +145,12 @@ export type YearEndOutcome = {
 /** Maximum allowed top-level page failures within a single multi-page entry before failing it. */
 export const MAX_ALLOWED_ENTRY_FAILURES = 3;
 
-/** Loads and validates `data/year-end-saves.yaml`. */
+/** Loads and validates `data/year-end-saves.yaml` merged with online entries from `data/mo-filing-saves.yaml`. */
 export async function loadYearEndSaves(dir: string = dataDir()): Promise<YearEndSaveEntry[]> {
   const raw = await readFile(join(dir, YEAR_END_SAVES_FILE), 'utf8');
-  return YearEndSavesFileSchema.parse(parse(raw));
+  const base = YearEndSavesFileSchema.parse(parse(raw));
+  const moEntries = toYearEndSaveEntries(await loadMoFilingSaves(dir));
+  return YearEndSavesFileSchema.parse([...base, ...moEntries]);
 }
 
 /** Deterministic 10-hex-char part id derived from the URL so part names never shift with list order. */

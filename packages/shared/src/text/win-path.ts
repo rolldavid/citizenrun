@@ -255,7 +255,8 @@ export function recordTopicSentences(
   locale: string,
 ): string[] {
   const lines: string[] = [];
-  if (name !== null) {
+  // No vote under a topic says nothing of the person: their votes may not be sorted by topic yet.
+  if (name !== null && topic.listedCount > 0) {
     lines.push(
       t('office:winPath.record.listed', { count: topic.listedCount, name, topic: topic.topicName }),
     );

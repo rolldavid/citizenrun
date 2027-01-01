@@ -794,4 +794,95 @@ describe('DN-17: all 19 join-tests.csv cases across resolveHolderParty, fillSour
       },
     ]);
   });
+
+  it('attributes certified winning party to re-elected incumbents whose since predates re-election, while excluding pre-handover next-term votes and supporting staggered boards', () => {
+    const off = office('wa-sample-county-auditor', { term_years: 4, partisan: true });
+    const reelected = person('roster:casey-reelected', {
+      name: 'Casey Mercer',
+      first_name: 'Casey',
+      last_name: 'Mercer',
+      party: null,
+    });
+    // Incumbent first took office in 2019 (`since: 2019-01-01`), won re-election in Nov 2024.
+    const outReelected = deriveHolders(
+      baseDeriveInput({
+        state: 'WA',
+        today: '2026-12-30',
+        offices: [off],
+        holders: [holder(off.slug, reelected.source_key, { since: '2019-01-01' })],
+        people: new Map([[reelected.source_key, reelected]]),
+        results: [
+          makeResult(off.slug, '2024-11-05', {
+            certified: true,
+            candidates: [{ name: 'Casey Mercer', party: 'democratic', votes: 5400, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(outReelected.partyFacts.map((f) => [f.key, f.value])).toEqual([
+      [reelected.source_key, 'democratic'],
+    ]);
+
+    // Pre-handover next-term election (Nov 2026 taking office Jan 2027) is NOT prematurely applied
+    // to a sitting incumbent whose current term runs through 2027-01-04; keep the 2022 winning line.
+    const outBeforeHandover = deriveHolders(
+      baseDeriveInput({
+        state: 'WA',
+        today: '2026-12-30',
+        offices: [off],
+        holders: [
+          holder(off.slug, reelected.source_key, {
+            since: '2019-01-01',
+            term_end: '2027-01-04',
+          }),
+        ],
+        people: new Map([[reelected.source_key, reelected]]),
+        results: [
+          makeResult(off.slug, '2022-11-08', {
+            certified: true,
+            candidates: [{ name: 'Casey Mercer', party: 'republican', votes: 4900, winner: true }],
+          }),
+          makeResult(off.slug, '2026-11-03', {
+            certified: true,
+            candidates: [{ name: 'Casey Mercer', party: 'democratic', votes: 5100, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(outBeforeHandover.partyFacts.map((f) => [f.key, f.value])).toEqual([
+      [reelected.source_key, 'republican'],
+    ]);
+
+    // Staggered multi-seat partisan board (5 seats, 4-year terms, biennial cohorts): a 2023
+    // cohort winner is not rejected by the 2025 election of the other cohort.
+    const board = office('ct-sample-town-council', { seats: 5, term_years: 4, partisan: true });
+    const member = person('roster:taylor-staggered', {
+      name: 'Taylor Rowan',
+      first_name: 'Taylor',
+      last_name: 'Rowan',
+      party: null,
+    });
+    const outStaggered = deriveHolders(
+      baseDeriveInput({
+        state: 'CT',
+        today: '2026-12-30',
+        offices: [board],
+        holders: [holder(board.slug, member.source_key, { since: '2025-11-18' })],
+        people: new Map([[member.source_key, member]]),
+        results: [
+          makeResult(board.slug, '2023-11-07', {
+            certified: true,
+            candidates: [{ name: 'Taylor Rowan', party: 'democratic', votes: 1200, winner: true }],
+          }),
+          makeResult(board.slug, '2025-11-04', {
+            certified: true,
+            candidates: [{ name: 'Other Winner', party: 'republican', votes: 1300, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(outStaggered.partyFacts.map((f) => [f.key, f.value])).toEqual([
+      [member.source_key, 'democratic'],
+    ]);
+  });
 });

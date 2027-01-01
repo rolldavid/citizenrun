@@ -20,7 +20,10 @@ export const MO_STALE_EDITION_WORKDAYS = 3;
 const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/giu;
 const PHONE_RE = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b/gu;
 const ADDRESS_FRAGMENT_RE =
-  /\b\d{1,5}\s+[A-Za-z0-9'.-]+(?:\s+[A-Za-z0-9'.-]+){0,4}\s+(?:St(?:reet)?|Rd|Road|Ave(?:nue)?|Dr(?:ive)?|Ln|Lane|Ct|Court|Way|Blvd|Hwy|Highway|Route|Rt|Trl|Trail|Cir(?:cle)?|Pkwy|Parkway)\b.*$/iu;
+  /\b\d{1,6}\s+[A-Za-z0-9'.-]+(?:\s+[A-Za-z0-9'.-]+){0,4}\s+(?:St(?:reet)?|Rd|Road|Ave(?:nue)?|Dr(?:ive)?|Ln|Lane|Ct|Court|Way|Blvd|Boulevard|Hwy|Highway|Route|Rt|Trl|Trail|Cir(?:cle)?|Pkwy|Parkway|Pl(?:ace)?|Ter(?:race)?|Loop|Pike|Trace|Pass)\b.*$/iu;
+const STATE_ROUTE_RE =
+  /\b\d{1,6}\s+(?:State\s+)?(?:Route|Rt\.?|Hwy|Highway|County\s+Rd|CR)\s+[A-Za-z0-9-]+.*$/iu;
+const CITY_STATE_ZIP_RE = /,?\s+[A-Za-z .'-]+,\s*(?:MO|Missouri)\s+\d{5}(?:-\d{4})?.*$/iu;
 const PO_BOX_RE = /\bP\.?\s*O\.?\s*Box\s+\d+.*$/iu;
 
 const MONTHS: Readonly<Record<string, number>> = {
@@ -133,6 +136,9 @@ function stripHtml(raw: string): string {
   return raw
     .replace(/<script[\s\S]*?<\/script>/giu, ' ')
     .replace(/<style[\s\S]*?<\/style>/giu, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/giu, ' ')
+    .replace(/<nav[\s\S]*?<\/nav>/giu, ' ')
+    .replace(/<footer[\s\S]*?<\/footer>/giu, ' ')
     .replace(/<\/?(?:tr|p|div|li|br|h[1-6]|section|article)[^>]*>/giu, '\n')
     .replace(/<\/t[dh]>\s*<t[dh][^>]*>/giu, ' | ')
     .replace(/<[^>]+>/gu, ' ')
@@ -186,10 +192,14 @@ function parseTimeExpression(raw: string): string | null {
 
 /** Extracts the election date printed on a Missouri county filing page (never guesses). */
 export function extractMoPrintedElectionDate(plainText: string): string | null {
-  const lines = plainText.split('\n').slice(0, 25);
+  const lines = plainText.split('\n').slice(0, 150);
   for (const line of lines) {
     if (/\b(?:as\s+of|updated|revised|printed|edition|filed)\b/iu.test(line)) continue;
-    if (/\b(?:election|municipal|ballot|april|november|august|february)\b/iu.test(line)) {
+    if (
+      /\b(?:election|municipal|ballot|april|november|august|february|candidate\s+filings?)\b/iu.test(
+        line,
+      )
+    ) {
       const parsed = parseDateExpression(line);
       if (parsed !== null) return parsed;
     }
@@ -224,6 +234,10 @@ function stripContactColumns(line: string): {
       value = value.replace(re, ' ');
     }
   }
+  if (STATE_ROUTE_RE.test(value)) {
+    hadPii = true;
+    value = value.replace(STATE_ROUTE_RE, ' ');
+  }
   if (ADDRESS_FRAGMENT_RE.test(value)) {
     hadPii = true;
     value = value.replace(ADDRESS_FRAGMENT_RE, ' ');
@@ -231,6 +245,10 @@ function stripContactColumns(line: string): {
   if (PO_BOX_RE.test(value)) {
     hadPii = true;
     value = value.replace(PO_BOX_RE, ' ');
+  }
+  if (CITY_STATE_ZIP_RE.test(value)) {
+    hadPii = true;
+    value = value.replace(CITY_STATE_ZIP_RE, ' ');
   }
   return { cleaned: value.replace(/\s+/gu, ' ').trim(), hadPii };
 }
@@ -263,7 +281,7 @@ function cleanCandidateName(raw: string): string | null {
     .trim();
   if (trimmed === '' || looksPersonal(trimmed)) return null;
   const parts = trimmed.split(/\s+/u);
-  if (parts.length < 2 || parts.length > 4) return null;
+  if (parts.length < 2 || parts.length > 5) return null;
   if (parts.some((p) => !/^[A-Z][A-Za-z'.-]*$/u.test(p) && !/^"[A-Za-z]+"$/u.test(p))) {
     return null;
   }

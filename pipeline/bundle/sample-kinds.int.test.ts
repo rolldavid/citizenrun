@@ -583,21 +583,17 @@ describe('buildSampleKinds: records', () => {
     expect(result.records).toMatchObject({ sourceVersion: source, version: manifest.version });
     expect(manifest.reports_path).toBeNull();
     expect(manifest.attribution_path).toBe('ATTRIBUTION.md');
-    expect(manifest.bodies).toEqual(['us-house', 'us-senate', 'nc-house', 'nc-senate']);
+    // The bodies with files; all four are rows of record_bodies, below.
+    expect(manifest.bodies).toEqual(['us-house', 'us-senate']);
     expect(manifest.scopes).toEqual(['US', 'NC']);
-    // Parts recomputed: every measure part and body part, each file's rows its own.
+    // Parts recomputed: each part with a row, each file's rows its own.
     expect(
       manifest.files.filter((f) => f.name === 'roll_calls').map((f) => [f.part, f.rows]),
     ).toEqual([
       ['us-house', 5],
       ['us-senate', 1],
-      ['nc-house', 0],
-      ['nc-senate', 0],
     ]);
-    expect(manifest.files.filter((f) => f.name === 'measures').map((f) => f.part)).toEqual([
-      'US',
-      'NC',
-    ]);
+    expect(manifest.files.filter((f) => f.name === 'measures').map((f) => f.part)).toEqual(['US']);
     const rows = await readRecordsRows(dir);
     const gates = checkRecordsGates(rows, {
       families: new Map(issueFamilyRows(fixtureRubric()).map((f) => [f.source_key, f])),

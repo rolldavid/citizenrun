@@ -52,6 +52,15 @@ export { refusesPartialOverVerifiedSize } from './district-cms.ts';
 export type { CmsFamily } from './cms.ts';
 export { CMS_FAMILIES, cmsFamilyFromToken, cmsFamilyToken, detectCmsFamily } from './cms.ts';
 export {
+  MAX_NINJA_TABLES_PER_PAGE,
+  MAX_NINJA_TABLE_ROWS,
+  extractNinjaTableTargets,
+  fetchAndHydrateNinjaTables,
+  hasEmptyNinjaTable,
+  hydrateNinjaTablesHtml,
+} from './ninja-tables.ts';
+export type { NinjaTableHydrationResult, NinjaTableTarget } from './ninja-tables.ts';
+export {
   MUNICIPAL_GOVERNANCE_SLUG_VARIANTS,
   buildMinutesFallbackProbeUrls,
   extractMeetingDate,

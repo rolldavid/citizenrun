@@ -19,6 +19,7 @@ import type { SettingsProfileViewModel } from '@/features/settings/view-models/s
 import { useSettingsProfileViewModel } from '@/features/settings/view-models/use-settings-profile-view-model';
 import { head } from '@/platform/head';
 import { HandleField } from '@/ui/components/handle-field';
+import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
 import { space } from '@/ui/tokens';
@@ -260,9 +261,11 @@ export function SettingsProfileScreenView({
               />
               {data.me.bioHeld ? (
                 <View style={HELPER}>
-                  <Text role="caption" tone="secondary">
-                    {t('profile:own.bioHeld')}
-                  </Text>
+                  <Tag
+                    variant="outline"
+                    label={t('profile:own.bioHeld')}
+                    said={t('profile:own.bioHeldSaid')}
+                  />
                 </View>
               ) : null}
             </View>

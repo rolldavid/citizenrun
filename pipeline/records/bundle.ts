@@ -17,6 +17,7 @@ import {
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
 import {
+  KIND_MANIFEST_MAX_BYTES,
   KindManifestSchema,
   KindPointerSchema,
   RECORDS_FILES_R29,
@@ -32,7 +33,7 @@ import type {
 import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
-import { BundleRowInvalid, gzipFixed, sha256Hex } from '../bundle/files.ts';
+import { BundleRowInvalid, gzipFixed, sha256Hex, manifestOverLimit } from '../bundle/files.ts';
 import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { recordResolutions, runRecordsDisputeLoop } from '../disputes/records.ts';
@@ -135,7 +136,7 @@ import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
 import { resolveActiveReferences, retryReferences } from './bundle-references.ts';
-import { applyVisibility } from './bundle-visibility.ts';
+import { applyVisibility, officialVotes, recalledBodies } from './bundle-visibility.ts';
 import {
   POSITION_SUMMARIES_FILE,
   encodePositionSummaries,
@@ -1376,13 +1377,16 @@ async function assemble(
     asymmetry[body.source_key] = numbers;
     return { ...body, asymmetry: numbers };
   });
-  const visible = applyVisibility({
-    record_bodies: bodies,
-    measures: merged.measures,
-    measure_labels: applied.labels,
-    roll_calls: merged.roll_calls,
-    position_claims: claims,
-  });
+  const visible = applyVisibility(
+    {
+      record_bodies: bodies,
+      measures: merged.measures,
+      measure_labels: applied.labels,
+      roll_calls: merged.roll_calls,
+      position_claims: claims,
+    },
+    recalledBodies(inputs.audits),
+  );
   const labelState = publishedLabelStates(applied.labels, visible.measure_labels);
   const changes = labelChanges(
     await readLabelsPublished(ctx),
@@ -1565,7 +1569,11 @@ export async function runRecordsBundle(
   }
 
   // 5 to 10: disputes, corrections, recompute, stage dates, visibility, asymmetry, change log.
-  const assembled = await assemble(ctx, loaded, merged.rows, opts.exportsDir);
+  const official = officialVotes(merged.rows);
+  if (official.left.length > 0) {
+    ctx.log.warn('records.unofficial_votes_left_out', { rollCalls: official.left.length });
+  }
+  const assembled = await assemble(ctx, loaded, official.rows, opts.exportsDir);
   const rawService = mergeService(loaded.service.scopes);
   const unknownPeopleFilter = filterUnknownPeople({
     rows: assembled.rows,
@@ -1682,6 +1690,7 @@ export async function runRecordsBundle(
     ...perBodyChecks(
       loaded.bodies,
       loaded.outputs.flatMap((output) => output.meta.checks),
+      new Set(rows.roll_calls.map((rollCall) => rollCall.body_key)),
     ),
     documentsGate(documentRows, {
       publishers: publishers.block,
@@ -1918,6 +1927,14 @@ export async function runRecordsBundle(
           loadOrder(a.name as RecordsLoadFileName) - loadOrder(b.name as RecordsLoadFileName),
       ),
     });
+    const tooLarge = manifestOverLimit(manifest);
+    if (tooLarge !== null) {
+      ctx.log.error('records.manifest_too_large', {
+        bytes: tooLarge.bytes,
+        limit: KIND_MANIFEST_MAX_BYTES,
+      });
+      return refused(ctx, 'manifest_too_large', tooLarge.detail);
+    }
     attribution = renderRecordsAttribution(manifest, sources, local.credits);
     for (const file of executiveFiles) {
       await ctx.bucket.putBytes(

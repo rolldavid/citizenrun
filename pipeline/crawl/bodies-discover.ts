@@ -29,6 +29,8 @@ import {
 import { isRefusalRedirectUrl } from '../crawlers/parsers/bodies/held-block.ts';
 import {
   MUNICIPAL_GOVERNANCE_SLUG_VARIANTS,
+  fetchAndHydrateNinjaTables,
+  hasEmptyNinjaTable,
   isBlankRosterPage,
   routeContentPages,
 } from '../crawlers/parsers/bodies/index.ts';
@@ -1526,10 +1528,16 @@ async function request(
     return { kind: 'refused', result: refusal(result), recoverable: isRecoverableFailure(result) };
   }
   const bytes = await ctx.bucket.getBytes(result.cacheKey);
-  const html =
+  let html =
     bytes !== null && HTML_TYPE.test(result.contentType?.trim() ?? '')
       ? decodeHtml(bytes, result.contentType)
       : null;
+  if (html !== null && hasEmptyNinjaTable(html)) {
+    const hydrated = await fetchAndHydrateNinjaTables(ctx, html, result.finalUrl, state);
+    if (hydrated.hydratedRows > 0) {
+      html = hydrated.html;
+    }
+  }
   return {
     kind: 'page',
     status: result.status,

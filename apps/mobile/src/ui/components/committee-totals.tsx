@@ -13,8 +13,8 @@ export type CommitteeTotalsProps = {
   title: string;
   /** What the committee reported, by period. */
   reported: MethodTableProps;
-  /** Counts of officeholders with a row, by chamber, with the note that stands under them. */
-  reach: MethodTableProps & { note: string };
+  /** Counts of officeholders with a row, by chamber. */
+  reach: MethodTableProps;
   /** The ids of the two tables. */
   partTestIDs: { reported: string; reach: string };
   testID: string;
@@ -22,36 +22,20 @@ export type CommitteeTotalsProps = {
 
 const TABLES: ViewStyle = { gap: space.x6 };
 const UNDER_CAPTION: ViewStyle = { marginTop: space.x2 };
-const NOTE: ViewStyle = { marginTop: space.x2 };
 
 /** True for a table that has something to draw: a row, or the line that stands for none. */
 function drawn(table: MethodTableProps): boolean {
   return table.rows.length > 0 || table.empty !== undefined;
 }
 
-/** One table under its caption, and the note that belongs to it. */
-function Totals({
-  table,
-  note,
-  testID,
-}: {
-  table: MethodTableProps;
-  note: string | null;
-  testID: string;
-}): JSX.Element {
+/** One table under its caption. */
+function Totals({ table, testID }: { table: MethodTableProps; testID: string }): JSX.Element {
   return (
     <View>
       <Text role="label">{table.caption}</Text>
       <View style={UNDER_CAPTION}>
         <MethodTable {...table} testID={testID} />
       </View>
-      {note === null ? null : (
-        <View style={NOTE}>
-          <Text role="caption" tone="secondary">
-            {note}
-          </Text>
-        </View>
-      )}
     </View>
   );
 }
@@ -76,12 +60,8 @@ export function CommitteeTotals({
     <View testID={testID}>
       <SectionHeader label={title} />
       <View style={TABLES}>
-        {drawn(reported) ? (
-          <Totals table={reported} note={null} testID={partTestIDs.reported} />
-        ) : null}
-        {drawn(reach) ? (
-          <Totals table={reach} note={reach.note} testID={partTestIDs.reach} />
-        ) : null}
+        {drawn(reported) ? <Totals table={reported} testID={partTestIDs.reported} /> : null}
+        {drawn(reach) ? <Totals table={reach} testID={partTestIDs.reach} /> : null}
       </View>
     </View>
   );

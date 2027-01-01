@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   LegistarDiscoverySchema,
   legistarDiscoveryPath,
+  loadDiscoveredLegistarClients,
   loadLegistarDiscovery,
   renderLegistarDiscovery,
 } from './data-files-local.ts';
@@ -103,5 +104,20 @@ describe('data/legistar-discovery.yaml', () => {
       'true',
     ]);
     expect(renderLegistarDiscovery(file([]))).toMatch(/\nclients: \[\]\n$/);
+  });
+
+  it('loads net-new verified U.S. Legistar clients from discovered portals while excluding generic and already-listed clients', async () => {
+    const discovered = await loadDiscoveredLegistarClients();
+    expect(discovered.length).toBeGreaterThanOrEqual(105);
+    const names = new Set(discovered.map((c) => c.client));
+    expect(names.has('webservices')).toBe(false);
+    expect(names.has('chicago')).toBe(true);
+    expect(names.has('phila')).toBe(true);
+    expect(names.has('denver')).toBe(true);
+    const existing = new Set((await loadLegistarDiscovery()).clients.map((c) => c.client));
+    for (const c of discovered) {
+      expect(existing.has(c.client)).toBe(false);
+      expect(c.apiUrl).toBe(`https://webapi.legistar.com/v1/${c.client}/`);
+    }
   });
 });

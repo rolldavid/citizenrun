@@ -7,7 +7,7 @@ import type { InteractionPreviewState } from './pressable';
 const NAME = 'Dana Fixture';
 const HEAD = {
   title: 'Outside spending',
-  note: 'Others spent this. The campaign did not receive it, and it is not part of the money raised.',
+  note: 'Not received by the campaign.',
 };
 export const INDEPENDENT: OutsideKind = {
   id: 'independent',

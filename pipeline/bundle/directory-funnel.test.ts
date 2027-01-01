@@ -1289,4 +1289,33 @@ describe('per-state unexplained holder-drop fallback', () => {
       },
     ]);
   });
+
+  it('excludes fallen-back states from stateHolderDrops so restored states do not trigger 100% drop alarms', () => {
+    const summary = summarizeBundleDirectoryFunnel({
+      states: [
+        {
+          state: 'MD',
+          offices: [{ source_key: 'md-office-1' }],
+          officeholders: Array.from({ length: 80 }, (_, i) => ({
+            office_key: `md-office-${String(i)}`,
+            person_key: `p-md-${String(i)}`,
+            until: null,
+          })),
+        },
+      ],
+      previousHolders: {
+        status: 'ok',
+        version: '20261231T023627Z-full',
+        counts: new Map([
+          ['IL', 20769],
+          ['NJ', 6967],
+          ['ID', 2107],
+          ['MD', 100],
+        ]),
+      },
+      excludedStates: new Set(['IL', 'NJ', 'ID']),
+    });
+    expect(summary.stateDrops.map((d) => d.state)).toEqual(['MD']);
+    expect(summary.stateDropAlarms.map((d) => d.state)).toEqual(['MD']);
+  });
 });

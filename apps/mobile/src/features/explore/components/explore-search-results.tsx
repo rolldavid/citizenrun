@@ -191,17 +191,47 @@ function AccountResult({ entry, ctx }: { entry: UserEntry; ctx: CardContext }): 
   );
 }
 
-/** Use the same input path as typing. Suggestions never open a result or select a location. */
-function NoMatches({
+/** Searches to try, one row each. A press takes the same way as typing: it opens no result and no place. */
+function Examples({
   search,
   field,
-}: Pick<ExploreSearchResultsProps, 'search' | 'field'>): JSX.Element {
+}: Pick<ExploreSearchResultsProps, 'search' | 'field'>): JSX.Element[] {
   const { t } = useExploreT();
   const examples = [
     { id: 'school', title: t('explore:search.school'), illustration: 'school-board' },
     { id: 'council', title: t('explore:search.council'), illustration: 'city-council' },
     { id: 'rates', title: t('explore:search.rates'), illustration: null },
   ];
+  return examples
+    .filter(({ title }) => title.toLowerCase() !== field.text.trim().toLowerCase())
+    .map(({ id, title, illustration }) => (
+      <ListRow
+        key={id}
+        size="regular"
+        form="floating"
+        title={title}
+        leading={
+          illustration === null ? (
+            <OfficeTile illustration={null} icon="search" size="md" />
+          ) : (
+            <OfficeTile illustration={illustration} size="md" />
+          )
+        }
+        trailing={{ kind: 'chevron' }}
+        onPress={() => {
+          field.onText(title);
+          search.onQueryChange(title);
+        }}
+        testID={`${EXPLORE_TEST_IDS.searchExample}-${id}`}
+      />
+    ));
+}
+
+function NoMatches({
+  search,
+  field,
+}: Pick<ExploreSearchResultsProps, 'search' | 'field'>): JSX.Element {
+  const { t } = useExploreT();
   return (
     <ScrollView
       style={EXAMPLES_AREA}
@@ -213,29 +243,7 @@ function NoMatches({
         {t('explore:search.empty')}
       </Text>
       <SectionHeader label={t('explore:search.try')} />
-      {examples
-        .filter(({ title }) => title.toLowerCase() !== field.text.trim().toLowerCase())
-        .map(({ id, title, illustration }) => (
-          <ListRow
-            key={id}
-            size="regular"
-            form="floating"
-            title={title}
-            leading={
-              illustration === null ? (
-                <OfficeTile illustration={null} icon="search" size="md" />
-              ) : (
-                <OfficeTile illustration={illustration} size="md" />
-              )
-            }
-            trailing={{ kind: 'chevron' }}
-            onPress={() => {
-              field.onText(title);
-              search.onQueryChange(title);
-            }}
-            testID={`${EXPLORE_TEST_IDS.searchExample}-${id}`}
-          />
-        ))}
+      <Examples search={search} field={field} />
     </ScrollView>
   );
 }
@@ -283,12 +291,11 @@ export function ExploreSearchResults({
     return (
       <ScrollView
         style={EXAMPLES_AREA}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={EXAMPLES}
         showsVerticalScrollIndicator={false}
       >
-        <Text role="caption" tone="secondary">
-          {t('explore:search.hint')}
-        </Text>
+        <Examples search={search} field={field} />
       </ScrollView>
     );
   }

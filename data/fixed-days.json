@@ -3825,6 +3825,30 @@
       "state": "US",
       "status": "expected",
       "notes": "Towns of Clifton and Brownville, ME published 2027-01-15 nomination paper return deadlines."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-19",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Whitefield, ME published 2027-01-19 nomination paper return deadline."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-01",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Blue Hill, ME published 2027-02-01 nomination paper return deadline."
+    },
+    {
+      "finder": "line",
+      "day": "2027-02-25",
+      "target": "pipeline/stages/local/readers/me-early-filings.ts",
+      "state": "US",
+      "status": "expected",
+      "notes": "Town of Jay, ME published 2027-02-25 nomination paper return deadline."
     }
   ]
 }

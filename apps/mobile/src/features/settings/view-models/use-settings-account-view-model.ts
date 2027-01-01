@@ -7,6 +7,7 @@ import { useMe, writeMeToCache } from '@/features/system';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
+import { useChatsElsewhere } from '../data/chats-elsewhere';
 import type { SettingsAccountViewModel } from './settings-account.types';
 import { removableWays } from './ways-in.build';
 
@@ -65,6 +66,7 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
     onRecentSignInRequired: reauth.openFor,
   });
   const logoutAll = useLogoutEverywhere();
+  const chatsElsewhere = useChatsElsewhere(me) ? 'removed' : null;
   const waysIn = useWaysIn(me, reauth);
 
   useEffect(() => {
@@ -96,6 +98,7 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
             },
             reauth: reauth.vm,
             logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
+            chatsElsewhere,
             // Signed in anew before the address is typed, as nobody should be sent a code for nothing.
             onOpenAddEmail: () => {
               reauth.run(me.session.sensitiveActionsUntil, flow.open);
