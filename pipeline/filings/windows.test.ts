@@ -501,6 +501,13 @@ describe('2027 season table windows and calendar check', () => {
         electionDate: '2027-03-30',
       },
       {
+        state: 'MO',
+        jurisdictionKey: 'census:190688',
+        opensOn: '2026-12-08',
+        closesOn: '2027-01-05',
+        electionDate: '2027-04-06',
+      },
+      {
         state: 'DC',
         jurisdictionKey: null,
         opensOn: '2026-11-16',
@@ -513,6 +520,13 @@ describe('2027 season table windows and calendar check', () => {
         opensOn: '2026-11-04',
         closesOn: '2027-01-08',
         electionDate: '2027-05-18',
+      },
+      {
+        state: 'MO',
+        jurisdictionKey: 'census:168896',
+        opensOn: '2026-12-08',
+        closesOn: '2027-01-19',
+        electionDate: '2027-04-06',
       },
       {
         state: 'MA',
@@ -595,6 +609,18 @@ describe('2027 season table windows and calendar check', () => {
         state: 'MA',
         authority: 'census:166526',
         electionDate: '2027-03-30',
+        electionKind: 'general',
+      },
+      {
+        state: 'MO',
+        authority: 'census:190688',
+        electionDate: '2027-04-06',
+        electionKind: 'general',
+      },
+      {
+        state: 'MO',
+        authority: 'census:168896',
+        electionDate: '2027-04-06',
         electionKind: 'general',
       },
       {

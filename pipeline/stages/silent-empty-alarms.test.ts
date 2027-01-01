@@ -17,8 +17,18 @@ import {
   evaluateResultsExportChecksForSilentZeroPlaced,
   evaluateResultsZeroPlacedAlarm,
 } from './s07-results.ts';
-import { countsOf } from '../sources/state-local-rosters/types.ts';
-import { SUBSTANTIAL_EMPTY_PAGE_BYTES, detectSilentEmptyDirectoryRead } from './s09-local.ts';
+import {
+  attachMeasuredDirectoryBytes,
+  countsOf,
+  fetchBody,
+  withDirectoryFetchBytes,
+} from '../sources/state-local-rosters/types.ts';
+import {
+  SUBSTANTIAL_EMPTY_PAGE_BYTES,
+  buildNonOkDirectoryReadLogFields,
+  collectNightlyFunnelDirectories,
+  detectSilentEmptyDirectoryRead,
+} from './s09-local.ts';
 import type { RunContext } from '../lib/runner.ts';
 
 afterEach(async () => {
@@ -231,5 +241,109 @@ describe('silent-empty green-job alarms', () => {
           }),
       }),
     ).rejects.toBeInstanceOf(FinanceAllSkippedError);
+  });
+
+  it('logs first-night non-ok reads, includes 0-row outcomes in funnel directories, and measures fetchedBytes via the shared fetch helper', async () => {
+    const firstNightFields = buildNonOkDirectoryReadLogFields({
+      state: 'WI',
+      read: {
+        kind: 'refused',
+        directory: 'wi-sample-new-reader',
+        url: 'https://example.invalid/list',
+        status: 403,
+      },
+      outcome: 'refused',
+      previousRows: 0,
+      cachedRows: 0,
+    });
+    expect(firstNightFields).toEqual({
+      state: 'WI',
+      directory: 'wi-sample-new-reader',
+      kind: 'refused',
+      status: 403,
+      outcome: 'refused',
+      previousRows: 0,
+      cachedRows: 0,
+    });
+
+    const funnelDirs = collectNightlyFunnelDirectories({
+      telemetryDirectories: ['dir-with-rows'],
+      judgeDirectories: [],
+      rowDirectories: ['dir-with-rows'],
+      outcomeDirectories: ['dir-with-rows', 'dir-zero-rows', 'dir-first-night-refused'],
+    });
+    expect([...funnelDirs].sort()).toEqual([
+      'dir-first-night-refused',
+      'dir-with-rows',
+      'dir-zero-rows',
+    ]);
+
+    // Shared fetch helper + attachMeasuredDirectoryBytes automatically records fetchedBytes
+    // so a 0-row reader that downloaded a substantial page triggers detectSilentEmptyDirectoryRead.
+    const bucket = createMemoryBucket();
+    const bigHtml = `<html><body>${'x'.repeat(SUBSTANTIAL_EMPTY_PAGE_BYTES + 512)}</body></html>`;
+    const bigBytes = Buffer.from(bigHtml, 'utf8');
+    await bucket.putBytes('cache/big', bigBytes, 'text/html');
+
+    const stubCtx = {
+      bucket,
+      log: captureLogger().log,
+      today: '2026-12-31',
+      now: new Date('2026-12-31T03:17:00.000Z'),
+      isCi: false,
+      runId: 'test-bytes',
+      fetcher: {
+        fetch: () =>
+          Promise.resolve({
+            kind: 'ok' as const,
+            status: 200,
+            finalUrl: 'https://example.invalid/empty-list',
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            sha256: '0'.repeat(64),
+            bytes: bigBytes.byteLength,
+            cacheKey: 'cache/big',
+          }),
+        download: () => Promise.reject(new Error('unused')),
+        stream: () => Promise.reject(new Error('unused')),
+      },
+    } as unknown as RunContext;
+
+    const directMeasured = await withDirectoryFetchBytes(() =>
+      fetchBody(stubCtx, 'https://example.invalid/empty-list', {
+        class: 'adapter',
+        maxBytes: 100_000,
+        state: 'WI',
+      }),
+    );
+    expect(directMeasured.fetchedBytes).toBe(bigBytes.byteLength);
+
+    const wrappedRead = await attachMeasuredDirectoryBytes(stubCtx, async (trackedCtx) => {
+      const res = await fetchBody(trackedCtx, 'https://example.invalid/empty-list', {
+        class: 'adapter',
+        maxBytes: 100_000,
+        state: 'WI',
+      });
+      expect(res.kind).toBe('ok');
+      return {
+        kind: 'ok',
+        directory: 'wi-empty-page-reader',
+        rows: [],
+        counts: countsOf([], 1, 0, 0),
+        refused: [],
+        failed: [],
+        unreadLines: [],
+      };
+    });
+    expect(wrappedRead.kind).toBe('ok');
+    if (wrappedRead.kind === 'ok') {
+      expect(wrappedRead.fetchedBytes).toBe(bigBytes.byteLength);
+    }
+    expect(detectSilentEmptyDirectoryRead(wrappedRead)).toEqual({
+      directory: 'wi-empty-page-reader',
+      fetchedBytes: bigBytes.byteLength,
+      documents: 1,
+    });
   });
 });

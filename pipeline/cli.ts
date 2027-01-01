@@ -95,6 +95,7 @@ import { localOnlySources } from './filings/local-only.ts';
 import { reconcileFilingAuthorityCoverage } from './filings/coverage-reconcile.ts';
 import { openWindows } from './filings/windows.ts';
 import { runSpecialWatchChecks } from './filings/special-watch-runner.ts';
+import { runFilingOfficeWatchStep } from './filings/watched.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { localFormsContext, recoveryStates } from './forms/recovery.ts';
@@ -2471,6 +2472,8 @@ const FILINGS_USAGE =
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
 const FILINGS_SPECIAL_WATCH_USAGE =
   'filings special-watch [--state <ST,ST|all>] [--out <path>] [--dry-run]';
+const FILINGS_OFFICE_WATCH_USAGE =
+  'filings office-watch [--state <ST,ST|all>] [--max-requests <N>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
 const HOURLY = 'hourly';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
@@ -2907,6 +2910,40 @@ const filingsSpecialWatchCommand: Command = {
     }
     console.log(
       `${args.dryRun ? 'dry run ' : ''}filings special-watch: ${String(result.totalWatches)} watches, ${String(result.checkedCount)} checked, ${String(result.manualReviewCount)} manual review, ${String(result.expiredInReviewCount)} expired in review`,
+    );
+    return 0;
+  },
+};
+
+/**
+ * `filings office-watch`: watches open-window filing offices from `data/filings/filing-offices.yaml`
+ * within a bounded per-run request budget, stores section checksums and snapshot pointers, routes
+ * changed candidate pages to the universal reader, and evaluates filing-office alarms.
+ */
+const filingsOfficeWatchCommand: Command = {
+  name: 'filings office-watch',
+  usage: FILINGS_OFFICE_WATCH_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if ([...args.flags.keys()].some((flag) => flag !== 'max-requests')) {
+      console.error(`usage: pnpm run pipeline ${FILINGS_OFFICE_WATCH_USAGE}`);
+      return Promise.resolve(2);
+    }
+    const maxRaw = args.flags.get('max-requests');
+    if (maxRaw !== undefined && (!/^\d+$/.test(maxRaw) || Number(maxRaw) < 1)) {
+      console.error(`usage: pnpm run pipeline ${FILINGS_OFFICE_WATCH_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const maxRaw = args.flags.get('max-requests');
+    const result = await runFilingOfficeWatchStep(ctx, {
+      states: args.states === 'all' || args.states === null ? null : args.states,
+      ...(maxRaw !== undefined ? { maxRequests: Number(maxRaw) } : {}),
+    });
+    console.log(
+      `${args.dryRun ? 'dry run ' : ''}filings office-watch: ${String(result.officesLoaded)} offices, ${String(result.openWindowOffices)} open, ${String(result.fetched)} fetched, ${String(result.changed)} changed, ${String(result.pointersWritten)} pointers, ${String(result.acceptedCandidates.length)} candidates, ${String(result.alarms.length)} alarms`,
     );
     return 0;
   },
@@ -8046,6 +8083,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     filingsCommand(deps),
     filingsPublishCommand,
     filingsSpecialWatchCommand,
+    filingsOfficeWatchCommand,
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,

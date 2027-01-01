@@ -4,6 +4,7 @@
 // quote; anything the directory leaves out is null (never a guess). No contact field exists in the
 // type: phones, emails and street addresses are dropped at parse, and a row whose text still
 // carries one is dropped whole by `cleanRows`.
+import { AsyncLocalStorage } from 'node:async_hooks';
 import {
   SOURCE_URL_MAX,
   assertNever,
@@ -16,6 +17,72 @@ import type { Suffix } from '@citizenrun/shared';
 import type { FetchClass, FetchRequest, FetchResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { isSuspiciousDomain } from '../../crawlers/domain-guard.ts';
+
+type DirectoryFetchByteCounter = {
+  bytes: number;
+  readonly viaFetcher: boolean;
+};
+
+const directoryFetchByteStorage = new AsyncLocalStorage<DirectoryFetchByteCounter>();
+
+/** Records fetched response bytes into the active directory-reader byte accumulator, if any. */
+export function recordDirectoryFetchedBytes(bytes: number): void {
+  const store = directoryFetchByteStorage.getStore();
+  if (store !== undefined && !store.viaFetcher && bytes > 0) {
+    store.bytes += bytes;
+  }
+}
+
+/**
+ * Runs a directory reader while measuring total fetched response bytes across `fetchBody` calls
+ * (concurrency-safe via `AsyncLocalStorage`).
+ */
+export async function withDirectoryFetchBytes<T>(
+  fn: () => Promise<T>,
+): Promise<{ readonly result: T; readonly fetchedBytes: number }> {
+  const store: DirectoryFetchByteCounter = { bytes: 0, viaFetcher: false };
+  const result = await directoryFetchByteStorage.run(store, fn);
+  return { result, fetchedBytes: store.bytes };
+}
+
+/**
+ * Runs a directory reader with a byte-counting `ctx.fetcher` wrapper (and `AsyncLocalStorage`
+ * fallback) so every reader automatically populates `fetchedBytes` on `kind === 'ok'` results
+ * without modifying individual reader files.
+ */
+export async function attachMeasuredDirectoryBytes(
+  ctx: RunContext,
+  fn: (trackedCtx: RunContext) => Promise<DirectoryRead>,
+): Promise<DirectoryRead> {
+  const store: DirectoryFetchByteCounter = { bytes: 0, viaFetcher: true };
+  const baseFetcher = ctx.fetcher;
+  const wrappedFetcher: RunContext['fetcher'] = {
+    ...baseFetcher,
+    async fetch(req) {
+      const res = await baseFetcher.fetch(req);
+      if (res.kind === 'ok' && res.bytes > 0) {
+        store.bytes += res.bytes;
+      }
+      return res;
+    },
+    async download(req, destKey) {
+      const res = await baseFetcher.download(req, destKey);
+      if (res.kind === 'ok' && res.bytes > 0) {
+        store.bytes += res.bytes;
+      }
+      return res;
+    },
+    stream(req, consume) {
+      return baseFetcher.stream(req, consume);
+    },
+  };
+  const trackedCtx: RunContext = { ...ctx, fetcher: wrappedFetcher };
+  const read = await directoryFetchByteStorage.run(store, () => fn(trackedCtx));
+  if (read.kind === 'ok' && read.fetchedBytes === undefined && store.bytes > 0) {
+    return { ...read, fetchedBytes: store.bytes };
+  }
+  return read;
+}
 
 /** The kind of local unit a directory row is about, as the directory names it. */
 export type DirectoryUnitKind =
@@ -763,6 +830,7 @@ export async function fetchBody(
   if (result.kind !== 'ok') return failureOf(url, result);
   const bytes = await ctx.bucket.getBytes(result.cacheKey);
   if (bytes === null) return { kind: 'fetch_error', url };
+  recordDirectoryFetchedBytes(bytes.byteLength);
   return { kind: 'ok', url, finalUrl: result.finalUrl, bytes, contentType: result.contentType };
 }
 

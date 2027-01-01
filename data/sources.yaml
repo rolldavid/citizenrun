@@ -80285,21 +80285,31 @@
 - id: wi-local-2027
   kind: adapter
   name: 'Wisconsin 2027 Municipal Spring Election Candidate Filings'
-  publisher: 'Wisconsin Municipal Clerks (Neenah and Eau Claire)'
+  publisher: 'Wisconsin Municipal and County Clerks (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, Brown County)'
   url: https://www.ci.neenah.wi.us/wp-content/uploads/2026/12/2027-Candidate-Listing-Spring-Election-updated-12-27-2026-1.pdf
   terms_url: https://www.ci.neenah.wi.us/common-council/
   terms_read_on: 2026-12-29
-  basis: 'Public Wisconsin municipal clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah and Eau Claire); retains only public candidate names, aldermanic districts, filing dates, and ballot/noncandidacy status.'
+  basis: 'Public Wisconsin municipal and county clerk 2027 Spring Election candidate listings and noncandidacy notices (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, and Brown County); strips all residential addresses, phone numbers, and personal emails in memory and retains only public candidate names, offices, districts, filing dates, and ballot/noncandidacy status.'
   licence_spdx: null
-  attribution: 'City of Neenah and City of Eau Claire Clerks'
+  attribution: 'Wisconsin Municipal and County Clerks (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, Brown County)'
   robots_checked_on: 2026-12-29
   ci_status: unknown
   state: WI
-  hosts: [www.ci.neenah.wi.us, www.eauclairewi.gov]
+  hosts:
+    [
+      www.ci.neenah.wi.us,
+      www.eauclairewi.gov,
+      www.cityofmadison.com,
+      www.superiorwi.gov,
+      www.greenbaywi.gov,
+      www.stevenspoint.com,
+      www.manitowoc.org,
+      www.browncountywi.gov,
+    ]
   fetch_class: adapter
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
-  notes: 'Streams April 6, 2027 Wisconsin clerk candidate filing PDFs (Neenah Common Council and Eau Claire City Council), refuses to report empty without a clerk filing list, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
+  notes: 'Reads April 6, 2027 Wisconsin municipal and county clerk candidate filing HTML pages and PDFs (Neenah, Eau Claire, Madison, Superior, Green Bay, Stevens Point, Manitowoc, and Brown County), drops all personal contact columns in memory, stops at prior-year and former-candidate sections, and enforces the noncandidacy term-preservation guard so notices never shorten sitting terms.'
 - id: mo-county-filings
   kind: adapter
   name: 'Missouri County April 2027 Municipal Candidate Filings'

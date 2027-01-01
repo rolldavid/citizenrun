@@ -68,6 +68,9 @@ jobs:
       # Daily per-order check of pending special-election watches (idempotent per state civil day).
       - if: ${{ !cancelled() }}
         run: pnpm run pipeline filings special-watch
+      # Bounded hourly watch over open-window filing offices from data/filings/filing-offices.yaml.
+      - if: ${{ !cancelled() }}
+        run: pnpm run pipeline filings office-watch --max-requests 40
 
   filings:
     needs: plan

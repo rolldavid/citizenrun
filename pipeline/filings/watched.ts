@@ -13,6 +13,7 @@ import {
   IsoInstantSchema,
   SafeUrlSchema,
   StateCodeSchema,
+  looksPersonal,
 } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CRAWL_CATEGORIES, readChangeEvents } from '../crawl/change-events.ts';
@@ -20,16 +21,37 @@ import type { ChangeEvent, CrawlCategory, WatchedPageKind } from '../crawl/chang
 import { allCrawlStates } from '../crawl/daily.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { PAGE_MAX_BYTES } from '../lib/fetch/fetcher.ts';
+import { readInMemory } from '../lib/fetch/recipes/json-export.ts';
 import type { RunContext, StateCode } from '../lib/runner.ts';
+import { loadTimezoneRegister } from '../lib/timezones.ts';
 import {
   OFFICE_HEADER_KEYWORD_RE,
   extractCandidatePdfText,
   parseFreeListLines,
 } from './adapters/table/parse.ts';
 import { foldHeading } from './adapters/table/config.ts';
+import { loadParseContext } from './context.ts';
 import { discoveredFilingWatchUrls } from '../sources/other-lane-registry.ts';
 import type { OtherLaneUrlEntry } from '../lib/held-discoveries.ts';
 import type { ParseContext } from './types.ts';
+import {
+  evaluateFilingOfficeAlarms,
+  isOpen,
+  loadFilingOffices,
+  localDate,
+  officesWithoutAddressReport,
+  openParallelTracksByState,
+  resolveAuthorityZone,
+} from './windows.ts';
+import type {
+  FilingOfficeAlarm,
+  FilingOfficeEntry,
+  FilingOfficeWatchCheck,
+  FilingWindow,
+  UnaddressedOfficeReportRow,
+  ZoneResolver,
+} from './windows.ts';
 
 /** The page kinds whose changes are reported publicly as registration page changes. */
 export const REGISTRATION_PAGE_KINDS: ReadonlySet<WatchedPageKind> = new Set<WatchedPageKind>([
@@ -1610,4 +1632,884 @@ export const SPRING_2027_LOCAL_WATCH_RULES: readonly LocalElectionWatchRule[] = 
     notes:
       'VT March 2027 Town Meeting Day petitions close Jan 25, 2027 at 5:00 p.m.; watch daily Jan 26–Feb 12 for sample ballots. Excludes Stowe (refuses our tool).',
   },
+  {
+    key: 'mo-wildwood-april-2027-watch',
+    state: 'MO',
+    cadence: 'daily',
+    windowStart: '2026-12-08',
+    windowEnd: '2027-01-26',
+    electionDate: '2027-04-06',
+    registryKeys: ['mo-wildwood-city-clerk'],
+    notes:
+      'Wildwood MO statutory filing closes January 5, 2027 at 5:00 p.m. CT across eight wards (WARD ONE through WARD EIGHT) with incumbent asterisk markers and printed as-of date; read on January 5, 6, and 20.',
+  },
+  {
+    key: 'mo-springfield-april-2027-watch',
+    state: 'MO',
+    cadence: 'daily',
+    windowStart: '2026-12-08',
+    windowEnd: '2027-01-26',
+    electionDate: '2027-04-06',
+    registryKeys: ['mo-springfield-city-clerk'],
+    notes:
+      'Springfield MO charter filing closes Tuesday January 19, 2027 (not January 5); home-page news item reports candidate count and names in text. Read on January 5, 6, and 20.',
+  },
 ];
+
+// ---------------------------------------------------------------------------------------------
+// Missouri municipal watched-page parsers (Wildwood 8-ward page & Springfield charter news item)
+
+const WILDWOOD_WORD_NUMBERS: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+});
+
+const MONTH_NAME_TO_NUM: Readonly<Record<string, string>> = Object.freeze({
+  jan: '01',
+  january: '01',
+  feb: '02',
+  february: '02',
+  mar: '03',
+  march: '03',
+  apr: '04',
+  april: '04',
+  may: '05',
+  jun: '06',
+  june: '06',
+  jul: '07',
+  july: '07',
+  aug: '08',
+  august: '08',
+  sep: '09',
+  sept: '09',
+  september: '09',
+  oct: '10',
+  october: '10',
+  nov: '11',
+  november: '11',
+  dec: '12',
+  december: '12',
+});
+
+const COUNT_WORDS: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+});
+
+function parsePrintedMonthDate(text: string): string | null {
+  const m =
+    /\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(
+      text,
+    );
+  if (m?.[1] === undefined || m[2] === undefined || m[3] === undefined) return null;
+  const month = MONTH_NAME_TO_NUM[m[1].toLowerCase()];
+  if (month === undefined) return null;
+  return `${m[3]}-${month}-${String(Number(m[2])).padStart(2, '0')}`;
+}
+
+function cleanMoCandidateName(raw: string): string | null {
+  const trimmed = cleanLine(raw)
+    .replace(/^[-•*–—\d.)\s]+|[–—:;,\s]+$/gu, '')
+    .replace(/\s*\((?:incumbent|i)\)\s*$/iu, '')
+    .trim();
+  if (trimmed.length < 4 || trimmed.length > 80) return null;
+  if (/\d/u.test(trimmed) || NAME_ROW_CONTACT_RE.test(trimmed) || looksPersonal(trimmed)) {
+    return null;
+  }
+  const tokens = trimmed.split(/\s+/u).filter(Boolean);
+  if (tokens.length < 2 || tokens.length > 5) return null;
+  const validToken =
+    /^(?:[A-Z][A-Za-z'’.-]*,?|Jr\.?|Sr\.?|II|III|IV|V|de|del|la|le|van|von|St\.?)$/u;
+  if (!tokens.every((t) => validToken.test(t))) return null;
+  if (
+    /^(?:ward|city|council|election|municipal|general|april|january|december|candidate|candidates|incumbent|filing|filings|zone|seat|none|no)\b/iu.test(
+      trimmed,
+    )
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
+export interface WildwoodCandidateEntry {
+  readonly ward: number;
+  readonly officeText: string;
+  readonly candidateName: string;
+  readonly isIncumbent: boolean;
+  readonly asOfDate: string | null;
+  readonly electionDate: '2027-04-06';
+  readonly sourceUrl: string;
+}
+
+/**
+ * Parses the City of Wildwood MO municipal elections candidate list (`WARD ONE`..`WARD EIGHT`),
+ * recording incumbent asterisk (`*`) markers and the printed `(as of ...)` date while dropping any
+ * personal contact strings in memory.
+ */
+export function parseWildwoodMunicipalFilingsHtml(
+  html: string,
+  sourceUrl = 'https://cityofwildwood.com/2245/Municipal-Elections-and-Voting',
+): {
+  readonly asOfDate: string | null;
+  readonly candidates: readonly WildwoodCandidateEntry[];
+} {
+  const $ = load(html);
+  $('script, style, noscript, nav, header, footer').remove();
+  $('br').replaceWith('\n');
+  $('h1, h2, h3, h4, h5, h6, p, li, tr, div').each((_, el) => {
+    $(el).append('\n');
+  });
+  const lines = $.root()
+    .text()
+    .split(/\r?\n/u)
+    .map(cleanLine)
+    .filter((l) => l !== '');
+
+  let asOfDate: string | null = null;
+  for (const line of lines) {
+    if (/\bas\s+of\b/iu.test(line)) {
+      const parsed = parsePrintedMonthDate(line);
+      if (parsed !== null) {
+        asOfDate = parsed;
+        break;
+      }
+    }
+  }
+
+  let currentWard: number | null = null;
+  const candidates: WildwoodCandidateEntry[] = [];
+  const seen = new Set<string>();
+
+  for (const line of lines) {
+    const wardMatch = /^WARD\s+(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|[1-8])\b/iu.exec(line);
+    if (wardMatch?.[1] !== undefined) {
+      const rawWard = wardMatch[1].toLowerCase();
+      currentWard = WILDWOOD_WORD_NUMBERS[rawWard] ?? Number(rawWard);
+      continue;
+    }
+    if (currentWard === null) continue;
+    if (
+      /^\*?\s*denotes\s+incumbent|^\*+\s*incumbent\b|\bas\s+of\b|\bfiling\s+(?:opens|closes)\b/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+    if (/^(?:no\s+candidates?|none)\b/iu.test(line)) continue;
+
+    const isIncumbent = /\*/u.test(line) || /\(incumbent\)/iu.test(line);
+    const stripped = line.replace(/\*/gu, '').replace(/\s+[-–—]\s+.*$/u, '');
+    const candidateName = cleanMoCandidateName(stripped);
+    if (candidateName === null) continue;
+
+    const key = `${String(currentWard)}|${candidateName.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    candidates.push({
+      ward: currentWard,
+      officeText: `City Council Ward ${String(currentWard)}`,
+      candidateName,
+      isIncumbent,
+      asOfDate,
+      electionDate: '2027-04-06',
+      sourceUrl,
+    });
+  }
+
+  return { asOfDate, candidates };
+}
+
+export interface SpringfieldNewsCandidateEntry {
+  readonly officeText: string;
+  readonly candidateName: string;
+  readonly electionDate: '2027-04-06';
+  readonly closesOn: '2027-01-19';
+  readonly sourceUrl: string;
+}
+
+/**
+ * Parses a Springfield MO home-page/newsflash candidate filing item: reads the headline/lead count
+ * and extracts candidate names (and seat/zone labels when printed) from the story text while
+ * dropping any contact/PII strings. Preserves Springfield's January 19 charter closing date.
+ */
+export function parseSpringfieldCouncilNewsHtml(
+  html: string,
+  sourceUrl = 'https://www.springfieldmo.gov',
+): {
+  readonly announcedCount: number | null;
+  readonly publishedDate: string | null;
+  readonly candidates: readonly SpringfieldNewsCandidateEntry[];
+} {
+  const $ = load(html);
+  $('script, style, noscript, nav, header, footer').remove();
+  $('br').replaceWith('\n');
+  $('h1, h2, h3, h4, p, li, tr').each((_, el) => {
+    $(el).append('\n');
+  });
+  const text = $.root().text();
+  const lines = text
+    .split(/\r?\n/u)
+    .map(cleanLine)
+    .filter((l) => l !== '');
+
+  let announcedCount: number | null = null;
+  for (const line of lines) {
+    const countMatch =
+      /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)\s+candidates?\s+(?:have\s+)?fil(?:e|ed)\b/iu.exec(
+        line,
+      );
+    if (countMatch?.[1] !== undefined) {
+      const token = countMatch[1].toLowerCase();
+      announcedCount = COUNT_WORDS[token] ?? Number(token);
+      break;
+    }
+  }
+
+  let publishedDate: string | null = null;
+  for (const line of lines) {
+    if (/\b(?:posted|published|updated|as\s+of|date)\b/iu.test(line)) {
+      const parsed = parsePrintedMonthDate(line);
+      if (parsed !== null) {
+        publishedDate = parsed;
+        break;
+      }
+    }
+  }
+
+  const candidates: SpringfieldNewsCandidateEntry[] = [];
+  const seen = new Set<string>();
+  let currentOffice = 'City Council';
+
+  const recordCandidate = (rawName: string, office: string): void => {
+    const name = cleanMoCandidateName(rawName);
+    if (name === null) return;
+    const key = `${office.toLowerCase()}|${name.toLowerCase()}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push({
+      officeText: office,
+      candidateName: name,
+      electionDate: '2027-04-06',
+      closesOn: '2027-01-19',
+      sourceUrl,
+    });
+  };
+
+  for (const line of lines) {
+    const seatMatch =
+      /\b(Mayor|General\s+Seat\s+[A-D]|Zone\s+[1-4](?:\s+Councilmember)?|City\s+Council(?:\s+(?:Zone\s+[1-4]|General\s+Seat\s+[A-D]))?)\b/iu.exec(
+        line,
+      );
+    if (seatMatch?.[1] !== undefined && line.length < 140) {
+      const normalizedOffice = cleanLine(seatMatch[1]);
+      // Pattern: "Zone 1: Jordan Brooks" or "Jordan Brooks - General Seat A" or "Jordan Brooks (Zone 2)"
+      const colonIdx = line.indexOf(':');
+      if (colonIdx !== -1 && colonIdx < 40) {
+        currentOffice = normalizedOffice;
+        const afterColon = line.slice(colonIdx + 1).trim();
+        for (const piece of afterColon.split(/\s*(?:,|;| and )\s*/u)) {
+          recordCandidate(piece, currentOffice);
+        }
+        continue;
+      }
+      const dashParts = line.split(/\s+[-–—]\s+/u);
+      if (dashParts.length >= 2) {
+        const left = dashParts[0] ?? '';
+        const right = dashParts[1] ?? '';
+        if (cleanMoCandidateName(left) !== null) {
+          recordCandidate(left, normalizedOffice);
+          continue;
+        }
+        if (cleanMoCandidateName(right) !== null) {
+          recordCandidate(right, normalizedOffice);
+          continue;
+        }
+      }
+      const parenMatch = /^([A-Z][A-Za-z'’.-]+(?:\s+[A-Z][A-Za-z'’.-]+){1,4})\s*\(([^)]+)\)/u.exec(
+        line,
+      );
+      if (parenMatch?.[1] !== undefined) {
+        recordCandidate(parenMatch[1], normalizedOffice);
+        continue;
+      }
+      if (line.length <= 50) {
+        currentOffice = normalizedOffice;
+        continue;
+      }
+    }
+
+    // Inline sentence form: "The candidates are Alex One, Jordan Two, Casey Three and Morgan Four."
+    const inlineList =
+      /\b(?:candidates?\s+(?:are|include|who\s+(?:have\s+)?filed(?:\s+petitions?)?\s+(?:are|include))|filed(?:\s+petitions?)?(?:\s+so\s+far)?\s*(?::|are|include))\s+([^.]+)\.?/iu.exec(
+        line,
+      );
+    if (inlineList?.[1] !== undefined) {
+      for (const piece of inlineList[1].split(/\s*(?:,\s*and\s+|,\s*|\s+and\s+)\s*/u)) {
+        const forOffice =
+          /^(.+?)\s+for\s+(Mayor|General\s+Seat\s+[A-D]|Zone\s+[1-4]|City\s+Council.*)$/iu.exec(
+            piece.trim(),
+          );
+        if (forOffice?.[1] !== undefined && forOffice[2] !== undefined) {
+          recordCandidate(forOffice[1], cleanLine(forOffice[2]));
+        } else {
+          recordCandidate(piece, currentOffice);
+        }
+      }
+      continue;
+    }
+
+    // Standalone bullet line under a seat heading.
+    if (currentOffice !== 'City Council' && line.length <= 60) {
+      recordCandidate(line, currentOffice);
+    }
+  }
+
+  return { announcedCount, publishedDate, candidates };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Filing-office address book watcher (501 filing offices, priority windows, checksums & alarms)
+
+const OFFICE_WATCH_STATE_KEY = 'pipeline-state/filings/office-watch-state.json';
+const OFFICE_WATCH_TEXT_PREFIX = 'pipeline-state/filings/office-watch/';
+const DEFAULT_MAX_OFFICE_WATCH_REQUESTS = 40;
+const CLOSING_DAY_RECHECK_MS = 50 * 60 * 1000;
+const OPEN_WINDOW_NO_READ_ALARM_HOURS = 48;
+
+/**
+ * Spring 2027 priority filing windows ordered by earliest close date so the filing-office watcher
+ * covers MO and WI (Jan 5), IL (Feb 4), and PA (Mar 9) first even if a state's stage-5 file lags.
+ */
+export const PRIORITY_FILING_OFFICE_WINDOWS: readonly FilingWindow[] = Object.freeze([
+  {
+    state: 'MO',
+    jurisdictionKey: null,
+    opensOn: '2026-12-08',
+    closesOn: '2027-01-05',
+    electionDate: '2027-04-06',
+  },
+  {
+    state: 'WI',
+    jurisdictionKey: null,
+    opensOn: '2026-12-01',
+    closesOn: '2027-01-05',
+    electionDate: '2027-04-06',
+  },
+  {
+    state: 'IL',
+    jurisdictionKey: null,
+    opensOn: '2026-12-14',
+    closesOn: '2027-02-04',
+    electionDate: '2027-04-06',
+  },
+  {
+    state: 'PA',
+    jurisdictionKey: null,
+    opensOn: '2027-02-16',
+    closesOn: '2027-03-09',
+    electionDate: '2027-05-18',
+  },
+]);
+
+const FilingOfficeWatchEntryStateSchema = z.strictObject({
+  last_checked_at: IsoInstantSchema.nullable(),
+  last_checked_on: IsoDateSchema.nullable(),
+  last_section_sha256: Hex64Schema.nullable(),
+  last_new_candidate_on: IsoDateSchema.nullable(),
+  candidate_count: z.int().min(0),
+  explicit_no_candidates: z.boolean(),
+  last_status: z.enum([
+    'ok',
+    'unchanged',
+    'parked_lander',
+    'job_portal',
+    'refused',
+    'challenge',
+    'disallowed',
+    'fetch_failed',
+  ]),
+});
+type FilingOfficeWatchEntryState = z.infer<typeof FilingOfficeWatchEntryStateSchema>;
+
+const FilingOfficeWatchStateFileSchema = z.strictObject({
+  version: z.literal(1),
+  updated_at: IsoInstantSchema,
+  offices: z.record(z.string().min(1).max(160), FilingOfficeWatchEntryStateSchema),
+});
+
+export interface FilingOfficeWatchRunOptions {
+  /** Directory containing `filings/filing-offices.yaml` (defaults to repo `data/`). */
+  readonly dataDir?: string;
+  /** Optional explicit list of filing offices (defaults to `loadFilingOffices()`). */
+  readonly offices?: readonly FilingOfficeEntry[];
+  /** Optional state filter (null/undefined for all open-window states). */
+  readonly states?: readonly string[] | null;
+  /** Bounded per-run HTTP request cap (defaults to 40). */
+  readonly maxRequests?: number;
+  /** Optional pre-computed open filing windows (merged with `PRIORITY_FILING_OFFICE_WINDOWS`). */
+  readonly windows?: readonly FilingWindow[];
+  /** Optional timezone resolver override. */
+  readonly zoneOf?: ZoneResolver;
+  /** Optional per-state ParseContext map override (avoids bucket stage reads in unit tests). */
+  readonly parseByState?: ReadonlyMap<string, ParseContext>;
+}
+
+export interface FilingOfficeWatchRunResult {
+  readonly officesLoaded: number;
+  readonly openWindowOffices: number;
+  readonly dueOffices: number;
+  readonly fetched: number;
+  readonly changed: number;
+  readonly pointersWritten: number;
+  readonly acceptedCandidates: readonly (AcceptedUniversalCandidate & {
+    readonly officeId: string;
+    readonly state: string;
+  })[];
+  readonly pointers: readonly WatchedSnapshotPointer[];
+  readonly alarms: readonly FilingOfficeAlarm[];
+  readonly stale48hOfficeIds: readonly string[];
+  readonly unaddressedOffices: readonly UnaddressedOfficeReportRow[];
+  readonly rejectedJobPortals: readonly string[];
+}
+
+function officeWatchTextKey(officeId: string): string {
+  return `${OFFICE_WATCH_TEXT_PREFIX}${officeId}.txt`;
+}
+
+function resolveOfficeOpenWindow(
+  office: FilingOfficeEntry,
+  windows: readonly FilingWindow[],
+  now: Date,
+  zoneOf: ZoneResolver,
+): FilingWindow | null {
+  const zone = zoneOf(office.state, office.jurisdiction_key);
+  const day = localDate(now, zone);
+  const matching = windows
+    .filter((win) => {
+      if (win.state !== office.state) return false;
+      if (
+        win.jurisdictionKey !== null &&
+        office.jurisdiction_key !== null &&
+        win.jurisdictionKey !== office.jurisdiction_key
+      ) {
+        return false;
+      }
+      return isOpen(win, day);
+    })
+    .sort((a, b) => byText(a.closesOn, b.closesOn) || byText(a.electionDate, b.electionDate));
+  return matching[0] ?? null;
+}
+
+function isOfficeCheckDue(
+  win: FilingWindow,
+  entryState: FilingOfficeWatchEntryState | undefined,
+  now: Date,
+  localDay: string,
+): boolean {
+  if (entryState === undefined || entryState.last_checked_at === null) {
+    return true;
+  }
+  const onClosingDay = localDay === win.closesOn;
+  if (onClosingDay) {
+    const elapsedMs = now.getTime() - Date.parse(entryState.last_checked_at);
+    return Number.isNaN(elapsedMs) || elapsedMs >= CLOSING_DAY_RECHECK_MS;
+  }
+  return entryState.last_checked_on !== localDay;
+}
+
+/**
+ * Hourly filing-office address-book watcher (`data/filings/filing-offices.yaml`):
+ * - loads all 501 filing offices via `loadFilingOffices`;
+ * - selects offices with an open filing window, prioritizing earliest closing dates (MO & WI Jan 5,
+ *   IL Feb 4, PA Mar 9) and the 159 proven offices first;
+ * - polls each open-window office once per day (hourly on closing day) within a bounded per-run
+ *   request budget, respecting robots.txt and host refusals;
+ * - checks unproven pages with `inspectFilingOfficePages` (rejecting job portals);
+ * - stores normalized candidate-list text + SHA-256 checksum, persists `WatchedSnapshotPointer`
+ *   records for changed pages, and hands changed pages to `routeChangedCandidateListPage`;
+ * - evaluates all three filing-office alarms via `evaluateFilingOfficeAlarms` plus the 48-hour
+ *   open-window no-read alarm.
+ */
+export async function runFilingOfficeWatchStep(
+  ctx: RunContext,
+  opts: FilingOfficeWatchRunOptions = {},
+): Promise<FilingOfficeWatchRunResult> {
+  const offices = opts.offices ?? (await loadFilingOffices(opts.dataDir));
+  const stateFilter =
+    opts.states !== undefined && opts.states !== null && opts.states.length > 0
+      ? new Set(opts.states)
+      : null;
+
+  let zoneOf = opts.zoneOf;
+  if (zoneOf === undefined) {
+    const register = await loadTimezoneRegister();
+    zoneOf = (state, jurisdictionKey = null) =>
+      resolveAuthorityZone(register, state, jurisdictionKey);
+  }
+
+  let discoveredWindows: readonly FilingWindow[] = [];
+  if (opts.windows === undefined) {
+    try {
+      const evaluated = await openParallelTracksByState(ctx, ctx.now, { zoneOf });
+      discoveredWindows = evaluated.openWindowList;
+    } catch {
+      discoveredWindows = [];
+    }
+  }
+  const allWindows: readonly FilingWindow[] = [
+    ...(opts.windows ?? discoveredWindows),
+    ...PRIORITY_FILING_OFFICE_WINDOWS,
+  ];
+
+  const storedState = (await ctx.bucket.readIndexFile(
+    OFFICE_WATCH_STATE_KEY,
+    FilingOfficeWatchStateFileSchema,
+  )) ?? {
+    version: 1 as const,
+    updated_at: ctx.now.toISOString(),
+    offices: {},
+  };
+  const nextOfficesState: Record<string, FilingOfficeWatchEntryState> = { ...storedState.offices };
+
+  const openItems: {
+    readonly office: FilingOfficeEntry;
+    readonly window: FilingWindow;
+    readonly localDay: string;
+    readonly targetUrl: string | null;
+  }[] = [];
+  const windowsByOfficeId = new Map<string, FilingWindow>();
+
+  for (const office of offices) {
+    if (stateFilter !== null && !stateFilter.has(office.state)) continue;
+    const win = resolveOfficeOpenWindow(office, allWindows, ctx.now, zoneOf);
+    if (win === null) continue;
+    windowsByOfficeId.set(office.id, win);
+    const localDay = localDate(ctx.now, zoneOf(office.state, office.jurisdiction_key));
+    openItems.push({
+      office,
+      window: win,
+      localDay,
+      targetUrl: office.proof_route ?? office.watch_url,
+    });
+  }
+
+  // Prioritize: earliest close date (MO/WI Jan 5, IL Feb 4, PA Mar 9), then proven offices first,
+  // then estimated seats descending, then deterministic office id.
+  openItems.sort(
+    (a, b) =>
+      byText(a.window.closesOn, b.window.closesOn) ||
+      Number(b.office.proven) - Number(a.office.proven) ||
+      b.office.seats_estimated - a.office.seats_estimated ||
+      byText(a.office.state, b.office.state) ||
+      byText(a.office.id, b.office.id),
+  );
+
+  const dueItems = openItems.filter(
+    (item) =>
+      item.targetUrl !== null &&
+      isOfficeCheckDue(item.window, nextOfficesState[item.office.id], ctx.now, item.localDay),
+  );
+
+  const maxRequests = Math.max(0, opts.maxRequests ?? DEFAULT_MAX_OFFICE_WATCH_REQUESTS);
+  const parseCache = new Map<string, ParseContext>(opts.parseByState ?? []);
+  const refusedHosts = new Set<string>();
+  const pointersByState = new Map<string, WatchedSnapshotPointer[]>();
+  const allPointers: WatchedSnapshotPointer[] = [];
+  const acceptedCandidates: (AcceptedUniversalCandidate & {
+    readonly officeId: string;
+    readonly state: string;
+  })[] = [];
+  const rejectedJobPortals: string[] = [];
+
+  let fetched = 0;
+  let changed = 0;
+
+  for (const item of dueItems) {
+    if (fetched >= maxRequests) break;
+    const url = item.targetUrl;
+    if (url === null) continue;
+
+    let host: string;
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    if (refusedHosts.has(host)) continue;
+
+    fetched += 1;
+    const prevState = nextOfficesState[item.office.id];
+    const answer = await readInMemory(
+      ctx.fetcher,
+      {
+        url,
+        class: 'adapter',
+        method: 'GET',
+        state: item.office.state,
+        purpose: `filing-office-watch:${item.office.id}`,
+      },
+      PAGE_MAX_BYTES,
+    );
+
+    if (answer.kind !== 'read') {
+      const statusKind =
+        answer.kind === 'challenge'
+          ? 'challenge'
+          : answer.kind === 'disallowed'
+            ? 'disallowed'
+            : answer.kind === 'error' && (answer.status === 403 || answer.status === 429)
+              ? 'refused'
+              : 'fetch_failed';
+      if (statusKind === 'challenge' || statusKind === 'refused' || statusKind === 'disallowed') {
+        refusedHosts.add(host);
+      }
+      nextOfficesState[item.office.id] = {
+        last_checked_at: ctx.now.toISOString(),
+        last_checked_on: item.localDay,
+        last_section_sha256: prevState?.last_section_sha256 ?? null,
+        last_new_candidate_on:
+          prevState?.last_new_candidate_on ?? item.office.last_new_candidate_on,
+        candidate_count: prevState?.candidate_count ?? 0,
+        explicit_no_candidates: prevState?.explicit_no_candidates ?? false,
+        last_status: statusKind,
+      };
+      continue;
+    }
+
+    if (isParkedLanderResponse(200, answer.bytes)) {
+      nextOfficesState[item.office.id] = {
+        last_checked_at: ctx.now.toISOString(),
+        last_checked_on: item.localDay,
+        last_section_sha256: prevState?.last_section_sha256 ?? null,
+        last_new_candidate_on:
+          prevState?.last_new_candidate_on ?? item.office.last_new_candidate_on,
+        candidate_count: prevState?.candidate_count ?? 0,
+        explicit_no_candidates: prevState?.explicit_no_candidates ?? false,
+        last_status: 'parked_lander',
+      };
+      continue;
+    }
+
+    const head = new TextDecoder('latin1').decode(answer.bytes.subarray(0, 16)).trimStart();
+    const isPdf = head.startsWith('%PDF-');
+    const currentText = isPdf
+      ? await extractCandidatePdfText(answer.bytes)
+      : new TextDecoder('utf-8').decode(answer.bytes);
+
+    // For unproven offices, run the filing-page finder to reject job portals before routing.
+    if (!item.office.proven && !isPdf) {
+      const inspected = inspectFilingOfficePages([{ kind: 'candidate', url, html: currentText }]);
+      if (inspected.evaluations.some((ev) => ev.rejectedReason === 'job_portal')) {
+        rejectedJobPortals.push(item.office.id);
+        nextOfficesState[item.office.id] = {
+          last_checked_at: ctx.now.toISOString(),
+          last_checked_on: item.localDay,
+          last_section_sha256: prevState?.last_section_sha256 ?? null,
+          last_new_candidate_on:
+            prevState?.last_new_candidate_on ?? item.office.last_new_candidate_on,
+          candidate_count: prevState?.candidate_count ?? 0,
+          explicit_no_candidates: prevState?.explicit_no_candidates ?? false,
+          last_status: 'job_portal',
+        };
+        continue;
+      }
+    }
+
+    const prevTextBytes = await ctx.bucket.getBytes(officeWatchTextKey(item.office.id));
+    const prevBody = prevTextBytes !== null ? new TextDecoder('utf-8').decode(prevTextBytes) : null;
+    const diff = compareCandidateListSections(prevBody, currentText);
+
+    if (!ctx.bucket.dryRun && diff.changed) {
+      await ctx.bucket.putBytes(
+        officeWatchTextKey(item.office.id),
+        Buffer.from(diff.sectionText, 'utf8'),
+        'text/plain; charset=utf-8',
+      );
+    }
+
+    if (!diff.changed) {
+      nextOfficesState[item.office.id] = {
+        last_checked_at: ctx.now.toISOString(),
+        last_checked_on: item.localDay,
+        last_section_sha256: diff.currentSha256,
+        last_new_candidate_on:
+          prevState?.last_new_candidate_on ?? item.office.last_new_candidate_on,
+        candidate_count: prevState?.candidate_count ?? 0,
+        explicit_no_candidates: prevState?.explicit_no_candidates ?? false,
+        last_status: 'unchanged',
+      };
+      continue;
+    }
+
+    changed += 1;
+    const eventKind: DiscoveryEventKind = prevBody === null ? 'new' : 'changed';
+    const pointerId = snapshotPointerId({
+      state: item.office.state,
+      site_key: `filing-office:${item.office.id}`,
+      url,
+      page_kind: 'candidate_list_page',
+      event_kind: eventKind,
+      day: ctx.today,
+      change_sha256: diff.currentSha256,
+      text_sha256: diff.currentSha256,
+    });
+    const pointer = WatchedSnapshotPointerSchema.parse({
+      pointer_id: pointerId,
+      state: item.office.state,
+      site_key: `filing-office:${item.office.id}`,
+      category: 'election_authority',
+      page_kind: 'candidate_list_page',
+      event_kind: eventKind,
+      host,
+      url,
+      day: ctx.today,
+      observed_at: ctx.now.toISOString(),
+      previous_checked_at: prevState?.last_checked_at ?? null,
+      previous_change_sha256: prevState?.last_section_sha256 ?? null,
+      change_sha256: diff.currentSha256,
+      text_sha256: diff.currentSha256,
+      text_cache_key: bucketKeys.textCache(diff.currentSha256),
+      is_baseline: eventKind === 'new',
+      is_disappearance: false,
+    });
+    allPointers.push(pointer);
+    const stateList = pointersByState.get(item.office.state) ?? [];
+    stateList.push(pointer);
+    pointersByState.set(item.office.state, stateList);
+
+    let parse = parseCache.get(item.office.state);
+    if (parse === undefined) {
+      parse = await loadParseContext(ctx, item.office.state, ctx.today);
+      parseCache.set(item.office.state, parse);
+    }
+    const routed = await routeChangedCandidateListPage({
+      pointer,
+      currentBody: currentText,
+      previousBody: prevBody,
+      parse,
+      electionDate: item.window.electionDate,
+      jurisdictionKey: item.office.jurisdiction_key,
+    });
+    for (const cand of routed.accepted) {
+      acceptedCandidates.push({
+        ...cand,
+        officeId: item.office.id,
+        state: item.office.state,
+      });
+    }
+
+    const nextCandidateCount =
+      routed.accepted.length > 0 ? routed.accepted.length : (prevState?.candidate_count ?? 0);
+    const nextNewCandidateOn =
+      routed.accepted.length > 0
+        ? item.localDay
+        : (prevState?.last_new_candidate_on ?? item.office.last_new_candidate_on);
+
+    nextOfficesState[item.office.id] = {
+      last_checked_at: ctx.now.toISOString(),
+      last_checked_on: item.localDay,
+      last_section_sha256: diff.currentSha256,
+      last_new_candidate_on: nextNewCandidateOn,
+      candidate_count: nextCandidateCount,
+      explicit_no_candidates: routed.explicitNoCandidateContests.length > 0,
+      last_status: 'ok',
+    };
+  }
+
+  let pointersWritten = 0;
+  if (!ctx.bucket.dryRun) {
+    for (const [state, list] of pointersByState) {
+      const wrote = await writeWatchedSnapshotPointers(ctx.bucket, state, ctx.today, list);
+      pointersWritten += wrote.added;
+    }
+    await ctx.bucket.putJson(
+      OFFICE_WATCH_STATE_KEY,
+      FilingOfficeWatchStateFileSchema.parse({
+        version: 1,
+        updated_at: ctx.now.toISOString(),
+        offices: nextOfficesState,
+      }),
+      FilingOfficeWatchStateFileSchema,
+    );
+  }
+
+  // Evaluate the 3 filing-office alarms + 48-hour open-window no-read alarm.
+  const alarmChecks: FilingOfficeWatchCheck[] = [];
+  const stale48hOfficeIds: string[] = [];
+  const staleCutoffMs = ctx.now.getTime() - OPEN_WINDOW_NO_READ_ALARM_HOURS * 3_600_000;
+
+  for (const item of openItems) {
+    const stateRec = nextOfficesState[item.office.id];
+    alarmChecks.push({
+      office: item.office,
+      window: item.window,
+      candidateCount: stateRec?.candidate_count ?? 0,
+      explicitNoCandidates: stateRec?.explicit_no_candidates ?? false,
+      lastNewCandidateOn: stateRec?.last_new_candidate_on ?? item.office.last_new_candidate_on,
+    });
+    const lastReadIso =
+      stateRec?.last_checked_at ??
+      (item.office.last_checked_on !== null
+        ? `${item.office.last_checked_on}T00:00:00.000Z`
+        : null);
+    if (lastReadIso === null || Date.parse(lastReadIso) < staleCutoffMs) {
+      stale48hOfficeIds.push(item.office.id);
+    }
+  }
+
+  const { alarms } = evaluateFilingOfficeAlarms(alarmChecks, ctx.today);
+  const unaddressedOffices = officesWithoutAddressReport(offices, windowsByOfficeId);
+
+  ctx.log.info('filings.office_book_watch', {
+    officesLoaded: offices.length,
+    openWindowOffices: openItems.length,
+    dueOffices: dueItems.length,
+    fetched,
+    changed,
+    pointersWritten,
+    acceptedCandidates: acceptedCandidates.length,
+    alarms: alarms.length,
+    stale48hAlarms: stale48hOfficeIds.length,
+    unaddressedOffices: unaddressedOffices.length,
+    rejectedJobPortals: rejectedJobPortals.length,
+  });
+
+  return {
+    officesLoaded: offices.length,
+    openWindowOffices: openItems.length,
+    dueOffices: dueItems.length,
+    fetched,
+    changed,
+    pointersWritten,
+    acceptedCandidates,
+    pointers: allPointers,
+    alarms,
+    stale48hOfficeIds: stale48hOfficeIds.sort(byText),
+    unaddressedOffices,
+    rejectedJobPortals: rejectedJobPortals.sort(byText),
+  };
+}

@@ -92,10 +92,18 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     expect(byEntry.get('pa-county-results')?.recipe.urls.length ?? 0).toBeGreaterThanOrEqual(50);
     expect(byEntry.has('pa-philadelphia-board-workers')).toBe(true);
     expect(byEntry.get('ga-governor-orders')?.recipe.max_follow).toBe(1000);
-    expect(byEntry.get('co-governor-orders')?.recipe.follow).toBe(
-      'drive\\.google\\.com/file/d/[A-Za-z0-9_-]+',
-    );
+    expect(byEntry.get('ga-governor-orders')?.local_only).toBe(true);
+    expect(byEntry.get('co-governor-orders')?.recipe.urls).toEqual([
+      'https://spl.cde.state.co.us/artemis/goserials/go4312internet/',
+    ]);
+    expect(byEntry.get('co-governor-orders')?.recipe.follow).toBe('\\.pdf(?:\\?|$)');
     expect(byEntry.get('co-governor-orders')?.recipe.max_follow).toBe(1000);
+    expect(byEntry.get('me-governor-orders')?.recipe.urls).toEqual([
+      'https://legislature.maine.gov/lawlib/lldl/execorders/eomaster.html',
+    ]);
+    expect(byEntry.get('me-governor-orders')?.recipe.max_follow).toBe(200);
+    expect(byEntry.get('mt-county-results')?.recipe.delay_ms).toBe(1500);
+    expect(byEntry.get('mt-county-results')?.recipe.retries).toBe(1);
     const caOrders = byEntry.get('ca-governor-orders');
     expect(
       caOrders?.recipe.urls.every((u) => u.includes('_fields=id,date,title,link,content')),
@@ -325,29 +333,136 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
     ).toEqual(['https://example.gov/a.pdf']);
   });
 
-  it('computes failed entries and non-zero exit code when any entry fails completely', () => {
-    const allOk: YearEndOutcome[] = [
-      { entry: 'entry-a', state: 'NM', part: '1', result: 'saved', reason: null, bytes: 10 },
-      { entry: 'entry-b', state: 'PA', part: '2', result: 'unchanged', reason: null, bytes: 10 },
-      { entry: 'entry-b', state: 'PA', part: '3', result: 'refused', reason: '403', bytes: null },
-    ];
-    expect(failedYearEndEntries(allOk)).toEqual([]);
-    expect(yearEndExitCode(allOk)).toBe(0);
-
-    const someFailed: YearEndOutcome[] = [
-      ...allOk,
-      { entry: 'entry-z', state: 'FL', part: '4', result: 'error', reason: 'timeout', bytes: null },
+  it('computes failed entries using the 9-of-10 parts threshold, allows CA/SC near-complete runs, and skips local_only entries in CI', async () => {
+    const caParts: YearEndOutcome[] = [
+      ...Array.from({ length: 217 }, (_, i) => ({
+        entry: 'ca-governor-orders',
+        state: 'CA',
+        part: `ca-${String(i)}`,
+        result: 'saved' as const,
+        reason: null,
+        bytes: 100,
+        followed: i > 1,
+      })),
       {
-        entry: 'entry-c',
-        state: 'IL',
-        part: '5',
-        result: 'challenge',
-        reason: 'cloudflare',
+        entry: 'ca-governor-orders',
+        state: 'CA',
+        part: 'ca-miss',
+        result: 'error',
+        reason: 'timeout',
+        bytes: null,
+        followed: true,
+      },
+    ];
+    const scParts: YearEndOutcome[] = [
+      ...Array.from({ length: 295 }, (_, i) => ({
+        entry: 'sc-governor-orders',
+        state: 'SC',
+        part: `sc-${String(i)}`,
+        result: 'saved' as const,
+        reason: null,
+        bytes: 100,
+        followed: i > 0,
+      })),
+      ...Array.from({ length: 6 }, (_, i) => ({
+        entry: 'sc-governor-orders',
+        state: 'SC',
+        part: `sc-miss-${String(i)}`,
+        result: 'error' as const,
+        reason: 'http_status',
+        bytes: null,
+        followed: true,
+      })),
+    ];
+    expect(failedYearEndEntries([...caParts, ...scParts])).toEqual([]);
+    expect(yearEndExitCode([...caParts, ...scParts])).toBe(0);
+
+    // 8 of 10 parts (< 90%) fails the entry.
+    const eightOfTen: YearEndOutcome[] = [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        entry: 'entry-eight',
+        state: 'MT',
+        part: `ok-${String(i)}`,
+        result: 'saved' as const,
+        reason: null,
+        bytes: 10,
+      })),
+      {
+        entry: 'entry-eight',
+        state: 'MT',
+        part: 'f1',
+        result: 'error',
+        reason: 'timeout',
+        bytes: null,
+      },
+      {
+        entry: 'entry-eight',
+        state: 'MT',
+        part: 'f2',
+        result: 'error',
+        reason: 'timeout',
         bytes: null,
       },
     ];
-    expect(failedYearEndEntries(someFailed)).toEqual(['entry-c', 'entry-z']);
-    expect(yearEndExitCode(someFailed)).toBe(1);
+    expect(failedYearEndEntries(eightOfTen)).toEqual(['entry-eight']);
+    expect(yearEndExitCode(eightOfTen)).toBe(1);
+
+    // local_only entry in CI never hits the host and never turns the job red.
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const fetchedUrls: string[] = [];
+    const gaEntry: YearEndSaveEntry = {
+      entry: 'ga-governor-orders',
+      state: 'GA',
+      local_only: true,
+      windows: [{ from: '2026-12-26', to: '2027-01-31' }],
+      recipe: {
+        kind: 'get_list',
+        urls: ['https://gov.georgia.gov/executive-action/executive-orders/2026'],
+      },
+    };
+    const mtEntry: YearEndSaveEntry = {
+      entry: 'mt-county-results',
+      state: 'MT',
+      windows: [{ from: '2026-12-26', to: '2027-01-31' }],
+      recipe: {
+        kind: 'get_list',
+        delay_ms: 1500,
+        retries: 1,
+        urls: [
+          'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=01&map=CTY',
+          'https://electionresults.mt.gov/ResultsSW.aspx?type=CTYALL&cty=02&map=CTY',
+        ],
+      },
+    };
+    let mtFirstAttempts = 0;
+    const sleeps: number[] = [];
+    const fetcher = makeStubFetcher(bucket, (url) => {
+      fetchedUrls.push(url);
+      if (url.includes('cty=01') && mtFirstAttempts === 0) {
+        mtFirstAttempts += 1;
+        return { kind: 'error', status: null, reason: 'network' };
+      }
+      return { kind: 'ok', body: '<html>ok</html>', contentType: 'text/html' };
+    });
+    const ciCtx = createRunContext({
+      env: { ...TEST_ENV, isCi: true, PIPELINE_RUN_ID: 'run-ci-ga-mt' },
+      bucket,
+      fetcher,
+      log,
+      now: new Date('2026-12-31T06:13:00.000Z'),
+    });
+    const out = await runYearEndSaves(ciCtx, [gaEntry, mtEntry], {
+      states: 'all',
+      sleep: (ms) => {
+        sleeps.push(ms);
+        return Promise.resolve();
+      },
+    });
+    expect(fetchedUrls.some((u) => u.includes('gov.georgia.gov'))).toBe(false);
+    expect(sleeps).toEqual([1500, 1500]);
+    expect(failedYearEndEntries(out)).toEqual([]);
+    expect(yearEndExitCode(out)).toBe(0);
   });
 
   it('marks an entry failed and exits non-zero when followed linked files fail even if list pages save, and logs per-entry counts', async () => {
@@ -465,7 +580,18 @@ describe('year-end volatile pages & PA county election-board snapshots', () => {
       entry('ended-before', '2026-12-26', '2026-12-31'),
       entry('ended-meanwhile', '2026-12-26', '2027-01-16', ['a', 'b']),
       entry('ended-and-gone', '2027-01-05', '2027-01-31', ['a', 'gone']),
-      entry('open', '2026-12-26', '2027-02-28', ['a', 'gone']),
+      entry('open', '2026-12-26', '2027-02-28', [
+        'p1',
+        'p2',
+        'p3',
+        'p4',
+        'p5',
+        'p6',
+        'p7',
+        'p8',
+        'p9',
+        'gone',
+      ]),
       entry('not-yet', '2027-02-10', '2027-02-28'),
     ];
     const run = async (missedSince?: Date | null) => {
