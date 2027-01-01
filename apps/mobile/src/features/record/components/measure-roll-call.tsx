@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { Link } from '@/ui/components/link';
 import { PartyTallies } from '@/ui/components/party-tallies';
 import { Text } from '@/ui/components/text';
+import { VoteTags } from '@/ui/components/vote-tags';
 import type { MeasureRollCallPresentation } from '@/ui/present/present-measure';
 import { size, space } from '@/ui/tokens';
 
@@ -25,6 +26,7 @@ const SOURCE_LINE = { role: 'meta', tone: 'secondary' } as const;
 export function MeasureRollCall({
   meta,
   motion,
+  tags,
   plainWords,
   tally,
   partyTallies,
@@ -41,6 +43,7 @@ export function MeasureRollCall({
       <View style={UNDER}>
         <Text role="caption">{motion}</Text>
       </View>
+      <VoteTags tags={tags} />
       {plainWords === null ? null : (
         <View style={UNDER}>
           <Text role="body" selectable={true}>
