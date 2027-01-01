@@ -49,6 +49,7 @@ export type {
 export {
   forgetRestoreMarkCompared,
   hasComparedMark,
+  isRestoreMarkStuck,
   readRestoreMark,
   writeRestoreMark,
 } from './restore-mark.ts';

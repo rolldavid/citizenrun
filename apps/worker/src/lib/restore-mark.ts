@@ -32,8 +32,9 @@ export async function countRestoreMark(
   backups: Bucket,
   signal?: AbortSignal,
 ): Promise<boolean> {
-  const { mark, hasLists } = await readRestoreMark(db);
+  // In this order: another worker may count between the two, and the mark of the database only grows.
   const outside = await readOutside(backups, signal);
+  const { mark, hasLists } = await readRestoreMark(db);
   const isBehind = mark === null ? outside !== null && hasLists : (outside ?? 0) > mark + 1;
   if (isBehind) {
     // A backup that was put into a server that runs on brings a row that looks compared.
