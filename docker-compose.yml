@@ -41,7 +41,7 @@ services:
       retries: 30
 
   seaweedfs-init:
-    image: amazon/aws-cli:2.42.1@sha256:b0102d2269f87d8531d931c1a59e248101ace586886e6c077058d94c1c37b846
+    image: amazon/aws-cli:2.44.10@sha256:6666d51cf623c206e4539b35bcedffa80114c2440a0322bf268921e7565b8ec9
     depends_on:
       seaweedfs: { condition: service_healthy }
     environment:
