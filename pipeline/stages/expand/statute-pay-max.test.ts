@@ -364,15 +364,16 @@ describe('currentStatuteRows', () => {
     });
     const moved = { ...row, pay_max: row.pay_max === null ? null : { ...row.pay_max, quote: 'x' } };
     const current = currentStatuteRows([moved], file, 'NE');
-    // Neither the two maxima nor the three new judicial rates inherit a changed mark.
+    // Neither the two maxima, the three judicial rates, nor the unpaid school-board rule inherit a changed mark.
     expect(current.rows.map((r) => [r.key, r.grounded])).toEqual([
       ['ne-fire-protection-district-maximum', {}],
       ['ne-natural-resources-district-maximum', {}],
       ['ne-district-juvenile', {}],
       ['ne-county', {}],
       ['ne-appeals', {}],
+      ['ne-school-board-unpaid', {}],
     ]);
-    expect(current.unmarkedParts).toBe(5);
+    expect(current.unmarkedParts).toBe(6);
   });
 
   it('an entry the file no longer holds is dropped, and with no file the stored rows stand', async () => {
@@ -426,6 +427,7 @@ describe('readPayInputs', () => {
       'mt-instruction-base',
       'mt-auditor-base',
       'mt-county-attorney-full-time',
+      'mt-school-trustees-unpaid',
     ]);
     // An injected file stands in for the repository's.
     const none = await readPayInputs(ctx, 'MT', () => Promise.resolve(null));
