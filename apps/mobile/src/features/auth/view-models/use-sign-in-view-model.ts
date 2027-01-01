@@ -161,8 +161,9 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
   const finishSignIn = async (
     info: SessionInfo,
     secret: ChatsSecret | null = null,
+    isSignUp = false,
   ): Promise<void> => {
-    const started = await startSession(info, client, secret);
+    const started = await startSession(info, client, secret, isSignUp);
     if (started === 'store_failed') {
       dispatch({ type: 'providerNotice', code: 'generic', retryAfterSeconds: null });
       return;
@@ -183,7 +184,7 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
         notePasskeyUsed();
         notePasskeyOwner(outcome.value.me.id, pending.owner);
       }
-      await finishSignIn(outcome.value, pending.kind === 'passkey' ? pending.secret : null);
+      await finishSignIn(outcome.value, pending.kind === 'passkey' ? pending.secret : null, true);
       return;
     }
     if (isStateRequired(outcome.failure)) {

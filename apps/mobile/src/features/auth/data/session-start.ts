@@ -12,20 +12,23 @@ import { session } from '@/platform/session';
 
 /**
  * What every successful sign-in does (SCR-sign-in rule 7; PM-session-tokens). Nothing navigates. `secret`:
- * what the passkey they signed in with gave for their private chats.
+ * what the passkey they signed in with gave for their private chats. `isSignUp`: this page has just asked for
+ * the account itself.
  */
 export function startSession(
   info: SessionInfo,
   client: QueryClient,
   secret: ChatsSecret | null = null,
+  isSignUp = false,
 ): Promise<'started' | 'store_failed'> {
-  return duringSignIn(takeOver(info, client, secret));
+  return duringSignIn(takeOver(info, client, secret, isSignUp));
 }
 
 async function takeOver(
   info: SessionInfo,
   client: QueryClient,
   secret: ChatsSecret | null,
+  isSignUp: boolean,
 ): Promise<'started' | 'store_failed'> {
   const before = readMeFromCache(client);
   if (before !== null && before.id !== info.me.id) {
@@ -45,7 +48,8 @@ async function takeOver(
     return 'store_failed';
   }
   holdForChats(info.me.id, secret);
-  if (info.created) noteMadeHere(info.me.id);
+  // The word of the server alone makes no account new.
+  if (isSignUp && info.created) noteMadeHere(info.me.id);
   if (wasUnknown) {
     // The app never learned who was here, so what it had loaded may be theirs.
     void client.resetQueries();

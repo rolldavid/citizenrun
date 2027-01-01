@@ -119,6 +119,8 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
       const info = outcome.value;
       const { userHandle } = credential.response;
       return () => {
+        // What another one gave as it was made is used by nobody any more.
+        made?.secret?.drop();
         made = null;
         notePasskeyUsed();
         if (userHandle !== null) notePasskeyOwner(info.me.id, { rpId, userHandle });
@@ -132,7 +134,10 @@ function createPasskeyFlow(initial: PasskeyOptions): PasskeyFlow {
       return () => {
         // One that was removed may still open what was sealed to it, so its manager keeps it (D-1235).
         if (code === 'passkey_unknown') passkey.forget(rpId, credential.id);
-        if (made?.credential.id === credential.id) made = null;
+        if (made?.credential.id === credential.id) {
+          made.secret?.drop();
+          made = null;
+        }
         storage.remove('passkey.used');
         choose({ code, retryAfterSeconds: null });
       };

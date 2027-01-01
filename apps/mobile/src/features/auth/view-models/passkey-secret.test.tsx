@@ -243,6 +243,24 @@ describe('the secret of a passkey', () => {
     expect(drop).toHaveBeenCalledTimes(1);
   });
 
+  it('is dropped of one that was made here and never used, once another one signs them in', async () => {
+    chats.isOpen = true;
+    const drop = vi.spyOn(ChatsSecret.prototype, 'drop');
+    const { hook, onAttempt } = ways('sign_in');
+    act(() => {
+      hook.result.current.create();
+    });
+    await waitFor(() => {
+      expect(onAttempt).toHaveBeenCalledTimes(1);
+    });
+    const { pending } = onAttempt.mock.calls[0]?.[0] as { pending: { secret: ChatsSecret } };
+    await pressed(hook);
+    await waitFor(() => {
+      expect(onAttempt).toHaveBeenCalledWith(expect.objectContaining({ kind: 'session' }));
+    });
+    expect(drop.mock.contexts).toEqual([pending.secret]);
+  });
+
   it('is dropped where the person has left the page before the touch', async () => {
     chats.isOpen = true;
     let touch: (credential: Credential) => void = () => undefined;
