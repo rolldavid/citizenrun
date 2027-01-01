@@ -24,8 +24,9 @@ permissions:
 
 concurrency:
   group: 'ci-${{ github.ref }}'
-  # Branch pushes are never cancelled: Railway's Wait for CI reads those runs (D-134).
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # staging and production pushes are never cancelled: Railway's Wait for CI reads those runs (D-134).
+  # Superseded pull_request and main runs cancel in progress so rapid merges do not starve runners.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref_name == 'main' }}
 
 jobs:
   # What this run has to do (D-1038, D-1039, D-1041): the scope of a branch's change, whether it
@@ -40,9 +41,17 @@ jobs:
       actions: read
     outputs:
       scope: ${{ steps.plan.outputs.scope }}
+      test_scope: ${{ steps.plan.outputs.test_scope }}
       images: ${{ steps.plan.outputs.images }}
       mode: ${{ steps.plan.outputs.mode }}
       reuse: ${{ steps.plan.outputs.reuse }}
+      unit_shards: ${{ steps.plan.outputs.unit_shards }}
+      unit_count: ${{ steps.plan.outputs.unit_count }}
+      unit_projects: ${{ steps.plan.outputs.unit_projects }}
+      integration_shards: ${{ steps.plan.outputs.integration_shards }}
+      integration_count: ${{ steps.plan.outputs.integration_count }}
+      integration_projects: ${{ steps.plan.outputs.integration_projects }}
+      e2e_projects: ${{ steps.plan.outputs.e2e_projects }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,7 +98,8 @@ jobs:
       - env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           EVENT_NAME: ${{ github.event_name }}
-        run: pnpm exec tsx scripts/ci-timing/lint.ts --cache "$RUNNER_TEMP/lint-cache"
+          TEST_SCOPE: ${{ needs.plan.outputs.test_scope }}
+        run: pnpm exec tsx scripts/ci-timing/lint.ts --cache "$RUNNER_TEMP/lint-cache" --scope "$TEST_SCOPE"
       # The type-check cache (D-1038): tsc keys every file by its text, so a restored cache only
       # saves time.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -98,12 +108,17 @@ jobs:
           key: tsc-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: |
             tsc-${{ hashFiles('pnpm-lock.yaml') }}-
-      - run: pnpm exec tsx scripts/ci-timing/typecheck.ts --cache "$RUNNER_TEMP/tsc-cache"
+      - env:
+          TEST_SCOPE: ${{ needs.plan.outputs.test_scope }}
+        run: pnpm exec tsx scripts/ci-timing/typecheck.ts --cache "$RUNNER_TEMP/tsc-cache" --scope "$TEST_SCOPE"
       - run: pnpm check:gen
-      - run: pnpm check:db
-      - run: pnpm check:i18n
+      - if: needs.plan.outputs.test_scope != 'data'
+        run: pnpm check:db
+      - if: needs.plan.outputs.test_scope != 'data'
+        run: pnpm check:i18n
       - run: pnpm check:licenses
-      - run: pnpm --filter @citizenrun/mobile run doctor
+      - if: needs.plan.outputs.test_scope != 'data'
+        run: pnpm --filter @citizenrun/mobile run doctor
       - run: pnpm exec tsx scripts/check-workflows.ts
       - run: pnpm exec tsx scripts/check-kept-hooks.ts
 
@@ -119,7 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: ${{ fromJSON(needs.plan.outputs.unit_shards) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -127,7 +142,15 @@ jobs:
           CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
           CI_TIMING_SUITE: unit
           SHARD: ${{ matrix.shard }}
-        run: pnpm test --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/4" --passWithNoTests
+          UNIT_COUNT: ${{ needs.plan.outputs.unit_count }}
+          UNIT_PROJECTS: ${{ needs.plan.outputs.unit_projects }}
+        run: |
+          if [ -n "$UNIT_PROJECTS" ]; then
+            # shellcheck disable=SC2086
+            pnpm exec vitest run $UNIT_PROJECTS --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/$UNIT_COUNT" --passWithNoTests
+          else
+            pnpm test --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/$UNIT_COUNT" --passWithNoTests
+          fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -148,7 +171,14 @@ jobs:
       - env:
           CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
           CI_TIMING_SUITE: unit
-        run: pnpm test --config scripts/ci-timing/vitest.shard.config.ts
+          UNIT_PROJECTS: ${{ needs.plan.outputs.unit_projects }}
+        run: |
+          if [ -n "$UNIT_PROJECTS" ]; then
+            # shellcheck disable=SC2086
+            pnpm exec vitest run $UNIT_PROJECTS --config scripts/ci-timing/vitest.shard.config.ts
+          else
+            pnpm test --config scripts/ci-timing/vitest.shard.config.ts
+          fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -181,7 +211,8 @@ jobs:
           REUSE_RUN: ${{ needs.plan.outputs.reuse }}
           SHARDS_RESULT: ${{ needs.unit-shard.result }}
           FULL_RESULT: ${{ needs.unit-full.result }}
-        run: node scripts/ci-timing/aggregate.ts --suite unit --count 4 --dir "$RUNNER_TEMP/ci-timing"
+          UNIT_COUNT: ${{ needs.plan.outputs.unit_count }}
+        run: node scripts/ci-timing/aggregate.ts --suite unit --count "$UNIT_COUNT" --dir "$RUNNER_TEMP/ci-timing"
 
   # The integration suite in three shards, each job with its own PostGIS and object store
   # services, so every shard has an isolated database server and buckets (D-1038).
@@ -194,7 +225,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.plan.outputs.integration_shards) }}
     services:
       postgres:
         image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
@@ -225,7 +256,15 @@ jobs:
           CI_TIMING_SUITE: integration
           NODE_OPTIONS: --max-old-space-size=7168
           SHARD: ${{ matrix.shard }}
-        run: pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/3" --passWithNoTests
+          INTEGRATION_COUNT: ${{ needs.plan.outputs.integration_count }}
+          INTEGRATION_PROJECTS: ${{ needs.plan.outputs.integration_projects }}
+        run: |
+          if [ -n "$INTEGRATION_PROJECTS" ]; then
+            # shellcheck disable=SC2086
+            pnpm exec vitest run $INTEGRATION_PROJECTS --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/$INTEGRATION_COUNT" --passWithNoTests
+          else
+            pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts --shard="$SHARD/$INTEGRATION_COUNT" --passWithNoTests
+          fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -269,7 +308,14 @@ jobs:
           CI_TIMING_OUT: ${{ runner.temp }}/ci-timing
           CI_TIMING_SUITE: integration
           NODE_OPTIONS: --max-old-space-size=7168
-        run: pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts
+          INTEGRATION_PROJECTS: ${{ needs.plan.outputs.integration_projects }}
+        run: |
+          if [ -n "$INTEGRATION_PROJECTS" ]; then
+            # shellcheck disable=SC2086
+            pnpm exec vitest run $INTEGRATION_PROJECTS --config scripts/ci-timing/vitest.shard.config.ts
+          else
+            pnpm test:integration --config scripts/ci-timing/vitest.shard.config.ts
+          fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -302,7 +348,8 @@ jobs:
           REUSE_RUN: ${{ needs.plan.outputs.reuse }}
           SHARDS_RESULT: ${{ needs.integration-shard.result }}
           FULL_RESULT: ${{ needs.integration-full.result }}
-        run: node scripts/ci-timing/aggregate.ts --suite integration --count 3 --dir "$RUNNER_TEMP/ci-timing"
+          INTEGRATION_COUNT: ${{ needs.plan.outputs.integration_count }}
+        run: node scripts/ci-timing/aggregate.ts --suite integration --count "$INTEGRATION_COUNT" --dir "$RUNNER_TEMP/ci-timing"
 
   # web and e2e reach only the app; a branch change outside it skips them (D-1039).
   web:
@@ -502,7 +549,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [phone-light, phone-dark, desktop-light, desktop-dark, chats-open, chats-private]
+        project: ${{ fromJSON(needs.plan.outputs.e2e_projects) }}
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     services:
       postgres:
