@@ -2,7 +2,7 @@
  * The day the newest texts take effect. A document whose front matter says `version: current` has
  * this date; one that stays as it was when others change is given its own date there and below.
  */
-export const LEGAL_DATE = '2027-01-02';
+export const LEGAL_DATE = '2027-01-03';
 
 /**
  * The current version of each agreement, the date its document took effect (L-age-consent, D-464).
