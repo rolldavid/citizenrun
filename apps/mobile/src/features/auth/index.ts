@@ -1,6 +1,8 @@
 export { useReauth } from './view-models/use-reauth';
 export type { Reauth } from './view-models/use-reauth';
 export { useWaysIn } from './view-models/use-ways-in';
+export { createChatsWindow } from './view-models/chats-window';
+export type { ChatsTouch, ChatsWindow } from './view-models/chats-window';
 export { useNeedsEmail } from './view-models/use-needs-email';
 export type { WayChange, WaysIn } from './view-models/use-ways-in';
 export { useEmailCodeFlow } from './view-models/use-email-code-flow';
