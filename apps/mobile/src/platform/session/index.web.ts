@@ -3,6 +3,7 @@ import type { ErrorCode } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
+import { forgetOwnList, keepOwnListOf } from '@/lib/own-list-note';
 import {
   hasOnlyLooked,
   hasRunOut,
@@ -135,9 +136,16 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
   } catch {
     // dropped
   }
+  const isGone = reason === 'account_deleted' || reason === 'account_minor';
+  try {
+    // A session that somebody else has closed leaves it: it is what tells of that at the next sign-in.
+    if (isOurs && (isGone || reason === 'logout' || reason === 'logout_all')) forgetOwnList();
+  } catch {
+    // dropped
+  }
   // The private chats stay sealed for the same person, and go with their account. After the other tabs
   // have been told: one that takes the chats over sees that the session is not its own any more.
-  letGo(here, reason === 'account_deleted' || reason === 'account_minor');
+  letGo(here, isGone);
   try {
     queryClient.clear();
   } catch {
@@ -160,6 +168,7 @@ function adopt({ person }: { person?: SessionPerson }): Promise<void> {
     storage.announceSession(person ?? null, isSamePerson);
     // Those of anybody else have only run out: who is here now is known by the sign-in, not by a later Me.
     noteSignedIn(person?.id ?? null);
+    if (person !== undefined) keepOwnListOf(person.id).catch(() => undefined);
   } catch {
     // dropped: the cookie is set
   }
@@ -223,6 +232,7 @@ function removePrivateChats(): void {
   const person = whoIsHere();
   if (person === null || storage.isSessionElsewhere()) return;
   closePrivateChats();
+  forgetOwnList();
   storage.announceSession(
     sessionPerson() ?? { id: person, signedInAt: signedInAt() ?? new Date().toISOString() },
   );

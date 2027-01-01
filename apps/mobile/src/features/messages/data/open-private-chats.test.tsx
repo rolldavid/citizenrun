@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
 import type { OpenChats, PrivateChats } from '@/lib/protected-chats';
+import { forgetOwnList, isAnotherList, noteOwnList } from '@/lib/own-list-note';
 import { hasWaiting } from '@/lib/private-chats-note';
 import { liveRooms } from '@/lib/realtime/live-rooms';
 import { liveThread } from '@/lib/realtime/live-thread';
@@ -240,6 +241,57 @@ describe('opening the private chats', () => {
       expect(stub.requests.some(({ path }) => path === '/v1/chat-devices/reset')).toBe(true);
     });
     expect(privateCoreFake.opened).toEqual([FIXTURE_USER_ID]);
+  });
+
+  describe('which list of devices this browser knew', () => {
+    const known = () => storage.get('privateChats.ownList');
+    const isKnown = (starts: string): Promise<boolean> =>
+      isAnotherList({ account: FIXTURE_USER_ID, starts }).then((isOther) => !isOther);
+    beforeEach(forgetOwnList);
+
+    it('says once that the chats were started fresh, where another list stands in its place', async () => {
+      await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list-of-before' });
+      answer(devices(['another-list', 'an-entry']));
+      openPrivateChats(FIXTURE_USER_ID);
+      const open = await opened();
+      expect(open).toMatchObject({ place: 'elsewhere' });
+      expect(open.startedFresh).not.toBeNull();
+      open.startedFresh?.onTold();
+      const after = await opened();
+      expect(after).toMatchObject({ place: 'elsewhere', startedFresh: null });
+      await vi.waitFor(async () => {
+        expect(await isKnown('another-list')).toBe(true);
+      });
+      openPrivateChats(FIXTURE_USER_ID);
+      expect((await opened()).startedFresh).toBeNull();
+    });
+
+    it('says nothing of it where the list is the same, or none was known', async () => {
+      answer(devices(['the-list', 'a-new-device']));
+      openPrivateChats(FIXTURE_USER_ID);
+      expect((await opened()).startedFresh).toBeNull();
+      await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list' });
+      openPrivateChats(FIXTURE_USER_ID);
+      expect((await opened()).startedFresh).toBeNull();
+    });
+
+    it('notes a fresh start of its own before it is sent, and the one before as well until it stands', async () => {
+      await noteOwnList({ account: FIXTURE_USER_ID, starts: 'the-list-of-before' });
+      answer(devices(['the-list-of-before']));
+      openPrivateChats(FIXTURE_USER_ID);
+      const { chats } = await opened();
+      await chats.startFresh(null);
+      const reset = () =>
+        stub.requests.find(({ path }) => path === '/v1/chat-devices/reset')?.body as
+          { entry: string } | undefined;
+      await vi.waitFor(() => {
+        expect(reset()).toBeDefined();
+      });
+      // The stub knows no answer to it, as if it was lost.
+      expect(known()?.lists).toHaveLength(2);
+      expect(await isKnown(reset()?.entry ?? '')).toBe(true);
+      expect(await isKnown('the-list-of-before')).toBe(true);
+    });
   });
 
   it('reports somebody from a browser without them, and blocks as well', async () => {

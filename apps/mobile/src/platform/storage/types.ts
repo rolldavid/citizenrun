@@ -84,6 +84,10 @@ export type SaidYes = {
   keysSince?: number;
 };
 
+/** Somebody's own list of devices, as hashes with a value of this browser in them (lib/own-list-note.ts):
+ *  whose it is, and which one it was. */
+export type OwnListNote = { salt: string; of: string; lists: readonly string[] };
+
 /** The two things the app reminds of above the list of chats. */
 export type ReminderKind = 'chats' | 'email';
 
@@ -128,6 +132,7 @@ export type StorageEntries = {
   'appBar.closedAt': string; // ISO instant
   'privateChats.listSeen': string; // user data; when other devices were named for the account, as last told here, an ISO instant
   [key: `privateChats:of:${string}`]: PrivateChatsNote; // the suffix is a person's id
+  'privateChats.ownList': OwnListNote; // which list of devices this browser knew; goes as its person logs out
   'privateChats.places': PlacesNote; // what somebody has said and was told of their other places
   'reminders.seen': RemindersSeen; // whose reminders were closed, how often and when
   'passkey.used': true; // a passkey has signed somebody in here, so the button asks for one at once

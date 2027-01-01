@@ -80,7 +80,8 @@ export const sealed = {
     arriving: 'Getting your chats',
     replaced: "Your chats can't be updated right now.",
     twoLists: 'Some people may not be able to write to you.',
-    wasReplaced: 'Somebody else may have had access to your account.',
+    wasReplaced:
+      "Your private chats were started fresh. If that wasn't you, check how you sign in.",
     account: 'Open Account',
     missing: 'Some of your messages may be missing.',
     signOut: 'Log out',
