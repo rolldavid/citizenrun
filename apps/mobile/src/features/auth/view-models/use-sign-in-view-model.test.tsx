@@ -727,21 +727,10 @@ describe('useSignInViewModel', () => {
     expect(requests('/v1/')).toEqual([]);
   });
 
-  it.each([true, false])('asks whether a discussion can be joined: %s', async (rooms) => {
-    const open = { rooms, dms: true };
-    stub.use([
-      { method: 'GET', path: '/v1/landing', reply: json(200, { offices: [], strip: [], open }) },
-    ]);
+  it('asks for nothing where the address of a discussion led here', () => {
     const first = render('/chats/discussion/office-one');
     expect(first.result.current.reason).toBe('discussion');
-    // Nothing is promised before the answer is here.
-    expect(first.result.current.joinsOpen).toBeNull();
-    await waitFor(() => {
-      expect(first.result.current.joinsOpen).toBe(rooms);
-    });
-    first.unmount();
-    // The next time it is known at once.
-    expect(render('/chats/discussion/office-one').result.current.joinsOpen).toBe(rooms);
+    expect(requests('/v1/')).toEqual([]);
   });
 
   it('knows the press on Discuss that led here', () => {

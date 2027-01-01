@@ -14,6 +14,7 @@ import type {
 import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts';
 import { manhattanQuota } from './nyc-precincts.ts';
 import {
+  AZ_MAP,
   completeStatePrecinctMap,
   FL_BROWARD_MAP,
   ID_MAP,
@@ -21,6 +22,7 @@ import {
   KS_SEDGWICK_MAP,
   MI_MAP,
   MT_MAP,
+  NJ_MAP,
   OH_MAP,
   parseStatePrecinctKey,
 } from '../../sources/precinct-keys.ts';
@@ -317,6 +319,34 @@ export async function partyCommittees(input: {
       KS_SEDGWICK_MAP.counties.some((c) => !vtd.allActualCounties.has(c)))
   )
     throw Error('Unverified Kansas precinct map');
+  if (
+    state === 'AZ' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(AZ_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${AZ_MAP.stateFips}`)) ||
+      !completeStatePrecinctMap(
+        { state: AZ_MAP.state, expectedCount: AZ_MAP.count, expectedCounties: AZ_MAP.counties },
+        vtd.districts,
+      ) ||
+      vtd.allActualCounties.size !== AZ_MAP.counties)
+  )
+    throw Error('Unverified Arizona precinct map');
+  if (
+    state === 'NJ' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(NJ_MAP.prefix)) &&
+    (!precinctState ||
+      !completeStatePrecinctMap(
+        {
+          state: NJ_MAP.state,
+          expectedCount: NJ_MAP.count,
+          expectedCounties: NJ_MAP.expectedCounties,
+          counties: NJ_MAP.counties,
+        },
+        vtd.districts.filter((d) => d.source_key.startsWith(NJ_MAP.prefix)),
+      ) ||
+      NJ_MAP.counties.some((c) => !vtd.allActualCounties.has(c)))
+  )
+    throw Error('Unverified New Jersey precinct map');
   if (vtd !== null && precinctState) {
     const currentByCounty = new Set<string>();
     const legacyByCounty = new Set<string>();

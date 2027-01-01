@@ -94,13 +94,13 @@ describe('FinishedActionSlot', () => {
   it('says what was done, by name', async () => {
     expect(screen.queryByTestId(DONE)).toBeNull();
     end(RUN);
-    await said(DONE, `Run plan started for ${OFFICE.title}. Only you can see it.`);
+    await said(DONE, `Run plan started for ${OFFICE.title}.`);
     end({ kind: 'follow_office', ...AT });
     await said(DONE, `You follow ${OFFICE.title}.`);
     end({ kind: 'bookmark_office', ...AT });
     await said(DONE, 'Saved to your bookmarks.');
     end({ kind: 'like_issue', issueId: 'schools' });
-    await said(DONE, 'Issue saved. Its offices come first now.');
+    await said(DONE, 'Issue saved.');
   });
 
   it('waits for a name that is still being read, and says it plainly where it cannot be read', async () => {
@@ -119,7 +119,7 @@ describe('FinishedActionSlot', () => {
       },
     ]);
     end(RUN);
-    await said(DONE, 'Run plan started. Only you can see it.');
+    await said(DONE, 'Run plan started.');
   });
 
   it('says what did not finish, and why', async () => {

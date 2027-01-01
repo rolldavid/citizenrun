@@ -69,7 +69,7 @@ export const STATES = {
   // A run of the viewer's own: the line says who can see it, and the row opens its run plan.
   runningPrivate: {
     ...RUNNING,
-    line: 'Only you can see this',
+    line: 'Private',
     deadline: 'Closes Sat, Dec 5',
     testID: 'gallery.office-row-running-private',
   },
@@ -99,7 +99,7 @@ export const STATES = {
     illustration: 'water-district-board',
     title:
       'Fixture Regional Water Quality Control and Groundwater Management District Board of Directors, Seat 4, Lower Basin Ridge',
-    line: 'Only you can see this',
+    line: 'Private',
     href: '/office/fixture-water-quality-district-seat-4/run',
     testID: 'gallery.office-row-running-long-title',
   },

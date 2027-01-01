@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DevicesPart } from '@/features/sealed';
+import { PlacesPart } from '@/features/sealed';
 import { SettingsFrame } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsPrivateChatsViewModel } from '@/features/settings/view-models/settings-private-chats.types';
@@ -16,12 +16,12 @@ export function SettingsPrivateChatsScreenView({
   return (
     <SettingsFrame
       state={vm}
-      title={t('settings:row.devices')}
+      title={t('settings:row.privateChats')}
       parentHref="/settings"
       firstGroup={null}
       testID="settings.private-chats"
     >
-      {(data, stale) => <DevicesPart data={data} stale={stale} />}
+      {(data, stale) => <PlacesPart data={data} stale={stale} />}
     </SettingsFrame>
   );
 }

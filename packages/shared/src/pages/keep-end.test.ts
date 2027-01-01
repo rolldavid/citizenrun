@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { keepEnd, keepSmall, PHONE_END } from './keep-end';
+import { keepEnd, keepSmall, PHONE_END } from './keep-end.ts';
 
 describe('keepEnd', () => {
   it('keeps the last two words together and changes nothing else', () => {

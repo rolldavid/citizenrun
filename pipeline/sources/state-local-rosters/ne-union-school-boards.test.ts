@@ -57,16 +57,18 @@ describe('az-yuma-school-boards and ne-union-school-boards', () => {
     const sau48Spec = requireBoard('census:109009');
     const multiHtml = `
       <h2>Campton School Board</h2>
-      <p>Ada Example - Chair 202 8</p>
+      <p>Alice Example - Chair 202 8</p>
       <p>Old Member - 2025</p>
       <h2>Ellsworth School Board</h2>
-      <p>Bo Otherboard - 2029</p>
+      <p>Bob Otherboard - 2029</p>
     `;
     const campton = parseNeUnionSchoolBoardHtml(multiHtml, sau48Spec, {
       sourceUrl: sau48Spec.url,
       readOn: '2026-12-30',
     });
-    expect(campton.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([['Ada Example', '2028']]);
+    expect(campton.rows.map((r) => [r.holder?.full, r.termEnd])).toEqual([
+      ['Alice Example', '2028'],
+    ]);
 
     const derbySpec = requireBoard('census:118933');
     const archiveHtml = `
@@ -95,14 +97,14 @@ describe('az-yuma-school-boards and ne-union-school-boards', () => {
 
     const johnStarkSpec = requireBoard('census:181193');
     const sentenceHtml = `
-      <p>Board members: Chair Fran Cedar, Vice Chair Gale Pine, and Hannah Oak. Student representatives: Iris Student.</p>
+      <p>Board members: Chair Frank Cedar, Vice Chair Gale Pine, and Hannah Oak. Student representatives: Iris Student.</p>
     `;
     const johnStark = parseNeUnionSchoolBoardHtml(sentenceHtml, johnStarkSpec, {
       sourceUrl: johnStarkSpec.url,
       readOn: '2026-12-30',
     });
     expect(johnStark.rows.map((r) => r.holder?.full)).toEqual([
-      'Fran Cedar',
+      'Frank Cedar',
       'Gale Pine',
       'Hannah Oak',
     ]);
@@ -126,5 +128,51 @@ describe('az-yuma-school-boards and ne-union-school-boards', () => {
       ['Regional School Unit 22', 'Newburgh', 'Jude Maple'],
       ['Regional School Unit 22', 'Newburgh', 'Kira Elm'],
     ]);
+  });
+
+  it('rejects menu words and extra reject tokens while keeping real names with non-strict lexicon matching, and drops overflowing boards', () => {
+    const sad29Spec = NE_UNION_SCHOOL_BOARDS.find((b) => b.unitKey === 'census:179711');
+    if (sad29Spec === undefined) throw new Error('missing SAD 29 spec');
+
+    const sad29Html = `
+      <div>Popular Links</div>
+      <div>Food Services</div>
+      <div>Board Session</div>
+      <div>Report Card</div>
+      <div>Quick Reference</div>
+      <div>Bargaining Negotiations</div>
+      <div>Calendar Events</div>
+      <div>Alice Uncommon</div>
+      <div>J. Uncommon</div>
+      <div>Uncommon Robert Local</div>
+      <div>Rareword Smith</div>
+      <div>Rareword Otherword</div>
+    `;
+    const parsed = parseNeUnionSchoolBoardHtml(sad29Html, sad29Spec, {
+      sourceUrl: sad29Spec.url,
+      readOn: '2026-12-31',
+    });
+    expect(parsed.rows.map((r) => r.holder?.full)).toEqual([
+      'Alice Uncommon',
+      'J. Uncommon',
+      'Uncommon Robert Local',
+      'Rareword Smith',
+    ]);
+
+    // When more candidate rows survive than spec.seatsSeen, hold the whole board empty.
+    const smallSpec = NE_UNION_SCHOOL_BOARDS.find((b) => b.unitKey === 'census:188404');
+    if (smallSpec === undefined) throw new Error('missing Clarksville spec');
+    expect(smallSpec.seatsSeen).toBe(3);
+    const overflowHtml = `
+      <p>Alice Smith</p>
+      <p>Robert Jones</p>
+      <p>Carol Brown</p>
+      <p>David Taylor</p>
+    `;
+    const overflowed = parseNeUnionSchoolBoardHtml(overflowHtml, smallSpec, {
+      sourceUrl: smallSpec.url,
+      readOn: '2026-12-31',
+    });
+    expect(overflowed.rows).toEqual([]);
   });
 });

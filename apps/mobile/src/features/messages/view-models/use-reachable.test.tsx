@@ -3,10 +3,16 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { noteOpen, noteSettled, noteWaiting } from '@/lib/private-chats-note';
-import { heldPrivately, privateChatsNow, showPrivateChats } from '@/lib/protected-chats';
+import {
+  heldPrivately,
+  privateChatsNow,
+  showFailed,
+  showPrivateChats,
+} from '@/lib/protected-chats';
 import { endSession, nameSession } from '@/lib/session-generation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
+import { privateChats } from '@/test/private-chats';
 import { linksFake } from '@/test/platform/links';
 import { authFake } from '@/test/platform/auth';
 import { storageFake } from '@/test/platform/storage';
@@ -67,6 +73,44 @@ it('opens them on any page while a text waits here, also where all else is settl
   linksFake.beQuiet();
   await wait(5_000);
   expect(openPrivateChats).toHaveBeenCalledExactlyOnceWith(said.id, false);
+});
+
+it('tries again after an opening that failed, ever more seldom, and stops once they are open', async () => {
+  openPrivateChats.mockImplementation(() => {
+    showFailed(() => undefined);
+  });
+  renderHook(() => {
+    useReachable(meWith(true));
+  });
+  linksFake.beQuiet();
+  await wait(1_000);
+  expect(openPrivateChats).toHaveBeenCalledTimes(1);
+  expect(privateChatsNow().status).toBe('closed');
+  await wait(10_000);
+  expect(openPrivateChats).toHaveBeenCalledTimes(2);
+  await wait(10_000);
+  expect(openPrivateChats).toHaveBeenCalledTimes(2);
+  openPrivateChats.mockImplementation(() => {
+    showPrivateChats({ status: 'open', open: privateChats(said.id) });
+  });
+  await wait(10_000);
+  expect(openPrivateChats).toHaveBeenCalledTimes(3);
+  await wait(3_600_000);
+  expect(openPrivateChats).toHaveBeenCalledTimes(3);
+});
+
+it('tries nothing again once the page is gone', async () => {
+  openPrivateChats.mockImplementation(() => {
+    showFailed(() => undefined);
+  });
+  const { unmount } = renderHook(() => {
+    useReachable(meWith(true));
+  });
+  linksFake.beQuiet();
+  await wait(1_000);
+  unmount();
+  await wait(3_600_000);
+  expect(openPrivateChats).toHaveBeenCalledTimes(1);
 });
 
 const nothing = (): void => undefined;

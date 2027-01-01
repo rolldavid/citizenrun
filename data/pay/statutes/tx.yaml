@@ -173,3 +173,23 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Figure 34, first service tier only. The current § 46.002(1) list is effective until January 1, 2029. See https://tcss.legis.texas.gov/resources/GV/htm/GV.46.htm'
+  - key: tx-hospital-district-directors-unpaid
+    office_types: ['hospital-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: ['40 - HOSPITALS']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.286.htm
+      quote: 'Directors and officers serve without compensation but may be reimbursed for actual expenses incurred in the performance of official duties.'
+      citation: 'Tex. Health & Safety Code § 286.050(a)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Texas general-law hospital district directors serve without compensation; reimbursement of actual official expenses applies.'

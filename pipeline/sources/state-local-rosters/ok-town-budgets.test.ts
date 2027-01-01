@@ -5,6 +5,7 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS,
   OK_MUNICIPAL_ELECTION_TERM_END,
   OK_OPA_BUDGET_NOTICES,
   OK_OPA_LEGALS_URL,
@@ -18,6 +19,7 @@ import {
   extractOpaPaperIds,
   formatOpaSearchDate,
   inferOkTownFromBudgetSheetText,
+  mergeOkSaiTownBudgetRows,
   normalizeOkCountyName,
   okBudgetMembersToDirectoryRows,
   parseOkBudgetFilingText,
@@ -27,6 +29,7 @@ import {
   parseOpaLegalsSearchResultsHtml,
   readOkOpaBudgetNotices,
   readOkSaiTownBudgets,
+  selectOkSaiTownBudgetsBatch,
   stripOkContactPii,
 } from './ok-town-budgets.ts';
 import { rowCarriesContact } from './types.ts';
@@ -438,5 +441,124 @@ describe('Oklahoma State Auditor FY 2027 town budget filings and OPA legal notic
         ['Redbud town', 'Jordan Rivera'],
       ]);
     }
+  });
+
+  it('rotates OK SAI town budgets at 25/night, skips already-read PDFs, and preserves stored rows', async () => {
+    expect(DEFAULT_OK_SAI_TOWN_BUDGETS_MAX_REPORTS).toBe(25);
+
+    const entries60 = Array.from({ length: 60 }, (_, idx) => ({
+      county: 'Dewey',
+      townName: `Town ${String(idx).padStart(2, '0')} town`,
+      unitKind: 'town' as const,
+      fiscalYear: 2027,
+      pdfUrl: `https://www.sai.ok.gov/Search%20Reports/database/Dewey-%20Town${String(idx).padStart(2, '0')}%2C%20Town%20of%20FY27.pdf`,
+    }));
+
+    const day0 = selectOkSaiTownBudgetsBatch(entries60, { today: '1970-01-01' });
+    const day1 = selectOkSaiTownBudgetsBatch(entries60, { today: '1970-01-02' });
+    const day2 = selectOkSaiTownBudgetsBatch(entries60, { today: '1970-01-03' });
+    expect(day0.batch).toHaveLength(25);
+    expect(day0.batch.map((e) => e.townName)).toEqual(
+      entries60.slice(0, 25).map((e) => e.townName),
+    );
+    expect(day1.batch.map((e) => e.townName)).toEqual(
+      entries60.slice(25, 50).map((e) => e.townName),
+    );
+    expect(day2.batch.map((e) => e.townName)).toEqual([
+      ...entries60.slice(50, 60).map((e) => e.townName),
+      ...entries60.slice(0, 15).map((e) => e.townName),
+    ]);
+
+    const pdfA = await buildSyntheticPdf([
+      'Town of Alpha, Oklahoma FY 2027 Budget',
+      'CERTIFICATE - GOVERNING BOARD',
+      '/s/ Alice Prairie',
+      'Chairman of Board',
+      '/s/ Brian Redbud',
+      'Member',
+    ]);
+    const pdfB = await buildSyntheticPdf([
+      'Town of Beta, Oklahoma FY 2027 Budget',
+      'CERTIFICATE - GOVERNING BOARD',
+      '/s/ Carol Cedar',
+      'Chairman of Board',
+      '/s/ David Pecan',
+      'Member',
+    ]);
+    const urlA =
+      'https://www.sai.ok.gov/Search%20Reports/database/Dewey-%20Alpha%2C%20Town%20of%20FY27.pdf';
+    const urlB =
+      'https://www.sai.ok.gov/Search%20Reports/database/Dewey-%20Beta%2C%20Town%20of%20FY27.pdf';
+    const indexHtml = `<html><body><a href="${urlA}">Alpha</a><a href="${urlB}">Beta</a></body></html>`;
+
+    const fetched: string[] = [];
+    const baseFetcher = makeStreamingFetcher(
+      new Map<string, Buffer | Uint8Array | string>([
+        [`${OK_SAI_BUDGET_INDEX_URL}&pg=1`, indexHtml],
+        [`${OK_SAI_BUDGET_INDEX_URL}&pg=2`, '<html><body></body></html>'],
+        [urlA, pdfA],
+        [urlB, pdfB],
+      ]),
+    );
+    const fetcher: Fetcher = {
+      ...baseFetcher,
+      stream(req, consume) {
+        fetched.push(req.url);
+        return baseFetcher.stream(req, consume);
+      },
+    };
+
+    // Night 1: maxReports=1 reads only Alpha.
+    const ctx1 = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher,
+      now: new Date('1970-01-01T12:00:00Z'),
+    });
+    const readUrls1: string[] = [];
+    const night1 = await readOkSaiTownBudgets(ctx1, {
+      maxReports: 1,
+      onReportRead: (u) => readUrls1.push(u),
+    });
+    expect(readUrls1).toEqual([urlA]);
+    expect(fetched.filter((u) => u.endsWith('.pdf'))).toEqual([urlA]);
+    expect(night1.kind).toBe('ok');
+    const rows1 = night1.kind === 'ok' ? night1.rows : [];
+    expect(rows1.map((r) => r.holder?.full).sort()).toEqual(['Alice Prairie', 'Brian Redbud']);
+
+    // Night 2: skips urlA without fetching it, reads urlB, and merges both towns.
+    fetched.length = 0;
+    const ctx2 = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher,
+      now: new Date('1970-01-02T12:00:00Z'),
+    });
+    const night2 = await readOkSaiTownBudgets(ctx2, {
+      maxReports: 1,
+      priorRows: rows1,
+    });
+    expect(fetched.filter((u) => u.endsWith('.pdf'))).toEqual([urlB]);
+    expect(night2.kind).toBe('ok');
+    const rows2 = night2.kind === 'ok' ? night2.rows : [];
+    expect(rows2.map((r) => r.holder?.full).sort()).toEqual([
+      'Alice Prairie',
+      'Brian Redbud',
+      'Carol Cedar',
+      'David Pecan',
+    ]);
+
+    // Night 3: all URLs already read -> 0 PDF fetches and still returns `ok` preserving all rows!
+    fetched.length = 0;
+    const ctx3 = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher,
+      now: new Date('1970-01-03T12:00:00Z'),
+    });
+    const night3 = await readOkSaiTownBudgets(ctx3, {
+      maxReports: 1,
+      skipReportUrls: new Set([urlA, urlB]),
+    });
+    expect(fetched.filter((u) => u.endsWith('.pdf'))).toEqual([]);
+    expect(night3.kind).toBe('ok');
+    expect(mergeOkSaiTownBudgetRows(rows2, [])).toHaveLength(4);
   });
 });

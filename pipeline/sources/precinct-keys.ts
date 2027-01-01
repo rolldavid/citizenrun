@@ -119,6 +119,72 @@ export const KS_SEDGWICK_MAP = {
   counties: ['20173'] as const,
 } as const;
 
+/** Arizona 15 valid county GEOIDs (includes even-numbered 04012 La Paz County). */
+const AZ_COUNTY_GEOIDS: ReadonlySet<string> = new Set([
+  '04001',
+  '04003',
+  '04005',
+  '04007',
+  '04009',
+  '04011',
+  '04012',
+  '04013',
+  '04015',
+  '04017',
+  '04019',
+  '04021',
+  '04023',
+  '04025',
+  '04027',
+]);
+
+/** Arizona has 15 counties across all five ballot-recognized parties in its template. */
+export const AZ_MAP = {
+  state: 'AZ',
+  stateFips: '04',
+  prefix: 'precinct:AZ:',
+  dataset: 'az-nyt-2024-precincts',
+  edition: '2024-11-05',
+  mapYear: 2024,
+  count: 1694,
+  counties: 15,
+  parties: ['democratic', 'green', 'libertarian', 'no_labels', 'republican'] as const,
+} as const;
+
+/** New Jersey 2024 compilation covering the 20 counties outside Sussex County (`34037`). */
+export const NJ_MAP = {
+  state: 'NJ',
+  stateFips: '34',
+  prefix: 'precinct:NJ:',
+  dataset: 'nj-nyt-2024-precincts',
+  edition: '2024-11-05',
+  mapYear: 2024,
+  count: 6266,
+  expectedCounties: 20,
+  counties: [
+    '34001',
+    '34003',
+    '34005',
+    '34007',
+    '34009',
+    '34011',
+    '34013',
+    '34015',
+    '34017',
+    '34019',
+    '34021',
+    '34023',
+    '34025',
+    '34027',
+    '34029',
+    '34031',
+    '34033',
+    '34035',
+    '34039',
+    '34041',
+  ] as const,
+} as const;
+
 export type ParsedStatePrecinctKey = {
   readonly state: string;
   readonly county: string;
@@ -202,6 +268,26 @@ export function kansasPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'KS', county, code };
 }
 
+/** Validates an Arizona 2024 precinct key `precinct:AZ:04<county3>:<safeCode>` (15 counties including 04012 La Paz). */
+export function arizonaPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:AZ:(04\d{3}):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, code] = match;
+  if (!county || !code || !AZ_COUNTY_GEOIDS.has(county)) return null;
+  return { state: 'AZ', county, code };
+}
+
+/** Validates a New Jersey 2024 precinct key `precinct:NJ:34<county3>:<safeCode>` (21 counties, odd FIPS `001`–`041`). */
+export function newJerseyPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:NJ:(34(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 41 || num % 2 !== 1) return null;
+  return { state: 'NJ', county, code };
+}
+
 /**
  * Normalizes a raw precinct label or identifier into a safe key code segment matching
  * `SAFE_PRECINCT_CODE` (replacing whitespace and punctuation with `_`), returning null if empty.
@@ -246,6 +332,12 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   }
   if (state === 'KS') {
     return kansasPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'AZ') {
+    return arizonaPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'NJ') {
+    return newJerseyPrecinct(key) !== null ? key : null;
   }
   return key;
 }
@@ -299,6 +391,12 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'KS') {
     return kansasPrecinct(key);
+  }
+  if (state === 'AZ') {
+    return arizonaPrecinct(key);
+  }
+  if (state === 'NJ') {
+    return newJerseyPrecinct(key);
   }
   const stateFips = STATE_FIPS_BY_CODE.get(state);
   if (stateFips === undefined) return null;

@@ -203,6 +203,12 @@ const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string,
       pay_max: null,
       citation: 'Tex. Educ. Code sec. 11.061(d)',
     },
+    'tx-hospital-district-directors-unpaid': {
+      office_types: ['hospital-district-board'],
+      pay: NONE,
+      pay_max: null,
+      citation: 'Tex. Health & Safety Code § 286.050(a)',
+    },
   },
   LA: {
     'school-board-member-compensation-maximum': {

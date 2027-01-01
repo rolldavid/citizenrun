@@ -14,6 +14,7 @@ import {
   inboxRouteInputFor,
   pagedStatus,
   withAsking,
+  withAskingNear,
   sharingRef,
   userEntryFor,
 } from './inbox.build';
@@ -167,8 +168,24 @@ describe('withAsking', () => {
     expect(withAsking(chats, [], false)).toBe(chats);
   });
 
-  it('waits for the older chats around it before it is shown among them', () => {
-    expect(idsOf(withAsking(chats, [at(3, 14), at(4, 11)], true))).toEqual([1, 3, 2].map(id));
+  const many = Array.from({ length: 25 }, (_, n) => at(100 + n, 23));
+  const asks = (n: number, hour: number): ChatEntry => ({ ...at(n, hour), asks: true });
+
+  it('stands on the first page, however long ago somebody asked', () => {
+    const rows = idsOf(withAsking(many, [asks(3, 11), asks(4, 12)], true));
+    expect(rows).toHaveLength(27);
+    expect(rows.slice(17, 21)).toEqual([117, 4, 3, 118].map(id));
+    // With the private texts in it the list is sorted once more, and nothing moves.
+    expect(idsOf(withAskingNear(withAsking(many, [asks(3, 11), asks(4, 12)], true)))).toEqual(rows);
+  });
+
+  it('leaves half of the first page to the chats, and the rest who ask to their time', () => {
+    const asking = Array.from({ length: 12 }, (_, n) => asks(200 + n, 22 - n));
+    const rows = idsOf(withAsking(many, asking, true));
+    expect(rows.slice(10, 20)).toEqual(asking.slice(0, 10).map(({ thread }) => thread.id));
+    // Older than all that was read: they wait for the chats around them.
+    expect(rows).toHaveLength(35);
+    expect(idsOf(withAsking(many, asking, false))).toHaveLength(37);
   });
 });
 
@@ -191,7 +208,6 @@ describe('chatEntries', () => {
       threads,
       nextCursor: null,
       asOf: '2026-11-16T12:00:00.000Z',
-      addedByFollowsAt: null,
       joinsOpen: true,
       refreshSeconds: 60,
     });

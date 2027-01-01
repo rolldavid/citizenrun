@@ -1,0 +1,43 @@
+// What the parts round the way into private chats draw. Each gets its state and its callbacks.
+
+/** How a press that opens the system's window stands. Closed again, it is back to resting. */
+export type UnlockState = 'resting' | 'busy' | 'failed';
+
+/** The sheet at the first private chat somebody starts or accepts. */
+export type EncryptedAsk = {
+  open: boolean;
+  /** The other person's name, or null for a group. */
+  name: string | null;
+  state: UnlockState;
+  onContinue: () => void;
+  onClose: () => void;
+};
+
+/** The code another device scans, or null while it is made. */
+export type ScanCode = readonly (readonly boolean[])[] | null;
+
+/** What stands in the place of the private chats on a device that has not opened them. */
+export type LockedChats = {
+  /** 'opening': they are on their way, and the list's own loading rows stand here. */
+  state: UnlockState | 'opening';
+  onOpen: () => void;
+  /** Null where no other device can open them: the part is whole without it. */
+  scan: { code: ScanCode } | null;
+  /** Null where the way is not offered. */
+  startOver: StartOver | null;
+};
+
+/** The way on without the old chats, and the question before it. */
+export type StartOver = {
+  onAsk: () => void;
+  isAsking: boolean;
+  isBusy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+};
+
+/** The quiet card over the list of chats: one at most. */
+export type KeepCard = ({ kind: 'chats' } | { kind: 'email' }) & {
+  onGo: () => void;
+  onClose: () => void;
+};
