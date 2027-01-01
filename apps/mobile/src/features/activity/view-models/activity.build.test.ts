@@ -256,6 +256,7 @@ const VIEWS: {
     notice: 'export_ready',
     subjectType: 'export',
     subjectId: OTHER_ID,
+    room: null,
   },
 };
 

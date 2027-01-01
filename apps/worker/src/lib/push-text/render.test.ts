@@ -331,6 +331,7 @@ describe('renderPush', () => {
           subjectType: 'export',
           suspendedReason: null,
           person: null,
+          roomName: null,
         },
       ],
       ctx,
@@ -439,6 +440,7 @@ function notice(
     subjectType,
     suspendedReason,
     person: null,
+    roomName: null,
   };
 }
 
@@ -584,6 +586,18 @@ describe('renderPush, social types', () => {
       [
         notice('content_removed', 'declaration'),
         'We hid your public declaration from the office page.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
+        { ...notice('content_removed', 'room'), roomName: 'Fixture canvassers' },
+        'We removed a message of yours in Fixture canvassers.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
+        notice('content_removed', 'room'),
+        'We removed a message of yours in a chat.',
         '/activity',
         'n:account:content_removed',
       ],
@@ -1315,6 +1329,7 @@ function linksNotice(
     subjectType: 'person',
     suspendedReason: null,
     person: CANDIDATE,
+    roomName: null,
   };
 }
 

@@ -194,6 +194,9 @@ export const NotificationViewSchema = z
       notice: AccountNoticeKindSchema,
       subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person', 'room']),
       subjectId: z.uuid(),
+      // Where a message was removed; null for everything else, and where the place may not be named.
+      // A union, because the generator would make the shared shape itself nullable.
+      room: z.union([ActivityRoomRefSchema, z.null()]),
     }),
     NotificationCommonSchema.extend({
       type: z.literal('new_registration'),

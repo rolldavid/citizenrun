@@ -1,4 +1,5 @@
 import {
+  nameableRooms,
   readDiscussionCards,
   readDiscussionRecords,
   readInvitationNames,
@@ -22,6 +23,8 @@ import { loadRuns, rulingRun } from './runs.ts';
 export type ChatNames = {
   /** By id; a room that is gone is left out. */
   rooms: ReadonlyMap<string, RoomOfPush>;
+  /** The names of the rooms of account notices, where a notice may name them. */
+  noticeRooms: ReadonlyMap<string, string>;
   /** The group of each invitation that may be named. */
   invitations: ReadonlyMap<string, string>;
 };
@@ -36,13 +39,18 @@ type RoomRow = {
 export async function loadChatNames(
   db: Db,
   recipientId: string,
-  asked: { roomIds: readonly string[]; invitationIds: readonly string[] },
+  asked: {
+    roomIds: readonly string[];
+    noticeRoomIds: readonly string[];
+    invitationIds: readonly string[];
+  },
   now: Date,
 ): Promise<ChatNames> {
-  if (asked.roomIds.length === 0 && asked.invitationIds.length === 0) {
-    return { rooms: new Map(), invitations: new Map() };
+  const roomIds = [...new Set([...asked.roomIds, ...asked.noticeRoomIds])];
+  if (roomIds.length === 0 && asked.invitationIds.length === 0) {
+    return { rooms: new Map(), noticeRooms: new Map(), invitations: new Map() };
   }
-  const [[user], rows] = await Promise.all([
+  const [[user], rows, nameable] = await Promise.all([
     // index: users_pkey
     db.execute<{ settings: unknown }>(
       sql`select notification_settings as settings from users where id = ${recipientId}::uuid`,
@@ -51,9 +59,10 @@ export async function loadChatNames(
     // index: rooms_pkey
     db.execute<RoomRow>(
       sql`select id, kind, subject_kind as "subjectKind", subject_id as "subjectId" from rooms
-          where id = any(${sql.param([...new Set(asked.roomIds)])}::uuid[])`,
+          where id = any(${sql.param(roomIds)}::uuid[])`,
       'objects',
     ),
+    nameableRooms(db, recipientId, asked.noticeRoomIds),
   ]);
   const named = user !== undefined && resolveNotificationSettings(user.settings).messagePreviews;
   const subjects = rows.flatMap((row): DiscussionSubjectRef[] =>
@@ -83,5 +92,10 @@ export async function loadChatNames(
     const called = subjectKind === 'person' && name !== undefined ? displayPersonName(name) : name;
     rooms.set(id, { id, kind, name: secret ? null : (called ?? null), secret });
   }
-  return { rooms, invitations };
+  const noticeRooms = new Map<string, string>();
+  for (const id of nameable) {
+    const name = rooms.get(id)?.name ?? null;
+    if (name !== null) noticeRooms.set(id, name);
+  }
+  return { rooms, noticeRooms, invitations };
 }
