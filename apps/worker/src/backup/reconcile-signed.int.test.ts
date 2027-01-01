@@ -114,6 +114,7 @@ async function reconcile(apply = true): Promise<ReconcileReport> {
       }),
       keys: RING,
       compareNames: () => Promise.resolve(null),
+      acceptDatabase: () => Promise.resolve(),
       log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
       now: () => new Date(),
     },

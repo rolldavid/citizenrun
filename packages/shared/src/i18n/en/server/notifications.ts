@@ -450,5 +450,9 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] No recent backup of the key log',
       body: 'The newest dump of the key log is older than 36 hours or missing. Age in hours: {{hoursSinceNewest}}. Until there is one, no page of its journal is deleted, so nothing is lost. The line backup.failed with of key_log in the log of the backup service says which step failed.',
     },
+    databasePutBack: {
+      subject: '[{{appName}} {{env}}] Private chats are closed: the database is an older one',
+      body: 'The database is older than the mark beside the backups, as after a restore. Private chats stay closed until reconcile.js has run with --apply, and nothing on a device is deleted for it. The runbook for a restore has the steps.',
+    },
   },
 } as const;

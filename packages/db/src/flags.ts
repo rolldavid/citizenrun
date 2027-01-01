@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db } from './client.ts';
 import { feedOpen } from './feed-gate.ts';
+import { isMarkCompared } from './restore-mark.ts';
 
 export const FLAG_CACHE_MS = 30_000; // the one server flag helper caches 30 seconds
 
@@ -90,6 +91,18 @@ export type ClientFlagKey = (typeof CLIENT_FLAG_KEYS)[number];
  */
 const CLOSED_WITH_FEED: ReadonlySet<AppFlagKey> = new Set(['posting_open', 'shares_open']);
 
+/**
+ * The switches of private chats, which say closed until the worker has made sure that this database did not
+ * come back from a backup, or the reconciliation after a restore is through.
+ */
+const CLOSED_UNTIL_COMPARED: ReadonlySet<AppFlagKey> = new Set([
+  'protected_chats',
+  'protected_files',
+  'protected_groups',
+  'protected_linking',
+  'protected_recovery',
+]);
+
 export type AppFlagState = { readonly enabled: boolean; readonly message: string | null };
 
 /** An `app_flags` row the migration inserts is missing: an invariant failure, never a default. */
@@ -154,7 +167,7 @@ function ageMethodOf(stored: StoredAgeMethod): StateAgeMethod {
   return stored === 'store_signal_required' ? 'store_signal_required' : 'store_signal_or_none';
 }
 
-type AppFlagDbRow = { key: string; enabled: boolean; message: string | null };
+type AppFlagDbRow = { key: string; enabled: boolean; message: string | null; compared: boolean };
 
 /**
  * One table read whole and kept for FLAG_CACHE_MS, timed by `clock`. Concurrent callers during a
@@ -227,13 +240,14 @@ export function createFlagReader(db: Db, clock: { now(): Date }): FlagReader {
   const appFlags = cachedTable(clock, async (): Promise<ReadonlyMap<AppFlagKey, AppFlagState>> => {
     // The whole table, a dozen rows: a full read is the plan, no index is needed.
     const rows = await db.execute<AppFlagDbRow>(
-      sql`select key, enabled, message from app_flags`,
+      sql`select key, enabled, message, ${isMarkCompared} as compared from app_flags`,
       'objects',
     );
     const flags = new Map<AppFlagKey, AppFlagState>();
     for (const row of rows) {
       if (isAppFlagKey(row.key)) {
-        flags.set(row.key, { enabled: row.enabled, message: row.message });
+        const enabled = row.enabled && (row.compared || !CLOSED_UNTIL_COMPARED.has(row.key));
+        flags.set(row.key, { enabled, message: row.message });
       }
     }
     return flags;

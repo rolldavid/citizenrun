@@ -24,9 +24,15 @@ import { REPLAY_SHORT_KEEP_DAYS } from './prune.ts';
 // way and changes nothing. Nothing logged or reported names a user, a post, a comment or a key.
 
 export type ReconcileTarget = 'live' | 'scratch';
-export type ReconcileOptions = { since: Date; target: ReconcileTarget; apply: boolean };
+export type ReconcileOptions = {
+  since: Date;
+  target: ReconcileTarget;
+  apply: boolean;
+  /** Private chats may open although entries of the log are missing: the owner's word, never a default. */
+  acceptMissing?: true;
+};
 export const RECONCILE_USAGE =
-  'usage: reconcile.js --since <ISO instant> [--target live|scratch] [--apply]';
+  'usage: reconcile.js --since <ISO instant> [--target live|scratch] [--apply] [--accept-missing]';
 export const REPLAY_KEEP_DAYS = 35; // OPS-replay-log
 export const NIL_ADMIN_ID = '00000000-0000-0000-0000-000000000000'; // PC-69
 
@@ -61,11 +67,12 @@ function fail(message: string): ArgsResult {
   return { ok: false, message };
 }
 
-/** Parses `--since <ISO> [--target live|scratch] [--apply]`; messages never echo an argument. */
+/** Parses `--since <ISO> [--target live|scratch] [--apply] [--accept-missing]`; messages never echo an argument. */
 export function parseReconcileArgs(argv: readonly string[], now: Date): ArgsResult {
   let since: string | null = null;
   let target: ReconcileTarget | null = null;
   let apply = false;
+  let acceptMissing = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--apply') {
@@ -73,6 +80,11 @@ export function parseReconcileArgs(argv: readonly string[], now: Date): ArgsResu
         return fail(MESSAGES.repeated);
       }
       apply = true;
+    } else if (arg === '--accept-missing') {
+      if (acceptMissing) {
+        return fail(MESSAGES.repeated);
+      }
+      acceptMissing = true;
     } else if (arg === '--since' || arg === '--target') {
       const value = argv[index + 1];
       if (value === undefined || value.startsWith('--')) {
@@ -110,7 +122,11 @@ export function parseReconcileArgs(argv: readonly string[], now: Date): ArgsResu
   if (at < now.getTime() - REPLAY_KEEP_DAYS * DAY_MS) {
     return fail(MESSAGES.sinceOld);
   }
-  return { ok: true, options: { since: new Date(at), target: target ?? 'live', apply } };
+  const accepted = acceptMissing ? ({ acceptMissing: true } as const) : {};
+  return {
+    ok: true,
+    options: { since: new Date(at), target: target ?? 'live', apply, ...accepted },
+  };
 }
 
 /** The first line of standard input, trimmed, when it is a postgres:// or postgresql:// URL; otherwise null. */
@@ -198,6 +214,8 @@ export type ReconcileDeps = {
   keys: KeyRing;
   /** Compares the names of the key log with the restored database; null without a key log. */
   compareNames: (options: ReconcileOptions) => Promise<ComparedNames | null>;
+  /** Lets private chats open on this database, as far as their switches do. */
+  acceptDatabase: () => Promise<void>;
   log: Logger;
   now: () => Date;
 };
@@ -226,6 +244,17 @@ export type ReconcileReport = {
   keyLog: ComparedNames | null;
   invalidEntries: number;
 };
+
+/** Whether every entry of the log was read and found its place, and the log reached back far enough. */
+export function isWhole({
+  invalidEntries,
+  shortLogComplete,
+  deviceLists,
+}: ReconcileReport): boolean {
+  return (
+    invalidEntries === 0 && shortLogComplete && deviceLists.gap === 0 && deviceLists.refused === 0
+  );
+}
 
 /** A step threw; carries the step number and the error's class only, never its message. */
 export class ReconcileStepError extends Error {
@@ -721,6 +750,16 @@ export async function runReconcile(
       hasKeyLog: report.keyLog !== null,
       ...report.keyLog,
     });
+    // Only now, and never for a scratch database: the server answers no device of a private chat before.
+    setStep(9);
+    const chatsMayOpen =
+      options.apply &&
+      options.target === 'live' &&
+      (isWhole(report) || options.acceptMissing === true);
+    if (chatsMayOpen) {
+      await deps.acceptDatabase();
+    }
+    deps.log.info('reconcile.step', { step: 9, chatsMayOpen });
   } catch (error) {
     throw new ReconcileStepError(step, errorClassOf(error));
   }

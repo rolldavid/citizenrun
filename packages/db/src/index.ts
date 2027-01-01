@@ -47,6 +47,12 @@ export type {
   StateSignup,
 } from './flags.ts';
 export {
+  forgetRestoreMarkCompared,
+  hasComparedMark,
+  readRestoreMark,
+  writeRestoreMark,
+} from './restore-mark.ts';
+export {
   AUTOMATIC_ADMIN_ID,
   insertAdminAction,
   recordSystemAdminAction,

@@ -292,6 +292,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   search_synonyms: { none: 'replaced whole by each full bundle load' },
   state_rules: 'permanent',
   worker_heartbeats: { none: 'one row, updated in place' },
+  restore_mark: { none: 'one row, updated in place' },
   spatial_ref_sys: { none: 'PostGIS reference table' },
   push_tickets: { rules: ['H6'] },
   push_tokens: { rules: ['N16'] },

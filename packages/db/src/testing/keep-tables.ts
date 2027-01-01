@@ -1,4 +1,4 @@
-/** Reference tables a migration fills, which resetDb() never truncates. */
+/** Tables with rows from the start, most of them a migration's, which resetDb() never truncates. */
 export const KEEP_TABLES: readonly string[] = [
   'issues',
   'powers',
@@ -7,4 +7,6 @@ export const KEEP_TABLES: readonly string[] = [
   'state_rules',
   'app_flags',
   'record_scope_rules',
+  // One row, which resetDb() writes anew.
+  'restore_mark',
 ];

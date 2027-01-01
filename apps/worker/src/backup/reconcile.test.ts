@@ -204,13 +204,19 @@ function harness(world: World, ring: KeyRing = RING) {
     record('compareNames', options);
     return Promise.resolve({ changed: 3, caughtUp: 1, behind: 1, refused: 0 });
   };
+  // How many calls there had been each time the database was accepted.
+  const accepted: number[] = [];
+  const acceptDatabase = (): Promise<void> => {
+    accepted.push(calls.length);
+    return Promise.resolve();
+  };
   const run = (options: Partial<ReconcileOptions> = {}) =>
     runReconcile(
-      { store, objects, keys: ring, compareNames, log, now: () => NOW },
+      { store, objects, keys: ring, compareNames, acceptDatabase, log, now: () => NOW },
       { since: SINCE, target: 'live', apply: true, ...options },
     );
   const named = (fn: string): Call[] => calls.filter((call) => call.fn === fn);
-  return { calls, lines, run, named };
+  return { calls, lines, accepted, store, run, named };
 }
 
 function argsOf(argv: string[]) {
@@ -699,6 +705,7 @@ describe('runReconcile', () => {
       ['reconcile.step', 6],
       ['reconcile.step', 7],
       ['reconcile.step', 8],
+      ['reconcile.step', 9],
       ['reconcile.done', null],
     ]);
   });
@@ -710,6 +717,62 @@ describe('runReconcile', () => {
     expect(calls.at(-1)).toEqual({ fn: 'compareNames', args: [options] });
     const counts = { changed: 3, caughtUp: 1, behind: 1, refused: 0 };
     expect(report.keyLog).toEqual(counts);
-    expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
+    expect(JSON.parse(lines.at(-3) ?? '')).toMatchObject({ step: 8, hasKeyLog: true, ...counts });
+  });
+
+  describe('private chats may open again', () => {
+    const withUnreadable = (): World => {
+      const world = emptyWorld();
+      world.replay.set(`replay/sessions/${at(HOUR_MS).slice(0, 10)}/one.json`, { v: 2 });
+      return world;
+    };
+
+    it('after everything else, once it was all applied', async () => {
+      const { calls, accepted, lines, run } = harness(emptyWorld());
+      await run();
+      expect(accepted).toEqual([calls.length]);
+      expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 9, chatsMayOpen: true });
+    });
+
+    it.each([
+      ['a report only', { apply: false }],
+      ['a scratch database', { target: 'scratch' }],
+      ['a report, whatever the owner accepts', { apply: false, acceptMissing: true }],
+    ] as const)('never by %s', async (_, options) => {
+      const { accepted, lines, run } = harness(emptyWorld());
+      await run(options);
+      expect(accepted).toEqual([]);
+      expect(JSON.parse(lines.at(-2) ?? '')).toMatchObject({ step: 9, chatsMayOpen: false });
+    });
+
+    it('not while entries are missing, unless the owner accepts that', async () => {
+      const old = { since: new Date(NOW.getTime() - 30 * DAY_MS) };
+      for (const [world, options] of [
+        [withUnreadable(), {}],
+        [emptyWorld(), old],
+      ] as const) {
+        const closed = harness(world);
+        await closed.run(options);
+        expect(closed.accepted).toEqual([]);
+        const open = harness(world);
+        await open.run({ ...options, acceptMissing: true });
+        expect(open.accepted).toHaveLength(1);
+      }
+    });
+
+    it('not when a step failed, whatever the owner accepts', async () => {
+      const { accepted, store, run } = harness(emptyWorld());
+      store.settleChats = () => Promise.reject(new Error('no'));
+      await expect(run({ acceptMissing: true })).rejects.toMatchObject({ step: 7 });
+      expect(accepted).toEqual([]);
+    });
+
+    it('takes the word of the owner from a flag of its own', () => {
+      const since = ['--since', '2027-03-09T11:50:00Z'];
+      expect(argsOf([...since, '--apply', '--accept-missing'])).toMatchObject({
+        options: { acceptMissing: true },
+      });
+      expect(argsOf([...since, '--accept-missing', '--accept-missing']).ok).toBe(false);
+    });
   });
 });
