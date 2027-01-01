@@ -17,7 +17,7 @@
   "dependencies": {
     "@cantoo/pdf-lib": "2.11.1",
     "@citizenrun/cards": "workspace:*",
-    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.3.0-preview.8.tgz",
+    "@citizenrun/messaging": "file:../../vendor/citizenrun-messaging-0.3.0-preview.9001.tgz",
     "@citizenrun/shared": "workspace:*",
     "@expo/ui": "~58.2.0",
     "@formatjs/intl-pluralrules": "7.1.2",
