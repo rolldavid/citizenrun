@@ -30,7 +30,7 @@ We may remove content, suspend an account or end an account that breaks these te
 
 ## Reporting, blocking and appeals
 
-You can report a message in a discussion or group, and the discussion or group itself. In a private chat you report the person. You can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
+You can report a message in a discussion or group, the discussion or group itself, and another person's profile. In a private chat you report the person. You can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
 
 - Email: {{supportEmail}}
 
@@ -54,7 +54,7 @@ An account with three upheld copyright notices within 180 days is suspended. We 
 
 ## Intimate images shared without consent
 
-We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report it in the chat it is in, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
+We remove intimate images shared without the consent of the person shown within 48 hours of a valid request. To ask, use [Report an intimate image](/report-intimate-image), which needs no account, report it in the chat or on the profile it is in, or send an email with a link to the image or a description that lets us find it, a short statement that it was shared without consent, your name as a signature and how to reach you:
 
 - Email: {{supportEmail}}
 

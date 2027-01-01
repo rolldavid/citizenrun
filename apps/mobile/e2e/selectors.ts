@@ -420,6 +420,8 @@ export const SELECTORS = {
     // Another user's profile, and the button of its menu on a wide window.
     menu: 'profile.menu',
     more: 'profile.more',
+    // The same menu's button in the bar of a phone.
+    moreBar: 'profile.more-bar',
     follow: 'profile.follow',
     followers: 'profile.followers',
     following: 'profile.following',

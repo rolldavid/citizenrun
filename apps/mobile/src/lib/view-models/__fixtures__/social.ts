@@ -236,6 +236,7 @@ export function fixtureTag(kind: TagRef['targetType']): TagRef {
 export function fixtureItemMenu(overrides: Partial<ItemMenu> = {}): ItemMenu {
   return {
     onShare: null,
+    onReport: null,
     onBlock: null,
     ...overrides,
   };
